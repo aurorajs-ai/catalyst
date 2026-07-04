@@ -10,7 +10,7 @@ import { type ResolveFn } from '@angular/router';
 import {
   buildSortOrder,
   DEFAULT_PAGE_SIZE,
-  getRelationIncludes,
+  getRelationsNode,
   LangService,
   queryFindById,
   queryPaginate,
@@ -72,13 +72,13 @@ export const accountListResolver: ResolveFn<{
   tenantOptions: IamTenant[];
 }> = () => {
   const { queryPagination, paginationKey, fields } = ACCOUNT_LIST_CONFIG;
-  const include = getRelationIncludes(getAccountStandaloneColumns());
+  const relations = getRelationsNode(getAccountStandaloneColumns());
   const pagination$ = queryPaginate<IamAccount>(queryPagination, paginationKey, fields, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
       order: buildSortOrder([]),
-      include: include.length > 0 ? include : undefined,
+      relations,
     },
   });
   return forkJoin({
@@ -102,12 +102,7 @@ export const accountDetailResolver: ResolveFn<AccountResolverData | null> = (rou
   const { queryObject, objectKey, fields } = ACCOUNT_DETAIL_CONFIG;
   const item$ = queryFindById<IamAccount>(queryObject, objectKey, id, fields, {
     constraint: {
-      include: [
-        { association: 'user' },
-        { association: 'tenants' },
-        { association: 'roles' },
-        { association: 'client' },
-      ],
+      relations: { user: true, tenants: true, roles: true, client: true },
     },
   });
   return forkJoin({

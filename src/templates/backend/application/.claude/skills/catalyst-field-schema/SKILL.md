@@ -4,11 +4,12 @@ description: >
   Teach the declarative data-access layer of the Aurora Catalyst backend: the `FieldSchema`
   interface and 16 type handlers, the three decorators `@ApplySchema` / `@Format` / `@Sanitize`
   (with decision tree and `payloadIndex` option), the `Obj.diff` helper, and the query side —
-  `QueryStatement` shape, the 40+ value `Operator` enum, `include` for eager-loading relations. The
+  `QueryStatement` shape, the Aurora Query DSL operator constants, `relations` for
+  eager-loading relations. The
   skill is CLI-first: `*.field-schema.ts` files are generated from the module's YAML
   `aggregateProperties`. Trigger: wiring `@ApplySchema` / `@Format` / `@Sanitize` on any
-  `*.handler.ts`; composing a `QueryStatement` (`where` / `include` / `order` / `limit` / `offset`);
-  reaching for an operator (`iLike`, `in`, `between`, `eq`, `and`, `or`, …); reasoning about a
+  `*.handler.ts`; composing an `QueryStatement` (`where` / `relations` / `order` / `limit` /
+  `offset`); reaching for an operator (`iLike`, `in`, `between`, `eq`, `and`, `or`, …); reasoning about a
   `*.field-schema.ts` file; understanding what `type: 'password'` / `type: 'timestamp'` / `type:
   'enum'` does at runtime; computing a delta with `Obj.diff` inside an update handler. Fires even if
   the user says only "add a field to tag" or "filter accounts by email pattern" — Step 0 of this
@@ -82,9 +83,10 @@ pre-flight checklist below.
 - Deciding which of the three decorators to reach for given the handler's input/output shape.
 - Reading a `*.field-schema.ts` file to understand what a field declares about its type,
   nullability, length, enum values, or `rules`.
-- Composing a `QueryStatement` — `where` predicate, `include` relation, `order`, `limit`, `offset`.
-- Reaching for an operator (`Operator.iLike`, `Operator.in`, `Operator.between`, …) to express a
-  filter predicate in a custom handler.
+- Composing an `QueryStatement` — `where` predicate, `relations` block, `order`, `limit`,
+  `offset`.
+- Reaching for an operator (`WHERE_OPERATOR.I_LIKE`, `WHERE_OPERATOR.IN`,
+  `WHERE_OPERATOR.BETWEEN`, …) to express a filter predicate in a custom handler.
 - Computing a delta between an incoming payload and the persisted record via `Obj.diff`.
 
 This skill is **COMPOSE / REFERENCE** — it teaches how to use the declarative layer. For full-module
@@ -101,9 +103,9 @@ against this table and read the referenced file in full before editing code.
 | Wiring `@ApplySchema` / `@Format` / `@Sanitize` on a handler                   | [`references/field-schema-and-decorators.md`](references/field-schema-and-decorators.md)      |
 | Reasoning about a `*.field-schema.ts` entry (type, nullable, rules, …)         | [`references/field-schema-and-decorators.md`](references/field-schema-and-decorators.md)      |
 | `Obj.diff` usage inside an update handler                                      | [`references/field-schema-and-decorators.md`](references/field-schema-and-decorators.md)      |
-| Composing a `QueryStatement` (`where` / `include` / `order` / pagination)      | [`references/query-statement.md`](references/query-statement.md)                              |
-| Picking an `Operator` value (`iLike`, `in`, `between`, `and`, …)               | [`references/query-statement.md`](references/query-statement.md)                              |
-| Loading a relation via `include` (recursive formatting via `relation` entries) | [`references/query-statement.md`](references/query-statement.md) — read "Relation formatting" |
+| Composing an `QueryStatement` (`where` / `relations` / `order` / pagination) | [`references/query-statement.md`](references/query-statement.md)                              |
+| Picking an operator constant (`iLike`, `in`, `between`, `and`, …)              | [`references/query-statement.md`](references/query-statement.md)                              |
+| Loading a relation via `relations` (recursive formatting via `relation` entries) | [`references/query-statement.md`](references/query-statement.md) — read "Relation formatting" |
 | Hand-edit a `*.field-schema.ts` file                                           | **BLOCK** — return to Step 0 above                                                            |
 
 ## Decorator Decision Tree (Compact)
@@ -135,9 +137,12 @@ value).
 1. **Hand-editing `*.field-schema.ts`.** → Edit the YAML's `aggregateProperties` and run
    `catalyst load back module --name=<bc>/<module> --force`. The generator owns the file.
 
-2. **String-literal operators** (`'[iLike]'`, `'[eq]'`, `'[and]'`, …). → Import `Operator` from
-   `@aurorajs.dev/core-back` and use `Operator.iLike`, `Operator.eq`, `Operator.and`. TypeScript
-   catches typos on the enum; it cannot on a string literal.
+2. **Hand-typed string-literal operators** (`'iLike'`, `'eq'`, `'and'`, …) instead of the imported
+   constants — or worse, bracket-wrapped legacy Sequelize keys (`'[iLike]'`, `'[eq]'`). → Import the
+   operator constant maps from `@aurorajs.dev/core-back` and use `WHERE_OPERATOR.I_LIKE`,
+   `WHERE_OPERATOR.EQ`, `LOGICAL_OPERATOR.AND`. TypeScript catches typos on the
+   constant; it cannot on a string literal, and a bracket-wrapped key is rejected outright by the
+   DSL's default-deny whitelist validator.
 
 3. **Adding a manual `formatRecord()` call on an included relation.** → Not needed since
    `@aurorajs.dev/core-back@1.1.0` (capability `schema-pipeline`). The pipeline recurses through

@@ -86,20 +86,20 @@ input IamUpdateTenantsInput {
   accountIds: [ID!]
 }
 type Query {
-  iamFindTenant(query: QueryStatement, constraint: QueryStatement): IamTenant
+  iamFindTenant(query: QueryStatementInput, constraint: QueryStatementInput): IamTenant
 
-  iamFindTenantById(id: ID, constraint: QueryStatement): IamTenant
+  iamFindTenantById(id: ID, constraint: QueryStatementInput): IamTenant
 
-  iamGetTenants(query: QueryStatement, constraint: QueryStatement): [IamTenant]!
+  iamGetTenants(query: QueryStatementInput, constraint: QueryStatementInput): [IamTenant]!
 
-  iamPaginateTenants(query: QueryStatement, constraint: QueryStatement): Pagination!
+  iamPaginateTenants(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
 
   # additionalApis
-  iamGetWithTenantConstraintTenants(query: QueryStatement, constraint: QueryStatement): [IamTenant]!
+  iamGetWithTenantConstraintTenants(query: QueryStatementInput, constraint: QueryStatementInput): [IamTenant]!
 
   iamPaginateWithTenantConstraintTenants(
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [IamTenant]!
 }
 
@@ -108,15 +108,15 @@ type Mutation {
 
   iamCreateTenants(payload: [IamCreateTenantInput]!): Boolean!
 
-  iamUpdateTenantById(payload: IamUpdateTenantByIdInput!, constraint: QueryStatement): IamTenant
+  iamUpdateTenantById(payload: IamUpdateTenantByIdInput!, constraint: QueryStatementInput): IamTenant
 
   iamUpdateTenants(
     payload: IamUpdateTenantsInput!
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [IamTenant]!
 
-  iamDeleteTenantById(id: ID!, constraint: QueryStatement): IamTenant
+  iamDeleteTenantById(id: ID!, constraint: QueryStatementInput): IamTenant
 
-  iamDeleteTenants(query: QueryStatement, constraint: QueryStatement): [IamTenant]!
+  iamDeleteTenants(query: QueryStatementInput, constraint: QueryStatementInput): [IamTenant]!
 }

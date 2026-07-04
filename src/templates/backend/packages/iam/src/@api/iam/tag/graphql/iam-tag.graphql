@@ -43,19 +43,19 @@ input IamUpdateTagsInput {
   name: GraphQLString
 }
 type Query {
-  iamFindTag(query: QueryStatement, constraint: QueryStatement): IamTag
+  iamFindTag(query: QueryStatementInput, constraint: QueryStatementInput): IamTag
 
-  iamFindTagById(id: ID, constraint: QueryStatement): IamTag
+  iamFindTagById(id: ID, constraint: QueryStatementInput): IamTag
 
-  iamGetTags(query: QueryStatement, constraint: QueryStatement): [IamTag]!
+  iamGetTags(query: QueryStatementInput, constraint: QueryStatementInput): [IamTag]!
 
-  iamPaginateTags(query: QueryStatement, constraint: QueryStatement): Pagination!
+  iamPaginateTags(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
 }
 
 type Mutation {
   iamCreateTag(payload: IamCreateTagInput!): IamTag
 
-  iamUpdateTagById(payload: IamUpdateTagByIdInput!, constraint: QueryStatement): IamTag
+  iamUpdateTagById(payload: IamUpdateTagByIdInput!, constraint: QueryStatementInput): IamTag
 
-  iamDeleteTagById(id: ID!, constraint: QueryStatement): IamTag
+  iamDeleteTagById(id: ID!, constraint: QueryStatementInput): IamTag
 }

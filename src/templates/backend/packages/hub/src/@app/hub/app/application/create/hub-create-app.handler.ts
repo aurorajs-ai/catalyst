@@ -3,11 +3,21 @@
  * @source cliter/hub/app.aurora.yaml
  */
 import { HubApp, HubAppCredentials, HubCreateAppInput } from '@api/graphql';
-import { BOOTSTRAP_ADMIN_ROLE_ID } from '@api/iam/iam-bootstrap.seeder';
+// From @app/iam/shared (leaf constants), NOT @api/iam/iam-bootstrap.seeder: that
+// reverse-layer import (@app → @api) closed a module-load cycle under Jest's
+// ordering — NestJS surfaced it as "A circular dependency has been detected
+// inside HubModule" (an undefined entry in HubModule's providers array).
+import { BOOTSTRAP_ADMIN_ROLE_ID } from '@app/iam/shared';
 import { HubCreateAppService, HubFindAppByIdService } from '@app/hub/app';
 import { HubAppFieldSchema, hubAppAccessPermissionName } from '@app/hub/app/domain';
 import { hubValidateRedirectUri } from '@app/hub/app/shared';
-import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
+import {
+  ApplySchema,
+  QueryStatement,
+  DRIZZLE_CONNECTION,
+  EmitEvent,
+  HandlerMeta,
+} from '@aurorajs.dev/core-back';
 import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context';
 import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
 import type { IIamPermissionWriter } from '@bridges/iam/permission';
@@ -23,7 +33,16 @@ import {
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { randomUUID } from 'node:crypto';
-import { Sequelize } from 'sequelize-typescript';
+
+/**
+ * Minimal transaction-opening surface of the Drizzle connection this handler
+ * needs (kept structural so unit tests mock it without a live Postgres). The
+ * callback-scoped `tx` handle is what travels through
+ * `repositoryOptions.transaction` (design D3/D6).
+ */
+interface HubTransactionalConnection {
+  transaction<T>(callback: (tx: unknown) => Promise<T>): Promise<T>;
+}
 
 @Injectable()
 export class HubCreateAppHandler {
@@ -34,7 +53,8 @@ export class HubCreateAppHandler {
     /* #region customizations */
     @Inject(OAUTH_APPLICATION_PROVISIONER)
     private readonly provisioner: IOAuthApplicationProvisioner,
-    private readonly sequelize: Sequelize,
+    @Inject(DRIZZLE_CONNECTION)
+    private readonly db: HubTransactionalConnection,
     @Inject(IAM_PERMISSION_WRITER)
     private readonly permissionWriter: IIamPermissionWriter,
     @Inject(IAM_BOUNDED_CONTEXT_WRITER)
@@ -67,15 +87,17 @@ export class HubCreateAppHandler {
     const clientId = randomUUID();
 
     // ————————————————————————————————————————————————————————————————————————
-    // MANUALLY MAINTAINED: Sequelize transaction — all writes join this transaction.
-    // Any throw inside the callback rolls the whole operation back (atomicity).
-    // D3: transaction originates here, travels through the port as repositoryOptions.transaction.
+    // MANUALLY MAINTAINED: Drizzle transaction (callback-scoped) — all writes join
+    // this transaction. Any throw inside the callback rolls the whole operation back.
+    // D3/D6: the tx handle originates here and travels through the ports as
+    // repositoryOptions.transaction (F1's getConnection() consumes it).
+    // @rule BR-HUB-APP-014
     // ————————————————————————————————————————————————————————————————————————
     let credentialBundle:
       | { applicationId: string; code: string; secret: string; redirectUri: string }
       | undefined;
 
-    await this.sequelize.transaction(async (t) => {
+    await this.db.transaction(async (t) => {
       const txOptions: HandlerMeta = {
         ...handlerMeta,
         timezone: handlerMeta?.timezone ?? process.env.TZ,
@@ -104,10 +126,10 @@ export class HubCreateAppHandler {
       // MANUALLY MAINTAINED: namespace-collision guard + IAM writes (H2.5, D-collision + D3)
       //
       // Guard (two reads, both COMMITTED-snapshot reads):
-      //   SequelizeCatalystRepository passes repositoryOptions as the second positional
-      //   argument to Model.findOne/findAll, which Sequelize silently ignores — the
-      //   transaction object inside txRepoOptions is NOT threaded to the read path.
-      //   These guards therefore see COMMITTED rows only, not uncommitted same-TX rows.
+      //   Read operations do not thread repositoryOptions.transaction (platform
+      //   limitation carried over from the Sequelize incumbent — reads run on the
+      //   pool connection, not the tx). These guards therefore see COMMITTED rows
+      //   only, not uncommitted same-TX rows.
       //   Concurrent same-code registrations are serialized by the UNIQUE index on
       //   o_auth_application.code: a race winner's INSERT succeeds; the loser's INSERT
       //   violates the unique index, aborting its entire TX and rolling back all 7 writes.
@@ -172,15 +194,14 @@ export class HubCreateAppHandler {
       );
     });
 
-    // 3. Fetch the committed HubApp post-transaction with the application association
-    //    included so the create response is complete. The read runs post-commit because
-    //    SequelizeCatalystRepository.findById passes repositoryOptions as a second arg
-    //    to Model.findOne (which Sequelize silently ignores), meaning the transaction
-    //    cannot be threaded through to the read path. Post-commit, both hub_app and
-    //    o_auth_application are visible to any connection so the join succeeds.
+    // 3. Fetch the committed HubApp post-transaction with the application relation
+    //    loaded so the create response is complete. The read runs post-commit because
+    //    reads do not thread repositoryOptions.transaction (see guard note above).
+    //    Post-commit, both hub_app and o_auth_application are visible to any
+    //    connection so the relation load succeeds.
     const app = await this.findByIdService.main(
       payload.id,
-      { include: [{ association: 'application' }] },
+      { relations: { application: true } } satisfies QueryStatement,
       handlerMeta,
     );
 
@@ -189,15 +210,10 @@ export class HubCreateAppHandler {
     // credentials is populated ONLY on the create response; all reads return null.
     // The secret is never stored; copy before closing the dialog.
     //
-    // FIX: We return a plain object instead of mutating the Sequelize model
-    // instance. @Format serializes via JSON.parse(JSON.stringify(record)) which
-    // triggers Sequelize .toJSON() → .get({ plain: true }) → only dataValues
-    // survive. A runtime-assigned property on the model instance is NOT in
-    // dataValues and is therefore stripped before the GraphQL response is built.
-    //
-    // JSON.parse(JSON.stringify(app)) extracts the same plain-object snapshot
-    // that @Format would produce; spreading credentials on top puts the bundle
-    // in the plain object so it survives the decorator's serialization pass.
+    // We return a plain object with credentials spread on top so the bundle
+    // survives @Format's JSON serialization pass. Drizzle rows are already plain
+    // objects (no dataValues indirection), so JSON.parse(JSON.stringify(app)) is
+    // a cheap defensive normalization kept for parity with the incumbent.
     // ————————————————————————————————————————————————————————————————————————
     const plainApp = JSON.parse(JSON.stringify(app)) as HubApp;
 

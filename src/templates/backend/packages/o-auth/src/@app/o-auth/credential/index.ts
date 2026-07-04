@@ -6,8 +6,8 @@
 export * from './domain';
 
 // 2 - export infrastructure
-export { OAuthCredentialModel } from './infrastructure/sequelize/o-auth-sequelize-credential.model';
-export { OAuthSequelizeCredentialRepository } from './infrastructure/sequelize/o-auth-sequelize-credential.repository';
+export { OAuthDrizzleCredentialRepository } from './infrastructure/drizzle/o-auth-drizzle-credential.repository';
+export { oAuthCredentialTable } from './infrastructure/drizzle/o-auth-drizzle-credential.schema';
 
 // 3 - export services
 export {

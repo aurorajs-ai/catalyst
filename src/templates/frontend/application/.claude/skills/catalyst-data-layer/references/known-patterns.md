@@ -40,7 +40,7 @@ import {
   type ColumnFilter,
   type DataTableData,
 } from '@aurora';
-import { Operator } from '@aurorajs.dev/core-front';
+import { LOGICAL_OPERATOR } from '@aurora';
 import { TAG_LIST_CONFIG } from '../data-access/tag.list-config';
 
 export default class TagListComponent {
@@ -80,7 +80,7 @@ export default class TagListComponent {
     const filterWhere = buildFilterWhere(this.columnFilters());
     const where =
       searchWhere && filterWhere
-        ? { [Operator.and]: [searchWhere, filterWhere] }
+        ? { [LOGICAL_OPERATOR.AND]: [searchWhere, filterWhere] }
         : (searchWhere ?? filterWhere);
 
     const fresh = await lastValueFrom(
@@ -104,7 +104,8 @@ Key things to notice:
   delete.
 - The initial page comes from the resolver (`route.snapshot.data['pagination']`) — the component
   does NOT call `paginate()` on init.
-- `Operator.and` is used as the dynamic key (NOT `'[and]'`).
+- `LOGICAL_OPERATOR.AND` (bare `'and'`) is used as the dynamic key — NOT the legacy Sequelize
+  `'[and]'` bracketed literal.
 
 ---
 

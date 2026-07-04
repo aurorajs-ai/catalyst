@@ -31,7 +31,7 @@ export const fields = `
 
 // default methods
 export const paginationQuery = gql`
-  query IamPaginatePermissions($query: QueryStatement, $constraint: QueryStatement) {
+  query IamPaginatePermissions($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: iamPaginatePermissions(query: $query, constraint: $constraint) {
       total
       rows
@@ -41,7 +41,7 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query IamGetPermissions($query: QueryStatement, $constraint: QueryStatement) {
+  query IamGetPermissions($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: iamGetPermissions(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -50,7 +50,7 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query IamFindPermissionById($id: ID, $constraint: QueryStatement) {
+  query IamFindPermissionById($id: ID, $constraint: QueryStatementInput) {
     object: iamFindPermissionById(id: $id, constraint: $constraint) {
       id
       #FIELDS
@@ -59,7 +59,7 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query IamFindPermission($query: QueryStatement, $constraint: QueryStatement) {
+  query IamFindPermission($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: iamFindPermission(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -88,7 +88,7 @@ export const insertMutation = gql`
 export const updateByIdMutation = gql`
   mutation IamUpdatePermissionById (
     $payload: IamUpdatePermissionByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     iamUpdatePermissionById (
       payload: $payload
@@ -102,8 +102,8 @@ export const updateByIdMutation = gql`
 export const updateMutation = gql`
   mutation IamUpdatePermissions (
     $payload: IamUpdatePermissionsInput!
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     iamUpdatePermissions (
       payload: $payload
@@ -118,7 +118,7 @@ export const updateMutation = gql`
 export const deleteByIdMutation = gql`
   mutation IamDeletePermissionById (
     $id: ID!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     iamDeletePermissionById (
       id: $id
@@ -131,8 +131,8 @@ export const deleteByIdMutation = gql`
 
 export const deleteMutation = gql`
   mutation IamDeletePermissions (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     iamDeletePermissions (
       query: $query

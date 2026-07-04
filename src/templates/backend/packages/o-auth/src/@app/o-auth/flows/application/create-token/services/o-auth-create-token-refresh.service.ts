@@ -1,15 +1,20 @@
 import { OAuthAccessToken, OAuthRefreshToken } from '@api/graphql';
+import type { QueryStatement } from '@aurorajs.dev/core-back';
 import {
   OAuthCreateAccessTokenService,
-  OAuthSequelizeAccessTokenRepository,
+  OAuthDrizzleAccessTokenRepository,
 } from '@app/o-auth/access-token';
 import { OAuthFindApplicationService } from '@app/o-auth/application';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential';
 import {
   OAuthCreateRefreshTokenService,
-  OAuthSequelizeRefreshTokenRepository,
+  OAuthDrizzleRefreshTokenRepository,
 } from '@app/o-auth/refresh-token';
 import { oAuthAuthenticateApplication } from '@app/o-auth/shared';
+// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
+// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse — the
+// ports sub-barrel is pure tokens/interfaces (same precedent as the barrel-cycle
+// deep-import fix; see memory 'Jest + @Auth ESM limitation').
 import {
   ACCOUNT_LOADER,
   type IAccountLoader,
@@ -32,8 +37,8 @@ export class OAuthCreateTokenRefreshService {
     @Inject(ACCOUNT_LOADER)
     private readonly accountLoader: IAccountLoader,
     private readonly findApplication: OAuthFindApplicationService,
-    private readonly refreshTokenRepo: OAuthSequelizeRefreshTokenRepository,
-    private readonly accessTokenRepo: OAuthSequelizeAccessTokenRepository,
+    private readonly refreshTokenRepo: OAuthDrizzleRefreshTokenRepository,
+    private readonly accessTokenRepo: OAuthDrizzleAccessTokenRepository,
     private readonly createAccessToken: OAuthCreateAccessTokenService,
     private readonly createRefreshToken: OAuthCreateRefreshTokenService,
     private readonly createCredential: OAuthCreateCredentialService,
@@ -44,7 +49,7 @@ export class OAuthCreateTokenRefreshService {
     // grantType. RFC 6749 §6: the refresh token is bound to the issuing client, so
     // the server must verify THAT binding, not require a REFRESH_TOKEN-typed client.
     // Raises invalid_client on unknown code or secret mismatch (RFC 6749 §5.2).
-    // oAuthAuthenticateApplication eager-loads `clients` (include: [{ association: 'clients' }]).
+    // oAuthAuthenticateApplication eager-loads `clients` (DSL: relations: { clients: true }).
     const application = await oAuthAuthenticateApplication(this.findApplication, {
       clientId: payload.clientId,
       clientSecret: payload.clientSecret,
@@ -55,19 +60,20 @@ export class OAuthCreateTokenRefreshService {
     const refreshRow = await this.findRefreshToken(payload.refreshToken);
     if (!refreshRow) throw new InvalidGrantError();
     if (refreshRow.isRevoked) throw new InvalidGrantError();
-    if (refreshRow.expiresAt && refreshRow.expiresAt.getTime() < Date.now()) {
+    // Drizzle rows carry timestamps as ISO strings (schema mode:'string'); normalize via Date.
+    if (refreshRow.expiresAt && new Date(refreshRow.expiresAt).getTime() < Date.now()) {
       throw new InvalidGrantError();
     }
 
     // 3. Verify the linked access token row exists.
-    const accessRow = (await this.accessTokenRepo.repository.findByPk(
+    const accessRow: OAuthAccessToken | null = await this.accessTokenRepo.findById(
       refreshRow.accessTokenId,
-    )) as OAuthAccessToken | null;
+    );
     if (!accessRow) throw new InvalidGrantError();
 
     // 4. Binding check (RFC 6749 §10.4): confirm the issuing client belongs to the
     // authenticated application. The application was loaded with `clients` eager-loaded
-    // (via oAuthAuthenticateApplication → include: [{ association: 'clients' }]), so this
+    // (via oAuthAuthenticateApplication → relations: { clients: true }), so this
     // is an in-memory check — no extra DB round-trip.
     const issuingClientBelongsToApp = (application.clients ?? []).some(
       (client) => client?.id === accessRow.clientId,
@@ -87,14 +93,8 @@ export class OAuthCreateTokenRefreshService {
     // 6. Single-use rotation (RFC 6819 §5.2.2.3): mark BOTH old tokens as revoked
     // BEFORE issuing new ones. If the new-issue step fails after revocation, the user
     // is left without a session — better than leaving an old token valid alongside.
-    await this.refreshTokenRepo.repository.update(
-      { isRevoked: true },
-      { where: { id: refreshRow.id } },
-    );
-    await this.accessTokenRepo.repository.update(
-      { isRevoked: true },
-      { where: { id: accessRow.id } },
-    );
+    await this.refreshTokenRepo.updateById({ id: refreshRow.id, isRevoked: true });
+    await this.accessTokenRepo.updateById({ id: accessRow.id, isRevoked: true });
 
     // 7. Issue new access + refresh.
     const newAccess = await this.jwtSigner.signAccess({ aci: account.id });
@@ -141,10 +141,9 @@ export class OAuthCreateTokenRefreshService {
 
   /** Find a refresh token row by its plaintext token value. Returns null when not found. */
   private async findRefreshToken(token: string): Promise<OAuthRefreshToken | null> {
-    const row = (await this.refreshTokenRepo.repository.findOne({
-      where: { token },
-    })) as OAuthRefreshToken | null;
-    return row;
+    return await this.refreshTokenRepo.find({
+      queryStatement: { where: { token: { eq: token } } } satisfies QueryStatement,
+    });
   }
 }
 

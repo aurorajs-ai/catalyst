@@ -6,7 +6,7 @@
   let importsArray = [
     { items: ['Body', 'Controller', 'HttpCode', 'Param', 'Post'], path: '@nestjs/common' },
     { items: ['ApiOkResponse', 'ApiOperation', 'ApiTags'], path: '@nestjs/swagger' },
-    { items: ['AuroraQueryStatement', 'Timezone'], path: it.config.AURORA_CORE_BACK },
+    { items: ['QueryStatement', 'Timezone'], path: it.config.AURORA_CORE_BACK },
     {
       items: [
         `${it.schema.aggregateName}Dto`,
@@ -57,7 +57,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.
     <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
     @Param('<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>') <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%= it.mappers.getPropertyJavascriptType(prop, it.config) %>,
     <% } -%>
-    @Body('constraint') constraint?: AuroraQueryStatement,
+    @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
   )
   {

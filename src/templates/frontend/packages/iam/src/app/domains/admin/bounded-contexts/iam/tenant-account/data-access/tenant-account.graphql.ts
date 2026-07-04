@@ -33,7 +33,7 @@ export const fields = `
 
 // default methods
 export const paginationQuery = gql`
-  query IamPaginateTenantsAccounts($query: QueryStatement, $constraint: QueryStatement) {
+  query IamPaginateTenantsAccounts($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: iamPaginateTenantsAccounts(query: $query, constraint: $constraint) {
       total
       rows
@@ -43,7 +43,7 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query IamGetTenantsAccounts($query: QueryStatement, $constraint: QueryStatement) {
+  query IamGetTenantsAccounts($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: iamGetTenantsAccounts(query: $query, constraint: $constraint) {
       tenantId
       accountId
@@ -53,7 +53,7 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query IamFindTenantAccountById($tenantId: ID, $accountId: ID, $constraint: QueryStatement) {
+  query IamFindTenantAccountById($tenantId: ID, $accountId: ID, $constraint: QueryStatementInput) {
     object: iamFindTenantAccountById(
       tenantId: $tenantId
       accountId: $accountId
@@ -67,7 +67,7 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query IamFindTenantAccount($query: QueryStatement, $constraint: QueryStatement) {
+  query IamFindTenantAccount($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: iamFindTenantAccount(query: $query, constraint: $constraint) {
       tenantId
       accountId
@@ -97,7 +97,7 @@ export const insertMutation = gql`
 export const updateByIdMutation = gql`
   mutation IamUpdateTenantAccountById (
     $payload: IamUpdateTenantAccountByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     iamUpdateTenantAccountById (
       payload: $payload
@@ -111,8 +111,8 @@ export const updateByIdMutation = gql`
 export const updateMutation = gql`
   mutation IamUpdateTenantsAccounts (
     $payload: IamUpdateTenantsAccountsInput!
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     iamUpdateTenantsAccounts (
       payload: $payload
@@ -128,7 +128,7 @@ export const deleteByIdMutation = gql`
   mutation IamDeleteTenantAccountById (
     $tenantId: ID!
     $accountId: ID!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     iamDeleteTenantAccountById (
       tenantId: $tenantId
@@ -142,8 +142,8 @@ export const deleteByIdMutation = gql`
 
 export const deleteMutation = gql`
   mutation IamDeleteTenantsAccounts (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     iamDeleteTenantsAccounts (
       query: $query

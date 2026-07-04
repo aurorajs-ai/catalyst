@@ -3,13 +3,13 @@
  * @source cliter/hub/app-account.aurora.yaml
  */
 import { HubAppAccount } from '@api/graphql';
-import { HubSequelizeAppAccountRepository } from '@app/hub/app-account';
+import { HubDrizzleAppAccountRepository } from '@app/hub/app-account';
 import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class HubPaginateAppsAccountsService {
-  constructor(private readonly repository: HubSequelizeAppAccountRepository) {}
+  constructor(private readonly repository: HubDrizzleAppAccountRepository) {}
 
   async main(
     queryStatement?: QueryStatement,

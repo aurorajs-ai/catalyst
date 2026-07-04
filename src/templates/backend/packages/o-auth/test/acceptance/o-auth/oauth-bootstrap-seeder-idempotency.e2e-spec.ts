@@ -12,7 +12,7 @@
  *   5. Password grant still succeeds after second boot (idempotency proof).
  *
  * Strategy:
- *  - Bootstrap the full AppModule (real DB, real Sequelize) — seeder runs on app.init().
+ *  - Bootstrap the full AppModule (real DB, real Drizzle) — seeder runs on app.init().
  *  - Create a self-sufficient test IAM account + user via raw SQL (pre-computed bcrypt hash)
  *    so the test is independent of any pre-existing DB state.
  *  - Call OAuthCreateTokenHandler.main() directly (no HTTP / no throttler).
@@ -49,12 +49,13 @@ import {
   OAuthBootstrapSeeder,
 } from '@api/o-auth/o-auth-bootstrap.seeder';
 import { OAuthCreateTokenHandler } from '@app/o-auth/flows/application/create-token/o-auth-create-token.handler';
+import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as bcrypt from 'bcrypt';
+import { sql } from 'drizzle-orm';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
-import { QueryTypes } from 'sequelize';
-import { Sequelize } from 'sequelize-typescript';
 import { AppModule } from '../../../src/app.module';
 
 // ---------------------------------------------------------------------------
@@ -81,7 +82,7 @@ describe('OAuthBootstrapSeeder — idempotency + bcrypt secret hashing (e2e)', (
   let iamSeeder: IamBootstrapSeeder;
   let oAuthSeeder: OAuthBootstrapSeeder;
   let tokenHandler: OAuthCreateTokenHandler;
-  let seq: Sequelize;
+  let db: NodePgDatabase;
 
   // The hash stored after the first observed boot.
   let hashAfterFirstBoot: string;
@@ -102,7 +103,7 @@ describe('OAuthBootstrapSeeder — idempotency + bcrypt secret hashing (e2e)', (
     iamSeeder = moduleRef.get(IamBootstrapSeeder, { strict: false });
     oAuthSeeder = moduleRef.get(OAuthBootstrapSeeder, { strict: false });
     tokenHandler = moduleRef.get(OAuthCreateTokenHandler, { strict: false });
-    seq = moduleRef.get(Sequelize, { strict: false });
+    db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
 
     // ── Create a fresh test IAM account + user via raw SQL ────────────────
     // Raw SQL is the most reliable way to create test data without depending
@@ -112,37 +113,20 @@ describe('OAuthBootstrapSeeder — idempotency + bcrypt secret hashing (e2e)', (
 
     // d_application_codes is varchar[], d_permissions is jsonb, d_tenants is uuid[]
     try {
-      await seq.query(
-        `INSERT INTO iam_account (id, type, email, username, is_active, client_id, d_application_codes, d_permissions, d_tenants, created_at)
-         VALUES (:id, 'USER', :email, :username, true, :clientId, ARRAY[:appCode]::varchar[], '{}'::jsonb, ARRAY[]::uuid[], NOW())`,
-        {
-          replacements: {
-            id: TEST_ACCOUNT_ID,
-            email: TEST_USER_EMAIL,
-            username: TEST_USER_EMAIL,
-            clientId: BOOTSTRAP_OAUTH_CLIENT_ID,
-            appCode: BOOTSTRAP_OAUTH_APP_CODE,
-          },
-        },
-      );
+      await db.execute(sql`
+        INSERT INTO iam_account (id, type, email, username, is_active, client_id, d_application_codes, d_permissions, d_tenants, created_at)
+        VALUES (${TEST_ACCOUNT_ID}, 'USER', ${TEST_USER_EMAIL}, ${TEST_USER_EMAIL}, true, ${BOOTSTRAP_OAUTH_CLIENT_ID}, ARRAY[${BOOTSTRAP_OAUTH_APP_CODE}]::varchar[], '{}'::jsonb, ARRAY[]::uuid[], NOW())
+      `);
     } catch (err: unknown) {
-      const e = err as Error & { original?: { message?: string } };
-      console.error('[e2e-crown-jewel] iam_account INSERT error:', e.message, e.original?.message);
+      const message = err instanceof Error ? err.message : String(err);
+      console.error('[e2e-crown-jewel] iam_account INSERT error:', message);
       throw err;
     }
 
-    await seq.query(
-      `INSERT INTO iam_user (id, account_id, name, password, is_two_factor_authentication_enabled, created_at)
-       VALUES (:id, :accountId, :name, :password, false, NOW())`,
-      {
-        replacements: {
-          id: TEST_USER_ID,
-          accountId: TEST_ACCOUNT_ID,
-          name: 'Crown Jewel E2E Test User',
-          password: passwordHash,
-        },
-      },
-    );
+    await db.execute(sql`
+      INSERT INTO iam_user (id, account_id, name, password, is_two_factor_authentication_enabled, created_at)
+      VALUES (${TEST_USER_ID}, ${TEST_ACCOUNT_ID}, 'Crown Jewel E2E Test User', ${passwordHash}, false, NOW())
+    `);
 
     // Run both seeders to ensure bootstrap data is consistent.
     await iamSeeder.onApplicationBootstrap();
@@ -159,14 +143,10 @@ describe('OAuthBootstrapSeeder — idempotency + bcrypt secret hashing (e2e)', (
   }, 60_000);
 
   afterAll(async () => {
-    if (seq) {
+    if (db) {
       // Remove test-specific IAM rows (leave bootstrap seed rows intact)
-      await seq.query(`DELETE FROM iam_user WHERE id = :id`, {
-        replacements: { id: TEST_USER_ID },
-      });
-      await seq.query(`DELETE FROM iam_account WHERE id = :id`, {
-        replacements: { id: TEST_ACCOUNT_ID },
-      });
+      await db.execute(sql`DELETE FROM iam_user WHERE id = ${TEST_USER_ID}`);
+      await db.execute(sql`DELETE FROM iam_account WHERE id = ${TEST_ACCOUNT_ID}`);
     }
     delete process.env.OAUTH_STRATEGY;
     await app?.close();
@@ -175,9 +155,8 @@ describe('OAuthBootstrapSeeder — idempotency + bcrypt secret hashing (e2e)', (
   // ─── Step 1: verify the secret was stored as a bcrypt hash ────────────────
 
   it('step 1 — stored secret begins with $2b$ (bcrypt prefix)', async () => {
-    const rows = await seq.query<Row>(
-      `SELECT secret FROM o_auth_application WHERE code = :code LIMIT 1`,
-      { replacements: { code: BOOTSTRAP_OAUTH_APP_CODE }, type: QueryTypes.SELECT },
+    const { rows } = await db.execute<Row>(
+      sql`SELECT secret FROM o_auth_application WHERE code = ${BOOTSTRAP_OAUTH_APP_CODE} LIMIT 1`,
     );
 
     expect(rows).toHaveLength(1);
@@ -216,9 +195,8 @@ describe('OAuthBootstrapSeeder — idempotency + bcrypt secret hashing (e2e)', (
     // Simulate a second application boot: call OAuth seeder directly.
     await oAuthSeeder.onApplicationBootstrap();
 
-    const rows = await seq.query<Row>(
-      `SELECT secret FROM o_auth_application WHERE code = :code LIMIT 1`,
-      { replacements: { code: BOOTSTRAP_OAUTH_APP_CODE }, type: QueryTypes.SELECT },
+    const { rows } = await db.execute<Row>(
+      sql`SELECT secret FROM o_auth_application WHERE code = ${BOOTSTRAP_OAUTH_APP_CODE} LIMIT 1`,
     );
 
     expect(rows).toHaveLength(1);

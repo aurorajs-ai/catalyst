@@ -3,13 +3,13 @@
  * @source cliter/iam/permission-role.aurora.yaml
  */
 import { IamPermissionRole } from '@api/graphql';
-import { IamSequelizePermissionRoleRepository } from '@app/iam/permission-role';
+import { IamDrizzlePermissionRoleRepository } from '@app/iam/permission-role';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class IamFindPermissionRoleByIdService {
-  constructor(private readonly repository: IamSequelizePermissionRoleRepository) {}
+  constructor(private readonly repository: IamDrizzlePermissionRoleRepository) {}
 
   async main(
     permissionId: string,

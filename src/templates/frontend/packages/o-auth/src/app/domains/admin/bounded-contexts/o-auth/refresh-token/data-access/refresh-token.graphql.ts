@@ -16,7 +16,7 @@ export const fields = `
 
 // default methods
 export const paginationQuery = gql`
-  query OAuthPaginateRefreshTokens($query: QueryStatement, $constraint: QueryStatement) {
+  query OAuthPaginateRefreshTokens($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: oAuthPaginateRefreshTokens(query: $query, constraint: $constraint) {
       total
       rows
@@ -26,7 +26,7 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query OAuthGetRefreshTokens($query: QueryStatement, $constraint: QueryStatement) {
+  query OAuthGetRefreshTokens($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: oAuthGetRefreshTokens(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -35,7 +35,7 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query OAuthFindRefreshTokenById($id: ID, $constraint: QueryStatement) {
+  query OAuthFindRefreshTokenById($id: ID, $constraint: QueryStatementInput) {
     object: oAuthFindRefreshTokenById(id: $id, constraint: $constraint) {
       id
       #FIELDS
@@ -44,7 +44,7 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query OAuthFindRefreshToken($query: QueryStatement, $constraint: QueryStatement) {
+  query OAuthFindRefreshToken($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: oAuthFindRefreshToken(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -73,7 +73,7 @@ export const insertMutation = gql`
 export const updateByIdMutation = gql`
   mutation OAuthUpdateRefreshTokenById (
     $payload: OAuthUpdateRefreshTokenByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     oAuthUpdateRefreshTokenById (
       payload: $payload
@@ -87,8 +87,8 @@ export const updateByIdMutation = gql`
 export const updateMutation = gql`
   mutation OAuthUpdateRefreshTokens (
     $payload: OAuthUpdateRefreshTokensInput!
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     oAuthUpdateRefreshTokens (
       payload: $payload
@@ -103,7 +103,7 @@ export const updateMutation = gql`
 export const deleteByIdMutation = gql`
   mutation OAuthDeleteRefreshTokenById (
     $id: ID!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     oAuthDeleteRefreshTokenById (
       id: $id
@@ -116,8 +116,8 @@ export const deleteByIdMutation = gql`
 
 export const deleteMutation = gql`
   mutation OAuthDeleteRefreshTokens (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     oAuthDeleteRefreshTokens (
       query: $query

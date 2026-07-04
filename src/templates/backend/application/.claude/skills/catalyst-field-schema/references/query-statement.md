@@ -1,32 +1,31 @@
-# QueryStatement and Operator
+# QueryStatement and the Aurora Query DSL operators
 
-> **Prerequisite**: this reference covers the query side of the declarative layer — `QueryStatement`
-> shape, the `Operator` enum, `include` for relations. For validation and formatting decorators
-> (`@ApplySchema`, `@Format`, `@Sanitize`) and the `FieldSchema` type, use
-> [`field-schema-and-decorators.md`](field-schema-and-decorators.md).
+> **Prerequisite**: this reference covers the query side of the declarative layer —
+> `QueryStatement` shape, the DSL's operator constants, and `relations` for eager-loading. For
+> validation and formatting decorators (`@ApplySchema`, `@Format`, `@Sanitize`) and the `FieldSchema`
+> type, use [`field-schema-and-decorators.md`](field-schema-and-decorators.md).
 
 ## When it applies
 
-You are composing a `where`, `include`, `order`, `limit`, or `offset` clause inside a handler or
+You are composing a `where`, `relations`, `order`, `limit`, or `offset` clause inside a handler or
 service; or you are reaching for an operator (`iLike`, `in`, `between`, …) to express a filter
-predicate; or you are loading a relation via `include` and need to understand what passes through
+predicate; or you are loading a relation via `relations` and need to understand what passes through
 the field-schema pipeline and what doesn't.
 
 ## `QueryStatement` shape
 
-Exported from `@aurorajs.dev/core-back`. The main fields used in catalyst handlers:
+Exported from `@aurorajs.dev/core-back` (`domain/persistence/query-dsl`). It is the
+ORM-neutral wire contract that replaced the Sequelize-shaped `QueryStatement` (F3/F5 cutover) — it
+carries NO ORM-specific keys (no `include`, `attributes`, `literal`, `col`, `fn`, `group`, `lock`).
 
 ```typescript
-class QueryStatement {
-  where?: any; // filter predicate
-  include?: any; // eager-loaded relations
-  order?: any; // sort order
+interface QueryStatement {
+  where?: WhereClause; // filter predicate (bare-operator leaves)
+  relations?: RelationsBlock; // eager-loaded relations, SEPARATE from where
+  order?: OrderClause[]; // sort order — [{ field, dir }]
+  aggregation?: AggregationBlock; // count/sum/avg/min/max + groupBy
   limit?: number;
   offset?: number;
-  attributes?: any; // projection (columns to select)
-  group?: any; // GROUP BY
-  lock?: any; // SELECT … FOR UPDATE / SHARE
-  // … plus a few less-used fields
 }
 ```
 
@@ -57,95 +56,74 @@ async main(
 The handler treats both as read-only inputs — it forwards them to services unchanged. Merging them
 is the service layer's job.
 
-## `Operator` enum
+## Operator constants
 
-Exported from `@aurorajs.dev/core-back`. Each value is a string tag of the form `'[name]'`. **Always
-use the typed enum — never the string literal.** The string literal pattern is a typo/drift trap: a
-typo in `'[iLike]'` (e.g., `'[ilike]'` with lowercase `l`) fails silently at runtime because the
-operator is not recognized and the filter is treated as a literal value comparison.
+Exported from `@aurorajs.dev/core-back` (`domain/persistence/query-dsl/operator.ts`)
+as `as const` maps, NOT the old `Operator` enum. Values are **bare strings** — no `[name]`
+bracket-wrapping (that was the Sequelize Symbol-operator convention the DSL replaced). **Always use
+the typed constant — never a hand-typed string literal.** A typo in a literal (e.g. `'ilike'` with
+lowercase `l`) fails silently at runtime because the operator is not recognized and the whole
+statement is rejected by the default-deny whitelist validator instead of matching anything.
 
-### Catalog grouped by purpose
+### Catalog
 
-**Comparison**
+**`WHERE_OPERATOR`** — field-level (leaf) comparisons:
 
-| Operator     | SQL equivalent   |
-| ------------ | ---------------- |
-| `eq`         | `= value`        |
-| `ne`         | `!= value`       |
-| `gt` / `gte` | `> value` / `>=` |
-| `lt` / `lte` | `< value` / `<=` |
+| Constant                         | Value      | SQL equivalent                       |
+| --------------------------------- | ---------- | ------------------------------------- |
+| `WHERE_OPERATOR.EQ`         | `eq`       | `= value`                             |
+| `WHERE_OPERATOR.NE`         | `ne`       | `!= value`                            |
+| `WHERE_OPERATOR.GT`         | `gt`       | `> value`                              |
+| `WHERE_OPERATOR.GTE`        | `gte`      | `>= value`                            |
+| `WHERE_OPERATOR.LT`         | `lt`       | `< value`                              |
+| `WHERE_OPERATOR.LTE`        | `lte`      | `<= value`                            |
+| `WHERE_OPERATOR.IN`         | `in`       | `IN (…)`                              |
+| `WHERE_OPERATOR.NOT_IN`     | `notIn`    | `NOT IN (…)`                          |
+| `WHERE_OPERATOR.BETWEEN`    | `between`  | `BETWEEN min AND max` (2-tuple)       |
+| `WHERE_OPERATOR.IS_NULL`    | `isNull`   | `IS NULL` / `IS NOT NULL` (boolean)   |
+| `WHERE_OPERATOR.I_LIKE`     | `iLike`    | `ILIKE '%hat%'` (case-insensitive, PG) |
+| `WHERE_OPERATOR.CONTAINS`   | `contains` | `@>` (array/range contains)           |
+| `WHERE_OPERATOR.OVERLAP`    | `overlap`  | `&&` (arrays have points in common)   |
 
-**Inclusion**
+**`LOGICAL_OPERATOR`** — combine nested `where` nodes:
 
-| Operator | SQL equivalent |
-| -------- | -------------- |
-| `in`     | `IN (…)`       |
-| `notIn`  | `NOT IN (…)`   |
+| Constant                    | Value | Purpose                        |
+| ---------------------------- | ----- | ------------------------------- |
+| `LOGICAL_OPERATOR.AND` | `and` | All sub-clauses must match.     |
+| `LOGICAL_OPERATOR.OR`  | `or`  | Any sub-clause matches.        |
+| `LOGICAL_OPERATOR.NOT` | `not` | Negate a sub-clause.            |
 
-**Text patterns**
+**`AGGREGATE_FUNCTION`** — used inside `aggregation.fields[].fn`:
 
-| Operator     | SQL equivalent                          |
-| ------------ | --------------------------------------- |
-| `like`       | `LIKE '%hat'`                           |
-| `notLike`    | `NOT LIKE '%hat'`                       |
-| `iLike`      | `ILIKE '%hat'` (case-insensitive, PG)   |
-| `notILike`   | `NOT ILIKE '%hat'` (PG)                 |
-| `startsWith` | `LIKE 'hat%'`                           |
-| `endsWith`   | `LIKE '%hat'`                           |
-| `substring`  | `LIKE '%hat%'`                          |
-| `regexp`     | `REGEXP/~ '^[h\|a\|t]'` (MySQL/PG)      |
-| `notRegexp`  | `NOT REGEXP/!~ '^[h\|a\|t]'`            |
-| `iRegexp`    | `~* '^[h\|a\|t]'` (case-insensitive PG) |
-| `notIRegexp` | `!~* '^[h\|a\|t]'` (PG)                 |
+| Constant                       | Value   |
+| -------------------------------- | ------- |
+| `AGGREGATE_FUNCTION.COUNT` | `count` |
+| `AGGREGATE_FUNCTION.SUM`   | `sum`   |
+| `AGGREGATE_FUNCTION.AVG`   | `avg`   |
+| `AGGREGATE_FUNCTION.MIN`   | `min`   |
+| `AGGREGATE_FUNCTION.MAX`   | `max`   |
 
-**Ranges**
+**`ORDER_DIRECTION`** — used inside `order[].dir`: `ORDER_DIRECTION.ASC` (`asc`) /
+`ORDER_DIRECTION.DESC` (`desc`).
 
-| Operator     | SQL equivalent          |
-| ------------ | ----------------------- |
-| `between`    | `BETWEEN 6 AND 10`      |
-| `notBetween` | `NOT BETWEEN 11 AND 15` |
-
-**Logical / meta**
-
-| Operator     | Purpose                       |
-| ------------ | ----------------------------- |
-| `and` / `or` | Compose predicates.           |
-| `not`        | Negate (e.g., `IS NOT TRUE`). |
-| `is`         | `IS NULL` / `IS TRUE` / …     |
-| `col`        | Reference a column by name.   |
-| `join`       | Implicit join shorthand.      |
-
-**PG-specific range / array ops**
-
-| Operator        | SQL equivalent                                     |
-| --------------- | -------------------------------------------------- |
-| `overlap`       | `&&` (have points in common)                       |
-| `contains`      | `@>` (PG range contains element, or range ⊇ range) |
-| `contained`     | `<@` (contained by)                                |
-| `adjacent`      | `-\|-` (ranges touch)                              |
-| `strictLeft`    | `<<` (strictly left of)                            |
-| `strictRight`   | `>>` (strictly right of)                           |
-| `noExtendRight` | `&<` (does not extend to the right of)             |
-| `noExtendLeft`  | `&>` (does not extend to the left of)              |
-
-**Array / quantifier**
-
-| Operator      | Purpose                        |
-| ------------- | ------------------------------ |
-| `any`         | `= ANY (array)`                |
-| `all`         | `= ALL (array)`                |
-| `values`      | Value list in `VALUES` clause. |
-| `placeholder` | Parameter placeholder marker.  |
+MySQL-only fossils from the old `Operator` enum (`indexHints`, `values`, `placeholder`, `join`, the
+PG range-adjacency family) were **not** carried over — the DSL's default-deny validator rejects any
+key outside this catalog, so there is no raw-SQL or ORM-specific escape hatch.
 
 ### Synthesized usage example
 
-The catalyst backend has no real usage of `Operator` today — CRUD handlers rely on the generator's
-default filters. Expect this pattern as custom business rules land. The example below is SYNTHESIZED
-and labeled as such; update this reference when the first real usage lands.
+The catalyst backend has no real usage of these operators today — CRUD handlers rely on the
+generator's default filters. Expect this pattern as custom business rules land. The example below is
+SYNTHESIZED and labeled as such; update this reference when the first real usage lands.
 
 ```typescript
 // SYNTHESIZED — no real anchor in catalyst backend today.
-import { Operator, QueryStatement } from '@aurorajs.dev/core-back';
+import {
+  WHERE_OPERATOR,
+  LOGICAL_OPERATOR,
+  ORDER_DIRECTION,
+  QueryStatement,
+} from '@aurorajs.dev/core-back';
 
 async main(
   query: IamFindActiveTagsByPrefixInput,
@@ -153,12 +131,12 @@ async main(
 ): Promise<IamTag[]> {
   const queryStatement: QueryStatement = {
     where: {
-      [Operator.and]: [
-        { isActive: true },
-        { name: { [Operator.iLike]: `${query.prefix}%` } },
+      [LOGICAL_OPERATOR.AND]: [
+        { isActive: { [WHERE_OPERATOR.EQ]: true } },
+        { name: { [WHERE_OPERATOR.I_LIKE]: `${query.prefix}%` } },
       ],
     },
-    order: [['createdAt', 'DESC']],
+    order: [{ field: 'createdAt', dir: ORDER_DIRECTION.DESC }],
     limit: query.limit ?? 50,
   };
 
@@ -166,33 +144,35 @@ async main(
 }
 ```
 
-Notice `Operator.and` as the key (not the string `'[and]'`), `Operator.iLike` instead of
-`'[iLike]'`. TypeScript's type checker cannot catch a typo in a string literal; it will in
-`Operator.iLikE`.
+Notice the values are still bare strings (`'and'`, `'eq'`, `'iLike'`) — the constants exist purely so
+TypeScript catches a typo (`WHERE_OPERATOR.I_LIKe` is a compile error; `'ilike'` is not).
 
-## `include` — loading relations
+## `relations` — loading relations
 
 Catalyst queries support eager-loading relations declared in the YAML's `relationship` properties.
-The relation's `field` in the YAML (e.g., `field: tenant`) becomes the association key used in
-`include`:
+The relation's `field` in the YAML (e.g., `field: tenant`) becomes the key used in `relations`. This
+block is **separate from `where`** — placing a relation key in `relations` shapes/loads the children
+WITHOUT filtering the parent rows (filtering parents by a relation goes in `where`, see the DSL doc
+comment on `QueryStatementInput` in `core.graphql` for the full contract):
 
 ```typescript
 const queryStatement: QueryStatement = {
-  where: { id: accountId },
-  include: [{ association: 'user' }, { association: 'tenant' }],
+  where: { id: { eq: accountId } },
+  relations: { user: true, tenant: true },
 };
 ```
 
-You can nest includes for graph loading:
+You can nest relations for graph loading, and shape the loaded children (filter/order/paginate them)
+without touching which parent rows come back:
 
 ```typescript
 {
-  include: [
-    {
-      association: 'user',
-      include: [{ association: 'preferences' }],
+  relations: {
+    user: {
+      relations: { preferences: true },
+      order: [{ field: 'createdAt', dir: 'desc' }],
     },
-  ],
+  },
 }
 ```
 
@@ -209,8 +189,8 @@ a `target: () => <Target>FieldSchema` thunk at request-time, applying every hand
 
 ```typescript
 const queryStatement: QueryStatement = {
-  where: { id: accountId },
-  include: [{ association: 'user' }],
+  where: { id: { eq: accountId } },
+  relations: { user: true },
 };
 const account = await findByIdService.main(accountId, queryStatement, meta);
 
@@ -247,9 +227,17 @@ the closure of SPEC-07.
 
 ## Archetype-specific anti-patterns
 
-- **String-literal operators** (`'[iLike]'`, `'[eq]'`, `'[and]'`, …). → Import `Operator` from
-  `@aurorajs.dev/core-back` and use `Operator.iLike`, `Operator.eq`, `Operator.and`. The literal
-  form bypasses TypeScript's type system; a typo becomes a silent runtime bug.
+- **String-literal operators** (`'iLike'`, `'eq'`, `'and'`, …) typed by hand instead of imported. →
+  Import the constant map from `@aurorajs.dev/core-back` and use `WHERE_OPERATOR.I_LIKE`,
+  `WHERE_OPERATOR.EQ`, `LOGICAL_OPERATOR.AND`. A hand-typed literal bypasses
+  TypeScript's type system; a typo becomes a silent runtime bug (the whole statement is rejected by
+  the whitelist validator instead of matching anything).
+- **Bracket-wrapped operator keys** (`'[iLike]'`, `'[eq]'`) — this was the Sequelize Symbol-operator
+  convention the DSL replaced. The DSL's leaves are plain bare-string keys; a bracketed key is not on
+  the whitelist and the statement is rejected.
+- **Reaching for `include`, `attributes`, `group`, `lock`, or `literal`/`fn`/`col`.** None of these
+  exist in the Aurora Query DSL — use `relations` for eager-loading and `aggregation` for
+  count/sum/avg/min/max + group-by. There is no raw-SQL escape hatch.
 - **Adding a manual `formatRecord()` call on an included relation.** With `core-back@>=1.1.0`, the
   pipeline recurses automatically via the `relation` entries emitted by the CLI. A manual
   `formatRecord(account.user, IamUserFieldSchema, ...)` was the pre-fix workaround; it now
@@ -262,8 +250,6 @@ the closure of SPEC-07.
 - **Mutating `queryStatement` or `constraint` inside the handler.** Treat both as read-only inputs.
   If the handler needs to build a merged criteria object, build a NEW object; don't reassign keys on
   the incoming ones. The service layer expects unchanged inputs for its own merging logic.
-- **Using `attributes` for field masking.** `attributes` is a projection (which columns to SELECT),
-  not a sensitive-field filter. Relying on it to hide a password column is fragile because any
-  consumer who forgets to set `attributes` will leak the column. Use the field schema's `format`
-  (via `@Format` / `@ApplySchema`) instead, which is enforced on every read regardless of how the
-  query is constructed.
+- **Using a projection to mask a sensitive field.** The DSL has no `attributes` projection option at
+  all — field masking is the field schema's `format` (via `@Format` / `@ApplySchema`) job, enforced
+  on every read regardless of how the query is constructed.

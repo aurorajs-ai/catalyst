@@ -95,6 +95,39 @@ describe('HubGetAppsHandler — include-stripping security fix', () => {
     expect(receivedConstraint).not.toHaveProperty('include');
   });
 
+  // ── Security (Drizzle port): the DSL `relations` block is the new eager-load
+  //    vector — a client-supplied `relations: { application: true }` would load
+  //    OAuthApplication rows (secret column) exactly like the old `include` did.
+  //    BR-HUB-APP-016: the launchpad read must never eager-load the application. ──
+
+  it('(sec-4) strips DSL `relations` from constraint before calling the service', async () => {
+    await handler.main(undefined, { relations: { application: true } } as never, handlerMeta);
+
+    const [, receivedConstraint] = getService.main.mock.calls[0];
+    expect(receivedConstraint).not.toHaveProperty('relations');
+  });
+
+  it('(sec-5) strips DSL `relations` from queryStatement before calling the service', async () => {
+    await handler.main({ relations: { application: true } } as never, undefined, handlerMeta);
+
+    const [receivedQuery] = getService.main.mock.calls[0];
+    expect(receivedQuery).not.toHaveProperty('relations');
+  });
+
+  it('(sec-6) strips BOTH `include` (legacy) and `relations` (DSL) simultaneously', async () => {
+    await handler.main(
+      { include: [{ association: 'x' }], relations: { application: true } } as never,
+      { relations: { application: true }, where: { isActive: { eq: true } } } as never,
+      handlerMeta,
+    );
+
+    const [receivedQuery, receivedConstraint] = getService.main.mock.calls[0];
+    expect(receivedQuery).not.toHaveProperty('include');
+    expect(receivedQuery).not.toHaveProperty('relations');
+    expect(receivedConstraint).not.toHaveProperty('relations');
+    expect(receivedConstraint).toMatchObject({ where: { isActive: { eq: true } } });
+  });
+
   // ── Preservation: legitimate filters must survive sanitization ────────────
 
   it('(pres-1) preserves `where` in constraint after stripping include', async () => {

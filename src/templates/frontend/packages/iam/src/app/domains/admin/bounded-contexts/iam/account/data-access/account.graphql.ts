@@ -66,7 +66,7 @@ export const fields = `
 
 // default methods
 export const paginationQuery = gql`
-  query IamPaginateAccounts($query: QueryStatement, $constraint: QueryStatement) {
+  query IamPaginateAccounts($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: iamPaginateAccounts(query: $query, constraint: $constraint) {
       total
       rows
@@ -76,7 +76,7 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query IamGetAccounts($query: QueryStatement, $constraint: QueryStatement) {
+  query IamGetAccounts($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: iamGetAccounts(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -85,7 +85,7 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query IamFindAccountById($id: ID, $constraint: QueryStatement) {
+  query IamFindAccountById($id: ID, $constraint: QueryStatementInput) {
     object: iamFindAccountById(id: $id, constraint: $constraint) {
       id
       #FIELDS
@@ -94,7 +94,7 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query IamFindAccount($query: QueryStatement, $constraint: QueryStatement) {
+  query IamFindAccount($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: iamFindAccount(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -123,7 +123,7 @@ export const insertMutation = gql`
 export const updateByIdMutation = gql`
   mutation IamUpdateAccountById (
     $payload: IamUpdateAccountByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     iamUpdateAccountById (
       payload: $payload
@@ -137,8 +137,8 @@ export const updateByIdMutation = gql`
 export const updateMutation = gql`
   mutation IamUpdateAccounts (
     $payload: IamUpdateAccountsInput!
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     iamUpdateAccounts (
       payload: $payload
@@ -153,7 +153,7 @@ export const updateMutation = gql`
 export const deleteByIdMutation = gql`
   mutation IamDeleteAccountById (
     $id: ID!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     iamDeleteAccountById (
       id: $id
@@ -166,8 +166,8 @@ export const deleteByIdMutation = gql`
 
 export const deleteMutation = gql`
   mutation IamDeleteAccounts (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     iamDeleteAccounts (
       query: $query
@@ -195,8 +195,8 @@ export const meAccountQuery = gql`
 
 export const checkPasswordMeAccountQuery = gql`
   query IamCheckPasswordMeAccount (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     iamCheckPasswordMeAccount (
       query: $query
@@ -221,8 +221,8 @@ export const checkUniqueEmailAccountQuery = gql`
 
 export const paginateWithTenantConstraintAccountsQuery = gql`
   query IamPaginateWithTenantConstraintAccounts (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     iamPaginateWithTenantConstraintAccounts (
       query: $query
@@ -235,7 +235,7 @@ export const paginateWithTenantConstraintAccountsQuery = gql`
 
 // Mutation additionalApis
 export const updateMeAccountMutation = gql`
-  mutation IamUpdateMeAccount($payload: IamUpdateAccountByIdInput!, $constraint: QueryStatement) {
+  mutation IamUpdateMeAccount($payload: IamUpdateAccountByIdInput!, $constraint: QueryStatementInput) {
     iamUpdateMeAccount(payload: $payload, constraint: $constraint)
   }
 `;

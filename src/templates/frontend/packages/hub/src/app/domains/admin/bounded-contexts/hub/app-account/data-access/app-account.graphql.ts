@@ -38,7 +38,7 @@ export const fields = `
 
 // default methods
 export const paginationQuery = gql`
-  query HubPaginateAppsAccounts($query: QueryStatement, $constraint: QueryStatement) {
+  query HubPaginateAppsAccounts($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: hubPaginateAppsAccounts(query: $query, constraint: $constraint) {
       total
       rows
@@ -48,7 +48,7 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query HubGetAppsAccounts($query: QueryStatement, $constraint: QueryStatement) {
+  query HubGetAppsAccounts($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: hubGetAppsAccounts(query: $query, constraint: $constraint) {
       appId
       accountId
@@ -58,7 +58,7 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query HubFindAppAccountById($appId: ID, $accountId: ID, $constraint: QueryStatement) {
+  query HubFindAppAccountById($appId: ID, $accountId: ID, $constraint: QueryStatementInput) {
     object: hubFindAppAccountById(appId: $appId, accountId: $accountId, constraint: $constraint) {
       appId
       accountId
@@ -68,7 +68,7 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query HubFindAppAccount($query: QueryStatement, $constraint: QueryStatement) {
+  query HubFindAppAccount($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: hubFindAppAccount(query: $query, constraint: $constraint) {
       appId
       accountId
@@ -98,7 +98,7 @@ export const insertMutation = gql`
 export const updateByIdMutation = gql`
   mutation HubUpdateAppAccountById (
     $payload: HubUpdateAppAccountByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     hubUpdateAppAccountById (
       payload: $payload
@@ -112,8 +112,8 @@ export const updateByIdMutation = gql`
 export const updateMutation = gql`
   mutation HubUpdateAppsAccounts (
     $payload: HubUpdateAppsAccountsInput!
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     hubUpdateAppsAccounts (
       payload: $payload
@@ -129,7 +129,7 @@ export const deleteByIdMutation = gql`
   mutation HubDeleteAppAccountById (
     $appId: ID!
     $accountId: ID!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     hubDeleteAppAccountById (
       appId: $appId
@@ -143,8 +143,8 @@ export const deleteByIdMutation = gql`
 
 export const deleteMutation = gql`
   mutation HubDeleteAppsAccounts (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     hubDeleteAppsAccounts (
       query: $query

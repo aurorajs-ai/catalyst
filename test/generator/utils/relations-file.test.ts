@@ -1,21 +1,25 @@
 /**
  * Per-BC Drizzle relations assembly file — idempotent incremental update
- * (tasks.md §5.3/5.4, design.md D1).
+ * (tasks.md group 13, design.md D12).
  *
  * RQB v2 (`defineRelations`) requires every module's relations declared in a
- * SINGLE assembly per bounded context. `upsertBcRelationsFile` is the pure,
- * marker-based text transform that lets regenerating ONE module update only
- * that module's block inside the three marked regions (schema imports, schema
- * entries, relations entries) of the BC's `<bc>.relations.ts` file, leaving
- * every other module's block untouched — and produces byte-identical output
- * when run twice with the same input (idempotent).
+ * SINGLE assembly per bounded context. `upsertBcRelationsFile` is the
+ * ts-morph AST-based upsert that lets regenerating ONE module update only
+ * that module's property inside the `<bc>Schema` object literal, the
+ * `defineRelations` callback's returned object literal, and the barrel
+ * import — leaving every other module's property untouched — and produces
+ * byte-identical output when run twice with the same input (idempotent).
  *
- * Deliberately NOT ts-morph/AST-based: the AST anchor strategy (D3) is
- * reserved for the code-writer rewrite in group 8 (out of scope this
- * session). This is a self-contained, plain-text marker upsert.
+ * Amendment group 13 (user rationale): the previous `// AURORA:*` text
+ * markers were removed ("no aportan nada, el código es suficientemente
+ * semántico") — the anchors are now structural (AST nodes), not comments.
  */
 
 import { expect } from 'chai';
+import { IndentationText, Project, QuoteKind } from 'ts-morph';
+import { NewLineKind } from 'typescript';
+
+import type { BcRelationsModuleEntry } from '../../../src/generator/utils/relations-file.js';
 
 import {
   emptyBcRelationsSkeleton,
@@ -24,93 +28,144 @@ import {
 
 const SKELETON = emptyBcRelationsSkeleton('iam');
 
+// Mirrors CodeWriter's own ts-morph Project manipulationSettings
+// (code-writer.ts constructor) — single quotes, 2-space indent, no forced
+// trailing commas. The final on-disk shape is normalized by the consumer's
+// own Prettier pass (`formatSavedFiles`), so exact whitespace here is
+// representative, not load-bearing.
+function makeSourceFile(content: string) {
+  const project = new Project({
+    manipulationSettings: {
+      indentationText: IndentationText.TwoSpaces,
+      newLineKind: NewLineKind.LineFeed,
+      quoteKind: QuoteKind.Single,
+      usePrefixAndSuffixTextForRename: false,
+      useTrailingCommas: false,
+    },
+    useInMemoryFileSystem: true,
+  });
+  return project.createSourceFile('iam.relations.ts', content);
+}
+
+const ROLE_ENTRY: BcRelationsModuleEntry = {
+  importPath: '@app/iam/role',
+  key: 'iamRole',
+  relations: [],
+  tableSymbol: 'iamRoleTable',
+};
+
 describe('upsertBcRelationsFile', () => {
   it('inserts a module entry into an empty skeleton', () => {
-    const result = upsertBcRelationsFile(SKELETON, {
-      importLine: "import { iamDrizzleShowcaseTable } from './drizzle-showcase/infrastructure/drizzle/iam-drizzle-drizzle-showcase.schema';",
-      moduleKey: 'drizzleShowcase',
-      relationsEntryBlock: '  iamDrizzleShowcaseTable: {},',
-      schemaEntryLine: '  iamDrizzleShowcase: iamDrizzleShowcaseTable,',
+    const sourceFile = makeSourceFile(SKELETON);
+
+    upsertBcRelationsFile(sourceFile, 'iam', {
+      importPath: '@app/iam/drizzle-showcase',
+      key: 'iamDrizzleShowcase',
+      relations: [],
+      tableSymbol: 'iamDrizzleShowcaseTable',
     });
 
-    expect(result).to.contain("import { iamDrizzleShowcaseTable } from './drizzle-showcase/infrastructure/drizzle/iam-drizzle-drizzle-showcase.schema';");
-    expect(result).to.contain('iamDrizzleShowcase: iamDrizzleShowcaseTable,');
-    expect(result).to.contain('iamDrizzleShowcaseTable: {},');
+    const written = sourceFile.getFullText();
+    expect(written).to.match(
+      /import \{ iamDrizzleShowcaseTable \} from '@app\/iam\/drizzle-showcase';/,
+    );
+    expect(written).to.contain('iamDrizzleShowcase: iamDrizzleShowcaseTable');
+    expect(written).to.contain('iamDrizzleShowcase: {}');
   });
 
-  it('wraps each module entry in a stable per-module marker', () => {
-    const result = upsertBcRelationsFile(SKELETON, {
-      importLine: "import { iamRoleTable } from './role/infrastructure/drizzle/iam-drizzle-role.schema';",
-      moduleKey: 'role',
-      relationsEntryBlock: '  iamRoleTable: {},',
-      schemaEntryLine: '  iamRole: iamRoleTable,',
-    });
+  it('does NOT emit any AURORA marker comments', () => {
+    const sourceFile = makeSourceFile(SKELETON);
 
-    expect(result).to.contain('// AURORA:MODULE:SCHEMA-IMPORTS:role-START');
-    expect(result).to.contain('// AURORA:MODULE:SCHEMA-IMPORTS:role-END');
+    upsertBcRelationsFile(sourceFile, 'iam', ROLE_ENTRY);
+
+    expect(sourceFile.getFullText()).to.not.contain('AURORA:');
   });
 
   it('adding a second module does not remove the first module entry', () => {
-    const afterFirst = upsertBcRelationsFile(SKELETON, {
-      importLine: "import { iamRoleTable } from './role/infrastructure/drizzle/iam-drizzle-role.schema';",
-      moduleKey: 'role',
-      relationsEntryBlock: '  iamRoleTable: {},',
-      schemaEntryLine: '  iamRole: iamRoleTable,',
+    const sourceFile = makeSourceFile(SKELETON);
+
+    upsertBcRelationsFile(sourceFile, 'iam', ROLE_ENTRY);
+    upsertBcRelationsFile(sourceFile, 'iam', {
+      importPath: '@app/iam/tag',
+      key: 'iamTag',
+      relations: [],
+      tableSymbol: 'iamTagTable',
     });
 
-    const afterSecond = upsertBcRelationsFile(afterFirst, {
-      importLine: "import { iamTagTable } from './tag/infrastructure/drizzle/iam-drizzle-tag.schema';",
-      moduleKey: 'tag',
-      relationsEntryBlock: '  iamTagTable: {},',
-      schemaEntryLine: '  iamTag: iamTagTable,',
-    });
-
+    const written = sourceFile.getFullText();
     // first module's entries survive
-    expect(afterSecond).to.contain('iamRole: iamRoleTable,');
-    expect(afterSecond).to.contain('iamRoleTable: {},');
+    expect(written).to.contain('iamRole: iamRoleTable');
+    expect(written).to.match(/import \{ iamRoleTable \} from '@app\/iam\/role';/);
     // second module's entries are present too
-    expect(afterSecond).to.contain('iamTag: iamTagTable,');
-    expect(afterSecond).to.contain('iamTagTable: {},');
+    expect(written).to.contain('iamTag: iamTagTable');
+    expect(written).to.match(/import \{ iamTagTable \} from '@app\/iam\/tag';/);
   });
 
-  it('re-upserting the SAME module updates only that module block (no duplication)', () => {
-    const afterFirst = upsertBcRelationsFile(SKELETON, {
-      importLine: "import { iamRoleTable } from './role/infrastructure/drizzle/iam-drizzle-role.schema';",
-      moduleKey: 'role',
-      relationsEntryBlock: '  iamRoleTable: {},',
-      schemaEntryLine: '  iamRole: iamRoleTable,',
+  it('re-upserting the SAME module updates only that module property (no duplication)', () => {
+    const sourceFile = makeSourceFile(SKELETON);
+
+    upsertBcRelationsFile(sourceFile, 'iam', ROLE_ENTRY);
+    upsertBcRelationsFile(sourceFile, 'iam', {
+      ...ROLE_ENTRY,
+      relations: [{ expression: 'r.many.iamPermission()', label: 'permissions' }],
     });
 
-    const afterUpdate = upsertBcRelationsFile(afterFirst, {
-      importLine: "import { iamRoleTable } from './role/infrastructure/drizzle/iam-drizzle-role.schema';",
-      moduleKey: 'role',
-      relationsEntryBlock: '  iamRoleTable: { permissions: r.many.iamPermissionTable() },',
-      schemaEntryLine: '  iamRole: iamRoleTable,',
-    });
-
-    const occurrences = (afterUpdate.match(/iamRoleTable: \{/g) ?? []).length;
-    expect(occurrences).to.equal(1);
-    expect(afterUpdate).to.contain('iamRoleTable: { permissions: r.many.iamPermissionTable() },');
-    expect(afterUpdate).to.not.contain('iamRoleTable: {},');
+    const written = sourceFile.getFullText();
+    expect((written.match(/iamRole: iamRoleTable/g) ?? []).length).to.equal(1);
+    expect((written.match(/import \{ iamRoleTable \}/g) ?? []).length).to.equal(1);
+    expect(written).to.match(/iamRole:\s*\{\s*\n\s*permissions:\s*r\.many\.iamPermission\(\),/);
+    expect(written).to.not.contain('iamRole: {}');
   });
 
   it('is idempotent — running the same upsert twice yields identical output', () => {
-    const entry = {
-      importLine: "import { iamRoleTable } from './role/infrastructure/drizzle/iam-drizzle-role.schema';",
-      moduleKey: 'role',
-      relationsEntryBlock: '  iamRoleTable: {},',
-      schemaEntryLine: '  iamRole: iamRoleTable,',
-    };
+    const sourceFile = makeSourceFile(SKELETON);
 
-    const once = upsertBcRelationsFile(SKELETON, entry);
-    const twice = upsertBcRelationsFile(once, entry);
+    upsertBcRelationsFile(sourceFile, 'iam', ROLE_ENTRY);
+    const once = sourceFile.getFullText();
+
+    upsertBcRelationsFile(sourceFile, 'iam', ROLE_ENTRY);
+    const twice = sourceFile.getFullText();
 
     expect(twice).to.equal(once);
   });
 
-  it('emptyBcRelationsSkeleton names the schema/relations exports after the BC (camelCase)', () => {
+  it('preserves a relation-less module as an empty object property (never removes the property)', () => {
+    const sourceFile = makeSourceFile(SKELETON);
+
+    upsertBcRelationsFile(sourceFile, 'iam', {
+      importPath: '@app/iam/tag',
+      key: 'iamTag',
+      relations: [{ expression: 'r.one.iamAccount()', label: 'account' }],
+      tableSymbol: 'iamTagTable',
+    });
+    upsertBcRelationsFile(sourceFile, 'iam', {
+      importPath: '@app/iam/tag',
+      key: 'iamTag',
+      relations: [],
+      tableSymbol: 'iamTagTable',
+    });
+
+    const written = sourceFile.getFullText();
+    expect(written).to.match(/iamTag:\s*\{\}/);
+    expect(written).to.not.contain('account: r.one.iamAccount()');
+  });
+
+  it('emptyBcRelationsSkeleton names the schema/relations exports after the BC (camelCase), marker-free', () => {
     expect(SKELETON).to.contain('export const iamSchema');
     expect(SKELETON).to.contain('export const iamRelations');
     expect(SKELETON).to.contain("import { defineRelations } from 'drizzle-orm';");
+    expect(SKELETON).to.not.contain('AURORA:');
+  });
+
+  it('throws a descriptive error when the `<bc>Schema` object literal cannot be located', () => {
+    const sourceFile = makeSourceFile('// not a relations file\n');
+
+    expect(() => upsertBcRelationsFile(sourceFile, 'iam', ROLE_ENTRY)).to.throw(/iamSchema/);
+  });
+
+  it('throws a descriptive error when the `defineRelations` call cannot be located', () => {
+    const sourceFile = makeSourceFile('export const iamSchema = {};\n');
+
+    expect(() => upsertBcRelationsFile(sourceFile, 'iam', ROLE_ENTRY)).to.throw(/defineRelations/);
   });
 });

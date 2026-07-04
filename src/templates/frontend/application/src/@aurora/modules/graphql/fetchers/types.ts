@@ -1,10 +1,12 @@
+import type { QueryStatement } from '../../../query-dsl';
+
 export interface FetchVariables {
-  readonly query?: Record<string, unknown>;
-  readonly constraint?: Record<string, unknown>;
+  readonly query?: QueryStatement;
+  readonly constraint?: QueryStatement;
   readonly headers?: Record<string, string>;
 }
 
 export interface FindByIdVariables {
-  readonly constraint?: Record<string, unknown>;
+  readonly constraint?: QueryStatement;
   readonly headers?: Record<string, string>;
 }

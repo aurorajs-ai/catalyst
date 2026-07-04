@@ -1,5 +1,4 @@
 import { signal } from '@angular/core';
-import { Operator } from '@aurorajs.dev/core-front';
 import type { DocumentNode } from 'graphql';
 import { firstValueFrom } from 'rxjs';
 import { useGraphqlDelete } from '../atoms/graphql/use-graphql-delete';
@@ -34,8 +33,8 @@ export interface PivotMembershipConfig {
 /**
  * Preset: parent-scoped pivot membership. Composes `useGraphqlGet` (read all
  * pivot rows for the parent) + `useGraphqlInsert` (bulk link) +
- * `useGraphqlDelete` (where-based bulk unlink for composite keys via
- * `[Operator.or]`). Manages a `linkedIds: Set<string>` derived from the read,
+ * `useGraphqlDelete` (where-based bulk unlink for composite keys via the
+ * DSL's bare `or`). Manages a `linkedIds: Set<string>` derived from the read,
  * and exposes `link`, `unlink`, `refresh`.
  *
  * Duplicates are silently filtered on `link`: child ids already in
@@ -60,7 +59,7 @@ export function usePivotMembership<TPivot extends Record<string, unknown>>(
     loadingSignal.set(true);
     try {
       const items = await firstValueFrom(
-        getter.get({ query: { where: { [config.parentField]: id } } }),
+        getter.get({ query: { where: { [config.parentField]: { eq: id } } } }),
       );
       linkedIdsSignal.set(new Set((items ?? []).map((item) => String(item[config.childField]))));
     } finally {
@@ -97,11 +96,11 @@ export function usePivotMembership<TPivot extends Record<string, unknown>>(
     try {
       const where =
         childIds.length === 1
-          ? { [config.parentField]: id, [config.childField]: childIds[0] }
+          ? { [config.parentField]: { eq: id }, [config.childField]: { eq: childIds[0] } }
           : {
-              [Operator.or]: childIds.map((cid) => ({
-                [config.parentField]: id,
-                [config.childField]: cid,
+              or: childIds.map((cid) => ({
+                [config.parentField]: { eq: id },
+                [config.childField]: { eq: cid },
               })),
             };
       await firstValueFrom(deleter.delete({ where }));

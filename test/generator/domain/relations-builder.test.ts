@@ -1,6 +1,7 @@
 /**
- * Builds the per-module entry (import line, schema map entry, relations
- * callback block) fed into `upsertBcRelationsFile` (tasks.md §5.3/5.4).
+ * Builds the per-module entry (barrel import path/symbol, schema-map key,
+ * per-relation `{ label, expression }` pairs) fed into
+ * `upsertBcRelationsFile` (tasks.md §5.3/5.4, group 13, design.md D12).
  *
  * Scope decision (documented, not escalated): RQB v2's `defineRelations`
  * resolves `r.<key>` against the SAME schema map passed to it. A relation
@@ -83,23 +84,35 @@ const SHOWCASE_SCHEMA: ModuleDefinitionSchema = {
   moduleNames: 'drizzle-showcases',
 };
 
+const TAG_SCHEMA: ModuleDefinitionSchema = {
+  aggregateName: 'IamTag',
+  aggregateProperties: [
+    { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+    { maxLength: 255, name: 'name', nullable: false, type: 'varchar' },
+  ],
+  boundedContextName: 'iam',
+  hasAuditing: false,
+  hasOAuth: false,
+  hasTenant: false,
+  moduleName: 'tag',
+  moduleNames: 'tags',
+};
+
 describe('buildBcRelationsModuleEntry', () => {
   const entry = buildBcRelationsModuleEntry(SHOWCASE_SCHEMA);
 
-  it('uses the camelCase module name as the stable marker key', () => {
-    expect(entry.moduleKey).to.equal('drizzleShowcase');
+  it('uses the BC-prefixed schema-map key (also the defineRelations property key)', () => {
+    expect(entry.key).to.equal('iamDrizzleShowcase');
   });
 
-  it('imports the pgTable symbol from the @app module barrel (the relations file lives under @api/<bc>/)', () => {
-    expect(entry.importLine).to.contain('iamDrizzleShowcaseTable');
-    // Barrel import, NOT a relative deep path: the relations file is emitted
-    // to @api/<bc>/ while the schema lives in @app/<bc>/<mod>/infrastructure/
-    // — a './<mod>/…' relative import would not resolve (HR-BARRELS-002).
-    expect(entry.importLine).to.match(/from\s+'@app\/iam\/drizzle-showcase'/);
-  });
-
-  it('adds a schema-map entry pointing the module key at its table symbol', () => {
-    expect(entry.schemaEntryLine).to.contain('iamDrizzleShowcase: iamDrizzleShowcaseTable,');
+  it('imports the pgTable symbol from the @app module barrel (F5 group 12.1: the relations file itself now lives under @app/<bc>/)', () => {
+    expect(entry.tableSymbol).to.equal('iamDrizzleShowcaseTable');
+    // Barrel import, NOT a relative deep path: even though the relations file
+    // and the module's schema now share the SAME @app/<bc>/ tree, the module
+    // barrel is still the public surface to import from — not a reach-in
+    // relative path to the module's internal infrastructure/ subdir
+    // (HR-BARRELS-002).
+    expect(entry.importPath).to.equal('@app/iam/drizzle-showcase');
   });
 
   it('emits a same-BC one-to-many relation as r.many.<target>({ from, to }) — explicit, self-contained', () => {
@@ -109,23 +122,32 @@ describe('buildBcRelationsModuleEntry', () => {
     // coupling this module's correctness to a sibling's regen state. The
     // schema already carries the FK field (`relationship.key`), so the
     // builder emits `from`/`to` explicitly and stays self-contained.
-    // Anchored to the applications block specifically — a loose substring
-    // would false-positive against the m2m entry's own from/to lines.
-    expect(entry.relationsEntryBlock).to.match(
-      /applications:\s*r\.many\.iamApplication\(\{\s*\n\s*from:\s*r\.iamDrizzleShowcase\.id,\s*\n\s*to:\s*r\.iamApplication\.drizzleShowcaseId,/,
+    const applications = entry.relations.find((r) => r.label === 'applications');
+    expect(applications).to.exist;
+    expect(applications!.expression).to.match(
+      /^r\.many\.iamApplication\(\{\s*\n\s*from:\s*r\.iamDrizzleShowcase\.id,\s*\n\s*to:\s*r\.iamApplication\.drizzleShowcaseId,/,
     );
   });
 
   it('emits a same-BC many-to-many relation as r.many.<target>(...) with .through(...)', () => {
-    expect(entry.relationsEntryBlock).to.match(/roles:\s*r\.many\.iamRole\(/);
-    expect(entry.relationsEntryBlock).to.contain('.through(');
+    const roles = entry.relations.find((r) => r.label === 'roles');
+    expect(roles).to.exist;
+    expect(roles!.expression).to.match(/^r\.many\.iamRole\(/);
+    expect(roles!.expression).to.contain('.through(');
   });
 
   it('does NOT emit a relation entry for a cross-BC target (client -> o-auth/client)', () => {
-    expect(entry.relationsEntryBlock).to.not.match(/client:\s*r\.one/);
+    expect(entry.relations.find((r) => r.label === 'client')).to.be.undefined;
   });
 
-  it('wraps the module entry under its own schema-map key', () => {
-    expect(entry.relationsEntryBlock).to.match(/^\s*iamDrizzleShowcase:\s*\{/);
+  it('emits exactly the two same-BC relations (applications, roles) — no more, no less', () => {
+    expect(entry.relations.map((r) => r.label).sort()).to.deep.equal(['applications', 'roles']);
+  });
+
+  it('returns an empty relations array for a module with no relationship properties', () => {
+    const tagEntry = buildBcRelationsModuleEntry(TAG_SCHEMA);
+    expect(tagEntry.relations).to.deep.equal([]);
+    expect(tagEntry.key).to.equal('iamTag');
+    expect(tagEntry.tableSymbol).to.equal('iamTagTable');
   });
 });

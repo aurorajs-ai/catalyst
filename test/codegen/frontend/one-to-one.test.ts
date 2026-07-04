@@ -116,7 +116,7 @@ describe('frontend codegen — one-to-one relationships', () => {
           /accessorFn:\s*\(row\)\s*=>\s*row\.refreshToken\?\.token\s*\?\?\s*''/,
         );
 
-        // Stable column id and association hint for `getRelationIncludes`.
+        // Stable column id and association hint for `getRelationsNode`.
         expect(out).to.include("id: 'refreshToken.token'");
         expect(out).to.include("relation: { association: 'refreshToken' }");
 
@@ -202,8 +202,9 @@ describe('frontend codegen — one-to-one relationships', () => {
           /accessorFn:\s*\(row\)\s*=>\s*row\.accessToken\?\.token\s*\?\?\s*''/,
         );
 
-        // The dot-path `id` is kept unchanged so the backend sort/filter/search
-        // mapping via `toSequelizeWhereKey` (`$a.b$`) still works.
+        // The dot-path `id` is kept unchanged so the Aurora Query DSL
+        // sort/filter/search builders (`buildSortOrder`/`buildSearchWhere`/
+        // `buildFilterWhere`) still resolve it as a relation column.
         expect(out).to.include("id: 'accessToken.token'");
         expect(out).to.include("relation: { association: 'accessToken' }");
 

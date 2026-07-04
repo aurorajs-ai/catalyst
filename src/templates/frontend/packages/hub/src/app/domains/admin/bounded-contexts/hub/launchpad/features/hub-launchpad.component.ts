@@ -9,7 +9,6 @@ import {
   signal,
 } from '@angular/core';
 import { listContainerClass, queryGet, useBreadcrumbs } from '@aurora';
-import { Operator } from '@aurorajs.dev/core-front';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideGamepadDirectional } from '@ng-icons/lucide';
@@ -194,7 +193,7 @@ export default class HubLaunchpadComponent implements OnInit {
 
     runInInjectionContext(this.injector, () => {
       const apps$ = queryGet<HubApp>(gqlStatement, getKey, fields, {
-        query: { where: { isActive: { [Operator.eq]: true } } },
+        query: { where: { isActive: { eq: true } } },
       });
 
       const prefs$ = this.apollo

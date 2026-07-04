@@ -169,6 +169,21 @@ describe('HubLaunchpadComponent — fetchActiveApps orchestration', () => {
     expect(component.loading()).toBe(false);
     expect(component.sortedApps()).toEqual([]);
   });
+
+  it('(c) fetches only active apps with the bare-eq DSL where (BR-HUB-APP-016 preserved)', () => {
+    const apolloQuerySpy = vi.fn().mockReturnValue(of({ data: { objects: [] } }));
+    const { component } = setupWithApollo(apolloQuerySpy);
+
+    TestBed.runInInjectionContext(() => component.ngOnInit());
+
+    // The apps fetch is the only apollo.query carrying variables.query.
+    const appsCall = apolloQuerySpy.mock.calls.find((call) => call[0]?.variables?.query);
+    // Exact canonical Aurora Query DSL where — a regression to the Sequelize
+    // `[Operator.eq]` bracketed key FAILS this deep-equal.
+    expect(appsCall?.[0].variables).toEqual({
+      query: { where: { isActive: { eq: true } } },
+    });
+  });
 });
 
 // ── HubLaunchpadComponent — preferences + optimistic behavior ────────────────

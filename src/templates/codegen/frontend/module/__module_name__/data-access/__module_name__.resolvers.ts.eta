@@ -63,27 +63,28 @@
       listConfigPath,
       isAsync: ASYNC_RELATIONAL_TYPES.has(p.widget?.type),
       isM2m: p.relationship?.type === 'many-to-many',
-      // Property name on the owning aggregate (plural — used as the Sequelize
-      // `association` key when emitting `include` entries).
+      // Property name on the owning aggregate (plural — used as the relation
+      // key when emitting the Aurora Query DSL `relations` node).
       propPlural: it.fmt.toCamelCase(p.name),
     };
   });
 
   const hasRelational = relMeta.length > 0;
 
-  // SPEC-19: m2m relations need an explicit Sequelize.include on the read
-  // query so the JOIN happens. Without it the GraphQL subselect for the
+  // SPEC-19: m2m relations need an explicit `relations` node on the read
+  // query so the children get loaded. Without it the GraphQL subselect for the
   // relation returns null and the form edit-mode projection sees an empty
-  // array. List resolver merges m2m associations into query.include alongside
-  // m2o-derived includes; detail resolver passes them via constraint.include
-  // to queryFindById.
-  const m2mIncludes = relMeta
+  // array. Both resolvers pass the m2m entries via constraint.relations
+  // (list paginate AND detail findById); m2o-derived relations travel in
+  // query.relations via getRelationsNode.
+  const m2mRelationEntries = relMeta
     .filter(m => m.isM2m)
-    .map(m => `{ association: '${m.propPlural}' }`);
-  const hasM2mInclude = m2mIncludes.length > 0;
+    .map(m => `${m.propPlural}: true`);
+  const hasM2mInclude = m2mRelationEntries.length > 0;
 
-  // SPEC-17: at least one many-to-one FK → resolver pre-loads with `include` so
-  // the first page already carries the related entity's name (no flicker).
+  // SPEC-17: at least one many-to-one FK → resolver pre-loads the relation via
+  // the DSL `relations` node so the first page already carries the related
+  // entity's name (no flicker).
   const hasManyToOneFk = (it.schema.aggregateProperties || []).some(p => p.relationship?.type === 'many-to-one');
   const ownModPascal = it.fmt.toPascalCase(it.schema.moduleName);
 
@@ -99,7 +100,7 @@
   // exists (sync queryGet returns T[] directly, no pipe needed).
   const auroraItems = ['buildSortOrder', 'DEFAULT_PAGE_SIZE', 'queryFindById', 'queryPaginate', 'type DataTableData'];
   if (hasSyncOptionRel) auroraItems.push('queryGet');
-  if (hasManyToOneFk) auroraItems.push('getRelationIncludes');
+  if (hasManyToOneFk) auroraItems.push('getRelationsNode');
 
   const aggregateTypeItems = ['type ' + aggregate];
   for (const meta of relMeta) {
@@ -179,10 +180,10 @@ _%>
   }
 _%>
 <%_
-  // The m2m include literal — passed via constraint.include on every read
-  // (list paginate AND detail findById) when at least one m2m relation has
-  // a declared widget. Empty when no m2m widgets exist.
-  const m2mIncludesLiteral = '[' + m2mIncludes.join(', ') + ']';
+  // The m2m relations-node literal — passed via constraint.relations on every
+  // read (list paginate AND detail findById) when at least one m2m relation
+  // has a declared widget. Empty when no m2m widgets exist.
+  const m2mRelationsLiteral = '{ ' + m2mRelationEntries.join(', ') + ' }';
 _%>
 <% if (hasRelational) { -%>
 export const <%= modCamel %>ListResolver: ResolveFn<{
@@ -191,7 +192,7 @@ export const <%= modCamel %>ListResolver: ResolveFn<{
 }> = () => {
   const { queryPagination, paginationKey, fields } = <%= modUpperSnake %>_LIST_CONFIG;
 <% if (hasManyToOneFk) { -%>
-  const include = getRelationIncludes(get<%= ownModPascal %>StandaloneColumns());
+  const relations = getRelationsNode(get<%= ownModPascal %>StandaloneColumns());
 <% } -%>
   const pagination$ = queryPaginate<<%= aggregate %>>(queryPagination, paginationKey, fields, {
     query: {
@@ -199,11 +200,11 @@ export const <%= modCamel %>ListResolver: ResolveFn<{
       limit: DEFAULT_PAGE_SIZE,
       order: buildSortOrder([]),
 <% if (hasManyToOneFk) { -%>
-      include: include.length > 0 ? include : undefined,
+      relations,
 <% } -%>
     },
 <% if (hasM2mInclude) { -%>
-    constraint: { include: <%= m2mIncludesLiteral %> },
+    constraint: { relations: <%= m2mRelationsLiteral %> },
 <% } -%>
   });
 <%~ emitOptionLoaders('  ') -%>
@@ -226,7 +227,7 @@ export const <%= modCamel %>DetailResolver: ResolveFn<{
   const { queryObject, objectKey, fields } = <%= modUpperSnake %>_DETAIL_CONFIG;
 <% if (hasM2mInclude) { -%>
   const item$ = queryFindById<<%= aggregate %>>(queryObject, objectKey, id, fields, {
-    constraint: { include: <%= m2mIncludesLiteral %> },
+    constraint: { relations: <%= m2mRelationsLiteral %> },
   });
 <% } else { -%>
   const item$ = queryFindById<<%= aggregate %>>(queryObject, objectKey, id, fields);
@@ -238,7 +239,7 @@ export const <%= modCamel %>DetailResolver: ResolveFn<{
 export const <%= modCamel %>ListResolver: ResolveFn<DataTableData<<%= aggregate %>>> = () => {
   const { queryPagination, paginationKey, fields } = <%= modUpperSnake %>_LIST_CONFIG;
 <% if (hasManyToOneFk) { -%>
-  const include = getRelationIncludes(get<%= ownModPascal %>StandaloneColumns());
+  const relations = getRelationsNode(get<%= ownModPascal %>StandaloneColumns());
 <% } -%>
   return queryPaginate<<%= aggregate %>>(queryPagination, paginationKey, fields, {
     query: {
@@ -246,7 +247,7 @@ export const <%= modCamel %>ListResolver: ResolveFn<DataTableData<<%= aggregate 
       limit: DEFAULT_PAGE_SIZE,
       order: buildSortOrder([]),
 <% if (hasManyToOneFk) { -%>
-      include: include.length > 0 ? include : undefined,
+      relations,
 <% } -%>
     },
   });

@@ -1,4 +1,4 @@
-import { Operator } from '@aurorajs.dev/core-front';
+import type { QueryStatement } from '../../../query-dsl';
 import { buildSearchWhere } from './build-search-where';
 
 describe('buildSearchWhere', () => {
@@ -14,39 +14,42 @@ describe('buildSearchWhere', () => {
     expect(buildSearchWhere('foo', [])).toBeUndefined();
   });
 
-  it('builds an [or] iLike clause for a flat column', () => {
+  it('builds a bare-or iLike clause for a flat column', () => {
     expect(buildSearchWhere('tag', ['name'])).toEqual({
-      [Operator.or]: [{ name: { [Operator.iLike]: '%tag%' } }],
+      or: [{ name: { iLike: '%tag%' } }],
     });
   });
 
-  it('combines multiple flat columns under [or]', () => {
+  it('combines multiple flat columns under bare or', () => {
     expect(buildSearchWhere('iam', ['name', 'code'])).toEqual({
-      [Operator.or]: [
-        { name: { [Operator.iLike]: '%iam%' } },
-        { code: { [Operator.iLike]: '%iam%' } },
-      ],
+      or: [{ name: { iLike: '%iam%' } }, { code: { iLike: '%iam%' } }],
     });
   });
 
-  it('wraps dotted column ids in $...$ for relation columns', () => {
+  it('nests dotted column ids as relation objects (EXISTS filter), not $...$ keys', () => {
     expect(buildSearchWhere('iam', ['name', 'boundedContext.name'])).toEqual({
-      [Operator.or]: [
-        { name: { [Operator.iLike]: '%iam%' } },
-        { '$boundedContext.name$': { [Operator.iLike]: '%iam%' } },
-      ],
+      or: [{ name: { iLike: '%iam%' } }, { boundedContext: { name: { iLike: '%iam%' } } }],
     });
   });
 
-  it('does not double-wrap a column id already in $...$ form', () => {
-    expect(buildSearchWhere('iam', ['$boundedContext.name$'])).toEqual({
-      [Operator.or]: [{ '$boundedContext.name$': { [Operator.iLike]: '%iam%' } }],
+  it('nests deep dotted chains recursively', () => {
+    expect(buildSearchWhere('ana', ['account.user.name'])).toEqual({
+      or: [{ account: { user: { name: { iLike: '%ana%' } } } }],
     });
   });
 
   it('trims the search value before wrapping in %...%', () => {
     expect(buildSearchWhere('  tag  ', ['name'])).toEqual({
-      [Operator.or]: [{ name: { [Operator.iLike]: '%tag%' } }],
+      or: [{ name: { iLike: '%tag%' } }],
     });
+  });
+
+  it('emits a where assignable to the DSL statement contract (compile-time anchor)', () => {
+    // Fails the type-checked test build if the builder regresses to the
+    // Sequelize shape (`[Operator.or]` / `$assoc.col$` keyed records).
+    const statement = {
+      where: buildSearchWhere('tag', ['name', 'boundedContext.name']),
+    } satisfies QueryStatement;
+    expect(statement.where).toBeDefined();
   });
 });

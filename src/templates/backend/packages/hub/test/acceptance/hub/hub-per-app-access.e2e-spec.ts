@@ -1,7 +1,7 @@
 /**
  * E2E suite — HUB per-app IAM access permission (Task Group 7, add-hub-per-app-access-permission).
  *
- * Strategy: bootstrap the full AppModule (real DB, real Sequelize), pull handlers and seeders
+ * Strategy: bootstrap the full AppModule (real DB, real Drizzle), pull handlers and seeders
  * directly from the NestJS DI container, and call them without HTTP transport.
  * This avoids the Jest+@Auth ESM limitation while exercising real transactions, real
  * repositories, and the real PostgreSQL DB.
@@ -9,7 +9,8 @@
  * Auth approach: handlers invoked directly — no JWT, no HTTP.
  * @see project memory "Jest + @Auth ESM limitation"
  *
- * DB assertions: raw SQL via `sequelize.query(sql, { type: QueryTypes.SELECT })`.
+ * DB assertions: raw SQL via `db.execute(sql\`...\`)` (drizzle-orm tagged-template helper —
+ * `${value}` interpolates as a safe parameterized value, no manual escaping needed).
  *
  * What this suite asserts:
  *   7.1 Registration creates the per-app `iam_bounded_context` row (name = code),
@@ -53,24 +54,22 @@ import { BOOTSTRAP_ADMIN_ROLE_ID } from '@api/iam/iam-bootstrap.seeder';
 import { HubCreateAppHandler } from '@app/hub/app/application/create/hub-create-app.handler';
 import { HubDeleteAppByIdHandler } from '@app/hub/app/application/delete/hub-delete-app-by-id.handler';
 import { HubGetAppsHandler } from '@app/hub/app/application/get/hub-get-apps.handler';
+import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { IamPermissionWriterAdapter } from '@bridges/iam/permission/adapters';
 import { ConflictException, INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { sql } from 'drizzle-orm';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
-import { QueryTypes } from 'sequelize';
-import { Sequelize } from 'sequelize-typescript';
 import { AppModule } from '../../../src/app.module';
 
 // ─── Typed DB query helper ───────────────────────────────────────────────────
 
 type Row = Record<string, unknown>;
 
-async function selectRows(
-  sequelize: Sequelize,
-  sql: string,
-  replacements: Record<string, unknown>,
-): Promise<Row[]> {
-  return sequelize.query<Row>(sql, { replacements, type: QueryTypes.SELECT });
+async function selectRows(db: NodePgDatabase, query: ReturnType<typeof sql>): Promise<Row[]> {
+  const { rows } = await db.execute(query);
+  return rows as Row[];
 }
 
 /** Convenience: provision a HubApp with randomised IDs given only the code prefix. */
@@ -100,41 +99,33 @@ async function provisionApp(
 }
 
 /** Delete all IAM + OAuth + HubApp rows for a given app code. */
-async function cleanupApp(seq: Sequelize, code: string, appId: string, applicationId: string) {
+async function cleanupApp(db: NodePgDatabase, code: string, appId: string, applicationId: string) {
   const permName = `hub.app.${code}.access`;
 
   // permission_role rows for the per-app permission
-  await seq.query(
-    `DELETE FROM iam_permission_role
-     WHERE permission_id IN (
-       SELECT id FROM iam_permission WHERE name = :permName
-     )`,
-    { replacements: { permName } },
-  );
+  await db.execute(sql`
+    DELETE FROM iam_permission_role
+    WHERE permission_id IN (
+      SELECT id FROM iam_permission WHERE name = ${permName}
+    )
+  `);
   // iam_permission (canonical name only)
-  await seq.query(`DELETE FROM iam_permission WHERE name = :permName`, {
-    replacements: { permName },
-  });
+  await db.execute(sql`DELETE FROM iam_permission WHERE name = ${permName}`);
   // iam_bounded_context (name = code)
-  await seq.query(`DELETE FROM iam_bounded_context WHERE name = :name`, {
-    replacements: { name: code },
-  });
+  await db.execute(sql`DELETE FROM iam_bounded_context WHERE name = ${code}`);
 
   // OAuth pivot, client(s), application, hub_app
-  await seq.query(`DELETE FROM o_auth_application_client WHERE application_id = :applicationId`, {
-    replacements: { applicationId },
-  });
-  await seq.query(
-    `DELETE FROM o_auth_client
-     WHERE id IN (
-       SELECT client_id FROM o_auth_application_client WHERE application_id = :applicationId
-     )`,
-    { replacements: { applicationId } },
+  await db.execute(
+    sql`DELETE FROM o_auth_application_client WHERE application_id = ${applicationId}`,
   );
-  await seq.query(`DELETE FROM o_auth_application WHERE id = :id`, {
-    replacements: { id: applicationId },
-  });
-  await seq.query(`DELETE FROM hub_app WHERE id = :id`, { replacements: { id: appId } });
+  await db.execute(sql`
+    DELETE FROM o_auth_client
+    WHERE id IN (
+      SELECT client_id FROM o_auth_application_client WHERE application_id = ${applicationId}
+    )
+  `);
+  await db.execute(sql`DELETE FROM o_auth_application WHERE id = ${applicationId}`);
+  await db.execute(sql`DELETE FROM hub_app WHERE id = ${appId}`);
 }
 
 // ─── Suite ───────────────────────────────────────────────────────────────────
@@ -146,7 +137,7 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
   let getAppsHandler: HubGetAppsHandler;
   let perAppSeeder: HubPerAppPermissionSeeder;
   let permissionWriterAdapter: IamPermissionWriterAdapter;
-  let seq: Sequelize;
+  let db: NodePgDatabase;
 
   // ── Suite-level unique prefixes ───────────────────────────────────────────
   const RUN_ID = randomUUID().slice(0, 6);
@@ -205,7 +196,7 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
     getAppsHandler = moduleRef.get(HubGetAppsHandler, { strict: false });
     perAppSeeder = moduleRef.get(HubPerAppPermissionSeeder, { strict: false });
     permissionWriterAdapter = moduleRef.get(IamPermissionWriterAdapter, { strict: false });
-    seq = moduleRef.get(Sequelize, { strict: false });
+    db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
 
     // Ensure the canonical bootstrap admin role exists.
     //
@@ -218,56 +209,51 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
     //
     // This INSERT is idempotent: ON CONFLICT (id) DO NOTHING means a second run of
     // this suite (or a DB that already has the canonical role) leaves the row intact.
-    const [, roleInsertMeta] = await seq.query(
-      `INSERT INTO iam_role (id, name, is_master, default_redirection, has_hidden_vertical_navigation, created_at, updated_at)
-       VALUES (:id, 'Administrator (bootstrap)', true, '/dashboard', false, NOW(), NOW())
-       ON CONFLICT (id) DO NOTHING`,
-      { replacements: { id: BOOTSTRAP_ADMIN_ROLE_ID } },
-    );
+    const insertResult = await db.execute(sql`
+      INSERT INTO iam_role (id, name, is_master, default_redirection, has_hidden_vertical_navigation, created_at, updated_at)
+      VALUES (${BOOTSTRAP_ADMIN_ROLE_ID}, 'Administrator (bootstrap)', true, '/dashboard', false, NOW(), NOW())
+      ON CONFLICT (id) DO NOTHING
+    `);
     // rowCount > 0 means the row was newly inserted by this run (not already present)
-    bootstrapRoleWasInserted = (roleInsertMeta as { rowCount?: number })?.rowCount === 1;
+    bootstrapRoleWasInserted = insertResult.rowCount === 1;
   }, 90_000);
 
   // ─── afterAll ──────────────────────────────────────────────────────────────
 
   afterAll(async () => {
-    if (!seq) {
+    if (!db) {
       await app?.close();
       return;
     }
 
     // 7.1 happy-path cleanup
-    await cleanupApp(seq, CODE_71, APP_ID_71, APP_OID_71);
+    await cleanupApp(db, CODE_71, APP_ID_71, APP_OID_71);
 
     // 7.1 rollback — rows should not exist but clean defensively
-    await cleanupApp(seq, CODE_71_RB, APP_ID_71_RB, APP_OID_71_RB);
+    await cleanupApp(db, CODE_71_RB, APP_ID_71_RB, APP_OID_71_RB);
 
     // 7.2 — collision pre-seeded BC (app rows should not exist)
-    await seq.query(`DELETE FROM iam_bounded_context WHERE id = :id`, {
-      replacements: { id: COLLIDER_BC_ID },
-    });
-    await cleanupApp(seq, CODE_72, APP_ID_72, APP_OID_72);
+    await db.execute(sql`DELETE FROM iam_bounded_context WHERE id = ${COLLIDER_BC_ID}`);
+    await cleanupApp(db, CODE_72, APP_ID_72, APP_OID_72);
 
     // 7.3 — deprovisioned rows should already be gone but clean defensively
-    await cleanupApp(seq, CODE_73, APP_ID_73, APP_OID_73);
+    await cleanupApp(db, CODE_73, APP_ID_73, APP_OID_73);
 
     // 7.4 — filter test apps
-    await cleanupApp(seq, CODE_74A, APP_ID_74A, APP_OID_74A);
-    await cleanupApp(seq, CODE_74B, APP_ID_74B, APP_OID_74B);
+    await cleanupApp(db, CODE_74A, APP_ID_74A, APP_OID_74A);
+    await cleanupApp(db, CODE_74B, APP_ID_74B, APP_OID_74B);
 
     // Remove the bootstrap admin role if this suite inserted it (keeps the DB clean
     // for environments that didn't have it before). Must delete permission_role pivot
     // rows referencing it first (FK constraint leaf-first).
     if (bootstrapRoleWasInserted) {
-      await seq.query(`DELETE FROM iam_permission_role WHERE role_id = :id`, {
-        replacements: { id: BOOTSTRAP_ADMIN_ROLE_ID },
-      });
-      await seq.query(`DELETE FROM iam_role_account WHERE role_id = :id`, {
-        replacements: { id: BOOTSTRAP_ADMIN_ROLE_ID },
-      });
-      await seq.query(`DELETE FROM iam_role WHERE id = :id`, {
-        replacements: { id: BOOTSTRAP_ADMIN_ROLE_ID },
-      });
+      await db.execute(
+        sql`DELETE FROM iam_permission_role WHERE role_id = ${BOOTSTRAP_ADMIN_ROLE_ID}`,
+      );
+      await db.execute(
+        sql`DELETE FROM iam_role_account WHERE role_id = ${BOOTSTRAP_ADMIN_ROLE_ID}`,
+      );
+      await db.execute(sql`DELETE FROM iam_role WHERE id = ${BOOTSTRAP_ADMIN_ROLE_ID}`);
     }
 
     delete process.env.OAUTH_STRATEGY;
@@ -291,7 +277,7 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
         await expect(provisionApp(createHandler, invalidCode, badId, badOauthId)).rejects.toThrow();
 
         // Cheap raw assertion: no hub_app row committed
-        const rows = await selectRows(seq, `SELECT id FROM hub_app WHERE id = :id`, { id: badId });
+        const rows = await selectRows(db, sql`SELECT id FROM hub_app WHERE id = ${badId}`);
         expect(rows).toHaveLength(0);
       });
     }
@@ -306,9 +292,8 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
 
     it('iam_bounded_context row exists with name = code', async () => {
       const rows = await selectRows(
-        seq,
-        `SELECT id, name, root, is_active FROM iam_bounded_context WHERE name = :name`,
-        { name: CODE_71 },
+        db,
+        sql`SELECT id, name, root, is_active FROM iam_bounded_context WHERE name = ${CODE_71}`,
       );
       expect(rows).toHaveLength(1);
       expect(rows[0]['name']).toBe(CODE_71);
@@ -317,25 +302,24 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
     });
 
     it('iam_permission row exists with name = hub.app.<code>.access', async () => {
+      const permName = `hub.app.${CODE_71}.access`;
       const rows = await selectRows(
-        seq,
-        `SELECT id, name, bounded_context_id FROM iam_permission WHERE name = :name`,
-        { name: `hub.app.${CODE_71}.access` },
+        db,
+        sql`SELECT id, name, bounded_context_id FROM iam_permission WHERE name = ${permName}`,
       );
       expect(rows).toHaveLength(1);
-      expect(rows[0]['name']).toBe(`hub.app.${CODE_71}.access`);
+      expect(rows[0]['name']).toBe(permName);
     });
 
     it('iam_permission is tied to the per-app iam_bounded_context', async () => {
+      const permName = `hub.app.${CODE_71}.access`;
       const bcRows = await selectRows(
-        seq,
-        `SELECT id FROM iam_bounded_context WHERE name = :name`,
-        { name: CODE_71 },
+        db,
+        sql`SELECT id FROM iam_bounded_context WHERE name = ${CODE_71}`,
       );
       const permRows = await selectRows(
-        seq,
-        `SELECT bounded_context_id FROM iam_permission WHERE name = :name`,
-        { name: `hub.app.${CODE_71}.access` },
+        db,
+        sql`SELECT bounded_context_id FROM iam_permission WHERE name = ${permName}`,
       );
       expect(bcRows).toHaveLength(1);
       expect(permRows).toHaveLength(1);
@@ -343,13 +327,15 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
     });
 
     it('permission_role pivot attaches hub.app.<code>.access to the Administrator role', async () => {
+      const permName = `hub.app.${CODE_71}.access`;
       const rows = await selectRows(
-        seq,
-        `SELECT pr.role_id
-         FROM iam_permission_role pr
-         JOIN iam_permission p ON p.id = pr.permission_id
-         WHERE p.name = :name`,
-        { name: `hub.app.${CODE_71}.access` },
+        db,
+        sql`
+          SELECT pr.role_id
+          FROM iam_permission_role pr
+          JOIN iam_permission p ON p.id = pr.permission_id
+          WHERE p.name = ${permName}
+        `,
       );
       expect(rows.length).toBeGreaterThanOrEqual(1);
       // At least one pivot row attaches to the bootstrap admin role
@@ -398,30 +384,32 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
     }, 30_000);
 
     it('NO hub_app row persisted after rollback', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM hub_app WHERE id = :id`, {
-        id: APP_ID_71_RB,
-      });
+      const rows = await selectRows(db, sql`SELECT id FROM hub_app WHERE id = ${APP_ID_71_RB}`);
       expect(rows).toHaveLength(0);
     });
 
     it('NO o_auth_application row persisted after rollback', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM o_auth_application WHERE id = :id`, {
-        id: APP_OID_71_RB,
-      });
+      const rows = await selectRows(
+        db,
+        sql`SELECT id FROM o_auth_application WHERE id = ${APP_OID_71_RB}`,
+      );
       expect(rows).toHaveLength(0);
     });
 
     it('NO iam_bounded_context row persisted after rollback', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM iam_bounded_context WHERE name = :name`, {
-        name: CODE_71_RB,
-      });
+      const rows = await selectRows(
+        db,
+        sql`SELECT id FROM iam_bounded_context WHERE name = ${CODE_71_RB}`,
+      );
       expect(rows).toHaveLength(0);
     });
 
     it('NO iam_permission row persisted after rollback', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM iam_permission WHERE name = :name`, {
-        name: `hub.app.${CODE_71_RB}.access`,
-      });
+      const permName = `hub.app.${CODE_71_RB}.access`;
+      const rows = await selectRows(
+        db,
+        sql`SELECT id FROM iam_permission WHERE name = ${permName}`,
+      );
       expect(rows).toHaveLength(0);
     });
   });
@@ -436,17 +424,10 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
 
     beforeAll(async () => {
       // Pre-create the colliding bounded context via raw SQL
-      await seq.query(
-        `INSERT INTO iam_bounded_context (id, name, root, sort, is_active)
-         VALUES (:id, :name, :root, 0, true)`,
-        {
-          replacements: {
-            id: COLLIDER_BC_ID,
-            name: CODE_72,
-            root: CODE_72,
-          },
-        },
-      );
+      await db.execute(sql`
+        INSERT INTO iam_bounded_context (id, name, root, sort, is_active)
+        VALUES (${COLLIDER_BC_ID}, ${CODE_72}, ${CODE_72}, 0, true)
+      `);
     }, 20_000);
 
     it('handler.main() rejects with ConflictException', async () => {
@@ -456,30 +437,32 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
     }, 30_000);
 
     it('NO hub_app row was written (atomic rollback)', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM hub_app WHERE id = :id`, {
-        id: APP_ID_72,
-      });
+      const rows = await selectRows(db, sql`SELECT id FROM hub_app WHERE id = ${APP_ID_72}`);
       expect(rows).toHaveLength(0);
     });
 
     it('NO o_auth_application row was written (atomic rollback)', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM o_auth_application WHERE id = :id`, {
-        id: APP_OID_72,
-      });
+      const rows = await selectRows(
+        db,
+        sql`SELECT id FROM o_auth_application WHERE id = ${APP_OID_72}`,
+      );
       expect(rows).toHaveLength(0);
     });
 
     it('NO iam_permission row was written (atomic rollback)', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM iam_permission WHERE name = :name`, {
-        name: `hub.app.${CODE_72}.access`,
-      });
+      const permName = `hub.app.${CODE_72}.access`;
+      const rows = await selectRows(
+        db,
+        sql`SELECT id FROM iam_permission WHERE name = ${permName}`,
+      );
       expect(rows).toHaveLength(0);
     });
 
     it('the pre-created iam_bounded_context is still there (collider row untouched)', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM iam_bounded_context WHERE id = :id`, {
-        id: COLLIDER_BC_ID,
-      });
+      const rows = await selectRows(
+        db,
+        sql`SELECT id FROM iam_bounded_context WHERE id = ${COLLIDER_BC_ID}`,
+      );
       expect(rows).toHaveLength(1);
     });
   });
@@ -495,9 +478,8 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
 
       // Resolve the client id (needed for assertions)
       const pivotRows = await selectRows(
-        seq,
-        `SELECT client_id FROM o_auth_application_client WHERE application_id = :appId`,
-        { appId: APP_OID_73 },
+        db,
+        sql`SELECT client_id FROM o_auth_application_client WHERE application_id = ${APP_OID_73}`,
       );
       expect(pivotRows).toHaveLength(1);
       clientId73 = pivotRows[0]['client_id'] as string;
@@ -510,52 +492,54 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
     }, 30_000);
 
     it('hub_app row is gone after delete', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM hub_app WHERE id = :id`, {
-        id: APP_ID_73,
-      });
+      const rows = await selectRows(db, sql`SELECT id FROM hub_app WHERE id = ${APP_ID_73}`);
       expect(rows).toHaveLength(0);
     });
 
     it('o_auth_application row is gone after delete', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM o_auth_application WHERE id = :id`, {
-        id: APP_OID_73,
-      });
+      const rows = await selectRows(
+        db,
+        sql`SELECT id FROM o_auth_application WHERE id = ${APP_OID_73}`,
+      );
       expect(rows).toHaveLength(0);
     });
 
     it('o_auth_client row is gone after delete', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM o_auth_client WHERE id = :id`, {
-        id: clientId73,
-      });
+      const rows = await selectRows(db, sql`SELECT id FROM o_auth_client WHERE id = ${clientId73}`);
       expect(rows).toHaveLength(0);
     });
 
     it('iam_permission row is gone after delete', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM iam_permission WHERE name = :name`, {
-        name: `hub.app.${CODE_73}.access`,
-      });
+      const permName = `hub.app.${CODE_73}.access`;
+      const rows = await selectRows(
+        db,
+        sql`SELECT id FROM iam_permission WHERE name = ${permName}`,
+      );
       expect(rows).toHaveLength(0);
     });
 
     it('iam_permission_role pivot rows are gone after delete', async () => {
       // We check by permission name via join (permission row is already deleted, but the
       // pivot should also be gone; assert zero rows remain for this permission name)
+      const permName = `hub.app.${CODE_73}.access`;
       const rows = await selectRows(
-        seq,
-        `SELECT pr.permission_id
-         FROM iam_permission_role pr
-         WHERE pr.permission_id IN (
-           SELECT id FROM iam_permission WHERE name = :name
-         )`,
-        { name: `hub.app.${CODE_73}.access` },
+        db,
+        sql`
+          SELECT pr.permission_id
+          FROM iam_permission_role pr
+          WHERE pr.permission_id IN (
+            SELECT id FROM iam_permission WHERE name = ${permName}
+          )
+        `,
       );
       expect(rows).toHaveLength(0);
     });
 
     it('iam_bounded_context row is gone after delete', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM iam_bounded_context WHERE name = :name`, {
-        name: CODE_73,
-      });
+      const rows = await selectRows(
+        db,
+        sql`SELECT id FROM iam_bounded_context WHERE name = ${CODE_73}`,
+      );
       expect(rows).toHaveLength(0);
     });
   });
@@ -644,27 +628,32 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
     }, 30_000);
 
     it('iam_bounded_context for CODE_71 still exists after 2nd seeder run (count = 1)', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM iam_bounded_context WHERE name = :name`, {
-        name: CODE_71,
-      });
+      const rows = await selectRows(
+        db,
+        sql`SELECT id FROM iam_bounded_context WHERE name = ${CODE_71}`,
+      );
       expect(rows).toHaveLength(1);
     });
 
     it('iam_permission for hub.app.CODE_71.access still exists after 2nd seeder run (count = 1)', async () => {
-      const rows = await selectRows(seq, `SELECT id FROM iam_permission WHERE name = :name`, {
-        name: `hub.app.${CODE_71}.access`,
-      });
+      const permName = `hub.app.${CODE_71}.access`;
+      const rows = await selectRows(
+        db,
+        sql`SELECT id FROM iam_permission WHERE name = ${permName}`,
+      );
       expect(rows).toHaveLength(1);
     });
 
     it('permission_role pivot for hub.app.CODE_71.access still attached to admin (count >= 1, no duplicates)', async () => {
+      const permName = `hub.app.${CODE_71}.access`;
       const rows = await selectRows(
-        seq,
-        `SELECT pr.role_id
-         FROM iam_permission_role pr
-         JOIN iam_permission p ON p.id = pr.permission_id
-         WHERE p.name = :name AND pr.role_id = :roleId`,
-        { name: `hub.app.${CODE_71}.access`, roleId: BOOTSTRAP_ADMIN_ROLE_ID },
+        db,
+        sql`
+          SELECT pr.role_id
+          FROM iam_permission_role pr
+          JOIN iam_permission p ON p.id = pr.permission_id
+          WHERE p.name = ${permName} AND pr.role_id = ${BOOTSTRAP_ADMIN_ROLE_ID}
+        `,
       );
       // Exactly 1 pivot row — idempotency prevents duplicates
       expect(rows).toHaveLength(1);
@@ -673,9 +662,8 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
     it('seeder run on an already-converged catalog creates NO extra BC rows', async () => {
       // Verify by name across the full table — should still be exactly 1 row for this code.
       const rows = await selectRows(
-        seq,
-        `SELECT COUNT(*) AS cnt FROM iam_bounded_context WHERE name = :name`,
-        { name: CODE_71 },
+        db,
+        sql`SELECT COUNT(*) AS cnt FROM iam_bounded_context WHERE name = ${CODE_71}`,
       );
       const cnt = Number(rows[0]['cnt']);
       expect(cnt).toBe(1);

@@ -29,14 +29,16 @@ export const StickySide = {
 export type StickySide = ValueOf<typeof StickySide>;
 
 /**
- * Recursive descriptor of a column's association chain. Mirrors the shape of
- * Sequelize's `include` so a list of `ColumnRelation` can be passed straight
- * to a paginate query. For deep chains (e.g. token → account → user), nest:
+ * Recursive descriptor of a column's association chain — the DECLARATION
+ * shape at the column-definition site. `getRelationsNode` translates a list
+ * of these into the Aurora Query DSL `relations` node for the paginate
+ * query. For deep chains (e.g. token → account → user), nest:
  *
  *   { association: 'account', include: [{ association: 'user' }] }
+ *   // → relations node: { account: { relations: { user: true } } }
  *
- * The `association` strings MUST match the Sequelize association names on
- * the backend model.
+ * The `association` strings MUST match the relation names the backend
+ * schema declares (the DSL whitelist validator rejects unknown relations).
  */
 export interface ColumnRelation {
   association: string;
@@ -52,9 +54,10 @@ export type DataTableColumnDef<T> = ColumnDef<T> & {
   /**
    * Marks the column as referencing a field from an associated entity (e.g.
    * `'boundedContext.name'` for one hop, `'account.user.name'` for two).
-   * Used by `getRelationIncludes` to derive a merged `include` tree for the
-   * paginate query — required for Sequelize to resolve `$a.b.c$` predicates
-   * and `[a, b, c, dir]` order entries.
+   * Used by `getRelationsNode` to derive the merged Aurora Query DSL
+   * `relations` node for the paginate query; `where` predicates on the
+   * relation nest recursively (`{ a: { b: { c: <cond> } } }`) and `order`
+   * entries keep the dot-path in `field`.
    */
   readonly relation?: ColumnRelation;
   /**

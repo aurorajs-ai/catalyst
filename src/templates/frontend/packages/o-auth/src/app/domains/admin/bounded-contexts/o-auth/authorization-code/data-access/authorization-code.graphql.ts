@@ -34,7 +34,7 @@ export const fields = `
 
 // default methods
 export const paginationQuery = gql`
-  query OAuthPaginateAuthorizationCodes($query: QueryStatement, $constraint: QueryStatement) {
+  query OAuthPaginateAuthorizationCodes($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: oAuthPaginateAuthorizationCodes(query: $query, constraint: $constraint) {
       total
       rows
@@ -44,7 +44,7 @@ export const paginationQuery = gql`
 `;
 
 export const getQuery = gql`
-  query OAuthGetAuthorizationCodes($query: QueryStatement, $constraint: QueryStatement) {
+  query OAuthGetAuthorizationCodes($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: oAuthGetAuthorizationCodes(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -53,7 +53,7 @@ export const getQuery = gql`
 `;
 
 export const findByIdQuery = gql`
-  query OAuthFindAuthorizationCodeById($id: ID, $constraint: QueryStatement) {
+  query OAuthFindAuthorizationCodeById($id: ID, $constraint: QueryStatementInput) {
     object: oAuthFindAuthorizationCodeById(id: $id, constraint: $constraint) {
       id
       #FIELDS
@@ -62,7 +62,7 @@ export const findByIdQuery = gql`
 `;
 
 export const findQuery = gql`
-  query OAuthFindAuthorizationCode($query: QueryStatement, $constraint: QueryStatement) {
+  query OAuthFindAuthorizationCode($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: oAuthFindAuthorizationCode(query: $query, constraint: $constraint) {
       id
       #FIELDS
@@ -91,7 +91,7 @@ export const insertMutation = gql`
 export const updateByIdMutation = gql`
   mutation OAuthUpdateAuthorizationCodeById (
     $payload: OAuthUpdateAuthorizationCodeByIdInput!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     oAuthUpdateAuthorizationCodeById (
       payload: $payload
@@ -105,8 +105,8 @@ export const updateByIdMutation = gql`
 export const updateMutation = gql`
   mutation OAuthUpdateAuthorizationCodes (
     $payload: OAuthUpdateAuthorizationCodesInput!
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     oAuthUpdateAuthorizationCodes (
       payload: $payload
@@ -121,7 +121,7 @@ export const updateMutation = gql`
 export const deleteByIdMutation = gql`
   mutation OAuthDeleteAuthorizationCodeById (
     $id: ID!
-    $constraint: QueryStatement
+    $constraint: QueryStatementInput
   ) {
     oAuthDeleteAuthorizationCodeById (
       id: $id
@@ -134,8 +134,8 @@ export const deleteByIdMutation = gql`
 
 export const deleteMutation = gql`
   mutation OAuthDeleteAuthorizationCodes (
-    $query: QueryStatement
-    $constraint: QueryStatement
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
   ) {
     oAuthDeleteAuthorizationCodes (
       query: $query

@@ -33,12 +33,16 @@ export default async function install(
   ctx: PackageInstallerContext,
 ): Promise<string> {
   // 1. Install union of runtime deps (iam + o-auth combined).
+  //    drizzle-orm: the package trees ship Drizzle persistence (pgTable schemas +
+  //    DrizzleCatalystRepository subclasses + drizzle-orm `sql` raw-SQL usage) —
+  //    pinned to the same version the reference consumer backend uses.
   await ctx.install([
     'nestjs-i18n',
     '@nestjs/jwt',
     '@nestjs/passport',
     'passport',
     'passport-jwt',
+    'drizzle-orm@1.0.0-rc.4',
   ]);
 
   // 2. Wire @bridges/bridges.module.ts to the golden-reference shape

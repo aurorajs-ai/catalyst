@@ -29,13 +29,13 @@ input IamUpdateRolesAccountsInput {
   accountId: ID
 }
 type Query {
-  iamFindRoleAccount(query: QueryStatement, constraint: QueryStatement): IamRoleAccount
+  iamFindRoleAccount(query: QueryStatementInput, constraint: QueryStatementInput): IamRoleAccount
 
-  iamFindRoleAccountById(roleId: ID, accountId: ID, constraint: QueryStatement): IamRoleAccount
+  iamFindRoleAccountById(roleId: ID, accountId: ID, constraint: QueryStatementInput): IamRoleAccount
 
-  iamGetRolesAccounts(query: QueryStatement, constraint: QueryStatement): [IamRoleAccount]!
+  iamGetRolesAccounts(query: QueryStatementInput, constraint: QueryStatementInput): [IamRoleAccount]!
 
-  iamPaginateRolesAccounts(query: QueryStatement, constraint: QueryStatement): Pagination!
+  iamPaginateRolesAccounts(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
 }
 
 type Mutation {
@@ -45,16 +45,16 @@ type Mutation {
 
   iamUpdateRoleAccountById(
     payload: IamUpdateRoleAccountByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): IamRoleAccount
 
   iamUpdateRolesAccounts(
     payload: IamUpdateRolesAccountsInput!
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [IamRoleAccount]!
 
-  iamDeleteRoleAccountById(roleId: ID!, accountId: ID!, constraint: QueryStatement): IamRoleAccount
+  iamDeleteRoleAccountById(roleId: ID!, accountId: ID!, constraint: QueryStatementInput): IamRoleAccount
 
-  iamDeleteRolesAccounts(query: QueryStatement, constraint: QueryStatement): [IamRoleAccount]!
+  iamDeleteRolesAccounts(query: QueryStatementInput, constraint: QueryStatementInput): [IamRoleAccount]!
 }

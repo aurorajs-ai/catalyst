@@ -44,7 +44,8 @@ export const get<%= modPascal %>StandaloneColumns = (properties?: {
   // the nested relation object in the current query result. Using `accessorKey` with
   // a dot-path crashes/warns in TanStack Table whenever the relation object is absent
   // from the row. The stable dot-path `id` (e.g. `rel.field`) is kept unchanged so
-  // the backend sort/filter/search mapping via `toSequelizeWhereKey` (`$a.b$`) works.
+  // the DSL sort/filter/search mapping works: `order` keeps the dot-path in
+  // `field` and `where` nests the relation object (`{ a: { b: <cond> } }`).
   const isBelongsToOneToOne = property.relationship?.type === 'one-to-one' && Boolean(property.relationship.field);
   const isFkOwnerRelation = property.relationship?.type === 'many-to-one' || isBelongsToOneToOne;
   const isHasOneNav = property.relationship?.type === 'one-to-one' && !property.relationship?.field;
@@ -78,8 +79,8 @@ _%>
   // HasOne navigation: property name IS the alias; the related entity may be
   // null at the row level (e.g., an access-token issued without a refresh-token).
   // `searchable: true` mirrors the FK-owner branch unconditionally — the
-  // backend's `toSequelizeWhereKey` translates `'a.b'` to `'$a.b$'`, so search
-  // works even though the column uses an `accessorFn`.
+  // builders nest `'a.b'` as the DSL relation object (`{ a: { b: <cond> } }`),
+  // so search works even though the column uses an `accessorFn`.
   const hasOneTargetCamel = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
   const hasOneTargetMod = it.mappers.getModuleNameFromPropertyRelationship(property.relationship.modulePath) ?? '';
   const hasOneTargetPascal = it.fmt.toPascalCase(hasOneTargetMod);

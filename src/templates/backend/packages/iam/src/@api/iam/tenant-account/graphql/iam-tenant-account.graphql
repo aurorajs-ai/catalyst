@@ -29,17 +29,17 @@ input IamUpdateTenantsAccountsInput {
   accountId: ID
 }
 type Query {
-  iamFindTenantAccount(query: QueryStatement, constraint: QueryStatement): IamTenantAccount
+  iamFindTenantAccount(query: QueryStatementInput, constraint: QueryStatementInput): IamTenantAccount
 
   iamFindTenantAccountById(
     tenantId: ID
     accountId: ID
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): IamTenantAccount
 
-  iamGetTenantsAccounts(query: QueryStatement, constraint: QueryStatement): [IamTenantAccount]!
+  iamGetTenantsAccounts(query: QueryStatementInput, constraint: QueryStatementInput): [IamTenantAccount]!
 
-  iamPaginateTenantsAccounts(query: QueryStatement, constraint: QueryStatement): Pagination!
+  iamPaginateTenantsAccounts(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
 }
 
 type Mutation {
@@ -49,20 +49,20 @@ type Mutation {
 
   iamUpdateTenantAccountById(
     payload: IamUpdateTenantAccountByIdInput!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): IamTenantAccount
 
   iamUpdateTenantsAccounts(
     payload: IamUpdateTenantsAccountsInput!
-    query: QueryStatement
-    constraint: QueryStatement
+    query: QueryStatementInput
+    constraint: QueryStatementInput
   ): [IamTenantAccount]!
 
   iamDeleteTenantAccountById(
     tenantId: ID!
     accountId: ID!
-    constraint: QueryStatement
+    constraint: QueryStatementInput
   ): IamTenantAccount
 
-  iamDeleteTenantsAccounts(query: QueryStatement, constraint: QueryStatement): [IamTenantAccount]!
+  iamDeleteTenantsAccounts(query: QueryStatementInput, constraint: QueryStatementInput): [IamTenantAccount]!
 }

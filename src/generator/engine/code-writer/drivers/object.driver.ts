@@ -18,4 +18,18 @@ export const ObjectDriver = {
   ): PropertyAssignment | undefined {
     return obj.getProperty(name) as PropertyAssignment | undefined;
   },
+
+  /** Replace a property's initializer if it exists, otherwise append a new property. */
+  upsertProperty(
+    obj: ObjectLiteralExpression,
+    name: string,
+    initializerText: string,
+  ): void {
+    const existing = obj.getProperty(name) as PropertyAssignment | undefined;
+    if (existing) {
+      existing.setInitializer(initializerText);
+    } else {
+      obj.addPropertyAssignment({ initializer: initializerText, name });
+    }
+  },
 };

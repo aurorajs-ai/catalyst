@@ -69,21 +69,23 @@
   const dialogNeedsAsyncSearch = dialogNeedsRelational && relMeta.some(m => m.isAsync);
 
   // SPEC-17: aggregate has at least one many-to-one FK → list-component imports
-  // getRelationIncludes and forwards it via the usePaginatedDataTable callback.
+  // getRelationsNode and forwards the DSL `relations` node via the
+  // usePaginatedDataTable callback.
   const hasManyToOneFk = (it.schema.aggregateProperties || []).some(p => p.relationship?.type === 'many-to-one');
 
-  // SPEC-19: m2m relations with a declared widget contribute STATIC includes —
+  // SPEC-19: m2m relations with a declared widget contribute STATIC entries to
+  // the DSL `relations` node —
   // we know them at codegen time from the schema (one entry per m2m widget).
-  // These get merged with m2o entries from getRelationIncludes(...) inside the
+  // These get merged with the m2o node from getRelationsNode(...) inside the
   // usePaginatedDataTable callback. Used by both the interactive paginate
   // (sort/page/search) and forwarded as constraint on shell.fetchForEdit.
   // NOTE: GRID_SELECT_MULTIPLE_ELEMENTS is excluded — the pivot manager fetches
   // its own data. Keep select-variant m2m (multiple-select etc.) which still
-  // need the include for dialog-mode fetchForEdit edit projection.
-  const m2mIncludeEntries = (it.schema.aggregateProperties || [])
+  // need the relation load for dialog-mode fetchForEdit edit projection.
+  const m2mRelationEntries = (it.schema.aggregateProperties || [])
     .filter(p => p.relationship?.type === 'many-to-many' && p.widget?.type && p.widget.type !== it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS)
-    .map(p => `{ association: '${it.fmt.toCamelCase(p.name)}' }`);
-  const hasM2mInclude = m2mIncludeEntries.length > 0;
+    .map(p => `${it.fmt.toCamelCase(p.name)}: true`);
+  const hasM2mInclude = m2mRelationEntries.length > 0;
 
   // @angular/core imports — conditional to avoid dead imports under strict mode:
   //   `signal`   — needed by <mod>ToDelete (!deleteExcluded) OR dialog state signals (isDialog)
@@ -123,7 +125,7 @@
   ];
   auroraItems.push(isDialog ? 'useAggregateShell' : 'useGraphqlList');
   if (dialogNeedsAsyncSearch) auroraItems.push('useAsyncSearchList');
-  if (hasManyToOneFk) auroraItems.push('getRelationIncludes');
+  if (hasManyToOneFk) auroraItems.push('getRelationsNode');
   auroraItems.push('type DataTableColumnDef', 'type DataTableData');
 
   const importsArray = [
@@ -482,7 +484,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
   private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
 <% if (hasManyToOneFk) { -%>
-  private readonly relationIncludes = getRelationIncludes(this.baseColumns);
+  private readonly relations = getRelationsNode(this.baseColumns);
 <% } -%>
   protected readonly columns: DataTableColumnDef<<%= aggregate %>>[] = [
     {
@@ -532,16 +534,17 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% if (supportsEmbed) { -%>
     constraint: () => {
       const pf = this.parentFilter();
-      return pf ? { [pf.field]: pf.value } : null;
+      // Bare scalar equality is not valid DSL: the whitelist validator requires
+      // the `{ eq: ... }` leaf.
+      return pf ? { [pf.field]: { eq: pf.value } } : null;
     },
 <% } -%>
 <% if (hasManyToOneFk && hasM2mInclude) { -%>
-    relationIncludes: () => [...this.relationIncludes, <%= m2mIncludeEntries.join(', ') %>],
+    relations: () => ({ ...this.relations, <%= m2mRelationEntries.join(', ') %> }),
 <% } else if (hasManyToOneFk) { -%>
-    relationIncludes: () =>
-      this.relationIncludes.length > 0 ? this.relationIncludes : [],
+    relations: () => this.relations,
 <% } else if (hasM2mInclude) { -%>
-    relationIncludes: () => [<%= m2mIncludeEntries.join(', ') %>],
+    relations: () => ({ <%= m2mRelationEntries.join(', ') %> }),
 <% } -%>
   });
 
@@ -582,7 +585,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   async onEdit(<%= modCamel %>: <%= aggregate %>) {
 <% if (hasM2mInclude) { -%>
     const obj = await this.shell.fetchForEdit(<%= modCamel %>.id, {
-      constraint: { include: [<%= m2mIncludeEntries.join(', ') %>] },
+      constraint: { relations: { <%= m2mRelationEntries.join(', ') %> } },
     });
 <% } else { -%>
     const obj = await this.shell.fetchForEdit(<%= modCamel %>.id);

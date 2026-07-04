@@ -5,7 +5,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
-  getRelationIncludes,
+  getRelationsNode,
   getSearchableColumnIds,
   GridSelectMultipleElements,
   useAggregateShell,
@@ -16,7 +16,6 @@ import {
   type DataTableColumnDef,
   type ServerTableState,
 } from '@aurora';
-import { Operator } from '@aurorajs.dev/core-front';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideUsers } from '@ng-icons/lucide';
@@ -178,7 +177,7 @@ export default class RoleDetailComponent {
   // Linked + candidates share the same target columns factory, so the FK
   // include tree and searchable column ids are identical for both tables.
   // Computed once and reused.
-  private readonly permissionRelationIncludes = getRelationIncludes(this.permissionLinkedColumns);
+  private readonly permissionRelations = getRelationsNode(this.permissionLinkedColumns);
   private readonly permissionSearchColumns = getSearchableColumnIds(this.permissionLinkedColumns);
   private readonly permissionList = useGraphqlList<IamPermission>(PERMISSION_LIST_CONFIG);
   private readonly permissionMembership = usePivotMembership<IamPermissionRole>({
@@ -204,17 +203,15 @@ export default class RoleDetailComponent {
     columns: this.permissionLinkedColumns,
     searchableColumnIds: this.permissionSearchColumns,
     constraint: () => ({
-      id: { [Operator.in]: Array.from(this.permissionMembership.linkedIds()) },
+      id: { in: Array.from(this.permissionMembership.linkedIds()) },
     }),
-    relationIncludes: () =>
-      this.permissionRelationIncludes.length > 0 ? this.permissionRelationIncludes : [],
+    relations: () => this.permissionRelations,
   });
   private readonly permissionCandidatesTable = usePaginatedDataTable<IamPermission>({
     paginate: (input) => this.permissionList.paginate(input),
     columns: this.permissionCandidatesColumns,
     searchableColumnIds: this.permissionSearchColumns,
-    relationIncludes: () =>
-      this.permissionRelationIncludes.length > 0 ? this.permissionRelationIncludes : [],
+    relations: () => this.permissionRelations,
   });
   protected readonly permissionPivot = {
     linked: this.permissionLinkedTable,

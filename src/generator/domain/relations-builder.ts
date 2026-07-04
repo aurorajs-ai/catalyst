@@ -1,8 +1,9 @@
 /**
  * Builds the per-module `BcRelationsModuleEntry` fed into
- * `upsertBcRelationsFile` (design.md D1, tasks.md §5.3/5.4) — the import
- * line, schema-map entry, and RQB v2 `defineRelations` callback block for one
- * module's `pgTable`.
+ * `upsertBcRelationsFile` (design.md D1/D12, tasks.md §5.3/5.4, group 13) —
+ * the barrel import (path + symbol), the schema-map property, and the
+ * per-relation `{ label, expression }` pairs the AST upsert wraps into the
+ * RQB v2 `defineRelations` callback's returned object literal.
  *
  * Scope decision: RQB v2 resolves `r.<key>` against the SAME schema map
  * passed to `defineRelations`. A relation whose target lives in a DIFFERENT
@@ -19,7 +20,7 @@
  * during the group 12 sandbox regen.
  */
 
-import type { BcRelationsModuleEntry } from '../utils/relations-file.js';
+import type { BcRelationEntry, BcRelationsModuleEntry } from '../utils/relations-file.js';
 import type { ModuleDefinitionSchema, Property } from './model.js';
 
 import { toCamelCase, toKebabCase, toPascalCase } from '../utils/string-utils.js';
@@ -54,7 +55,7 @@ function moduleNameFromModulePath(modulePath: string): string {
   return modulePath.split('/').slice(1).join('-');
 }
 
-function buildRelationEntryLine(schema: ModuleDefinitionSchema, property: Property): null | string {
+function buildRelationEntry(schema: ModuleDefinitionSchema, property: Property): BcRelationEntry | null {
   if (!isSameBoundedContext(schema, property)) return null;
 
   const relationship = property.relationship!;
@@ -68,7 +69,7 @@ function buildRelationEntryLine(schema: ModuleDefinitionSchema, property: Proper
   // right label on `property.name` (e.g. `applications`, `roles` — NOT
   // `getPropertyName`'s denormalized `<singular>Ids`, which names the pgTable
   // COLUMN, not the relation).
-  const relationLabel = isDrizzleOneRelationOwner(property)
+  const label = isDrizzleOneRelationOwner(property)
     ? toCamelCase(relationship.field)
     : toCamelCase(property.name);
 
@@ -81,15 +82,18 @@ function buildRelationEntryLine(schema: ModuleDefinitionSchema, property: Proper
     if (relationship.key) {
       // `relationship.key` names the FK column ON THE TARGET (child) table;
       // the parent side of an Aurora one-to-many is always its `id`.
-      return [
-        `    ${relationLabel}: r.many.${targetKey}({`,
-        `      from: r.${ownKey}.id,`,
-        `      to: r.${targetKey}.${toCamelCase(relationship.key)},`,
-        '    }),',
-      ].join('\n');
+      return {
+        expression: [
+          `r.many.${targetKey}({`,
+          `  from: r.${ownKey}.id,`,
+          `  to: r.${targetKey}.${toCamelCase(relationship.key)},`,
+          '})',
+        ].join('\n'),
+        label,
+      };
     }
 
-    return `    ${relationLabel}: r.many.${targetKey}(),`;
+    return { expression: `r.many.${targetKey}()`, label };
   }
 
   if (isDrizzleManyToManyRelation(property)) {
@@ -99,25 +103,31 @@ function buildRelationEntryLine(schema: ModuleDefinitionSchema, property: Proper
     // `<ownModuleCamel>Id` / `<targetSingularCamel>Id`.
     const ownFk = `${toCamelCase(schema.moduleName)}Id`;
     const targetFk = `${toCamelCase(relationship.singularName ?? targetModuleName)}Id`;
-    return [
-      `    ${relationLabel}: r.many.${targetKey}({`,
-      `      from: r.${ownKey}.${toCamelCase(getReferenceKey(property))}.through(r.${pivotKey}.${ownFk}),`,
-      `      to: r.${targetKey}.${toCamelCase(getReferenceKey(property))}.through(r.${pivotKey}.${targetFk}),`,
-      '    }),',
-    ].join('\n');
+    return {
+      expression: [
+        `r.many.${targetKey}({`,
+        `  from: r.${ownKey}.${toCamelCase(getReferenceKey(property))}.through(r.${pivotKey}.${ownFk}),`,
+        `  to: r.${targetKey}.${toCamelCase(getReferenceKey(property))}.through(r.${pivotKey}.${targetFk}),`,
+        '})',
+      ].join('\n'),
+      label,
+    };
   }
 
   if (isDrizzleOneRelationOwner(property)) {
-    return [
-      `    ${relationLabel}: r.one.${targetKey}({`,
-      `      from: r.${ownKey}.${toCamelCase(property.name)},`,
-      `      to: r.${targetKey}.${toCamelCase(getReferenceKey(property))},`,
-      '    }),',
-    ].join('\n');
+    return {
+      expression: [
+        `r.one.${targetKey}({`,
+        `  from: r.${ownKey}.${toCamelCase(property.name)},`,
+        `  to: r.${targetKey}.${toCamelCase(getReferenceKey(property))},`,
+        '})',
+      ].join('\n'),
+      label,
+    };
   }
 
   if (isDrizzleOneRelationInverse(property)) {
-    return `    ${relationLabel}: r.one.${targetKey}(),`;
+    return { expression: `r.one.${targetKey}()`, label };
   }
 
   return null;
@@ -127,28 +137,21 @@ function buildRelationEntryLine(schema: ModuleDefinitionSchema, property: Proper
 export function buildBcRelationsModuleEntry(schema: ModuleDefinitionSchema): BcRelationsModuleEntry {
   const bcKebab = toKebabCase(schema.boundedContextName);
   const modKebab = toKebabCase(schema.moduleName);
-  const symbol = tableSymbol(schema.boundedContextName, schema.moduleName);
-  const mapKey = schemaMapKey(schema.boundedContextName, schema.moduleName);
-  const ownKey = mapKey;
 
-  const relationLines = getPropertiesWithRelationship(schema.aggregateProperties)
-    .map((property) => buildRelationEntryLine(schema, property))
-    .filter((line): line is string => line !== null);
-
-  const relationsEntryBlock =
-    relationLines.length > 0
-      ? [`  ${ownKey}: {`, relationLines.join('\n'), '  },'].join('\n')
-      : `  ${ownKey}: {},`;
+  const relations = getPropertiesWithRelationship(schema.aggregateProperties)
+    .map((property) => buildRelationEntry(schema, property))
+    .filter((entry): entry is BcRelationEntry => entry !== null);
 
   return {
-    // Barrel import: the relations file lives under @api/<bc>/ while the
-    // schema file lives under @app/<bc>/<mod>/infrastructure/drizzle/ — a
-    // relative './<mod>/…' path would not resolve from there, and the module
-    // barrel is the public surface anyway (HR-BARRELS-002).
-    importLine: `import { ${symbol} } from '@app/${bcKebab}/${modKebab}';`,
-    moduleKey: toCamelCase(schema.moduleName),
-    relationsEntryBlock,
-    schemaEntryLine: `  ${mapKey}: ${symbol},`,
+    // Barrel import (alias, not relative): even though the relations file
+    // (F5 group 12.1: `@app/<bc>/<bc>.relations.ts`, BC root) and the schema
+    // file (`@app/<bc>/<mod>/infrastructure/drizzle/`) now live under the
+    // SAME `@app/<bc>/` tree, the module barrel is still the public surface
+    // a sibling file imports from (HR-BARRELS-002) — not a reach-in relative
+    // path to the module's internal `infrastructure/drizzle/` subdirectory.
+    importPath: `@app/${bcKebab}/${modKebab}`,
+    key: schemaMapKey(schema.boundedContextName, schema.moduleName),
+    relations,
+    tableSymbol: tableSymbol(schema.boundedContextName, schema.moduleName),
   };
 }
-

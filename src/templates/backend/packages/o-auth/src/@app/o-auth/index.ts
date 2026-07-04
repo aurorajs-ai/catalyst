@@ -1,50 +1,42 @@
 import {
   OAuthAccessTokenHandlers,
-  OAuthAccessTokenModel,
   OAuthAccessTokenServices,
-  OAuthSequelizeAccessTokenRepository,
+  OAuthDrizzleAccessTokenRepository,
 } from './access-token';
 import {
   OAuthApplicationHandlers,
-  OAuthApplicationModel,
   OAuthApplicationServices,
-  OAuthSequelizeApplicationRepository,
+  OAuthDrizzleApplicationRepository,
 } from './application';
 import {
   OAuthApplicationClientHandlers,
-  OAuthApplicationClientModel,
   OAuthApplicationClientServices,
-  OAuthSequelizeApplicationClientRepository,
+  OAuthDrizzleApplicationClientRepository,
 } from './application-client';
 import {
   OAuthAuthorizationCodeHandlers,
-  OAuthAuthorizationCodeModel,
   OAuthAuthorizationCodeServices,
-  OAuthSequelizeAuthorizationCodeRepository,
+  OAuthDrizzleAuthorizationCodeRepository,
 } from './authorization-code';
 import {
   OAuthClientHandlers,
-  OAuthClientModel,
   OAuthClientServices,
-  OAuthSequelizeClientRepository,
+  OAuthDrizzleClientRepository,
 } from './client';
 import {
   OAuthCredentialHandlers,
-  OAuthCredentialModel,
   OAuthCredentialServices,
-  OAuthSequelizeCredentialRepository,
+  OAuthDrizzleCredentialRepository,
 } from './credential';
 import {
+  OAuthDrizzleRefreshTokenRepository,
   OAuthRefreshTokenHandlers,
-  OAuthRefreshTokenModel,
   OAuthRefreshTokenServices,
-  OAuthSequelizeRefreshTokenRepository,
 } from './refresh-token';
 import {
+  OAuthDrizzleScopeRepository,
   OAuthScopeHandlers,
-  OAuthScopeModel,
   OAuthScopeServices,
-  OAuthSequelizeScopeRepository,
 } from './scope';
 
 /**
@@ -71,23 +63,13 @@ export const OAuthServices = [
   ...OAuthScopeServices,
   ...OAuthCredentialServices,
 ];
-export const OAuthModels = [
-  OAuthClientModel,
-  OAuthApplicationClientModel,
-  OAuthApplicationModel,
-  OAuthAccessTokenModel,
-  OAuthRefreshTokenModel,
-  OAuthAuthorizationCodeModel,
-  OAuthScopeModel,
-  OAuthCredentialModel,
-];
 export const OAuthRepositories = [
-  OAuthSequelizeClientRepository,
-  OAuthSequelizeApplicationClientRepository,
-  OAuthSequelizeApplicationRepository,
-  OAuthSequelizeAccessTokenRepository,
-  OAuthSequelizeRefreshTokenRepository,
-  OAuthSequelizeAuthorizationCodeRepository,
-  OAuthSequelizeScopeRepository,
-  OAuthSequelizeCredentialRepository,
+  OAuthDrizzleAccessTokenRepository,
+  OAuthDrizzleApplicationRepository,
+  OAuthDrizzleApplicationClientRepository,
+  OAuthDrizzleAuthorizationCodeRepository,
+  OAuthDrizzleClientRepository,
+  OAuthDrizzleCredentialRepository,
+  OAuthDrizzleRefreshTokenRepository,
+  OAuthDrizzleScopeRepository,
 ];

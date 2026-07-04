@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/o-auth/application-client.aurora.yaml
+ */
+import {
+  OAuthApplicationClient,
+  OAuthCreateApplicationClientInput,
+  OAuthUpdateApplicationClientByIdInput,
+  OAuthUpdateApplicationsClientsInput,
+} from '@api/graphql';
+import { oAuthApplicationClientTable } from '@app/o-auth/application-client';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCatalystRepository,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+@Injectable()
+export class OAuthDrizzleApplicationClientRepository extends DrizzleCatalystRepository<
+  typeof oAuthApplicationClientTable.$inferSelect,
+  OAuthApplicationClient,
+  OAuthCreateApplicationClientInput,
+  OAuthUpdateApplicationClientByIdInput,
+  OAuthUpdateApplicationsClientsInput
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  ) {
+    super();
+    this.table = oAuthApplicationClientTable;
+    this.queryKey = 'oAuthApplicationClient';
+    this.aggregateName = 'OAuthApplicationClient';
+  }
+}

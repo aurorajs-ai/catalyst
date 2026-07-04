@@ -29,6 +29,7 @@ jest.mock('@aurorajs.dev/core-back', () => ({
   ApplySchema: () => (_t: unknown, _k: unknown, d: unknown) => d,
   EmitEvent: () => (_t: unknown, _k: unknown, d: unknown) => d,
   HandlerMeta: class {},
+  DRIZZLE_CONNECTION: 'AURORA_DRIZZLE_CONNECTION',
 }));
 // Mock writer ports tokens (Symbol constants) to avoid import resolution issues
 jest.mock('@bridges/iam/permission', () => ({
@@ -50,7 +51,7 @@ import {
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { Sequelize } from 'sequelize-typescript';
+import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { HubCreateAppHandler } from './hub-create-app.handler';
 
 // ——— Test data ———————————————————————————————————————————————————————————————
@@ -86,7 +87,7 @@ describe('HubCreateAppHandler', () => {
   let findByIdService: { main: jest.Mock };
   let provisioner: { provision: jest.Mock };
   let eventEmitter: { emit: jest.Mock };
-  let sequelize: { transaction: jest.Mock };
+  let db: { transaction: jest.Mock };
   let permissionWriter: {
     createForBoundedContext: jest.Mock;
     findIdByName: jest.Mock;
@@ -99,15 +100,15 @@ describe('HubCreateAppHandler', () => {
     deleteByName: jest.Mock;
   };
 
-  /** The callback passed to sequelize.transaction() by the handler */
+  /** The callback passed to db.transaction() by the handler (Drizzle tx callback) */
   let capturedCallback: ((t: unknown) => Promise<unknown>) | undefined;
   const fakeTransaction = Symbol('t') as any;
 
   beforeEach(async () => {
     capturedCallback = undefined;
 
-    // Run the callback immediately with a fake transaction object
-    sequelize = {
+    // Run the callback immediately with a fake Drizzle tx handle (callback-scoped)
+    db = {
       transaction: jest.fn().mockImplementation(async (cb: (t: unknown) => Promise<unknown>) => {
         capturedCallback = cb;
         return cb(fakeTransaction);
@@ -166,7 +167,7 @@ describe('HubCreateAppHandler', () => {
         { provide: HubCreateAppService, useValue: createService },
         { provide: HubFindAppByIdService, useValue: findByIdService },
         { provide: OAUTH_APPLICATION_PROVISIONER, useValue: provisioner },
-        { provide: Sequelize, useValue: sequelize },
+        { provide: DRIZZLE_CONNECTION, useValue: db },
         { provide: IAM_PERMISSION_WRITER, useValue: permissionWriter },
         { provide: IAM_BOUNDED_CONTEXT_WRITER, useValue: boundedContextWriter },
       ],
@@ -179,11 +180,19 @@ describe('HubCreateAppHandler', () => {
     delete process.env.APP_URL;
   });
 
+  it('(a0) post-commit read loads the application relation via the Aurora Query DSL (not Sequelize include)', async () => {
+    await handler.main(buildPayload());
+
+    const [, constraintArg] = findByIdService.main.mock.calls[0];
+    expect(constraintArg).not.toHaveProperty('include');
+    expect(constraintArg.relations).toEqual({ application: true });
+  });
+
   it('(a) persists HubApp and calls provisioner inside the same transaction', async () => {
     await handler.main(buildPayload());
 
     // Both writes must happen inside the transaction
-    expect(sequelize.transaction).toHaveBeenCalledTimes(1);
+    expect(db.transaction).toHaveBeenCalledTimes(1);
     expect(createService.main).toHaveBeenCalledWith(
       expect.objectContaining({ id: APP_ID }),
       expect.objectContaining({
@@ -204,13 +213,13 @@ describe('HubCreateAppHandler', () => {
     const provisionError = new Error('o-auth DB error');
     provisioner.provision.mockRejectedValueOnce(provisionError);
 
-    // sequelize.transaction propagates the error so the whole operation rejects
+    // db.transaction propagates the error so the whole operation rejects (rollback)
     await expect(handler.main(buildPayload())).rejects.toThrow('o-auth DB error');
 
     // createService was called inside the transaction callback
     expect(createService.main).toHaveBeenCalledTimes(1);
-    // The transaction itself propagated the rejection (Sequelize rolls back on throw)
-    expect(sequelize.transaction).toHaveBeenCalledTimes(1);
+    // The transaction itself propagated the rejection (Drizzle rolls back on throw)
+    expect(db.transaction).toHaveBeenCalledTimes(1);
   });
 
   it('(c) rejects a non-absolute redirectUri before opening the transaction', async () => {
@@ -219,7 +228,7 @@ describe('HubCreateAppHandler', () => {
     ).rejects.toBeInstanceOf(BadRequestException);
 
     // Transaction must NOT be opened on validation failure
-    expect(sequelize.transaction).not.toHaveBeenCalled();
+    expect(db.transaction).not.toHaveBeenCalled();
     expect(provisioner.provision).not.toHaveBeenCalled();
   });
 
@@ -228,7 +237,7 @@ describe('HubCreateAppHandler', () => {
       handler.main(buildPayload({ redirectUri: 'https://app.example.com/callback#token' })),
     ).rejects.toBeInstanceOf(BadRequestException);
 
-    expect(sequelize.transaction).not.toHaveBeenCalled();
+    expect(db.transaction).not.toHaveBeenCalled();
     expect(provisioner.provision).not.toHaveBeenCalled();
   });
 
@@ -238,7 +247,7 @@ describe('HubCreateAppHandler', () => {
     await expect(handler.main(buildPayload())).rejects.toBeInstanceOf(InternalServerErrorException);
 
     // Transaction must NOT be opened when APP_URL is absent
-    expect(sequelize.transaction).not.toHaveBeenCalled();
+    expect(db.transaction).not.toHaveBeenCalled();
     expect(provisioner.provision).not.toHaveBeenCalled();
 
     // Restore for subsequent tests
@@ -264,7 +273,7 @@ describe('HubCreateAppHandler', () => {
         );
 
         // Transaction must NOT be opened on charset validation failure
-        expect(sequelize.transaction).not.toHaveBeenCalled();
+        expect(db.transaction).not.toHaveBeenCalled();
         expect(provisioner.provision).not.toHaveBeenCalled();
       });
     }
@@ -272,7 +281,7 @@ describe('HubCreateAppHandler', () => {
     it('(charset) accepts a valid lowercase-hyphen code', async () => {
       await expect(handler.main(buildPayload({ code: 'my-valid-app' }))).resolves.toBeDefined();
 
-      expect(sequelize.transaction).toHaveBeenCalledTimes(1);
+      expect(db.transaction).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -450,7 +459,7 @@ describe('HubCreateAppHandler', () => {
       await expect(handler.main(buildPayload())).rejects.toBeInstanceOf(ConflictException);
 
       // The transaction was opened (the guard runs inside the TX)
-      expect(sequelize.transaction).toHaveBeenCalledTimes(1);
+      expect(db.transaction).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -461,7 +470,7 @@ describe('HubCreateAppHandler', () => {
       await expect(handler.main(buildPayload())).rejects.toThrow('BC write failed');
 
       // Transaction was opened
-      expect(sequelize.transaction).toHaveBeenCalledTimes(1);
+      expect(db.transaction).toHaveBeenCalledTimes(1);
       // No further IAM writes happened
       expect(permissionWriter.createForBoundedContext).not.toHaveBeenCalled();
     });

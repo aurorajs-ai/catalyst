@@ -7,7 +7,7 @@ import type {
   IAccountLoader,
   IAccountLoaderOptions,
 } from '@aurora/modules/authentication/domain/ports';
-import { Obj } from '@aurorajs.dev/core-back';
+import { Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, Logger } from '@nestjs/common';
 
 @Injectable()
@@ -32,9 +32,9 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
     // and ~291 MB serialized per login. The permissions are loaded separately below
     // on the refresh path only.
     const account = await this.findAccount.main({
-      where: { id: accountId },
-      include: [{ association: 'user' }, { association: 'roles' }, { association: 'tenants' }],
-    });
+      where: { id: { eq: accountId } },
+      relations: { user: true, roles: true, tenants: true },
+    } satisfies QueryStatement);
 
     if (!account) return null;
 
@@ -55,9 +55,9 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
           const roleIds = shallowRoles.map((role) => role.id);
 
           rolesWithPermissions = await this.getRoles.main({
-            where: { id: roleIds },
-            include: [{ association: 'permissions' }],
-          });
+            where: { id: { in: roleIds } },
+            relations: { permissions: true },
+          } satisfies QueryStatement);
         }
 
         const recomputed = iamCreatePermissionsFromRoles(rolesWithPermissions);
