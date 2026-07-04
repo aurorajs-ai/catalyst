@@ -188,7 +188,10 @@ The helpers `buildSearchWhere`, `buildFilterWhere`, and `buildSortOrder` live un
 `@aurora/components/data-table/lib/` and are fully documented in the
 [`catalyst-data-table-management`](../catalyst-data-table-management/SKILL.md) skill. They produce
 Aurora Query DSL `where` / `order` objects (bare operator keys, dot-path/nested-relation shape) that
-pass straight into a fetcher's `variables.query`.
+pass straight into a fetcher's `variables.query`. For the DSL language itself — the full
+`QueryStatement` shape, operator tables, and the filter-parents-vs-shape-children rule — see
+[`catalyst-query-dsl`](../../../../.claude/skills/catalyst-query-dsl/SKILL.md) (monorepo root); this
+skill only covers wiring the result into a fetcher/composable call.
 
 - **In a resolver**: use `buildSortOrder([])` to produce the default empty ordering for the initial
   list pre-load. No other builder is needed there.

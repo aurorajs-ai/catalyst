@@ -78,7 +78,7 @@ memory `[CLI scaffold vs codegen]` for the `.ts` (scaffold) vs `.eta` (regenerab
 | **API**            | `src/@api/[bc]/[module]/`                | Entry points (REST/GraphQL), DTOs, Resolvers   | YES (incl. generated files via `.origin`)          |
 | **Application**    | `src/@app/[bc]/[module]/application/`    | Handlers and services per operation            | YES (incl. generated files via `.origin`)          |
 | **Domain**         | `src/@app/[bc]/[module]/domain/`         | Field schemas, value objects, types            | YES (generated; hand-written sub-files allowed)    |
-| **Infrastructure** | `src/@app/[bc]/[module]/infrastructure/` | Sequelize models, repositories, mocks          | YES (incl. generated files)                        |
+| **Infrastructure** | `src/@app/[bc]/[module]/infrastructure/` | Drizzle schema (`*.schema.ts`, `pgTable`) + repository classes (`*.repository.ts`, extending `DrizzleCatalystRepository`) | YES (incl. generated files)                        |
 | **Shared**         | `src/@aurora/`                           | Cross-BC infrastructure (decorators, modules)  | YES — this is hand-written, custom for the project |
 | **Cross-BC**       | `src/@bridges/`                          | Ports + adapters bridging two bounded contexts | YES — hand-written, follows cross-BC skill         |
 
