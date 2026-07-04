@@ -63,7 +63,10 @@ export const auroraDrizzleSchema = {
  * eager-load of that relation in `PgDialect.buildRelationalQuery` with
  * "Cannot read properties of undefined (reading 'targetTable')".
  *
- * Current inventory (task 13 sweep, + F3 fix-up):
+ * Current inventory (task 13 sweep, + F3 fix-up, + 2026-07-05 full-YAML sweep
+ * of every deployed BC's cross-BC `relationship:` declarations that the
+ * generated GraphQL type also exposes — the criterion for "requestable at
+ * runtime" via `relations: { <field>: true }`):
  *  - `hubApp.application` — HubCreateAppHandler's hydration read,
  *    `relations: { application: true }`.
  *  - `reportingReportFavorite.account` — the GraphQL type exposes
@@ -73,12 +76,57 @@ export const auroraDrizzleSchema = {
  *    Any GraphQL selection of that field builds `constraint.include: [{
  *    association: 'account' }]`; without this entry it crashes the same way
  *    `hubApp.application` would.
+ *  - `iamAccount.client` — iam-account.graphql exposes `client: OAuthClient`;
+ *    the frontend Account detail requests `relations: { client: true }`.
+ *  - `dashboardLayout.account` / `dashboardLayout.role` — dashboard-layout.graphql
+ *    exposes both.
+ *  - `oAuthCredential.account` — o-auth-credential.graphql exposes it.
+ *  - `hubAppAccount.account` — hub-app-account.graphql exposes it (pivot side
+ *    of hub/app's `accounts` many-to-many; the m2m itself is NOT in the
+ *    GraphQL type, so no through-relation is declared for hubApp).
+ *  - `reportingReport.favorites` — reporting-report.graphql exposes
+ *    `favorites: [IamAccount]`, the cross-BC many-to-many through the
+ *    reportingReportFavorite pivot.
  */
 const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
   hubApp: {
     application: r.one.oAuthApplication({
       from: r.hubApp.applicationId,
       to: r.oAuthApplication.id,
+    }),
+  },
+  hubAppAccount: {
+    account: r.one.iamAccount({
+      from: r.hubAppAccount.accountId,
+      to: r.iamAccount.id,
+    }),
+  },
+  iamAccount: {
+    client: r.one.oAuthClient({
+      from: r.iamAccount.clientId,
+      to: r.oAuthClient.id,
+    }),
+  },
+  dashboardLayout: {
+    account: r.one.iamAccount({
+      from: r.dashboardLayout.accountId,
+      to: r.iamAccount.id,
+    }),
+    role: r.one.iamRole({
+      from: r.dashboardLayout.roleId,
+      to: r.iamRole.id,
+    }),
+  },
+  oAuthCredential: {
+    account: r.one.iamAccount({
+      from: r.oAuthCredential.accountId,
+      to: r.iamAccount.id,
+    }),
+  },
+  reportingReport: {
+    favorites: r.many.iamAccount({
+      from: r.reportingReport.id.through(r.reportingReportFavorite.reportId),
+      to: r.iamAccount.id.through(r.reportingReportFavorite.accountId),
     }),
   },
   reportingReportFavorite: {
@@ -106,6 +154,41 @@ export const auroraDrizzleRelations = {
     relations: {
       ...hubRelations.hubApp.relations,
       ...crossBcRelations.hubApp.relations,
+    },
+  },
+  hubAppAccount: {
+    ...hubRelations.hubAppAccount,
+    relations: {
+      ...hubRelations.hubAppAccount.relations,
+      ...crossBcRelations.hubAppAccount.relations,
+    },
+  },
+  iamAccount: {
+    ...iamRelations.iamAccount,
+    relations: {
+      ...iamRelations.iamAccount.relations,
+      ...crossBcRelations.iamAccount.relations,
+    },
+  },
+  dashboardLayout: {
+    ...dashboardRelations.dashboardLayout,
+    relations: {
+      ...dashboardRelations.dashboardLayout.relations,
+      ...crossBcRelations.dashboardLayout.relations,
+    },
+  },
+  oAuthCredential: {
+    ...oAuthRelations.oAuthCredential,
+    relations: {
+      ...oAuthRelations.oAuthCredential.relations,
+      ...crossBcRelations.oAuthCredential.relations,
+    },
+  },
+  reportingReport: {
+    ...reportingRelations.reportingReport,
+    relations: {
+      ...reportingRelations.reportingReport.relations,
+      ...crossBcRelations.reportingReport.relations,
     },
   },
   reportingReportFavorite: {

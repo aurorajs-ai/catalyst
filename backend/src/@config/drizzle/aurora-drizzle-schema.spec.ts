@@ -125,4 +125,44 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
     );
     expect(auroraDrizzleRelations.reportingReportFavorite.relations.report).toBeDefined();
   });
+
+  // Cross-BC relations the task-13 sweep missed. Each one is declared in its
+  // aggregate's `*.aurora.yaml` AND exposed by the generated GraphQL type, so
+  // any `relations: { <field>: true }` read (e.g. the frontend detail views)
+  // crashes `assertKnownRelations` with "Unknown relation" without its entry.
+  it.each([
+    ['iamAccount', 'client', 'oAuthClient'],
+    ['dashboardLayout', 'account', 'iamAccount'],
+    ['dashboardLayout', 'role', 'iamRole'],
+    ['oAuthCredential', 'account', 'iamAccount'],
+    ['hubAppAccount', 'account', 'iamAccount'],
+    ['reportingReport', 'favorites', 'iamAccount'],
+  ] as const)(
+    'declares the CROSS-BC %s.%s relation targeting %s',
+    (sourceKey, relationName, targetKey) => {
+      const tableConfig = auroraDrizzleRelations[sourceKey] as unknown as {
+        relations: Record<string, { targetTable: unknown; sourceTable: unknown }>;
+      };
+      const relation = tableConfig.relations[relationName];
+
+      expect(relation).toBeDefined();
+      expect(relation.targetTable).toBe(auroraDrizzleSchema[targetKey]);
+      expect(relation.sourceTable).toBe(auroraDrizzleSchema[sourceKey]);
+    },
+  );
+
+  it('keeps the per-BC relations intact on every newly deep-merged table', () => {
+    // Same EXTEND-never-replace invariant as hubApp/reportingReportFavorite above.
+    expect(auroraDrizzleRelations.iamAccount.table).toBe(auroraDrizzleSchema.iamAccount);
+    expect(auroraDrizzleRelations.iamAccount.relations.roles).toBeDefined();
+    expect(auroraDrizzleRelations.iamAccount.relations.tenants).toBeDefined();
+    expect(auroraDrizzleRelations.iamAccount.relations.user).toBeDefined();
+    expect(auroraDrizzleRelations.dashboardLayout.table).toBe(auroraDrizzleSchema.dashboardLayout);
+    expect(auroraDrizzleRelations.dashboardLayout.relations.items).toBeDefined();
+    expect(auroraDrizzleRelations.oAuthCredential.table).toBe(auroraDrizzleSchema.oAuthCredential);
+    expect(auroraDrizzleRelations.hubAppAccount.table).toBe(auroraDrizzleSchema.hubAppAccount);
+    expect(auroraDrizzleRelations.hubAppAccount.relations.app).toBeDefined();
+    expect(auroraDrizzleRelations.reportingReport.table).toBe(auroraDrizzleSchema.reportingReport);
+    expect(auroraDrizzleRelations.reportingReport.relations.category).toBeDefined();
+  });
 });
