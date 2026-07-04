@@ -195,7 +195,7 @@ On the FIRST opsx invocation of a session (command or equivalent natural-languag
 
 | Layer    | Stack                                                              |
 | -------- | ------------------------------------------------------------------ |
-| Backend  | NestJS 11, Sequelize, PostgreSQL, GraphQL + REST, Jest, Supertest  |
+| Backend  | NestJS 11, Drizzle, PostgreSQL, GraphQL + REST, Jest, Supertest    |
 | Frontend | Angular 22, Spartan UI, Tailwind 4, Apollo GraphQL.                |
 | Shared   | TypeScript, Prettier, Conventional Commits                         |
 | Tooling  | pnpm workspaces, Husky, Commitlint                                 |

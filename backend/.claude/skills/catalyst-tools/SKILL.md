@@ -194,7 +194,8 @@ ALTER TABLE "users" DROP COLUMN "phone";
 - **Order is by numeric prefix**, not date/semver; equal prefixes have undefined relative order.
 - **DDL is transactional in Postgres, but `CREATE INDEX CONCURRENTLY` / `VACUUM` are NOT** — they
   break the `run-scripts` transaction. Keep those out of a batched migration.
-- **NOT multi-tenant**, **Postgres-only** (Sequelize `QueryTypes.RAW`).
+- **NOT multi-tenant**, **Postgres-only** — executed via Drizzle's `sql` tag (`sql.raw(ddl)` inside
+  `tx.execute(...)`, wrapped in a `db.transaction(...)`), not a Sequelize raw query.
 
 ---
 

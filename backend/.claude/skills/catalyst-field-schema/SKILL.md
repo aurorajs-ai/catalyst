@@ -3,18 +3,25 @@ name: catalyst-field-schema
 description: >
   Teach the declarative data-access layer of the Aurora Catalyst backend: the `FieldSchema`
   interface and 16 type handlers, the three decorators `@ApplySchema` / `@Format` / `@Sanitize`
-  (with decision tree and `payloadIndex` option), the `Obj.diff` helper, and the query side —
-  `QueryStatement` shape, the 40+ value `Operator` enum, `include` for eager-loading relations. The
-  skill is CLI-first: `*.field-schema.ts` files are generated from the module's YAML
-  `aggregateProperties`. Trigger: wiring `@ApplySchema` / `@Format` / `@Sanitize` on any
-  `*.handler.ts`; composing a `QueryStatement` (`where` / `include` / `order` / `limit` / `offset`);
-  reaching for an operator (`iLike`, `in`, `between`, `eq`, `and`, `or`, …); reasoning about a
-  `*.field-schema.ts` file; understanding what `type: 'password'` / `type: 'timestamp'` / `type:
-  'enum'` does at runtime; computing a delta with `Obj.diff` inside an update handler. Fires even if
-  the user says only "add a field to tag" or "filter accounts by email pattern" — Step 0 of this
-  skill routes the YAML + regenerate case and the query side respectively. Does NOT apply to YAML
-  authoring itself (use `catalyst-schema` for that) and does NOT replace full-module audits (use
-  `catalyst-review-module`).
+  (with decision tree and `payloadIndex` option), the `Obj.diff` helper, and the BACKEND
+  APPLICATION of the Aurora Query DSL — `queryStatement` vs `constraint` in handlers, Drizzle
+  translation gotchas (unknown-relation crashes, per-BC relation declarations, core-builder
+  fallback constraints), and the `FieldSchema` formatting pipeline over eager-loaded relations.
+  The DSL LANGUAGE ITSELF (the `QueryStatement` shape, the 13-value `WHERE_OPERATOR` vocabulary,
+  `LOGICAL_OPERATOR`, the `relations` block, ORM-neutral and shared with the frontend) is taught by
+  `catalyst-query-dsl` (monorepo root) — read that first, this skill covers backend-only mechanics
+  on top of it. The skill is CLI-first: `*.field-schema.ts` files are generated from the module's
+  YAML `aggregateProperties`. Trigger: wiring `@ApplySchema` / `@Format` / `@Sanitize` on any
+  `*.handler.ts`; composing a `QueryStatement` (`where` / `relations` / `order` / `limit` /
+  `offset` / `aggregation`) INSIDE a backend handler; reaching for an operator (`iLike`, `in`,
+  `between`, `eq`, `and`, `or`, …) in backend code; reasoning about a `*.field-schema.ts` file;
+  understanding what `type: 'password'` / `type: 'timestamp'` / `type: 'enum'` does at runtime;
+  computing a delta with `Obj.diff` inside an update handler. Fires even if the user says only
+  "add a field to tag" or "filter accounts by email pattern" — Step 0 of this skill routes the
+  YAML + regenerate case and the query side respectively. Does NOT apply to YAML authoring itself
+  (use `catalyst-schema` for that), does NOT replace full-module audits (use
+  `catalyst-review-module`), and does NOT own the DSL language reference (use `catalyst-query-dsl`
+  for that, on either stack).
 license: MIT
 metadata:
   author: aurora
@@ -82,14 +89,16 @@ pre-flight checklist below.
 - Deciding which of the three decorators to reach for given the handler's input/output shape.
 - Reading a `*.field-schema.ts` file to understand what a field declares about its type,
   nullability, length, enum values, or `rules`.
-- Composing a `QueryStatement` — `where` predicate, `include` relation, `order`, `limit`, `offset`.
-- Reaching for an operator (`Operator.iLike`, `Operator.in`, `Operator.between`, …) to express a
-  filter predicate in a custom handler.
+- Composing a `QueryStatement` — `where` predicate, `relations` block, `order`, `limit`, `offset`,
+  `aggregation`.
+- Reaching for an operator (`iLike`, `in`, `between`, …) or a logical connector (`and`, `or`,
+  `not`) to express a filter predicate in a custom handler.
 - Computing a delta between an incoming payload and the persisted record via `Obj.diff`.
 
 This skill is **COMPOSE / REFERENCE** — it teaches how to use the declarative layer. For full-module
 audit see `catalyst-review-module`; for YAML authoring itself see `catalyst-schema` (monorepo root
-scope).
+scope). For the Aurora Query DSL language itself (shape, operators, orthogonality rule) see
+`catalyst-query-dsl` (monorepo root) — this skill only covers its backend-specific application.
 
 ## Pre-flight Checklist (Blocking)
 
@@ -101,9 +110,10 @@ against this table and read the referenced file in full before editing code.
 | Wiring `@ApplySchema` / `@Format` / `@Sanitize` on a handler                   | [`references/field-schema-and-decorators.md`](references/field-schema-and-decorators.md)      |
 | Reasoning about a `*.field-schema.ts` entry (type, nullable, rules, …)         | [`references/field-schema-and-decorators.md`](references/field-schema-and-decorators.md)      |
 | `Obj.diff` usage inside an update handler                                      | [`references/field-schema-and-decorators.md`](references/field-schema-and-decorators.md)      |
-| Composing a `QueryStatement` (`where` / `include` / `order` / pagination)      | [`references/query-statement.md`](references/query-statement.md)                              |
-| Picking an `Operator` value (`iLike`, `in`, `between`, `and`, …)               | [`references/query-statement.md`](references/query-statement.md)                              |
-| Loading a relation via `include` (recursive formatting via `relation` entries) | [`references/query-statement.md`](references/query-statement.md) — read "Relation formatting" |
+| Composing a `QueryStatement` (`where` / `relations` / `order` / pagination) — language basics | `catalyst-query-dsl` (monorepo root) `SKILL.md` + `references/query-language.md`             |
+| Composing a `QueryStatement` inside a backend handler — `queryStatement` vs `constraint`, Drizzle gotchas | [`references/query-statement.md`](references/query-statement.md) |
+| Picking a DSL operator (`iLike`, `in`, `between`, `and`, …)                    | `catalyst-query-dsl` `references/query-language.md`                                           |
+| Loading a relation via `relations` (recursive formatting via `relation` entries) | [`references/query-statement.md`](references/query-statement.md) — read "Relation formatting" |
 | Hand-edit a `*.field-schema.ts` file                                           | **BLOCK** — return to Step 0 above                                                            |
 
 ## Decorator Decision Tree (Compact)
@@ -135,13 +145,15 @@ value).
 1. **Hand-editing `*.field-schema.ts`.** → Edit the YAML's `aggregateProperties` and run
    `catalyst load back module --name=<bc>/<module> --force`. The generator owns the file.
 
-2. **String-literal operators** (`'[iLike]'`, `'[eq]'`, `'[and]'`, …). → Import `Operator` from
-   `@aurorajs.dev/core-back` and use `Operator.iLike`, `Operator.eq`, `Operator.and`. TypeScript
-   catches typos on the enum; it cannot on a string literal.
+2. **String-literal/bracketed operators** (`'[iLike]'`, `'[eq]'`, `'[and]'`, …). → That is the
+   legacy Sequelize wire shape, rejected outright by the Aurora Query DSL's default-deny
+   validator. Use the bare lowercase DSL keys (`{ iLike: ... }`, `{ eq: ... }`, `{ and: [...] }`);
+   for typed constants in a dynamic build, import `WHERE_OPERATOR` / `LOGICAL_OPERATOR` from
+   `@aurorajs.dev/core-back`.
 
-3. **Adding a manual `formatRecord()` call on an included relation.** → Not needed since
-   `@aurorajs.dev/core-back@1.1.0` (capability `schema-pipeline`). The pipeline recurses through
-   `relation` entries emitted by the CLI-generated schemas, applying each handler to nested
+3. **Adding a manual `formatRecord()` call on a relation loaded via `relations`.** → Not needed
+   since `@aurorajs.dev/core-back@1.1.0` (capability `schema-pipeline`). The pipeline recurses
+   through `relation` entries emitted by the CLI-generated schemas, applying each handler to nested
    sub-records automatically. A legacy manual call is a red flag: it masks the fact that the
    generated `FieldSchema` may not declare the expected `relation` entry. Delete the manual call and
    verify the schema includes `{ name: '<alias>', type: 'relation', cardinality, target }`.
@@ -177,6 +189,10 @@ within the module tree — are covered by `catalyst-project-structure`.
 
 ## Cross-references
 
+- **`catalyst-query-dsl`** (monorepo root) — the Aurora Query DSL language itself: `QueryStatement`
+  shape, operator tables, the filter-parents-vs-shape-children orthogonality rule, validation caps,
+  legacy migration table. Canonical on both backend and frontend. Read it before
+  `references/query-statement.md`, which only covers this skill's backend-specific application.
 - **`catalyst-handler-composer`** — where the decorators land (handler `main()`). This skill
   explains the declarative layer; handler-composer explains how the handler orchestrates the call
   around it.

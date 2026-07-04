@@ -120,28 +120,38 @@ uses for write-side validation. It strips fields the schema marks as hidden, app
 rules, and resolves virtual fields. Put it on every read handler — the generator always emits it,
 and omitting it causes silent drift between read and write shapes.
 
-## `QueryStatement` with `include` for relations
+## `QueryStatement` with `relations` for eager-loading
 
 `queryStatement` is the client-facing filter/sort/pagination payload. `constraint` is the
 server-side scope (tenant isolation, permission filter). The two are merged by the service; the
 handler forwards them unchanged.
 
-To fetch relations in a single query, include them:
+To fetch relations in a single query, add a `relations` block (the Aurora Query DSL's eager-load
+mechanism — NOT Sequelize's `include`):
 
 ```typescript
 const queryStatement: QueryStatement = {
-  where: { tenantId: handlerMeta.repositoryOptions?.tenantId },
-  include: [{ association: 'owner' }, { association: 'roles' }],
+  where: { tenantId: { eq: handlerMeta.repositoryOptions?.tenantId } },
+  relations: { owner: true, roles: true },
   limit: 50,
   offset: 0,
 };
 ```
 
+`relations: { owner: true, roles: true }` loads both relations with no extra shaping. Nesting is
+recursive (`relations: { roles: { relations: { permissions: true } } }`), and a `RelationNode`
+object can further restrict/order/paginate the loaded children WITHOUT filtering the parent set —
+see `catalyst-field-schema/references/query-statement.md` for the full shape, including the
+important distinction between a relation key inside `where` (filters the PARENT via EXISTS) and
+the same key inside `relations` (shapes the CHILDREN, parent set untouched).
+
 Relations are declared in the aurora YAML; the field names (`'owner'`, `'roles'`) match the YAML
-`aggregateProperties`. If you are hand-writing a handler that needs a relation that the
-CLI-generated variant does not include, adjust the service-side default or pass the `include`
-through a hand edit to the handler — both are accepted, though adjusting the service is preferred
-because it keeps the handler regenerable.
+`aggregateProperties` and must correspond to a relation actually declared in the module's
+generated `<bc>.relations.ts` (or hand-written `crossBcRelations` for cross-BC relations) — an
+unknown relation name fails at the repository layer before ever reaching Drizzle's RQB. If you are
+hand-writing a handler that needs a relation the CLI-generated variant does not include, adjust
+the service-side default or pass the `relations` block through a hand edit to the handler — both
+are accepted, though adjusting the service is preferred because it keeps the handler regenerable.
 
 ## Pagination response shape
 
@@ -178,9 +188,9 @@ matches the filter" is a valid, expected outcome — not an error.
 
 ## Cross-reference
 
-The internals of `QueryStatement` (full shape, the 40+ `Operator` enum values, `include` semantics,
-and the current security gap where `formatRecord` does NOT recurse into included relations) are
-documented in
+The internals of `QueryStatement` — the Aurora Query DSL's full shape, the `WHERE_OPERATOR` /
+`LOGICAL_OPERATOR` vocabulary, and the `relations` block's recursive load-shaping — are documented
+in
 [`catalyst-field-schema/references/query-statement.md`](../../catalyst-field-schema/references/query-statement.md).
-Read it whenever composing a custom `where`, reaching for an `Operator`, or loading a relation via
-`include` — especially when the relation loads an entity with masked fields (passwords, tokens).
+Read it whenever composing a custom `where`, reaching for an operator, or loading a relation via
+`relations` — especially when the relation loads an entity with masked fields (passwords, tokens).

@@ -10,7 +10,7 @@ already in place. For custom endpoints declared via `additionalApis`, use
 ## Why CLI-first
 
 The `aurora-catalyst` CLI emits every standard artifact of a module — controller, resolver, handler,
-service, DTO, GraphQL schema, Sequelize model, repository, field schema, seed — from a single
+service, DTO, GraphQL schema, Drizzle schema, repository, field schema, seed — from a single
 source: `cliter/<bc>/<module>.aurora.yaml`. Hand-writing one of those files is fighting the
 generator: the next `catalyst load` will either overwrite your file (if the integrity hash matches
 the previous generation) or emit a `.origin` file next to yours (if it detects a divergence) and

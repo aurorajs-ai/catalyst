@@ -41,7 +41,7 @@ Skills physically reside at:
 
 - `.claude/skills/<skill-name>/SKILL.md` — monorepo, stack-agnostic
 - `frontend/.claude/skills/<skill-name>/SKILL.md` — Angular/Spartan/Tailwind
-- `backend/.claude/skills/<skill-name>/SKILL.md` — NestJS/Sequelize
+- `backend/.claude/skills/<skill-name>/SKILL.md` — NestJS/Drizzle
 
 Resolution protocol:
 

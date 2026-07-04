@@ -158,9 +158,11 @@ const accountPermissions = this.getRequest(context).user.dPermissions.all;
 ```
 
 **Shape** — `dPermissions` is a jsonb field on IamAccount (`iam-account.field-schema.ts`:
-`{ name: 'dPermissions', type: 'jsonb', nullable: false }`). Its Sequelize model types it as `any`;
-at runtime the shape is `{ all: string[] }` where `.all` is the flattened array of every permission
-string the account has.
+`{ name: 'dPermissions', type: 'jsonb', nullable: false }`). Its Drizzle schema column
+(`@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema.ts`) declares it as
+`jsonb('d_permissions').notNull()` with no `.$type<T>()` narrowing, so Drizzle infers it as
+`unknown`, not a concrete shape; at runtime the shape is `{ all: string[] }` where `.all` is the
+flattened array of every permission string the account has.
 
 **Why the `d` prefix** — stands for **denormalized**. The field caches permissions derived from the
 account's roles so permission-aware guards can read it in O(1) without traversing relations at guard

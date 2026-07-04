@@ -20,7 +20,7 @@ without a clear answer.
 | Scope               | Base path                  | When to use                                                                                                             |
 | ------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | **Monorepo (root)** | `.claude/skills/`          | Cross-cutting concerns shared by both backend and frontend (formatting, commits, project structure, schema definitions) |
-| **Backend**         | `backend/.claude/skills/`  | Patterns exclusive to the NestJS backend (API design, Sequelize, GraphQL resolvers, services, guards)                   |
+| **Backend**         | `backend/.claude/skills/`  | Patterns exclusive to the NestJS backend (API design, Drizzle, GraphQL resolvers, services, guards)                     |
 | **Frontend**        | `frontend/.claude/skills/` | Patterns exclusive to the Angular frontend (components, Material, Fuse template, state management)                      |
 
 ### Decision Flow
@@ -28,7 +28,7 @@ without a clear answer.
 ```
 Does the skill apply to BOTH backend and frontend?
   YES → Monorepo root (.claude/skills/)
-  NO  → Is it backend-only (NestJS, Sequelize, REST/GraphQL API)?
+  NO  → Is it backend-only (NestJS, Drizzle, REST/GraphQL API)?
           YES → backend/.claude/skills/
           NO  → frontend/.claude/skills/
 ```

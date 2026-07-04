@@ -79,9 +79,9 @@ find-first step makes the failure loud.
 Catalyst services are thin and do not orchestrate cascades. When a delete must also tear down
 dependent rows, the options are:
 
-1. **Database-level cascade** — declared in the Sequelize model or the YAML relation
-   (`onDelete: CASCADE`). Preferred when the relation is stable and every delete should trigger the
-   cascade.
+1. **Database-level cascade** — declared in the Drizzle schema's foreign key (or the YAML relation
+   that generates it) via `onDelete: CASCADE`. Preferred when the relation is stable and every
+   delete should trigger the cascade.
 2. **Domain-level cascade inside the handler** — call multiple services in sequence from `main()`,
    typically with explicit order to respect referential integrity. Use this when the cascade depends
    on domain rules (e.g., only delete children in state `draft`).
