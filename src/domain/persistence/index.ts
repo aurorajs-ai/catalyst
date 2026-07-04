@@ -1,1 +1,1 @@
-export { Operator } from './sql-statement/operator';
+export * from './query-dsl';
