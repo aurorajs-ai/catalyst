@@ -8,6 +8,126 @@
 /* tslint:disable */
 /* eslint-disable */
 
+export enum GapFinderBacktestResultVerdictEnum {
+    HIGHLY_OVERVALUED = "HIGHLY_OVERVALUED",
+    OVERVALUED = "OVERVALUED",
+    FAIRLY_VALUED = "FAIRLY_VALUED",
+    UNDERVALUED = "UNDERVALUED",
+    HIGHLY_UNDERVALUED = "HIGHLY_UNDERVALUED"
+}
+
+export enum GapFinderDecisionOutcomeEnum {
+    DISCARD = "DISCARD",
+    WAIT = "WAIT",
+    ENTER = "ENTER"
+}
+
+export enum GapFinderDecisionDiscardCategoryEnum {
+    DEBT = "DEBT",
+    MOAT = "MOAT",
+    VALUATION = "VALUATION",
+    COMPLEXITY = "COMPLEXITY",
+    SECTOR = "SECTOR",
+    OTHER = "OTHER"
+}
+
+export enum GapFinderDecisionWaitKindEnum {
+    VALUATION = "VALUATION",
+    TIMING = "TIMING"
+}
+
+export enum GapFinderInvestmentIdeaActionEnum {
+    NEW_BUY = "NEW_BUY",
+    ADD = "ADD",
+    TRIM = "TRIM",
+    EXIT = "EXIT"
+}
+
+export enum GapFinderPeerGroupSourceEnum {
+    FMP_STOCK_PEERS = "FMP_STOCK_PEERS",
+    MANUAL = "MANUAL",
+    AI_RESEARCH = "AI_RESEARCH"
+}
+
+export enum GapFinderPositionEventKindEnum {
+    ENTRY = "ENTRY",
+    ADD = "ADD",
+    TRIM = "TRIM",
+    EXIT = "EXIT"
+}
+
+export enum GapFinderPositionStatusEnum {
+    OPEN = "OPEN",
+    CLOSED = "CLOSED"
+}
+
+export enum GapFinderPositionExitReasonEnum {
+    THESIS_FULFILLED = "THESIS_FULFILLED",
+    KILL_CRITERION = "KILL_CRITERION",
+    STOP = "STOP",
+    BETTER_OPPORTUNITY = "BETTER_OPPORTUNITY",
+    MISTAKE_ADMITTED = "MISTAKE_ADMITTED",
+    LIQUIDITY_NEED = "LIQUIDITY_NEED"
+}
+
+export enum GapFinderSentimentSnapshotScopeEnum {
+    MARKET = "MARKET",
+    SECTOR = "SECTOR",
+    ASSET = "ASSET"
+}
+
+export enum GapFinderSourceRegistryHealthEnum {
+    HEALTHY = "HEALTHY",
+    DEGRADED = "DEGRADED",
+    DOWN = "DOWN",
+    UNKNOWN = "UNKNOWN"
+}
+
+export enum GapFinderSpecialSituationTypeEnum {
+    SPINOFF = "SPINOFF",
+    DIVESTITURE = "DIVESTITURE",
+    RESTRUCTURING = "RESTRUCTURING",
+    ACTIVIST_13D = "ACTIVIST_13D"
+}
+
+export enum GapFinderStudyRunOriginEnum {
+    MANUAL = "MANUAL",
+    IDEA = "IDEA",
+    SPECIAL_SITUATION = "SPECIAL_SITUATION",
+    REQUARTERLY = "REQUARTERLY"
+}
+
+export enum GapFinderStudyRunStatusEnum {
+    QUEUED = "QUEUED",
+    RUNNING = "RUNNING",
+    DONE = "DONE",
+    FAILED = "FAILED"
+}
+
+export enum GapFinderStudyRunCurrentStepEnum {
+    INGESTION = "INGESTION",
+    PEERS = "PEERS",
+    CALCULATION = "CALCULATION",
+    SENTIMENT = "SENTIMENT",
+    AI_ANALYSIS = "AI_ANALYSIS",
+    PERSISTENCE = "PERSISTENCE"
+}
+
+export enum GapFinderStudyVerdictEnum {
+    HIGHLY_OVERVALUED = "HIGHLY_OVERVALUED",
+    OVERVALUED = "OVERVALUED",
+    FAIRLY_VALUED = "FAIRLY_VALUED",
+    UNDERVALUED = "UNDERVALUED",
+    HIGHLY_UNDERVALUED = "HIGHLY_UNDERVALUED"
+}
+
+export enum GapFinderWatchlistItemStatusEnum {
+    WAITING = "WAITING",
+    ALERTED = "ALERTED",
+    CONVERTED = "CONVERTED",
+    ARCHIVED = "ARCHIVED"
+}
+
 export enum IamAccountTypeEnum {
     USER = "USER",
     SERVICE = "SERVICE"
@@ -145,6 +265,939 @@ export interface DashboardSaveMyLayoutInput {
     id?: Nullable<string>;
     name?: Nullable<GraphQLString>;
     items: DashboardSaveMyLayoutItemInput[];
+}
+
+export interface GapFinderCreateAiPriceInput {
+    id: string;
+    provider: GraphQLString;
+    model: GraphQLString;
+    inputPerMtok?: Nullable<GraphQLFloat>;
+    outputPerMtok?: Nullable<GraphQLFloat>;
+    cachedPerMtok?: Nullable<GraphQLFloat>;
+    validFrom: GraphQLISODateTime;
+}
+
+export interface GapFinderUpdateAiPriceByIdInput {
+    id: string;
+    provider?: Nullable<GraphQLString>;
+    model?: Nullable<GraphQLString>;
+    inputPerMtok?: Nullable<GraphQLFloat>;
+    outputPerMtok?: Nullable<GraphQLFloat>;
+    cachedPerMtok?: Nullable<GraphQLFloat>;
+    validFrom?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderUpdateAiPricesInput {
+    id?: Nullable<string>;
+    provider?: Nullable<GraphQLString>;
+    model?: Nullable<GraphQLString>;
+    inputPerMtok?: Nullable<GraphQLFloat>;
+    outputPerMtok?: Nullable<GraphQLFloat>;
+    cachedPerMtok?: Nullable<GraphQLFloat>;
+    validFrom?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderCreateAiTaskConfigInput {
+    id: string;
+    task: GraphQLString;
+    provider: GraphQLString;
+    model: GraphQLString;
+    params?: Nullable<JSON>;
+    fallback?: Nullable<JSON>;
+}
+
+export interface GapFinderUpdateAiTaskConfigByIdInput {
+    id: string;
+    task?: Nullable<GraphQLString>;
+    provider?: Nullable<GraphQLString>;
+    model?: Nullable<GraphQLString>;
+    params?: Nullable<JSON>;
+    fallback?: Nullable<JSON>;
+}
+
+export interface GapFinderUpdateAiTaskConfigsInput {
+    id?: Nullable<string>;
+    task?: Nullable<GraphQLString>;
+    provider?: Nullable<GraphQLString>;
+    model?: Nullable<GraphQLString>;
+    params?: Nullable<JSON>;
+    fallback?: Nullable<JSON>;
+}
+
+export interface GapFinderCreateAiUsageInput {
+    id: string;
+    calledAt: GraphQLISODateTime;
+    provider: GraphQLString;
+    model: GraphQLString;
+    task: GraphQLString;
+    inputTokens?: Nullable<GraphQLInt>;
+    outputTokens?: Nullable<GraphQLInt>;
+    cachedTokens?: Nullable<GraphQLInt>;
+    costUsd?: Nullable<GraphQLFloat>;
+    studyRunId?: Nullable<string>;
+    promptVersion?: Nullable<GraphQLString>;
+}
+
+export interface GapFinderUpdateAiUsageByIdInput {
+    id: string;
+    calledAt?: Nullable<GraphQLISODateTime>;
+    provider?: Nullable<GraphQLString>;
+    model?: Nullable<GraphQLString>;
+    task?: Nullable<GraphQLString>;
+    inputTokens?: Nullable<GraphQLInt>;
+    outputTokens?: Nullable<GraphQLInt>;
+    cachedTokens?: Nullable<GraphQLInt>;
+    costUsd?: Nullable<GraphQLFloat>;
+    studyRunId?: Nullable<string>;
+    promptVersion?: Nullable<GraphQLString>;
+}
+
+export interface GapFinderUpdateAiUsagesInput {
+    id?: Nullable<string>;
+    calledAt?: Nullable<GraphQLISODateTime>;
+    provider?: Nullable<GraphQLString>;
+    model?: Nullable<GraphQLString>;
+    task?: Nullable<GraphQLString>;
+    inputTokens?: Nullable<GraphQLInt>;
+    outputTokens?: Nullable<GraphQLInt>;
+    cachedTokens?: Nullable<GraphQLInt>;
+    costUsd?: Nullable<GraphQLFloat>;
+    studyRunId?: Nullable<string>;
+    promptVersion?: Nullable<GraphQLString>;
+}
+
+export interface GapFinderCreateAnalystEstimateInput {
+    id: string;
+    companyId: string;
+    targetFiscalYear: GraphQLInt;
+    estimateDate: GraphQLISODateTime;
+    revenueEstimate?: Nullable<GraphQLFloat>;
+    epsEstimate?: Nullable<GraphQLFloat>;
+    revenueEstimateHigh?: Nullable<GraphQLFloat>;
+    revenueEstimateLow?: Nullable<GraphQLFloat>;
+    analystCount?: Nullable<GraphQLInt>;
+    source?: Nullable<GraphQLString>;
+}
+
+export interface GapFinderUpdateAnalystEstimateByIdInput {
+    id: string;
+    companyId?: Nullable<string>;
+    targetFiscalYear?: Nullable<GraphQLInt>;
+    estimateDate?: Nullable<GraphQLISODateTime>;
+    revenueEstimate?: Nullable<GraphQLFloat>;
+    epsEstimate?: Nullable<GraphQLFloat>;
+    revenueEstimateHigh?: Nullable<GraphQLFloat>;
+    revenueEstimateLow?: Nullable<GraphQLFloat>;
+    analystCount?: Nullable<GraphQLInt>;
+    source?: Nullable<GraphQLString>;
+}
+
+export interface GapFinderUpdateAnalystEstimatesInput {
+    id?: Nullable<string>;
+    companyId?: Nullable<string>;
+    targetFiscalYear?: Nullable<GraphQLInt>;
+    estimateDate?: Nullable<GraphQLISODateTime>;
+    revenueEstimate?: Nullable<GraphQLFloat>;
+    epsEstimate?: Nullable<GraphQLFloat>;
+    revenueEstimateHigh?: Nullable<GraphQLFloat>;
+    revenueEstimateLow?: Nullable<GraphQLFloat>;
+    analystCount?: Nullable<GraphQLInt>;
+    source?: Nullable<GraphQLString>;
+}
+
+export interface GapFinderCreateAnnualFinancialInput {
+    id: string;
+    companyId: string;
+    fiscalYear: GraphQLInt;
+    revenue?: Nullable<GraphQLFloat>;
+    ebitda?: Nullable<GraphQLFloat>;
+    ebit?: Nullable<GraphQLFloat>;
+    netIncome?: Nullable<GraphQLFloat>;
+    fcf?: Nullable<GraphQLFloat>;
+    totalDebt?: Nullable<GraphQLFloat>;
+    netDebt?: Nullable<GraphQLFloat>;
+    cash?: Nullable<GraphQLFloat>;
+    equity?: Nullable<GraphQLFloat>;
+    sharesOutstanding?: Nullable<GraphQLFloat>;
+    grossMargin?: Nullable<GraphQLFloat>;
+    ebitdaMargin?: Nullable<GraphQLFloat>;
+    netMargin?: Nullable<GraphQLFloat>;
+    roic?: Nullable<GraphQLFloat>;
+    roe?: Nullable<GraphQLFloat>;
+    filingDate?: Nullable<GraphQLISODateTime>;
+    source?: Nullable<GraphQLString>;
+    ingestedAt: GraphQLISODateTime;
+}
+
+export interface GapFinderUpdateAnnualFinancialByIdInput {
+    id: string;
+    companyId?: Nullable<string>;
+    fiscalYear?: Nullable<GraphQLInt>;
+    revenue?: Nullable<GraphQLFloat>;
+    ebitda?: Nullable<GraphQLFloat>;
+    ebit?: Nullable<GraphQLFloat>;
+    netIncome?: Nullable<GraphQLFloat>;
+    fcf?: Nullable<GraphQLFloat>;
+    totalDebt?: Nullable<GraphQLFloat>;
+    netDebt?: Nullable<GraphQLFloat>;
+    cash?: Nullable<GraphQLFloat>;
+    equity?: Nullable<GraphQLFloat>;
+    sharesOutstanding?: Nullable<GraphQLFloat>;
+    grossMargin?: Nullable<GraphQLFloat>;
+    ebitdaMargin?: Nullable<GraphQLFloat>;
+    netMargin?: Nullable<GraphQLFloat>;
+    roic?: Nullable<GraphQLFloat>;
+    roe?: Nullable<GraphQLFloat>;
+    filingDate?: Nullable<GraphQLISODateTime>;
+    source?: Nullable<GraphQLString>;
+    ingestedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderUpdateAnnualFinancialsInput {
+    id?: Nullable<string>;
+    companyId?: Nullable<string>;
+    fiscalYear?: Nullable<GraphQLInt>;
+    revenue?: Nullable<GraphQLFloat>;
+    ebitda?: Nullable<GraphQLFloat>;
+    ebit?: Nullable<GraphQLFloat>;
+    netIncome?: Nullable<GraphQLFloat>;
+    fcf?: Nullable<GraphQLFloat>;
+    totalDebt?: Nullable<GraphQLFloat>;
+    netDebt?: Nullable<GraphQLFloat>;
+    cash?: Nullable<GraphQLFloat>;
+    equity?: Nullable<GraphQLFloat>;
+    sharesOutstanding?: Nullable<GraphQLFloat>;
+    grossMargin?: Nullable<GraphQLFloat>;
+    ebitdaMargin?: Nullable<GraphQLFloat>;
+    netMargin?: Nullable<GraphQLFloat>;
+    roic?: Nullable<GraphQLFloat>;
+    roe?: Nullable<GraphQLFloat>;
+    filingDate?: Nullable<GraphQLISODateTime>;
+    source?: Nullable<GraphQLString>;
+    ingestedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderCreateBacktestResultInput {
+    id: string;
+    backtestRunId: string;
+    asOf: GraphQLISODateTime;
+    companyId: string;
+    verdict: GapFinderBacktestResultVerdictEnum;
+    compositeScore: GraphQLFloat;
+    fwdReturn6M?: Nullable<GraphQLFloat>;
+    fwdReturn12M?: Nullable<GraphQLFloat>;
+    fwdReturn24M?: Nullable<GraphQLFloat>;
+    sectorReturn12M?: Nullable<GraphQLFloat>;
+    marketReturn12M?: Nullable<GraphQLFloat>;
+}
+
+export interface GapFinderUpdateBacktestResultByIdInput {
+    id: string;
+    backtestRunId?: Nullable<string>;
+    asOf?: Nullable<GraphQLISODateTime>;
+    companyId?: Nullable<string>;
+    verdict?: Nullable<GapFinderBacktestResultVerdictEnum>;
+    compositeScore?: Nullable<GraphQLFloat>;
+    fwdReturn6M?: Nullable<GraphQLFloat>;
+    fwdReturn12M?: Nullable<GraphQLFloat>;
+    fwdReturn24M?: Nullable<GraphQLFloat>;
+    sectorReturn12M?: Nullable<GraphQLFloat>;
+    marketReturn12M?: Nullable<GraphQLFloat>;
+}
+
+export interface GapFinderUpdateBacktestResultsInput {
+    id?: Nullable<string>;
+    backtestRunId?: Nullable<string>;
+    asOf?: Nullable<GraphQLISODateTime>;
+    companyId?: Nullable<string>;
+    verdict?: Nullable<GapFinderBacktestResultVerdictEnum>;
+    compositeScore?: Nullable<GraphQLFloat>;
+    fwdReturn6M?: Nullable<GraphQLFloat>;
+    fwdReturn12M?: Nullable<GraphQLFloat>;
+    fwdReturn24M?: Nullable<GraphQLFloat>;
+    sectorReturn12M?: Nullable<GraphQLFloat>;
+    marketReturn12M?: Nullable<GraphQLFloat>;
+}
+
+export interface GapFinderCreateBacktestRunInput {
+    id: string;
+    engineVersion: GraphQLString;
+    universe: GraphQLString;
+    periodStart: GraphQLISODateTime;
+    periodEnd: GraphQLISODateTime;
+    rebalance: GraphQLString;
+    params?: Nullable<JSON>;
+}
+
+export interface GapFinderUpdateBacktestRunByIdInput {
+    id: string;
+    engineVersion?: Nullable<GraphQLString>;
+    universe?: Nullable<GraphQLString>;
+    periodStart?: Nullable<GraphQLISODateTime>;
+    periodEnd?: Nullable<GraphQLISODateTime>;
+    rebalance?: Nullable<GraphQLString>;
+    params?: Nullable<JSON>;
+}
+
+export interface GapFinderUpdateBacktestRunsInput {
+    id?: Nullable<string>;
+    engineVersion?: Nullable<GraphQLString>;
+    universe?: Nullable<GraphQLString>;
+    periodStart?: Nullable<GraphQLISODateTime>;
+    periodEnd?: Nullable<GraphQLISODateTime>;
+    rebalance?: Nullable<GraphQLString>;
+    params?: Nullable<JSON>;
+}
+
+export interface GapFinderCreateCompanyInput {
+    id: string;
+    ticker: GraphQLString;
+    name?: Nullable<GraphQLString>;
+    sector?: Nullable<GraphQLString>;
+    industry?: Nullable<GraphQLString>;
+    country?: Nullable<GraphQLString>;
+    cik?: Nullable<GraphQLString>;
+    isin?: Nullable<GraphQLString>;
+    fiscalYearEnd?: Nullable<GraphQLString>;
+    reportingCurrency?: Nullable<GraphQLString>;
+}
+
+export interface GapFinderUpdateCompanyByIdInput {
+    id: string;
+    ticker?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    sector?: Nullable<GraphQLString>;
+    industry?: Nullable<GraphQLString>;
+    country?: Nullable<GraphQLString>;
+    cik?: Nullable<GraphQLString>;
+    isin?: Nullable<GraphQLString>;
+    fiscalYearEnd?: Nullable<GraphQLString>;
+    reportingCurrency?: Nullable<GraphQLString>;
+}
+
+export interface GapFinderUpdateCompaniesInput {
+    id?: Nullable<string>;
+    ticker?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    sector?: Nullable<GraphQLString>;
+    industry?: Nullable<GraphQLString>;
+    country?: Nullable<GraphQLString>;
+    cik?: Nullable<GraphQLString>;
+    isin?: Nullable<GraphQLString>;
+    fiscalYearEnd?: Nullable<GraphQLString>;
+    reportingCurrency?: Nullable<GraphQLString>;
+}
+
+export interface GapFinderCreateDecisionReviewInput {
+    id: string;
+    decisionId: string;
+    horizonMonths: GraphQLInt;
+    assetReturnPct?: Nullable<GraphQLFloat>;
+    sectorReturnPct?: Nullable<GraphQLFloat>;
+    marketReturnPct?: Nullable<GraphQLFloat>;
+    alphaVsSectorPct?: Nullable<GraphQLFloat>;
+    alphaVsMarketPct?: Nullable<GraphQLFloat>;
+    rangeReached?: Nullable<GraphQLBoolean>;
+    computedAt: GraphQLISODateTime;
+}
+
+export interface GapFinderUpdateDecisionReviewByIdInput {
+    id: string;
+    decisionId?: Nullable<string>;
+    horizonMonths?: Nullable<GraphQLInt>;
+    assetReturnPct?: Nullable<GraphQLFloat>;
+    sectorReturnPct?: Nullable<GraphQLFloat>;
+    marketReturnPct?: Nullable<GraphQLFloat>;
+    alphaVsSectorPct?: Nullable<GraphQLFloat>;
+    alphaVsMarketPct?: Nullable<GraphQLFloat>;
+    rangeReached?: Nullable<GraphQLBoolean>;
+    computedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderUpdateDecisionReviewsInput {
+    id?: Nullable<string>;
+    decisionId?: Nullable<string>;
+    horizonMonths?: Nullable<GraphQLInt>;
+    assetReturnPct?: Nullable<GraphQLFloat>;
+    sectorReturnPct?: Nullable<GraphQLFloat>;
+    marketReturnPct?: Nullable<GraphQLFloat>;
+    alphaVsSectorPct?: Nullable<GraphQLFloat>;
+    alphaVsMarketPct?: Nullable<GraphQLFloat>;
+    rangeReached?: Nullable<GraphQLBoolean>;
+    computedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderCreateDecisionInput {
+    id: string;
+    studyId: string;
+    companyId: string;
+    outcome: GapFinderDecisionOutcomeEnum;
+    comment: GraphQLString;
+    discardCategory?: Nullable<GapFinderDecisionDiscardCategoryEnum>;
+    waitKind?: Nullable<GapFinderDecisionWaitKindEnum>;
+    interestPriceLow?: Nullable<GraphQLFloat>;
+    interestPriceHigh?: Nullable<GraphQLFloat>;
+    ownThesis?: Nullable<GraphQLString>;
+    killCriteria?: Nullable<JSON>;
+    priceAtDecision: GraphQLFloat;
+    benchmarkSector?: Nullable<GraphQLString>;
+    benchmarkMarket?: Nullable<GraphQLString>;
+}
+
+export interface GapFinderUpdateDecisionByIdInput {
+    id: string;
+    studyId?: Nullable<string>;
+    companyId?: Nullable<string>;
+    outcome?: Nullable<GapFinderDecisionOutcomeEnum>;
+    comment?: Nullable<GraphQLString>;
+    discardCategory?: Nullable<GapFinderDecisionDiscardCategoryEnum>;
+    waitKind?: Nullable<GapFinderDecisionWaitKindEnum>;
+    interestPriceLow?: Nullable<GraphQLFloat>;
+    interestPriceHigh?: Nullable<GraphQLFloat>;
+    ownThesis?: Nullable<GraphQLString>;
+    killCriteria?: Nullable<JSON>;
+    priceAtDecision?: Nullable<GraphQLFloat>;
+    benchmarkSector?: Nullable<GraphQLString>;
+    benchmarkMarket?: Nullable<GraphQLString>;
+}
+
+export interface GapFinderUpdateDecisionsInput {
+    id?: Nullable<string>;
+    studyId?: Nullable<string>;
+    companyId?: Nullable<string>;
+    outcome?: Nullable<GapFinderDecisionOutcomeEnum>;
+    comment?: Nullable<GraphQLString>;
+    discardCategory?: Nullable<GapFinderDecisionDiscardCategoryEnum>;
+    waitKind?: Nullable<GapFinderDecisionWaitKindEnum>;
+    interestPriceLow?: Nullable<GraphQLFloat>;
+    interestPriceHigh?: Nullable<GraphQLFloat>;
+    ownThesis?: Nullable<GraphQLString>;
+    killCriteria?: Nullable<JSON>;
+    priceAtDecision?: Nullable<GraphQLFloat>;
+    benchmarkSector?: Nullable<GraphQLString>;
+    benchmarkMarket?: Nullable<GraphQLString>;
+}
+
+export interface GapFinderCreateIngestionQuarantineInput {
+    id: string;
+    source: GraphQLString;
+    payload: JSON;
+    ruleViolated: GraphQLString;
+    isResolved: GraphQLBoolean;
+}
+
+export interface GapFinderUpdateIngestionQuarantineByIdInput {
+    id: string;
+    source?: Nullable<GraphQLString>;
+    payload?: Nullable<JSON>;
+    ruleViolated?: Nullable<GraphQLString>;
+    isResolved?: Nullable<GraphQLBoolean>;
+}
+
+export interface GapFinderUpdateIngestionQuarantinesInput {
+    id?: Nullable<string>;
+    source?: Nullable<GraphQLString>;
+    payload?: Nullable<JSON>;
+    ruleViolated?: Nullable<GraphQLString>;
+    isResolved?: Nullable<GraphQLBoolean>;
+}
+
+export interface GapFinderCreateInvestmentIdeaInput {
+    id: string;
+    ticker: GraphQLString;
+    source: GraphQLString;
+    investor?: Nullable<GraphQLString>;
+    action: GapFinderInvestmentIdeaActionEnum;
+    capturedAt: GraphQLISODateTime;
+    raw?: Nullable<JSON>;
+    isStudied: GraphQLBoolean;
+}
+
+export interface GapFinderUpdateInvestmentIdeaByIdInput {
+    id: string;
+    ticker?: Nullable<GraphQLString>;
+    source?: Nullable<GraphQLString>;
+    investor?: Nullable<GraphQLString>;
+    action?: Nullable<GapFinderInvestmentIdeaActionEnum>;
+    capturedAt?: Nullable<GraphQLISODateTime>;
+    raw?: Nullable<JSON>;
+    isStudied?: Nullable<GraphQLBoolean>;
+}
+
+export interface GapFinderUpdateInvestmentIdeasInput {
+    id?: Nullable<string>;
+    ticker?: Nullable<GraphQLString>;
+    source?: Nullable<GraphQLString>;
+    investor?: Nullable<GraphQLString>;
+    action?: Nullable<GapFinderInvestmentIdeaActionEnum>;
+    capturedAt?: Nullable<GraphQLISODateTime>;
+    raw?: Nullable<JSON>;
+    isStudied?: Nullable<GraphQLBoolean>;
+}
+
+export interface GapFinderCreateMarketShareInput {
+    id: string;
+    companyId: string;
+    peerGroupHash: GraphQLString;
+    fiscalYear: GraphQLInt;
+    revenueSharePct?: Nullable<GraphQLFloat>;
+}
+
+export interface GapFinderUpdateMarketShareByIdInput {
+    id: string;
+    companyId?: Nullable<string>;
+    peerGroupHash?: Nullable<GraphQLString>;
+    fiscalYear?: Nullable<GraphQLInt>;
+    revenueSharePct?: Nullable<GraphQLFloat>;
+}
+
+export interface GapFinderUpdateMarketSharesInput {
+    id?: Nullable<string>;
+    companyId?: Nullable<string>;
+    peerGroupHash?: Nullable<GraphQLString>;
+    fiscalYear?: Nullable<GraphQLInt>;
+    revenueSharePct?: Nullable<GraphQLFloat>;
+}
+
+export interface GapFinderCreatePeerGroupInput {
+    id: string;
+    companyId: string;
+    peerCompanyId: string;
+    source: GapFinderPeerGroupSourceEnum;
+    isActive: GraphQLBoolean;
+}
+
+export interface GapFinderUpdatePeerGroupByIdInput {
+    id: string;
+    companyId?: Nullable<string>;
+    peerCompanyId?: Nullable<string>;
+    source?: Nullable<GapFinderPeerGroupSourceEnum>;
+    isActive?: Nullable<GraphQLBoolean>;
+}
+
+export interface GapFinderUpdatePeerGroupsInput {
+    id?: Nullable<string>;
+    companyId?: Nullable<string>;
+    peerCompanyId?: Nullable<string>;
+    source?: Nullable<GapFinderPeerGroupSourceEnum>;
+    isActive?: Nullable<GraphQLBoolean>;
+}
+
+export interface GapFinderCreatePositionEventInput {
+    id: string;
+    positionId: string;
+    kind: GapFinderPositionEventKindEnum;
+    eventDate: GraphQLISODateTime;
+    price: GraphQLFloat;
+    quantity: GraphQLFloat;
+}
+
+export interface GapFinderUpdatePositionEventByIdInput {
+    id: string;
+    positionId?: Nullable<string>;
+    kind?: Nullable<GapFinderPositionEventKindEnum>;
+    eventDate?: Nullable<GraphQLISODateTime>;
+    price?: Nullable<GraphQLFloat>;
+    quantity?: Nullable<GraphQLFloat>;
+}
+
+export interface GapFinderUpdatePositionEventsInput {
+    id?: Nullable<string>;
+    positionId?: Nullable<string>;
+    kind?: Nullable<GapFinderPositionEventKindEnum>;
+    eventDate?: Nullable<GraphQLISODateTime>;
+    price?: Nullable<GraphQLFloat>;
+    quantity?: Nullable<GraphQLFloat>;
+}
+
+export interface GapFinderCreatePositionInput {
+    id: string;
+    companyId: string;
+    decisionId: string;
+    status: GapFinderPositionStatusEnum;
+    openedAt?: Nullable<GraphQLISODateTime>;
+    closedAt?: Nullable<GraphQLISODateTime>;
+    exitReason?: Nullable<GapFinderPositionExitReasonEnum>;
+    exitKillCriterion?: Nullable<GraphQLString>;
+    realizedPnl?: Nullable<GraphQLFloat>;
+    realizedPnlPct?: Nullable<GraphQLFloat>;
+    benchmarkSectorReturnPct?: Nullable<GraphQLFloat>;
+    benchmarkMarketReturnPct?: Nullable<GraphQLFloat>;
+    alphaVsSectorPct?: Nullable<GraphQLFloat>;
+    alphaVsMarketPct?: Nullable<GraphQLFloat>;
+}
+
+export interface GapFinderUpdatePositionByIdInput {
+    id: string;
+    companyId?: Nullable<string>;
+    decisionId?: Nullable<string>;
+    status?: Nullable<GapFinderPositionStatusEnum>;
+    openedAt?: Nullable<GraphQLISODateTime>;
+    closedAt?: Nullable<GraphQLISODateTime>;
+    exitReason?: Nullable<GapFinderPositionExitReasonEnum>;
+    exitKillCriterion?: Nullable<GraphQLString>;
+    realizedPnl?: Nullable<GraphQLFloat>;
+    realizedPnlPct?: Nullable<GraphQLFloat>;
+    benchmarkSectorReturnPct?: Nullable<GraphQLFloat>;
+    benchmarkMarketReturnPct?: Nullable<GraphQLFloat>;
+    alphaVsSectorPct?: Nullable<GraphQLFloat>;
+    alphaVsMarketPct?: Nullable<GraphQLFloat>;
+}
+
+export interface GapFinderUpdatePositionsInput {
+    id?: Nullable<string>;
+    companyId?: Nullable<string>;
+    decisionId?: Nullable<string>;
+    status?: Nullable<GapFinderPositionStatusEnum>;
+    openedAt?: Nullable<GraphQLISODateTime>;
+    closedAt?: Nullable<GraphQLISODateTime>;
+    exitReason?: Nullable<GapFinderPositionExitReasonEnum>;
+    exitKillCriterion?: Nullable<GraphQLString>;
+    realizedPnl?: Nullable<GraphQLFloat>;
+    realizedPnlPct?: Nullable<GraphQLFloat>;
+    benchmarkSectorReturnPct?: Nullable<GraphQLFloat>;
+    benchmarkMarketReturnPct?: Nullable<GraphQLFloat>;
+    alphaVsSectorPct?: Nullable<GraphQLFloat>;
+    alphaVsMarketPct?: Nullable<GraphQLFloat>;
+}
+
+export interface GapFinderCreateSentimentSnapshotInput {
+    id: string;
+    scope: GapFinderSentimentSnapshotScopeEnum;
+    scopeKey: GraphQLString;
+    snapshotDate: GraphQLISODateTime;
+    vix?: Nullable<GraphQLFloat>;
+    vixTermRatio?: Nullable<GraphQLFloat>;
+    putCall?: Nullable<GraphQLFloat>;
+    aaiiSpread?: Nullable<GraphQLFloat>;
+    hySpread?: Nullable<GraphQLFloat>;
+    breadthPctAbove200Ma?: Nullable<GraphQLFloat>;
+    relStrength3M?: Nullable<GraphQLFloat>;
+    etfFlows1M?: Nullable<GraphQLFloat>;
+    newsSentiment?: Nullable<GraphQLFloat>;
+    socialBullRatio?: Nullable<GraphQLFloat>;
+    mentionVolume?: Nullable<GraphQLInt>;
+    shortInterestPct?: Nullable<GraphQLFloat>;
+    daysToCover?: Nullable<GraphQLFloat>;
+    ivRank?: Nullable<GraphQLFloat>;
+    revisionRatio?: Nullable<GraphQLFloat>;
+    insiderNetBuys?: Nullable<GraphQLInt>;
+    compositeScore?: Nullable<GraphQLFloat>;
+    percentile1Y?: Nullable<GraphQLFloat>;
+    raw?: Nullable<JSON>;
+}
+
+export interface GapFinderUpdateSentimentSnapshotByIdInput {
+    id: string;
+    scope?: Nullable<GapFinderSentimentSnapshotScopeEnum>;
+    scopeKey?: Nullable<GraphQLString>;
+    snapshotDate?: Nullable<GraphQLISODateTime>;
+    vix?: Nullable<GraphQLFloat>;
+    vixTermRatio?: Nullable<GraphQLFloat>;
+    putCall?: Nullable<GraphQLFloat>;
+    aaiiSpread?: Nullable<GraphQLFloat>;
+    hySpread?: Nullable<GraphQLFloat>;
+    breadthPctAbove200Ma?: Nullable<GraphQLFloat>;
+    relStrength3M?: Nullable<GraphQLFloat>;
+    etfFlows1M?: Nullable<GraphQLFloat>;
+    newsSentiment?: Nullable<GraphQLFloat>;
+    socialBullRatio?: Nullable<GraphQLFloat>;
+    mentionVolume?: Nullable<GraphQLInt>;
+    shortInterestPct?: Nullable<GraphQLFloat>;
+    daysToCover?: Nullable<GraphQLFloat>;
+    ivRank?: Nullable<GraphQLFloat>;
+    revisionRatio?: Nullable<GraphQLFloat>;
+    insiderNetBuys?: Nullable<GraphQLInt>;
+    compositeScore?: Nullable<GraphQLFloat>;
+    percentile1Y?: Nullable<GraphQLFloat>;
+    raw?: Nullable<JSON>;
+}
+
+export interface GapFinderUpdateSentimentSnapshotsInput {
+    id?: Nullable<string>;
+    scope?: Nullable<GapFinderSentimentSnapshotScopeEnum>;
+    scopeKey?: Nullable<GraphQLString>;
+    snapshotDate?: Nullable<GraphQLISODateTime>;
+    vix?: Nullable<GraphQLFloat>;
+    vixTermRatio?: Nullable<GraphQLFloat>;
+    putCall?: Nullable<GraphQLFloat>;
+    aaiiSpread?: Nullable<GraphQLFloat>;
+    hySpread?: Nullable<GraphQLFloat>;
+    breadthPctAbove200Ma?: Nullable<GraphQLFloat>;
+    relStrength3M?: Nullable<GraphQLFloat>;
+    etfFlows1M?: Nullable<GraphQLFloat>;
+    newsSentiment?: Nullable<GraphQLFloat>;
+    socialBullRatio?: Nullable<GraphQLFloat>;
+    mentionVolume?: Nullable<GraphQLInt>;
+    shortInterestPct?: Nullable<GraphQLFloat>;
+    daysToCover?: Nullable<GraphQLFloat>;
+    ivRank?: Nullable<GraphQLFloat>;
+    revisionRatio?: Nullable<GraphQLFloat>;
+    insiderNetBuys?: Nullable<GraphQLInt>;
+    compositeScore?: Nullable<GraphQLFloat>;
+    percentile1Y?: Nullable<GraphQLFloat>;
+    raw?: Nullable<JSON>;
+}
+
+export interface GapFinderCreateSourceRegistryInput {
+    id: string;
+    code: GraphQLString;
+    capabilities: JSON;
+    isActive: GraphQLBoolean;
+    lastHealthcheck?: Nullable<GraphQLISODateTime>;
+    health: GapFinderSourceRegistryHealthEnum;
+}
+
+export interface GapFinderUpdateSourceRegistryByIdInput {
+    id: string;
+    code?: Nullable<GraphQLString>;
+    capabilities?: Nullable<JSON>;
+    isActive?: Nullable<GraphQLBoolean>;
+    lastHealthcheck?: Nullable<GraphQLISODateTime>;
+    health?: Nullable<GapFinderSourceRegistryHealthEnum>;
+}
+
+export interface GapFinderUpdateSourceRegistriesInput {
+    id?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    capabilities?: Nullable<JSON>;
+    isActive?: Nullable<GraphQLBoolean>;
+    lastHealthcheck?: Nullable<GraphQLISODateTime>;
+    health?: Nullable<GapFinderSourceRegistryHealthEnum>;
+}
+
+export interface GapFinderCreateSpecialSituationInput {
+    id: string;
+    companyId: string;
+    type: GapFinderSpecialSituationTypeEnum;
+    detectedDate: GraphQLISODateTime;
+    eventDate?: Nullable<GraphQLISODateTime>;
+    sourceUrl?: Nullable<GraphQLString>;
+    summary?: Nullable<GraphQLString>;
+    status?: Nullable<GraphQLString>;
+}
+
+export interface GapFinderUpdateSpecialSituationByIdInput {
+    id: string;
+    companyId?: Nullable<string>;
+    type?: Nullable<GapFinderSpecialSituationTypeEnum>;
+    detectedDate?: Nullable<GraphQLISODateTime>;
+    eventDate?: Nullable<GraphQLISODateTime>;
+    sourceUrl?: Nullable<GraphQLString>;
+    summary?: Nullable<GraphQLString>;
+    status?: Nullable<GraphQLString>;
+}
+
+export interface GapFinderUpdateSpecialSituationsInput {
+    id?: Nullable<string>;
+    companyId?: Nullable<string>;
+    type?: Nullable<GapFinderSpecialSituationTypeEnum>;
+    detectedDate?: Nullable<GraphQLISODateTime>;
+    eventDate?: Nullable<GraphQLISODateTime>;
+    sourceUrl?: Nullable<GraphQLString>;
+    summary?: Nullable<GraphQLString>;
+    status?: Nullable<GraphQLString>;
+}
+
+export interface GapFinderCreateStudyRunInput {
+    id: string;
+    ticker: GraphQLString;
+    origin: GapFinderStudyRunOriginEnum;
+    note?: Nullable<GraphQLString>;
+    status: GapFinderStudyRunStatusEnum;
+    currentStep?: Nullable<GapFinderStudyRunCurrentStepEnum>;
+    studyId?: Nullable<string>;
+    error?: Nullable<GraphQLString>;
+    startedAt: GraphQLISODateTime;
+    finishedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderUpdateStudyRunByIdInput {
+    id: string;
+    ticker?: Nullable<GraphQLString>;
+    origin?: Nullable<GapFinderStudyRunOriginEnum>;
+    note?: Nullable<GraphQLString>;
+    status?: Nullable<GapFinderStudyRunStatusEnum>;
+    currentStep?: Nullable<GapFinderStudyRunCurrentStepEnum>;
+    studyId?: Nullable<string>;
+    error?: Nullable<GraphQLString>;
+    startedAt?: Nullable<GraphQLISODateTime>;
+    finishedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderUpdateStudyRunsInput {
+    id?: Nullable<string>;
+    ticker?: Nullable<GraphQLString>;
+    origin?: Nullable<GapFinderStudyRunOriginEnum>;
+    note?: Nullable<GraphQLString>;
+    status?: Nullable<GapFinderStudyRunStatusEnum>;
+    currentStep?: Nullable<GapFinderStudyRunCurrentStepEnum>;
+    studyId?: Nullable<string>;
+    error?: Nullable<GraphQLString>;
+    startedAt?: Nullable<GraphQLISODateTime>;
+    finishedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderCreateStudyInput {
+    id: string;
+    companyId: string;
+    studyDate: GraphQLISODateTime;
+    price: GraphQLFloat;
+    marketCap?: Nullable<GraphQLFloat>;
+    enterpriseValue?: Nullable<GraphQLFloat>;
+    peTtm?: Nullable<GraphQLFloat>;
+    peFwd?: Nullable<GraphQLFloat>;
+    evEbitda?: Nullable<GraphQLFloat>;
+    evSales?: Nullable<GraphQLFloat>;
+    pFcf?: Nullable<GraphQLFloat>;
+    peg?: Nullable<GraphQLFloat>;
+    fcfYield?: Nullable<GraphQLFloat>;
+    netDebtEbitda?: Nullable<GraphQLFloat>;
+    debtEquity?: Nullable<GraphQLFloat>;
+    interestCoverage?: Nullable<GraphQLFloat>;
+    peerMedianPeFwd?: Nullable<GraphQLFloat>;
+    peerMedianEvEbitda?: Nullable<GraphQLFloat>;
+    peerMedianNetDebtEbitda?: Nullable<GraphQLFloat>;
+    sectorAvgPe?: Nullable<GraphQLFloat>;
+    marketAvgPe?: Nullable<GraphQLFloat>;
+    marketSentimentPct?: Nullable<GraphQLFloat>;
+    sectorSentimentPct?: Nullable<GraphQLFloat>;
+    assetSentimentPct?: Nullable<GraphQLFloat>;
+    sentimentContext?: Nullable<GraphQLString>;
+    compositeScore: GraphQLFloat;
+    verdict: GapFinderStudyVerdictEnum;
+    fairValueLow?: Nullable<GraphQLFloat>;
+    fairValueBase?: Nullable<GraphQLFloat>;
+    fairValueHigh?: Nullable<GraphQLFloat>;
+    upsideBasePct?: Nullable<GraphQLFloat>;
+    thesisSummary?: Nullable<GraphQLString>;
+    sectorOutlook?: Nullable<GraphQLString>;
+    fullReport?: Nullable<JSON>;
+}
+
+export interface GapFinderUpdateStudyByIdInput {
+    id: string;
+    companyId?: Nullable<string>;
+    studyDate?: Nullable<GraphQLISODateTime>;
+    price?: Nullable<GraphQLFloat>;
+    marketCap?: Nullable<GraphQLFloat>;
+    enterpriseValue?: Nullable<GraphQLFloat>;
+    peTtm?: Nullable<GraphQLFloat>;
+    peFwd?: Nullable<GraphQLFloat>;
+    evEbitda?: Nullable<GraphQLFloat>;
+    evSales?: Nullable<GraphQLFloat>;
+    pFcf?: Nullable<GraphQLFloat>;
+    peg?: Nullable<GraphQLFloat>;
+    fcfYield?: Nullable<GraphQLFloat>;
+    netDebtEbitda?: Nullable<GraphQLFloat>;
+    debtEquity?: Nullable<GraphQLFloat>;
+    interestCoverage?: Nullable<GraphQLFloat>;
+    peerMedianPeFwd?: Nullable<GraphQLFloat>;
+    peerMedianEvEbitda?: Nullable<GraphQLFloat>;
+    peerMedianNetDebtEbitda?: Nullable<GraphQLFloat>;
+    sectorAvgPe?: Nullable<GraphQLFloat>;
+    marketAvgPe?: Nullable<GraphQLFloat>;
+    marketSentimentPct?: Nullable<GraphQLFloat>;
+    sectorSentimentPct?: Nullable<GraphQLFloat>;
+    assetSentimentPct?: Nullable<GraphQLFloat>;
+    sentimentContext?: Nullable<GraphQLString>;
+    compositeScore?: Nullable<GraphQLFloat>;
+    verdict?: Nullable<GapFinderStudyVerdictEnum>;
+    fairValueLow?: Nullable<GraphQLFloat>;
+    fairValueBase?: Nullable<GraphQLFloat>;
+    fairValueHigh?: Nullable<GraphQLFloat>;
+    upsideBasePct?: Nullable<GraphQLFloat>;
+    thesisSummary?: Nullable<GraphQLString>;
+    sectorOutlook?: Nullable<GraphQLString>;
+    fullReport?: Nullable<JSON>;
+}
+
+export interface GapFinderUpdateStudiesInput {
+    id?: Nullable<string>;
+    companyId?: Nullable<string>;
+    studyDate?: Nullable<GraphQLISODateTime>;
+    price?: Nullable<GraphQLFloat>;
+    marketCap?: Nullable<GraphQLFloat>;
+    enterpriseValue?: Nullable<GraphQLFloat>;
+    peTtm?: Nullable<GraphQLFloat>;
+    peFwd?: Nullable<GraphQLFloat>;
+    evEbitda?: Nullable<GraphQLFloat>;
+    evSales?: Nullable<GraphQLFloat>;
+    pFcf?: Nullable<GraphQLFloat>;
+    peg?: Nullable<GraphQLFloat>;
+    fcfYield?: Nullable<GraphQLFloat>;
+    netDebtEbitda?: Nullable<GraphQLFloat>;
+    debtEquity?: Nullable<GraphQLFloat>;
+    interestCoverage?: Nullable<GraphQLFloat>;
+    peerMedianPeFwd?: Nullable<GraphQLFloat>;
+    peerMedianEvEbitda?: Nullable<GraphQLFloat>;
+    peerMedianNetDebtEbitda?: Nullable<GraphQLFloat>;
+    sectorAvgPe?: Nullable<GraphQLFloat>;
+    marketAvgPe?: Nullable<GraphQLFloat>;
+    marketSentimentPct?: Nullable<GraphQLFloat>;
+    sectorSentimentPct?: Nullable<GraphQLFloat>;
+    assetSentimentPct?: Nullable<GraphQLFloat>;
+    sentimentContext?: Nullable<GraphQLString>;
+    compositeScore?: Nullable<GraphQLFloat>;
+    verdict?: Nullable<GapFinderStudyVerdictEnum>;
+    fairValueLow?: Nullable<GraphQLFloat>;
+    fairValueBase?: Nullable<GraphQLFloat>;
+    fairValueHigh?: Nullable<GraphQLFloat>;
+    upsideBasePct?: Nullable<GraphQLFloat>;
+    thesisSummary?: Nullable<GraphQLString>;
+    sectorOutlook?: Nullable<GraphQLString>;
+    fullReport?: Nullable<JSON>;
+}
+
+export interface GapFinderCreateTickerHistoryInput {
+    id: string;
+    companyId: string;
+    ticker: GraphQLString;
+    validFrom: GraphQLISODateTime;
+    validTo?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderUpdateTickerHistoryByIdInput {
+    id: string;
+    companyId?: Nullable<string>;
+    ticker?: Nullable<GraphQLString>;
+    validFrom?: Nullable<GraphQLISODateTime>;
+    validTo?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderUpdateTickerHistoriesInput {
+    id?: Nullable<string>;
+    companyId?: Nullable<string>;
+    ticker?: Nullable<GraphQLString>;
+    validFrom?: Nullable<GraphQLISODateTime>;
+    validTo?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderCreateWatchlistItemInput {
+    id: string;
+    companyId: string;
+    decisionId: string;
+    status: GapFinderWatchlistItemStatusEnum;
+    nextEarnings?: Nullable<GraphQLISODateTime>;
+    notes?: Nullable<GraphQLString>;
+}
+
+export interface GapFinderUpdateWatchlistItemByIdInput {
+    id: string;
+    companyId?: Nullable<string>;
+    decisionId?: Nullable<string>;
+    status?: Nullable<GapFinderWatchlistItemStatusEnum>;
+    nextEarnings?: Nullable<GraphQLISODateTime>;
+    notes?: Nullable<GraphQLString>;
+}
+
+export interface GapFinderUpdateWatchlistItemsInput {
+    id?: Nullable<string>;
+    companyId?: Nullable<string>;
+    decisionId?: Nullable<string>;
+    status?: Nullable<GapFinderWatchlistItemStatusEnum>;
+    nextEarnings?: Nullable<GraphQLISODateTime>;
+    notes?: Nullable<GraphQLString>;
 }
 
 export interface HubCreateAppAccountInput {
@@ -1118,6 +2171,98 @@ export interface DashboardLayout {
 
 export interface IQuery {
     dashboardMyLayoutLayout(): Nullable<DashboardLayout> | Promise<Nullable<DashboardLayout>>;
+    gapFinderFindAiPrice(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAiPrice> | Promise<Nullable<GapFinderAiPrice>>;
+    gapFinderFindAiPriceById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAiPrice> | Promise<Nullable<GapFinderAiPrice>>;
+    gapFinderGetAiPrices(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAiPrice>[] | Promise<Nullable<GapFinderAiPrice>[]>;
+    gapFinderPaginateAiPrices(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderFindAiTaskConfig(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAiTaskConfig> | Promise<Nullable<GapFinderAiTaskConfig>>;
+    gapFinderFindAiTaskConfigById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAiTaskConfig> | Promise<Nullable<GapFinderAiTaskConfig>>;
+    gapFinderGetAiTaskConfigs(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAiTaskConfig>[] | Promise<Nullable<GapFinderAiTaskConfig>[]>;
+    gapFinderPaginateAiTaskConfigs(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderFindAiUsage(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAiUsage> | Promise<Nullable<GapFinderAiUsage>>;
+    gapFinderFindAiUsageById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAiUsage> | Promise<Nullable<GapFinderAiUsage>>;
+    gapFinderGetAiUsages(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAiUsage>[] | Promise<Nullable<GapFinderAiUsage>[]>;
+    gapFinderPaginateAiUsages(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderFindAnalystEstimate(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAnalystEstimate> | Promise<Nullable<GapFinderAnalystEstimate>>;
+    gapFinderFindAnalystEstimateById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAnalystEstimate> | Promise<Nullable<GapFinderAnalystEstimate>>;
+    gapFinderGetAnalystEstimates(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAnalystEstimate>[] | Promise<Nullable<GapFinderAnalystEstimate>[]>;
+    gapFinderPaginateAnalystEstimates(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderFindAnnualFinancial(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAnnualFinancial> | Promise<Nullable<GapFinderAnnualFinancial>>;
+    gapFinderFindAnnualFinancialById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAnnualFinancial> | Promise<Nullable<GapFinderAnnualFinancial>>;
+    gapFinderGetAnnualFinancials(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAnnualFinancial>[] | Promise<Nullable<GapFinderAnnualFinancial>[]>;
+    gapFinderPaginateAnnualFinancials(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderFindBacktestResult(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderBacktestResult> | Promise<Nullable<GapFinderBacktestResult>>;
+    gapFinderFindBacktestResultById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderBacktestResult> | Promise<Nullable<GapFinderBacktestResult>>;
+    gapFinderGetBacktestResults(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderBacktestResult>[] | Promise<Nullable<GapFinderBacktestResult>[]>;
+    gapFinderPaginateBacktestResults(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderFindBacktestRun(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderBacktestRun> | Promise<Nullable<GapFinderBacktestRun>>;
+    gapFinderFindBacktestRunById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderBacktestRun> | Promise<Nullable<GapFinderBacktestRun>>;
+    gapFinderGetBacktestRuns(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderBacktestRun>[] | Promise<Nullable<GapFinderBacktestRun>[]>;
+    gapFinderPaginateBacktestRuns(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderFindCompany(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderCompany> | Promise<Nullable<GapFinderCompany>>;
+    gapFinderFindCompanyById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderCompany> | Promise<Nullable<GapFinderCompany>>;
+    gapFinderGetCompanies(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderCompany>[] | Promise<Nullable<GapFinderCompany>[]>;
+    gapFinderPaginateCompanies(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderFindDecisionReview(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderDecisionReview> | Promise<Nullable<GapFinderDecisionReview>>;
+    gapFinderFindDecisionReviewById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderDecisionReview> | Promise<Nullable<GapFinderDecisionReview>>;
+    gapFinderGetDecisionReviews(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderDecisionReview>[] | Promise<Nullable<GapFinderDecisionReview>[]>;
+    gapFinderPaginateDecisionReviews(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderFindDecision(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderDecision> | Promise<Nullable<GapFinderDecision>>;
+    gapFinderFindDecisionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderDecision> | Promise<Nullable<GapFinderDecision>>;
+    gapFinderGetDecisions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderDecision>[] | Promise<Nullable<GapFinderDecision>[]>;
+    gapFinderPaginateDecisions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderFindIngestionQuarantine(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderIngestionQuarantine> | Promise<Nullable<GapFinderIngestionQuarantine>>;
+    gapFinderFindIngestionQuarantineById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderIngestionQuarantine> | Promise<Nullable<GapFinderIngestionQuarantine>>;
+    gapFinderGetIngestionQuarantines(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderIngestionQuarantine>[] | Promise<Nullable<GapFinderIngestionQuarantine>[]>;
+    gapFinderPaginateIngestionQuarantines(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderFindInvestmentIdea(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderInvestmentIdea> | Promise<Nullable<GapFinderInvestmentIdea>>;
+    gapFinderFindInvestmentIdeaById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderInvestmentIdea> | Promise<Nullable<GapFinderInvestmentIdea>>;
+    gapFinderGetInvestmentIdeas(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderInvestmentIdea>[] | Promise<Nullable<GapFinderInvestmentIdea>[]>;
+    gapFinderPaginateInvestmentIdeas(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderFindMarketShare(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderMarketShare> | Promise<Nullable<GapFinderMarketShare>>;
+    gapFinderFindMarketShareById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderMarketShare> | Promise<Nullable<GapFinderMarketShare>>;
+    gapFinderGetMarketShares(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderMarketShare>[] | Promise<Nullable<GapFinderMarketShare>[]>;
+    gapFinderPaginateMarketShares(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderFindPeerGroup(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPeerGroup> | Promise<Nullable<GapFinderPeerGroup>>;
+    gapFinderFindPeerGroupById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPeerGroup> | Promise<Nullable<GapFinderPeerGroup>>;
+    gapFinderGetPeerGroups(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPeerGroup>[] | Promise<Nullable<GapFinderPeerGroup>[]>;
+    gapFinderPaginatePeerGroups(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderFindPositionEvent(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPositionEvent> | Promise<Nullable<GapFinderPositionEvent>>;
+    gapFinderFindPositionEventById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPositionEvent> | Promise<Nullable<GapFinderPositionEvent>>;
+    gapFinderGetPositionEvents(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPositionEvent>[] | Promise<Nullable<GapFinderPositionEvent>[]>;
+    gapFinderPaginatePositionEvents(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderFindPosition(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPosition> | Promise<Nullable<GapFinderPosition>>;
+    gapFinderFindPositionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPosition> | Promise<Nullable<GapFinderPosition>>;
+    gapFinderGetPositions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPosition>[] | Promise<Nullable<GapFinderPosition>[]>;
+    gapFinderPaginatePositions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderFindSentimentSnapshot(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderSentimentSnapshot> | Promise<Nullable<GapFinderSentimentSnapshot>>;
+    gapFinderFindSentimentSnapshotById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderSentimentSnapshot> | Promise<Nullable<GapFinderSentimentSnapshot>>;
+    gapFinderGetSentimentSnapshots(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderSentimentSnapshot>[] | Promise<Nullable<GapFinderSentimentSnapshot>[]>;
+    gapFinderPaginateSentimentSnapshots(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderFindSourceRegistry(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderSourceRegistry> | Promise<Nullable<GapFinderSourceRegistry>>;
+    gapFinderFindSourceRegistryById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderSourceRegistry> | Promise<Nullable<GapFinderSourceRegistry>>;
+    gapFinderGetSourceRegistries(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderSourceRegistry>[] | Promise<Nullable<GapFinderSourceRegistry>[]>;
+    gapFinderPaginateSourceRegistries(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderFindSpecialSituation(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderSpecialSituation> | Promise<Nullable<GapFinderSpecialSituation>>;
+    gapFinderFindSpecialSituationById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderSpecialSituation> | Promise<Nullable<GapFinderSpecialSituation>>;
+    gapFinderGetSpecialSituations(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderSpecialSituation>[] | Promise<Nullable<GapFinderSpecialSituation>[]>;
+    gapFinderPaginateSpecialSituations(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderFindStudyRun(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderStudyRun> | Promise<Nullable<GapFinderStudyRun>>;
+    gapFinderFindStudyRunById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderStudyRun> | Promise<Nullable<GapFinderStudyRun>>;
+    gapFinderGetStudyRuns(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderStudyRun>[] | Promise<Nullable<GapFinderStudyRun>[]>;
+    gapFinderPaginateStudyRuns(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderFindStudy(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderStudy> | Promise<Nullable<GapFinderStudy>>;
+    gapFinderFindStudyById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderStudy> | Promise<Nullable<GapFinderStudy>>;
+    gapFinderGetStudies(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderStudy>[] | Promise<Nullable<GapFinderStudy>[]>;
+    gapFinderPaginateStudies(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderFindTickerHistory(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderTickerHistory> | Promise<Nullable<GapFinderTickerHistory>>;
+    gapFinderFindTickerHistoryById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderTickerHistory> | Promise<Nullable<GapFinderTickerHistory>>;
+    gapFinderGetTickerHistories(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderTickerHistory>[] | Promise<Nullable<GapFinderTickerHistory>[]>;
+    gapFinderPaginateTickerHistories(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderFindWatchlistItem(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderWatchlistItem> | Promise<Nullable<GapFinderWatchlistItem>>;
+    gapFinderFindWatchlistItemById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderWatchlistItem> | Promise<Nullable<GapFinderWatchlistItem>>;
+    gapFinderGetWatchlistItems(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderWatchlistItem>[] | Promise<Nullable<GapFinderWatchlistItem>[]>;
+    gapFinderPaginateWatchlistItems(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     hubFindAppAccount(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
     hubFindAppAccountById(appId?: Nullable<string>, accountId?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
     hubGetAppsAccounts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<HubAppAccount>[] | Promise<Nullable<HubAppAccount>[]>;
@@ -1269,6 +2414,132 @@ export interface IQuery {
 
 export interface IMutation {
     dashboardSaveMyLayoutLayout(payload: DashboardSaveMyLayoutInput): boolean | Promise<boolean>;
+    gapFinderCreateAiPrice(payload: GapFinderCreateAiPriceInput): Nullable<GapFinderAiPrice> | Promise<Nullable<GapFinderAiPrice>>;
+    gapFinderCreateAiPrices(payload: Nullable<GapFinderCreateAiPriceInput>[]): boolean | Promise<boolean>;
+    gapFinderUpdateAiPriceById(payload: GapFinderUpdateAiPriceByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAiPrice> | Promise<Nullable<GapFinderAiPrice>>;
+    gapFinderUpdateAiPrices(payload: GapFinderUpdateAiPricesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAiPrice>[] | Promise<Nullable<GapFinderAiPrice>[]>;
+    gapFinderDeleteAiPriceById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAiPrice> | Promise<Nullable<GapFinderAiPrice>>;
+    gapFinderDeleteAiPrices(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAiPrice>[] | Promise<Nullable<GapFinderAiPrice>[]>;
+    gapFinderCreateAiTaskConfig(payload: GapFinderCreateAiTaskConfigInput): Nullable<GapFinderAiTaskConfig> | Promise<Nullable<GapFinderAiTaskConfig>>;
+    gapFinderCreateAiTaskConfigs(payload: Nullable<GapFinderCreateAiTaskConfigInput>[]): boolean | Promise<boolean>;
+    gapFinderUpdateAiTaskConfigById(payload: GapFinderUpdateAiTaskConfigByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAiTaskConfig> | Promise<Nullable<GapFinderAiTaskConfig>>;
+    gapFinderUpdateAiTaskConfigs(payload: GapFinderUpdateAiTaskConfigsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAiTaskConfig>[] | Promise<Nullable<GapFinderAiTaskConfig>[]>;
+    gapFinderDeleteAiTaskConfigById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAiTaskConfig> | Promise<Nullable<GapFinderAiTaskConfig>>;
+    gapFinderDeleteAiTaskConfigs(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAiTaskConfig>[] | Promise<Nullable<GapFinderAiTaskConfig>[]>;
+    gapFinderCreateAiUsage(payload: GapFinderCreateAiUsageInput): Nullable<GapFinderAiUsage> | Promise<Nullable<GapFinderAiUsage>>;
+    gapFinderUpdateAiUsageById(payload: GapFinderUpdateAiUsageByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAiUsage> | Promise<Nullable<GapFinderAiUsage>>;
+    gapFinderDeleteAiUsageById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAiUsage> | Promise<Nullable<GapFinderAiUsage>>;
+    gapFinderDeleteAiUsages(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAiUsage>[] | Promise<Nullable<GapFinderAiUsage>[]>;
+    gapFinderCreateAnalystEstimate(payload: GapFinderCreateAnalystEstimateInput): Nullable<GapFinderAnalystEstimate> | Promise<Nullable<GapFinderAnalystEstimate>>;
+    gapFinderUpdateAnalystEstimateById(payload: GapFinderUpdateAnalystEstimateByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAnalystEstimate> | Promise<Nullable<GapFinderAnalystEstimate>>;
+    gapFinderDeleteAnalystEstimateById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAnalystEstimate> | Promise<Nullable<GapFinderAnalystEstimate>>;
+    gapFinderDeleteAnalystEstimates(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAnalystEstimate>[] | Promise<Nullable<GapFinderAnalystEstimate>[]>;
+    gapFinderCreateAnnualFinancial(payload: GapFinderCreateAnnualFinancialInput): Nullable<GapFinderAnnualFinancial> | Promise<Nullable<GapFinderAnnualFinancial>>;
+    gapFinderCreateAnnualFinancials(payload: Nullable<GapFinderCreateAnnualFinancialInput>[]): boolean | Promise<boolean>;
+    gapFinderUpdateAnnualFinancialById(payload: GapFinderUpdateAnnualFinancialByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAnnualFinancial> | Promise<Nullable<GapFinderAnnualFinancial>>;
+    gapFinderUpdateAnnualFinancials(payload: GapFinderUpdateAnnualFinancialsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAnnualFinancial>[] | Promise<Nullable<GapFinderAnnualFinancial>[]>;
+    gapFinderDeleteAnnualFinancialById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAnnualFinancial> | Promise<Nullable<GapFinderAnnualFinancial>>;
+    gapFinderDeleteAnnualFinancials(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAnnualFinancial>[] | Promise<Nullable<GapFinderAnnualFinancial>[]>;
+    gapFinderCreateBacktestResult(payload: GapFinderCreateBacktestResultInput): Nullable<GapFinderBacktestResult> | Promise<Nullable<GapFinderBacktestResult>>;
+    gapFinderUpdateBacktestResultById(payload: GapFinderUpdateBacktestResultByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderBacktestResult> | Promise<Nullable<GapFinderBacktestResult>>;
+    gapFinderDeleteBacktestResultById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderBacktestResult> | Promise<Nullable<GapFinderBacktestResult>>;
+    gapFinderDeleteBacktestResults(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderBacktestResult>[] | Promise<Nullable<GapFinderBacktestResult>[]>;
+    gapFinderCreateBacktestRun(payload: GapFinderCreateBacktestRunInput): Nullable<GapFinderBacktestRun> | Promise<Nullable<GapFinderBacktestRun>>;
+    gapFinderCreateBacktestRuns(payload: Nullable<GapFinderCreateBacktestRunInput>[]): boolean | Promise<boolean>;
+    gapFinderUpdateBacktestRunById(payload: GapFinderUpdateBacktestRunByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderBacktestRun> | Promise<Nullable<GapFinderBacktestRun>>;
+    gapFinderUpdateBacktestRuns(payload: GapFinderUpdateBacktestRunsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderBacktestRun>[] | Promise<Nullable<GapFinderBacktestRun>[]>;
+    gapFinderDeleteBacktestRunById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderBacktestRun> | Promise<Nullable<GapFinderBacktestRun>>;
+    gapFinderDeleteBacktestRuns(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderBacktestRun>[] | Promise<Nullable<GapFinderBacktestRun>[]>;
+    gapFinderCreateCompany(payload: GapFinderCreateCompanyInput): Nullable<GapFinderCompany> | Promise<Nullable<GapFinderCompany>>;
+    gapFinderCreateCompanies(payload: Nullable<GapFinderCreateCompanyInput>[]): boolean | Promise<boolean>;
+    gapFinderUpdateCompanyById(payload: GapFinderUpdateCompanyByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderCompany> | Promise<Nullable<GapFinderCompany>>;
+    gapFinderUpdateCompanies(payload: GapFinderUpdateCompaniesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderCompany>[] | Promise<Nullable<GapFinderCompany>[]>;
+    gapFinderDeleteCompanyById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderCompany> | Promise<Nullable<GapFinderCompany>>;
+    gapFinderDeleteCompanies(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderCompany>[] | Promise<Nullable<GapFinderCompany>[]>;
+    gapFinderCreateDecisionReview(payload: GapFinderCreateDecisionReviewInput): Nullable<GapFinderDecisionReview> | Promise<Nullable<GapFinderDecisionReview>>;
+    gapFinderUpdateDecisionReviewById(payload: GapFinderUpdateDecisionReviewByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderDecisionReview> | Promise<Nullable<GapFinderDecisionReview>>;
+    gapFinderDeleteDecisionReviewById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderDecisionReview> | Promise<Nullable<GapFinderDecisionReview>>;
+    gapFinderDeleteDecisionReviews(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderDecisionReview>[] | Promise<Nullable<GapFinderDecisionReview>[]>;
+    gapFinderCreateDecision(payload: GapFinderCreateDecisionInput): Nullable<GapFinderDecision> | Promise<Nullable<GapFinderDecision>>;
+    gapFinderCreateDecisions(payload: Nullable<GapFinderCreateDecisionInput>[]): boolean | Promise<boolean>;
+    gapFinderUpdateDecisionById(payload: GapFinderUpdateDecisionByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderDecision> | Promise<Nullable<GapFinderDecision>>;
+    gapFinderUpdateDecisions(payload: GapFinderUpdateDecisionsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderDecision>[] | Promise<Nullable<GapFinderDecision>[]>;
+    gapFinderDeleteDecisionById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderDecision> | Promise<Nullable<GapFinderDecision>>;
+    gapFinderDeleteDecisions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderDecision>[] | Promise<Nullable<GapFinderDecision>[]>;
+    gapFinderCreateIngestionQuarantine(payload: GapFinderCreateIngestionQuarantineInput): Nullable<GapFinderIngestionQuarantine> | Promise<Nullable<GapFinderIngestionQuarantine>>;
+    gapFinderCreateIngestionQuarantines(payload: Nullable<GapFinderCreateIngestionQuarantineInput>[]): boolean | Promise<boolean>;
+    gapFinderUpdateIngestionQuarantineById(payload: GapFinderUpdateIngestionQuarantineByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderIngestionQuarantine> | Promise<Nullable<GapFinderIngestionQuarantine>>;
+    gapFinderUpdateIngestionQuarantines(payload: GapFinderUpdateIngestionQuarantinesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderIngestionQuarantine>[] | Promise<Nullable<GapFinderIngestionQuarantine>[]>;
+    gapFinderDeleteIngestionQuarantineById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderIngestionQuarantine> | Promise<Nullable<GapFinderIngestionQuarantine>>;
+    gapFinderDeleteIngestionQuarantines(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderIngestionQuarantine>[] | Promise<Nullable<GapFinderIngestionQuarantine>[]>;
+    gapFinderCreateInvestmentIdea(payload: GapFinderCreateInvestmentIdeaInput): Nullable<GapFinderInvestmentIdea> | Promise<Nullable<GapFinderInvestmentIdea>>;
+    gapFinderCreateInvestmentIdeas(payload: Nullable<GapFinderCreateInvestmentIdeaInput>[]): boolean | Promise<boolean>;
+    gapFinderUpdateInvestmentIdeaById(payload: GapFinderUpdateInvestmentIdeaByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderInvestmentIdea> | Promise<Nullable<GapFinderInvestmentIdea>>;
+    gapFinderUpdateInvestmentIdeas(payload: GapFinderUpdateInvestmentIdeasInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderInvestmentIdea>[] | Promise<Nullable<GapFinderInvestmentIdea>[]>;
+    gapFinderDeleteInvestmentIdeaById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderInvestmentIdea> | Promise<Nullable<GapFinderInvestmentIdea>>;
+    gapFinderDeleteInvestmentIdeas(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderInvestmentIdea>[] | Promise<Nullable<GapFinderInvestmentIdea>[]>;
+    gapFinderCreateMarketShare(payload: GapFinderCreateMarketShareInput): Nullable<GapFinderMarketShare> | Promise<Nullable<GapFinderMarketShare>>;
+    gapFinderCreateMarketShares(payload: Nullable<GapFinderCreateMarketShareInput>[]): boolean | Promise<boolean>;
+    gapFinderUpdateMarketShareById(payload: GapFinderUpdateMarketShareByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderMarketShare> | Promise<Nullable<GapFinderMarketShare>>;
+    gapFinderUpdateMarketShares(payload: GapFinderUpdateMarketSharesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderMarketShare>[] | Promise<Nullable<GapFinderMarketShare>[]>;
+    gapFinderDeleteMarketShareById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderMarketShare> | Promise<Nullable<GapFinderMarketShare>>;
+    gapFinderDeleteMarketShares(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderMarketShare>[] | Promise<Nullable<GapFinderMarketShare>[]>;
+    gapFinderCreatePeerGroup(payload: GapFinderCreatePeerGroupInput): Nullable<GapFinderPeerGroup> | Promise<Nullable<GapFinderPeerGroup>>;
+    gapFinderCreatePeerGroups(payload: Nullable<GapFinderCreatePeerGroupInput>[]): boolean | Promise<boolean>;
+    gapFinderUpdatePeerGroupById(payload: GapFinderUpdatePeerGroupByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPeerGroup> | Promise<Nullable<GapFinderPeerGroup>>;
+    gapFinderUpdatePeerGroups(payload: GapFinderUpdatePeerGroupsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPeerGroup>[] | Promise<Nullable<GapFinderPeerGroup>[]>;
+    gapFinderDeletePeerGroupById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPeerGroup> | Promise<Nullable<GapFinderPeerGroup>>;
+    gapFinderDeletePeerGroups(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPeerGroup>[] | Promise<Nullable<GapFinderPeerGroup>[]>;
+    gapFinderCreatePositionEvent(payload: GapFinderCreatePositionEventInput): Nullable<GapFinderPositionEvent> | Promise<Nullable<GapFinderPositionEvent>>;
+    gapFinderUpdatePositionEventById(payload: GapFinderUpdatePositionEventByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPositionEvent> | Promise<Nullable<GapFinderPositionEvent>>;
+    gapFinderDeletePositionEventById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPositionEvent> | Promise<Nullable<GapFinderPositionEvent>>;
+    gapFinderDeletePositionEvents(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPositionEvent>[] | Promise<Nullable<GapFinderPositionEvent>[]>;
+    gapFinderCreatePosition(payload: GapFinderCreatePositionInput): Nullable<GapFinderPosition> | Promise<Nullable<GapFinderPosition>>;
+    gapFinderCreatePositions(payload: Nullable<GapFinderCreatePositionInput>[]): boolean | Promise<boolean>;
+    gapFinderUpdatePositionById(payload: GapFinderUpdatePositionByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPosition> | Promise<Nullable<GapFinderPosition>>;
+    gapFinderUpdatePositions(payload: GapFinderUpdatePositionsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPosition>[] | Promise<Nullable<GapFinderPosition>[]>;
+    gapFinderDeletePositionById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPosition> | Promise<Nullable<GapFinderPosition>>;
+    gapFinderDeletePositions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPosition>[] | Promise<Nullable<GapFinderPosition>[]>;
+    gapFinderCreateSentimentSnapshot(payload: GapFinderCreateSentimentSnapshotInput): Nullable<GapFinderSentimentSnapshot> | Promise<Nullable<GapFinderSentimentSnapshot>>;
+    gapFinderUpdateSentimentSnapshotById(payload: GapFinderUpdateSentimentSnapshotByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderSentimentSnapshot> | Promise<Nullable<GapFinderSentimentSnapshot>>;
+    gapFinderDeleteSentimentSnapshotById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderSentimentSnapshot> | Promise<Nullable<GapFinderSentimentSnapshot>>;
+    gapFinderDeleteSentimentSnapshots(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderSentimentSnapshot>[] | Promise<Nullable<GapFinderSentimentSnapshot>[]>;
+    gapFinderCreateSourceRegistry(payload: GapFinderCreateSourceRegistryInput): Nullable<GapFinderSourceRegistry> | Promise<Nullable<GapFinderSourceRegistry>>;
+    gapFinderCreateSourceRegistries(payload: Nullable<GapFinderCreateSourceRegistryInput>[]): boolean | Promise<boolean>;
+    gapFinderUpdateSourceRegistryById(payload: GapFinderUpdateSourceRegistryByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderSourceRegistry> | Promise<Nullable<GapFinderSourceRegistry>>;
+    gapFinderUpdateSourceRegistries(payload: GapFinderUpdateSourceRegistriesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderSourceRegistry>[] | Promise<Nullable<GapFinderSourceRegistry>[]>;
+    gapFinderDeleteSourceRegistryById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderSourceRegistry> | Promise<Nullable<GapFinderSourceRegistry>>;
+    gapFinderDeleteSourceRegistries(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderSourceRegistry>[] | Promise<Nullable<GapFinderSourceRegistry>[]>;
+    gapFinderCreateSpecialSituation(payload: GapFinderCreateSpecialSituationInput): Nullable<GapFinderSpecialSituation> | Promise<Nullable<GapFinderSpecialSituation>>;
+    gapFinderCreateSpecialSituations(payload: Nullable<GapFinderCreateSpecialSituationInput>[]): boolean | Promise<boolean>;
+    gapFinderUpdateSpecialSituationById(payload: GapFinderUpdateSpecialSituationByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderSpecialSituation> | Promise<Nullable<GapFinderSpecialSituation>>;
+    gapFinderUpdateSpecialSituations(payload: GapFinderUpdateSpecialSituationsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderSpecialSituation>[] | Promise<Nullable<GapFinderSpecialSituation>[]>;
+    gapFinderDeleteSpecialSituationById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderSpecialSituation> | Promise<Nullable<GapFinderSpecialSituation>>;
+    gapFinderDeleteSpecialSituations(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderSpecialSituation>[] | Promise<Nullable<GapFinderSpecialSituation>[]>;
+    gapFinderCreateStudyRun(payload: GapFinderCreateStudyRunInput): Nullable<GapFinderStudyRun> | Promise<Nullable<GapFinderStudyRun>>;
+    gapFinderCreateStudyRuns(payload: Nullable<GapFinderCreateStudyRunInput>[]): boolean | Promise<boolean>;
+    gapFinderUpdateStudyRunById(payload: GapFinderUpdateStudyRunByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderStudyRun> | Promise<Nullable<GapFinderStudyRun>>;
+    gapFinderUpdateStudyRuns(payload: GapFinderUpdateStudyRunsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderStudyRun>[] | Promise<Nullable<GapFinderStudyRun>[]>;
+    gapFinderDeleteStudyRunById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderStudyRun> | Promise<Nullable<GapFinderStudyRun>>;
+    gapFinderDeleteStudyRuns(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderStudyRun>[] | Promise<Nullable<GapFinderStudyRun>[]>;
+    gapFinderCreateStudy(payload: GapFinderCreateStudyInput): Nullable<GapFinderStudy> | Promise<Nullable<GapFinderStudy>>;
+    gapFinderCreateStudies(payload: Nullable<GapFinderCreateStudyInput>[]): boolean | Promise<boolean>;
+    gapFinderUpdateStudyById(payload: GapFinderUpdateStudyByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderStudy> | Promise<Nullable<GapFinderStudy>>;
+    gapFinderUpdateStudies(payload: GapFinderUpdateStudiesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderStudy>[] | Promise<Nullable<GapFinderStudy>[]>;
+    gapFinderDeleteStudyById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderStudy> | Promise<Nullable<GapFinderStudy>>;
+    gapFinderDeleteStudies(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderStudy>[] | Promise<Nullable<GapFinderStudy>[]>;
+    gapFinderCreateTickerHistory(payload: GapFinderCreateTickerHistoryInput): Nullable<GapFinderTickerHistory> | Promise<Nullable<GapFinderTickerHistory>>;
+    gapFinderCreateTickerHistories(payload: Nullable<GapFinderCreateTickerHistoryInput>[]): boolean | Promise<boolean>;
+    gapFinderUpdateTickerHistoryById(payload: GapFinderUpdateTickerHistoryByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderTickerHistory> | Promise<Nullable<GapFinderTickerHistory>>;
+    gapFinderUpdateTickerHistories(payload: GapFinderUpdateTickerHistoriesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderTickerHistory>[] | Promise<Nullable<GapFinderTickerHistory>[]>;
+    gapFinderDeleteTickerHistoryById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderTickerHistory> | Promise<Nullable<GapFinderTickerHistory>>;
+    gapFinderDeleteTickerHistories(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderTickerHistory>[] | Promise<Nullable<GapFinderTickerHistory>[]>;
+    gapFinderCreateWatchlistItem(payload: GapFinderCreateWatchlistItemInput): Nullable<GapFinderWatchlistItem> | Promise<Nullable<GapFinderWatchlistItem>>;
+    gapFinderCreateWatchlistItems(payload: Nullable<GapFinderCreateWatchlistItemInput>[]): boolean | Promise<boolean>;
+    gapFinderUpdateWatchlistItemById(payload: GapFinderUpdateWatchlistItemByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderWatchlistItem> | Promise<Nullable<GapFinderWatchlistItem>>;
+    gapFinderUpdateWatchlistItems(payload: GapFinderUpdateWatchlistItemsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderWatchlistItem>[] | Promise<Nullable<GapFinderWatchlistItem>[]>;
+    gapFinderDeleteWatchlistItemById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderWatchlistItem> | Promise<Nullable<GapFinderWatchlistItem>>;
+    gapFinderDeleteWatchlistItems(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderWatchlistItem>[] | Promise<Nullable<GapFinderWatchlistItem>[]>;
     hubCreateAppAccount(payload: HubCreateAppAccountInput): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
     hubCreateAppsAccounts(payload: Nullable<HubCreateAppAccountInput>[]): boolean | Promise<boolean>;
     hubUpdateAppAccountById(payload: HubUpdateAppAccountByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
@@ -1433,6 +2704,433 @@ export interface IMutation {
     toolsDownScriptProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     toolsCheckScriptProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     toolsRunScriptsProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
+}
+
+export interface GapFinderAiPrice {
+    id: string;
+    rowId: GraphQLInt;
+    provider: GraphQLString;
+    model: GraphQLString;
+    inputPerMtok?: Nullable<GraphQLFloat>;
+    outputPerMtok?: Nullable<GraphQLFloat>;
+    cachedPerMtok?: Nullable<GraphQLFloat>;
+    validFrom: GraphQLISODateTime;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderAiTaskConfig {
+    id: string;
+    rowId: GraphQLInt;
+    task: GraphQLString;
+    provider: GraphQLString;
+    model: GraphQLString;
+    params?: Nullable<JSON>;
+    fallback?: Nullable<JSON>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderAiUsage {
+    id: string;
+    rowId: GraphQLInt;
+    calledAt: GraphQLISODateTime;
+    provider: GraphQLString;
+    model: GraphQLString;
+    task: GraphQLString;
+    inputTokens?: Nullable<GraphQLInt>;
+    outputTokens?: Nullable<GraphQLInt>;
+    cachedTokens?: Nullable<GraphQLInt>;
+    costUsd?: Nullable<GraphQLFloat>;
+    studyRunId?: Nullable<string>;
+    studyRun?: Nullable<GapFinderStudyRun>;
+    promptVersion?: Nullable<GraphQLString>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderAnalystEstimate {
+    id: string;
+    rowId: GraphQLInt;
+    companyId: string;
+    company?: Nullable<GapFinderCompany>;
+    targetFiscalYear: GraphQLInt;
+    estimateDate: GraphQLISODateTime;
+    revenueEstimate?: Nullable<GraphQLFloat>;
+    epsEstimate?: Nullable<GraphQLFloat>;
+    revenueEstimateHigh?: Nullable<GraphQLFloat>;
+    revenueEstimateLow?: Nullable<GraphQLFloat>;
+    analystCount?: Nullable<GraphQLInt>;
+    source?: Nullable<GraphQLString>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderAnnualFinancial {
+    id: string;
+    rowId: GraphQLInt;
+    companyId: string;
+    company?: Nullable<GapFinderCompany>;
+    fiscalYear: GraphQLInt;
+    revenue?: Nullable<GraphQLFloat>;
+    ebitda?: Nullable<GraphQLFloat>;
+    ebit?: Nullable<GraphQLFloat>;
+    netIncome?: Nullable<GraphQLFloat>;
+    fcf?: Nullable<GraphQLFloat>;
+    totalDebt?: Nullable<GraphQLFloat>;
+    netDebt?: Nullable<GraphQLFloat>;
+    cash?: Nullable<GraphQLFloat>;
+    equity?: Nullable<GraphQLFloat>;
+    sharesOutstanding?: Nullable<GraphQLFloat>;
+    grossMargin?: Nullable<GraphQLFloat>;
+    ebitdaMargin?: Nullable<GraphQLFloat>;
+    netMargin?: Nullable<GraphQLFloat>;
+    roic?: Nullable<GraphQLFloat>;
+    roe?: Nullable<GraphQLFloat>;
+    filingDate?: Nullable<GraphQLISODateTime>;
+    source?: Nullable<GraphQLString>;
+    ingestedAt: GraphQLISODateTime;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderBacktestResult {
+    id: string;
+    rowId: GraphQLInt;
+    backtestRunId: string;
+    backtestRun?: Nullable<GapFinderBacktestRun>;
+    asOf: GraphQLISODateTime;
+    companyId: string;
+    company?: Nullable<GapFinderCompany>;
+    verdict: GapFinderBacktestResultVerdictEnum;
+    compositeScore: GraphQLFloat;
+    fwdReturn6M?: Nullable<GraphQLFloat>;
+    fwdReturn12M?: Nullable<GraphQLFloat>;
+    fwdReturn24M?: Nullable<GraphQLFloat>;
+    sectorReturn12M?: Nullable<GraphQLFloat>;
+    marketReturn12M?: Nullable<GraphQLFloat>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderBacktestRun {
+    id: string;
+    rowId: GraphQLInt;
+    engineVersion: GraphQLString;
+    universe: GraphQLString;
+    periodStart: GraphQLISODateTime;
+    periodEnd: GraphQLISODateTime;
+    rebalance: GraphQLString;
+    params?: Nullable<JSON>;
+    backtestResults?: Nullable<Nullable<GapFinderBacktestResult>[]>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderCompany {
+    id: string;
+    rowId: GraphQLInt;
+    ticker: GraphQLString;
+    name?: Nullable<GraphQLString>;
+    sector?: Nullable<GraphQLString>;
+    industry?: Nullable<GraphQLString>;
+    country?: Nullable<GraphQLString>;
+    cik?: Nullable<GraphQLString>;
+    isin?: Nullable<GraphQLString>;
+    fiscalYearEnd?: Nullable<GraphQLString>;
+    reportingCurrency?: Nullable<GraphQLString>;
+    tickerHistory?: Nullable<Nullable<GapFinderTickerHistory>[]>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderDecisionReview {
+    id: string;
+    rowId: GraphQLInt;
+    decisionId: string;
+    decision?: Nullable<GapFinderDecision>;
+    horizonMonths: GraphQLInt;
+    assetReturnPct?: Nullable<GraphQLFloat>;
+    sectorReturnPct?: Nullable<GraphQLFloat>;
+    marketReturnPct?: Nullable<GraphQLFloat>;
+    alphaVsSectorPct?: Nullable<GraphQLFloat>;
+    alphaVsMarketPct?: Nullable<GraphQLFloat>;
+    rangeReached?: Nullable<GraphQLBoolean>;
+    computedAt: GraphQLISODateTime;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderDecision {
+    id: string;
+    rowId: GraphQLInt;
+    studyId: string;
+    study?: Nullable<GapFinderStudy>;
+    companyId: string;
+    company?: Nullable<GapFinderCompany>;
+    outcome: GapFinderDecisionOutcomeEnum;
+    comment: GraphQLString;
+    discardCategory?: Nullable<GapFinderDecisionDiscardCategoryEnum>;
+    waitKind?: Nullable<GapFinderDecisionWaitKindEnum>;
+    interestPriceLow?: Nullable<GraphQLFloat>;
+    interestPriceHigh?: Nullable<GraphQLFloat>;
+    ownThesis?: Nullable<GraphQLString>;
+    killCriteria?: Nullable<JSON>;
+    priceAtDecision: GraphQLFloat;
+    benchmarkSector?: Nullable<GraphQLString>;
+    benchmarkMarket?: Nullable<GraphQLString>;
+    decisionReviews?: Nullable<Nullable<GapFinderDecisionReview>[]>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderIngestionQuarantine {
+    id: string;
+    rowId: GraphQLInt;
+    source: GraphQLString;
+    payload: JSON;
+    ruleViolated: GraphQLString;
+    isResolved: GraphQLBoolean;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderInvestmentIdea {
+    id: string;
+    rowId: GraphQLInt;
+    ticker: GraphQLString;
+    source: GraphQLString;
+    investor?: Nullable<GraphQLString>;
+    action: GapFinderInvestmentIdeaActionEnum;
+    capturedAt: GraphQLISODateTime;
+    raw?: Nullable<JSON>;
+    isStudied: GraphQLBoolean;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderMarketShare {
+    id: string;
+    rowId: GraphQLInt;
+    companyId: string;
+    company?: Nullable<GapFinderCompany>;
+    peerGroupHash: GraphQLString;
+    fiscalYear: GraphQLInt;
+    revenueSharePct?: Nullable<GraphQLFloat>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderPeerGroup {
+    id: string;
+    rowId: GraphQLInt;
+    companyId: string;
+    company?: Nullable<GapFinderCompany>;
+    peerCompanyId: string;
+    peerCompany?: Nullable<GapFinderCompany>;
+    source: GapFinderPeerGroupSourceEnum;
+    isActive: GraphQLBoolean;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderPositionEvent {
+    id: string;
+    rowId: GraphQLInt;
+    positionId: string;
+    position?: Nullable<GapFinderPosition>;
+    kind: GapFinderPositionEventKindEnum;
+    eventDate: GraphQLISODateTime;
+    price: GraphQLFloat;
+    quantity: GraphQLFloat;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderPosition {
+    id: string;
+    rowId: GraphQLInt;
+    companyId: string;
+    company?: Nullable<GapFinderCompany>;
+    decisionId: string;
+    decision?: Nullable<GapFinderDecision>;
+    status: GapFinderPositionStatusEnum;
+    openedAt?: Nullable<GraphQLISODateTime>;
+    closedAt?: Nullable<GraphQLISODateTime>;
+    exitReason?: Nullable<GapFinderPositionExitReasonEnum>;
+    exitKillCriterion?: Nullable<GraphQLString>;
+    realizedPnl?: Nullable<GraphQLFloat>;
+    realizedPnlPct?: Nullable<GraphQLFloat>;
+    benchmarkSectorReturnPct?: Nullable<GraphQLFloat>;
+    benchmarkMarketReturnPct?: Nullable<GraphQLFloat>;
+    alphaVsSectorPct?: Nullable<GraphQLFloat>;
+    alphaVsMarketPct?: Nullable<GraphQLFloat>;
+    positionEvents?: Nullable<Nullable<GapFinderPositionEvent>[]>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderSentimentSnapshot {
+    id: string;
+    rowId: GraphQLInt;
+    scope: GapFinderSentimentSnapshotScopeEnum;
+    scopeKey: GraphQLString;
+    snapshotDate: GraphQLISODateTime;
+    vix?: Nullable<GraphQLFloat>;
+    vixTermRatio?: Nullable<GraphQLFloat>;
+    putCall?: Nullable<GraphQLFloat>;
+    aaiiSpread?: Nullable<GraphQLFloat>;
+    hySpread?: Nullable<GraphQLFloat>;
+    breadthPctAbove200Ma?: Nullable<GraphQLFloat>;
+    relStrength3M?: Nullable<GraphQLFloat>;
+    etfFlows1M?: Nullable<GraphQLFloat>;
+    newsSentiment?: Nullable<GraphQLFloat>;
+    socialBullRatio?: Nullable<GraphQLFloat>;
+    mentionVolume?: Nullable<GraphQLInt>;
+    shortInterestPct?: Nullable<GraphQLFloat>;
+    daysToCover?: Nullable<GraphQLFloat>;
+    ivRank?: Nullable<GraphQLFloat>;
+    revisionRatio?: Nullable<GraphQLFloat>;
+    insiderNetBuys?: Nullable<GraphQLInt>;
+    compositeScore?: Nullable<GraphQLFloat>;
+    percentile1Y?: Nullable<GraphQLFloat>;
+    raw?: Nullable<JSON>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderSourceRegistry {
+    id: string;
+    rowId: GraphQLInt;
+    code: GraphQLString;
+    capabilities: JSON;
+    isActive: GraphQLBoolean;
+    lastHealthcheck?: Nullable<GraphQLISODateTime>;
+    health: GapFinderSourceRegistryHealthEnum;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderSpecialSituation {
+    id: string;
+    rowId: GraphQLInt;
+    companyId: string;
+    company?: Nullable<GapFinderCompany>;
+    type: GapFinderSpecialSituationTypeEnum;
+    detectedDate: GraphQLISODateTime;
+    eventDate?: Nullable<GraphQLISODateTime>;
+    sourceUrl?: Nullable<GraphQLString>;
+    summary?: Nullable<GraphQLString>;
+    status?: Nullable<GraphQLString>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderStudyRun {
+    id: string;
+    rowId: GraphQLInt;
+    ticker: GraphQLString;
+    origin: GapFinderStudyRunOriginEnum;
+    note?: Nullable<GraphQLString>;
+    status: GapFinderStudyRunStatusEnum;
+    currentStep?: Nullable<GapFinderStudyRunCurrentStepEnum>;
+    studyId?: Nullable<string>;
+    study?: Nullable<GapFinderStudy>;
+    error?: Nullable<GraphQLString>;
+    startedAt: GraphQLISODateTime;
+    finishedAt?: Nullable<GraphQLISODateTime>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderStudy {
+    id: string;
+    rowId: GraphQLInt;
+    companyId: string;
+    company?: Nullable<GapFinderCompany>;
+    studyDate: GraphQLISODateTime;
+    price: GraphQLFloat;
+    marketCap?: Nullable<GraphQLFloat>;
+    enterpriseValue?: Nullable<GraphQLFloat>;
+    peTtm?: Nullable<GraphQLFloat>;
+    peFwd?: Nullable<GraphQLFloat>;
+    evEbitda?: Nullable<GraphQLFloat>;
+    evSales?: Nullable<GraphQLFloat>;
+    pFcf?: Nullable<GraphQLFloat>;
+    peg?: Nullable<GraphQLFloat>;
+    fcfYield?: Nullable<GraphQLFloat>;
+    netDebtEbitda?: Nullable<GraphQLFloat>;
+    debtEquity?: Nullable<GraphQLFloat>;
+    interestCoverage?: Nullable<GraphQLFloat>;
+    peerMedianPeFwd?: Nullable<GraphQLFloat>;
+    peerMedianEvEbitda?: Nullable<GraphQLFloat>;
+    peerMedianNetDebtEbitda?: Nullable<GraphQLFloat>;
+    sectorAvgPe?: Nullable<GraphQLFloat>;
+    marketAvgPe?: Nullable<GraphQLFloat>;
+    marketSentimentPct?: Nullable<GraphQLFloat>;
+    sectorSentimentPct?: Nullable<GraphQLFloat>;
+    assetSentimentPct?: Nullable<GraphQLFloat>;
+    sentimentContext?: Nullable<GraphQLString>;
+    compositeScore: GraphQLFloat;
+    verdict: GapFinderStudyVerdictEnum;
+    fairValueLow?: Nullable<GraphQLFloat>;
+    fairValueBase?: Nullable<GraphQLFloat>;
+    fairValueHigh?: Nullable<GraphQLFloat>;
+    upsideBasePct?: Nullable<GraphQLFloat>;
+    thesisSummary?: Nullable<GraphQLString>;
+    sectorOutlook?: Nullable<GraphQLString>;
+    fullReport?: Nullable<JSON>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderTickerHistory {
+    id: string;
+    rowId: GraphQLInt;
+    companyId: string;
+    company?: Nullable<GapFinderCompany>;
+    ticker: GraphQLString;
+    validFrom: GraphQLISODateTime;
+    validTo?: Nullable<GraphQLISODateTime>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderWatchlistItem {
+    id: string;
+    rowId: GraphQLInt;
+    companyId: string;
+    company?: Nullable<GapFinderCompany>;
+    decisionId: string;
+    decision?: Nullable<GapFinderDecision>;
+    status: GapFinderWatchlistItemStatusEnum;
+    nextEarnings?: Nullable<GraphQLISODateTime>;
+    notes?: Nullable<GraphQLString>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface HubAppAccount {

@@ -16,7 +16,18 @@ export * from './domain';
 export { DashboardDrizzleLayoutItemRepository } from './infrastructure/drizzle/dashboard-drizzle-layout-item.repository';
 export { dashboardLayoutItemTable } from './infrastructure/drizzle/dashboard-drizzle-layout-item.schema';
 
-// 3 - export services (only those reused by save-my-layout)
+// 3 - import services (before their re-export: drizzle-kit's schema parser
+//     rejects `export { X }` appearing before `import { X }`, even though ES
+//     hoisting makes it legal — order matters for tooling, not for runtime)
+import { DashboardCreateLayoutItemService } from './application/create/dashboard-create-layout-item.service';
+import { DashboardDeleteLayoutItemByIdService } from './application/delete/dashboard-delete-layout-item-by-id.service';
+import { DashboardFindLayoutItemByIdService } from './application/find/dashboard-find-layout-item-by-id.service';
+import { DashboardGetLayoutItemsService } from './application/get/dashboard-get-layout-items.service';
+
+// 4 - import handlers
+import { DashboardCreateLayoutItemHandler } from './application/create/dashboard-create-layout-item.handler';
+
+// 5 - export services (only those reused by save-my-layout)
 export {
   DashboardCreateLayoutItemService,
   DashboardDeleteLayoutItemByIdService,
@@ -24,17 +35,8 @@ export {
   DashboardGetLayoutItemsService,
 };
 
-// 4 - export handlers (create is reused by save-my-layout to run @ApplySchema/@Sanitize/@EmitEvent per item)
+// 6 - export handlers (create is reused by save-my-layout to run @ApplySchema/@Sanitize/@EmitEvent per item)
 export { DashboardCreateLayoutItemHandler };
-
-// 5 - import services
-import { DashboardCreateLayoutItemService } from './application/create/dashboard-create-layout-item.service';
-import { DashboardDeleteLayoutItemByIdService } from './application/delete/dashboard-delete-layout-item-by-id.service';
-import { DashboardFindLayoutItemByIdService } from './application/find/dashboard-find-layout-item-by-id.service';
-import { DashboardGetLayoutItemsService } from './application/get/dashboard-get-layout-items.service';
-
-// 6 - import handlers
-import { DashboardCreateLayoutItemHandler } from './application/create/dashboard-create-layout-item.handler';
 
 export const DashboardLayoutItemHandlers = [DashboardCreateLayoutItemHandler];
 

@@ -1,5 +1,6 @@
 import { AuthorizationCodeModule } from '@api/authorization-code/authorization-code.module';
 import { DashboardModule } from '@api/dashboard/dashboard.module';
+import { GapFinderModule } from '@api/gap-finder/gap-finder.module';
 import { HubModule } from '@api/hub/hub.module';
 import { IamModule } from '@api/iam/iam.module';
 import { LacremModule } from '@api/lacrem/lacrem.module';
@@ -12,7 +13,11 @@ import { ToolsModule } from '@api/tools/tools.module';
 import { CoreModule } from '@aurora/core.module';
 import { AuthenticationModule, HandlerRegistryModule, HealthModule } from '@aurora/modules';
 import { BridgesModule } from '@bridges/bridges.module';
-import { auroraDrizzleRelations, auroraDrizzleSchema } from '@config/drizzle';
+import {
+  auroraDrizzleRelations,
+  auroraDrizzleSchema,
+  DrizzleMigrationsModule,
+} from '@config/drizzle';
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -28,6 +33,7 @@ import { AppService } from './app.service';
       relations: auroraDrizzleRelations,
       schema: auroraDrizzleSchema,
     }),
+    DrizzleMigrationsModule,
     AuthenticationModule,
     BridgesModule,
     HandlerRegistryModule,
@@ -43,6 +49,7 @@ import { AppService } from './app.service';
     PartnerModule,
     ToolsModule,
     ReportingModule,
+    GapFinderModule,
   ],
   controllers: [AppController],
   providers: [AppService],

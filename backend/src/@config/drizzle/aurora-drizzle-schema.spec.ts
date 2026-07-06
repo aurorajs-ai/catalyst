@@ -7,6 +7,7 @@
 // `@config/drizzle/` — see the co-located `aurora-drizzle-schema.ts` header
 // for the HR-PORTS-001 rationale.
 import { dashboardSchema } from '@app/dashboard/dashboard.relations';
+import { gapFinderSchema } from '@app/gap-finder/gap-finder.relations';
 import { hubSchema } from '@app/hub/hub.relations';
 import { iamSchema } from '@app/iam/iam.relations';
 import { lacremSchema } from '@app/lacrem/lacrem.relations';
@@ -29,6 +30,7 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
     lacremSchema,
     sapIntegrationSchema,
     partnerSchema,
+    gapFinderSchema,
   ];
 
   it('merges every BC schema without key collisions', () => {
