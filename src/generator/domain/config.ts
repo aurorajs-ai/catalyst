@@ -44,6 +44,7 @@ export const ALLOWED_RENDER_EXTENSIONS = [
 
 export const AVOID_OVERWRITING_FILES = [
   'backend/@app/index.ts',
+  'backend/@app/__bounded_context_name__.seed.ts',
   'backend/@api/__bounded_context_name__.module.ts',
   'frontend/module/__bounded_context_name__.navigation.ts',
   'frontend/module/__bounded_context_name__.module.ts',

@@ -54,6 +54,61 @@ describe('backend codegen — @api module, @app barrel, and application services
       expect(out).to.not.contain('IamSequelizeTagRepository');
       expect(out).to.not.match(/IamTagModel\b/);
     });
+
+    describe('import/export ordering (no bare `export { Name }` before its `import { Name }`)', () => {
+      let out: string;
+
+      before(() => {
+        out = render(INDEX_TPL, { schema: SCHEMA });
+      });
+
+      it('emits the import sections before the bare export sections', () => {
+        const importServicesIdx = out.indexOf('// 3 - import services');
+        const importHandlersIdx = out.indexOf('// 4 - import handlers');
+        const exportServicesIdx = out.indexOf('// 5 - export services');
+        const exportHandlersIdx = out.indexOf('// 6 - export handlers');
+
+        expect(importServicesIdx, 'missing "// 3 - import services" marker').to.be.greaterThan(-1);
+        expect(importHandlersIdx, 'missing "// 4 - import handlers" marker').to.be.greaterThan(-1);
+        expect(exportServicesIdx, 'missing "// 5 - export services" marker').to.be.greaterThan(-1);
+        expect(exportHandlersIdx, 'missing "// 6 - export handlers" marker').to.be.greaterThan(-1);
+
+        expect(importServicesIdx).to.be.lessThan(exportServicesIdx);
+        expect(importHandlersIdx).to.be.lessThan(exportHandlersIdx);
+        // Both import sections precede both export sections (not just their own pair).
+        expect(importServicesIdx).to.be.lessThan(exportHandlersIdx);
+        expect(importHandlersIdx).to.be.lessThan(exportServicesIdx);
+      });
+
+      it('every name in the bare export-services/handlers blocks has a preceding import of the same name', () => {
+        const importNames = new Set(
+          [...out.matchAll(/^import \{ (\w+) \} from/gm)].map((m) => m[1]),
+        );
+
+        const servicesBlockStart = out.indexOf('// 5 - export services');
+        const servicesBlockEnd = out.indexOf('};', servicesBlockStart);
+        const handlersBlockStart = out.indexOf('// 6 - export handlers');
+        const handlersBlockEnd = out.indexOf('};', handlersBlockStart);
+
+        const exportedNames = [
+          ...out.slice(servicesBlockStart, servicesBlockEnd).matchAll(/^\s*(\w+),$/gm),
+          ...out.slice(handlersBlockStart, handlersBlockEnd).matchAll(/^\s*(\w+),$/gm),
+        ].map((m) => m[1]);
+
+        // The full CRUD surface for the Tag fixture — guards against the
+        // block boundaries above silently matching zero names.
+        expect(exportedNames.length).to.be.greaterThan(10);
+
+        for (const name of exportedNames) {
+          expect(importNames.has(name), `${name} is exported but never imported`).to.equal(true);
+          const importIdx = out.indexOf(`import { ${name} }`);
+          expect(
+            importIdx,
+            `import { ${name} } must appear before the export block referencing it`,
+          ).to.be.lessThan(servicesBlockStart);
+        }
+      });
+    });
   });
 
   describe('the 17 application services inject the Drizzle repository', () => {

@@ -176,4 +176,49 @@ describe('backend codegen — pgTable schema template (drizzle-showcase fixture)
       expect(pivotRendered).to.match(/import\s*\{[^}]*\bprimaryKey\b[^}]*\}\s*from\s*'drizzle-orm\/pg-core'/);
     });
   });
+
+  describe('autoIncrement identity column (single-column primary key + autoIncrement)', () => {
+    let identityRendered: string;
+
+    before(() => {
+      withFixturesCwd(() => {
+        const identitySchema: ModuleDefinitionSchema = {
+          aggregateName: 'IamIdentitySample',
+          aggregateProperties: [
+            {
+              autoIncrement: true,
+              name: 'id',
+              nullable: false,
+              primaryKey: true,
+              type: PROPERTY_TYPE.BIGINT,
+            },
+            {
+              maxLength: 64,
+              name: 'name',
+              nullable: false,
+              type: PROPERTY_TYPE.VARCHAR,
+            },
+          ],
+          boundedContextName: 'iam',
+          hasAuditing: false,
+          hasOAuth: false,
+          hasTenant: false,
+          moduleName: 'identity-sample',
+          moduleNames: 'identity-samples',
+        };
+        identityRendered = render(TEMPLATE_SCHEMA, buildTemplateData(identitySchema));
+      });
+    });
+
+    it('emits .generatedByDefaultAsIdentity() BEFORE the column-level .primaryKey()', () => {
+      expect(identityRendered).to.contain(
+        "id: bigint('id', { mode: 'number' }).generatedByDefaultAsIdentity().primaryKey()",
+      );
+    });
+
+    it('does NOT emit .generatedByDefaultAsIdentity() for a non-autoIncrement column', () => {
+      expect(identityRendered).to.match(/name: varchar\('name', \{ length: 64 \}\)\.notNull\(\)/);
+      expect(identityRendered).to.not.match(/name:.*generatedByDefaultAsIdentity/);
+    });
+  });
 });
