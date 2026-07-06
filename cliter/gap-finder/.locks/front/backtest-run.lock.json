@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:6c17ffe2b2c355c404478290711864667fb3085d",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/gap-finder.types.ts"
+    },
+    {
+      "integrity": "sha1:da9463dfb48ba04fc8e63a8cbf60c5443d503f9c",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/backtest-run/backtest-run.columns.ts"
+    },
+    {
+      "integrity": "sha1:e89a43b6fe40a19e9709187703aeca7281733ca5",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/backtest-run/data-access/backtest-run.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:e255bb8381d23788bcf8e78c9c971839fd36c883",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/backtest-run/data-access/backtest-run.graphql.ts"
+    },
+    {
+      "integrity": "sha1:90719b4cb675a4e6c5c06c8ec7f3adf72ccd64f0",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/backtest-run/data-access/backtest-run.list-config.ts"
+    },
+    {
+      "integrity": "sha1:ae9a6a2e50d79a7c699b7172b848a75781062185",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/backtest-run/data-access/backtest-run.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:a258f0b7220cadb43c782962a3d33ec12c96ba85",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/backtest-run/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:c1c127b07342c4e4c833a92b4302a3257235b0c6",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/backtest-run/features/backtest-run-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:4d3fd8c419f206f143295a556593a78527bd9921",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/backtest-run/features/backtest-run-form.component.ts"
+    },
+    {
+      "integrity": "sha1:3ae85e808db39bc3b5504ee45cbed13cd0137987",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/backtest-run/features/backtest-run-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:9e82631436641ecbe6b0d2e24b0923ef2440b905",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/backtest-run/features/backtest-run-list.component.ts"
+    },
+    {
+      "integrity": "sha1:3617feb88f4f834caff84226fa00f1ff608bba6d",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/backtest-run/features/index.ts"
+    },
+    {
+      "integrity": "sha1:0a823adb27d51a367969728ddab69aaa4f0f53ee",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/backtest-run/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

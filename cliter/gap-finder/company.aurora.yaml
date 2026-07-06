@@ -1,0 +1,124 @@
+version: 0.0.1
+boundedContextName: gap-finder
+moduleName: company
+moduleNames: companies
+aggregateName: GapFinderCompany
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideBuilding2
+  solidIcon: lucideBuilding2
+  displayField: ticker
+description: |
+  Identidad estable de una empresa cotizada, ancla de todo el análisis del BC gap-finder (gap G1 del PRD: "la identidad de empresa sobrevive a cambios de ticker y exclusiones de bolsa"). El ticker es el identificador operativo del día a día, pero no es estable a largo plazo (splits corporativos, cambios de exchange, delisting y relisting); por eso company existe como agregado propio en vez de usar el ticker como clave natural, y ticker-history absorbe los cambios sin romper las referencias (companyId) que ya tienen financials, estimates, decisions y positions. cik e isin son identificadores regulatorios (SEC / ISO 6166) que permiten reconciliar la empresa con fuentes externas incluso si el ticker cambia. fiscalYearEnd y reportingCurrency documentan las convenciones contables propias de la empresa (mes de cierre fiscal y divisa de reporte), necesarias para interpretar correctamente las series de annual-financial sin asumir año natural ni USD. Fuente normativa: valuation-gap-tool-v2.md §3 (tabla company) ampliada por PRD-valuation-gap-finder-v1.1.md §4.7 (G1).
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Identificador interno único de la empresa. UUID v4 generado automáticamente. Es la clave primaria estable que referencian todos los demás módulos del BC (ticker-history, peer-group, annual-financial, analyst-estimate, market-share, decision, position...); nunca cambia aunque el ticker sí lo haga.
+  - name: rowId
+    type: bigint
+    index: unique
+    indexName: gap_finder_company_row_id
+    autoIncrement: true
+    nullable: false
+    description: |
+      Identificador secuencial autoincremental. Uso interno para ordenación cronológica de altas y referencias legibles en depuración. No se expone como clave de negocio.
+  - name: ticker
+    type: varchar
+    maxLength: 16
+    nullable: false
+    index: unique
+    indexName: gap_finder_company_ticker
+    description: |
+      Símbolo bursátil vigente de la empresa (p.ej. "ONDS"). Único a nivel de base de datos: es el punto de entrada habitual del usuario (crea/busca un estudio por ticker), pero al ser mutable en el tiempo su historial de cambios se registra en ticker-history en vez de sobrescribirse sin rastro.
+  - name: name
+    type: varchar
+    maxLength: 255
+    nullable: true
+    description: |
+      Razón social o nombre comercial de la empresa. NULL indica que la ficha se creó a partir del ticker y aún no se ha enriquecido con datos de identidad (la ingesta puede completar este campo en una segunda pasada).
+  - name: sector
+    type: varchar
+    maxLength: 128
+    nullable: true
+    description: |
+      Sector económico (GICS o equivalente) al que pertenece la empresa. Usado para calcular el sentimiento de sector (sentiment-snapshot con scope SECTOR) y para comparativas de múltiplos sectoriales en el estudio. NULL si aún no se ha clasificado.
+  - name: industry
+    type: varchar
+    maxLength: 128
+    nullable: true
+    description: |
+      Industria específica dentro del sector (nivel de detalle mayor que sector, p.ej. sector "Technology" / industria "Semiconductors"). Afina la selección de peers cuando el sector es demasiado amplio para ser comparable. NULL si no se ha clasificado.
+  - name: country
+    type: varchar
+    maxLength: 64
+    nullable: true
+    description: |
+      País de domicilio fiscal o de cotización principal de la empresa (texto libre, no es una FK a common/country: el dominio de análisis financiero no necesita la jerarquía administrativa completa de ese módulo, solo una etiqueta para filtrar y agrupar). NULL si no se ha determinado.
+  - name: cik
+    type: varchar
+    maxLength: 16
+    nullable: true
+    description: |
+      Central Index Key asignado por la SEC (EDGAR) a la empresa emisora. Identificador regulatorio estable que sobrevive a cambios de ticker y de nombre; permite reconciliar la empresa con filings SEC incluso tras un delisting o relisting (gap G1). NULL si la empresa no cotiza en un mercado bajo jurisdicción SEC.
+  - name: isin
+    type: varchar
+    maxLength: 16
+    nullable: true
+    description: |
+      International Securities Identification Number (ISO 6166) del valor. Identificador global independiente del exchange o del ticker local, útil para empresas que cotizan en varias plazas con tickers distintos. NULL si no se ha capturado todavía.
+  - name: fiscalYearEnd
+    type: varchar
+    maxLength: 8
+    nullable: true
+    description: |
+      Mes (y opcionalmente día) de cierre del ejercicio fiscal de la empresa, en formato corto (p.ej. "12-31", "03-31"). Necesario porque no todas las empresas cierran en diciembre; sin este dato, comparar fiscalYear entre empresas de financials_annual podría alinear periodos que en realidad no son comparables. NULL si no se ha determinado.
+  - name: reportingCurrency
+    type: varchar
+    maxLength: 8
+    nullable: true
+    description: |
+      Código de divisa (ISO 4217, p.ej. "USD", "EUR") en que la empresa reporta sus estados financieros. Determina cómo se interpretan los importes absolutos de annual-financial y evita comparar cifras de empresas que reportan en divisas distintas sin conversión. NULL si no se ha determinado.
+  - name: tickerHistory
+    type: relationship
+    nullable: true
+    relationship:
+      type: one-to-many
+      singularName: tickerHistoryEntry
+      aggregateName: GapFinderTickerHistory
+      modulePath: gap-finder/ticker-history
+      key: companyId
+      field: tickerHistory
+      description: Historial de cambios de ticker de esta empresa, ordenado por validFrom.
+      avoidConstraint: false
+    widget:
+      type: grid-elements-manager
+    description: |
+      Navegación inversa hacia el historial de tickers de la empresa (D5: única navegación inversa declarada para company; el resto de ~10 módulos que referencian companyId no la necesitan y engordarían el tipo GraphQL sin un consumidor real). La pantalla de detalle de company la usa para mostrar la traza completa de cambios de símbolo.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de creación del registro de empresa. Gestionado automáticamente por la auditoría del módulo.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de la última modificación del registro. Se actualiza cuando se enriquece la ficha (nombre, sector, identificadores regulatorios...).
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de borrado lógico. NULL indica empresa activa. Preserva el histórico aunque la empresa deje de seguirse activamente (delisting), ya que sigue siendo el ancla de estudios y decisiones pasadas.
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert

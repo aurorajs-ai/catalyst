@@ -1,3 +1,4 @@
+import { gapFinderNavigation } from './bounded-contexts/gap-finder';
 import { hubNavigation } from './bounded-contexts/hub';
 import { iamNavigation } from './bounded-contexts/iam';
 import { lacremNavigation } from './bounded-contexts/lacrem';
@@ -18,6 +19,7 @@ export const navigationData = () => ({
       icon: 'lucideLayoutDashboard',
     },
     ...lacremNavigation,
+    ...gapFinderNavigation,
   ] satisfies NavItem[],
   // "Plataforma": módulos transversales de administración de la plataforma.
   navMain: [

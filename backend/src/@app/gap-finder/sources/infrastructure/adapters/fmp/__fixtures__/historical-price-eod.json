@@ -1,0 +1,62 @@
+[
+  {
+    "symbol": "AAPL",
+    "date": "2023-09-29",
+    "open": 172.02,
+    "high": 173.07,
+    "low": 170.34,
+    "close": 171.21,
+    "volume": 51861100,
+    "change": -0.81,
+    "changePercent": -0.47088,
+    "vwap": 171.66
+  },
+  {
+    "symbol": "AAPL",
+    "date": "2023-09-28",
+    "open": 169.34,
+    "high": 172.03,
+    "low": 167.62,
+    "close": 170.69,
+    "volume": 56294419,
+    "change": 1.35,
+    "changePercent": 0.79721,
+    "vwap": 169.92
+  },
+  {
+    "symbol": "AAPL",
+    "date": "2023-09-27",
+    "open": 172.62,
+    "high": 173.04,
+    "low": 169.05,
+    "close": 170.43,
+    "volume": 66921808,
+    "change": -2.19,
+    "changePercent": -1.27,
+    "vwap": 171.285
+  },
+  {
+    "symbol": "AAPL",
+    "date": "2023-09-26",
+    "open": 174.82,
+    "high": 175.2,
+    "low": 171.66,
+    "close": 171.96,
+    "volume": 64588945,
+    "change": -2.86,
+    "changePercent": -1.64,
+    "vwap": 173.41
+  },
+  {
+    "symbol": "AAPL",
+    "date": "2023-09-25",
+    "open": 174.2,
+    "high": 176.97,
+    "low": 174.15,
+    "close": 176.08,
+    "volume": 46172740,
+    "change": 1.88,
+    "changePercent": 1.08,
+    "vwap": 175.35
+  }
+]

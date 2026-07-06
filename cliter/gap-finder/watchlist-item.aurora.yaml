@@ -1,0 +1,111 @@
+version: 0.0.1
+boundedContextName: gap-finder
+moduleName: watchlist-item
+moduleNames: watchlist-items
+aggregateName: GapFinderWatchlistItem
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideBinoculars
+  solidIcon: lucideBinoculars
+  displayField: status
+description: |
+  Elemento de la lista de vigilancia (tabla watchlist_item del PRD §4.7; FR-22): materializa el seguimiento activo de una decisión — típicamente una espera (WAIT), aunque también las posiciones abiertas tienen su vigilancia operativa. El ciclo de FR-22 que este módulo soporta: la fase de alertas (posterior) vigila el precio contra el rango de interés de la decisión, los kill criteria medibles y las fechas de earnings (nextEarnings); cuando algo dispara, el item pasa a ALERTED y la alerta REABRE LA DECISIÓN para que el humano decida de nuevo (con re-estudio sugerido si el último estudio es antiguo o hubo earnings) — NUNCA se auto-ejecuta ninguna operación: el sistema propone, el analista dispone. CONVERTED registra que la espera acabó en entrada; ARCHIVED, que se abandonó la vigilancia. En Fase 1 solo existe el CRUD; la lógica de alertas llega en su fase.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Identificador interno único del elemento de vigilancia. UUID v4 generado automáticamente.
+  - name: rowId
+    type: bigint
+    index: unique
+    indexName: gap_finder_watchlist_item_row_id
+    autoIncrement: true
+    nullable: false
+    description: |
+      Identificador secuencial autoincremental para ordenación cronológica interna y referencias legibles.
+  - name: companyId
+    type: id
+    nullable: false
+    index: index
+    indexName: gap_finder_watchlist_item_company_id
+    relationship:
+      type: many-to-one
+      aggregateName: GapFinderCompany
+      modulePath: gap-finder/company
+      key: id
+      field: company
+      avoidConstraint: false
+    widget:
+      type: grid-select-element
+      displayFields:
+        - ticker
+    description: |
+      FK a la empresa vigilada. Denormalización deliberada respecto a decision.companyId: la watchlist se lista por empresa sin pasar por la decisión. Indexada por ese acceso. Sin navegación inversa en company (D5).
+  - name: decisionId
+    type: id
+    nullable: false
+    index: index
+    indexName: gap_finder_watchlist_item_decision_id
+    relationship:
+      type: many-to-one
+      aggregateName: GapFinderDecision
+      modulePath: gap-finder/decision
+      key: id
+      field: decision
+      avoidConstraint: false
+    widget:
+      type: grid-select-element
+      displayFields:
+        - outcome
+    description: |
+      FK a la decisión que originó la vigilancia — normalmente un WAIT (el rango de interés y los kill criteria que la alerta vigila viven en la decisión, no aquí). Cierra el ciclo decisión→seguimiento (D5). Sin navegación inversa en decision: el detalle de la decisión ya muestra sus reviews; la watchlist se consulta como listado propio.
+  - name: status
+    type: enum
+    enumOptions:
+      - WAITING
+      - ALERTED
+      - CONVERTED
+      - ARCHIVED
+    nullable: false
+    defaultValue: WAITING
+    index: index
+    indexName: gap_finder_watchlist_item_status
+    description: |
+      Estado de la vigilancia. WAITING: en espera activa, sin disparadores activados. ALERTED: algún disparador se activó (precio en rango, kill criterion, earnings) — la decisión se reabre para juicio humano, nunca se auto-ejecuta (FR-22). CONVERTED: la espera terminó en entrada (la decisión reabierta acabó en ENTER). ARCHIVED: vigilancia abandonada conscientemente. Valores UPPERCASE (D3); los literales lowercase del PRD ('waiting' | 'alerted' | 'converted' | 'archived') son contrato del webhook n8n y se mapean en esa frontera (Fase 5). Indexado: el panel de vigilancia filtra por estado.
+  - name: nextEarnings
+    type: date
+    nullable: true
+    description: |
+      Fecha de la próxima presentación de resultados de la empresa. Uno de los tres disparadores de alerta de FR-22 (junto al rango de precio y los kill criteria): unos earnings pueden invalidar el estudio que sustenta la espera, así que la alerta sugiere re-estudio. NULL si no se conoce la fecha.
+  - name: notes
+    type: text
+    nullable: true
+    description: |
+      Notas libres de vigilancia: matices que no caben en la decisión (p.ej. "esperar al analyst day de marzo antes de reconsiderar"). NULL si no hay notas.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de alta en la watchlist. Gestionado automáticamente por la auditoría del módulo.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de la última modificación (transiciones de status, actualización de nextEarnings tras cada ciclo de resultados).
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de borrado lógico. NULL indica elemento activo. Preferir status ARCHIVED al borrado: el histórico de vigilancias alimenta el post-mortem de esperas.
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert

@@ -1,0 +1,100 @@
+version: 0.0.1
+boundedContextName: gap-finder
+moduleName: market-share
+moduleNames: market-shares
+aggregateName: GapFinderMarketShare
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucidePercent
+  solidIcon: lucidePercent
+  displayField: fiscalYear
+description: |
+  Cuota de mercado aproximada de una empresa dentro de su peer group, por año fiscal (tabla market_share de valuation-gap-tool-v2.md §3). El campo peerGroupHash identifica la COMPOSICIÓN concreta de peers usada para calcular revenueSharePct: como peer-group puede cambiar en el tiempo (altas/bajas de competidores, D5), la cuota de mercado solo es comparable entre filas que comparten la misma composición. El campo engineVersion identifica la versión del motor que produjo la fila: un cambio de metodología (p.ej. normalización FX) tampoco es comparable con el histórico anterior. Por eso el índice único es compuesto (companyId, peerGroupHash, fiscalYear, engineVersion) y no simplemente (companyId, fiscalYear): dos filas del mismo año con distinto peerGroupHash o distinto engineVersion conviven porque miden cuota respecto a peer groups o versiones de motor distintos (D2, primer uso de indexFields en el proyecto junto con annual-financial y sentiment-snapshot; ampliado en 7C para incluir engineVersion tras el hallazgo de caché stale del smoke).
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Identificador interno único de la fila de cuota de mercado. UUID v4 generado automáticamente (la tabla original del PRD usa PK compuesta companyId+peerGroupHash+fiscalYear; D2 traduce esto a id uuid + índice único compuesto).
+  - name: rowId
+    type: bigint
+    index: unique
+    indexName: gap_finder_market_share_row_id
+    autoIncrement: true
+    nullable: false
+    description: |
+      Identificador secuencial autoincremental para ordenación cronológica interna y referencias legibles.
+  - name: companyId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: GapFinderCompany
+      modulePath: gap-finder/company
+      key: id
+      field: company
+      avoidConstraint: false
+    widget:
+      type: grid-select-element
+      displayFields:
+        - ticker
+    description: |
+      FK a la empresa cuya cuota de mercado se calcula. Forma parte del índice único compuesto declarado en el campo fiscalYear; no lleva índice propio adicional porque el compuesto ya cubre las búsquedas que empiezan por empresa (prefijo izquierdo del índice).
+  - name: peerGroupHash
+    type: varchar
+    maxLength: 64
+    nullable: false
+    description: |
+      Hash que identifica de forma estable la composición concreta de peers (conjunto de peerCompanyId activos en peer-group) usada para calcular revenueSharePct. Permite detectar si dos filas son comparables (mismo hash = mismo conjunto de competidores) sin tener que serializar la lista completa de peers en cada fila.
+  - name: fiscalYear
+    type: int
+    nullable: false
+    description: |
+      Año fiscal al que corresponde esta medición de cuota de mercado. Junto con companyId, peerGroupHash y engineVersion forma la clave natural de la fila: la base de datos rechaza una segunda fila para la misma cuaterna, pero permite conservar mediciones del mismo año bajo distintas composiciones de peer group o distintas versiones del motor.
+  - name: engineVersion
+    type: varchar
+    maxLength: 16
+    nullable: false
+    index: unique
+    indexName: gf_mkt_share_co_hash_year_ver
+    indexFields:
+      - companyId
+      - peerGroupHash
+      - fiscalYear
+      - engineVersion
+    description: |
+      La versión del motor (ENGINE_VERSION) que produjo esta fila — parte de la clave de comparabilidad junto a peerGroupHash, de modo que un cambio de metodología/versión escribe filas nuevas y no pisa el histórico (BR-GAPFINDER-010/011). El índice único compuesto pasa de (companyId, peerGroupHash, fiscalYear) a (companyId, peerGroupHash, fiscalYear, engineVersion): tras un bump de ENGINE_VERSION, un recompute siempre crea fila nueva y las filas de versiones anteriores sobreviven como histórico versionado (nunca se sobrescriben ni se borran).
+  - name: revenueSharePct
+    type: decimal
+    decimals:
+      - 8
+      - 4
+    nullable: true
+    description: |
+      Cuota de ingresos de la empresa respecto al total de ingresos del peer group (companyId.revenue / suma de revenue de los peers activos), expresada como porcentaje. Familia porcentajes/retornos (D4): decimal[8,4]. NULL si no se ha podido calcular (falta annual-financial de algún peer para ese fiscalYear).
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de creación del registro. Gestionado automáticamente por la auditoría del módulo.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de la última modificación del registro (p.ej. al recalcular la cuota tras una revisión de fundamentales).
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de borrado lógico. NULL indica fila activa.
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert

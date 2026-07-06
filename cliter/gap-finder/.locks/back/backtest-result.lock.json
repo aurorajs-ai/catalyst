@@ -1,0 +1,189 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:c31be51f92b6f0f5d781f0b8a84b3ea74f0abeca",
+      "path": "backend/src/@app/gap-finder/gap-finder.seed.ts"
+    },
+    {
+      "integrity": "sha1:872bcd63769909af0ae8f5249b41e5c0b69ee273",
+      "path": "backend/src/@app/gap-finder/backtest-result/application/create/gap-finder-create-backtest-result.handler.ts"
+    },
+    {
+      "integrity": "sha1:1e363e5db2bc1cd452e8ca57f1c66cca2063ba39",
+      "path": "backend/src/@app/gap-finder/backtest-result/application/create/gap-finder-create-backtest-result.service.ts"
+    },
+    {
+      "integrity": "sha1:e21c433f024484fb0f911830ca3cf6d4c39e9567",
+      "path": "backend/src/@app/gap-finder/backtest-result/application/delete/gap-finder-delete-backtest-result-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:c500f8cf141b2796d4f2b920a39ff04b41792d49",
+      "path": "backend/src/@app/gap-finder/backtest-result/application/delete/gap-finder-delete-backtest-result-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:8191b8e2d56a4eb89e23249e4858beb43720027b",
+      "path": "backend/src/@app/gap-finder/backtest-result/application/delete/gap-finder-delete-backtest-results.handler.ts"
+    },
+    {
+      "integrity": "sha1:266b795396b17aea904bbd42244f2cff558c90c7",
+      "path": "backend/src/@app/gap-finder/backtest-result/application/delete/gap-finder-delete-backtest-results.service.ts"
+    },
+    {
+      "integrity": "sha1:04d1ec8c83e887405d382d90002ac1b4744d8d5d",
+      "path": "backend/src/@app/gap-finder/backtest-result/application/find/gap-finder-find-backtest-result-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:691e2f59b682ecdb59dc427af2293d5046cecea1",
+      "path": "backend/src/@app/gap-finder/backtest-result/application/find/gap-finder-find-backtest-result-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:e34b8a238597846a87fd7e9e9b8c397d123cf99f",
+      "path": "backend/src/@app/gap-finder/backtest-result/application/find/gap-finder-find-backtest-result.handler.ts"
+    },
+    {
+      "integrity": "sha1:a29d876c98af13ded65fefdb3543887ce62b58a9",
+      "path": "backend/src/@app/gap-finder/backtest-result/application/find/gap-finder-find-backtest-result.service.ts"
+    },
+    {
+      "integrity": "sha1:c3677f242ce317135a0f4bac79623811c95c46e0",
+      "path": "backend/src/@app/gap-finder/backtest-result/application/get/gap-finder-get-backtest-results.handler.ts"
+    },
+    {
+      "integrity": "sha1:3fd3e7d8cb9c5eaa12af731f1bcc44b5d65c201e",
+      "path": "backend/src/@app/gap-finder/backtest-result/application/get/gap-finder-get-backtest-results.service.ts"
+    },
+    {
+      "integrity": "sha1:45048312093ac6c2245feba1f154196bc995d886",
+      "path": "backend/src/@app/gap-finder/backtest-result/application/paginate/gap-finder-paginate-backtest-results.handler.ts"
+    },
+    {
+      "integrity": "sha1:be56df81653499e87233080168e83df807c4f3b7",
+      "path": "backend/src/@app/gap-finder/backtest-result/application/paginate/gap-finder-paginate-backtest-results.service.ts"
+    },
+    {
+      "integrity": "sha1:c52b0ff1d57c1d780cb86e9d217b3bad9c654481",
+      "path": "backend/src/@app/gap-finder/backtest-result/application/update/gap-finder-update-backtest-result-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:c4d4a872ebc58d8f0c0a3712ed722220c4379f5b",
+      "path": "backend/src/@app/gap-finder/backtest-result/application/update/gap-finder-update-backtest-result-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:f2b8889a1bbaf77b6baf7dc61d1cf6b57b220a65",
+      "path": "backend/src/@app/gap-finder/backtest-result/domain/gap-finder-backtest-result.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:cab1a09b6b6a74c06e6ecc13c6df42c5b921ca9b",
+      "path": "backend/src/@app/gap-finder/backtest-result/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:19b9cbed9fd5d2d2b0111b13b144affe38ee3c17",
+      "path": "backend/src/@app/gap-finder/backtest-result/index.ts"
+    },
+    {
+      "integrity": "sha1:68e296c4f294fceaf93b07537841508f1957ccbc",
+      "path": "backend/src/@app/gap-finder/backtest-result/infrastructure/drizzle/gap-finder-drizzle-backtest-result.repository.ts"
+    },
+    {
+      "integrity": "sha1:5c94470f16df0636b1df3a6abdf91c202833f4b8",
+      "path": "backend/src/@app/gap-finder/backtest-result/infrastructure/drizzle/gap-finder-drizzle-backtest-result.schema.ts"
+    },
+    {
+      "integrity": "sha1:27885f025185bdb14af7332e7ccde72715d0e110",
+      "path": "backend/src/@api/gap-finder/gap-finder.seeder.ts"
+    },
+    {
+      "integrity": "sha1:c0f92c4eebc9c28a91f5549be48d51b2d4e906c8",
+      "path": "backend/src/@api/gap-finder/backtest-result/controllers/gap-finder-create-backtest-result.controller.ts"
+    },
+    {
+      "integrity": "sha1:01087c3298b556be8095c1692b1049c4089cae07",
+      "path": "backend/src/@api/gap-finder/backtest-result/controllers/gap-finder-delete-backtest-result-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:c8820a67032e93285a3193f101884ba09c657677",
+      "path": "backend/src/@api/gap-finder/backtest-result/controllers/gap-finder-delete-backtest-results.controller.ts"
+    },
+    {
+      "integrity": "sha1:8aad7b9c2d45489a43178392256cd6b8eed13c7d",
+      "path": "backend/src/@api/gap-finder/backtest-result/controllers/gap-finder-find-backtest-result-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:943c7107aaaa789b82c7112f88dc688fdb6a6334",
+      "path": "backend/src/@api/gap-finder/backtest-result/controllers/gap-finder-find-backtest-result.controller.ts"
+    },
+    {
+      "integrity": "sha1:f81ba788645def5e0a2e3c4246d04dce88475b17",
+      "path": "backend/src/@api/gap-finder/backtest-result/controllers/gap-finder-get-backtest-results.controller.ts"
+    },
+    {
+      "integrity": "sha1:92535794d227205645899f799935474ec5104a47",
+      "path": "backend/src/@api/gap-finder/backtest-result/controllers/gap-finder-paginate-backtest-results.controller.ts"
+    },
+    {
+      "integrity": "sha1:08b3c2962511c85ff458548ec721fb5d8d3c192d",
+      "path": "backend/src/@api/gap-finder/backtest-result/controllers/gap-finder-update-backtest-result-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:d5ff58ce167849f0d9abe460d85c2f0df9a1965a",
+      "path": "backend/src/@api/gap-finder/backtest-result/dto/gap-finder-backtest-result.dto.ts"
+    },
+    {
+      "integrity": "sha1:a18c2d2fb3c16142467f0d5f055349a6e47a185d",
+      "path": "backend/src/@api/gap-finder/backtest-result/dto/gap-finder-create-backtest-result.dto.ts"
+    },
+    {
+      "integrity": "sha1:4fae6ff86986ea397f2f6d9232295788f7a8f317",
+      "path": "backend/src/@api/gap-finder/backtest-result/dto/gap-finder-update-backtest-result-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:c75273b99d1655b50b2d7422aa64f6fd630e2b2b",
+      "path": "backend/src/@api/gap-finder/backtest-result/dto/gap-finder-update-backtest-results.dto.ts"
+    },
+    {
+      "integrity": "sha1:420abb94afb83064cca6a14c0bebe9fddb7f9273",
+      "path": "backend/src/@api/gap-finder/backtest-result/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:b450e6e1e957caeaa0cad14fd919e81675e6d551",
+      "path": "backend/src/@api/gap-finder/backtest-result/graphql/gap-finder-backtest-result.graphql"
+    },
+    {
+      "integrity": "sha1:7e77aca86fd52e67125f0a612d0a5ebc15ae889c",
+      "path": "backend/src/@api/gap-finder/backtest-result/index.ts"
+    },
+    {
+      "integrity": "sha1:c3a209f4df2129fb88b6997c3de8efed39f56985",
+      "path": "backend/src/@api/gap-finder/backtest-result/resolvers/gap-finder-create-backtest-result.resolver.ts"
+    },
+    {
+      "integrity": "sha1:a13eeba6376c942e5fa8d85625b3d90e9594d65a",
+      "path": "backend/src/@api/gap-finder/backtest-result/resolvers/gap-finder-delete-backtest-result-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:b120434b3305bb81ebfa40c41229466de79a25cf",
+      "path": "backend/src/@api/gap-finder/backtest-result/resolvers/gap-finder-delete-backtest-results.resolver.ts"
+    },
+    {
+      "integrity": "sha1:1a0c574b6df6c611f9e522c1f7315b8bbeb1f60d",
+      "path": "backend/src/@api/gap-finder/backtest-result/resolvers/gap-finder-find-backtest-result-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:d89456c31cf3061342fced6e413c46258c8a4f05",
+      "path": "backend/src/@api/gap-finder/backtest-result/resolvers/gap-finder-find-backtest-result.resolver.ts"
+    },
+    {
+      "integrity": "sha1:cb21154a8f13fbda9821b66bfc0815b7211f4f89",
+      "path": "backend/src/@api/gap-finder/backtest-result/resolvers/gap-finder-get-backtest-results.resolver.ts"
+    },
+    {
+      "integrity": "sha1:3bf53b815a8ea00ea03092e5e2df8ee9ed7a0dad",
+      "path": "backend/src/@api/gap-finder/backtest-result/resolvers/gap-finder-paginate-backtest-results.resolver.ts"
+    },
+    {
+      "integrity": "sha1:f3ed63485f52d25a1025b7a52c56ef5f3c5490e0",
+      "path": "backend/src/@api/gap-finder/backtest-result/resolvers/gap-finder-update-backtest-result-by-id.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

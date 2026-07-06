@@ -1,0 +1,221 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:c31be51f92b6f0f5d781f0b8a84b3ea74f0abeca",
+      "path": "backend/src/@app/gap-finder/gap-finder.seed.ts"
+    },
+    {
+      "integrity": "sha1:31ead51b7fd7897b0fa51684632a91b5b1ab1a3e",
+      "path": "backend/src/@app/gap-finder/ai-price/application/create/gap-finder-create-ai-price.handler.ts"
+    },
+    {
+      "integrity": "sha1:c3082ba5fe56875cb44a76a33343fc3b108a42a4",
+      "path": "backend/src/@app/gap-finder/ai-price/application/create/gap-finder-create-ai-price.service.ts"
+    },
+    {
+      "integrity": "sha1:11cc71273e08f092065a339096a10d76fe0c54b4",
+      "path": "backend/src/@app/gap-finder/ai-price/application/create/gap-finder-create-ai-prices.handler.ts"
+    },
+    {
+      "integrity": "sha1:c9a269aa06cb1d10485a994cb81331a4dfb8190c",
+      "path": "backend/src/@app/gap-finder/ai-price/application/create/gap-finder-create-ai-prices.service.ts"
+    },
+    {
+      "integrity": "sha1:bc287a2bc383d4a362d60a12446c2da53d52c5e3",
+      "path": "backend/src/@app/gap-finder/ai-price/application/delete/gap-finder-delete-ai-price-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:b73e7056b29f34acd5588cecbee566c3dc1d1055",
+      "path": "backend/src/@app/gap-finder/ai-price/application/delete/gap-finder-delete-ai-price-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:720313fb71a8a20edd0eecf4ed3f481267beffc3",
+      "path": "backend/src/@app/gap-finder/ai-price/application/delete/gap-finder-delete-ai-prices.handler.ts"
+    },
+    {
+      "integrity": "sha1:253254a1d6e7bd8dba8b83750b481141e1276703",
+      "path": "backend/src/@app/gap-finder/ai-price/application/delete/gap-finder-delete-ai-prices.service.ts"
+    },
+    {
+      "integrity": "sha1:6ffe0c5be4dc2f3a3dc188738f3fa796e9fc7214",
+      "path": "backend/src/@app/gap-finder/ai-price/application/find/gap-finder-find-ai-price-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:84c3ec6b4dcca03b1fd77c1f4bb258133c2f405d",
+      "path": "backend/src/@app/gap-finder/ai-price/application/find/gap-finder-find-ai-price-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:14697d1f6fb82d13edabfef14955109b6c30522a",
+      "path": "backend/src/@app/gap-finder/ai-price/application/find/gap-finder-find-ai-price.handler.ts"
+    },
+    {
+      "integrity": "sha1:5200d1446f64375a066d8183b35912c868bf263c",
+      "path": "backend/src/@app/gap-finder/ai-price/application/find/gap-finder-find-ai-price.service.ts"
+    },
+    {
+      "integrity": "sha1:2220b93cd28436aee93d52d950c470f2b7964bfc",
+      "path": "backend/src/@app/gap-finder/ai-price/application/get/gap-finder-get-ai-prices.handler.ts"
+    },
+    {
+      "integrity": "sha1:08072496920f285559e6b2f07053bdcfabf77af9",
+      "path": "backend/src/@app/gap-finder/ai-price/application/get/gap-finder-get-ai-prices.service.ts"
+    },
+    {
+      "integrity": "sha1:8b8a821df11e27fef629c9725fd3f7f937b849a2",
+      "path": "backend/src/@app/gap-finder/ai-price/application/paginate/gap-finder-paginate-ai-prices.handler.ts"
+    },
+    {
+      "integrity": "sha1:bc71f4ffc360681a65005fbb679096a66f5e4a09",
+      "path": "backend/src/@app/gap-finder/ai-price/application/paginate/gap-finder-paginate-ai-prices.service.ts"
+    },
+    {
+      "integrity": "sha1:364d95e506bf5ac4de2ea946256fcda39bdbd0e3",
+      "path": "backend/src/@app/gap-finder/ai-price/application/update/gap-finder-update-ai-price-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:c865e996bbdb25142b25a90b5ca396c42aab3a56",
+      "path": "backend/src/@app/gap-finder/ai-price/application/update/gap-finder-update-ai-price-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:8a290f9b590da54dd9fadedca2713d123831f0b7",
+      "path": "backend/src/@app/gap-finder/ai-price/application/update/gap-finder-update-ai-prices.handler.ts"
+    },
+    {
+      "integrity": "sha1:5acc4ed386bacb1d87000544bd5f649f8e37c2b8",
+      "path": "backend/src/@app/gap-finder/ai-price/application/update/gap-finder-update-ai-prices.service.ts"
+    },
+    {
+      "integrity": "sha1:c0fb4ba2edc6dca78c4f03893d72678ae5abc941",
+      "path": "backend/src/@app/gap-finder/ai-price/domain/gap-finder-ai-price.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:dbef7488667578d40c0e8461ac54e464d4009af7",
+      "path": "backend/src/@app/gap-finder/ai-price/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:420eb262758b597f2d5d13850fe26a6638c764af",
+      "path": "backend/src/@app/gap-finder/ai-price/index.ts"
+    },
+    {
+      "integrity": "sha1:2584c5beae1e897ffd032604a5d01e7c7fbc06bb",
+      "path": "backend/src/@app/gap-finder/ai-price/infrastructure/drizzle/gap-finder-drizzle-ai-price.repository.ts"
+    },
+    {
+      "integrity": "sha1:746936f155345101e15e781517309d07d7b0f1e7",
+      "path": "backend/src/@app/gap-finder/ai-price/infrastructure/drizzle/gap-finder-drizzle-ai-price.schema.ts"
+    },
+    {
+      "integrity": "sha1:27885f025185bdb14af7332e7ccde72715d0e110",
+      "path": "backend/src/@api/gap-finder/gap-finder.seeder.ts"
+    },
+    {
+      "integrity": "sha1:37bc18d6c74a534dd990c4727942c1fa779c390f",
+      "path": "backend/src/@api/gap-finder/ai-price/controllers/gap-finder-create-ai-price.controller.ts"
+    },
+    {
+      "integrity": "sha1:9c4992f7261279bccf8706d418af714eea9f845f",
+      "path": "backend/src/@api/gap-finder/ai-price/controllers/gap-finder-create-ai-prices.controller.ts"
+    },
+    {
+      "integrity": "sha1:0d0e26116b66f09d2fd348d0b61f5c699af2e06a",
+      "path": "backend/src/@api/gap-finder/ai-price/controllers/gap-finder-delete-ai-price-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:8400e91034a428a657ab344c4cf0f7ca0649fb1f",
+      "path": "backend/src/@api/gap-finder/ai-price/controllers/gap-finder-delete-ai-prices.controller.ts"
+    },
+    {
+      "integrity": "sha1:3e3488c12097b60c4fee9deb869383b1c6b520f5",
+      "path": "backend/src/@api/gap-finder/ai-price/controllers/gap-finder-find-ai-price-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:1519cf87af404a18de9beba306086e135f470a7f",
+      "path": "backend/src/@api/gap-finder/ai-price/controllers/gap-finder-find-ai-price.controller.ts"
+    },
+    {
+      "integrity": "sha1:46969b491ed2bc5189bb2247771acb76a0cc6dd1",
+      "path": "backend/src/@api/gap-finder/ai-price/controllers/gap-finder-get-ai-prices.controller.ts"
+    },
+    {
+      "integrity": "sha1:540ea4436f8dd0b2b5d403a4d3ea5e63889d0a17",
+      "path": "backend/src/@api/gap-finder/ai-price/controllers/gap-finder-paginate-ai-prices.controller.ts"
+    },
+    {
+      "integrity": "sha1:d15a1d88cd723fa0837ee53d775af6d536c80bc0",
+      "path": "backend/src/@api/gap-finder/ai-price/controllers/gap-finder-update-ai-price-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:77f65b571aea571f6e82b6c8599c8451ca26779f",
+      "path": "backend/src/@api/gap-finder/ai-price/controllers/gap-finder-update-ai-prices.controller.ts"
+    },
+    {
+      "integrity": "sha1:c00bb4035133e64dc4b937887eeb2ae27229247c",
+      "path": "backend/src/@api/gap-finder/ai-price/dto/gap-finder-ai-price.dto.ts"
+    },
+    {
+      "integrity": "sha1:1e2c4c4fd6704e18f837c38dc294341c5cc36e64",
+      "path": "backend/src/@api/gap-finder/ai-price/dto/gap-finder-create-ai-price.dto.ts"
+    },
+    {
+      "integrity": "sha1:4a33671a458bb4815c11ca79ed9392bc3aee6846",
+      "path": "backend/src/@api/gap-finder/ai-price/dto/gap-finder-update-ai-price-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:def2f62b81115cabc3179d3b7b3bbec7abd0fcd7",
+      "path": "backend/src/@api/gap-finder/ai-price/dto/gap-finder-update-ai-prices.dto.ts"
+    },
+    {
+      "integrity": "sha1:81cb2847ffa851a96a9a666bd012e9298296bca1",
+      "path": "backend/src/@api/gap-finder/ai-price/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:388683dc0f94b3efce22a29d834099f9db2ccde1",
+      "path": "backend/src/@api/gap-finder/ai-price/graphql/gap-finder-ai-price.graphql"
+    },
+    {
+      "integrity": "sha1:af9db39e18d928e492145a400ad5e0164f20b987",
+      "path": "backend/src/@api/gap-finder/ai-price/index.ts"
+    },
+    {
+      "integrity": "sha1:69d824af315aaf965ea998c47ec45891e011eeef",
+      "path": "backend/src/@api/gap-finder/ai-price/resolvers/gap-finder-create-ai-price.resolver.ts"
+    },
+    {
+      "integrity": "sha1:31028bc077a4e1b092164b6a185fcec611f0c252",
+      "path": "backend/src/@api/gap-finder/ai-price/resolvers/gap-finder-create-ai-prices.resolver.ts"
+    },
+    {
+      "integrity": "sha1:c177bc232a9f308d0ae837c20a9d4098496aa50a",
+      "path": "backend/src/@api/gap-finder/ai-price/resolvers/gap-finder-delete-ai-price-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:bd2ecb21bf8f76da346c748f0f06acf08776c9a4",
+      "path": "backend/src/@api/gap-finder/ai-price/resolvers/gap-finder-delete-ai-prices.resolver.ts"
+    },
+    {
+      "integrity": "sha1:0afe458be9e43c1807195887e3f788a595340281",
+      "path": "backend/src/@api/gap-finder/ai-price/resolvers/gap-finder-find-ai-price-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:d5e2914ec30b13e55da5733c6462bc039b96015d",
+      "path": "backend/src/@api/gap-finder/ai-price/resolvers/gap-finder-find-ai-price.resolver.ts"
+    },
+    {
+      "integrity": "sha1:5a471275db18c49060277cc6af9b006897723a65",
+      "path": "backend/src/@api/gap-finder/ai-price/resolvers/gap-finder-get-ai-prices.resolver.ts"
+    },
+    {
+      "integrity": "sha1:86fb3e6d0bd43fc0213eaa4497de4a01ad7b63b8",
+      "path": "backend/src/@api/gap-finder/ai-price/resolvers/gap-finder-paginate-ai-prices.resolver.ts"
+    },
+    {
+      "integrity": "sha1:76632cea8b41cdfc124aeb6aa8572f4ec650e847",
+      "path": "backend/src/@api/gap-finder/ai-price/resolvers/gap-finder-update-ai-price-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:8658e5d077d7b45b73523999a3950bd19d2b1d00",
+      "path": "backend/src/@api/gap-finder/ai-price/resolvers/gap-finder-update-ai-prices.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

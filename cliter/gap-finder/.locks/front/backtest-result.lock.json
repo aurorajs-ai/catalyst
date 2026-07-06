@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:6c17ffe2b2c355c404478290711864667fb3085d",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/gap-finder.types.ts"
+    },
+    {
+      "integrity": "sha1:6dbb508671bf54dea1246f2d823e9c1223eb3a9a",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/backtest-result/backtest-result.columns.ts"
+    },
+    {
+      "integrity": "sha1:e8459e427e8fc60a50eb37ed32b547ac668ed4b4",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/backtest-result/data-access/backtest-result.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:94aaab9b884f5012816141249370ef24130fa1eb",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/backtest-result/data-access/backtest-result.graphql.ts"
+    },
+    {
+      "integrity": "sha1:4c10bcd71c9f3bbebd4c49b85b57cc225a4dc03b",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/backtest-result/data-access/backtest-result.list-config.ts"
+    },
+    {
+      "integrity": "sha1:c57cd8dd38de1abcd7d5d2cc17247d47c32248cb",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/backtest-result/data-access/backtest-result.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:f23d5fa9c3952c172956e3302443c5d085fda234",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/backtest-result/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:4fe2ab7c9aac7d959110a32203d1f48f1cd28ede",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/backtest-result/features/backtest-result-form-embed.component.ts"
+    },
+    {
+      "integrity": "sha1:7351fb32e574ad060dc8f761f12e30d519523c1b",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/backtest-result/features/backtest-result-form.component.ts"
+    },
+    {
+      "integrity": "sha1:2d0bf601718ce5ee2d694c756ab9083340dd0dcf",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/backtest-result/features/backtest-result-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:a649b1a48586809e8074c39e93726650280b2989",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/backtest-result/features/backtest-result-list.component.ts"
+    },
+    {
+      "integrity": "sha1:b031b8da6023d1f3e7b00360dba626f3391a957e",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/backtest-result/features/index.ts"
+    },
+    {
+      "integrity": "sha1:e76fcc22a5cb5c0bcbe86482d68bdf2da7fb8b6f",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/backtest-result/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

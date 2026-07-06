@@ -1,0 +1,88 @@
+version: 0.0.1
+boundedContextName: gap-finder
+moduleName: ticker-history
+moduleNames: ticker-histories
+aggregateName: GapFinderTickerHistory
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideHistory
+  solidIcon: lucideHistory
+  embedSupport: true
+  detailMode: dialog
+  displayField: ticker
+description: |
+  Historial de cambios de símbolo bursátil de una empresa (tabla ticker_history del PRD, ampliación G1 de PRD-valuation-gap-finder-v1.1.md §4.7). El ticker vigente vive en company.ticker; cada vez que cambia (rebranding, cambio de exchange, split con nuevo símbolo) se cierra la fila anterior (validTo) y se abre una nueva (validFrom), sin perder la traza. Existe porque todo el resto del BC referencia empresas por companyId, no por ticker: así financials, estimates, decisions y positions siguen siendo válidos aunque el ticker cambie mañana. Relación: hijo composicional de company (D5), expuesto en su detalle vía la navegación inversa tickerHistory.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Identificador interno único de la fila de historial. UUID v4 generado automáticamente.
+  - name: rowId
+    type: bigint
+    index: unique
+    indexName: gap_finder_ticker_history_row_id
+    autoIncrement: true
+    nullable: false
+    description: |
+      Identificador secuencial autoincremental para ordenación cronológica interna y referencias legibles.
+  - name: companyId
+    type: id
+    nullable: false
+    index: index
+    indexName: gap_finder_ticker_history_company_id
+    relationship:
+      type: many-to-one
+      aggregateName: GapFinderCompany
+      modulePath: gap-finder/company
+      key: id
+      field: company
+      avoidConstraint: false
+    widget:
+      type: grid-select-element
+      displayFields:
+        - ticker
+    description: |
+      FK a la empresa cuyo ticker cambió. Cada fila cuelga de exactamente una empresa (D5); company ya existe en el momento de generar este módulo (orden de dependencia del lote), por lo que se mantiene la restricción de integridad referencial real (avoidConstraint: false).
+  - name: ticker
+    type: varchar
+    maxLength: 16
+    nullable: false
+    description: |
+      Símbolo bursátil que tuvo la empresa durante el periodo [validFrom, validTo). No es único a nivel de tabla: distintas empresas pueden haber usado el mismo símbolo en épocas distintas (reciclado de tickers tras un delisting).
+  - name: validFrom
+    type: date
+    nullable: false
+    description: |
+      Fecha desde la que este ticker estuvo (o está) vigente para la empresa. Obligatoria: toda fila de historial representa un periodo con inicio conocido.
+  - name: validTo
+    type: date
+    nullable: true
+    description: |
+      Fecha hasta la que este ticker estuvo vigente. NULL indica que el ticker sigue vigente (fila abierta, coincide normalmente con el valor actual de company.ticker). Se rellena en el momento en que se registra el siguiente cambio.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de creación del registro de historial. Gestionado automáticamente por la auditoría del módulo.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de la última modificación del registro (p.ej. al cerrar validTo).
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de borrado lógico. NULL indica registro activo. Se conserva por defecto: es historial, no debería borrarse salvo corrección de un error de captura.
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert

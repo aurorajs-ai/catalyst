@@ -1,0 +1,89 @@
+version: 0.0.1
+boundedContextName: gap-finder
+moduleName: source-registry
+moduleNames: source-registries
+aggregateName: GapFinderSourceRegistry
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucidePlug
+  solidIcon: lucidePlug
+  displayField: code
+description: |
+  Registro de adaptadores de fuentes de datos externas con su estado de salud (tabla source_registry del PRD §4.7; FR-36, §4.3). Cada fila describe una fuente integrada (FMP, FRED, Marketaux, StockTwits...): qué capacidades ofrece (fundamentals, estimates, quotes, peers, sentiment...), si está activa y cómo respondió el último healthcheck. El pipeline consulta este registro para saber qué adaptador puede servir cada necesidad de datos y degradar limpiamente cuando una fuente está DOWN (usar otra con la misma capacidad, o marcar el estudio como degradado, FR-18). Adaptación del PRD documentada: el DDL original usa `id TEXT PRIMARY KEY` (el código de la fuente como PK natural); en Aurora el id uuid es obligatorio, así que el código pasa al campo `code` con índice unique — misma garantía, forma canónica del framework. La ejecución de healthchecks llega en fase posterior; en Fase 1 el módulo es solo el modelo de datos con su CRUD.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Identificador interno único del registro de fuente. UUID v4 generado automáticamente (sustituye al TEXT PRIMARY KEY del PRD; el código legible vive en code, ver descripción del módulo).
+  - name: rowId
+    type: bigint
+    index: unique
+    indexName: gap_finder_source_registry_row_id
+    autoIncrement: true
+    nullable: false
+    description: |
+      Identificador secuencial autoincremental para ordenación interna y referencias legibles.
+  - name: code
+    type: varchar
+    maxLength: 64
+    nullable: false
+    index: unique
+    indexName: gap_finder_source_registry_code
+    description: |
+      Código único legible de la fuente (p.ej. "fmp", "fred", "marketaux", "stocktwits"). Es la clave natural que usan los campos `source` informativos del resto del BC (annual-financial.source, ai-usage sin FK...) y el nombre con el que el pipeline resuelve el adaptador. Único a nivel de base de datos (adaptación del id TEXT PRIMARY KEY del PRD).
+  - name: capabilities
+    type: jsonb
+    nullable: false
+    description: |
+      Lista JSON de capacidades que ofrece la fuente, según el catálogo de §4.3 del PRD (p.ej. ["fundamentals", "estimates", "quotes", "peers"]). Obligatoria: es el criterio con el que el pipeline selecciona qué adaptador puede servir cada necesidad de datos — una fuente sin capacidades declaradas es inservible para el ruteo. Array JSON y no enum porque el catálogo de capacidades evoluciona con los adaptadores (fase posterior).
+  - name: isActive
+    type: boolean
+    nullable: false
+    defaultValue: true
+    description: |
+      Interruptor administrativo de la fuente. false la excluye del ruteo del pipeline aunque su salud sea HEALTHY (p.ej. al agotar la cuota mensual del plan o al deprecarla). Distinto de health: isActive es una decisión humana, health es una medición.
+  - name: lastHealthcheck
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp del último healthcheck ejecutado contra la fuente. NULL si aún no se ha comprobado nunca (estado esperable en Fase 1, donde no hay ejecutor de healthchecks). La antigüedad de este timestamp matiza la fiabilidad de health.
+  - name: health
+    type: enum
+    enumOptions:
+      - HEALTHY
+      - DEGRADED
+      - DOWN
+      - UNKNOWN
+    nullable: false
+    defaultValue: UNKNOWN
+    index: index
+    indexName: gap_finder_source_registry_health
+    description: |
+      Resultado del último healthcheck. HEALTHY: la fuente responde con normalidad. DEGRADED: responde con errores parciales o latencias anómalas — usable con cautela. DOWN: no responde; el pipeline debe degradar a otra fuente con la misma capacidad. UNKNOWN: sin healthcheck aún (default al registrar la fuente — el escenario del spec: la fuente nace UNKNOWN hasta que un healthcheck la mida). Valores UPPERCASE (D3); literales lowercase del PRD en la frontera n8n (Fase 5). Indexado para el panel de estado de fuentes.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de alta de la fuente en el registro. Gestionado automáticamente por la auditoría del módulo.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de última modificación (healthchecks, cambios de isActive o de capacidades).
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de borrado lógico. NULL indica fuente activa en el registro. Preferir isActive false al borrado: los campos `source` históricos del BC referencian el code.
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert

@@ -1,0 +1,32 @@
+[
+  {
+    "assetId": {
+      "ticker": "AAPL"
+    },
+    "fiscalYear": 2021,
+    "filingDate": "2022-01-20",
+    "source": "fmp",
+    "revenue": 20000000000,
+    "ebitda": 60000000000
+  },
+  {
+    "assetId": {
+      "ticker": "AAPL"
+    },
+    "fiscalYear": 2022,
+    "filingDate": "2023-01-20",
+    "source": "fmp",
+    "revenue": 240000000000,
+    "ebitda": 60000000000
+  },
+  {
+    "assetId": {
+      "ticker": "AAPL"
+    },
+    "fiscalYear": 2023,
+    "filingDate": "2024-01-20",
+    "source": "fmp",
+    "revenue": 250000000000,
+    "ebitda": 60000000000
+  }
+]

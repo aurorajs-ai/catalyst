@@ -1,0 +1,144 @@
+version: 0.0.1
+boundedContextName: gap-finder
+moduleName: historical-price
+moduleNames: historical-prices
+aggregateName: GapFinderHistoricalPrice
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideCandlestickChart
+  solidIcon: lucideCandlestickChart
+  displayField: priceDate
+description: |
+  Serie histórica point-in-time de precios de cierre por empresa (Fase 3b-i, capability
+  gap-finder-historical-price): la fontanería fundacional del backtesting (FR-31 / ADR-013). Es el
+  SOURCING (I/O) — una fila por empresa y día hábil, tal como la publica FMP (endpoints
+  historical-price-eod + historical-market-capitalization de la API /stable) — nunca la LECTURA
+  point-in-time, que hace el ensamblador leyendo la fila con priceDate ≤ asOfDate más reciente
+  (engine-input.assembler.ts, misma disciplina que resolveFxRate en fx-rate). Antes de esta tabla el
+  modo asOf del motor no tenía fuente de precios: el target exigía el marketSnapshot del llamante y
+  TODOS los peers degradaban a { price: 0 } (limitación documentada de Fase 3). Con esta serie
+  persistida, el marketSnapshot del llamante pasa a ser un override OPCIONAL (D5 del design) y los
+  peers se precian con su cierre real cuando existe. Persistencia idempotente por (companyId,
+  priceDate): re-ingerir la misma ventana no duplica fila. Un ticker/fecha sin precio ingerido NUNCA
+  se fabrica aquí: la ausencia de fila es la señal que el ensamblador usa para degradar honestamente
+  ese peer (FR-18), exactamente como fx-rate para las divisas sin cobertura.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Identificador interno único de la fila de precio histórico. UUID v4 generado automáticamente.
+  - name: rowId
+    type: bigint
+    index: unique
+    indexName: gap_finder_historical_price_row_id
+    autoIncrement: true
+    nullable: false
+    description: |
+      Identificador secuencial autoincremental para ordenación interna y referencias legibles.
+  - name: companyId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: GapFinderCompany
+      modulePath: gap-finder/company
+      key: id
+      field: company
+      avoidConstraint: false
+    widget:
+      type: grid-select-element
+      displayFields:
+        - ticker
+    description: |
+      FK a la empresa dueña de esta fila de precio. Identidad POR EMPRESA, no por ticker
+      (consistente con annual-financial: el ticker puede cambiar — ver ticker-history — la empresa
+      no), así que la serie sobrevive a un rename de ticker. Forma parte del índice único compuesto
+      (companyId, priceDate) declarado en el campo priceDate; no lleva índice propio adicional
+      porque el compuesto ya cubre las búsquedas por sola empresa (prefijo izquierdo del índice).
+  - name: priceDate
+    type: date
+    nullable: false
+    index: unique
+    indexName: gf_historical_price_company_date
+    indexFields:
+      - companyId
+      - priceDate
+    description: |
+      Día hábil de cotización al que corresponde el cierre (según el calendario de publicación de
+      FMP). Junto con companyId forma la clave natural que hace la persistencia idempotente (una
+      sola fila por empresa y día) y sirve el lookup point-in-time del ensamblador: el snapshot
+      aplicable a una fecha asOf es la fila con priceDate ≤ asOf MÁS RECIENTE para esa empresa,
+      nunca una fecha posterior (un asOf en sábado usa el cierre del viernes, no el del lunes —
+      misma disciplina que rateDate en fx-rate y filingDate en annual-financial). OJO: la columna es
+      timestamptz bajo el capó (el CLI mapea date→timestamptz): las comparaciones point-in-time
+      (priceDate ≤ asOf) exigen que el escritor normalice a un instante canónico (medianoche UTC),
+      mismo gotcha ya documentado en filingDate/fiscalPeriodEnd. Briefing CLI pendiente para emitir
+      pg date nativo (compartido con esos campos).
+  - name: close
+    type: decimal
+    decimals:
+      - 12
+      - 4
+    nullable: false
+    description: |
+      Precio de cierre de la acción en priceDate (FMP, endpoint historical-price-eod). Familia
+      PRECIO (D4 del BC), misma escala que study.price: decimal[12,4] cubre penny stocks con 4
+      decimales. Es el dato irrenunciable de la fila — sin cierre no hay observación que persistir.
+  - name: marketCap
+    type: decimal
+    decimals:
+      - 18
+      - 2
+    nullable: true
+    description: |
+      Capitalización bursátil de la empresa en priceDate (FMP, endpoint dedicado
+      historical-market-capitalization; ver design D7). Familia MAGNITUD absoluta (D4), como
+      revenue: decimal[18,2]. NULL cuando FMP no cubre market cap histórico para esa
+      empresa/fecha — degrada honestamente las cifras EV de ese punto (FR-18) sin afectar al
+      precio, que es real.
+  - name: source
+    type: varchar
+    maxLength: 64
+    nullable: true
+    description: |
+      Identificador del adaptador o proveedor que ingirió esta fila (p.ej. "fmp"). Referencia
+      informativa a gap-finder/source-registry.code; deliberadamente NO es FK, mismo criterio que
+      annual-financial.source y fx-rate.source: la fila debe sobrevivir aunque la fuente se dé de
+      baja del registro.
+  - name: ingestedAt
+    type: dateTime
+    nullable: false
+    description: |
+      Timestamp en que esta fila fue escrita por el proceso de ingesta (distinto de priceDate: aquí
+      es cuándo gap-finder se enteró del dato, no el día de cotización). Obligatorio: toda fila
+      persistida debe declarar cuándo se resolvió, para poder auditar su frescura frente a la
+      ventana de backfill.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de creación del registro. Gestionado automáticamente por la auditoría del módulo.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de la última modificación del registro. En la práctica permanece NULL: un
+      re-ingest de (companyId, priceDate) ya existente es SKIP-ONLY (nunca refresca close ni
+      marketCap de la fila existente ni dispara upsert) — ver ingestHistoricalPriceSeries.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de borrado lógico. NULL indica fila activa en la serie de precios históricos.
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert

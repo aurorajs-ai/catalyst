@@ -1,0 +1,11 @@
+[
+  {
+    "assetId": {
+      "ticker": "AAPL"
+    },
+    "fiscalYear": 2022,
+    "filingDate": "2023-01-20",
+    "source": "fmp",
+    "ebitda": 60000000000
+  }
+]

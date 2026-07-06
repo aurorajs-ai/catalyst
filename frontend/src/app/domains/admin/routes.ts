@@ -62,6 +62,11 @@ export default [
         loadChildren: () =>
           import('./bounded-contexts/reporting/reporting.routes').then((m) => m.reportingRoutes),
       },
+      {
+        path: 'gap-finder',
+        loadChildren: () =>
+          import('./bounded-contexts/gap-finder/gap-finder.routes').then((m) => m.gapFinderRoutes),
+      },
     ],
   },
 ] satisfies Routes;

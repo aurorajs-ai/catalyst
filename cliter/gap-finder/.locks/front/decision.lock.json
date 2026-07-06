@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:6c17ffe2b2c355c404478290711864667fb3085d",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/gap-finder.types.ts"
+    },
+    {
+      "integrity": "sha1:da9d2e344ddd10e8272edcb6d8863c08000ec718",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/decision/decision.columns.ts"
+    },
+    {
+      "integrity": "sha1:b04a4a660d6f2dae2a41c74ca1ea42e7522fbd52",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/decision/data-access/decision.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:7c1ac6b7c31bef95a34923644de546aa98723785",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/decision/data-access/decision.graphql.ts"
+    },
+    {
+      "integrity": "sha1:dfa50c7efbedd2606e2d6ade1067056387b7a3ec",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/decision/data-access/decision.list-config.ts"
+    },
+    {
+      "integrity": "sha1:c3e1e057240c8b3396d0a2072339d86f1cff9a38",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/decision/data-access/decision.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:eed6f256b69b3ed2a4d23d2fad056f4f07fcdd03",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/decision/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:bfafba3453f01409133bca0e07ce206439086ad2",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/decision/features/decision-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:da032a5be1b64649706b1df5680172f9510cfcea",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/decision/features/decision-form.component.ts"
+    },
+    {
+      "integrity": "sha1:0018d34c27c859ba8d10bb5e3f2c7d67bb47476f",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/decision/features/decision-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:1a7af3d537287ad2b7f697f9508e84b8fffe1351",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/decision/features/decision-list.component.ts"
+    },
+    {
+      "integrity": "sha1:56fcba0f4e1025ee1db134e22e2a522a5a1c00e6",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/decision/features/index.ts"
+    },
+    {
+      "integrity": "sha1:f9820c6989c6f1904a46d77b12430e63e6c2ca3c",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/decision/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

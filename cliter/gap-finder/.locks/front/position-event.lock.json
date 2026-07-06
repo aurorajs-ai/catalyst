@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:6c17ffe2b2c355c404478290711864667fb3085d",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/gap-finder.types.ts"
+    },
+    {
+      "integrity": "sha1:74aacd3dc179845ea5c38db8a1ecf931f4776a84",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/position-event/position-event.columns.ts"
+    },
+    {
+      "integrity": "sha1:620f143d77e3c2f464e05c5af38e9cc3dc41c18e",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/position-event/data-access/position-event.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:1d9228752314bbd01380a2c4fd68cf56e9eb6167",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/position-event/data-access/position-event.graphql.ts"
+    },
+    {
+      "integrity": "sha1:fb18a16c0b1d026642442c837f3729fbe9ed0995",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/position-event/data-access/position-event.list-config.ts"
+    },
+    {
+      "integrity": "sha1:378e00f2f8df93ca8d5ba02bade66a549a0134bb",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/position-event/data-access/position-event.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:26cfcb9a081e2da5cbe910ec8b2fc350f2e5c67b",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/position-event/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:9acb17996a7416035f6afb321580c8a4743805e7",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/position-event/features/position-event-form-embed.component.ts"
+    },
+    {
+      "integrity": "sha1:0e4f2ae4bfb7ded82bdf1ff5e2fcaa56ea4f5176",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/position-event/features/position-event-form.component.ts"
+    },
+    {
+      "integrity": "sha1:fa3b23ec3055c96fa224b6d45c2e97d107cc0ac9",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/position-event/features/position-event-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:34f1387ed5051ba0f7194f08032e98800208912b",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/position-event/features/position-event-list.component.ts"
+    },
+    {
+      "integrity": "sha1:b7e83cd49bada8c8bb6906ccfb5199d8794e86d3",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/position-event/features/index.ts"
+    },
+    {
+      "integrity": "sha1:75c745b73725269d2d8aab4ab514f2f71c1e8859",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/position-event/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

@@ -1,0 +1,159 @@
+version: 0.0.1
+boundedContextName: gap-finder
+moduleName: backtest-result
+moduleNames: backtest-results
+aggregateName: GapFinderBacktestResult
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideChartCandlestick
+  solidIcon: lucideChartCandlestick
+  embedSupport: true
+  detailMode: dialog
+  displayField: "{verdict} ({asOf})"
+description: |
+  Resultado walk-forward de un backtest para una empresa en una fecha de corte (tabla backtest_result del PRD §4.7; G9, FR-31..33). Cada fila responde: "¿qué veredicto habría dado el baremo para esta empresa el día asOf, usando SOLO información pública en esa fecha?" (point-in-time vía annual-financial.filingDate, FR-31) — y a continuación, "¿qué pasó después?": los retornos forward a 6/12/24 meses se rellenan cuando el horizonte madura, junto a las referencias de sector y mercado a 12 meses para contextualizar si el acierto fue selección o marea. La matriz completa de un run (empresas × trimestres) alimenta el análisis de monotonía (¿los quintiles de score ordenan los retornos?) y spread (¿cuánto separa el mejor quintil del peor?) de fases posteriores. Una fila por (backtestRunId, asOf, companyId) — índice único compuesto. Serie write-once por run (D6): el esquema excluye las operaciones bulk de actualización (update, updateAndIncrement, upsert); los retornos forward se completan vía updateById cuando maduran. NOTA (D6): el CLI aún no soporta excluir updateById; en Fase 1 el write-once es convención de datos (enforcement con el runner, Fase 3b).
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Identificador interno único del resultado. UUID v4 generado automáticamente (el PRD usa PK compuesta runId+asOf+companyId; D2 la traduce a id uuid + índice único compuesto).
+  - name: rowId
+    type: bigint
+    index: unique
+    indexName: gap_finder_backtest_result_row_id
+    autoIncrement: true
+    nullable: false
+    description: |
+      Identificador secuencial autoincremental para ordenación cronológica interna y referencias legibles.
+  - name: backtestRunId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: GapFinderBacktestRun
+      modulePath: gap-finder/backtest-run
+      key: id
+      field: backtestRun
+      avoidConstraint: false
+    widget:
+      type: grid-select-element
+      displayFields:
+        - engineVersion
+        - periodStart
+    description: |
+      FK al run de backtest al que pertenece el resultado. Forma parte del índice único compuesto (backtestRunId, asOf, companyId) declarado en companyId; no lleva índice propio adicional porque el compuesto ya cubre las consultas por run (prefijo izquierdo). Expuesto en el detalle del run vía la navegación inversa backtestResults (D5).
+  - name: asOf
+    type: date
+    nullable: false
+    description: |
+      Fecha de corte de la simulación — la "fecha de conocimiento" del walk-forward: el veredicto de esta fila se calculó usando exclusivamente datos que eran públicos en asOf (filingDate ≤ asOf, FR-31), nunca información posterior (look-ahead bias). El runner avanza asOf trimestre a trimestre según backtest-run.rebalance. OJO: la columna es timestamptz bajo el capó (el CLI mapea date→timestamptz): el runner debe normalizar asOf a un instante canónico (medianoche UTC) para que la unicidad "por corte" del índice compuesto se cumpla de verdad. Briefing CLI pendiente para emitir pg date nativo.
+  - name: companyId
+    type: id
+    nullable: false
+    index: unique
+    indexName: gf_backtest_result_run_asof_company
+    indexFields:
+      - backtestRunId
+      - asOf
+      - companyId
+    relationship:
+      type: many-to-one
+      aggregateName: GapFinderCompany
+      modulePath: gap-finder/company
+      key: id
+      field: company
+      avoidConstraint: false
+    widget:
+      type: grid-select-element
+      displayFields:
+        - ticker
+    description: |
+      FK a la empresa evaluada en esta fecha de corte. Cierra la clave natural del resultado: junto con backtestRunId y asOf forma el índice único compuesto — la base de datos rechaza un segundo resultado para la misma terna (un run no evalúa dos veces la misma empresa en el mismo corte). Sin navegación inversa en company (D5).
+  - name: verdict
+    type: enum
+    enumOptions:
+      - HIGHLY_OVERVALUED
+      - OVERVALUED
+      - FAIRLY_VALUED
+      - UNDERVALUED
+      - HIGHLY_UNDERVALUED
+    nullable: false
+    description: |
+      Veredicto que el baremo habría emitido en asOf, con los mismos 5 niveles que study.verdict (es literalmente el mismo baremo ejecutado retrospectivamente; los dominios deben mantenerse en lockstep). El análisis de calibración cruza este veredicto con los retornos forward: ¿las HIGHLY_UNDERVALUED de hace 5 años batieron de verdad al resto? Valores UPPERCASE (D3), mapeo lowercase en la frontera n8n (Fase 5).
+  - name: compositeScore
+    type: decimal
+    decimals:
+      - 10
+      - 4
+    nullable: false
+    description: |
+      Score compuesto del baremo en asOf, el valor continuo del que se deriva verdict. Obligatorio: sin score no hay resultado. Es la variable de los análisis de monotonía por quintiles (el veredicto discreto pierde granularidad). Familia múltiplos/ratios/scores (D4): decimal[10,4].
+  - name: fwdReturn6m
+    type: decimal
+    decimals:
+      - 8
+      - 4
+    nullable: true
+    description: |
+      Retorno del activo en los 6 meses POSTERIORES a asOf, como porcentaje. NULL hasta que el horizonte madura (asOf + 6 meses aún no ha llegado o los precios no se han computado). La "respuesta corta" del backtest al veredicto. Familia porcentajes/retornos (D4): decimal[8,4].
+  - name: fwdReturn12m
+    type: decimal
+    decimals:
+      - 8
+      - 4
+    nullable: true
+    description: |
+      Retorno del activo a 12 meses desde asOf. NULL hasta que el horizonte madura. El horizonte de referencia (coincide con las referencias de sector y mercado).
+  - name: fwdReturn24m
+    type: decimal
+    decimals:
+      - 8
+      - 4
+    nullable: true
+    description: |
+      Retorno del activo a 24 meses desde asOf. NULL hasta que el horizonte madura. El horizonte largo: las tesis de infravaloración suelen tardar más de un año en cerrarse (ventana coherente con ADR-012).
+  - name: sectorReturn12m
+    type: decimal
+    decimals:
+      - 8
+      - 4
+    nullable: true
+    description: |
+      Retorno del sector del activo en los 12 meses posteriores a asOf. Contextualiza fwdReturn12m: un +30% cuando el sector hizo +40% es alfa negativa. NULL hasta que madura el horizonte o si no hay referencia sectorial disponible para el período histórico.
+  - name: marketReturn12m
+    type: decimal
+    decimals:
+      - 8
+      - 4
+    nullable: true
+    description: |
+      Retorno del índice de mercado en los 12 meses posteriores a asOf. La segunda referencia del análisis (par de sectorReturn12m). NULL hasta que madura el horizonte.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de creación del resultado (cuando el runner evaluó el corte). Gestionado automáticamente por la auditoría del módulo.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de última modificación — en la práctica, el relleno de los retornos forward al madurar cada horizonte.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de borrado lógico. NULL indica resultado activo. El borrado se reserva a la invalidación administrativa de un run defectuoso completo (D6).
+excludedOperations:
+  - count
+  - createBatch
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - updateAndIncrement
+  - upsert

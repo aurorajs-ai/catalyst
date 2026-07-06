@@ -4,7 +4,6 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBookOpen,
-  lucideBot,
   lucideChevronRight,
   lucideLayoutDashboard,
   lucideSettings2,
@@ -13,6 +12,7 @@ import {
 import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { filter, map } from 'rxjs';
+import { gapFinderIcons } from '../../bounded-contexts/gap-finder/gap-finder-icons.providers';
 import { hubIcons } from '../../bounded-contexts/hub/hub-icons.providers';
 import { iamIcons } from '../../bounded-contexts/iam/iam-icons.providers';
 import { lacremIcons } from '../../bounded-contexts/lacrem/lacrem-icons.providers';
@@ -40,12 +40,12 @@ import type { NavItem, NavSubItem } from './types';
     // — do NOT add `lucide*` icons here for items declared in a `<bc>.navigation.ts`.
     provideIcons({
       lucideSquareTerminal,
-      lucideBot,
       lucideBookOpen,
       lucideSettings2,
       lucideChevronRight,
       lucideLayoutDashboard,
       // lucideGamepadDirectional llega vía hubIcons (declararlo aquí además duplica la clave: TS2783)
+      // lucideBot llega vía gapFinderIcons (declararlo aquí además duplica la clave: TS2783)
       ...hubIcons,
       ...iamIcons,
       ...oAuthIcons,
@@ -54,6 +54,7 @@ import type { NavItem, NavSubItem } from './types';
       ...sapIntegrationIcons,
       ...queueManagerIcons,
       ...toolsIcons,
+      ...gapFinderIcons,
     }),
   ],
   template: `
