@@ -91,6 +91,12 @@ describe('backend codegen — snake_case DB identifier emission (pgTable schema 
       expect(rendered).to.match(/bigint\('row_id'/);
     });
 
+    it('emits .generatedByDefaultAsIdentity() before .notNull() for the autoIncrement rowId property', () => {
+      expect(rendered).to.match(
+        /rowId: bigint\('row_id', \{ mode: 'number' \}\)\.generatedByDefaultAsIdentity\(\)\.notNull\(\)/,
+      );
+    });
+
     it("emits 'tenant_name' for the tenantName property", () => {
       expect(rendered).to.match(/varchar\('tenant_name'/);
     });

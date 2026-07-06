@@ -62,6 +62,7 @@ export const <%= it.fmt.toCamelCase(it.schema.boundedContextName) %><%= it.fmt.t
   <%_
     const isSingleColumnPrimaryKey = prop.primaryKey && !isComposite;
     let columnLine = it.mappers.getPropertyDrizzleColumn(prop);
+    if (it.predicates.isAutoIncrement(prop)) columnLine += '.generatedByDefaultAsIdentity()';
     if (isSingleColumnPrimaryKey) columnLine += '.primaryKey()';
     // .primaryKey() already implies NOT NULL — skip the redundant .notNull().
     if (prop.nullable === false && !isSingleColumnPrimaryKey) columnLine += '.notNull()';
