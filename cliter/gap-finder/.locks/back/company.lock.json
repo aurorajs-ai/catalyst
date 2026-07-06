@@ -1,0 +1,221 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:c31be51f92b6f0f5d781f0b8a84b3ea74f0abeca",
+      "path": "backend/src/@app/gap-finder/gap-finder.seed.ts"
+    },
+    {
+      "integrity": "sha1:5b8008170a235db29b86109929d9f97e226869ce",
+      "path": "backend/src/@app/gap-finder/company/application/create/gap-finder-create-company.handler.ts"
+    },
+    {
+      "integrity": "sha1:7dcb72d49986e11b041adbef1fa2c6d06d3a0fba",
+      "path": "backend/src/@app/gap-finder/company/application/create/gap-finder-create-company.service.ts"
+    },
+    {
+      "integrity": "sha1:0d8c08b667ad49454224e9aecd0de201da912e48",
+      "path": "backend/src/@app/gap-finder/company/application/create/gap-finder-create-companies.handler.ts"
+    },
+    {
+      "integrity": "sha1:5ced9d40f2677cd3c4c512ba88789d6a0a12877c",
+      "path": "backend/src/@app/gap-finder/company/application/create/gap-finder-create-companies.service.ts"
+    },
+    {
+      "integrity": "sha1:66deb69af4201dbe0d79453b9069828e194233ee",
+      "path": "backend/src/@app/gap-finder/company/application/delete/gap-finder-delete-company-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:54307b739df093e826947674df567552569ba1df",
+      "path": "backend/src/@app/gap-finder/company/application/delete/gap-finder-delete-company-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:16f28067066c94adb80838500c79978027d3ef60",
+      "path": "backend/src/@app/gap-finder/company/application/delete/gap-finder-delete-companies.handler.ts"
+    },
+    {
+      "integrity": "sha1:8f1f67d4998fd61ab44a00d29cddbd77f7d35ca0",
+      "path": "backend/src/@app/gap-finder/company/application/delete/gap-finder-delete-companies.service.ts"
+    },
+    {
+      "integrity": "sha1:3a5d0b1072c0352ee71ef9dda75caf717a70cd89",
+      "path": "backend/src/@app/gap-finder/company/application/find/gap-finder-find-company-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:12d02e84085f6756ce31736adca0440b5d635606",
+      "path": "backend/src/@app/gap-finder/company/application/find/gap-finder-find-company-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:b4e1c1f64d449839628f00455ea63adb9dd6dc8e",
+      "path": "backend/src/@app/gap-finder/company/application/find/gap-finder-find-company.handler.ts"
+    },
+    {
+      "integrity": "sha1:3cb693cdb3ab64bdfa552d9e620d14abf7b4bc7b",
+      "path": "backend/src/@app/gap-finder/company/application/find/gap-finder-find-company.service.ts"
+    },
+    {
+      "integrity": "sha1:7846e85407ca7d597071406b058db591c885f7d3",
+      "path": "backend/src/@app/gap-finder/company/application/get/gap-finder-get-companies.handler.ts"
+    },
+    {
+      "integrity": "sha1:2447bf90cd9e7f5a4c59b1ee77e1661b65a3ba20",
+      "path": "backend/src/@app/gap-finder/company/application/get/gap-finder-get-companies.service.ts"
+    },
+    {
+      "integrity": "sha1:e469f447378d4831cf81456772dc1b3841152da6",
+      "path": "backend/src/@app/gap-finder/company/application/paginate/gap-finder-paginate-companies.handler.ts"
+    },
+    {
+      "integrity": "sha1:39c5a398898ba6ef97554171409760c5521de221",
+      "path": "backend/src/@app/gap-finder/company/application/paginate/gap-finder-paginate-companies.service.ts"
+    },
+    {
+      "integrity": "sha1:61bbdf8030d0c189a9d101f4454147b6ecd391ba",
+      "path": "backend/src/@app/gap-finder/company/application/update/gap-finder-update-company-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:173456397993ed6ece07ae3073bc12613df61bd5",
+      "path": "backend/src/@app/gap-finder/company/application/update/gap-finder-update-company-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:f7227035f9f23542fc23055f6f7aa19341b2ebae",
+      "path": "backend/src/@app/gap-finder/company/application/update/gap-finder-update-companies.handler.ts"
+    },
+    {
+      "integrity": "sha1:e09cb4d805fb5f415ba777fbdb2febcd21185435",
+      "path": "backend/src/@app/gap-finder/company/application/update/gap-finder-update-companies.service.ts"
+    },
+    {
+      "integrity": "sha1:9bb2df2dab83181232adf83978da303d318e9fca",
+      "path": "backend/src/@app/gap-finder/company/domain/gap-finder-company.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:02df4d59e301a40fa252523d5dd8d79c37b7ed5a",
+      "path": "backend/src/@app/gap-finder/company/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:524edf1e64b42f7ed89f980ee7888cc7d119c2e0",
+      "path": "backend/src/@app/gap-finder/company/index.ts"
+    },
+    {
+      "integrity": "sha1:fd38d7b2a2487ae02b5c17d58407eb0ab3bf7431",
+      "path": "backend/src/@app/gap-finder/company/infrastructure/drizzle/gap-finder-drizzle-company.repository.ts"
+    },
+    {
+      "integrity": "sha1:3d51ed0560f35e9f77bb1371bc136b86d30885a8",
+      "path": "backend/src/@app/gap-finder/company/infrastructure/drizzle/gap-finder-drizzle-company.schema.ts"
+    },
+    {
+      "integrity": "sha1:27885f025185bdb14af7332e7ccde72715d0e110",
+      "path": "backend/src/@api/gap-finder/gap-finder.seeder.ts"
+    },
+    {
+      "integrity": "sha1:0d35475c7e41a2057ff263c1996fe2052388ee00",
+      "path": "backend/src/@api/gap-finder/company/controllers/gap-finder-create-company.controller.ts"
+    },
+    {
+      "integrity": "sha1:99e32f80e84a1856aee35f89b3e9952611fc5a0a",
+      "path": "backend/src/@api/gap-finder/company/controllers/gap-finder-create-companies.controller.ts"
+    },
+    {
+      "integrity": "sha1:1eec104219fd0e5894b366675af91187d9b9decd",
+      "path": "backend/src/@api/gap-finder/company/controllers/gap-finder-delete-company-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:2ad9aef75483465499c444340edf3f1ef972a32b",
+      "path": "backend/src/@api/gap-finder/company/controllers/gap-finder-delete-companies.controller.ts"
+    },
+    {
+      "integrity": "sha1:49e1c5a28b271e75cf923521e65d20ff83435322",
+      "path": "backend/src/@api/gap-finder/company/controllers/gap-finder-find-company-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:0e6c5c4d711c77df7984610a2d389ecae285176d",
+      "path": "backend/src/@api/gap-finder/company/controllers/gap-finder-find-company.controller.ts"
+    },
+    {
+      "integrity": "sha1:3355f63ef3bd56c73d1325c5cd40c33b2197e41d",
+      "path": "backend/src/@api/gap-finder/company/controllers/gap-finder-get-companies.controller.ts"
+    },
+    {
+      "integrity": "sha1:cd224f0bef103ee2c5e8c5b2179830f5f9c8c2c8",
+      "path": "backend/src/@api/gap-finder/company/controllers/gap-finder-paginate-companies.controller.ts"
+    },
+    {
+      "integrity": "sha1:68228ab656d8cd40a8db0d8bfc80ce81a315372f",
+      "path": "backend/src/@api/gap-finder/company/controllers/gap-finder-update-company-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:fc0cab51158177b6f6e0c0999d9827241b1ce653",
+      "path": "backend/src/@api/gap-finder/company/controllers/gap-finder-update-companies.controller.ts"
+    },
+    {
+      "integrity": "sha1:0baaba9a782fc0d770fe595fdc53c2060988579f",
+      "path": "backend/src/@api/gap-finder/company/dto/gap-finder-company.dto.ts"
+    },
+    {
+      "integrity": "sha1:8eb8e3703f88bf2b7b0836377853ad1ea12f0dd7",
+      "path": "backend/src/@api/gap-finder/company/dto/gap-finder-create-company.dto.ts"
+    },
+    {
+      "integrity": "sha1:efdfce1dfd3eaf3ddcf8d7ba14de8dacc8d42e59",
+      "path": "backend/src/@api/gap-finder/company/dto/gap-finder-update-company-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:ff62c3bd64d0cf133e962817c4634ce8a55d7e7b",
+      "path": "backend/src/@api/gap-finder/company/dto/gap-finder-update-companies.dto.ts"
+    },
+    {
+      "integrity": "sha1:b120ab67ec7c9ee8ae7aafec7d471c2e7369c0d9",
+      "path": "backend/src/@api/gap-finder/company/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:689922e21a16f720b1a3296dfb2d712c922c7b62",
+      "path": "backend/src/@api/gap-finder/company/graphql/gap-finder-company.graphql"
+    },
+    {
+      "integrity": "sha1:8b745fce9c7adf3a53cb5320072d934af59b9420",
+      "path": "backend/src/@api/gap-finder/company/index.ts"
+    },
+    {
+      "integrity": "sha1:515c390b4d8779675f35244e8576a184fc270aee",
+      "path": "backend/src/@api/gap-finder/company/resolvers/gap-finder-create-company.resolver.ts"
+    },
+    {
+      "integrity": "sha1:78a56c3886340c308c80c8dcdd083942aad008cf",
+      "path": "backend/src/@api/gap-finder/company/resolvers/gap-finder-create-companies.resolver.ts"
+    },
+    {
+      "integrity": "sha1:8dd7b5115a93ced831d924fa3cb70761612a276a",
+      "path": "backend/src/@api/gap-finder/company/resolvers/gap-finder-delete-company-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:39a11a538ad42bf49601db8a3f876fedcdaf2df6",
+      "path": "backend/src/@api/gap-finder/company/resolvers/gap-finder-delete-companies.resolver.ts"
+    },
+    {
+      "integrity": "sha1:cc49e895ed872ee2b0a4eea5d2bd3857d24077e0",
+      "path": "backend/src/@api/gap-finder/company/resolvers/gap-finder-find-company-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:5ebc31e4e272ebd4ca063a8625f6f72886b07e14",
+      "path": "backend/src/@api/gap-finder/company/resolvers/gap-finder-find-company.resolver.ts"
+    },
+    {
+      "integrity": "sha1:6c0da9e2b7c8039dc0520337973c67722b159d74",
+      "path": "backend/src/@api/gap-finder/company/resolvers/gap-finder-get-companies.resolver.ts"
+    },
+    {
+      "integrity": "sha1:44bdea33555956213013e0387fd2e8cd15fe1737",
+      "path": "backend/src/@api/gap-finder/company/resolvers/gap-finder-paginate-companies.resolver.ts"
+    },
+    {
+      "integrity": "sha1:6f7ba3aea835be3d08abdb74791ced7e639d83c6",
+      "path": "backend/src/@api/gap-finder/company/resolvers/gap-finder-update-company-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:dce55005d802fbf85cd3d62b868cb3536c1d58fa",
+      "path": "backend/src/@api/gap-finder/company/resolvers/gap-finder-update-companies.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

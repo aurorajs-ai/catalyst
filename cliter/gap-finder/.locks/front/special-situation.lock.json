@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:6c17ffe2b2c355c404478290711864667fb3085d",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/gap-finder.types.ts"
+    },
+    {
+      "integrity": "sha1:d1c799e1f808a1763441b987b1c477a986f4b463",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/special-situation/special-situation.columns.ts"
+    },
+    {
+      "integrity": "sha1:0918539363b5d005a81ab2158b097bdfc8ddde1e",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/special-situation/data-access/special-situation.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:443d1fa7a95c026cdfe15aa0afec0fd109689f7a",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/special-situation/data-access/special-situation.graphql.ts"
+    },
+    {
+      "integrity": "sha1:02ef3b8d22556cecd9d98c9af423366750d2e8e3",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/special-situation/data-access/special-situation.list-config.ts"
+    },
+    {
+      "integrity": "sha1:29954ef53264dc44a0da88f201e140a7112b393e",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/special-situation/data-access/special-situation.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:632cc1bb0340c50b27ab7eccb0ed200fc34a0fba",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/special-situation/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:f4729ba704b1a0c5df4c5e581bd84a1a0399b202",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/special-situation/features/special-situation-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:9959d7c74d1a26250c1d27565ebc33027c6857de",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/special-situation/features/special-situation-form.component.ts"
+    },
+    {
+      "integrity": "sha1:d542cd5ce0f80fc1b7cbb4b7cb28778bfe180098",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/special-situation/features/special-situation-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:c76ccab1bc9bd77a76b9e91fb56bf1088392913f",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/special-situation/features/special-situation-list.component.ts"
+    },
+    {
+      "integrity": "sha1:7e83829336ac81db628064e04c70fa9ab4facf39",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/special-situation/features/index.ts"
+    },
+    {
+      "integrity": "sha1:3b2360b87cb75d7e700a5a614da93b6741d7ad6b",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/special-situation/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

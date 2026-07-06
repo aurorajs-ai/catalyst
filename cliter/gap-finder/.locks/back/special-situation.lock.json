@@ -1,0 +1,221 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:c31be51f92b6f0f5d781f0b8a84b3ea74f0abeca",
+      "path": "backend/src/@app/gap-finder/gap-finder.seed.ts"
+    },
+    {
+      "integrity": "sha1:18841db253c19f1a259a114564f1d8562a58fbf5",
+      "path": "backend/src/@app/gap-finder/special-situation/application/create/gap-finder-create-special-situation.handler.ts"
+    },
+    {
+      "integrity": "sha1:a20d2d032a8ec2e343be87adaabe18ac48a9be67",
+      "path": "backend/src/@app/gap-finder/special-situation/application/create/gap-finder-create-special-situation.service.ts"
+    },
+    {
+      "integrity": "sha1:8668e9e1d75f4a7d2057961a431c494cf611fd34",
+      "path": "backend/src/@app/gap-finder/special-situation/application/create/gap-finder-create-special-situations.handler.ts"
+    },
+    {
+      "integrity": "sha1:7d6f02ccd83ee77d32b6341a218748a9ea4f7875",
+      "path": "backend/src/@app/gap-finder/special-situation/application/create/gap-finder-create-special-situations.service.ts"
+    },
+    {
+      "integrity": "sha1:a19c56a2e5f916ffbe7310647260f3bebac732be",
+      "path": "backend/src/@app/gap-finder/special-situation/application/delete/gap-finder-delete-special-situation-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:3432e670ecff90eab50f8a46ea2f8bf9aa2dfd19",
+      "path": "backend/src/@app/gap-finder/special-situation/application/delete/gap-finder-delete-special-situation-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:ebde37c81e35b42e0843bba0725fcfd522784347",
+      "path": "backend/src/@app/gap-finder/special-situation/application/delete/gap-finder-delete-special-situations.handler.ts"
+    },
+    {
+      "integrity": "sha1:419bf1053b3c91052ea704ae907d73cafee3293f",
+      "path": "backend/src/@app/gap-finder/special-situation/application/delete/gap-finder-delete-special-situations.service.ts"
+    },
+    {
+      "integrity": "sha1:3d401b7eadf2fad77ba98ef4dd527d75971cbfdd",
+      "path": "backend/src/@app/gap-finder/special-situation/application/find/gap-finder-find-special-situation-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:265d913982f1192ab5f7992d756170bcae8c0777",
+      "path": "backend/src/@app/gap-finder/special-situation/application/find/gap-finder-find-special-situation-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:622ab28e1d1126df5fa6ba9cfa7aa3b67d757b16",
+      "path": "backend/src/@app/gap-finder/special-situation/application/find/gap-finder-find-special-situation.handler.ts"
+    },
+    {
+      "integrity": "sha1:5e3bf3bb7e975b3685502d6219db6d24bd98fcf8",
+      "path": "backend/src/@app/gap-finder/special-situation/application/find/gap-finder-find-special-situation.service.ts"
+    },
+    {
+      "integrity": "sha1:f05a9849fbfee5bb3d077013b736789b383bd4ac",
+      "path": "backend/src/@app/gap-finder/special-situation/application/get/gap-finder-get-special-situations.handler.ts"
+    },
+    {
+      "integrity": "sha1:cde7f87db67b7d20998e77b6c6b4bedb790ad1c5",
+      "path": "backend/src/@app/gap-finder/special-situation/application/get/gap-finder-get-special-situations.service.ts"
+    },
+    {
+      "integrity": "sha1:383ef1df0cb09e148474d5d93fd3c66164bd6559",
+      "path": "backend/src/@app/gap-finder/special-situation/application/paginate/gap-finder-paginate-special-situations.handler.ts"
+    },
+    {
+      "integrity": "sha1:05d4f577eab08dadfb33d4c8e9b6be9efa4f507e",
+      "path": "backend/src/@app/gap-finder/special-situation/application/paginate/gap-finder-paginate-special-situations.service.ts"
+    },
+    {
+      "integrity": "sha1:662b6fb7a320367f6aa9b567827d7e581426e344",
+      "path": "backend/src/@app/gap-finder/special-situation/application/update/gap-finder-update-special-situation-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:0700dc070119a400d7b363b0261e4956ccce0ef9",
+      "path": "backend/src/@app/gap-finder/special-situation/application/update/gap-finder-update-special-situation-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:500f2cdc55c5e5f4cfa4b2b4ade986b345ff6605",
+      "path": "backend/src/@app/gap-finder/special-situation/application/update/gap-finder-update-special-situations.handler.ts"
+    },
+    {
+      "integrity": "sha1:c39021fcfb6cab931e1ed187916f7e0121ba2b77",
+      "path": "backend/src/@app/gap-finder/special-situation/application/update/gap-finder-update-special-situations.service.ts"
+    },
+    {
+      "integrity": "sha1:7f0035e46db94092094fce7d10922199b32e9133",
+      "path": "backend/src/@app/gap-finder/special-situation/domain/gap-finder-special-situation.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:5035b26c4e30d4edbab6db88557ba2e9fd93374e",
+      "path": "backend/src/@app/gap-finder/special-situation/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:44a9def6fa48b279038bf3427ffced7b73de8304",
+      "path": "backend/src/@app/gap-finder/special-situation/index.ts"
+    },
+    {
+      "integrity": "sha1:cf5b8b60082e96d6d088f0114ede3282d8a2997d",
+      "path": "backend/src/@app/gap-finder/special-situation/infrastructure/drizzle/gap-finder-drizzle-special-situation.repository.ts"
+    },
+    {
+      "integrity": "sha1:45bb8a89300085de270623ae0c7caef9504d6801",
+      "path": "backend/src/@app/gap-finder/special-situation/infrastructure/drizzle/gap-finder-drizzle-special-situation.schema.ts"
+    },
+    {
+      "integrity": "sha1:27885f025185bdb14af7332e7ccde72715d0e110",
+      "path": "backend/src/@api/gap-finder/gap-finder.seeder.ts"
+    },
+    {
+      "integrity": "sha1:4c529b182a25e1029b50785bbb4dcb78e5aec4cf",
+      "path": "backend/src/@api/gap-finder/special-situation/controllers/gap-finder-create-special-situation.controller.ts"
+    },
+    {
+      "integrity": "sha1:fefee3b4828adff7b24ace48c4e9d5ff7151ed2b",
+      "path": "backend/src/@api/gap-finder/special-situation/controllers/gap-finder-create-special-situations.controller.ts"
+    },
+    {
+      "integrity": "sha1:9510420c4114499811b3cf2d423d6285fcfff192",
+      "path": "backend/src/@api/gap-finder/special-situation/controllers/gap-finder-delete-special-situation-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:ccfe474e89c75b24afd2552735ed4f19963ed0b8",
+      "path": "backend/src/@api/gap-finder/special-situation/controllers/gap-finder-delete-special-situations.controller.ts"
+    },
+    {
+      "integrity": "sha1:f05cd4cb3d273e0db87c7487902440c5103cdbc5",
+      "path": "backend/src/@api/gap-finder/special-situation/controllers/gap-finder-find-special-situation-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:629038e91682a675607db62eeb1eb286bc00bc99",
+      "path": "backend/src/@api/gap-finder/special-situation/controllers/gap-finder-find-special-situation.controller.ts"
+    },
+    {
+      "integrity": "sha1:6a25cd281bc8b41bc83fa8a3f7b926e44c455dc0",
+      "path": "backend/src/@api/gap-finder/special-situation/controllers/gap-finder-get-special-situations.controller.ts"
+    },
+    {
+      "integrity": "sha1:4dab06021a78df6a90dc200bd9885925d06b8c35",
+      "path": "backend/src/@api/gap-finder/special-situation/controllers/gap-finder-paginate-special-situations.controller.ts"
+    },
+    {
+      "integrity": "sha1:8990233f124f27031bf3661b2ee79b9cc43e8b20",
+      "path": "backend/src/@api/gap-finder/special-situation/controllers/gap-finder-update-special-situation-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:1821b311478673df23db17a53108a04f71bcb959",
+      "path": "backend/src/@api/gap-finder/special-situation/controllers/gap-finder-update-special-situations.controller.ts"
+    },
+    {
+      "integrity": "sha1:29dbd5f5d37d1ad7b8b39c30b902df8469984196",
+      "path": "backend/src/@api/gap-finder/special-situation/dto/gap-finder-special-situation.dto.ts"
+    },
+    {
+      "integrity": "sha1:9f5d56ab6c5a29d804dc05aeeda82bef8c643e9e",
+      "path": "backend/src/@api/gap-finder/special-situation/dto/gap-finder-create-special-situation.dto.ts"
+    },
+    {
+      "integrity": "sha1:bc9de58deb202d752579a30551deb17ccf82c106",
+      "path": "backend/src/@api/gap-finder/special-situation/dto/gap-finder-update-special-situation-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:7c76fbf23b329321f9dd84f3593a49cecb2e60a4",
+      "path": "backend/src/@api/gap-finder/special-situation/dto/gap-finder-update-special-situations.dto.ts"
+    },
+    {
+      "integrity": "sha1:1e87c59216871e7c9021e79af7f81652257813cc",
+      "path": "backend/src/@api/gap-finder/special-situation/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:0007f1be06d411bcf3abd72930ddf936b7f68b77",
+      "path": "backend/src/@api/gap-finder/special-situation/graphql/gap-finder-special-situation.graphql"
+    },
+    {
+      "integrity": "sha1:1dd386af6af3cd0cd329ea306dbced280bb27e8b",
+      "path": "backend/src/@api/gap-finder/special-situation/index.ts"
+    },
+    {
+      "integrity": "sha1:0223be6f71b5a2d170f2b41209bc7c8e55ce2136",
+      "path": "backend/src/@api/gap-finder/special-situation/resolvers/gap-finder-create-special-situation.resolver.ts"
+    },
+    {
+      "integrity": "sha1:9831365f87c7bfe3c633c72fbd074462e8940d0b",
+      "path": "backend/src/@api/gap-finder/special-situation/resolvers/gap-finder-create-special-situations.resolver.ts"
+    },
+    {
+      "integrity": "sha1:de512c17ff5e4e2451ab874af2edf5e45c03028d",
+      "path": "backend/src/@api/gap-finder/special-situation/resolvers/gap-finder-delete-special-situation-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:b8846f764c792a09a4e3dcf88e403af662dd8848",
+      "path": "backend/src/@api/gap-finder/special-situation/resolvers/gap-finder-delete-special-situations.resolver.ts"
+    },
+    {
+      "integrity": "sha1:87735d04a54e220ba9a0f3465aa9ab7b8ab70724",
+      "path": "backend/src/@api/gap-finder/special-situation/resolvers/gap-finder-find-special-situation-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:bbb59a72c45f51d39b67bb515cca4c9eea434435",
+      "path": "backend/src/@api/gap-finder/special-situation/resolvers/gap-finder-find-special-situation.resolver.ts"
+    },
+    {
+      "integrity": "sha1:62ace4862c8e208217db8ed053ef256c149c85bf",
+      "path": "backend/src/@api/gap-finder/special-situation/resolvers/gap-finder-get-special-situations.resolver.ts"
+    },
+    {
+      "integrity": "sha1:c6e9a712b1f383602fa12f01ef28a71cb1aba54d",
+      "path": "backend/src/@api/gap-finder/special-situation/resolvers/gap-finder-paginate-special-situations.resolver.ts"
+    },
+    {
+      "integrity": "sha1:98059dd9afac02524f4aba107ac36733b78dc1a9",
+      "path": "backend/src/@api/gap-finder/special-situation/resolvers/gap-finder-update-special-situation-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:51ea9bdc3aeb2de18f4c4ab2ba914d403067999a",
+      "path": "backend/src/@api/gap-finder/special-situation/resolvers/gap-finder-update-special-situations.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

@@ -185,6 +185,2007 @@ export type DashboardUpdateLayoutsInput = {
   roleId?: InputMaybe<Scalars['ID']['input']>;
 };
 
+export type GapFinderAiPrice = {
+  __typename?: 'GapFinderAiPrice';
+  /** Precio en dólares por millón de tokens servidos desde prompt cache (con descuento sobre inputPerMtok). NULL si el proveedor/modelo no soporta cache o no publica esta tarifa. */
+  cachedPerMtok?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Timestamp de creación de la fila de tarifa. Gestionado automáticamente por la auditoría del módulo. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp de borrado lógico. NULL indica tarifa activa en el histórico. Las tarifas antiguas no se borran: son necesarias para recomputar costes pasados. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Identificador interno único de la fila de tarifa. UUID v4 generado automáticamente. */
+  id: Scalars['ID']['output'];
+  /** Precio en dólares por millón de tokens de entrada. Decimal[12,4]: los precios por Mtok son importes pequeños con fracciones (p.ej. 3.0000 USD/Mtok). NULL si el proveedor no tarifica la entrada por separado o el dato no se cargó. */
+  inputPerMtok?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Modelo concreto al que aplica la tarifa (p.ej. "claude-sonnet-4-5"). Los precios difieren por modelo dentro del mismo proveedor. Segunda componente del índice único compuesto. */
+  model: Scalars['GraphQLString']['output'];
+  /** Precio en dólares por millón de tokens de salida. Habitualmente varias veces el precio de entrada. NULL si no aplica o no se cargó. */
+  outputPerMtok?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Proveedor LLM al que aplica la tarifa (p.ej. "anthropic"). Forma parte del índice único compuesto (provider, model, validFrom) declarado en validFrom. Casa con ai-usage.provider en el cálculo de costes. */
+  provider: Scalars['GraphQLString']['output'];
+  /** Identificador secuencial autoincremental para ordenación cronológica interna y referencias legibles. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp de última modificación (corrección de una tarifa mal cargada antes de que se use). */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Fecha desde la que esta tarifa está vigente — la clave del versionado: una nueva fila con validFrom posterior sustituye FUNCIONALMENTE a la anterior sin borrarla, y las llamadas históricas siguen resolviendo su tarifa por fecha. Junto con provider y model forma el índice único compuesto (mejora sobre el DDL del PRD, ver descripción del módulo). OJO: la columna es timestamptz bajo el capó (el CLI mapea date→timestamptz): la unicidad "por fecha de vigencia" exige que el escritor normalice el valor a un instante canónico (medianoche UTC); dos horas distintas del mismo día serían tarifas distintas para la BD. Briefing CLI pendiente para emitir pg date nativo. */
+  validFrom: Scalars['GraphQLISODateTime']['output'];
+};
+
+export type GapFinderAiTaskConfig = {
+  __typename?: 'GapFinderAiTaskConfig';
+  /** Timestamp de alta de la configuración. Gestionado automáticamente por la auditoría del módulo. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp de borrado lógico. NULL indica configuración activa. Borrar una config deja su tarea sin resolver: preferir siempre editarla. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Configuración alternativa {provider, model, params?} cuando el principal falla o no soporta una capacidad requerida por la tarea (p.ej. webSearch sin soporte → degradación al fallback o a un adaptador de búsqueda propio, PRD §4.6). NULL si la tarea no tiene fallback definido (fallar es aceptable para tareas no críticas, que además respetan el hard cap de presupuesto). */
+  fallback?: Maybe<Scalars['JSON']['output']>;
+  /** Identificador interno único de la configuración. UUID v4 generado automáticamente (el PRD usa task como PK natural; en Aurora el id uuid es obligatorio y task pasa a campo unique). */
+  id: Scalars['ID']['output'];
+  /** Modelo concreto asignado a la tarea (p.ej. "claude-sonnet-4-5"). Obligatorio. La elección por tarea permite optimizar coste: tareas mecánicas en modelos baratos, narrativa en modelos capaces. */
+  model: Scalars['GraphQLString']['output'];
+  /** Parámetros de invocación específicos de la tarea (temperature, max_tokens, flags de json mode o web search...). JSON libre: el espacio de parámetros depende del proveedor y lo definirá el puerto LlmProvider en Fase 4. NULL si la tarea usa los defaults del adaptador. */
+  params?: Maybe<Scalars['JSON']['output']>;
+  /** Proveedor LLM asignado a la tarea (p.ej. "anthropic"). Obligatorio: una tarea sin proveedor no es resoluble. Editable en runtime — cambiarlo redirige la tarea sin tocar código (FR-27). */
+  provider: Scalars['GraphQLString']['output'];
+  /** Identificador secuencial autoincremental para ordenación interna y referencias legibles. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Nombre único de la tarea de IA (p.ej. "narrative", "peer-curation", "sector-thesis"). Es la clave natural del mapa: el código resuelve proveedor y modelo buscando por este nombre. Único a nivel de base de datos — dos configs para la misma tarea serían ambiguas. Varchar deliberado, no enum (Open Question del design): el catálogo queda abierto hasta Fase 4 y crecerá por fases; se re-evaluará convertirlo en enum cuando el dominio se cierre. */
+  task: Scalars['GraphQLString']['output'];
+  /** Timestamp de última modificación — el rastro de auditoría de los cambios de proveedor/modelo en runtime (quién redirigió qué tarea y cuándo). */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type GapFinderAiUsage = {
+  __typename?: 'GapFinderAiUsage';
+  /** Tokens servidos desde prompt cache, tarificados con descuento (ai-price.cachedPerMtok). NULL si el proveedor no soporta cache o no los reportó. Medir el ahorro real del cacheo es parte de la optimización de coste de FR-28. */
+  cachedTokens?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Timestamp de la llamada al proveedor LLM. Obligatorio: es el eje temporal de la agregación mensual de gasto y determina qué fila del tarifario versionado (ai-price.validFrom) aplica al cálculo del coste. */
+  calledAt: Scalars['GraphQLISODateTime']['output'];
+  /** Coste de la llamada en dólares, calculado por el middleware con el tarifario vigente. Decimal[12,6] — desviación deliberada de las familias D4: el coste de una llamada individual es del orden de fracciones de céntimo (p.ej. 0.000450 USD) y con 2 decimales casi todos los apuntes serían 0.00, haciendo inútil la agregación; 6 decimales preservan el detalle por llamada sin perder capacidad para agregados grandes. NULL si el coste no pudo calcularse (sin tarifa vigente para el par provider/model). */
+  costUsd?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Timestamp de creación del apunte. Gestionado automáticamente por la auditoría del módulo; en la práctica coincide con calledAt. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp de borrado lógico. NULL indica apunte activo. Un apunte contable no se borra en el flujo normal; solo retención administrativa (D6). */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Identificador interno único del apunte de consumo. UUID v4 generado automáticamente. */
+  id: Scalars['ID']['output'];
+  /** Tokens de entrada consumidos por la llamada. NULL si el proveedor no los reportó (llamada fallida o API sin métricas). Base del cálculo de coste junto al tarifario. */
+  inputTokens?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Modelo concreto usado en la llamada (p.ej. "claude-sonnet-4-5"). Obligatorio: los precios varían por modelo dentro del mismo proveedor, y la config de tareas (ai-task-config) puede cambiar el modelo de una tarea con el tiempo — este campo conserva cuál se usó realmente. */
+  model: Scalars['GraphQLString']['output'];
+  /** Tokens de salida generados por la llamada. NULL si el proveedor no los reportó. Los tokens de salida suelen costar varias veces más que los de entrada — de ahí la separación. */
+  outputTokens?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Versión del prompt usado en la llamada (los prompts viven versionados en contracts/prompts/, PRD §4.6). Permite correlacionar cambios de prompt con cambios de coste o de calidad de salida, y reproduce el contexto exacto de una llamada pasada. NULL si la llamada no usó un prompt versionado. */
+  promptVersion?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Proveedor LLM llamado (p.ej. "anthropic", "openai"). Obligatorio: primera dimensión de la agregación de gasto y clave (junto a model) contra el tarifario ai-price. */
+  provider: Scalars['GraphQLString']['output'];
+  /** Identificador secuencial autoincremental para ordenación cronológica interna y referencias legibles. */
+  rowId: Scalars['GraphQLInt']['output'];
+  studyRun?: Maybe<GapFinderStudyRun>;
+  /** FK opcional a la ejecución de estudio que originó la llamada. NULLABLE a propósito: no todo consumo de IA ocurre dentro de un estudio — los crons de sentimiento, la curación periódica de peers o el triaje de ideas llaman al LLM sin study-run asociado. Cuando existe, permite atribuir el coste total de un estudio concreto (apéndice de datos del informe). Sin navegación inversa en study-run (D5). */
+  studyRunId?: Maybe<Scalars['ID']['output']>;
+  /** Tarea de IA que originó la llamada (p.ej. "narrative", "peer-curation", "sector-thesis"). Referencia informativa a ai-task-config.task (no FK: el apunte contable debe sobrevivir aunque la tarea se renombre o borre del catálogo). Indexada: es el eje principal de la vista de gasto mensual de FR-28 — ¿qué tarea se está comiendo el presupuesto? */
+  task: Scalars['GraphQLString']['output'];
+  /** Timestamp de última modificación. En un log contable append-only no debería cambiar tras la creación; se mantiene por consistencia con la arquitectura Aurora. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type GapFinderAnalystEstimate = {
+  __typename?: 'GapFinderAnalystEstimate';
+  /** Número de analistas cuyas estimaciones componen este vintage (renombrado de n_analysts del PRD por D7: se prefiere el nombre semántico al literal de la columna SQL). Usado para ponderar la fiabilidad del consenso: una estimación de 20 analistas pesa distinto que una de 2. NULL si el proveedor no reporta el tamaño del panel. */
+  analystCount?: Maybe<Scalars['GraphQLInt']['output']>;
+  company?: Maybe<GapFinderCompany>;
+  /** FK a la empresa sobre la que se hizo la estimación. Indexado: es el filtro habitual para reconstruir la serie histórica de vintages de una empresa. */
+  companyId: Scalars['ID']['output'];
+  /** Timestamp de creación del registro. Gestionado automáticamente por la auditoría del módulo; en una serie append-only equivale de facto al momento de captura del vintage. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp de borrado lógico. NULL indica vintage activo. El borrado (delete/deleteById) se mantiene disponible como corrección administrativa ante una captura errónea (D6); no forma parte del flujo normal de la serie. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Beneficio por acción (earnings per share) estimado para targetFiscalYear. A diferencia de revenueEstimate (magnitud absoluta de empresa), eps es un valor por acción del orden de unidades o decenas; se trata como la familia "precios" de D4 (decimal[12,4]) por ser un importe monetario pequeño con precisión de céntimos de céntimo, igual que fairValue o price en study. NULL si el proveedor no publicó estimación de EPS en este vintage. */
+  epsEstimate?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Fecha en que se capturó esta estimación concreta — el "vintage". Es la clave temporal de la serie append-only: dos filas con el mismo companyId y targetFiscalYear pero distinto estimateDate son dos vintages distintos, ambos válidos y conservados (ADR-004). */
+  estimateDate: Scalars['GraphQLISODateTime']['output'];
+  /** Identificador interno único del vintage de estimación. UUID v4 generado automáticamente. */
+  id: Scalars['ID']['output'];
+  /** Ingresos estimados para targetFiscalYear en la divisa de reporte de la empresa. Magnitud financiera absoluta (D4): decimal[18,2]. NULL si el proveedor no publicó estimación de ingresos en este vintage. */
+  revenueEstimate?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Extremo alto del rango de estimaciones de ingresos entre los analistas cubiertos en este vintage. Junto con revenueEstimateLow, permite medir la dispersión (consenso vs. desacuerdo) del panel de analistas. NULL si el proveedor no reporta rango. */
+  revenueEstimateHigh?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Extremo bajo del rango de estimaciones de ingresos entre los analistas cubiertos en este vintage. NULL si el proveedor no reporta rango. */
+  revenueEstimateLow?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Identificador secuencial autoincremental para ordenación cronológica interna y referencias legibles. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Identificador del adaptador o proveedor de datos que capturó este vintage (p.ej. "fmp"). Referencia informativa a gap-finder/source-registry.code; deliberadamente NO es FK: el vintage debe sobrevivir aunque la fuente se dé de baja del registro. */
+  source?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Año fiscal que la estimación proyecta (p.ej. una estimación hecha en 2024 puede proyectar el fiscalYear 2025). No confundir con estimateDate: este campo es el año objeto de la predicción, no cuándo se hizo. */
+  targetFiscalYear: Scalars['GraphQLInt']['output'];
+  /** Timestamp de última modificación del registro. En la práctica no debería cambiar tras la creación (append-only), pero se mantiene por consistencia con la arquitectura Aurora. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type GapFinderAnnualFinancial = {
+  __typename?: 'GapFinderAnnualFinancial';
+  /** Caja y equivalentes de caja al cierre del ejercicio. Usado para calcular netDebt y para evaluar la liquidez de la empresa. NULL si no se ha ingerido. */
+  cash?: Maybe<Scalars['GraphQLFloat']['output']>;
+  company?: Maybe<GapFinderCompany>;
+  /** FK a la empresa dueña de esta serie de fundamentales. Forma parte del índice único compuesto (companyId, fiscalYear) declarado en el campo fiscalYear; no lleva índice propio adicional porque el compuesto ya cubre las búsquedas por sola empresa (prefijo izquierdo del índice). */
+  companyId: Scalars['ID']['output'];
+  /** Timestamp de creación del registro. Gestionado automáticamente por la auditoría del módulo (distinto de ingestedAt, que es un dato de dominio). */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp de borrado lógico. NULL indica fila activa. Se conserva por defecto para no perder el histórico de revisiones de un mismo año fiscal. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Beneficio operativo (antes de intereses e impuestos, después de depreciación y amortización) del ejercicio. Complementa a ebitda para evaluar la carga real de amortización del negocio. NULL si no se ha ingerido. */
+  ebit?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Beneficio antes de intereses, impuestos, depreciación y amortización del ejercicio. Base habitual del múltiplo EV/EBITDA usado en study. NULL si no se ha ingerido. */
+  ebitda?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Margen EBITDA del ejercicio (ebitda / revenue), expresado como ratio. NULL si no se ha ingerido. */
+  ebitdaMargin?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Patrimonio neto (equity) al cierre del ejercicio. Base de debt_equity y de roe. NULL si no se ha ingerido. */
+  equity?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Flujo de caja libre (free cash flow) del ejercicio. Métrica central del baremo de valoración (p_fcf, fcf_yield en study): mide caja generada tras capex, menos manipulable contablemente que el beneficio neto. NULL si no se ha ingerido. */
+  fcf?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Fecha en que la empresa publicó públicamente estos fundamentales (fecha del 10-K/20-F ante el regulador), no la fecha en que gap-finder los ingirió. Es el dato "point-in-time" que exige FR-31 para el backtesting (gap G9): sin esta fecha no se puede saber si, en una fecha pasada dada, este fundamental ya era público o todavía no (look-ahead bias). NULL si el dato se cargó sin metadato de publicación (p.ej. carga manual inicial); el motor de backtesting (fase posterior) debe tratar NULL como "fecha de publicación desconocida", no como "publicado inmediatamente". OJO: la columna es timestamptz bajo el capó (el CLI mapea date→timestamptz): las comparaciones point-in-time (filingDate ≤ asOf) exigen que el escritor normalice a un instante canónico (medianoche UTC). Briefing CLI pendiente para emitir pg date nativo. NOTA sobre el typo del PRD: ver descripción del módulo. */
+  filingDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Fecha de cierre del periodo fiscal al que corresponden estos fundamentales (p.ej. "2023-09-30"), capturada del campo `date` del statement de origen (FMP). Distinta de filingDate (fecha de PUBLICACIÓN del 10-K/20-F, normalmente meses después del cierre) y de fiscalYear (el año fiscal como entero, clave natural de la serie): fiscalPeriodEnd es el día exacto de cierre, no el año ni la publicación. Es la fecha contra la que se resuelve el tipo de cambio point-in-time (gap-finder-fx-normalization, Fase 2b): la tasa aplicable a un ejercicio es la del día hábil inmediatamente anterior o igual a este cierre, nunca la tasa de hoy sobre un dato histórico. NULL si el dato se cargó sin metadato de cierre (p.ej. carga manual inicial); el motor de normalización de divisa debe tratar NULL como "cierre fiscal desconocido" y degradar ese punto en vez de inventar una fecha. OJO: la columna es timestamptz bajo el capó (el CLI mapea date→timestamptz): las comparaciones point-in-time exigen que el escritor normalice a un instante canónico (medianoche UTC), mismo gotcha ya documentado en filingDate. Briefing CLI pendiente para emitir pg date nativo (compartido con filingDate). */
+  fiscalPeriodEnd?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Año fiscal (según fiscalYearEnd de la empresa, no necesariamente año natural) al que corresponden estos fundamentales. Junto con companyId forma la clave natural de la serie: la base de datos rechaza una segunda fila para el mismo (companyId, fiscalYear), reflejando que financials_annual se refresca (una fila por año-empresa) y no es un snapshot append-only. */
+  fiscalYear: Scalars['GraphQLInt']['output'];
+  /** Margen bruto del ejercicio (gross profit / revenue), expresado como ratio. Familia de múltiplos/ratios (D4): decimal[10,4]. NULL si no se ha ingerido o no es aplicable al modelo de negocio. */
+  grossMargin?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Identificador interno único de la fila de fundamentales anuales. UUID v4 generado automáticamente (la tabla original del PRD usa PK compuesta companyId+fiscalYear; D2 traduce esto a id uuid + índice único compuesto, primer uso de indexFields en el proyecto). */
+  id: Scalars['ID']['output'];
+  /** Timestamp en que esta fila fue escrita por el proceso de ingesta (distinto de filingDate: aquí es cuándo gap-finder se enteró del dato, no cuándo la empresa lo publicó). Obligatorio: toda ingesta debe declarar cuándo ocurrió, para poder auditar la frescura de los datos usados en cada study. */
+  ingestedAt: Scalars['GraphQLISODateTime']['output'];
+  /** Deuda financiera neta (deuda total menos caja y equivalentes) al cierre del ejercicio. Base de net_debt_ebitda, el ratio de apalancamiento más usado en el baremo de valoración. NULL si no se ha ingerido. */
+  netDebt?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Beneficio neto atribuible del ejercicio. Base de netMargin y de comparativas de rentabilidad final. NULL si no se ha ingerido. */
+  netIncome?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Margen neto del ejercicio (netIncome / revenue), expresado como ratio. NULL si no se ha ingerido. */
+  netMargin?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Divisa del ESTADO FINANCIERO de este ejercicio (código ISO 4217, p.ej. "JPY", "USD"), capturada del campo reportedCurrency del statement de origen (FMP income-statement). ENMIENDA D10 (gap-finder-fx-normalization, hallazgo del smoke): es la divisa AUTORITATIVA para la conversión de FX de este ejercicio — distinta de company.reportingCurrency, que se toma del profile de FMP y para ADRs (empresas extranjeras cotizadas en NYSE/NASDAQ, p.ej. Sony o TSMC) es la divisa de COTIZACIÓN del valor (USD), no la divisa en la que la empresa realmente reporta sus cuentas. El ensamblador del motor (engine-input.assembler.ts) hila la divisa de cada punto anual desde ESTE campo, usando company.reportingCurrency solo como fallback cuando esta fila no lo tenga capturado (backfills antiguos). NULL si el dato se cargó sin metadato de divisa (p.ej. carga manual inicial o ingesta previa a esta enmienda). */
+  reportedCurrency?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Ingresos totales del ejercicio, en la divisa de reporte de la empresa (company.reportingCurrency). NULL si el dato aún no se ha ingerido para este año. Magnitud financiera absoluta (D4): decimal[18,2] cubre cifras de hasta billones con céntimos. */
+  revenue?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Retorno sobre el patrimonio neto (return on equity) del ejercicio. Complementa a roic con una vista apalancada de la rentabilidad. NULL si no se ha ingerido. */
+  roe?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Retorno sobre el capital invertido (return on invested capital) del ejercicio. Métrica de calidad del negocio usada en el baremo para distinguir crecimiento rentable de crecimiento destructor de valor. NULL si no se ha ingerido. */
+  roic?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Identificador secuencial autoincremental para ordenación cronológica interna y referencias legibles. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Número de acciones en circulación al cierre del ejercicio. Base para calcular market_cap y eps a partir de netIncome. Se modela como decimal (no int) porque algunas fuentes reportan cifras diluidas con fracciones. NULL si no se ha ingerido. */
+  sharesOutstanding?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Identificador del adaptador o proveedor de datos que ingirió esta fila (p.ej. "fmp", "manual", "sec-edgar"). Referencia informativa a gap-finder/source-registry.code; deliberadamente NO es FK: la fila debe sobrevivir aunque la fuente se dé de baja del registro. */
+  source?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Deuda financiera total (corto + largo plazo) al cierre del ejercicio. Base de debt_equity y de la evaluación de apalancamiento en el baremo. NULL si no se ha ingerido. */
+  totalDebt?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Timestamp de la última modificación del registro (p.ej. al refrescar los fundamentales de un año ya cargado). */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type GapFinderBacktestResult = {
+  __typename?: 'GapFinderBacktestResult';
+  /** Fecha de corte de la simulación — la "fecha de conocimiento" del walk-forward: el veredicto de esta fila se calculó usando exclusivamente datos que eran públicos en asOf (filingDate ≤ asOf, FR-31), nunca información posterior (look-ahead bias). El runner avanza asOf trimestre a trimestre según backtest-run.rebalance. OJO: la columna es timestamptz bajo el capó (el CLI mapea date→timestamptz): el runner debe normalizar asOf a un instante canónico (medianoche UTC) para que la unicidad "por corte" del índice compuesto se cumpla de verdad. Briefing CLI pendiente para emitir pg date nativo. */
+  asOf: Scalars['GraphQLISODateTime']['output'];
+  backtestRun?: Maybe<GapFinderBacktestRun>;
+  /** FK al run de backtest al que pertenece el resultado. Forma parte del índice único compuesto (backtestRunId, asOf, companyId) declarado en companyId; no lleva índice propio adicional porque el compuesto ya cubre las consultas por run (prefijo izquierdo). Expuesto en el detalle del run vía la navegación inversa backtestResults (D5). */
+  backtestRunId: Scalars['ID']['output'];
+  company?: Maybe<GapFinderCompany>;
+  /** FK a la empresa evaluada en esta fecha de corte. Cierra la clave natural del resultado: junto con backtestRunId y asOf forma el índice único compuesto — la base de datos rechaza un segundo resultado para la misma terna (un run no evalúa dos veces la misma empresa en el mismo corte). Sin navegación inversa en company (D5). */
+  companyId: Scalars['ID']['output'];
+  /** Score compuesto del baremo en asOf, el valor continuo del que se deriva verdict. Obligatorio: sin score no hay resultado. Es la variable de los análisis de monotonía por quintiles (el veredicto discreto pierde granularidad). Familia múltiplos/ratios/scores (D4): decimal[10,4]. */
+  compositeScore: Scalars['GraphQLFloat']['output'];
+  /** Timestamp de creación del resultado (cuando el runner evaluó el corte). Gestionado automáticamente por la auditoría del módulo. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp de borrado lógico. NULL indica resultado activo. El borrado se reserva a la invalidación administrativa de un run defectuoso completo (D6). */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Retorno del activo en los 6 meses POSTERIORES a asOf, como porcentaje. NULL hasta que el horizonte madura (asOf + 6 meses aún no ha llegado o los precios no se han computado). La "respuesta corta" del backtest al veredicto. Familia porcentajes/retornos (D4): decimal[8,4]. */
+  fwdReturn6M?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Retorno del activo a 12 meses desde asOf. NULL hasta que el horizonte madura. El horizonte de referencia (coincide con las referencias de sector y mercado). */
+  fwdReturn12M?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Retorno del activo a 24 meses desde asOf. NULL hasta que el horizonte madura. El horizonte largo: las tesis de infravaloración suelen tardar más de un año en cerrarse (ventana coherente con ADR-012). */
+  fwdReturn24M?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Identificador interno único del resultado. UUID v4 generado automáticamente (el PRD usa PK compuesta runId+asOf+companyId; D2 la traduce a id uuid + índice único compuesto). */
+  id: Scalars['ID']['output'];
+  /** Retorno del índice de mercado en los 12 meses posteriores a asOf. La segunda referencia del análisis (par de sectorReturn12m). NULL hasta que madura el horizonte. */
+  marketReturn12M?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Identificador secuencial autoincremental para ordenación cronológica interna y referencias legibles. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Retorno del sector del activo en los 12 meses posteriores a asOf. Contextualiza fwdReturn12m: un +30% cuando el sector hizo +40% es alfa negativa. NULL hasta que madura el horizonte o si no hay referencia sectorial disponible para el período histórico. */
+  sectorReturn12M?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Timestamp de última modificación — en la práctica, el relleno de los retornos forward al madurar cada horizonte. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Veredicto que el baremo habría emitido en asOf, con los mismos 5 niveles que study.verdict (es literalmente el mismo baremo ejecutado retrospectivamente; los dominios deben mantenerse en lockstep). El análisis de calibración cruza este veredicto con los retornos forward: ¿las HIGHLY_UNDERVALUED de hace 5 años batieron de verdad al resto? Valores UPPERCASE (D3), mapeo lowercase en la frontera n8n (Fase 5). */
+  verdict: GapFinderBacktestResultVerdictEnum;
+};
+
+export enum GapFinderBacktestResultVerdictEnum {
+  FAIRLY_VALUED = 'FAIRLY_VALUED',
+  HIGHLY_OVERVALUED = 'HIGHLY_OVERVALUED',
+  HIGHLY_UNDERVALUED = 'HIGHLY_UNDERVALUED',
+  OVERVALUED = 'OVERVALUED',
+  UNDERVALUED = 'UNDERVALUED'
+}
+
+export type GapFinderBacktestRun = {
+  __typename?: 'GapFinderBacktestRun';
+  /** Navegación inversa hacia los resultados del run (D5: composición real — el detalle del run muestra su matriz de veredictos por trimestre y empresa, base del análisis de monotonía y spread de fases posteriores). */
+  backtestResults?: Maybe<Array<Maybe<GapFinderBacktestResult>>>;
+  /** Timestamp de creación del run. Gestionado automáticamente por la auditoría del módulo. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Cursor de progreso del walk-forward en curso cuando status es RUNNING (p.ej. "2018-Q1 · 12/320"). Deliberadamente varchar y NO enum como study-run.currentStep: study-run tiene un pipeline de pasos FIJOS y enumerables (INGESTION, PEERS, CALCULATION...), pero un backtest no tiene una secuencia de pasos cerrada — su progreso es un cursor libre (trimestre, empresa) que avanza sobre el producto cartesiano asOf × universo, cuyo tamaño y orden dependen de los parámetros del run (periodStart/periodEnd/rebalance/universe). Un enum forzaría a enumerar de antemano algo que varía por run. NULL cuando el run no está en ejecución (QUEUED, DONE, FAILED). */
+  currentStep?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp de borrado lógico. NULL indica run activo. Los runs históricos se conservan: son la evidencia de la calibración del baremo a lo largo de sus versiones. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Versión del motor de cálculo (baremo) con la que se ejecutó la simulación, en formato semver (p.ej. "1.0.0"). Obligatoria e indexada: es la clave de comparabilidad de FR-34 — los resultados de dos runs solo se comparan entre sí si comparten engineVersion, porque un cambio en pesos o umbrales del baremo altera los scores de forma no comparable. El listado filtra por versión para agrupar simulaciones equivalentes. */
+  engineVersion: Scalars['GraphQLString']['output'];
+  /** Mensaje o traza del error de infraestructura que abortó la ejecución (BD caída, excepción no controlada). NULL salvo en status FAILED. Un corte (asOf, empresa) que el motor no puede computar (NOT_RATED) no aterriza aquí: el runner lo salta y continúa (design D2), este campo es solo para el fallo del run completo. */
+  error?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp de finalización (transición a DONE o FAILED). NULL mientras el run sigue en QUEUED o RUNNING. La diferencia finishedAt − startedAt mide la duración total de la simulación walk-forward. */
+  finishedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Identificador interno único del run de backtest. UUID v4 generado automáticamente. Referenciado por backtest-result (backtestRunId). */
+  id: Scalars['ID']['output'];
+  /** Parámetros adicionales de la simulación (pesos del baremo si se sobreescriben, filtros de liquidez, tamaño mínimo de peer group...). JSON libre porque el espacio de parámetros lo definirá el runner en Fase 3b; registrarlos aquí hace cada run reproducible. NULL si el run usó la configuración por defecto del motor. */
+  params?: Maybe<Scalars['JSON']['output']>;
+  /** Fecha de fin del período simulado. Debe dejar margen para que maduren los retornos forward de los últimos asOf (un resultado con asOf a 6 meses del final solo podrá rellenar fwdReturn6m). */
+  periodEnd: Scalars['GraphQLISODateTime']['output'];
+  /** Fecha de inicio del período simulado. Obligatoria: define, junto a periodEnd, la ventana walk-forward sobre la que el runner itera trimestre a trimestre. */
+  periodStart: Scalars['GraphQLISODateTime']['output'];
+  /** Frecuencia de re-evaluación del universo durante la simulación (p.ej. "QUARTERLY": el runner recalcula veredictos cada trimestre). Deliberadamente varchar y no enum: el PRD solo declara el default trimestral sin cerrar el dominio de frecuencias — se promoverá a enum cuando la Fase 3b defina las cadencias soportadas (mismo criterio que special-situation.status). */
+  rebalance: Scalars['GraphQLString']['output'];
+  /** Identificador secuencial autoincremental para ordenación cronológica interna y referencias legibles. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp de arranque del run. Obligatorio como en study-run: todo run nace con su marca temporal de inicio, base para medir la duración total del walk-forward. */
+  startedAt: Scalars['GraphQLISODateTime']['output'];
+  /** Estado de la ejecución del backtest walk-forward. QUEUED: encolado, pendiente de arrancar. RUNNING: en ejecución (ver currentStep). DONE: completado con éxito (backtestResults poblados). FAILED: abortado por un error de infraestructura (ver error) — un run con corte(s) sin veredicto por falta de datos NO es FAILED, es un skip normal del runner (design D2). Espeja el bloque de estado de study-run (design D8) para que la ejecución sea observable y gestionable. Indexado para los filtros del panel de monitorización (runs en curso, fallos pendientes). */
+  status: GapFinderBacktestRunStatusEnum;
+  /** Descripción del universo de empresas simulado (p.ej. "S&P 500 constituyentes históricos 2016-2024, incluidas deslistadas"). Debe incluir las empresas DESLISTADAS durante el período: excluirlas introduce sesgo de supervivencia (solo sobreviven las que fueron bien) y infla artificialmente los retornos del backtest. */
+  universe: Scalars['GraphQLString']['output'];
+  /** Timestamp de la última modificación del registro. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum GapFinderBacktestRunStatusEnum {
+  DONE = 'DONE',
+  FAILED = 'FAILED',
+  QUEUED = 'QUEUED',
+  RUNNING = 'RUNNING'
+}
+
+export type GapFinderCompany = {
+  __typename?: 'GapFinderCompany';
+  /** Central Index Key asignado por la SEC (EDGAR) a la empresa emisora. Identificador regulatorio estable que sobrevive a cambios de ticker y de nombre; permite reconciliar la empresa con filings SEC incluso tras un delisting o relisting (gap G1). NULL si la empresa no cotiza en un mercado bajo jurisdicción SEC. */
+  cik?: Maybe<Scalars['GraphQLString']['output']>;
+  /** País de domicilio fiscal o de cotización principal de la empresa (texto libre, no es una FK a common/country: el dominio de análisis financiero no necesita la jerarquía administrativa completa de ese módulo, solo una etiqueta para filtrar y agrupar). NULL si no se ha determinado. */
+  country?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp de creación del registro de empresa. Gestionado automáticamente por la auditoría del módulo. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp de borrado lógico. NULL indica empresa activa. Preserva el histórico aunque la empresa deje de seguirse activamente (delisting), ya que sigue siendo el ancla de estudios y decisiones pasadas. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Mes (y opcionalmente día) de cierre del ejercicio fiscal de la empresa, en formato corto (p.ej. "12-31", "03-31"). Necesario porque no todas las empresas cierran en diciembre; sin este dato, comparar fiscalYear entre empresas de financials_annual podría alinear periodos que en realidad no son comparables. NULL si no se ha determinado. */
+  fiscalYearEnd?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Identificador interno único de la empresa. UUID v4 generado automáticamente. Es la clave primaria estable que referencian todos los demás módulos del BC (ticker-history, peer-group, annual-financial, analyst-estimate, market-share, decision, position...); nunca cambia aunque el ticker sí lo haga. */
+  id: Scalars['ID']['output'];
+  /** Industria específica dentro del sector (nivel de detalle mayor que sector, p.ej. sector "Technology" / industria "Semiconductors"). Afina la selección de peers cuando el sector es demasiado amplio para ser comparable. NULL si no se ha clasificado. */
+  industry?: Maybe<Scalars['GraphQLString']['output']>;
+  /** International Securities Identification Number (ISO 6166) del valor. Identificador global independiente del exchange o del ticker local, útil para empresas que cotizan en varias plazas con tickers distintos. NULL si no se ha capturado todavía. */
+  isin?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Razón social o nombre comercial de la empresa. NULL indica que la ficha se creó a partir del ticker y aún no se ha enriquecido con datos de identidad (la ingesta puede completar este campo en una segunda pasada). */
+  name?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Código de divisa (ISO 4217, p.ej. "USD", "EUR") en que la empresa reporta sus estados financieros. Determina cómo se interpretan los importes absolutos de annual-financial y evita comparar cifras de empresas que reportan en divisas distintas sin conversión. NULL si no se ha determinado. */
+  reportingCurrency?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Identificador secuencial autoincremental. Uso interno para ordenación cronológica de altas y referencias legibles en depuración. No se expone como clave de negocio. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Sector económico (GICS o equivalente) al que pertenece la empresa. Usado para calcular el sentimiento de sector (sentiment-snapshot con scope SECTOR) y para comparativas de múltiplos sectoriales en el estudio. NULL si aún no se ha clasificado. */
+  sector?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Símbolo bursátil vigente de la empresa (p.ej. "ONDS"). Único a nivel de base de datos: es el punto de entrada habitual del usuario (crea/busca un estudio por ticker), pero al ser mutable en el tiempo su historial de cambios se registra en ticker-history en vez de sobrescribirse sin rastro. */
+  ticker: Scalars['GraphQLString']['output'];
+  /** Navegación inversa hacia el historial de tickers de la empresa (D5: única navegación inversa declarada para company; el resto de ~10 módulos que referencian companyId no la necesitan y engordarían el tipo GraphQL sin un consumidor real). La pantalla de detalle de company la usa para mostrar la traza completa de cambios de símbolo. */
+  tickerHistory?: Maybe<Array<Maybe<GapFinderTickerHistory>>>;
+  /** Timestamp de la última modificación del registro. Se actualiza cuando se enriquece la ficha (nombre, sector, identificadores regulatorios...). */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type GapFinderCreateAiPriceInput = {
+  cachedPerMtok?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  id: Scalars['ID']['input'];
+  inputPerMtok?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  model: Scalars['GraphQLString']['input'];
+  outputPerMtok?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  provider: Scalars['GraphQLString']['input'];
+  validFrom: Scalars['GraphQLISODateTime']['input'];
+};
+
+export type GapFinderCreateAiTaskConfigInput = {
+  fallback?: InputMaybe<Scalars['JSON']['input']>;
+  id: Scalars['ID']['input'];
+  model: Scalars['GraphQLString']['input'];
+  params?: InputMaybe<Scalars['JSON']['input']>;
+  provider: Scalars['GraphQLString']['input'];
+  task: Scalars['GraphQLString']['input'];
+};
+
+export type GapFinderCreateAiUsageInput = {
+  cachedTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  calledAt: Scalars['GraphQLISODateTime']['input'];
+  costUsd?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  id: Scalars['ID']['input'];
+  inputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  model: Scalars['GraphQLString']['input'];
+  outputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  promptVersion?: InputMaybe<Scalars['GraphQLString']['input']>;
+  provider: Scalars['GraphQLString']['input'];
+  studyRunId?: InputMaybe<Scalars['ID']['input']>;
+  task: Scalars['GraphQLString']['input'];
+};
+
+export type GapFinderCreateAnalystEstimateInput = {
+  analystCount?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  companyId: Scalars['ID']['input'];
+  epsEstimate?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  estimateDate: Scalars['GraphQLISODateTime']['input'];
+  id: Scalars['ID']['input'];
+  revenueEstimate?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  revenueEstimateHigh?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  revenueEstimateLow?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  source?: InputMaybe<Scalars['GraphQLString']['input']>;
+  targetFiscalYear: Scalars['GraphQLInt']['input'];
+};
+
+export type GapFinderCreateAnnualFinancialInput = {
+  cash?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  companyId: Scalars['ID']['input'];
+  ebit?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  ebitda?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  ebitdaMargin?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  equity?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fcf?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  filingDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  fiscalPeriodEnd?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  fiscalYear: Scalars['GraphQLInt']['input'];
+  grossMargin?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  id: Scalars['ID']['input'];
+  ingestedAt: Scalars['GraphQLISODateTime']['input'];
+  netDebt?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  netIncome?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  netMargin?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  reportedCurrency?: InputMaybe<Scalars['GraphQLString']['input']>;
+  revenue?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  roe?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  roic?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  sharesOutstanding?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  source?: InputMaybe<Scalars['GraphQLString']['input']>;
+  totalDebt?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+};
+
+export type GapFinderCreateBacktestResultInput = {
+  asOf: Scalars['GraphQLISODateTime']['input'];
+  backtestRunId: Scalars['ID']['input'];
+  companyId: Scalars['ID']['input'];
+  compositeScore: Scalars['GraphQLFloat']['input'];
+  fwdReturn6M?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fwdReturn12M?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fwdReturn24M?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  id: Scalars['ID']['input'];
+  marketReturn12M?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  sectorReturn12M?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  verdict: GapFinderBacktestResultVerdictEnum;
+};
+
+export type GapFinderCreateBacktestRunInput = {
+  currentStep?: InputMaybe<Scalars['GraphQLString']['input']>;
+  engineVersion: Scalars['GraphQLString']['input'];
+  error?: InputMaybe<Scalars['GraphQLString']['input']>;
+  finishedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id: Scalars['ID']['input'];
+  params?: InputMaybe<Scalars['JSON']['input']>;
+  periodEnd: Scalars['GraphQLISODateTime']['input'];
+  periodStart: Scalars['GraphQLISODateTime']['input'];
+  rebalance: Scalars['GraphQLString']['input'];
+  startedAt: Scalars['GraphQLISODateTime']['input'];
+  status: GapFinderBacktestRunStatusEnum;
+  universe: Scalars['GraphQLString']['input'];
+};
+
+export type GapFinderCreateCompanyInput = {
+  cik?: InputMaybe<Scalars['GraphQLString']['input']>;
+  country?: InputMaybe<Scalars['GraphQLString']['input']>;
+  fiscalYearEnd?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  industry?: InputMaybe<Scalars['GraphQLString']['input']>;
+  isin?: InputMaybe<Scalars['GraphQLString']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  reportingCurrency?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sector?: InputMaybe<Scalars['GraphQLString']['input']>;
+  ticker: Scalars['GraphQLString']['input'];
+};
+
+export type GapFinderCreateDecisionInput = {
+  benchmarkMarket?: InputMaybe<Scalars['GraphQLString']['input']>;
+  benchmarkSector?: InputMaybe<Scalars['GraphQLString']['input']>;
+  comment: Scalars['GraphQLString']['input'];
+  companyId: Scalars['ID']['input'];
+  discardCategory?: InputMaybe<GapFinderDecisionDiscardCategoryEnum>;
+  id: Scalars['ID']['input'];
+  interestPriceHigh?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  interestPriceLow?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  killCriteria?: InputMaybe<Scalars['JSON']['input']>;
+  outcome: GapFinderDecisionOutcomeEnum;
+  ownThesis?: InputMaybe<Scalars['GraphQLString']['input']>;
+  priceAtDecision: Scalars['GraphQLFloat']['input'];
+  studyId: Scalars['ID']['input'];
+  waitKind?: InputMaybe<GapFinderDecisionWaitKindEnum>;
+};
+
+export type GapFinderCreateDecisionReviewInput = {
+  alphaVsMarketPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  alphaVsSectorPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  assetReturnPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  computedAt: Scalars['GraphQLISODateTime']['input'];
+  decisionId: Scalars['ID']['input'];
+  horizonMonths: Scalars['GraphQLInt']['input'];
+  id: Scalars['ID']['input'];
+  marketReturnPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  rangeReached?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  sectorReturnPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+};
+
+export type GapFinderCreateFxRateInput = {
+  baseCurrency: Scalars['GraphQLString']['input'];
+  id: Scalars['ID']['input'];
+  ingestedAt: Scalars['GraphQLISODateTime']['input'];
+  quoteCurrency: Scalars['GraphQLString']['input'];
+  rate: Scalars['GraphQLFloat']['input'];
+  rateDate: Scalars['GraphQLISODateTime']['input'];
+  source?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type GapFinderCreateHistoricalPriceInput = {
+  close: Scalars['GraphQLFloat']['input'];
+  companyId: Scalars['ID']['input'];
+  id: Scalars['ID']['input'];
+  ingestedAt: Scalars['GraphQLISODateTime']['input'];
+  marketCap?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  priceDate: Scalars['GraphQLISODateTime']['input'];
+  source?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type GapFinderCreateIngestionQuarantineInput = {
+  id: Scalars['ID']['input'];
+  isResolved: Scalars['GraphQLBoolean']['input'];
+  payload: Scalars['JSON']['input'];
+  ruleViolated: Scalars['GraphQLString']['input'];
+  source: Scalars['GraphQLString']['input'];
+};
+
+export type GapFinderCreateInvestmentIdeaInput = {
+  action: GapFinderInvestmentIdeaActionEnum;
+  capturedAt: Scalars['GraphQLISODateTime']['input'];
+  id: Scalars['ID']['input'];
+  investor?: InputMaybe<Scalars['GraphQLString']['input']>;
+  isStudied: Scalars['GraphQLBoolean']['input'];
+  raw?: InputMaybe<Scalars['JSON']['input']>;
+  source: Scalars['GraphQLString']['input'];
+  ticker: Scalars['GraphQLString']['input'];
+};
+
+export type GapFinderCreateMarketShareInput = {
+  companyId: Scalars['ID']['input'];
+  engineVersion: Scalars['GraphQLString']['input'];
+  fiscalYear: Scalars['GraphQLInt']['input'];
+  id: Scalars['ID']['input'];
+  peerGroupHash: Scalars['GraphQLString']['input'];
+  revenueSharePct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+};
+
+export type GapFinderCreatePeerGroupInput = {
+  companyId: Scalars['ID']['input'];
+  id: Scalars['ID']['input'];
+  isActive: Scalars['GraphQLBoolean']['input'];
+  peerCompanyId: Scalars['ID']['input'];
+  source: GapFinderPeerGroupSourceEnum;
+};
+
+export type GapFinderCreatePositionEventInput = {
+  eventDate: Scalars['GraphQLISODateTime']['input'];
+  id: Scalars['ID']['input'];
+  kind: GapFinderPositionEventKindEnum;
+  positionId: Scalars['ID']['input'];
+  price: Scalars['GraphQLFloat']['input'];
+  quantity: Scalars['GraphQLFloat']['input'];
+};
+
+export type GapFinderCreatePositionInput = {
+  alphaVsMarketPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  alphaVsSectorPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  benchmarkMarketReturnPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  benchmarkSectorReturnPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  closedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  companyId: Scalars['ID']['input'];
+  decisionId: Scalars['ID']['input'];
+  exitKillCriterion?: InputMaybe<Scalars['GraphQLString']['input']>;
+  exitReason?: InputMaybe<GapFinderPositionExitReasonEnum>;
+  id: Scalars['ID']['input'];
+  openedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  realizedPnl?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  realizedPnlPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  status: GapFinderPositionStatusEnum;
+};
+
+export type GapFinderCreateSentimentSnapshotInput = {
+  aaiiSpread?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  breadthPctAbove200Ma?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  compositeScore?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  daysToCover?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  etfFlows1M?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  hySpread?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  id: Scalars['ID']['input'];
+  insiderNetBuys?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  ivRank?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  mentionVolume?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  newsSentiment?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  percentile1Y?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  putCall?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  raw?: InputMaybe<Scalars['JSON']['input']>;
+  relStrength3M?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  revisionRatio?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  scope: GapFinderSentimentSnapshotScopeEnum;
+  scopeKey: Scalars['GraphQLString']['input'];
+  shortInterestPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  snapshotDate: Scalars['GraphQLISODateTime']['input'];
+  socialBullRatio?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  vix?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  vixTermRatio?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+};
+
+export type GapFinderCreateSourceRegistryInput = {
+  capabilities: Scalars['JSON']['input'];
+  code: Scalars['GraphQLString']['input'];
+  health: GapFinderSourceRegistryHealthEnum;
+  id: Scalars['ID']['input'];
+  isActive: Scalars['GraphQLBoolean']['input'];
+  lastHealthcheck?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+};
+
+export type GapFinderCreateSpecialSituationInput = {
+  companyId: Scalars['ID']['input'];
+  detectedDate: Scalars['GraphQLISODateTime']['input'];
+  eventDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id: Scalars['ID']['input'];
+  sourceUrl?: InputMaybe<Scalars['GraphQLString']['input']>;
+  status?: InputMaybe<Scalars['GraphQLString']['input']>;
+  summary?: InputMaybe<Scalars['GraphQLString']['input']>;
+  type: GapFinderSpecialSituationTypeEnum;
+};
+
+export type GapFinderCreateStudyInput = {
+  assetSentimentPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  companyId: Scalars['ID']['input'];
+  compositeScore: Scalars['GraphQLFloat']['input'];
+  debtEquity?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  enterpriseValue?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  evEbitda?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  evSales?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fairValueBase?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fairValueHigh?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fairValueLow?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fcfYield?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fullReport?: InputMaybe<Scalars['JSON']['input']>;
+  id: Scalars['ID']['input'];
+  interestCoverage?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  marketAvgPe?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  marketCap?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  marketSentimentPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  netDebtEbitda?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  pFcf?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  peFwd?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  peTtm?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  peerMedianEvEbitda?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  peerMedianNetDebtEbitda?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  peerMedianPeFwd?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  peg?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  price: Scalars['GraphQLFloat']['input'];
+  sectorAvgPe?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  sectorOutlook?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sectorSentimentPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  sentimentContext?: InputMaybe<Scalars['GraphQLString']['input']>;
+  studyDate: Scalars['GraphQLISODateTime']['input'];
+  thesisSummary?: InputMaybe<Scalars['GraphQLString']['input']>;
+  upsideBasePct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  verdict: GapFinderStudyVerdictEnum;
+};
+
+export type GapFinderCreateStudyRunInput = {
+  currentStep?: InputMaybe<GapFinderStudyRunCurrentStepEnum>;
+  error?: InputMaybe<Scalars['GraphQLString']['input']>;
+  finishedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id: Scalars['ID']['input'];
+  note?: InputMaybe<Scalars['GraphQLString']['input']>;
+  origin: GapFinderStudyRunOriginEnum;
+  startedAt: Scalars['GraphQLISODateTime']['input'];
+  status: GapFinderStudyRunStatusEnum;
+  studyId?: InputMaybe<Scalars['ID']['input']>;
+  ticker: Scalars['GraphQLString']['input'];
+};
+
+export type GapFinderCreateTickerHistoryInput = {
+  companyId: Scalars['ID']['input'];
+  id: Scalars['ID']['input'];
+  ticker: Scalars['GraphQLString']['input'];
+  validFrom: Scalars['GraphQLISODateTime']['input'];
+  validTo?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+};
+
+export type GapFinderCreateWatchlistItemInput = {
+  companyId: Scalars['ID']['input'];
+  decisionId: Scalars['ID']['input'];
+  id: Scalars['ID']['input'];
+  nextEarnings?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  status: GapFinderWatchlistItemStatusEnum;
+};
+
+export type GapFinderDecision = {
+  __typename?: 'GapFinderDecision';
+  /** Ticker del índice de mercado fijado como benchmark al decidir (par de benchmarkSector, ADR-012), p.ej. "SPY". Completa el alfa dual del post-mortem: vs sector y vs mercado, mismo período. NULL si no se fijó. */
+  benchmarkMarket?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Ticker del ETF sectorial fijado como benchmark AL DECIDIR (ADR-012), p.ej. "XLK". Fijarlo en el momento de la decisión (y no al evaluar) evita el sesgo de elegir a posteriori el benchmark que más favorezca al alfa. NULL si no se fijó (el seguimiento sombra solo podrá medir retorno absoluto y vs mercado). */
+  benchmarkSector?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Motivo escrito de la decisión. SIEMPRE obligatorio (regla de negocio declarada, FR-20): el post-mortem solo funciona si cada decisión dejó registrado su porqué en el momento, con las palabras de entonces. La validación generada rechaza mutaciones sin comment antes de persistir. */
+  comment: Scalars['GraphQLString']['output'];
+  company?: Maybe<GapFinderCompany>;
+  /** FK a la empresa sobre la que se decide. Denormalización deliberada respecto a study.companyId: permite listar el historial de decisiones de una empresa sin pasar por study. Indexada por ese acceso. Sin navegación inversa en company (D5). */
+  companyId: Scalars['ID']['output'];
+  /** Timestamp de creación de la decisión — el instante desde el que corren los horizontes del seguimiento sombra. Gestionado automáticamente por la auditoría del módulo. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Navegación inversa hacia las revisiones de seguimiento sombra (D5: composición real — la pantalla de detalle de la decisión muestra sus 6/12/24 meses). Cada review registra retorno del activo y alfa dual contra los benchmarks fijados aquí. */
+  decisionReviews?: Maybe<Array<Maybe<GapFinderDecisionReview>>>;
+  /** Timestamp de borrado lógico. NULL indica decisión activa. Las decisiones no se borran en el flujo normal: son la materia prima del post-mortem. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Categoría estructurada del motivo de descarte; solo aplica cuando outcome es DISCARD (NULL en el resto — la coherencia outcome↔categoría es convención de datos en Fase 1, el enforcement llega con el motor). DEBT: apalancamiento inasumible. MOAT: sin ventaja competitiva defendible. VALUATION: buena empresa, precio sin margen. COMPLEXITY: fuera del círculo de competencia. SECTOR: tesis sectorial adversa. OTHER: motivo no tipificado (detallado en comment). Permite al post-mortem medir el coste de omisión POR CATEGORÍA (FR-25): ¿qué tipo de descarte sale más caro? Valores UPPERCASE (D3), mapeo lowercase en la frontera n8n. */
+  discardCategory?: Maybe<GapFinderDecisionDiscardCategoryEnum>;
+  /** Identificador interno único de la decisión. UUID v4 generado automáticamente. Referenciado por watchlist-item, position y decision-review — el hilo que une el juicio con su seguimiento. */
+  id: Scalars['ID']['output'];
+  /** Extremo alto del rango de precio de interés (par de interestPriceLow). El post-mortem de esperas evalúa además si un rango demasiado avaro dejó escapar la oportunidad (FR-25). NULL si no aplica. */
+  interestPriceHigh?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Extremo bajo del rango de precio de interés para esperas de valoración (waitKind VALUATION). Cuando el precio entre en [low, high], la watchlist dispara alerta y la decisión se REABRE — nunca se auto-ejecuta (FR-22, fase posterior). NULL si la decisión no es un wait de valoración. Familia precios (D4): decimal[12,4]. */
+  interestPriceLow?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Criterios de invalidación de la tesis (FR-23), como array JSON de objetos {criterion, metric?, threshold?, direction?, auto: boolean, triggeredAt?}. Los criterios medibles (metric + threshold + direction, auto true) se vigilan automáticamente contra los datos del sistema en fases posteriores; los no medibles quedan como texto en criterion con auto false (vigilancia manual). triggeredAt se rellena si el criterio llegó a activarse. NULL si no se definieron. Ejemplo: [{"criterion": "ND/EBITDA supera 4x", "metric": "netDebtEbitda", "threshold": 4, "direction": "above", "auto": true}]. */
+  killCriteria?: Maybe<Scalars['JSON']['output']>;
+  /** Desenlace de la decisión (FR-20). DISCARD: no encaja la tesis — motivo estructurado en discardCategory + comment; entra en seguimiento sombra (¿cuánto costó descartarla?). WAIT: encaja pero se espera — subtipo en waitKind; pasa a watchlist. ENTER: encaja y es el momento — abre una position. Valores UPPERCASE por convención (D3); los literales lowercase del PRD ('discard' | 'wait' | 'enter') son contrato del webhook n8n y se mapean en esa frontera (Fase 5). */
+  outcome: GapFinderDecisionOutcomeEnum;
+  /** Tesis propia del analista sobre la empresa, en sus términos: qué tiene que pasar para que la inversión funcione. Distinta de comment (el motivo puntual del desenlace) y de study.thesisSummary (la narrativa del motor): esta es la convicción personal contra la que se contrastará el resultado. NULL si no se redactó. */
+  ownThesis?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Precio de la acción en el momento exacto de decidir. Obligatorio (regla de negocio declarada): es la base del seguimiento sombra (FR-24) — los retornos a 6/12/24 meses de decision-review se miden desde este precio, para TODA decisión, incluidos los descartes. Familia precios (D4): decimal[12,4]. */
+  priceAtDecision: Scalars['GraphQLFloat']['output'];
+  /** Identificador secuencial autoincremental para ordenación cronológica interna y referencias legibles. */
+  rowId: Scalars['GraphQLInt']['output'];
+  study?: Maybe<GapFinderStudy>;
+  /** FK obligatoria al estudio que motivó la decisión — el ancla point-in-time del juicio (FR-20). NOT NULL a propósito: no existe decisión sin estudio previo; esta restricción es la que permite el post-mortem honesto ("¿qué decía el análisis cuando decidí?") sin sesgo retrospectivo. Sin navegación inversa en study (D5): la relación se consulta desde la decisión. */
+  studyId: Scalars['ID']['output'];
+  /** Timestamp de la última modificación (p.ej. reapertura por alerta de watchlist, FR-22, o activación de un kill criterion en triggeredAt). */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Subtipo de la espera; solo aplica cuando outcome es WAIT (NULL en el resto). VALUATION: la empresa gusta pero está cara — se registra el rango de interés (interestPriceLow/High) que disparará alerta al alcanzarse (FR-22, fase posterior). TIMING: no es su momento (catalizador pendiente, ciclo adverso) — el qué se espera va en comment. Valores UPPERCASE (D3), mapeo lowercase en la frontera n8n. */
+  waitKind?: Maybe<GapFinderDecisionWaitKindEnum>;
+};
+
+export enum GapFinderDecisionDiscardCategoryEnum {
+  COMPLEXITY = 'COMPLEXITY',
+  DEBT = 'DEBT',
+  MOAT = 'MOAT',
+  OTHER = 'OTHER',
+  SECTOR = 'SECTOR',
+  VALUATION = 'VALUATION'
+}
+
+export enum GapFinderDecisionOutcomeEnum {
+  DISCARD = 'DISCARD',
+  ENTER = 'ENTER',
+  WAIT = 'WAIT'
+}
+
+export type GapFinderDecisionReview = {
+  __typename?: 'GapFinderDecisionReview';
+  /** Alfa contra el mercado: assetReturnPct − marketReturnPct. Completa el alfa dual: batir al sector pero no al mercado cuenta una historia distinta que batir a ambos. NULL si falta algún componente. */
+  alphaVsMarketPct?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Alfa contra el sector: assetReturnPct − sectorReturnPct. Aísla si el acierto/error fue selección de valor o simplemente exposición al sector. NULL si falta alguno de los dos componentes. */
+  alphaVsSectorPct?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Retorno del activo desde priceAtDecision hasta el horizonte, como porcentaje. Para un descarte, mide el coste de omisión; para una entrada, la calidad del timing. NULL si aún no se pudo computar (activo deslistado, datos no disponibles). Familia porcentajes/retornos (D4): decimal[8,4]. */
+  assetReturnPct?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Timestamp en que el cron computó esta revisión. Obligatorio: la review nace computada (no hay filas "pendientes" — la fila se inserta con sus resultados); distingue además recomputaciones administrativas del cómputo original. */
+  computedAt: Scalars['GraphQLISODateTime']['output'];
+  /** Timestamp de creación del registro. Gestionado automáticamente por la auditoría del módulo; en la práctica coincide con computedAt. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  decision?: Maybe<GapFinderDecision>;
+  /** FK a la decisión evaluada. Forma parte del índice único compuesto (decisionId, horizonMonths) declarado en horizonMonths; no lleva índice propio adicional porque el compuesto ya cubre las búsquedas por decisión (prefijo izquierdo). Expuesta en el detalle de decision vía la navegación inversa decisionReviews (D5). */
+  decisionId: Scalars['ID']['output'];
+  /** Timestamp de borrado lógico. NULL indica review activa. El borrado se reserva a la corrección administrativa (recomputar un horizonte con datos corregidos), no al flujo normal (D6). */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Horizonte de la evaluación en meses: 6, 12 o 24 (ventana máxima de 24 meses, ADR-012). Deliberadamente int y no enum (D3): es un valor cuantitativo, no una categoría — el motor calcula con él (fechas objetivo) y podría ampliarse sin migración de enum. Junto con decisionId forma la clave natural: la base de datos rechaza una segunda review para el mismo (decisionId, horizonMonths). */
+  horizonMonths: Scalars['GraphQLInt']['output'];
+  /** Identificador interno único de la revisión. UUID v4 generado automáticamente (el PRD usa PK compuesta decisionId+horizonMonths; D2 la traduce a id uuid + índice único compuesto). */
+  id: Scalars['ID']['output'];
+  /** Retorno del benchmark de mercado (decision.benchmarkMarket) en el mismo período. La segunda vara del alfa dual (FR-25). NULL si no se fijó benchmark de mercado o falta el dato. */
+  marketReturnPct?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Solo para decisiones WAIT de valoración: ¿el precio llegó a tocar el rango de interés [interestPriceLow, interestPriceHigh] dentro del horizonte? Mide la eficacia de las esperas y detecta rangos avaros que dejaron escapar la oportunidad (FR-25). NULL cuando la decisión no era un wait de valoración (no aplica). */
+  rangeReached?: Maybe<Scalars['GraphQLBoolean']['output']>;
+  /** Identificador secuencial autoincremental para ordenación cronológica interna y referencias legibles. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Retorno del benchmark sectorial (decision.benchmarkSector) en el mismo período exacto. NULL si la decisión no fijó benchmark sectorial o el dato no estaba disponible. */
+  sectorReturnPct?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Timestamp de última modificación. En una serie append-only no debería cambiar tras la creación; se mantiene por consistencia con la arquitectura Aurora. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum GapFinderDecisionWaitKindEnum {
+  TIMING = 'TIMING',
+  VALUATION = 'VALUATION'
+}
+
+export type GapFinderFxRate = {
+  __typename?: 'GapFinderFxRate';
+  /** Divisa de origen en formato ISO 4217 (p.ej. "EUR"), la divisa en la que la empresa reporta el ingreso que se va a convertir. Forma parte del índice único compuesto (baseCurrency, quoteCurrency, rateDate) declarado en el campo rateDate; no lleva índice propio porque el compuesto ya cubre las búsquedas por prefijo izquierdo. */
+  baseCurrency: Scalars['GraphQLString']['output'];
+  /** Timestamp de creación del registro. Gestionado automáticamente por la auditoría del módulo. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp de borrado lógico. NULL indica fila activa en el store de tipos de cambio. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Identificador interno único de la tasa de cambio. UUID v4 generado automáticamente. */
+  id: Scalars['ID']['output'];
+  /** Timestamp en que esta fila fue escrita por el proceso de ingesta. Obligatorio: toda tasa persistida debe declarar cuándo se resolvió, para poder auditar su frescura frente a la fecha de publicación de FRED (rateDate). */
+  ingestedAt: Scalars['GraphQLISODateTime']['output'];
+  /** Divisa de comparación en formato ISO 4217 (p.ej. "USD", normalmente igual a COMPARISON_CURRENCY). La tasa expresa cuántas unidades de quoteCurrency equivalen a 1 unidad de baseCurrency. */
+  quoteCurrency: Scalars['GraphQLString']['output'];
+  /** Tipo de cambio baseCurrency → quoteCurrency vigente en rateDate. 8 decimales porque un par de divisas es un factor de conversión, no una cifra monetaria, y exige más precisión que un decimal[X,2] de importes. */
+  rate: Scalars['GraphQLFloat']['output'];
+  /** Día hábil (según el calendario de publicación de FRED) al que corresponde la tasa. Junto con baseCurrency y quoteCurrency forma la clave natural que hace la persistencia idempotente (D6 del design) y sirve el lookup point-in-time: la tasa aplicable a una fecha d es la fila con rateDate ≤ d MÁS RECIENTE para el par pedido, nunca una fecha posterior a d. Fines de semana y festivos degradan hacia atrás porque FRED no publica esos días. */
+  rateDate: Scalars['GraphQLISODateTime']['output'];
+  /** Identificador secuencial autoincremental para ordenación interna y referencias legibles. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Identificador del adaptador o proveedor que ingirió esta tasa (p.ej. "fred"). Referencia informativa a gap-finder/source-registry.code; deliberadamente NO es FK, mismo criterio que annual-financial.source: la fila debe sobrevivir aunque la fuente se dé de baja del registro. */
+  source?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp de la última modificación del registro (p.ej. al refrescar rate/ingestedAt en un re-ingest idempotente del mismo par y día). */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type GapFinderHistoricalPrice = {
+  __typename?: 'GapFinderHistoricalPrice';
+  /** Precio de cierre de la acción en priceDate (FMP, endpoint historical-price-eod). FamiliaPRECIO (D4 del BC), misma escala que study.price: decimal[12,4] cubre penny stocks con 4decimales. Es el dato irrenunciable de la fila — sin cierre no hay observación que persistir. */
+  close: Scalars['GraphQLFloat']['output'];
+  company?: Maybe<GapFinderCompany>;
+  /** FK a la empresa dueña de esta fila de precio. Identidad POR EMPRESA, no por ticker(consistente con annual-financial: el ticker puede cambiar — ver ticker-history — la empresano), así que la serie sobrevive a un rename de ticker. Forma parte del índice único compuesto(companyId, priceDate) declarado en el campo priceDate; no lleva índice propio adicionalporque el compuesto ya cubre las búsquedas por sola empresa (prefijo izquierdo del índice). */
+  companyId: Scalars['ID']['output'];
+  /** Timestamp de creación del registro. Gestionado automáticamente por la auditoría del módulo. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp de borrado lógico. NULL indica fila activa en la serie de precios históricos. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Identificador interno único de la fila de precio histórico. UUID v4 generado automáticamente. */
+  id: Scalars['ID']['output'];
+  /** Timestamp en que esta fila fue escrita por el proceso de ingesta (distinto de priceDate: aquíes cuándo gap-finder se enteró del dato, no el día de cotización). Obligatorio: toda filapersistida debe declarar cuándo se resolvió, para poder auditar su frescura frente a laventana de backfill. */
+  ingestedAt: Scalars['GraphQLISODateTime']['output'];
+  /** Capitalización bursátil de la empresa en priceDate (FMP, endpoint dedicadohistorical-market-capitalization; ver design D7). Familia MAGNITUD absoluta (D4), comorevenue: decimal[18,2]. NULL cuando FMP no cubre market cap histórico para esaempresa/fecha — degrada honestamente las cifras EV de ese punto (FR-18) sin afectar alprecio, que es real. */
+  marketCap?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Día hábil de cotización al que corresponde el cierre (según el calendario de publicación deFMP). Junto con companyId forma la clave natural que hace la persistencia idempotente (unasola fila por empresa y día) y sirve el lookup point-in-time del ensamblador: el snapshotaplicable a una fecha asOf es la fila con priceDate ≤ asOf MÁS RECIENTE para esa empresa,nunca una fecha posterior (un asOf en sábado usa el cierre del viernes, no el del lunes —misma disciplina que rateDate en fx-rate y filingDate en annual-financial). OJO: la columna estimestamptz bajo el capó (el CLI mapea date→timestamptz): las comparaciones point-in-time(priceDate ≤ asOf) exigen que el escritor normalice a un instante canónico (medianoche UTC),mismo gotcha ya documentado en filingDate/fiscalPeriodEnd. Briefing CLI pendiente para emitirpg date nativo (compartido con esos campos). */
+  priceDate: Scalars['GraphQLISODateTime']['output'];
+  /** Identificador secuencial autoincremental para ordenación interna y referencias legibles. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Identificador del adaptador o proveedor que ingirió esta fila (p.ej. "fmp"). Referenciainformativa a gap-finder/source-registry.code; deliberadamente NO es FK, mismo criterio queannual-financial.source y fx-rate.source: la fila debe sobrevivir aunque la fuente se dé debaja del registro. */
+  source?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp de la última modificación del registro (p.ej. al refrescar close/marketCap en unre-ingest idempotente del mismo día). */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type GapFinderIngestionQuarantine = {
+  __typename?: 'GapFinderIngestionQuarantine';
+  /** Timestamp de entrada en cuarentena (momento del rechazo en la ingesta). Gestionado automáticamente por la auditoría del módulo. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp de borrado lógico. NULL indica registro activo. Preferir isResolved true al borrado; la limpieza física se reserva a políticas de retención. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Identificador interno único del registro de cuarentena. UUID v4 generado automáticamente. */
+  id: Scalars['ID']['output'];
+  /** Marca de resolución del registro. false: pendiente de revisión humana — el estado con el que nace toda cuarentena y el filtro de la bandeja (por eso está indexado). true: diagnosticado y cerrado (dato corregido y re-ingerido, o descarte confirmado como correcto). No se borra al resolver: el histórico de cuarentenas es la evidencia de la calidad de cada fuente. */
+  isResolved: Scalars['GraphQLBoolean']['output'];
+  /** El dato rechazado ÍNTEGRO, tal y como llegó de la fuente antes de la validación. Obligatorio: sin el payload original no hay diagnóstico posible ni re-ingesta tras corregir — la cuarentena existe precisamente para no perder el dato problemático. */
+  payload: Scalars['JSON']['output'];
+  /** Identificador secuencial autoincremental para ordenación cronológica interna y referencias legibles. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Identificador o descripción de la regla de validación que rechazó el dato (p.ej. "revenue must be >= 0", "fiscalYear out of range"). Obligatoria: el revisor necesita saber POR QUÉ se rechazó sin re-ejecutar la validación, y la agregación por regla revela qué validaciones saltan más. */
+  ruleViolated: Scalars['GraphQLString']['output'];
+  /** Código de la fuente cuya ingesta produjo el rechazo (referencia informativa a source-registry.code, no FK: la cuarentena debe registrar el rechazo aunque la fuente se dé de baja después). Indexada: la agregación por fuente es la que revela errores sistemáticos de un proveedor concreto. */
+  source: Scalars['GraphQLString']['output'];
+  /** Timestamp de última modificación — en la práctica, el marcado de isResolved al cerrar la revisión. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type GapFinderInvestmentIdea = {
+  __typename?: 'GapFinderInvestmentIdea';
+  /** Movimiento observado del inversor. NEW_BUY: posición nueva en su cartera (la señal más fuerte). ADD: amplía una posición existente. TRIM: reduce parcialmente. EXIT: liquida la posición (señal bajista o de rotación). Valores UPPERCASE por convención (D3); los literales lowercase del PRD ('new_buy' | 'add' | 'trim' | 'exit') son contrato del webhook n8n y se mapean en esa frontera (Fase 5). */
+  action: GapFinderInvestmentIdeaActionEnum;
+  /** Timestamp de captura de la idea desde la fuente externa. Obligatorio: los filings 13F llegan con hasta 45 días de retraso, así que saber CUÁNDO se capturó (vs cuándo se movió el inversor) es esencial para valorar la frescura de la señal. */
+  capturedAt: Scalars['GraphQLISODateTime']['output'];
+  /** Timestamp de creación del registro. Gestionado automáticamente por la auditoría del módulo; normalmente coincide con capturedAt salvo cargas retroactivas. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp de borrado lógico. NULL indica idea activa. Las ideas procesadas se conservan (isStudied = true), no se borran: alimentan el análisis retrospectivo del triaje. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Identificador interno único de la idea. UUID v4 generado automáticamente. */
+  id: Scalars['ID']['output'];
+  /** Nombre del inversor o fondo cuyo movimiento originó la idea (p.ej. "Seth Klarman", "Baupost Group"). El track record del inversor es parte del criterio de triaje. NULL si la fuente no lo identifica (p.ej. una mención agregada). */
+  investor?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Marca si la idea ya fue procesada por el triaje lanzando su estudio (o descartada conscientemente). El inbox de ideas pendientes filtra por isStudied = false — por eso está indexado. false por defecto: toda idea nace pendiente. No se borra la idea al procesarla: el histórico de ideas revisadas es insumo del post-mortem. */
+  isStudied: Scalars['GraphQLBoolean']['output'];
+  /** Payload crudo de la captura tal y como llegó de la fuente (fila del 13F, extracto de la carta, respuesta del scraper). Se conserva para diagnóstico y para re-procesar la idea si el triaje evoluciona. NULL si no se preservó. */
+  raw?: Maybe<Scalars['JSON']['output']>;
+  /** Identificador secuencial autoincremental para ordenación cronológica interna y referencias legibles. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Fuente de la que se capturó la idea (p.ej. "dataroma", "whalewisdom", "carta-fondo"). Obligatoria: el triaje pondera distinto según la fuente. Indexado para filtrar el inbox por origen. */
+  source: Scalars['GraphQLString']['output'];
+  /** Símbolo bursátil de la idea capturada. Texto plano, NO FK a company: la idea llega de una fuente externa antes de que exista ficha de empresa (la crea el pipeline si la idea se convierte en estudio). Indexado para agrupar ideas repetidas del mismo valor — varios inversores comprando el mismo ticker es en sí una señal. */
+  ticker: Scalars['GraphQLString']['output'];
+  /** Timestamp de la última modificación (en la práctica, el marcado de isStudied durante el triaje). */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum GapFinderInvestmentIdeaActionEnum {
+  ADD = 'ADD',
+  EXIT = 'EXIT',
+  NEW_BUY = 'NEW_BUY',
+  TRIM = 'TRIM'
+}
+
+export type GapFinderMarketShare = {
+  __typename?: 'GapFinderMarketShare';
+  company?: Maybe<GapFinderCompany>;
+  /** FK a la empresa cuya cuota de mercado se calcula. Forma parte del índice único compuesto declarado en el campo fiscalYear; no lleva índice propio adicional porque el compuesto ya cubre las búsquedas que empiezan por empresa (prefijo izquierdo del índice). */
+  companyId: Scalars['ID']['output'];
+  /** Timestamp de creación del registro. Gestionado automáticamente por la auditoría del módulo. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp de borrado lógico. NULL indica fila activa. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** La versión del motor (ENGINE_VERSION) que produjo esta fila — parte de la clave de comparabilidad junto a peerGroupHash, de modo que un cambio de metodología/versión escribe filas nuevas y no pisa el histórico (BR-GAPFINDER-010/011). El índice único compuesto pasa de (companyId, peerGroupHash, fiscalYear) a (companyId, peerGroupHash, fiscalYear, engineVersion): tras un bump de ENGINE_VERSION, un recompute siempre crea fila nueva y las filas de versiones anteriores sobreviven como histórico versionado (nunca se sobrescriben ni se borran). */
+  engineVersion: Scalars['GraphQLString']['output'];
+  /** Año fiscal al que corresponde esta medición de cuota de mercado. Junto con companyId, peerGroupHash y engineVersion forma la clave natural de la fila: la base de datos rechaza una segunda fila para la misma cuaterna, pero permite conservar mediciones del mismo año bajo distintas composiciones de peer group o distintas versiones del motor. */
+  fiscalYear: Scalars['GraphQLInt']['output'];
+  /** Identificador interno único de la fila de cuota de mercado. UUID v4 generado automáticamente (la tabla original del PRD usa PK compuesta companyId+peerGroupHash+fiscalYear; D2 traduce esto a id uuid + índice único compuesto). */
+  id: Scalars['ID']['output'];
+  /** Hash que identifica de forma estable la composición concreta de peers (conjunto de peerCompanyId activos en peer-group) usada para calcular revenueSharePct. Permite detectar si dos filas son comparables (mismo hash = mismo conjunto de competidores) sin tener que serializar la lista completa de peers en cada fila. */
+  peerGroupHash: Scalars['GraphQLString']['output'];
+  /** Cuota de ingresos de la empresa respecto al total de ingresos del peer group (companyId.revenue / suma de revenue de los peers activos), expresada como porcentaje. Familia porcentajes/retornos (D4): decimal[8,4]. NULL si no se ha podido calcular (falta annual-financial de algún peer para ese fiscalYear). */
+  revenueSharePct?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Identificador secuencial autoincremental para ordenación cronológica interna y referencias legibles. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp de la última modificación del registro (p.ej. al recalcular la cuota tras una revisión de fundamentales). */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type GapFinderPeerGroup = {
+  __typename?: 'GapFinderPeerGroup';
+  company?: Maybe<GapFinderCompany>;
+  /** FK a la empresa objetivo del análisis (de quién se está construyendo el peer group). Indexado: es el filtro habitual para listar "los peers de esta empresa". */
+  companyId: Scalars['ID']['output'];
+  /** Timestamp de creación de la relación de peer. Gestionado automáticamente por la auditoría del módulo. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp de borrado lógico. NULL indica relación activa o inactiva pero preservada; el borrado físico se reserva para correcciones de datos erróneos. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Identificador interno único de la relación de peer group. UUID v4 generado automáticamente. */
+  id: Scalars['ID']['output'];
+  /** Indica si esta relación de peer sigue vigente para el cálculo de comparativas. false conserva el histórico de composiciones de peer group pasadas (relevante para entender por qué market-share usa peerGroupHash: la composición del grupo puede cambiar en el tiempo) sin borrar la fila. */
+  isActive: Scalars['GraphQLBoolean']['output'];
+  peerCompany?: Maybe<GapFinderCompany>;
+  /** FK al competidor directo (peer) de companyId. Distinta de companyId aunque apunte al mismo agregado GapFinderCompany (dos FKs con field distinto — company/peerCompany — sobre la misma tabla, D5): market-share y el motor de cálculo usan esta fila para saber contra quién comparar cuota de mercado y múltiplos. */
+  peerCompanyId: Scalars['ID']['output'];
+  /** Identificador secuencial autoincremental para ordenación cronológica interna y referencias legibles. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Origen de la relación de peer. FMP_STOCK_PEERS: sugerida automáticamente por el adaptador de Financial Modeling Prep (stock-peers endpoint). MANUAL: añadida a mano por el usuario tras revisar el sector. AI_RESEARCH: propuesta por el research asistido de IA (Fase 4). Valores UPPERCASE por convención del proyecto (D3); el contrato lowercase original del PRD ('fmp_stock_peers' | 'manual' | 'claude_research') se mapea en la frontera del webhook n8n (Fase 5), no aquí. NOTA: 'claude_research' del SQL original se generaliza a AI_RESEARCH para no acoplar el esquema a un proveedor de IA concreto. */
+  source: GapFinderPeerGroupSourceEnum;
+  /** Timestamp de la última modificación (p.ej. al desactivar la relación). */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum GapFinderPeerGroupSourceEnum {
+  AI_RESEARCH = 'AI_RESEARCH',
+  FMP_STOCK_PEERS = 'FMP_STOCK_PEERS',
+  MANUAL = 'MANUAL'
+}
+
+export type GapFinderPosition = {
+  __typename?: 'GapFinderPosition';
+  /** Alfa realizada contra el mercado: realizedPnlPct − benchmarkMarketReturnPct (FR-25). La segunda vara del alfa dual. NULL hasta el cierre. */
+  alphaVsMarketPct?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Alfa realizada contra el sector: realizedPnlPct − benchmarkSectorReturnPct (FR-25). La primera vara del alfa dual: ¿la posición ganó por selección o porque todo el sector subió? NULL hasta el cierre. */
+  alphaVsSectorPct?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Retorno del benchmark de mercado (decision.benchmarkMarket) en el mismo período. Rellenado al cierre. NULL mientras OPEN o sin benchmark fijado. */
+  benchmarkMarketReturnPct?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Retorno del benchmark sectorial (decision.benchmarkSector) durante el período exacto de la posición (openedAt→closedAt). Rellenado al cierre. NULL mientras OPEN o si la decisión no fijó benchmark sectorial. */
+  benchmarkSectorReturnPct?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Fecha de cierre de la posición (fecha del evento EXIT). NULL mientras la posición está OPEN. El período closedAt − openedAt es el mismo que se aplica a los retornos de los benchmarks para el alfa dual (FR-25). */
+  closedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  company?: Maybe<GapFinderCompany>;
+  /** FK a la empresa de la posición. Denormalización deliberada respecto a decision.companyId: la cartera se lista por empresa sin pasar por la decisión. Indexada por ese acceso. Sin navegación inversa en company (D5). */
+  companyId: Scalars['ID']['output'];
+  /** Timestamp de creación del registro de posición. Gestionado automáticamente por la auditoría del módulo. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  decision?: Maybe<GapFinderDecision>;
+  /** FK a la decisión ENTER que abrió la posición. Cierra el ciclo juicio→ejecución (D5): desde la posición se llega al estudio que la motivó (position→decision→study) y a los benchmarks fijados al decidir, que son los que alimentan el alfa dual del cierre. Sin navegación inversa en decision. */
+  decisionId: Scalars['ID']['output'];
+  /** Timestamp de borrado lógico. NULL indica posición activa en el histórico. Las posiciones cerradas NO se borran: son el corazón del post-mortem de FR-25. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Cuál de los kill criteria de la decisión se activó, cuando exitReason es KILL_CRITERION. Texto libre que referencia el criterio (copiado o citado de decision.killCriteria) para que el post-mortem no tenga que reconstruirlo. NULL si la salida no fue por kill criterion. */
+  exitKillCriterion?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Taxonomía del motivo de salida (FR-20.3); NULL mientras la posición está OPEN. THESIS_FULFILLED: el precio alcanzó el valor razonable — la tesis se cumplió. KILL_CRITERION: se activó un criterio de invalidación (ver exitKillCriterion). STOP: salida por gestión de riesgo/pérdida máxima. BETTER_OPPORTUNITY: rotación hacia una oportunidad superior. MISTAKE_ADMITTED: reconocimiento de error de análisis. LIQUIDITY_NEED: necesidad de liquidez ajena a la tesis. El post-mortem agrega P/L y alfa POR MOTIVO: la calidad de las salidas por disciplina vs las forzadas. Valores UPPERCASE (D3), mapeo lowercase en la frontera n8n. */
+  exitReason?: Maybe<GapFinderPositionExitReasonEnum>;
+  /** Identificador interno único de la posición. UUID v4 generado automáticamente. Referenciado por position-event (positionId). */
+  id: Scalars['ID']['output'];
+  /** Fecha de apertura de la posición (fecha del evento ENTRY). NULL solo en el intervalo administrativo entre crear la ficha y registrar la entrada; el período del alfa dual se mide desde aquí. */
+  openedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Navegación inversa hacia los eventos de la posición (D5: composición real — el detalle de la posición muestra su historial de operaciones). Serie append-only (ADR-011): la posición se reconstruye de sus eventos; v1 opera con ENTRY y EXIT únicos, pero el modelo ya soporta parciales (ADD/TRIM) sin migración. */
+  positionEvents?: Maybe<Array<Maybe<GapFinderPositionEvent>>>;
+  /** Pérdida o ganancia realizada al cierre, en valor absoluto (divisa de la cuenta). NULL mientras la posición está OPEN. Magnitud absoluta (D4): decimal[18,2]. */
+  realizedPnl?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Pérdida o ganancia realizada al cierre, como porcentaje sobre el capital invertido. NULL mientras OPEN. Familia porcentajes/retornos (D4): decimal[8,4]. */
+  realizedPnlPct?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Identificador secuencial autoincremental para ordenación cronológica interna y referencias legibles. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Estado de la posición. OPEN: en cartera, con vigilancia operativa activa (kill criteria, earnings). CLOSED: cerrada — los campos de salida (exitReason, realizedPnl, benchmarks y alfas) deben estar rellenados. Valores UPPERCASE (D3); literales lowercase del PRD en la frontera n8n (Fase 5). Indexado: el panel de cartera filtra por posiciones vivas. */
+  status: GapFinderPositionStatusEnum;
+  /** Timestamp de la última modificación (transición OPEN→CLOSED y relleno de los campos de cierre). */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type GapFinderPositionEvent = {
+  __typename?: 'GapFinderPositionEvent';
+  /** Timestamp de registro del evento en el sistema (distinto de eventDate: se puede registrar hoy una operación de ayer). Gestionado automáticamente por la auditoría del módulo. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp de borrado lógico. NULL indica evento activo. El borrado se reserva a la corrección administrativa de un evento mal registrado (borrar y re-registrar), no al flujo normal (D6). */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Fecha de ejecución de la operación. Obligatoria: el período de la posición (y por tanto el alfa dual del cierre) se deriva de las fechas de sus eventos ENTRY y EXIT. */
+  eventDate: Scalars['GraphQLISODateTime']['output'];
+  /** Identificador interno único del evento. UUID v4 generado automáticamente. */
+  id: Scalars['ID']['output'];
+  /** Tipo de operación. ENTRY: apertura de la posición (primera compra). ADD: ampliación de una posición existente. TRIM: reducción parcial. EXIT: cierre total. v1 usa solo ENTRY y EXIT; ADD y TRIM están listos para operaciones parciales futuras sin migración (ADR-011). Valores UPPERCASE (D3); los literales lowercase del PRD ('entry' | 'add' | 'trim' | 'exit') son contrato del webhook n8n y se mapean en esa frontera (Fase 5). */
+  kind: GapFinderPositionEventKindEnum;
+  position?: Maybe<GapFinderPosition>;
+  /** FK a la posición a la que pertenece el evento. Indexada: la reconstrucción de una posición lee todos sus eventos en orden cronológico. Expuesta en el detalle de position vía la navegación inversa positionEvents (D5). */
+  positionId: Scalars['ID']['output'];
+  /** Precio por acción al que se ejecutó la operación. Obligatorio: sin precio no hay P/L reconstruible. Familia precios (D4): decimal[12,4] cubre penny stocks con 4 decimales. */
+  price: Scalars['GraphQLFloat']['output'];
+  /** Número de acciones de la operación. Decimal con 4 decimales (no int) a propósito: los brokers modernos permiten acciones fraccionables, y un TRIM parcial puede dejar restos fraccionarios. Obligatorio: junto a price permite reconstruir el capital invertido y el P/L de la posición evento a evento. */
+  quantity: Scalars['GraphQLFloat']['output'];
+  /** Identificador secuencial autoincremental. En una serie de eventos da además el orden total de registro cuando dos eventos comparten eventDate. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp de última modificación. En una serie append-only no debería cambiar tras la creación; se mantiene por consistencia con la arquitectura Aurora. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum GapFinderPositionEventKindEnum {
+  ADD = 'ADD',
+  ENTRY = 'ENTRY',
+  EXIT = 'EXIT',
+  TRIM = 'TRIM'
+}
+
+export enum GapFinderPositionExitReasonEnum {
+  BETTER_OPPORTUNITY = 'BETTER_OPPORTUNITY',
+  KILL_CRITERION = 'KILL_CRITERION',
+  LIQUIDITY_NEED = 'LIQUIDITY_NEED',
+  MISTAKE_ADMITTED = 'MISTAKE_ADMITTED',
+  STOP = 'STOP',
+  THESIS_FULFILLED = 'THESIS_FULFILLED'
+}
+
+export enum GapFinderPositionStatusEnum {
+  CLOSED = 'CLOSED',
+  OPEN = 'OPEN'
+}
+
+export type GapFinderSentimentSnapshot = {
+  __typename?: 'GapFinderSentimentSnapshot';
+  /** Spread alcistas menos bajistas de la encuesta semanal AAII Sentiment Survey. Indicador contrarian de sentimiento minorista: extremos suelen preceder giros de mercado. Solo aplica a scope MARKET; NULL en otros scopes o semanas sin encuesta. */
+  aaiiSpread?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Porcentaje de valores del universo (mercado o sector) cotizando por encima de su media móvil de 200 sesiones. Mide amplitud de la tendencia, no solo su nivel. NULL si no aplica al scope (ASSET) o no se capturó. */
+  breadthPctAbove200Ma?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Score compuesto de sentimiento del nivel (combinación ponderada de los indicadores crudos anteriores aplicables a este scope). Es la salida normalizada que consume study para calcular market/sector/assetSentimentPct. NULL hasta que el motor de cálculo (fase posterior) lo compute. */
+  compositeScore?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Timestamp de creación del registro. Gestionado automáticamente por la auditoría del módulo; en una serie append-only equivale de facto al momento de captura del snapshot. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Días necesarios para cubrir todas las posiciones cortas al volumen medio de negociación (short interest / volumen medio diario). Complementa shortInterestPct: mide cuánto tardaría un short squeeze en agotar la cobertura. Solo aplica a scope ASSET; NULL en otros scopes. */
+  daysToCover?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Timestamp de borrado lógico. NULL indica snapshot activo. El borrado (delete/deleteById) se mantiene disponible como corrección administrativa ante una captura errónea (D6); no forma parte del flujo normal de la serie. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Flujos netos de entrada/salida del ETF sectorial en el último mes (normalizado). Solo aplica a scope SECTOR; NULL en otros scopes o si la fuente no reporta flujos para ese sector. */
+  etfFlows1M?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Spread de crédito high yield (FRED BAMLH0A0HYM2) del día. Sentimiento del dinero institucional: spreads amplios señalan aversión al riesgo. Solo aplica a scope MARKET; NULL en otros scopes o si la fuente no respondió. */
+  hySpread?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Identificador interno único del snapshot de sentimiento. UUID v4 generado automáticamente (la tabla original del PRD usa PK autoincremental con UNIQUE compuesto scope+scopeKey+snapshotDate; D2 traduce esto a id uuid + índice único compuesto). */
+  id: Scalars['ID']['output'];
+  /** Compras netas de insiders (compras menos ventas, en número de transacciones) según SEC Form 4 / openinsider.com. Puede ser negativo (predominan ventas); no se marca unsigned porque el signo es información relevante (compras en pánico del mercado = señal contraria potente). Solo aplica a scope ASSET; NULL en otros scopes o sin actividad reportada. */
+  insiderNetBuys?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Rango percentil de la volatilidad implícita del activo respecto a su propio histórico (0-100). Indica si las opciones están "caras" o "baratas" en términos relativos, no absolutos. Solo aplica a scope ASSET; NULL en otros scopes. */
+  ivRank?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Volumen de menciones del ticker en redes sociales (Reddit, StockTwits) durante el día. Contextualiza socialBullRatio: un ratio extremo con pocas menciones es menos fiable que uno con volumen alto. Solo aplica a scope ASSET; NULL en otros scopes. */
+  mentionVolume?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Score de sentimiento de noticias (Marketaux u otro proveedor agregable por sector o ticker), normalizado. Aplica a SECTOR y ASSET; NULL en MARKET o si no hay cobertura de noticias suficiente ese día. */
+  newsSentiment?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Percentil de compositeScore respecto a su propio histórico de 1 año (0-100). Contextualiza si el sentimiento actual es extremo o normal para ese scope/scopeKey concreto, no en términos absolutos. NULL hasta que el motor de cálculo lo compute. */
+  percentile1Y?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Ratio put/call (CBOE) del día, de mercado o del ticker según el scope. Ratios altos indican mayor cobertura bajista/miedo. NULL si no aplica al scope o no se capturó. */
+  putCall?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Payload crudo de los indicadores tal y como se recibieron de las fuentes externas antes de normalizar, conservado para diagnóstico y recálculo del baremo sin volver a llamar a las APIs de origen. NULL si no se preservó el payload. */
+  raw?: Maybe<Scalars['JSON']['output']>;
+  /** Fuerza relativa a 3 meses del ETF sectorial frente al S&P 500 (o del activo frente a su sector/mercado, según scope). Mide si el elemento está ganando o perdiendo momentum relativo. NULL si no se capturó. */
+  relStrength3M?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Ratio de revisiones de estimaciones al alza sobre el total (alza / (alza + baja)), derivado de FMP analyst-estimates/price-target. Momentum de revisiones: mide si el consenso de analistas está mejorando o empeorando sus proyecciones. Solo aplica a scope ASSET; NULL en otros scopes. */
+  revisionRatio?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Identificador secuencial autoincremental para ordenación cronológica interna y referencias legibles. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Nivel de análisis del snapshot. MARKET: sentimiento agregado del mercado general (VIX, AAII, put/call de índice...). SECTOR: sentimiento de un sector o ETF sectorial concreto. ASSET: sentimiento específico de una empresa (ticker). Valores UPPERCASE por convención del proyecto (D3); el contrato lowercase original del PRD ('market' | 'sector' | 'asset') se mapea en la frontera del webhook n8n (Fase 5), no aquí. */
+  scope: GapFinderSentimentSnapshotScopeEnum;
+  /** Clave del elemento concreto dentro del scope. Para MARKET suele ser un índice de referencia ("SP500"); para SECTOR, el ticker del ETF sectorial; para ASSET, el ticker de la empresa. Es texto libre, no una FK a company (ver descripción del módulo): un mismo ticker puede aparecer aquí como scopeKey de ASSET sin que exista garantía de que ya haya una fila en company para él. */
+  scopeKey: Scalars['GraphQLString']['output'];
+  /** Porcentaje del float en corto (short interest), publicación quincenal de FINRA. Solo aplica a scope ASSET; NULL en otros scopes o entre publicaciones. */
+  shortInterestPct?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Fecha del snapshot. Junto con scope y scopeKey forma la clave natural de la serie: la base de datos rechaza un segundo snapshot para la misma terna (scope, scopeKey, snapshotDate). OJO: la columna es timestamptz bajo el capó (el CLI mapea date→timestamptz), así que la unicidad "por día" solo se cumple si el escritor normaliza el valor a un instante canónico (medianoche UTC) — dos timestamps distintos del mismo día serían filas distintas para la BD. Briefing CLI pendiente para emitir pg date nativo. */
+  snapshotDate: Scalars['GraphQLISODateTime']['output'];
+  /** Ratio bull/bear nativo de redes sociales orientadas a mercados (StockTwits) para el ticker. Solo aplica a scope ASSET; NULL en otros scopes o si el ticker no tiene volumen suficiente de menciones. */
+  socialBullRatio?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Timestamp de última modificación del registro. En la práctica no debería cambiar tras la creación (append-only), pero se mantiene por consistencia con la arquitectura Aurora. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Índice VIX (volatilidad implícita del S&P 500, CBOE) del día. Solo aplica a scope MARKET; NULL en SECTOR/ASSET o si la fuente no respondió ese día. */
+  vix?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Ratio de estructura temporal del VIX (VIX spot / VIX3M). Valores por debajo de 1 (backwardation) suelen señalar estrés de mercado a corto plazo. Solo aplica a scope MARKET; NULL si no aplica o no se capturó. */
+  vixTermRatio?: Maybe<Scalars['GraphQLFloat']['output']>;
+};
+
+export enum GapFinderSentimentSnapshotScopeEnum {
+  ASSET = 'ASSET',
+  MARKET = 'MARKET',
+  SECTOR = 'SECTOR'
+}
+
+export type GapFinderSourceRegistry = {
+  __typename?: 'GapFinderSourceRegistry';
+  /** Lista JSON de capacidades que ofrece la fuente, según el catálogo de §4.3 del PRD (p.ej. ["fundamentals", "estimates", "quotes", "peers"]). Obligatoria: es el criterio con el que el pipeline selecciona qué adaptador puede servir cada necesidad de datos — una fuente sin capacidades declaradas es inservible para el ruteo. Array JSON y no enum porque el catálogo de capacidades evoluciona con los adaptadores (fase posterior). */
+  capabilities: Scalars['JSON']['output'];
+  /** Código único legible de la fuente (p.ej. "fmp", "fred", "marketaux", "stocktwits"). Es la clave natural que usan los campos `source` informativos del resto del BC (annual-financial.source, ai-usage sin FK...) y el nombre con el que el pipeline resuelve el adaptador. Único a nivel de base de datos (adaptación del id TEXT PRIMARY KEY del PRD). */
+  code: Scalars['GraphQLString']['output'];
+  /** Timestamp de alta de la fuente en el registro. Gestionado automáticamente por la auditoría del módulo. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp de borrado lógico. NULL indica fuente activa en el registro. Preferir isActive false al borrado: los campos `source` históricos del BC referencian el code. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Resultado del último healthcheck. HEALTHY: la fuente responde con normalidad. DEGRADED: responde con errores parciales o latencias anómalas — usable con cautela. DOWN: no responde; el pipeline debe degradar a otra fuente con la misma capacidad. UNKNOWN: sin healthcheck aún (default al registrar la fuente — el escenario del spec: la fuente nace UNKNOWN hasta que un healthcheck la mida). Valores UPPERCASE (D3); literales lowercase del PRD en la frontera n8n (Fase 5). Indexado para el panel de estado de fuentes. */
+  health: GapFinderSourceRegistryHealthEnum;
+  /** Identificador interno único del registro de fuente. UUID v4 generado automáticamente (sustituye al TEXT PRIMARY KEY del PRD; el código legible vive en code, ver descripción del módulo). */
+  id: Scalars['ID']['output'];
+  /** Interruptor administrativo de la fuente. false la excluye del ruteo del pipeline aunque su salud sea HEALTHY (p.ej. al agotar la cuota mensual del plan o al deprecarla). Distinto de health: isActive es una decisión humana, health es una medición. */
+  isActive: Scalars['GraphQLBoolean']['output'];
+  /** Timestamp del último healthcheck ejecutado contra la fuente. NULL si aún no se ha comprobado nunca (estado esperable en Fase 1, donde no hay ejecutor de healthchecks). La antigüedad de este timestamp matiza la fiabilidad de health. */
+  lastHealthcheck?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Identificador secuencial autoincremental para ordenación interna y referencias legibles. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp de última modificación (healthchecks, cambios de isActive o de capacidades). */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum GapFinderSourceRegistryHealthEnum {
+  DEGRADED = 'DEGRADED',
+  DOWN = 'DOWN',
+  HEALTHY = 'HEALTHY',
+  UNKNOWN = 'UNKNOWN'
+}
+
+export type GapFinderSpecialSituation = {
+  __typename?: 'GapFinderSpecialSituation';
+  company?: Maybe<GapFinderCompany>;
+  /** FK a la empresa afectada por el evento corporativo. Indexado para listar las situaciones de una empresa. Sin navegación inversa en company (D5). */
+  companyId: Scalars['ID']['output'];
+  /** Timestamp de creación del registro. Gestionado automáticamente por la auditoría del módulo. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp de borrado lógico. NULL indica situación activa. Las situaciones pasadas se conservan: son parte del histórico que explica por qué se estudió una empresa. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Fecha en que el sistema (o el usuario, en Fase 1) detectó la situación. Marca el inicio de la ventana de análisis disponible antes del evento; también mide la latencia del futuro detector automático. */
+  detectedDate: Scalars['GraphQLISODateTime']['output'];
+  /** Fecha efectiva (real o prevista) del evento corporativo — p.ej. el día en que el spin-off empieza a cotizar. NULL si aún no se conoce (habitual en detecciones tempranas: se sabe QUE ocurrirá antes de saber CUÁNDO). */
+  eventDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Identificador interno único de la situación especial. UUID v4 generado automáticamente. */
+  id: Scalars['ID']['output'];
+  /** Identificador secuencial autoincremental para ordenación cronológica interna y referencias legibles. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** URL de la fuente que reveló la situación (filing SEC, nota de prensa, artículo). Longitud 2046 por el estándar de URLs del proyecto. NULL si la captura fue manual sin enlace. */
+  sourceUrl?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Estado de seguimiento de la situación (p.ej. "detected", "under-review", "studied", "expired"). Deliberadamente varchar y no enum: el PRD no cierra su dominio de valores — se convertirá en enum cuando la fase del detector automático defina el ciclo de vida definitivo (mismo criterio que ai-task-config.task en las Open Questions del design). NULL si no se gestiona el seguimiento. */
+  status?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Resumen libre de la situación: qué se segrega, quién es el activista, qué se reestructura. Contexto para decidir si merece estudio. NULL si no se ha redactado. */
+  summary?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Tipo de evento corporativo. SPINOFF: segregación de una filial que sale a cotizar por separado. DIVESTITURE: venta de una división o activo material. RESTRUCTURING: reestructuración operativa o financiera. ACTIVIST_13D: presentación de un formulario 13D ante la SEC (inversor activista supera el 5% con intención de influir). Valores UPPERCASE por convención (D3); los literales lowercase del PRD ('spinoff' | 'divestiture' | 'restructuring' | 'activist_13d') son contrato del webhook n8n y se mapean en esa frontera (Fase 5). */
+  type: GapFinderSpecialSituationTypeEnum;
+  /** Timestamp de la última modificación (p.ej. al conocerse eventDate o avanzar el status de seguimiento). */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum GapFinderSpecialSituationTypeEnum {
+  ACTIVIST_13D = 'ACTIVIST_13D',
+  DIVESTITURE = 'DIVESTITURE',
+  RESTRUCTURING = 'RESTRUCTURING',
+  SPINOFF = 'SPINOFF'
+}
+
+export type GapFinderStudy = {
+  __typename?: 'GapFinderStudy';
+  /** Percentil 1 año del composite de sentimiento del ACTIVO (sentiment-snapshot scope ASSET del ticker) el día del estudio. La resta assetSentimentPct − sectorSentimentPct aísla el componente idiosincrático del sentimiento. NULL si no había snapshot del activo (FR-18). */
+  assetSentimentPct?: Maybe<Scalars['GraphQLFloat']['output']>;
+  company?: Maybe<GapFinderCompany>;
+  /** FK a la empresa analizada. Indexado: la consulta de evolución (todos los estudios de una empresa ordenados por studyDate) es el acceso principal a esta tabla. Sin navegación inversa en company (D5): company es referenciada por ~10 módulos y solo declara la navegación composicional de tickerHistory. */
+  companyId: Scalars['ID']['output'];
+  /** Score compuesto del baremo de valoración: gap ajustado por crecimiento y deuda, ponderado por múltiplo (EV/EBITDA 35%, PER fwd 30%, P/FCF 25%, EV/Sales 10%). Es el número del que se deriva el verdict; obligatorio — un estudio sin score no es un estudio, por degradado que llegue el resto. */
+  compositeScore: Scalars['GraphQLFloat']['output'];
+  /** Timestamp de creación del snapshot (momento en que el pipeline lo persistió). Gestionado automáticamente por la auditoría del módulo. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Ratio deuda total / patrimonio neto. Segunda métrica del bloque de deuda: mide apalancamiento estructural con independencia del ciclo de beneficios. NULL si falta el dato (FR-18). */
+  debtEquity?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Timestamp de borrado lógico. NULL indica estudio activo. Se reserva para correcciones administrativas (estudio generado con datos corruptos); borrar estudios rompe la serie de evolución, así que no forma parte del flujo normal. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Enterprise value (marketCap + deuda neta) en el momento del estudio. Numerador de los múltiplos EV/EBITDA y EV/Sales. NULL si falta marketCap o la deuda neta del último ejercicio (degradación FR-18). Magnitud absoluta (D4): decimal[18,2]. */
+  enterpriseValue?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Múltiplo EV/EBITDA en el momento del estudio. El múltiplo de mayor peso en el baremo (35%): menos sensible a estructura de capital y política contable que el PER. NULL si EBITDA es negativo o falta el dato (FR-18). */
+  evEbitda?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Múltiplo EV/Ventas en el momento del estudio. Peso 10% en el baremo; el recurso para empresas sin beneficios donde PER y EV/EBITDA no aplican. NULL si falta el dato (FR-18). */
+  evSales?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Escenario base del rango de valor razonable por acción. Es la referencia contra la que se calcula upsideBasePct y el precio objetivo implícito del estudio. NULL si el rango no pudo calcularse (degradación FR-18, misma condición que fairValueLow). */
+  fairValueBase?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Extremo alto (escenario bull) del rango de valor razonable por acción. Cierra el rango bear/base/bull de la cabecera del informe. NULL si el rango no pudo calcularse (degradación FR-18). */
+  fairValueHigh?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Extremo bajo (escenario bear) del rango de valor razonable por acción calculado por el baremo. Junto con base y high forma el rango de la cabecera del informe. NULL si el rango no pudo calcularse (depende de estimaciones de consenso; un estudio degradado por falta de consenso se persiste igualmente, FR-18). Familia precios (D4): decimal[12,4]. */
+  fairValueLow?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Rentabilidad del flujo de caja libre (FCF / marketCap), el inverso de pFcf. Comparable directamente con la rentabilidad de la renta fija para evaluar el atractivo relativo. NULL si falta el dato (FR-18). */
+  fcfYield?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Informe completo estructurado del estudio. Su contrato lo define plantilla-informe-estudio.md (secciones 0-12: cabecera de veredicto, gap descompuesto múltiplo a múltiplo, fundamentales 10 años, comparativa de peers con justificación de composición, deuda en detalle, crecimiento y cuota, track record de proyecciones, contexto de sentimiento, tesis sectorial, evaluación de tesis externa, evolución vs estudio anterior y apéndice de datos con versiones y coste). Es el INPUT del motor de reportes de Catalyst y del dashboard: cualquier número de la cabecera debe poder rastrearse hasta este JSON. NULL en estudios de Fase 1 (aún no hay motor que lo genere). */
+  fullReport?: Maybe<Scalars['JSON']['output']>;
+  /** Identificador interno único del estudio. UUID v4 generado automáticamente. Referenciado por study-run (studyId, al completarse el pipeline) y, en fases posteriores, por decision (ancla point-in-time del juicio, FR-20). */
+  id: Scalars['ID']['output'];
+  /** Cobertura de intereses (EBIT / gasto financiero). Mide cuántas veces el beneficio operativo cubre el coste de la deuda; el indicador de estrés financiero más inmediato. NULL si no hay gasto financiero o falta el dato (FR-18). */
+  interestCoverage?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** PER medio del índice de mercado de referencia (S&P 500 / Stoxx) en el momento del estudio. La segunda referencia absoluta del informe, el telón de fondo de todas las comparativas. NULL si la fuente no estaba disponible (FR-18). */
+  marketAvgPe?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Capitalización bursátil de la empresa en el momento del estudio, en la divisa de cotización. Foto de mercado de la cabecera del informe. NULL si la fuente no la sirvió en el momento del estudio (degradación FR-18: se persiste con lo disponible). Magnitud absoluta (D4): decimal[18,2]. */
+  marketCap?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Percentil 1 año del composite de sentimiento de MERCADO (sentiment-snapshot scope MARKET) el día del estudio. Contexto y timing, nunca ajusta el rango de valoración (ADR-005): fuera de extremos (P10-P90) no hay señal. NULL si no había snapshot de mercado ese día (FR-18). */
+  marketSentimentPct?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Ratio deuda neta / EBITDA en el momento del estudio. Alimenta el semáforo de deuda del informe con doble vara: absoluta (umbrales) y relativa (vs peers). NULL si EBITDA es negativo o falta el dato (FR-18). */
+  netDebtEbitda?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Múltiplo precio / flujo de caja libre en el momento del estudio. Peso 25% en el baremo: el FCF es la métrica menos manipulable contablemente. NULL si el FCF es negativo o falta (FR-18). */
+  pFcf?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** PER forward (precio / BPA estimado del próximo ejercicio, según consenso vigente). Múltiplo con peso 30% en el score del baremo. NULL si no hay estimaciones o el BPA estimado es negativo (estudio degradado, FR-18). */
+  peFwd?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** PER trailing twelve months (precio / beneficio por acción de los últimos 12 meses) en el momento del estudio. NULL si el dato no pudo calcularse (beneficio negativo o fuente caída — estudio degradado, FR-18). Familia múltiplos/ratios (D4): decimal[10,4]. */
+  peTtm?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Mediana del EV/EBITDA del peer group activo en el momento del estudio. Referencia del gap del múltiplo de mayor peso en el baremo. NULL si el peer group no tenía datos suficientes (FR-18). */
+  peerMedianEvEbitda?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Mediana del ratio deuda neta / EBITDA del peer group. La vara relativa del semáforo de deuda: 3x puede ser normal en utilities y alarmante en software. NULL si el peer group no tenía datos suficientes (FR-18). */
+  peerMedianNetDebtEbitda?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Mediana del PER forward del peer group activo en el momento del estudio. Referencia contra la que se mide el gap del peFwd propio (la mediana resiste outliers mejor que la media). NULL si el peer group no tenía datos suficientes (FR-18). */
+  peerMedianPeFwd?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Ratio PEG (PER / crecimiento esperado del BPA). Contextualiza si un PER alto está justificado por crecimiento. NULL si falta el PER o la tasa de crecimiento estimada (FR-18). */
+  peg?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Precio de cotización de la acción en el momento del estudio (FMP). Base del seguimiento posterior: el upside y las decisiones se miden contra este precio. Deliberadamente NOT NULL — el único dato de mercado irrenunciable: sin cotización no hay estudio, por degradado que llegue el resto (FR-18 no aplica aquí). Familia precios (D4): decimal[12,4] cubre penny stocks con 4 decimales. */
+  price: Scalars['GraphQLFloat']['output'];
+  /** Identificador secuencial autoincremental. Uso interno para ordenación cronológica y referencias legibles. No se expone como clave de negocio. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** PER medio del sector (referencia absoluta, p.ej. datasets de Damodaran) en el momento del estudio. Permite avisar cuando el peer group entero cotiza caro respecto a su historia — un gap contra peers puede ser espejismo si todo el grupo está inflado. NULL si la fuente no estaba disponible (FR-18). */
+  sectorAvgPe?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Tesis sectorial a 5 años (generada por la capa de IA): CAGR estimado del sector con fuentes, drivers, riesgos y el posicionamiento del activo (¿gana o pierde cuota contra ese telón de fondo?). Contrastada con la serie de market-share — si se contradicen, el informe lo señala. NULL si la capa de IA no corrió. */
+  sectorOutlook?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Percentil 1 año del composite de sentimiento de SECTOR (sentiment-snapshot scope SECTOR del ETF sectorial) el día del estudio. Mismo carácter contextual que marketSentimentPct (ADR-005). NULL si no había snapshot sectorial (FR-18). */
+  sectorSentimentPct?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Interpretación textual de la celda de la matriz valoración × sentimiento que aplica al estudio (p.ej. "infravalorada con sentimiento deprimido: contrarian, vigilar catalizadores"). Lectura cualitativa, no entra en el score. NULL si el bloque de sentimiento se degradó (FR-18). */
+  sentimentContext?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Fecha del estudio — el eje temporal del histórico de evolución. Dos estudios de la misma empresa se comparan por esta fecha para ver cómo se movió el gap. Es la fecha de análisis, no la de ningún dato contable subyacente (esas viven en annual-financial con su filingDate). */
+  studyDate: Scalars['GraphQLISODateTime']['output'];
+  /** Resumen ejecutivo narrativo del estudio (6-10 líneas, generado por la capa de IA en fases posteriores): qué explica el gap, riesgo dominante y qué tendría que pasar para que se cierre. Prohibido que introduzca cifras que no estén en fullReport — los números los produce el motor, la IA solo los interpreta. NULL si la capa de IA no corrió (Fase 1 o degradación FR-18). */
+  thesisSummary?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp de última modificación. En un snapshot inmutable no debería cambiar tras la creación (convención de datos en Fase 1; enforcement con el motor); se mantiene por consistencia con la arquitectura Aurora. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Potencial de revalorización del escenario base: (fairValueBase − price) / price, expresado como porcentaje. El número que se sigue en la serie de evolución junto a verdict y compositeScore. NULL cuando fairValueBase es NULL (degradación FR-18). Familia porcentajes/retornos (D4): decimal[8,4]. */
+  upsideBasePct?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Veredicto del baremo en 5 niveles, derivado de compositeScore (prima/descuento ajustado vs peers y referencias, spec §4: positivo = caro, negativo = barato). HIGHLY_OVERVALUED: prima extrema (gap ajustado > +30%). OVERVALUED: prima positiva — cotiza por encima de su valor razonable. FAIRLY_VALUED: dentro del rango justo. UNDERVALUED: descuento — gap negativo vs peers/referencias. HIGHLY_UNDERVALUED: descuento extremo (candidata a revisión prioritaria). Valores UPPERCASE por convención (D3); los literales españoles del SQL original ('altamente_sobrevalorada'...'altamente_infravalorada') son contrato del webhook n8n y se mapean en esa frontera (Fase 5). Obligatorio: es la conclusión del estudio. */
+  verdict: GapFinderStudyVerdictEnum;
+};
+
+export type GapFinderStudyRun = {
+  __typename?: 'GapFinderStudyRun';
+  /** Timestamp de creación del registro. Gestionado automáticamente por la auditoría del módulo. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Paso del pipeline en curso cuando status es RUNNING. INGESTION: descarga de fundamentales y datos de mercado. PEERS: construcción/curación del peer group. CALCULATION: baremo y rango de valoración. SENTIMENT: captura de los tres niveles de sentimiento. AI_ANALYSIS: narrativa y tesis sectorial. PERSISTENCE: escritura del snapshot study. NULL cuando el run no está en ejecución (QUEUED, DONE, FAILED). Valores UPPERCASE por D3; los literales españoles del SQL original ('ingesta' | 'peers' | 'calculo' | 'sentimiento' | 'analisis_ia' | 'persistencia') son contrato del webhook n8n y se mapean en esa frontera (Fase 5). */
+  currentStep?: Maybe<GapFinderStudyRunCurrentStepEnum>;
+  /** Timestamp de borrado lógico. NULL indica registro activo. Los runs son historial operativo; se conservan para trazabilidad y solo se borran en limpiezas de retención. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Mensaje o traza del error que abortó la ejecución. NULL salvo en status FAILED. Insumo del diagnóstico manual y del reintento; no se estructura (texto libre) porque las causas posibles abarcan desde APIs caídas hasta validaciones de datos. */
+  error?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp de finalización (transición a DONE o FAILED). NULL mientras el run sigue en QUEUED o RUNNING. La diferencia finishedAt − startedAt mide la duración total del pipeline. */
+  finishedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Identificador interno único de la ejecución. UUID v4 generado automáticamente. Es el id que la UI usa para hacer polling del estado del pipeline. */
+  id: Scalars['ID']['output'];
+  /** Nota libre con el porqué del estudio ("compra nueva en dataroma", "el sector ha corregido un 20%"). Contexto para el histórico: la cabecera del informe la muestra junto al origen para que, meses después, se recuerde qué motivó el análisis. NULL si no se aportó. */
+  note?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Qué disparó el estudio. MANUAL: lanzado a mano por el usuario. IDEA: derivado del triaje de una investment-idea. SPECIAL_SITUATION: disparado por la detección de una situación especial (spin-off, 13D...). REQUARTERLY: re-estudio periódico programado tras resultados trimestrales. Valores UPPERCASE por convención (D3); los literales lowercase del PRD ('manual' | 'idea' | 'special_situation' | 'requarterly') son contrato del webhook n8n y se mapean en esa frontera (Fase 5). Obligatorio: todo run declara su motivo. */
+  origin: GapFinderStudyRunOriginEnum;
+  /** Identificador secuencial autoincremental. Ordena cronológicamente la cola de ejecuciones y da una referencia legible en depuración. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp de arranque del run (encolado). Obligatorio: toda ejecución nace con su marca temporal, base para ordenar la cola y medir duraciones. */
+  startedAt: Scalars['GraphQLISODateTime']['output'];
+  /** Estado de la ejecución en el pipeline. QUEUED: encolada, pendiente de arrancar. RUNNING: en ejecución (ver currentStep). DONE: completada con éxito (studyId rellenado). FAILED: abortada (ver error). Valores UPPERCASE por convención (D3); mapeo lowercase↔UPPERCASE en la frontera n8n (Fase 5). Indexado para los filtros del panel de monitorización (runs en curso, fallos pendientes). */
+  status: GapFinderStudyRunStatusEnum;
+  study?: Maybe<GapFinderStudy>;
+  /** FK al snapshot study resultante. NULL mientras el pipeline no ha terminado (QUEUED, RUNNING) o si falló (FAILED); se rellena en la transición a DONE, en el paso PERSISTENCE. Sin navegación inversa en study (D5): la relación run→study se consulta desde el run. */
+  studyId?: Maybe<Scalars['ID']['output']>;
+  /** Símbolo bursátil objetivo del estudio. Texto plano, NO FK a company: el run puede arrancar antes de que la empresa exista en base de datos (la crea el pipeline en la fase de ingesta). La resolución ticker→companyId ocurre dentro del pipeline, no en este esquema. Indexado para listar el histórico de ejecuciones de un ticker. */
+  ticker: Scalars['GraphQLString']['output'];
+  /** Timestamp de la última modificación (transiciones de status y currentStep durante la ejecución). */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum GapFinderStudyRunCurrentStepEnum {
+  AI_ANALYSIS = 'AI_ANALYSIS',
+  CALCULATION = 'CALCULATION',
+  INGESTION = 'INGESTION',
+  PEERS = 'PEERS',
+  PERSISTENCE = 'PERSISTENCE',
+  SENTIMENT = 'SENTIMENT'
+}
+
+export enum GapFinderStudyRunOriginEnum {
+  IDEA = 'IDEA',
+  MANUAL = 'MANUAL',
+  REQUARTERLY = 'REQUARTERLY',
+  SPECIAL_SITUATION = 'SPECIAL_SITUATION'
+}
+
+export enum GapFinderStudyRunStatusEnum {
+  DONE = 'DONE',
+  FAILED = 'FAILED',
+  QUEUED = 'QUEUED',
+  RUNNING = 'RUNNING'
+}
+
+export enum GapFinderStudyVerdictEnum {
+  FAIRLY_VALUED = 'FAIRLY_VALUED',
+  HIGHLY_OVERVALUED = 'HIGHLY_OVERVALUED',
+  HIGHLY_UNDERVALUED = 'HIGHLY_UNDERVALUED',
+  OVERVALUED = 'OVERVALUED',
+  UNDERVALUED = 'UNDERVALUED'
+}
+
+export type GapFinderTickerHistory = {
+  __typename?: 'GapFinderTickerHistory';
+  company?: Maybe<GapFinderCompany>;
+  /** FK a la empresa cuyo ticker cambió. Cada fila cuelga de exactamente una empresa (D5); company ya existe en el momento de generar este módulo (orden de dependencia del lote), por lo que se mantiene la restricción de integridad referencial real (avoidConstraint: false). */
+  companyId: Scalars['ID']['output'];
+  /** Timestamp de creación del registro de historial. Gestionado automáticamente por la auditoría del módulo. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp de borrado lógico. NULL indica registro activo. Se conserva por defecto: es historial, no debería borrarse salvo corrección de un error de captura. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Identificador interno único de la fila de historial. UUID v4 generado automáticamente. */
+  id: Scalars['ID']['output'];
+  /** Identificador secuencial autoincremental para ordenación cronológica interna y referencias legibles. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Símbolo bursátil que tuvo la empresa durante el periodo [validFrom, validTo). No es único a nivel de tabla: distintas empresas pueden haber usado el mismo símbolo en épocas distintas (reciclado de tickers tras un delisting). */
+  ticker: Scalars['GraphQLString']['output'];
+  /** Timestamp de la última modificación del registro (p.ej. al cerrar validTo). */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Fecha desde la que este ticker estuvo (o está) vigente para la empresa. Obligatoria: toda fila de historial representa un periodo con inicio conocido. */
+  validFrom: Scalars['GraphQLISODateTime']['output'];
+  /** Fecha hasta la que este ticker estuvo vigente. NULL indica que el ticker sigue vigente (fila abierta, coincide normalmente con el valor actual de company.ticker). Se rellena en el momento en que se registra el siguiente cambio. */
+  validTo?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type GapFinderUpdateAiPriceByIdInput = {
+  cachedPerMtok?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  id: Scalars['ID']['input'];
+  inputPerMtok?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  model?: InputMaybe<Scalars['GraphQLString']['input']>;
+  outputPerMtok?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  provider?: InputMaybe<Scalars['GraphQLString']['input']>;
+  validFrom?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+};
+
+export type GapFinderUpdateAiPricesInput = {
+  cachedPerMtok?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  inputPerMtok?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  model?: InputMaybe<Scalars['GraphQLString']['input']>;
+  outputPerMtok?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  provider?: InputMaybe<Scalars['GraphQLString']['input']>;
+  validFrom?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+};
+
+export type GapFinderUpdateAiTaskConfigByIdInput = {
+  fallback?: InputMaybe<Scalars['JSON']['input']>;
+  id: Scalars['ID']['input'];
+  model?: InputMaybe<Scalars['GraphQLString']['input']>;
+  params?: InputMaybe<Scalars['JSON']['input']>;
+  provider?: InputMaybe<Scalars['GraphQLString']['input']>;
+  task?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type GapFinderUpdateAiTaskConfigsInput = {
+  fallback?: InputMaybe<Scalars['JSON']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  model?: InputMaybe<Scalars['GraphQLString']['input']>;
+  params?: InputMaybe<Scalars['JSON']['input']>;
+  provider?: InputMaybe<Scalars['GraphQLString']['input']>;
+  task?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type GapFinderUpdateAiUsageByIdInput = {
+  cachedTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  calledAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  costUsd?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  id: Scalars['ID']['input'];
+  inputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  model?: InputMaybe<Scalars['GraphQLString']['input']>;
+  outputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  promptVersion?: InputMaybe<Scalars['GraphQLString']['input']>;
+  provider?: InputMaybe<Scalars['GraphQLString']['input']>;
+  studyRunId?: InputMaybe<Scalars['ID']['input']>;
+  task?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type GapFinderUpdateAiUsagesInput = {
+  cachedTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  calledAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  costUsd?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  inputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  model?: InputMaybe<Scalars['GraphQLString']['input']>;
+  outputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  promptVersion?: InputMaybe<Scalars['GraphQLString']['input']>;
+  provider?: InputMaybe<Scalars['GraphQLString']['input']>;
+  studyRunId?: InputMaybe<Scalars['ID']['input']>;
+  task?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type GapFinderUpdateAnalystEstimateByIdInput = {
+  analystCount?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  companyId?: InputMaybe<Scalars['ID']['input']>;
+  epsEstimate?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  estimateDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id: Scalars['ID']['input'];
+  revenueEstimate?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  revenueEstimateHigh?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  revenueEstimateLow?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  source?: InputMaybe<Scalars['GraphQLString']['input']>;
+  targetFiscalYear?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type GapFinderUpdateAnalystEstimatesInput = {
+  analystCount?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  companyId?: InputMaybe<Scalars['ID']['input']>;
+  epsEstimate?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  estimateDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  revenueEstimate?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  revenueEstimateHigh?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  revenueEstimateLow?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  source?: InputMaybe<Scalars['GraphQLString']['input']>;
+  targetFiscalYear?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type GapFinderUpdateAnnualFinancialByIdInput = {
+  cash?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  companyId?: InputMaybe<Scalars['ID']['input']>;
+  ebit?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  ebitda?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  ebitdaMargin?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  equity?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fcf?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  filingDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  fiscalPeriodEnd?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  fiscalYear?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  grossMargin?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  id: Scalars['ID']['input'];
+  ingestedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  netDebt?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  netIncome?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  netMargin?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  reportedCurrency?: InputMaybe<Scalars['GraphQLString']['input']>;
+  revenue?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  roe?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  roic?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  sharesOutstanding?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  source?: InputMaybe<Scalars['GraphQLString']['input']>;
+  totalDebt?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+};
+
+export type GapFinderUpdateAnnualFinancialsInput = {
+  cash?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  companyId?: InputMaybe<Scalars['ID']['input']>;
+  ebit?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  ebitda?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  ebitdaMargin?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  equity?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fcf?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  filingDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  fiscalPeriodEnd?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  fiscalYear?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  grossMargin?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  ingestedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  netDebt?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  netIncome?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  netMargin?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  reportedCurrency?: InputMaybe<Scalars['GraphQLString']['input']>;
+  revenue?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  roe?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  roic?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  sharesOutstanding?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  source?: InputMaybe<Scalars['GraphQLString']['input']>;
+  totalDebt?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+};
+
+export type GapFinderUpdateBacktestResultByIdInput = {
+  asOf?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  backtestRunId?: InputMaybe<Scalars['ID']['input']>;
+  companyId?: InputMaybe<Scalars['ID']['input']>;
+  compositeScore?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fwdReturn6M?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fwdReturn12M?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fwdReturn24M?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  id: Scalars['ID']['input'];
+  marketReturn12M?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  sectorReturn12M?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  verdict?: InputMaybe<GapFinderBacktestResultVerdictEnum>;
+};
+
+export type GapFinderUpdateBacktestResultsInput = {
+  asOf?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  backtestRunId?: InputMaybe<Scalars['ID']['input']>;
+  companyId?: InputMaybe<Scalars['ID']['input']>;
+  compositeScore?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fwdReturn6M?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fwdReturn12M?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fwdReturn24M?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  marketReturn12M?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  sectorReturn12M?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  verdict?: InputMaybe<GapFinderBacktestResultVerdictEnum>;
+};
+
+export type GapFinderUpdateBacktestRunByIdInput = {
+  currentStep?: InputMaybe<Scalars['GraphQLString']['input']>;
+  engineVersion?: InputMaybe<Scalars['GraphQLString']['input']>;
+  error?: InputMaybe<Scalars['GraphQLString']['input']>;
+  finishedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id: Scalars['ID']['input'];
+  params?: InputMaybe<Scalars['JSON']['input']>;
+  periodEnd?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  periodStart?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  rebalance?: InputMaybe<Scalars['GraphQLString']['input']>;
+  startedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  status?: InputMaybe<GapFinderBacktestRunStatusEnum>;
+  universe?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type GapFinderUpdateBacktestRunsInput = {
+  currentStep?: InputMaybe<Scalars['GraphQLString']['input']>;
+  engineVersion?: InputMaybe<Scalars['GraphQLString']['input']>;
+  error?: InputMaybe<Scalars['GraphQLString']['input']>;
+  finishedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  params?: InputMaybe<Scalars['JSON']['input']>;
+  periodEnd?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  periodStart?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  rebalance?: InputMaybe<Scalars['GraphQLString']['input']>;
+  startedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  status?: InputMaybe<GapFinderBacktestRunStatusEnum>;
+  universe?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type GapFinderUpdateCompaniesInput = {
+  cik?: InputMaybe<Scalars['GraphQLString']['input']>;
+  country?: InputMaybe<Scalars['GraphQLString']['input']>;
+  fiscalYearEnd?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  industry?: InputMaybe<Scalars['GraphQLString']['input']>;
+  isin?: InputMaybe<Scalars['GraphQLString']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  reportingCurrency?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sector?: InputMaybe<Scalars['GraphQLString']['input']>;
+  ticker?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type GapFinderUpdateCompanyByIdInput = {
+  cik?: InputMaybe<Scalars['GraphQLString']['input']>;
+  country?: InputMaybe<Scalars['GraphQLString']['input']>;
+  fiscalYearEnd?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  industry?: InputMaybe<Scalars['GraphQLString']['input']>;
+  isin?: InputMaybe<Scalars['GraphQLString']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  reportingCurrency?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sector?: InputMaybe<Scalars['GraphQLString']['input']>;
+  ticker?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type GapFinderUpdateDecisionByIdInput = {
+  benchmarkMarket?: InputMaybe<Scalars['GraphQLString']['input']>;
+  benchmarkSector?: InputMaybe<Scalars['GraphQLString']['input']>;
+  comment?: InputMaybe<Scalars['GraphQLString']['input']>;
+  companyId?: InputMaybe<Scalars['ID']['input']>;
+  discardCategory?: InputMaybe<GapFinderDecisionDiscardCategoryEnum>;
+  id: Scalars['ID']['input'];
+  interestPriceHigh?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  interestPriceLow?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  killCriteria?: InputMaybe<Scalars['JSON']['input']>;
+  outcome?: InputMaybe<GapFinderDecisionOutcomeEnum>;
+  ownThesis?: InputMaybe<Scalars['GraphQLString']['input']>;
+  priceAtDecision?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  studyId?: InputMaybe<Scalars['ID']['input']>;
+  waitKind?: InputMaybe<GapFinderDecisionWaitKindEnum>;
+};
+
+export type GapFinderUpdateDecisionReviewByIdInput = {
+  alphaVsMarketPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  alphaVsSectorPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  assetReturnPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  computedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  decisionId?: InputMaybe<Scalars['ID']['input']>;
+  horizonMonths?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  id: Scalars['ID']['input'];
+  marketReturnPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  rangeReached?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  sectorReturnPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+};
+
+export type GapFinderUpdateDecisionReviewsInput = {
+  alphaVsMarketPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  alphaVsSectorPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  assetReturnPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  computedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  decisionId?: InputMaybe<Scalars['ID']['input']>;
+  horizonMonths?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  marketReturnPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  rangeReached?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  sectorReturnPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+};
+
+export type GapFinderUpdateDecisionsInput = {
+  benchmarkMarket?: InputMaybe<Scalars['GraphQLString']['input']>;
+  benchmarkSector?: InputMaybe<Scalars['GraphQLString']['input']>;
+  comment?: InputMaybe<Scalars['GraphQLString']['input']>;
+  companyId?: InputMaybe<Scalars['ID']['input']>;
+  discardCategory?: InputMaybe<GapFinderDecisionDiscardCategoryEnum>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  interestPriceHigh?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  interestPriceLow?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  killCriteria?: InputMaybe<Scalars['JSON']['input']>;
+  outcome?: InputMaybe<GapFinderDecisionOutcomeEnum>;
+  ownThesis?: InputMaybe<Scalars['GraphQLString']['input']>;
+  priceAtDecision?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  studyId?: InputMaybe<Scalars['ID']['input']>;
+  waitKind?: InputMaybe<GapFinderDecisionWaitKindEnum>;
+};
+
+export type GapFinderUpdateFxRateByIdInput = {
+  baseCurrency?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  ingestedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  quoteCurrency?: InputMaybe<Scalars['GraphQLString']['input']>;
+  rate?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  rateDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  source?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type GapFinderUpdateFxRatesInput = {
+  baseCurrency?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  ingestedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  quoteCurrency?: InputMaybe<Scalars['GraphQLString']['input']>;
+  rate?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  rateDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  source?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type GapFinderUpdateHistoricalPriceByIdInput = {
+  close?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  companyId?: InputMaybe<Scalars['ID']['input']>;
+  id: Scalars['ID']['input'];
+  ingestedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  marketCap?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  priceDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  source?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type GapFinderUpdateHistoricalPricesInput = {
+  close?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  companyId?: InputMaybe<Scalars['ID']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  ingestedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  marketCap?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  priceDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  source?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type GapFinderUpdateIngestionQuarantineByIdInput = {
+  id: Scalars['ID']['input'];
+  isResolved?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  payload?: InputMaybe<Scalars['JSON']['input']>;
+  ruleViolated?: InputMaybe<Scalars['GraphQLString']['input']>;
+  source?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type GapFinderUpdateIngestionQuarantinesInput = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isResolved?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  payload?: InputMaybe<Scalars['JSON']['input']>;
+  ruleViolated?: InputMaybe<Scalars['GraphQLString']['input']>;
+  source?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type GapFinderUpdateInvestmentIdeaByIdInput = {
+  action?: InputMaybe<GapFinderInvestmentIdeaActionEnum>;
+  capturedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id: Scalars['ID']['input'];
+  investor?: InputMaybe<Scalars['GraphQLString']['input']>;
+  isStudied?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  raw?: InputMaybe<Scalars['JSON']['input']>;
+  source?: InputMaybe<Scalars['GraphQLString']['input']>;
+  ticker?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type GapFinderUpdateInvestmentIdeasInput = {
+  action?: InputMaybe<GapFinderInvestmentIdeaActionEnum>;
+  capturedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  investor?: InputMaybe<Scalars['GraphQLString']['input']>;
+  isStudied?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  raw?: InputMaybe<Scalars['JSON']['input']>;
+  source?: InputMaybe<Scalars['GraphQLString']['input']>;
+  ticker?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type GapFinderUpdateMarketShareByIdInput = {
+  companyId?: InputMaybe<Scalars['ID']['input']>;
+  engineVersion?: InputMaybe<Scalars['GraphQLString']['input']>;
+  fiscalYear?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  id: Scalars['ID']['input'];
+  peerGroupHash?: InputMaybe<Scalars['GraphQLString']['input']>;
+  revenueSharePct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+};
+
+export type GapFinderUpdateMarketSharesInput = {
+  companyId?: InputMaybe<Scalars['ID']['input']>;
+  engineVersion?: InputMaybe<Scalars['GraphQLString']['input']>;
+  fiscalYear?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  peerGroupHash?: InputMaybe<Scalars['GraphQLString']['input']>;
+  revenueSharePct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+};
+
+export type GapFinderUpdatePeerGroupByIdInput = {
+  companyId?: InputMaybe<Scalars['ID']['input']>;
+  id: Scalars['ID']['input'];
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  peerCompanyId?: InputMaybe<Scalars['ID']['input']>;
+  source?: InputMaybe<GapFinderPeerGroupSourceEnum>;
+};
+
+export type GapFinderUpdatePeerGroupsInput = {
+  companyId?: InputMaybe<Scalars['ID']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  peerCompanyId?: InputMaybe<Scalars['ID']['input']>;
+  source?: InputMaybe<GapFinderPeerGroupSourceEnum>;
+};
+
+export type GapFinderUpdatePositionByIdInput = {
+  alphaVsMarketPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  alphaVsSectorPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  benchmarkMarketReturnPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  benchmarkSectorReturnPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  closedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  companyId?: InputMaybe<Scalars['ID']['input']>;
+  decisionId?: InputMaybe<Scalars['ID']['input']>;
+  exitKillCriterion?: InputMaybe<Scalars['GraphQLString']['input']>;
+  exitReason?: InputMaybe<GapFinderPositionExitReasonEnum>;
+  id: Scalars['ID']['input'];
+  openedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  realizedPnl?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  realizedPnlPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  status?: InputMaybe<GapFinderPositionStatusEnum>;
+};
+
+export type GapFinderUpdatePositionEventByIdInput = {
+  eventDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id: Scalars['ID']['input'];
+  kind?: InputMaybe<GapFinderPositionEventKindEnum>;
+  positionId?: InputMaybe<Scalars['ID']['input']>;
+  price?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  quantity?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+};
+
+export type GapFinderUpdatePositionEventsInput = {
+  eventDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  kind?: InputMaybe<GapFinderPositionEventKindEnum>;
+  positionId?: InputMaybe<Scalars['ID']['input']>;
+  price?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  quantity?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+};
+
+export type GapFinderUpdatePositionsInput = {
+  alphaVsMarketPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  alphaVsSectorPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  benchmarkMarketReturnPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  benchmarkSectorReturnPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  closedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  companyId?: InputMaybe<Scalars['ID']['input']>;
+  decisionId?: InputMaybe<Scalars['ID']['input']>;
+  exitKillCriterion?: InputMaybe<Scalars['GraphQLString']['input']>;
+  exitReason?: InputMaybe<GapFinderPositionExitReasonEnum>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  openedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  realizedPnl?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  realizedPnlPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  status?: InputMaybe<GapFinderPositionStatusEnum>;
+};
+
+export type GapFinderUpdateSentimentSnapshotByIdInput = {
+  aaiiSpread?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  breadthPctAbove200Ma?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  compositeScore?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  daysToCover?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  etfFlows1M?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  hySpread?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  id: Scalars['ID']['input'];
+  insiderNetBuys?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  ivRank?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  mentionVolume?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  newsSentiment?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  percentile1Y?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  putCall?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  raw?: InputMaybe<Scalars['JSON']['input']>;
+  relStrength3M?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  revisionRatio?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  scope?: InputMaybe<GapFinderSentimentSnapshotScopeEnum>;
+  scopeKey?: InputMaybe<Scalars['GraphQLString']['input']>;
+  shortInterestPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  snapshotDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  socialBullRatio?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  vix?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  vixTermRatio?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+};
+
+export type GapFinderUpdateSentimentSnapshotsInput = {
+  aaiiSpread?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  breadthPctAbove200Ma?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  compositeScore?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  daysToCover?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  etfFlows1M?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  hySpread?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  insiderNetBuys?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  ivRank?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  mentionVolume?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  newsSentiment?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  percentile1Y?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  putCall?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  raw?: InputMaybe<Scalars['JSON']['input']>;
+  relStrength3M?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  revisionRatio?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  scope?: InputMaybe<GapFinderSentimentSnapshotScopeEnum>;
+  scopeKey?: InputMaybe<Scalars['GraphQLString']['input']>;
+  shortInterestPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  snapshotDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  socialBullRatio?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  vix?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  vixTermRatio?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+};
+
+export type GapFinderUpdateSourceRegistriesInput = {
+  capabilities?: InputMaybe<Scalars['JSON']['input']>;
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  health?: InputMaybe<GapFinderSourceRegistryHealthEnum>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  lastHealthcheck?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+};
+
+export type GapFinderUpdateSourceRegistryByIdInput = {
+  capabilities?: InputMaybe<Scalars['JSON']['input']>;
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  health?: InputMaybe<GapFinderSourceRegistryHealthEnum>;
+  id: Scalars['ID']['input'];
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  lastHealthcheck?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+};
+
+export type GapFinderUpdateSpecialSituationByIdInput = {
+  companyId?: InputMaybe<Scalars['ID']['input']>;
+  detectedDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  eventDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id: Scalars['ID']['input'];
+  sourceUrl?: InputMaybe<Scalars['GraphQLString']['input']>;
+  status?: InputMaybe<Scalars['GraphQLString']['input']>;
+  summary?: InputMaybe<Scalars['GraphQLString']['input']>;
+  type?: InputMaybe<GapFinderSpecialSituationTypeEnum>;
+};
+
+export type GapFinderUpdateSpecialSituationsInput = {
+  companyId?: InputMaybe<Scalars['ID']['input']>;
+  detectedDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  eventDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  sourceUrl?: InputMaybe<Scalars['GraphQLString']['input']>;
+  status?: InputMaybe<Scalars['GraphQLString']['input']>;
+  summary?: InputMaybe<Scalars['GraphQLString']['input']>;
+  type?: InputMaybe<GapFinderSpecialSituationTypeEnum>;
+};
+
+export type GapFinderUpdateStudiesInput = {
+  assetSentimentPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  companyId?: InputMaybe<Scalars['ID']['input']>;
+  compositeScore?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  debtEquity?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  enterpriseValue?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  evEbitda?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  evSales?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fairValueBase?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fairValueHigh?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fairValueLow?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fcfYield?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fullReport?: InputMaybe<Scalars['JSON']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  interestCoverage?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  marketAvgPe?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  marketCap?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  marketSentimentPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  netDebtEbitda?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  pFcf?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  peFwd?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  peTtm?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  peerMedianEvEbitda?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  peerMedianNetDebtEbitda?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  peerMedianPeFwd?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  peg?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  price?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  sectorAvgPe?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  sectorOutlook?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sectorSentimentPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  sentimentContext?: InputMaybe<Scalars['GraphQLString']['input']>;
+  studyDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  thesisSummary?: InputMaybe<Scalars['GraphQLString']['input']>;
+  upsideBasePct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  verdict?: InputMaybe<GapFinderStudyVerdictEnum>;
+};
+
+export type GapFinderUpdateStudyByIdInput = {
+  assetSentimentPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  companyId?: InputMaybe<Scalars['ID']['input']>;
+  compositeScore?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  debtEquity?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  enterpriseValue?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  evEbitda?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  evSales?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fairValueBase?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fairValueHigh?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fairValueLow?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fcfYield?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  fullReport?: InputMaybe<Scalars['JSON']['input']>;
+  id: Scalars['ID']['input'];
+  interestCoverage?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  marketAvgPe?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  marketCap?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  marketSentimentPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  netDebtEbitda?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  pFcf?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  peFwd?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  peTtm?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  peerMedianEvEbitda?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  peerMedianNetDebtEbitda?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  peerMedianPeFwd?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  peg?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  price?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  sectorAvgPe?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  sectorOutlook?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sectorSentimentPct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  sentimentContext?: InputMaybe<Scalars['GraphQLString']['input']>;
+  studyDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  thesisSummary?: InputMaybe<Scalars['GraphQLString']['input']>;
+  upsideBasePct?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  verdict?: InputMaybe<GapFinderStudyVerdictEnum>;
+};
+
+export type GapFinderUpdateStudyRunByIdInput = {
+  currentStep?: InputMaybe<GapFinderStudyRunCurrentStepEnum>;
+  error?: InputMaybe<Scalars['GraphQLString']['input']>;
+  finishedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id: Scalars['ID']['input'];
+  note?: InputMaybe<Scalars['GraphQLString']['input']>;
+  origin?: InputMaybe<GapFinderStudyRunOriginEnum>;
+  startedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  status?: InputMaybe<GapFinderStudyRunStatusEnum>;
+  studyId?: InputMaybe<Scalars['ID']['input']>;
+  ticker?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type GapFinderUpdateStudyRunsInput = {
+  currentStep?: InputMaybe<GapFinderStudyRunCurrentStepEnum>;
+  error?: InputMaybe<Scalars['GraphQLString']['input']>;
+  finishedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  note?: InputMaybe<Scalars['GraphQLString']['input']>;
+  origin?: InputMaybe<GapFinderStudyRunOriginEnum>;
+  startedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  status?: InputMaybe<GapFinderStudyRunStatusEnum>;
+  studyId?: InputMaybe<Scalars['ID']['input']>;
+  ticker?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type GapFinderUpdateTickerHistoriesInput = {
+  companyId?: InputMaybe<Scalars['ID']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  ticker?: InputMaybe<Scalars['GraphQLString']['input']>;
+  validFrom?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  validTo?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+};
+
+export type GapFinderUpdateTickerHistoryByIdInput = {
+  companyId?: InputMaybe<Scalars['ID']['input']>;
+  id: Scalars['ID']['input'];
+  ticker?: InputMaybe<Scalars['GraphQLString']['input']>;
+  validFrom?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  validTo?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+};
+
+export type GapFinderUpdateWatchlistItemByIdInput = {
+  companyId?: InputMaybe<Scalars['ID']['input']>;
+  decisionId?: InputMaybe<Scalars['ID']['input']>;
+  id: Scalars['ID']['input'];
+  nextEarnings?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  status?: InputMaybe<GapFinderWatchlistItemStatusEnum>;
+};
+
+export type GapFinderUpdateWatchlistItemsInput = {
+  companyId?: InputMaybe<Scalars['ID']['input']>;
+  decisionId?: InputMaybe<Scalars['ID']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  nextEarnings?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  status?: InputMaybe<GapFinderWatchlistItemStatusEnum>;
+};
+
+export type GapFinderWatchlistItem = {
+  __typename?: 'GapFinderWatchlistItem';
+  company?: Maybe<GapFinderCompany>;
+  /** FK a la empresa vigilada. Denormalización deliberada respecto a decision.companyId: la watchlist se lista por empresa sin pasar por la decisión. Indexada por ese acceso. Sin navegación inversa en company (D5). */
+  companyId: Scalars['ID']['output'];
+  /** Timestamp de alta en la watchlist. Gestionado automáticamente por la auditoría del módulo. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  decision?: Maybe<GapFinderDecision>;
+  /** FK a la decisión que originó la vigilancia — normalmente un WAIT (el rango de interés y los kill criteria que la alerta vigila viven en la decisión, no aquí). Cierra el ciclo decisión→seguimiento (D5). Sin navegación inversa en decision: el detalle de la decisión ya muestra sus reviews; la watchlist se consulta como listado propio. */
+  decisionId: Scalars['ID']['output'];
+  /** Timestamp de borrado lógico. NULL indica elemento activo. Preferir status ARCHIVED al borrado: el histórico de vigilancias alimenta el post-mortem de esperas. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Identificador interno único del elemento de vigilancia. UUID v4 generado automáticamente. */
+  id: Scalars['ID']['output'];
+  /** Fecha de la próxima presentación de resultados de la empresa. Uno de los tres disparadores de alerta de FR-22 (junto al rango de precio y los kill criteria): unos earnings pueden invalidar el estudio que sustenta la espera, así que la alerta sugiere re-estudio. NULL si no se conoce la fecha. */
+  nextEarnings?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Notas libres de vigilancia: matices que no caben en la decisión (p.ej. "esperar al analyst day de marzo antes de reconsiderar"). NULL si no hay notas. */
+  notes?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Identificador secuencial autoincremental para ordenación cronológica interna y referencias legibles. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Estado de la vigilancia. WAITING: en espera activa, sin disparadores activados. ALERTED: algún disparador se activó (precio en rango, kill criterion, earnings) — la decisión se reabre para juicio humano, nunca se auto-ejecuta (FR-22). CONVERTED: la espera terminó en entrada (la decisión reabierta acabó en ENTER). ARCHIVED: vigilancia abandonada conscientemente. Valores UPPERCASE (D3); los literales lowercase del PRD ('waiting' | 'alerted' | 'converted' | 'archived') son contrato del webhook n8n y se mapean en esa frontera (Fase 5). Indexado: el panel de vigilancia filtra por estado. */
+  status: GapFinderWatchlistItemStatusEnum;
+  /** Timestamp de la última modificación (transiciones de status, actualización de nextEarnings tras cada ciclo de resultados). */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum GapFinderWatchlistItemStatusEnum {
+  ALERTED = 'ALERTED',
+  ARCHIVED = 'ARCHIVED',
+  CONVERTED = 'CONVERTED',
+  WAITING = 'WAITING'
+}
+
 export type HubApp = {
   __typename?: 'HubApp';
   application?: Maybe<OAuthApplication>;
@@ -961,6 +2962,144 @@ export type NorthwindUpdateShipmentsInput = {
 export type Mutation = {
   __typename?: 'Mutation';
   dashboardSaveMyLayoutLayout: Scalars['Boolean']['output'];
+  gapFinderCreateAiPrice?: Maybe<GapFinderAiPrice>;
+  gapFinderCreateAiPrices: Scalars['Boolean']['output'];
+  gapFinderCreateAiTaskConfig?: Maybe<GapFinderAiTaskConfig>;
+  gapFinderCreateAiTaskConfigs: Scalars['Boolean']['output'];
+  gapFinderCreateAiUsage?: Maybe<GapFinderAiUsage>;
+  gapFinderCreateAnalystEstimate?: Maybe<GapFinderAnalystEstimate>;
+  gapFinderCreateAnnualFinancial?: Maybe<GapFinderAnnualFinancial>;
+  gapFinderCreateAnnualFinancials: Scalars['Boolean']['output'];
+  gapFinderCreateBacktestResult?: Maybe<GapFinderBacktestResult>;
+  gapFinderCreateBacktestRun?: Maybe<GapFinderBacktestRun>;
+  gapFinderCreateBacktestRuns: Scalars['Boolean']['output'];
+  gapFinderCreateCompanies: Scalars['Boolean']['output'];
+  gapFinderCreateCompany?: Maybe<GapFinderCompany>;
+  gapFinderCreateDecision?: Maybe<GapFinderDecision>;
+  gapFinderCreateDecisionReview?: Maybe<GapFinderDecisionReview>;
+  gapFinderCreateDecisions: Scalars['Boolean']['output'];
+  gapFinderCreateFxRate?: Maybe<GapFinderFxRate>;
+  gapFinderCreateFxRates: Scalars['Boolean']['output'];
+  gapFinderCreateHistoricalPrice?: Maybe<GapFinderHistoricalPrice>;
+  gapFinderCreateHistoricalPrices: Scalars['Boolean']['output'];
+  gapFinderCreateIngestionQuarantine?: Maybe<GapFinderIngestionQuarantine>;
+  gapFinderCreateIngestionQuarantines: Scalars['Boolean']['output'];
+  gapFinderCreateInvestmentIdea?: Maybe<GapFinderInvestmentIdea>;
+  gapFinderCreateInvestmentIdeas: Scalars['Boolean']['output'];
+  gapFinderCreateMarketShare?: Maybe<GapFinderMarketShare>;
+  gapFinderCreateMarketShares: Scalars['Boolean']['output'];
+  gapFinderCreatePeerGroup?: Maybe<GapFinderPeerGroup>;
+  gapFinderCreatePeerGroups: Scalars['Boolean']['output'];
+  gapFinderCreatePosition?: Maybe<GapFinderPosition>;
+  gapFinderCreatePositionEvent?: Maybe<GapFinderPositionEvent>;
+  gapFinderCreatePositions: Scalars['Boolean']['output'];
+  gapFinderCreateSentimentSnapshot?: Maybe<GapFinderSentimentSnapshot>;
+  gapFinderCreateSourceRegistries: Scalars['Boolean']['output'];
+  gapFinderCreateSourceRegistry?: Maybe<GapFinderSourceRegistry>;
+  gapFinderCreateSpecialSituation?: Maybe<GapFinderSpecialSituation>;
+  gapFinderCreateSpecialSituations: Scalars['Boolean']['output'];
+  gapFinderCreateStudies: Scalars['Boolean']['output'];
+  gapFinderCreateStudy?: Maybe<GapFinderStudy>;
+  gapFinderCreateStudyRun?: Maybe<GapFinderStudyRun>;
+  gapFinderCreateStudyRuns: Scalars['Boolean']['output'];
+  gapFinderCreateTickerHistories: Scalars['Boolean']['output'];
+  gapFinderCreateTickerHistory?: Maybe<GapFinderTickerHistory>;
+  gapFinderCreateWatchlistItem?: Maybe<GapFinderWatchlistItem>;
+  gapFinderCreateWatchlistItems: Scalars['Boolean']['output'];
+  gapFinderDeleteAiPriceById?: Maybe<GapFinderAiPrice>;
+  gapFinderDeleteAiPrices: Array<Maybe<GapFinderAiPrice>>;
+  gapFinderDeleteAiTaskConfigById?: Maybe<GapFinderAiTaskConfig>;
+  gapFinderDeleteAiTaskConfigs: Array<Maybe<GapFinderAiTaskConfig>>;
+  gapFinderDeleteAiUsageById?: Maybe<GapFinderAiUsage>;
+  gapFinderDeleteAiUsages: Array<Maybe<GapFinderAiUsage>>;
+  gapFinderDeleteAnalystEstimateById?: Maybe<GapFinderAnalystEstimate>;
+  gapFinderDeleteAnalystEstimates: Array<Maybe<GapFinderAnalystEstimate>>;
+  gapFinderDeleteAnnualFinancialById?: Maybe<GapFinderAnnualFinancial>;
+  gapFinderDeleteAnnualFinancials: Array<Maybe<GapFinderAnnualFinancial>>;
+  gapFinderDeleteBacktestResultById?: Maybe<GapFinderBacktestResult>;
+  gapFinderDeleteBacktestResults: Array<Maybe<GapFinderBacktestResult>>;
+  gapFinderDeleteBacktestRunById?: Maybe<GapFinderBacktestRun>;
+  gapFinderDeleteBacktestRuns: Array<Maybe<GapFinderBacktestRun>>;
+  gapFinderDeleteCompanies: Array<Maybe<GapFinderCompany>>;
+  gapFinderDeleteCompanyById?: Maybe<GapFinderCompany>;
+  gapFinderDeleteDecisionById?: Maybe<GapFinderDecision>;
+  gapFinderDeleteDecisionReviewById?: Maybe<GapFinderDecisionReview>;
+  gapFinderDeleteDecisionReviews: Array<Maybe<GapFinderDecisionReview>>;
+  gapFinderDeleteDecisions: Array<Maybe<GapFinderDecision>>;
+  gapFinderDeleteFxRateById?: Maybe<GapFinderFxRate>;
+  gapFinderDeleteFxRates: Array<Maybe<GapFinderFxRate>>;
+  gapFinderDeleteHistoricalPriceById?: Maybe<GapFinderHistoricalPrice>;
+  gapFinderDeleteHistoricalPrices: Array<Maybe<GapFinderHistoricalPrice>>;
+  gapFinderDeleteIngestionQuarantineById?: Maybe<GapFinderIngestionQuarantine>;
+  gapFinderDeleteIngestionQuarantines: Array<Maybe<GapFinderIngestionQuarantine>>;
+  gapFinderDeleteInvestmentIdeaById?: Maybe<GapFinderInvestmentIdea>;
+  gapFinderDeleteInvestmentIdeas: Array<Maybe<GapFinderInvestmentIdea>>;
+  gapFinderDeleteMarketShareById?: Maybe<GapFinderMarketShare>;
+  gapFinderDeleteMarketShares: Array<Maybe<GapFinderMarketShare>>;
+  gapFinderDeletePeerGroupById?: Maybe<GapFinderPeerGroup>;
+  gapFinderDeletePeerGroups: Array<Maybe<GapFinderPeerGroup>>;
+  gapFinderDeletePositionById?: Maybe<GapFinderPosition>;
+  gapFinderDeletePositionEventById?: Maybe<GapFinderPositionEvent>;
+  gapFinderDeletePositionEvents: Array<Maybe<GapFinderPositionEvent>>;
+  gapFinderDeletePositions: Array<Maybe<GapFinderPosition>>;
+  gapFinderDeleteSentimentSnapshotById?: Maybe<GapFinderSentimentSnapshot>;
+  gapFinderDeleteSentimentSnapshots: Array<Maybe<GapFinderSentimentSnapshot>>;
+  gapFinderDeleteSourceRegistries: Array<Maybe<GapFinderSourceRegistry>>;
+  gapFinderDeleteSourceRegistryById?: Maybe<GapFinderSourceRegistry>;
+  gapFinderDeleteSpecialSituationById?: Maybe<GapFinderSpecialSituation>;
+  gapFinderDeleteSpecialSituations: Array<Maybe<GapFinderSpecialSituation>>;
+  gapFinderDeleteStudies: Array<Maybe<GapFinderStudy>>;
+  gapFinderDeleteStudyById?: Maybe<GapFinderStudy>;
+  gapFinderDeleteStudyRunById?: Maybe<GapFinderStudyRun>;
+  gapFinderDeleteStudyRuns: Array<Maybe<GapFinderStudyRun>>;
+  gapFinderDeleteTickerHistories: Array<Maybe<GapFinderTickerHistory>>;
+  gapFinderDeleteTickerHistoryById?: Maybe<GapFinderTickerHistory>;
+  gapFinderDeleteWatchlistItemById?: Maybe<GapFinderWatchlistItem>;
+  gapFinderDeleteWatchlistItems: Array<Maybe<GapFinderWatchlistItem>>;
+  gapFinderUpdateAiPriceById?: Maybe<GapFinderAiPrice>;
+  gapFinderUpdateAiPrices: Array<Maybe<GapFinderAiPrice>>;
+  gapFinderUpdateAiTaskConfigById?: Maybe<GapFinderAiTaskConfig>;
+  gapFinderUpdateAiTaskConfigs: Array<Maybe<GapFinderAiTaskConfig>>;
+  gapFinderUpdateAiUsageById?: Maybe<GapFinderAiUsage>;
+  gapFinderUpdateAnalystEstimateById?: Maybe<GapFinderAnalystEstimate>;
+  gapFinderUpdateAnnualFinancialById?: Maybe<GapFinderAnnualFinancial>;
+  gapFinderUpdateAnnualFinancials: Array<Maybe<GapFinderAnnualFinancial>>;
+  gapFinderUpdateBacktestResultById?: Maybe<GapFinderBacktestResult>;
+  gapFinderUpdateBacktestRunById?: Maybe<GapFinderBacktestRun>;
+  gapFinderUpdateBacktestRuns: Array<Maybe<GapFinderBacktestRun>>;
+  gapFinderUpdateCompanies: Array<Maybe<GapFinderCompany>>;
+  gapFinderUpdateCompanyById?: Maybe<GapFinderCompany>;
+  gapFinderUpdateDecisionById?: Maybe<GapFinderDecision>;
+  gapFinderUpdateDecisionReviewById?: Maybe<GapFinderDecisionReview>;
+  gapFinderUpdateDecisions: Array<Maybe<GapFinderDecision>>;
+  gapFinderUpdateFxRateById?: Maybe<GapFinderFxRate>;
+  gapFinderUpdateFxRates: Array<Maybe<GapFinderFxRate>>;
+  gapFinderUpdateHistoricalPriceById?: Maybe<GapFinderHistoricalPrice>;
+  gapFinderUpdateHistoricalPrices: Array<Maybe<GapFinderHistoricalPrice>>;
+  gapFinderUpdateIngestionQuarantineById?: Maybe<GapFinderIngestionQuarantine>;
+  gapFinderUpdateIngestionQuarantines: Array<Maybe<GapFinderIngestionQuarantine>>;
+  gapFinderUpdateInvestmentIdeaById?: Maybe<GapFinderInvestmentIdea>;
+  gapFinderUpdateInvestmentIdeas: Array<Maybe<GapFinderInvestmentIdea>>;
+  gapFinderUpdateMarketShareById?: Maybe<GapFinderMarketShare>;
+  gapFinderUpdateMarketShares: Array<Maybe<GapFinderMarketShare>>;
+  gapFinderUpdatePeerGroupById?: Maybe<GapFinderPeerGroup>;
+  gapFinderUpdatePeerGroups: Array<Maybe<GapFinderPeerGroup>>;
+  gapFinderUpdatePositionById?: Maybe<GapFinderPosition>;
+  gapFinderUpdatePositionEventById?: Maybe<GapFinderPositionEvent>;
+  gapFinderUpdatePositions: Array<Maybe<GapFinderPosition>>;
+  gapFinderUpdateSentimentSnapshotById?: Maybe<GapFinderSentimentSnapshot>;
+  gapFinderUpdateSourceRegistries: Array<Maybe<GapFinderSourceRegistry>>;
+  gapFinderUpdateSourceRegistryById?: Maybe<GapFinderSourceRegistry>;
+  gapFinderUpdateSpecialSituationById?: Maybe<GapFinderSpecialSituation>;
+  gapFinderUpdateSpecialSituations: Array<Maybe<GapFinderSpecialSituation>>;
+  gapFinderUpdateStudies: Array<Maybe<GapFinderStudy>>;
+  gapFinderUpdateStudyById?: Maybe<GapFinderStudy>;
+  gapFinderUpdateStudyRunById?: Maybe<GapFinderStudyRun>;
+  gapFinderUpdateStudyRuns: Array<Maybe<GapFinderStudyRun>>;
+  gapFinderUpdateTickerHistories: Array<Maybe<GapFinderTickerHistory>>;
+  gapFinderUpdateTickerHistoryById?: Maybe<GapFinderTickerHistory>;
+  gapFinderUpdateWatchlistItemById?: Maybe<GapFinderWatchlistItem>;
+  gapFinderUpdateWatchlistItems: Array<Maybe<GapFinderWatchlistItem>>;
   hubCreateApp?: Maybe<HubApp>;
   hubCreateAppAccount?: Maybe<HubAppAccount>;
   hubCreateAppsAccounts: Scalars['Boolean']['output'];
@@ -1143,6 +3282,809 @@ export type Mutation = {
 
 export type MutationDashboardSaveMyLayoutLayoutArgs = {
   payload: DashboardSaveMyLayoutInput;
+};
+
+
+export type MutationGapFinderCreateAiPriceArgs = {
+  payload: GapFinderCreateAiPriceInput;
+};
+
+
+export type MutationGapFinderCreateAiPricesArgs = {
+  payload: Array<InputMaybe<GapFinderCreateAiPriceInput>>;
+};
+
+
+export type MutationGapFinderCreateAiTaskConfigArgs = {
+  payload: GapFinderCreateAiTaskConfigInput;
+};
+
+
+export type MutationGapFinderCreateAiTaskConfigsArgs = {
+  payload: Array<InputMaybe<GapFinderCreateAiTaskConfigInput>>;
+};
+
+
+export type MutationGapFinderCreateAiUsageArgs = {
+  payload: GapFinderCreateAiUsageInput;
+};
+
+
+export type MutationGapFinderCreateAnalystEstimateArgs = {
+  payload: GapFinderCreateAnalystEstimateInput;
+};
+
+
+export type MutationGapFinderCreateAnnualFinancialArgs = {
+  payload: GapFinderCreateAnnualFinancialInput;
+};
+
+
+export type MutationGapFinderCreateAnnualFinancialsArgs = {
+  payload: Array<InputMaybe<GapFinderCreateAnnualFinancialInput>>;
+};
+
+
+export type MutationGapFinderCreateBacktestResultArgs = {
+  payload: GapFinderCreateBacktestResultInput;
+};
+
+
+export type MutationGapFinderCreateBacktestRunArgs = {
+  payload: GapFinderCreateBacktestRunInput;
+};
+
+
+export type MutationGapFinderCreateBacktestRunsArgs = {
+  payload: Array<InputMaybe<GapFinderCreateBacktestRunInput>>;
+};
+
+
+export type MutationGapFinderCreateCompaniesArgs = {
+  payload: Array<InputMaybe<GapFinderCreateCompanyInput>>;
+};
+
+
+export type MutationGapFinderCreateCompanyArgs = {
+  payload: GapFinderCreateCompanyInput;
+};
+
+
+export type MutationGapFinderCreateDecisionArgs = {
+  payload: GapFinderCreateDecisionInput;
+};
+
+
+export type MutationGapFinderCreateDecisionReviewArgs = {
+  payload: GapFinderCreateDecisionReviewInput;
+};
+
+
+export type MutationGapFinderCreateDecisionsArgs = {
+  payload: Array<InputMaybe<GapFinderCreateDecisionInput>>;
+};
+
+
+export type MutationGapFinderCreateFxRateArgs = {
+  payload: GapFinderCreateFxRateInput;
+};
+
+
+export type MutationGapFinderCreateFxRatesArgs = {
+  payload: Array<InputMaybe<GapFinderCreateFxRateInput>>;
+};
+
+
+export type MutationGapFinderCreateHistoricalPriceArgs = {
+  payload: GapFinderCreateHistoricalPriceInput;
+};
+
+
+export type MutationGapFinderCreateHistoricalPricesArgs = {
+  payload: Array<InputMaybe<GapFinderCreateHistoricalPriceInput>>;
+};
+
+
+export type MutationGapFinderCreateIngestionQuarantineArgs = {
+  payload: GapFinderCreateIngestionQuarantineInput;
+};
+
+
+export type MutationGapFinderCreateIngestionQuarantinesArgs = {
+  payload: Array<InputMaybe<GapFinderCreateIngestionQuarantineInput>>;
+};
+
+
+export type MutationGapFinderCreateInvestmentIdeaArgs = {
+  payload: GapFinderCreateInvestmentIdeaInput;
+};
+
+
+export type MutationGapFinderCreateInvestmentIdeasArgs = {
+  payload: Array<InputMaybe<GapFinderCreateInvestmentIdeaInput>>;
+};
+
+
+export type MutationGapFinderCreateMarketShareArgs = {
+  payload: GapFinderCreateMarketShareInput;
+};
+
+
+export type MutationGapFinderCreateMarketSharesArgs = {
+  payload: Array<InputMaybe<GapFinderCreateMarketShareInput>>;
+};
+
+
+export type MutationGapFinderCreatePeerGroupArgs = {
+  payload: GapFinderCreatePeerGroupInput;
+};
+
+
+export type MutationGapFinderCreatePeerGroupsArgs = {
+  payload: Array<InputMaybe<GapFinderCreatePeerGroupInput>>;
+};
+
+
+export type MutationGapFinderCreatePositionArgs = {
+  payload: GapFinderCreatePositionInput;
+};
+
+
+export type MutationGapFinderCreatePositionEventArgs = {
+  payload: GapFinderCreatePositionEventInput;
+};
+
+
+export type MutationGapFinderCreatePositionsArgs = {
+  payload: Array<InputMaybe<GapFinderCreatePositionInput>>;
+};
+
+
+export type MutationGapFinderCreateSentimentSnapshotArgs = {
+  payload: GapFinderCreateSentimentSnapshotInput;
+};
+
+
+export type MutationGapFinderCreateSourceRegistriesArgs = {
+  payload: Array<InputMaybe<GapFinderCreateSourceRegistryInput>>;
+};
+
+
+export type MutationGapFinderCreateSourceRegistryArgs = {
+  payload: GapFinderCreateSourceRegistryInput;
+};
+
+
+export type MutationGapFinderCreateSpecialSituationArgs = {
+  payload: GapFinderCreateSpecialSituationInput;
+};
+
+
+export type MutationGapFinderCreateSpecialSituationsArgs = {
+  payload: Array<InputMaybe<GapFinderCreateSpecialSituationInput>>;
+};
+
+
+export type MutationGapFinderCreateStudiesArgs = {
+  payload: Array<InputMaybe<GapFinderCreateStudyInput>>;
+};
+
+
+export type MutationGapFinderCreateStudyArgs = {
+  payload: GapFinderCreateStudyInput;
+};
+
+
+export type MutationGapFinderCreateStudyRunArgs = {
+  payload: GapFinderCreateStudyRunInput;
+};
+
+
+export type MutationGapFinderCreateStudyRunsArgs = {
+  payload: Array<InputMaybe<GapFinderCreateStudyRunInput>>;
+};
+
+
+export type MutationGapFinderCreateTickerHistoriesArgs = {
+  payload: Array<InputMaybe<GapFinderCreateTickerHistoryInput>>;
+};
+
+
+export type MutationGapFinderCreateTickerHistoryArgs = {
+  payload: GapFinderCreateTickerHistoryInput;
+};
+
+
+export type MutationGapFinderCreateWatchlistItemArgs = {
+  payload: GapFinderCreateWatchlistItemInput;
+};
+
+
+export type MutationGapFinderCreateWatchlistItemsArgs = {
+  payload: Array<InputMaybe<GapFinderCreateWatchlistItemInput>>;
+};
+
+
+export type MutationGapFinderDeleteAiPriceByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeleteAiPricesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderDeleteAiTaskConfigByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeleteAiTaskConfigsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderDeleteAiUsageByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeleteAiUsagesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderDeleteAnalystEstimateByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeleteAnalystEstimatesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderDeleteAnnualFinancialByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeleteAnnualFinancialsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderDeleteBacktestResultByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeleteBacktestResultsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderDeleteBacktestRunByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeleteBacktestRunsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderDeleteCompaniesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderDeleteCompanyByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeleteDecisionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeleteDecisionReviewByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeleteDecisionReviewsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderDeleteDecisionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderDeleteFxRateByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeleteFxRatesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderDeleteHistoricalPriceByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeleteHistoricalPricesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderDeleteIngestionQuarantineByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeleteIngestionQuarantinesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderDeleteInvestmentIdeaByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeleteInvestmentIdeasArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderDeleteMarketShareByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeleteMarketSharesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderDeletePeerGroupByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeletePeerGroupsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderDeletePositionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeletePositionEventByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeletePositionEventsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderDeletePositionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderDeleteSentimentSnapshotByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeleteSentimentSnapshotsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderDeleteSourceRegistriesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderDeleteSourceRegistryByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeleteSpecialSituationByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeleteSpecialSituationsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderDeleteStudiesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderDeleteStudyByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeleteStudyRunByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeleteStudyRunsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderDeleteTickerHistoriesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderDeleteTickerHistoryByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeleteWatchlistItemByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGapFinderDeleteWatchlistItemsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderUpdateAiPriceByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateAiPriceByIdInput;
+};
+
+
+export type MutationGapFinderUpdateAiPricesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateAiPricesInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderUpdateAiTaskConfigByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateAiTaskConfigByIdInput;
+};
+
+
+export type MutationGapFinderUpdateAiTaskConfigsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateAiTaskConfigsInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderUpdateAiUsageByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateAiUsageByIdInput;
+};
+
+
+export type MutationGapFinderUpdateAnalystEstimateByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateAnalystEstimateByIdInput;
+};
+
+
+export type MutationGapFinderUpdateAnnualFinancialByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateAnnualFinancialByIdInput;
+};
+
+
+export type MutationGapFinderUpdateAnnualFinancialsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateAnnualFinancialsInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderUpdateBacktestResultByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateBacktestResultByIdInput;
+};
+
+
+export type MutationGapFinderUpdateBacktestRunByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateBacktestRunByIdInput;
+};
+
+
+export type MutationGapFinderUpdateBacktestRunsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateBacktestRunsInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderUpdateCompaniesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateCompaniesInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderUpdateCompanyByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateCompanyByIdInput;
+};
+
+
+export type MutationGapFinderUpdateDecisionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateDecisionByIdInput;
+};
+
+
+export type MutationGapFinderUpdateDecisionReviewByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateDecisionReviewByIdInput;
+};
+
+
+export type MutationGapFinderUpdateDecisionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateDecisionsInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderUpdateFxRateByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateFxRateByIdInput;
+};
+
+
+export type MutationGapFinderUpdateFxRatesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateFxRatesInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderUpdateHistoricalPriceByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateHistoricalPriceByIdInput;
+};
+
+
+export type MutationGapFinderUpdateHistoricalPricesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateHistoricalPricesInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderUpdateIngestionQuarantineByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateIngestionQuarantineByIdInput;
+};
+
+
+export type MutationGapFinderUpdateIngestionQuarantinesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateIngestionQuarantinesInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderUpdateInvestmentIdeaByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateInvestmentIdeaByIdInput;
+};
+
+
+export type MutationGapFinderUpdateInvestmentIdeasArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateInvestmentIdeasInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderUpdateMarketShareByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateMarketShareByIdInput;
+};
+
+
+export type MutationGapFinderUpdateMarketSharesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateMarketSharesInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderUpdatePeerGroupByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdatePeerGroupByIdInput;
+};
+
+
+export type MutationGapFinderUpdatePeerGroupsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdatePeerGroupsInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderUpdatePositionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdatePositionByIdInput;
+};
+
+
+export type MutationGapFinderUpdatePositionEventByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdatePositionEventByIdInput;
+};
+
+
+export type MutationGapFinderUpdatePositionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdatePositionsInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderUpdateSentimentSnapshotByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateSentimentSnapshotByIdInput;
+};
+
+
+export type MutationGapFinderUpdateSourceRegistriesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateSourceRegistriesInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderUpdateSourceRegistryByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateSourceRegistryByIdInput;
+};
+
+
+export type MutationGapFinderUpdateSpecialSituationByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateSpecialSituationByIdInput;
+};
+
+
+export type MutationGapFinderUpdateSpecialSituationsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateSpecialSituationsInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderUpdateStudiesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateStudiesInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderUpdateStudyByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateStudyByIdInput;
+};
+
+
+export type MutationGapFinderUpdateStudyRunByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateStudyRunByIdInput;
+};
+
+
+export type MutationGapFinderUpdateStudyRunsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateStudyRunsInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderUpdateTickerHistoriesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateTickerHistoriesInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderUpdateTickerHistoryByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateTickerHistoryByIdInput;
+};
+
+
+export type MutationGapFinderUpdateWatchlistItemByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateWatchlistItemByIdInput;
+};
+
+
+export type MutationGapFinderUpdateWatchlistItemsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: GapFinderUpdateWatchlistItemsInput;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
@@ -2635,6 +5577,106 @@ export type Query = {
   coreGetLangs: Array<Maybe<CoreLang>>;
   coreGetSearchKeyLang?: Maybe<CoreSearchKeyLang>;
   dashboardMyLayoutLayout?: Maybe<DashboardLayout>;
+  gapFinderFindAiPrice?: Maybe<GapFinderAiPrice>;
+  gapFinderFindAiPriceById?: Maybe<GapFinderAiPrice>;
+  gapFinderFindAiTaskConfig?: Maybe<GapFinderAiTaskConfig>;
+  gapFinderFindAiTaskConfigById?: Maybe<GapFinderAiTaskConfig>;
+  gapFinderFindAiUsage?: Maybe<GapFinderAiUsage>;
+  gapFinderFindAiUsageById?: Maybe<GapFinderAiUsage>;
+  gapFinderFindAnalystEstimate?: Maybe<GapFinderAnalystEstimate>;
+  gapFinderFindAnalystEstimateById?: Maybe<GapFinderAnalystEstimate>;
+  gapFinderFindAnnualFinancial?: Maybe<GapFinderAnnualFinancial>;
+  gapFinderFindAnnualFinancialById?: Maybe<GapFinderAnnualFinancial>;
+  gapFinderFindBacktestResult?: Maybe<GapFinderBacktestResult>;
+  gapFinderFindBacktestResultById?: Maybe<GapFinderBacktestResult>;
+  gapFinderFindBacktestRun?: Maybe<GapFinderBacktestRun>;
+  gapFinderFindBacktestRunById?: Maybe<GapFinderBacktestRun>;
+  gapFinderFindCompany?: Maybe<GapFinderCompany>;
+  gapFinderFindCompanyById?: Maybe<GapFinderCompany>;
+  gapFinderFindDecision?: Maybe<GapFinderDecision>;
+  gapFinderFindDecisionById?: Maybe<GapFinderDecision>;
+  gapFinderFindDecisionReview?: Maybe<GapFinderDecisionReview>;
+  gapFinderFindDecisionReviewById?: Maybe<GapFinderDecisionReview>;
+  gapFinderFindFxRate?: Maybe<GapFinderFxRate>;
+  gapFinderFindFxRateById?: Maybe<GapFinderFxRate>;
+  gapFinderFindHistoricalPrice?: Maybe<GapFinderHistoricalPrice>;
+  gapFinderFindHistoricalPriceById?: Maybe<GapFinderHistoricalPrice>;
+  gapFinderFindIngestionQuarantine?: Maybe<GapFinderIngestionQuarantine>;
+  gapFinderFindIngestionQuarantineById?: Maybe<GapFinderIngestionQuarantine>;
+  gapFinderFindInvestmentIdea?: Maybe<GapFinderInvestmentIdea>;
+  gapFinderFindInvestmentIdeaById?: Maybe<GapFinderInvestmentIdea>;
+  gapFinderFindMarketShare?: Maybe<GapFinderMarketShare>;
+  gapFinderFindMarketShareById?: Maybe<GapFinderMarketShare>;
+  gapFinderFindPeerGroup?: Maybe<GapFinderPeerGroup>;
+  gapFinderFindPeerGroupById?: Maybe<GapFinderPeerGroup>;
+  gapFinderFindPosition?: Maybe<GapFinderPosition>;
+  gapFinderFindPositionById?: Maybe<GapFinderPosition>;
+  gapFinderFindPositionEvent?: Maybe<GapFinderPositionEvent>;
+  gapFinderFindPositionEventById?: Maybe<GapFinderPositionEvent>;
+  gapFinderFindSentimentSnapshot?: Maybe<GapFinderSentimentSnapshot>;
+  gapFinderFindSentimentSnapshotById?: Maybe<GapFinderSentimentSnapshot>;
+  gapFinderFindSourceRegistry?: Maybe<GapFinderSourceRegistry>;
+  gapFinderFindSourceRegistryById?: Maybe<GapFinderSourceRegistry>;
+  gapFinderFindSpecialSituation?: Maybe<GapFinderSpecialSituation>;
+  gapFinderFindSpecialSituationById?: Maybe<GapFinderSpecialSituation>;
+  gapFinderFindStudy?: Maybe<GapFinderStudy>;
+  gapFinderFindStudyById?: Maybe<GapFinderStudy>;
+  gapFinderFindStudyRun?: Maybe<GapFinderStudyRun>;
+  gapFinderFindStudyRunById?: Maybe<GapFinderStudyRun>;
+  gapFinderFindTickerHistory?: Maybe<GapFinderTickerHistory>;
+  gapFinderFindTickerHistoryById?: Maybe<GapFinderTickerHistory>;
+  gapFinderFindWatchlistItem?: Maybe<GapFinderWatchlistItem>;
+  gapFinderFindWatchlistItemById?: Maybe<GapFinderWatchlistItem>;
+  gapFinderGetAiPrices: Array<Maybe<GapFinderAiPrice>>;
+  gapFinderGetAiTaskConfigs: Array<Maybe<GapFinderAiTaskConfig>>;
+  gapFinderGetAiUsages: Array<Maybe<GapFinderAiUsage>>;
+  gapFinderGetAnalystEstimates: Array<Maybe<GapFinderAnalystEstimate>>;
+  gapFinderGetAnnualFinancials: Array<Maybe<GapFinderAnnualFinancial>>;
+  gapFinderGetBacktestResults: Array<Maybe<GapFinderBacktestResult>>;
+  gapFinderGetBacktestRuns: Array<Maybe<GapFinderBacktestRun>>;
+  gapFinderGetCompanies: Array<Maybe<GapFinderCompany>>;
+  gapFinderGetDecisionReviews: Array<Maybe<GapFinderDecisionReview>>;
+  gapFinderGetDecisions: Array<Maybe<GapFinderDecision>>;
+  gapFinderGetFxRates: Array<Maybe<GapFinderFxRate>>;
+  gapFinderGetHistoricalPrices: Array<Maybe<GapFinderHistoricalPrice>>;
+  gapFinderGetIngestionQuarantines: Array<Maybe<GapFinderIngestionQuarantine>>;
+  gapFinderGetInvestmentIdeas: Array<Maybe<GapFinderInvestmentIdea>>;
+  gapFinderGetMarketShares: Array<Maybe<GapFinderMarketShare>>;
+  gapFinderGetPeerGroups: Array<Maybe<GapFinderPeerGroup>>;
+  gapFinderGetPositionEvents: Array<Maybe<GapFinderPositionEvent>>;
+  gapFinderGetPositions: Array<Maybe<GapFinderPosition>>;
+  gapFinderGetSentimentSnapshots: Array<Maybe<GapFinderSentimentSnapshot>>;
+  gapFinderGetSourceRegistries: Array<Maybe<GapFinderSourceRegistry>>;
+  gapFinderGetSpecialSituations: Array<Maybe<GapFinderSpecialSituation>>;
+  gapFinderGetStudies: Array<Maybe<GapFinderStudy>>;
+  gapFinderGetStudyRuns: Array<Maybe<GapFinderStudyRun>>;
+  gapFinderGetTickerHistories: Array<Maybe<GapFinderTickerHistory>>;
+  gapFinderGetWatchlistItems: Array<Maybe<GapFinderWatchlistItem>>;
+  gapFinderPaginateAiPrices: Pagination;
+  gapFinderPaginateAiTaskConfigs: Pagination;
+  gapFinderPaginateAiUsages: Pagination;
+  gapFinderPaginateAnalystEstimates: Pagination;
+  gapFinderPaginateAnnualFinancials: Pagination;
+  gapFinderPaginateBacktestResults: Pagination;
+  gapFinderPaginateBacktestRuns: Pagination;
+  gapFinderPaginateCompanies: Pagination;
+  gapFinderPaginateDecisionReviews: Pagination;
+  gapFinderPaginateDecisions: Pagination;
+  gapFinderPaginateFxRates: Pagination;
+  gapFinderPaginateHistoricalPrices: Pagination;
+  gapFinderPaginateIngestionQuarantines: Pagination;
+  gapFinderPaginateInvestmentIdeas: Pagination;
+  gapFinderPaginateMarketShares: Pagination;
+  gapFinderPaginatePeerGroups: Pagination;
+  gapFinderPaginatePositionEvents: Pagination;
+  gapFinderPaginatePositions: Pagination;
+  gapFinderPaginateSentimentSnapshots: Pagination;
+  gapFinderPaginateSourceRegistries: Pagination;
+  gapFinderPaginateSpecialSituations: Pagination;
+  gapFinderPaginateStudies: Pagination;
+  gapFinderPaginateStudyRuns: Pagination;
+  gapFinderPaginateTickerHistories: Pagination;
+  gapFinderPaginateWatchlistItems: Pagination;
   hello?: Maybe<Scalars['String']['output']>;
   hubFindApp?: Maybe<HubApp>;
   hubFindAppAccount?: Maybe<HubAppAccount>;
@@ -2784,6 +5826,606 @@ export type Query = {
 export type QueryCoreGetBase64FromFileArgs = {
   filename: Scalars['GraphQLString']['input'];
   relativePathSegments: Array<Scalars['GraphQLString']['input']>;
+};
+
+
+export type QueryGapFinderFindAiPriceArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindAiPriceByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderFindAiTaskConfigArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindAiTaskConfigByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderFindAiUsageArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindAiUsageByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderFindAnalystEstimateArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindAnalystEstimateByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderFindAnnualFinancialArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindAnnualFinancialByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderFindBacktestResultArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindBacktestResultByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderFindBacktestRunArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindBacktestRunByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderFindCompanyArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindCompanyByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderFindDecisionArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindDecisionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderFindDecisionReviewArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindDecisionReviewByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderFindFxRateArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindFxRateByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderFindHistoricalPriceArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindHistoricalPriceByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderFindIngestionQuarantineArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindIngestionQuarantineByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderFindInvestmentIdeaArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindInvestmentIdeaByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderFindMarketShareArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindMarketShareByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderFindPeerGroupArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindPeerGroupByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderFindPositionArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindPositionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderFindPositionEventArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindPositionEventByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderFindSentimentSnapshotArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindSentimentSnapshotByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderFindSourceRegistryArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindSourceRegistryByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderFindSpecialSituationArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindSpecialSituationByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderFindStudyArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindStudyByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderFindStudyRunArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindStudyRunByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderFindTickerHistoryArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindTickerHistoryByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderFindWatchlistItemArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderFindWatchlistItemByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryGapFinderGetAiPricesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderGetAiTaskConfigsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderGetAiUsagesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderGetAnalystEstimatesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderGetAnnualFinancialsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderGetBacktestResultsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderGetBacktestRunsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderGetCompaniesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderGetDecisionReviewsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderGetDecisionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderGetFxRatesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderGetHistoricalPricesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderGetIngestionQuarantinesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderGetInvestmentIdeasArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderGetMarketSharesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderGetPeerGroupsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderGetPositionEventsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderGetPositionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderGetSentimentSnapshotsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderGetSourceRegistriesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderGetSpecialSituationsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderGetStudiesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderGetStudyRunsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderGetTickerHistoriesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderGetWatchlistItemsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginateAiPricesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginateAiTaskConfigsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginateAiUsagesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginateAnalystEstimatesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginateAnnualFinancialsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginateBacktestResultsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginateBacktestRunsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginateCompaniesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginateDecisionReviewsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginateDecisionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginateFxRatesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginateHistoricalPricesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginateIngestionQuarantinesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginateInvestmentIdeasArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginateMarketSharesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginatePeerGroupsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginatePositionEventsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginatePositionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginateSentimentSnapshotsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginateSourceRegistriesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginateSpecialSituationsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginateStudiesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginateStudyRunsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginateTickerHistoriesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPaginateWatchlistItemsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 

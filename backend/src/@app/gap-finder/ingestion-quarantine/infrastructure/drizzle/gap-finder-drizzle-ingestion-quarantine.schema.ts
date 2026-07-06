@@ -1,0 +1,35 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/gap-finder/ingestion-quarantine.aurora.yaml
+ */
+import {
+  bigint,
+  boolean,
+  index,
+  jsonb,
+  pgTable,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core';
+
+export const gapFinderIngestionQuarantineTable = pgTable(
+  'gap_finder_ingestion_quarantine',
+  {
+    id: uuid('id').primaryKey(),
+    rowId: bigint('row_id', { mode: 'number' }).notNull().generatedByDefaultAsIdentity(), // manually maintained: identity emitted by fix F1 (judgment-day add-gap-finder-bc); re-apply if regen drops it — CLI briefing pending
+    source: varchar('source', { length: 64 }).notNull(),
+    payload: jsonb('payload').notNull(),
+    ruleViolated: varchar('rule_violated', { length: 255 }).notNull(),
+    isResolved: boolean('is_resolved').notNull().default(false),
+    createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
+    updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
+    deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex('gap_finder_ingestion_quarantine_row_id').on(table.rowId),
+    index('gap_finder_ingestion_quarantine_source').on(table.source),
+    index('gap_finder_ingestion_quarantine_is_resolved').on(table.isResolved),
+  ],
+);

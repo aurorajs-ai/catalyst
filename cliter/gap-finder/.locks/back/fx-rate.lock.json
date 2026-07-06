@@ -1,0 +1,229 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:c31be51f92b6f0f5d781f0b8a84b3ea74f0abeca",
+      "path": "backend/src/@app/gap-finder/gap-finder.seed.ts"
+    },
+    {
+      "integrity": "sha1:ca55957d4b6384964bf54a26ddd4d6ebcd898695",
+      "path": "backend/src/@app/gap-finder/fx-rate/application/create/gap-finder-create-fx-rate.handler.ts"
+    },
+    {
+      "integrity": "sha1:c0c2d7f4cfb32411e74bb52203afec2c2e1cd5fd",
+      "path": "backend/src/@app/gap-finder/fx-rate/application/create/gap-finder-create-fx-rate.service.ts"
+    },
+    {
+      "integrity": "sha1:72c74f6c4c6038a302ce7c761aea7b01c3ba184c",
+      "path": "backend/src/@app/gap-finder/fx-rate/application/create/gap-finder-create-fx-rates.handler.ts"
+    },
+    {
+      "integrity": "sha1:fd89fde07e2e4fb505c14b23faa89cbfc5919d7c",
+      "path": "backend/src/@app/gap-finder/fx-rate/application/create/gap-finder-create-fx-rates.service.ts"
+    },
+    {
+      "integrity": "sha1:8a9888dab79b2715d38357f7d00334ab0125213b",
+      "path": "backend/src/@app/gap-finder/fx-rate/application/delete/gap-finder-delete-fx-rate-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:12651f8eed4d2c8c8eee8c6e7ddc969110c00388",
+      "path": "backend/src/@app/gap-finder/fx-rate/application/delete/gap-finder-delete-fx-rate-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:a865221747f92e49aced23d4a581d29b035cc8a5",
+      "path": "backend/src/@app/gap-finder/fx-rate/application/delete/gap-finder-delete-fx-rates.handler.ts"
+    },
+    {
+      "integrity": "sha1:ba40141c5eb1471115d73047c567579191d56b9c",
+      "path": "backend/src/@app/gap-finder/fx-rate/application/delete/gap-finder-delete-fx-rates.service.ts"
+    },
+    {
+      "integrity": "sha1:6a9733a1e0f62784feb2de374490660c360a1f28",
+      "path": "backend/src/@app/gap-finder/fx-rate/application/find/gap-finder-find-fx-rate-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:72f1d4098f2349d282f9cdd594f80363800f389b",
+      "path": "backend/src/@app/gap-finder/fx-rate/application/find/gap-finder-find-fx-rate-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:80fce000c6d334f276a585d9cb505bfba7c3aeb4",
+      "path": "backend/src/@app/gap-finder/fx-rate/application/find/gap-finder-find-fx-rate.handler.ts"
+    },
+    {
+      "integrity": "sha1:ba7834b5555e1f278922f5c8b772736a82290b55",
+      "path": "backend/src/@app/gap-finder/fx-rate/application/find/gap-finder-find-fx-rate.service.ts"
+    },
+    {
+      "integrity": "sha1:e7e2f6255dc6171093b19db0387a078f7be7cf13",
+      "path": "backend/src/@app/gap-finder/fx-rate/application/get/gap-finder-get-fx-rates.handler.ts"
+    },
+    {
+      "integrity": "sha1:6f5b23ef3a611d0afa3f1cdde92bb60422ecf2aa",
+      "path": "backend/src/@app/gap-finder/fx-rate/application/get/gap-finder-get-fx-rates.service.ts"
+    },
+    {
+      "integrity": "sha1:70f21736cd7a796ac4775fe4b03833de0306f519",
+      "path": "backend/src/@app/gap-finder/fx-rate/application/paginate/gap-finder-paginate-fx-rates.handler.ts"
+    },
+    {
+      "integrity": "sha1:6341b06feef67ec0e97c36bff379cbbb1b5b4b53",
+      "path": "backend/src/@app/gap-finder/fx-rate/application/paginate/gap-finder-paginate-fx-rates.service.ts"
+    },
+    {
+      "integrity": "sha1:2ce8f7f28f66f4faaaae72896dc8eec252a82bae",
+      "path": "backend/src/@app/gap-finder/fx-rate/application/update/gap-finder-update-fx-rate-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:4ef36695a95f379af160fc7249349b791248eab2",
+      "path": "backend/src/@app/gap-finder/fx-rate/application/update/gap-finder-update-fx-rate-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:49c7edb5dedfa0b224e858cf8b47a87b1daf7019",
+      "path": "backend/src/@app/gap-finder/fx-rate/application/update/gap-finder-update-fx-rates.handler.ts"
+    },
+    {
+      "integrity": "sha1:5ce659ac472b897a095a6bdfd23c95bc75f48e99",
+      "path": "backend/src/@app/gap-finder/fx-rate/application/update/gap-finder-update-fx-rates.service.ts"
+    },
+    {
+      "integrity": "sha1:2b5887c22e0e4211a04abea86ccccb1e607d2dae",
+      "path": "backend/src/@app/gap-finder/fx-rate/domain/gap-finder-fx-rate.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:6909bb11cf6915b397f8f8bcc05c8f4bfae26fc3",
+      "path": "backend/src/@app/gap-finder/fx-rate/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:4cd77b842012f7f06181ea20f60fadc2b19c337b",
+      "path": "backend/src/@app/gap-finder/fx-rate/index.ts"
+    },
+    {
+      "integrity": "sha1:58e1165f90e7f1fa2d665367b764887c02e4d77b",
+      "path": "backend/src/@app/gap-finder/fx-rate/infrastructure/drizzle/gap-finder-drizzle-fx-rate.repository.ts"
+    },
+    {
+      "integrity": "sha1:21f62a3ccbd63e153a87557aee935a3df202a0c6",
+      "path": "backend/src/@app/gap-finder/fx-rate/infrastructure/drizzle/gap-finder-drizzle-fx-rate.schema.ts"
+    },
+    {
+      "integrity": "sha1:5274db9472a7d5bd14d5e2b55bda9752439ba492",
+      "path": "backend/src/@app/gap-finder/index.ts"
+    },
+    {
+      "integrity": "sha1:751c9d5f97dc3913faaca0150aa00927fa7e97bf",
+      "path": "backend/src/@api/gap-finder/gap-finder.module.ts"
+    },
+    {
+      "integrity": "sha1:27885f025185bdb14af7332e7ccde72715d0e110",
+      "path": "backend/src/@api/gap-finder/gap-finder.seeder.ts"
+    },
+    {
+      "integrity": "sha1:9e55150ad897aa48467366f0f2dcc3a835adca77",
+      "path": "backend/src/@api/gap-finder/fx-rate/controllers/gap-finder-create-fx-rate.controller.ts"
+    },
+    {
+      "integrity": "sha1:35504d93deade1916700b4c55129c02013c9780d",
+      "path": "backend/src/@api/gap-finder/fx-rate/controllers/gap-finder-create-fx-rates.controller.ts"
+    },
+    {
+      "integrity": "sha1:1863dbba74e78a5ad8d6db83c2d28561ded2069e",
+      "path": "backend/src/@api/gap-finder/fx-rate/controllers/gap-finder-delete-fx-rate-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:207c19dd4e3e01395d7da2b246c3345fcea6b96f",
+      "path": "backend/src/@api/gap-finder/fx-rate/controllers/gap-finder-delete-fx-rates.controller.ts"
+    },
+    {
+      "integrity": "sha1:c1ea1b4c0437a76364c04f2f5afd202ae10b0a28",
+      "path": "backend/src/@api/gap-finder/fx-rate/controllers/gap-finder-find-fx-rate-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:c1e7156aac7d27431bf18cb4daf48ea197b495d1",
+      "path": "backend/src/@api/gap-finder/fx-rate/controllers/gap-finder-find-fx-rate.controller.ts"
+    },
+    {
+      "integrity": "sha1:95aab8824ba74fa84b0fb70605bd256d905a2430",
+      "path": "backend/src/@api/gap-finder/fx-rate/controllers/gap-finder-get-fx-rates.controller.ts"
+    },
+    {
+      "integrity": "sha1:ea2dc09b2855dc51bcf1513826ec38e5a2ac462c",
+      "path": "backend/src/@api/gap-finder/fx-rate/controllers/gap-finder-paginate-fx-rates.controller.ts"
+    },
+    {
+      "integrity": "sha1:3027172398304a511ffaa9c4c3cbcc76dfcb2ee4",
+      "path": "backend/src/@api/gap-finder/fx-rate/controllers/gap-finder-update-fx-rate-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:d8d56e66e4317905e42db29e3e27d3bb318bb0b8",
+      "path": "backend/src/@api/gap-finder/fx-rate/controllers/gap-finder-update-fx-rates.controller.ts"
+    },
+    {
+      "integrity": "sha1:2c448191668d5f5c2b57340db641adf76b38b86f",
+      "path": "backend/src/@api/gap-finder/fx-rate/dto/gap-finder-fx-rate.dto.ts"
+    },
+    {
+      "integrity": "sha1:bad336df214931378c0fe7552532c2f879e21d6a",
+      "path": "backend/src/@api/gap-finder/fx-rate/dto/gap-finder-create-fx-rate.dto.ts"
+    },
+    {
+      "integrity": "sha1:56a5c526098c1bd0f937cd3d588e7d7ce0397a51",
+      "path": "backend/src/@api/gap-finder/fx-rate/dto/gap-finder-update-fx-rate-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:d3a01740fb8b99a7bb749e78fe4d4c570fdd668f",
+      "path": "backend/src/@api/gap-finder/fx-rate/dto/gap-finder-update-fx-rates.dto.ts"
+    },
+    {
+      "integrity": "sha1:78a7e6551f796926620aa4077708e0ccc92356aa",
+      "path": "backend/src/@api/gap-finder/fx-rate/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:5004d60bee30dc996423c737a4a1957a44c7be68",
+      "path": "backend/src/@api/gap-finder/fx-rate/graphql/gap-finder-fx-rate.graphql"
+    },
+    {
+      "integrity": "sha1:2bd2aa45e33d21fbef5d83f5e8e035ef58e69def",
+      "path": "backend/src/@api/gap-finder/fx-rate/index.ts"
+    },
+    {
+      "integrity": "sha1:26c10537851c17e00e20a226ac378ab22d8eb362",
+      "path": "backend/src/@api/gap-finder/fx-rate/resolvers/gap-finder-create-fx-rate.resolver.ts"
+    },
+    {
+      "integrity": "sha1:5bd5afb37cf37c8302a7207076ac4e223a88d403",
+      "path": "backend/src/@api/gap-finder/fx-rate/resolvers/gap-finder-create-fx-rates.resolver.ts"
+    },
+    {
+      "integrity": "sha1:9754ecdb7711be513409bcbf5300a365f8eebe3e",
+      "path": "backend/src/@api/gap-finder/fx-rate/resolvers/gap-finder-delete-fx-rate-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:34b263bf9d40eb76c5385e34ad1eae8ae38da011",
+      "path": "backend/src/@api/gap-finder/fx-rate/resolvers/gap-finder-delete-fx-rates.resolver.ts"
+    },
+    {
+      "integrity": "sha1:7a0ae10945c07ff5b811c2a3a07bac58a3421ad0",
+      "path": "backend/src/@api/gap-finder/fx-rate/resolvers/gap-finder-find-fx-rate-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:c1e1cd4df5ef286f9713cb3e8e5044b444d11cc5",
+      "path": "backend/src/@api/gap-finder/fx-rate/resolvers/gap-finder-find-fx-rate.resolver.ts"
+    },
+    {
+      "integrity": "sha1:4a7bc60013b4bffc366a44cc1477821288a8c417",
+      "path": "backend/src/@api/gap-finder/fx-rate/resolvers/gap-finder-get-fx-rates.resolver.ts"
+    },
+    {
+      "integrity": "sha1:dd5241dbc926dc734c4dc9e0c80268eddb219113",
+      "path": "backend/src/@api/gap-finder/fx-rate/resolvers/gap-finder-paginate-fx-rates.resolver.ts"
+    },
+    {
+      "integrity": "sha1:466e97b0b2d1e57d23acd636844a620cf4383514",
+      "path": "backend/src/@api/gap-finder/fx-rate/resolvers/gap-finder-update-fx-rate-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:58c559f388c14eb43e04406bf8f7e92ecac29fc1",
+      "path": "backend/src/@api/gap-finder/fx-rate/resolvers/gap-finder-update-fx-rates.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

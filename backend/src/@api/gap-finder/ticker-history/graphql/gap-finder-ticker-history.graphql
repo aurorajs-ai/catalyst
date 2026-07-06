@@ -1,0 +1,108 @@
+# @aurora-catalyst-generated
+# @source cliter/gap-finder/ticker-history.aurora.yaml
+
+type GapFinderTickerHistory {
+  """
+  Identificador interno único de la fila de historial. UUID v4 generado automáticamente.
+  """
+  id: ID!
+  """
+  Identificador secuencial autoincremental para ordenación cronológica interna y referencias legibles.
+  """
+  rowId: GraphQLInt!
+  """
+  FK a la empresa cuyo ticker cambió. Cada fila cuelga de exactamente una empresa (D5); company ya existe en el momento de generar este módulo (orden de dependencia del lote), por lo que se mantiene la restricción de integridad referencial real (avoidConstraint: false).
+  """
+  companyId: ID!
+  company: GapFinderCompany
+  """
+  Símbolo bursátil que tuvo la empresa durante el periodo [validFrom, validTo). No es único a nivel de tabla: distintas empresas pueden haber usado el mismo símbolo en épocas distintas (reciclado de tickers tras un delisting).
+  """
+  ticker: GraphQLString!
+  """
+  Fecha desde la que este ticker estuvo (o está) vigente para la empresa. Obligatoria: toda fila de historial representa un periodo con inicio conocido.
+  """
+  validFrom: GraphQLISODateTime!
+  """
+  Fecha hasta la que este ticker estuvo vigente. NULL indica que el ticker sigue vigente (fila abierta, coincide normalmente con el valor actual de company.ticker). Se rellena en el momento en que se registra el siguiente cambio.
+  """
+  validTo: GraphQLISODateTime
+  """
+  Timestamp de creación del registro de historial. Gestionado automáticamente por la auditoría del módulo.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp de la última modificación del registro (p.ej. al cerrar validTo).
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Timestamp de borrado lógico. NULL indica registro activo. Se conserva por defecto: es historial, no debería borrarse salvo corrección de un error de captura.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input GapFinderCreateTickerHistoryInput {
+  id: ID!
+  companyId: ID!
+  ticker: GraphQLString!
+  validFrom: GraphQLISODateTime!
+  validTo: GraphQLISODateTime
+}
+
+input GapFinderUpdateTickerHistoryByIdInput {
+  id: ID!
+  companyId: ID
+  ticker: GraphQLString
+  validFrom: GraphQLISODateTime
+  validTo: GraphQLISODateTime
+}
+
+input GapFinderUpdateTickerHistoriesInput {
+  id: ID
+  companyId: ID
+  ticker: GraphQLString
+  validFrom: GraphQLISODateTime
+  validTo: GraphQLISODateTime
+}
+type Query {
+  gapFinderFindTickerHistory(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): GapFinderTickerHistory
+
+  gapFinderFindTickerHistoryById(id: ID, constraint: QueryStatementInput): GapFinderTickerHistory
+
+  gapFinderGetTickerHistories(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [GapFinderTickerHistory]!
+
+  gapFinderPaginateTickerHistories(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  gapFinderCreateTickerHistory(payload: GapFinderCreateTickerHistoryInput!): GapFinderTickerHistory
+
+  gapFinderCreateTickerHistories(payload: [GapFinderCreateTickerHistoryInput]!): Boolean!
+
+  gapFinderUpdateTickerHistoryById(
+    payload: GapFinderUpdateTickerHistoryByIdInput!
+    constraint: QueryStatementInput
+  ): GapFinderTickerHistory
+
+  gapFinderUpdateTickerHistories(
+    payload: GapFinderUpdateTickerHistoriesInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [GapFinderTickerHistory]!
+
+  gapFinderDeleteTickerHistoryById(id: ID!, constraint: QueryStatementInput): GapFinderTickerHistory
+
+  gapFinderDeleteTickerHistories(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [GapFinderTickerHistory]!
+}

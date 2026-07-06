@@ -1,0 +1,99 @@
+version: 0.0.1
+boundedContextName: gap-finder
+moduleName: ai-price
+moduleNames: ai-prices
+aggregateName: GapFinderAiPrice
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideBadgeDollarSign
+  solidIcon: lucideBadgeDollarSign
+  displayField: "{provider} ({model})"
+description: |
+  Tarifario versionado de precios de IA por proveedor y modelo (tabla ai_price del PRD §4.7; FR-28). Cada cambio de precios de un proveedor se registra como fila NUEVA con su validFrom, sin tocar las anteriores: así los costes históricos de ai-usage siguen siendo recomputables con la tarifa que estaba vigente cuando ocurrió cada llamada — un tarifario sobrescrito reescribiría la historia contable. La tarifa aplicable a una llamada es la fila con el validFrom más reciente que no supere calledAt. Mejora sobre el PRD (documentada aquí a propósito): el DDL original no declara unicidad, lo que admitiría dos tarifas distintas para el mismo (provider, model, validFrom) — ambigüedad irresoluble al calcular costes; este esquema añade el índice único compuesto (provider, model, validFrom) para impedirlo.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Identificador interno único de la fila de tarifa. UUID v4 generado automáticamente.
+  - name: rowId
+    type: bigint
+    index: unique
+    indexName: gap_finder_ai_price_row_id
+    autoIncrement: true
+    nullable: false
+    description: |
+      Identificador secuencial autoincremental para ordenación cronológica interna y referencias legibles.
+  - name: provider
+    type: varchar
+    maxLength: 64
+    nullable: false
+    description: |
+      Proveedor LLM al que aplica la tarifa (p.ej. "anthropic"). Forma parte del índice único compuesto (provider, model, validFrom) declarado en validFrom. Casa con ai-usage.provider en el cálculo de costes.
+  - name: model
+    type: varchar
+    maxLength: 128
+    nullable: false
+    description: |
+      Modelo concreto al que aplica la tarifa (p.ej. "claude-sonnet-4-5"). Los precios difieren por modelo dentro del mismo proveedor. Segunda componente del índice único compuesto.
+  - name: inputPerMtok
+    type: decimal
+    decimals:
+      - 12
+      - 4
+    nullable: true
+    description: |
+      Precio en dólares por millón de tokens de entrada. Decimal[12,4]: los precios por Mtok son importes pequeños con fracciones (p.ej. 3.0000 USD/Mtok). NULL si el proveedor no tarifica la entrada por separado o el dato no se cargó.
+  - name: outputPerMtok
+    type: decimal
+    decimals:
+      - 12
+      - 4
+    nullable: true
+    description: |
+      Precio en dólares por millón de tokens de salida. Habitualmente varias veces el precio de entrada. NULL si no aplica o no se cargó.
+  - name: cachedPerMtok
+    type: decimal
+    decimals:
+      - 12
+      - 4
+    nullable: true
+    description: |
+      Precio en dólares por millón de tokens servidos desde prompt cache (con descuento sobre inputPerMtok). NULL si el proveedor/modelo no soporta cache o no publica esta tarifa.
+  - name: validFrom
+    type: date
+    nullable: false
+    index: unique
+    indexName: gf_ai_price_provider_model_valid_from
+    indexFields:
+      - provider
+      - model
+      - validFrom
+    description: |
+      Fecha desde la que esta tarifa está vigente — la clave del versionado: una nueva fila con validFrom posterior sustituye FUNCIONALMENTE a la anterior sin borrarla, y las llamadas históricas siguen resolviendo su tarifa por fecha. Junto con provider y model forma el índice único compuesto (mejora sobre el DDL del PRD, ver descripción del módulo). OJO: la columna es timestamptz bajo el capó (el CLI mapea date→timestamptz): la unicidad "por fecha de vigencia" exige que el escritor normalice el valor a un instante canónico (medianoche UTC); dos horas distintas del mismo día serían tarifas distintas para la BD. Briefing CLI pendiente para emitir pg date nativo.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de creación de la fila de tarifa. Gestionado automáticamente por la auditoría del módulo.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de última modificación (corrección de una tarifa mal cargada antes de que se use).
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de borrado lógico. NULL indica tarifa activa en el histórico. Las tarifas antiguas no se borran: son necesarias para recomputar costes pasados.
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert

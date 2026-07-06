@@ -2,18 +2,31 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-07-02T17:43:23.380Z`
-- Reglas totales: **41**
-  - Activas: 32
+- Generado: `2026-07-06T17:39:46.559Z`
+- Reglas totales: **54**
+  - Activas: 45
   - Derogadas: 9
   - Propuestas: 0
-- Archivos: 12
+- Archivos: 22
 
 ## Catálogo
 
 | ID | Título | BCs | Agregados | Estado | Severidad | Last updated | Archivo |
 | -- | ------ | --- | --------- | ------ | --------- | ------------ | ------- |
 | `BR-DASHBOARD-LAYOUT-001` | Un `DashboardLayout` pertenece a una account XOR a un role: propietario único, nunca ambos ni ninguno | dashboard | layout | `active` | `blocking` | 2026-06-22 | [link](../../cliter/dashboard/business-rules/layout.md) |
+| `BR-GAPFINDER-001` | Toda decisión exige comentario y queda anclada al estudio (study) que la motivó | gap-finder | decision | `active` | `blocking` | 2026-07-05 | [link](../../cliter/gap-finder/business-rules/decision.md) |
+| `BR-GAPFINDER-002` | Los eventos de posición son append-only: nunca se actualizan ni se borran (ADR-011 del PRD) | gap-finder | position-event | `active` | `informational` | 2026-07-05 | [link](../../cliter/gap-finder/business-rules/position-event.md) |
+| `BR-GAPFINDER-003` | Los vintages de estimaciones son append-only: cada captura es una fila nueva con su estimateDate, nunca un upsert (ADR-004 del PRD) | gap-finder | analyst-estimate | `active` | `blocking` | 2026-07-05 | [link](../../cliter/gap-finder/business-rules/analyst-estimate.md) |
+| `BR-GAPFINDER-004` | Cada estudio es un snapshot inmutable; la evolución se lee comparando estudios, no editándolos | gap-finder | study | `active` | `informational` | 2026-07-05 | [link](../../cliter/gap-finder/business-rules/study.md) |
+| `BR-GAPFINDER-005` | Todo dato rechazado en la frontera de ingesta se cuarentena con su regla violada y payload íntegro; el descarte silencioso está prohibido (G3) | gap-finder | ingestion-quarantine | `active` | `blocking` | 2026-07-05 | [link](../../cliter/gap-finder/business-rules/ingestion-quarantine.md) |
+| `BR-GAPFINDER-006` | La identidad de una empresa se resuelve por ticker contra company y se enriquece con cik/isin del profile; el histórico cuelga SIEMPRE de companyId, nunca del ticker (G1) | gap-finder | company | `active` | `blocking` | 2026-07-05 | [link](../../cliter/gap-finder/business-rules/company.md) |
+| `BR-GAPFINDER-007` | La ingesta de financieros es idempotente por (companyId, fiscalYear) y respeta la caché de 7 días salvo force explícito | gap-finder | annual-financial | `active` | `blocking` | 2026-07-05 | [link](../../cliter/gap-finder/business-rules/annual-financial.md) |
+| `BR-GAPFINDER-010` | El veredicto y el score de un estudio son deterministas y reproducibles: mismo EngineInput + misma engineVersion ⇒ mismo resultado; los parámetros del baremo forman parte de la versión | gap-finder | study | `active` | `informational` | 2026-07-05 | [link](../../cliter/gap-finder/business-rules/study.md) |
+| `BR-GAPFINDER-011` | La cuota de mercado solo es comparable dentro del mismo peerGroupHash; el motor calcula el hash como huella de la composición ordenada del grupo | gap-finder | market-share | `active` | `informational` | 2026-07-06 | [link](../../cliter/gap-finder/business-rules/market-share.md) |
+| `BR-GAPFINDER-012` | El sentimiento nunca modifica el valor justo ni el score del baremo (ADR-005): es contexto ortogonal que fases posteriores anotan sobre el estudio | gap-finder | study | `active` | `informational` | 2026-07-05 | [link](../../cliter/gap-finder/business-rules/study.md) |
+| `BR-GAPFINDER-013` | La comparación multi-divisa usa una divisa común configurable con FX al cierre fiscal; sin cobertura se degrada, nunca se fabrica una tasa | gap-finder | market-share | `active` | `informational` | 2026-07-06 | [link](../../cliter/gap-finder/business-rules/market-share.md) |
+| `BR-GAPFINDER-014` | En modo `asOfDate` el snapshot de mercado se resuelve point-in-time desde el precio histórico persistido; sin cobertura degrada, nunca fabrica precio | gap-finder | historical-price | `active` | `informational` | 2026-07-06 | [link](../../cliter/gap-finder/business-rules/historical-price.md) |
+| `BR-GAPFINDER-015` | El backtesting ejecuta el motor de producción vía `asOfDate` (nunca reimplementación); comparable solo dentro de la misma `engineVersion`; sin look-ahead | gap-finder | backtest-run | `active` | `informational` | 2026-07-06 | [link](../../cliter/gap-finder/business-rules/backtest-run.md) |
 | `BR-HUB-APP-001` | Provisión OAuth atómica al registrar un HubApp | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-002` | El create-app del HUB es el único dueño de la provisión OAuth de satélites | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-003` | El secret de OAuthApplication se genera en backend y se expone una sola vez | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app.md) |

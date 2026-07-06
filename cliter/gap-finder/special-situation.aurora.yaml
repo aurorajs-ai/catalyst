@@ -1,0 +1,107 @@
+version: 0.0.1
+boundedContextName: gap-finder
+moduleName: special-situation
+moduleNames: special-situations
+aggregateName: GapFinderSpecialSituation
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideTriangleAlert
+  solidIcon: lucideTriangleAlert
+  displayField: type
+description: |
+  Situaciones especiales detectadas sobre empresas seguidas (tabla special_situation de valuation-gap-tool-v2.md §3; FR-11): spin-offs, desinversiones, reestructuraciones y campañas activistas (13D). Son eventos corporativos que históricamente generan ineficiencias de precio — un spin-off suele salir a cotizar sin cobertura de analistas y con ventas forzadas de los fondos del matriz — y por eso pueden disparar un estudio (study-run con origin SPECIAL_SITUATION). En Fase 1 este módulo es solo el registro de datos; el detector automático que lo alimenta llega en una fase posterior, así que las filas se crean manualmente. Distingue dos fechas: detectedDate (cuándo lo supo el sistema) y eventDate (cuándo ocurre/ocurrió el evento corporativo) — la ventana entre ambas es el tiempo disponible para analizar antes del catalizador.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Identificador interno único de la situación especial. UUID v4 generado automáticamente.
+  - name: rowId
+    type: bigint
+    index: unique
+    indexName: gap_finder_special_situation_row_id
+    autoIncrement: true
+    nullable: false
+    description: |
+      Identificador secuencial autoincremental para ordenación cronológica interna y referencias legibles.
+  - name: companyId
+    type: id
+    nullable: false
+    index: index
+    indexName: gap_finder_special_situation_company_id
+    relationship:
+      type: many-to-one
+      aggregateName: GapFinderCompany
+      modulePath: gap-finder/company
+      key: id
+      field: company
+      avoidConstraint: false
+    widget:
+      type: grid-select-element
+      displayFields:
+        - ticker
+    description: |
+      FK a la empresa afectada por el evento corporativo. Indexado para listar las situaciones de una empresa. Sin navegación inversa en company (D5).
+  - name: type
+    type: enum
+    enumOptions:
+      - SPINOFF
+      - DIVESTITURE
+      - RESTRUCTURING
+      - ACTIVIST_13D
+    nullable: false
+    description: |
+      Tipo de evento corporativo. SPINOFF: segregación de una filial que sale a cotizar por separado. DIVESTITURE: venta de una división o activo material. RESTRUCTURING: reestructuración operativa o financiera. ACTIVIST_13D: presentación de un formulario 13D ante la SEC (inversor activista supera el 5% con intención de influir). Valores UPPERCASE por convención (D3); los literales lowercase del PRD ('spinoff' | 'divestiture' | 'restructuring' | 'activist_13d') son contrato del webhook n8n y se mapean en esa frontera (Fase 5).
+  - name: detectedDate
+    type: date
+    nullable: false
+    description: |
+      Fecha en que el sistema (o el usuario, en Fase 1) detectó la situación. Marca el inicio de la ventana de análisis disponible antes del evento; también mide la latencia del futuro detector automático.
+  - name: eventDate
+    type: date
+    nullable: true
+    description: |
+      Fecha efectiva (real o prevista) del evento corporativo — p.ej. el día en que el spin-off empieza a cotizar. NULL si aún no se conoce (habitual en detecciones tempranas: se sabe QUE ocurrirá antes de saber CUÁNDO).
+  - name: sourceUrl
+    type: varchar
+    maxLength: 2046
+    nullable: true
+    description: |
+      URL de la fuente que reveló la situación (filing SEC, nota de prensa, artículo). Longitud 2046 por el estándar de URLs del proyecto. NULL si la captura fue manual sin enlace.
+  - name: summary
+    type: text
+    nullable: true
+    description: |
+      Resumen libre de la situación: qué se segrega, quién es el activista, qué se reestructura. Contexto para decidir si merece estudio. NULL si no se ha redactado.
+  - name: status
+    type: varchar
+    maxLength: 64
+    nullable: true
+    description: |
+      Estado de seguimiento de la situación (p.ej. "detected", "under-review", "studied", "expired"). Deliberadamente varchar y no enum: el PRD no cierra su dominio de valores — se convertirá en enum cuando la fase del detector automático defina el ciclo de vida definitivo (mismo criterio que ai-task-config.task en las Open Questions del design). NULL si no se gestiona el seguimiento.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de creación del registro. Gestionado automáticamente por la auditoría del módulo.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de la última modificación (p.ej. al conocerse eventDate o avanzar el status de seguimiento).
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de borrado lógico. NULL indica situación activa. Las situaciones pasadas se conservan: son parte del histórico que explica por qué se estudió una empresa.
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert

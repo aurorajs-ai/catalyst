@@ -1,0 +1,221 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:c31be51f92b6f0f5d781f0b8a84b3ea74f0abeca",
+      "path": "backend/src/@app/gap-finder/gap-finder.seed.ts"
+    },
+    {
+      "integrity": "sha1:d501adbc103ca6b20030f011bc0186686f808438",
+      "path": "backend/src/@app/gap-finder/annual-financial/application/create/gap-finder-create-annual-financial.handler.ts"
+    },
+    {
+      "integrity": "sha1:93cb5259c46244b031adaa986e7ec629fa9fadcb",
+      "path": "backend/src/@app/gap-finder/annual-financial/application/create/gap-finder-create-annual-financial.service.ts"
+    },
+    {
+      "integrity": "sha1:94ecebffb0b62b3b2f156bf535c425800c9e9788",
+      "path": "backend/src/@app/gap-finder/annual-financial/application/create/gap-finder-create-annual-financials.handler.ts"
+    },
+    {
+      "integrity": "sha1:ef5e64d9a99573de7aefa28893304d51f8598b22",
+      "path": "backend/src/@app/gap-finder/annual-financial/application/create/gap-finder-create-annual-financials.service.ts"
+    },
+    {
+      "integrity": "sha1:1cb88e21f6ec29135c39729444df7345c79baf74",
+      "path": "backend/src/@app/gap-finder/annual-financial/application/delete/gap-finder-delete-annual-financial-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:befa08627d36590dc61a66febe971dd6444f7fe3",
+      "path": "backend/src/@app/gap-finder/annual-financial/application/delete/gap-finder-delete-annual-financial-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:e025fc0a16edc125dec1d9bab872a74cf9bcfb4c",
+      "path": "backend/src/@app/gap-finder/annual-financial/application/delete/gap-finder-delete-annual-financials.handler.ts"
+    },
+    {
+      "integrity": "sha1:7084a24e9d27cf409cb4fdf9799c1158e75684eb",
+      "path": "backend/src/@app/gap-finder/annual-financial/application/delete/gap-finder-delete-annual-financials.service.ts"
+    },
+    {
+      "integrity": "sha1:c726242756971cf67b5c860c79d3d0f64f6c1911",
+      "path": "backend/src/@app/gap-finder/annual-financial/application/find/gap-finder-find-annual-financial-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:5f3daf7e3dde45e56f4ed933d0e6899a71d092f3",
+      "path": "backend/src/@app/gap-finder/annual-financial/application/find/gap-finder-find-annual-financial-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:73cbd2082b9b5625e4f5e486782a1247b7692801",
+      "path": "backend/src/@app/gap-finder/annual-financial/application/find/gap-finder-find-annual-financial.handler.ts"
+    },
+    {
+      "integrity": "sha1:5e0cc77ba340967d154b055eb5c4bb9e564f392e",
+      "path": "backend/src/@app/gap-finder/annual-financial/application/find/gap-finder-find-annual-financial.service.ts"
+    },
+    {
+      "integrity": "sha1:fe5b09c29dbe9253e4f0d665fd9d25dbe59ae554",
+      "path": "backend/src/@app/gap-finder/annual-financial/application/get/gap-finder-get-annual-financials.handler.ts"
+    },
+    {
+      "integrity": "sha1:e49b625a6e499a14e39b6657fe8a4e6a4aff81a5",
+      "path": "backend/src/@app/gap-finder/annual-financial/application/get/gap-finder-get-annual-financials.service.ts"
+    },
+    {
+      "integrity": "sha1:65df1e42d907eec08f8881398273f52f9d82c009",
+      "path": "backend/src/@app/gap-finder/annual-financial/application/paginate/gap-finder-paginate-annual-financials.handler.ts"
+    },
+    {
+      "integrity": "sha1:6f6e73f08a0e977fea2c9436f010c6b1182b34a4",
+      "path": "backend/src/@app/gap-finder/annual-financial/application/paginate/gap-finder-paginate-annual-financials.service.ts"
+    },
+    {
+      "integrity": "sha1:e6d38892b6294e4119932131b2552b69ade754ff",
+      "path": "backend/src/@app/gap-finder/annual-financial/application/update/gap-finder-update-annual-financial-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:17b781f13eda4a909267a21ffe3f876bc774a4da",
+      "path": "backend/src/@app/gap-finder/annual-financial/application/update/gap-finder-update-annual-financial-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:f785c3a3ee40e1e2683489217b272baaf5162da7",
+      "path": "backend/src/@app/gap-finder/annual-financial/application/update/gap-finder-update-annual-financials.handler.ts"
+    },
+    {
+      "integrity": "sha1:ccfaa3181e57230cb4ed34057ade59bb0af4a7c6",
+      "path": "backend/src/@app/gap-finder/annual-financial/application/update/gap-finder-update-annual-financials.service.ts"
+    },
+    {
+      "integrity": "sha1:09ead013c8b3f56ea3d7ed1871c45593a8b0bb59",
+      "path": "backend/src/@app/gap-finder/annual-financial/domain/gap-finder-annual-financial.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:74ce47f55fdddb0bd46095df951dcc5f2dd5e08b",
+      "path": "backend/src/@app/gap-finder/annual-financial/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:7b9e87c5c112429471615cb7ceac879a3a61a699",
+      "path": "backend/src/@app/gap-finder/annual-financial/index.ts"
+    },
+    {
+      "integrity": "sha1:b5a0e2fcebdba089a6a49de5e1d4af73d7738f6a",
+      "path": "backend/src/@app/gap-finder/annual-financial/infrastructure/drizzle/gap-finder-drizzle-annual-financial.repository.ts"
+    },
+    {
+      "integrity": "sha1:60ca9484621b598154b87e30df9697ef61b290da",
+      "path": "backend/src/@app/gap-finder/annual-financial/infrastructure/drizzle/gap-finder-drizzle-annual-financial.schema.ts"
+    },
+    {
+      "integrity": "sha1:27885f025185bdb14af7332e7ccde72715d0e110",
+      "path": "backend/src/@api/gap-finder/gap-finder.seeder.ts"
+    },
+    {
+      "integrity": "sha1:28f8296ea163759d4653c1f7f97e5af394c2ffde",
+      "path": "backend/src/@api/gap-finder/annual-financial/controllers/gap-finder-create-annual-financial.controller.ts"
+    },
+    {
+      "integrity": "sha1:2162eaedb147cb87e920124123f79c30612379e9",
+      "path": "backend/src/@api/gap-finder/annual-financial/controllers/gap-finder-create-annual-financials.controller.ts"
+    },
+    {
+      "integrity": "sha1:5eaac56dd70d257746e5bb92bfa0fc754225869e",
+      "path": "backend/src/@api/gap-finder/annual-financial/controllers/gap-finder-delete-annual-financial-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:cbf5843a63e934a4740d819918cba746f4128472",
+      "path": "backend/src/@api/gap-finder/annual-financial/controllers/gap-finder-delete-annual-financials.controller.ts"
+    },
+    {
+      "integrity": "sha1:898725b68f1e5c3f95d5ad9b9d01aaa439984f4e",
+      "path": "backend/src/@api/gap-finder/annual-financial/controllers/gap-finder-find-annual-financial-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:ecae6f636148877a60cb38c696e72a40c4159ffa",
+      "path": "backend/src/@api/gap-finder/annual-financial/controllers/gap-finder-find-annual-financial.controller.ts"
+    },
+    {
+      "integrity": "sha1:cf85a94592daca52852fc2759ec8f3e5cf3c04dd",
+      "path": "backend/src/@api/gap-finder/annual-financial/controllers/gap-finder-get-annual-financials.controller.ts"
+    },
+    {
+      "integrity": "sha1:516fbae6e229caf9f4aad2ed2d13c3cd31393f4a",
+      "path": "backend/src/@api/gap-finder/annual-financial/controllers/gap-finder-paginate-annual-financials.controller.ts"
+    },
+    {
+      "integrity": "sha1:0b80b874ab580f8965b87db0a921c7c4edc32987",
+      "path": "backend/src/@api/gap-finder/annual-financial/controllers/gap-finder-update-annual-financial-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:772aed478eeab9223e72c75d2636cd1696efb57c",
+      "path": "backend/src/@api/gap-finder/annual-financial/controllers/gap-finder-update-annual-financials.controller.ts"
+    },
+    {
+      "integrity": "sha1:e387b68a1448677bbe805aca0c776097f01ede28",
+      "path": "backend/src/@api/gap-finder/annual-financial/dto/gap-finder-annual-financial.dto.ts"
+    },
+    {
+      "integrity": "sha1:6db999d5d5ba11ceb8b675bf32960db46ef836f1",
+      "path": "backend/src/@api/gap-finder/annual-financial/dto/gap-finder-create-annual-financial.dto.ts"
+    },
+    {
+      "integrity": "sha1:55dc0ad7da240747cc2c566f356139562a115ae5",
+      "path": "backend/src/@api/gap-finder/annual-financial/dto/gap-finder-update-annual-financial-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:8f211879de894c18bd9ddc899fb607f3e647306d",
+      "path": "backend/src/@api/gap-finder/annual-financial/dto/gap-finder-update-annual-financials.dto.ts"
+    },
+    {
+      "integrity": "sha1:e9a594cd5ae8bc4c0783988b16e463e342229ac9",
+      "path": "backend/src/@api/gap-finder/annual-financial/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:da1142e1dc1ede81bc5302481d62b8368efa070d",
+      "path": "backend/src/@api/gap-finder/annual-financial/graphql/gap-finder-annual-financial.graphql"
+    },
+    {
+      "integrity": "sha1:9d7c932daa784de7dcb1fe5aaf5e44b277256720",
+      "path": "backend/src/@api/gap-finder/annual-financial/index.ts"
+    },
+    {
+      "integrity": "sha1:6a96324a6056cd4ebdab30e4ac3bff251dc8296b",
+      "path": "backend/src/@api/gap-finder/annual-financial/resolvers/gap-finder-create-annual-financial.resolver.ts"
+    },
+    {
+      "integrity": "sha1:528f30620900ed00acf95f559284d46240ff6a11",
+      "path": "backend/src/@api/gap-finder/annual-financial/resolvers/gap-finder-create-annual-financials.resolver.ts"
+    },
+    {
+      "integrity": "sha1:fae9cf53ffb75936c7c854f9d945c35d81dae314",
+      "path": "backend/src/@api/gap-finder/annual-financial/resolvers/gap-finder-delete-annual-financial-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:8c50c6cf20818cfeecbec5733e7f01c6ee86030c",
+      "path": "backend/src/@api/gap-finder/annual-financial/resolvers/gap-finder-delete-annual-financials.resolver.ts"
+    },
+    {
+      "integrity": "sha1:06475f513af3b51bc531fd92d27ba2d796c294d0",
+      "path": "backend/src/@api/gap-finder/annual-financial/resolvers/gap-finder-find-annual-financial-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:d52a091c861cb2f2a0de12428aa0f3ac9bdea564",
+      "path": "backend/src/@api/gap-finder/annual-financial/resolvers/gap-finder-find-annual-financial.resolver.ts"
+    },
+    {
+      "integrity": "sha1:963d98746ac73e88a6a045168a7bd30c8e6c5782",
+      "path": "backend/src/@api/gap-finder/annual-financial/resolvers/gap-finder-get-annual-financials.resolver.ts"
+    },
+    {
+      "integrity": "sha1:3e865755dc213ef6bae270aae4802b998cdc55f1",
+      "path": "backend/src/@api/gap-finder/annual-financial/resolvers/gap-finder-paginate-annual-financials.resolver.ts"
+    },
+    {
+      "integrity": "sha1:110a08039ec83fdaf849b66ad1ed0b4a62efacbf",
+      "path": "backend/src/@api/gap-finder/annual-financial/resolvers/gap-finder-update-annual-financial-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:339c72a4da169e1a468ca6e594918d0896ebe1b4",
+      "path": "backend/src/@api/gap-finder/annual-financial/resolvers/gap-finder-update-annual-financials.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

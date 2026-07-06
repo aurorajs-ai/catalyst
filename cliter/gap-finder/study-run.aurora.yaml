@@ -1,0 +1,134 @@
+version: 0.0.1
+boundedContextName: gap-finder
+moduleName: study-run
+moduleNames: study-runs
+aggregateName: GapFinderStudyRun
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideWorkflow
+  solidIcon: lucideWorkflow
+  displayField: ticker
+description: |
+  Ejecución observable del pipeline de estudio (tabla study_run de valuation-gap-tool-v2.md §3; FR-13/FR-14). Cada fila representa un intento de generar un estudio para un ticker: la UI hace polling sobre status y currentStep para mostrar el progreso, y al completarse el pipeline rellena studyId con el snapshot resultante. Separa la EJECUCIÓN (este módulo: puede fallar, reintentarse, quedar en cola) del RESULTADO (study: solo existe si el pipeline llegó al final) — por eso studyId es nullable y ticker es texto plano y no FK a company: un run puede arrancar para un ticker que todavía no existe como empresa en base de datos (la ficha de company la crea el propio pipeline en su fase de ingesta). El campo note conserva el porqué del estudio ("compra nueva en dataroma", "revisión trimestral"), contexto que la cabecera del informe muestra junto al origen. Es también el módulo del smoke CRUD del DoD de Fase 1.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Identificador interno único de la ejecución. UUID v4 generado automáticamente. Es el id que la UI usa para hacer polling del estado del pipeline.
+  - name: rowId
+    type: bigint
+    index: unique
+    indexName: gap_finder_study_run_row_id
+    autoIncrement: true
+    nullable: false
+    description: |
+      Identificador secuencial autoincremental. Ordena cronológicamente la cola de ejecuciones y da una referencia legible en depuración.
+  - name: ticker
+    type: varchar
+    maxLength: 16
+    nullable: false
+    index: index
+    indexName: gap_finder_study_run_ticker
+    description: |
+      Símbolo bursátil objetivo del estudio. Texto plano, NO FK a company: el run puede arrancar antes de que la empresa exista en base de datos (la crea el pipeline en la fase de ingesta). La resolución ticker→companyId ocurre dentro del pipeline, no en este esquema. Indexado para listar el histórico de ejecuciones de un ticker.
+  - name: origin
+    type: enum
+    enumOptions:
+      - MANUAL
+      - IDEA
+      - SPECIAL_SITUATION
+      - REQUARTERLY
+    nullable: false
+    description: |
+      Qué disparó el estudio. MANUAL: lanzado a mano por el usuario. IDEA: derivado del triaje de una investment-idea. SPECIAL_SITUATION: disparado por la detección de una situación especial (spin-off, 13D...). REQUARTERLY: re-estudio periódico programado tras resultados trimestrales. Valores UPPERCASE por convención (D3); los literales lowercase del PRD ('manual' | 'idea' | 'special_situation' | 'requarterly') son contrato del webhook n8n y se mapean en esa frontera (Fase 5). Obligatorio: todo run declara su motivo.
+  - name: note
+    type: text
+    nullable: true
+    description: |
+      Nota libre con el porqué del estudio ("compra nueva en dataroma", "el sector ha corregido un 20%"). Contexto para el histórico: la cabecera del informe la muestra junto al origen para que, meses después, se recuerde qué motivó el análisis. NULL si no se aportó.
+  - name: status
+    type: enum
+    enumOptions:
+      - QUEUED
+      - RUNNING
+      - DONE
+      - FAILED
+    nullable: false
+    defaultValue: QUEUED
+    index: index
+    indexName: gap_finder_study_run_status
+    description: |
+      Estado de la ejecución en el pipeline. QUEUED: encolada, pendiente de arrancar. RUNNING: en ejecución (ver currentStep). DONE: completada con éxito (studyId rellenado). FAILED: abortada (ver error). Valores UPPERCASE por convención (D3); mapeo lowercase↔UPPERCASE en la frontera n8n (Fase 5). Indexado para los filtros del panel de monitorización (runs en curso, fallos pendientes).
+  - name: currentStep
+    type: enum
+    enumOptions:
+      - INGESTION
+      - PEERS
+      - CALCULATION
+      - SENTIMENT
+      - AI_ANALYSIS
+      - PERSISTENCE
+    nullable: true
+    description: |
+      Paso del pipeline en curso cuando status es RUNNING. INGESTION: descarga de fundamentales y datos de mercado. PEERS: construcción/curación del peer group. CALCULATION: baremo y rango de valoración. SENTIMENT: captura de los tres niveles de sentimiento. AI_ANALYSIS: narrativa y tesis sectorial. PERSISTENCE: escritura del snapshot study. NULL cuando el run no está en ejecución (QUEUED, DONE, FAILED). Valores UPPERCASE por D3; los literales españoles del SQL original ('ingesta' | 'peers' | 'calculo' | 'sentimiento' | 'analisis_ia' | 'persistencia') son contrato del webhook n8n y se mapean en esa frontera (Fase 5).
+  - name: studyId
+    type: id
+    nullable: true
+    index: index
+    indexName: gap_finder_study_run_study_id
+    relationship:
+      type: many-to-one
+      aggregateName: GapFinderStudy
+      modulePath: gap-finder/study
+      key: id
+      field: study
+      avoidConstraint: false
+    widget:
+      type: grid-select-element
+      displayFields:
+        - studyDate
+        - verdict
+    description: |
+      FK al snapshot study resultante. NULL mientras el pipeline no ha terminado (QUEUED, RUNNING) o si falló (FAILED); se rellena en la transición a DONE, en el paso PERSISTENCE. Sin navegación inversa en study (D5): la relación run→study se consulta desde el run.
+  - name: error
+    type: text
+    nullable: true
+    description: |
+      Mensaje o traza del error que abortó la ejecución. NULL salvo en status FAILED. Insumo del diagnóstico manual y del reintento; no se estructura (texto libre) porque las causas posibles abarcan desde APIs caídas hasta validaciones de datos.
+  - name: startedAt
+    type: dateTime
+    nullable: false
+    description: |
+      Timestamp de arranque del run (encolado). Obligatorio: toda ejecución nace con su marca temporal, base para ordenar la cola y medir duraciones.
+  - name: finishedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de finalización (transición a DONE o FAILED). NULL mientras el run sigue en QUEUED o RUNNING. La diferencia finishedAt − startedAt mide la duración total del pipeline.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de creación del registro. Gestionado automáticamente por la auditoría del módulo.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de la última modificación (transiciones de status y currentStep durante la ejecución).
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de borrado lógico. NULL indica registro activo. Los runs son historial operativo; se conservan para trazabilidad y solo se borran en limpiezas de retención.
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert

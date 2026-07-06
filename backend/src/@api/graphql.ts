@@ -16,6 +16,13 @@ export enum GapFinderBacktestResultVerdictEnum {
     HIGHLY_UNDERVALUED = "HIGHLY_UNDERVALUED"
 }
 
+export enum GapFinderBacktestRunStatusEnum {
+    QUEUED = "QUEUED",
+    RUNNING = "RUNNING",
+    DONE = "DONE",
+    FAILED = "FAILED"
+}
+
 export enum GapFinderDecisionOutcomeEnum {
     DISCARD = "DISCARD",
     WAIT = "WAIT",
@@ -425,6 +432,8 @@ export interface GapFinderCreateAnnualFinancialInput {
     roic?: Nullable<GraphQLFloat>;
     roe?: Nullable<GraphQLFloat>;
     filingDate?: Nullable<GraphQLISODateTime>;
+    fiscalPeriodEnd?: Nullable<GraphQLISODateTime>;
+    reportedCurrency?: Nullable<GraphQLString>;
     source?: Nullable<GraphQLString>;
     ingestedAt: GraphQLISODateTime;
 }
@@ -449,6 +458,8 @@ export interface GapFinderUpdateAnnualFinancialByIdInput {
     roic?: Nullable<GraphQLFloat>;
     roe?: Nullable<GraphQLFloat>;
     filingDate?: Nullable<GraphQLISODateTime>;
+    fiscalPeriodEnd?: Nullable<GraphQLISODateTime>;
+    reportedCurrency?: Nullable<GraphQLString>;
     source?: Nullable<GraphQLString>;
     ingestedAt?: Nullable<GraphQLISODateTime>;
 }
@@ -473,6 +484,8 @@ export interface GapFinderUpdateAnnualFinancialsInput {
     roic?: Nullable<GraphQLFloat>;
     roe?: Nullable<GraphQLFloat>;
     filingDate?: Nullable<GraphQLISODateTime>;
+    fiscalPeriodEnd?: Nullable<GraphQLISODateTime>;
+    reportedCurrency?: Nullable<GraphQLString>;
     source?: Nullable<GraphQLString>;
     ingestedAt?: Nullable<GraphQLISODateTime>;
 }
@@ -527,6 +540,11 @@ export interface GapFinderCreateBacktestRunInput {
     periodEnd: GraphQLISODateTime;
     rebalance: GraphQLString;
     params?: Nullable<JSON>;
+    status: GapFinderBacktestRunStatusEnum;
+    currentStep?: Nullable<GraphQLString>;
+    error?: Nullable<GraphQLString>;
+    startedAt: GraphQLISODateTime;
+    finishedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface GapFinderUpdateBacktestRunByIdInput {
@@ -537,6 +555,11 @@ export interface GapFinderUpdateBacktestRunByIdInput {
     periodEnd?: Nullable<GraphQLISODateTime>;
     rebalance?: Nullable<GraphQLString>;
     params?: Nullable<JSON>;
+    status?: Nullable<GapFinderBacktestRunStatusEnum>;
+    currentStep?: Nullable<GraphQLString>;
+    error?: Nullable<GraphQLString>;
+    startedAt?: Nullable<GraphQLISODateTime>;
+    finishedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface GapFinderUpdateBacktestRunsInput {
@@ -547,6 +570,11 @@ export interface GapFinderUpdateBacktestRunsInput {
     periodEnd?: Nullable<GraphQLISODateTime>;
     rebalance?: Nullable<GraphQLString>;
     params?: Nullable<JSON>;
+    status?: Nullable<GapFinderBacktestRunStatusEnum>;
+    currentStep?: Nullable<GraphQLString>;
+    error?: Nullable<GraphQLString>;
+    startedAt?: Nullable<GraphQLISODateTime>;
+    finishedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface GapFinderCreateCompanyInput {
@@ -678,6 +706,66 @@ export interface GapFinderUpdateDecisionsInput {
     benchmarkMarket?: Nullable<GraphQLString>;
 }
 
+export interface GapFinderCreateFxRateInput {
+    id: string;
+    baseCurrency: GraphQLString;
+    quoteCurrency: GraphQLString;
+    rateDate: GraphQLISODateTime;
+    rate: GraphQLFloat;
+    source?: Nullable<GraphQLString>;
+    ingestedAt: GraphQLISODateTime;
+}
+
+export interface GapFinderUpdateFxRateByIdInput {
+    id: string;
+    baseCurrency?: Nullable<GraphQLString>;
+    quoteCurrency?: Nullable<GraphQLString>;
+    rateDate?: Nullable<GraphQLISODateTime>;
+    rate?: Nullable<GraphQLFloat>;
+    source?: Nullable<GraphQLString>;
+    ingestedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderUpdateFxRatesInput {
+    id?: Nullable<string>;
+    baseCurrency?: Nullable<GraphQLString>;
+    quoteCurrency?: Nullable<GraphQLString>;
+    rateDate?: Nullable<GraphQLISODateTime>;
+    rate?: Nullable<GraphQLFloat>;
+    source?: Nullable<GraphQLString>;
+    ingestedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderCreateHistoricalPriceInput {
+    id: string;
+    companyId: string;
+    priceDate: GraphQLISODateTime;
+    close: GraphQLFloat;
+    marketCap?: Nullable<GraphQLFloat>;
+    source?: Nullable<GraphQLString>;
+    ingestedAt: GraphQLISODateTime;
+}
+
+export interface GapFinderUpdateHistoricalPriceByIdInput {
+    id: string;
+    companyId?: Nullable<string>;
+    priceDate?: Nullable<GraphQLISODateTime>;
+    close?: Nullable<GraphQLFloat>;
+    marketCap?: Nullable<GraphQLFloat>;
+    source?: Nullable<GraphQLString>;
+    ingestedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderUpdateHistoricalPricesInput {
+    id?: Nullable<string>;
+    companyId?: Nullable<string>;
+    priceDate?: Nullable<GraphQLISODateTime>;
+    close?: Nullable<GraphQLFloat>;
+    marketCap?: Nullable<GraphQLFloat>;
+    source?: Nullable<GraphQLString>;
+    ingestedAt?: Nullable<GraphQLISODateTime>;
+}
+
 export interface GapFinderCreateIngestionQuarantineInput {
     id: string;
     source: GraphQLString;
@@ -740,6 +828,7 @@ export interface GapFinderCreateMarketShareInput {
     companyId: string;
     peerGroupHash: GraphQLString;
     fiscalYear: GraphQLInt;
+    engineVersion: GraphQLString;
     revenueSharePct?: Nullable<GraphQLFloat>;
 }
 
@@ -748,6 +837,7 @@ export interface GapFinderUpdateMarketShareByIdInput {
     companyId?: Nullable<string>;
     peerGroupHash?: Nullable<GraphQLString>;
     fiscalYear?: Nullable<GraphQLInt>;
+    engineVersion?: Nullable<GraphQLString>;
     revenueSharePct?: Nullable<GraphQLFloat>;
 }
 
@@ -756,6 +846,7 @@ export interface GapFinderUpdateMarketSharesInput {
     companyId?: Nullable<string>;
     peerGroupHash?: Nullable<GraphQLString>;
     fiscalYear?: Nullable<GraphQLInt>;
+    engineVersion?: Nullable<GraphQLString>;
     revenueSharePct?: Nullable<GraphQLFloat>;
 }
 
@@ -2211,6 +2302,14 @@ export interface IQuery {
     gapFinderFindDecisionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderDecision> | Promise<Nullable<GapFinderDecision>>;
     gapFinderGetDecisions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderDecision>[] | Promise<Nullable<GapFinderDecision>[]>;
     gapFinderPaginateDecisions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderFindFxRate(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderFxRate> | Promise<Nullable<GapFinderFxRate>>;
+    gapFinderFindFxRateById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderFxRate> | Promise<Nullable<GapFinderFxRate>>;
+    gapFinderGetFxRates(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderFxRate>[] | Promise<Nullable<GapFinderFxRate>[]>;
+    gapFinderPaginateFxRates(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderFindHistoricalPrice(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderHistoricalPrice> | Promise<Nullable<GapFinderHistoricalPrice>>;
+    gapFinderFindHistoricalPriceById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderHistoricalPrice> | Promise<Nullable<GapFinderHistoricalPrice>>;
+    gapFinderGetHistoricalPrices(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderHistoricalPrice>[] | Promise<Nullable<GapFinderHistoricalPrice>[]>;
+    gapFinderPaginateHistoricalPrices(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     gapFinderFindIngestionQuarantine(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderIngestionQuarantine> | Promise<Nullable<GapFinderIngestionQuarantine>>;
     gapFinderFindIngestionQuarantineById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderIngestionQuarantine> | Promise<Nullable<GapFinderIngestionQuarantine>>;
     gapFinderGetIngestionQuarantines(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderIngestionQuarantine>[] | Promise<Nullable<GapFinderIngestionQuarantine>[]>;
@@ -2466,6 +2565,18 @@ export interface IMutation {
     gapFinderUpdateDecisions(payload: GapFinderUpdateDecisionsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderDecision>[] | Promise<Nullable<GapFinderDecision>[]>;
     gapFinderDeleteDecisionById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderDecision> | Promise<Nullable<GapFinderDecision>>;
     gapFinderDeleteDecisions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderDecision>[] | Promise<Nullable<GapFinderDecision>[]>;
+    gapFinderCreateFxRate(payload: GapFinderCreateFxRateInput): Nullable<GapFinderFxRate> | Promise<Nullable<GapFinderFxRate>>;
+    gapFinderCreateFxRates(payload: Nullable<GapFinderCreateFxRateInput>[]): boolean | Promise<boolean>;
+    gapFinderUpdateFxRateById(payload: GapFinderUpdateFxRateByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderFxRate> | Promise<Nullable<GapFinderFxRate>>;
+    gapFinderUpdateFxRates(payload: GapFinderUpdateFxRatesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderFxRate>[] | Promise<Nullable<GapFinderFxRate>[]>;
+    gapFinderDeleteFxRateById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderFxRate> | Promise<Nullable<GapFinderFxRate>>;
+    gapFinderDeleteFxRates(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderFxRate>[] | Promise<Nullable<GapFinderFxRate>[]>;
+    gapFinderCreateHistoricalPrice(payload: GapFinderCreateHistoricalPriceInput): Nullable<GapFinderHistoricalPrice> | Promise<Nullable<GapFinderHistoricalPrice>>;
+    gapFinderCreateHistoricalPrices(payload: Nullable<GapFinderCreateHistoricalPriceInput>[]): boolean | Promise<boolean>;
+    gapFinderUpdateHistoricalPriceById(payload: GapFinderUpdateHistoricalPriceByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderHistoricalPrice> | Promise<Nullable<GapFinderHistoricalPrice>>;
+    gapFinderUpdateHistoricalPrices(payload: GapFinderUpdateHistoricalPricesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderHistoricalPrice>[] | Promise<Nullable<GapFinderHistoricalPrice>[]>;
+    gapFinderDeleteHistoricalPriceById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderHistoricalPrice> | Promise<Nullable<GapFinderHistoricalPrice>>;
+    gapFinderDeleteHistoricalPrices(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderHistoricalPrice>[] | Promise<Nullable<GapFinderHistoricalPrice>[]>;
     gapFinderCreateIngestionQuarantine(payload: GapFinderCreateIngestionQuarantineInput): Nullable<GapFinderIngestionQuarantine> | Promise<Nullable<GapFinderIngestionQuarantine>>;
     gapFinderCreateIngestionQuarantines(payload: Nullable<GapFinderCreateIngestionQuarantineInput>[]): boolean | Promise<boolean>;
     gapFinderUpdateIngestionQuarantineById(payload: GapFinderUpdateIngestionQuarantineByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderIngestionQuarantine> | Promise<Nullable<GapFinderIngestionQuarantine>>;
@@ -2792,6 +2903,8 @@ export interface GapFinderAnnualFinancial {
     roic?: Nullable<GraphQLFloat>;
     roe?: Nullable<GraphQLFloat>;
     filingDate?: Nullable<GraphQLISODateTime>;
+    fiscalPeriodEnd?: Nullable<GraphQLISODateTime>;
+    reportedCurrency?: Nullable<GraphQLString>;
     source?: Nullable<GraphQLString>;
     ingestedAt: GraphQLISODateTime;
     createdAt?: Nullable<GraphQLISODateTime>;
@@ -2828,6 +2941,11 @@ export interface GapFinderBacktestRun {
     periodEnd: GraphQLISODateTime;
     rebalance: GraphQLString;
     params?: Nullable<JSON>;
+    status: GapFinderBacktestRunStatusEnum;
+    currentStep?: Nullable<GraphQLString>;
+    error?: Nullable<GraphQLString>;
+    startedAt: GraphQLISODateTime;
+    finishedAt?: Nullable<GraphQLISODateTime>;
     backtestResults?: Nullable<Nullable<GapFinderBacktestResult>[]>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
@@ -2894,6 +3012,35 @@ export interface GapFinderDecision {
     deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
+export interface GapFinderFxRate {
+    id: string;
+    rowId: GraphQLInt;
+    baseCurrency: GraphQLString;
+    quoteCurrency: GraphQLString;
+    rateDate: GraphQLISODateTime;
+    rate: GraphQLFloat;
+    source?: Nullable<GraphQLString>;
+    ingestedAt: GraphQLISODateTime;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderHistoricalPrice {
+    id: string;
+    rowId: GraphQLInt;
+    companyId: string;
+    company?: Nullable<GapFinderCompany>;
+    priceDate: GraphQLISODateTime;
+    close: GraphQLFloat;
+    marketCap?: Nullable<GraphQLFloat>;
+    source?: Nullable<GraphQLString>;
+    ingestedAt: GraphQLISODateTime;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
 export interface GapFinderIngestionQuarantine {
     id: string;
     rowId: GraphQLInt;
@@ -2928,6 +3075,7 @@ export interface GapFinderMarketShare {
     company?: Nullable<GapFinderCompany>;
     peerGroupHash: GraphQLString;
     fiscalYear: GraphQLInt;
+    engineVersion: GraphQLString;
     revenueSharePct?: Nullable<GraphQLFloat>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;

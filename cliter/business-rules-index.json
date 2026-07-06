@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-07-02T17:43:23.380Z",
-  "totalFiles": 12,
-  "totalRules": 41,
-  "activeRules": 32,
+  "generatedAt": "2026-07-06T17:39:46.559Z",
+  "totalFiles": 22,
+  "totalRules": 54,
+  "activeRules": 45,
   "derogatedRules": 9,
   "proposedRules": 0,
   "byId": {
@@ -41,6 +41,580 @@
       "state": "active",
       "severity": "blocking",
       "last_updated": "2026-06-22"
+    },
+    "BR-IAM-ACCOUNT-001": {
+      "id": "BR-IAM-ACCOUNT-001",
+      "title": "`dPermissions` se recalcula en cada emisión de token",
+      "filePath": "cliter/iam/business-rules/account.md",
+      "bounded_contexts": [
+        "iam",
+        "o-auth"
+      ],
+      "aggregates": [
+        "iam/account",
+        "o-auth/application"
+      ],
+      "paths": [
+        "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
+        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
+        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
+        "backend/src/@app/o-auth/flows/application/create-token/services/**",
+        "backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts",
+        "cliter/iam/account.aurora.yaml"
+      ],
+      "keywords": [
+        "dPermissions",
+        "permisos denormalizados",
+        "denormalized permissions",
+        "emisión de token",
+        "token issuance",
+        "recompute",
+        "recálculo de permisos",
+        "permission refresh",
+        "write-only-if-changed",
+        "fail-soft",
+        "snapshot",
+        "iamCreatePermissionsFromRoles",
+        "IAccountLoader",
+        "IamAccountLoaderAdapter",
+        "orphan key",
+        "clave huérfana"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-11"
+    },
+    "BR-NORTHWIND-SHIPMENT-001": {
+      "id": "BR-NORTHWIND-SHIPMENT-001",
+      "title": "La sincronización agrupa los registros de SAP por centro+material y suma las cantidades",
+      "filePath": "cliter/northwind/business-rules/shipment.md",
+      "bounded_contexts": [
+        "northwind"
+      ],
+      "aggregates": [
+        "northwind/shipment"
+      ],
+      "paths": [
+        "cliter/northwind/shipment.aurora.yaml",
+        "backend/src/@app/northwind/shared/services/northwind-stock.mapper.ts",
+        "backend/src/@app/northwind/shared/services/northwind-shipment-sync.service.ts",
+        "backend/src/@app/northwind/shared/services/northwind-stock.scheduler.ts"
+      ],
+      "keywords": [
+        "sincronización de stock",
+        "stock sync",
+        "agrupación por centro y material",
+        "grouping by center and material",
+        "WERKS",
+        "MATERIAL",
+        "suma de cantidades",
+        "quantity sum",
+        "descarte de centro vacío",
+        "empty center discard",
+        "reintentos",
+        "retry policy",
+        "Shipment",
+        "SAP Datasphere",
+        "Northwind API",
+        "log write-once"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-06-17"
+    },
+    "BR-NORTHWIND-SHIPMENT-002": {
+      "id": "BR-NORTHWIND-SHIPMENT-002",
+      "title": "Los registros con centro (WERKS) vacío se descartan y no se envían a Northwind",
+      "filePath": "cliter/northwind/business-rules/shipment.md",
+      "bounded_contexts": [
+        "northwind"
+      ],
+      "aggregates": [
+        "northwind/shipment"
+      ],
+      "paths": [
+        "cliter/northwind/shipment.aurora.yaml",
+        "backend/src/@app/northwind/shared/services/northwind-stock.mapper.ts",
+        "backend/src/@app/northwind/shared/services/northwind-shipment-sync.service.ts",
+        "backend/src/@app/northwind/shared/services/northwind-stock.scheduler.ts"
+      ],
+      "keywords": [
+        "sincronización de stock",
+        "stock sync",
+        "agrupación por centro y material",
+        "grouping by center and material",
+        "WERKS",
+        "MATERIAL",
+        "suma de cantidades",
+        "quantity sum",
+        "descarte de centro vacío",
+        "empty center discard",
+        "reintentos",
+        "retry policy",
+        "Shipment",
+        "SAP Datasphere",
+        "Northwind API",
+        "log write-once"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-06-17"
+    },
+    "BR-NORTHWIND-SHIPMENT-003": {
+      "id": "BR-NORTHWIND-SHIPMENT-003",
+      "title": "Un envío fallido se reintenta hasta 3 veces con 15 minutos de espera",
+      "filePath": "cliter/northwind/business-rules/shipment.md",
+      "bounded_contexts": [
+        "northwind"
+      ],
+      "aggregates": [
+        "northwind/shipment"
+      ],
+      "paths": [
+        "cliter/northwind/shipment.aurora.yaml",
+        "backend/src/@app/northwind/shared/services/northwind-stock.mapper.ts",
+        "backend/src/@app/northwind/shared/services/northwind-shipment-sync.service.ts",
+        "backend/src/@app/northwind/shared/services/northwind-stock.scheduler.ts"
+      ],
+      "keywords": [
+        "sincronización de stock",
+        "stock sync",
+        "agrupación por centro y material",
+        "grouping by center and material",
+        "WERKS",
+        "MATERIAL",
+        "suma de cantidades",
+        "quantity sum",
+        "descarte de centro vacío",
+        "empty center discard",
+        "reintentos",
+        "retry policy",
+        "Shipment",
+        "SAP Datasphere",
+        "Northwind API",
+        "log write-once"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-06-17"
+    },
+    "BR-GAPFINDER-003": {
+      "id": "BR-GAPFINDER-003",
+      "title": "Los vintages de estimaciones son append-only: cada captura es una fila nueva con su estimateDate, nunca un upsert (ADR-004 del PRD)",
+      "filePath": "cliter/gap-finder/business-rules/analyst-estimate.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/analyst-estimate"
+      ],
+      "paths": [
+        "cliter/gap-finder/analyst-estimate.aurora.yaml",
+        "backend/src/@app/gap-finder/analyst-estimate/**",
+        "backend/src/@app/gap-finder/ingestion/application/ingestion.service.ts"
+      ],
+      "keywords": [
+        "vintages de estimaciones",
+        "estimate vintages",
+        "append-only",
+        "estimateDate",
+        "ADR-004",
+        "consenso de analistas",
+        "analyst consensus",
+        "insert nunca update",
+        "insert never update",
+        "backtesting de proyecciones",
+        "forecast backtesting"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-05"
+    },
+    "BR-GAPFINDER-007": {
+      "id": "BR-GAPFINDER-007",
+      "title": "La ingesta de financieros es idempotente por (companyId, fiscalYear) y respeta la caché de 7 días salvo force explícito",
+      "filePath": "cliter/gap-finder/business-rules/annual-financial.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/annual-financial"
+      ],
+      "paths": [
+        "cliter/gap-finder/annual-financial.aurora.yaml",
+        "backend/src/@app/gap-finder/annual-financial/**",
+        "backend/src/@app/gap-finder/ingestion/application/ingestion.service.ts"
+      ],
+      "keywords": [
+        "financieros anuales",
+        "annual financials",
+        "ingesta idempotente",
+        "idempotent ingestion",
+        "upsert por año fiscal",
+        "upsert by fiscal year",
+        "caché de 7 días",
+        "7-day cache",
+        "ingestedAt",
+        "force",
+        "lecturas antes de escrituras",
+        "reads then writes",
+        "filingDate"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-05"
+    },
+    "BR-GAPFINDER-015": {
+      "id": "BR-GAPFINDER-015",
+      "title": "El backtesting ejecuta el motor de producción vía `asOfDate` (nunca reimplementación); comparable solo dentro de la misma `engineVersion`; sin look-ahead",
+      "filePath": "cliter/gap-finder/business-rules/backtest-run.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/backtest-run"
+      ],
+      "paths": [
+        "cliter/gap-finder/backtest-run.aurora.yaml",
+        "cliter/gap-finder/backtest-result.aurora.yaml",
+        "backend/src/@app/gap-finder/backtest/application/backtest-runner.service.ts",
+        "backend/src/@app/gap-finder/engine/domain/calculators/backtest-metrics.ts"
+      ],
+      "keywords": [
+        "backtesting",
+        "backtest run",
+        "walk-forward",
+        "monotonía",
+        "monotonicity",
+        "spread",
+        "engineVersion",
+        "asOfDate",
+        "no look-ahead",
+        "retorno realizado",
+        "realized return"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-07-06"
+    },
+    "BR-GAPFINDER-006": {
+      "id": "BR-GAPFINDER-006",
+      "title": "La identidad de una empresa se resuelve por ticker contra company y se enriquece con cik/isin del profile; el histórico cuelga SIEMPRE de companyId, nunca del ticker (G1)",
+      "filePath": "cliter/gap-finder/business-rules/company.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/company"
+      ],
+      "paths": [
+        "cliter/gap-finder/company.aurora.yaml",
+        "backend/src/@app/gap-finder/company/**",
+        "backend/src/@app/gap-finder/ingestion/application/identity-resolver.service.ts"
+      ],
+      "keywords": [
+        "identidad de empresa",
+        "company identity",
+        "resolución por ticker",
+        "ticker resolution",
+        "companyId",
+        "cik",
+        "isin",
+        "profile",
+        "perfil perezoso",
+        "lazy profile",
+        "G1",
+        "IdentityResolver"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-05"
+    },
+    "BR-GAPFINDER-001": {
+      "id": "BR-GAPFINDER-001",
+      "title": "Toda decisión exige comentario y queda anclada al estudio (study) que la motivó",
+      "filePath": "cliter/gap-finder/business-rules/decision.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/decision"
+      ],
+      "paths": [
+        "cliter/gap-finder/decision.aurora.yaml",
+        "backend/src/@app/gap-finder/decision/**"
+      ],
+      "keywords": [
+        "decisión de inversión",
+        "investment decision",
+        "comentario obligatorio",
+        "mandatory comment",
+        "precio al decidir",
+        "priceAtDecision",
+        "decisión anclada al estudio",
+        "decision anchored to study",
+        "post-mortem",
+        "seguimiento sombra",
+        "shadow tracking"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-05"
+    },
+    "BR-GAPFINDER-014": {
+      "id": "BR-GAPFINDER-014",
+      "title": "En modo `asOfDate` el snapshot de mercado se resuelve point-in-time desde el precio histórico persistido; sin cobertura degrada, nunca fabrica precio",
+      "filePath": "cliter/gap-finder/business-rules/historical-price.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/historical-price"
+      ],
+      "paths": [
+        "cliter/gap-finder/historical-price.aurora.yaml",
+        "backend/src/@app/gap-finder/historical-price/**",
+        "backend/src/@app/gap-finder/sources/infrastructure/adapters/fmp/fmp-historical-price.adapter.ts",
+        "backend/src/@app/gap-finder/engine/application/engine-input.assembler.ts"
+      ],
+      "keywords": [
+        "precio histórico",
+        "historical price",
+        "snapshot point-in-time",
+        "point-in-time snapshot",
+        "asOfDate",
+        "priceDate",
+        "close",
+        "marketCap",
+        "backtesting",
+        "fecha resuelta",
+        "resolved date"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-07-06"
+    },
+    "BR-GAPFINDER-005": {
+      "id": "BR-GAPFINDER-005",
+      "title": "Todo dato rechazado en la frontera de ingesta se cuarentena con su regla violada y payload íntegro; el descarte silencioso está prohibido (G3)",
+      "filePath": "cliter/gap-finder/business-rules/ingestion-quarantine.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/ingestion-quarantine"
+      ],
+      "paths": [
+        "cliter/gap-finder/ingestion-quarantine.aurora.yaml",
+        "backend/src/@app/gap-finder/ingestion-quarantine/**",
+        "backend/src/@app/gap-finder/ingestion/application/quarantine-rules.ts",
+        "backend/src/@app/gap-finder/ingestion/application/ingestion.service.ts"
+      ],
+      "keywords": [
+        "cuarentena de ingesta",
+        "ingestion quarantine",
+        "cuarentena ruidosa",
+        "noisy quarantine",
+        "descarte silencioso prohibido",
+        "no silent discard",
+        "reglas de plausibilidad",
+        "plausibility rules",
+        "ruleViolated",
+        "payload íntegro",
+        "full payload",
+        "años contiguos",
+        "contiguous fiscal years",
+        "salto de magnitud",
+        "magnitude jump",
+        "first match wins"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-05"
+    },
+    "BR-GAPFINDER-011": {
+      "id": "BR-GAPFINDER-011",
+      "title": "La cuota de mercado solo es comparable dentro del mismo peerGroupHash; el motor calcula el hash como huella de la composición ordenada del grupo",
+      "filePath": "cliter/gap-finder/business-rules/market-share.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/market-share"
+      ],
+      "paths": [
+        "cliter/gap-finder/market-share.aurora.yaml",
+        "backend/src/@app/gap-finder/market-share/**",
+        "backend/src/@app/gap-finder/engine/domain/calculators/market-share.ts",
+        "backend/src/@app/gap-finder/engine/shared/functions/gap-finder-compute-peer-group-hash.function.ts"
+      ],
+      "keywords": [
+        "cuota de mercado",
+        "market share",
+        "peerGroupHash",
+        "grupo de comparables",
+        "peer group",
+        "composición del grupo",
+        "group composition",
+        "revenueSharePct",
+        "serie 5 años",
+        "5-year series"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-07-06"
+    },
+    "BR-GAPFINDER-013": {
+      "id": "BR-GAPFINDER-013",
+      "title": "La comparación multi-divisa usa una divisa común configurable con FX al cierre fiscal; sin cobertura se degrada, nunca se fabrica una tasa",
+      "filePath": "cliter/gap-finder/business-rules/market-share.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/market-share"
+      ],
+      "paths": [
+        "cliter/gap-finder/market-share.aurora.yaml",
+        "backend/src/@app/gap-finder/market-share/**",
+        "backend/src/@app/gap-finder/engine/domain/calculators/market-share.ts",
+        "backend/src/@app/gap-finder/engine/shared/functions/gap-finder-compute-peer-group-hash.function.ts"
+      ],
+      "keywords": [
+        "cuota de mercado",
+        "market share",
+        "peerGroupHash",
+        "grupo de comparables",
+        "peer group",
+        "composición del grupo",
+        "group composition",
+        "revenueSharePct",
+        "serie 5 años",
+        "5-year series"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-07-06"
+    },
+    "BR-GAPFINDER-002": {
+      "id": "BR-GAPFINDER-002",
+      "title": "Los eventos de posición son append-only: nunca se actualizan ni se borran (ADR-011 del PRD)",
+      "filePath": "cliter/gap-finder/business-rules/position-event.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/position-event"
+      ],
+      "paths": [
+        "cliter/gap-finder/position-event.aurora.yaml",
+        "backend/src/@app/gap-finder/position-event/**"
+      ],
+      "keywords": [
+        "eventos de posición",
+        "position events",
+        "append-only",
+        "serie inmutable",
+        "immutable series",
+        "ADR-011",
+        "operaciones parciales",
+        "partial operations",
+        "corrección administrativa",
+        "administrative correction"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-07-05"
+    },
+    "BR-GAPFINDER-004": {
+      "id": "BR-GAPFINDER-004",
+      "title": "Cada estudio es un snapshot inmutable; la evolución se lee comparando estudios, no editándolos",
+      "filePath": "cliter/gap-finder/business-rules/study.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/study"
+      ],
+      "paths": [
+        "cliter/gap-finder/study.aurora.yaml",
+        "backend/src/@app/gap-finder/study/**"
+      ],
+      "keywords": [
+        "estudio",
+        "study",
+        "snapshot inmutable",
+        "immutable snapshot",
+        "histórico de evolución",
+        "evolution history",
+        "comparar estudios",
+        "compare studies",
+        "studyDate",
+        "fullReport"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-07-05"
+    },
+    "BR-GAPFINDER-010": {
+      "id": "BR-GAPFINDER-010",
+      "title": "El veredicto y el score de un estudio son deterministas y reproducibles: mismo EngineInput + misma engineVersion ⇒ mismo resultado; los parámetros del baremo forman parte de la versión",
+      "filePath": "cliter/gap-finder/business-rules/study.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/study"
+      ],
+      "paths": [
+        "cliter/gap-finder/study.aurora.yaml",
+        "backend/src/@app/gap-finder/study/**"
+      ],
+      "keywords": [
+        "estudio",
+        "study",
+        "snapshot inmutable",
+        "immutable snapshot",
+        "histórico de evolución",
+        "evolution history",
+        "comparar estudios",
+        "compare studies",
+        "studyDate",
+        "fullReport"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-07-05"
+    },
+    "BR-GAPFINDER-012": {
+      "id": "BR-GAPFINDER-012",
+      "title": "El sentimiento nunca modifica el valor justo ni el score del baremo (ADR-005): es contexto ortogonal que fases posteriores anotan sobre el estudio",
+      "filePath": "cliter/gap-finder/business-rules/study.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/study"
+      ],
+      "paths": [
+        "cliter/gap-finder/study.aurora.yaml",
+        "backend/src/@app/gap-finder/study/**"
+      ],
+      "keywords": [
+        "estudio",
+        "study",
+        "snapshot inmutable",
+        "immutable snapshot",
+        "histórico de evolución",
+        "evolution history",
+        "comparar estudios",
+        "compare studies",
+        "studyDate",
+        "fullReport"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-07-05"
     },
     "BR-HUB-APP-ACCOUNT-001": {
       "id": "BR-HUB-APP-ACCOUNT-001",
@@ -1860,410 +2434,6 @@
       "severity": "blocking",
       "last_updated": "2026-06-25"
     },
-    "BR-IAM-ACCOUNT-001": {
-      "id": "BR-IAM-ACCOUNT-001",
-      "title": "`dPermissions` se recalcula en cada emisión de token",
-      "filePath": "cliter/iam/business-rules/account.md",
-      "bounded_contexts": [
-        "iam",
-        "o-auth"
-      ],
-      "aggregates": [
-        "iam/account",
-        "o-auth/application"
-      ],
-      "paths": [
-        "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
-        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
-        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
-        "backend/src/@app/o-auth/flows/application/create-token/services/**",
-        "backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts",
-        "cliter/iam/account.aurora.yaml"
-      ],
-      "keywords": [
-        "dPermissions",
-        "permisos denormalizados",
-        "denormalized permissions",
-        "emisión de token",
-        "token issuance",
-        "recompute",
-        "recálculo de permisos",
-        "permission refresh",
-        "write-only-if-changed",
-        "fail-soft",
-        "snapshot",
-        "iamCreatePermissionsFromRoles",
-        "IAccountLoader",
-        "IamAccountLoaderAdapter",
-        "orphan key",
-        "clave huérfana"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-06-11"
-    },
-    "BR-NORTHWIND-SHIPMENT-001": {
-      "id": "BR-NORTHWIND-SHIPMENT-001",
-      "title": "La sincronización agrupa los registros de SAP por centro+material y suma las cantidades",
-      "filePath": "cliter/northwind/business-rules/shipment.md",
-      "bounded_contexts": [
-        "northwind"
-      ],
-      "aggregates": [
-        "northwind/shipment"
-      ],
-      "paths": [
-        "cliter/northwind/shipment.aurora.yaml",
-        "backend/src/@app/northwind/shared/services/northwind-stock.mapper.ts",
-        "backend/src/@app/northwind/shared/services/northwind-shipment-sync.service.ts",
-        "backend/src/@app/northwind/shared/services/northwind-stock.scheduler.ts"
-      ],
-      "keywords": [
-        "sincronización de stock",
-        "stock sync",
-        "agrupación por centro y material",
-        "grouping by center and material",
-        "WERKS",
-        "MATERIAL",
-        "suma de cantidades",
-        "quantity sum",
-        "descarte de centro vacío",
-        "empty center discard",
-        "reintentos",
-        "retry policy",
-        "Shipment",
-        "SAP Datasphere",
-        "Northwind API",
-        "log write-once"
-      ],
-      "state": "active",
-      "severity": "informational",
-      "last_updated": "2026-06-17"
-    },
-    "BR-NORTHWIND-SHIPMENT-002": {
-      "id": "BR-NORTHWIND-SHIPMENT-002",
-      "title": "Los registros con centro (WERKS) vacío se descartan y no se envían a Northwind",
-      "filePath": "cliter/northwind/business-rules/shipment.md",
-      "bounded_contexts": [
-        "northwind"
-      ],
-      "aggregates": [
-        "northwind/shipment"
-      ],
-      "paths": [
-        "cliter/northwind/shipment.aurora.yaml",
-        "backend/src/@app/northwind/shared/services/northwind-stock.mapper.ts",
-        "backend/src/@app/northwind/shared/services/northwind-shipment-sync.service.ts",
-        "backend/src/@app/northwind/shared/services/northwind-stock.scheduler.ts"
-      ],
-      "keywords": [
-        "sincronización de stock",
-        "stock sync",
-        "agrupación por centro y material",
-        "grouping by center and material",
-        "WERKS",
-        "MATERIAL",
-        "suma de cantidades",
-        "quantity sum",
-        "descarte de centro vacío",
-        "empty center discard",
-        "reintentos",
-        "retry policy",
-        "Shipment",
-        "SAP Datasphere",
-        "Northwind API",
-        "log write-once"
-      ],
-      "state": "active",
-      "severity": "informational",
-      "last_updated": "2026-06-17"
-    },
-    "BR-NORTHWIND-SHIPMENT-003": {
-      "id": "BR-NORTHWIND-SHIPMENT-003",
-      "title": "Un envío fallido se reintenta hasta 3 veces con 15 minutos de espera",
-      "filePath": "cliter/northwind/business-rules/shipment.md",
-      "bounded_contexts": [
-        "northwind"
-      ],
-      "aggregates": [
-        "northwind/shipment"
-      ],
-      "paths": [
-        "cliter/northwind/shipment.aurora.yaml",
-        "backend/src/@app/northwind/shared/services/northwind-stock.mapper.ts",
-        "backend/src/@app/northwind/shared/services/northwind-shipment-sync.service.ts",
-        "backend/src/@app/northwind/shared/services/northwind-stock.scheduler.ts"
-      ],
-      "keywords": [
-        "sincronización de stock",
-        "stock sync",
-        "agrupación por centro y material",
-        "grouping by center and material",
-        "WERKS",
-        "MATERIAL",
-        "suma de cantidades",
-        "quantity sum",
-        "descarte de centro vacío",
-        "empty center discard",
-        "reintentos",
-        "retry policy",
-        "Shipment",
-        "SAP Datasphere",
-        "Northwind API",
-        "log write-once"
-      ],
-      "state": "active",
-      "severity": "informational",
-      "last_updated": "2026-06-17"
-    },
-    "BR-REPORT-CATEGORY-001": {
-      "id": "BR-REPORT-CATEGORY-001",
-      "title": "El color de una categoría debe ser un hex RGB válido (#rrggbb)",
-      "filePath": "cliter/reporting/business-rules/report-category.md",
-      "bounded_contexts": [
-        "reporting"
-      ],
-      "aggregates": [
-        "reporting/report-category"
-      ],
-      "paths": [
-        "backend/src/@app/reporting/report-category/**",
-        "backend/src/@app/reporting/reporting.seed.ts",
-        "backend/src/@app/reporting/shared/services/reporting-system-report-loader.service.ts",
-        "cliter/reporting/report-category.aurora.yaml",
-        "frontend/public/i18n/reporting/**"
-      ],
-      "keywords": [
-        "color hex",
-        "hex color",
-        "nombre único",
-        "unique name",
-        "validación color",
-        "color validation",
-        "categoría de reporte",
-        "report category"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-07-02"
-    },
-    "BR-REPORT-CATEGORY-002": {
-      "id": "BR-REPORT-CATEGORY-002",
-      "title": "El nombre de una categoría debe ser único",
-      "filePath": "cliter/reporting/business-rules/report-category.md",
-      "bounded_contexts": [
-        "reporting"
-      ],
-      "aggregates": [
-        "reporting/report-category"
-      ],
-      "paths": [
-        "backend/src/@app/reporting/report-category/**",
-        "backend/src/@app/reporting/reporting.seed.ts",
-        "backend/src/@app/reporting/shared/services/reporting-system-report-loader.service.ts",
-        "cliter/reporting/report-category.aurora.yaml",
-        "frontend/public/i18n/reporting/**"
-      ],
-      "keywords": [
-        "color hex",
-        "hex color",
-        "nombre único",
-        "unique name",
-        "validación color",
-        "color validation",
-        "categoría de reporte",
-        "report category"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-07-02"
-    },
-    "BR-REPORT-FAVORITE-001": {
-      "id": "BR-REPORT-FAVORITE-001",
-      "title": "El favorito de un reporte pertenece exclusivamente a la cuenta del JWT",
-      "filePath": "cliter/reporting/business-rules/report-favorite.md",
-      "bounded_contexts": [
-        "reporting"
-      ],
-      "aggregates": [
-        "reporting/report-favorite"
-      ],
-      "paths": [
-        "backend/src/@app/reporting/report-favorite/**",
-        "backend/src/@api/reporting/report-favorite/**",
-        "backend/src/@app/reporting/report/application/toggle-report-favorite/**",
-        "cliter/reporting/report-favorite.aurora.yaml"
-      ],
-      "keywords": [
-        "favorito de reporte",
-        "report favorite",
-        "propiedad del favorito",
-        "favorite ownership",
-        "accountId del JWT",
-        "currentAccount",
-        "lazy upsert",
-        "idempotente",
-        "idempotent",
-        "IDOR",
-        "account scoping",
-        "ReportFavorite"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-07-02"
-    },
-    "BR-REPORT-001": {
-      "id": "BR-REPORT-001",
-      "title": "El motor SIEMPRE scopea por tenant en cada tabla del cubo",
-      "filePath": "cliter/reporting/business-rules/report.md",
-      "bounded_contexts": [
-        "reporting"
-      ],
-      "aggregates": [
-        "reporting/report"
-      ],
-      "paths": [
-        "backend/src/@aurora/modules/report-engine/**",
-        "backend/src/@app/reporting/report/**",
-        "backend/src/@api/reporting/report/**",
-        "cliter/reporting/report.aurora.yaml"
-      ],
-      "keywords": [
-        "tenant scoping",
-        "scoping por tenant",
-        "dTenants",
-        "whitelist de cubo",
-        "cube whitelist",
-        "selección",
-        "selection",
-        "modo cliente",
-        "client mode",
-        "cap de filas",
-        "row cap",
-        "resultado demasiado amplio",
-        "report engine",
-        "motor de reportes",
-        "ejecución de reporte",
-        "Report"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-07-02"
-    },
-    "BR-REPORT-002": {
-      "id": "BR-REPORT-002",
-      "title": "La selección solo es válida contra la whitelist del cubo",
-      "filePath": "cliter/reporting/business-rules/report.md",
-      "bounded_contexts": [
-        "reporting"
-      ],
-      "aggregates": [
-        "reporting/report"
-      ],
-      "paths": [
-        "backend/src/@aurora/modules/report-engine/**",
-        "backend/src/@app/reporting/report/**",
-        "backend/src/@api/reporting/report/**",
-        "cliter/reporting/report.aurora.yaml"
-      ],
-      "keywords": [
-        "tenant scoping",
-        "scoping por tenant",
-        "dTenants",
-        "whitelist de cubo",
-        "cube whitelist",
-        "selección",
-        "selection",
-        "modo cliente",
-        "client mode",
-        "cap de filas",
-        "row cap",
-        "resultado demasiado amplio",
-        "report engine",
-        "motor de reportes",
-        "ejecución de reporte",
-        "Report"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-07-02"
-    },
-    "BR-REPORT-003": {
-      "id": "BR-REPORT-003",
-      "title": "El resultado de un reporte en modo cliente tiene un cap duro de filas",
-      "filePath": "cliter/reporting/business-rules/report.md",
-      "bounded_contexts": [
-        "reporting"
-      ],
-      "aggregates": [
-        "reporting/report"
-      ],
-      "paths": [
-        "backend/src/@aurora/modules/report-engine/**",
-        "backend/src/@app/reporting/report/**",
-        "backend/src/@api/reporting/report/**",
-        "cliter/reporting/report.aurora.yaml"
-      ],
-      "keywords": [
-        "tenant scoping",
-        "scoping por tenant",
-        "dTenants",
-        "whitelist de cubo",
-        "cube whitelist",
-        "selección",
-        "selection",
-        "modo cliente",
-        "client mode",
-        "cap de filas",
-        "row cap",
-        "resultado demasiado amplio",
-        "report engine",
-        "motor de reportes",
-        "ejecución de reporte",
-        "Report"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-07-02"
-    },
-    "BR-REPORT-004": {
-      "id": "BR-REPORT-004",
-      "title": "Todo cubo registrado DEBE declarar al menos un `systemReport`",
-      "filePath": "cliter/reporting/business-rules/report.md",
-      "bounded_contexts": [
-        "reporting"
-      ],
-      "aggregates": [
-        "reporting/report"
-      ],
-      "paths": [
-        "backend/src/@aurora/modules/report-engine/**",
-        "backend/src/@app/reporting/report/**",
-        "backend/src/@api/reporting/report/**",
-        "cliter/reporting/report.aurora.yaml"
-      ],
-      "keywords": [
-        "tenant scoping",
-        "scoping por tenant",
-        "dTenants",
-        "whitelist de cubo",
-        "cube whitelist",
-        "selección",
-        "selection",
-        "modo cliente",
-        "client mode",
-        "cap de filas",
-        "row cap",
-        "resultado demasiado amplio",
-        "report engine",
-        "motor de reportes",
-        "ejecución de reporte",
-        "Report"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-07-02"
-    },
     "BR-OAUTH-APPLICATION-001": {
       "id": "BR-OAUTH-APPLICATION-001",
       "title": "El secret de OAuthApplication se persiste bcrypt-hasheado, se enmascara en lectura y solo se compara, nunca se devuelve legible",
@@ -2555,6 +2725,254 @@
       "severity": "blocking",
       "last_updated": "2026-06-09"
     },
+    "BR-REPORT-CATEGORY-001": {
+      "id": "BR-REPORT-CATEGORY-001",
+      "title": "El color de una categoría debe ser un hex RGB válido (#rrggbb)",
+      "filePath": "cliter/reporting/business-rules/report-category.md",
+      "bounded_contexts": [
+        "reporting"
+      ],
+      "aggregates": [
+        "reporting/report-category"
+      ],
+      "paths": [
+        "backend/src/@app/reporting/report-category/**",
+        "backend/src/@app/reporting/reporting.seed.ts",
+        "backend/src/@app/reporting/shared/services/reporting-system-report-loader.service.ts",
+        "cliter/reporting/report-category.aurora.yaml",
+        "frontend/public/i18n/reporting/**"
+      ],
+      "keywords": [
+        "color hex",
+        "hex color",
+        "nombre único",
+        "unique name",
+        "validación color",
+        "color validation",
+        "categoría de reporte",
+        "report category"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-02"
+    },
+    "BR-REPORT-CATEGORY-002": {
+      "id": "BR-REPORT-CATEGORY-002",
+      "title": "El nombre de una categoría debe ser único",
+      "filePath": "cliter/reporting/business-rules/report-category.md",
+      "bounded_contexts": [
+        "reporting"
+      ],
+      "aggregates": [
+        "reporting/report-category"
+      ],
+      "paths": [
+        "backend/src/@app/reporting/report-category/**",
+        "backend/src/@app/reporting/reporting.seed.ts",
+        "backend/src/@app/reporting/shared/services/reporting-system-report-loader.service.ts",
+        "cliter/reporting/report-category.aurora.yaml",
+        "frontend/public/i18n/reporting/**"
+      ],
+      "keywords": [
+        "color hex",
+        "hex color",
+        "nombre único",
+        "unique name",
+        "validación color",
+        "color validation",
+        "categoría de reporte",
+        "report category"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-02"
+    },
+    "BR-REPORT-FAVORITE-001": {
+      "id": "BR-REPORT-FAVORITE-001",
+      "title": "El favorito de un reporte pertenece exclusivamente a la cuenta del JWT",
+      "filePath": "cliter/reporting/business-rules/report-favorite.md",
+      "bounded_contexts": [
+        "reporting"
+      ],
+      "aggregates": [
+        "reporting/report-favorite"
+      ],
+      "paths": [
+        "backend/src/@app/reporting/report-favorite/**",
+        "backend/src/@api/reporting/report-favorite/**",
+        "backend/src/@app/reporting/report/application/toggle-report-favorite/**",
+        "cliter/reporting/report-favorite.aurora.yaml"
+      ],
+      "keywords": [
+        "favorito de reporte",
+        "report favorite",
+        "propiedad del favorito",
+        "favorite ownership",
+        "accountId del JWT",
+        "currentAccount",
+        "lazy upsert",
+        "idempotente",
+        "idempotent",
+        "IDOR",
+        "account scoping",
+        "ReportFavorite"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-02"
+    },
+    "BR-REPORT-001": {
+      "id": "BR-REPORT-001",
+      "title": "El motor SIEMPRE scopea por tenant en cada tabla del cubo",
+      "filePath": "cliter/reporting/business-rules/report.md",
+      "bounded_contexts": [
+        "reporting"
+      ],
+      "aggregates": [
+        "reporting/report"
+      ],
+      "paths": [
+        "backend/src/@aurora/modules/report-engine/**",
+        "backend/src/@app/reporting/report/**",
+        "backend/src/@api/reporting/report/**",
+        "cliter/reporting/report.aurora.yaml"
+      ],
+      "keywords": [
+        "tenant scoping",
+        "scoping por tenant",
+        "dTenants",
+        "whitelist de cubo",
+        "cube whitelist",
+        "selección",
+        "selection",
+        "modo cliente",
+        "client mode",
+        "cap de filas",
+        "row cap",
+        "resultado demasiado amplio",
+        "report engine",
+        "motor de reportes",
+        "ejecución de reporte",
+        "Report"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-02"
+    },
+    "BR-REPORT-002": {
+      "id": "BR-REPORT-002",
+      "title": "La selección solo es válida contra la whitelist del cubo",
+      "filePath": "cliter/reporting/business-rules/report.md",
+      "bounded_contexts": [
+        "reporting"
+      ],
+      "aggregates": [
+        "reporting/report"
+      ],
+      "paths": [
+        "backend/src/@aurora/modules/report-engine/**",
+        "backend/src/@app/reporting/report/**",
+        "backend/src/@api/reporting/report/**",
+        "cliter/reporting/report.aurora.yaml"
+      ],
+      "keywords": [
+        "tenant scoping",
+        "scoping por tenant",
+        "dTenants",
+        "whitelist de cubo",
+        "cube whitelist",
+        "selección",
+        "selection",
+        "modo cliente",
+        "client mode",
+        "cap de filas",
+        "row cap",
+        "resultado demasiado amplio",
+        "report engine",
+        "motor de reportes",
+        "ejecución de reporte",
+        "Report"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-02"
+    },
+    "BR-REPORT-003": {
+      "id": "BR-REPORT-003",
+      "title": "El resultado de un reporte en modo cliente tiene un cap duro de filas",
+      "filePath": "cliter/reporting/business-rules/report.md",
+      "bounded_contexts": [
+        "reporting"
+      ],
+      "aggregates": [
+        "reporting/report"
+      ],
+      "paths": [
+        "backend/src/@aurora/modules/report-engine/**",
+        "backend/src/@app/reporting/report/**",
+        "backend/src/@api/reporting/report/**",
+        "cliter/reporting/report.aurora.yaml"
+      ],
+      "keywords": [
+        "tenant scoping",
+        "scoping por tenant",
+        "dTenants",
+        "whitelist de cubo",
+        "cube whitelist",
+        "selección",
+        "selection",
+        "modo cliente",
+        "client mode",
+        "cap de filas",
+        "row cap",
+        "resultado demasiado amplio",
+        "report engine",
+        "motor de reportes",
+        "ejecución de reporte",
+        "Report"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-02"
+    },
+    "BR-REPORT-004": {
+      "id": "BR-REPORT-004",
+      "title": "Todo cubo registrado DEBE declarar al menos un `systemReport`",
+      "filePath": "cliter/reporting/business-rules/report.md",
+      "bounded_contexts": [
+        "reporting"
+      ],
+      "aggregates": [
+        "reporting/report"
+      ],
+      "paths": [
+        "backend/src/@aurora/modules/report-engine/**",
+        "backend/src/@app/reporting/report/**",
+        "backend/src/@api/reporting/report/**",
+        "cliter/reporting/report.aurora.yaml"
+      ],
+      "keywords": [
+        "tenant scoping",
+        "scoping por tenant",
+        "dTenants",
+        "whitelist de cubo",
+        "cube whitelist",
+        "selección",
+        "selection",
+        "modo cliente",
+        "client mode",
+        "cap de filas",
+        "row cap",
+        "resultado demasiado amplio",
+        "report engine",
+        "motor de reportes",
+        "ejecución de reporte",
+        "Report"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-02"
+    },
     "BR-SAP-EVENT-LOG-001": {
       "id": "BR-SAP-EVENT-LOG-001",
       "title": "El registro durable de un evento refleja el número real de intentos de procesamiento y el instante del último intento terminal; el campo `status` es el único discriminador del resultado (procesado vs dead-letter).",
@@ -2598,6 +3016,77 @@
     "dashboard": [
       "BR-DASHBOARD-LAYOUT-001"
     ],
+    "iam": [
+      "BR-IAM-ACCOUNT-001",
+      "BR-HUB-APP-ACCOUNT-001",
+      "BR-HUB-APP-ACCOUNT-002",
+      "BR-HUB-APP-ACCOUNT-003",
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008",
+      "BR-HUB-APP-009",
+      "BR-HUB-APP-010",
+      "BR-HUB-APP-011",
+      "BR-HUB-APP-012",
+      "BR-HUB-APP-013",
+      "BR-HUB-APP-014",
+      "BR-HUB-APP-015",
+      "BR-HUB-APP-016",
+      "BR-HUB-APP-017"
+    ],
+    "o-auth": [
+      "BR-IAM-ACCOUNT-001",
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008",
+      "BR-HUB-APP-009",
+      "BR-HUB-APP-010",
+      "BR-HUB-APP-011",
+      "BR-HUB-APP-012",
+      "BR-HUB-APP-013",
+      "BR-HUB-APP-014",
+      "BR-HUB-APP-015",
+      "BR-HUB-APP-016",
+      "BR-HUB-APP-017",
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "northwind": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "gap-finder": [
+      "BR-GAPFINDER-003",
+      "BR-GAPFINDER-007",
+      "BR-GAPFINDER-015",
+      "BR-GAPFINDER-006",
+      "BR-GAPFINDER-001",
+      "BR-GAPFINDER-014",
+      "BR-GAPFINDER-005",
+      "BR-GAPFINDER-011",
+      "BR-GAPFINDER-013",
+      "BR-GAPFINDER-002",
+      "BR-GAPFINDER-004",
+      "BR-GAPFINDER-010",
+      "BR-GAPFINDER-012"
+    ],
     "hub": [
       "BR-HUB-APP-ACCOUNT-001",
       "BR-HUB-APP-ACCOUNT-002",
@@ -2621,62 +3110,6 @@
       "BR-HUB-APP-017",
       "BR-OAUTH-APPLICATION-001"
     ],
-    "iam": [
-      "BR-HUB-APP-ACCOUNT-001",
-      "BR-HUB-APP-ACCOUNT-002",
-      "BR-HUB-APP-ACCOUNT-003",
-      "BR-HUB-APP-001",
-      "BR-HUB-APP-002",
-      "BR-HUB-APP-003",
-      "BR-HUB-APP-004",
-      "BR-HUB-APP-005",
-      "BR-HUB-APP-006",
-      "BR-HUB-APP-007",
-      "BR-HUB-APP-008",
-      "BR-HUB-APP-009",
-      "BR-HUB-APP-010",
-      "BR-HUB-APP-011",
-      "BR-HUB-APP-012",
-      "BR-HUB-APP-013",
-      "BR-HUB-APP-014",
-      "BR-HUB-APP-015",
-      "BR-HUB-APP-016",
-      "BR-HUB-APP-017",
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "o-auth": [
-      "BR-HUB-APP-001",
-      "BR-HUB-APP-002",
-      "BR-HUB-APP-003",
-      "BR-HUB-APP-004",
-      "BR-HUB-APP-005",
-      "BR-HUB-APP-006",
-      "BR-HUB-APP-007",
-      "BR-HUB-APP-008",
-      "BR-HUB-APP-009",
-      "BR-HUB-APP-010",
-      "BR-HUB-APP-011",
-      "BR-HUB-APP-012",
-      "BR-HUB-APP-013",
-      "BR-HUB-APP-014",
-      "BR-HUB-APP-015",
-      "BR-HUB-APP-016",
-      "BR-HUB-APP-017",
-      "BR-IAM-ACCOUNT-001",
-      "BR-OAUTH-APPLICATION-001",
-      "BR-OAUTH-AUTHCODE-001",
-      "BR-OAUTH-AUTHCODE-002",
-      "BR-OAUTH-AUTHCODE-003",
-      "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005",
-      "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002"
-    ],
-    "northwind": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
     "reporting": [
       "BR-REPORT-CATEGORY-001",
       "BR-REPORT-CATEGORY-002",
@@ -2693,6 +3126,71 @@
   "byAggregate": {
     "dashboard/layout": [
       "BR-DASHBOARD-LAYOUT-001"
+    ],
+    "iam/account": [
+      "BR-IAM-ACCOUNT-001",
+      "BR-HUB-APP-ACCOUNT-001",
+      "BR-HUB-APP-ACCOUNT-002",
+      "BR-HUB-APP-ACCOUNT-003"
+    ],
+    "o-auth/application": [
+      "BR-IAM-ACCOUNT-001",
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008",
+      "BR-HUB-APP-009",
+      "BR-HUB-APP-010",
+      "BR-HUB-APP-011",
+      "BR-HUB-APP-012",
+      "BR-HUB-APP-013",
+      "BR-HUB-APP-014",
+      "BR-HUB-APP-015",
+      "BR-HUB-APP-016",
+      "BR-HUB-APP-017",
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "northwind/shipment": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "gap-finder/analyst-estimate": [
+      "BR-GAPFINDER-003"
+    ],
+    "gap-finder/annual-financial": [
+      "BR-GAPFINDER-007"
+    ],
+    "gap-finder/backtest-run": [
+      "BR-GAPFINDER-015"
+    ],
+    "gap-finder/company": [
+      "BR-GAPFINDER-006"
+    ],
+    "gap-finder/decision": [
+      "BR-GAPFINDER-001"
+    ],
+    "gap-finder/historical-price": [
+      "BR-GAPFINDER-014"
+    ],
+    "gap-finder/ingestion-quarantine": [
+      "BR-GAPFINDER-005"
+    ],
+    "gap-finder/market-share": [
+      "BR-GAPFINDER-011",
+      "BR-GAPFINDER-013"
+    ],
+    "gap-finder/position-event": [
+      "BR-GAPFINDER-002"
+    ],
+    "gap-finder/study": [
+      "BR-GAPFINDER-004",
+      "BR-GAPFINDER-010",
+      "BR-GAPFINDER-012"
     ],
     "hub/app-account": [
       "BR-HUB-APP-ACCOUNT-001",
@@ -2720,33 +3218,6 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-OAUTH-APPLICATION-001"
-    ],
-    "iam/account": [
-      "BR-HUB-APP-ACCOUNT-001",
-      "BR-HUB-APP-ACCOUNT-002",
-      "BR-HUB-APP-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "o-auth/application": [
-      "BR-HUB-APP-001",
-      "BR-HUB-APP-002",
-      "BR-HUB-APP-003",
-      "BR-HUB-APP-004",
-      "BR-HUB-APP-005",
-      "BR-HUB-APP-006",
-      "BR-HUB-APP-007",
-      "BR-HUB-APP-008",
-      "BR-HUB-APP-009",
-      "BR-HUB-APP-010",
-      "BR-HUB-APP-011",
-      "BR-HUB-APP-012",
-      "BR-HUB-APP-013",
-      "BR-HUB-APP-014",
-      "BR-HUB-APP-015",
-      "BR-HUB-APP-016",
-      "BR-HUB-APP-017",
-      "BR-IAM-ACCOUNT-001",
       "BR-OAUTH-APPLICATION-001"
     ],
     "o-auth/client": [
@@ -2825,10 +3296,16 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017"
     ],
-    "northwind/shipment": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
+    "o-auth/authorization-code": [
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005"
+    ],
+    "o-auth/hub-session": [
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
     ],
     "reporting/report-category": [
       "BR-REPORT-CATEGORY-001",
@@ -2842,17 +3319,6 @@
       "BR-REPORT-002",
       "BR-REPORT-003",
       "BR-REPORT-004"
-    ],
-    "o-auth/authorization-code": [
-      "BR-OAUTH-AUTHCODE-001",
-      "BR-OAUTH-AUTHCODE-002",
-      "BR-OAUTH-AUTHCODE-003",
-      "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005"
-    ],
-    "o-auth/hub-session": [
-      "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002"
     ],
     "sap-integration/sap-event-log": [
       "BR-SAP-EVENT-LOG-001"
@@ -2897,6 +3363,520 @@
     ],
     "role-template diferido": [
       "BR-DASHBOARD-LAYOUT-001"
+    ],
+    "dpermissions": [
+      "BR-IAM-ACCOUNT-001",
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008",
+      "BR-HUB-APP-009",
+      "BR-HUB-APP-010",
+      "BR-HUB-APP-011",
+      "BR-HUB-APP-012",
+      "BR-HUB-APP-013",
+      "BR-HUB-APP-014",
+      "BR-HUB-APP-015",
+      "BR-HUB-APP-016",
+      "BR-HUB-APP-017"
+    ],
+    "permisos denormalizados": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "denormalized permissions": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "emisión de token": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "token issuance": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "recompute": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "recálculo de permisos": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "permission refresh": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "write-only-if-changed": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "fail-soft": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "snapshot": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "iamcreatepermissionsfromroles": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "iaccountloader": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "iamaccountloaderadapter": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "orphan key": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "clave huérfana": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "sincronización de stock": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "stock sync": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "agrupación por centro y material": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "grouping by center and material": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "werks": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "material": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "suma de cantidades": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "quantity sum": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "descarte de centro vacío": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "empty center discard": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "reintentos": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "retry policy": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "shipment": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "sap datasphere": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "northwind api": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "log write-once": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "vintages de estimaciones": [
+      "BR-GAPFINDER-003"
+    ],
+    "estimate vintages": [
+      "BR-GAPFINDER-003"
+    ],
+    "append-only": [
+      "BR-GAPFINDER-003",
+      "BR-GAPFINDER-002"
+    ],
+    "estimatedate": [
+      "BR-GAPFINDER-003"
+    ],
+    "adr-004": [
+      "BR-GAPFINDER-003"
+    ],
+    "consenso de analistas": [
+      "BR-GAPFINDER-003"
+    ],
+    "analyst consensus": [
+      "BR-GAPFINDER-003"
+    ],
+    "insert nunca update": [
+      "BR-GAPFINDER-003"
+    ],
+    "insert never update": [
+      "BR-GAPFINDER-003"
+    ],
+    "backtesting de proyecciones": [
+      "BR-GAPFINDER-003"
+    ],
+    "forecast backtesting": [
+      "BR-GAPFINDER-003"
+    ],
+    "financieros anuales": [
+      "BR-GAPFINDER-007"
+    ],
+    "annual financials": [
+      "BR-GAPFINDER-007"
+    ],
+    "ingesta idempotente": [
+      "BR-GAPFINDER-007"
+    ],
+    "idempotent ingestion": [
+      "BR-GAPFINDER-007"
+    ],
+    "upsert por año fiscal": [
+      "BR-GAPFINDER-007"
+    ],
+    "upsert by fiscal year": [
+      "BR-GAPFINDER-007"
+    ],
+    "caché de 7 días": [
+      "BR-GAPFINDER-007"
+    ],
+    "7-day cache": [
+      "BR-GAPFINDER-007"
+    ],
+    "ingestedat": [
+      "BR-GAPFINDER-007"
+    ],
+    "force": [
+      "BR-GAPFINDER-007"
+    ],
+    "lecturas antes de escrituras": [
+      "BR-GAPFINDER-007"
+    ],
+    "reads then writes": [
+      "BR-GAPFINDER-007"
+    ],
+    "filingdate": [
+      "BR-GAPFINDER-007"
+    ],
+    "backtesting": [
+      "BR-GAPFINDER-015",
+      "BR-GAPFINDER-014"
+    ],
+    "backtest run": [
+      "BR-GAPFINDER-015"
+    ],
+    "walk-forward": [
+      "BR-GAPFINDER-015"
+    ],
+    "monotonía": [
+      "BR-GAPFINDER-015"
+    ],
+    "monotonicity": [
+      "BR-GAPFINDER-015"
+    ],
+    "spread": [
+      "BR-GAPFINDER-015"
+    ],
+    "engineversion": [
+      "BR-GAPFINDER-015"
+    ],
+    "asofdate": [
+      "BR-GAPFINDER-015",
+      "BR-GAPFINDER-014"
+    ],
+    "no look-ahead": [
+      "BR-GAPFINDER-015"
+    ],
+    "retorno realizado": [
+      "BR-GAPFINDER-015"
+    ],
+    "realized return": [
+      "BR-GAPFINDER-015"
+    ],
+    "identidad de empresa": [
+      "BR-GAPFINDER-006"
+    ],
+    "company identity": [
+      "BR-GAPFINDER-006"
+    ],
+    "resolución por ticker": [
+      "BR-GAPFINDER-006"
+    ],
+    "ticker resolution": [
+      "BR-GAPFINDER-006"
+    ],
+    "companyid": [
+      "BR-GAPFINDER-006"
+    ],
+    "cik": [
+      "BR-GAPFINDER-006"
+    ],
+    "isin": [
+      "BR-GAPFINDER-006"
+    ],
+    "profile": [
+      "BR-GAPFINDER-006"
+    ],
+    "perfil perezoso": [
+      "BR-GAPFINDER-006"
+    ],
+    "lazy profile": [
+      "BR-GAPFINDER-006"
+    ],
+    "g1": [
+      "BR-GAPFINDER-006"
+    ],
+    "identityresolver": [
+      "BR-GAPFINDER-006"
+    ],
+    "decisión de inversión": [
+      "BR-GAPFINDER-001"
+    ],
+    "investment decision": [
+      "BR-GAPFINDER-001"
+    ],
+    "comentario obligatorio": [
+      "BR-GAPFINDER-001"
+    ],
+    "mandatory comment": [
+      "BR-GAPFINDER-001"
+    ],
+    "precio al decidir": [
+      "BR-GAPFINDER-001"
+    ],
+    "priceatdecision": [
+      "BR-GAPFINDER-001"
+    ],
+    "decisión anclada al estudio": [
+      "BR-GAPFINDER-001"
+    ],
+    "decision anchored to study": [
+      "BR-GAPFINDER-001"
+    ],
+    "post-mortem": [
+      "BR-GAPFINDER-001"
+    ],
+    "seguimiento sombra": [
+      "BR-GAPFINDER-001"
+    ],
+    "shadow tracking": [
+      "BR-GAPFINDER-001"
+    ],
+    "precio histórico": [
+      "BR-GAPFINDER-014"
+    ],
+    "historical price": [
+      "BR-GAPFINDER-014"
+    ],
+    "snapshot point-in-time": [
+      "BR-GAPFINDER-014"
+    ],
+    "point-in-time snapshot": [
+      "BR-GAPFINDER-014"
+    ],
+    "pricedate": [
+      "BR-GAPFINDER-014"
+    ],
+    "close": [
+      "BR-GAPFINDER-014"
+    ],
+    "marketcap": [
+      "BR-GAPFINDER-014"
+    ],
+    "fecha resuelta": [
+      "BR-GAPFINDER-014"
+    ],
+    "resolved date": [
+      "BR-GAPFINDER-014"
+    ],
+    "cuarentena de ingesta": [
+      "BR-GAPFINDER-005"
+    ],
+    "ingestion quarantine": [
+      "BR-GAPFINDER-005"
+    ],
+    "cuarentena ruidosa": [
+      "BR-GAPFINDER-005"
+    ],
+    "noisy quarantine": [
+      "BR-GAPFINDER-005"
+    ],
+    "descarte silencioso prohibido": [
+      "BR-GAPFINDER-005"
+    ],
+    "no silent discard": [
+      "BR-GAPFINDER-005"
+    ],
+    "reglas de plausibilidad": [
+      "BR-GAPFINDER-005"
+    ],
+    "plausibility rules": [
+      "BR-GAPFINDER-005"
+    ],
+    "ruleviolated": [
+      "BR-GAPFINDER-005"
+    ],
+    "payload íntegro": [
+      "BR-GAPFINDER-005"
+    ],
+    "full payload": [
+      "BR-GAPFINDER-005"
+    ],
+    "años contiguos": [
+      "BR-GAPFINDER-005"
+    ],
+    "contiguous fiscal years": [
+      "BR-GAPFINDER-005"
+    ],
+    "salto de magnitud": [
+      "BR-GAPFINDER-005"
+    ],
+    "magnitude jump": [
+      "BR-GAPFINDER-005"
+    ],
+    "first match wins": [
+      "BR-GAPFINDER-005"
+    ],
+    "cuota de mercado": [
+      "BR-GAPFINDER-011",
+      "BR-GAPFINDER-013"
+    ],
+    "market share": [
+      "BR-GAPFINDER-011",
+      "BR-GAPFINDER-013"
+    ],
+    "peergrouphash": [
+      "BR-GAPFINDER-011",
+      "BR-GAPFINDER-013"
+    ],
+    "grupo de comparables": [
+      "BR-GAPFINDER-011",
+      "BR-GAPFINDER-013"
+    ],
+    "peer group": [
+      "BR-GAPFINDER-011",
+      "BR-GAPFINDER-013"
+    ],
+    "composición del grupo": [
+      "BR-GAPFINDER-011",
+      "BR-GAPFINDER-013"
+    ],
+    "group composition": [
+      "BR-GAPFINDER-011",
+      "BR-GAPFINDER-013"
+    ],
+    "revenuesharepct": [
+      "BR-GAPFINDER-011",
+      "BR-GAPFINDER-013"
+    ],
+    "serie 5 años": [
+      "BR-GAPFINDER-011",
+      "BR-GAPFINDER-013"
+    ],
+    "5-year series": [
+      "BR-GAPFINDER-011",
+      "BR-GAPFINDER-013"
+    ],
+    "eventos de posición": [
+      "BR-GAPFINDER-002"
+    ],
+    "position events": [
+      "BR-GAPFINDER-002"
+    ],
+    "serie inmutable": [
+      "BR-GAPFINDER-002"
+    ],
+    "immutable series": [
+      "BR-GAPFINDER-002"
+    ],
+    "adr-011": [
+      "BR-GAPFINDER-002"
+    ],
+    "operaciones parciales": [
+      "BR-GAPFINDER-002"
+    ],
+    "partial operations": [
+      "BR-GAPFINDER-002"
+    ],
+    "corrección administrativa": [
+      "BR-GAPFINDER-002"
+    ],
+    "administrative correction": [
+      "BR-GAPFINDER-002"
+    ],
+    "estudio": [
+      "BR-GAPFINDER-004",
+      "BR-GAPFINDER-010",
+      "BR-GAPFINDER-012"
+    ],
+    "study": [
+      "BR-GAPFINDER-004",
+      "BR-GAPFINDER-010",
+      "BR-GAPFINDER-012"
+    ],
+    "snapshot inmutable": [
+      "BR-GAPFINDER-004",
+      "BR-GAPFINDER-010",
+      "BR-GAPFINDER-012"
+    ],
+    "immutable snapshot": [
+      "BR-GAPFINDER-004",
+      "BR-GAPFINDER-010",
+      "BR-GAPFINDER-012"
+    ],
+    "histórico de evolución": [
+      "BR-GAPFINDER-004",
+      "BR-GAPFINDER-010",
+      "BR-GAPFINDER-012"
+    ],
+    "evolution history": [
+      "BR-GAPFINDER-004",
+      "BR-GAPFINDER-010",
+      "BR-GAPFINDER-012"
+    ],
+    "comparar estudios": [
+      "BR-GAPFINDER-004",
+      "BR-GAPFINDER-010",
+      "BR-GAPFINDER-012"
+    ],
+    "compare studies": [
+      "BR-GAPFINDER-004",
+      "BR-GAPFINDER-010",
+      "BR-GAPFINDER-012"
+    ],
+    "studydate": [
+      "BR-GAPFINDER-004",
+      "BR-GAPFINDER-010",
+      "BR-GAPFINDER-012"
+    ],
+    "fullreport": [
+      "BR-GAPFINDER-004",
+      "BR-GAPFINDER-010",
+      "BR-GAPFINDER-012"
     ],
     "preferencia de launchpad": [
       "BR-HUB-APP-ACCOUNT-001",
@@ -3943,26 +4923,6 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017"
     ],
-    "dpermissions": [
-      "BR-HUB-APP-001",
-      "BR-HUB-APP-002",
-      "BR-HUB-APP-003",
-      "BR-HUB-APP-004",
-      "BR-HUB-APP-005",
-      "BR-HUB-APP-006",
-      "BR-HUB-APP-007",
-      "BR-HUB-APP-008",
-      "BR-HUB-APP-009",
-      "BR-HUB-APP-010",
-      "BR-HUB-APP-011",
-      "BR-HUB-APP-012",
-      "BR-HUB-APP-013",
-      "BR-HUB-APP-014",
-      "BR-HUB-APP-015",
-      "BR-HUB-APP-016",
-      "BR-HUB-APP-017",
-      "BR-IAM-ACCOUNT-001"
-    ],
     "migración idempotente": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
@@ -4038,289 +4998,6 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017"
-    ],
-    "permisos denormalizados": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "denormalized permissions": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "emisión de token": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "token issuance": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "recompute": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "recálculo de permisos": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "permission refresh": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "write-only-if-changed": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "fail-soft": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "snapshot": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "iamcreatepermissionsfromroles": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "iaccountloader": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "iamaccountloaderadapter": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "orphan key": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "clave huérfana": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "sincronización de stock": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "stock sync": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "agrupación por centro y material": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "grouping by center and material": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "werks": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "material": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "suma de cantidades": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "quantity sum": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "descarte de centro vacío": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "empty center discard": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "reintentos": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "retry policy": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "shipment": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "sap datasphere": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "northwind api": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "log write-once": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "color hex": [
-      "BR-REPORT-CATEGORY-001",
-      "BR-REPORT-CATEGORY-002"
-    ],
-    "hex color": [
-      "BR-REPORT-CATEGORY-001",
-      "BR-REPORT-CATEGORY-002"
-    ],
-    "nombre único": [
-      "BR-REPORT-CATEGORY-001",
-      "BR-REPORT-CATEGORY-002"
-    ],
-    "unique name": [
-      "BR-REPORT-CATEGORY-001",
-      "BR-REPORT-CATEGORY-002"
-    ],
-    "validación color": [
-      "BR-REPORT-CATEGORY-001",
-      "BR-REPORT-CATEGORY-002"
-    ],
-    "color validation": [
-      "BR-REPORT-CATEGORY-001",
-      "BR-REPORT-CATEGORY-002"
-    ],
-    "categoría de reporte": [
-      "BR-REPORT-CATEGORY-001",
-      "BR-REPORT-CATEGORY-002"
-    ],
-    "report category": [
-      "BR-REPORT-CATEGORY-001",
-      "BR-REPORT-CATEGORY-002"
-    ],
-    "favorito de reporte": [
-      "BR-REPORT-FAVORITE-001"
-    ],
-    "report favorite": [
-      "BR-REPORT-FAVORITE-001"
-    ],
-    "propiedad del favorito": [
-      "BR-REPORT-FAVORITE-001"
-    ],
-    "favorite ownership": [
-      "BR-REPORT-FAVORITE-001"
-    ],
-    "accountid del jwt": [
-      "BR-REPORT-FAVORITE-001"
-    ],
-    "idempotente": [
-      "BR-REPORT-FAVORITE-001"
-    ],
-    "idempotent": [
-      "BR-REPORT-FAVORITE-001"
-    ],
-    "idor": [
-      "BR-REPORT-FAVORITE-001"
-    ],
-    "account scoping": [
-      "BR-REPORT-FAVORITE-001"
-    ],
-    "reportfavorite": [
-      "BR-REPORT-FAVORITE-001"
-    ],
-    "tenant scoping": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003",
-      "BR-REPORT-004"
-    ],
-    "scoping por tenant": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003",
-      "BR-REPORT-004"
-    ],
-    "dtenants": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003",
-      "BR-REPORT-004"
-    ],
-    "whitelist de cubo": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003",
-      "BR-REPORT-004"
-    ],
-    "cube whitelist": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003",
-      "BR-REPORT-004"
-    ],
-    "selección": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003",
-      "BR-REPORT-004"
-    ],
-    "selection": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003",
-      "BR-REPORT-004"
-    ],
-    "modo cliente": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003",
-      "BR-REPORT-004"
-    ],
-    "client mode": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003",
-      "BR-REPORT-004"
-    ],
-    "cap de filas": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003",
-      "BR-REPORT-004"
-    ],
-    "row cap": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003",
-      "BR-REPORT-004"
-    ],
-    "resultado demasiado amplio": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003",
-      "BR-REPORT-004"
-    ],
-    "report engine": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003",
-      "BR-REPORT-004"
-    ],
-    "motor de reportes": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003",
-      "BR-REPORT-004"
-    ],
-    "ejecución de reporte": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003",
-      "BR-REPORT-004"
-    ],
-    "report": [
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003",
-      "BR-REPORT-004"
     ],
     "secret hasheado": [
       "BR-OAUTH-APPLICATION-001"
@@ -4500,6 +5177,164 @@
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002"
     ],
+    "color hex": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
+    ],
+    "hex color": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
+    ],
+    "nombre único": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
+    ],
+    "unique name": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
+    ],
+    "validación color": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
+    ],
+    "color validation": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
+    ],
+    "categoría de reporte": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
+    ],
+    "report category": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002"
+    ],
+    "favorito de reporte": [
+      "BR-REPORT-FAVORITE-001"
+    ],
+    "report favorite": [
+      "BR-REPORT-FAVORITE-001"
+    ],
+    "propiedad del favorito": [
+      "BR-REPORT-FAVORITE-001"
+    ],
+    "favorite ownership": [
+      "BR-REPORT-FAVORITE-001"
+    ],
+    "accountid del jwt": [
+      "BR-REPORT-FAVORITE-001"
+    ],
+    "idempotente": [
+      "BR-REPORT-FAVORITE-001"
+    ],
+    "idempotent": [
+      "BR-REPORT-FAVORITE-001"
+    ],
+    "idor": [
+      "BR-REPORT-FAVORITE-001"
+    ],
+    "account scoping": [
+      "BR-REPORT-FAVORITE-001"
+    ],
+    "reportfavorite": [
+      "BR-REPORT-FAVORITE-001"
+    ],
+    "tenant scoping": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "scoping por tenant": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "dtenants": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "whitelist de cubo": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "cube whitelist": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "selección": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "selection": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "modo cliente": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "client mode": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "cap de filas": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "row cap": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "resultado demasiado amplio": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "report engine": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "motor de reportes": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "ejecución de reporte": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "report": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
     "registro durable de eventos": [
       "BR-SAP-EVENT-LOG-001"
     ],
@@ -4578,6 +5413,263 @@
       "pattern": "backend/src/@app/dashboard/layout/infrastructure/sequelize/dashboard-sequelize-layout.model.ts",
       "ruleIds": [
         "BR-DASHBOARD-LAYOUT-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/flows/application/create-token/services/**",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001",
+        "BR-OAUTH-AUTHCODE-001",
+        "BR-OAUTH-AUTHCODE-002",
+        "BR-OAUTH-AUTHCODE-003",
+        "BR-OAUTH-AUTHCODE-004",
+        "BR-OAUTH-AUTHCODE-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001"
+      ]
+    },
+    {
+      "pattern": "cliter/iam/account.aurora.yaml",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001"
+      ]
+    },
+    {
+      "pattern": "cliter/northwind/shipment.aurora.yaml",
+      "ruleIds": [
+        "BR-NORTHWIND-SHIPMENT-001",
+        "BR-NORTHWIND-SHIPMENT-002",
+        "BR-NORTHWIND-SHIPMENT-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/northwind/shared/services/northwind-stock.mapper.ts",
+      "ruleIds": [
+        "BR-NORTHWIND-SHIPMENT-001",
+        "BR-NORTHWIND-SHIPMENT-002",
+        "BR-NORTHWIND-SHIPMENT-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/northwind/shared/services/northwind-shipment-sync.service.ts",
+      "ruleIds": [
+        "BR-NORTHWIND-SHIPMENT-001",
+        "BR-NORTHWIND-SHIPMENT-002",
+        "BR-NORTHWIND-SHIPMENT-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/northwind/shared/services/northwind-stock.scheduler.ts",
+      "ruleIds": [
+        "BR-NORTHWIND-SHIPMENT-001",
+        "BR-NORTHWIND-SHIPMENT-002",
+        "BR-NORTHWIND-SHIPMENT-003"
+      ]
+    },
+    {
+      "pattern": "cliter/gap-finder/analyst-estimate.aurora.yaml",
+      "ruleIds": [
+        "BR-GAPFINDER-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/analyst-estimate/**",
+      "ruleIds": [
+        "BR-GAPFINDER-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/ingestion/application/ingestion.service.ts",
+      "ruleIds": [
+        "BR-GAPFINDER-003",
+        "BR-GAPFINDER-007",
+        "BR-GAPFINDER-005"
+      ]
+    },
+    {
+      "pattern": "cliter/gap-finder/annual-financial.aurora.yaml",
+      "ruleIds": [
+        "BR-GAPFINDER-007"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/annual-financial/**",
+      "ruleIds": [
+        "BR-GAPFINDER-007"
+      ]
+    },
+    {
+      "pattern": "cliter/gap-finder/backtest-run.aurora.yaml",
+      "ruleIds": [
+        "BR-GAPFINDER-015"
+      ]
+    },
+    {
+      "pattern": "cliter/gap-finder/backtest-result.aurora.yaml",
+      "ruleIds": [
+        "BR-GAPFINDER-015"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/backtest/application/backtest-runner.service.ts",
+      "ruleIds": [
+        "BR-GAPFINDER-015"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/engine/domain/calculators/backtest-metrics.ts",
+      "ruleIds": [
+        "BR-GAPFINDER-015"
+      ]
+    },
+    {
+      "pattern": "cliter/gap-finder/company.aurora.yaml",
+      "ruleIds": [
+        "BR-GAPFINDER-006"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/company/**",
+      "ruleIds": [
+        "BR-GAPFINDER-006"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/ingestion/application/identity-resolver.service.ts",
+      "ruleIds": [
+        "BR-GAPFINDER-006"
+      ]
+    },
+    {
+      "pattern": "cliter/gap-finder/decision.aurora.yaml",
+      "ruleIds": [
+        "BR-GAPFINDER-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/decision/**",
+      "ruleIds": [
+        "BR-GAPFINDER-001"
+      ]
+    },
+    {
+      "pattern": "cliter/gap-finder/historical-price.aurora.yaml",
+      "ruleIds": [
+        "BR-GAPFINDER-014"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/historical-price/**",
+      "ruleIds": [
+        "BR-GAPFINDER-014"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/sources/infrastructure/adapters/fmp/fmp-historical-price.adapter.ts",
+      "ruleIds": [
+        "BR-GAPFINDER-014"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/engine/application/engine-input.assembler.ts",
+      "ruleIds": [
+        "BR-GAPFINDER-014"
+      ]
+    },
+    {
+      "pattern": "cliter/gap-finder/ingestion-quarantine.aurora.yaml",
+      "ruleIds": [
+        "BR-GAPFINDER-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/ingestion-quarantine/**",
+      "ruleIds": [
+        "BR-GAPFINDER-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/ingestion/application/quarantine-rules.ts",
+      "ruleIds": [
+        "BR-GAPFINDER-005"
+      ]
+    },
+    {
+      "pattern": "cliter/gap-finder/market-share.aurora.yaml",
+      "ruleIds": [
+        "BR-GAPFINDER-011",
+        "BR-GAPFINDER-013"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/market-share/**",
+      "ruleIds": [
+        "BR-GAPFINDER-011",
+        "BR-GAPFINDER-013"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/engine/domain/calculators/market-share.ts",
+      "ruleIds": [
+        "BR-GAPFINDER-011",
+        "BR-GAPFINDER-013"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/engine/shared/functions/gap-finder-compute-peer-group-hash.function.ts",
+      "ruleIds": [
+        "BR-GAPFINDER-011",
+        "BR-GAPFINDER-013"
+      ]
+    },
+    {
+      "pattern": "cliter/gap-finder/position-event.aurora.yaml",
+      "ruleIds": [
+        "BR-GAPFINDER-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/position-event/**",
+      "ruleIds": [
+        "BR-GAPFINDER-002"
+      ]
+    },
+    {
+      "pattern": "cliter/gap-finder/study.aurora.yaml",
+      "ruleIds": [
+        "BR-GAPFINDER-004",
+        "BR-GAPFINDER-010",
+        "BR-GAPFINDER-012"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/study/**",
+      "ruleIds": [
+        "BR-GAPFINDER-004",
+        "BR-GAPFINDER-010",
+        "BR-GAPFINDER-012"
       ]
     },
     {
@@ -5032,174 +6124,6 @@
       ]
     },
     {
-      "pattern": "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
-      "ruleIds": [
-        "BR-IAM-ACCOUNT-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
-      "ruleIds": [
-        "BR-IAM-ACCOUNT-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
-      "ruleIds": [
-        "BR-IAM-ACCOUNT-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/o-auth/flows/application/create-token/services/**",
-      "ruleIds": [
-        "BR-IAM-ACCOUNT-001",
-        "BR-OAUTH-AUTHCODE-001",
-        "BR-OAUTH-AUTHCODE-002",
-        "BR-OAUTH-AUTHCODE-003",
-        "BR-OAUTH-AUTHCODE-004",
-        "BR-OAUTH-AUTHCODE-005"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts",
-      "ruleIds": [
-        "BR-IAM-ACCOUNT-001"
-      ]
-    },
-    {
-      "pattern": "cliter/iam/account.aurora.yaml",
-      "ruleIds": [
-        "BR-IAM-ACCOUNT-001"
-      ]
-    },
-    {
-      "pattern": "cliter/northwind/shipment.aurora.yaml",
-      "ruleIds": [
-        "BR-NORTHWIND-SHIPMENT-001",
-        "BR-NORTHWIND-SHIPMENT-002",
-        "BR-NORTHWIND-SHIPMENT-003"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/northwind/shared/services/northwind-stock.mapper.ts",
-      "ruleIds": [
-        "BR-NORTHWIND-SHIPMENT-001",
-        "BR-NORTHWIND-SHIPMENT-002",
-        "BR-NORTHWIND-SHIPMENT-003"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/northwind/shared/services/northwind-shipment-sync.service.ts",
-      "ruleIds": [
-        "BR-NORTHWIND-SHIPMENT-001",
-        "BR-NORTHWIND-SHIPMENT-002",
-        "BR-NORTHWIND-SHIPMENT-003"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/northwind/shared/services/northwind-stock.scheduler.ts",
-      "ruleIds": [
-        "BR-NORTHWIND-SHIPMENT-001",
-        "BR-NORTHWIND-SHIPMENT-002",
-        "BR-NORTHWIND-SHIPMENT-003"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/reporting/report-category/**",
-      "ruleIds": [
-        "BR-REPORT-CATEGORY-001",
-        "BR-REPORT-CATEGORY-002"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/reporting/reporting.seed.ts",
-      "ruleIds": [
-        "BR-REPORT-CATEGORY-001",
-        "BR-REPORT-CATEGORY-002"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/reporting/shared/services/reporting-system-report-loader.service.ts",
-      "ruleIds": [
-        "BR-REPORT-CATEGORY-001",
-        "BR-REPORT-CATEGORY-002"
-      ]
-    },
-    {
-      "pattern": "cliter/reporting/report-category.aurora.yaml",
-      "ruleIds": [
-        "BR-REPORT-CATEGORY-001",
-        "BR-REPORT-CATEGORY-002"
-      ]
-    },
-    {
-      "pattern": "frontend/public/i18n/reporting/**",
-      "ruleIds": [
-        "BR-REPORT-CATEGORY-001",
-        "BR-REPORT-CATEGORY-002"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/reporting/report-favorite/**",
-      "ruleIds": [
-        "BR-REPORT-FAVORITE-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@api/reporting/report-favorite/**",
-      "ruleIds": [
-        "BR-REPORT-FAVORITE-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/reporting/report/application/toggle-report-favorite/**",
-      "ruleIds": [
-        "BR-REPORT-FAVORITE-001"
-      ]
-    },
-    {
-      "pattern": "cliter/reporting/report-favorite.aurora.yaml",
-      "ruleIds": [
-        "BR-REPORT-FAVORITE-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@aurora/modules/report-engine/**",
-      "ruleIds": [
-        "BR-REPORT-001",
-        "BR-REPORT-002",
-        "BR-REPORT-003",
-        "BR-REPORT-004"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/reporting/report/**",
-      "ruleIds": [
-        "BR-REPORT-001",
-        "BR-REPORT-002",
-        "BR-REPORT-003",
-        "BR-REPORT-004"
-      ]
-    },
-    {
-      "pattern": "backend/src/@api/reporting/report/**",
-      "ruleIds": [
-        "BR-REPORT-001",
-        "BR-REPORT-002",
-        "BR-REPORT-003",
-        "BR-REPORT-004"
-      ]
-    },
-    {
-      "pattern": "cliter/reporting/report.aurora.yaml",
-      "ruleIds": [
-        "BR-REPORT-001",
-        "BR-REPORT-002",
-        "BR-REPORT-003",
-        "BR-REPORT-004"
-      ]
-    },
-    {
       "pattern": "cliter/o-auth/application.aurora.yaml",
       "ruleIds": [
         "BR-OAUTH-APPLICATION-001"
@@ -5325,6 +6249,101 @@
       "ruleIds": [
         "BR-OAUTH-HUBSESSION-001",
         "BR-OAUTH-HUBSESSION-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/reporting/report-category/**",
+      "ruleIds": [
+        "BR-REPORT-CATEGORY-001",
+        "BR-REPORT-CATEGORY-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/reporting/reporting.seed.ts",
+      "ruleIds": [
+        "BR-REPORT-CATEGORY-001",
+        "BR-REPORT-CATEGORY-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/reporting/shared/services/reporting-system-report-loader.service.ts",
+      "ruleIds": [
+        "BR-REPORT-CATEGORY-001",
+        "BR-REPORT-CATEGORY-002"
+      ]
+    },
+    {
+      "pattern": "cliter/reporting/report-category.aurora.yaml",
+      "ruleIds": [
+        "BR-REPORT-CATEGORY-001",
+        "BR-REPORT-CATEGORY-002"
+      ]
+    },
+    {
+      "pattern": "frontend/public/i18n/reporting/**",
+      "ruleIds": [
+        "BR-REPORT-CATEGORY-001",
+        "BR-REPORT-CATEGORY-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/reporting/report-favorite/**",
+      "ruleIds": [
+        "BR-REPORT-FAVORITE-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/reporting/report-favorite/**",
+      "ruleIds": [
+        "BR-REPORT-FAVORITE-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/reporting/report/application/toggle-report-favorite/**",
+      "ruleIds": [
+        "BR-REPORT-FAVORITE-001"
+      ]
+    },
+    {
+      "pattern": "cliter/reporting/report-favorite.aurora.yaml",
+      "ruleIds": [
+        "BR-REPORT-FAVORITE-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@aurora/modules/report-engine/**",
+      "ruleIds": [
+        "BR-REPORT-001",
+        "BR-REPORT-002",
+        "BR-REPORT-003",
+        "BR-REPORT-004"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/reporting/report/**",
+      "ruleIds": [
+        "BR-REPORT-001",
+        "BR-REPORT-002",
+        "BR-REPORT-003",
+        "BR-REPORT-004"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/reporting/report/**",
+      "ruleIds": [
+        "BR-REPORT-001",
+        "BR-REPORT-002",
+        "BR-REPORT-003",
+        "BR-REPORT-004"
+      ]
+    },
+    {
+      "pattern": "cliter/reporting/report.aurora.yaml",
+      "ruleIds": [
+        "BR-REPORT-001",
+        "BR-REPORT-002",
+        "BR-REPORT-003",
+        "BR-REPORT-004"
       ]
     },
     {

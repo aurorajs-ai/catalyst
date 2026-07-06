@@ -1,0 +1,221 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:c31be51f92b6f0f5d781f0b8a84b3ea74f0abeca",
+      "path": "backend/src/@app/gap-finder/gap-finder.seed.ts"
+    },
+    {
+      "integrity": "sha1:b8889b385781f2fbbce7028699efc162472176c8",
+      "path": "backend/src/@app/gap-finder/study/application/create/gap-finder-create-study.handler.ts"
+    },
+    {
+      "integrity": "sha1:addda51e92eed45def9e0535c86befb29e43d6ba",
+      "path": "backend/src/@app/gap-finder/study/application/create/gap-finder-create-study.service.ts"
+    },
+    {
+      "integrity": "sha1:6318914c6e73798f813113c0742d2937179c0265",
+      "path": "backend/src/@app/gap-finder/study/application/create/gap-finder-create-studies.handler.ts"
+    },
+    {
+      "integrity": "sha1:53a232d447eb700ff9c5a9a0d807d12bcf1c483d",
+      "path": "backend/src/@app/gap-finder/study/application/create/gap-finder-create-studies.service.ts"
+    },
+    {
+      "integrity": "sha1:2ad2ca6398d7a5e11f1c2ec8459aef4bf2911d99",
+      "path": "backend/src/@app/gap-finder/study/application/delete/gap-finder-delete-study-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:ccef20413307ac11136383de08581cd8e5b86393",
+      "path": "backend/src/@app/gap-finder/study/application/delete/gap-finder-delete-study-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:92823239ae7667bd53c11d8fa0fb1286e566332b",
+      "path": "backend/src/@app/gap-finder/study/application/delete/gap-finder-delete-studies.handler.ts"
+    },
+    {
+      "integrity": "sha1:3d48c271be29c78c0db24382338afbe394108ffd",
+      "path": "backend/src/@app/gap-finder/study/application/delete/gap-finder-delete-studies.service.ts"
+    },
+    {
+      "integrity": "sha1:d1c7d8ebaff19e48e7bc8c8fd48e7c68b37cefcf",
+      "path": "backend/src/@app/gap-finder/study/application/find/gap-finder-find-study-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:6c1ddb32633c7cea7997498a3e433c2cfd9c37ad",
+      "path": "backend/src/@app/gap-finder/study/application/find/gap-finder-find-study-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:129d540f788bc718925f64c4e2e0351a813402e8",
+      "path": "backend/src/@app/gap-finder/study/application/find/gap-finder-find-study.handler.ts"
+    },
+    {
+      "integrity": "sha1:ab43acd214c3f7d789d3c1a91d08f41105b2d578",
+      "path": "backend/src/@app/gap-finder/study/application/find/gap-finder-find-study.service.ts"
+    },
+    {
+      "integrity": "sha1:f0ec26242fd0696b05f1ed18d2aef21d1dec102d",
+      "path": "backend/src/@app/gap-finder/study/application/get/gap-finder-get-studies.handler.ts"
+    },
+    {
+      "integrity": "sha1:caac2fc1fa7b2b26417d526eb57ddb69e2a33b45",
+      "path": "backend/src/@app/gap-finder/study/application/get/gap-finder-get-studies.service.ts"
+    },
+    {
+      "integrity": "sha1:36bbc712d4d4a0feb57894df6262acc06d0b55ee",
+      "path": "backend/src/@app/gap-finder/study/application/paginate/gap-finder-paginate-studies.handler.ts"
+    },
+    {
+      "integrity": "sha1:5424cb4ce44411a21ab9f2bf88764dbabb8a92e3",
+      "path": "backend/src/@app/gap-finder/study/application/paginate/gap-finder-paginate-studies.service.ts"
+    },
+    {
+      "integrity": "sha1:8341dc01e8c2ba8458e2023a1e66ea0cb9ea9b42",
+      "path": "backend/src/@app/gap-finder/study/application/update/gap-finder-update-study-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:ee0a9a4411257ba265f6cc1f96fd6d871b2b5d18",
+      "path": "backend/src/@app/gap-finder/study/application/update/gap-finder-update-study-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:e39f454c24763e3583d164eb8afb8f4753d65fb6",
+      "path": "backend/src/@app/gap-finder/study/application/update/gap-finder-update-studies.handler.ts"
+    },
+    {
+      "integrity": "sha1:c3f01a6270f8fb5aa59211e6d0f167cc012db67c",
+      "path": "backend/src/@app/gap-finder/study/application/update/gap-finder-update-studies.service.ts"
+    },
+    {
+      "integrity": "sha1:b414665c5a5b3fd30eb19ffbd8f29a091df357dc",
+      "path": "backend/src/@app/gap-finder/study/domain/gap-finder-study.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:32cceb94daf275f111ec718e731c868f8bf0cb59",
+      "path": "backend/src/@app/gap-finder/study/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:b44880665acdbe00641e031f35b065ee09630326",
+      "path": "backend/src/@app/gap-finder/study/index.ts"
+    },
+    {
+      "integrity": "sha1:ae968434887bc47014a55fface65222368586d90",
+      "path": "backend/src/@app/gap-finder/study/infrastructure/drizzle/gap-finder-drizzle-study.repository.ts"
+    },
+    {
+      "integrity": "sha1:c32bcccf83194209adcfefae29c3539e1f73d88c",
+      "path": "backend/src/@app/gap-finder/study/infrastructure/drizzle/gap-finder-drizzle-study.schema.ts"
+    },
+    {
+      "integrity": "sha1:27885f025185bdb14af7332e7ccde72715d0e110",
+      "path": "backend/src/@api/gap-finder/gap-finder.seeder.ts"
+    },
+    {
+      "integrity": "sha1:92cc7a909f756dfbce8923524f6ca68b4291e500",
+      "path": "backend/src/@api/gap-finder/study/controllers/gap-finder-create-study.controller.ts"
+    },
+    {
+      "integrity": "sha1:dd652172e199236679d5e865998ba73bc5203f4e",
+      "path": "backend/src/@api/gap-finder/study/controllers/gap-finder-create-studies.controller.ts"
+    },
+    {
+      "integrity": "sha1:90d40c9700c461f59ff6bba8f0cec72bc8b4e0d5",
+      "path": "backend/src/@api/gap-finder/study/controllers/gap-finder-delete-study-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:904eaeb972acdf6bbd238a3e6fe5f3a9713883b7",
+      "path": "backend/src/@api/gap-finder/study/controllers/gap-finder-delete-studies.controller.ts"
+    },
+    {
+      "integrity": "sha1:bba898ad67a44d93e1de3778ba8ce10612578710",
+      "path": "backend/src/@api/gap-finder/study/controllers/gap-finder-find-study-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:ba12d9274f51055c7b7a3fefa80064d6c2009a9d",
+      "path": "backend/src/@api/gap-finder/study/controllers/gap-finder-find-study.controller.ts"
+    },
+    {
+      "integrity": "sha1:fb4467db6717d64eeaed2bda2127547c0a5abcdb",
+      "path": "backend/src/@api/gap-finder/study/controllers/gap-finder-get-studies.controller.ts"
+    },
+    {
+      "integrity": "sha1:794accc2d4449ba8fb8489f0dc628ea2d12d0093",
+      "path": "backend/src/@api/gap-finder/study/controllers/gap-finder-paginate-studies.controller.ts"
+    },
+    {
+      "integrity": "sha1:1ac7f9c384efd2fe22d0be7ac3493720adbde42c",
+      "path": "backend/src/@api/gap-finder/study/controllers/gap-finder-update-study-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:e343fafec3575839a009cdc70272ecb4e2bcc085",
+      "path": "backend/src/@api/gap-finder/study/controllers/gap-finder-update-studies.controller.ts"
+    },
+    {
+      "integrity": "sha1:2411db4ad409ea33ce7f8cdce90538651270206d",
+      "path": "backend/src/@api/gap-finder/study/dto/gap-finder-study.dto.ts"
+    },
+    {
+      "integrity": "sha1:9c018e647574607c3c3df258f8278ce4d5f2f99e",
+      "path": "backend/src/@api/gap-finder/study/dto/gap-finder-create-study.dto.ts"
+    },
+    {
+      "integrity": "sha1:0c66f0fe6d7d06a5aec0025d507b316baa965325",
+      "path": "backend/src/@api/gap-finder/study/dto/gap-finder-update-study-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:502b7948887659d321f7cb005d1eaafd3b6640cc",
+      "path": "backend/src/@api/gap-finder/study/dto/gap-finder-update-studies.dto.ts"
+    },
+    {
+      "integrity": "sha1:31562560cfc1f644939d188b2de5974b5cedf043",
+      "path": "backend/src/@api/gap-finder/study/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:7e724ce77a06f744dcf7a9a7103ae222e7a69b0b",
+      "path": "backend/src/@api/gap-finder/study/graphql/gap-finder-study.graphql"
+    },
+    {
+      "integrity": "sha1:6058367056300a3b1976950fc9c8fb017e6014ec",
+      "path": "backend/src/@api/gap-finder/study/index.ts"
+    },
+    {
+      "integrity": "sha1:b51b904372c87fd64da34171bf18cdb92db787a9",
+      "path": "backend/src/@api/gap-finder/study/resolvers/gap-finder-create-study.resolver.ts"
+    },
+    {
+      "integrity": "sha1:89fe3a35f092484cc3b002198f85b829473b06bd",
+      "path": "backend/src/@api/gap-finder/study/resolvers/gap-finder-create-studies.resolver.ts"
+    },
+    {
+      "integrity": "sha1:9b87ba762548275e894c79499fddec0e302d8abd",
+      "path": "backend/src/@api/gap-finder/study/resolvers/gap-finder-delete-study-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:6e2267d6e88a2a8b34f7712e6c92747de8a8c508",
+      "path": "backend/src/@api/gap-finder/study/resolvers/gap-finder-delete-studies.resolver.ts"
+    },
+    {
+      "integrity": "sha1:4ce75caaae1b2ee256dc563360db6984f854e842",
+      "path": "backend/src/@api/gap-finder/study/resolvers/gap-finder-find-study-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:3047eec64e28ace4fddbf8332065f22f75fd4550",
+      "path": "backend/src/@api/gap-finder/study/resolvers/gap-finder-find-study.resolver.ts"
+    },
+    {
+      "integrity": "sha1:0edb5df16f14a42209c5b1503699dd84955b2e29",
+      "path": "backend/src/@api/gap-finder/study/resolvers/gap-finder-get-studies.resolver.ts"
+    },
+    {
+      "integrity": "sha1:37becf65578a9c10bf118639a275e630cd75c2c9",
+      "path": "backend/src/@api/gap-finder/study/resolvers/gap-finder-paginate-studies.resolver.ts"
+    },
+    {
+      "integrity": "sha1:9d0c2f5a21cc7340bf92cb676d6769e2d74482ed",
+      "path": "backend/src/@api/gap-finder/study/resolvers/gap-finder-update-study-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:b02d93c78674b6ea0227b9a52550e2f8f4bff64c",
+      "path": "backend/src/@api/gap-finder/study/resolvers/gap-finder-update-studies.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

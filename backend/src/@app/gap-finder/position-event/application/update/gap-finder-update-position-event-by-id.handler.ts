@@ -1,0 +1,49 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/gap-finder/position-event.aurora.yaml
+ */
+import { GapFinderPositionEvent, GapFinderUpdatePositionEventByIdInput } from '@api/graphql';
+import {
+  GapFinderFindPositionEventByIdService,
+  GapFinderUpdatePositionEventByIdService,
+} from '@app/gap-finder/position-event';
+import { GapFinderPositionEventFieldSchema } from '@app/gap-finder/position-event/domain';
+import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class GapFinderUpdatePositionEventByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly updateByIdService: GapFinderUpdatePositionEventByIdService,
+    private readonly findByIdService: GapFinderFindPositionEventByIdService,
+  ) {}
+
+  @EmitEvent('gapFinder.positionEvent.updated')
+  @ApplySchema(GapFinderPositionEventFieldSchema)
+  async main(
+    payload: GapFinderUpdatePositionEventByIdInput,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<GapFinderPositionEvent> {
+    const positionEvent = await this.findByIdService.main(payload.id, constraint, handlerMeta);
+
+    if (!positionEvent) {
+      throw new NotFoundException(`GapFinderPositionEvent with id: ${payload.id}, not found`);
+    }
+
+    const dataToUpdate = Obj.diff(payload, positionEvent);
+
+    await this.updateByIdService.main(
+      {
+        ...dataToUpdate,
+        id: payload.id,
+      },
+      constraint,
+      handlerMeta,
+    );
+
+    return await this.findByIdService.main(payload.id, constraint, handlerMeta);
+  }
+}

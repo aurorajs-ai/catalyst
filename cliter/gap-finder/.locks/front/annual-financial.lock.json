@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:6c17ffe2b2c355c404478290711864667fb3085d",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/gap-finder.types.ts"
+    },
+    {
+      "integrity": "sha1:b36d6a7095a521d66a472ac746e6f2fa8cbd7083",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/annual-financial/annual-financial.columns.ts"
+    },
+    {
+      "integrity": "sha1:a6218c5ee9a16f72400b61d969ed93b011a260e9",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/annual-financial/data-access/annual-financial.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:2f74832c280825e2d4c92ee5202cd459484189f5",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/annual-financial/data-access/annual-financial.graphql.ts"
+    },
+    {
+      "integrity": "sha1:de03f7cc91c6239626f6010b175fb69ebc750105",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/annual-financial/data-access/annual-financial.list-config.ts"
+    },
+    {
+      "integrity": "sha1:0d36549dddbda9d2fe4036b0a4f6f61fe6d72ac3",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/annual-financial/data-access/annual-financial.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:59de02221c806aaeeda77effe83b09e8da9f5911",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/annual-financial/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:1e8fc8338da9096ba619e36c6638a7a35f2ec863",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/annual-financial/features/annual-financial-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:46006b967db9f23e9a9191303194938dad631cd5",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/annual-financial/features/annual-financial-form.component.ts"
+    },
+    {
+      "integrity": "sha1:eda2f9801fe970ec3c0c93f176d7acb0c5af33f5",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/annual-financial/features/annual-financial-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:0f67892b0ee3334397a6eee9157bba9be9fb1b4d",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/annual-financial/features/annual-financial-list.component.ts"
+    },
+    {
+      "integrity": "sha1:1643f476b1090654fde93b30cfefbdd1919edf39",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/annual-financial/features/index.ts"
+    },
+    {
+      "integrity": "sha1:a5a41ef38fd80e16a1efd463658116e8616c1c04",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/annual-financial/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}
