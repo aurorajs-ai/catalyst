@@ -89,27 +89,27 @@
       "path": "backend/src/@api/iam/tag/controllers/iam-create-tag.controller.ts"
     },
     {
-      "integrity": "sha1:c6467769233d52f91494632d39722b81505f74e5",
+      "integrity": "sha1:9e3e34dd3f9a7891616b4ed25d821b5da4942cb4",
       "path": "backend/src/@api/iam/tag/controllers/iam-delete-tag-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:8e3c7fbb92504085bf0c8c82e870c75bb8560322",
+      "integrity": "sha1:b50e93596dc26082faec62629d08badcbcaadd7f",
       "path": "backend/src/@api/iam/tag/controllers/iam-find-tag-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:b864865c56bf0b05c745c9039092d36167ff9c37",
+      "integrity": "sha1:9a0a55cfc727c4f89b0094da6882e436d81290d5",
       "path": "backend/src/@api/iam/tag/controllers/iam-find-tag.controller.ts"
     },
     {
-      "integrity": "sha1:c42f18148a7237cf5a60e0535fa6aec1f6e24bff",
+      "integrity": "sha1:865c4683d688ee0128abff408213b52480917b45",
       "path": "backend/src/@api/iam/tag/controllers/iam-get-tags.controller.ts"
     },
     {
-      "integrity": "sha1:2b9fc9bbf4353162ac517cea533bc4b1d20fffff",
+      "integrity": "sha1:bc57345d37f1bef489014c4b081ddcae56c2c799",
       "path": "backend/src/@api/iam/tag/controllers/iam-paginate-tags.controller.ts"
     },
     {
-      "integrity": "sha1:94f37920ef6e1aed211996e7429cf78c0cb03af9",
+      "integrity": "sha1:8f8be74af004e158ecea89b61310899fd04baa57",
       "path": "backend/src/@api/iam/tag/controllers/iam-update-tag-by-id.controller.ts"
     },
     {
@@ -133,7 +133,7 @@
       "path": "backend/src/@api/iam/tag/dto/index.ts"
     },
     {
-      "integrity": "sha1:130cd19343b9377fb2d1d11de3b1c143e9a784c5",
+      "integrity": "sha1:62368fcf1fd7acc88ddfdcbf40f64adb97d94781",
       "path": "backend/src/@api/iam/tag/graphql/iam-tag.graphql"
     },
     {
@@ -145,27 +145,27 @@
       "path": "backend/src/@api/iam/tag/resolvers/iam-create-tag.resolver.ts"
     },
     {
-      "integrity": "sha1:2f8a0b3defcd82932188d72ca54420c29f215f68",
+      "integrity": "sha1:b852f076ea048d9a96505f143d40c570e73019ca",
       "path": "backend/src/@api/iam/tag/resolvers/iam-delete-tag-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:83f8c168de035fd4781ff721e5fcd0bf9045859c",
+      "integrity": "sha1:49654e55a9bfdc720d1d3eabf6c151f42c65e4b3",
       "path": "backend/src/@api/iam/tag/resolvers/iam-find-tag-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:767b359f52284af7aa92d08cb22049318fc0cb51",
+      "integrity": "sha1:c3621fabd2a2e1ab2ff7f108dceedea5d323517b",
       "path": "backend/src/@api/iam/tag/resolvers/iam-find-tag.resolver.ts"
     },
     {
-      "integrity": "sha1:52e74f061619f187f663c5feced14ccc508d42e5",
+      "integrity": "sha1:d722103697a07ac33fe905ab2cff964c52be9408",
       "path": "backend/src/@api/iam/tag/resolvers/iam-get-tags.resolver.ts"
     },
     {
-      "integrity": "sha1:0e2997d3dcc72da2217d9ed9a934d28d0adffbd5",
+      "integrity": "sha1:c685796faf0a53004e29aeab1184aa26c2ad2354",
       "path": "backend/src/@api/iam/tag/resolvers/iam-paginate-tags.resolver.ts"
     },
     {
-      "integrity": "sha1:9b1a551e9cdb5b1f39b591c8bc74fb55dbc96c96",
+      "integrity": "sha1:a61ad5b7e807246e4a130a1b75d8294ff9c018e2",
       "path": "backend/src/@api/iam/tag/resolvers/iam-update-tag-by-id.resolver.ts"
     }
   ],
