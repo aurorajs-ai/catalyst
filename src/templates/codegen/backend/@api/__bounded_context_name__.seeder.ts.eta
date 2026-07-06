@@ -21,14 +21,6 @@ export class <%= bcPascal %>Seeder implements OnApplicationBootstrap {
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
-    // Drizzle upsert (F1 executeUpsert): conflictTarget names the natural-key
-    // column(s). conflictUpdateFields restricts the ON CONFLICT DO UPDATE SET
-    // payload to this explicit allowlist — the same restricted-field-set
-    // behaviour the legacy seeder used to declare. Without it, F1 defaults to
-    // writing every column but createdAt/the conflict target on every
-    // re-seed, which is broader than the incumbent behaviour (e.g. it would
-    // let a re-seed silently rewrite fields a human is expected to own after
-    // the initial seed).
     await this.boundedContextSeeder.seedAll(boundedContexts, {
       conflictTarget: ['root'],
       conflictUpdateFields: ['name', 'sort', 'isActive'],
