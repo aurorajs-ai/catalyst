@@ -28,6 +28,7 @@
  * itself only ever sees the opaque `DrizzleConfigModuleOptions` shape.
  */
 import { dashboardRelations, dashboardSchema } from '@app/dashboard/dashboard.relations';
+import { gapFinderRelations, gapFinderSchema } from '@app/gap-finder/gap-finder.relations';
 import { hubRelations, hubSchema } from '@app/hub/hub.relations';
 import { iamRelations, iamSchema } from '@app/iam/iam.relations';
 import { northwindRelations, northwindSchema } from '@app/northwind/northwind.relations';
@@ -51,6 +52,7 @@ export const auroraDrizzleSchema = {
   ...northwindSchema,
   ...sapIntegrationSchema,
   ...partnerSchema,
+  ...gapFinderSchema,
 };
 
 /**
@@ -147,6 +149,9 @@ export const auroraDrizzleRelations = {
   ...northwindRelations,
   ...sapIntegrationRelations,
   ...partnerRelations,
+  // gap-finder: solo relaciones intra-BC (company/study/decision/position/study-run);
+  // ninguna FK cruza de BC, así que no aporta entradas a crossBcRelations.
+  ...gapFinderRelations,
   // Deep-merge the cross-BC entries: EXTEND the per-BC relations map, never
   // replace the whole tablesConfig entry (hubApp keeps its per-BC relations).
   hubApp: {

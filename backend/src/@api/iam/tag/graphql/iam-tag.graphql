@@ -49,10 +49,7 @@ type Query {
 
   iamGetTags(query: QueryStatementInput, constraint: QueryStatementInput): [IamTag]!
 
-  iamPaginateTags(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): Pagination!
+  iamPaginateTags(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
 }
 
 type Mutation {
