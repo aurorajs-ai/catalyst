@@ -53,9 +53,12 @@ import {
     EngineVersionTable,
   ],
   providers: [provideIcons({ lucideFlaskConical }), provideTranslocoScope('gap-finder')],
-  host: { class: 'block px-6 pb-6' },
+  host: { class: 'block' },
   template: `
-    <div *transloco="let t; scope: 'gap-finder'">
+    <div
+      *transloco="let t; scope: 'gap-finder'"
+      [class]="containerClass"
+    >
       <au-workbench-page-header
         [title]="t('gap-finder.backtesting.Title')"
         [subtitle]="t('gap-finder.backtesting.Subtitle')"
@@ -126,6 +129,14 @@ import {
 })
 export default class BacktestingPage {
   private readonly route = inject(ActivatedRoute);
+
+  /**
+   * Standalone page container spacing — the SAME shared convention every other screen uses
+   * (`listContainerClass('standalone')` = `space-y-3 px-4 pt-2 pb-6 sm:px-6`), so the page header
+   * sits at the exact same offset as `/dashboard` and the list screens. Do NOT hardcode bespoke
+   * padding here.
+   */
+  protected readonly containerClass = listContainerClass('standalone');
 
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.ValuationGapFinder' },
