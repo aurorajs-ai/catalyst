@@ -23,7 +23,7 @@ import {
   BusinessPartnerPortalFindBusinessPartnerByIdService,
 } from '@app/business-partner-portal/business-partner';
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain';
-import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared';
+import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service';
 import { ApplySchema, DRIZZLE_CONNECTION, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

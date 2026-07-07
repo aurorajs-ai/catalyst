@@ -17,6 +17,13 @@
  * here via `handlerMeta.currentAccount` — set by the resolver/controller's
  * `@CurrentAccount()` param (mirrors
  * @app/reporting/report-favorite/application/create/reporting-create-report-favorite.handler.ts).
+ *
+ * Security-gate follow-up (F1/F2/F3): `provisionAccountForPartnerContactCreate`
+ * now ALWAYS runs (not gated by `payload.isUser`) — it owns `payload.tenantId`
+ * (forced from the parent business partner, F2) and `payload.accountId`
+ * (forced to null when isUser=false, F1) unconditionally. `password` is
+ * stripped from the payload (via `stripPasswordFromPartnerContactPayload`,
+ * F3) before it ever reaches `createService.main()`.
  */
 import {
   BusinessPartnerPortalCreatePartnerContactInput,
@@ -28,7 +35,7 @@ import {
   BusinessPartnerPortalFindPartnerContactByIdService,
 } from '@app/business-partner-portal/partner-contact';
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain';
-import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared';
+import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service';
 import { ApplySchema, DRIZZLE_CONNECTION, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -85,19 +92,20 @@ export class BusinessPartnerPortalCreatePartnerContactHandler {
         txMeta.repositoryOptions ?? {},
       );
 
-      // 2. Provision IamAccount+IamUser when isUser=true — sets payload.accountId (D6).
-      if (payload.isUser) {
-        await this.provisioning.provisionAccountForPartnerContactCreate(
-          payload,
-          payload.tenantId,
-          password,
-          currentAccount as IamAccount,
-          txMeta.repositoryOptions ?? {},
-        );
-      }
+      // 2. F1/F2/D6 — ALWAYS runs: forces payload.tenantId from the parent
+      //    business partner (F2) and payload.accountId (F1), provisioning
+      //    the account only when isUser=true (D6). Mutates payload in place.
+      await this.provisioning.provisionAccountForPartnerContactCreate(
+        payload,
+        password,
+        currentAccount as IamAccount,
+        txMeta.repositoryOptions ?? {},
+      );
 
-      // 3. Persist the PartnerContact (joins the same transaction).
-      await this.createService.main(payload, txMeta);
+      // 3. F3 — strip the transient password BEFORE persisting. Must run
+      //    AFTER step 2, whose mutations (tenantId/accountId) must survive.
+      const contactPayload = this.provisioning.stripPasswordFromPartnerContactPayload(payload);
+      await this.createService.main(contactPayload, txMeta);
     });
     /* #endregion customizations */
 

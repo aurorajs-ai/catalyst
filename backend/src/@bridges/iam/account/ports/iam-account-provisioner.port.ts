@@ -21,6 +21,13 @@
  * references `IamAccount` WITHOUT `onDelete: cascade`, so deleting the account
  * first would violate the FK.
  *
+ * `syncAccount` (judgment-day follow-up — the `true→true` branch of
+ * `syncAccountForPartnerContactUpdate` was a no-op; the spec says "SHALL
+ * sincronizar"). Forwards `currentAccount` for the SAME reason as `provision`:
+ * `IamUpdateAccountByIdHandler.main` requires it positionally for its
+ * permission-escalation guard (only actually exercised when `roleIds`
+ * changes — this port never sends `roleIds`, but the parameter is mandatory).
+ *
  * Port lives under `@bridges/iam/account/ports/` (supplier territory) — write
  * ports live in the supplier's territory per the cross-BC ports skill.
  *
@@ -28,6 +35,15 @@
  */
 import type { IamAccount, IamCreateAccountInput } from '@api/graphql';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
+
+/** The subset of account+user attributes BPP ever needs to sync post-provisioning. */
+export interface IamAccountSyncAttrs {
+  name?: string;
+  surname?: string;
+  email?: string;
+  /** Only supplied when the caller wants to RESET the password; omit to leave it untouched. */
+  password?: string;
+}
 
 export interface IIamAccountProvisioner {
   /**
@@ -40,6 +56,21 @@ export interface IIamAccountProvisioner {
     currentAccount: IamAccount,
     options: RepositoryOptions,
   ): Promise<IamAccount>;
+
+  /**
+   * Syncs `email`/`username` on the `IamAccount` and `name`/`surname`/
+   * `password` on its linked `IamUser` — only the fields present in `attrs`
+   * are touched (the underlying handler diffs against the persisted row, so
+   * omitted/unchanged fields are safe no-ops). `username` is set to the SAME
+   * value as `email` whenever `email` is supplied, mirroring how `provision`
+   * derives `username` from the contact's email at creation time.
+   */
+  syncAccount(
+    accountId: string,
+    attrs: IamAccountSyncAttrs,
+    currentAccount: IamAccount,
+    options: RepositoryOptions,
+  ): Promise<void>;
 
   /**
    * Deletes the `IamUser` identified by `userId`, then the `IamAccount`

@@ -9,10 +9,9 @@
  * Order inside the transaction matters:
  *  1. D7 guard (assertPrincipalUniqueness) runs FIRST — rejects before any write.
  *  2. D6 account sync (syncAccountForPartnerContactUpdate) runs SECOND — it
- *     MUTATES `payload.accountId` in place, so...
- *  3. Obj.diff runs AFTER the sync, so a changed accountId is captured in the
- *     update. `payload.password` is transient (task 3.1's `extend input`) and
- *     never persisted as a partner-contact column.
+ *     MUTATES `payload.accountId` AND `payload.tenantId` in place (F1/F2), so...
+ *  3. F3 strips the transient `password`, THEN Obj.diff runs — capturing the
+ *     mutated accountId/tenantId in the update while never diffing password.
  */
 import {
   BusinessPartnerPortalPartnerContact,
@@ -24,7 +23,7 @@ import {
   BusinessPartnerPortalUpdatePartnerContactByIdService,
 } from '@app/business-partner-portal/partner-contact';
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain';
-import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared';
+import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service';
 import {
   ApplySchema,
   DRIZZLE_CONNECTION,
@@ -99,19 +98,22 @@ export class BusinessPartnerPortalUpdatePartnerContactByIdHandler {
         txOptions,
       );
 
-      // 2. D5/D6 — provision/sync/deprovision by isUser diff. Mutates
-      //    payload.accountId in place.
+      // 2. F1/F2/D5/D6 — provision/sync/deprovision by isUser diff; forces
+      //    payload.tenantId from the parent business partner (F2) and owns
+      //    payload.accountId in every branch (F1). Mutates payload in place.
       await this.provisioning.syncAccountForPartnerContactUpdate(
         payload,
         partnerContact,
-        partnerContact.tenantId,
         password,
         currentAccount as IamAccount,
         txOptions,
       );
 
-      // 3. Diff AFTER the account sync so a changed accountId is captured.
-      const dataToUpdate = Obj.diff(payload, partnerContact);
+      // 3. F3 — strip the transient password, THEN diff AFTER the account
+      //    sync so the mutated accountId/tenantId are captured.
+      const contactPayloadForDiff =
+        this.provisioning.stripPasswordFromPartnerContactPayload(payload);
+      const dataToUpdate = Obj.diff(contactPayloadForDiff, partnerContact);
 
       await this.updateByIdService.main(
         {

@@ -11,6 +11,12 @@
  * BusinessPartnerPortalIamProvisioningService.deprovisionForBusinessPartnerDelete),
  * and ONLY THEN the BusinessPartner itself is deleted — asymmetric vs the
  * legacy behavior (which left the tenant orphaned), per design D6.
+ *
+ * Security-gate follow-up (F2): the initial find eager-loads the `tenant`
+ * relation so `businessPartner.tenant?.parentId` can be verified by the
+ * service against the resolved BPP parent tenant BEFORE the tenant is ever
+ * deleted — refuses a delete when the tenant isn't actually this partner's
+ * BPP-provisioned child.
  */
 import { BusinessPartnerPortalBusinessPartner } from '@api/graphql';
 import {
@@ -18,7 +24,7 @@ import {
   BusinessPartnerPortalFindBusinessPartnerByIdService,
 } from '@app/business-partner-portal/business-partner';
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain';
-import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared';
+import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service';
 import {
   DRIZZLE_CONNECTION,
   EmitEvent,
@@ -53,7 +59,13 @@ export class BusinessPartnerPortalDeleteBusinessPartnerByIdHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalBusinessPartner> {
-    const businessPartner = await this.findByIdService.main(id, constraint, handlerMeta);
+    /* #region customizations */
+    const findConstraint: QueryStatement = {
+      ...constraint,
+      relations: { ...constraint?.relations, tenant: true },
+    };
+    /* #endregion customizations */
+    const businessPartner = await this.findByIdService.main(id, findConstraint, handlerMeta);
 
     if (!businessPartner) {
       throw new NotFoundException(`BusinessPartnerPortalBusinessPartner with id: ${id}, not found`);
@@ -71,10 +83,12 @@ export class BusinessPartnerPortalDeleteBusinessPartnerByIdHandler {
       };
 
       // 1. Leaf-first cascade: deprovision every contact's account, then the
-      //    child IamTenant (D6).
+      //    child IamTenant (D6). F2: tenantParentId is verified by the
+      //    service before the tenant is ever deleted.
       await this.provisioning.deprovisionForBusinessPartnerDelete(
         id,
         businessPartner.tenantId,
+        businessPartner.tenant?.parentId,
         txMeta.repositoryOptions ?? {},
       );
 
