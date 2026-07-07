@@ -63,6 +63,15 @@ export default [
           import('./bounded-contexts/reporting/reporting.routes').then((m) => m.reportingRoutes),
       },
       {
+        // More specific path listed BEFORE the generic 'gap-finder' route below so it is matched
+        // deterministically (not relying on router backtracking into a lazy-loaded sibling).
+        path: 'gap-finder/workbench',
+        loadChildren: () =>
+          import('./bounded-contexts/gap-finder/workbench/workbench.routes').then(
+            (m) => m.gapFinderWorkbenchRoutes,
+          ),
+      },
+      {
         path: 'gap-finder',
         loadChildren: () =>
           import('./bounded-contexts/gap-finder/gap-finder.routes').then((m) => m.gapFinderRoutes),
