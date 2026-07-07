@@ -1,0 +1,8 @@
+/* ────────────────────────────────────────────────────────────────────────────
+   Fonts — Aurora Catalyst
+   The product runs on the browser/system sans stack in its neutral base theme,
+   and Inter in its branded themes (avvale, modern-minimal, amber). We load Inter
+   as the canonical UI face (it matches the product screenshots closely) plus
+   JetBrains Mono for code/payload views. Weights: 400/500/600/700.
+   ──────────────────────────────────────────────────────────────────────────── */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
