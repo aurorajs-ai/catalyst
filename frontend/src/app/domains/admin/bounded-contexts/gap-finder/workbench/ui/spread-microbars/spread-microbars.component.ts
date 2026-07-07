@@ -39,7 +39,7 @@ interface SubperiodSpreadBar extends SubperiodSpread {
                 class="h-full rounded-full"
                 [style.width.%]="bar.widthPercent"
                 [class.bg-destructive]="bar.spreadPp < 0"
-                [class.bg-green-500]="bar.spreadPp >= 0"
+                [class.bg-success]="bar.spreadPp >= 0"
               ></div>
             }
           </div>

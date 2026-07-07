@@ -5,6 +5,7 @@
  * presentational — no data-access, reusable across every future workbench view.
  */
 import { Component, computed, input } from '@angular/core';
+import { formatEsNumber } from './es-number-format';
 
 @Component({
   selector: 'au-nullable-value',
@@ -32,6 +33,6 @@ export class NullableValue {
   protected readonly formatted = computed(() => {
     const value = this.value();
     if (value === null) return '';
-    return `${value.toFixed(this.digits())}${this.suffix()}`;
+    return `${formatEsNumber(value, this.digits())}${this.suffix()}`;
   });
 }
