@@ -9,35 +9,7 @@ export * from './domain';
 export { GapFinderDrizzleWatchlistItemRepository } from './infrastructure/drizzle/gap-finder-drizzle-watchlist-item.repository';
 export { gapFinderWatchlistItemTable } from './infrastructure/drizzle/gap-finder-drizzle-watchlist-item.schema';
 
-// 3 - export services
-export {
-  GapFinderCreateWatchlistItemService,
-  GapFinderCreateWatchlistItemsService,
-  GapFinderDeleteWatchlistItemByIdService,
-  GapFinderDeleteWatchlistItemsService,
-  GapFinderFindWatchlistItemByIdService,
-  GapFinderFindWatchlistItemService,
-  GapFinderGetWatchlistItemsService,
-  GapFinderPaginateWatchlistItemsService,
-  GapFinderUpdateWatchlistItemByIdService,
-  GapFinderUpdateWatchlistItemsService,
-};
-
-// 4 - export handlers
-export {
-  GapFinderCreateWatchlistItemHandler,
-  GapFinderCreateWatchlistItemsHandler,
-  GapFinderDeleteWatchlistItemByIdHandler,
-  GapFinderDeleteWatchlistItemsHandler,
-  GapFinderFindWatchlistItemByIdHandler,
-  GapFinderFindWatchlistItemHandler,
-  GapFinderGetWatchlistItemsHandler,
-  GapFinderPaginateWatchlistItemsHandler,
-  GapFinderUpdateWatchlistItemByIdHandler,
-  GapFinderUpdateWatchlistItemsHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { GapFinderCreateWatchlistItemService } from './application/create/gap-finder-create-watchlist-item.service';
 import { GapFinderCreateWatchlistItemsService } from './application/create/gap-finder-create-watchlist-items.service';
 import { GapFinderDeleteWatchlistItemByIdService } from './application/delete/gap-finder-delete-watchlist-item-by-id.service';
@@ -49,7 +21,7 @@ import { GapFinderPaginateWatchlistItemsService } from './application/paginate/g
 import { GapFinderUpdateWatchlistItemByIdService } from './application/update/gap-finder-update-watchlist-item-by-id.service';
 import { GapFinderUpdateWatchlistItemsService } from './application/update/gap-finder-update-watchlist-items.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { GapFinderCreateWatchlistItemHandler } from './application/create/gap-finder-create-watchlist-item.handler';
 import { GapFinderCreateWatchlistItemsHandler } from './application/create/gap-finder-create-watchlist-items.handler';
 import { GapFinderDeleteWatchlistItemByIdHandler } from './application/delete/gap-finder-delete-watchlist-item-by-id.handler';
@@ -86,3 +58,31 @@ export const GapFinderWatchlistItemServices = [
   GapFinderDeleteWatchlistItemByIdService,
   GapFinderDeleteWatchlistItemsService,
 ];
+// 5 - export services
+export {
+  GapFinderCreateWatchlistItemService,
+  GapFinderCreateWatchlistItemsService,
+  GapFinderDeleteWatchlistItemByIdService,
+  GapFinderDeleteWatchlistItemsService,
+  GapFinderFindWatchlistItemByIdService,
+  GapFinderFindWatchlistItemService,
+  GapFinderGetWatchlistItemsService,
+  GapFinderPaginateWatchlistItemsService,
+  GapFinderUpdateWatchlistItemByIdService,
+  GapFinderUpdateWatchlistItemsService,
+};
+
+// 6 - export handlers
+export {
+  GapFinderCreateWatchlistItemHandler,
+  GapFinderCreateWatchlistItemsHandler,
+  GapFinderDeleteWatchlistItemByIdHandler,
+  GapFinderDeleteWatchlistItemsHandler,
+  GapFinderFindWatchlistItemByIdHandler,
+  GapFinderFindWatchlistItemHandler,
+  GapFinderGetWatchlistItemsHandler,
+  GapFinderPaginateWatchlistItemsHandler,
+  GapFinderUpdateWatchlistItemByIdHandler,
+  GapFinderUpdateWatchlistItemsHandler,
+};
+

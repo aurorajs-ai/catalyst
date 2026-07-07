@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/decision-review.aurora.yaml
  */
-import { gapFinderDecisionTable } from '@app/gap-finder/decision';
+import { gapFinderDecisionTable } from '@app/gap-finder/decision/infrastructure/drizzle/gap-finder-drizzle-decision.schema';
 import {
   bigint,
   boolean,

@@ -9,31 +9,7 @@ export * from './domain';
 export { GapFinderDrizzleAnalystEstimateRepository } from './infrastructure/drizzle/gap-finder-drizzle-analyst-estimate.repository';
 export { gapFinderAnalystEstimateTable } from './infrastructure/drizzle/gap-finder-drizzle-analyst-estimate.schema';
 
-// 3 - export services
-export {
-  GapFinderCreateAnalystEstimateService,
-  GapFinderDeleteAnalystEstimateByIdService,
-  GapFinderDeleteAnalystEstimatesService,
-  GapFinderFindAnalystEstimateByIdService,
-  GapFinderFindAnalystEstimateService,
-  GapFinderGetAnalystEstimatesService,
-  GapFinderPaginateAnalystEstimatesService,
-  GapFinderUpdateAnalystEstimateByIdService,
-};
-
-// 4 - export handlers
-export {
-  GapFinderCreateAnalystEstimateHandler,
-  GapFinderDeleteAnalystEstimateByIdHandler,
-  GapFinderDeleteAnalystEstimatesHandler,
-  GapFinderFindAnalystEstimateByIdHandler,
-  GapFinderFindAnalystEstimateHandler,
-  GapFinderGetAnalystEstimatesHandler,
-  GapFinderPaginateAnalystEstimatesHandler,
-  GapFinderUpdateAnalystEstimateByIdHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { GapFinderCreateAnalystEstimateService } from './application/create/gap-finder-create-analyst-estimate.service';
 import { GapFinderDeleteAnalystEstimateByIdService } from './application/delete/gap-finder-delete-analyst-estimate-by-id.service';
 import { GapFinderDeleteAnalystEstimatesService } from './application/delete/gap-finder-delete-analyst-estimates.service';
@@ -43,7 +19,7 @@ import { GapFinderGetAnalystEstimatesService } from './application/get/gap-finde
 import { GapFinderPaginateAnalystEstimatesService } from './application/paginate/gap-finder-paginate-analyst-estimates.service';
 import { GapFinderUpdateAnalystEstimateByIdService } from './application/update/gap-finder-update-analyst-estimate-by-id.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { GapFinderCreateAnalystEstimateHandler } from './application/create/gap-finder-create-analyst-estimate.handler';
 import { GapFinderDeleteAnalystEstimateByIdHandler } from './application/delete/gap-finder-delete-analyst-estimate-by-id.handler';
 import { GapFinderDeleteAnalystEstimatesHandler } from './application/delete/gap-finder-delete-analyst-estimates.handler';
@@ -74,3 +50,27 @@ export const GapFinderAnalystEstimateServices = [
   GapFinderDeleteAnalystEstimateByIdService,
   GapFinderDeleteAnalystEstimatesService,
 ];
+// 5 - export services
+export {
+  GapFinderCreateAnalystEstimateService,
+  GapFinderDeleteAnalystEstimateByIdService,
+  GapFinderDeleteAnalystEstimatesService,
+  GapFinderFindAnalystEstimateByIdService,
+  GapFinderFindAnalystEstimateService,
+  GapFinderGetAnalystEstimatesService,
+  GapFinderPaginateAnalystEstimatesService,
+  GapFinderUpdateAnalystEstimateByIdService,
+};
+
+// 6 - export handlers
+export {
+  GapFinderCreateAnalystEstimateHandler,
+  GapFinderDeleteAnalystEstimateByIdHandler,
+  GapFinderDeleteAnalystEstimatesHandler,
+  GapFinderFindAnalystEstimateByIdHandler,
+  GapFinderFindAnalystEstimateHandler,
+  GapFinderGetAnalystEstimatesHandler,
+  GapFinderPaginateAnalystEstimatesHandler,
+  GapFinderUpdateAnalystEstimateByIdHandler,
+};
+

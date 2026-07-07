@@ -9,35 +9,7 @@ export * from './domain';
 export { GapFinderDrizzleHistoricalPriceRepository } from './infrastructure/drizzle/gap-finder-drizzle-historical-price.repository';
 export { gapFinderHistoricalPriceTable } from './infrastructure/drizzle/gap-finder-drizzle-historical-price.schema';
 
-// 3 - export services
-export {
-  GapFinderCreateHistoricalPriceService,
-  GapFinderCreateHistoricalPricesService,
-  GapFinderDeleteHistoricalPriceByIdService,
-  GapFinderDeleteHistoricalPricesService,
-  GapFinderFindHistoricalPriceByIdService,
-  GapFinderFindHistoricalPriceService,
-  GapFinderGetHistoricalPricesService,
-  GapFinderPaginateHistoricalPricesService,
-  GapFinderUpdateHistoricalPriceByIdService,
-  GapFinderUpdateHistoricalPricesService,
-};
-
-// 4 - export handlers
-export {
-  GapFinderCreateHistoricalPriceHandler,
-  GapFinderCreateHistoricalPricesHandler,
-  GapFinderDeleteHistoricalPriceByIdHandler,
-  GapFinderDeleteHistoricalPricesHandler,
-  GapFinderFindHistoricalPriceByIdHandler,
-  GapFinderFindHistoricalPriceHandler,
-  GapFinderGetHistoricalPricesHandler,
-  GapFinderPaginateHistoricalPricesHandler,
-  GapFinderUpdateHistoricalPriceByIdHandler,
-  GapFinderUpdateHistoricalPricesHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { GapFinderCreateHistoricalPriceService } from './application/create/gap-finder-create-historical-price.service';
 import { GapFinderCreateHistoricalPricesService } from './application/create/gap-finder-create-historical-prices.service';
 import { GapFinderDeleteHistoricalPriceByIdService } from './application/delete/gap-finder-delete-historical-price-by-id.service';
@@ -49,7 +21,7 @@ import { GapFinderPaginateHistoricalPricesService } from './application/paginate
 import { GapFinderUpdateHistoricalPriceByIdService } from './application/update/gap-finder-update-historical-price-by-id.service';
 import { GapFinderUpdateHistoricalPricesService } from './application/update/gap-finder-update-historical-prices.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { GapFinderCreateHistoricalPriceHandler } from './application/create/gap-finder-create-historical-price.handler';
 import { GapFinderCreateHistoricalPricesHandler } from './application/create/gap-finder-create-historical-prices.handler';
 import { GapFinderDeleteHistoricalPriceByIdHandler } from './application/delete/gap-finder-delete-historical-price-by-id.handler';
@@ -86,3 +58,31 @@ export const GapFinderHistoricalPriceServices = [
   GapFinderDeleteHistoricalPriceByIdService,
   GapFinderDeleteHistoricalPricesService,
 ];
+// 5 - export services
+export {
+  GapFinderCreateHistoricalPriceService,
+  GapFinderCreateHistoricalPricesService,
+  GapFinderDeleteHistoricalPriceByIdService,
+  GapFinderDeleteHistoricalPricesService,
+  GapFinderFindHistoricalPriceByIdService,
+  GapFinderFindHistoricalPriceService,
+  GapFinderGetHistoricalPricesService,
+  GapFinderPaginateHistoricalPricesService,
+  GapFinderUpdateHistoricalPriceByIdService,
+  GapFinderUpdateHistoricalPricesService,
+};
+
+// 6 - export handlers
+export {
+  GapFinderCreateHistoricalPriceHandler,
+  GapFinderCreateHistoricalPricesHandler,
+  GapFinderDeleteHistoricalPriceByIdHandler,
+  GapFinderDeleteHistoricalPricesHandler,
+  GapFinderFindHistoricalPriceByIdHandler,
+  GapFinderFindHistoricalPriceHandler,
+  GapFinderGetHistoricalPricesHandler,
+  GapFinderPaginateHistoricalPricesHandler,
+  GapFinderUpdateHistoricalPriceByIdHandler,
+  GapFinderUpdateHistoricalPricesHandler,
+};
+

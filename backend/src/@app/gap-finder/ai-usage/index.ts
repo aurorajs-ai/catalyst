@@ -9,31 +9,7 @@ export * from './domain';
 export { GapFinderDrizzleAiUsageRepository } from './infrastructure/drizzle/gap-finder-drizzle-ai-usage.repository';
 export { gapFinderAiUsageTable } from './infrastructure/drizzle/gap-finder-drizzle-ai-usage.schema';
 
-// 3 - export services
-export {
-  GapFinderCreateAiUsageService,
-  GapFinderDeleteAiUsageByIdService,
-  GapFinderDeleteAiUsagesService,
-  GapFinderFindAiUsageByIdService,
-  GapFinderFindAiUsageService,
-  GapFinderGetAiUsagesService,
-  GapFinderPaginateAiUsagesService,
-  GapFinderUpdateAiUsageByIdService,
-};
-
-// 4 - export handlers
-export {
-  GapFinderCreateAiUsageHandler,
-  GapFinderDeleteAiUsageByIdHandler,
-  GapFinderDeleteAiUsagesHandler,
-  GapFinderFindAiUsageByIdHandler,
-  GapFinderFindAiUsageHandler,
-  GapFinderGetAiUsagesHandler,
-  GapFinderPaginateAiUsagesHandler,
-  GapFinderUpdateAiUsageByIdHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { GapFinderCreateAiUsageService } from './application/create/gap-finder-create-ai-usage.service';
 import { GapFinderDeleteAiUsageByIdService } from './application/delete/gap-finder-delete-ai-usage-by-id.service';
 import { GapFinderDeleteAiUsagesService } from './application/delete/gap-finder-delete-ai-usages.service';
@@ -43,7 +19,7 @@ import { GapFinderGetAiUsagesService } from './application/get/gap-finder-get-ai
 import { GapFinderPaginateAiUsagesService } from './application/paginate/gap-finder-paginate-ai-usages.service';
 import { GapFinderUpdateAiUsageByIdService } from './application/update/gap-finder-update-ai-usage-by-id.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { GapFinderCreateAiUsageHandler } from './application/create/gap-finder-create-ai-usage.handler';
 import { GapFinderDeleteAiUsageByIdHandler } from './application/delete/gap-finder-delete-ai-usage-by-id.handler';
 import { GapFinderDeleteAiUsagesHandler } from './application/delete/gap-finder-delete-ai-usages.handler';
@@ -74,3 +50,27 @@ export const GapFinderAiUsageServices = [
   GapFinderDeleteAiUsageByIdService,
   GapFinderDeleteAiUsagesService,
 ];
+// 5 - export services
+export {
+  GapFinderCreateAiUsageService,
+  GapFinderDeleteAiUsageByIdService,
+  GapFinderDeleteAiUsagesService,
+  GapFinderFindAiUsageByIdService,
+  GapFinderFindAiUsageService,
+  GapFinderGetAiUsagesService,
+  GapFinderPaginateAiUsagesService,
+  GapFinderUpdateAiUsageByIdService,
+};
+
+// 6 - export handlers
+export {
+  GapFinderCreateAiUsageHandler,
+  GapFinderDeleteAiUsageByIdHandler,
+  GapFinderDeleteAiUsagesHandler,
+  GapFinderFindAiUsageByIdHandler,
+  GapFinderFindAiUsageHandler,
+  GapFinderGetAiUsagesHandler,
+  GapFinderPaginateAiUsagesHandler,
+  GapFinderUpdateAiUsageByIdHandler,
+};
+

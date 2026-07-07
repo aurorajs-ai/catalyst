@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/dashboard/layout-item.aurora.yaml
  */
-import { dashboardLayoutTable } from '@app/dashboard/layout';
+import { dashboardLayoutTable } from '@app/dashboard/layout/infrastructure/drizzle/dashboard-drizzle-layout.schema';
 import {
   bigint,
   index,

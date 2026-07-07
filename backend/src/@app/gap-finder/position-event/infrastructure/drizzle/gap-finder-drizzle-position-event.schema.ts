@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/position-event.aurora.yaml
  */
-import { gapFinderPositionTable } from '@app/gap-finder/position';
+import { gapFinderPositionTable } from '@app/gap-finder/position/infrastructure/drizzle/gap-finder-drizzle-position.schema';
 import {
   bigint,
   index,

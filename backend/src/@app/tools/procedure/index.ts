@@ -9,39 +9,7 @@ export * from './domain';
 export { ToolsDrizzleProcedureRepository } from './infrastructure/drizzle/tools-drizzle-procedure.repository';
 export { toolsProcedureTable } from './infrastructure/drizzle/tools-drizzle-procedure.schema';
 
-// 3 - export services
-export {
-  ToolsCreateProcedureService,
-  ToolsCreateProceduresService,
-  ToolsDeleteProcedureByIdService,
-  ToolsDeleteProceduresService,
-  ToolsFindProcedureByIdService,
-  ToolsFindProcedureService,
-  ToolsGetProceduresService,
-  ToolsPaginateProceduresService,
-  ToolsUpdateProcedureByIdService,
-  ToolsUpdateProceduresService,
-};
-
-// 4 - export handlers
-export {
-  ToolsCheckScriptProcedureHandler,
-  ToolsCreateProcedureHandler,
-  ToolsCreateProceduresHandler,
-  ToolsDeleteProcedureByIdHandler,
-  ToolsDeleteProceduresHandler,
-  ToolsDownScriptProcedureHandler,
-  ToolsFindProcedureByIdHandler,
-  ToolsFindProcedureHandler,
-  ToolsGetProceduresHandler,
-  ToolsPaginateProceduresHandler,
-  ToolsRunScriptsProcedureHandler,
-  ToolsUpdateProcedureByIdHandler,
-  ToolsUpdateProceduresHandler,
-  ToolsUpScriptProcedureHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { ToolsCreateProcedureService } from './application/create/tools-create-procedure.service';
 import { ToolsCreateProceduresService } from './application/create/tools-create-procedures.service';
 import { ToolsDeleteProcedureByIdService } from './application/delete/tools-delete-procedure-by-id.service';
@@ -53,7 +21,7 @@ import { ToolsPaginateProceduresService } from './application/paginate/tools-pag
 import { ToolsUpdateProcedureByIdService } from './application/update/tools-update-procedure-by-id.service';
 import { ToolsUpdateProceduresService } from './application/update/tools-update-procedures.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { ToolsCheckScriptProcedureHandler } from './application/check-script/tools-check-script-procedure.handler';
 import { ToolsCreateProcedureHandler } from './application/create/tools-create-procedure.handler';
 import { ToolsCreateProceduresHandler } from './application/create/tools-create-procedures.handler';
@@ -94,3 +62,35 @@ export const ToolsProcedureServices = [
   ToolsDeleteProcedureByIdService,
   ToolsDeleteProceduresService,
 ];
+// 5 - export services
+export {
+  ToolsCreateProcedureService,
+  ToolsCreateProceduresService,
+  ToolsDeleteProcedureByIdService,
+  ToolsDeleteProceduresService,
+  ToolsFindProcedureByIdService,
+  ToolsFindProcedureService,
+  ToolsGetProceduresService,
+  ToolsPaginateProceduresService,
+  ToolsUpdateProcedureByIdService,
+  ToolsUpdateProceduresService,
+};
+
+// 6 - export handlers
+export {
+  ToolsCheckScriptProcedureHandler,
+  ToolsCreateProcedureHandler,
+  ToolsCreateProceduresHandler,
+  ToolsDeleteProcedureByIdHandler,
+  ToolsDeleteProceduresHandler,
+  ToolsDownScriptProcedureHandler,
+  ToolsFindProcedureByIdHandler,
+  ToolsFindProcedureHandler,
+  ToolsGetProceduresHandler,
+  ToolsPaginateProceduresHandler,
+  ToolsRunScriptsProcedureHandler,
+  ToolsUpdateProcedureByIdHandler,
+  ToolsUpdateProceduresHandler,
+  ToolsUpScriptProcedureHandler,
+};
+

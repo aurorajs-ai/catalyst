@@ -9,37 +9,7 @@ export * from './domain';
 export { IamDrizzleTenantRepository } from './infrastructure/drizzle/iam-drizzle-tenant.repository';
 export { iamTenantTable } from './infrastructure/drizzle/iam-drizzle-tenant.schema';
 
-// 3 - export services
-export {
-  IamCreateTenantService,
-  IamCreateTenantsService,
-  IamDeleteTenantByIdService,
-  IamDeleteTenantsService,
-  IamFindTenantByIdService,
-  IamFindTenantService,
-  IamGetTenantsService,
-  IamPaginateTenantsService,
-  IamUpdateTenantByIdService,
-  IamUpdateTenantsService,
-};
-
-// 4 - export handlers
-export {
-  IamCreateTenantHandler,
-  IamCreateTenantsHandler,
-  IamDeleteTenantByIdHandler,
-  IamDeleteTenantsHandler,
-  IamFindTenantByIdHandler,
-  IamFindTenantHandler,
-  IamGetTenantsHandler,
-  IamGetWithTenantConstraintTenantsHandler,
-  IamPaginateTenantsHandler,
-  IamPaginateWithTenantConstraintTenantsHandler,
-  IamUpdateTenantByIdHandler,
-  IamUpdateTenantsHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { IamCreateTenantService } from './application/create/iam-create-tenant.service';
 import { IamCreateTenantsService } from './application/create/iam-create-tenants.service';
 import { IamDeleteTenantByIdService } from './application/delete/iam-delete-tenant-by-id.service';
@@ -51,7 +21,7 @@ import { IamPaginateTenantsService } from './application/paginate/iam-paginate-t
 import { IamUpdateTenantByIdService } from './application/update/iam-update-tenant-by-id.service';
 import { IamUpdateTenantsService } from './application/update/iam-update-tenants.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { IamCreateTenantHandler } from './application/create/iam-create-tenant.handler';
 import { IamCreateTenantsHandler } from './application/create/iam-create-tenants.handler';
 import { IamDeleteTenantByIdHandler } from './application/delete/iam-delete-tenant-by-id.handler';
@@ -92,3 +62,33 @@ export const IamTenantServices = [
   IamDeleteTenantByIdService,
   IamDeleteTenantsService,
 ];
+// 5 - export services
+export {
+  IamCreateTenantService,
+  IamCreateTenantsService,
+  IamDeleteTenantByIdService,
+  IamDeleteTenantsService,
+  IamFindTenantByIdService,
+  IamFindTenantService,
+  IamGetTenantsService,
+  IamPaginateTenantsService,
+  IamUpdateTenantByIdService,
+  IamUpdateTenantsService,
+};
+
+// 6 - export handlers
+export {
+  IamCreateTenantHandler,
+  IamCreateTenantsHandler,
+  IamDeleteTenantByIdHandler,
+  IamDeleteTenantsHandler,
+  IamFindTenantByIdHandler,
+  IamFindTenantHandler,
+  IamGetTenantsHandler,
+  IamGetWithTenantConstraintTenantsHandler,
+  IamPaginateTenantsHandler,
+  IamPaginateWithTenantConstraintTenantsHandler,
+  IamUpdateTenantByIdHandler,
+  IamUpdateTenantsHandler,
+};
+

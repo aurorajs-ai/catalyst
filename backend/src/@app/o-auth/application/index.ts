@@ -9,29 +9,7 @@ export * from './domain';
 export { OAuthDrizzleApplicationRepository } from './infrastructure/drizzle/o-auth-drizzle-application.repository';
 export { oAuthApplicationTable } from './infrastructure/drizzle/o-auth-drizzle-application.schema';
 
-// 3 - export services
-export {
-  OAuthCreateApplicationService,
-  OAuthDeleteApplicationByIdService,
-  OAuthFindApplicationByIdService,
-  OAuthFindApplicationService,
-  OAuthGetApplicationsService,
-  OAuthPaginateApplicationsService,
-  OAuthUpdateApplicationByIdService,
-};
-
-// 4 - export handlers
-export {
-  OAuthCreateApplicationHandler,
-  OAuthDeleteApplicationByIdHandler,
-  OAuthFindApplicationByIdHandler,
-  OAuthFindApplicationHandler,
-  OAuthGetApplicationsHandler,
-  OAuthPaginateApplicationsHandler,
-  OAuthUpdateApplicationByIdHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { OAuthCreateApplicationService } from './application/create/o-auth-create-application.service';
 import { OAuthDeleteApplicationByIdService } from './application/delete/o-auth-delete-application-by-id.service';
 import { OAuthFindApplicationByIdService } from './application/find/o-auth-find-application-by-id.service';
@@ -40,7 +18,7 @@ import { OAuthGetApplicationsService } from './application/get/o-auth-get-applic
 import { OAuthPaginateApplicationsService } from './application/paginate/o-auth-paginate-applications.service';
 import { OAuthUpdateApplicationByIdService } from './application/update/o-auth-update-application-by-id.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { OAuthCreateApplicationHandler } from './application/create/o-auth-create-application.handler';
 import { OAuthDeleteApplicationByIdHandler } from './application/delete/o-auth-delete-application-by-id.handler';
 import { OAuthFindApplicationByIdHandler } from './application/find/o-auth-find-application-by-id.handler';
@@ -68,3 +46,25 @@ export const OAuthApplicationServices = [
   OAuthUpdateApplicationByIdService,
   OAuthDeleteApplicationByIdService,
 ];
+// 5 - export services
+export {
+  OAuthCreateApplicationService,
+  OAuthDeleteApplicationByIdService,
+  OAuthFindApplicationByIdService,
+  OAuthFindApplicationService,
+  OAuthGetApplicationsService,
+  OAuthPaginateApplicationsService,
+  OAuthUpdateApplicationByIdService,
+};
+
+// 6 - export handlers
+export {
+  OAuthCreateApplicationHandler,
+  OAuthDeleteApplicationByIdHandler,
+  OAuthFindApplicationByIdHandler,
+  OAuthFindApplicationHandler,
+  OAuthGetApplicationsHandler,
+  OAuthPaginateApplicationsHandler,
+  OAuthUpdateApplicationByIdHandler,
+};
+

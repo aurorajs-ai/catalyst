@@ -9,38 +9,7 @@ export * from './domain';
 export { ToolsDrizzleMigrationRepository } from './infrastructure/drizzle/tools-drizzle-migration.repository';
 export { toolsMigrationTable } from './infrastructure/drizzle/tools-drizzle-migration.schema';
 
-// 3 - export services
-export {
-  ToolsCreateMigrationService,
-  ToolsCreateMigrationsService,
-  ToolsDeleteMigrationByIdService,
-  ToolsDeleteMigrationsService,
-  ToolsFindMigrationByIdService,
-  ToolsFindMigrationService,
-  ToolsGetMigrationsService,
-  ToolsPaginateMigrationsService,
-  ToolsUpdateMigrationByIdService,
-  ToolsUpdateMigrationsService,
-};
-
-// 4 - export handlers
-export {
-  ToolsCreateMigrationHandler,
-  ToolsCreateMigrationsHandler,
-  ToolsDeleteMigrationByIdHandler,
-  ToolsDeleteMigrationsHandler,
-  ToolsDownScriptMigrationHandler,
-  ToolsFindMigrationByIdHandler,
-  ToolsFindMigrationHandler,
-  ToolsGetMigrationsHandler,
-  ToolsPaginateMigrationsHandler,
-  ToolsRunScriptsMigrationHandler,
-  ToolsUpdateMigrationByIdHandler,
-  ToolsUpdateMigrationsHandler,
-  ToolsUpScriptMigrationHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { ToolsCreateMigrationService } from './application/create/tools-create-migration.service';
 import { ToolsCreateMigrationsService } from './application/create/tools-create-migrations.service';
 import { ToolsDeleteMigrationByIdService } from './application/delete/tools-delete-migration-by-id.service';
@@ -52,7 +21,7 @@ import { ToolsPaginateMigrationsService } from './application/paginate/tools-pag
 import { ToolsUpdateMigrationByIdService } from './application/update/tools-update-migration-by-id.service';
 import { ToolsUpdateMigrationsService } from './application/update/tools-update-migrations.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { ToolsCreateMigrationHandler } from './application/create/tools-create-migration.handler';
 import { ToolsCreateMigrationsHandler } from './application/create/tools-create-migrations.handler';
 import { ToolsDeleteMigrationByIdHandler } from './application/delete/tools-delete-migration-by-id.handler';
@@ -91,3 +60,34 @@ export const ToolsMigrationServices = [
   ToolsDeleteMigrationByIdService,
   ToolsDeleteMigrationsService,
 ];
+// 5 - export services
+export {
+  ToolsCreateMigrationService,
+  ToolsCreateMigrationsService,
+  ToolsDeleteMigrationByIdService,
+  ToolsDeleteMigrationsService,
+  ToolsFindMigrationByIdService,
+  ToolsFindMigrationService,
+  ToolsGetMigrationsService,
+  ToolsPaginateMigrationsService,
+  ToolsUpdateMigrationByIdService,
+  ToolsUpdateMigrationsService,
+};
+
+// 6 - export handlers
+export {
+  ToolsCreateMigrationHandler,
+  ToolsCreateMigrationsHandler,
+  ToolsDeleteMigrationByIdHandler,
+  ToolsDeleteMigrationsHandler,
+  ToolsDownScriptMigrationHandler,
+  ToolsFindMigrationByIdHandler,
+  ToolsFindMigrationHandler,
+  ToolsGetMigrationsHandler,
+  ToolsPaginateMigrationsHandler,
+  ToolsRunScriptsMigrationHandler,
+  ToolsUpdateMigrationByIdHandler,
+  ToolsUpdateMigrationsHandler,
+  ToolsUpScriptMigrationHandler,
+};
+

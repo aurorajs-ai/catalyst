@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/decision.aurora.yaml
  */
-import { gapFinderCompanyTable } from '@app/gap-finder/company';
-import { gapFinderStudyTable } from '@app/gap-finder/study';
+import { gapFinderCompanyTable } from '@app/gap-finder/company/infrastructure/drizzle/gap-finder-drizzle-company.schema';
+import { gapFinderStudyTable } from '@app/gap-finder/study/infrastructure/drizzle/gap-finder-drizzle-study.schema';
 import {
   bigint,
   index,

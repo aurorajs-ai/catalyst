@@ -9,42 +9,7 @@ export * from './domain';
 export { IamDrizzleUserRepository } from './infrastructure/drizzle/iam-drizzle-user.repository';
 export { iamUserTable } from './infrastructure/drizzle/iam-drizzle-user.schema';
 
-// 3 - export services
-export {
-  IamCountUserService,
-  IamCreateUserService,
-  IamCreateUsersService,
-  IamDeleteUserByIdService,
-  IamDeleteUsersService,
-  IamFindUserByIdService,
-
-  /* #region customizations */
-  IamFindUserByUsernamePasswordService,
-  /* #endregion customizations */
-  IamFindUserService,
-  IamGetUsersService,
-  IamPaginateUsersService,
-  IamUpdateUserByIdService,
-  IamUpdateUsersService,
-};
-
-// 4 - export handlers
-export {
-  IamCountUserHandler,
-  IamCreateUserHandler,
-  IamDeleteUserByIdHandler,
-  IamDeleteUsersHandler,
-  IamFindUserByIdHandler,
-  IamFindUserHandler,
-  IamForgotPasswordUserHandler,
-  IamGetUsersHandler,
-  IamPaginateUsersHandler,
-  IamResetPasswordUserHandler,
-  IamUpdateUserByIdHandler,
-  IamUpdateUsersHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { IamCountUserService } from './application/count/iam-count-user.service';
 import { IamCreateUserService } from './application/create/iam-create-user.service';
 import { IamCreateUsersService } from './application/create/iam-create-users.service';
@@ -60,7 +25,7 @@ import { IamPaginateUsersService } from './application/paginate/iam-paginate-use
 import { IamUpdateUserByIdService } from './application/update/iam-update-user-by-id.service';
 import { IamUpdateUsersService } from './application/update/iam-update-users.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { IamCountUserHandler } from './application/count/iam-count-user.handler';
 import { IamCreateUserHandler } from './application/create/iam-create-user.handler';
 import { IamDeleteUserByIdHandler } from './application/delete/iam-delete-user-by-id.handler';
@@ -105,3 +70,38 @@ export const IamUserServices = [
   IamDeleteUserByIdService,
   IamDeleteUsersService,
 ];
+// 5 - export services
+export {
+  IamCountUserService,
+  IamCreateUserService,
+  IamCreateUsersService,
+  IamDeleteUserByIdService,
+  IamDeleteUsersService,
+  IamFindUserByIdService,
+
+  /* #region customizations */
+  IamFindUserByUsernamePasswordService,
+  /* #endregion customizations */
+  IamFindUserService,
+  IamGetUsersService,
+  IamPaginateUsersService,
+  IamUpdateUserByIdService,
+  IamUpdateUsersService,
+};
+
+// 6 - export handlers
+export {
+  IamCountUserHandler,
+  IamCreateUserHandler,
+  IamDeleteUserByIdHandler,
+  IamDeleteUsersHandler,
+  IamFindUserByIdHandler,
+  IamFindUserHandler,
+  IamForgotPasswordUserHandler,
+  IamGetUsersHandler,
+  IamPaginateUsersHandler,
+  IamResetPasswordUserHandler,
+  IamUpdateUserByIdHandler,
+  IamUpdateUsersHandler,
+};
+

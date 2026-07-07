@@ -9,35 +9,7 @@ export * from './domain';
 export { GapFinderDrizzleMarketShareRepository } from './infrastructure/drizzle/gap-finder-drizzle-market-share.repository';
 export { gapFinderMarketShareTable } from './infrastructure/drizzle/gap-finder-drizzle-market-share.schema';
 
-// 3 - export services
-export {
-  GapFinderCreateMarketShareService,
-  GapFinderCreateMarketSharesService,
-  GapFinderDeleteMarketShareByIdService,
-  GapFinderDeleteMarketSharesService,
-  GapFinderFindMarketShareByIdService,
-  GapFinderFindMarketShareService,
-  GapFinderGetMarketSharesService,
-  GapFinderPaginateMarketSharesService,
-  GapFinderUpdateMarketShareByIdService,
-  GapFinderUpdateMarketSharesService,
-};
-
-// 4 - export handlers
-export {
-  GapFinderCreateMarketShareHandler,
-  GapFinderCreateMarketSharesHandler,
-  GapFinderDeleteMarketShareByIdHandler,
-  GapFinderDeleteMarketSharesHandler,
-  GapFinderFindMarketShareByIdHandler,
-  GapFinderFindMarketShareHandler,
-  GapFinderGetMarketSharesHandler,
-  GapFinderPaginateMarketSharesHandler,
-  GapFinderUpdateMarketShareByIdHandler,
-  GapFinderUpdateMarketSharesHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { GapFinderCreateMarketShareService } from './application/create/gap-finder-create-market-share.service';
 import { GapFinderCreateMarketSharesService } from './application/create/gap-finder-create-market-shares.service';
 import { GapFinderDeleteMarketShareByIdService } from './application/delete/gap-finder-delete-market-share-by-id.service';
@@ -49,7 +21,7 @@ import { GapFinderPaginateMarketSharesService } from './application/paginate/gap
 import { GapFinderUpdateMarketShareByIdService } from './application/update/gap-finder-update-market-share-by-id.service';
 import { GapFinderUpdateMarketSharesService } from './application/update/gap-finder-update-market-shares.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { GapFinderCreateMarketShareHandler } from './application/create/gap-finder-create-market-share.handler';
 import { GapFinderCreateMarketSharesHandler } from './application/create/gap-finder-create-market-shares.handler';
 import { GapFinderDeleteMarketShareByIdHandler } from './application/delete/gap-finder-delete-market-share-by-id.handler';
@@ -86,3 +58,31 @@ export const GapFinderMarketShareServices = [
   GapFinderDeleteMarketShareByIdService,
   GapFinderDeleteMarketSharesService,
 ];
+// 5 - export services
+export {
+  GapFinderCreateMarketShareService,
+  GapFinderCreateMarketSharesService,
+  GapFinderDeleteMarketShareByIdService,
+  GapFinderDeleteMarketSharesService,
+  GapFinderFindMarketShareByIdService,
+  GapFinderFindMarketShareService,
+  GapFinderGetMarketSharesService,
+  GapFinderPaginateMarketSharesService,
+  GapFinderUpdateMarketShareByIdService,
+  GapFinderUpdateMarketSharesService,
+};
+
+// 6 - export handlers
+export {
+  GapFinderCreateMarketShareHandler,
+  GapFinderCreateMarketSharesHandler,
+  GapFinderDeleteMarketShareByIdHandler,
+  GapFinderDeleteMarketSharesHandler,
+  GapFinderFindMarketShareByIdHandler,
+  GapFinderFindMarketShareHandler,
+  GapFinderGetMarketSharesHandler,
+  GapFinderPaginateMarketSharesHandler,
+  GapFinderUpdateMarketShareByIdHandler,
+  GapFinderUpdateMarketSharesHandler,
+};
+

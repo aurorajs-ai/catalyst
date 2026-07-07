@@ -1,10 +1,6 @@
 {
   "files": [
     {
-      "integrity": "sha1:e890b6c1786b68bb13d46fab1f2d1597e1c2e4d5",
-      "path": "backend/src/@app/iam/iam.seed.ts"
-    },
-    {
       "integrity": "sha1:5ad77aaa1e358761c0c57d2938ed3b76b8ad4df4",
       "path": "backend/src/@app/iam/tag/application/create/iam-create-tag.handler.ts"
     },
@@ -69,7 +65,7 @@
       "path": "backend/src/@app/iam/tag/domain/index.ts"
     },
     {
-      "integrity": "sha1:6ed62ff39f34344962ba315f0bc60a7f014b36bf",
+      "integrity": "sha1:030e0e68027302611b9922d4b49b19c8478f1fa7",
       "path": "backend/src/@app/iam/tag/index.ts"
     },
     {
@@ -77,11 +73,11 @@
       "path": "backend/src/@app/iam/tag/infrastructure/drizzle/iam-drizzle-tag.repository.ts"
     },
     {
-      "integrity": "sha1:eaf307f32d4296e6f333e080382396a2f74198f4",
+      "integrity": "sha1:5b17078f22e5267eedc1ffb31b8a21e4fc23e0de",
       "path": "backend/src/@app/iam/tag/infrastructure/drizzle/iam-drizzle-tag.schema.ts"
     },
     {
-      "integrity": "sha1:3260a5f2bf3fb47d32481f46775b174fd8626f96",
+      "integrity": "sha1:747ef28b0aff92777c846804f9d1bf04e92df4e1",
       "path": "backend/src/@api/iam/iam.seeder.ts"
     },
     {

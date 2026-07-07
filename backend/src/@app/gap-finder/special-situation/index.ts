@@ -9,35 +9,7 @@ export * from './domain';
 export { GapFinderDrizzleSpecialSituationRepository } from './infrastructure/drizzle/gap-finder-drizzle-special-situation.repository';
 export { gapFinderSpecialSituationTable } from './infrastructure/drizzle/gap-finder-drizzle-special-situation.schema';
 
-// 3 - export services
-export {
-  GapFinderCreateSpecialSituationService,
-  GapFinderCreateSpecialSituationsService,
-  GapFinderDeleteSpecialSituationByIdService,
-  GapFinderDeleteSpecialSituationsService,
-  GapFinderFindSpecialSituationByIdService,
-  GapFinderFindSpecialSituationService,
-  GapFinderGetSpecialSituationsService,
-  GapFinderPaginateSpecialSituationsService,
-  GapFinderUpdateSpecialSituationByIdService,
-  GapFinderUpdateSpecialSituationsService,
-};
-
-// 4 - export handlers
-export {
-  GapFinderCreateSpecialSituationHandler,
-  GapFinderCreateSpecialSituationsHandler,
-  GapFinderDeleteSpecialSituationByIdHandler,
-  GapFinderDeleteSpecialSituationsHandler,
-  GapFinderFindSpecialSituationByIdHandler,
-  GapFinderFindSpecialSituationHandler,
-  GapFinderGetSpecialSituationsHandler,
-  GapFinderPaginateSpecialSituationsHandler,
-  GapFinderUpdateSpecialSituationByIdHandler,
-  GapFinderUpdateSpecialSituationsHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { GapFinderCreateSpecialSituationService } from './application/create/gap-finder-create-special-situation.service';
 import { GapFinderCreateSpecialSituationsService } from './application/create/gap-finder-create-special-situations.service';
 import { GapFinderDeleteSpecialSituationByIdService } from './application/delete/gap-finder-delete-special-situation-by-id.service';
@@ -49,7 +21,7 @@ import { GapFinderPaginateSpecialSituationsService } from './application/paginat
 import { GapFinderUpdateSpecialSituationByIdService } from './application/update/gap-finder-update-special-situation-by-id.service';
 import { GapFinderUpdateSpecialSituationsService } from './application/update/gap-finder-update-special-situations.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { GapFinderCreateSpecialSituationHandler } from './application/create/gap-finder-create-special-situation.handler';
 import { GapFinderCreateSpecialSituationsHandler } from './application/create/gap-finder-create-special-situations.handler';
 import { GapFinderDeleteSpecialSituationByIdHandler } from './application/delete/gap-finder-delete-special-situation-by-id.handler';
@@ -86,3 +58,31 @@ export const GapFinderSpecialSituationServices = [
   GapFinderDeleteSpecialSituationByIdService,
   GapFinderDeleteSpecialSituationsService,
 ];
+// 5 - export services
+export {
+  GapFinderCreateSpecialSituationService,
+  GapFinderCreateSpecialSituationsService,
+  GapFinderDeleteSpecialSituationByIdService,
+  GapFinderDeleteSpecialSituationsService,
+  GapFinderFindSpecialSituationByIdService,
+  GapFinderFindSpecialSituationService,
+  GapFinderGetSpecialSituationsService,
+  GapFinderPaginateSpecialSituationsService,
+  GapFinderUpdateSpecialSituationByIdService,
+  GapFinderUpdateSpecialSituationsService,
+};
+
+// 6 - export handlers
+export {
+  GapFinderCreateSpecialSituationHandler,
+  GapFinderCreateSpecialSituationsHandler,
+  GapFinderDeleteSpecialSituationByIdHandler,
+  GapFinderDeleteSpecialSituationsHandler,
+  GapFinderFindSpecialSituationByIdHandler,
+  GapFinderFindSpecialSituationHandler,
+  GapFinderGetSpecialSituationsHandler,
+  GapFinderPaginateSpecialSituationsHandler,
+  GapFinderUpdateSpecialSituationByIdHandler,
+  GapFinderUpdateSpecialSituationsHandler,
+};
+

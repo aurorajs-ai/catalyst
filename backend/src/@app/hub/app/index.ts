@@ -9,32 +9,7 @@ export * from './domain';
 export { HubDrizzleAppRepository } from './infrastructure/drizzle/hub-drizzle-app.repository';
 export { hubAppTable } from './infrastructure/drizzle/hub-drizzle-app.schema';
 
-// 3 - export services
-export {
-  HubCreateAppService,
-  HubDeleteAppByIdService,
-  HubFindAppByIdService,
-  HubFindAppService,
-  HubGetAppsService,
-  HubPaginateAppsService,
-  HubUpdateAppByIdService,
-};
-
-// 4 - export handlers
-export {
-  HubCreateAppHandler,
-  HubDeleteAppByIdHandler,
-  HubFindAppByIdHandler,
-  HubFindAppHandler,
-  HubGetAppsHandler,
-  HubMyPreferencesAppHandler,
-  HubPaginateAppsHandler,
-  HubSaveMyLaunchpadLayoutAppHandler,
-  HubToggleFavoriteAppHandler,
-  HubUpdateAppByIdHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { HubCreateAppService } from './application/create/hub-create-app.service';
 import { HubDeleteAppByIdService } from './application/delete/hub-delete-app-by-id.service';
 import { HubFindAppByIdService } from './application/find/hub-find-app-by-id.service';
@@ -43,7 +18,7 @@ import { HubGetAppsService } from './application/get/hub-get-apps.service';
 import { HubPaginateAppsService } from './application/paginate/hub-paginate-apps.service';
 import { HubUpdateAppByIdService } from './application/update/hub-update-app-by-id.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { HubCreateAppHandler } from './application/create/hub-create-app.handler';
 import { HubDeleteAppByIdHandler } from './application/delete/hub-delete-app-by-id.handler';
 import { HubFindAppByIdHandler } from './application/find/hub-find-app-by-id.handler';
@@ -77,3 +52,28 @@ export const HubAppServices = [
   HubUpdateAppByIdService,
   HubDeleteAppByIdService,
 ];
+// 5 - export services
+export {
+  HubCreateAppService,
+  HubDeleteAppByIdService,
+  HubFindAppByIdService,
+  HubFindAppService,
+  HubGetAppsService,
+  HubPaginateAppsService,
+  HubUpdateAppByIdService,
+};
+
+// 6 - export handlers
+export {
+  HubCreateAppHandler,
+  HubDeleteAppByIdHandler,
+  HubFindAppByIdHandler,
+  HubFindAppHandler,
+  HubGetAppsHandler,
+  HubMyPreferencesAppHandler,
+  HubPaginateAppsHandler,
+  HubSaveMyLaunchpadLayoutAppHandler,
+  HubToggleFavoriteAppHandler,
+  HubUpdateAppByIdHandler,
+};
+

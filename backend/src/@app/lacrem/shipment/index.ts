@@ -9,32 +9,14 @@ export * from './domain';
 export { LacremDrizzleShipmentRepository } from './infrastructure/drizzle/lacrem-drizzle-shipment.repository';
 export { lacremShipmentTable } from './infrastructure/drizzle/lacrem-drizzle-shipment.schema';
 
-// 3 - export services
-export {
-  LacremCreateShipmentService,
-  LacremFindShipmentByIdService,
-  LacremFindShipmentService,
-  LacremGetShipmentsService,
-  LacremPaginateShipmentsService,
-};
-
-// 4 - export handlers
-export {
-  LacremCreateShipmentHandler,
-  LacremFindShipmentByIdHandler,
-  LacremFindShipmentHandler,
-  LacremGetShipmentsHandler,
-  LacremPaginateShipmentsHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { LacremCreateShipmentService } from './application/create/lacrem-create-shipment.service';
 import { LacremFindShipmentByIdService } from './application/find/lacrem-find-shipment-by-id.service';
 import { LacremFindShipmentService } from './application/find/lacrem-find-shipment.service';
 import { LacremGetShipmentsService } from './application/get/lacrem-get-shipments.service';
 import { LacremPaginateShipmentsService } from './application/paginate/lacrem-paginate-shipments.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { LacremCreateShipmentHandler } from './application/create/lacrem-create-shipment.handler';
 import { LacremFindShipmentByIdHandler } from './application/find/lacrem-find-shipment-by-id.handler';
 import { LacremFindShipmentHandler } from './application/find/lacrem-find-shipment.handler';
@@ -56,3 +38,21 @@ export const LacremShipmentServices = [
   LacremFindShipmentService,
   LacremFindShipmentByIdService,
 ];
+// 5 - export services
+export {
+  LacremCreateShipmentService,
+  LacremFindShipmentByIdService,
+  LacremFindShipmentService,
+  LacremGetShipmentsService,
+  LacremPaginateShipmentsService,
+};
+
+// 6 - export handlers
+export {
+  LacremCreateShipmentHandler,
+  LacremFindShipmentByIdHandler,
+  LacremFindShipmentHandler,
+  LacremGetShipmentsHandler,
+  LacremPaginateShipmentsHandler,
+};
+

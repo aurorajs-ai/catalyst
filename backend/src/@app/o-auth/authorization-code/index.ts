@@ -9,31 +9,7 @@ export * from './domain';
 export { OAuthDrizzleAuthorizationCodeRepository } from './infrastructure/drizzle/o-auth-drizzle-authorization-code.repository';
 export { oAuthAuthorizationCodeTable } from './infrastructure/drizzle/o-auth-drizzle-authorization-code.schema';
 
-// 3 - export services
-export {
-  OAuthCreateAuthorizationCodeService,
-  OAuthDeleteAuthorizationCodeByIdService,
-  OAuthDeleteAuthorizationCodesService,
-  OAuthFindAuthorizationCodeByIdService,
-  OAuthFindAuthorizationCodeService,
-  OAuthGetAuthorizationCodesService,
-  OAuthPaginateAuthorizationCodesService,
-  OAuthUpdateAuthorizationCodeByIdService,
-};
-
-// 4 - export handlers
-export {
-  OAuthCreateAuthorizationCodeHandler,
-  OAuthDeleteAuthorizationCodeByIdHandler,
-  OAuthDeleteAuthorizationCodesHandler,
-  OAuthFindAuthorizationCodeByIdHandler,
-  OAuthFindAuthorizationCodeHandler,
-  OAuthGetAuthorizationCodesHandler,
-  OAuthPaginateAuthorizationCodesHandler,
-  OAuthUpdateAuthorizationCodeByIdHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { OAuthCreateAuthorizationCodeService } from './application/create/o-auth-create-authorization-code.service';
 import { OAuthDeleteAuthorizationCodeByIdService } from './application/delete/o-auth-delete-authorization-code-by-id.service';
 import { OAuthDeleteAuthorizationCodesService } from './application/delete/o-auth-delete-authorization-codes.service';
@@ -43,7 +19,7 @@ import { OAuthGetAuthorizationCodesService } from './application/get/o-auth-get-
 import { OAuthPaginateAuthorizationCodesService } from './application/paginate/o-auth-paginate-authorization-codes.service';
 import { OAuthUpdateAuthorizationCodeByIdService } from './application/update/o-auth-update-authorization-code-by-id.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { OAuthCreateAuthorizationCodeHandler } from './application/create/o-auth-create-authorization-code.handler';
 import { OAuthDeleteAuthorizationCodeByIdHandler } from './application/delete/o-auth-delete-authorization-code-by-id.handler';
 import { OAuthDeleteAuthorizationCodesHandler } from './application/delete/o-auth-delete-authorization-codes.handler';
@@ -74,3 +50,27 @@ export const OAuthAuthorizationCodeServices = [
   OAuthDeleteAuthorizationCodeByIdService,
   OAuthDeleteAuthorizationCodesService,
 ];
+// 5 - export services
+export {
+  OAuthCreateAuthorizationCodeService,
+  OAuthDeleteAuthorizationCodeByIdService,
+  OAuthDeleteAuthorizationCodesService,
+  OAuthFindAuthorizationCodeByIdService,
+  OAuthFindAuthorizationCodeService,
+  OAuthGetAuthorizationCodesService,
+  OAuthPaginateAuthorizationCodesService,
+  OAuthUpdateAuthorizationCodeByIdService,
+};
+
+// 6 - export handlers
+export {
+  OAuthCreateAuthorizationCodeHandler,
+  OAuthDeleteAuthorizationCodeByIdHandler,
+  OAuthDeleteAuthorizationCodesHandler,
+  OAuthFindAuthorizationCodeByIdHandler,
+  OAuthFindAuthorizationCodeHandler,
+  OAuthGetAuthorizationCodesHandler,
+  OAuthPaginateAuthorizationCodesHandler,
+  OAuthUpdateAuthorizationCodeByIdHandler,
+};
+
