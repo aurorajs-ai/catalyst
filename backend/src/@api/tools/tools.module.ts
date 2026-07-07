@@ -13,7 +13,10 @@ import {
   ToolsLoadProceduresService,
 } from '@app/tools/procedure/shared/services';
 import { SharedModule } from '@aurora/shared.module';
-import { ToolsKeyValueConfigAdapter } from '@bridges/tools/key-value/adapters';
+import {
+  ToolsKeyValueConfigAdapter,
+  ToolsKeyValueSeederAdapter,
+} from '@bridges/tools/key-value/adapters';
 import { Module } from '@nestjs/common';
 import { ToolsKeyValueApiControllers, ToolsKeyValueApiResolvers } from './key-value';
 import { ToolsMigrationApiControllers, ToolsMigrationApiResolvers } from './migration';
@@ -44,9 +47,12 @@ import { ToolsSeeder } from './tools.seeder';
     // exported; BridgesModule wires the port token via useExisting.
     ToolsKeyValueConfigService,
     ToolsKeyValueConfigAdapter,
+    // ToolsKeyValueSeederAdapter wraps ToolsCreateKeyValuesHandler (already provided via
+    // ...ToolsHandlers above) for boot-time key-value seeding by consumer BCs.
+    ToolsKeyValueSeederAdapter,
     ...ToolsProcedureApiResolvers,
     ...ToolsMigrationApiResolvers,
   ],
-  exports: [ToolsKeyValueConfigAdapter],
+  exports: [ToolsKeyValueConfigAdapter, ToolsKeyValueSeederAdapter],
 })
 export class ToolsModule {}

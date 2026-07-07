@@ -27,9 +27,10 @@ import {
   iamPermissionWriterBridge,
   oAuthApplicationProvisionerBridge,
   toolsKeyValueConfigBridge,
+  toolsKeyValueSeederBridge,
 } from '@bridges/providers';
 import { SAP_EVENT_PROJECTOR_TOKEN } from '@bridges/sap-integration';
-import { TOOLS_KEY_VALUE_CONFIG } from '@bridges/tools/key-value';
+import { TOOLS_KEY_VALUE_CONFIG, TOOLS_KEY_VALUE_SEEDER } from '@bridges/tools/key-value';
 import { Global, Module } from '@nestjs/common';
 
 /**
@@ -66,6 +67,7 @@ import { Global, Module } from '@nestjs/common';
     accountCacheInvalidatorBridge,
     businessPartnerProjectorBridge,
     toolsKeyValueConfigBridge,
+    toolsKeyValueSeederBridge,
   ],
   exports: [
     IAM_CLIENT_READER,
@@ -79,6 +81,7 @@ import { Global, Module } from '@nestjs/common';
     ACCOUNT_CACHE_INVALIDATOR,
     SAP_EVENT_PROJECTOR_TOKEN,
     TOOLS_KEY_VALUE_CONFIG,
+    TOOLS_KEY_VALUE_SEEDER,
   ],
 })
 export class BridgesModule {}
