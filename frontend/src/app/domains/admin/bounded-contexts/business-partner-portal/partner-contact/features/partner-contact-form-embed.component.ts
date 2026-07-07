@@ -330,7 +330,14 @@ export class PartnerContactFormEmbedComponent {
   // inputs
   readonly initial = input<BusinessPartnerPortalPartnerContact | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
+  // `parentValue` = the parent business-partner's id (the FK this contact belongs to).
   readonly parentValue = input.required<string>();
+  // #region AI customizations — parent partner tenantId (D5/D6)
+  // The parent business-partner's `tenantId`. A new contact's account is
+  // provisioned under THIS tenant, so it must be the partner's tenant, NOT the
+  // partner's own id (the previous submit wrongly assigned tenantId = parentValue).
+  readonly parentTenantId = input<string>('');
+  // #endregion AI customizations
 
   // outputs
   readonly save = output<BusinessPartnerPortalPartnerContact>();
@@ -416,16 +423,24 @@ export class PartnerContactFormEmbedComponent {
 
   submit(): void {
     // Signal Forms `submit()` marks every field touched and runs the action
-    // only when the form is valid. The parent FK is injected here because it is
-    // not part of the embedded form model.
+    // only when the form is valid. The parent FKs are injected here because they
+    // are not part of the embedded form model.
     submit(this.signalForm, async () => {
-      /* #region AI customizations — thread password, never persist it (D5/D6) */
+      /* #region AI customizations — parent FKs + password threading (D5/D6) */
       const snapshot = this.model();
       const { password, ...rest } = snapshot;
-      const payload: Record<string, unknown> = {
-        ...rest,
-        tenantId: this.parentValue(),
-      };
+      const payload: Record<string, unknown> = { ...rest };
+
+      // For a NEW contact the parent FKs are not in the model — source them from
+      // the host business-partner: `businessPartnerId` = the parent's id
+      // (`parentValue`), `tenantId` = the parent's OWN tenant (`parentTenantId`).
+      // The contact's IamAccount is provisioned under this tenant, so it MUST be
+      // the partner's tenant. Edit mode keeps the already-hydrated model values.
+      if (this.mode() === 'new') {
+        payload['businessPartnerId'] = this.parentValue();
+        payload['tenantId'] = this.parentTenantId();
+      }
+
       if (snapshot.isUser && password) {
         payload['password'] = password;
       }

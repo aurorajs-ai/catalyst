@@ -17,7 +17,7 @@ import {
   BusinessPartnerPortalFindPartnerContactByIdService,
 } from '@app/business-partner-portal/partner-contact';
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain';
-import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared';
+import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service';
 import {
   DRIZZLE_CONNECTION,
   EmitEvent,

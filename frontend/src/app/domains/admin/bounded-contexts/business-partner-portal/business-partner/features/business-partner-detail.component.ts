@@ -99,10 +99,13 @@ import { BusinessPartnerFormComponent } from './business-partner-form.component'
               <h3 hlmCardTitle>{{ t('business-partner-portal.partner-contact.Title') }}</h3>
             </div>
             <div hlmCardContent>
+              <!-- #region AI customizations — thread parent tenantId to embed contacts (D5/D6) -->
               <au-partner-contact-list
                 [parentFilter]="{ field: 'businessPartnerId', value: parentId() ?? '' }"
+                [parentTenantId]="shell.initial()?.tenantId ?? ''"
                 mode="embed"
               />
+              <!-- #endregion AI customizations -->
             </div>
           </section>
         }

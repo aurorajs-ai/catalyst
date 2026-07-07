@@ -5,10 +5,16 @@
  * MANUALLY MAINTAINED BLOCK (design D4 — atomic IamTenant sync on update;
  * add-bpp-iam-provisioning, task 3.2). Mirrors HubCreateAppHandler's
  * transaction pattern. `payload.tenant` (task 3.1's `extend input`) is
- * transient and stripped from the Obj.diff comparison via `corePayload` so
- * the diff only tracks real business-partner columns. Syncs name/code/
- * isActive on the child tenant (group-3 follow-up: initially name-only,
- * widened once IIamTenantWriter grew a generic `update` method).
+ * transient and stripped from the Obj.diff comparison via
+ * `splitBusinessPartnerUpdatePayload` so the diff only tracks real
+ * business-partner columns. Syncs name/code/isActive on the child tenant
+ * (group-3 follow-up: initially name-only, widened once IIamTenantWriter
+ * grew a generic `update` method).
+ *
+ * Security-gate follow-up (F2): `splitBusinessPartnerUpdatePayload` ALSO
+ * strips `tenantId` from `corePayload` — it is bound to the provisioned
+ * child tenant and must never be client-editable via this mutation. A
+ * client-sent `tenantId` is silently ignored (never diffed, never persisted).
  */
 import {
   BusinessPartnerPortalBusinessPartner,
@@ -19,7 +25,7 @@ import {
   BusinessPartnerPortalUpdateBusinessPartnerByIdService,
 } from '@app/business-partner-portal/business-partner';
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain';
-import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared';
+import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service';
 import {
   ApplySchema,
   DRIZZLE_CONNECTION,
@@ -74,8 +80,9 @@ export class BusinessPartnerPortalUpdateBusinessPartnerByIdHandler {
     }
 
     /* #region customizations */
-    const tenant = payload.tenant;
-    const { tenant: _tenant, ...corePayload } = payload;
+    // F2: tenantId is stripped here too — bound to the provisioned child
+    // tenant, never client-editable via this mutation.
+    const { tenant, corePayload } = this.provisioning.splitBusinessPartnerUpdatePayload(payload);
     const dataToUpdate = Obj.diff(corePayload, businessPartner);
 
     await this.db.transaction(async (t) => {

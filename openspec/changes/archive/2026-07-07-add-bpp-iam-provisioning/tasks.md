@@ -45,6 +45,6 @@ e2e/build+smoke, no por unit-test sobre la salida regenerable.
 
 ## 7. Gates de calidad (contexto FRESCO, no el implementador)
 
-- [ ] 7.1 `/security-review` sobre el diff del cambio en contexto fresco (superficie de seguridad: creación de cuentas/credenciales, `iam/`). Corregir hallazgos confirmados ANTES del gate final.
-- [ ] 7.2 `judgment-day` (revisión dual ciega → fix → re-juicio) sobre el diff completo, en contexto fresco. La revisión DEBE juzgar la calidad de los tests (¿fallaría el test si rompo la lógica que cubre?), no solo su presencia.
-- [ ] 7.3 (tras `/opsx:archive`) `/business-rules:promote` para cristalizar las 4 reglas nuevas declaradas (`business-partner` ×2, `partner-contact` ×2) en el catálogo.
+- [x] 7.1 `/security-review` sobre el diff del cambio en contexto fresco. **Hecho**: 3 hallazgos (F1 HIGH, F2 MEDIUM, F3 LOW) corregidos con TDD.
+- [x] 7.2 `judgment-day` (revisión dual ciega → fix → re-juicio) en contexto fresco. **Hecho**: R1 → 1 bloqueante (sync `true→true`) + 1 falso positivo descartado; fix opción A; R2 → **APPROVED** por ambos jueces; pulido final destapó y arregló un ciclo DI de boot. 1749 unit + 27 e2e verde.
+- [x] 7.3 (tras `/opsx:archive`) `/business-rules:promote` para cristalizar las 4 reglas nuevas declaradas (`business-partner` ×2, `partner-contact` ×2) en el catálogo.

@@ -1,12 +1,24 @@
-// TDD — RED phase for BusinessPartnerPortalIamProvisioningService (tasks 2.1/2.3)
+// TDD — RED phase for BusinessPartnerPortalIamProvisioningService (tasks 2.1/2.3,
+// plus the security-gate follow-up: F1 accountId ownership, F2 tenantId trust,
+// F3 password stripping).
 //
 // Mocks ALL ports (IIamTenantWriter, IIamAccountProvisioner, IToolsKeyValueConfig,
-// IAccountLoader) plus the intra-BC BusinessPartnerPortalGetPartnerContactsService.
+// IAccountLoader) plus the intra-BC BusinessPartnerPortalGetPartnerContactsService
+// and BusinessPartnerPortalDrizzleBusinessPartnerRepository.
 // NO database — every assertion is against a mocked call.
 //
 // Covers design D4 (tenant branch: create/update/delete of business-partner) and
 // D5/D6/D7 (contact branch: account lifecycle by isUser diff + isPrincipal
 // uniqueness). See openspec/changes/add-bpp-iam-provisioning/design.md.
+//
+// Security-gate findings (fresh-context review) closed here:
+//   F1 (HIGH) — accountId is a client-settable persisted column; the service must
+//     own it (never trust the payload) and must verify an account's `clientId`
+//     before ever deprovisioning it (refuse a foreign account).
+//   F2 (MEDIUM) — tenantId must be forced from the parent business partner (never
+//     trusted from the payload) for account provisioning, and a tenant must be
+//     verified as a real BPP child (parentId match) before it is ever deleted.
+//   F3 (LOW) — the transient `password` field must never reach a persisted payload.
 
 jest.mock('@api/graphql', () => ({
   IamAccountTypeEnum: { USER: 'USER', SERVICE: 'SERVICE' },
@@ -20,11 +32,13 @@ import {
   BadRequestException,
   ConflictException,
   InternalServerErrorException,
+  NotFoundException,
 } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { BusinessPartnerPortalIamProvisioningService } from './business-partner-portal-iam-provisioning.service';
 // Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
 // authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
+import { BusinessPartnerPortalDrizzleBusinessPartnerRepository } from '@app/business-partner-portal/business-partner/infrastructure/drizzle/business-partner-portal-drizzle-business-partner.repository';
 import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact';
 import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports';
 
@@ -38,6 +52,9 @@ const OAUTH_CLIENT_ID = 'client-uuid-bpp';
 const CONTACT_ID = 'contact-uuid-3333';
 const ACCOUNT_ID = 'account-uuid-4444';
 const USER_ID = 'user-uuid-5555';
+const ATTACKER_TENANT_ID = 'tenant-uuid-attacker';
+const ATTACKER_ACCOUNT_ID = 'account-uuid-attacker-super-admin';
+const FOREIGN_CLIENT_ID = 'client-uuid-some-other-bc';
 
 const FAKE_TX = Symbol('tx') as any;
 const txOptions = { transaction: FAKE_TX, auditing: null };
@@ -61,10 +78,15 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
   let service: BusinessPartnerPortalIamProvisioningService;
 
   const tenantWriter = { create: jest.fn(), update: jest.fn(), deleteById: jest.fn() };
-  const accountProvisioner = { provision: jest.fn(), deprovision: jest.fn() };
+  const accountProvisioner = {
+    provision: jest.fn(),
+    syncAccount: jest.fn(),
+    deprovision: jest.fn(),
+  };
   const keyValueConfig = { getKeyValue: jest.fn(), setKeyValue: jest.fn() };
   const accountLoader = { loadById: jest.fn() };
   const getPartnerContactsService = { main: jest.fn() };
+  const businessPartnerRepository = { findById: jest.fn() };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -78,6 +100,22 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       return Promise.resolve(values[key] ?? null);
     });
 
+    // Default: the parent business partner exists and belongs to TENANT_ID —
+    // the AUTHORITATIVE source of truth for a contact's tenant (F2).
+    businessPartnerRepository.findById.mockResolvedValue({
+      id: PARTNER_ID,
+      tenantId: TENANT_ID,
+    });
+
+    // Default: a loaded account is BPP-provisioned (clientId matches) and has
+    // an associated user — the SAFE default for tests unrelated to F1's
+    // provenance guard. Tests targeting F1 explicitly override this.
+    accountLoader.loadById.mockResolvedValue({
+      id: ACCOUNT_ID,
+      clientId: OAUTH_CLIENT_ID,
+      user: { id: USER_ID },
+    });
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalIamProvisioningService,
@@ -88,6 +126,10 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
         {
           provide: BusinessPartnerPortalGetPartnerContactsService,
           useValue: getPartnerContactsService,
+        },
+        {
+          provide: BusinessPartnerPortalDrizzleBusinessPartnerRepository,
+          useValue: businessPartnerRepository,
         },
       ],
     }).compile();
@@ -234,6 +276,43 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
     });
   });
 
+  // ── security: F2 — business-partner update payload immutability ──────────
+
+  describe('splitBusinessPartnerUpdatePayload (F2)', () => {
+    it('strips BOTH tenant and tenantId from corePayload, returning tenant separately — would fail if tenantId leaked into corePayload allowing a cross-tenant reassignment', () => {
+      const payload: any = {
+        id: PARTNER_ID,
+        tenantId: ATTACKER_TENANT_ID,
+        tenant: { id: TENANT_ID, name: 'Acme Corp' },
+        externalId: 'CUST-001',
+      };
+
+      const { tenant, corePayload } = service.splitBusinessPartnerUpdatePayload(payload);
+
+      expect(tenant).toEqual({ id: TENANT_ID, name: 'Acme Corp' });
+      expect(corePayload).not.toHaveProperty('tenantId');
+      expect(corePayload).not.toHaveProperty('tenant');
+    });
+
+    it('retains all other fields unchanged in corePayload', () => {
+      const payload: any = {
+        id: PARTNER_ID,
+        tenantId: TENANT_ID,
+        tenant: undefined,
+        externalId: 'CUST-001',
+        email: 'partner@example.com',
+      };
+
+      const { corePayload } = service.splitBusinessPartnerUpdatePayload(payload);
+
+      expect(corePayload).toEqual({
+        id: PARTNER_ID,
+        externalId: 'CUST-001',
+        email: 'partner@example.com',
+      });
+    });
+  });
+
   describe('deprovisionForBusinessPartnerDelete', () => {
     it('deprovisions every contact account BEFORE deleting the tenant (leaf-first)', async () => {
       const callOrder: string[] = [];
@@ -243,7 +322,7 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       ]);
       accountLoader.loadById.mockImplementation(async () => {
         callOrder.push('loadUser');
-        return { id: ACCOUNT_ID, user: { id: USER_ID } };
+        return { id: ACCOUNT_ID, clientId: OAUTH_CLIENT_ID, user: { id: USER_ID } };
       });
       accountProvisioner.deprovision.mockImplementation(async () => {
         callOrder.push('deprovisionAccount');
@@ -252,7 +331,12 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
         callOrder.push('deleteTenant');
       });
 
-      await service.deprovisionForBusinessPartnerDelete(PARTNER_ID, TENANT_ID, txOptions);
+      await service.deprovisionForBusinessPartnerDelete(
+        PARTNER_ID,
+        TENANT_ID,
+        PARENT_TENANT_ID,
+        txOptions,
+      );
 
       // Scoped query — only this partner's contacts.
       const [queryStatement, , handlerMeta] = getPartnerContactsService.main.mock.calls[0];
@@ -272,22 +356,71 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       getPartnerContactsService.main.mockResolvedValue([buildContact({ accountId: null })]);
       tenantWriter.deleteById.mockResolvedValue(undefined);
 
-      await service.deprovisionForBusinessPartnerDelete(PARTNER_ID, TENANT_ID, txOptions);
+      await service.deprovisionForBusinessPartnerDelete(
+        PARTNER_ID,
+        TENANT_ID,
+        PARENT_TENANT_ID,
+        txOptions,
+      );
 
       expect(accountProvisioner.deprovision).not.toHaveBeenCalled();
       expect(tenantWriter.deleteById).toHaveBeenCalledWith(TENANT_ID, txOptions);
+    });
+
+    // ── security: F2 — refuse to delete a non-BPP-child tenant ─────────────
+
+    it('(F2) refuses to delete the tenant when tenantParentId does NOT match the resolved BPP parent tenant id — would delete an unrelated/shared tenant otherwise', async () => {
+      getPartnerContactsService.main.mockResolvedValue([]);
+
+      await service.deprovisionForBusinessPartnerDelete(
+        PARTNER_ID,
+        TENANT_ID,
+        ATTACKER_TENANT_ID, // mismatched parentId — NOT the real BPP parent
+        txOptions,
+      );
+
+      expect(tenantWriter.deleteById).not.toHaveBeenCalled();
+    });
+
+    it('(F2) refuses to delete the tenant when tenantParentId is null/undefined (never a BPP child)', async () => {
+      getPartnerContactsService.main.mockResolvedValue([]);
+
+      await service.deprovisionForBusinessPartnerDelete(
+        PARTNER_ID,
+        TENANT_ID,
+        undefined,
+        txOptions,
+      );
+
+      expect(tenantWriter.deleteById).not.toHaveBeenCalled();
     });
   });
 
   // ── partner-contact: account lifecycle (D5/D6) ────────────────────────────
 
   describe('provisionAccountForPartnerContactCreate', () => {
-    it('does NOT provision when isUser is false (no port calls at all)', async () => {
-      const payload: any = buildContact({ isUser: false });
+    it('(F2) forces payload.tenantId from the parent business partner, ignoring/overriding a client-supplied value — even when isUser=false', async () => {
+      const payload: any = buildContact({ isUser: false, tenantId: ATTACKER_TENANT_ID });
 
       await service.provisionAccountForPartnerContactCreate(
         payload,
-        TENANT_ID,
+        'hunter2',
+        currentAccount,
+        txOptions,
+      );
+
+      expect(businessPartnerRepository.findById).toHaveBeenCalledWith(
+        PARTNER_ID,
+        expect.objectContaining({ handlerMeta: { repositoryOptions: txOptions } }),
+      );
+      expect(payload.tenantId).toBe(TENANT_ID);
+    });
+
+    it('(F1) sets payload.accountId to null when isUser is false — would allow arbitrary account linkage if a client-supplied accountId were kept', async () => {
+      const payload: any = buildContact({ isUser: false, accountId: ATTACKER_ACCOUNT_ID });
+
+      await service.provisionAccountForPartnerContactCreate(
+        payload,
         'hunter2',
         currentAccount,
         txOptions,
@@ -303,7 +436,6 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       await expect(
         service.provisionAccountForPartnerContactCreate(
           payload,
-          TENANT_ID,
           undefined,
           currentAccount,
           txOptions,
@@ -313,13 +445,17 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       expect(accountProvisioner.provision).not.toHaveBeenCalled();
     });
 
-    it('provisions IamAccount+IamUser with roleIds/clientId/tenantIds resolved from key-values, and sets payload.accountId', async () => {
+    it('provisions IamAccount+IamUser with roleIds/clientId/tenantIds resolved from the VERIFIED parent tenant (NOT a client-supplied value), and sets payload.accountId + payload.tenantId', async () => {
       accountProvisioner.provision.mockResolvedValue({ id: ACCOUNT_ID });
-      const payload: any = buildContact({ isUser: true });
+      // Client tampers with BOTH accountId and tenantId — both must be overridden.
+      const payload: any = buildContact({
+        isUser: true,
+        tenantId: ATTACKER_TENANT_ID,
+        accountId: ATTACKER_ACCOUNT_ID,
+      });
 
       await service.provisionAccountForPartnerContactCreate(
         payload,
-        TENANT_ID,
         'hunter2',
         currentAccount,
         txOptions,
@@ -340,17 +476,51 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
         isActive: true,
         clientId: OAUTH_CLIENT_ID,
         roleIds: [CONTACT_ROLE_ID],
-        tenantIds: [TENANT_ID],
+        tenantIds: [TENANT_ID], // the VERIFIED tenant, not ATTACKER_TENANT_ID
         user: expect.objectContaining({ password: 'hunter2', name: 'Ada', surname: 'Lovelace' }),
       });
       expect(calledCurrentAccount).toBe(currentAccount);
       expect(calledOptions).toBe(txOptions);
 
+      expect(payload.tenantId).toBe(TENANT_ID);
       expect(payload.accountId).toBe(ACCOUNT_ID);
+    });
+
+    it('throws NotFoundException when the parent business partner does not exist', async () => {
+      businessPartnerRepository.findById.mockResolvedValue(null);
+      const payload: any = buildContact({ isUser: false });
+
+      await expect(
+        service.provisionAccountForPartnerContactCreate(
+          payload,
+          'hunter2',
+          currentAccount,
+          txOptions,
+        ),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 
   describe('syncAccountForPartnerContactUpdate', () => {
+    it('(F2) forces payload.tenantId from the parent business partner, ignoring a client-supplied value — regardless of isUser transition', async () => {
+      const previous = buildContact({ isUser: true, accountId: ACCOUNT_ID });
+      const payload: any = { id: CONTACT_ID, isUser: true, tenantId: ATTACKER_TENANT_ID };
+
+      await service.syncAccountForPartnerContactUpdate(
+        payload,
+        previous as any,
+        undefined,
+        currentAccount,
+        txOptions,
+      );
+
+      expect(businessPartnerRepository.findById).toHaveBeenCalledWith(
+        PARTNER_ID,
+        expect.objectContaining({ handlerMeta: { repositoryOptions: txOptions } }),
+      );
+      expect(payload.tenantId).toBe(TENANT_ID);
+    });
+
     it('false→true: provisions a new account when isUser turns on and requires a password', async () => {
       accountProvisioner.provision.mockResolvedValue({ id: ACCOUNT_ID });
       const previous = buildContact({ isUser: false, accountId: null });
@@ -359,13 +529,14 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       await service.syncAccountForPartnerContactUpdate(
         payload,
         previous as any,
-        TENANT_ID,
         'newpass',
         currentAccount,
         txOptions,
       );
 
       expect(accountProvisioner.provision).toHaveBeenCalledTimes(1);
+      const [input] = accountProvisioner.provision.mock.calls[0];
+      expect(input.tenantIds).toEqual([TENANT_ID]);
       expect(payload.accountId).toBe(ACCOUNT_ID);
     });
 
@@ -373,7 +544,7 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       const callOrder: string[] = [];
       accountLoader.loadById.mockImplementation(async () => {
         callOrder.push('loadUser');
-        return { id: ACCOUNT_ID, user: { id: USER_ID } };
+        return { id: ACCOUNT_ID, clientId: OAUTH_CLIENT_ID, user: { id: USER_ID } };
       });
       accountProvisioner.deprovision.mockImplementation(async () => {
         callOrder.push('deprovisionAccount');
@@ -384,7 +555,6 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       await service.syncAccountForPartnerContactUpdate(
         payload,
         previous as any,
-        TENANT_ID,
         undefined,
         currentAccount,
         txOptions,
@@ -396,31 +566,157 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       expect(payload.accountId).toBeNull();
     });
 
-    it('true→true: does NOT provision nor deprovision (no duplicate account, per D6)', async () => {
+    it('true→true: does NOT provision nor deprovision, but (F1) overwrites a client-tampered accountId back to the previous value', async () => {
+      const previous = buildContact({ isUser: true, accountId: ACCOUNT_ID });
+      const payload: any = { id: CONTACT_ID, isUser: true, accountId: ATTACKER_ACCOUNT_ID };
+
+      await service.syncAccountForPartnerContactUpdate(
+        payload,
+        previous as any,
+        undefined,
+        currentAccount,
+        txOptions,
+      );
+
+      expect(accountProvisioner.provision).not.toHaveBeenCalled();
+      expect(accountProvisioner.deprovision).not.toHaveBeenCalled();
+      // Would fail if the client-tampered accountId survived instead of being
+      // reverted to the persisted one (F1).
+      expect(payload.accountId).toBe(ACCOUNT_ID);
+    });
+
+    // ── judgment-day follow-up: true→true SHALL sync (was a no-op) ─────────
+
+    it('true→true: syncs name/surname/email to the linked IamAccount+IamUser — would fail if the branch reverted to a no-op', async () => {
+      const previous = buildContact({ isUser: true, accountId: ACCOUNT_ID });
+      const payload: any = {
+        id: CONTACT_ID,
+        isUser: true,
+        firstName: 'Grace',
+        lastName: 'Hopper',
+        email: 'grace@example.com',
+      };
+
+      await service.syncAccountForPartnerContactUpdate(
+        payload,
+        previous as any,
+        undefined,
+        currentAccount,
+        txOptions,
+      );
+
+      expect(accountProvisioner.syncAccount).toHaveBeenCalledWith(
+        ACCOUNT_ID,
+        { name: 'Grace', surname: 'Hopper', email: 'grace@example.com', password: undefined },
+        currentAccount,
+        txOptions,
+      );
+    });
+
+    it('true→true: resets the password when a NON-EMPTY password is supplied', async () => {
+      const previous = buildContact({ isUser: true, accountId: ACCOUNT_ID });
+      const payload: any = { id: CONTACT_ID, isUser: true, firstName: 'Grace' };
+
+      await service.syncAccountForPartnerContactUpdate(
+        payload,
+        previous as any,
+        'newpass123',
+        currentAccount,
+        txOptions,
+      );
+
+      const [, attrs] = accountProvisioner.syncAccount.mock.calls[0];
+      expect(attrs.password).toBe('newpass123');
+    });
+
+    it('true→true: does NOT touch the password when it is empty/absent — would fail if an empty string reset the password', async () => {
+      const previous = buildContact({ isUser: true, accountId: ACCOUNT_ID });
+      const payload: any = { id: CONTACT_ID, isUser: true, firstName: 'Grace' };
+
+      await service.syncAccountForPartnerContactUpdate(
+        payload,
+        previous as any,
+        '', // empty password — must NOT reset
+        currentAccount,
+        txOptions,
+      );
+
+      const [, attrs] = accountProvisioner.syncAccount.mock.calls[0];
+      expect(attrs.password).toBeUndefined();
+    });
+
+    // ── judgment-day round 2 polish: gate syncAccount on identity-field presence ──
+
+    it('true→true: does NOT call syncAccount when no identity field (firstName/lastName/email/password) is present — would fire a spurious iam.account.updated otherwise', async () => {
+      const previous = buildContact({ isUser: true, accountId: ACCOUNT_ID });
+      // Only non-identity fields change (isActive/isPrincipal/notes-style update).
+      const payload: any = { id: CONTACT_ID, isUser: true, isActive: false, isPrincipal: true };
+
+      await service.syncAccountForPartnerContactUpdate(
+        payload,
+        previous as any,
+        undefined,
+        currentAccount,
+        txOptions,
+      );
+
+      expect(accountProvisioner.syncAccount).not.toHaveBeenCalled();
+      // F1 still owns accountId regardless of the guard.
+      expect(payload.accountId).toBe(ACCOUNT_ID);
+    });
+
+    it('true→true: DOES call syncAccount when at least one identity field is present', async () => {
+      const previous = buildContact({ isUser: true, accountId: ACCOUNT_ID });
+      const payload: any = { id: CONTACT_ID, isUser: true, email: 'grace@example.com' };
+
+      await service.syncAccountForPartnerContactUpdate(
+        payload,
+        previous as any,
+        undefined,
+        currentAccount,
+        txOptions,
+      );
+
+      expect(accountProvisioner.syncAccount).toHaveBeenCalledTimes(1);
+    });
+
+    it('true→true: DOES call syncAccount when ONLY a non-empty password is present (no other identity field)', async () => {
       const previous = buildContact({ isUser: true, accountId: ACCOUNT_ID });
       const payload: any = { id: CONTACT_ID, isUser: true };
 
       await service.syncAccountForPartnerContactUpdate(
         payload,
         previous as any,
-        TENANT_ID,
-        undefined,
+        'newpass123',
         currentAccount,
         txOptions,
       );
 
-      expect(accountProvisioner.provision).not.toHaveBeenCalled();
-      expect(accountProvisioner.deprovision).not.toHaveBeenCalled();
+      expect(accountProvisioner.syncAccount).toHaveBeenCalledTimes(1);
     });
 
-    it('false→false: does nothing', async () => {
-      const previous = buildContact({ isUser: false, accountId: null });
-      const payload: any = { id: CONTACT_ID, isUser: false };
+    it('true→true: does NOT call syncAccount when password is empty and no other identity field is present', async () => {
+      const previous = buildContact({ isUser: true, accountId: ACCOUNT_ID });
+      const payload: any = { id: CONTACT_ID, isUser: true };
 
       await service.syncAccountForPartnerContactUpdate(
         payload,
         previous as any,
-        TENANT_ID,
+        '',
+        currentAccount,
+        txOptions,
+      );
+
+      expect(accountProvisioner.syncAccount).not.toHaveBeenCalled();
+    });
+
+    it('false→false: does nothing, but (F1) forces payload.accountId to null even if the client sent a different value', async () => {
+      const previous = buildContact({ isUser: false, accountId: null });
+      const payload: any = { id: CONTACT_ID, isUser: false, accountId: ATTACKER_ACCOUNT_ID };
+
+      await service.syncAccountForPartnerContactUpdate(
+        payload,
+        previous as any,
         undefined,
         currentAccount,
         txOptions,
@@ -428,15 +724,16 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
 
       expect(accountProvisioner.provision).not.toHaveBeenCalled();
       expect(accountProvisioner.deprovision).not.toHaveBeenCalled();
+      expect(payload.accountId).toBeNull();
     });
   });
 
   describe('deprovisionAccountForPartnerContactDelete', () => {
-    it('deprovisions (user before account) when the contact has an account', async () => {
+    it('deprovisions (user before account) when the contact has a BPP-provisioned account', async () => {
       const callOrder: string[] = [];
       accountLoader.loadById.mockImplementation(async () => {
         callOrder.push('loadUser');
-        return { id: ACCOUNT_ID, user: { id: USER_ID } };
+        return { id: ACCOUNT_ID, clientId: OAUTH_CLIENT_ID, user: { id: USER_ID } };
       });
       accountProvisioner.deprovision.mockImplementation(async () => {
         callOrder.push('deprovisionAccount');
@@ -456,6 +753,32 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
 
       expect(accountProvisioner.deprovision).not.toHaveBeenCalled();
       expect(accountLoader.loadById).not.toHaveBeenCalled();
+    });
+
+    // ── security: F1 — account provenance ("ownership") check ──────────────
+
+    it('(F1) refuses to deprovision when the loaded account clientId does NOT match BUSINESS_PARTNER_PORTAL_OAUTH_CLIENT_ID — would delete a foreign account otherwise', async () => {
+      accountLoader.loadById.mockResolvedValue({
+        id: ATTACKER_ACCOUNT_ID,
+        clientId: FOREIGN_CLIENT_ID,
+        user: { id: 'foreign-user-id' },
+      });
+      const contact = buildContact({ accountId: ATTACKER_ACCOUNT_ID });
+
+      await service.deprovisionAccountForPartnerContactDelete(contact as any, txOptions);
+
+      expect(accountProvisioner.deprovision).not.toHaveBeenCalled();
+    });
+
+    it('(F1) skips quietly when the account no longer exists (loadById returns null) — no throw, no deprovision', async () => {
+      accountLoader.loadById.mockResolvedValue(null);
+      const contact = buildContact({ accountId: ACCOUNT_ID });
+
+      await expect(
+        service.deprovisionAccountForPartnerContactDelete(contact as any, txOptions),
+      ).resolves.toBeUndefined();
+
+      expect(accountProvisioner.deprovision).not.toHaveBeenCalled();
     });
   });
 
@@ -499,6 +822,41 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       await expect(
         service.assertPrincipalUniqueness(PARTNER_ID, true, undefined, txOptions),
       ).resolves.toBeUndefined();
+    });
+  });
+
+  // ── security: F3 — transient password never reaches a persisted payload ──
+
+  describe('stripPasswordFromPartnerContactPayload (F3)', () => {
+    it('strips password from the returned payload — would fail if password reached the persisted payload', () => {
+      const payload: any = {
+        id: CONTACT_ID,
+        password: 'hunter2',
+        firstName: 'Ada',
+      };
+
+      const result = service.stripPasswordFromPartnerContactPayload(payload);
+
+      expect(result).not.toHaveProperty('password');
+    });
+
+    it('retains all other fields unchanged, including accountId/tenantId already forced by the caller', () => {
+      const payload: any = {
+        id: CONTACT_ID,
+        password: 'hunter2',
+        tenantId: TENANT_ID,
+        accountId: ACCOUNT_ID,
+        firstName: 'Ada',
+      };
+
+      const result = service.stripPasswordFromPartnerContactPayload(payload);
+
+      expect(result).toEqual({
+        id: CONTACT_ID,
+        tenantId: TENANT_ID,
+        accountId: ACCOUNT_ID,
+        firstName: 'Ada',
+      });
     });
   });
 });

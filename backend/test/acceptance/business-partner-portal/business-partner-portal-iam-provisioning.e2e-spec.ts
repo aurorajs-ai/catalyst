@@ -165,6 +165,13 @@ const S6_TENANT_ID = randomUUID();
 const S6_CONTACT_A_ID = randomUUID();
 const S6_CONTACT_B_ID = randomUUID();
 
+// Scenario 7 — judgment-day round 2/3 follow-up: updating identity fields on
+// an already-portal-enabled contact (isUser stays true) SHALL sync the
+// linked IamAccount/IamUser, not silently no-op.
+const S7_BP_ID = randomUUID();
+const S7_TENANT_ID = randomUUID();
+const S7_CONTACT_ID = randomUUID();
+
 // ---------------------------------------------------------------------------
 // Typed DB query helper
 // ---------------------------------------------------------------------------
@@ -322,12 +329,21 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
       S4_CONTACT_ID,
       S6_CONTACT_A_ID,
       S6_CONTACT_B_ID,
+      S7_CONTACT_ID,
     ];
     await db.execute(
       sql`DELETE FROM business_partner_portal_partner_contact WHERE id IN ${contactIds}`,
     );
 
-    const businessPartnerIds = [S1_BP_ID, S2_BP_ID, S3_BP_ID, S4_BP_ID, S5_BP_ID, S6_BP_ID];
+    const businessPartnerIds = [
+      S1_BP_ID,
+      S2_BP_ID,
+      S3_BP_ID,
+      S4_BP_ID,
+      S5_BP_ID,
+      S6_BP_ID,
+      S7_BP_ID,
+    ];
     await db.execute(
       sql`DELETE FROM business_partner_portal_business_partner WHERE id IN ${businessPartnerIds}`,
     );
@@ -339,6 +355,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
       S4_TENANT_ID,
       S5_COLLIDER_TENANT_ID,
       S6_TENANT_ID,
+      S7_TENANT_ID,
     ];
     await db.execute(sql`DELETE FROM iam_tenant WHERE id IN ${tenantIds}`);
 
@@ -850,6 +867,110 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
         sql`SELECT id FROM business_partner_portal_partner_contact WHERE id = ${S6_CONTACT_B_ID}`,
       );
       expect(rows).toHaveLength(0);
+    });
+  });
+
+  // ─── Scenario 7 — true→true identity update SYNCS the linked account ────
+
+  describe('Scenario 7 — updating identity fields on an already-portal-enabled contact syncs its IamAccount+IamUser', () => {
+    let provisionedAccountId: string;
+    const originalEmail = `grace.hopper.e2e-s7-${RUN_SUFFIX}@example.com`;
+    const newEmail = `grace.hopper-murray.e2e-s7-${RUN_SUFFIX}@example.com`;
+
+    beforeAll(async () => {
+      await createBusinessPartnerHandler.main(
+        {
+          id: S7_BP_ID,
+          tenantId: S7_TENANT_ID,
+          tenant: { id: S7_TENANT_ID, name: 'E2E Partner Co — Scenario 7', isActive: true },
+          type: ['OTHER'],
+          externalId: null,
+          tin: null,
+          email: `partner-s7-${RUN_SUFFIX}@example.com`,
+          website: null,
+          phone: null,
+          phoneCountryPrefix: null,
+          phoneSanitized: null,
+          meta: null,
+        },
+        baseHandlerMeta,
+      );
+
+      const created = await createPartnerContactHandler.main(
+        {
+          id: S7_CONTACT_ID,
+          tenantId: S7_TENANT_ID,
+          businessPartnerId: S7_BP_ID,
+          firstName: 'Grace',
+          lastName: 'Hopper',
+          email: originalEmail,
+          position: null,
+          department: null,
+          phone: null,
+          phoneCountryPrefix: null,
+          phoneSanitized: null,
+          mobile: null,
+          mobileCountryPrefix: null,
+          mobileSanitized: null,
+          isPrincipal: false,
+          isActive: true,
+          isUser: true,
+          password: 'S7-E2E-Passw0rd!',
+          notes: null,
+        },
+        { ...baseHandlerMeta, currentAccount },
+      );
+      provisionedAccountId = created.accountId as string;
+      provisionedAccountIds.push(provisionedAccountId);
+    });
+
+    it('handler resolves and keeps the SAME accountId (isUser stays true — no re-provisioning)', async () => {
+      const result = await updatePartnerContactByIdHandler.main(
+        {
+          id: S7_CONTACT_ID,
+          firstName: 'Grace M.',
+          lastName: 'Hopper-Murray',
+          email: newEmail,
+        },
+        undefined,
+        { ...baseHandlerMeta, currentAccount },
+      );
+
+      expect(result.accountId).toBe(provisionedAccountId);
+    });
+
+    it('the IamUser row was RENAMED (name/surname synced from firstName/lastName)', async () => {
+      const rows = await selectRows(
+        db,
+        sql`SELECT name, surname FROM iam_user WHERE account_id = ${provisionedAccountId}`,
+      );
+      expect(rows).toHaveLength(1);
+      expect(rows[0]['name']).toBe('Grace M.');
+      expect(rows[0]['surname']).toBe('Hopper-Murray');
+    });
+
+    it('the IamAccount row has email AND username synced to the new email', async () => {
+      const rows = await selectRows(
+        db,
+        sql`SELECT email, username FROM iam_account WHERE id = ${provisionedAccountId}`,
+      );
+      expect(rows).toHaveLength(1);
+      expect(rows[0]['email']).toBe(newEmail);
+      expect(rows[0]['username']).toBe(newEmail);
+    });
+
+    it('no duplicate account was created — exactly ONE IamAccount row exists for this contact', async () => {
+      const rows = await selectRows(
+        db,
+        sql`SELECT id FROM iam_account WHERE id = ${provisionedAccountId}`,
+      );
+      expect(rows).toHaveLength(1);
+
+      const staleEmailRows = await selectRows(
+        db,
+        sql`SELECT id FROM iam_account WHERE email = ${originalEmail}`,
+      );
+      expect(staleEmailRows).toHaveLength(0);
     });
   });
 });

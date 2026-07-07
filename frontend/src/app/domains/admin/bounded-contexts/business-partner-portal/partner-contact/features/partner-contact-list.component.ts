@@ -155,6 +155,7 @@ import { PartnerContactListActionsCell } from './partner-contact-list-actions-ce
               [initial]="dialogInitial()"
               [mode]="dialogMode()"
               [parentValue]="parentFilter()?.value ?? ''"
+              [parentTenantId]="parentTenantId()"
               (save)="onDialogSave($event)"
               (cancel)="ctx.close()"
             />
@@ -222,6 +223,9 @@ export default class PartnerContactListComponent implements OnInit {
   // inputs
   readonly mode = input<'standalone' | 'embed'>('standalone');
   readonly parentFilter = input<{ field: string; value: string } | null>(null);
+  // #region AI customizations — parent partner tenantId for embed-provisioned contacts (D5/D6)
+  readonly parentTenantId = input<string>('');
+  // #endregion AI customizations
 
   // injections
   private readonly route = inject(ActivatedRoute);

@@ -47,17 +47,59 @@
  * authenticated admin's account (via `@CurrentAccount()`) through to the
  * methods that need it. The admin performing the BPP operation must hold the
  * contact-role permissions, or the guard legitimately rejects.
+ *
+ * ── Security-gate follow-up (F1/F2/F3) ───────────────────────────────────────
+ * A fresh-context security review found three trust-boundary gaps in the
+ * initial group-3 pass, all closed here:
+ *   F1 — `accountId` is a client-settable persisted column on `partner-contact`.
+ *     This service now OWNS it unconditionally on every create/update (never
+ *     trusts the payload), and `deprovisionContactAccount` verifies an
+ *     account's `clientId` against the resolved OAuth client BEFORE ever
+ *     deprovisioning it — refusing to delete an account this BC did not
+ *     provision (e.g. a client-controlled `accountId` pointing at a
+ *     super-admin's account).
+ *   F2 — `tenantId` is forced from the parent business partner (resolved via
+ *     `BusinessPartnerPortalDrizzleBusinessPartnerRepository.findById`, never
+ *     trusted from the payload) before any account provisioning, and
+ *     `deprovisionForBusinessPartnerDelete` verifies the tenant's `parentId`
+ *     against the resolved BPP parent tenant BEFORE ever deleting it —
+ *     refusing to delete a tenant that isn't actually this partner's
+ *     BPP-provisioned child. `splitBusinessPartnerUpdatePayload` additionally
+ *     strips `tenantId` from a business-partner UPDATE payload (bound to the
+ *     provisioned child tenant, never client-editable via this mutation).
+ *   F3 — `stripPasswordFromPartnerContactPayload` removes the transient
+ *     `password` field before it ever reaches Obj.diff / a persistence
+ *     service call, instead of relying on the write layer to silently ignore
+ *     an unknown key.
  */
 import {
   BusinessPartnerPortalBusinessPartnerTenantGroupInput,
   BusinessPartnerPortalCreateBusinessPartnerInput,
   BusinessPartnerPortalCreatePartnerContactInput,
   BusinessPartnerPortalPartnerContact,
+  BusinessPartnerPortalUpdateBusinessPartnerByIdInput,
   BusinessPartnerPortalUpdatePartnerContactByIdInput,
   IamAccount,
   IamAccountTypeEnum,
   IamTenant,
 } from '@api/graphql';
+// Deep import of the REPOSITORY (not BusinessPartnerPortalFindBusinessPartnerByIdService,
+// and NOT the '@app/business-partner-portal/business-partner' barrel): that
+// barrel's own handlers import BusinessPartnerPortalIamProvisioningService FROM
+// the '@app/business-partner-portal/shared' barrel (this file's own barrel) —
+// a self-referencing cycle identical to the one documented on
+// HubCreateAppHandler's service imports. Deep-importing the FIND-BY-ID SERVICE
+// still froze `undefined` at real AppModule boot (surfaced by the e2e suite,
+// NOT by mocked unit tests) because that generated service ITSELF imports its
+// repository type from the SAME barrel, and `@Injectable()`'s decorator
+// metadata captures constructor PARAMETER TYPES eagerly at class-definition
+// time — the cycle re-entered before the barrel finished. The REPOSITORY
+// class has no such barrel-sourced constructor param (`businessPartnerPortalBusinessPartnerTable`
+// is only read LAZILY inside its constructor BODY, not as a DI type), so
+// injecting it directly (and calling `.findById()` ourselves, mirroring what
+// the generated service's `main()` does) sidesteps the cycle entirely.
+// Confirmed via business-partner-portal-iam-provisioning.e2e-spec.ts Scenario 7.
+import { BusinessPartnerPortalDrizzleBusinessPartnerRepository } from '@app/business-partner-portal/business-partner/infrastructure/drizzle/business-partner-portal-drizzle-business-partner.repository';
 import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact';
 // Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads
 // the authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot
@@ -73,6 +115,7 @@ import {
   Inject,
   Injectable,
   InternalServerErrorException,
+  NotFoundException,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 
@@ -110,6 +153,7 @@ export class BusinessPartnerPortalIamProvisioningService {
     @Inject(ACCOUNT_LOADER)
     private readonly accountLoader: IAccountLoader,
     private readonly getPartnerContactsService: BusinessPartnerPortalGetPartnerContactsService,
+    private readonly businessPartnerRepository: BusinessPartnerPortalDrizzleBusinessPartnerRepository,
   ) {}
 
   // ── business-partner: tenant lifecycle (D4) ─────────────────────────────
@@ -185,10 +229,19 @@ export class BusinessPartnerPortalIamProvisioningService {
    * Deprovisions every contact account of the partner (leaf-first: user then
    * account, per contact), THEN deletes the tenant — in that order, so the FK
    * from `IamUser`/`IamAccount`/tenant-membership never gets violated.
+   *
+   * F2 (security): `tenantParentId` is the CALLER-resolved `parentId` of the
+   * tenant about to be deleted (typically read via a `relations: { tenant:
+   * true }` eager-load on the business partner). Before deleting, this method
+   * re-verifies it against the resolved BPP parent tenant id and REFUSES the
+   * delete (skips, does not throw) on a mismatch — defends against a
+   * repointed/corrupted `tenantId` ever reaching the shared parent tenant (or
+   * an unrelated tenant this BC does not own).
    */
   async deprovisionForBusinessPartnerDelete(
     businessPartnerId: string,
     tenantId: string,
+    tenantParentId: string | null | undefined,
     options: RepositoryOptions,
   ): Promise<void> {
     const contacts = await this.getPartnerContactsService.main(
@@ -203,23 +256,56 @@ export class BusinessPartnerPortalIamProvisioningService {
       }
     }
 
+    const expectedParentId = await this.resolveRequiredConfig(BPP_PARENT_TENANT_ID_KEY);
+    if (tenantParentId !== expectedParentId) return;
+
     await this.tenantWriter.deleteById(tenantId, options);
+  }
+
+  /**
+   * Splits a business-partner UPDATE payload into its transient `tenant`
+   * group (used to sync the child IamTenant) and the persistable
+   * `corePayload` — with `tenantId` ALSO stripped (F2, security fix):
+   * `tenantId` is bound to the provisioned child tenant and must never be
+   * client-editable via this mutation. A client-sent value is silently
+   * ignored, not merely unvalidated — it never reaches `Obj.diff` or the
+   * update service.
+   */
+  splitBusinessPartnerUpdatePayload(payload: BusinessPartnerPortalUpdateBusinessPartnerByIdInput): {
+    tenant: BusinessPartnerPortalBusinessPartnerTenantGroupInput | undefined;
+    corePayload: Omit<BusinessPartnerPortalUpdateBusinessPartnerByIdInput, 'tenant' | 'tenantId'>;
+  } {
+    const { tenant, tenantId, ...corePayload } = payload;
+    return { tenant, corePayload };
   }
 
   // ── partner-contact: account lifecycle (D5/D6) ──────────────────────────
 
   /**
    * Provisions `IamAccount` + `IamUser` when `payload.isUser === true`. No-op
-   * otherwise. Sets `payload.accountId` to the new account id.
+   * (beyond the security-owned assignments below) otherwise.
+   *
+   * F2 (security): `payload.tenantId` is ALWAYS forced from the parent
+   * business partner (resolved via `resolvePartnerTenantId`, which reads the
+   * repository directly), regardless of `isUser` — a client-supplied
+   * `tenantId` is never trusted.
+   * F1 (security): `payload.accountId` is ALWAYS owned by this method — set
+   * to the newly provisioned account id, or explicitly `null` when
+   * `isUser === false` (a client-supplied value is never trusted/persisted).
    */
   async provisionAccountForPartnerContactCreate(
     payload: BusinessPartnerPortalCreatePartnerContactInput,
-    partnerTenantId: string,
     password: string | undefined,
     currentAccount: IamAccount,
     options: RepositoryOptions,
   ): Promise<void> {
-    if (!payload.isUser) return;
+    const partnerTenantId = await this.resolvePartnerTenantId(payload.businessPartnerId, options);
+    payload.tenantId = partnerTenantId;
+
+    if (!payload.isUser) {
+      payload.accountId = null;
+      return;
+    }
 
     const accountId = await this.provisionContactAccount(
       payload,
@@ -237,15 +323,29 @@ export class BusinessPartnerPortalIamProvisioningService {
    * - `true → false`: deprovisions the existing account, clears `accountId`.
    * - `true → true`: no-op — already provisioned, never duplicated.
    * - `false → false`: no-op.
+   *
+   * F2 (security): `payload.tenantId` is ALWAYS forced from the parent
+   * business partner (via `previousContact.businessPartnerId` — the
+   * ALREADY-PERSISTED, authoritative parent; a client-attempted reparent via
+   * `payload.businessPartnerId` is ignored for this derivation).
+   * F1 (security): `payload.accountId` is ALWAYS owned by this method in
+   * EVERY branch, including the two idempotent ones — a client-tampered
+   * value is reverted to the previous persisted `accountId` (or `null`),
+   * never left as-is.
    */
   async syncAccountForPartnerContactUpdate(
     payload: BusinessPartnerPortalUpdatePartnerContactByIdInput,
     previousContact: BusinessPartnerPortalPartnerContact,
-    partnerTenantId: string,
     password: string | undefined,
     currentAccount: IamAccount,
     options: RepositoryOptions,
   ): Promise<void> {
+    const partnerTenantId = await this.resolvePartnerTenantId(
+      previousContact.businessPartnerId,
+      options,
+    );
+    payload.tenantId = partnerTenantId;
+
     const wasUser = Boolean(previousContact.isUser);
     const willBeUser = payload.isUser ?? wasUser;
 
@@ -274,7 +374,49 @@ export class BusinessPartnerPortalIamProvisioningService {
       return;
     }
 
-    // true → true or false → false: idempotent no-op (D6 — "no duplicar").
+    if (wasUser && willBeUser) {
+      // true → true: already provisioned — SYNC the linked IamAccount+IamUser
+      // from the incoming payload fields (judgment-day follow-up: this branch
+      // was a no-op despite the spec's "SHALL sincronizar"; D6's "no duplicar"
+      // only means "don't provision a SECOND account", not "never sync").
+      // (F1) still owns payload.accountId — never leave a client-tampered
+      // value in place, REGARDLESS of the identity-field guard below.
+      payload.accountId = previousContact.accountId ?? null;
+
+      // Judgment-day round 2 polish: only call syncAccount when at least one
+      // IDENTITY field is actually present — an update that only touches
+      // isActive/isPrincipal/notes (no firstName/lastName/email/password)
+      // would otherwise issue an empty IamAccount update and emit a spurious
+      // `iam.account.updated` (which triggers the account cache invalidator).
+      const hasNonEmptyPassword = Boolean(password);
+      const hasIdentityField =
+        payload.firstName !== undefined ||
+        payload.lastName !== undefined ||
+        payload.email !== undefined ||
+        hasNonEmptyPassword;
+
+      if (payload.accountId && hasIdentityField) {
+        await this.accountProvisioner.syncAccount(
+          payload.accountId,
+          {
+            name: payload.firstName ?? undefined,
+            surname: payload.lastName ?? undefined,
+            email: payload.email ?? undefined,
+            // Reset ONLY when a NON-EMPTY password is supplied — an
+            // empty/absent password means "leave the current one untouched".
+            password: password ? password : undefined,
+          },
+          currentAccount,
+          options,
+        );
+      }
+      return;
+    }
+
+    // false → false: idempotent no-op (D6 — "no duplicar"), but (F1) still
+    // overwrite payload.accountId back to the persisted value — never leave
+    // a client-tampered value in place.
+    payload.accountId = previousContact.accountId ?? null;
   }
 
   /** Deprovisions the contact's account (if any) — called on partner-contact delete. */
@@ -285,6 +427,20 @@ export class BusinessPartnerPortalIamProvisioningService {
     if (!partnerContact.accountId) return;
 
     await this.deprovisionContactAccount(partnerContact.accountId, options);
+  }
+
+  /**
+   * Strips the transient `password` field from a partner-contact create/update
+   * payload (F3, security fix, defense-in-depth) — `partner-contact` has no
+   * `password` column; this makes the omission EXPLICIT before the payload
+   * ever reaches `Obj.diff` or a persistence service call, rather than
+   * relying on the write layer to silently ignore an unknown key.
+   */
+  stripPasswordFromPartnerContactPayload<T extends { password?: unknown }>(
+    payload: T,
+  ): Omit<T, 'password'> {
+    const { password, ...rest } = payload;
+    return rest;
   }
 
   // ── partner-contact: isPrincipal uniqueness (D7) ────────────────────────
@@ -387,13 +543,28 @@ export class BusinessPartnerPortalIamProvisioningService {
     return account.id;
   }
 
-  /** Resolves the userId behind an accountId, then deprovisions leaf-first. */
+  /**
+   * Resolves the userId behind an accountId, then deprovisions leaf-first.
+   *
+   * F1 (security): before deprovisioning, verifies PROVENANCE — the loaded
+   * account's `clientId` MUST match the resolved BPP OAuth client id.
+   * Refuses (skips, does not throw) when the account no longer exists, or
+   * when it does not match — this is the guard that prevents a
+   * client-controlled `accountId` (e.g. on a throwaway/repointed contact)
+   * from ever deleting an account this BC did not provision.
+   */
   private async deprovisionContactAccount(
     accountId: string,
     options: RepositoryOptions,
   ): Promise<void> {
     const account = await this.accountLoader.loadById(accountId);
-    const userId = account?.user?.id;
+
+    if (!account) return; // already gone — nothing to deprovision
+
+    const expectedClientId = await this.resolveRequiredConfig(BPP_OAUTH_CLIENT_ID_KEY);
+    if (account.clientId !== expectedClientId) return; // F1 — not BPP-provisioned, refuse
+
+    const userId = account.user?.id;
 
     if (!userId) {
       throw new ConflictException({
@@ -404,6 +575,35 @@ export class BusinessPartnerPortalIamProvisioningService {
     }
 
     await this.accountProvisioner.deprovision(accountId, userId, options);
+  }
+
+  /**
+   * Resolves the AUTHORITATIVE tenantId for a partner-contact from its parent
+   * business partner (F2, security fix) — NEVER trusts a client-supplied
+   * `tenantId` on the contact payload; a low-privileged caller could
+   * otherwise provision/persist under an arbitrary tenant. Throws
+   * NotFoundException if the business partner does not exist.
+   */
+  private async resolvePartnerTenantId(
+    businessPartnerId: string,
+    options: RepositoryOptions,
+  ): Promise<string> {
+    // Repository call (NOT the generated find-by-id SERVICE) — see the import
+    // comment above for why: the service's own barrel-sourced constructor
+    // param froze `undefined` at real AppModule boot under this cycle.
+    const businessPartner = await this.businessPartnerRepository.findById(businessPartnerId, {
+      handlerMeta: { repositoryOptions: options },
+    });
+
+    if (!businessPartner) {
+      throw new NotFoundException({
+        message: `BusinessPartnerPortalBusinessPartner with id: ${businessPartnerId}, not found`,
+        translation: 'businessPartnerPortal.error.businessPartnerNotFound',
+        placeholders: { businessPartnerId },
+      });
+    }
+
+    return businessPartner.tenantId;
   }
 
   private async resolveRequiredConfig(key: string): Promise<string> {

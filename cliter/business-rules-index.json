@@ -1,11 +1,169 @@
 {
-  "generatedAt": "2026-07-07T11:00:07.817Z",
-  "totalFiles": 23,
-  "totalRules": 56,
-  "activeRules": 47,
+  "generatedAt": "2026-07-07T18:23:03.594Z",
+  "totalFiles": 25,
+  "totalRules": 60,
+  "activeRules": 51,
   "derogatedRules": 9,
   "proposedRules": 0,
   "byId": {
+    "BR-BPP-001": {
+      "id": "BR-BPP-001",
+      "title": "Provisión atómica del IamTenant hijo al crear un business-partner",
+      "filePath": "cliter/business-partner-portal/business-rules/business-partner.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/business-partner"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/business-partner/**",
+        "backend/src/@api/business-partner-portal/business-partner/**",
+        "backend/src/@app/business-partner-portal/shared/**",
+        "backend/src/@bridges/iam/tenant/**",
+        "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/business-partner/**"
+      ],
+      "keywords": [
+        "business partner",
+        "socio de negocio",
+        "proveedor",
+        "IAM tenant provisioning",
+        "provisión de tenant IAM",
+        "child tenant",
+        "tenant hijo",
+        "atomic provisioning",
+        "provisión atómica",
+        "tenant deprovisioning",
+        "deprovisión de tenant",
+        "cascade delete",
+        "borrado en cascada",
+        "delete asymmetry",
+        "asimetría de borrado",
+        "nested tenant group",
+        "grupo tenant anidado"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-07"
+    },
+    "BR-BPP-002": {
+      "id": "BR-BPP-002",
+      "title": "Deprovisión atómica en cascada al borrar un business-partner",
+      "filePath": "cliter/business-partner-portal/business-rules/business-partner.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/business-partner"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/business-partner/**",
+        "backend/src/@api/business-partner-portal/business-partner/**",
+        "backend/src/@app/business-partner-portal/shared/**",
+        "backend/src/@bridges/iam/tenant/**",
+        "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/business-partner/**"
+      ],
+      "keywords": [
+        "business partner",
+        "socio de negocio",
+        "proveedor",
+        "IAM tenant provisioning",
+        "provisión de tenant IAM",
+        "child tenant",
+        "tenant hijo",
+        "atomic provisioning",
+        "provisión atómica",
+        "tenant deprovisioning",
+        "deprovisión de tenant",
+        "cascade delete",
+        "borrado en cascada",
+        "delete asymmetry",
+        "asimetría de borrado",
+        "nested tenant group",
+        "grupo tenant anidado"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-07"
+    },
+    "BR-BPP-003": {
+      "id": "BR-BPP-003",
+      "title": "El flag isUser gobierna el ciclo de vida de la cuenta del contacto",
+      "filePath": "cliter/business-partner-portal/business-rules/partner-contact.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/partner-contact"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/partner-contact/**",
+        "backend/src/@api/business-partner-portal/partner-contact/**",
+        "backend/src/@app/business-partner-portal/shared/**",
+        "backend/src/@bridges/iam/account/**",
+        "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/partner-contact/**"
+      ],
+      "keywords": [
+        "partner contact",
+        "contacto de proveedor",
+        "isUser",
+        "account provisioning",
+        "provisión de cuenta",
+        "IamAccount",
+        "IamUser",
+        "account lifecycle",
+        "ciclo de vida de cuenta",
+        "isPrincipal",
+        "principal contact uniqueness",
+        "unicidad de contacto principal",
+        "credentials",
+        "credenciales",
+        "account deprovisioning",
+        "deprovisión de cuenta"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-07"
+    },
+    "BR-BPP-004": {
+      "id": "BR-BPP-004",
+      "title": "Unicidad del contacto principal (isPrincipal) por business-partner",
+      "filePath": "cliter/business-partner-portal/business-rules/partner-contact.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/partner-contact"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/partner-contact/**",
+        "backend/src/@api/business-partner-portal/partner-contact/**",
+        "backend/src/@app/business-partner-portal/shared/**",
+        "backend/src/@bridges/iam/account/**",
+        "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/partner-contact/**"
+      ],
+      "keywords": [
+        "partner contact",
+        "contacto de proveedor",
+        "isUser",
+        "account provisioning",
+        "provisión de cuenta",
+        "IamAccount",
+        "IamUser",
+        "account lifecycle",
+        "ciclo de vida de cuenta",
+        "isPrincipal",
+        "principal contact uniqueness",
+        "unicidad de contacto principal",
+        "credentials",
+        "credenciales",
+        "account deprovisioning",
+        "deprovisión de cuenta"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-07"
+    },
     "BR-BPP-SUPPLIER-DOCUMENT-001": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-001",
       "title": "Transición de validación restringida a origen UPLOADED",
@@ -3088,6 +3246,10 @@
   },
   "byBoundedContext": {
     "business-partner-portal": [
+      "BR-BPP-001",
+      "BR-BPP-002",
+      "BR-BPP-003",
+      "BR-BPP-004",
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002"
     ],
@@ -3202,6 +3364,14 @@
     ]
   },
   "byAggregate": {
+    "business-partner-portal/business-partner": [
+      "BR-BPP-001",
+      "BR-BPP-002"
+    ],
+    "business-partner-portal/partner-contact": [
+      "BR-BPP-003",
+      "BR-BPP-004"
+    ],
     "business-partner-portal/supplier-document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002"
@@ -3407,6 +3577,175 @@
     ]
   },
   "byKeyword": {
+    "business partner": [
+      "BR-BPP-001",
+      "BR-BPP-002"
+    ],
+    "socio de negocio": [
+      "BR-BPP-001",
+      "BR-BPP-002"
+    ],
+    "proveedor": [
+      "BR-BPP-001",
+      "BR-BPP-002"
+    ],
+    "iam tenant provisioning": [
+      "BR-BPP-001",
+      "BR-BPP-002"
+    ],
+    "provisión de tenant iam": [
+      "BR-BPP-001",
+      "BR-BPP-002"
+    ],
+    "child tenant": [
+      "BR-BPP-001",
+      "BR-BPP-002"
+    ],
+    "tenant hijo": [
+      "BR-BPP-001",
+      "BR-BPP-002"
+    ],
+    "atomic provisioning": [
+      "BR-BPP-001",
+      "BR-BPP-002"
+    ],
+    "provisión atómica": [
+      "BR-BPP-001",
+      "BR-BPP-002"
+    ],
+    "tenant deprovisioning": [
+      "BR-BPP-001",
+      "BR-BPP-002"
+    ],
+    "deprovisión de tenant": [
+      "BR-BPP-001",
+      "BR-BPP-002"
+    ],
+    "cascade delete": [
+      "BR-BPP-001",
+      "BR-BPP-002"
+    ],
+    "borrado en cascada": [
+      "BR-BPP-001",
+      "BR-BPP-002"
+    ],
+    "delete asymmetry": [
+      "BR-BPP-001",
+      "BR-BPP-002",
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008",
+      "BR-HUB-APP-009",
+      "BR-HUB-APP-010",
+      "BR-HUB-APP-011",
+      "BR-HUB-APP-012",
+      "BR-HUB-APP-013",
+      "BR-HUB-APP-014",
+      "BR-HUB-APP-015",
+      "BR-HUB-APP-016",
+      "BR-HUB-APP-017"
+    ],
+    "asimetría de borrado": [
+      "BR-BPP-001",
+      "BR-BPP-002",
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008",
+      "BR-HUB-APP-009",
+      "BR-HUB-APP-010",
+      "BR-HUB-APP-011",
+      "BR-HUB-APP-012",
+      "BR-HUB-APP-013",
+      "BR-HUB-APP-014",
+      "BR-HUB-APP-015",
+      "BR-HUB-APP-016",
+      "BR-HUB-APP-017"
+    ],
+    "nested tenant group": [
+      "BR-BPP-001",
+      "BR-BPP-002"
+    ],
+    "grupo tenant anidado": [
+      "BR-BPP-001",
+      "BR-BPP-002"
+    ],
+    "partner contact": [
+      "BR-BPP-003",
+      "BR-BPP-004"
+    ],
+    "contacto de proveedor": [
+      "BR-BPP-003",
+      "BR-BPP-004"
+    ],
+    "isuser": [
+      "BR-BPP-003",
+      "BR-BPP-004"
+    ],
+    "account provisioning": [
+      "BR-BPP-003",
+      "BR-BPP-004"
+    ],
+    "provisión de cuenta": [
+      "BR-BPP-003",
+      "BR-BPP-004"
+    ],
+    "iamaccount": [
+      "BR-BPP-003",
+      "BR-BPP-004",
+      "BR-HUB-APP-ACCOUNT-001",
+      "BR-HUB-APP-ACCOUNT-002",
+      "BR-HUB-APP-ACCOUNT-003"
+    ],
+    "iamuser": [
+      "BR-BPP-003",
+      "BR-BPP-004"
+    ],
+    "account lifecycle": [
+      "BR-BPP-003",
+      "BR-BPP-004"
+    ],
+    "ciclo de vida de cuenta": [
+      "BR-BPP-003",
+      "BR-BPP-004"
+    ],
+    "isprincipal": [
+      "BR-BPP-003",
+      "BR-BPP-004"
+    ],
+    "principal contact uniqueness": [
+      "BR-BPP-003",
+      "BR-BPP-004"
+    ],
+    "unicidad de contacto principal": [
+      "BR-BPP-003",
+      "BR-BPP-004"
+    ],
+    "credentials": [
+      "BR-BPP-003",
+      "BR-BPP-004"
+    ],
+    "credenciales": [
+      "BR-BPP-003",
+      "BR-BPP-004"
+    ],
+    "account deprovisioning": [
+      "BR-BPP-003",
+      "BR-BPP-004"
+    ],
+    "deprovisión de cuenta": [
+      "BR-BPP-003",
+      "BR-BPP-004"
+    ],
     "supplier document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002"
@@ -3924,11 +4263,6 @@
       "BR-HUB-APP-ACCOUNT-002",
       "BR-HUB-APP-ACCOUNT-003"
     ],
-    "iamaccount": [
-      "BR-HUB-APP-ACCOUNT-001",
-      "BR-HUB-APP-ACCOUNT-002",
-      "BR-HUB-APP-ACCOUNT-003"
-    ],
     "currentaccount": [
       "BR-HUB-APP-ACCOUNT-001",
       "BR-HUB-APP-ACCOUNT-002",
@@ -4431,44 +4765,6 @@
       "BR-HUB-APP-017"
     ],
     "revocación refresh token": [
-      "BR-HUB-APP-001",
-      "BR-HUB-APP-002",
-      "BR-HUB-APP-003",
-      "BR-HUB-APP-004",
-      "BR-HUB-APP-005",
-      "BR-HUB-APP-006",
-      "BR-HUB-APP-007",
-      "BR-HUB-APP-008",
-      "BR-HUB-APP-009",
-      "BR-HUB-APP-010",
-      "BR-HUB-APP-011",
-      "BR-HUB-APP-012",
-      "BR-HUB-APP-013",
-      "BR-HUB-APP-014",
-      "BR-HUB-APP-015",
-      "BR-HUB-APP-016",
-      "BR-HUB-APP-017"
-    ],
-    "asimetría de borrado": [
-      "BR-HUB-APP-001",
-      "BR-HUB-APP-002",
-      "BR-HUB-APP-003",
-      "BR-HUB-APP-004",
-      "BR-HUB-APP-005",
-      "BR-HUB-APP-006",
-      "BR-HUB-APP-007",
-      "BR-HUB-APP-008",
-      "BR-HUB-APP-009",
-      "BR-HUB-APP-010",
-      "BR-HUB-APP-011",
-      "BR-HUB-APP-012",
-      "BR-HUB-APP-013",
-      "BR-HUB-APP-014",
-      "BR-HUB-APP-015",
-      "BR-HUB-APP-016",
-      "BR-HUB-APP-017"
-    ],
-    "delete asymmetry": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
@@ -5531,6 +5827,71 @@
     ]
   },
   "byPath": [
+    {
+      "pattern": "backend/src/@app/business-partner-portal/business-partner/**",
+      "ruleIds": [
+        "BR-BPP-001",
+        "BR-BPP-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/business-partner-portal/business-partner/**",
+      "ruleIds": [
+        "BR-BPP-001",
+        "BR-BPP-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/business-partner-portal/shared/**",
+      "ruleIds": [
+        "BR-BPP-001",
+        "BR-BPP-002",
+        "BR-BPP-003",
+        "BR-BPP-004"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/iam/tenant/**",
+      "ruleIds": [
+        "BR-BPP-001",
+        "BR-BPP-002"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/business-partner/**",
+      "ruleIds": [
+        "BR-BPP-001",
+        "BR-BPP-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/business-partner-portal/partner-contact/**",
+      "ruleIds": [
+        "BR-BPP-003",
+        "BR-BPP-004"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/business-partner-portal/partner-contact/**",
+      "ruleIds": [
+        "BR-BPP-003",
+        "BR-BPP-004"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/iam/account/**",
+      "ruleIds": [
+        "BR-BPP-003",
+        "BR-BPP-004"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/partner-contact/**",
+      "ruleIds": [
+        "BR-BPP-003",
+        "BR-BPP-004"
+      ]
+    },
     {
       "pattern": "backend/src/@app/business-partner-portal/supplier-document/**",
       "ruleIds": [
