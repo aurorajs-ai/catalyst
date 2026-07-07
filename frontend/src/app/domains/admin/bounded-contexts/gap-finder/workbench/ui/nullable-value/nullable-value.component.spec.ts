@@ -32,7 +32,9 @@ describe('NullableValue', () => {
     fixture.detectChanges();
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('12.3pp');
+    // es-ES formatting: comma decimal separator, not the raw `toFixed()` period.
+    expect(text).toContain('12,3pp');
+    expect(text).not.toContain('12.3pp');
     expect(text).not.toContain('sin dato');
   });
 

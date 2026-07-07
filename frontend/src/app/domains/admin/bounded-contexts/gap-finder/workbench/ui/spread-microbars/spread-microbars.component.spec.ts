@@ -43,9 +43,10 @@ describe('SpreadMicrobars', () => {
     fixture.detectChanges();
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    // If the fraction were rendered unconverted, this would read "0.5pp" instead → FAILS.
-    expect(text).toContain('45.0pp');
-    expect(text).not.toContain('0.5pp');
+    // If the fraction were rendered unconverted, this would read "0,5pp" instead → FAILS.
+    // es-ES formatting: comma decimal separator, not the raw `toFixed()` period.
+    expect(text).toContain('45,0pp');
+    expect(text).not.toContain('0,5pp');
   });
 
   it('scales the bar width from the percentage-point value, not the raw fraction (visibly proportional, not ~1.5%)', () => {
@@ -53,7 +54,7 @@ describe('SpreadMicrobars', () => {
     fixture.detectChanges();
 
     const bar = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
-      '.bg-green-500, .bg-destructive',
+      '.bg-success, .bg-destructive',
     );
     // 45pp clamped against the 30pp visual cap -> full-width bar (100%). Pre-fix, the raw
     // fraction (0.45) divided by the 30pp cap produced a ~1.5% sliver — this pins the fix.
@@ -66,10 +67,11 @@ describe('SpreadMicrobars', () => {
     fixture.detectChanges();
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('15.0pp');
+    // es-ES formatting: comma decimal separator, not the raw `toFixed()` period.
+    expect(text).toContain('15,0pp');
 
     const bar = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
-      '.bg-green-500, .bg-destructive',
+      '.bg-success, .bg-destructive',
     );
     expect(bar?.style.width).toBe('50%');
   });

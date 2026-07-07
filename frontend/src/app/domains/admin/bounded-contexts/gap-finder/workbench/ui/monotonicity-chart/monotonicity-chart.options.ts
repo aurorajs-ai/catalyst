@@ -8,6 +8,7 @@
 import type { EChartsCoreOption } from 'echarts/core';
 import type { VerdictBucketMean } from '../../data-access/backtesting.types';
 import { VERDICT_ORDER } from '../../data-access/backtesting.types';
+import { formatEsNumber } from '../nullable-value/es-number-format';
 
 export interface MonotonicityChartTheme {
   destructive: string;
@@ -18,10 +19,9 @@ export interface MonotonicityChartTheme {
 /**
  * Fixed per-bucket color role, aligned index-for-index with `VERDICT_ORDER` (5 buckets):
  * HIGHLY_OVERVALUED/OVERVALUED lean destructive (red), FAIRLY_VALUED is neutral (muted),
- * UNDERVALUED/HIGHLY_UNDERVALUED lean success (green). No project-wide `--success`/`--warning`
- * CSS custom properties exist yet (verified: absent from `styles.css`), so the component resolves
- * `success` from Tailwind v4's default `--color-green-600` token instead of inventing a new one —
- * see the component for that resolution; this builder only consumes the already-resolved value.
+ * UNDERVALUED/HIGHLY_UNDERVALUED lean success (green). Resolves to the project's `--success`
+ * semantic token (`styles.css`) — the component reads it via `getComputedStyle`; this builder
+ * only consumes the already-resolved value.
  */
 const BUCKET_COLOR_ROLE: readonly (keyof MonotonicityChartTheme)[] = [
   'destructive',
@@ -44,8 +44,8 @@ export function buildMonotonicityOption(
     // A `null` mean is passed through as-is — ECharts renders a gap for a null bar value,
     // never a fabricated zero (spec: "a null mean is not plotted as 0"). A non-null mean is
     // converted from the persisted FRACTION (e.g. `0.12` = 12%) to a percent value (×100,
-    // rounded to 1 decimal to absorb float drift) so the `{c}%` label formatter below renders
-    // "12%", not "0.12%".
+    // rounded to 1 decimal to absorb float drift) so the label `formatter` below renders
+    // "12,0%", not "0,12%".
     value: bucket.mean === null ? null : Math.round(bucket.mean * 1000) / 10,
     itemStyle: { color: theme[BUCKET_COLOR_ROLE[index]] },
   }));
@@ -65,9 +65,15 @@ export function buildMonotonicityOption(
           position: 'top',
           fontFamily: 'monospace',
           // `fwdReturn*` is persisted as a FRACTION (e.g. `0.123` = 12.3%), NOT as a percentage
-          // already — the ×100 conversion happens above, when `data` is built, so `{c}%` only
-          // needs to append the sign here.
-          formatter: '{c}%',
+          // already — the ×100 conversion happens above, when `data` is built. A JS function
+          // formatter (not the `'{c}%'` template) is required here: ECharts renders on canvas, so
+          // there is no DOM/pipe to apply es-ES locale formatting — this is the one JS-function
+          // escape hatch, mirroring how `NullableValue` formats the same kind of value elsewhere.
+          formatter: (params: { value?: number | string | null }): string => {
+            const value = params.value;
+            if (value === null || value === undefined) return '';
+            return `${formatEsNumber(Number(value), 1)}%`;
+          },
         },
       },
     ],

@@ -10,6 +10,7 @@
 import { Component, computed, input } from '@angular/core';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmTableImports } from '@spartan-ng/helm/table';
+import { formatEsNumber } from '../nullable-value/es-number-format';
 import { NullableValue } from '../nullable-value/nullable-value.component';
 import type { EngineVersionRow } from './engine-version-table.derive';
 
@@ -51,7 +52,7 @@ import type { EngineVersionRow } from './engine-version-table.derive';
               <td hlmTd>
                 @if (row.isMonotonic) {
                   <span
-                    class="border-transparent bg-green-500/10 text-green-600 dark:bg-green-500/20 dark:text-green-400"
+                    class="bg-success/10 text-success dark:bg-success/20 border-transparent"
                     hlmBadge
                   >
                     {{ monotonicLabel() }}
@@ -66,7 +67,7 @@ import type { EngineVersionRow } from './engine-version-table.derive';
                 }
               </td>
               <td hlmTd>
-                <span [class.text-green-600]="isBestSpread(row)">
+                <span [class.text-success]="isBestSpread(row)">
                   <au-nullable-value
                     [value]="displaySpread(row)"
                     [digits]="1"
@@ -88,7 +89,7 @@ import type { EngineVersionRow } from './engine-version-table.derive';
                   [noDataLabel]="noDataLabel()"
                 />
               </td>
-              <td hlmTd>{{ row.n }}</td>
+              <td hlmTd>{{ formatN(row.n) }}</td>
             </tr>
           }
         </tbody>
@@ -136,5 +137,10 @@ export class EngineVersionTable {
    */
   protected displaySpread(row: EngineVersionRow): number | null {
     return row.topBottomSpread === null ? null : Math.round(row.topBottomSpread * 1000) / 10;
+  }
+
+  /** es-ES formatting for the `n` sample-size column (integer — no decimals). */
+  protected formatN(n: number): string {
+    return formatEsNumber(n, 0);
   }
 }
