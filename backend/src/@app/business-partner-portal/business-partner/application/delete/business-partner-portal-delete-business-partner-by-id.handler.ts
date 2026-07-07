@@ -1,6 +1,16 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/business-partner.aurora.yaml
+ *
+ * MANUALLY MAINTAINED BLOCK (design D4/D6 — atomic cascade deprovisioning on
+ * delete; add-bpp-iam-provisioning, task 3.2). Mirrors HubDeleteAppByIdHandler
+ * (@app/hub/app/application/delete/hub-delete-app-by-id.handler.ts): the
+ * BusinessPartner is read BEFORE the transaction opens (fail fast on
+ * NotFound), then inside the transaction the contacts' accounts are
+ * deprovisioned and the child IamTenant deleted (leaf-first, delegated to
+ * BusinessPartnerPortalIamProvisioningService.deprovisionForBusinessPartnerDelete),
+ * and ONLY THEN the BusinessPartner itself is deleted — asymmetric vs the
+ * legacy behavior (which left the tenant orphaned), per design D6.
  */
 import { BusinessPartnerPortalBusinessPartner } from '@api/graphql';
 import {
@@ -8,9 +18,20 @@ import {
   BusinessPartnerPortalFindBusinessPartnerByIdService,
 } from '@app/business-partner-portal/business-partner';
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain';
-import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared';
+import {
+  DRIZZLE_CONNECTION,
+  EmitEvent,
+  Format,
+  HandlerMeta,
+  QueryStatement,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+
+interface BppTransactionalConnection {
+  transaction<T>(callback: (tx: unknown) => Promise<T>): Promise<T>;
+}
 
 @Injectable()
 export class BusinessPartnerPortalDeleteBusinessPartnerByIdHandler {
@@ -18,6 +39,11 @@ export class BusinessPartnerPortalDeleteBusinessPartnerByIdHandler {
     private readonly eventEmitter: EventEmitter2,
     private readonly deleteByIdService: BusinessPartnerPortalDeleteBusinessPartnerByIdService,
     private readonly findByIdService: BusinessPartnerPortalFindBusinessPartnerByIdService,
+    /* #region customizations */
+    @Inject(DRIZZLE_CONNECTION)
+    private readonly db: BppTransactionalConnection,
+    private readonly provisioning: BusinessPartnerPortalIamProvisioningService,
+    /* #endregion customizations */
   ) {}
 
   @EmitEvent('businessPartnerPortal.businessPartner.deleted')
@@ -33,7 +59,29 @@ export class BusinessPartnerPortalDeleteBusinessPartnerByIdHandler {
       throw new NotFoundException(`BusinessPartnerPortalBusinessPartner with id: ${id}, not found`);
     }
 
-    await this.deleteByIdService.main(id, constraint, handlerMeta);
+    /* #region customizations */
+    await this.db.transaction(async (t) => {
+      const txMeta: HandlerMeta = {
+        ...handlerMeta,
+        timezone: handlerMeta?.timezone ?? process.env.TZ,
+        repositoryOptions: {
+          ...handlerMeta?.repositoryOptions,
+          transaction: t,
+        },
+      };
+
+      // 1. Leaf-first cascade: deprovision every contact's account, then the
+      //    child IamTenant (D6).
+      await this.provisioning.deprovisionForBusinessPartnerDelete(
+        id,
+        businessPartner.tenantId,
+        txMeta.repositoryOptions ?? {},
+      );
+
+      // 2. Delete the BusinessPartner itself last (joins the same transaction).
+      await this.deleteByIdService.main(id, constraint, txMeta);
+    });
+    /* #endregion customizations */
 
     return businessPartner;
   }

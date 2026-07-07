@@ -5,6 +5,21 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 export class BusinessPartnerPortalCreatePartnerContactDto {
+  /* #region customizations */
+  // MANUALLY MAINTAINED (design D5/D6, task 3.1) — mirrors the `extend input`
+  // on BusinessPartnerPortalCreatePartnerContactInput
+  // (business-partner-portal-partner-contact-credentials.graphql). Transient:
+  // seeds the contact's IamUser.password when isUser=true; never persisted as
+  // a partner-contact column (there is none).
+  @ApiProperty({
+    type: String,
+    description:
+      'Portal access password. Required only when isUser=true (enforced by the handler).',
+    required: false,
+  })
+  password?: string;
+  /* #endregion customizations */
+
   @ApiProperty({
     type: String,
     description:

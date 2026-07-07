@@ -5,6 +5,18 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 export class BusinessPartnerPortalUpdatePartnerContactByIdDto {
+  /* #region customizations */
+  // MANUALLY MAINTAINED (design D5/D6, task 3.1) — see the create DTO's
+  // header comment. Only required when isUser turns from false to true.
+  @ApiProperty({
+    type: String,
+    description:
+      'Portal access password. Required only when isUser turns true (enforced by the handler).',
+    required: false,
+  })
+  password?: string;
+  /* #endregion customizations */
+
   @ApiProperty({
     type: String,
     description:

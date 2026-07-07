@@ -8,23 +8,27 @@ import {
   AuthenticationModule,
   CREDENTIAL_VERIFIER,
 } from '@aurora/modules';
+import { IAM_ACCOUNT_PROVISIONER } from '@bridges/iam/account';
 import {
   IAM_BOUNDED_CONTEXT_SEEDER,
   IAM_BOUNDED_CONTEXT_WRITER,
 } from '@bridges/iam/bounded-context';
 import { IAM_CLIENT_READER } from '@bridges/iam/client';
 import { IAM_PERMISSION_SEEDER, IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
+import { IAM_TENANT_WRITER } from '@bridges/iam/tenant';
 import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
 import {
   accountCacheInvalidatorBridge,
   accountLoaderBridge,
   businessPartnerProjectorBridge,
   credentialVerifierBridge,
+  iamAccountProvisionerBridge,
   iamBoundedContextSeederBridge,
   iamBoundedContextWriterBridge,
   iamClientReaderBridge,
   iamPermissionSeederBridge,
   iamPermissionWriterBridge,
+  iamTenantWriterBridge,
   oAuthApplicationProvisionerBridge,
   toolsKeyValueConfigBridge,
   toolsKeyValueSeederBridge,
@@ -63,6 +67,8 @@ import { Global, Module } from '@nestjs/common';
     iamBoundedContextWriterBridge,
     iamPermissionSeederBridge,
     iamPermissionWriterBridge,
+    iamTenantWriterBridge,
+    iamAccountProvisionerBridge,
     oAuthApplicationProvisionerBridge,
     accountCacheInvalidatorBridge,
     businessPartnerProjectorBridge,
@@ -77,6 +83,8 @@ import { Global, Module } from '@nestjs/common';
     IAM_BOUNDED_CONTEXT_WRITER,
     IAM_PERMISSION_SEEDER,
     IAM_PERMISSION_WRITER,
+    IAM_TENANT_WRITER,
+    IAM_ACCOUNT_PROVISIONER,
     OAUTH_APPLICATION_PROVISIONER,
     ACCOUNT_CACHE_INVALIDATOR,
     SAP_EVENT_PROJECTOR_TOKEN,

@@ -58,6 +58,13 @@ export type BusinessPartnerPortalBusinessPartner = {
   website?: Maybe<Scalars['GraphQLString']['output']>;
 };
 
+export type BusinessPartnerPortalBusinessPartnerTenantGroupInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name: Scalars['GraphQLString']['input'];
+};
+
 export enum BusinessPartnerPortalBusinessPartnerTypeEnum {
   AFFILIATE = 'AFFILIATE',
   CUSTOMER = 'CUSTOMER',
@@ -75,6 +82,7 @@ export type BusinessPartnerPortalCreateBusinessPartnerInput = {
   phone?: InputMaybe<Scalars['GraphQLString']['input']>;
   phoneCountryPrefix?: InputMaybe<Scalars['GraphQLString']['input']>;
   phoneSanitized?: InputMaybe<Scalars['GraphQLString']['input']>;
+  tenant: BusinessPartnerPortalBusinessPartnerTenantGroupInput;
   tenantId: Scalars['ID']['input'];
   tin?: InputMaybe<Scalars['GraphQLString']['input']>;
   type: Array<Scalars['GraphQLString']['input']>;
@@ -96,6 +104,7 @@ export type BusinessPartnerPortalCreatePartnerContactInput = {
   mobileCountryPrefix?: InputMaybe<Scalars['GraphQLString']['input']>;
   mobileSanitized?: InputMaybe<Scalars['GraphQLString']['input']>;
   notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  password?: InputMaybe<Scalars['GraphQLString']['input']>;
   phone?: InputMaybe<Scalars['GraphQLString']['input']>;
   phoneCountryPrefix?: InputMaybe<Scalars['GraphQLString']['input']>;
   phoneSanitized?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -699,6 +708,7 @@ export type BusinessPartnerPortalUpdateBusinessPartnerByIdInput = {
   phone?: InputMaybe<Scalars['GraphQLString']['input']>;
   phoneCountryPrefix?: InputMaybe<Scalars['GraphQLString']['input']>;
   phoneSanitized?: InputMaybe<Scalars['GraphQLString']['input']>;
+  tenant?: InputMaybe<BusinessPartnerPortalBusinessPartnerTenantGroupInput>;
   tenantId?: InputMaybe<Scalars['ID']['input']>;
   tin?: InputMaybe<Scalars['GraphQLString']['input']>;
   type?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
@@ -734,6 +744,7 @@ export type BusinessPartnerPortalUpdatePartnerContactByIdInput = {
   mobileCountryPrefix?: InputMaybe<Scalars['GraphQLString']['input']>;
   mobileSanitized?: InputMaybe<Scalars['GraphQLString']['input']>;
   notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  password?: InputMaybe<Scalars['GraphQLString']['input']>;
   phone?: InputMaybe<Scalars['GraphQLString']['input']>;
   phoneCountryPrefix?: InputMaybe<Scalars['GraphQLString']['input']>;
   phoneSanitized?: InputMaybe<Scalars['GraphQLString']['input']>;

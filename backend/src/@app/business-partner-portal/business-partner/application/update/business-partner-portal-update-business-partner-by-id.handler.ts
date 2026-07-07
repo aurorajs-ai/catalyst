@@ -1,6 +1,14 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/business-partner.aurora.yaml
+ *
+ * MANUALLY MAINTAINED BLOCK (design D4 — atomic IamTenant sync on update;
+ * add-bpp-iam-provisioning, task 3.2). Mirrors HubCreateAppHandler's
+ * transaction pattern. `payload.tenant` (task 3.1's `extend input`) is
+ * transient and stripped from the Obj.diff comparison via `corePayload` so
+ * the diff only tracks real business-partner columns. Syncs name/code/
+ * isActive on the child tenant (group-3 follow-up: initially name-only,
+ * widened once IIamTenantWriter grew a generic `update` method).
  */
 import {
   BusinessPartnerPortalBusinessPartner,
@@ -11,9 +19,21 @@ import {
   BusinessPartnerPortalUpdateBusinessPartnerByIdService,
 } from '@app/business-partner-portal/business-partner';
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain';
-import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared';
+import {
+  ApplySchema,
+  DRIZZLE_CONNECTION,
+  EmitEvent,
+  HandlerMeta,
+  Obj,
+  QueryStatement,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+
+interface BppTransactionalConnection {
+  transaction<T>(callback: (tx: unknown) => Promise<T>): Promise<T>;
+}
 
 @Injectable()
 export class BusinessPartnerPortalUpdateBusinessPartnerByIdHandler {
@@ -21,6 +41,11 @@ export class BusinessPartnerPortalUpdateBusinessPartnerByIdHandler {
     private readonly eventEmitter: EventEmitter2,
     private readonly updateByIdService: BusinessPartnerPortalUpdateBusinessPartnerByIdService,
     private readonly findByIdService: BusinessPartnerPortalFindBusinessPartnerByIdService,
+    /* #region customizations */
+    @Inject(DRIZZLE_CONNECTION)
+    private readonly db: BppTransactionalConnection,
+    private readonly provisioning: BusinessPartnerPortalIamProvisioningService,
+    /* #endregion customizations */
   ) {}
 
   @EmitEvent('businessPartnerPortal.businessPartner.updated')
@@ -30,7 +55,17 @@ export class BusinessPartnerPortalUpdateBusinessPartnerByIdHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalBusinessPartner> {
-    const businessPartner = await this.findByIdService.main(payload.id, constraint, handlerMeta);
+    /* #region customizations */
+    const findConstraint: QueryStatement = {
+      ...constraint,
+      relations: { ...constraint?.relations, tenant: true },
+    };
+    const businessPartner = await this.findByIdService.main(
+      payload.id,
+      findConstraint,
+      handlerMeta,
+    );
+    /* #endregion customizations */
 
     if (!businessPartner) {
       throw new NotFoundException(
@@ -38,16 +73,45 @@ export class BusinessPartnerPortalUpdateBusinessPartnerByIdHandler {
       );
     }
 
-    const dataToUpdate = Obj.diff(payload, businessPartner);
+    /* #region customizations */
+    const tenant = payload.tenant;
+    const { tenant: _tenant, ...corePayload } = payload;
+    const dataToUpdate = Obj.diff(corePayload, businessPartner);
 
-    await this.updateByIdService.main(
-      {
-        ...dataToUpdate,
-        id: payload.id,
-      },
-      constraint,
-      handlerMeta,
-    );
+    await this.db.transaction(async (t) => {
+      const txMeta: HandlerMeta = {
+        ...handlerMeta,
+        timezone: handlerMeta?.timezone ?? process.env.TZ,
+        repositoryOptions: {
+          ...handlerMeta?.repositoryOptions,
+          transaction: t,
+        },
+      };
+
+      // Sync name/code/isActive when the caller edited the `tenant` group.
+      if (tenant) {
+        await this.provisioning.syncTenantForBusinessPartnerUpdate(
+          businessPartner.tenantId,
+          {
+            name: businessPartner.tenant?.name ?? '',
+            code: businessPartner.tenant?.code,
+            isActive: businessPartner.tenant?.isActive,
+          },
+          tenant,
+          txMeta.repositoryOptions ?? {},
+        );
+      }
+
+      await this.updateByIdService.main(
+        {
+          ...dataToUpdate,
+          id: payload.id,
+        },
+        constraint,
+        txMeta,
+      );
+    });
+    /* #endregion customizations */
 
     return await this.findByIdService.main(payload.id, constraint, handlerMeta);
   }

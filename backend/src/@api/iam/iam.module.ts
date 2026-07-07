@@ -4,7 +4,10 @@
  */
 import { IamHandlers, IamRepositories, IamServices } from '@app/iam';
 import { SharedModule } from '@aurora/shared.module';
-import { IamAccountLoaderAdapter } from '@bridges/iam/account/adapters';
+import {
+  IamAccountLoaderAdapter,
+  IamAccountProvisionerAdapter,
+} from '@bridges/iam/account/adapters';
 import {
   IamBoundedContextSeederAdapter,
   IamBoundedContextWriterAdapter,
@@ -13,6 +16,7 @@ import {
   IamPermissionSeederAdapter,
   IamPermissionWriterAdapter,
 } from '@bridges/iam/permission/adapters';
+import { IamTenantWriterAdapter } from '@bridges/iam/tenant/adapters';
 import { IamCredentialVerifierAdapter } from '@bridges/iam/user/adapters';
 import { Module } from '@nestjs/common';
 import { IamAccountApiControllers, IamAccountApiResolvers } from './account';
@@ -66,18 +70,22 @@ import { IamUserApiControllers, IamUserApiResolvers } from './user';
     // exported below; BridgesModule's bridge providers map the port tokens via `useExisting`.
     IamCredentialVerifierAdapter,
     IamAccountLoaderAdapter,
+    IamAccountProvisionerAdapter,
     IamBoundedContextSeederAdapter,
     IamBoundedContextWriterAdapter,
     IamPermissionSeederAdapter,
     IamPermissionWriterAdapter,
+    IamTenantWriterAdapter,
   ],
   exports: [
     IamCredentialVerifierAdapter,
     IamAccountLoaderAdapter,
+    IamAccountProvisionerAdapter,
     IamBoundedContextSeederAdapter,
     IamBoundedContextWriterAdapter,
     IamPermissionSeederAdapter,
     IamPermissionWriterAdapter,
+    IamTenantWriterAdapter,
   ],
 })
 export class IamModule {}

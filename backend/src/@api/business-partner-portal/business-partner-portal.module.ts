@@ -7,6 +7,14 @@ import {
   BusinessPartnerPortalRepositories,
   BusinessPartnerPortalServices,
 } from '@app/business-partner-portal';
+/* #region customizations */
+// MANUALLY MAINTAINED (add-bpp-iam-provisioning, task 3.4) — registered
+// directly here (HR-MODULES-001: no parallel module). Not part of the
+// generated BusinessPartnerPortalServices array because it orchestrates
+// cross-BC IAM provisioning (group 2/3 of this change), not a per-aggregate
+// CRUD service.
+import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared';
+/* #endregion customizations */
 import { SharedModule } from '@aurora/shared.module';
 import { Module } from '@nestjs/common';
 import {
@@ -62,6 +70,9 @@ import {
   ],
   providers: [
     BusinessPartnerPortalSeeder,
+    /* #region customizations */
+    BusinessPartnerPortalIamProvisioningService,
+    /* #endregion customizations */
     ...BusinessPartnerPortalHandlers,
     ...BusinessPartnerPortalServices,
     ...BusinessPartnerPortalRepositories,
