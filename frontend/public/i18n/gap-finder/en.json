@@ -405,5 +405,35 @@
     "WatchlistItem": "WatchlistItem",
     "WatchlistItemDetails": "WatchlistItem details",
     "WatchlistItemDetailsDescription": "Fill in the watchlist item information."
+  },
+  "workbench": {
+    "ErrorTitle": "We could not load this information",
+    "ErrorMessage": "An error occurred while fetching the data.",
+    "Retry": "Retry",
+    "SystemHealthLink": "View system health",
+    "NoData": "— no data"
+  },
+  "backtesting": {
+    "Title": "Backtesting",
+    "Subtitle": "Bucket monotonicity, subperiod stability, and engine-version comparison.",
+    "EmptyTitle": "No backtest runs yet",
+    "EmptyDescription": "Launch a walk-forward simulation to see bucket monotonicity and spread here.",
+    "PendingTitle": "Backtest in progress",
+    "PendingDescription": "There are runs in progress or queued. Results will appear once the backtest finishes.",
+    "FailedOnlyTitle": "All runs failed",
+    "FailedOnlyDescription": "No run completed successfully. Check their status before retrying.",
+    "DegradedMessage": "This run's report has partial coverage: some cuts were skipped.",
+    "SpreadTitle": "Spread Q5-Q1 per subperiod",
+    "FirstHalf": "First half",
+    "SecondHalf": "Second half",
+    "EngineVersionTableTitle": "Engine-version comparison",
+    "EngineVersionColumnVersion": "Version",
+    "EngineVersionColumnMonotonicity": "Monotonicity",
+    "EngineVersionColumnSpread": "Spread",
+    "EngineVersionColumnHitRate": "Hit rate",
+    "EngineVersionColumnN": "n",
+    "MostRecent": "Most recent",
+    "Monotonic": "Monotonic",
+    "NotMonotonic": "Not monotonic"
   }
 }

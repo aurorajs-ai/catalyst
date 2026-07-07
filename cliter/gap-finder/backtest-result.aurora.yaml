@@ -99,7 +99,7 @@ aggregateProperties:
       - 4
     nullable: true
     description: |
-      Retorno del activo en los 6 meses POSTERIORES a asOf, como porcentaje. NULL hasta que el horizonte madura (asOf + 6 meses aún no ha llegado o los precios no se han computado). La "respuesta corta" del backtest al veredicto. Familia porcentajes/retornos (D4): decimal[8,4].
+      Retorno del activo en los 6 meses POSTERIORES a asOf, almacenado como fracción (p.ej. `0.123` = 12,3%), NO como porcentaje ya multiplicado por 100. NULL hasta que el horizonte madura (asOf + 6 meses aún no ha llegado o los precios no se han computado). La "respuesta corta" del backtest al veredicto. Familia porcentajes/retornos (D4): decimal[8,4].
   - name: fwdReturn12m
     type: decimal
     decimals:
