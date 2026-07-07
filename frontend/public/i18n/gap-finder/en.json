@@ -423,6 +423,8 @@
     "FailedOnlyTitle": "All runs failed",
     "FailedOnlyDescription": "No run completed successfully. Check their status before retrying.",
     "DegradedMessage": "This run's report has partial coverage: some cuts were skipped.",
+    "MonotonicityTitle": "Scale monotonicity",
+    "MonotonicitySubtitle": "Average 12-month return per verdict bucket. Must increase left to right.",
     "SpreadTitle": "Spread Q5-Q1 per subperiod",
     "FirstHalf": "First half",
     "SecondHalf": "Second half",
