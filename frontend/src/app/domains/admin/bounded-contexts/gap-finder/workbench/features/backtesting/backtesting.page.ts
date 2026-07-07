@@ -18,7 +18,7 @@
  */
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { useBreadcrumbs, useGraphqlList, type DataTableData } from '@aurora';
+import { listContainerClass, useBreadcrumbs, useGraphqlList, type DataTableData } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { provideIcons } from '@ng-icons/core';
 import { lucideFlaskConical } from '@ng-icons/lucide';

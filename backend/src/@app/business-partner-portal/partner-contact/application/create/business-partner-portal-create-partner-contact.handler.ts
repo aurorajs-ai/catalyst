@@ -1,19 +1,41 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/partner-contact.aurora.yaml
+ *
+ * MANUALLY MAINTAINED BLOCK (design D1/D5/D6/D7 — atomic IamAccount+IamUser
+ * provisioning + isPrincipal uniqueness on create; add-bpp-iam-provisioning,
+ * task 3.3). Mirrors HubCreateAppHandler's transaction pattern.
+ * `payload.isUser` governs whether an account is provisioned (D6);
+ * `payload.password` (task 3.1's `extend input` —
+ * business-partner-portal-partner-contact-credentials.graphql) is transient
+ * and never persisted as a partner-contact column. D7's uniqueness guard
+ * applies here too — a NEW contact created with isPrincipal=true SHALL be
+ * rejected the same way an update would be.
+ *
+ * `IamCreateAccountHandler`'s permission-escalation guard (invoked via
+ * IIamAccountProvisioner.provision) requires the CALLER's IamAccount, threaded
+ * here via `handlerMeta.currentAccount` — set by the resolver/controller's
+ * `@CurrentAccount()` param (mirrors
+ * @app/reporting/report-favorite/application/create/reporting-create-report-favorite.handler.ts).
  */
 import {
   BusinessPartnerPortalCreatePartnerContactInput,
   BusinessPartnerPortalPartnerContact,
+  IamAccount,
 } from '@api/graphql';
 import {
   BusinessPartnerPortalCreatePartnerContactService,
   BusinessPartnerPortalFindPartnerContactByIdService,
 } from '@app/business-partner-portal/partner-contact';
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain';
-import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared';
+import { ApplySchema, DRIZZLE_CONNECTION, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+
+interface BppTransactionalConnection {
+  transaction<T>(callback: (tx: unknown) => Promise<T>): Promise<T>;
+}
 
 @Injectable()
 export class BusinessPartnerPortalCreatePartnerContactHandler {
@@ -21,15 +43,63 @@ export class BusinessPartnerPortalCreatePartnerContactHandler {
     private readonly eventEmitter: EventEmitter2,
     private readonly createService: BusinessPartnerPortalCreatePartnerContactService,
     private readonly findByIdService: BusinessPartnerPortalFindPartnerContactByIdService,
+    /* #region customizations */
+    @Inject(DRIZZLE_CONNECTION)
+    private readonly db: BppTransactionalConnection,
+    private readonly provisioning: BusinessPartnerPortalIamProvisioningService,
+    /* #endregion customizations */
   ) {}
 
   @EmitEvent('businessPartnerPortal.partnerContact.created')
   @ApplySchema(BusinessPartnerPortalPartnerContactFieldSchema)
   async main(
     payload: BusinessPartnerPortalCreatePartnerContactInput,
-    handlerMeta?: HandlerMeta,
+    handlerMeta?: HandlerMeta & { currentAccount?: IamAccount },
   ): Promise<BusinessPartnerPortalPartnerContact> {
-    await this.createService.main(payload, handlerMeta);
+    /* #region customizations */
+    const currentAccount = handlerMeta?.currentAccount;
+    const password = payload.password;
+
+    if (payload.isUser && !currentAccount) {
+      throw new UnauthorizedException(
+        '[BusinessPartnerPortalCreatePartnerContact] Authenticated account is required to provision portal access. Ensure the endpoint carries @CurrentAccount().',
+      );
+    }
+
+    await this.db.transaction(async (t) => {
+      const txMeta: HandlerMeta = {
+        ...handlerMeta,
+        timezone: handlerMeta?.timezone ?? process.env.TZ,
+        repositoryOptions: {
+          ...handlerMeta?.repositoryOptions,
+          transaction: t,
+        },
+      };
+
+      // 1. D7 — reject a conflicting principal BEFORE any write. No
+      //    excludeContactId: this is a brand-new contact.
+      await this.provisioning.assertPrincipalUniqueness(
+        payload.businessPartnerId,
+        payload.isPrincipal,
+        undefined,
+        txMeta.repositoryOptions ?? {},
+      );
+
+      // 2. Provision IamAccount+IamUser when isUser=true — sets payload.accountId (D6).
+      if (payload.isUser) {
+        await this.provisioning.provisionAccountForPartnerContactCreate(
+          payload,
+          payload.tenantId,
+          password,
+          currentAccount as IamAccount,
+          txMeta.repositoryOptions ?? {},
+        );
+      }
+
+      // 3. Persist the PartnerContact (joins the same transaction).
+      await this.createService.main(payload, txMeta);
+    });
+    /* #endregion customizations */
 
     return await this.findByIdService.main(payload.id, {}, handlerMeta);
   }

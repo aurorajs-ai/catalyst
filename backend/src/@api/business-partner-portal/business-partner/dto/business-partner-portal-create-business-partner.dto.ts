@@ -4,7 +4,39 @@
  */
 import { ApiProperty } from '@nestjs/swagger';
 
+/* #region customizations */
+// MANUALLY MAINTAINED (design D4, task 3.1) — mirrors the `extend input` on
+// BusinessPartnerPortalCreateBusinessPartnerInput
+// (business-partner-portal-business-partner-tenant.graphql). Transient: seeds
+// the child IamTenant, never persisted as a business-partner column.
+export class BusinessPartnerPortalBusinessPartnerTenantGroupDto {
+  @ApiProperty({ type: String, description: 'Client-generated id for the child IamTenant.' })
+  id: string;
+
+  @ApiProperty({
+    type: String,
+    description: 'Company name — lives on the IamTenant, not on business-partner.',
+  })
+  name: string;
+
+  @ApiProperty({ type: String, description: 'Optional tenant code.' })
+  code?: string;
+
+  @ApiProperty({ type: Boolean, description: 'Tenant active flag. Defaults to true when omitted.' })
+  isActive?: boolean;
+}
+/* #endregion customizations */
+
 export class BusinessPartnerPortalCreateBusinessPartnerDto {
+  /* #region customizations */
+  @ApiProperty({
+    type: BusinessPartnerPortalBusinessPartnerTenantGroupDto,
+    description:
+      'Nested tenant group (design D4): seeds the child IamTenant atomically with this create. Required.',
+  })
+  tenant: BusinessPartnerPortalBusinessPartnerTenantGroupDto;
+  /* #endregion customizations */
+
   @ApiProperty({
     type: String,
     description:

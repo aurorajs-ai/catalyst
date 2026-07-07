@@ -1,0 +1,169 @@
+// TDD — RED phase for IamTenantWriterAdapter
+//
+// Tests that each method forwards to the correct iam tenant handler with the
+// threaded RepositoryOptions (including transaction). Mirrors
+// tools-key-value-seeder.adapter.spec.ts (forward + threading assertions) and
+// the ESM-mock scaffolding from iam-bounded-context-writer.adapter.spec.ts.
+
+jest.mock('@api/graphql', () => ({}));
+jest.mock('@aurorajs.dev/core-back', () => ({
+  Operator: { eq: 'eq', in: 'in' },
+}));
+jest.mock('@app/iam/tenant', () => ({
+  IamCreateTenantHandler: class IamCreateTenantHandler {},
+  IamUpdateTenantByIdHandler: class IamUpdateTenantByIdHandler {},
+  IamDeleteTenantByIdHandler: class IamDeleteTenantByIdHandler {},
+}));
+jest.mock('@bridges/iam/tenant/ports', () => ({}));
+
+import {
+  IamCreateTenantHandler,
+  IamDeleteTenantByIdHandler,
+  IamUpdateTenantByIdHandler,
+} from '@app/iam/tenant';
+import { Test, TestingModule } from '@nestjs/testing';
+import { IamTenantWriterAdapter } from './iam-tenant-writer.adapter';
+
+// ─── Test data ───────────────────────────────────────────────────────────────
+
+const TENANT_ID = 'tenant-uuid-1111';
+const PARENT_ID = 'tenant-uuid-parent';
+const FAKE_TX = Symbol('tx') as any;
+
+const txOptions = {
+  transaction: FAKE_TX,
+  auditing: null,
+};
+
+// ─── Suite ────────────────────────────────────────────────────────────────────
+
+describe('IamTenantWriterAdapter', () => {
+  let adapter: IamTenantWriterAdapter;
+
+  const createHandler = { main: jest.fn() };
+  const updateByIdHandler = { main: jest.fn() };
+  const deleteByIdHandler = { main: jest.fn() };
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        IamTenantWriterAdapter,
+        { provide: IamCreateTenantHandler, useValue: createHandler },
+        { provide: IamUpdateTenantByIdHandler, useValue: updateByIdHandler },
+        { provide: IamDeleteTenantByIdHandler, useValue: deleteByIdHandler },
+      ],
+    }).compile();
+
+    adapter = module.get(IamTenantWriterAdapter);
+  });
+
+  // ─── create ────────────────────────────────────────────────────────────────
+
+  describe('create', () => {
+    it('forwards the input untouched to IamCreateTenantHandler.main', async () => {
+      createHandler.main.mockResolvedValue(undefined);
+
+      const input = { id: TENANT_ID, parentId: PARENT_ID, name: 'Acme Corp', isActive: true };
+      await adapter.create(input as any, txOptions);
+
+      expect(createHandler.main).toHaveBeenCalledTimes(1);
+      expect(createHandler.main).toHaveBeenCalledWith(input, expect.any(Object));
+    });
+
+    it('threads the given options as handlerMeta.repositoryOptions (would fail if options are dropped or replaced)', async () => {
+      createHandler.main.mockResolvedValue(undefined);
+
+      await adapter.create(
+        { id: TENANT_ID, parentId: PARENT_ID, name: 'Acme Corp', isActive: true } as any,
+        txOptions,
+      );
+
+      expect(createHandler.main).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ repositoryOptions: txOptions }),
+      );
+    });
+
+    it('threads process.env.TZ as handlerMeta.timezone (would fail if the timezone stops propagating)', async () => {
+      const previousTz = process.env.TZ;
+      process.env.TZ = 'Europe/Madrid';
+      createHandler.main.mockResolvedValue(undefined);
+
+      try {
+        await adapter.create(
+          { id: TENANT_ID, parentId: PARENT_ID, name: 'Acme Corp', isActive: true } as any,
+          txOptions,
+        );
+
+        expect(createHandler.main).toHaveBeenCalledWith(
+          expect.anything(),
+          expect.objectContaining({ timezone: 'Europe/Madrid' }),
+        );
+      } finally {
+        process.env.TZ = previousTz;
+      }
+    });
+  });
+
+  // ─── update ────────────────────────────────────────────────────────────────
+
+  describe('update', () => {
+    it('forwards id + name + code + isActive to IamUpdateTenantByIdHandler.main, threading repositoryOptions', async () => {
+      updateByIdHandler.main.mockResolvedValue(undefined);
+
+      await adapter.update(
+        TENANT_ID,
+        { name: 'Renamed Corp', code: 'RENAMED', isActive: false },
+        txOptions,
+      );
+
+      expect(updateByIdHandler.main).toHaveBeenCalledTimes(1);
+      expect(updateByIdHandler.main).toHaveBeenCalledWith(
+        { id: TENANT_ID, name: 'Renamed Corp', code: 'RENAMED', isActive: false },
+        undefined,
+        expect.objectContaining({ repositoryOptions: txOptions }),
+      );
+    });
+
+    it('forwards partial attrs as-is (e.g. only code changing) — would fail if the adapter injected missing keys', async () => {
+      updateByIdHandler.main.mockResolvedValue(undefined);
+
+      await adapter.update(TENANT_ID, { code: 'NEWCODE' } as any, txOptions);
+
+      expect(updateByIdHandler.main).toHaveBeenCalledWith(
+        { id: TENANT_ID, code: 'NEWCODE' },
+        undefined,
+        expect.objectContaining({ repositoryOptions: txOptions }),
+      );
+    });
+  });
+
+  // ─── deleteById ─────────────────────────────────────────────────────────────
+
+  describe('deleteById', () => {
+    it('forwards id to IamDeleteTenantByIdHandler.main, threading repositoryOptions', async () => {
+      deleteByIdHandler.main.mockResolvedValue(undefined);
+
+      await adapter.deleteById(TENANT_ID, txOptions);
+
+      expect(deleteByIdHandler.main).toHaveBeenCalledTimes(1);
+      expect(deleteByIdHandler.main).toHaveBeenCalledWith(
+        TENANT_ID,
+        undefined,
+        expect.objectContaining({ repositoryOptions: txOptions }),
+      );
+    });
+  });
+
+  // ─── type conformance ───────────────────────────────────────────────────────
+
+  describe('type conformance', () => {
+    it('adapter implements IIamTenantWriter contract (create/update/deleteById present)', () => {
+      expect(typeof adapter.create).toBe('function');
+      expect(typeof adapter.update).toBe('function');
+      expect(typeof adapter.deleteById).toBe('function');
+    });
+  });
+});

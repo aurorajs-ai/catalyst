@@ -3,8 +3,22 @@
  * @source cliter/business-partner-portal/business-partner.aurora.yaml
  */
 import { ApiProperty } from '@nestjs/swagger';
+import { BusinessPartnerPortalBusinessPartnerTenantGroupDto } from './business-partner-portal-create-business-partner.dto';
 
 export class BusinessPartnerPortalUpdateBusinessPartnerByIdDto {
+  /* #region customizations */
+  // MANUALLY MAINTAINED (design D4, task 3.1) — optional on update: only
+  // present when the caller edits the tenant group. See the create DTO's
+  // BusinessPartnerPortalBusinessPartnerTenantGroupDto header comment.
+  @ApiProperty({
+    type: BusinessPartnerPortalBusinessPartnerTenantGroupDto,
+    description:
+      'Nested tenant group (design D4): syncs the child IamTenant when present. Optional.',
+    required: false,
+  })
+  tenant?: BusinessPartnerPortalBusinessPartnerTenantGroupDto;
+  /* #endregion customizations */
+
   @ApiProperty({
     type: String,
     description:

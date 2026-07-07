@@ -265,7 +265,15 @@ export enum CoreSearchKeyLang {
     ietf = "ietf"
 }
 
+export interface BusinessPartnerPortalBusinessPartnerTenantGroupInput {
+    id: string;
+    name: GraphQLString;
+    code?: Nullable<GraphQLString>;
+    isActive?: Nullable<GraphQLBoolean>;
+}
+
 export interface BusinessPartnerPortalCreateBusinessPartnerInput {
+    tenant: BusinessPartnerPortalBusinessPartnerTenantGroupInput;
     id: string;
     tenantId: string;
     externalId?: Nullable<GraphQLString>;
@@ -280,6 +288,7 @@ export interface BusinessPartnerPortalCreateBusinessPartnerInput {
 }
 
 export interface BusinessPartnerPortalUpdateBusinessPartnerByIdInput {
+    tenant?: Nullable<BusinessPartnerPortalBusinessPartnerTenantGroupInput>;
     id: string;
     tenantId?: Nullable<string>;
     externalId?: Nullable<GraphQLString>;
@@ -308,6 +317,7 @@ export interface BusinessPartnerPortalUpdateBusinessPartnersInput {
 }
 
 export interface BusinessPartnerPortalCreatePartnerContactInput {
+    password?: Nullable<GraphQLString>;
     id: string;
     tenantId: string;
     businessPartnerId: string;
@@ -330,6 +340,7 @@ export interface BusinessPartnerPortalCreatePartnerContactInput {
 }
 
 export interface BusinessPartnerPortalUpdatePartnerContactByIdInput {
+    password?: Nullable<GraphQLString>;
     id: string;
     tenantId?: Nullable<string>;
     businessPartnerId?: Nullable<string>;
