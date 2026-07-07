@@ -53,7 +53,7 @@ const FALLBACK_SUCCESS = '#16a34a'; // Tailwind green-600
     <div class="mb-2 flex items-center gap-2">
       @if (isMonotonic()) {
         <span
-          class="border-transparent bg-green-500/10 text-green-600 dark:bg-green-500/20 dark:text-green-400"
+          class="bg-success/10 text-success dark:bg-success/20 border-transparent"
           hlmBadge
         >
           {{ monotonicLabel() }}
@@ -124,7 +124,7 @@ export class MonotonicityChart {
     const style = getComputedStyle(this._el.nativeElement);
     const destructive = style.getPropertyValue('--destructive').trim();
     const mutedForeground = style.getPropertyValue('--muted-foreground').trim();
-    const success = style.getPropertyValue('--color-green-600').trim();
+    const success = style.getPropertyValue('--success').trim();
 
     this._theme.set({
       destructive: destructive || FALLBACK_DESTRUCTIVE,
