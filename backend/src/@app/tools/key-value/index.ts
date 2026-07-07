@@ -9,33 +9,7 @@ export * from './domain';
 export { ToolsDrizzleKeyValueRepository } from './infrastructure/drizzle/tools-drizzle-key-value.repository';
 export { toolsKeyValueTable } from './infrastructure/drizzle/tools-drizzle-key-value.schema';
 
-// 3 - export services
-export {
-  ToolsCreateKeyValueService,
-  ToolsCreateKeyValuesService,
-  ToolsDeleteKeyValueByIdService,
-  ToolsDeleteKeyValuesService,
-  ToolsFindKeyValueByIdService,
-  ToolsFindKeyValueService,
-  ToolsGetKeyValuesService,
-  ToolsPaginateKeyValuesService,
-  ToolsUpdateKeyValueByIdService,
-};
-
-// 4 - export handlers
-export {
-  ToolsCreateKeyValueHandler,
-  ToolsCreateKeyValuesHandler,
-  ToolsDeleteKeyValueByIdHandler,
-  ToolsDeleteKeyValuesHandler,
-  ToolsFindKeyValueByIdHandler,
-  ToolsFindKeyValueHandler,
-  ToolsGetKeyValuesHandler,
-  ToolsPaginateKeyValuesHandler,
-  ToolsUpdateKeyValueByIdHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { ToolsCreateKeyValueService } from './application/create/tools-create-key-value.service';
 import { ToolsCreateKeyValuesService } from './application/create/tools-create-key-values.service';
 import { ToolsDeleteKeyValueByIdService } from './application/delete/tools-delete-key-value-by-id.service';
@@ -46,7 +20,7 @@ import { ToolsGetKeyValuesService } from './application/get/tools-get-key-values
 import { ToolsPaginateKeyValuesService } from './application/paginate/tools-paginate-key-values.service';
 import { ToolsUpdateKeyValueByIdService } from './application/update/tools-update-key-value-by-id.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { ToolsCreateKeyValueHandler } from './application/create/tools-create-key-value.handler';
 import { ToolsCreateKeyValuesHandler } from './application/create/tools-create-key-values.handler';
 import { ToolsDeleteKeyValueByIdHandler } from './application/delete/tools-delete-key-value-by-id.handler';
@@ -80,3 +54,29 @@ export const ToolsKeyValueServices = [
   ToolsDeleteKeyValueByIdService,
   ToolsDeleteKeyValuesService,
 ];
+// 5 - export services
+export {
+  ToolsCreateKeyValueService,
+  ToolsCreateKeyValuesService,
+  ToolsDeleteKeyValueByIdService,
+  ToolsDeleteKeyValuesService,
+  ToolsFindKeyValueByIdService,
+  ToolsFindKeyValueService,
+  ToolsGetKeyValuesService,
+  ToolsPaginateKeyValuesService,
+  ToolsUpdateKeyValueByIdService,
+};
+
+// 6 - export handlers
+export {
+  ToolsCreateKeyValueHandler,
+  ToolsCreateKeyValuesHandler,
+  ToolsDeleteKeyValueByIdHandler,
+  ToolsDeleteKeyValuesHandler,
+  ToolsFindKeyValueByIdHandler,
+  ToolsFindKeyValueHandler,
+  ToolsGetKeyValuesHandler,
+  ToolsPaginateKeyValuesHandler,
+  ToolsUpdateKeyValueByIdHandler,
+};
+

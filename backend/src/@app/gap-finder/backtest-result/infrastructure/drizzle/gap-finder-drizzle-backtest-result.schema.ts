@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/backtest-result.aurora.yaml
  */
-import { gapFinderBacktestRunTable } from '@app/gap-finder/backtest-run';
-import { gapFinderCompanyTable } from '@app/gap-finder/company';
+import { gapFinderBacktestRunTable } from '@app/gap-finder/backtest-run/infrastructure/drizzle/gap-finder-drizzle-backtest-run.schema';
+import { gapFinderCompanyTable } from '@app/gap-finder/company/infrastructure/drizzle/gap-finder-drizzle-company.schema';
 import {
   bigint,
   numeric,

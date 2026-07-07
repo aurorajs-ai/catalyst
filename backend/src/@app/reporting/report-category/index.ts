@@ -9,33 +9,7 @@ export * from './domain';
 export { ReportingDrizzleReportCategoryRepository } from './infrastructure/drizzle/reporting-drizzle-report-category.repository';
 export { reportingReportCategoryTable } from './infrastructure/drizzle/reporting-drizzle-report-category.schema';
 
-// 3 - export services
-export {
-  ReportingCreateReportCategoryService,
-  ReportingDeleteReportCategoriesService,
-  ReportingDeleteReportCategoryByIdService,
-  ReportingFindReportCategoryByIdService,
-  ReportingFindReportCategoryService,
-  ReportingGetReportCategoriesService,
-  ReportingPaginateReportCategoriesService,
-  ReportingUpdateReportCategoriesService,
-  ReportingUpdateReportCategoryByIdService,
-};
-
-// 4 - export handlers
-export {
-  ReportingCreateReportCategoryHandler,
-  ReportingDeleteReportCategoriesHandler,
-  ReportingDeleteReportCategoryByIdHandler,
-  ReportingFindReportCategoryByIdHandler,
-  ReportingFindReportCategoryHandler,
-  ReportingGetReportCategoriesHandler,
-  ReportingPaginateReportCategoriesHandler,
-  ReportingUpdateReportCategoriesHandler,
-  ReportingUpdateReportCategoryByIdHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { ReportingCreateReportCategoryService } from './application/create/reporting-create-report-category.service';
 import { ReportingDeleteReportCategoriesService } from './application/delete/reporting-delete-report-categories.service';
 import { ReportingDeleteReportCategoryByIdService } from './application/delete/reporting-delete-report-category-by-id.service';
@@ -46,7 +20,7 @@ import { ReportingPaginateReportCategoriesService } from './application/paginate
 import { ReportingUpdateReportCategoriesService } from './application/update/reporting-update-report-categories.service';
 import { ReportingUpdateReportCategoryByIdService } from './application/update/reporting-update-report-category-by-id.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { ReportingCreateReportCategoryHandler } from './application/create/reporting-create-report-category.handler';
 import { ReportingDeleteReportCategoriesHandler } from './application/delete/reporting-delete-report-categories.handler';
 import { ReportingDeleteReportCategoryByIdHandler } from './application/delete/reporting-delete-report-category-by-id.handler';
@@ -80,3 +54,29 @@ export const ReportingReportCategoryServices = [
   ReportingDeleteReportCategoryByIdService,
   ReportingDeleteReportCategoriesService,
 ];
+// 5 - export services
+export {
+  ReportingCreateReportCategoryService,
+  ReportingDeleteReportCategoriesService,
+  ReportingDeleteReportCategoryByIdService,
+  ReportingFindReportCategoryByIdService,
+  ReportingFindReportCategoryService,
+  ReportingGetReportCategoriesService,
+  ReportingPaginateReportCategoriesService,
+  ReportingUpdateReportCategoriesService,
+  ReportingUpdateReportCategoryByIdService,
+};
+
+// 6 - export handlers
+export {
+  ReportingCreateReportCategoryHandler,
+  ReportingDeleteReportCategoriesHandler,
+  ReportingDeleteReportCategoryByIdHandler,
+  ReportingFindReportCategoryByIdHandler,
+  ReportingFindReportCategoryHandler,
+  ReportingGetReportCategoriesHandler,
+  ReportingPaginateReportCategoriesHandler,
+  ReportingUpdateReportCategoriesHandler,
+  ReportingUpdateReportCategoryByIdHandler,
+};
+

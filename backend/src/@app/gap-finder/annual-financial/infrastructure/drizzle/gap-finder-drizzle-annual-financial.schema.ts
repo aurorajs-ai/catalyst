@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/annual-financial.aurora.yaml
  */
-import { gapFinderCompanyTable } from '@app/gap-finder/company';
+import { gapFinderCompanyTable } from '@app/gap-finder/company/infrastructure/drizzle/gap-finder-drizzle-company.schema';
 import {
   bigint,
   integer,

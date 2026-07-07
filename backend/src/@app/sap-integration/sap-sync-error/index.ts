@@ -9,35 +9,7 @@ export * from './domain';
 export { SapIntegrationDrizzleSapSyncErrorRepository } from './infrastructure/drizzle/sap-integration-drizzle-sap-sync-error.repository';
 export { sapIntegrationSapSyncErrorTable } from './infrastructure/drizzle/sap-integration-drizzle-sap-sync-error.schema';
 
-// 3 - export services
-export {
-  SapIntegrationCreateSapSyncErrorService,
-  SapIntegrationDeleteSapSyncErrorByIdService,
-  SapIntegrationDeleteSapSyncErrorsService,
-  SapIntegrationFindSapSyncErrorByIdService,
-  SapIntegrationFindSapSyncErrorService,
-  SapIntegrationGetSapSyncErrorsService,
-  SapIntegrationPaginateSapSyncErrorsService,
-  SapIntegrationUpdateSapSyncErrorByIdService,
-  SapIntegrationUpdateSapSyncErrorsService,
-  SapIntegrationUpsertSapSyncErrorService,
-};
-
-// 4 - export handlers
-export {
-  SapIntegrationCreateSapSyncErrorHandler,
-  SapIntegrationDeleteSapSyncErrorByIdHandler,
-  SapIntegrationDeleteSapSyncErrorsHandler,
-  SapIntegrationFindSapSyncErrorByIdHandler,
-  SapIntegrationFindSapSyncErrorHandler,
-  SapIntegrationGetSapSyncErrorsHandler,
-  SapIntegrationPaginateSapSyncErrorsHandler,
-  SapIntegrationUpdateSapSyncErrorByIdHandler,
-  SapIntegrationUpdateSapSyncErrorsHandler,
-  SapIntegrationUpsertSapSyncErrorHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { SapIntegrationCreateSapSyncErrorService } from './application/create/sap-integration-create-sap-sync-error.service';
 import { SapIntegrationDeleteSapSyncErrorByIdService } from './application/delete/sap-integration-delete-sap-sync-error-by-id.service';
 import { SapIntegrationDeleteSapSyncErrorsService } from './application/delete/sap-integration-delete-sap-sync-errors.service';
@@ -49,7 +21,7 @@ import { SapIntegrationUpdateSapSyncErrorByIdService } from './application/updat
 import { SapIntegrationUpdateSapSyncErrorsService } from './application/update/sap-integration-update-sap-sync-errors.service';
 import { SapIntegrationUpsertSapSyncErrorService } from './application/upsert/sap-integration-upsert-sap-sync-error.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { SapIntegrationCreateSapSyncErrorHandler } from './application/create/sap-integration-create-sap-sync-error.handler';
 import { SapIntegrationDeleteSapSyncErrorByIdHandler } from './application/delete/sap-integration-delete-sap-sync-error-by-id.handler';
 import { SapIntegrationDeleteSapSyncErrorsHandler } from './application/delete/sap-integration-delete-sap-sync-errors.handler';
@@ -86,3 +58,31 @@ export const SapIntegrationSapSyncErrorServices = [
   SapIntegrationDeleteSapSyncErrorByIdService,
   SapIntegrationDeleteSapSyncErrorsService,
 ];
+// 5 - export services
+export {
+  SapIntegrationCreateSapSyncErrorService,
+  SapIntegrationDeleteSapSyncErrorByIdService,
+  SapIntegrationDeleteSapSyncErrorsService,
+  SapIntegrationFindSapSyncErrorByIdService,
+  SapIntegrationFindSapSyncErrorService,
+  SapIntegrationGetSapSyncErrorsService,
+  SapIntegrationPaginateSapSyncErrorsService,
+  SapIntegrationUpdateSapSyncErrorByIdService,
+  SapIntegrationUpdateSapSyncErrorsService,
+  SapIntegrationUpsertSapSyncErrorService,
+};
+
+// 6 - export handlers
+export {
+  SapIntegrationCreateSapSyncErrorHandler,
+  SapIntegrationDeleteSapSyncErrorByIdHandler,
+  SapIntegrationDeleteSapSyncErrorsHandler,
+  SapIntegrationFindSapSyncErrorByIdHandler,
+  SapIntegrationFindSapSyncErrorHandler,
+  SapIntegrationGetSapSyncErrorsHandler,
+  SapIntegrationPaginateSapSyncErrorsHandler,
+  SapIntegrationUpdateSapSyncErrorByIdHandler,
+  SapIntegrationUpdateSapSyncErrorsHandler,
+  SapIntegrationUpsertSapSyncErrorHandler,
+};
+

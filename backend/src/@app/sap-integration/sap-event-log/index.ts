@@ -9,35 +9,7 @@ export * from './domain';
 export { SapIntegrationDrizzleSapEventLogRepository } from './infrastructure/drizzle/sap-integration-drizzle-sap-event-log.repository';
 export { sapIntegrationSapEventLogTable } from './infrastructure/drizzle/sap-integration-drizzle-sap-event-log.schema';
 
-// 3 - export services
-export {
-  SapIntegrationCreateSapEventLogService,
-  SapIntegrationDeleteSapEventLogByIdService,
-  SapIntegrationDeleteSapEventLogsService,
-  SapIntegrationFindSapEventLogByIdService,
-  SapIntegrationFindSapEventLogService,
-  SapIntegrationGetSapEventLogsService,
-  SapIntegrationPaginateSapEventLogsService,
-  SapIntegrationUpdateSapEventLogByIdService,
-  SapIntegrationUpdateSapEventLogsService,
-  SapIntegrationUpsertSapEventLogService,
-};
-
-// 4 - export handlers
-export {
-  SapIntegrationCreateSapEventLogHandler,
-  SapIntegrationDeleteSapEventLogByIdHandler,
-  SapIntegrationDeleteSapEventLogsHandler,
-  SapIntegrationFindSapEventLogByIdHandler,
-  SapIntegrationFindSapEventLogHandler,
-  SapIntegrationGetSapEventLogsHandler,
-  SapIntegrationPaginateSapEventLogsHandler,
-  SapIntegrationUpdateSapEventLogByIdHandler,
-  SapIntegrationUpdateSapEventLogsHandler,
-  SapIntegrationUpsertSapEventLogHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { SapIntegrationCreateSapEventLogService } from './application/create/sap-integration-create-sap-event-log.service';
 import { SapIntegrationDeleteSapEventLogByIdService } from './application/delete/sap-integration-delete-sap-event-log-by-id.service';
 import { SapIntegrationDeleteSapEventLogsService } from './application/delete/sap-integration-delete-sap-event-logs.service';
@@ -49,7 +21,7 @@ import { SapIntegrationUpdateSapEventLogByIdService } from './application/update
 import { SapIntegrationUpdateSapEventLogsService } from './application/update/sap-integration-update-sap-event-logs.service';
 import { SapIntegrationUpsertSapEventLogService } from './application/upsert/sap-integration-upsert-sap-event-log.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { SapIntegrationCreateSapEventLogHandler } from './application/create/sap-integration-create-sap-event-log.handler';
 import { SapIntegrationDeleteSapEventLogByIdHandler } from './application/delete/sap-integration-delete-sap-event-log-by-id.handler';
 import { SapIntegrationDeleteSapEventLogsHandler } from './application/delete/sap-integration-delete-sap-event-logs.handler';
@@ -86,3 +58,31 @@ export const SapIntegrationSapEventLogServices = [
   SapIntegrationDeleteSapEventLogByIdService,
   SapIntegrationDeleteSapEventLogsService,
 ];
+// 5 - export services
+export {
+  SapIntegrationCreateSapEventLogService,
+  SapIntegrationDeleteSapEventLogByIdService,
+  SapIntegrationDeleteSapEventLogsService,
+  SapIntegrationFindSapEventLogByIdService,
+  SapIntegrationFindSapEventLogService,
+  SapIntegrationGetSapEventLogsService,
+  SapIntegrationPaginateSapEventLogsService,
+  SapIntegrationUpdateSapEventLogByIdService,
+  SapIntegrationUpdateSapEventLogsService,
+  SapIntegrationUpsertSapEventLogService,
+};
+
+// 6 - export handlers
+export {
+  SapIntegrationCreateSapEventLogHandler,
+  SapIntegrationDeleteSapEventLogByIdHandler,
+  SapIntegrationDeleteSapEventLogsHandler,
+  SapIntegrationFindSapEventLogByIdHandler,
+  SapIntegrationFindSapEventLogHandler,
+  SapIntegrationGetSapEventLogsHandler,
+  SapIntegrationPaginateSapEventLogsHandler,
+  SapIntegrationUpdateSapEventLogByIdHandler,
+  SapIntegrationUpdateSapEventLogsHandler,
+  SapIntegrationUpsertSapEventLogHandler,
+};
+

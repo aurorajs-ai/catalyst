@@ -9,31 +9,7 @@ export * from './domain';
 export { GapFinderDrizzleSentimentSnapshotRepository } from './infrastructure/drizzle/gap-finder-drizzle-sentiment-snapshot.repository';
 export { gapFinderSentimentSnapshotTable } from './infrastructure/drizzle/gap-finder-drizzle-sentiment-snapshot.schema';
 
-// 3 - export services
-export {
-  GapFinderCreateSentimentSnapshotService,
-  GapFinderDeleteSentimentSnapshotByIdService,
-  GapFinderDeleteSentimentSnapshotsService,
-  GapFinderFindSentimentSnapshotByIdService,
-  GapFinderFindSentimentSnapshotService,
-  GapFinderGetSentimentSnapshotsService,
-  GapFinderPaginateSentimentSnapshotsService,
-  GapFinderUpdateSentimentSnapshotByIdService,
-};
-
-// 4 - export handlers
-export {
-  GapFinderCreateSentimentSnapshotHandler,
-  GapFinderDeleteSentimentSnapshotByIdHandler,
-  GapFinderDeleteSentimentSnapshotsHandler,
-  GapFinderFindSentimentSnapshotByIdHandler,
-  GapFinderFindSentimentSnapshotHandler,
-  GapFinderGetSentimentSnapshotsHandler,
-  GapFinderPaginateSentimentSnapshotsHandler,
-  GapFinderUpdateSentimentSnapshotByIdHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { GapFinderCreateSentimentSnapshotService } from './application/create/gap-finder-create-sentiment-snapshot.service';
 import { GapFinderDeleteSentimentSnapshotByIdService } from './application/delete/gap-finder-delete-sentiment-snapshot-by-id.service';
 import { GapFinderDeleteSentimentSnapshotsService } from './application/delete/gap-finder-delete-sentiment-snapshots.service';
@@ -43,7 +19,7 @@ import { GapFinderGetSentimentSnapshotsService } from './application/get/gap-fin
 import { GapFinderPaginateSentimentSnapshotsService } from './application/paginate/gap-finder-paginate-sentiment-snapshots.service';
 import { GapFinderUpdateSentimentSnapshotByIdService } from './application/update/gap-finder-update-sentiment-snapshot-by-id.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { GapFinderCreateSentimentSnapshotHandler } from './application/create/gap-finder-create-sentiment-snapshot.handler';
 import { GapFinderDeleteSentimentSnapshotByIdHandler } from './application/delete/gap-finder-delete-sentiment-snapshot-by-id.handler';
 import { GapFinderDeleteSentimentSnapshotsHandler } from './application/delete/gap-finder-delete-sentiment-snapshots.handler';
@@ -74,3 +50,27 @@ export const GapFinderSentimentSnapshotServices = [
   GapFinderDeleteSentimentSnapshotByIdService,
   GapFinderDeleteSentimentSnapshotsService,
 ];
+// 5 - export services
+export {
+  GapFinderCreateSentimentSnapshotService,
+  GapFinderDeleteSentimentSnapshotByIdService,
+  GapFinderDeleteSentimentSnapshotsService,
+  GapFinderFindSentimentSnapshotByIdService,
+  GapFinderFindSentimentSnapshotService,
+  GapFinderGetSentimentSnapshotsService,
+  GapFinderPaginateSentimentSnapshotsService,
+  GapFinderUpdateSentimentSnapshotByIdService,
+};
+
+// 6 - export handlers
+export {
+  GapFinderCreateSentimentSnapshotHandler,
+  GapFinderDeleteSentimentSnapshotByIdHandler,
+  GapFinderDeleteSentimentSnapshotsHandler,
+  GapFinderFindSentimentSnapshotByIdHandler,
+  GapFinderFindSentimentSnapshotHandler,
+  GapFinderGetSentimentSnapshotsHandler,
+  GapFinderPaginateSentimentSnapshotsHandler,
+  GapFinderUpdateSentimentSnapshotByIdHandler,
+};
+

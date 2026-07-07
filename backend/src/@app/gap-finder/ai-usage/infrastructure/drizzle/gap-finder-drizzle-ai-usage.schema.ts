@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/ai-usage.aurora.yaml
  */
-import { gapFinderStudyRunTable } from '@app/gap-finder/study-run';
+import { gapFinderStudyRunTable } from '@app/gap-finder/study-run/infrastructure/drizzle/gap-finder-drizzle-study-run.schema';
 import {
   bigint,
   index,

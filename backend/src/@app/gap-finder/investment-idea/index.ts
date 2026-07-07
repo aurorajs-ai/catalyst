@@ -9,35 +9,7 @@ export * from './domain';
 export { GapFinderDrizzleInvestmentIdeaRepository } from './infrastructure/drizzle/gap-finder-drizzle-investment-idea.repository';
 export { gapFinderInvestmentIdeaTable } from './infrastructure/drizzle/gap-finder-drizzle-investment-idea.schema';
 
-// 3 - export services
-export {
-  GapFinderCreateInvestmentIdeaService,
-  GapFinderCreateInvestmentIdeasService,
-  GapFinderDeleteInvestmentIdeaByIdService,
-  GapFinderDeleteInvestmentIdeasService,
-  GapFinderFindInvestmentIdeaByIdService,
-  GapFinderFindInvestmentIdeaService,
-  GapFinderGetInvestmentIdeasService,
-  GapFinderPaginateInvestmentIdeasService,
-  GapFinderUpdateInvestmentIdeaByIdService,
-  GapFinderUpdateInvestmentIdeasService,
-};
-
-// 4 - export handlers
-export {
-  GapFinderCreateInvestmentIdeaHandler,
-  GapFinderCreateInvestmentIdeasHandler,
-  GapFinderDeleteInvestmentIdeaByIdHandler,
-  GapFinderDeleteInvestmentIdeasHandler,
-  GapFinderFindInvestmentIdeaByIdHandler,
-  GapFinderFindInvestmentIdeaHandler,
-  GapFinderGetInvestmentIdeasHandler,
-  GapFinderPaginateInvestmentIdeasHandler,
-  GapFinderUpdateInvestmentIdeaByIdHandler,
-  GapFinderUpdateInvestmentIdeasHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { GapFinderCreateInvestmentIdeaService } from './application/create/gap-finder-create-investment-idea.service';
 import { GapFinderCreateInvestmentIdeasService } from './application/create/gap-finder-create-investment-ideas.service';
 import { GapFinderDeleteInvestmentIdeaByIdService } from './application/delete/gap-finder-delete-investment-idea-by-id.service';
@@ -49,7 +21,7 @@ import { GapFinderPaginateInvestmentIdeasService } from './application/paginate/
 import { GapFinderUpdateInvestmentIdeaByIdService } from './application/update/gap-finder-update-investment-idea-by-id.service';
 import { GapFinderUpdateInvestmentIdeasService } from './application/update/gap-finder-update-investment-ideas.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { GapFinderCreateInvestmentIdeaHandler } from './application/create/gap-finder-create-investment-idea.handler';
 import { GapFinderCreateInvestmentIdeasHandler } from './application/create/gap-finder-create-investment-ideas.handler';
 import { GapFinderDeleteInvestmentIdeaByIdHandler } from './application/delete/gap-finder-delete-investment-idea-by-id.handler';
@@ -86,3 +58,31 @@ export const GapFinderInvestmentIdeaServices = [
   GapFinderDeleteInvestmentIdeaByIdService,
   GapFinderDeleteInvestmentIdeasService,
 ];
+// 5 - export services
+export {
+  GapFinderCreateInvestmentIdeaService,
+  GapFinderCreateInvestmentIdeasService,
+  GapFinderDeleteInvestmentIdeaByIdService,
+  GapFinderDeleteInvestmentIdeasService,
+  GapFinderFindInvestmentIdeaByIdService,
+  GapFinderFindInvestmentIdeaService,
+  GapFinderGetInvestmentIdeasService,
+  GapFinderPaginateInvestmentIdeasService,
+  GapFinderUpdateInvestmentIdeaByIdService,
+  GapFinderUpdateInvestmentIdeasService,
+};
+
+// 6 - export handlers
+export {
+  GapFinderCreateInvestmentIdeaHandler,
+  GapFinderCreateInvestmentIdeasHandler,
+  GapFinderDeleteInvestmentIdeaByIdHandler,
+  GapFinderDeleteInvestmentIdeasHandler,
+  GapFinderFindInvestmentIdeaByIdHandler,
+  GapFinderFindInvestmentIdeaHandler,
+  GapFinderGetInvestmentIdeasHandler,
+  GapFinderPaginateInvestmentIdeasHandler,
+  GapFinderUpdateInvestmentIdeaByIdHandler,
+  GapFinderUpdateInvestmentIdeasHandler,
+};
+

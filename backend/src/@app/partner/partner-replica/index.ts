@@ -9,35 +9,7 @@ export * from './domain';
 export { PartnerDrizzlePartnerReplicaRepository } from './infrastructure/drizzle/partner-drizzle-partner-replica.repository';
 export { partnerPartnerReplicaTable } from './infrastructure/drizzle/partner-drizzle-partner-replica.schema';
 
-// 3 - export services
-export {
-  PartnerCreatePartnerReplicaService,
-  PartnerDeletePartnerReplicaByIdService,
-  PartnerDeletePartnerReplicasService,
-  PartnerFindPartnerReplicaByIdService,
-  PartnerFindPartnerReplicaService,
-  PartnerGetPartnerReplicasService,
-  PartnerPaginatePartnerReplicasService,
-  PartnerUpdatePartnerReplicaByIdService,
-  PartnerUpdatePartnerReplicasService,
-  PartnerUpsertPartnerReplicaService,
-};
-
-// 4 - export handlers
-export {
-  PartnerCreatePartnerReplicaHandler,
-  PartnerDeletePartnerReplicaByIdHandler,
-  PartnerDeletePartnerReplicasHandler,
-  PartnerFindPartnerReplicaByIdHandler,
-  PartnerFindPartnerReplicaHandler,
-  PartnerGetPartnerReplicasHandler,
-  PartnerPaginatePartnerReplicasHandler,
-  PartnerUpdatePartnerReplicaByIdHandler,
-  PartnerUpdatePartnerReplicasHandler,
-  PartnerUpsertPartnerReplicaHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { PartnerCreatePartnerReplicaService } from './application/create/partner-create-partner-replica.service';
 import { PartnerDeletePartnerReplicaByIdService } from './application/delete/partner-delete-partner-replica-by-id.service';
 import { PartnerDeletePartnerReplicasService } from './application/delete/partner-delete-partner-replicas.service';
@@ -49,7 +21,7 @@ import { PartnerUpdatePartnerReplicaByIdService } from './application/update/par
 import { PartnerUpdatePartnerReplicasService } from './application/update/partner-update-partner-replicas.service';
 import { PartnerUpsertPartnerReplicaService } from './application/upsert/partner-upsert-partner-replica.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { PartnerCreatePartnerReplicaHandler } from './application/create/partner-create-partner-replica.handler';
 import { PartnerDeletePartnerReplicaByIdHandler } from './application/delete/partner-delete-partner-replica-by-id.handler';
 import { PartnerDeletePartnerReplicasHandler } from './application/delete/partner-delete-partner-replicas.handler';
@@ -86,3 +58,31 @@ export const PartnerPartnerReplicaServices = [
   PartnerDeletePartnerReplicaByIdService,
   PartnerDeletePartnerReplicasService,
 ];
+// 5 - export services
+export {
+  PartnerCreatePartnerReplicaService,
+  PartnerDeletePartnerReplicaByIdService,
+  PartnerDeletePartnerReplicasService,
+  PartnerFindPartnerReplicaByIdService,
+  PartnerFindPartnerReplicaService,
+  PartnerGetPartnerReplicasService,
+  PartnerPaginatePartnerReplicasService,
+  PartnerUpdatePartnerReplicaByIdService,
+  PartnerUpdatePartnerReplicasService,
+  PartnerUpsertPartnerReplicaService,
+};
+
+// 6 - export handlers
+export {
+  PartnerCreatePartnerReplicaHandler,
+  PartnerDeletePartnerReplicaByIdHandler,
+  PartnerDeletePartnerReplicasHandler,
+  PartnerFindPartnerReplicaByIdHandler,
+  PartnerFindPartnerReplicaHandler,
+  PartnerGetPartnerReplicasHandler,
+  PartnerPaginatePartnerReplicasHandler,
+  PartnerUpdatePartnerReplicaByIdHandler,
+  PartnerUpdatePartnerReplicasHandler,
+  PartnerUpsertPartnerReplicaHandler,
+};
+

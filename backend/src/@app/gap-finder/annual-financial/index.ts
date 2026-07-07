@@ -9,35 +9,7 @@ export * from './domain';
 export { GapFinderDrizzleAnnualFinancialRepository } from './infrastructure/drizzle/gap-finder-drizzle-annual-financial.repository';
 export { gapFinderAnnualFinancialTable } from './infrastructure/drizzle/gap-finder-drizzle-annual-financial.schema';
 
-// 3 - export services
-export {
-  GapFinderCreateAnnualFinancialService,
-  GapFinderCreateAnnualFinancialsService,
-  GapFinderDeleteAnnualFinancialByIdService,
-  GapFinderDeleteAnnualFinancialsService,
-  GapFinderFindAnnualFinancialByIdService,
-  GapFinderFindAnnualFinancialService,
-  GapFinderGetAnnualFinancialsService,
-  GapFinderPaginateAnnualFinancialsService,
-  GapFinderUpdateAnnualFinancialByIdService,
-  GapFinderUpdateAnnualFinancialsService,
-};
-
-// 4 - export handlers
-export {
-  GapFinderCreateAnnualFinancialHandler,
-  GapFinderCreateAnnualFinancialsHandler,
-  GapFinderDeleteAnnualFinancialByIdHandler,
-  GapFinderDeleteAnnualFinancialsHandler,
-  GapFinderFindAnnualFinancialByIdHandler,
-  GapFinderFindAnnualFinancialHandler,
-  GapFinderGetAnnualFinancialsHandler,
-  GapFinderPaginateAnnualFinancialsHandler,
-  GapFinderUpdateAnnualFinancialByIdHandler,
-  GapFinderUpdateAnnualFinancialsHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { GapFinderCreateAnnualFinancialService } from './application/create/gap-finder-create-annual-financial.service';
 import { GapFinderCreateAnnualFinancialsService } from './application/create/gap-finder-create-annual-financials.service';
 import { GapFinderDeleteAnnualFinancialByIdService } from './application/delete/gap-finder-delete-annual-financial-by-id.service';
@@ -49,7 +21,7 @@ import { GapFinderPaginateAnnualFinancialsService } from './application/paginate
 import { GapFinderUpdateAnnualFinancialByIdService } from './application/update/gap-finder-update-annual-financial-by-id.service';
 import { GapFinderUpdateAnnualFinancialsService } from './application/update/gap-finder-update-annual-financials.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { GapFinderCreateAnnualFinancialHandler } from './application/create/gap-finder-create-annual-financial.handler';
 import { GapFinderCreateAnnualFinancialsHandler } from './application/create/gap-finder-create-annual-financials.handler';
 import { GapFinderDeleteAnnualFinancialByIdHandler } from './application/delete/gap-finder-delete-annual-financial-by-id.handler';
@@ -86,3 +58,31 @@ export const GapFinderAnnualFinancialServices = [
   GapFinderDeleteAnnualFinancialByIdService,
   GapFinderDeleteAnnualFinancialsService,
 ];
+// 5 - export services
+export {
+  GapFinderCreateAnnualFinancialService,
+  GapFinderCreateAnnualFinancialsService,
+  GapFinderDeleteAnnualFinancialByIdService,
+  GapFinderDeleteAnnualFinancialsService,
+  GapFinderFindAnnualFinancialByIdService,
+  GapFinderFindAnnualFinancialService,
+  GapFinderGetAnnualFinancialsService,
+  GapFinderPaginateAnnualFinancialsService,
+  GapFinderUpdateAnnualFinancialByIdService,
+  GapFinderUpdateAnnualFinancialsService,
+};
+
+// 6 - export handlers
+export {
+  GapFinderCreateAnnualFinancialHandler,
+  GapFinderCreateAnnualFinancialsHandler,
+  GapFinderDeleteAnnualFinancialByIdHandler,
+  GapFinderDeleteAnnualFinancialsHandler,
+  GapFinderFindAnnualFinancialByIdHandler,
+  GapFinderFindAnnualFinancialHandler,
+  GapFinderGetAnnualFinancialsHandler,
+  GapFinderPaginateAnnualFinancialsHandler,
+  GapFinderUpdateAnnualFinancialByIdHandler,
+  GapFinderUpdateAnnualFinancialsHandler,
+};
+

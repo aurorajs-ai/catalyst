@@ -9,35 +9,7 @@ export * from './domain';
 export { GapFinderDrizzleAiTaskConfigRepository } from './infrastructure/drizzle/gap-finder-drizzle-ai-task-config.repository';
 export { gapFinderAiTaskConfigTable } from './infrastructure/drizzle/gap-finder-drizzle-ai-task-config.schema';
 
-// 3 - export services
-export {
-  GapFinderCreateAiTaskConfigService,
-  GapFinderCreateAiTaskConfigsService,
-  GapFinderDeleteAiTaskConfigByIdService,
-  GapFinderDeleteAiTaskConfigsService,
-  GapFinderFindAiTaskConfigByIdService,
-  GapFinderFindAiTaskConfigService,
-  GapFinderGetAiTaskConfigsService,
-  GapFinderPaginateAiTaskConfigsService,
-  GapFinderUpdateAiTaskConfigByIdService,
-  GapFinderUpdateAiTaskConfigsService,
-};
-
-// 4 - export handlers
-export {
-  GapFinderCreateAiTaskConfigHandler,
-  GapFinderCreateAiTaskConfigsHandler,
-  GapFinderDeleteAiTaskConfigByIdHandler,
-  GapFinderDeleteAiTaskConfigsHandler,
-  GapFinderFindAiTaskConfigByIdHandler,
-  GapFinderFindAiTaskConfigHandler,
-  GapFinderGetAiTaskConfigsHandler,
-  GapFinderPaginateAiTaskConfigsHandler,
-  GapFinderUpdateAiTaskConfigByIdHandler,
-  GapFinderUpdateAiTaskConfigsHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { GapFinderCreateAiTaskConfigService } from './application/create/gap-finder-create-ai-task-config.service';
 import { GapFinderCreateAiTaskConfigsService } from './application/create/gap-finder-create-ai-task-configs.service';
 import { GapFinderDeleteAiTaskConfigByIdService } from './application/delete/gap-finder-delete-ai-task-config-by-id.service';
@@ -49,7 +21,7 @@ import { GapFinderPaginateAiTaskConfigsService } from './application/paginate/ga
 import { GapFinderUpdateAiTaskConfigByIdService } from './application/update/gap-finder-update-ai-task-config-by-id.service';
 import { GapFinderUpdateAiTaskConfigsService } from './application/update/gap-finder-update-ai-task-configs.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { GapFinderCreateAiTaskConfigHandler } from './application/create/gap-finder-create-ai-task-config.handler';
 import { GapFinderCreateAiTaskConfigsHandler } from './application/create/gap-finder-create-ai-task-configs.handler';
 import { GapFinderDeleteAiTaskConfigByIdHandler } from './application/delete/gap-finder-delete-ai-task-config-by-id.handler';
@@ -86,3 +58,31 @@ export const GapFinderAiTaskConfigServices = [
   GapFinderDeleteAiTaskConfigByIdService,
   GapFinderDeleteAiTaskConfigsService,
 ];
+// 5 - export services
+export {
+  GapFinderCreateAiTaskConfigService,
+  GapFinderCreateAiTaskConfigsService,
+  GapFinderDeleteAiTaskConfigByIdService,
+  GapFinderDeleteAiTaskConfigsService,
+  GapFinderFindAiTaskConfigByIdService,
+  GapFinderFindAiTaskConfigService,
+  GapFinderGetAiTaskConfigsService,
+  GapFinderPaginateAiTaskConfigsService,
+  GapFinderUpdateAiTaskConfigByIdService,
+  GapFinderUpdateAiTaskConfigsService,
+};
+
+// 6 - export handlers
+export {
+  GapFinderCreateAiTaskConfigHandler,
+  GapFinderCreateAiTaskConfigsHandler,
+  GapFinderDeleteAiTaskConfigByIdHandler,
+  GapFinderDeleteAiTaskConfigsHandler,
+  GapFinderFindAiTaskConfigByIdHandler,
+  GapFinderFindAiTaskConfigHandler,
+  GapFinderGetAiTaskConfigsHandler,
+  GapFinderPaginateAiTaskConfigsHandler,
+  GapFinderUpdateAiTaskConfigByIdHandler,
+  GapFinderUpdateAiTaskConfigsHandler,
+};
+

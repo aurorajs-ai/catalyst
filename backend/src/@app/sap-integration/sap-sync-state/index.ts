@@ -9,35 +9,7 @@ export * from './domain';
 export { SapIntegrationDrizzleSapSyncStateRepository } from './infrastructure/drizzle/sap-integration-drizzle-sap-sync-state.repository';
 export { sapIntegrationSapSyncStateTable } from './infrastructure/drizzle/sap-integration-drizzle-sap-sync-state.schema';
 
-// 3 - export services
-export {
-  SapIntegrationCreateSapSyncStateService,
-  SapIntegrationDeleteSapSyncStateByIdService,
-  SapIntegrationDeleteSapSyncStatesService,
-  SapIntegrationFindSapSyncStateByIdService,
-  SapIntegrationFindSapSyncStateService,
-  SapIntegrationGetSapSyncStatesService,
-  SapIntegrationPaginateSapSyncStatesService,
-  SapIntegrationUpdateSapSyncStateByIdService,
-  SapIntegrationUpdateSapSyncStatesService,
-  SapIntegrationUpsertSapSyncStateService,
-};
-
-// 4 - export handlers
-export {
-  SapIntegrationCreateSapSyncStateHandler,
-  SapIntegrationDeleteSapSyncStateByIdHandler,
-  SapIntegrationDeleteSapSyncStatesHandler,
-  SapIntegrationFindSapSyncStateByIdHandler,
-  SapIntegrationFindSapSyncStateHandler,
-  SapIntegrationGetSapSyncStatesHandler,
-  SapIntegrationPaginateSapSyncStatesHandler,
-  SapIntegrationUpdateSapSyncStateByIdHandler,
-  SapIntegrationUpdateSapSyncStatesHandler,
-  SapIntegrationUpsertSapSyncStateHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { SapIntegrationCreateSapSyncStateService } from './application/create/sap-integration-create-sap-sync-state.service';
 import { SapIntegrationDeleteSapSyncStateByIdService } from './application/delete/sap-integration-delete-sap-sync-state-by-id.service';
 import { SapIntegrationDeleteSapSyncStatesService } from './application/delete/sap-integration-delete-sap-sync-states.service';
@@ -49,7 +21,7 @@ import { SapIntegrationUpdateSapSyncStateByIdService } from './application/updat
 import { SapIntegrationUpdateSapSyncStatesService } from './application/update/sap-integration-update-sap-sync-states.service';
 import { SapIntegrationUpsertSapSyncStateService } from './application/upsert/sap-integration-upsert-sap-sync-state.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { SapIntegrationCreateSapSyncStateHandler } from './application/create/sap-integration-create-sap-sync-state.handler';
 import { SapIntegrationDeleteSapSyncStateByIdHandler } from './application/delete/sap-integration-delete-sap-sync-state-by-id.handler';
 import { SapIntegrationDeleteSapSyncStatesHandler } from './application/delete/sap-integration-delete-sap-sync-states.handler';
@@ -86,3 +58,31 @@ export const SapIntegrationSapSyncStateServices = [
   SapIntegrationDeleteSapSyncStateByIdService,
   SapIntegrationDeleteSapSyncStatesService,
 ];
+// 5 - export services
+export {
+  SapIntegrationCreateSapSyncStateService,
+  SapIntegrationDeleteSapSyncStateByIdService,
+  SapIntegrationDeleteSapSyncStatesService,
+  SapIntegrationFindSapSyncStateByIdService,
+  SapIntegrationFindSapSyncStateService,
+  SapIntegrationGetSapSyncStatesService,
+  SapIntegrationPaginateSapSyncStatesService,
+  SapIntegrationUpdateSapSyncStateByIdService,
+  SapIntegrationUpdateSapSyncStatesService,
+  SapIntegrationUpsertSapSyncStateService,
+};
+
+// 6 - export handlers
+export {
+  SapIntegrationCreateSapSyncStateHandler,
+  SapIntegrationDeleteSapSyncStateByIdHandler,
+  SapIntegrationDeleteSapSyncStatesHandler,
+  SapIntegrationFindSapSyncStateByIdHandler,
+  SapIntegrationFindSapSyncStateHandler,
+  SapIntegrationGetSapSyncStatesHandler,
+  SapIntegrationPaginateSapSyncStatesHandler,
+  SapIntegrationUpdateSapSyncStateByIdHandler,
+  SapIntegrationUpdateSapSyncStatesHandler,
+  SapIntegrationUpsertSapSyncStateHandler,
+};
+

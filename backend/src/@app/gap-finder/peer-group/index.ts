@@ -9,35 +9,7 @@ export * from './domain';
 export { GapFinderDrizzlePeerGroupRepository } from './infrastructure/drizzle/gap-finder-drizzle-peer-group.repository';
 export { gapFinderPeerGroupTable } from './infrastructure/drizzle/gap-finder-drizzle-peer-group.schema';
 
-// 3 - export services
-export {
-  GapFinderCreatePeerGroupService,
-  GapFinderCreatePeerGroupsService,
-  GapFinderDeletePeerGroupByIdService,
-  GapFinderDeletePeerGroupsService,
-  GapFinderFindPeerGroupByIdService,
-  GapFinderFindPeerGroupService,
-  GapFinderGetPeerGroupsService,
-  GapFinderPaginatePeerGroupsService,
-  GapFinderUpdatePeerGroupByIdService,
-  GapFinderUpdatePeerGroupsService,
-};
-
-// 4 - export handlers
-export {
-  GapFinderCreatePeerGroupHandler,
-  GapFinderCreatePeerGroupsHandler,
-  GapFinderDeletePeerGroupByIdHandler,
-  GapFinderDeletePeerGroupsHandler,
-  GapFinderFindPeerGroupByIdHandler,
-  GapFinderFindPeerGroupHandler,
-  GapFinderGetPeerGroupsHandler,
-  GapFinderPaginatePeerGroupsHandler,
-  GapFinderUpdatePeerGroupByIdHandler,
-  GapFinderUpdatePeerGroupsHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { GapFinderCreatePeerGroupService } from './application/create/gap-finder-create-peer-group.service';
 import { GapFinderCreatePeerGroupsService } from './application/create/gap-finder-create-peer-groups.service';
 import { GapFinderDeletePeerGroupByIdService } from './application/delete/gap-finder-delete-peer-group-by-id.service';
@@ -49,7 +21,7 @@ import { GapFinderPaginatePeerGroupsService } from './application/paginate/gap-f
 import { GapFinderUpdatePeerGroupByIdService } from './application/update/gap-finder-update-peer-group-by-id.service';
 import { GapFinderUpdatePeerGroupsService } from './application/update/gap-finder-update-peer-groups.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { GapFinderCreatePeerGroupHandler } from './application/create/gap-finder-create-peer-group.handler';
 import { GapFinderCreatePeerGroupsHandler } from './application/create/gap-finder-create-peer-groups.handler';
 import { GapFinderDeletePeerGroupByIdHandler } from './application/delete/gap-finder-delete-peer-group-by-id.handler';
@@ -86,3 +58,31 @@ export const GapFinderPeerGroupServices = [
   GapFinderDeletePeerGroupByIdService,
   GapFinderDeletePeerGroupsService,
 ];
+// 5 - export services
+export {
+  GapFinderCreatePeerGroupService,
+  GapFinderCreatePeerGroupsService,
+  GapFinderDeletePeerGroupByIdService,
+  GapFinderDeletePeerGroupsService,
+  GapFinderFindPeerGroupByIdService,
+  GapFinderFindPeerGroupService,
+  GapFinderGetPeerGroupsService,
+  GapFinderPaginatePeerGroupsService,
+  GapFinderUpdatePeerGroupByIdService,
+  GapFinderUpdatePeerGroupsService,
+};
+
+// 6 - export handlers
+export {
+  GapFinderCreatePeerGroupHandler,
+  GapFinderCreatePeerGroupsHandler,
+  GapFinderDeletePeerGroupByIdHandler,
+  GapFinderDeletePeerGroupsHandler,
+  GapFinderFindPeerGroupByIdHandler,
+  GapFinderFindPeerGroupHandler,
+  GapFinderGetPeerGroupsHandler,
+  GapFinderPaginatePeerGroupsHandler,
+  GapFinderUpdatePeerGroupByIdHandler,
+  GapFinderUpdatePeerGroupsHandler,
+};
+

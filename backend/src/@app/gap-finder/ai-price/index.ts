@@ -9,35 +9,7 @@ export * from './domain';
 export { GapFinderDrizzleAiPriceRepository } from './infrastructure/drizzle/gap-finder-drizzle-ai-price.repository';
 export { gapFinderAiPriceTable } from './infrastructure/drizzle/gap-finder-drizzle-ai-price.schema';
 
-// 3 - export services
-export {
-  GapFinderCreateAiPriceService,
-  GapFinderCreateAiPricesService,
-  GapFinderDeleteAiPriceByIdService,
-  GapFinderDeleteAiPricesService,
-  GapFinderFindAiPriceByIdService,
-  GapFinderFindAiPriceService,
-  GapFinderGetAiPricesService,
-  GapFinderPaginateAiPricesService,
-  GapFinderUpdateAiPriceByIdService,
-  GapFinderUpdateAiPricesService,
-};
-
-// 4 - export handlers
-export {
-  GapFinderCreateAiPriceHandler,
-  GapFinderCreateAiPricesHandler,
-  GapFinderDeleteAiPriceByIdHandler,
-  GapFinderDeleteAiPricesHandler,
-  GapFinderFindAiPriceByIdHandler,
-  GapFinderFindAiPriceHandler,
-  GapFinderGetAiPricesHandler,
-  GapFinderPaginateAiPricesHandler,
-  GapFinderUpdateAiPriceByIdHandler,
-  GapFinderUpdateAiPricesHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { GapFinderCreateAiPriceService } from './application/create/gap-finder-create-ai-price.service';
 import { GapFinderCreateAiPricesService } from './application/create/gap-finder-create-ai-prices.service';
 import { GapFinderDeleteAiPriceByIdService } from './application/delete/gap-finder-delete-ai-price-by-id.service';
@@ -49,7 +21,7 @@ import { GapFinderPaginateAiPricesService } from './application/paginate/gap-fin
 import { GapFinderUpdateAiPriceByIdService } from './application/update/gap-finder-update-ai-price-by-id.service';
 import { GapFinderUpdateAiPricesService } from './application/update/gap-finder-update-ai-prices.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { GapFinderCreateAiPriceHandler } from './application/create/gap-finder-create-ai-price.handler';
 import { GapFinderCreateAiPricesHandler } from './application/create/gap-finder-create-ai-prices.handler';
 import { GapFinderDeleteAiPriceByIdHandler } from './application/delete/gap-finder-delete-ai-price-by-id.handler';
@@ -86,3 +58,31 @@ export const GapFinderAiPriceServices = [
   GapFinderDeleteAiPriceByIdService,
   GapFinderDeleteAiPricesService,
 ];
+// 5 - export services
+export {
+  GapFinderCreateAiPriceService,
+  GapFinderCreateAiPricesService,
+  GapFinderDeleteAiPriceByIdService,
+  GapFinderDeleteAiPricesService,
+  GapFinderFindAiPriceByIdService,
+  GapFinderFindAiPriceService,
+  GapFinderGetAiPricesService,
+  GapFinderPaginateAiPricesService,
+  GapFinderUpdateAiPriceByIdService,
+  GapFinderUpdateAiPricesService,
+};
+
+// 6 - export handlers
+export {
+  GapFinderCreateAiPriceHandler,
+  GapFinderCreateAiPricesHandler,
+  GapFinderDeleteAiPriceByIdHandler,
+  GapFinderDeleteAiPricesHandler,
+  GapFinderFindAiPriceByIdHandler,
+  GapFinderFindAiPriceHandler,
+  GapFinderGetAiPricesHandler,
+  GapFinderPaginateAiPricesHandler,
+  GapFinderUpdateAiPriceByIdHandler,
+  GapFinderUpdateAiPricesHandler,
+};
+

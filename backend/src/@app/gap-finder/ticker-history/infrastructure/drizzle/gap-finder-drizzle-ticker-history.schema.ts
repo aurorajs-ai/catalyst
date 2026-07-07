@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/ticker-history.aurora.yaml
  */
-import { gapFinderCompanyTable } from '@app/gap-finder/company';
+import { gapFinderCompanyTable } from '@app/gap-finder/company/infrastructure/drizzle/gap-finder-drizzle-company.schema';
 import { bigint, index, pgTable, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core';
 
 export const gapFinderTickerHistoryTable = pgTable(

@@ -9,35 +9,7 @@ export * from './domain';
 export { IamDrizzleRoleAccountRepository } from './infrastructure/drizzle/iam-drizzle-role-account.repository';
 export { iamRoleAccountTable } from './infrastructure/drizzle/iam-drizzle-role-account.schema';
 
-// 3 - export services
-export {
-  IamCreateRoleAccountService,
-  IamCreateRolesAccountsService,
-  IamDeleteRoleAccountByIdService,
-  IamDeleteRolesAccountsService,
-  IamFindRoleAccountByIdService,
-  IamFindRoleAccountService,
-  IamGetRolesAccountsService,
-  IamPaginateRolesAccountsService,
-  IamUpdateRoleAccountByIdService,
-  IamUpdateRolesAccountsService,
-};
-
-// 4 - export handlers
-export {
-  IamCreateRoleAccountHandler,
-  IamCreateRolesAccountsHandler,
-  IamDeleteRoleAccountByIdHandler,
-  IamDeleteRolesAccountsHandler,
-  IamFindRoleAccountByIdHandler,
-  IamFindRoleAccountHandler,
-  IamGetRolesAccountsHandler,
-  IamPaginateRolesAccountsHandler,
-  IamUpdateRoleAccountByIdHandler,
-  IamUpdateRolesAccountsHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { IamCreateRoleAccountService } from './application/create/iam-create-role-account.service';
 import { IamCreateRolesAccountsService } from './application/create/iam-create-roles-accounts.service';
 import { IamDeleteRoleAccountByIdService } from './application/delete/iam-delete-role-account-by-id.service';
@@ -49,7 +21,7 @@ import { IamPaginateRolesAccountsService } from './application/paginate/iam-pagi
 import { IamUpdateRoleAccountByIdService } from './application/update/iam-update-role-account-by-id.service';
 import { IamUpdateRolesAccountsService } from './application/update/iam-update-roles-accounts.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { IamCreateRoleAccountHandler } from './application/create/iam-create-role-account.handler';
 import { IamCreateRolesAccountsHandler } from './application/create/iam-create-roles-accounts.handler';
 import { IamDeleteRoleAccountByIdHandler } from './application/delete/iam-delete-role-account-by-id.handler';
@@ -86,3 +58,31 @@ export const IamRoleAccountServices = [
   IamDeleteRoleAccountByIdService,
   IamDeleteRolesAccountsService,
 ];
+// 5 - export services
+export {
+  IamCreateRoleAccountService,
+  IamCreateRolesAccountsService,
+  IamDeleteRoleAccountByIdService,
+  IamDeleteRolesAccountsService,
+  IamFindRoleAccountByIdService,
+  IamFindRoleAccountService,
+  IamGetRolesAccountsService,
+  IamPaginateRolesAccountsService,
+  IamUpdateRoleAccountByIdService,
+  IamUpdateRolesAccountsService,
+};
+
+// 6 - export handlers
+export {
+  IamCreateRoleAccountHandler,
+  IamCreateRolesAccountsHandler,
+  IamDeleteRoleAccountByIdHandler,
+  IamDeleteRolesAccountsHandler,
+  IamFindRoleAccountByIdHandler,
+  IamFindRoleAccountHandler,
+  IamGetRolesAccountsHandler,
+  IamPaginateRolesAccountsHandler,
+  IamUpdateRoleAccountByIdHandler,
+  IamUpdateRolesAccountsHandler,
+};
+

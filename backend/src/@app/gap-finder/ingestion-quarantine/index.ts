@@ -9,35 +9,7 @@ export * from './domain';
 export { GapFinderDrizzleIngestionQuarantineRepository } from './infrastructure/drizzle/gap-finder-drizzle-ingestion-quarantine.repository';
 export { gapFinderIngestionQuarantineTable } from './infrastructure/drizzle/gap-finder-drizzle-ingestion-quarantine.schema';
 
-// 3 - export services
-export {
-  GapFinderCreateIngestionQuarantineService,
-  GapFinderCreateIngestionQuarantinesService,
-  GapFinderDeleteIngestionQuarantineByIdService,
-  GapFinderDeleteIngestionQuarantinesService,
-  GapFinderFindIngestionQuarantineByIdService,
-  GapFinderFindIngestionQuarantineService,
-  GapFinderGetIngestionQuarantinesService,
-  GapFinderPaginateIngestionQuarantinesService,
-  GapFinderUpdateIngestionQuarantineByIdService,
-  GapFinderUpdateIngestionQuarantinesService,
-};
-
-// 4 - export handlers
-export {
-  GapFinderCreateIngestionQuarantineHandler,
-  GapFinderCreateIngestionQuarantinesHandler,
-  GapFinderDeleteIngestionQuarantineByIdHandler,
-  GapFinderDeleteIngestionQuarantinesHandler,
-  GapFinderFindIngestionQuarantineByIdHandler,
-  GapFinderFindIngestionQuarantineHandler,
-  GapFinderGetIngestionQuarantinesHandler,
-  GapFinderPaginateIngestionQuarantinesHandler,
-  GapFinderUpdateIngestionQuarantineByIdHandler,
-  GapFinderUpdateIngestionQuarantinesHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { GapFinderCreateIngestionQuarantineService } from './application/create/gap-finder-create-ingestion-quarantine.service';
 import { GapFinderCreateIngestionQuarantinesService } from './application/create/gap-finder-create-ingestion-quarantines.service';
 import { GapFinderDeleteIngestionQuarantineByIdService } from './application/delete/gap-finder-delete-ingestion-quarantine-by-id.service';
@@ -49,7 +21,7 @@ import { GapFinderPaginateIngestionQuarantinesService } from './application/pagi
 import { GapFinderUpdateIngestionQuarantineByIdService } from './application/update/gap-finder-update-ingestion-quarantine-by-id.service';
 import { GapFinderUpdateIngestionQuarantinesService } from './application/update/gap-finder-update-ingestion-quarantines.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { GapFinderCreateIngestionQuarantineHandler } from './application/create/gap-finder-create-ingestion-quarantine.handler';
 import { GapFinderCreateIngestionQuarantinesHandler } from './application/create/gap-finder-create-ingestion-quarantines.handler';
 import { GapFinderDeleteIngestionQuarantineByIdHandler } from './application/delete/gap-finder-delete-ingestion-quarantine-by-id.handler';
@@ -86,3 +58,31 @@ export const GapFinderIngestionQuarantineServices = [
   GapFinderDeleteIngestionQuarantineByIdService,
   GapFinderDeleteIngestionQuarantinesService,
 ];
+// 5 - export services
+export {
+  GapFinderCreateIngestionQuarantineService,
+  GapFinderCreateIngestionQuarantinesService,
+  GapFinderDeleteIngestionQuarantineByIdService,
+  GapFinderDeleteIngestionQuarantinesService,
+  GapFinderFindIngestionQuarantineByIdService,
+  GapFinderFindIngestionQuarantineService,
+  GapFinderGetIngestionQuarantinesService,
+  GapFinderPaginateIngestionQuarantinesService,
+  GapFinderUpdateIngestionQuarantineByIdService,
+  GapFinderUpdateIngestionQuarantinesService,
+};
+
+// 6 - export handlers
+export {
+  GapFinderCreateIngestionQuarantineHandler,
+  GapFinderCreateIngestionQuarantinesHandler,
+  GapFinderDeleteIngestionQuarantineByIdHandler,
+  GapFinderDeleteIngestionQuarantinesHandler,
+  GapFinderFindIngestionQuarantineByIdHandler,
+  GapFinderFindIngestionQuarantineHandler,
+  GapFinderGetIngestionQuarantinesHandler,
+  GapFinderPaginateIngestionQuarantinesHandler,
+  GapFinderUpdateIngestionQuarantineByIdHandler,
+  GapFinderUpdateIngestionQuarantinesHandler,
+};
+

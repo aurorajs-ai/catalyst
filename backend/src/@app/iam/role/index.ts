@@ -9,36 +9,7 @@ export * from './domain';
 export { IamDrizzleRoleRepository } from './infrastructure/drizzle/iam-drizzle-role.repository';
 export { iamRoleTable } from './infrastructure/drizzle/iam-drizzle-role.schema';
 
-// 3 - export services
-export {
-  IamCreateRoleService,
-  IamCreateRolesService,
-  IamDeleteRoleByIdService,
-  IamDeleteRolesService,
-  IamFindRoleByIdService,
-  IamFindRoleService,
-  IamGetRolesService,
-  IamPaginateRolesService,
-  IamUpdateRoleByIdService,
-  IamUpdateRolesService,
-};
-
-// 4 - export handlers
-export {
-  IamCreateRoleHandler,
-  IamCreateRolesHandler,
-  IamDeleteRoleByIdHandler,
-  IamDeleteRolesHandler,
-  IamFindRoleByIdHandler,
-  IamFindRoleHandler,
-  IamGetRolesHandler,
-  IamInheritPermissionsRoleRoleHandler,
-  IamPaginateRolesHandler,
-  IamUpdateRoleByIdHandler,
-  IamUpdateRolesHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { IamCreateRoleService } from './application/create/iam-create-role.service';
 import { IamCreateRolesService } from './application/create/iam-create-roles.service';
 import { IamDeleteRoleByIdService } from './application/delete/iam-delete-role-by-id.service';
@@ -50,7 +21,7 @@ import { IamPaginateRolesService } from './application/paginate/iam-paginate-rol
 import { IamUpdateRoleByIdService } from './application/update/iam-update-role-by-id.service';
 import { IamUpdateRolesService } from './application/update/iam-update-roles.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { IamCreateRoleHandler } from './application/create/iam-create-role.handler';
 import { IamCreateRolesHandler } from './application/create/iam-create-roles.handler';
 import { IamDeleteRoleByIdHandler } from './application/delete/iam-delete-role-by-id.handler';
@@ -89,3 +60,32 @@ export const IamRoleServices = [
   IamDeleteRoleByIdService,
   IamDeleteRolesService,
 ];
+// 5 - export services
+export {
+  IamCreateRoleService,
+  IamCreateRolesService,
+  IamDeleteRoleByIdService,
+  IamDeleteRolesService,
+  IamFindRoleByIdService,
+  IamFindRoleService,
+  IamGetRolesService,
+  IamPaginateRolesService,
+  IamUpdateRoleByIdService,
+  IamUpdateRolesService,
+};
+
+// 6 - export handlers
+export {
+  IamCreateRoleHandler,
+  IamCreateRolesHandler,
+  IamDeleteRoleByIdHandler,
+  IamDeleteRolesHandler,
+  IamFindRoleByIdHandler,
+  IamFindRoleHandler,
+  IamGetRolesHandler,
+  IamInheritPermissionsRoleRoleHandler,
+  IamPaginateRolesHandler,
+  IamUpdateRoleByIdHandler,
+  IamUpdateRolesHandler,
+};
+

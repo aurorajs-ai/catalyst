@@ -9,35 +9,7 @@ export * from './domain';
 export { GapFinderDrizzleFxRateRepository } from './infrastructure/drizzle/gap-finder-drizzle-fx-rate.repository';
 export { gapFinderFxRateTable } from './infrastructure/drizzle/gap-finder-drizzle-fx-rate.schema';
 
-// 3 - export services
-export {
-  GapFinderCreateFxRateService,
-  GapFinderCreateFxRatesService,
-  GapFinderDeleteFxRateByIdService,
-  GapFinderDeleteFxRatesService,
-  GapFinderFindFxRateByIdService,
-  GapFinderFindFxRateService,
-  GapFinderGetFxRatesService,
-  GapFinderPaginateFxRatesService,
-  GapFinderUpdateFxRateByIdService,
-  GapFinderUpdateFxRatesService,
-};
-
-// 4 - export handlers
-export {
-  GapFinderCreateFxRateHandler,
-  GapFinderCreateFxRatesHandler,
-  GapFinderDeleteFxRateByIdHandler,
-  GapFinderDeleteFxRatesHandler,
-  GapFinderFindFxRateByIdHandler,
-  GapFinderFindFxRateHandler,
-  GapFinderGetFxRatesHandler,
-  GapFinderPaginateFxRatesHandler,
-  GapFinderUpdateFxRateByIdHandler,
-  GapFinderUpdateFxRatesHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { GapFinderCreateFxRateService } from './application/create/gap-finder-create-fx-rate.service';
 import { GapFinderCreateFxRatesService } from './application/create/gap-finder-create-fx-rates.service';
 import { GapFinderDeleteFxRateByIdService } from './application/delete/gap-finder-delete-fx-rate-by-id.service';
@@ -49,7 +21,7 @@ import { GapFinderPaginateFxRatesService } from './application/paginate/gap-find
 import { GapFinderUpdateFxRateByIdService } from './application/update/gap-finder-update-fx-rate-by-id.service';
 import { GapFinderUpdateFxRatesService } from './application/update/gap-finder-update-fx-rates.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { GapFinderCreateFxRateHandler } from './application/create/gap-finder-create-fx-rate.handler';
 import { GapFinderCreateFxRatesHandler } from './application/create/gap-finder-create-fx-rates.handler';
 import { GapFinderDeleteFxRateByIdHandler } from './application/delete/gap-finder-delete-fx-rate-by-id.handler';
@@ -86,3 +58,31 @@ export const GapFinderFxRateServices = [
   GapFinderDeleteFxRateByIdService,
   GapFinderDeleteFxRatesService,
 ];
+// 5 - export services
+export {
+  GapFinderCreateFxRateService,
+  GapFinderCreateFxRatesService,
+  GapFinderDeleteFxRateByIdService,
+  GapFinderDeleteFxRatesService,
+  GapFinderFindFxRateByIdService,
+  GapFinderFindFxRateService,
+  GapFinderGetFxRatesService,
+  GapFinderPaginateFxRatesService,
+  GapFinderUpdateFxRateByIdService,
+  GapFinderUpdateFxRatesService,
+};
+
+// 6 - export handlers
+export {
+  GapFinderCreateFxRateHandler,
+  GapFinderCreateFxRatesHandler,
+  GapFinderDeleteFxRateByIdHandler,
+  GapFinderDeleteFxRatesHandler,
+  GapFinderFindFxRateByIdHandler,
+  GapFinderFindFxRateHandler,
+  GapFinderGetFxRatesHandler,
+  GapFinderPaginateFxRatesHandler,
+  GapFinderUpdateFxRateByIdHandler,
+  GapFinderUpdateFxRatesHandler,
+};
+

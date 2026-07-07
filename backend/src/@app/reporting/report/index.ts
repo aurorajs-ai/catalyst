@@ -9,39 +9,7 @@ export * from './domain';
 export { ReportingDrizzleReportRepository } from './infrastructure/drizzle/reporting-drizzle-report.repository';
 export { reportingReportTable } from './infrastructure/drizzle/reporting-drizzle-report.schema';
 
-// 3 - export services
-export {
-  ReportingCreateReportService,
-  ReportingDeleteReportByIdService,
-  ReportingDeleteReportsService,
-  ReportingFindReportByIdService,
-  ReportingFindReportService,
-  ReportingGetReportsService,
-  ReportingPaginateReportsService,
-  ReportingUpdateReportByIdService,
-  ReportingUpdateReportsService,
-};
-
-// 4 - export handlers
-export {
-  ExecuteReportInput,
-  ReportingCreateReportHandler,
-  ReportingDeleteReportByIdHandler,
-  ReportingDeleteReportsHandler,
-  ReportingExecuteReportReportHandler,
-  ReportingFindReportByIdHandler,
-  ReportingFindReportHandler,
-  ReportingGetReportingCatalogReportHandler,
-  ReportingGetReportsHandler,
-  ReportingPaginateReportsHandler,
-  ReportingToggleReportFavoriteReportHandler,
-  ReportingUpdateReportByIdHandler,
-  ReportingUpdateReportExecutionCacheHandler,
-  ReportingUpdateReportsHandler,
-  ToggleReportFavoriteInput,
-};
-
-// 5 - import services
+// 3 - import services
 import { ReportingCreateReportService } from './application/create/reporting-create-report.service';
 import { ReportingDeleteReportByIdService } from './application/delete/reporting-delete-report-by-id.service';
 import { ReportingDeleteReportsService } from './application/delete/reporting-delete-reports.service';
@@ -52,7 +20,7 @@ import { ReportingPaginateReportsService } from './application/paginate/reportin
 import { ReportingUpdateReportByIdService } from './application/update/reporting-update-report-by-id.service';
 import { ReportingUpdateReportsService } from './application/update/reporting-update-reports.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { ReportingCreateReportHandler } from './application/create/reporting-create-report.handler';
 import { ReportingDeleteReportByIdHandler } from './application/delete/reporting-delete-report-by-id.handler';
 import { ReportingDeleteReportsHandler } from './application/delete/reporting-delete-reports.handler';
@@ -99,3 +67,35 @@ export const ReportingReportServices = [
   ReportingDeleteReportByIdService,
   ReportingDeleteReportsService,
 ];
+// 5 - export services
+export {
+  ReportingCreateReportService,
+  ReportingDeleteReportByIdService,
+  ReportingDeleteReportsService,
+  ReportingFindReportByIdService,
+  ReportingFindReportService,
+  ReportingGetReportsService,
+  ReportingPaginateReportsService,
+  ReportingUpdateReportByIdService,
+  ReportingUpdateReportsService,
+};
+
+// 6 - export handlers
+export {
+  ExecuteReportInput,
+  ReportingCreateReportHandler,
+  ReportingDeleteReportByIdHandler,
+  ReportingDeleteReportsHandler,
+  ReportingExecuteReportReportHandler,
+  ReportingFindReportByIdHandler,
+  ReportingFindReportHandler,
+  ReportingGetReportingCatalogReportHandler,
+  ReportingGetReportsHandler,
+  ReportingPaginateReportsHandler,
+  ReportingToggleReportFavoriteReportHandler,
+  ReportingUpdateReportByIdHandler,
+  ReportingUpdateReportExecutionCacheHandler,
+  ReportingUpdateReportsHandler,
+  ToggleReportFavoriteInput,
+};
+
