@@ -1,0 +1,54 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/payment-mode.aurora.yaml
+ */
+import {
+  BusinessPartnerPortalPaymentMode,
+  BusinessPartnerPortalUpdatePaymentModeByIdInput,
+} from '@api/graphql';
+import {
+  BusinessPartnerPortalFindPaymentModeByIdService,
+  BusinessPartnerPortalUpdatePaymentModeByIdService,
+} from '@app/business-partner-portal/payment-mode';
+import { BusinessPartnerPortalPaymentModeFieldSchema } from '@app/business-partner-portal/payment-mode/domain';
+import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class BusinessPartnerPortalUpdatePaymentModeByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly updateByIdService: BusinessPartnerPortalUpdatePaymentModeByIdService,
+    private readonly findByIdService: BusinessPartnerPortalFindPaymentModeByIdService,
+  ) {}
+
+  @EmitEvent('businessPartnerPortal.paymentMode.updated')
+  @ApplySchema(BusinessPartnerPortalPaymentModeFieldSchema)
+  async main(
+    payload: BusinessPartnerPortalUpdatePaymentModeByIdInput,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<BusinessPartnerPortalPaymentMode> {
+    const paymentMode = await this.findByIdService.main(payload.id, constraint, handlerMeta);
+
+    if (!paymentMode) {
+      throw new NotFoundException(
+        `BusinessPartnerPortalPaymentMode with id: ${payload.id}, not found`,
+      );
+    }
+
+    const dataToUpdate = Obj.diff(payload, paymentMode);
+
+    await this.updateByIdService.main(
+      {
+        ...dataToUpdate,
+        id: payload.id,
+      },
+      constraint,
+      handlerMeta,
+    );
+
+    return await this.findByIdService.main(payload.id, constraint, handlerMeta);
+  }
+}

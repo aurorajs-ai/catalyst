@@ -1,0 +1,28 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ */
+import { BusinessPartnerPortalPurchaseInvoiceHeader } from '@api/graphql';
+import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdHandler } from '@app/business-partner-portal/purchase-invoice-header';
+import { Auth } from '@aurora/decorators';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Args, Query, Resolver } from '@nestjs/graphql';
+
+@Resolver()
+@Auth('businessPartnerPortal.purchaseInvoiceHeader.get')
+export class BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdResolver {
+  constructor(
+    private readonly handler: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdHandler,
+  ) {}
+
+  @Query('businessPartnerPortalFindPurchaseInvoiceHeaderById')
+  async main(
+    @Args('id') id: string,
+    @Args('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+  ): Promise<BusinessPartnerPortalPurchaseInvoiceHeader> {
+    return await this.handler.main(id, constraint, {
+      timezone,
+    });
+  }
+}

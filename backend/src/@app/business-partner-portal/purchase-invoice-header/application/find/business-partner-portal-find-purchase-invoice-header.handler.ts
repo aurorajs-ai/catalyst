@@ -1,0 +1,35 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ */
+import { BusinessPartnerPortalPurchaseInvoiceHeader } from '@api/graphql';
+import { BusinessPartnerPortalFindPurchaseInvoiceHeaderService } from '@app/business-partner-portal/purchase-invoice-header';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema } from '@app/business-partner-portal/purchase-invoice-header/domain';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+
+@Injectable()
+export class BusinessPartnerPortalFindPurchaseInvoiceHeaderHandler {
+  constructor(
+    private readonly findService: BusinessPartnerPortalFindPurchaseInvoiceHeaderService,
+  ) {}
+
+  @Format(BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema)
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<BusinessPartnerPortalPurchaseInvoiceHeader> {
+    const purchaseInvoiceHeader = await this.findService.main(
+      queryStatement,
+      constraint,
+      handlerMeta,
+    );
+
+    if (!purchaseInvoiceHeader) {
+      throw new NotFoundException(`BusinessPartnerPortalPurchaseInvoiceHeader not found`);
+    }
+
+    return purchaseInvoiceHeader;
+  }
+}

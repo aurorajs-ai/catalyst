@@ -1,0 +1,24 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/purchase-invoice-position.aurora.yaml
+ */
+import { BusinessPartnerPortalCreatePurchaseInvoicePositionInput } from '@api/graphql';
+import { BusinessPartnerPortalDrizzlePurchaseInvoicePositionRepository } from '@app/business-partner-portal/purchase-invoice-position';
+import { HandlerMeta } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class BusinessPartnerPortalCreatePurchaseInvoicePositionService {
+  constructor(
+    private readonly repository: BusinessPartnerPortalDrizzlePurchaseInvoicePositionRepository,
+  ) {}
+
+  async main(
+    payload: BusinessPartnerPortalCreatePurchaseInvoicePositionInput,
+    handlerMeta?: HandlerMeta,
+  ): Promise<void> {
+    await this.repository.create(payload, {
+      createOptions: handlerMeta?.repositoryOptions,
+    });
+  }
+}

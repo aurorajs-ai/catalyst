@@ -1,0 +1,23 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/supplier-document.aurora.yaml
+ */
+import { BusinessPartnerPortalSupplierDocument } from '@api/graphql';
+import { BusinessPartnerPortalGetSupplierDocumentsService } from '@app/business-partner-portal/supplier-document';
+import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class BusinessPartnerPortalGetSupplierDocumentsHandler {
+  constructor(private readonly getService: BusinessPartnerPortalGetSupplierDocumentsService) {}
+
+  @Format(BusinessPartnerPortalSupplierDocumentFieldSchema)
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<BusinessPartnerPortalSupplierDocument[]> {
+    return await this.getService.main(queryStatement, constraint, handlerMeta);
+  }
+}

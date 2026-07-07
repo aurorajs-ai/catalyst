@@ -1,0 +1,35 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/purchase-invoice-position.aurora.yaml
+ */
+import { BusinessPartnerPortalPurchaseInvoicePosition } from '@api/graphql';
+import { BusinessPartnerPortalFindPurchaseInvoicePositionService } from '@app/business-partner-portal/purchase-invoice-position';
+import { BusinessPartnerPortalPurchaseInvoicePositionFieldSchema } from '@app/business-partner-portal/purchase-invoice-position/domain';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+
+@Injectable()
+export class BusinessPartnerPortalFindPurchaseInvoicePositionHandler {
+  constructor(
+    private readonly findService: BusinessPartnerPortalFindPurchaseInvoicePositionService,
+  ) {}
+
+  @Format(BusinessPartnerPortalPurchaseInvoicePositionFieldSchema)
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<BusinessPartnerPortalPurchaseInvoicePosition> {
+    const purchaseInvoicePosition = await this.findService.main(
+      queryStatement,
+      constraint,
+      handlerMeta,
+    );
+
+    if (!purchaseInvoicePosition) {
+      throw new NotFoundException(`BusinessPartnerPortalPurchaseInvoicePosition not found`);
+    }
+
+    return purchaseInvoicePosition;
+  }
+}

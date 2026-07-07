@@ -1,529 +1,169 @@
 {
   "files": [
     {
-      "integrity": "sha1:f4a1225913c007742cd66978daaad4d4c8963c50",
-      "path": "backend/src/@app/business-partner-portal/business-partner-portal.seed.ts"
+      "integrity": "sha1:a5a8821b0e63f86f0f0eb448e5fe99fe85b03552",
+      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/create/business-partner-portal-create-payment-collection-mode.handler.ts"
     },
     {
-      "integrity": "sha1:72f027ee85030674344fbe85ce6d26ddfacb6a50",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/create/business-partner-portal-create-payment-collection-mode.command-handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:697aa29e6088eca1698979d0cc8b2e54b160cbc3",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/create/business-partner-portal-create-payment-collection-mode.command-handler.ts"
-    },
-    {
-      "integrity": "sha1:531274ff5d895263a86c94235a463eaf83228cab",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/create/business-partner-portal-create-payment-collection-mode.command.ts"
-    },
-    {
-      "integrity": "sha1:4f62f8773ed2dc292953eecfd7c7c524a6223d86",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/create/business-partner-portal-create-payment-collection-mode.service.spec.ts"
-    },
-    {
-      "integrity": "sha1:07e2fcdbf51b8ded713c61792f6c2998385f4a25",
+      "integrity": "sha1:4192844d7608b307ed88bdd9d3bb14415f58ab66",
       "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/create/business-partner-portal-create-payment-collection-mode.service.ts"
     },
     {
-      "integrity": "sha1:59bb691f07f3285c907429281e9e0929944fbc50",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/delete/business-partner-portal-delete-payment-collection-mode-by-id.command-handler.spec.ts"
+      "integrity": "sha1:59be2231a47e86d26cb3b9d4c78b260f43bd6551",
+      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/delete/business-partner-portal-delete-payment-collection-mode-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:87ce9d2c022d58c2ffb3319cdf266adb5b8ee233",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/delete/business-partner-portal-delete-payment-collection-mode-by-id.command-handler.ts"
-    },
-    {
-      "integrity": "sha1:4679c65a5989624aa9a1c5bde66cbd72d060e75c",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/delete/business-partner-portal-delete-payment-collection-mode-by-id.command.ts"
-    },
-    {
-      "integrity": "sha1:69daed31c03227a2232fda4bebbd99b7f2d291d4",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/delete/business-partner-portal-delete-payment-collection-mode-by-id.service.spec.ts"
-    },
-    {
-      "integrity": "sha1:e42c095d2ddfc33c80620e2cd6b544bcdd0a2a36",
+      "integrity": "sha1:85f55425bc11b9de393adeba4bc5536144f3e3b5",
       "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/delete/business-partner-portal-delete-payment-collection-mode-by-id.service.ts"
     },
     {
-      "integrity": "sha1:9ca0b6e001f6431ab948733aa1dd1c3404dfb177",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/events/business-partner-portal-add-payment-collection-modes-context.event.ts"
+      "integrity": "sha1:7a900c7f0015437906c650de3db4d47e7cce02ab",
+      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/find/business-partner-portal-find-payment-collection-mode-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:75cd3dfd64a174c19bde8ea8078cb96bd44e270b",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/events/business-partner-portal-created-payment-collection-mode.event-handler.ts"
-    },
-    {
-      "integrity": "sha1:6240dcc9abdcf8ef299b488f48b8546bb348e6a6",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/events/business-partner-portal-created-payment-collection-mode.event.ts"
-    },
-    {
-      "integrity": "sha1:00212e345a279036553dee34a43fcaeb887a072e",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/events/business-partner-portal-created-payment-collection-modes.event-handler.ts"
-    },
-    {
-      "integrity": "sha1:d8ce835bdaef0071cf5cf60d82fada55283ebf66",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/events/business-partner-portal-created-payment-collection-modes.event.ts"
-    },
-    {
-      "integrity": "sha1:ac307ff17f76e6f1cb44ab852619dc0fb4b76f8c",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/events/business-partner-portal-deleted-payment-collection-mode.event-handler.ts"
-    },
-    {
-      "integrity": "sha1:1a0262064ffd7f1782d7d5365f389cb29b202dc3",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/events/business-partner-portal-deleted-payment-collection-mode.event.ts"
-    },
-    {
-      "integrity": "sha1:79508b027ceeb6a972d64397278c0af5ddc36043",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/events/business-partner-portal-updated-payment-collection-mode.event-handler.ts"
-    },
-    {
-      "integrity": "sha1:7b30e3289aad46dc15b888d3dae285835190a473",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/events/business-partner-portal-updated-payment-collection-mode.event.ts"
-    },
-    {
-      "integrity": "sha1:e56f75fc6f23970a207389a910a6183af85a301b",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/find/business-partner-portal-find-payment-collection-mode-by-id.query-handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:91dec4060291cb0643073b21abd7a58d064ffc1f",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/find/business-partner-portal-find-payment-collection-mode-by-id.query-handler.ts"
-    },
-    {
-      "integrity": "sha1:3a984d4cb7021db8db1603b3472b9de8204a8bbc",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/find/business-partner-portal-find-payment-collection-mode-by-id.query.ts"
-    },
-    {
-      "integrity": "sha1:19c3d7445c691852451c2d0fcbf7a4da7c31313d",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/find/business-partner-portal-find-payment-collection-mode-by-id.service.spec.ts"
-    },
-    {
-      "integrity": "sha1:0bd5f72f143539dc6bb8e46019a964d6c9fb702e",
+      "integrity": "sha1:357ff532204db9f2fe02bbcc618715216a969608",
       "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/find/business-partner-portal-find-payment-collection-mode-by-id.service.ts"
     },
     {
-      "integrity": "sha1:55ba233f7e74ccf97c4081b10bec5b7b9535cf9d",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/find/business-partner-portal-find-payment-collection-mode.query-handler.spec.ts"
+      "integrity": "sha1:d272e76c98d01b25001633637dcedef3c3c90bff",
+      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/find/business-partner-portal-find-payment-collection-mode.handler.ts"
     },
     {
-      "integrity": "sha1:3b6ea5c1c2d4daea2c3e7af544f04069c4b33904",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/find/business-partner-portal-find-payment-collection-mode.query-handler.ts"
-    },
-    {
-      "integrity": "sha1:511dd85e9a4f9f5aeea26e10ee40edc0ceb11970",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/find/business-partner-portal-find-payment-collection-mode.query.ts"
-    },
-    {
-      "integrity": "sha1:05addbf5234009765f7481527d84f07df68d76ab",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/find/business-partner-portal-find-payment-collection-mode.service.spec.ts"
-    },
-    {
-      "integrity": "sha1:7dc71ce0e3d1971e2aa72fe254a6e121081147b7",
+      "integrity": "sha1:091416d884e32e546d543d0222ee291f589b4c6e",
       "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/find/business-partner-portal-find-payment-collection-mode.service.ts"
     },
     {
-      "integrity": "sha1:ca07f149461b487cd0cd7b4be5bfc96540f10316",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/get/business-partner-portal-get-payment-collection-modes.query-handler.spec.ts"
+      "integrity": "sha1:84503242285ca7627b318e04e792de08cabdb3f7",
+      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/get/business-partner-portal-get-payment-collection-modes.handler.ts"
     },
     {
-      "integrity": "sha1:b65701d17251c20a0f7216de0d87e310b616c286",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/get/business-partner-portal-get-payment-collection-modes.query-handler.ts"
-    },
-    {
-      "integrity": "sha1:c2a5c3f70480b126538709fa09ad5c99dd67eb8a",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/get/business-partner-portal-get-payment-collection-modes.query.ts"
-    },
-    {
-      "integrity": "sha1:ddc15168bd90d2682c95ebbc49a4ef899d05ce30",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/get/business-partner-portal-get-payment-collection-modes.service.spec.ts"
-    },
-    {
-      "integrity": "sha1:ba5501614c208c379621397ab376e601ef83e57e",
+      "integrity": "sha1:f112ff878f2667ff6a8f522666699001ebd9aeb0",
       "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/get/business-partner-portal-get-payment-collection-modes.service.ts"
     },
     {
-      "integrity": "sha1:f22e136055903e241cf2bc9e828f0703ade66058",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/paginate/business-partner-portal-paginate-payment-collection-modes.query-handler.spec.ts"
+      "integrity": "sha1:5ea448a15ce164bd71398f02d62031e17aec86da",
+      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/paginate/business-partner-portal-paginate-payment-collection-modes.handler.ts"
     },
     {
-      "integrity": "sha1:c58003920eb652c6c9625b31326c8354848aa563",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/paginate/business-partner-portal-paginate-payment-collection-modes.query-handler.ts"
-    },
-    {
-      "integrity": "sha1:5d1f23a5cdee9cff876281ebfbb78cc67ad8e03e",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/paginate/business-partner-portal-paginate-payment-collection-modes.query.ts"
-    },
-    {
-      "integrity": "sha1:0b5e23987c03b781b50cd342021511a9acc57d1e",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/paginate/business-partner-portal-paginate-payment-collection-modes.service.spec.ts"
-    },
-    {
-      "integrity": "sha1:669a435fb9833432aac969a81a41085bf09fe651",
+      "integrity": "sha1:ba9d9f3445ea0ead1afb990e21c09d2e1cea5b45",
       "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/paginate/business-partner-portal-paginate-payment-collection-modes.service.ts"
     },
     {
-      "integrity": "sha1:34ca3281036911faf682da61ffb4eaa809d70d01",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/sagas/business-partner-portal-payment-collection-mode.sagas.ts"
+      "integrity": "sha1:49a889b27f5b2fc1d1f0bd74da352963021347bb",
+      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/update/business-partner-portal-update-payment-collection-mode-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:f864671300e007869d9f68157b7df4280ab51b7a",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/update/business-partner-portal-update-payment-collection-mode-by-id.command-handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:744e0f0ad9759a1959ae4a315777836e0e503640",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/update/business-partner-portal-update-payment-collection-mode-by-id.command-handler.ts"
-    },
-    {
-      "integrity": "sha1:9cbddc092fe1e722bb086714c8ea0e1a97ebfaca",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/update/business-partner-portal-update-payment-collection-mode-by-id.command.ts"
-    },
-    {
-      "integrity": "sha1:b867957b2ff3e791740561a037680ee43a0f3684",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/update/business-partner-portal-update-payment-collection-mode-by-id.service.spec.ts"
-    },
-    {
-      "integrity": "sha1:cd6d3b27d1d509ec61f836b1510003b6ab341baf",
+      "integrity": "sha1:ef90e368db55643a191f2010257f6eed2b81f422",
       "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/update/business-partner-portal-update-payment-collection-mode-by-id.service.ts"
     },
     {
-      "integrity": "sha1:f2889857dd77f164fcd671229366631a4ecb0db0",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/business-partner-portal-payment-collection-mode.aggregate.ts"
+      "integrity": "sha1:984d799b1e8ae29e7ccaf377a6df93df74232eb2",
+      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/business-partner-portal-payment-collection-mode.field-schema.ts"
     },
     {
-      "integrity": "sha1:108f838f4d9dae52ced3eb3d977d5a6d01ff6624",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/business-partner-portal-payment-collection-mode.mapper.ts"
+      "integrity": "sha1:014d6530de3f556ade34259bb5b55e5b7eea90d3",
+      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/index.ts"
     },
     {
-      "integrity": "sha1:b572689c380e09a18e200c9222ee691eb2b29af0",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/business-partner-portal-payment-collection-mode.repository.ts"
-    },
-    {
-      "integrity": "sha1:5b3c580f82334fe7fa90b7dbfd48fe38c3e42f83",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/business-partner-portal-payment-collection-mode.response.ts"
-    },
-    {
-      "integrity": "sha1:3fe2271f668f4c138f0d62b618d225655b6b3fd8",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/types/index.ts"
-    },
-    {
-      "integrity": "sha1:b157809649e4f11fe7f889f37e15589325c28679",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/value-objects/index.ts"
-    },
-    {
-      "integrity": "sha1:8d4f522ea2c71504892fedbd5ced8a0ef7672a86",
+      "integrity": "sha1:6ffe1b7baa7b9f81a93dab0e4a4468d3733c8af2",
       "path": "backend/src/@app/business-partner-portal/payment-collection-mode/index.ts"
     },
     {
-      "integrity": "sha1:35bed1b564872e7b5a3e44bb39108aee7ab17b76",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/infrastructure/mock/business-partner-portal-mock-payment-collection-mode.data.ts"
+      "integrity": "sha1:3beb2dddb16869507d8de90272e388c10bd47471",
+      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/infrastructure/drizzle/business-partner-portal-drizzle-payment-collection-mode.repository.ts"
     },
     {
-      "integrity": "sha1:1836392b70bc120cd15817bb233d20004fce7091",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/infrastructure/mock/business-partner-portal-mock-payment-collection-mode.repository.ts"
+      "integrity": "sha1:54b39d8edbc3337234bc39e67b741c91b6a333c5",
+      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/infrastructure/drizzle/business-partner-portal-drizzle-payment-collection-mode.schema.ts"
     },
     {
-      "integrity": "sha1:df6ff178f4367c051dce47380dd796d2743d1e91",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/infrastructure/mock/business-partner-portal-mock-payment-collection-mode.seeder.ts"
-    },
-    {
-      "integrity": "sha1:c51335541ace22dfbcdc506fd0a0c170c899cfe0",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/infrastructure/sequelize/business-partner-portal-sequelize-payment-collection-mode.model.ts"
-    },
-    {
-      "integrity": "sha1:c537b86b4ca2c30a9529cc3b744d29cec1fd642c",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/infrastructure/sequelize/business-partner-portal-sequelize-payment-collection-mode.repository.ts"
-    },
-    {
-      "integrity": "sha1:19f5d3dbd0aa64bfa0200df2f2ad25714f3bfe6d",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/value-objects/business-partner-portal-payment-collection-mode-id.ts"
-    },
-    {
-      "integrity": "sha1:450fc2c481547153226fccbaa4c99dca9593d0ad",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/value-objects/business-partner-portal-payment-collection-mode-row-id.ts"
-    },
-    {
-      "integrity": "sha1:e48cc17d15545e5e29608c6acab63a9e33989e06",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/value-objects/business-partner-portal-payment-collection-mode-business-partner-id.ts"
-    },
-    {
-      "integrity": "sha1:8c6a9c7dcf9048bb348e49f324124726f16f680e",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/value-objects/business-partner-portal-payment-collection-mode-payment-mode-id.ts"
-    },
-    {
-      "integrity": "sha1:62f99926eca863792c6a667250f130b7b9d88309",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/value-objects/business-partner-portal-payment-collection-mode-label.ts"
-    },
-    {
-      "integrity": "sha1:f6aa710c1e2f310dc7d8b5b3134b0290b073a5c2",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/value-objects/business-partner-portal-payment-collection-mode-account-number.ts"
-    },
-    {
-      "integrity": "sha1:7ff316f6a7d2f64ef3c280b21bb119ecf59dd376",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/value-objects/business-partner-portal-payment-collection-mode-account-holder-name.ts"
-    },
-    {
-      "integrity": "sha1:6657c52518da941f95599d1142ad6b642732c768",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/value-objects/business-partner-portal-payment-collection-mode-bank-name.ts"
-    },
-    {
-      "integrity": "sha1:5027a24c766c100fba8583ec9a33bc3c570b0c3e",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/value-objects/business-partner-portal-payment-collection-mode-routing-number.ts"
-    },
-    {
-      "integrity": "sha1:7b285a59b31453316318b4e6b0ee784782e173bd",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/value-objects/business-partner-portal-payment-collection-mode-iban.ts"
-    },
-    {
-      "integrity": "sha1:9c0d7562e712de5485c9737c7b83d6d1d908da21",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/value-objects/business-partner-portal-payment-collection-mode-swift-code.ts"
-    },
-    {
-      "integrity": "sha1:3ba8aec79b3bedce2e81c35a5a57ea6e1dab10b3",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/value-objects/business-partner-portal-payment-collection-mode-currency-code.ts"
-    },
-    {
-      "integrity": "sha1:7b5848a847761ba0b9f32837dfbead595a6765e1",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/value-objects/business-partner-portal-payment-collection-mode-expiration-date.ts"
-    },
-    {
-      "integrity": "sha1:e37739d5268fbd15c442f40663475b197d19fdb4",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/value-objects/business-partner-portal-payment-collection-mode-is-primary.ts"
-    },
-    {
-      "integrity": "sha1:73d0ae7b45bcd5bfe1e350333d55f787e23b670d",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/value-objects/business-partner-portal-payment-collection-mode-is-active.ts"
-    },
-    {
-      "integrity": "sha1:3ba261744ef086e7a645269443033c133a0d6512",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/value-objects/business-partner-portal-payment-collection-mode-notes.ts"
-    },
-    {
-      "integrity": "sha1:31af86be4aec7305da221a2edf113da96b6cf661",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/value-objects/business-partner-portal-payment-collection-mode-last-used-at.ts"
-    },
-    {
-      "integrity": "sha1:b15b4b61b1b214e87c901de955771405fb331d41",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/value-objects/business-partner-portal-payment-collection-mode-created-at.ts"
-    },
-    {
-      "integrity": "sha1:1ce50e979d00a558b9e9935845c63a8a6c7c9a20",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/value-objects/business-partner-portal-payment-collection-mode-updated-at.ts"
-    },
-    {
-      "integrity": "sha1:cb1175d16aa68fca65e0ba31a5a5a9025b280048",
-      "path": "backend/src/@app/business-partner-portal/payment-collection-mode/domain/value-objects/business-partner-portal-payment-collection-mode-deleted-at.ts"
-    },
-    {
-      "integrity": "sha1:ebfc85e227b73276897c1a949641eb3c2f6e2def",
+      "integrity": "sha1:5d681b3af3e74b4ce0587006160b8daf3007031a",
       "path": "backend/src/@api/business-partner-portal/business-partner-portal.seeder.ts"
     },
     {
-      "integrity": "sha1:25e2d7934d7037144dafcca1837b89d341b528c6",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/controllers/business-partner-portal-create-payment-collection-mode.controller.spec.ts"
-    },
-    {
-      "integrity": "sha1:31ec362609279d5b889ef450d1c5d50a12ce5871",
+      "integrity": "sha1:7604b9a8d829e88886c4fc716199bbc259d7757a",
       "path": "backend/src/@api/business-partner-portal/payment-collection-mode/controllers/business-partner-portal-create-payment-collection-mode.controller.ts"
     },
     {
-      "integrity": "sha1:c0346a4d37b9ebde5feb2ccccd9de7830ee22917",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/controllers/business-partner-portal-delete-payment-collection-mode-by-id.controller.spec.ts"
-    },
-    {
-      "integrity": "sha1:771d940b136f4e4ecb891e31a41632716a5ebae3",
+      "integrity": "sha1:8d67969b94e16e48acdd1c955ae5c864710880b3",
       "path": "backend/src/@api/business-partner-portal/payment-collection-mode/controllers/business-partner-portal-delete-payment-collection-mode-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:f2f130c1180370e8170fcba3140fec6be58c6a51",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/controllers/business-partner-portal-find-payment-collection-mode-by-id.controller.spec.ts"
-    },
-    {
-      "integrity": "sha1:a04426dc256bda9a880e824dcce619911dbfa568",
+      "integrity": "sha1:6f71c208f07f81282c98e0e63986c49e00cc826d",
       "path": "backend/src/@api/business-partner-portal/payment-collection-mode/controllers/business-partner-portal-find-payment-collection-mode-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:503be4aae469d795200706fe81c69667d5f73c17",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/controllers/business-partner-portal-find-payment-collection-mode.controller.spec.ts"
-    },
-    {
-      "integrity": "sha1:449fc0703eef4d86ebc83352af943eaf251fc1da",
+      "integrity": "sha1:aa163bf92fc403ef1e8ff0fea2402f25460ef0e5",
       "path": "backend/src/@api/business-partner-portal/payment-collection-mode/controllers/business-partner-portal-find-payment-collection-mode.controller.ts"
     },
     {
-      "integrity": "sha1:8db77d4c9e84bb76be3b1b4c0baca1f776b1cba6",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/controllers/business-partner-portal-get-payment-collection-modes.controller.spec.ts"
-    },
-    {
-      "integrity": "sha1:438a0354faf01e17462ec6f8a6d2b2602205cdca",
+      "integrity": "sha1:b020533ddc62530f76fa9b8adb009b2ef6b0d312",
       "path": "backend/src/@api/business-partner-portal/payment-collection-mode/controllers/business-partner-portal-get-payment-collection-modes.controller.ts"
     },
     {
-      "integrity": "sha1:86c24e56bbbc4a2a61647c03180326db25feafbc",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/controllers/business-partner-portal-paginate-payment-collection-modes.controller.spec.ts"
-    },
-    {
-      "integrity": "sha1:1681c739bfe2b43681671ff76269878fe27a1939",
+      "integrity": "sha1:c60cd171d8ec7f69078a58ad785a74886be338ea",
       "path": "backend/src/@api/business-partner-portal/payment-collection-mode/controllers/business-partner-portal-paginate-payment-collection-modes.controller.ts"
     },
     {
-      "integrity": "sha1:d64f75d805c9f6f6937e257a7893d31401700e78",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/controllers/business-partner-portal-update-payment-collection-mode-by-id.controller.spec.ts"
-    },
-    {
-      "integrity": "sha1:cbd2d14a1fe3324877c0061a10d5492ad5fb010e",
+      "integrity": "sha1:39ce7949102531463c75b23f60242338d5c8d4ae",
       "path": "backend/src/@api/business-partner-portal/payment-collection-mode/controllers/business-partner-portal-update-payment-collection-mode-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:0a7b0c79d8fd9e9d3e4e14fb6b69a4b64e5da0d0",
+      "integrity": "sha1:0a5c40761c5c4c47dd8d82b81a92e8011d7a940c",
       "path": "backend/src/@api/business-partner-portal/payment-collection-mode/dto/business-partner-portal-payment-collection-mode.dto.ts"
     },
     {
-      "integrity": "sha1:cd94b982d79890a4186117ee3cd2193d05e03e23",
+      "integrity": "sha1:87d7e90771290cb5196b6ca6ffb879e92944ba20",
       "path": "backend/src/@api/business-partner-portal/payment-collection-mode/dto/business-partner-portal-create-payment-collection-mode.dto.ts"
     },
     {
-      "integrity": "sha1:17cfa312f3514d22c2adfbabf1a6a41e9395cb72",
+      "integrity": "sha1:49e8d354be52de0776beabcbc4bd73bd9428dc72",
       "path": "backend/src/@api/business-partner-portal/payment-collection-mode/dto/business-partner-portal-update-payment-collection-mode-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:c5f2e022e7969048b70d8bf04ffa3cce01cd42f9",
+      "integrity": "sha1:2210c4751ae8a53a1bb60892d81221741a4eddef",
       "path": "backend/src/@api/business-partner-portal/payment-collection-mode/dto/business-partner-portal-update-payment-collection-modes.dto.ts"
     },
     {
-      "integrity": "sha1:f77bda10184406a945eafb5f0dd35c0e8db9e664",
+      "integrity": "sha1:445cdcea091af41c85eafa465e6cc366c23e36e4",
       "path": "backend/src/@api/business-partner-portal/payment-collection-mode/dto/index.ts"
     },
     {
-      "integrity": "sha1:384b1cca00d14e7a585bab016adb36e36bd894f3",
+      "integrity": "sha1:79e11dd182ea4755e576fe6d6658f982396fd5ee",
       "path": "backend/src/@api/business-partner-portal/payment-collection-mode/graphql/business-partner-portal-payment-collection-mode.graphql"
     },
     {
-      "integrity": "sha1:dc4ee4e6a5d162c5dc1760c3e30f614a25a8f9bc",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/handlers/business-partner-portal-create-payment-collection-mode.handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:454a6622e0306b8d564acb46d26694a87ae13a6b",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/handlers/business-partner-portal-create-payment-collection-mode.handler.ts"
-    },
-    {
-      "integrity": "sha1:577f9c8223668bbac35b453f788be9596a811554",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/handlers/business-partner-portal-delete-payment-collection-mode-by-id.handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:1493b8d7a6cb1b6844e53c973f9be3980d11fa2b",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/handlers/business-partner-portal-delete-payment-collection-mode-by-id.handler.ts"
-    },
-    {
-      "integrity": "sha1:a51562ae1ec615cccb52c095b2049ab1954c969d",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/handlers/business-partner-portal-find-payment-collection-mode-by-id.handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:ee731faa94e4b81ea87ccc8595e82dd992ec3568",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/handlers/business-partner-portal-find-payment-collection-mode-by-id.handler.ts"
-    },
-    {
-      "integrity": "sha1:9bbee0788da77b2b776f4df6af52a139165b77d5",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/handlers/business-partner-portal-find-payment-collection-mode.handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:50ae1deecc4fb833bd8e2fd27ecfd4bba5ee7641",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/handlers/business-partner-portal-find-payment-collection-mode.handler.ts"
-    },
-    {
-      "integrity": "sha1:d0363fd76b9e0bc9620f72df99d46f63e23b14b7",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/handlers/business-partner-portal-get-payment-collection-modes.handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:8560a600c494485e639c17d1727cfed7fd1dc40a",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/handlers/business-partner-portal-get-payment-collection-modes.handler.ts"
-    },
-    {
-      "integrity": "sha1:03d9116e4d27c648ff35ce560d7e05cec8179a64",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/handlers/business-partner-portal-paginate-payment-collection-modes.handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:994f780f031c91d9aceaf79a33ff82fdfe3157d0",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/handlers/business-partner-portal-paginate-payment-collection-modes.handler.ts"
-    },
-    {
-      "integrity": "sha1:c20a6e2fc46e4a3fb1920c3e59a5c3fd654f3aea",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/handlers/business-partner-portal-update-payment-collection-mode-by-id.handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:bb5c5a1185f15c94104285e4fe0149d6cee3bc07",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/handlers/business-partner-portal-update-payment-collection-mode-by-id.handler.ts"
-    },
-    {
-      "integrity": "sha1:94d06137a56ca9e5a11a2d4f43242cb8870440ab",
+      "integrity": "sha1:02b73ccdbe7a75873b30ab6876429f6bf112b0af",
       "path": "backend/src/@api/business-partner-portal/payment-collection-mode/index.ts"
     },
     {
-      "integrity": "sha1:0caae1e90625fa2ff85f6457212194b83591c987",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/resolvers/business-partner-portal-create-payment-collection-mode.resolver.spec.ts"
-    },
-    {
-      "integrity": "sha1:e9d2eb5ad8cd753b7fb1e85a924dcaa82c7c8509",
+      "integrity": "sha1:526b42343a20976008a143607d67840df7a81936",
       "path": "backend/src/@api/business-partner-portal/payment-collection-mode/resolvers/business-partner-portal-create-payment-collection-mode.resolver.ts"
     },
     {
-      "integrity": "sha1:e7e06f73b0f8394dc97793b7f79a97b86cae3e01",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/resolvers/business-partner-portal-delete-payment-collection-mode-by-id.resolver.spec.ts"
-    },
-    {
-      "integrity": "sha1:2c2c8d333582349b8aa000a2e8618ee8b0cc0b0a",
+      "integrity": "sha1:164dbe8b36b067c36cfff3a1b1176e997b6bb70b",
       "path": "backend/src/@api/business-partner-portal/payment-collection-mode/resolvers/business-partner-portal-delete-payment-collection-mode-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:ce033a73968636b8bad402abd7b8df69a449563e",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/resolvers/business-partner-portal-find-payment-collection-mode-by-id.resolver.spec.ts"
-    },
-    {
-      "integrity": "sha1:fc4f42d71fc730b7e261354c07689c7f68c77d6d",
+      "integrity": "sha1:2a69f719ce85e4c9362aceaec6254480588a5d2a",
       "path": "backend/src/@api/business-partner-portal/payment-collection-mode/resolvers/business-partner-portal-find-payment-collection-mode-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:798eaa9ca403fcfbe549aab5dfa4670179b7fe05",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/resolvers/business-partner-portal-find-payment-collection-mode.resolver.spec.ts"
-    },
-    {
-      "integrity": "sha1:dd2cfd4edda13fa3886bbba366dd459146163a53",
+      "integrity": "sha1:816c449393da4d3e3ef4165b23a30dbf046fb7dd",
       "path": "backend/src/@api/business-partner-portal/payment-collection-mode/resolvers/business-partner-portal-find-payment-collection-mode.resolver.ts"
     },
     {
-      "integrity": "sha1:52b30610e28d80ca67f64ff4017d81cbb733e2c8",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/resolvers/business-partner-portal-get-payment-collection-modes.resolver.spec.ts"
-    },
-    {
-      "integrity": "sha1:9618ba0d11d9e1a7433955036c3036482aa75321",
+      "integrity": "sha1:e7e3bf2aa086deed059a2c3c711ce1371491c668",
       "path": "backend/src/@api/business-partner-portal/payment-collection-mode/resolvers/business-partner-portal-get-payment-collection-modes.resolver.ts"
     },
     {
-      "integrity": "sha1:a5f7359c67fda101871c2c056efb1fe2620afdb1",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/resolvers/business-partner-portal-paginate-payment-collection-modes.resolver.spec.ts"
-    },
-    {
-      "integrity": "sha1:482b18c6ac080860b2795e1380f88beb7581c171",
+      "integrity": "sha1:1d885067e7d48a8d5b3628c099283049f4733eab",
       "path": "backend/src/@api/business-partner-portal/payment-collection-mode/resolvers/business-partner-portal-paginate-payment-collection-modes.resolver.ts"
     },
     {
-      "integrity": "sha1:4bc2f910c6d1bed1a88f440949a4b20e357cf52d",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/resolvers/business-partner-portal-update-payment-collection-mode-by-id.resolver.spec.ts"
-    },
-    {
-      "integrity": "sha1:d1758ca728814a568cf3e6dd817cf8c80a7fb158",
+      "integrity": "sha1:89c67c482fd706a0a83246c25ffc50b1131bf531",
       "path": "backend/src/@api/business-partner-portal/payment-collection-mode/resolvers/business-partner-portal-update-payment-collection-mode-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:bbc34ffb958de5f75f91f255dca20c599ff1d929",
-      "path": "backend/src/@api/business-partner-portal/payment-collection-mode/seeder/business-partner-portal-payment-collection-mode.seeder.ts"
-    },
-    {
-      "integrity": "sha1:19179acc30601b9c268c762b5c5f8a707037c331",
-      "path": "backend/test/acceptance/business-partner-portal/payment-collection-mode.e2e-spec.ts"
-    },
-    {
-      "integrity": "sha1:0055d8ab815ef603d02f5229b2f33df5ed0452bb",
-      "path": "backend/postman/business-partner-portal/business-partner-portal.payment-collection-mode.postman.json"
     }
   ],
-  "version": "0.0.1"
+  "version": "0.2.0"
 }

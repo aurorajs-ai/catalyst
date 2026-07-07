@@ -7,8 +7,9 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
-  outlineIcon: mat_outline:list_alt
-  solidIcon: mat_solid:list_alt
+  outlineIcon: lucideList
+  solidIcon: lucideList
+  displayField: "{positionNumber} - {description}"
 description: |
   Purchase invoice position module representing individual positions/items within a purchase invoice. Each position represents a product, service, or expense received from a supplier with its quantity, price, discounts, taxes, and expense categorization. Multiple positions belong to one purchase invoice and are used to calculate the invoice totals and track detailed expenses. Related modules: purchase-invoice-header (parent invoice), business-partner (supplier context).
 aggregateProperties:
@@ -21,6 +22,7 @@ aggregateProperties:
   - name: rowId
     type: bigint
     index: unique
+    indexName: bpp_pur_inv_pos_row_id
     autoIncrement: true
     nullable: false
     description: |
@@ -33,7 +35,6 @@ aggregateProperties:
     relationship:
       type: many-to-one
       field: purchaseInvoiceHeader
-      relationshipName: positions
       aggregateName: BusinessPartnerPortalPurchaseInvoiceHeader
       modulePath: business-partner-portal/purchase-invoice-header
       key: id
@@ -167,7 +168,6 @@ excludedOperations:
   - getRaw
   - max
   - min
-  - rawSql
   - sum
   - update
   - updateAndIncrement

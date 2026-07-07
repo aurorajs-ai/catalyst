@@ -1,0 +1,58 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/payment-collection-mode.aurora.yaml
+ */
+import {
+  BusinessPartnerPortalPaymentCollectionMode,
+  BusinessPartnerPortalUpdatePaymentCollectionModeByIdInput,
+} from '@api/graphql';
+import {
+  BusinessPartnerPortalFindPaymentCollectionModeByIdService,
+  BusinessPartnerPortalUpdatePaymentCollectionModeByIdService,
+} from '@app/business-partner-portal/payment-collection-mode';
+import { BusinessPartnerPortalPaymentCollectionModeFieldSchema } from '@app/business-partner-portal/payment-collection-mode/domain';
+import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class BusinessPartnerPortalUpdatePaymentCollectionModeByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly updateByIdService: BusinessPartnerPortalUpdatePaymentCollectionModeByIdService,
+    private readonly findByIdService: BusinessPartnerPortalFindPaymentCollectionModeByIdService,
+  ) {}
+
+  @EmitEvent('businessPartnerPortal.paymentCollectionMode.updated')
+  @ApplySchema(BusinessPartnerPortalPaymentCollectionModeFieldSchema)
+  async main(
+    payload: BusinessPartnerPortalUpdatePaymentCollectionModeByIdInput,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<BusinessPartnerPortalPaymentCollectionMode> {
+    const paymentCollectionMode = await this.findByIdService.main(
+      payload.id,
+      constraint,
+      handlerMeta,
+    );
+
+    if (!paymentCollectionMode) {
+      throw new NotFoundException(
+        `BusinessPartnerPortalPaymentCollectionMode with id: ${payload.id}, not found`,
+      );
+    }
+
+    const dataToUpdate = Obj.diff(payload, paymentCollectionMode);
+
+    await this.updateByIdService.main(
+      {
+        ...dataToUpdate,
+        id: payload.id,
+      },
+      constraint,
+      handlerMeta,
+    );
+
+    return await this.findByIdService.main(payload.id, constraint, handlerMeta);
+  }
+}

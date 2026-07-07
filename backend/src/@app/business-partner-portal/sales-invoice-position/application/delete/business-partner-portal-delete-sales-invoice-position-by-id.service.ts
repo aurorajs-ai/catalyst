@@ -1,0 +1,26 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/sales-invoice-position.aurora.yaml
+ */
+import { BusinessPartnerPortalDrizzleSalesInvoicePositionRepository } from '@app/business-partner-portal/sales-invoice-position';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class BusinessPartnerPortalDeleteSalesInvoicePositionByIdService {
+  constructor(
+    private readonly repository: BusinessPartnerPortalDrizzleSalesInvoicePositionRepository,
+  ) {}
+
+  async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<void> {
+    const salesInvoicePosition = await this.repository.findById(id, {
+      constraint,
+      handlerMeta,
+    });
+
+    await this.repository.deleteById(salesInvoicePosition.id, {
+      deleteOptions: handlerMeta?.repositoryOptions,
+      handlerMeta,
+    });
+  }
+}

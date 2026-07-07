@@ -1,0 +1,25 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/payment-mode.aurora.yaml
+ */
+import { BusinessPartnerPortalPaymentMode } from '@api/graphql';
+import { BusinessPartnerPortalDrizzlePaymentModeRepository } from '@app/business-partner-portal/payment-mode';
+import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class BusinessPartnerPortalPaginatePaymentModesService {
+  constructor(private readonly repository: BusinessPartnerPortalDrizzlePaymentModeRepository) {}
+
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<Pagination<BusinessPartnerPortalPaymentMode>> {
+    return await this.repository.paginate({
+      queryStatement,
+      constraint,
+      handlerMeta,
+    });
+  }
+}

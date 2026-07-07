@@ -1,0 +1,25 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/purchase-invoice-position.aurora.yaml
+ */
+import { BusinessPartnerPortalPurchaseInvoicePosition } from '@api/graphql';
+import { BusinessPartnerPortalGetPurchaseInvoicePositionsService } from '@app/business-partner-portal/purchase-invoice-position';
+import { BusinessPartnerPortalPurchaseInvoicePositionFieldSchema } from '@app/business-partner-portal/purchase-invoice-position/domain';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class BusinessPartnerPortalGetPurchaseInvoicePositionsHandler {
+  constructor(
+    private readonly getService: BusinessPartnerPortalGetPurchaseInvoicePositionsService,
+  ) {}
+
+  @Format(BusinessPartnerPortalPurchaseInvoicePositionFieldSchema)
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<BusinessPartnerPortalPurchaseInvoicePosition[]> {
+    return await this.getService.main(queryStatement, constraint, handlerMeta);
+  }
+}

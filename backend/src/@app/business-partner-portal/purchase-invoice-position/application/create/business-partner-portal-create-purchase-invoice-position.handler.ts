@@ -1,0 +1,36 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/purchase-invoice-position.aurora.yaml
+ */
+import {
+  BusinessPartnerPortalCreatePurchaseInvoicePositionInput,
+  BusinessPartnerPortalPurchaseInvoicePosition,
+} from '@api/graphql';
+import {
+  BusinessPartnerPortalCreatePurchaseInvoicePositionService,
+  BusinessPartnerPortalFindPurchaseInvoicePositionByIdService,
+} from '@app/business-partner-portal/purchase-invoice-position';
+import { BusinessPartnerPortalPurchaseInvoicePositionFieldSchema } from '@app/business-partner-portal/purchase-invoice-position/domain';
+import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class BusinessPartnerPortalCreatePurchaseInvoicePositionHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly createService: BusinessPartnerPortalCreatePurchaseInvoicePositionService,
+    private readonly findByIdService: BusinessPartnerPortalFindPurchaseInvoicePositionByIdService,
+  ) {}
+
+  @EmitEvent('businessPartnerPortal.purchaseInvoicePosition.created')
+  @ApplySchema(BusinessPartnerPortalPurchaseInvoicePositionFieldSchema)
+  async main(
+    payload: BusinessPartnerPortalCreatePurchaseInvoicePositionInput,
+    handlerMeta?: HandlerMeta,
+  ): Promise<BusinessPartnerPortalPurchaseInvoicePosition> {
+    await this.createService.main(payload, handlerMeta);
+
+    return await this.findByIdService.main(payload.id, {}, handlerMeta);
+  }
+}

@@ -7,8 +7,9 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
-  outlineIcon: mat_outline:format_list_numbered
-  solidIcon: mat_solid:format_list_numbered
+  outlineIcon: lucideListOrdered
+  solidIcon: lucideListOrdered
+  displayField: "{positionNumber} - {description}"
 description: |
   Sales invoice position module representing individual positions/items within a sales invoice. Each position represents a product, service, or charge with its quantity, price, discounts, and taxes. Multiple positions belong to one sales invoice and are used to calculate the invoice totals. Related modules: sales-invoice (parent invoice header), business-partner (customer context).
 aggregateProperties:
@@ -21,6 +22,7 @@ aggregateProperties:
   - name: rowId
     type: bigint
     index: unique
+    indexName: bpp_sal_inv_pos_row_id
     autoIncrement: true
     nullable: false
     description: |
@@ -33,7 +35,6 @@ aggregateProperties:
     relationship:
       type: many-to-one
       field: salesInvoiceHeader
-      relationshipName: positions
       aggregateName: BusinessPartnerPortalSalesInvoiceHeader
       modulePath: business-partner-portal/sales-invoice-header
       key: id
@@ -159,7 +160,6 @@ excludedOperations:
   - getRaw
   - max
   - min
-  - rawSql
   - sum
   - update
   - updateAndIncrement

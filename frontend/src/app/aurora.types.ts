@@ -23,6 +23,1032 @@ export type Scalars = {
   Upload: { input: File; output: File; }
 };
 
+export type BusinessPartnerPortalBusinessPartner = {
+  __typename?: 'BusinessPartnerPortalBusinessPartner';
+  /** One-to-many relationship with partner contacts. Represents all contact persons associated with this business partner. Each partner can have multiple contacts (e.g., sales representative, technical contact, billing contact). NULL or empty indicates no contacts registered. Used to manage communication channels and relationship points with the partner organization. */
+  contacts?: Maybe<Array<Maybe<BusinessPartnerPortalPartnerContact>>>;
+  /** Timestamp when the business partner record was created. Automatically set on record creation. Part of the audit trail for tracking partner lifecycle and onboarding history. Used for reporting on partner acquisition patterns. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft delete timestamp. NULL indicates an active partner. When set, the partner is hidden from normal queries but preserved for audit purposes and historical data integrity. Deleted partners cannot be used in new transactions but existing relationships and history remain accessible. Used for compliance with data retention policies while maintaining referential integrity. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Primary email address for official communications with the business partner. Used for sending invoices, contracts, notifications, and general correspondence. Should be a valid business email address. NULL indicates no email on record. Not necessarily the email of a specific contact person (use partner-contact for that). */
+  email?: Maybe<Scalars['GraphQLString']['output']>;
+  /** External system identifier for the business partner. Used to link this record to the source ERP system (e.g., customer/vendor number in SAP, Oracle, or Dynamics). Enables bidirectional synchronization with external systems. NULL indicates standalone operation without ERP integration. Example: "CUST-00012345" or "0000001234" (SAP customer number). */
+  externalId?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Unique identifier for the business partner. UUID v4 format, generated automatically on creation. Used as primary key for referencing this partner across the system and in all related modules (contacts, collection modes). */
+  id: Scalars['ID']['output'];
+  meta?: Maybe<Scalars['JSON']['output']>;
+  /** One-to-many relationship with payment collection modes. Represents all configured payment collection methods for this business partner (bank accounts, credit cards, payment gateways). Each partner can have multiple payment collection modes for different payment scenarios. NULL or empty indicates no payment collection modes configured. Used during payment processing and invoice generation. */
+  paymentCollectionModes?: Maybe<Array<Maybe<BusinessPartnerPortalPaymentCollectionMode>>>;
+  phone?: Maybe<Scalars['GraphQLString']['output']>;
+  phoneCountryPrefix?: Maybe<Scalars['GraphQLString']['output']>;
+  phoneSanitized?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Auto-incrementing sequential identifier for the business partner. Used for internal ordering, human-readable reference numbers, and optimized queries. Not exposed in external APIs. Provides a stable, predictable identifier for database operations. */
+  rowId: Scalars['GraphQLInt']['output'];
+  tenant?: Maybe<IamTenant>;
+  /** Foreign key reference to the IAM tenant that owns this business partner. One-to-one relationship — each business partner belongs to exactly one tenant for multi-tenancy data isolation. Required field. Constraint avoided to prevent circular dependencies across bounded contexts (iam ↔ business-partner-portal). */
+  tenantId: Scalars['ID']['output'];
+  /** Tax identification number or VAT number for the business partner. Format varies by country (e.g., EIN in US, VAT in EU, RFC in Mexico). Used for tax reporting, invoice generation, and legal compliance. NULL indicates no tax ID registered (may be required based on business rules). Must be validated against country-specific formats where applicable. */
+  tin?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Classification of the business partner relationship. CUSTOMER: Buys products/services. SUPPLIER: Provides goods to the company. VENDOR: Provides services to the company. AFFILIATE: Marketing or referral partner. PARTNER: Strategic business partner. OTHER: Any other relationship type. Used to filter partners and apply specific business rules based on relationship type. */
+  type: Array<Scalars['GraphQLString']['output']>;
+  /** Timestamp of the last modification to this business partner record. Automatically updated on any field change. Used for tracking partner data evolution, cache invalidation, and audit compliance. Important for monitoring partner data quality and identifying stale records. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Official website URL of the business partner. Used for reference and due diligence. Should be a complete URL including protocol (e.g., https://example.com). NULL indicates no website on record. Not validated for accessibility but should be a well-formed URL. */
+  website?: Maybe<Scalars['GraphQLString']['output']>;
+};
+
+export enum BusinessPartnerPortalBusinessPartnerTypeEnum {
+  AFFILIATE = 'AFFILIATE',
+  CUSTOMER = 'CUSTOMER',
+  OTHER = 'OTHER',
+  PARTNER = 'PARTNER',
+  SUPPLIER = 'SUPPLIER',
+  VENDOR = 'VENDOR'
+}
+
+export type BusinessPartnerPortalCreateBusinessPartnerInput = {
+  email?: InputMaybe<Scalars['GraphQLString']['input']>;
+  externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  meta?: InputMaybe<Scalars['JSON']['input']>;
+  phone?: InputMaybe<Scalars['GraphQLString']['input']>;
+  phoneCountryPrefix?: InputMaybe<Scalars['GraphQLString']['input']>;
+  phoneSanitized?: InputMaybe<Scalars['GraphQLString']['input']>;
+  tenantId: Scalars['ID']['input'];
+  tin?: InputMaybe<Scalars['GraphQLString']['input']>;
+  type: Array<Scalars['GraphQLString']['input']>;
+  website?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type BusinessPartnerPortalCreatePartnerContactInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  businessPartnerId: Scalars['ID']['input'];
+  department?: InputMaybe<Scalars['GraphQLString']['input']>;
+  email: Scalars['GraphQLString']['input'];
+  firstName: Scalars['GraphQLString']['input'];
+  id: Scalars['ID']['input'];
+  isActive: Scalars['GraphQLBoolean']['input'];
+  isPrincipal: Scalars['GraphQLBoolean']['input'];
+  isUser: Scalars['GraphQLBoolean']['input'];
+  lastName: Scalars['GraphQLString']['input'];
+  mobile?: InputMaybe<Scalars['GraphQLString']['input']>;
+  mobileCountryPrefix?: InputMaybe<Scalars['GraphQLString']['input']>;
+  mobileSanitized?: InputMaybe<Scalars['GraphQLString']['input']>;
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  phone?: InputMaybe<Scalars['GraphQLString']['input']>;
+  phoneCountryPrefix?: InputMaybe<Scalars['GraphQLString']['input']>;
+  phoneSanitized?: InputMaybe<Scalars['GraphQLString']['input']>;
+  position?: InputMaybe<Scalars['GraphQLString']['input']>;
+  tenantId: Scalars['ID']['input'];
+};
+
+export type BusinessPartnerPortalCreatePaymentCollectionModeInput = {
+  accountHolderName?: InputMaybe<Scalars['GraphQLString']['input']>;
+  accountNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  bankName?: InputMaybe<Scalars['GraphQLString']['input']>;
+  businessPartnerId: Scalars['ID']['input'];
+  currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  expirationDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  iban?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isActive: Scalars['GraphQLBoolean']['input'];
+  isPrimary: Scalars['GraphQLBoolean']['input'];
+  label?: InputMaybe<Scalars['GraphQLString']['input']>;
+  lastUsedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  paymentModeId: Scalars['ID']['input'];
+  routingNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  swiftCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type BusinessPartnerPortalCreatePaymentModeInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isAccountNumberRequired: Scalars['GraphQLBoolean']['input'];
+  isActive: Scalars['GraphQLBoolean']['input'];
+  isRecurringSupported: Scalars['GraphQLBoolean']['input'];
+  isRoutingInfoRequired: Scalars['GraphQLBoolean']['input'];
+  meta?: InputMaybe<Scalars['JSON']['input']>;
+  name: Scalars['GraphQLString']['input'];
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  type: BusinessPartnerPortalPaymentModeTypeEnum;
+};
+
+export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput = {
+  approvalNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  businessPartnerId: Scalars['ID']['input'];
+  currencyCode: Scalars['GraphQLString']['input'];
+  discountAmount: Scalars['GraphQLFloat']['input'];
+  dueDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  externalSystemCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  invoiceDate: Scalars['GraphQLISODateTime']['input'];
+  invoiceNumber: Scalars['GraphQLString']['input'];
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  paidAmount: Scalars['GraphQLFloat']['input'];
+  paymentTermDays?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  receivedDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+  subtotal: Scalars['GraphQLFloat']['input'];
+  supplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  taxAmount: Scalars['GraphQLFloat']['input'];
+  totalAmount: Scalars['GraphQLFloat']['input'];
+};
+
+export type BusinessPartnerPortalCreatePurchaseInvoicePositionInput = {
+  description: Scalars['GraphQLString']['input'];
+  discountAmount: Scalars['GraphQLFloat']['input'];
+  discountPercent: Scalars['GraphQLFloat']['input'];
+  expenseCategory?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  positionNumber: Scalars['GraphQLInt']['input'];
+  positionTotal: Scalars['GraphQLFloat']['input'];
+  productCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  purchaseInvoiceHeaderId: Scalars['ID']['input'];
+  quantity: Scalars['GraphQLFloat']['input'];
+  subtotal: Scalars['GraphQLFloat']['input'];
+  taxAmount: Scalars['GraphQLFloat']['input'];
+  taxPercent: Scalars['GraphQLFloat']['input'];
+  unitPrice: Scalars['GraphQLFloat']['input'];
+};
+
+export type BusinessPartnerPortalCreateSalesInvoiceHeaderInput = {
+  businessPartnerId: Scalars['ID']['input'];
+  currencyCode: Scalars['GraphQLString']['input'];
+  customerNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  discountAmount: Scalars['GraphQLFloat']['input'];
+  dueDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  externalSystemCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  invoiceDate: Scalars['GraphQLISODateTime']['input'];
+  invoiceNumber: Scalars['GraphQLString']['input'];
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  paidAmount: Scalars['GraphQLFloat']['input'];
+  paymentTermDays?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum;
+  subtotal: Scalars['GraphQLFloat']['input'];
+  taxAmount: Scalars['GraphQLFloat']['input'];
+  totalAmount: Scalars['GraphQLFloat']['input'];
+};
+
+export type BusinessPartnerPortalCreateSalesInvoicePositionInput = {
+  description: Scalars['GraphQLString']['input'];
+  discountAmount: Scalars['GraphQLFloat']['input'];
+  discountPercent: Scalars['GraphQLFloat']['input'];
+  id: Scalars['ID']['input'];
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  positionNumber: Scalars['GraphQLInt']['input'];
+  positionTotal: Scalars['GraphQLFloat']['input'];
+  productCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  quantity: Scalars['GraphQLFloat']['input'];
+  salesInvoiceHeaderId: Scalars['ID']['input'];
+  subtotal: Scalars['GraphQLFloat']['input'];
+  taxAmount: Scalars['GraphQLFloat']['input'];
+  taxPercent: Scalars['GraphQLFloat']['input'];
+  unitPrice: Scalars['GraphQLFloat']['input'];
+};
+
+export type BusinessPartnerPortalCreateSupplierDocumentInput = {
+  businessPartnerId: Scalars['ID']['input'];
+  currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  documentNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  documentType?: InputMaybe<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
+  errorCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  errorMessage?: InputMaybe<Scalars['GraphQLString']['input']>;
+  externalCompanyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  externalDocumentId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  externalProcessingStatus?: InputMaybe<Scalars['GraphQLString']['input']>;
+  file?: InputMaybe<Scalars['JSON']['input']>;
+  fileHash?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isArchived: Scalars['GraphQLBoolean']['input'];
+  lastRetryAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  linkedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  ocrConfidenceScore?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  ocrData?: InputMaybe<Scalars['JSON']['input']>;
+  processedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  purchaseInvoiceHeaderId?: InputMaybe<Scalars['ID']['input']>;
+  rejectionNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  retryCount: Scalars['GraphQLInt']['input'];
+  sentForProcessingAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+  supplierInvoiceAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  supplierInvoiceDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  supplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  supplierNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  tenantId: Scalars['ID']['input'];
+};
+
+export type BusinessPartnerPortalPartnerContact = {
+  __typename?: 'BusinessPartnerPortalPartnerContact';
+  account?: Maybe<IamAccount>;
+  /** Foreign key reference to the IAM account for portal authentication. One-to-one relationship - each contact can have at most one account. NULL when isUser is false (contact without portal access). When set, the contact can authenticate using the linked account's credentials. Unique index ensures no two contacts share the same account. Constraint avoided to prevent circular dependencies across bounded contexts (iam ↔ business-partner-portal). */
+  accountId?: Maybe<Scalars['ID']['output']>;
+  businessPartner?: Maybe<BusinessPartnerPortalBusinessPartner>;
+  /** Foreign key reference to the business partner this contact belongs to. Each contact is associated with exactly one partner organization. Required field establishing the many-to-one relationship. Indexed for efficient queries when loading all contacts for a specific partner. Constraint enforced to maintain referential integrity. */
+  businessPartnerId: Scalars['ID']['output'];
+  /** Timestamp when the contact record was created. Automatically set on record creation. Part of the audit trail for tracking contact management history and relationship development. Used for reporting on contact acquisition patterns. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft delete timestamp. NULL indicates an active contact. When set, the contact is hidden from normal queries but preserved for audit purposes and historical communication records. Deleted contacts cannot be used in new communications but existing interaction history remains accessible. Used for compliance with data retention policies while maintaining referential integrity. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Department or division where the contact works (e.g., "Sales", "Procurement", "Finance", "Technical Support"). Used to categorize contacts and route inquiries to the correct department. NULL indicates department not specified. Useful for large partner organizations with multiple departments. */
+  department?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Business email address of the contact person. Required field for direct communication. Must be a valid, active email address. Used for sending notifications, documents, and correspondence. Indexed for fast lookups. Should be unique per contact but not enforced to allow shared departmental emails in some cases. */
+  email: Scalars['GraphQLString']['output'];
+  /** First name (given name) of the contact person. Required for personal identification and communication. Used in email greetings, letters, and personal addressing. Should be the preferred first name used by the contact. Cannot be empty to ensure proper identification. */
+  firstName: Scalars['GraphQLString']['output'];
+  /** Unique identifier for the partner contact. UUID v4 format, generated automatically on creation. Used as primary key for referencing this contact across the system, in communications tracking, and interaction logs. */
+  id: Scalars['ID']['output'];
+  /** Indicates whether the contact is currently active. When false, the contact is no longer with the organization or should not be contacted. Inactive contacts are preserved for historical records but not used in active communications. Use instead of hard deletion to maintain audit trail. Required field, defaults to true. */
+  isActive: Scalars['GraphQLBoolean']['output'];
+  /** Indicates if this is the primary contact for the business partner. Primary contact is the main point of contact and receives general communications by default. Only one contact per partner should be primary. When true, this contact is displayed first and used as default in partner communications. Defaults to false. Required field. */
+  isPrincipal: Scalars['GraphQLBoolean']['output'];
+  /** Indicates whether this contact has portal access credentials. When true, the contact can authenticate to the Business Partner Portal to perform operations like uploading invoices, viewing documents, and managing partner data. The associated account is referenced via accountId. When false, the contact is informational only without system access. Defaults to false. Required field. */
+  isUser: Scalars['GraphQLBoolean']['output'];
+  /** Last name (family name) of the contact person. Required for personal identification and formal communications. Used in sorting, searching, and formal addressing. Indexed for fast search operations when looking up contacts by last name. Combined with firstName for full name display. */
+  lastName: Scalars['GraphQLString']['output'];
+  /** Mobile phone number of the contact with full formatting including country prefix (e.g., +54 9 11 1234-5678). Used for display purposes in user-facing interfaces and partner directories. Preferred channel for urgent communications and SMS/WhatsApp notifications. NULL indicates no mobile number provided. Works together with mobileCountryPrefix and mobileSanitized to provide complete mobile handling. */
+  mobile?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Country calling code for the mobile number without the plus sign (e.g., 54 for Argentina, 1 for USA, 34 for Spain). Used to identify the country for SMS routing, WhatsApp Business API integration, and mobile number validation rules. NULL when no mobile phone is provided. Must be consistent with the country prefix embedded in the mobile field. */
+  mobileCountryPrefix?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Mobile number stripped of all formatting characters, containing only digits (e.g., 5491112345678). Used for SMS gateway integrations, WhatsApp Business API, and deduplication checks. Hidden from detail views to avoid displaying redundant phone information. NULL when no mobile phone is provided. Automatically derived from the mobile field during creation or update. */
+  mobileSanitized?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Free-text field for additional notes about the contact. Can include preferences, communication tips, relationship history, or any other relevant observations. NULL indicates no notes. Examples: "Prefers morning calls", "Decision maker for technical purchases", "On vacation until [date]". Not used for structured data or business logic. */
+  notes?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Landline phone number of the contact with full formatting including country and area codes (e.g., +54 11 4567-8901). Used for display purposes in user-facing interfaces, partner directories, and printed communications. NULL indicates no landline number provided. Works together with phoneCountryPrefix and phoneSanitized to provide complete phone handling. */
+  phone?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Country calling code for the landline number without the plus sign (e.g., 54 for Argentina, 1 for USA, 34 for Spain). Used to identify the country for call routing and phone number validation rules. NULL when no landline phone is provided. Must be consistent with the country prefix embedded in the phone field. */
+  phoneCountryPrefix?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Landline number stripped of all formatting characters, containing only digits (e.g., 541145678901). Used for telephony API integrations, automated dialing systems, and deduplication checks. Hidden from detail views to avoid displaying redundant phone information. NULL when no landline phone is provided. Automatically derived from the phone field during creation or update. */
+  phoneSanitized?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Job title or position of the contact within their organization (e.g., "Sales Manager", "CEO", "Technical Lead", "Purchasing Director"). Used to understand the contact's role, authority level, and area of responsibility. NULL indicates position not specified. Helps route communications to appropriate personnel. */
+  position?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Auto-incrementing sequential identifier for the partner contact. Used for internal ordering, human-readable reference, and optimized queries. Not exposed in external APIs. Provides a stable identifier for database operations. */
+  rowId: Scalars['GraphQLInt']['output'];
+  tenant?: Maybe<IamTenant>;
+  /** Foreign key reference to the tenant this contact belongs to. Each contact is associated with exactly one tenant organization. Required field establishing the many-to-one relationship. Indexed for efficient queries when loading all contacts for a specific tenant. Constraint enforced to maintain referential integrity. */
+  tenantId: Scalars['ID']['output'];
+  /** Timestamp of the last modification to this contact record. Automatically updated on any field change. Used for tracking contact data evolution, cache invalidation, and audit compliance. Important for monitoring data quality and identifying outdated contact information. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type BusinessPartnerPortalPaymentCollectionMode = {
+  __typename?: 'BusinessPartnerPortalPaymentCollectionMode';
+  /** Name of the account holder as it appears on bank statements or credit cards. Used for verification and matching during payment processing. Should match legal name or authorized user. NULL indicates not required or not applicable. Examples: "John Smith", "ABC Corporation", "John Smith DBA Smith's Shop". Important for avoiding payment rejections. */
+  accountHolderName?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Bank account number, credit card number (last 4 digits only for security), or digital wallet identifier. Required when paymentMode.isAccountNumberRequired is true. Should be masked or partially hidden in UI for security (e.g., show only last 4 digits). NULL indicates not applicable for this payment mode. Used in payment processing. Format varies by payment mode and country. */
+  accountNumber?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Name of the financial institution or bank. Used for reference and documentation. NULL indicates not applicable (e.g., for digital wallets or credit cards). Examples: "Chase Bank", "HSBC", "Banco Santander". Useful for financial reporting and partner communication. Not used for routing (see routingNumber). */
+  bankName?: Maybe<Scalars['GraphQLString']['output']>;
+  businessPartner?: Maybe<BusinessPartnerPortalBusinessPartner>;
+  /** Foreign key reference to the business partner this payment collection mode belongs to. Each payment collection mode is owned by exactly one partner. Required field establishing the many-to-one relationship. Indexed for efficient queries when loading all payment collection modes for a specific partner. Constraint enforced to maintain referential integrity. Partners can have multiple payment collection modes for different payment scenarios. */
+  businessPartnerId: Scalars['ID']['output'];
+  /** Timestamp when the payment collection mode was created. Automatically set on record creation. Part of the audit trail for tracking payment method configuration history. Used for reporting on payment method setup patterns and partner onboarding analysis. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** ISO 4217 three-letter currency code for this payment collection mode (e.g., "USD", "EUR", "GBP", "MXN"). Indicates the currency in which payments will be processed. NULL indicates base system currency is used. Important for multi-currency operations and exchange rate calculations. Must be a valid, supported currency in the system. */
+  currencyCode?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Soft delete timestamp. NULL indicates an active payment collection mode. When set, the payment collection mode is hidden from normal queries but preserved for audit purposes and historical payment records. Deleted payment collection modes cannot be used in new transactions but existing payment history and audit logs remain accessible. Used for compliance with data retention policies, PCI-DSS requirements, and maintaining referential integrity. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Expiration date for time-limited payment methods (credit cards, prepaid cards). NULL indicates no expiration or not applicable. Used to alert users about expiring payment methods and prevent failed transactions. Format: YYYY-MM-DD. System should warn before expiration and block use after expiration. Only month and year are typically relevant (day defaults to last day of month). */
+  expirationDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** International Bank Account Number (IBAN). ISO 13616 standard format, up to 34 alphanumeric characters. Used for SEPA and international transfers within Europe and supported countries. NULL indicates not applicable or not required. Example: DE89370400440532013000. Validated against checksum algorithm. Required for European bank transfers and recommended for international payments. */
+  iban?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Unique identifier for the payment collection mode. UUID v4 format, generated automatically on creation. Used as primary key for referencing this collection configuration in payment processing, invoicing, and financial transactions. */
+  id: Scalars['ID']['output'];
+  /** Indicates whether the payment collection mode is currently valid and usable. When false, the payment method is disabled (e.g., expired card, closed account, payment method removed by partner) but preserved for historical records. Inactive payment collection modes cannot be used in new transactions but existing payment history remains valid. Use instead of hard deletion to maintain audit trail. Required field, defaults to true. */
+  isActive: Scalars['GraphQLBoolean']['output'];
+  /** Indicates if this is the primary payment collection mode for the business partner. Primary payment collection mode is used as default in payment processing when no specific method is requested. Only one payment collection mode per partner should be primary. When true, this method is displayed first and used as fallback. Defaults to false. Required field. */
+  isPrimary: Scalars['GraphQLBoolean']['output'];
+  /** User-friendly label or nickname for this payment collection mode (e.g., "Main Bank Account", "Business Credit Card", "Backup Payment Method"). Used for quick identification in selection lists and UI. NULL indicates no label specified (system generates label from payment mode and last digits). Makes it easier to distinguish between multiple payment collection modes of the same type. */
+  label?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp of the last successful payment processed using this payment collection mode. NULL indicates never used. Automatically updated when a payment is successfully processed. Used to identify unused payment methods, track payment patterns, and alert about stale configurations. Useful for cleanup and optimization of payment method records. */
+  lastUsedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Free-text field for additional notes about this payment collection mode. Can include special instructions, limitations, processing notes, or verification details. NULL indicates no notes. Examples: "Use only for large transactions", "Requires 3D Secure verification", "Partner prefers this for recurring payments", "Contact before processing". Not used for structured data or business logic. */
+  notes?: Maybe<Scalars['GraphQLString']['output']>;
+  paymentMode?: Maybe<BusinessPartnerPortalPaymentMode>;
+  /** Foreign key reference to the payment mode catalog defining the type of payment method (credit card, bank transfer, etc.). Required field establishing the many-to-one relationship. Indexed for efficient queries and reporting by payment type. Constraint enforced to ensure valid payment methods. Determines which fields are required (e.g., account number for bank transfer). */
+  paymentModeId: Scalars['ID']['output'];
+  /** Bank routing number, SWIFT code, sort code, or other routing identifier. Required when paymentMode.isRoutingInfoRequired is true. Format varies by country and payment network. NULL indicates not required or not applicable. Examples: "026009593" (US routing), "CHASUS33" (SWIFT), "20-00-00" (UK sort code). Critical for wire transfers and international payments. */
+  routingNumber?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Auto-incrementing sequential identifier for the payment collection mode. Used for internal ordering, human-readable reference, and optimized queries. Not exposed in external APIs. Provides a stable identifier for database operations. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** SWIFT/BIC code for international wire transfers. 8 or 11 characters identifying the bank (ISO 9362 standard). Required for cross-border payments outside SEPA zone. NULL indicates not applicable or domestic-only account. Example: COBADEFFXXX. Used together with IBAN for international transfers or with accountNumber for non-IBAN countries. */
+  swiftCode?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp of the last modification to this payment collection mode. Automatically updated on any field change. Used for tracking payment configuration evolution, cache invalidation, and audit compliance. Important for monitoring changes to sensitive payment information and security audits. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type BusinessPartnerPortalPaymentMode = {
+  __typename?: 'BusinessPartnerPortalPaymentMode';
+  /** Unique payment mode code used for identification and system integrations. Should be uppercase, alphanumeric, and follow consistent naming conventions (e.g., "CREDIT_CARD", "BANK_TRANSFER", "CASH", "WIRE", "PAYPAL", "CHECK"). Must be unique across all payment modes. Used in business logic, integrations, and reports. Cannot be changed once assigned to maintain consistency. */
+  code?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp when the payment mode was created. Automatically set on record creation. Part of the audit trail for tracking payment method configuration history. Used for reporting on payment method adoption patterns. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft delete timestamp. NULL indicates an active payment mode. When set, the payment mode is hidden from normal queries but preserved for audit purposes and historical transaction records. Deleted payment modes cannot be used in new payment-collection-mode configurations but existing configurations and historical data remain accessible. Used for compliance with data retention policies while maintaining referential integrity. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Detailed description of the payment mode, including usage guidelines, processing time, fees, or special considerations. NULL indicates no description provided. Examples: "Credit card payments are processed immediately with a 2.9% fee", "Bank transfers may take 1-3 business days to clear". Used for user guidance and documentation. Not used for business logic. */
+  description?: Maybe<Scalars['GraphQLString']['output']>;
+  /** External system identifier for the business partner. Used to link this record to the source ERP system (e.g., customer/vendor number in SAP, Oracle, or Dynamics). Enables bidirectional synchronization with external systems. NULL indicates standalone operation without ERP integration. Example: "CUST-00012345" or "0000001234" (SAP customer number). */
+  externalId?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Unique identifier for the payment mode. UUID v4 format, generated automatically on creation. Used as primary key for referencing this payment method across the system and in payment-collection-mode configurations. */
+  id: Scalars['ID']['output'];
+  /** Indicates whether this payment mode requires a bank account number or similar identifier. When true, payment-collection-mode records using this payment mode must include account details. Used in validation and form rendering. Examples: true for bank transfers (need account number), false for cash (no account needed). Required field, defaults to false. */
+  isAccountNumberRequired: Scalars['GraphQLBoolean']['output'];
+  /** Indicates whether the payment mode is currently available for use. When false, the payment mode is disabled and should not appear in selection lists or be available for new payment-collection-mode configurations. Inactive modes are preserved for historical records. Use instead of hard deletion to maintain referential integrity. Required field, defaults to true. */
+  isActive: Scalars['GraphQLBoolean']['output'];
+  /** Indicates whether this payment mode supports recurring or automatic payments. When true, this payment method can be used for subscriptions, automatic billing, or scheduled payments. Used in subscription management and billing systems. Examples: true for credit cards and direct debit, false for cash or checks. Required field, defaults to false. */
+  isRecurringSupported: Scalars['GraphQLBoolean']['output'];
+  /** Indicates whether this payment mode requires routing information (routing number, SWIFT code, sort code, etc.). When true, payment-collection-mode records must include routing details. Used in validation for international transfers and bank processing. Examples: true for wire transfers (need SWIFT), false for credit cards (no routing needed). Required field, defaults to false. */
+  isRoutingInfoRequired: Scalars['GraphQLBoolean']['output'];
+  meta?: Maybe<Scalars['JSON']['output']>;
+  /** Human-readable name of the payment mode displayed in user interfaces and reports. Should clearly describe the payment method (e.g., "Credit Card", "Bank Transfer", "Cash Payment", "Wire Transfer", "PayPal"). Required field for user identification. Used in selection lists, invoices, and documents. Can be localized for multi-language support. */
+  name: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing sequential identifier for the payment mode. Used for internal ordering, human-readable reference, and optimized queries. Not exposed in external APIs. Provides a stable identifier for database operations and sorting. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Sort order for displaying payment modes in user interfaces. Lower numbers appear first. NULL indicates no specific order preference (alphabetical fallback). Used to prioritize common or preferred payment methods in selection lists and forms. Examples: 10 (credit card - most common), 20 (bank transfer), 30 (cash), 100 (other methods). */
+  sort?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Classification of the payment mode category. ELECTRONIC: Electronic bank transfers, ACH credit (push payments). CASH: Physical cash payments. CHECK: Paper or electronic checks. CARD: Credit/debit card payments. WIRE: Wire transfers, SWIFT. DIRECT_DEBIT: Direct debit, SEPA DD, ACH debit (pull payments initiated by creditor, requires mandate). DIGITAL_WALLET: PayPal, Apple Pay, Google Pay, etc. OTHER: Any other payment method. Used to apply category-specific business rules and reporting. Required field. */
+  type: BusinessPartnerPortalPaymentModeTypeEnum;
+  /** Timestamp of the last modification to this payment mode. Automatically updated on any field change. Used for tracking payment method configuration evolution, cache invalidation, and audit compliance. Important for monitoring changes to payment processing rules. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum BusinessPartnerPortalPaymentModeTypeEnum {
+  CARD = 'CARD',
+  CASH = 'CASH',
+  CHECK = 'CHECK',
+  DIGITAL_WALLET = 'DIGITAL_WALLET',
+  DIRECT_DEBIT = 'DIRECT_DEBIT',
+  ELECTRONIC = 'ELECTRONIC',
+  OTHER = 'OTHER',
+  WIRE = 'WIRE'
+}
+
+export type BusinessPartnerPortalPurchaseInvoiceHeader = {
+  __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+  /** Notes from the approval process. Can include approver comments, conditions, or reasons for approval/rejection. NULL indicates no approval notes or invoice not yet reviewed. Used for audit trail, workflow transparency, and communicating approval decisions. Important for internal controls and compliance. */
+  approvalNotes?: Maybe<Scalars['GraphQLString']['output']>;
+  businessPartner?: Maybe<BusinessPartnerPortalBusinessPartner>;
+  /** Foreign key linking to the business partner (supplier/vendor) who issued this invoice. Required field - every purchase invoice must be associated with a supplier. Used to retrieve supplier information, apply supplier-specific terms, and track supplier payment history. Links to the business-partner module. Partner type should typically be SUPPLIER or VENDOR. */
+  businessPartnerId: Scalars['ID']['output'];
+  /** Timestamp when the purchase invoice was created in our system. Automatically set on record creation. Part of the audit trail for tracking invoice processing workflow. Used for reporting on invoice receipt patterns, processing delays, and accounts payable performance metrics. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** ISO 4217 currency code for this invoice (e.g., USD, EUR, GBP, MXN). All monetary amounts in this invoice are in this currency. Required field, defaults to USD. Used for currency conversion, multi-currency reporting, and payment processing. Must be a valid, supported currency code. Important for international suppliers and foreign exchange management. */
+  currencyCode: Scalars['GraphQLString']['output'];
+  /** Soft delete timestamp. NULL indicates an active invoice. When set, the invoice is hidden from normal queries but preserved for audit purposes and historical data integrity. Deleted invoices cannot be modified but remain accessible for reporting and compliance. Used for data retention policies while maintaining referential integrity. Consider using CANCELLED status instead for voided invoices. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Total discount amount applied by the supplier. Can include line-level discounts and invoice-level discounts (early payment, volume, promotional). Stored in the invoice currency. Required field, defaults to 0.00. Reduces the total amount owed to supplier. Important for cost analysis and supplier performance evaluation. */
+  discountAmount: Scalars['GraphQLFloat']['output'];
+  /** Date when payment to the supplier is due. May be specified on supplier invoice or calculated from invoiceDate plus payment terms (paymentTermDays). Used for accounts payable scheduling, cash flow planning, and avoiding late payment penalties. NULL indicates no specific due date or special terms. Important for managing working capital and supplier relationships. */
+  dueDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** External system document identifier. Links this invoice to the source document in the origin ERP (e.g., SAP vendor invoice number, Oracle AP document ID). Used for data synchronization, cross-reference queries, and audit trails. Distinct from supplierInvoiceNumber which is the vendor's reference. NULL indicates standalone invoice not synchronized from external system. Indexed for efficient lookup during synchronization operations. */
+  externalId?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Code identifying the source system or company in multi-system environments. Allows filtering invoices by origin when integrating with multiple ERPs or company codes (e.g., "SAP_US", "ORACLE_EU", "D365_MX"). NULL indicates local system or single-ERP environment. Used together with externalId for unique identification across federated systems. */
+  externalSystemCode?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Unique identifier for the purchase invoice. UUID v4 format, generated automatically on creation. Used as primary key for referencing this invoice across the system and in related modules (invoice lines, payments, accounting entries, expense tracking). */
+  id: Scalars['ID']['output'];
+  /** Date when the supplier issued their invoice. Used for accounting period classification, aging reports, and legal compliance. Should match the date on the supplier's invoice document. Required field. May differ from the date we received or recorded the invoice. Used as reference point for calculating due dates and payment terms. */
+  invoiceDate: Scalars['GraphQLISODateTime']['output'];
+  /** Internal unique invoice number for this purchase invoice in our system. Follows company-specific numbering conventions (e.g., "PINV-2024-001", "PO-INV-00123"). Must be unique across all purchase invoices. Used for internal tracking, accounting, and accounts payable management. Cannot be changed once created to maintain audit integrity. Different from supplierInvoiceNumber which is the supplier's reference. */
+  invoiceNumber: Scalars['GraphQLString']['output'];
+  /** Internal notes or comments about this purchase invoice. Can include approval notes, reconciliation details, payment instructions, or context about the purchase. NULL indicates no notes. Not shared with supplier. Used by accounts payable staff for coordination, issue tracking, and documentation. May include references to purchase orders, delivery notes, or contracts. */
+  notes?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Amount already paid to the supplier. Accumulated from payment transactions. Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used to calculate outstanding balance (totalAmount - paidAmount). When paidAmount equals totalAmount, status should be PAID. When paidAmount is between 0 and totalAmount, status should be PARTIALLY_PAID. Important for cash flow tracking. */
+  paidAmount: Scalars['GraphQLFloat']['output'];
+  /** Payment terms in days for this specific invoice. Typically matches supplier's standard terms but can vary per invoice. Used to calculate dueDate (invoiceDate + paymentTermDays). NULL indicates special terms or terms specified directly in dueDate. Common values: 0 (immediate), 15 (net 15), 30 (net 30), 45 (net 45), 60 (net 60), 90 (net 90). Important for cash flow planning and supplier relationship management. */
+  paymentTermDays?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** One-to-many relationship with purchase invoice positions. Each invoice contains one or more positions representing products, services, or expenses received from the supplier. NULL or empty is invalid for a complete invoice (at least one position is required). Positions contain detailed information about quantities, prices, taxes, and expense categories. Used to calculate invoice totals and provide itemized expense tracking. */
+  positions?: Maybe<Array<Maybe<BusinessPartnerPortalPurchaseInvoicePosition>>>;
+  /** Date when we received the invoice from the supplier. Used for tracking receipt delays, processing time, and workflow monitoring. NULL indicates date not recorded or invoice not yet physically received. May be later than invoiceDate. Important for internal process monitoring and identifying bottlenecks in accounts payable. */
+  receivedDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Auto-incrementing sequential identifier for the purchase invoice. Used for internal ordering, human-readable reference numbers, and optimized queries. Not exposed in external APIs. Provides a stable, predictable identifier for database operations. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Current status of the purchase invoice. DRAFT: Being prepared, not yet received or fully entered. RECEIVED: Invoice received from supplier, pending approval. APPROVED: Approved for payment, awaiting processing. PAID: Fully paid to supplier. PARTIALLY_PAID: Partial payment made, balance outstanding. OVERDUE: Past due date without full payment. CANCELLED: Voided or rejected. REFUNDED: Paid but refunded by supplier. Used for workflow control, approval routing, and payment scheduling. */
+  status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+  /** Sum of all line items before taxes and discounts. Calculated automatically from invoice lines (sum of line subtotals). Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used as base for tax calculations and for expense categorization. Represents the gross cost of goods/services received. */
+  subtotal: Scalars['GraphQLFloat']['output'];
+  /** Invoice number provided by the supplier/vendor on their invoice document. Used for cross-referencing with supplier records, payment verification, and dispute resolution. NULL indicates supplier number not yet recorded. Should match exactly what appears on the supplier's invoice. Important for reconciliation and communication with suppliers. Indexed for fast lookup when referencing supplier documents. */
+  supplierInvoiceNumber?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Total tax amount on the invoice (VAT, sales tax, etc.). Sum of all taxes from invoice lines. Stored in the invoice currency. Required field, defaults to 0.00. Used for tax recovery/deduction, accounting entries, and financial reporting. Tax treatment depends on applicable regulations and company tax status. */
+  taxAmount: Scalars['GraphQLFloat']['output'];
+  /** Final total amount owed to the supplier. Calculated as: subtotal + taxAmount - discountAmount. Stored in the invoice currency. Required field, defaults to 0.00. This is the amount we must pay. Used in accounts payable, payment processing, cash flow planning, and expense reporting. Indexed for filtering and sorting. */
+  totalAmount: Scalars['GraphQLFloat']['output'];
+  /** Timestamp of the last modification to this purchase invoice. Automatically updated on any field change. Used for tracking invoice data evolution, cache invalidation, audit compliance, and workflow monitoring. Important for identifying pending approvals and ensuring timely processing. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum {
+  APPROVED = 'APPROVED',
+  CANCELLED = 'CANCELLED',
+  DRAFT = 'DRAFT',
+  OVERDUE = 'OVERDUE',
+  PAID = 'PAID',
+  PARTIALLY_PAID = 'PARTIALLY_PAID',
+  RECEIVED = 'RECEIVED',
+  REFUNDED = 'REFUNDED'
+}
+
+export type BusinessPartnerPortalPurchaseInvoicePosition = {
+  __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition';
+  /** Timestamp when the purchase invoice position was created. Automatically set on record creation. Part of the audit trail for tracking position entry and processing. Used for reporting on data entry patterns, workflow analysis, and identifying processing delays. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft delete timestamp. NULL indicates an active position. When set, the position is hidden from normal queries but preserved for audit purposes and historical data integrity. Deleted positions are excluded from total calculations. Used for data retention policies while maintaining referential integrity. Typically deleted when parent invoice is deleted or when positions are removed during invoice correction or approval process. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Description of the product, service, or expense for this position. Should match or clarify what the supplier listed on their invoice. Required field. Used for expense tracking, accounting categorization, and reconciliation. May include product name, service description, specifications, or expense type. Max 510 characters to allow detailed descriptions while maintaining indexing efficiency. */
+  description: Scalars['GraphQLString']['output'];
+  /** Absolute discount amount in the invoice currency. Calculated from discountPercent or entered directly for fixed-amount discounts provided by supplier. Required field, defaults to 0.00. Subtracted from subtotalBeforeDiscount to calculate net subtotal. Used for both percentage-based and fixed-amount discounts. Should not exceed subtotalBeforeDiscount. Important for accurate cost tracking. */
+  discountAmount: Scalars['GraphQLFloat']['output'];
+  /** Discount percentage applied by the supplier to this position (0.00 to 100.00). Required field, defaults to 0.00 (no discount). Used to calculate discountAmount (subtotalBeforeDiscount × discountPercent / 100). Reflects supplier pricing strategies, volume discounts, or promotional offers. Display as "10%" for 10.00 value. Max 100.00 for full discount (free item or promotional sample). */
+  discountPercent: Scalars['GraphQLFloat']['output'];
+  /** Expense category or account code for this position. Used for accounting classification, budget tracking, and financial reporting (e.g., "Office Supplies", "Marketing", "Travel", "Cost of Goods Sold"). NULL indicates category not yet assigned or not applicable. Should align with company chart of accounts. Indexed for fast expense reporting and analysis. Important for budget control and cost allocation. */
+  expenseCategory?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Unique identifier for the purchase invoice position. UUID v4 format, generated automatically on creation. Used as primary key for referencing this position across the system and in related operations (accounting entries, expense tracking, inventory receiving, reporting). */
+  id: Scalars['ID']['output'];
+  /** Additional notes or comments about this specific position. Can include receiving notes, quality issues, special conditions, or reconciliation comments. NULL indicates no notes. Internal use only. Used for documentation, issue tracking, and providing context for accounting staff. May reference purchase orders, delivery receipts, or quality inspections. */
+  notes?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Sequential position number within the invoice (1, 2, 3, etc.). Used for display order and reference in communications and accounting. Required field. Should be unique within the same invoice. Helps staff identify specific positions when processing, reviewing, or querying the invoice. Typically matches the line numbering on the supplier's invoice document. */
+  positionNumber: Scalars['GraphQLInt']['output'];
+  /** Final total for this position. Calculated as subtotal - discountAmount + taxAmount. Required field, defaults to 0.00. This is the actual cost contributed by this position to the invoice totalAmount. Used for displaying itemized costs and calculating invoice total. Sum of all position totals across the invoice should equal invoice totalAmount (plus any invoice-level adjustments). Critical for expense reporting. */
+  positionTotal: Scalars['GraphQLFloat']['output'];
+  /** Product or service code/SKU for this position. May be our internal code or the supplier's product code. Used for inventory receiving, expense categorization, and analytics. NULL indicates a custom item or one-time expense without a standard product code. When set, can be used for automated expense classification and cost analysis. Indexed for fast product-based queries and reporting. */
+  productCode?: Maybe<Scalars['GraphQLString']['output']>;
+  purchaseInvoiceHeader?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
+  /** Foreign key linking to the parent purchase invoice header. Required field - every position must belong to an invoice. Used to group positions by invoice, calculate invoice totals, and maintain referential integrity. Links to the purchase-invoice-header module. Deleting an invoice should cascade delete or handle its positions appropriately. */
+  purchaseInvoiceHeaderId: Scalars['ID']['output'];
+  /** Quantity of items or units received for this position. Supports up to 4 decimal places to handle fractional quantities (e.g., 2.5 hours, 1.75 kg, 0.5 units). Required field, defaults to 1.0000. Used to calculate position subtotal (quantity × unitPrice). Must be greater than zero. For service hours, weight-based pricing, bulk materials, or partial units. Decimal precision allows flexible purchase scenarios. */
+  quantity: Scalars['GraphQLFloat']['output'];
+  /** Auto-incrementing sequential identifier for the purchase invoice position. Used for internal ordering, human-readable reference numbers, and optimized queries. Not exposed in external APIs. Provides a stable, predictable identifier for database operations. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Position subtotal before discounts and taxes. Calculated as quantity × unitPrice. Required field, defaults to 0.00. Used as the base for applying discounts and taxes. Important for expense tracking and cost analysis. This is the gross cost before any adjustments. Part of invoice subtotal calculation. Used for comparing costs across time periods and suppliers. */
+  subtotal: Scalars['GraphQLFloat']['output'];
+  /** Tax amount in the invoice currency. Calculated from taxPercent applied to the net subtotal (after discount). Required field, defaults to 0.00. Used to calculate position total and contribute to invoice tax total. Should be calculated consistently based on applicable tax rules. May be recoverable/deductible depending on tax status. Part of the final cost for this position. */
+  taxAmount: Scalars['GraphQLFloat']['output'];
+  /** Tax percentage applied to this position (e.g., VAT, sales tax, import duty). Required field, defaults to 0.00 (no tax or tax-exempt). Used to calculate taxAmount (subtotal after discount × taxPercent / 100). Tax rate depends on product type, location, and tax regulations. Display as "21%" for 21.00 value. Important for tax deduction claims and financial reporting. Multiple tax rates may apply to different positions in the same invoice. */
+  taxPercent: Scalars['GraphQLFloat']['output'];
+  /** Price per unit in the invoice currency charged by the supplier. Required field, defaults to 0.00 (for complimentary items or to be set later). Used to calculate position subtotal before discounts and taxes (quantity × unitPrice). Should match the unit price on the supplier's invoice. Used for cost analysis and price variance tracking. Stored with 2 decimal places for standard currency precision. */
+  unitPrice: Scalars['GraphQLFloat']['output'];
+  /** Timestamp of the last modification to this purchase invoice position. Automatically updated on any field change. Used for tracking position evolution, cache invalidation, and audit compliance. Important for monitoring invoice changes, corrections, and identifying modifications after initial entry. Critical for approval workflow tracking. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type BusinessPartnerPortalSalesInvoiceHeader = {
+  __typename?: 'BusinessPartnerPortalSalesInvoiceHeader';
+  businessPartner?: Maybe<BusinessPartnerPortalBusinessPartner>;
+  /** Foreign key linking to the business partner (customer) receiving this invoice. Required field - every sales invoice must be associated with a customer. Used to retrieve customer information, apply customer-specific terms, and track customer purchase history. Links to the business-partner module. */
+  businessPartnerId: Scalars['ID']['output'];
+  /** Timestamp when the sales invoice was created. Automatically set on record creation. Part of the audit trail for tracking invoice lifecycle and workflow. Used for reporting on invoice creation patterns and aging analysis. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** ISO 4217 currency code for this invoice (e.g., USD, EUR, GBP, MXN). All monetary amounts in this invoice are in this currency. Required field, defaults to USD. Used for currency conversion, multi-currency reporting, and display formatting. Must be a valid, supported currency code. Cannot be changed after invoice is sent to maintain consistency. */
+  currencyCode: Scalars['GraphQLString']['output'];
+  /** Notes or messages displayed to the customer on the invoice. Can include payment instructions, terms and conditions, thank you messages, or special notices. NULL indicates no customer-facing notes. Appears on the printed/PDF invoice. Used for customer communication and compliance with legal requirements. */
+  customerNotes?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Soft delete timestamp. NULL indicates an active invoice. When set, the invoice is hidden from normal queries but preserved for audit purposes and historical data integrity. Deleted invoices cannot be modified but remain accessible for reporting and compliance. Used for data retention policies while maintaining referential integrity. Consider using CANCELLED status instead for voided invoices. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Total discount amount applied to the invoice. Can include position-level discounts and invoice-level discounts. Stored in the invoice currency. Required field, defaults to 0.00. Used to track promotional offers, customer-specific pricing, and volume discounts. Reduces the total amount due. */
+  discountAmount: Scalars['GraphQLFloat']['output'];
+  /** Date when payment is due. Calculated from invoiceDate plus payment terms (paymentTermDays). Used for accounts receivable aging, overdue tracking, and payment reminders. NULL indicates no specific due date (pay on receipt or special terms). When set, invoices become overdue if unpaid after this date. */
+  dueDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** External system document identifier. Links this invoice to the source document in the origin ERP (e.g., SAP billing document number, Oracle invoice ID). Used for data synchronization, cross-reference queries, and audit trails. NULL indicates standalone invoice not synchronized from external system. Indexed for efficient lookup during synchronization operations. */
+  externalId?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Code identifying the source system or company in multi-system environments. Allows filtering invoices by origin when integrating with multiple ERPs or company codes (e.g., "SAP_US", "ORACLE_EU", "D365_MX"). NULL indicates local system or single-ERP environment. Used together with externalId for unique identification across federated systems. */
+  externalSystemCode?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Unique identifier for the sales invoice. UUID v4 format, generated automatically on creation. Used as primary key for referencing this invoice across the system and in related modules (invoice positions, payments, accounting entries). */
+  id: Scalars['ID']['output'];
+  /** Date when the invoice was issued. Used for accounting period classification, aging reports, and legal compliance. Cannot be in the future. Required field for all invoices. Typically set to today's date when creating new invoices. Used as reference point for calculating due dates and payment terms. */
+  invoiceDate: Scalars['GraphQLISODateTime']['output'];
+  /** Unique invoice number used for identification and legal compliance. Follows company-specific or country-specific numbering conventions (e.g., "INV-2024-001", "FAC-A-00001234"). Must be unique across all sales invoices. Used in customer communications, accounting, and tax reporting. Cannot be changed once issued to maintain legal and audit integrity. */
+  invoiceNumber: Scalars['GraphQLString']['output'];
+  /** Internal notes or comments about this invoice. Can include special instructions, payment arrangements, or context about the transaction. NULL indicates no notes. Not displayed to the customer (use customerNotes for customer-facing comments). Used by staff for reference and coordination. */
+  notes?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Amount already paid by the customer. Accumulated from payment transactions. Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used to calculate outstanding balance (totalAmount - paidAmount). When paidAmount equals totalAmount, status should be PAID. When paidAmount is between 0 and totalAmount, status should be PARTIALLY_PAID. */
+  paidAmount: Scalars['GraphQLFloat']['output'];
+  /** Payment terms in days for this specific invoice. Typically copied from the business partner's default payment terms but can be overridden per invoice. Used to calculate dueDate (invoiceDate + paymentTermDays). NULL indicates special payment terms or pay on receipt. Common values: 0 (immediate), 15 (net 15), 30 (net 30), 60 (net 60), 90 (net 90). */
+  paymentTermDays?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** One-to-many relationship with sales invoice positions. Each invoice contains one or more positions representing products, services, or charges. NULL or empty is invalid for a complete invoice (at least one position is required). Positions contain detailed information about quantities, prices, taxes, and discounts. Used to calculate invoice totals and provide itemized breakdown to customers. */
+  positions?: Maybe<Array<Maybe<BusinessPartnerPortalSalesInvoicePosition>>>;
+  /** Auto-incrementing sequential identifier for the sales invoice. Used for internal ordering, human-readable reference numbers, and optimized queries. Not exposed in external APIs. Provides a stable, predictable identifier for database operations. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Current status of the sales invoice. DRAFT: Not yet finalized or sent. SENT: Issued to customer, awaiting payment. PAID: Fully paid. PARTIALLY_PAID: Partial payment received, balance outstanding. OVERDUE: Past due date without full payment. CANCELLED: Voided before payment. REFUNDED: Paid but refunded to customer. Used for workflow control, filtering, and reporting. */
+  status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum;
+  /** Sum of all positions before taxes and discounts. Calculated automatically from invoice positions (sum of position subtotals). Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used as base for tax calculations and for displaying invoice breakdown to customers. */
+  subtotal: Scalars['GraphQLFloat']['output'];
+  /** Total tax amount applied to the invoice. Sum of all taxes from invoice positions. Stored in the invoice currency. Required field, defaults to 0.00. Used for tax reporting, accounting entries, and displaying tax breakdown to customers. Tax rates and rules are applied at position level. */
+  taxAmount: Scalars['GraphQLFloat']['output'];
+  /** Final total amount due from the customer. Calculated as: subtotal + taxAmount - discountAmount. Stored in the invoice currency. Required field, defaults to 0.00. This is the amount the customer must pay. Used in accounts receivable, payment processing, and financial reporting. Indexed for filtering and sorting. */
+  totalAmount: Scalars['GraphQLFloat']['output'];
+  /** Timestamp of the last modification to this sales invoice. Automatically updated on any field change. Used for tracking invoice data evolution, cache invalidation, and audit compliance. Important for monitoring invoice workflow and identifying stale or problematic invoices. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum BusinessPartnerPortalSalesInvoiceHeaderStatusEnum {
+  CANCELLED = 'CANCELLED',
+  DRAFT = 'DRAFT',
+  OVERDUE = 'OVERDUE',
+  PAID = 'PAID',
+  PARTIALLY_PAID = 'PARTIALLY_PAID',
+  REFUNDED = 'REFUNDED',
+  SENT = 'SENT'
+}
+
+export type BusinessPartnerPortalSalesInvoicePosition = {
+  __typename?: 'BusinessPartnerPortalSalesInvoicePosition';
+  /** Timestamp when the sales invoice position was created. Automatically set on record creation. Part of the audit trail for tracking position lifecycle. Used for reporting on invoice detail patterns and workflow analysis. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft delete timestamp. NULL indicates an active position. When set, the position is hidden from normal queries but preserved for audit purposes and historical data integrity. Deleted positions are excluded from total calculations. Used for data retention policies while maintaining referential integrity. Typically deleted when parent invoice is deleted or when positions are removed during editing. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Description of the product, service, or charge for this position. Should be clear and detailed enough for the customer to understand what they are being charged for. Required field. Displayed on the invoice and used for customer communication. May include product name, model, specifications, or service details. Max 510 characters to allow detailed descriptions while maintaining indexing efficiency. */
+  description: Scalars['GraphQLString']['output'];
+  /** Absolute discount amount in the invoice currency. Calculated from discountPercent or entered directly for fixed-amount discounts. Required field, defaults to 0.00. Subtracted from subtotalBeforeDiscount to calculate net subtotal. Used for both percentage-based and fixed-amount discounts. Should not exceed subtotalBeforeDiscount. */
+  discountAmount: Scalars['GraphQLFloat']['output'];
+  /** Discount percentage applied to this position (0.00 to 100.00). Required field, defaults to 0.00 (no discount). Used to calculate discountAmount (subtotalBeforeDiscount × discountPercent / 100). Allows position-level discounts for promotions, volume pricing, or customer-specific agreements. Display as "10%" for 10.00 value. Max 100.00 for full discount (free item). */
+  discountPercent: Scalars['GraphQLFloat']['output'];
+  /** Unique identifier for the sales invoice position. UUID v4 format, generated automatically on creation. Used as primary key for referencing this position across the system and in related operations (accounting entries, inventory movements, reporting). */
+  id: Scalars['ID']['output'];
+  /** Additional notes or comments about this specific position. Can include special instructions, customization details, or context. NULL indicates no notes. May be displayed on the invoice or kept internal depending on implementation. Used for clarification, special handling, or customer communication about this item. */
+  notes?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Sequential position number within the invoice (1, 2, 3, etc.). Used for display order and reference in customer communications. Required field. Should be unique within the same invoice. Helps customers and staff identify specific positions when discussing or querying the invoice. Typically auto-assigned when adding positions. */
+  positionNumber: Scalars['GraphQLInt']['output'];
+  /** Final total for this position. Calculated as subtotal - discountAmount + taxAmount. Required field, defaults to 0.00. This is the amount contributed by this position to the invoice totalAmount. Used for displaying itemized totals and calculating invoice total. Sum of all position totals across the invoice should equal invoice totalAmount (plus any invoice-level adjustments). */
+  positionTotal: Scalars['GraphQLFloat']['output'];
+  /** Product or service code/SKU for this position. Used for inventory tracking, product analytics, and integration with catalog systems. NULL indicates a custom item or one-time charge without a standard product code. When set, can be used to auto-populate description, price, and tax information from product catalog. Indexed for fast product-based queries and reporting. */
+  productCode?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Quantity of items or units for this position. Supports up to 4 decimal places to handle fractional quantities (e.g., 2.5 hours, 1.75 kg, 0.5 units). Required field, defaults to 1.0000. Used to calculate position subtotal (quantity × unitPrice). Must be greater than zero. For service hours, weight-based pricing, or partial units. Decimal precision allows flexible pricing models. */
+  quantity: Scalars['GraphQLFloat']['output'];
+  /** Auto-incrementing sequential identifier for the sales invoice position. Used for internal ordering, human-readable reference numbers, and optimized queries. Not exposed in external APIs. Provides a stable, predictable identifier for database operations. */
+  rowId: Scalars['GraphQLInt']['output'];
+  salesInvoiceHeader?: Maybe<BusinessPartnerPortalSalesInvoiceHeader>;
+  /** Foreign key linking to the parent sales invoice header. Required field - every position must belong to an invoice. Used to group positions by invoice, calculate invoice totals, and maintain referential integrity. Links to the sales-invoice-header module. Deleting an invoice should cascade delete or handle its positions appropriately. */
+  salesInvoiceHeaderId: Scalars['ID']['output'];
+  /** Position subtotal before discounts and taxes. Calculated as quantity × unitPrice. Required field, defaults to 0.00. Used as the base for applying discounts and taxes. Important for showing pricing breakdown to customers. This is the gross amount before any adjustments. Part of invoice subtotal calculation. */
+  subtotal: Scalars['GraphQLFloat']['output'];
+  /** Tax amount in the invoice currency. Calculated from taxPercent applied to the net subtotal (after discount). Required field, defaults to 0.00. Used to calculate position total and contribute to invoice tax total. Should be calculated consistently based on applicable tax rules and regulations. Part of the final amount for this position. */
+  taxAmount: Scalars['GraphQLFloat']['output'];
+  /** Tax percentage applied to this position (e.g., VAT, sales tax). Required field, defaults to 0.00 (no tax or tax-exempt). Used to calculate taxAmount (subtotal after discount × taxPercent / 100). Tax rate depends on product type, customer location, and tax regulations. Display as "21%" for 21.00 value. Multiple tax rates may apply to different positions in the same invoice. */
+  taxPercent: Scalars['GraphQLFloat']['output'];
+  /** Price per unit in the invoice currency. Required field, defaults to 0.00 (for complimentary items or to be set later). Used to calculate position subtotal before discounts and taxes (quantity × unitPrice). Should be the standard or agreed-upon price for one unit of the product/service. Can be zero for promotional items. Stored with 2 decimal places for standard currency precision. */
+  unitPrice: Scalars['GraphQLFloat']['output'];
+  /** Timestamp of the last modification to this sales invoice position. Automatically updated on any field change. Used for tracking position evolution, cache invalidation, and audit compliance. Important for monitoring invoice changes and identifying modifications after initial creation. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type BusinessPartnerPortalSupplierDocument = {
+  __typename?: 'BusinessPartnerPortalSupplierDocument';
+  businessPartner?: Maybe<BusinessPartnerPortalBusinessPartner>;
+  /** Foreign key to the business partner (supplier) who uploaded this document. Required field - every document must be associated with a supplier. Used to filter documents by supplier in the portal view, validate upload permissions, and associate with supplier master data. Partner type should be SUPPLIER or VENDOR. */
+  businessPartnerId: Scalars['ID']['output'];
+  /** Timestamp when the document record was created (upload initiated). Automatically set on record creation. Part of audit trail for tracking document lifecycle. Used for reporting on upload patterns and SLA calculations. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** ISO 4217 currency code for the invoice amount (e.g., "USD", "EUR", "MXN"). As declared by supplier or extracted by OCR. NULL if not specified. Used for amount validation and purchase invoice creation. */
+  currencyCode?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Soft delete timestamp. NULL indicates active document. When set, document is hidden from normal queries but preserved for audit purposes. Deleted documents remain accessible for compliance and historical queries. Physical file may be retained per retention policy even when record is soft-deleted. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique internal document number assigned on upload. Follows sequential format (e.g., "SDOC-2024-000001"). Used as primary reference in communications with supplier and integration logs. Cannot be changed after creation. Generated automatically by the system. */
+  documentNumber?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Classification of the uploaded document. INVOICE: Standard supplier invoice for goods/services. CREDIT_NOTE: Adjustment reducing amount owed. DEBIT_NOTE: Adjustment increasing amount owed. PROFORMA: Preliminary invoice for review. OTHER: Miscellaneous supporting documents. Used by the processing system to apply appropriate processing rules. */
+  documentType?: Maybe<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
+  /** Error code from the external processing system or internal validation when processing fails. NULL if no error. Standardized codes for programmatic handling (e.g., "OCR_FAILED", "INVALID_FORMAT", "DUPLICATE_INVOICE", "VENDOR_MISMATCH", "PROCESSING_TIMEOUT"). Indexed for error analysis and reporting. Used with errorMessage for full context. */
+  errorCode?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Human-readable error message when processing fails. NULL if no error. Provides detailed explanation for supplier and support staff. May contain technical details from external system or validation rules. Displayed in portal when status is ERROR or REJECTED. Not used for programmatic decisions (use errorCode instead). */
+  errorMessage?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Company code in the external system where the invoice will be posted. Determined by business rules based on supplier and document type. NULL until external system assignment. Used for routing to correct instance in multi-company environments. */
+  externalCompanyCode?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Document ID assigned by the external processing system after successful processing. Format depends on external system configuration. NULL until processing completes. Used to query external system for processing results and link back. Primary reference for external integration. Indexed for fast lookups on webhook callbacks. */
+  externalDocumentId?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Detailed processing status from the external system. Provides granular status beyond our simplified enum (e.g., "OCR_COMPLETE", "VALIDATION_PENDING", "POSTED", "PARKED"). NULL until external system begins processing. Updated via webhook or polling. Used for detailed status display and troubleshooting. */
+  externalProcessingStatus?: Maybe<Scalars['GraphQLString']['output']>;
+  /** File metadata and storage information in JSON format. Contains file name, original name, MIME type, size in bytes, storage path/URL, and upload timestamp. Used for file retrieval, display in portal, and storage management. NULL if upload not completed. Structure: {fileName: string, originalName: string, mimeType: string, size: number, path: string, uploadedAt: timestamp}. */
+  file?: Maybe<Scalars['JSON']['output']>;
+  /** SHA-256 hash of the uploaded file content. Used for duplicate detection (prevent same invoice uploaded twice), integrity verification, and audit trail. Calculated server-side after upload completes. NULL during upload or if calculation fails. Indexed for fast duplicate lookups. 64 chars for hex-encoded SHA-256. */
+  fileHash?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Unique identifier for the supplier document upload. UUID v4 format, generated automatically on creation. Used as primary key for tracking document lifecycle and referencing in external system integration callbacks. */
+  id: Scalars['ID']['output'];
+  /** Indicates if the document has been archived after successful processing. Archived documents may be moved to cold storage and excluded from active listings. Set to true after document is linked and retention period passes. Used for storage optimization and list filtering. Defaults to false. */
+  isArchived: Scalars['GraphQLBoolean']['output'];
+  /** Timestamp of the last retry attempt. NULL if never retried. Used for retry scheduling (exponential backoff), preventing too-frequent retries, and audit trail. Updated each time a retry is initiated. */
+  lastRetryAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp when purchase invoice was created and linked to this document. NULL until linking occurs. Set when status transitions to LINKED. Represents the moment the supplier's invoice becomes a registered purchase invoice in the system. */
+  linkedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Internal notes about the document processing. Can include manual review comments, special handling instructions, or resolution notes for errors. NULL indicates no notes. Not visible to supplier unless explicitly shared. Used by accounts payable staff for coordination and documentation. */
+  notes?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Overall OCR confidence score from the processing system (0.00 to 100.00). Indicates reliability of extracted data. NULL until OCR completes. Low scores may trigger manual review. Used for quality metrics and processing decisions. Display as percentage in UI. Scores below threshold (e.g., 80%) may require manual verification. */
+  ocrConfidenceScore?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Raw OCR extraction results from the processing system in JSON format. Contains structured data extracted from document: invoice number, date, line items, amounts, vendor info, tax details, etc. NULL until OCR completes. Used to create purchase invoice and for displaying extracted data to supplier for verification. Schema depends on processing system configuration. */
+  ocrData?: Maybe<Scalars['JSON']['output']>;
+  /** Timestamp when the external system completed processing (success or failure). NULL until processing completes. Used for SLA tracking, processing time metrics, and audit trail. Set when status transitions to PROCESSED, ERROR, or REJECTED. Processing time = processedAt - sentForProcessingAt. */
+  processedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  purchaseInvoiceHeader?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
+  /** Foreign key to the purchase invoice header created from this document after processing. NULL until processing completes and invoice is created in our system. Establishes the link between uploaded document and registered invoice. Allows supplier to navigate from their upload to the resulting invoice record. Set when status transitions to LINKED. */
+  purchaseInvoiceHeaderId?: Maybe<Scalars['ID']['output']>;
+  /** Notes explaining why the document was rejected. NULL if not rejected. Provides context for suppliers and internal staff. Used for tracking and resolving issues. */
+  rejectionNotes?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Number of times processing has been retried after failure. Starts at 0. Incremented on each retry attempt. Used to limit automatic retries (e.g., max 3) and track problematic documents. High retry count indicates persistent issues requiring manual intervention. */
+  retryCount: Scalars['GraphQLInt']['output'];
+  /** Auto-incrementing sequential identifier for the supplier document. Used for internal ordering, human-readable reference (e.g., "DOC-00001234"), and optimized queries. Not exposed in external APIs. Provides stable identifier for database operations. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp when document was transmitted to the external processing system. NULL until transmission occurs. Used for SLA tracking, processing time metrics, and troubleshooting delays. Set when status transitions to SENT_FOR_PROCESSING. */
+  sentForProcessingAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Current processing status of the document. PENDING_UPLOAD: Upload initiated but file not yet received. UPLOADED: File received and stored successfully. VALIDATED: Document manually validated by operator, ready to be sent for processing. SENT_FOR_PROCESSING: Document transmitted to external system for OCR processing. PROCESSING: External system actively processing (OCR, data extraction). PROCESSED: Processing completed, data available. LINKED: Purchase invoice created and linked to this document. ERROR: Processing failed (see errorCode/errorMessage). REJECTED: Document rejected by external system or manually. */
+  status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+  /** Total invoice amount as declared by supplier on upload. Used for initial validation and matching against OCR results. NULL if not provided. Discrepancies between declared and OCR-extracted amounts may trigger review workflow. Stored in supplier's declared currency. */
+  supplierInvoiceAmount?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Invoice date as provided by the supplier on upload. Used for reference and initial validation before processing. May be corrected by OCR results. NULL if not provided by supplier. Helps prioritize processing by invoice age. */
+  supplierInvoiceDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Invoice number as provided by the supplier on upload or extracted from document by OCR. Used for reference before processing completes. May differ from OCR-extracted value (see ocrInvoiceNumber). NULL if not provided by supplier. Indexed for supplier lookups when checking upload status. */
+  supplierInvoiceNumber?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Notes provided by the supplier during upload. Can include context about the invoice, special instructions, or references to related documents/POs. NULL if no notes provided. Visible to both supplier and internal staff. May be passed to the processing system as additional context. */
+  supplierNotes?: Maybe<Scalars['GraphQLString']['output']>;
+  tenant?: Maybe<IamTenant>;
+  /** Foreign key reference to the tenant this document belongs to. Each document is associated with exactly one tenant organization. Required field establishing the many-to-one relationship. Indexed for efficient queries when loading all documents for a specific tenant. Constraint enforced to maintain referential integrity. */
+  tenantId: Scalars['ID']['output'];
+  /** Timestamp of the last modification to this document record. Automatically updated on any field change. Used for tracking document state changes, cache invalidation, and audit compliance. Important for monitoring processing progress. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum BusinessPartnerPortalSupplierDocumentDocumentTypeEnum {
+  CREDIT_NOTE = 'CREDIT_NOTE',
+  DEBIT_NOTE = 'DEBIT_NOTE',
+  INVOICE = 'INVOICE',
+  OTHER = 'OTHER',
+  PROFORMA = 'PROFORMA'
+}
+
+export enum BusinessPartnerPortalSupplierDocumentStatusEnum {
+  ERROR = 'ERROR',
+  LINKED = 'LINKED',
+  PENDING_UPLOAD = 'PENDING_UPLOAD',
+  PROCESSED = 'PROCESSED',
+  PROCESSING = 'PROCESSING',
+  REJECTED = 'REJECTED',
+  SENT_FOR_PROCESSING = 'SENT_FOR_PROCESSING',
+  UPLOADED = 'UPLOADED',
+  VALIDATED = 'VALIDATED'
+}
+
+export type BusinessPartnerPortalUpdateBusinessPartnerByIdInput = {
+  email?: InputMaybe<Scalars['GraphQLString']['input']>;
+  externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  meta?: InputMaybe<Scalars['JSON']['input']>;
+  phone?: InputMaybe<Scalars['GraphQLString']['input']>;
+  phoneCountryPrefix?: InputMaybe<Scalars['GraphQLString']['input']>;
+  phoneSanitized?: InputMaybe<Scalars['GraphQLString']['input']>;
+  tenantId?: InputMaybe<Scalars['ID']['input']>;
+  tin?: InputMaybe<Scalars['GraphQLString']['input']>;
+  type?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  website?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type BusinessPartnerPortalUpdateBusinessPartnersInput = {
+  email?: InputMaybe<Scalars['GraphQLString']['input']>;
+  externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  meta?: InputMaybe<Scalars['JSON']['input']>;
+  phone?: InputMaybe<Scalars['GraphQLString']['input']>;
+  phoneCountryPrefix?: InputMaybe<Scalars['GraphQLString']['input']>;
+  phoneSanitized?: InputMaybe<Scalars['GraphQLString']['input']>;
+  tenantId?: InputMaybe<Scalars['ID']['input']>;
+  tin?: InputMaybe<Scalars['GraphQLString']['input']>;
+  type?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  website?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type BusinessPartnerPortalUpdatePartnerContactByIdInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
+  department?: InputMaybe<Scalars['GraphQLString']['input']>;
+  email?: InputMaybe<Scalars['GraphQLString']['input']>;
+  firstName?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isPrincipal?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isUser?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  lastName?: InputMaybe<Scalars['GraphQLString']['input']>;
+  mobile?: InputMaybe<Scalars['GraphQLString']['input']>;
+  mobileCountryPrefix?: InputMaybe<Scalars['GraphQLString']['input']>;
+  mobileSanitized?: InputMaybe<Scalars['GraphQLString']['input']>;
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  phone?: InputMaybe<Scalars['GraphQLString']['input']>;
+  phoneCountryPrefix?: InputMaybe<Scalars['GraphQLString']['input']>;
+  phoneSanitized?: InputMaybe<Scalars['GraphQLString']['input']>;
+  position?: InputMaybe<Scalars['GraphQLString']['input']>;
+  tenantId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type BusinessPartnerPortalUpdatePartnerContactsInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
+  department?: InputMaybe<Scalars['GraphQLString']['input']>;
+  email?: InputMaybe<Scalars['GraphQLString']['input']>;
+  firstName?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isPrincipal?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isUser?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  lastName?: InputMaybe<Scalars['GraphQLString']['input']>;
+  mobile?: InputMaybe<Scalars['GraphQLString']['input']>;
+  mobileCountryPrefix?: InputMaybe<Scalars['GraphQLString']['input']>;
+  mobileSanitized?: InputMaybe<Scalars['GraphQLString']['input']>;
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  phone?: InputMaybe<Scalars['GraphQLString']['input']>;
+  phoneCountryPrefix?: InputMaybe<Scalars['GraphQLString']['input']>;
+  phoneSanitized?: InputMaybe<Scalars['GraphQLString']['input']>;
+  position?: InputMaybe<Scalars['GraphQLString']['input']>;
+  tenantId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type BusinessPartnerPortalUpdatePaymentCollectionModeByIdInput = {
+  accountHolderName?: InputMaybe<Scalars['GraphQLString']['input']>;
+  accountNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  bankName?: InputMaybe<Scalars['GraphQLString']['input']>;
+  businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
+  currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  expirationDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  iban?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isPrimary?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  label?: InputMaybe<Scalars['GraphQLString']['input']>;
+  lastUsedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  paymentModeId?: InputMaybe<Scalars['ID']['input']>;
+  routingNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  swiftCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type BusinessPartnerPortalUpdatePaymentCollectionModesInput = {
+  accountHolderName?: InputMaybe<Scalars['GraphQLString']['input']>;
+  accountNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  bankName?: InputMaybe<Scalars['GraphQLString']['input']>;
+  businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
+  currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  expirationDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  iban?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isPrimary?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  label?: InputMaybe<Scalars['GraphQLString']['input']>;
+  lastUsedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  paymentModeId?: InputMaybe<Scalars['ID']['input']>;
+  routingNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  swiftCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type BusinessPartnerPortalUpdatePaymentModeByIdInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isAccountNumberRequired?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isRecurringSupported?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isRoutingInfoRequired?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  meta?: InputMaybe<Scalars['JSON']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  type?: InputMaybe<BusinessPartnerPortalPaymentModeTypeEnum>;
+};
+
+export type BusinessPartnerPortalUpdatePaymentModesInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isAccountNumberRequired?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isRecurringSupported?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isRoutingInfoRequired?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  meta?: InputMaybe<Scalars['JSON']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  type?: InputMaybe<BusinessPartnerPortalPaymentModeTypeEnum>;
+};
+
+export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput = {
+  approvalNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
+  currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  discountAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  dueDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  externalSystemCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  invoiceDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  invoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  paidAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  paymentTermDays?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  receivedDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  status?: InputMaybe<BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum>;
+  subtotal?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  supplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  taxAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  totalAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+};
+
+export type BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput = {
+  approvalNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
+  currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  discountAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  dueDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  externalSystemCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  invoiceDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  invoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  paidAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  paymentTermDays?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  receivedDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  status?: InputMaybe<BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum>;
+  subtotal?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  supplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  taxAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  totalAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+};
+
+export type BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdInput = {
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  discountAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  discountPercent?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  expenseCategory?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  positionNumber?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  positionTotal?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  productCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  purchaseInvoiceHeaderId?: InputMaybe<Scalars['ID']['input']>;
+  quantity?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  subtotal?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  taxAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  taxPercent?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  unitPrice?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+};
+
+export type BusinessPartnerPortalUpdatePurchaseInvoicePositionsInput = {
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  discountAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  discountPercent?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  expenseCategory?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  positionNumber?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  positionTotal?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  productCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  purchaseInvoiceHeaderId?: InputMaybe<Scalars['ID']['input']>;
+  quantity?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  subtotal?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  taxAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  taxPercent?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  unitPrice?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+};
+
+export type BusinessPartnerPortalUpdateSalesInvoiceHeaderByIdInput = {
+  businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
+  currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  customerNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  discountAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  dueDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  externalSystemCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  invoiceDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  invoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  paidAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  paymentTermDays?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  status?: InputMaybe<BusinessPartnerPortalSalesInvoiceHeaderStatusEnum>;
+  subtotal?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  taxAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  totalAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+};
+
+export type BusinessPartnerPortalUpdateSalesInvoiceHeadersInput = {
+  businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
+  currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  customerNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  discountAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  dueDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  externalSystemCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  invoiceDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  invoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  paidAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  paymentTermDays?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  status?: InputMaybe<BusinessPartnerPortalSalesInvoiceHeaderStatusEnum>;
+  subtotal?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  taxAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  totalAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+};
+
+export type BusinessPartnerPortalUpdateSalesInvoicePositionByIdInput = {
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  discountAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  discountPercent?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  id: Scalars['ID']['input'];
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  positionNumber?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  positionTotal?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  productCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  quantity?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  salesInvoiceHeaderId?: InputMaybe<Scalars['ID']['input']>;
+  subtotal?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  taxAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  taxPercent?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  unitPrice?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+};
+
+export type BusinessPartnerPortalUpdateSalesInvoicePositionsInput = {
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  discountAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  discountPercent?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  positionNumber?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  positionTotal?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  productCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  quantity?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  salesInvoiceHeaderId?: InputMaybe<Scalars['ID']['input']>;
+  subtotal?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  taxAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  taxPercent?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  unitPrice?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+};
+
+export type BusinessPartnerPortalUpdateSupplierDocumentByIdInput = {
+  businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
+  currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  documentNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  documentType?: InputMaybe<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
+  errorCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  errorMessage?: InputMaybe<Scalars['GraphQLString']['input']>;
+  externalCompanyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  externalDocumentId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  externalProcessingStatus?: InputMaybe<Scalars['GraphQLString']['input']>;
+  file?: InputMaybe<Scalars['JSON']['input']>;
+  fileHash?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isArchived?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  lastRetryAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  linkedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  ocrConfidenceScore?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  ocrData?: InputMaybe<Scalars['JSON']['input']>;
+  processedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  purchaseInvoiceHeaderId?: InputMaybe<Scalars['ID']['input']>;
+  rejectionNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  retryCount?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  sentForProcessingAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  status?: InputMaybe<BusinessPartnerPortalSupplierDocumentStatusEnum>;
+  supplierInvoiceAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  supplierInvoiceDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  supplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  supplierNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  tenantId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type BusinessPartnerPortalUpdateSupplierDocumentsInput = {
+  businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
+  currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  documentNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  documentType?: InputMaybe<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
+  errorCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  errorMessage?: InputMaybe<Scalars['GraphQLString']['input']>;
+  externalCompanyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  externalDocumentId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  externalProcessingStatus?: InputMaybe<Scalars['GraphQLString']['input']>;
+  file?: InputMaybe<Scalars['JSON']['input']>;
+  fileHash?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isArchived?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  lastRetryAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  linkedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  ocrConfidenceScore?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  ocrData?: InputMaybe<Scalars['JSON']['input']>;
+  processedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  purchaseInvoiceHeaderId?: InputMaybe<Scalars['ID']['input']>;
+  rejectionNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  retryCount?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  sentForProcessingAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  status?: InputMaybe<BusinessPartnerPortalSupplierDocumentStatusEnum>;
+  supplierInvoiceAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  supplierInvoiceDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  supplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  supplierNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  tenantId?: InputMaybe<Scalars['ID']['input']>;
+};
+
 export type CoreLang = {
   __typename?: 'CoreLang';
   createdAt?: Maybe<Scalars['GraphQLString']['output']>;
@@ -2961,6 +3987,44 @@ export type NorthwindUpdateShipmentsInput = {
 
 export type Mutation = {
   __typename?: 'Mutation';
+  businessPartnerPortalCreateBusinessPartner?: Maybe<BusinessPartnerPortalBusinessPartner>;
+  businessPartnerPortalCreatePartnerContact?: Maybe<BusinessPartnerPortalPartnerContact>;
+  businessPartnerPortalCreatePartnerContactTenant: Scalars['Boolean']['output'];
+  businessPartnerPortalCreatePaymentCollectionMode?: Maybe<BusinessPartnerPortalPaymentCollectionMode>;
+  businessPartnerPortalCreatePaymentMode?: Maybe<BusinessPartnerPortalPaymentMode>;
+  businessPartnerPortalCreatePurchaseInvoiceHeader?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
+  businessPartnerPortalCreatePurchaseInvoicePosition?: Maybe<BusinessPartnerPortalPurchaseInvoicePosition>;
+  businessPartnerPortalCreateSalesInvoiceHeader?: Maybe<BusinessPartnerPortalSalesInvoiceHeader>;
+  businessPartnerPortalCreateSalesInvoicePosition?: Maybe<BusinessPartnerPortalSalesInvoicePosition>;
+  businessPartnerPortalCreateSupplierDocument?: Maybe<BusinessPartnerPortalSupplierDocument>;
+  businessPartnerPortalCreateSupplierDocumentTenant: Scalars['Boolean']['output'];
+  businessPartnerPortalDeleteBusinessPartnerById?: Maybe<BusinessPartnerPortalBusinessPartner>;
+  businessPartnerPortalDeleteByIdPartnerContactTenant: Scalars['Boolean']['output'];
+  businessPartnerPortalDeleteByIdSupplierDocumentTenant: Scalars['Boolean']['output'];
+  businessPartnerPortalDeletePartnerContactById?: Maybe<BusinessPartnerPortalPartnerContact>;
+  businessPartnerPortalDeletePaymentCollectionModeById?: Maybe<BusinessPartnerPortalPaymentCollectionMode>;
+  businessPartnerPortalDeletePaymentModeById?: Maybe<BusinessPartnerPortalPaymentMode>;
+  businessPartnerPortalDeletePurchaseInvoiceHeaderById?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
+  businessPartnerPortalDeletePurchaseInvoicePositionById?: Maybe<BusinessPartnerPortalPurchaseInvoicePosition>;
+  businessPartnerPortalDeleteSalesInvoiceHeaderById?: Maybe<BusinessPartnerPortalSalesInvoiceHeader>;
+  businessPartnerPortalDeleteSalesInvoicePositionById?: Maybe<BusinessPartnerPortalSalesInvoicePosition>;
+  businessPartnerPortalDeleteSupplierDocumentById?: Maybe<BusinessPartnerPortalSupplierDocument>;
+  businessPartnerPortalRecoverSupplierDocument: Scalars['Boolean']['output'];
+  businessPartnerPortalRejectSupplierDocument: Scalars['Boolean']['output'];
+  businessPartnerPortalUpdateBusinessPartnerById?: Maybe<BusinessPartnerPortalBusinessPartner>;
+  businessPartnerPortalUpdateByIdPartnerContactTenant: Scalars['Boolean']['output'];
+  businessPartnerPortalUpdatePartnerContactById?: Maybe<BusinessPartnerPortalPartnerContact>;
+  businessPartnerPortalUpdatePartnerContacts: Array<Maybe<BusinessPartnerPortalPartnerContact>>;
+  businessPartnerPortalUpdatePaymentCollectionModeById?: Maybe<BusinessPartnerPortalPaymentCollectionMode>;
+  businessPartnerPortalUpdatePaymentModeById?: Maybe<BusinessPartnerPortalPaymentMode>;
+  businessPartnerPortalUpdatePurchaseInvoiceHeaderById?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
+  businessPartnerPortalUpdatePurchaseInvoicePositionById?: Maybe<BusinessPartnerPortalPurchaseInvoicePosition>;
+  businessPartnerPortalUpdateSalesInvoiceHeaderById?: Maybe<BusinessPartnerPortalSalesInvoiceHeader>;
+  businessPartnerPortalUpdateSalesInvoicePositionById?: Maybe<BusinessPartnerPortalSalesInvoicePosition>;
+  businessPartnerPortalUpdateSupplierDocumentById?: Maybe<BusinessPartnerPortalSupplierDocument>;
+  businessPartnerPortalUploadFilesSupplierDocument: Scalars['Boolean']['output'];
+  businessPartnerPortalUploadFilesSupplierDocumentTenant: Scalars['Boolean']['output'];
+  businessPartnerPortalValidateSupplierDocument: Scalars['Boolean']['output'];
   dashboardSaveMyLayoutLayout: Scalars['Boolean']['output'];
   gapFinderCreateAiPrice?: Maybe<GapFinderAiPrice>;
   gapFinderCreateAiPrices: Scalars['Boolean']['output'];
@@ -3277,6 +4341,226 @@ export type Mutation = {
   toolsUpdateMigrations: Array<Maybe<ToolsMigration>>;
   toolsUpdateProcedureById?: Maybe<ToolsProcedure>;
   toolsUpdateProcedures: Array<Maybe<ToolsProcedure>>;
+};
+
+
+export type MutationBusinessPartnerPortalCreateBusinessPartnerArgs = {
+  payload: BusinessPartnerPortalCreateBusinessPartnerInput;
+};
+
+
+export type MutationBusinessPartnerPortalCreatePartnerContactArgs = {
+  payload: BusinessPartnerPortalCreatePartnerContactInput;
+};
+
+
+export type MutationBusinessPartnerPortalCreatePartnerContactTenantArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalCreatePaymentCollectionModeArgs = {
+  payload: BusinessPartnerPortalCreatePaymentCollectionModeInput;
+};
+
+
+export type MutationBusinessPartnerPortalCreatePaymentModeArgs = {
+  payload: BusinessPartnerPortalCreatePaymentModeInput;
+};
+
+
+export type MutationBusinessPartnerPortalCreatePurchaseInvoiceHeaderArgs = {
+  payload: BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput;
+};
+
+
+export type MutationBusinessPartnerPortalCreatePurchaseInvoicePositionArgs = {
+  payload: BusinessPartnerPortalCreatePurchaseInvoicePositionInput;
+};
+
+
+export type MutationBusinessPartnerPortalCreateSalesInvoiceHeaderArgs = {
+  payload: BusinessPartnerPortalCreateSalesInvoiceHeaderInput;
+};
+
+
+export type MutationBusinessPartnerPortalCreateSalesInvoicePositionArgs = {
+  payload: BusinessPartnerPortalCreateSalesInvoicePositionInput;
+};
+
+
+export type MutationBusinessPartnerPortalCreateSupplierDocumentArgs = {
+  payload: BusinessPartnerPortalCreateSupplierDocumentInput;
+};
+
+
+export type MutationBusinessPartnerPortalCreateSupplierDocumentTenantArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalDeleteBusinessPartnerByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationBusinessPartnerPortalDeleteByIdPartnerContactTenantArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalDeleteByIdSupplierDocumentTenantArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalDeletePartnerContactByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationBusinessPartnerPortalDeletePaymentCollectionModeByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationBusinessPartnerPortalDeletePaymentModeByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationBusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationBusinessPartnerPortalDeletePurchaseInvoicePositionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationBusinessPartnerPortalDeleteSalesInvoiceHeaderByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationBusinessPartnerPortalDeleteSalesInvoicePositionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationBusinessPartnerPortalDeleteSupplierDocumentByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationBusinessPartnerPortalRecoverSupplierDocumentArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalRejectSupplierDocumentArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalUpdateBusinessPartnerByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdateBusinessPartnerByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalUpdateByIdPartnerContactTenantArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalUpdatePartnerContactByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalUpdatePartnerContactsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdatePartnerContactsInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationBusinessPartnerPortalUpdatePaymentCollectionModeByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdatePaymentCollectionModeByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalUpdatePaymentModeByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdatePaymentModeByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalUpdatePurchaseInvoicePositionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalUpdateSalesInvoiceHeaderByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdateSalesInvoiceHeaderByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalUpdateSalesInvoicePositionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdateSalesInvoicePositionByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalUpdateSupplierDocumentByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalUploadFilesSupplierDocumentArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalUploadFilesSupplierDocumentTenantArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalValidateSupplierDocumentArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
 };
 
 
@@ -5572,6 +6856,46 @@ export type PartnerUpdatePartnerReplicasInput = {
 
 export type Query = {
   __typename?: 'Query';
+  businessPartnerPortalFindBusinessPartner?: Maybe<BusinessPartnerPortalBusinessPartner>;
+  businessPartnerPortalFindBusinessPartnerById?: Maybe<BusinessPartnerPortalBusinessPartner>;
+  businessPartnerPortalFindByIdPartnerContactTenant: Array<Maybe<BusinessPartnerPortalPartnerContact>>;
+  businessPartnerPortalFindByIdSupplierDocumentTenant: Array<Maybe<BusinessPartnerPortalSupplierDocument>>;
+  businessPartnerPortalFindPartnerContact?: Maybe<BusinessPartnerPortalPartnerContact>;
+  businessPartnerPortalFindPartnerContactById?: Maybe<BusinessPartnerPortalPartnerContact>;
+  businessPartnerPortalFindPaymentCollectionMode?: Maybe<BusinessPartnerPortalPaymentCollectionMode>;
+  businessPartnerPortalFindPaymentCollectionModeById?: Maybe<BusinessPartnerPortalPaymentCollectionMode>;
+  businessPartnerPortalFindPaymentMode?: Maybe<BusinessPartnerPortalPaymentMode>;
+  businessPartnerPortalFindPaymentModeById?: Maybe<BusinessPartnerPortalPaymentMode>;
+  businessPartnerPortalFindPurchaseInvoiceHeader?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
+  businessPartnerPortalFindPurchaseInvoiceHeaderById?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
+  businessPartnerPortalFindPurchaseInvoicePosition?: Maybe<BusinessPartnerPortalPurchaseInvoicePosition>;
+  businessPartnerPortalFindPurchaseInvoicePositionById?: Maybe<BusinessPartnerPortalPurchaseInvoicePosition>;
+  businessPartnerPortalFindSalesInvoiceHeader?: Maybe<BusinessPartnerPortalSalesInvoiceHeader>;
+  businessPartnerPortalFindSalesInvoiceHeaderById?: Maybe<BusinessPartnerPortalSalesInvoiceHeader>;
+  businessPartnerPortalFindSalesInvoicePosition?: Maybe<BusinessPartnerPortalSalesInvoicePosition>;
+  businessPartnerPortalFindSalesInvoicePositionById?: Maybe<BusinessPartnerPortalSalesInvoicePosition>;
+  businessPartnerPortalFindSupplierDocument?: Maybe<BusinessPartnerPortalSupplierDocument>;
+  businessPartnerPortalFindSupplierDocumentById?: Maybe<BusinessPartnerPortalSupplierDocument>;
+  businessPartnerPortalGetBusinessPartners: Array<Maybe<BusinessPartnerPortalBusinessPartner>>;
+  businessPartnerPortalGetPartnerContacts: Array<Maybe<BusinessPartnerPortalPartnerContact>>;
+  businessPartnerPortalGetPaymentCollectionModes: Array<Maybe<BusinessPartnerPortalPaymentCollectionMode>>;
+  businessPartnerPortalGetPaymentModes: Array<Maybe<BusinessPartnerPortalPaymentMode>>;
+  businessPartnerPortalGetPurchaseInvoiceHeaders: Array<Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>>;
+  businessPartnerPortalGetPurchaseInvoicePositions: Array<Maybe<BusinessPartnerPortalPurchaseInvoicePosition>>;
+  businessPartnerPortalGetSalesInvoiceHeaders: Array<Maybe<BusinessPartnerPortalSalesInvoiceHeader>>;
+  businessPartnerPortalGetSalesInvoicePositions: Array<Maybe<BusinessPartnerPortalSalesInvoicePosition>>;
+  businessPartnerPortalGetSupplierDocuments: Array<Maybe<BusinessPartnerPortalSupplierDocument>>;
+  businessPartnerPortalPaginateBusinessPartners: Pagination;
+  businessPartnerPortalPaginatePartnerContactTenant: Array<Maybe<BusinessPartnerPortalPartnerContact>>;
+  businessPartnerPortalPaginatePartnerContacts: Pagination;
+  businessPartnerPortalPaginatePaymentCollectionModes: Pagination;
+  businessPartnerPortalPaginatePaymentModes: Pagination;
+  businessPartnerPortalPaginatePurchaseInvoiceHeaders: Pagination;
+  businessPartnerPortalPaginatePurchaseInvoicePositions: Pagination;
+  businessPartnerPortalPaginateSalesInvoiceHeaders: Pagination;
+  businessPartnerPortalPaginateSalesInvoicePositions: Pagination;
+  businessPartnerPortalPaginateSupplierDocumentTenant: Array<Maybe<BusinessPartnerPortalSupplierDocument>>;
+  businessPartnerPortalPaginateSupplierDocuments: Pagination;
   coreGetBase64FromFile?: Maybe<Scalars['GraphQLString']['output']>;
   coreGetFallbackLang?: Maybe<CoreLang>;
   coreGetLangs: Array<Maybe<CoreLang>>;
@@ -5820,6 +7144,246 @@ export type Query = {
   toolsPaginateKeyValues: Pagination;
   toolsPaginateMigrations: Pagination;
   toolsPaginateProcedures: Pagination;
+};
+
+
+export type QueryBusinessPartnerPortalFindBusinessPartnerArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalFindBusinessPartnerByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryBusinessPartnerPortalFindByIdPartnerContactTenantArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalFindByIdSupplierDocumentTenantArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalFindPartnerContactArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalFindPartnerContactByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryBusinessPartnerPortalFindPaymentCollectionModeArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalFindPaymentCollectionModeByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryBusinessPartnerPortalFindPaymentModeArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalFindPaymentModeByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryBusinessPartnerPortalFindPurchaseInvoiceHeaderArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalFindPurchaseInvoiceHeaderByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryBusinessPartnerPortalFindPurchaseInvoicePositionArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalFindPurchaseInvoicePositionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryBusinessPartnerPortalFindSalesInvoiceHeaderArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalFindSalesInvoiceHeaderByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryBusinessPartnerPortalFindSalesInvoicePositionArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalFindSalesInvoicePositionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryBusinessPartnerPortalFindSupplierDocumentArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalFindSupplierDocumentByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryBusinessPartnerPortalGetBusinessPartnersArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalGetPartnerContactsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalGetPaymentCollectionModesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalGetPaymentModesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalGetPurchaseInvoiceHeadersArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalGetPurchaseInvoicePositionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalGetSalesInvoiceHeadersArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalGetSalesInvoicePositionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalGetSupplierDocumentsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalPaginateBusinessPartnersArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalPaginatePartnerContactTenantArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalPaginatePartnerContactsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalPaginatePaymentCollectionModesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalPaginatePaymentModesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalPaginatePurchaseInvoiceHeadersArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalPaginatePurchaseInvoicePositionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalPaginateSalesInvoiceHeadersArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalPaginateSalesInvoicePositionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalPaginateSupplierDocumentTenantArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalPaginateSupplierDocumentsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 

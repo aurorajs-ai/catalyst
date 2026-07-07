@@ -1,0 +1,26 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/sales-invoice-header.aurora.yaml
+ */
+import { BusinessPartnerPortalSalesInvoiceHeader } from '@api/graphql';
+import { BusinessPartnerPortalDrizzleSalesInvoiceHeaderRepository } from '@app/business-partner-portal/sales-invoice-header';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class BusinessPartnerPortalFindSalesInvoiceHeaderByIdService {
+  constructor(
+    private readonly repository: BusinessPartnerPortalDrizzleSalesInvoiceHeaderRepository,
+  ) {}
+
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<BusinessPartnerPortalSalesInvoiceHeader> {
+    return await this.repository.findById(id, {
+      constraint,
+      handlerMeta,
+    });
+  }
+}

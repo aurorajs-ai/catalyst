@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:a9109fe7fbeb491d4d59d073996231dd8f63ddd6",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/business-partner-portal.types.ts"
+    },
+    {
+      "integrity": "sha1:7503befb63dfe55eff1e78d0ec83e1389fd7f0a0",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/sales-invoice-header/sales-invoice-header.columns.ts"
+    },
+    {
+      "integrity": "sha1:d7de9ff90edbf5a5c68c5f03d4fa2eb8501bd7aa",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/sales-invoice-header/data-access/sales-invoice-header.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:91a3cae67e941e066fc6333b3f638308689a94a6",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/sales-invoice-header/data-access/sales-invoice-header.graphql.ts"
+    },
+    {
+      "integrity": "sha1:dae470941b932aa61b6718c572f6adb25313c36e",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/sales-invoice-header/data-access/sales-invoice-header.list-config.ts"
+    },
+    {
+      "integrity": "sha1:cf36bdcd13b6488a4e36c8bab520e7e0a759dff8",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/sales-invoice-header/data-access/sales-invoice-header.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:1ff2a2082a879b077d0834a8ebabffd47375da63",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/sales-invoice-header/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:c0eec1489b8f3d50b3fadcc5e59e0cffe8afeb1c",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/sales-invoice-header/features/sales-invoice-header-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:63f2a1dda9841f67beccebc8730cd5e369c8c5e4",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/sales-invoice-header/features/sales-invoice-header-form.component.ts"
+    },
+    {
+      "integrity": "sha1:89990b88e3d54214dc103e3a67c5134d44db79bc",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/sales-invoice-header/features/sales-invoice-header-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:799733cdd4c8b72d036b5fc9facd2a8611150410",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/sales-invoice-header/features/sales-invoice-header-list.component.ts"
+    },
+    {
+      "integrity": "sha1:485f5df0368241b029ebbfc29c5e689b1931d8cb",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/sales-invoice-header/features/index.ts"
+    },
+    {
+      "integrity": "sha1:e7d68ba6f1a3f3f888fe17488c25f1895f8e2bd1",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/sales-invoice-header/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

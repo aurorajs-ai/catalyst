@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:a9109fe7fbeb491d4d59d073996231dd8f63ddd6",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/business-partner-portal.types.ts"
+    },
+    {
+      "integrity": "sha1:7711e8d1bdef48a1056c8952e16c089d408458cd",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/purchase-invoice-position/purchase-invoice-position.columns.ts"
+    },
+    {
+      "integrity": "sha1:d9fb7116f6724defd03de5a19e5f2e79dae77d37",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/purchase-invoice-position/data-access/purchase-invoice-position.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:cbb22f73742c680695886c5615fcd20ed58522a1",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/purchase-invoice-position/data-access/purchase-invoice-position.graphql.ts"
+    },
+    {
+      "integrity": "sha1:5ff1b18b4da708ee002e1062d407853426ed1830",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/purchase-invoice-position/data-access/purchase-invoice-position.list-config.ts"
+    },
+    {
+      "integrity": "sha1:c76a37cf2e6caa67ad74488b2c04f48df8a0cf7e",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/purchase-invoice-position/data-access/purchase-invoice-position.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:9cee036f6e1ec087f82c20e60a05ab4426cbfe2c",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/purchase-invoice-position/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:e17fd81276820208855cc31f693ae2d60a0a1afa",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/purchase-invoice-position/features/purchase-invoice-position-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:86aa7d6f568314c982c474956979d58929cba43c",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/purchase-invoice-position/features/purchase-invoice-position-form.component.ts"
+    },
+    {
+      "integrity": "sha1:7475976956dec9389440b2ba1154b61a1f346d54",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/purchase-invoice-position/features/purchase-invoice-position-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:8c636790670ae3aa22070eda3c0b2de1815cca42",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/purchase-invoice-position/features/purchase-invoice-position-list.component.ts"
+    },
+    {
+      "integrity": "sha1:1c35fc57ae5f15501502d20586fe196b56536ea0",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/purchase-invoice-position/features/index.ts"
+    },
+    {
+      "integrity": "sha1:8301138341095bcce680946e7e84a4f31b8b43fc",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/purchase-invoice-position/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

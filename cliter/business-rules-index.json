@@ -1,11 +1,85 @@
 {
-  "generatedAt": "2026-07-06T17:39:46.559Z",
-  "totalFiles": 22,
-  "totalRules": 54,
-  "activeRules": 45,
+  "generatedAt": "2026-07-07T11:00:07.817Z",
+  "totalFiles": 23,
+  "totalRules": 56,
+  "activeRules": 47,
   "derogatedRules": 9,
   "proposedRules": 0,
   "byId": {
+    "BR-BPP-SUPPLIER-DOCUMENT-001": {
+      "id": "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "title": "Transición de validación restringida a origen UPLOADED",
+      "filePath": "cliter/business-partner-portal/business-rules/supplier-document.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/supplier-document"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/supplier-document/**",
+        "backend/src/@api/business-partner-portal/supplier-document/**",
+        "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/supplier-document/**"
+      ],
+      "keywords": [
+        "supplier document",
+        "documento de proveedor",
+        "supplier document status",
+        "estado de documento de proveedor",
+        "validate supplier document",
+        "validar documento de proveedor",
+        "reject supplier document",
+        "rechazar documento de proveedor",
+        "recover supplier document",
+        "recuperar documento de proveedor",
+        "validation transition guard",
+        "guard de transición de validación",
+        "recovery transition guard",
+        "guard de transición de recuperación",
+        "rejection notes cleanup",
+        "limpieza de notas de rechazo"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-05-13"
+    },
+    "BR-BPP-SUPPLIER-DOCUMENT-002": {
+      "id": "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "title": "Transición de recuperación restringida a origen REJECTED con limpieza de `rejectionNotes`",
+      "filePath": "cliter/business-partner-portal/business-rules/supplier-document.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/supplier-document"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/supplier-document/**",
+        "backend/src/@api/business-partner-portal/supplier-document/**",
+        "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/supplier-document/**"
+      ],
+      "keywords": [
+        "supplier document",
+        "documento de proveedor",
+        "supplier document status",
+        "estado de documento de proveedor",
+        "validate supplier document",
+        "validar documento de proveedor",
+        "reject supplier document",
+        "rechazar documento de proveedor",
+        "recover supplier document",
+        "recuperar documento de proveedor",
+        "validation transition guard",
+        "guard de transición de validación",
+        "recovery transition guard",
+        "guard de transición de recuperación",
+        "rejection notes cleanup",
+        "limpieza de notas de rechazo"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-05-13"
+    },
     "BR-DASHBOARD-LAYOUT-001": {
       "id": "BR-DASHBOARD-LAYOUT-001",
       "title": "Un `DashboardLayout` pertenece a una account XOR a un role: propietario único, nunca ambos ni ninguno",
@@ -41,162 +115,6 @@
       "state": "active",
       "severity": "blocking",
       "last_updated": "2026-06-22"
-    },
-    "BR-IAM-ACCOUNT-001": {
-      "id": "BR-IAM-ACCOUNT-001",
-      "title": "`dPermissions` se recalcula en cada emisión de token",
-      "filePath": "cliter/iam/business-rules/account.md",
-      "bounded_contexts": [
-        "iam",
-        "o-auth"
-      ],
-      "aggregates": [
-        "iam/account",
-        "o-auth/application"
-      ],
-      "paths": [
-        "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
-        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
-        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
-        "backend/src/@app/o-auth/flows/application/create-token/services/**",
-        "backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts",
-        "cliter/iam/account.aurora.yaml"
-      ],
-      "keywords": [
-        "dPermissions",
-        "permisos denormalizados",
-        "denormalized permissions",
-        "emisión de token",
-        "token issuance",
-        "recompute",
-        "recálculo de permisos",
-        "permission refresh",
-        "write-only-if-changed",
-        "fail-soft",
-        "snapshot",
-        "iamCreatePermissionsFromRoles",
-        "IAccountLoader",
-        "IamAccountLoaderAdapter",
-        "orphan key",
-        "clave huérfana"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-06-11"
-    },
-    "BR-NORTHWIND-SHIPMENT-001": {
-      "id": "BR-NORTHWIND-SHIPMENT-001",
-      "title": "La sincronización agrupa los registros de SAP por centro+material y suma las cantidades",
-      "filePath": "cliter/northwind/business-rules/shipment.md",
-      "bounded_contexts": [
-        "northwind"
-      ],
-      "aggregates": [
-        "northwind/shipment"
-      ],
-      "paths": [
-        "cliter/northwind/shipment.aurora.yaml",
-        "backend/src/@app/northwind/shared/services/northwind-stock.mapper.ts",
-        "backend/src/@app/northwind/shared/services/northwind-shipment-sync.service.ts",
-        "backend/src/@app/northwind/shared/services/northwind-stock.scheduler.ts"
-      ],
-      "keywords": [
-        "sincronización de stock",
-        "stock sync",
-        "agrupación por centro y material",
-        "grouping by center and material",
-        "WERKS",
-        "MATERIAL",
-        "suma de cantidades",
-        "quantity sum",
-        "descarte de centro vacío",
-        "empty center discard",
-        "reintentos",
-        "retry policy",
-        "Shipment",
-        "SAP Datasphere",
-        "Northwind API",
-        "log write-once"
-      ],
-      "state": "active",
-      "severity": "informational",
-      "last_updated": "2026-06-17"
-    },
-    "BR-NORTHWIND-SHIPMENT-002": {
-      "id": "BR-NORTHWIND-SHIPMENT-002",
-      "title": "Los registros con centro (WERKS) vacío se descartan y no se envían a Northwind",
-      "filePath": "cliter/northwind/business-rules/shipment.md",
-      "bounded_contexts": [
-        "northwind"
-      ],
-      "aggregates": [
-        "northwind/shipment"
-      ],
-      "paths": [
-        "cliter/northwind/shipment.aurora.yaml",
-        "backend/src/@app/northwind/shared/services/northwind-stock.mapper.ts",
-        "backend/src/@app/northwind/shared/services/northwind-shipment-sync.service.ts",
-        "backend/src/@app/northwind/shared/services/northwind-stock.scheduler.ts"
-      ],
-      "keywords": [
-        "sincronización de stock",
-        "stock sync",
-        "agrupación por centro y material",
-        "grouping by center and material",
-        "WERKS",
-        "MATERIAL",
-        "suma de cantidades",
-        "quantity sum",
-        "descarte de centro vacío",
-        "empty center discard",
-        "reintentos",
-        "retry policy",
-        "Shipment",
-        "SAP Datasphere",
-        "Northwind API",
-        "log write-once"
-      ],
-      "state": "active",
-      "severity": "informational",
-      "last_updated": "2026-06-17"
-    },
-    "BR-NORTHWIND-SHIPMENT-003": {
-      "id": "BR-NORTHWIND-SHIPMENT-003",
-      "title": "Un envío fallido se reintenta hasta 3 veces con 15 minutos de espera",
-      "filePath": "cliter/northwind/business-rules/shipment.md",
-      "bounded_contexts": [
-        "northwind"
-      ],
-      "aggregates": [
-        "northwind/shipment"
-      ],
-      "paths": [
-        "cliter/northwind/shipment.aurora.yaml",
-        "backend/src/@app/northwind/shared/services/northwind-stock.mapper.ts",
-        "backend/src/@app/northwind/shared/services/northwind-shipment-sync.service.ts",
-        "backend/src/@app/northwind/shared/services/northwind-stock.scheduler.ts"
-      ],
-      "keywords": [
-        "sincronización de stock",
-        "stock sync",
-        "agrupación por centro y material",
-        "grouping by center and material",
-        "WERKS",
-        "MATERIAL",
-        "suma de cantidades",
-        "quantity sum",
-        "descarte de centro vacío",
-        "empty center discard",
-        "reintentos",
-        "retry policy",
-        "Shipment",
-        "SAP Datasphere",
-        "Northwind API",
-        "log write-once"
-      ],
-      "state": "active",
-      "severity": "informational",
-      "last_updated": "2026-06-17"
     },
     "BR-GAPFINDER-003": {
       "id": "BR-GAPFINDER-003",
@@ -2434,6 +2352,162 @@
       "severity": "blocking",
       "last_updated": "2026-06-25"
     },
+    "BR-IAM-ACCOUNT-001": {
+      "id": "BR-IAM-ACCOUNT-001",
+      "title": "`dPermissions` se recalcula en cada emisión de token",
+      "filePath": "cliter/iam/business-rules/account.md",
+      "bounded_contexts": [
+        "iam",
+        "o-auth"
+      ],
+      "aggregates": [
+        "iam/account",
+        "o-auth/application"
+      ],
+      "paths": [
+        "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
+        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
+        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
+        "backend/src/@app/o-auth/flows/application/create-token/services/**",
+        "backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts",
+        "cliter/iam/account.aurora.yaml"
+      ],
+      "keywords": [
+        "dPermissions",
+        "permisos denormalizados",
+        "denormalized permissions",
+        "emisión de token",
+        "token issuance",
+        "recompute",
+        "recálculo de permisos",
+        "permission refresh",
+        "write-only-if-changed",
+        "fail-soft",
+        "snapshot",
+        "iamCreatePermissionsFromRoles",
+        "IAccountLoader",
+        "IamAccountLoaderAdapter",
+        "orphan key",
+        "clave huérfana"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-11"
+    },
+    "BR-NORTHWIND-SHIPMENT-001": {
+      "id": "BR-NORTHWIND-SHIPMENT-001",
+      "title": "La sincronización agrupa los registros de SAP por centro+material y suma las cantidades",
+      "filePath": "cliter/northwind/business-rules/shipment.md",
+      "bounded_contexts": [
+        "northwind"
+      ],
+      "aggregates": [
+        "northwind/shipment"
+      ],
+      "paths": [
+        "cliter/northwind/shipment.aurora.yaml",
+        "backend/src/@app/northwind/shared/services/northwind-stock.mapper.ts",
+        "backend/src/@app/northwind/shared/services/northwind-shipment-sync.service.ts",
+        "backend/src/@app/northwind/shared/services/northwind-stock.scheduler.ts"
+      ],
+      "keywords": [
+        "sincronización de stock",
+        "stock sync",
+        "agrupación por centro y material",
+        "grouping by center and material",
+        "WERKS",
+        "MATERIAL",
+        "suma de cantidades",
+        "quantity sum",
+        "descarte de centro vacío",
+        "empty center discard",
+        "reintentos",
+        "retry policy",
+        "Shipment",
+        "SAP Datasphere",
+        "Northwind API",
+        "log write-once"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-06-17"
+    },
+    "BR-NORTHWIND-SHIPMENT-002": {
+      "id": "BR-NORTHWIND-SHIPMENT-002",
+      "title": "Los registros con centro (WERKS) vacío se descartan y no se envían a Northwind",
+      "filePath": "cliter/northwind/business-rules/shipment.md",
+      "bounded_contexts": [
+        "northwind"
+      ],
+      "aggregates": [
+        "northwind/shipment"
+      ],
+      "paths": [
+        "cliter/northwind/shipment.aurora.yaml",
+        "backend/src/@app/northwind/shared/services/northwind-stock.mapper.ts",
+        "backend/src/@app/northwind/shared/services/northwind-shipment-sync.service.ts",
+        "backend/src/@app/northwind/shared/services/northwind-stock.scheduler.ts"
+      ],
+      "keywords": [
+        "sincronización de stock",
+        "stock sync",
+        "agrupación por centro y material",
+        "grouping by center and material",
+        "WERKS",
+        "MATERIAL",
+        "suma de cantidades",
+        "quantity sum",
+        "descarte de centro vacío",
+        "empty center discard",
+        "reintentos",
+        "retry policy",
+        "Shipment",
+        "SAP Datasphere",
+        "Northwind API",
+        "log write-once"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-06-17"
+    },
+    "BR-NORTHWIND-SHIPMENT-003": {
+      "id": "BR-NORTHWIND-SHIPMENT-003",
+      "title": "Un envío fallido se reintenta hasta 3 veces con 15 minutos de espera",
+      "filePath": "cliter/northwind/business-rules/shipment.md",
+      "bounded_contexts": [
+        "northwind"
+      ],
+      "aggregates": [
+        "northwind/shipment"
+      ],
+      "paths": [
+        "cliter/northwind/shipment.aurora.yaml",
+        "backend/src/@app/northwind/shared/services/northwind-stock.mapper.ts",
+        "backend/src/@app/northwind/shared/services/northwind-shipment-sync.service.ts",
+        "backend/src/@app/northwind/shared/services/northwind-stock.scheduler.ts"
+      ],
+      "keywords": [
+        "sincronización de stock",
+        "stock sync",
+        "agrupación por centro y material",
+        "grouping by center and material",
+        "WERKS",
+        "MATERIAL",
+        "suma de cantidades",
+        "quantity sum",
+        "descarte de centro vacío",
+        "empty center discard",
+        "reintentos",
+        "retry policy",
+        "Shipment",
+        "SAP Datasphere",
+        "Northwind API",
+        "log write-once"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-06-17"
+    },
     "BR-OAUTH-APPLICATION-001": {
       "id": "BR-OAUTH-APPLICATION-001",
       "title": "El secret de OAuthApplication se persiste bcrypt-hasheado, se enmascara en lectura y solo se compara, nunca se devuelve legible",
@@ -3013,64 +3087,12 @@
     }
   },
   "byBoundedContext": {
+    "business-partner-portal": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002"
+    ],
     "dashboard": [
       "BR-DASHBOARD-LAYOUT-001"
-    ],
-    "iam": [
-      "BR-IAM-ACCOUNT-001",
-      "BR-HUB-APP-ACCOUNT-001",
-      "BR-HUB-APP-ACCOUNT-002",
-      "BR-HUB-APP-ACCOUNT-003",
-      "BR-HUB-APP-001",
-      "BR-HUB-APP-002",
-      "BR-HUB-APP-003",
-      "BR-HUB-APP-004",
-      "BR-HUB-APP-005",
-      "BR-HUB-APP-006",
-      "BR-HUB-APP-007",
-      "BR-HUB-APP-008",
-      "BR-HUB-APP-009",
-      "BR-HUB-APP-010",
-      "BR-HUB-APP-011",
-      "BR-HUB-APP-012",
-      "BR-HUB-APP-013",
-      "BR-HUB-APP-014",
-      "BR-HUB-APP-015",
-      "BR-HUB-APP-016",
-      "BR-HUB-APP-017"
-    ],
-    "o-auth": [
-      "BR-IAM-ACCOUNT-001",
-      "BR-HUB-APP-001",
-      "BR-HUB-APP-002",
-      "BR-HUB-APP-003",
-      "BR-HUB-APP-004",
-      "BR-HUB-APP-005",
-      "BR-HUB-APP-006",
-      "BR-HUB-APP-007",
-      "BR-HUB-APP-008",
-      "BR-HUB-APP-009",
-      "BR-HUB-APP-010",
-      "BR-HUB-APP-011",
-      "BR-HUB-APP-012",
-      "BR-HUB-APP-013",
-      "BR-HUB-APP-014",
-      "BR-HUB-APP-015",
-      "BR-HUB-APP-016",
-      "BR-HUB-APP-017",
-      "BR-OAUTH-APPLICATION-001",
-      "BR-OAUTH-AUTHCODE-001",
-      "BR-OAUTH-AUTHCODE-002",
-      "BR-OAUTH-AUTHCODE-003",
-      "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005",
-      "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002"
-    ],
-    "northwind": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
     ],
     "gap-finder": [
       "BR-GAPFINDER-003",
@@ -3110,31 +3132,10 @@
       "BR-HUB-APP-017",
       "BR-OAUTH-APPLICATION-001"
     ],
-    "reporting": [
-      "BR-REPORT-CATEGORY-001",
-      "BR-REPORT-CATEGORY-002",
-      "BR-REPORT-FAVORITE-001",
-      "BR-REPORT-001",
-      "BR-REPORT-002",
-      "BR-REPORT-003",
-      "BR-REPORT-004"
-    ],
-    "sap-integration": [
-      "BR-SAP-EVENT-LOG-001"
-    ]
-  },
-  "byAggregate": {
-    "dashboard/layout": [
-      "BR-DASHBOARD-LAYOUT-001"
-    ],
-    "iam/account": [
-      "BR-IAM-ACCOUNT-001",
+    "iam": [
       "BR-HUB-APP-ACCOUNT-001",
       "BR-HUB-APP-ACCOUNT-002",
-      "BR-HUB-APP-ACCOUNT-003"
-    ],
-    "o-auth/application": [
-      "BR-IAM-ACCOUNT-001",
+      "BR-HUB-APP-ACCOUNT-003",
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
       "BR-HUB-APP-003",
@@ -3152,12 +3153,61 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-OAUTH-APPLICATION-001"
+      "BR-IAM-ACCOUNT-001"
     ],
-    "northwind/shipment": [
+    "o-auth": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008",
+      "BR-HUB-APP-009",
+      "BR-HUB-APP-010",
+      "BR-HUB-APP-011",
+      "BR-HUB-APP-012",
+      "BR-HUB-APP-013",
+      "BR-HUB-APP-014",
+      "BR-HUB-APP-015",
+      "BR-HUB-APP-016",
+      "BR-HUB-APP-017",
+      "BR-IAM-ACCOUNT-001",
+      "BR-OAUTH-APPLICATION-001",
+      "BR-OAUTH-AUTHCODE-001",
+      "BR-OAUTH-AUTHCODE-002",
+      "BR-OAUTH-AUTHCODE-003",
+      "BR-OAUTH-AUTHCODE-004",
+      "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-HUBSESSION-001",
+      "BR-OAUTH-HUBSESSION-002"
+    ],
+    "northwind": [
       "BR-NORTHWIND-SHIPMENT-001",
       "BR-NORTHWIND-SHIPMENT-002",
       "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "reporting": [
+      "BR-REPORT-CATEGORY-001",
+      "BR-REPORT-CATEGORY-002",
+      "BR-REPORT-FAVORITE-001",
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004"
+    ],
+    "sap-integration": [
+      "BR-SAP-EVENT-LOG-001"
+    ]
+  },
+  "byAggregate": {
+    "business-partner-portal/supplier-document": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002"
+    ],
+    "dashboard/layout": [
+      "BR-DASHBOARD-LAYOUT-001"
     ],
     "gap-finder/analyst-estimate": [
       "BR-GAPFINDER-003"
@@ -3218,6 +3268,33 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "iam/account": [
+      "BR-HUB-APP-ACCOUNT-001",
+      "BR-HUB-APP-ACCOUNT-002",
+      "BR-HUB-APP-ACCOUNT-003",
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "o-auth/application": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008",
+      "BR-HUB-APP-009",
+      "BR-HUB-APP-010",
+      "BR-HUB-APP-011",
+      "BR-HUB-APP-012",
+      "BR-HUB-APP-013",
+      "BR-HUB-APP-014",
+      "BR-HUB-APP-015",
+      "BR-HUB-APP-016",
+      "BR-HUB-APP-017",
+      "BR-IAM-ACCOUNT-001",
       "BR-OAUTH-APPLICATION-001"
     ],
     "o-auth/client": [
@@ -3296,6 +3373,11 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017"
     ],
+    "northwind/shipment": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
     "o-auth/authorization-code": [
       "BR-OAUTH-AUTHCODE-001",
       "BR-OAUTH-AUTHCODE-002",
@@ -3325,6 +3407,70 @@
     ]
   },
   "byKeyword": {
+    "supplier document": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002"
+    ],
+    "documento de proveedor": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002"
+    ],
+    "supplier document status": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002"
+    ],
+    "estado de documento de proveedor": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002"
+    ],
+    "validate supplier document": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002"
+    ],
+    "validar documento de proveedor": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002"
+    ],
+    "reject supplier document": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002"
+    ],
+    "rechazar documento de proveedor": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002"
+    ],
+    "recover supplier document": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002"
+    ],
+    "recuperar documento de proveedor": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002"
+    ],
+    "validation transition guard": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002"
+    ],
+    "guard de transición de validación": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002"
+    ],
+    "recovery transition guard": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002"
+    ],
+    "guard de transición de recuperación": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002"
+    ],
+    "rejection notes cleanup": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002"
+    ],
+    "limpieza de notas de rechazo": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002"
+    ],
     "account xor role": [
       "BR-DASHBOARD-LAYOUT-001"
     ],
@@ -3363,151 +3509,6 @@
     ],
     "role-template diferido": [
       "BR-DASHBOARD-LAYOUT-001"
-    ],
-    "dpermissions": [
-      "BR-IAM-ACCOUNT-001",
-      "BR-HUB-APP-001",
-      "BR-HUB-APP-002",
-      "BR-HUB-APP-003",
-      "BR-HUB-APP-004",
-      "BR-HUB-APP-005",
-      "BR-HUB-APP-006",
-      "BR-HUB-APP-007",
-      "BR-HUB-APP-008",
-      "BR-HUB-APP-009",
-      "BR-HUB-APP-010",
-      "BR-HUB-APP-011",
-      "BR-HUB-APP-012",
-      "BR-HUB-APP-013",
-      "BR-HUB-APP-014",
-      "BR-HUB-APP-015",
-      "BR-HUB-APP-016",
-      "BR-HUB-APP-017"
-    ],
-    "permisos denormalizados": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "denormalized permissions": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "emisión de token": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "token issuance": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "recompute": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "recálculo de permisos": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "permission refresh": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "write-only-if-changed": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "fail-soft": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "snapshot": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "iamcreatepermissionsfromroles": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "iaccountloader": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "iamaccountloaderadapter": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "orphan key": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "clave huérfana": [
-      "BR-IAM-ACCOUNT-001"
-    ],
-    "sincronización de stock": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "stock sync": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "agrupación por centro y material": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "grouping by center and material": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "werks": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "material": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "suma de cantidades": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "quantity sum": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "descarte de centro vacío": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "empty center discard": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "reintentos": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "retry policy": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "shipment": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "sap datasphere": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "northwind api": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "log write-once": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
     ],
     "vintages de estimaciones": [
       "BR-GAPFINDER-003"
@@ -4923,6 +4924,26 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017"
     ],
+    "dpermissions": [
+      "BR-HUB-APP-001",
+      "BR-HUB-APP-002",
+      "BR-HUB-APP-003",
+      "BR-HUB-APP-004",
+      "BR-HUB-APP-005",
+      "BR-HUB-APP-006",
+      "BR-HUB-APP-007",
+      "BR-HUB-APP-008",
+      "BR-HUB-APP-009",
+      "BR-HUB-APP-010",
+      "BR-HUB-APP-011",
+      "BR-HUB-APP-012",
+      "BR-HUB-APP-013",
+      "BR-HUB-APP-014",
+      "BR-HUB-APP-015",
+      "BR-HUB-APP-016",
+      "BR-HUB-APP-017",
+      "BR-IAM-ACCOUNT-001"
+    ],
     "migración idempotente": [
       "BR-HUB-APP-001",
       "BR-HUB-APP-002",
@@ -4998,6 +5019,131 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017"
+    ],
+    "permisos denormalizados": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "denormalized permissions": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "emisión de token": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "token issuance": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "recompute": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "recálculo de permisos": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "permission refresh": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "write-only-if-changed": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "fail-soft": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "snapshot": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "iamcreatepermissionsfromroles": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "iaccountloader": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "iamaccountloaderadapter": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "orphan key": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "clave huérfana": [
+      "BR-IAM-ACCOUNT-001"
+    ],
+    "sincronización de stock": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "stock sync": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "agrupación por centro y material": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "grouping by center and material": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "werks": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "material": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "suma de cantidades": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "quantity sum": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "descarte de centro vacío": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "empty center discard": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "reintentos": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "retry policy": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "shipment": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "sap datasphere": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "northwind api": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "log write-once": [
+      "BR-NORTHWIND-SHIPMENT-001",
+      "BR-NORTHWIND-SHIPMENT-002",
+      "BR-NORTHWIND-SHIPMENT-003"
     ],
     "secret hasheado": [
       "BR-OAUTH-APPLICATION-001"
@@ -5386,6 +5532,27 @@
   },
   "byPath": [
     {
+      "pattern": "backend/src/@app/business-partner-portal/supplier-document/**",
+      "ruleIds": [
+        "BR-BPP-SUPPLIER-DOCUMENT-001",
+        "BR-BPP-SUPPLIER-DOCUMENT-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/business-partner-portal/supplier-document/**",
+      "ruleIds": [
+        "BR-BPP-SUPPLIER-DOCUMENT-001",
+        "BR-BPP-SUPPLIER-DOCUMENT-002"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/supplier-document/**",
+      "ruleIds": [
+        "BR-BPP-SUPPLIER-DOCUMENT-001",
+        "BR-BPP-SUPPLIER-DOCUMENT-002"
+      ]
+    },
+    {
       "pattern": "cliter/dashboard/layout.aurora.yaml",
       "ruleIds": [
         "BR-DASHBOARD-LAYOUT-001"
@@ -5413,79 +5580,6 @@
       "pattern": "backend/src/@app/dashboard/layout/infrastructure/sequelize/dashboard-sequelize-layout.model.ts",
       "ruleIds": [
         "BR-DASHBOARD-LAYOUT-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
-      "ruleIds": [
-        "BR-IAM-ACCOUNT-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
-      "ruleIds": [
-        "BR-IAM-ACCOUNT-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
-      "ruleIds": [
-        "BR-IAM-ACCOUNT-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/o-auth/flows/application/create-token/services/**",
-      "ruleIds": [
-        "BR-IAM-ACCOUNT-001",
-        "BR-OAUTH-AUTHCODE-001",
-        "BR-OAUTH-AUTHCODE-002",
-        "BR-OAUTH-AUTHCODE-003",
-        "BR-OAUTH-AUTHCODE-004",
-        "BR-OAUTH-AUTHCODE-005"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts",
-      "ruleIds": [
-        "BR-IAM-ACCOUNT-001"
-      ]
-    },
-    {
-      "pattern": "cliter/iam/account.aurora.yaml",
-      "ruleIds": [
-        "BR-IAM-ACCOUNT-001"
-      ]
-    },
-    {
-      "pattern": "cliter/northwind/shipment.aurora.yaml",
-      "ruleIds": [
-        "BR-NORTHWIND-SHIPMENT-001",
-        "BR-NORTHWIND-SHIPMENT-002",
-        "BR-NORTHWIND-SHIPMENT-003"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/northwind/shared/services/northwind-stock.mapper.ts",
-      "ruleIds": [
-        "BR-NORTHWIND-SHIPMENT-001",
-        "BR-NORTHWIND-SHIPMENT-002",
-        "BR-NORTHWIND-SHIPMENT-003"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/northwind/shared/services/northwind-shipment-sync.service.ts",
-      "ruleIds": [
-        "BR-NORTHWIND-SHIPMENT-001",
-        "BR-NORTHWIND-SHIPMENT-002",
-        "BR-NORTHWIND-SHIPMENT-003"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/northwind/shared/services/northwind-stock.scheduler.ts",
-      "ruleIds": [
-        "BR-NORTHWIND-SHIPMENT-001",
-        "BR-NORTHWIND-SHIPMENT-002",
-        "BR-NORTHWIND-SHIPMENT-003"
       ]
     },
     {
@@ -6121,6 +6215,79 @@
         "BR-HUB-APP-015",
         "BR-HUB-APP-016",
         "BR-HUB-APP-017"
+      ]
+    },
+    {
+      "pattern": "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/flows/application/create-token/services/**",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001",
+        "BR-OAUTH-AUTHCODE-001",
+        "BR-OAUTH-AUTHCODE-002",
+        "BR-OAUTH-AUTHCODE-003",
+        "BR-OAUTH-AUTHCODE-004",
+        "BR-OAUTH-AUTHCODE-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001"
+      ]
+    },
+    {
+      "pattern": "cliter/iam/account.aurora.yaml",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001"
+      ]
+    },
+    {
+      "pattern": "cliter/northwind/shipment.aurora.yaml",
+      "ruleIds": [
+        "BR-NORTHWIND-SHIPMENT-001",
+        "BR-NORTHWIND-SHIPMENT-002",
+        "BR-NORTHWIND-SHIPMENT-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/northwind/shared/services/northwind-stock.mapper.ts",
+      "ruleIds": [
+        "BR-NORTHWIND-SHIPMENT-001",
+        "BR-NORTHWIND-SHIPMENT-002",
+        "BR-NORTHWIND-SHIPMENT-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/northwind/shared/services/northwind-shipment-sync.service.ts",
+      "ruleIds": [
+        "BR-NORTHWIND-SHIPMENT-001",
+        "BR-NORTHWIND-SHIPMENT-002",
+        "BR-NORTHWIND-SHIPMENT-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/northwind/shared/services/northwind-stock.scheduler.ts",
+      "ruleIds": [
+        "BR-NORTHWIND-SHIPMENT-001",
+        "BR-NORTHWIND-SHIPMENT-002",
+        "BR-NORTHWIND-SHIPMENT-003"
       ]
     },
     {

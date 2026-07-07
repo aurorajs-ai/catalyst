@@ -7,8 +7,8 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
-  outlineIcon: mat_outline:payment
-  solidIcon: mat_solid:payment
+  outlineIcon: lucideCreditCard
+  solidIcon: lucideCreditCard
 description: |
   Catalog module defining available payment methods and modalities. Represents the types of payment mechanisms that can be used for transactions (e.g., credit card, bank transfer, cash, wire transfer, PayPal). Acts as a reference catalog for payment-collection-mode module, where specific payment configurations are assigned to business partners. This module defines what payment methods exist in the system, while payment-collection-mode defines which partners can use them and their specific configurations. Related modules: payment-collection-mode (uses payment modes).
 aggregateProperties:
@@ -21,6 +21,7 @@ aggregateProperties:
   - name: rowId
     type: bigint
     index: unique
+    indexName: bpp_payment_mode_row_id
     autoIncrement: true
     nullable: false
     description: |
@@ -30,6 +31,7 @@ aggregateProperties:
     maxLength: 64
     nullable: true
     index: index
+    indexName: bpp_payment_mode_external_id
     description: |
       External system identifier for the business partner. Used to link this record to the source ERP system (e.g., customer/vendor number in SAP, Oracle, or Dynamics). Enables bidirectional synchronization with external systems. NULL indicates standalone operation without ERP integration. Example: "CUST-00012345" or "0000001234" (SAP customer number).
   - name: code
@@ -37,6 +39,7 @@ aggregateProperties:
     maxLength: 64
     nullable: true
     index: unique
+    indexName: bpp_payment_mode_code
     description: |
       Unique payment mode code used for identification and system integrations. Should be uppercase, alphanumeric, and follow consistent naming conventions (e.g., "CREDIT_CARD", "BANK_TRANSFER", "CASH", "WIRE", "PAYPAL", "CHECK"). Must be unique across all payment modes. Used in business logic, integrations, and reports. Cannot be changed once assigned to maintain consistency.
   - name: name
@@ -120,7 +123,6 @@ excludedOperations:
   - getRaw
   - max
   - min
-  - rawSql
   - sum
   - update
   - updateAndIncrement

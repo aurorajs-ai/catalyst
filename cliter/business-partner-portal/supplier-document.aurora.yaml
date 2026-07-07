@@ -7,8 +7,9 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
-  outlineIcon: mat_outline:cloud_upload
-  solidIcon: mat_solid:cloud_upload
+  outlineIcon: lucideCloudUpload
+  solidIcon: lucideCloudUpload
+  displayField: documentNumber
 description: |
   Manages supplier invoice document uploads for automated processing via OCR and external invoice management systems. Each record represents a document (PDF, image) uploaded by a supplier that will be sent to an external system for OCR and automatic registration. The module tracks the complete lifecycle: upload, transmission to processing system, OCR processing, and linking with the resulting purchase invoice. Allows suppliers to view their submission status and the relationship with registered invoices. Related modules: business-partner (supplier), purchase-invoice-header (resulting invoice after processing).
 aggregateProperties:
@@ -21,6 +22,7 @@ aggregateProperties:
   - name: rowId
     type: bigint
     index: unique
+    indexName: bpp_sup_doc_row_id
     autoIncrement: true
     nullable: false
     description: |
@@ -54,7 +56,7 @@ aggregateProperties:
     description: |
       Foreign key to the business partner (supplier) who uploaded this document. Required field - every document must be associated with a supplier. Used to filter documents by supplier in the portal view, validate upload permissions, and associate with supplier master data. Partner type should be SUPPLIER or VENDOR.
     widget:
-      type: select
+      type: search-select
   - name: documentNumber
     type: varchar
     maxLength: 64
@@ -80,7 +82,7 @@ aggregateProperties:
     enumOptions:
       - PENDING_UPLOAD
       - UPLOADED
-      - VALIDATING
+      - VALIDATED
       - SENT_FOR_PROCESSING
       - PROCESSING
       - PROCESSED
@@ -90,8 +92,9 @@ aggregateProperties:
     nullable: false
     defaultValue: PENDING_UPLOAD
     index: index
+    indexName: bpp_sup_doc_status
     description: |
-      Current processing status of the document. PENDING_UPLOAD: Upload initiated but file not yet received. UPLOADED: File received and stored successfully. VALIDATING: Basic validation in progress (format, size, virus scan). SENT_FOR_PROCESSING: Document transmitted to external system for OCR processing. PROCESSING: External system actively processing (OCR, data extraction). PROCESSED: Processing completed, data available. LINKED: Purchase invoice created and linked to this document. ERROR: Processing failed (see errorCode/errorMessage). REJECTED: Document rejected by external system or manually.
+      Current processing status of the document. PENDING_UPLOAD: Upload initiated but file not yet received. UPLOADED: File received and stored successfully. VALIDATED: Document manually validated by operator, ready to be sent for processing. SENT_FOR_PROCESSING: Document transmitted to external system for OCR processing. PROCESSING: External system actively processing (OCR, data extraction). PROCESSED: Processing completed, data available. LINKED: Purchase invoice created and linked to this document. ERROR: Processing failed (see errorCode/errorMessage). REJECTED: Document rejected by external system or manually.
   - name: file
     type: jsonb
     nullable: true
@@ -102,6 +105,7 @@ aggregateProperties:
     maxLength: 64
     nullable: true
     index: index
+    indexName: bpp_sup_doc_file_hash
     description: |
       SHA-256 hash of the uploaded file content. Used for duplicate detection (prevent same invoice uploaded twice), integrity verification, and audit trail. Calculated server-side after upload completes. NULL during upload or if calculation fails. Indexed for fast duplicate lookups. 64 chars for hex-encoded SHA-256.
   - name: supplierInvoiceNumber
@@ -166,7 +170,7 @@ aggregateProperties:
     description: |
       Foreign key to the purchase invoice header created from this document after processing. NULL until processing completes and invoice is created in our system. Establishes the link between uploaded document and registered invoice. Allows supplier to navigate from their upload to the resulting invoice record. Set when status transitions to LINKED.
     widget:
-      type: select
+      type: search-select
   - name: ocrConfidenceScore
     type: decimal
     decimals:
@@ -200,6 +204,7 @@ aggregateProperties:
     maxLength: 64
     nullable: true
     index: index
+    indexName: bpp_sup_doc_error_code
     description: |
       Error code from the external processing system or internal validation when processing fails. NULL if no error. Standardized codes for programmatic handling (e.g., "OCR_FAILED", "INVALID_FORMAT", "DUPLICATE_INVOICE", "VENDOR_MISMATCH", "PROCESSING_TIMEOUT"). Indexed for error analysis and reporting. Used with errorMessage for full context.
   - name: errorMessage
@@ -277,6 +282,12 @@ additionalApis:
   - path: business-partner-portal/supplier-document/reject
     resolverType: mutation
     httpMethod: post
+  - path: business-partner-portal/supplier-document/validate
+    resolverType: mutation
+    httpMethod: post
+  - path: business-partner-portal/supplier-document/recover
+    resolverType: mutation
+    httpMethod: post
 excludedOperations:
   - count
   - createBatch
@@ -284,7 +295,6 @@ excludedOperations:
   - getRaw
   - max
   - min
-  - rawSql
   - sum
   - update
   - updateAndIncrement
