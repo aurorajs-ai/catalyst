@@ -1,7 +1,14 @@
 /**
  * Dumb presentational component: engine-version comparison table (spec `backtesting-view`,
  * "Engine-version comparison table"). Rows are pre-derived by `deriveEngineVersionRows` (pure,
- * tested) — this component only renders them and emphasizes the best value per column.
+ * tested) — this component only renders them.
+ *
+ * Versions run as COLUMNS, metrics as ROW labels (design.md V9: "tabla v1.2 vs v1.3: monotonía,
+ * spread, hit-rate, n; la mejor en verde 600") — a side-by-side comparison, not a per-run listing.
+ * `rows()` (one `EngineVersionRow` per engine version, from `deriveEngineVersionRows`) is iterated
+ * ONCE per metric row via nested `@for`; this is a template transpose, not a data transform — no
+ * new pure logic to extract/test, `EngineVersionRow` already carries every field a column needs
+ * (`isMonotonic`, `topBottomSpread`, `n`). Degrades gracefully to a single column with one run.
  *
  * Hand-authored `<table hlmTable>` (not `<au-data-table>`): this is a small, static, non-sortable
  * comparison of a handful of engine versions — the TanStack-backed `<au-data-table>` infra is
@@ -25,17 +32,17 @@ import type { EngineVersionRow } from './engine-version-table.derive';
       <table hlmTable>
         <thead hlmTHead>
           <tr hlmTr>
-            <th hlmTh>{{ versionHeaderLabel() }}</th>
-            <th hlmTh>{{ monotonicityHeaderLabel() }}</th>
-            <th hlmTh>{{ spreadHeaderLabel() }}</th>
-            <th hlmTh>{{ hitRateHeaderLabel() }}</th>
-            <th hlmTh>{{ nHeaderLabel() }}</th>
-          </tr>
-        </thead>
-        <tbody hlmTBody>
-          @for (row of rows(); track row.engineVersion) {
-            <tr hlmTr>
-              <td hlmTd>
+            <th
+              hlmTh
+              scope="col"
+            >
+              <span class="sr-only">{{ versionHeaderLabel() }}</span>
+            </th>
+            @for (row of rows(); track row.engineVersion) {
+              <th
+                hlmTh
+                scope="col"
+              >
                 <div class="flex items-center gap-2">
                   <span class="font-mono">v{{ row.engineVersion }}</span>
                   @if (row.isMostRecent) {
@@ -48,7 +55,19 @@ import type { EngineVersionRow } from './engine-version-table.derive';
                     </span>
                   }
                 </div>
-              </td>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody hlmTBody>
+          <tr hlmTr>
+            <th
+              hlmTh
+              scope="row"
+            >
+              {{ monotonicityHeaderLabel() }}
+            </th>
+            @for (row of rows(); track row.engineVersion) {
               <td hlmTd>
                 @if (row.isMonotonic) {
                   <span
@@ -66,6 +85,16 @@ import type { EngineVersionRow } from './engine-version-table.derive';
                   </span>
                 }
               </td>
+            }
+          </tr>
+          <tr hlmTr>
+            <th
+              hlmTh
+              scope="row"
+            >
+              {{ spreadHeaderLabel() }}
+            </th>
+            @for (row of rows(); track row.engineVersion) {
               <td hlmTd>
                 <span [class.text-success]="isBestSpread(row)">
                   <au-nullable-value
@@ -76,22 +105,42 @@ import type { EngineVersionRow } from './engine-version-table.derive';
                   />
                 </span>
               </td>
-              <!--
-                Hit-rate is DEFERRED, not computed: the PRD's "hit-rate por cubo del baremo" is a
-                baremo-validation / V6 (decision_review) decision-level metric with no backing field
-                on backtest-run/backtest-result. Rendered as the first-class "— sin dato" state (the
-                pattern-setter the other 8 views reuse) until the V6 data source lands — "sin dato"
-                here is BY DESIGN, not a bug.
-              -->
+            }
+          </tr>
+          <!--
+            Hit-rate is DEFERRED, not computed: the PRD's "hit-rate por cubo del baremo" is a
+            baremo-validation / V6 (decision_review) decision-level metric with no backing field
+            on backtest-run/backtest-result. Rendered as the first-class "— sin dato" state (the
+            pattern-setter the other 8 views reuse) until the V6 data source lands — "sin dato"
+            here is BY DESIGN, not a bug.
+          -->
+          <tr hlmTr>
+            <th
+              hlmTh
+              scope="row"
+            >
+              {{ hitRateHeaderLabel() }}
+            </th>
+            @for (row of rows(); track row.engineVersion) {
               <td hlmTd>
                 <au-nullable-value
                   [value]="null"
                   [noDataLabel]="noDataLabel()"
                 />
               </td>
+            }
+          </tr>
+          <tr hlmTr>
+            <th
+              hlmTh
+              scope="row"
+            >
+              {{ nHeaderLabel() }}
+            </th>
+            @for (row of rows(); track row.engineVersion) {
               <td hlmTd>{{ formatN(row.n) }}</td>
-            </tr>
-          }
+            }
+          </tr>
         </tbody>
       </table>
     </div>

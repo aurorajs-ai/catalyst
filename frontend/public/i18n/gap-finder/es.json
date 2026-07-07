@@ -423,6 +423,8 @@
     "FailedOnlyTitle": "Todas las ejecuciones fallaron",
     "FailedOnlyDescription": "Ninguna ejecución se completó correctamente. Revisa el estado antes de reintentar.",
     "DegradedMessage": "El informe de esta ejecución tiene cobertura parcial: algunos cortes se omitieron.",
+    "MonotonicityTitle": "Monotonía del baremo",
+    "MonotonicitySubtitle": "Retorno medio a 12 meses por cubo de veredicto. Debe crecer de izquierda a derecha.",
     "SpreadTitle": "Spread Q5−Q1 por subperíodo",
     "FirstHalf": "Primera mitad",
     "SecondHalf": "Segunda mitad",
