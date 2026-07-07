@@ -102,7 +102,13 @@ describe('backend codegen — pgTable schema template (drizzle-showcase fixture)
     expect(rendered).to.contain(
       "clientId: uuid('client_id').notNull().references(() => oAuthClientTable.id)",
     );
-    expect(rendered).to.match(/import\s*\{[^}]*oAuthClientTable[^}]*\}\s*from\s*'@app\/o-auth\/client'/);
+    // Deep import to the target's leaf schema file, NOT the module barrel:
+    // drizzle-kit's parser follows imports from the schema glob, and a barrel
+    // drags the whole module graph (domain/application, possibly cyclic) into it.
+    expect(rendered).to.match(
+      /import\s*\{[^}]*oAuthClientTable[^}]*\}\s*from\s*'@app\/o-auth\/client\/infrastructure\/drizzle\/o-auth-drizzle-client\.schema'/,
+    );
+    expect(rendered).to.not.match(/from\s*'@app\/o-auth\/client'/);
   });
 
   it('does NOT emit a column for the one-to-many relation-only property (no physical FK on this side)', () => {

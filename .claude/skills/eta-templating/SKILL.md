@@ -123,6 +123,38 @@ Comments produce blank lines unless handled.
 <% for (const prop of oneToOneProps) { -%>
 ```
 
+### Rule 4b: NO quotes inside `//` comments in JS blocks — Eta's parser breaks
+
+Eta's tag scanner recognizes JS strings and `/* */` comments, but NOT `//` line
+comments. Inside a `<%_ ... _%>` or `<% ... %>` block, an apostrophe (or `"` or
+backtick) in a `//` comment opens a phantom string. The failure is
+non-deterministic from the author's point of view:
+
+- Second quote on the SAME line → closes the phantom string → parses by luck.
+- A later real string literal in the block → re-balances → parses by luck.
+- Otherwise → `EtaParser Error: Bad template syntax — unclosed string`.
+
+"Parses by luck" is a landmine: editing unrelated code below the comment can
+shift the balance and break the template with a baffling error.
+
+```eta
+<%/* WRONG — apostrophe in a // comment inside a JS block */%>
+<%_
+  // the target's table is imported here
+  const x = 1;
+_%>
+
+<%/* CORRECT — /* */ comments are parser-safe (apostrophes and backticks OK) */%>
+<%_
+  /* the target's table — even `backticks` are fine here */
+  const x = 1;
+_%>
+```
+
+Rule of thumb: inside eta JS blocks, write comments as `/* */`, or keep `//`
+comments free of `'`, `"`, and backticks. `//` comments in the OUTPUT portion
+of the template (emitted into generated code) are plain text to Eta — safe.
+
 ### Rule 5: Inline Output — No Trim Tags
 
 When the tag is embedded inline within output text, use plain `<%= %>`.

@@ -8,9 +8,9 @@
     .filter((prop) => prop.relationship.isDenormalized);
   const isComposite = it.filters.hasCompositePrimaryKeys(it.schema.aggregateProperties);
 
-  // Collect the exact set of drizzle-orm/pg-core column builder identifiers
-  // this module's columns use, by reading the leading identifier off each
-  // rendered column expression, e.g. varchar(code, ...) implies varchar.
+  /* Collect the exact set of drizzle-orm/pg-core column builder identifiers
+     this module's columns use, by reading the leading identifier off each
+     rendered column expression, e.g. varchar(code, ...) implies varchar. */
   const pgCoreBuilders = new Set(['pgTable']);
   for (const prop of columnProperties) {
     const built = it.mappers.getPropertyDrizzleColumn(prop);
@@ -24,13 +24,13 @@
   }
   if (isComposite) pgCoreBuilders.add('primaryKey');
 
-  // Cross-module FK imports (many-to-one / one-to-one-with-field targets),
-  // excluding self-references and avoidConstraint relations (no .references()
-  // at all). Self-references DO still get a `.references()` call below — they
-  // are excluded from THIS import list only because the target table is this
-  // very file's own `pgTable` const, already in scope; they instead need the
-  // `AnyPgColumn` type import added below for the lazy self-reference callback
-  // Drizzle requires when a table references its own not-yet-fully-declared binding.
+  /* Cross-module FK imports (many-to-one / one-to-one-with-field targets),
+     excluding self-references and avoidConstraint relations (no .references()
+     at all). Self-references DO still get a `.references()` call below — they
+     are excluded from THIS import list only because the target table is this
+     very file's own `pgTable` const, already in scope; they instead need the
+     `AnyPgColumn` type import added below for the lazy self-reference callback
+     Drizzle requires when a table references its own not-yet-fully-declared binding. */
   const fkImportCandidates = [
     ...it.filters.getWithImportRelationshipManyToOneProperties(it.schema.aggregateProperties),
     ...it.filters.getWithRelationshipOneToOneWithFieldProperties(it.schema.aggregateProperties),
@@ -47,11 +47,15 @@
   for (const prop of fkImportCandidates) {
     if (prop.relationship.aggregateName === it.schema.aggregateName) continue;
     if (prop.relationship.avoidConstraint) continue;
-    const targetBc = it.fmt.toCamelCase(prop.relationship.modulePath.split('/')[0]);
-    const targetMod = it.fmt.toPascalCase(prop.relationship.modulePath.split('/').slice(1).join('-'));
+    const targetBcSegment = prop.relationship.modulePath.split('/')[0];
+    const targetModSegment = prop.relationship.modulePath.split('/').slice(1).join('-');
+    const targetBc = it.fmt.toCamelCase(targetBcSegment);
+    const targetMod = it.fmt.toPascalCase(targetModSegment);
+    // Deep import to the leaf schema file: a barrel import drags the whole
+    // module graph, possibly cyclic, into the drizzle-kit schema parser.
     importsArray.push({
       items: [`${targetBc}${targetMod}Table`],
-      path: `${it.config.APP_CONTAINER}/${prop.relationship.modulePath}`,
+      path: `${it.config.APP_CONTAINER}/${prop.relationship.modulePath}/infrastructure/drizzle/${it.fmt.toKebabCase(targetBcSegment)}-drizzle-${it.fmt.toKebabCase(targetModSegment)}.schema`,
     });
   }
   const selfTableConst = `${it.fmt.toCamelCase(it.schema.boundedContextName)}${it.fmt.toPascalCase(it.schema.moduleName)}Table`;
