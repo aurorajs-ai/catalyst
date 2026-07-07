@@ -79,6 +79,14 @@ Classify every request BEFORE delegating or touching code; re-run the triage if 
 | **Medium**  | Catalyst CLI run (`catalyst generate`) AND/OR custom code on top of the standard module shape (list + detail); several files within the established architecture          | RECOMMEND SDD via `/opsx:explore` and let the user choose. Never silently skip the recommendation; never force it.                |
 | **Complex** | Large volume of custom code; OR outside the standard module shape — new flows/transports, cross-BC wiring, new aggregates with non-trivial logic, architectural changes | SDD MANDATORY via `/opsx:explore`. Bypass only if the user explicitly orders it AFTER the warning — never assume the override.    |
 
+### Worktree Gate (THIRD gate — after triage, before touching code)
+
+For **Medium** and **Complex** tasks — on ANY execution path (superpowers, OpenSpec `/opsx:*`, or direct) — BEFORE the first code change, propose isolating the work in a git worktree with its own branch, closing the cycle with a PR when done. **Optional but highly recommended**: offer it in one line ("¿Trabajamos en un worktree con rama propia y PR al final? Muy recomendado para este cambio."), respect the answer, never create it silently, never insist after a "no".
+
+- If accepted: create the isolated workspace via `superpowers:using-git-worktrees` (native worktree tooling first, `git worktree` fallback), branch named by conventional-commit scope (`feat/...`, `fix/...`, `refactor/...`).
+- On completion: finish with a PR to `main` (follow `superpowers:finishing-a-development-branch`); the verification/security gates below run BEFORE that PR as usual.
+- **Minor** tasks (localized change, 1–2 files) do NOT trigger this proposal — never offer a worktree for them.
+
 ### Quality Gates by Task Weight
 
 Gates live in the ORCHESTRATOR, not in hooks — judging a change needs judgment; a script cannot tell a typo from a new function. They apply to any non-trivial **hand-written** code, inside opsx (`opsx:apply`) AND on the direct path — gated by the change, not by whether a formal opsx flow ran.
