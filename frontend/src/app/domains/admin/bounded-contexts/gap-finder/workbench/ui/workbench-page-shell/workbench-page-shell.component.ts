@@ -100,7 +100,7 @@ export type WorkbenchState = (typeof WORKBENCH_STATE)[keyof typeof WORKBENCH_STA
         @if (state() === 'degraded') {
           <div
             data-testid="shell-degraded-banner"
-            class="mb-3 flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400"
+            class="border-warning/30 bg-warning/10 text-warning mb-3 flex items-center gap-2 rounded-md border px-3 py-2 text-sm"
           >
             <ng-icon name="lucideTriangleAlert" />
             <span>{{ degradedMessage() }}</span>

@@ -128,6 +128,23 @@ describe('buildMonotonicityOption', () => {
     expect(series[0].label.fontFamily).toBe('monospace');
   });
 
+  it('formats the bar label with es-ES locale (comma decimal), not the raw period decimal', () => {
+    // ECharts renders on canvas — the label needs a JS function formatter (not the `'{c}%'`
+    // template) to apply es-ES formatting. If the formatter fell back to the raw number, this
+    // would read "12.3%" (period) instead of "12,3%" (comma) → FAILS.
+    const bucketMeans: VerdictBucketMean[] = [bucket('UNDERVALUED', 0.123)];
+
+    const option = buildMonotonicityOption(bucketMeans, THEME);
+    const series = option['series'] as {
+      label: { formatter: (params: { value?: number | string | null }) => string };
+    }[];
+    const formatter = series[0].label.formatter;
+
+    expect(formatter({ value: 12.3 })).toBe('12,3%');
+    // A null value (missing bucket) must not render a fabricated string.
+    expect(formatter({ value: null })).toBe('');
+  });
+
   it('fills in a missing bucket (not present in input) as null, never as a fabricated 0', () => {
     // Only 4 of the 5 buckets are present in the input.
     const bucketMeans: VerdictBucketMean[] = [

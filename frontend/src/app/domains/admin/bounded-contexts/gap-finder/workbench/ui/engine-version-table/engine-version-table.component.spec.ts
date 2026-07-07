@@ -34,9 +34,10 @@ describe('EngineVersionTable', () => {
     fixture.detectChanges();
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    // If the fraction were rendered unconverted, this would read "0.5pp" instead → FAILS.
-    expect(text).toContain('45.0pp');
-    expect(text).not.toContain('0.5pp');
+    // If the fraction were rendered unconverted, this would read "0,5pp" instead → FAILS.
+    // es-ES formatting: comma decimal separator, not the raw `toFixed()` period.
+    expect(text).toContain('45,0pp');
+    expect(text).not.toContain('0,5pp');
   });
 
   it('renders "sin dato" (never a computed value) when topBottomSpread is null', () => {
