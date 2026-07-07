@@ -19,6 +19,13 @@ export const gapFinderWorkbenchNavigation: NavItem[] = [
     permission: 'gapFinder.access',
     items: [
       {
+        title: 'Informe',
+        translation: 'navigation.Report',
+        url: '/gap-finder/workbench/report',
+        icon: 'lucideFileChartColumn',
+        permission: 'gapFinder.study.get',
+      },
+      {
         title: 'Backtesting',
         translation: 'navigation.Backtesting',
         url: '/gap-finder/workbench/backtesting',
