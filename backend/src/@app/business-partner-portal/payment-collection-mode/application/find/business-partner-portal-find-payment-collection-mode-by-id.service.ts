@@ -1,0 +1,26 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/payment-collection-mode.aurora.yaml
+ */
+import { BusinessPartnerPortalPaymentCollectionMode } from '@api/graphql';
+import { BusinessPartnerPortalDrizzlePaymentCollectionModeRepository } from '@app/business-partner-portal/payment-collection-mode';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class BusinessPartnerPortalFindPaymentCollectionModeByIdService {
+  constructor(
+    private readonly repository: BusinessPartnerPortalDrizzlePaymentCollectionModeRepository,
+  ) {}
+
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<BusinessPartnerPortalPaymentCollectionMode> {
+    return await this.repository.findById(id, {
+      constraint,
+      handlerMeta,
+    });
+  }
+}

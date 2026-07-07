@@ -7,8 +7,9 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
-  outlineIcon: mat_outline:account_balance
-  solidIcon: mat_solid:account_balance
+  outlineIcon: lucideLandmark
+  solidIcon: lucideLandmark
+  displayField: label
 description: |
   Payment collection configurations associated with business partners. Represents the specific payment collection methods configured for each partner, including bank account details, credit card information, or digital wallet identifiers. Each payment collection mode links a business partner with a payment mode (catalog) and stores the necessary credentials or identifiers for processing payments. Establishes many-to-one relationships with both business-partner (owner) and payment-mode (type). Related modules: business-partner (owner), payment-mode (method type).
 aggregateProperties:
@@ -21,6 +22,7 @@ aggregateProperties:
   - name: rowId
     type: bigint
     index: unique
+    indexName: bpp_pay_coll_mode_row_id
     autoIncrement: true
     nullable: false
     description: |
@@ -40,7 +42,7 @@ aggregateProperties:
     description: |
       Foreign key reference to the business partner this payment collection mode belongs to. Each payment collection mode is owned by exactly one partner. Required field establishing the many-to-one relationship. Indexed for efficient queries when loading all payment collection modes for a specific partner. Constraint enforced to maintain referential integrity. Partners can have multiple payment collection modes for different payment scenarios.
     widget:
-      type: select
+      type: search-select
   - name: paymentModeId
     type: id
     nullable: false
@@ -154,7 +156,6 @@ excludedOperations:
   - getRaw
   - max
   - min
-  - rawSql
   - sum
   - update
   - updateAndIncrement

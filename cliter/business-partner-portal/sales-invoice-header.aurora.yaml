@@ -7,8 +7,9 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
-  outlineIcon: mat_outline:receipt_long
-  solidIcon: mat_solid:receipt_long
+  outlineIcon: lucideFileText
+  solidIcon: lucideFileText
+  displayField: invoiceNumber
 description: |
   Sales invoice header module representing invoices issued to customers. Manages invoice header information including totals, taxes, payment terms, and status tracking. Each invoice is linked to a business partner (customer) and contains multiple invoice positions. Related modules: sales-invoice-position (positions), business-partner (customer data), payment-collection-mode (payment method).
 aggregateProperties:
@@ -21,6 +22,7 @@ aggregateProperties:
   - name: rowId
     type: bigint
     index: unique
+    indexName: bpp_sal_inv_hdr_row_id
     autoIncrement: true
     nullable: false
     description: |
@@ -38,6 +40,7 @@ aggregateProperties:
     maxLength: 64
     nullable: true
     index: index
+    indexName: bpp_sal_inv_hdr_external_id
     description: |
       External system document identifier. Links this invoice to the source document in the origin ERP (e.g., SAP billing document number, Oracle invoice ID). Used for data synchronization, cross-reference queries, and audit trails. NULL indicates standalone invoice not synchronized from external system. Indexed for efficient lookup during synchronization operations.
   - name: externalSystemCode
@@ -54,7 +57,6 @@ aggregateProperties:
     relationship:
       type: many-to-one
       field: businessPartner
-      relationshipName: salesInvoiceHeaders
       aggregateName: BusinessPartnerPortalBusinessPartner
       modulePath: business-partner-portal/business-partner
       key: id
@@ -72,6 +74,7 @@ aggregateProperties:
     type: date
     nullable: true
     index: index
+    indexName: bpp_sal_inv_hdr_due_date
     description: |
       Date when payment is due. Calculated from invoiceDate plus payment terms (paymentTermDays). Used for accounts receivable aging, overdue tracking, and payment reminders. NULL indicates no specific due date (pay on receipt or special terms). When set, invoices become overdue if unpaid after this date.
   - name: status
@@ -87,6 +90,7 @@ aggregateProperties:
     nullable: false
     defaultValue: DRAFT
     index: index
+    indexName: bpp_sal_inv_hdr_status
     description: |
       Current status of the sales invoice. DRAFT: Not yet finalized or sent. SENT: Issued to customer, awaiting payment. PAID: Fully paid. PARTIALLY_PAID: Partial payment received, balance outstanding. OVERDUE: Past due date without full payment. CANCELLED: Voided before payment. REFUNDED: Paid but refunded to customer. Used for workflow control, filtering, and reporting.
   - name: subtotal
@@ -194,7 +198,6 @@ excludedOperations:
   - getRaw
   - max
   - min
-  - rawSql
   - sum
   - update
   - updateAndIncrement

@@ -1,0 +1,58 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/purchase-invoice-position.aurora.yaml
+ */
+import {
+  BusinessPartnerPortalPurchaseInvoicePosition,
+  BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdInput,
+} from '@api/graphql';
+import {
+  BusinessPartnerPortalFindPurchaseInvoicePositionByIdService,
+  BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdService,
+} from '@app/business-partner-portal/purchase-invoice-position';
+import { BusinessPartnerPortalPurchaseInvoicePositionFieldSchema } from '@app/business-partner-portal/purchase-invoice-position/domain';
+import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly updateByIdService: BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdService,
+    private readonly findByIdService: BusinessPartnerPortalFindPurchaseInvoicePositionByIdService,
+  ) {}
+
+  @EmitEvent('businessPartnerPortal.purchaseInvoicePosition.updated')
+  @ApplySchema(BusinessPartnerPortalPurchaseInvoicePositionFieldSchema)
+  async main(
+    payload: BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdInput,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<BusinessPartnerPortalPurchaseInvoicePosition> {
+    const purchaseInvoicePosition = await this.findByIdService.main(
+      payload.id,
+      constraint,
+      handlerMeta,
+    );
+
+    if (!purchaseInvoicePosition) {
+      throw new NotFoundException(
+        `BusinessPartnerPortalPurchaseInvoicePosition with id: ${payload.id}, not found`,
+      );
+    }
+
+    const dataToUpdate = Obj.diff(payload, purchaseInvoicePosition);
+
+    await this.updateByIdService.main(
+      {
+        ...dataToUpdate,
+        id: payload.id,
+      },
+      constraint,
+      handlerMeta,
+    );
+
+    return await this.findByIdService.main(payload.id, constraint, handlerMeta);
+  }
+}

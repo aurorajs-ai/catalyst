@@ -1,3 +1,4 @@
+import { businessPartnerPortalNavigation } from './bounded-contexts/business-partner-portal';
 import { gapFinderWorkbenchNavigation } from './bounded-contexts/gap-finder/workbench';
 import { hubNavigation } from './bounded-contexts/hub';
 import { iamNavigation } from './bounded-contexts/iam';
@@ -18,6 +19,7 @@ export const navigationData = () => ({
       url: '/dashboard',
       icon: 'lucideLayoutDashboard',
     },
+    ...businessPartnerPortalNavigation,
     ...lacremNavigation,
     ...gapFinderWorkbenchNavigation,
   ] satisfies NavItem[],

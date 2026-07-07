@@ -1,0 +1,98 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal
+ */
+import { businessPartnerPortalBusinessPartnerTable } from '@app/business-partner-portal/business-partner';
+import { businessPartnerPortalPartnerContactTable } from '@app/business-partner-portal/partner-contact';
+import { businessPartnerPortalPaymentCollectionModeTable } from '@app/business-partner-portal/payment-collection-mode';
+import { businessPartnerPortalPaymentModeTable } from '@app/business-partner-portal/payment-mode';
+import { businessPartnerPortalPurchaseInvoiceHeaderTable } from '@app/business-partner-portal/purchase-invoice-header';
+import { businessPartnerPortalPurchaseInvoicePositionTable } from '@app/business-partner-portal/purchase-invoice-position';
+import { businessPartnerPortalSalesInvoiceHeaderTable } from '@app/business-partner-portal/sales-invoice-header';
+import { businessPartnerPortalSalesInvoicePositionTable } from '@app/business-partner-portal/sales-invoice-position';
+import { businessPartnerPortalSupplierDocumentTable } from '@app/business-partner-portal/supplier-document';
+import { defineRelations } from 'drizzle-orm';
+
+export const businessPartnerPortalSchema = {
+  businessPartnerPortalPaymentMode: businessPartnerPortalPaymentModeTable,
+  businessPartnerPortalBusinessPartner: businessPartnerPortalBusinessPartnerTable,
+  businessPartnerPortalPartnerContact: businessPartnerPortalPartnerContactTable,
+  businessPartnerPortalPaymentCollectionMode: businessPartnerPortalPaymentCollectionModeTable,
+  businessPartnerPortalSupplierDocument: businessPartnerPortalSupplierDocumentTable,
+  businessPartnerPortalPurchaseInvoiceHeader: businessPartnerPortalPurchaseInvoiceHeaderTable,
+  businessPartnerPortalPurchaseInvoicePosition: businessPartnerPortalPurchaseInvoicePositionTable,
+  businessPartnerPortalSalesInvoiceHeader: businessPartnerPortalSalesInvoiceHeaderTable,
+  businessPartnerPortalSalesInvoicePosition: businessPartnerPortalSalesInvoicePositionTable,
+};
+
+export const businessPartnerPortalRelations = defineRelations(businessPartnerPortalSchema, (r) => ({
+  businessPartnerPortalPaymentMode: {},
+  businessPartnerPortalBusinessPartner: {
+    contacts: r.many.businessPartnerPortalPartnerContact({
+      from: r.businessPartnerPortalBusinessPartner.id,
+      to: r.businessPartnerPortalPartnerContact.businessPartnerId,
+    }),
+    paymentCollectionModes: r.many.businessPartnerPortalPaymentCollectionMode({
+      from: r.businessPartnerPortalBusinessPartner.id,
+      to: r.businessPartnerPortalPaymentCollectionMode.businessPartnerId,
+    }),
+  },
+  businessPartnerPortalPartnerContact: {
+    businessPartner: r.one.businessPartnerPortalBusinessPartner({
+      from: r.businessPartnerPortalPartnerContact.businessPartnerId,
+      to: r.businessPartnerPortalBusinessPartner.id,
+    }),
+  },
+  businessPartnerPortalPaymentCollectionMode: {
+    businessPartner: r.one.businessPartnerPortalBusinessPartner({
+      from: r.businessPartnerPortalPaymentCollectionMode.businessPartnerId,
+      to: r.businessPartnerPortalBusinessPartner.id,
+    }),
+    paymentMode: r.one.businessPartnerPortalPaymentMode({
+      from: r.businessPartnerPortalPaymentCollectionMode.paymentModeId,
+      to: r.businessPartnerPortalPaymentMode.id,
+    }),
+  },
+  businessPartnerPortalSupplierDocument: {
+    businessPartner: r.one.businessPartnerPortalBusinessPartner({
+      from: r.businessPartnerPortalSupplierDocument.businessPartnerId,
+      to: r.businessPartnerPortalBusinessPartner.id,
+    }),
+    purchaseInvoiceHeader: r.one.businessPartnerPortalPurchaseInvoiceHeader({
+      from: r.businessPartnerPortalSupplierDocument.purchaseInvoiceHeaderId,
+      to: r.businessPartnerPortalPurchaseInvoiceHeader.id,
+    }),
+  },
+  businessPartnerPortalPurchaseInvoiceHeader: {
+    businessPartner: r.one.businessPartnerPortalBusinessPartner({
+      from: r.businessPartnerPortalPurchaseInvoiceHeader.businessPartnerId,
+      to: r.businessPartnerPortalBusinessPartner.id,
+    }),
+    positions: r.many.businessPartnerPortalPurchaseInvoicePosition({
+      from: r.businessPartnerPortalPurchaseInvoiceHeader.id,
+      to: r.businessPartnerPortalPurchaseInvoicePosition.purchaseInvoiceHeaderId,
+    }),
+  },
+  businessPartnerPortalPurchaseInvoicePosition: {
+    purchaseInvoiceHeader: r.one.businessPartnerPortalPurchaseInvoiceHeader({
+      from: r.businessPartnerPortalPurchaseInvoicePosition.purchaseInvoiceHeaderId,
+      to: r.businessPartnerPortalPurchaseInvoiceHeader.id,
+    }),
+  },
+  businessPartnerPortalSalesInvoiceHeader: {
+    businessPartner: r.one.businessPartnerPortalBusinessPartner({
+      from: r.businessPartnerPortalSalesInvoiceHeader.businessPartnerId,
+      to: r.businessPartnerPortalBusinessPartner.id,
+    }),
+    positions: r.many.businessPartnerPortalSalesInvoicePosition({
+      from: r.businessPartnerPortalSalesInvoiceHeader.id,
+      to: r.businessPartnerPortalSalesInvoicePosition.salesInvoiceHeaderId,
+    }),
+  },
+  businessPartnerPortalSalesInvoicePosition: {
+    salesInvoiceHeader: r.one.businessPartnerPortalSalesInvoiceHeader({
+      from: r.businessPartnerPortalSalesInvoicePosition.salesInvoiceHeaderId,
+      to: r.businessPartnerPortalSalesInvoiceHeader.id,
+    }),
+  },
+}));

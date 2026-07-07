@@ -1,0 +1,25 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ */
+import { Pagination } from '@api/graphql';
+import { BusinessPartnerPortalPaginatePurchaseInvoiceHeadersService } from '@app/business-partner-portal/purchase-invoice-header';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema } from '@app/business-partner-portal/purchase-invoice-header/domain';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class BusinessPartnerPortalPaginatePurchaseInvoiceHeadersHandler {
+  constructor(
+    private readonly paginateService: BusinessPartnerPortalPaginatePurchaseInvoiceHeadersService,
+  ) {}
+
+  @Format(BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema)
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<Pagination> {
+    return await this.paginateService.main(queryStatement, constraint, handlerMeta);
+  }
+}

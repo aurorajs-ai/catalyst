@@ -1,0 +1,29 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/payment-mode.aurora.yaml
+ */
+import { BusinessPartnerPortalPaymentMode } from '@api/graphql';
+import { BusinessPartnerPortalFindPaymentModeService } from '@app/business-partner-portal/payment-mode';
+import { BusinessPartnerPortalPaymentModeFieldSchema } from '@app/business-partner-portal/payment-mode/domain';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+
+@Injectable()
+export class BusinessPartnerPortalFindPaymentModeHandler {
+  constructor(private readonly findService: BusinessPartnerPortalFindPaymentModeService) {}
+
+  @Format(BusinessPartnerPortalPaymentModeFieldSchema)
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<BusinessPartnerPortalPaymentMode> {
+    const paymentMode = await this.findService.main(queryStatement, constraint, handlerMeta);
+
+    if (!paymentMode) {
+      throw new NotFoundException(`BusinessPartnerPortalPaymentMode not found`);
+    }
+
+    return paymentMode;
+  }
+}

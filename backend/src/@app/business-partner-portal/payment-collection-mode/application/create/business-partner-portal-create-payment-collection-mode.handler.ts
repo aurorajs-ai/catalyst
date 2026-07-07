@@ -1,0 +1,36 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/payment-collection-mode.aurora.yaml
+ */
+import {
+  BusinessPartnerPortalCreatePaymentCollectionModeInput,
+  BusinessPartnerPortalPaymentCollectionMode,
+} from '@api/graphql';
+import {
+  BusinessPartnerPortalCreatePaymentCollectionModeService,
+  BusinessPartnerPortalFindPaymentCollectionModeByIdService,
+} from '@app/business-partner-portal/payment-collection-mode';
+import { BusinessPartnerPortalPaymentCollectionModeFieldSchema } from '@app/business-partner-portal/payment-collection-mode/domain';
+import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class BusinessPartnerPortalCreatePaymentCollectionModeHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly createService: BusinessPartnerPortalCreatePaymentCollectionModeService,
+    private readonly findByIdService: BusinessPartnerPortalFindPaymentCollectionModeByIdService,
+  ) {}
+
+  @EmitEvent('businessPartnerPortal.paymentCollectionMode.created')
+  @ApplySchema(BusinessPartnerPortalPaymentCollectionModeFieldSchema)
+  async main(
+    payload: BusinessPartnerPortalCreatePaymentCollectionModeInput,
+    handlerMeta?: HandlerMeta,
+  ): Promise<BusinessPartnerPortalPaymentCollectionMode> {
+    await this.createService.main(payload, handlerMeta);
+
+    return await this.findByIdService.main(payload.id, {}, handlerMeta);
+  }
+}

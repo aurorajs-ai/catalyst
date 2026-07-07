@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/purchase-invoice-position.aurora.yaml
+ */
+import {
+  BusinessPartnerPortalCreatePurchaseInvoicePositionInput,
+  BusinessPartnerPortalPurchaseInvoicePosition,
+  BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdInput,
+  BusinessPartnerPortalUpdatePurchaseInvoicePositionsInput,
+} from '@api/graphql';
+import { businessPartnerPortalPurchaseInvoicePositionTable } from '@app/business-partner-portal/purchase-invoice-position';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCatalystRepository,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+@Injectable()
+export class BusinessPartnerPortalDrizzlePurchaseInvoicePositionRepository extends DrizzleCatalystRepository<
+  typeof businessPartnerPortalPurchaseInvoicePositionTable.$inferSelect,
+  BusinessPartnerPortalPurchaseInvoicePosition,
+  BusinessPartnerPortalCreatePurchaseInvoicePositionInput,
+  BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdInput,
+  BusinessPartnerPortalUpdatePurchaseInvoicePositionsInput
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  ) {
+    super();
+    this.table = businessPartnerPortalPurchaseInvoicePositionTable;
+    this.queryKey = 'businessPartnerPortalPurchaseInvoicePosition';
+    this.aggregateName = 'BusinessPartnerPortalPurchaseInvoicePosition';
+  }
+}

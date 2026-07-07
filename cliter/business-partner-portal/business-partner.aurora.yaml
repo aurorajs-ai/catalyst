@@ -7,17 +7,18 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
-  outlineIcon: mat_outline:business
-  solidIcon: mat_solid:business
+  outlineIcon: lucideBuilding2
+  solidIcon: lucideBuilding2
+  displayField: tin
 description: |
-  Core module representing external business partners, vendors, or affiliates. Manages partner identification, classification, contact information, and business relationships. Acts as the central entity linking partner contacts, addresses, and collection modes. Related modules: partner-contact (contact persons), partner-address (locations), payment-collection-mode (payment terms).
+  Core module representing external business partners, vendors, or affiliates. Manages partner identification, classification, contact information, and business relationships. Acts as the central entity linking partner contacts and collection modes. Related modules: partner-contact (contact persons), payment-collection-mode (payment terms). Note: partner-address (locations) is deferred to phase 2, pending the common bounded-context migration.
 aggregateProperties:
   - name: id
     type: id
     primaryKey: true
     nullable: false
     description: |
-      Unique identifier for the business partner. UUID v4 format, generated automatically on creation. Used as primary key for referencing this partner across the system and in all related modules (contacts, addresses, collection modes).
+      Unique identifier for the business partner. UUID v4 format, generated automatically on creation. Used as primary key for referencing this partner across the system and in all related modules (contacts, collection modes).
   - name: tenantId
     type: id
     nullable: false
@@ -33,6 +34,7 @@ aggregateProperties:
   - name: rowId
     type: bigint
     index: unique
+    indexName: bpp_business_partner_row_id
     autoIncrement: true
     nullable: false
     description: |
@@ -42,6 +44,7 @@ aggregateProperties:
     maxLength: 64
     nullable: true
     index: index
+    indexName: bpp_business_partner_external_id
     description: |
       External system identifier for the business partner. Used to link this record to the source ERP system (e.g., customer/vendor number in SAP, Oracle, or Dynamics). Enables bidirectional synchronization with external systems. NULL indicates standalone operation without ERP integration. Example: "CUST-00012345" or "0000001234" (SAP customer number).
   - name: type
@@ -56,6 +59,7 @@ aggregateProperties:
         - PARTNER
         - OTHER
     index: index
+    indexName: bpp_business_partner_type
     indexUsing: GIN
     nullable: false
     defaultValue:
@@ -67,6 +71,7 @@ aggregateProperties:
     maxLength: 64
     nullable: true
     index: index
+    indexName: bpp_business_partner_tin
     description: |
       Tax identification number or VAT number for the business partner. Format varies by country (e.g., EIN in US, VAT in EU, RFC in Mexico). Used for tax reporting, invoice generation, and legal compliance. NULL indicates no tax ID registered (may be required based on business rules). Must be validated against country-specific formats where applicable.
   - name: email
@@ -74,6 +79,7 @@ aggregateProperties:
     maxLength: 128
     nullable: true
     index: index
+    indexName: bpp_business_partner_email
     description: |
       Primary email address for official communications with the business partner. Used for sending invoices, contracts, notifications, and general correspondence. Should be a valid business email address. NULL indicates no email on record. Not necessarily the email of a specific contact person (use partner-contact for that).
   - name: website
@@ -111,21 +117,6 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       One-to-many relationship with partner contacts. Represents all contact persons associated with this business partner. Each partner can have multiple contacts (e.g., sales representative, technical contact, billing contact). NULL or empty indicates no contacts registered. Used to manage communication channels and relationship points with the partner organization.
-  - name: addresses
-    type: relationship
-    nullable: true
-    widget:
-      type: grid-elements-manager
-    relationship:
-      type: one-to-many
-      singularName: address
-      aggregateName: BusinessPartnerPortalPartnerAddress
-      modulePath: business-partner-portal/partner-address
-      key: businessPartnerId
-      field: businessPartner
-      avoidConstraint: true
-    description: |
-      One-to-many relationship with partner addresses. Represents all physical locations associated with this business partner (headquarters, warehouses, branches, billing address, shipping address). Each partner can have multiple addresses with different purposes. NULL or empty indicates no addresses registered. Used for shipping, billing, and visiting the partner.
   - name: paymentCollectionModes
     type: relationship
     nullable: true
@@ -164,7 +155,6 @@ excludedOperations:
   - getRaw
   - max
   - min
-  - rawSql
   - sum
   - update
   - updateAndIncrement

@@ -7,8 +7,9 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
-  outlineIcon: mat_outline:request_quote
-  solidIcon: mat_solid:request_quote
+  outlineIcon: lucideReceipt
+  solidIcon: lucideReceipt
+  displayField: invoiceNumber
 description: |
   Purchase invoice module representing invoices received from suppliers/vendors. Manages invoice header information including totals, taxes, payment terms, and status tracking. Each invoice is linked to a business partner (supplier) and contains multiple invoice lines. Used for accounts payable, expense tracking, and vendor payment management. Related modules: purchase-invoice-line (line items), business-partner (supplier data), payment-mode (payment method).
 aggregateProperties:
@@ -21,6 +22,7 @@ aggregateProperties:
   - name: rowId
     type: bigint
     index: unique
+    indexName: bpp_pur_inv_hdr_row_id
     autoIncrement: true
     nullable: false
     description: |
@@ -46,6 +48,7 @@ aggregateProperties:
     maxLength: 64
     nullable: true
     index: index
+    indexName: bpp_pur_inv_hdr_external_id
     description: |
       External system document identifier. Links this invoice to the source document in the origin ERP (e.g., SAP vendor invoice number, Oracle AP document ID). Used for data synchronization, cross-reference queries, and audit trails. Distinct from supplierInvoiceNumber which is the vendor's reference. NULL indicates standalone invoice not synchronized from external system. Indexed for efficient lookup during synchronization operations.
   - name: externalSystemCode
@@ -62,7 +65,6 @@ aggregateProperties:
     relationship:
       type: many-to-one
       field: businessPartner
-      relationshipName: purchaseInvoiceHeaders
       aggregateName: BusinessPartnerPortalBusinessPartner
       modulePath: business-partner-portal/business-partner
       key: id
@@ -102,6 +104,7 @@ aggregateProperties:
     nullable: false
     defaultValue: DRAFT
     index: index
+    indexName: bpp_pur_inv_hdr_status
     description: |
       Current status of the purchase invoice. DRAFT: Being prepared, not yet received or fully entered. RECEIVED: Invoice received from supplier, pending approval. APPROVED: Approved for payment, awaiting processing. PAID: Fully paid to supplier. PARTIALLY_PAID: Partial payment made, balance outstanding. OVERDUE: Past due date without full payment. CANCELLED: Voided or rejected. REFUNDED: Paid but refunded by supplier. Used for workflow control, approval routing, and payment scheduling.
   - name: subtotal
@@ -209,7 +212,6 @@ excludedOperations:
   - getRaw
   - max
   - min
-  - rawSql
   - sum
   - update
   - updateAndIncrement

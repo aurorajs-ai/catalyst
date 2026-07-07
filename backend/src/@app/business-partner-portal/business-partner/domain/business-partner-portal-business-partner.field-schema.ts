@@ -1,0 +1,112 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/business-partner.aurora.yaml
+ */
+import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact';
+import { BusinessPartnerPortalPaymentCollectionModeFieldSchema } from '@app/business-partner-portal/payment-collection-mode';
+import { IamTenantFieldSchema } from '@app/iam/tenant';
+import { FieldSchema } from '@aurorajs.dev/core-back';
+
+/**
+ * Field schema for BusinessPartnerPortalBusinessPartner, derived from cliter/business-partner-portal/business-partner.aurora.yaml.
+ * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
+ */
+export const BusinessPartnerPortalBusinessPartnerFieldSchema: FieldSchema[] = [
+  {
+    name: 'id',
+    type: 'id',
+    nullable: false,
+    maxLength: 36,
+  },
+  {
+    name: 'tenantId',
+    type: 'id',
+    nullable: false,
+    maxLength: 36,
+  },
+  {
+    name: 'tenant',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => IamTenantFieldSchema,
+  },
+  {
+    name: 'externalId',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 64,
+  },
+  {
+    name: 'type',
+    type: 'array',
+    nullable: false,
+  },
+  {
+    name: 'tin',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 64,
+  },
+  {
+    name: 'email',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 128,
+  },
+  {
+    name: 'website',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 1022,
+  },
+  {
+    name: 'phone',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 64,
+  },
+  {
+    name: 'phoneCountryPrefix',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 4,
+  },
+  {
+    name: 'phoneSanitized',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 64,
+  },
+  {
+    name: 'contacts',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => BusinessPartnerPortalPartnerContactFieldSchema,
+  },
+  {
+    name: 'paymentCollectionModes',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => BusinessPartnerPortalPaymentCollectionModeFieldSchema,
+  },
+  {
+    name: 'meta',
+    type: 'json',
+    nullable: true,
+  },
+  {
+    name: 'createdAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+  {
+    name: 'updatedAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+  {
+    name: 'deletedAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+];

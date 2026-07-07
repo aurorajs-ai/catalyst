@@ -2,17 +2,19 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-07-06T17:39:46.559Z`
-- Reglas totales: **54**
-  - Activas: 45
+- Generado: `2026-07-07T11:00:07.817Z`
+- Reglas totales: **56**
+  - Activas: 47
   - Derogadas: 9
   - Propuestas: 0
-- Archivos: 22
+- Archivos: 23
 
 ## Catálogo
 
 | ID | Título | BCs | Agregados | Estado | Severidad | Last updated | Archivo |
 | -- | ------ | --- | --------- | ------ | --------- | ------------ | ------- |
+| `BR-BPP-SUPPLIER-DOCUMENT-001` | Transición de validación restringida a origen UPLOADED | business-partner-portal | supplier-document | `active` | `blocking` | 2026-05-13 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
+| `BR-BPP-SUPPLIER-DOCUMENT-002` | Transición de recuperación restringida a origen REJECTED con limpieza de `rejectionNotes` | business-partner-portal | supplier-document | `active` | `blocking` | 2026-05-13 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-DASHBOARD-LAYOUT-001` | Un `DashboardLayout` pertenece a una account XOR a un role: propietario único, nunca ambos ni ninguno | dashboard | layout | `active` | `blocking` | 2026-06-22 | [link](../../cliter/dashboard/business-rules/layout.md) |
 | `BR-GAPFINDER-001` | Toda decisión exige comentario y queda anclada al estudio (study) que la motivó | gap-finder | decision | `active` | `blocking` | 2026-07-05 | [link](../../cliter/gap-finder/business-rules/decision.md) |
 | `BR-GAPFINDER-002` | Los eventos de posición son append-only: nunca se actualizan ni se borran (ADR-011 del PRD) | gap-finder | position-event | `active` | `informational` | 2026-07-05 | [link](../../cliter/gap-finder/business-rules/position-event.md) |

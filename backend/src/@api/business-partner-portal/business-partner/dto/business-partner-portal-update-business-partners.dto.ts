@@ -1,0 +1,81 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/business-partner.aurora.yaml
+ */
+import { ApiProperty } from '@nestjs/swagger';
+
+export class BusinessPartnerPortalUpdateBusinessPartnersDto {
+  @ApiProperty({
+    type: String,
+    description:
+      'Unique identifier for the business partner. UUID v4 format, generated automatically on creation. Used as primary key for referencing this partner across the system and in all related modules (contacts, collection modes).',
+  })
+  id?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Foreign key reference to the IAM tenant that owns this business partner. One-to-one relationship — each business partner belongs to exactly one tenant for multi-tenancy data isolation. Required field. Constraint avoided to prevent circular dependencies across bounded contexts (iam ↔ business-partner-portal).',
+    example: 'b90b3391-780a-5e2b-b36b-d08548e79a7a',
+  })
+  tenantId?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'External system identifier for the business partner. Used to link this record to the source ERP system (e.g., customer/vendor number in SAP, Oracle, or Dynamics). Enables bidirectional synchronization with external systems. NULL indicates standalone operation without ERP integration. Example: "CUST-00012345" or "0000001234" (SAP customer number).',
+  })
+  externalId?: string;
+
+  @ApiProperty({
+    type: Array,
+    description:
+      'Classification of the business partner relationship. CUSTOMER: Buys products/services. SUPPLIER: Provides goods to the company. VENDOR: Provides services to the company. AFFILIATE: Marketing or referral partner. PARTNER: Strategic business partner. OTHER: Any other relationship type. Used to filter partners and apply specific business rules based on relationship type.',
+  })
+  type?: string[];
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Tax identification number or VAT number for the business partner. Format varies by country (e.g., EIN in US, VAT in EU, RFC in Mexico). Used for tax reporting, invoice generation, and legal compliance. NULL indicates no tax ID registered (may be required based on business rules). Must be validated against country-specific formats where applicable.',
+  })
+  tin?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Primary email address for official communications with the business partner. Used for sending invoices, contracts, notifications, and general correspondence. Should be a valid business email address. NULL indicates no email on record. Not necessarily the email of a specific contact person (use partner-contact for that).',
+  })
+  email?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Official website URL of the business partner. Used for reference and due diligence. Should be a complete URL including protocol (e.g., https://example.com). NULL indicates no website on record. Not validated for accessibility but should be a well-formed URL.',
+  })
+  website?: string;
+
+  @ApiProperty({
+    type: String,
+    description: 'phone [input here api field description]',
+  })
+  phone?: string;
+
+  @ApiProperty({
+    type: String,
+    description: 'phoneCountryPrefix [input here api field description]',
+  })
+  phoneCountryPrefix?: string;
+
+  @ApiProperty({
+    type: String,
+    description: 'phoneSanitized [input here api field description]',
+  })
+  phoneSanitized?: string;
+
+  @ApiProperty({
+    type: Object,
+    description: 'meta [input here api field description]',
+  })
+  meta?: any;
+}

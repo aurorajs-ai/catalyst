@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/partner-contact.aurora.yaml
+ */
+import {
+  BusinessPartnerPortalCreatePartnerContactInput,
+  BusinessPartnerPortalPartnerContact,
+  BusinessPartnerPortalUpdatePartnerContactByIdInput,
+  BusinessPartnerPortalUpdatePartnerContactsInput,
+} from '@api/graphql';
+import { businessPartnerPortalPartnerContactTable } from '@app/business-partner-portal/partner-contact';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCatalystRepository,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+@Injectable()
+export class BusinessPartnerPortalDrizzlePartnerContactRepository extends DrizzleCatalystRepository<
+  typeof businessPartnerPortalPartnerContactTable.$inferSelect,
+  BusinessPartnerPortalPartnerContact,
+  BusinessPartnerPortalCreatePartnerContactInput,
+  BusinessPartnerPortalUpdatePartnerContactByIdInput,
+  BusinessPartnerPortalUpdatePartnerContactsInput
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  ) {
+    super();
+    this.table = businessPartnerPortalPartnerContactTable;
+    this.queryKey = 'businessPartnerPortalPartnerContact';
+    this.aggregateName = 'BusinessPartnerPortalPartnerContact';
+  }
+}

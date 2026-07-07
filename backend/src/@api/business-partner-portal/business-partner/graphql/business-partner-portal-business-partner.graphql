@@ -1,0 +1,149 @@
+# @aurora-catalyst-generated
+# @source cliter/business-partner-portal/business-partner.aurora.yaml
+enum BusinessPartnerPortalBusinessPartnerTypeEnum {
+  CUSTOMER
+  SUPPLIER
+  VENDOR
+  AFFILIATE
+  PARTNER
+  OTHER
+}
+
+type BusinessPartnerPortalBusinessPartner {
+  """
+  Unique identifier for the business partner. UUID v4 format, generated automatically on creation. Used as primary key for referencing this partner across the system and in all related modules (contacts, collection modes).
+  """
+  id: ID!
+  """
+  Foreign key reference to the IAM tenant that owns this business partner. One-to-one relationship — each business partner belongs to exactly one tenant for multi-tenancy data isolation. Required field. Constraint avoided to prevent circular dependencies across bounded contexts (iam ↔ business-partner-portal).
+  """
+  tenantId: ID!
+  tenant: IamTenant
+  """
+  Auto-incrementing sequential identifier for the business partner. Used for internal ordering, human-readable reference numbers, and optimized queries. Not exposed in external APIs. Provides a stable, predictable identifier for database operations.
+  """
+  rowId: GraphQLInt!
+  """
+  External system identifier for the business partner. Used to link this record to the source ERP system (e.g., customer/vendor number in SAP, Oracle, or Dynamics). Enables bidirectional synchronization with external systems. NULL indicates standalone operation without ERP integration. Example: "CUST-00012345" or "0000001234" (SAP customer number).
+  """
+  externalId: GraphQLString
+  """
+  Classification of the business partner relationship. CUSTOMER: Buys products/services. SUPPLIER: Provides goods to the company. VENDOR: Provides services to the company. AFFILIATE: Marketing or referral partner. PARTNER: Strategic business partner. OTHER: Any other relationship type. Used to filter partners and apply specific business rules based on relationship type.
+  """
+  type: [GraphQLString!]!
+  """
+  Tax identification number or VAT number for the business partner. Format varies by country (e.g., EIN in US, VAT in EU, RFC in Mexico). Used for tax reporting, invoice generation, and legal compliance. NULL indicates no tax ID registered (may be required based on business rules). Must be validated against country-specific formats where applicable.
+  """
+  tin: GraphQLString
+  """
+  Primary email address for official communications with the business partner. Used for sending invoices, contracts, notifications, and general correspondence. Should be a valid business email address. NULL indicates no email on record. Not necessarily the email of a specific contact person (use partner-contact for that).
+  """
+  email: GraphQLString
+  """
+  Official website URL of the business partner. Used for reference and due diligence. Should be a complete URL including protocol (e.g., https://example.com). NULL indicates no website on record. Not validated for accessibility but should be a well-formed URL.
+  """
+  website: GraphQLString
+  phone: GraphQLString
+  phoneCountryPrefix: GraphQLString
+  phoneSanitized: GraphQLString
+  """
+  One-to-many relationship with partner contacts. Represents all contact persons associated with this business partner. Each partner can have multiple contacts (e.g., sales representative, technical contact, billing contact). NULL or empty indicates no contacts registered. Used to manage communication channels and relationship points with the partner organization.
+  """
+  contacts: [BusinessPartnerPortalPartnerContact]
+  """
+  One-to-many relationship with payment collection modes. Represents all configured payment collection methods for this business partner (bank accounts, credit cards, payment gateways). Each partner can have multiple payment collection modes for different payment scenarios. NULL or empty indicates no payment collection modes configured. Used during payment processing and invoice generation.
+  """
+  paymentCollectionModes: [BusinessPartnerPortalPaymentCollectionMode]
+  meta: JSON
+  """
+  Timestamp when the business partner record was created. Automatically set on record creation. Part of the audit trail for tracking partner lifecycle and onboarding history. Used for reporting on partner acquisition patterns.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last modification to this business partner record. Automatically updated on any field change. Used for tracking partner data evolution, cache invalidation, and audit compliance. Important for monitoring partner data quality and identifying stale records.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft delete timestamp. NULL indicates an active partner. When set, the partner is hidden from normal queries but preserved for audit purposes and historical data integrity. Deleted partners cannot be used in new transactions but existing relationships and history remain accessible. Used for compliance with data retention policies while maintaining referential integrity.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input BusinessPartnerPortalCreateBusinessPartnerInput {
+  id: ID!
+  tenantId: ID!
+  externalId: GraphQLString
+  type: [GraphQLString!]!
+  tin: GraphQLString
+  email: GraphQLString
+  website: GraphQLString
+  phone: GraphQLString
+  phoneCountryPrefix: GraphQLString
+  phoneSanitized: GraphQLString
+  meta: JSON
+}
+
+input BusinessPartnerPortalUpdateBusinessPartnerByIdInput {
+  id: ID!
+  tenantId: ID
+  externalId: GraphQLString
+  type: [GraphQLString!]
+  tin: GraphQLString
+  email: GraphQLString
+  website: GraphQLString
+  phone: GraphQLString
+  phoneCountryPrefix: GraphQLString
+  phoneSanitized: GraphQLString
+  meta: JSON
+}
+
+input BusinessPartnerPortalUpdateBusinessPartnersInput {
+  id: ID
+  tenantId: ID
+  externalId: GraphQLString
+  type: [GraphQLString!]
+  tin: GraphQLString
+  email: GraphQLString
+  website: GraphQLString
+  phone: GraphQLString
+  phoneCountryPrefix: GraphQLString
+  phoneSanitized: GraphQLString
+  meta: JSON
+}
+type Query {
+  businessPartnerPortalFindBusinessPartner(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): BusinessPartnerPortalBusinessPartner
+
+  businessPartnerPortalFindBusinessPartnerById(
+    id: ID
+    constraint: QueryStatementInput
+  ): BusinessPartnerPortalBusinessPartner
+
+  businessPartnerPortalGetBusinessPartners(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BusinessPartnerPortalBusinessPartner]!
+
+  businessPartnerPortalPaginateBusinessPartners(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  businessPartnerPortalCreateBusinessPartner(
+    payload: BusinessPartnerPortalCreateBusinessPartnerInput!
+  ): BusinessPartnerPortalBusinessPartner
+
+  businessPartnerPortalUpdateBusinessPartnerById(
+    payload: BusinessPartnerPortalUpdateBusinessPartnerByIdInput!
+    constraint: QueryStatementInput
+  ): BusinessPartnerPortalBusinessPartner
+
+  businessPartnerPortalDeleteBusinessPartnerById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): BusinessPartnerPortalBusinessPartner
+}

@@ -27,6 +27,10 @@
  * passes `{ schema, relations }` into `CoreModule.forRoot()`; `@aurora/`
  * itself only ever sees the opaque `DrizzleConfigModuleOptions` shape.
  */
+import {
+  businessPartnerPortalRelations,
+  businessPartnerPortalSchema,
+} from '@app/business-partner-portal/business-partner-portal.relations';
 import { dashboardRelations, dashboardSchema } from '@app/dashboard/dashboard.relations';
 import { gapFinderRelations, gapFinderSchema } from '@app/gap-finder/gap-finder.relations';
 import { hubRelations, hubSchema } from '@app/hub/hub.relations';
@@ -53,6 +57,7 @@ export const auroraDrizzleSchema = {
   ...sapIntegrationSchema,
   ...partnerSchema,
   ...gapFinderSchema,
+  ...businessPartnerPortalSchema,
 };
 
 /**
@@ -89,6 +94,15 @@ export const auroraDrizzleSchema = {
  *  - `reportingReport.favorites` — reporting-report.graphql exposes
  *    `favorites: [IamAccount]`, the cross-BC many-to-many through the
  *    reportingReportFavorite pivot.
+ *  - `businessPartnerPortalBusinessPartner.tenant` /
+ *    `businessPartnerPortalPartnerContact.tenant` /
+ *    `businessPartnerPortalSupplierDocument.tenant` — the three BPP GraphQL
+ *    types expose `tenant: IamTenant` (1:1/N:1 declared in their YAML with
+ *    `modulePath: iam/tenant`).
+ *  - `businessPartnerPortalPartnerContact.account` — partner-contact.graphql
+ *    exposes `account: IamAccount` (portal-access credentials link; the IAM
+ *    provisioning logic itself arrives in the add-bpp-iam-provisioning
+ *    follow-up).
  */
 const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
   hubApp: {
@@ -137,6 +151,28 @@ const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
       to: r.iamAccount.id,
     }),
   },
+  businessPartnerPortalBusinessPartner: {
+    tenant: r.one.iamTenant({
+      from: r.businessPartnerPortalBusinessPartner.tenantId,
+      to: r.iamTenant.id,
+    }),
+  },
+  businessPartnerPortalPartnerContact: {
+    tenant: r.one.iamTenant({
+      from: r.businessPartnerPortalPartnerContact.tenantId,
+      to: r.iamTenant.id,
+    }),
+    account: r.one.iamAccount({
+      from: r.businessPartnerPortalPartnerContact.accountId,
+      to: r.iamAccount.id,
+    }),
+  },
+  businessPartnerPortalSupplierDocument: {
+    tenant: r.one.iamTenant({
+      from: r.businessPartnerPortalSupplierDocument.tenantId,
+      to: r.iamTenant.id,
+    }),
+  },
 }));
 
 export const auroraDrizzleRelations = {
@@ -152,6 +188,7 @@ export const auroraDrizzleRelations = {
   // gap-finder: solo relaciones intra-BC (company/study/decision/position/study-run);
   // ninguna FK cruza de BC, así que no aporta entradas a crossBcRelations.
   ...gapFinderRelations,
+  ...businessPartnerPortalRelations,
   // Deep-merge the cross-BC entries: EXTEND the per-BC relations map, never
   // replace the whole tablesConfig entry (hubApp keeps its per-BC relations).
   hubApp: {
@@ -201,6 +238,27 @@ export const auroraDrizzleRelations = {
     relations: {
       ...reportingRelations.reportingReportFavorite.relations,
       ...crossBcRelations.reportingReportFavorite.relations,
+    },
+  },
+  businessPartnerPortalBusinessPartner: {
+    ...businessPartnerPortalRelations.businessPartnerPortalBusinessPartner,
+    relations: {
+      ...businessPartnerPortalRelations.businessPartnerPortalBusinessPartner.relations,
+      ...crossBcRelations.businessPartnerPortalBusinessPartner.relations,
+    },
+  },
+  businessPartnerPortalPartnerContact: {
+    ...businessPartnerPortalRelations.businessPartnerPortalPartnerContact,
+    relations: {
+      ...businessPartnerPortalRelations.businessPartnerPortalPartnerContact.relations,
+      ...crossBcRelations.businessPartnerPortalPartnerContact.relations,
+    },
+  },
+  businessPartnerPortalSupplierDocument: {
+    ...businessPartnerPortalRelations.businessPartnerPortalSupplierDocument,
+    relations: {
+      ...businessPartnerPortalRelations.businessPartnerPortalSupplierDocument.relations,
+      ...crossBcRelations.businessPartnerPortalSupplierDocument.relations,
     },
   },
 };

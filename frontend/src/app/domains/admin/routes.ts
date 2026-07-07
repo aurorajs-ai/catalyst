@@ -76,6 +76,13 @@ export default [
         loadChildren: () =>
           import('./bounded-contexts/gap-finder/gap-finder.routes').then((m) => m.gapFinderRoutes),
       },
+      {
+        path: 'business-partner-portal',
+        loadChildren: () =>
+          import('./bounded-contexts/business-partner-portal/business-partner-portal.routes').then(
+            (m) => m.businessPartnerPortalRoutes,
+          ),
+      },
     ],
   },
 ] satisfies Routes;

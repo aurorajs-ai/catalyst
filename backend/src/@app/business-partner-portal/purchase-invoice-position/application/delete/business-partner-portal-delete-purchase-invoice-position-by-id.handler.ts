@@ -1,0 +1,42 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/purchase-invoice-position.aurora.yaml
+ */
+import { BusinessPartnerPortalPurchaseInvoicePosition } from '@api/graphql';
+import {
+  BusinessPartnerPortalDeletePurchaseInvoicePositionByIdService,
+  BusinessPartnerPortalFindPurchaseInvoicePositionByIdService,
+} from '@app/business-partner-portal/purchase-invoice-position';
+import { BusinessPartnerPortalPurchaseInvoicePositionFieldSchema } from '@app/business-partner-portal/purchase-invoice-position/domain';
+import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class BusinessPartnerPortalDeletePurchaseInvoicePositionByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly deleteByIdService: BusinessPartnerPortalDeletePurchaseInvoicePositionByIdService,
+    private readonly findByIdService: BusinessPartnerPortalFindPurchaseInvoicePositionByIdService,
+  ) {}
+
+  @EmitEvent('businessPartnerPortal.purchaseInvoicePosition.deleted')
+  @Format(BusinessPartnerPortalPurchaseInvoicePositionFieldSchema)
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<BusinessPartnerPortalPurchaseInvoicePosition> {
+    const purchaseInvoicePosition = await this.findByIdService.main(id, constraint, handlerMeta);
+
+    if (!purchaseInvoicePosition) {
+      throw new NotFoundException(
+        `BusinessPartnerPortalPurchaseInvoicePosition with id: ${id}, not found`,
+      );
+    }
+
+    await this.deleteByIdService.main(id, constraint, handlerMeta);
+
+    return purchaseInvoicePosition;
+  }
+}

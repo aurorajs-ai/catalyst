@@ -1,0 +1,406 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal
+ */
+import { BusinessPartnerKeysEnum } from '@api/business-partner-portal/shared/types';
+import { ToolsKeyValueTypeEnum } from '@api/graphql';
+
+export const boundedContexts = [
+  {
+    id: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    name: 'BusinessPartnerPortal',
+    root: 'business-partner-portal',
+    sort: 0,
+    isActive: true,
+  },
+];
+
+export const permissions = [
+  {
+    id: 'bbe7e6a1-2943-52be-a722-85f2314458e4',
+    name: 'businessPartnerPortal.access',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+
+  /* #region businessPartnerPortal.paymentMode */
+  {
+    id: '7a9d012c-7f31-56a3-917e-25a70d08bb30',
+    name: 'businessPartnerPortal.paymentMode.access',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'ca90a421-772a-57ac-af20-b9fd4ed7d1da',
+    name: 'businessPartnerPortal.paymentMode.get',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '37d131ef-7317-5b59-b644-12eac41d8281',
+    name: 'businessPartnerPortal.paymentMode.create',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'bd39682b-fd98-5671-abfe-64e8efc79462',
+    name: 'businessPartnerPortal.paymentMode.update',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '2a5ec013-7244-5454-beca-f282ccd2dcb2',
+    name: 'businessPartnerPortal.paymentMode.upsert',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'da4445cb-5f5d-57f2-8505-9ac299d0da78',
+    name: 'businessPartnerPortal.paymentMode.delete',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  /* #endregion businessPartnerPortal.paymentMode */
+
+  /* #region businessPartnerPortal.businessPartner */
+  {
+    id: '0da6002f-3b6d-5d63-a156-1bfb86e76c23',
+    name: 'businessPartnerPortal.businessPartner.access',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'fec4ba53-4a16-5fc5-b20e-fd432ca37f6c',
+    name: 'businessPartnerPortal.businessPartner.get',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'f863894b-c53e-5627-bfca-33aedb2ad3c1',
+    name: 'businessPartnerPortal.businessPartner.create',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '91eece8c-9d8c-59ce-af06-f12d00e515c0',
+    name: 'businessPartnerPortal.businessPartner.update',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'df2cd56a-2c84-583e-9cbb-bd2de6f258df',
+    name: 'businessPartnerPortal.businessPartner.upsert',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'fee38eed-c2e9-5716-9d20-4bd3c24a2f5c',
+    name: 'businessPartnerPortal.businessPartner.delete',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  /* #endregion businessPartnerPortal.businessPartner */
+
+  /* #region businessPartnerPortal.partnerContact */
+  {
+    id: '462f2612-abf3-5c2a-a36b-cfcacacdce14',
+    name: 'businessPartnerPortal.partnerContact.access',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '68a1b5c5-c64b-55ce-9cc2-b7e58b16d945',
+    name: 'businessPartnerPortal.partnerContact.get',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'ce0b9dd6-ab82-55ba-8b5c-45e652eaa3c8',
+    name: 'businessPartnerPortal.partnerContact.create',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '1767bdb0-cbf2-5785-813e-75643ba63294',
+    name: 'businessPartnerPortal.partnerContact.update',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '24188c85-bf39-53a3-8463-779ff0430038',
+    name: 'businessPartnerPortal.partnerContact.upsert',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '2b4c39d1-d823-57f1-8cfe-7d228c034dfd',
+    name: 'businessPartnerPortal.partnerContact.delete',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  /* #endregion businessPartnerPortal.partnerContact */
+
+  /* #region businessPartnerPortal.paymentCollectionMode */
+  {
+    id: '3ec80f0d-ea46-5000-8c16-cbe882646f13',
+    name: 'businessPartnerPortal.paymentCollectionMode.access',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '46e1b478-0530-56e9-a1c6-b3769d076655',
+    name: 'businessPartnerPortal.paymentCollectionMode.get',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '41cb246f-b932-5a8d-acc3-12725b4784d3',
+    name: 'businessPartnerPortal.paymentCollectionMode.create',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '01d165e1-eabd-5ee6-a46b-fba5ac3d3cf2',
+    name: 'businessPartnerPortal.paymentCollectionMode.update',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'a88d36ff-20fa-50f7-9df0-1552997c90c4',
+    name: 'businessPartnerPortal.paymentCollectionMode.upsert',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '1b943559-6c2a-53af-b223-b9df0bee10ab',
+    name: 'businessPartnerPortal.paymentCollectionMode.delete',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  /* #endregion businessPartnerPortal.paymentCollectionMode */
+
+  /* #region businessPartnerPortal.supplierDocument */
+  {
+    id: 'e7d70537-52af-5ff6-9816-9136a4e4c448',
+    name: 'businessPartnerPortal.supplierDocument.access',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '664e8b55-081b-5629-a528-f45d7159e492',
+    name: 'businessPartnerPortal.supplierDocument.get',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'df6b7f08-0ed1-5b33-b499-f01fff6b3219',
+    name: 'businessPartnerPortal.supplierDocument.create',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '12597a6e-e0d2-53b7-a54a-3e2bc60a6e59',
+    name: 'businessPartnerPortal.supplierDocument.update',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'ba1522bb-a2cb-5f34-a4c9-82f10ec9271b',
+    name: 'businessPartnerPortal.supplierDocument.upsert',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'bb23a1e3-af68-5deb-9f04-2970a55c718d',
+    name: 'businessPartnerPortal.supplierDocument.delete',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  /* #endregion businessPartnerPortal.supplierDocument */
+
+  /* #region businessPartnerPortal.purchaseInvoiceHeader */
+  {
+    id: '9240206a-676d-5e6a-b4ee-2d8b57a5cfad',
+    name: 'businessPartnerPortal.purchaseInvoiceHeader.access',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '3f252927-72e6-5ea2-a2d1-e62b1dd45899',
+    name: 'businessPartnerPortal.purchaseInvoiceHeader.get',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '23d4f0f0-d77e-5166-bb20-0aa9b6f2a856',
+    name: 'businessPartnerPortal.purchaseInvoiceHeader.create',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'b3767a5c-bb5b-55ce-92fd-a63ad708962f',
+    name: 'businessPartnerPortal.purchaseInvoiceHeader.update',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'c2733154-9e22-50b0-8806-34d8f7cbbc06',
+    name: 'businessPartnerPortal.purchaseInvoiceHeader.upsert',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'b95077a3-9a18-5e8e-8e4f-eec339094096',
+    name: 'businessPartnerPortal.purchaseInvoiceHeader.delete',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  /* #endregion businessPartnerPortal.purchaseInvoiceHeader */
+
+  /* #region businessPartnerPortal.purchaseInvoicePosition */
+  {
+    id: 'f4256fac-c92d-56cf-9758-c7afd4524990',
+    name: 'businessPartnerPortal.purchaseInvoicePosition.access',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'b1e480d7-6aba-50f9-9240-a1cdef44c3da',
+    name: 'businessPartnerPortal.purchaseInvoicePosition.get',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '1cbbe30d-45fd-5683-835a-bdf0bfa6d80a',
+    name: 'businessPartnerPortal.purchaseInvoicePosition.create',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '0a2c34b8-389d-5ee1-8f5f-d09d3fb51714',
+    name: 'businessPartnerPortal.purchaseInvoicePosition.update',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'c162a907-51a4-5060-9474-9547aa084708',
+    name: 'businessPartnerPortal.purchaseInvoicePosition.upsert',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '0d91e7a9-9ebe-5dbf-ba8f-7b90d126d806',
+    name: 'businessPartnerPortal.purchaseInvoicePosition.delete',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  /* #endregion businessPartnerPortal.purchaseInvoicePosition */
+
+  /* #region businessPartnerPortal.salesInvoiceHeader */
+  {
+    id: '967ebc71-6156-5c28-8d4f-2f202ddad5d1',
+    name: 'businessPartnerPortal.salesInvoiceHeader.access',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '883fe836-e423-5e7d-a8bc-4844e175d50c',
+    name: 'businessPartnerPortal.salesInvoiceHeader.get',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'f8a74df5-4a18-5c31-9f92-d050ae715974',
+    name: 'businessPartnerPortal.salesInvoiceHeader.create',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '0199a30f-3b60-5720-b8d7-79359583d983',
+    name: 'businessPartnerPortal.salesInvoiceHeader.update',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '11661a6b-70cb-5fd8-9311-99568ecb345b',
+    name: 'businessPartnerPortal.salesInvoiceHeader.upsert',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '08967a03-c82b-57b8-bd1e-2ea086a4d27e',
+    name: 'businessPartnerPortal.salesInvoiceHeader.delete',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  /* #endregion businessPartnerPortal.salesInvoiceHeader */
+
+  /* #region businessPartnerPortal.salesInvoicePosition */
+  {
+    id: '6107b841-65da-5d09-85ce-bc34363084af',
+    name: 'businessPartnerPortal.salesInvoicePosition.access',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '1becf895-e24f-5594-895b-0802059f9599',
+    name: 'businessPartnerPortal.salesInvoicePosition.get',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '8f9c8d3c-4a8c-59fc-a27c-c007742dca85',
+    name: 'businessPartnerPortal.salesInvoicePosition.create',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'ce2b7868-0fb5-57cf-b67f-16c13c00af3a',
+    name: 'businessPartnerPortal.salesInvoicePosition.update',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '1a99937f-7992-5763-a0b9-4a0c1a641331',
+    name: 'businessPartnerPortal.salesInvoicePosition.upsert',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '2e6c6547-783f-566e-a0a5-2543bf51518c',
+    name: 'businessPartnerPortal.salesInvoicePosition.delete',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  /* #endregion businessPartnerPortal.salesInvoicePosition */
+];
+
+export const keyValues = [
+  {
+    id: '3bc2bb42-ec89-4af3-9778-558a16e6250f',
+    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_CONTACT_ROLE_ID,
+    type: ToolsKeyValueTypeEnum.STRING,
+    value: null,
+    isCached: true,
+    isActive: true,
+    description: 'Role ID for the business partner portal contacts',
+  },
+  {
+    id: '5aed2f5d-b8d5-437b-9055-584b3619aa12',
+    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID,
+    type: ToolsKeyValueTypeEnum.STRING,
+    value: null,
+    isCached: true,
+    isActive: true,
+    description: 'Parent tenant ID for the business partner portal',
+  },
+  {
+    id: '1302b215-ed8a-48ee-b54e-df985a15dc2a',
+    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_OAUTH_CLIENT_ID,
+    type: ToolsKeyValueTypeEnum.STRING,
+    value: null,
+    isCached: true,
+    isActive: true,
+    description: 'OAuth client ID for the business partner portal',
+  },
+];

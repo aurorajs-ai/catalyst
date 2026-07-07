@@ -7,8 +7,9 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
-  outlineIcon: mat_outline:location_on
-  solidIcon: mat_solid:location_on
+  outlineIcon: lucideMapPin
+  solidIcon: lucideMapPin
+  displayField: label
 description: |
   Physical locations and addresses associated with business partners. Manages shipping addresses, billing addresses, office locations, and warehouses for each partner. Each address belongs to exactly one business partner (many-to-one relationship). Supports multiple address types per partner and integrates with geographic data from the common bounded context. Related modules: business-partner (parent entity), common/country, common/administrative-area-level-1, common/administrative-area-level-2, common/administrative-area-level-3.
 aggregateProperties:
@@ -21,6 +22,7 @@ aggregateProperties:
   - name: rowId
     type: bigint
     index: unique
+    indexName: bpp_partner_addr_row_id
     autoIncrement: true
     nullable: false
     description: |
@@ -100,6 +102,7 @@ aggregateProperties:
     type: id
     nullable: false
     index: index
+    indexName: bpp_partner_addr_country_id
     relationship:
       type: many-to-one
       aggregateName: CommonCountry

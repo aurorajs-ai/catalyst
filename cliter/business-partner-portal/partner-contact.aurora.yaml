@@ -7,8 +7,11 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
-  outlineIcon: mat_outline:contact_page
-  solidIcon: mat_solid:contact_page
+  outlineIcon: lucideContact
+  solidIcon: lucideContact
+  embedSupport: true
+  detailMode: dialog
+  displayField: "{firstName} {lastName}"
 description: |
   Contact persons associated with business partners. Manages individual contacts within partner organizations, including their roles, contact information, and communication preferences. Each contact belongs to exactly one business partner (many-to-one relationship). Contacts can optionally have portal access credentials via one-to-one relationship with iam/user, enabling them to authenticate and perform operations in the Business Partner Portal. Used for targeted communications, relationship management, and portal access control. Related modules: business-partner (parent entity), iam/user (portal credentials).
 aggregateProperties:
@@ -21,6 +24,7 @@ aggregateProperties:
   - name: rowId
     type: bigint
     index: unique
+    indexName: bpp_partner_contact_row_id
     autoIncrement: true
     nullable: false
     description: |
@@ -64,6 +68,7 @@ aggregateProperties:
     maxLength: 128
     nullable: false
     index: index
+    indexName: bpp_partner_contact_last_name
     description: |
       Last name (family name) of the contact person. Required for personal identification and formal communications. Used in sorting, searching, and formal addressing. Indexed for fast search operations when looking up contacts by last name. Combined with firstName for full name display.
   - name: position
@@ -83,6 +88,7 @@ aggregateProperties:
     maxLength: 128
     nullable: false
     index: index
+    indexName: bpp_partner_contact_email
     description: |
       Business email address of the contact person. Required field for direct communication. Must be a valid, active email address. Used for sending notifications, documents, and correspondence. Indexed for fast lookups. Should be unique per contact but not enforced to allow shared departmental emails in some cases.
   - name: phone
@@ -147,6 +153,7 @@ aggregateProperties:
     type: id
     nullable: true
     index: unique
+    indexName: bpp_partner_contact_account_id
     relationship:
       type: one-to-one
       aggregateName: IamAccount
@@ -199,7 +206,6 @@ excludedOperations:
   - getRaw
   - max
   - min
-  - rawSql
   - sum
   - updateAndIncrement
   - upsert

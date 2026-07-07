@@ -6,6 +6,7 @@
 // LOCATION (group 12.2): moved out of `@aurora/persistence/` into
 // `@config/drizzle/` — see the co-located `aurora-drizzle-schema.ts` header
 // for the HR-PORTS-001 rationale.
+import { businessPartnerPortalSchema } from '@app/business-partner-portal/business-partner-portal.relations';
 import { dashboardSchema } from '@app/dashboard/dashboard.relations';
 import { gapFinderSchema } from '@app/gap-finder/gap-finder.relations';
 import { hubSchema } from '@app/hub/hub.relations';
@@ -31,6 +32,7 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
     sapIntegrationSchema,
     partnerSchema,
     gapFinderSchema,
+    businessPartnerPortalSchema,
   ];
 
   it('merges every BC schema without key collisions', () => {
@@ -139,6 +141,10 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
     ['oAuthCredential', 'account', 'iamAccount'],
     ['hubAppAccount', 'account', 'iamAccount'],
     ['reportingReport', 'favorites', 'iamAccount'],
+    ['businessPartnerPortalBusinessPartner', 'tenant', 'iamTenant'],
+    ['businessPartnerPortalPartnerContact', 'tenant', 'iamTenant'],
+    ['businessPartnerPortalPartnerContact', 'account', 'iamAccount'],
+    ['businessPartnerPortalSupplierDocument', 'tenant', 'iamTenant'],
   ] as const)(
     'declares the CROSS-BC %s.%s relation targeting %s',
     (sourceKey, relationName, targetKey) => {

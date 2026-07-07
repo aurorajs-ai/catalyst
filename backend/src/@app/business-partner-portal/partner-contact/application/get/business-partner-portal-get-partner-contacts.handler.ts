@@ -1,0 +1,23 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/partner-contact.aurora.yaml
+ */
+import { BusinessPartnerPortalPartnerContact } from '@api/graphql';
+import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact';
+import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class BusinessPartnerPortalGetPartnerContactsHandler {
+  constructor(private readonly getService: BusinessPartnerPortalGetPartnerContactsService) {}
+
+  @Format(BusinessPartnerPortalPartnerContactFieldSchema)
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<BusinessPartnerPortalPartnerContact[]> {
+    return await this.getService.main(queryStatement, constraint, handlerMeta);
+  }
+}
