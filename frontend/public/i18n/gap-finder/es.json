@@ -405,5 +405,35 @@
     "WatchlistItem": "Elemento de vigilancia",
     "WatchlistItemDetails": "Detalles de la vigilancia",
     "WatchlistItemDetailsDescription": "Seguimiento activo de una decisión (esperas y posiciones)."
+  },
+  "workbench": {
+    "ErrorTitle": "No se pudo cargar la información",
+    "ErrorMessage": "Ha ocurrido un error al consultar los datos.",
+    "Retry": "Reintentar",
+    "SystemHealthLink": "Ver salud del sistema",
+    "NoData": "— sin dato"
+  },
+  "backtesting": {
+    "Title": "Backtesting",
+    "Subtitle": "Monotonía de cubos, estabilidad por subperíodo y comparativa de versiones del motor.",
+    "EmptyTitle": "Todavía no hay ejecuciones de backtest",
+    "EmptyDescription": "Lanza una simulación walk-forward para ver aquí la monotonía y el spread por veredicto.",
+    "PendingTitle": "Backtest en curso",
+    "PendingDescription": "Hay ejecuciones en curso o en cola. Los resultados aparecerán cuando finalice el backtest.",
+    "FailedOnlyTitle": "Todas las ejecuciones fallaron",
+    "FailedOnlyDescription": "Ninguna ejecución se completó correctamente. Revisa el estado antes de reintentar.",
+    "DegradedMessage": "El informe de esta ejecución tiene cobertura parcial: algunos cortes se omitieron.",
+    "SpreadTitle": "Spread Q5−Q1 por subperíodo",
+    "FirstHalf": "Primera mitad",
+    "SecondHalf": "Segunda mitad",
+    "EngineVersionTableTitle": "Comparativa de versiones del motor",
+    "EngineVersionColumnVersion": "Versión",
+    "EngineVersionColumnMonotonicity": "Monotonía",
+    "EngineVersionColumnSpread": "Spread",
+    "EngineVersionColumnHitRate": "Tasa de acierto",
+    "EngineVersionColumnN": "n",
+    "MostRecent": "Más reciente",
+    "Monotonic": "Monotónica",
+    "NotMonotonic": "No monotónica"
   }
 }

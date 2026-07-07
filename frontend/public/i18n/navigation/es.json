@@ -13,6 +13,7 @@
   "AuthorizationCodes": "AuthorizationCodes",
   "BacktestResults": "Resultados de backtest",
   "BacktestRuns": "Ejecuciones de backtest",
+  "Backtesting": "Backtesting",
   "Billing": "Facturación",
   "BoundedContexts": "Bounded contexts",
   "Clients": "Clients",
@@ -71,5 +72,6 @@
   "TickerHistories": "Histórico de tickers",
   "Tools": "Herramientas",
   "Users": "Usuarios",
+  "ValuationGapFinder": "Valuation Gap Finder",
   "WatchlistItems": "Lista de vigilancia"
 }
