@@ -83,13 +83,68 @@ Every data page follows this vertical structure:
 
 ### Reference spacing values (current implementation)
 
-| Zone                             | Class       | px  |
-| -------------------------------- | ----------- | --- |
-| Layout → content gap             | `gap-3`     | 12  |
-| Content container padding        | `px-6 pb-6` | 24  |
-| Section spacing (within content) | `space-y-3` | 12  |
-| Page header → toolbar separation | `mb-3`      | 12  |
-| Pagination → table separation    | `mt-1`      | 4   |
+| Zone                             | Class                          | px  |
+| -------------------------------- | ------------------------------ | --- |
+| Layout → content gap             | `gap-3`                        | 12  |
+| Content container padding        | `listContainerClass(...)` (↓)  | —   |
+| Section spacing (within content) | `space-y-3`                    | 12  |
+| Page header → toolbar separation | `mb-2`                         | 8   |
+| Pagination → table separation    | `mt-1`                         | 4   |
+
+---
+
+## Page scaffold: container + header (SHARED — use the helper, do NOT hardcode)
+
+**Hard rule: every standalone screen uses the SAME scaffold, in code — not just a lookalike.
+All screens must be identical here; only a genuine design reason (or force majeure) justifies
+drift.** The canonical references are `iam/tag` (list screen) and `/dashboard`.
+
+### Container — always `listContainerClass`
+
+The outer container padding is owned by ONE shared helper, never hardcoded per page:
+
+```ts
+import { listContainerClass } from '@aurora'; // src/@aurora/lib/list-container-class.ts
+
+@Component({
+  host: { class: 'block' },
+  template: `<div *transloco="let t; scope: '<scope>'" [class]="containerClass"> … </div>`,
+})
+export default class XxxPage {
+  protected readonly containerClass = listContainerClass('standalone');
+}
+```
+
+`listContainerClass('standalone')` → `space-y-3 px-4 pt-2 pb-6 sm:px-6` (mode `'embed'` →
+`space-y-3 pb-6`, for a component nested in a container that already pads). This is the single
+source of truth; if the spacing needs to change, change the helper, not the page.
+
+> ⚠️ Hardcoding a bespoke container padding is a bug. `px-6 pb-6` (no `pt-2`) makes the page header
+> sit HIGHER than every other screen — a real drift we hit and fixed. Use the helper.
+
+### Page header — icon + title + subtitle
+
+The page header markup/classes are identical across screens (the `<h1>` is byte-for-byte the same on
+`iam/tag` and `/dashboard`):
+
+```html
+<div class="mb-2 flex items-center justify-between">
+  <div>
+    <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
+      <ng-icon name="lucideXxx" class="text-[1em]" />
+      {{ t('<scope>.page.Title') }}
+    </h1>
+    <p class="text-muted-foreground mt-1 text-sm">{{ t('<scope>.page.Subtitle') }}</p>
+  </div>
+  <!-- optional right-side actions: <div class="flex shrink-0 items-center gap-2">…</div> -->
+</div>
+```
+
+- The lucide icon is the domain's icon (same one as its sidebar nav item), sized `text-[1em]`.
+- The subtitle `<p>` is optional and design-driven: `/dashboard` has one, `iam/tag` (a bare list)
+  does not. Presence of a subtitle is justified drift; the `<h1>` (icon + title) never drifts.
+- The header renders ABOVE the page content (and, for stateful pages, above any loading/empty/error
+  shell) so it shows in every state — same as `/dashboard`.
 
 ---
 
@@ -259,7 +314,7 @@ When evaluating a page layout, check these in order:
 | Problem                            | Why it fails                                          | Fix                              |
 | ---------------------------------- | ----------------------------------------------------- | -------------------------------- |
 | `space-y-6` everywhere             | Uniform large gaps waste viewport                     | Use `space-y-3` for tight groups |
-| `p-6` on content container         | Creates dead space at top when layout already has gap | Use `px-6 pb-6` (no top padding) |
+| Hardcoded container padding (`p-6`, `px-6 pb-6`) | Drifts from other screens → wrong page-header offset | Use `listContainerClass('standalone')` |
 | `size="icon"` for row actions      | 36px button inflates row height to 53px               | Use `h-6 w-6 p-0.5` (24px)       |
 | Inconsistent section gaps          | 24px here, 8px there -- breaks visual rhythm          | Pick one scale step per zone     |
 | `rounded-full` on toolbar buttons  | Pill shape clashes with standard rounded UI           | Use default border-radius        |
@@ -308,4 +363,5 @@ The layout wrapper (`domains/admin/layout/layout.component.ts`) defines the oute
 </div>
 ```
 
-Content components should use `px-6 pb-6` (no top padding) to avoid double-padding with the layout.
+Content components own their inner spacing via `listContainerClass('standalone')` (see "Page
+scaffold" above) — never a hardcoded padding string.
