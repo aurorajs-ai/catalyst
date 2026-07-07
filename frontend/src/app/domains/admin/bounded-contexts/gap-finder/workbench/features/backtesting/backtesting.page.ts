@@ -9,11 +9,19 @@
  * the most recently started `DONE` run (the query is pre-sorted `startedAt desc`), used to drive
  * the monotonicity chart + spread microbars. The engine-version table compares ALL parseable runs
  * grouped by `engineVersion`, independent of the "selected" one.
+ *
+ * Card chrome (V9 fidelity pass, gap #1): each of the three blocks is wrapped in
+ * `<au-workbench-card>` — the page owns the card header content (title, inline badge, subtitle,
+ * top-right mono metadata) since it is the only layer with both the translated strings AND the
+ * derived metrics needed to build them; the child components (`MonotonicityChart`,
+ * `SpreadMicrobars`, `EngineVersionTable`) stay dumb renderers of their own body content.
  */
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { useBreadcrumbs, useGraphqlList, type DataTableData } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { provideIcons } from '@ng-icons/core';
+import { lucideFlaskConical } from '@ng-icons/lucide';
 import {
   GapFinderBacktestRunStatusEnum,
   type GapFinderBacktestRun,
@@ -26,6 +34,8 @@ import { EngineVersionTable } from '../../ui/engine-version-table/engine-version
 import { deriveEngineVersionRows } from '../../ui/engine-version-table/engine-version-table.derive';
 import { MonotonicityChart } from '../../ui/monotonicity-chart/monotonicity-chart.component';
 import { SpreadMicrobars } from '../../ui/spread-microbars/spread-microbars.component';
+import { WorkbenchCard } from '../../ui/workbench-card/workbench-card.component';
+import { WorkbenchPageHeader } from '../../ui/workbench-page-header/workbench-page-header.component';
 import {
   WorkbenchPageShell,
   type WorkbenchState,
@@ -35,19 +45,22 @@ import {
   selector: 'au-backtesting-page',
   imports: [
     TranslocoDirective,
+    WorkbenchPageHeader,
     WorkbenchPageShell,
+    WorkbenchCard,
     MonotonicityChart,
     SpreadMicrobars,
     EngineVersionTable,
   ],
-  providers: [provideTranslocoScope('gap-finder')],
+  providers: [provideIcons({ lucideFlaskConical }), provideTranslocoScope('gap-finder')],
   host: { class: 'block px-6 pb-6' },
   template: `
     <div *transloco="let t; scope: 'gap-finder'">
-      <div class="mb-3">
-        <h1 class="text-2xl font-bold tracking-tight">{{ t('gap-finder.backtesting.Title') }}</h1>
-        <p class="text-muted-foreground text-sm">{{ t('gap-finder.backtesting.Subtitle') }}</p>
-      </div>
+      <au-workbench-page-header
+        [title]="t('gap-finder.backtesting.Title')"
+        [subtitle]="t('gap-finder.backtesting.Subtitle')"
+        icon="lucideFlaskConical"
+      />
 
       <au-workbench-page-shell
         [state]="state()"
@@ -64,33 +77,32 @@ import {
       >
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-[1.3fr_1fr]">
           @if (metrics(); as m) {
-            <au-monotonicity-chart
-              [bucketMeans]="m.bucketMeans"
-              [isMonotonic]="m.isMonotonic"
-              [engineVersion]="selectedReport()?.engineVersion ?? ''"
-              [yearRange]="yearRange()"
-              [monotonicLabel]="t('gap-finder.backtesting.Monotonic')"
-              [notMonotonicLabel]="t('gap-finder.backtesting.NotMonotonic')"
-            />
+            <au-workbench-card
+              [heading]="t('gap-finder.backtesting.MonotonicityTitle')"
+              [subtitle]="t('gap-finder.backtesting.MonotonicitySubtitle')"
+              [badgeLabel]="
+                m.isMonotonic
+                  ? t('gap-finder.backtesting.Monotonic')
+                  : t('gap-finder.backtesting.NotMonotonic')
+              "
+              [badgeTone]="m.isMonotonic ? 'success' : 'destructive'"
+              [metadata]="monotonicityMetadata()"
+            >
+              <au-monotonicity-chart [bucketMeans]="m.bucketMeans" />
+            </au-workbench-card>
           }
           <div class="space-y-6">
             @if (metrics(); as m) {
-              <section>
-                <h2 class="mb-2 text-sm font-medium">
-                  {{ t('gap-finder.backtesting.SpreadTitle') }}
-                </h2>
+              <au-workbench-card [heading]="t('gap-finder.backtesting.SpreadTitle')">
                 <au-spread-microbars
                   [subperiodStability]="m.subperiodStability"
                   [firstHalfLabel]="t('gap-finder.backtesting.FirstHalf')"
                   [secondHalfLabel]="t('gap-finder.backtesting.SecondHalf')"
                   [noDataLabel]="t('gap-finder.workbench.NoData')"
                 />
-              </section>
+              </au-workbench-card>
             }
-            <section>
-              <h2 class="mb-2 text-sm font-medium">
-                {{ t('gap-finder.backtesting.EngineVersionTableTitle') }}
-              </h2>
+            <au-workbench-card [heading]="t('gap-finder.backtesting.EngineVersionTableTitle')">
               <au-engine-version-table
                 [rows]="engineVersionRows()"
                 [versionHeaderLabel]="t('gap-finder.backtesting.EngineVersionColumnVersion')"
@@ -105,7 +117,7 @@ import {
                 [notMonotonicLabel]="t('gap-finder.backtesting.NotMonotonic')"
                 [noDataLabel]="t('gap-finder.workbench.NoData')"
               />
-            </section>
+            </au-workbench-card>
           </div>
         </div>
       </au-workbench-page-shell>
@@ -156,6 +168,22 @@ export default class BacktestingPage {
     const start = new Date(run.periodStart).getUTCFullYear();
     const end = new Date(run.periodEnd).getUTCFullYear();
     return start === end ? `${start}` : `${start}–${end}`;
+  });
+
+  /**
+   * "engine vX.Y · n = … · años" metadata line, pinned top-right inside the monotonicity card
+   * (design.md V9: "metadatos `engine v1.3 · n = 240 · 2016–2026`"). Literal mono text, not
+   * translated — same convention as `SourceBadge`'s "FMP · 04/07 22:10" (a technical readout, not
+   * a sentence).
+   */
+  private readonly totalN = computed(
+    () => this.metrics()?.bucketMeans.reduce((sum, bucket) => sum + bucket.n, 0) ?? 0,
+  );
+
+  readonly monotonicityMetadata = computed(() => {
+    const report = this.selectedReport();
+    if (report === null) return '';
+    return `engine v${report.engineVersion} · n = ${this.totalN()} · ${this.yearRange()}`;
   });
 
   private readonly hasPendingRun = computed(() =>

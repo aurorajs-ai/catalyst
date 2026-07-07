@@ -4,6 +4,11 @@
  * already the parsed `BacktestReport` slice; `buildMonotonicityOption` (pure, tested) does the
  * mapping.
  *
+ * The "Monotónica"/"No monotónica" badge and the "engine vX.Y · n = … · años" metadata line are
+ * NOT rendered here — the page composes this chart inside `<au-workbench-card>`, which owns the
+ * card header (title + inline badge + top-right metadata, design.md "Composición de widgets").
+ * This component owns only the chart itself.
+ *
  * `AuroraChart` is imported from its SUB-barrel (`@aurora/components/chart`), never the root
  * `@aurora` barrel — the root barrel deliberately excludes it (bundles ~186 KB of echarts) so it
  * only enters lazy routes. This component is only ever rendered from the lazy-loaded
@@ -31,7 +36,6 @@ import {
 // path (only the bare `@aurora` barrel — which deliberately EXCLUDES AuroraChart — is mapped).
 // `@src/*` -> `./*` is the established alias for reaching into `src/` from a BC file (same
 // pattern as `@src/src/app/aurora.types` elsewhere in this codebase).
-import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { AuroraChart } from '@src/src/@aurora/components/chart';
 import type { VerdictBucketMean } from '../../data-access/backtesting.types';
 import { buildMonotonicityOption, type MonotonicityChartTheme } from './monotonicity-chart.options';
@@ -47,50 +51,17 @@ const FALLBACK_SUCCESS = '#16a34a'; // Tailwind green-600
 
 @Component({
   selector: 'au-monotonicity-chart',
-  imports: [AuroraChart, HlmBadgeImports],
+  imports: [AuroraChart],
   host: { class: 'block' },
   template: `
-    <div class="mb-2 flex items-center gap-2">
-      @if (isMonotonic()) {
-        <span
-          class="bg-success/10 text-success dark:bg-success/20 border-transparent"
-          hlmBadge
-        >
-          {{ monotonicLabel() }}
-        </span>
-      } @else {
-        <span
-          hlmBadge
-          variant="destructive"
-        >
-          {{ notMonotonicLabel() }}
-        </span>
-      }
-    </div>
     <aurora-chart
       class="block h-64"
       [options]="option()"
     />
-    <p class="text-muted-foreground mt-2 font-mono text-xs">
-      engine {{ engineVersion() }} · n={{ totalN() }} · {{ yearRange() }}
-    </p>
   `,
 })
 export class MonotonicityChart {
   readonly bucketMeans = input.required<VerdictBucketMean[]>();
-  readonly isMonotonic = input.required<boolean>();
-  readonly engineVersion = input.required<string>();
-  readonly yearRange = input.required<string>();
-
-  // Text is `input()` with Spanish defaults, not `*transloco` — mirrors `WorkbenchPageShell`'s
-  // established pattern: the consuming page already wraps everything in its own
-  // `*transloco scope:'gap-finder'` and passes the resolved strings down.
-  readonly monotonicLabel = input('Monotónica');
-  readonly notMonotonicLabel = input('No monotónica');
-
-  protected readonly totalN = computed(() =>
-    this.bucketMeans().reduce((sum, bucket) => sum + bucket.n, 0),
-  );
 
   private readonly _el = inject(ElementRef<HTMLElement>);
   private readonly _document = inject(DOCUMENT);
