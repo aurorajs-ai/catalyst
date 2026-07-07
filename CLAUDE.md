@@ -168,7 +168,7 @@ The `tools` bounded context ships three reusable capabilities. **When shaping an
 
 | Need at design time | Tool | Nature |
 | --- | --- | --- |
-| Config modifiable without redeploy, feature flag, encrypted secret | **key-value** | runtime (inject port `TOOLS_KEY_VALUE_CONFIG`) |
+| Config modifiable without redeploy, feature flag, encrypted secret | **key-value** | runtime (inject port `TOOLS_KEY_VALUE_CONFIG`); seed a BC's config keys at boot (inject port `TOOLS_KEY_VALUE_SEEDER`) |
 | Install / version a Postgres FUNCTION, PROCEDURE or TRIGGER | **procedures** | declarative `.sql` at boot + `run-scripts` API |
 | Schema change (column/table) or one-shot data migration | **migrations** | declarative `.sql` at boot + `run-scripts` API |
 
