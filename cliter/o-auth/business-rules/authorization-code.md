@@ -57,7 +57,7 @@ Un código de autorización es de un solo uso. El canje lo invalida de forma **a
 
 ### Implementa
 
-- `backend/src/@app/o-auth/authorization-code/infrastructure/sequelize/o-auth-sequelize-authorization-code.repository.ts:37-42` — `consumeCode(id)`: `UPDATE ... SET is_used = true WHERE id = ? AND is_used = false`; devuelve `affectedCount === 1`.
+- `backend/src/@app/o-auth/authorization-code/infrastructure/drizzle/o-auth-drizzle-authorization-code.repository.ts:37-42` — `consumeCode(id)`: `UPDATE ... SET is_used = true WHERE id = ? AND is_used = false`; devuelve `affectedCount === 1`.
 - `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:98-99` — `const consumed = await consumeCode(...); if (!consumed) throw new InvalidGrantError()`.
 
 ### Tests

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-07T18:23:03.594Z",
+  "generatedAt": "2026-07-08T09:08:09.413Z",
   "totalFiles": 25,
   "totalRules": 60,
   "activeRules": 51,
@@ -253,7 +253,7 @@
         "backend/src/@app/dashboard/layout/domain/dashboard-layout.field-schema.ts",
         "backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.ts",
         "backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.spec.ts",
-        "backend/src/@app/dashboard/layout/infrastructure/sequelize/dashboard-sequelize-layout.model.ts"
+        "backend/src/@app/dashboard/layout/infrastructure/drizzle/dashboard-drizzle-layout.schema.ts"
       ],
       "keywords": [
         "account XOR role",
@@ -5938,7 +5938,7 @@
       ]
     },
     {
-      "pattern": "backend/src/@app/dashboard/layout/infrastructure/sequelize/dashboard-sequelize-layout.model.ts",
+      "pattern": "backend/src/@app/dashboard/layout/infrastructure/drizzle/dashboard-drizzle-layout.schema.ts",
       "ruleIds": [
         "BR-DASHBOARD-LAYOUT-001"
       ]
