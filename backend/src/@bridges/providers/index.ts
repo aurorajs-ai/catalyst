@@ -10,5 +10,6 @@ export * from './iam-permission-seeder.bridge';
 export * from './iam-permission-writer.bridge';
 export * from './iam-tenant-writer.bridge';
 export * from './o-auth-application-provisioner.bridge';
+export * from './storage-account-file-manager.bridge';
 export * from './tools-key-value-config.bridge';
 export * from './tools-key-value-seeder.bridge';

@@ -2731,6 +2731,19 @@ export interface SapIntegrationUpdateSapSyncStatesInput {
     failedCount?: Nullable<GraphQLInt>;
 }
 
+export interface StorageAccountFileManagerFileInput {
+    filename: GraphQLString;
+    relativePathSegments: GraphQLString[];
+    containerName?: Nullable<GraphQLString>;
+}
+
+export interface StorageAccountFileManagerFileUploadedInput {
+    id: string;
+    file: Upload;
+    relativePathSegments: GraphQLString[];
+    containerName?: Nullable<GraphQLString>;
+}
+
 export interface ToolsCreateKeyValueInput {
     id: string;
     key: GraphQLString;
@@ -3132,6 +3145,8 @@ export interface IQuery {
     sapIntegrationFindSapSyncStateById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapSyncState> | Promise<Nullable<SapIntegrationSapSyncState>>;
     sapIntegrationGetSapSyncStates(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapSyncState>[] | Promise<Nullable<SapIntegrationSapSyncState>[]>;
     sapIntegrationPaginateSapSyncStates(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    storageAccountGetBase64FileFileManager(file: StorageAccountFileManagerFileInput): Nullable<StorageAccountFileManagerBase64> | Promise<Nullable<StorageAccountFileManagerBase64>>;
+    storageAccountGetBase64FilesFileManager(files: StorageAccountFileManagerFileInput[]): Nullable<Nullable<StorageAccountFileManagerBase64>[]> | Promise<Nullable<Nullable<StorageAccountFileManagerBase64>[]>>;
     toolsFindKeyValue(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
     toolsFindKeyValueById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
     toolsGetKeyValues(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsKeyValue>[] | Promise<Nullable<ToolsKeyValue>[]>;
@@ -3473,6 +3488,9 @@ export interface IMutation {
     sapIntegrationUpsertSapSyncState(payload: SapIntegrationUpdateSapSyncStateByIdInput): Nullable<SapIntegrationSapSyncState> | Promise<Nullable<SapIntegrationSapSyncState>>;
     sapIntegrationDeleteSapSyncStateById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapSyncState> | Promise<Nullable<SapIntegrationSapSyncState>>;
     sapIntegrationDeleteSapSyncStates(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapSyncState>[] | Promise<Nullable<SapIntegrationSapSyncState>[]>;
+    storageAccountCopyFileManager(src: StorageAccountFileManagerFileInput, dest: StorageAccountFileManagerFileInput): Nullable<StorageAccountFileManagerFile> | Promise<Nullable<StorageAccountFileManagerFile>>;
+    storageAccountUploadFileFileManager(file: StorageAccountFileManagerFileUploadedInput): Nullable<StorageAccountFileManagerFile> | Promise<Nullable<StorageAccountFileManagerFile>>;
+    storageAccountUploadFilesFileManager(files: StorageAccountFileManagerFileUploadedInput[]): Nullable<StorageAccountFileManagerFile>[] | Promise<Nullable<StorageAccountFileManagerFile>[]>;
     toolsCreateKeyValue(payload: ToolsCreateKeyValueInput): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
     toolsCreateKeyValues(payload: Nullable<ToolsCreateKeyValueInput>[]): boolean | Promise<boolean>;
     toolsUpdateKeyValueById(payload: ToolsUpdateKeyValueByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
@@ -4725,6 +4743,26 @@ export interface SapIntegrationSapSyncState {
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface StorageAccountFileManagerBase64 {
+    base64: GraphQLString;
+}
+
+export interface StorageAccountFileManagerFile {
+    id: string;
+    originFilename: GraphQLString;
+    filename: GraphQLString;
+    mimetype: GraphQLString;
+    extension: GraphQLString;
+    relativePathSegments: GraphQLString[];
+    containerName?: Nullable<GraphQLString>;
+    width?: Nullable<GraphQLInt>;
+    height?: Nullable<GraphQLInt>;
+    size?: Nullable<GraphQLInt>;
+    url?: Nullable<GraphQLString>;
+    isUploaded: GraphQLBoolean;
+    meta?: Nullable<JSON>;
 }
 
 export interface ToolsKeyValue {
