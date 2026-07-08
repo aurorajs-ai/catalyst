@@ -1,0 +1,65 @@
+import { storageAccountResolveAzureSharedKeyCredential } from '@app/storage-account/shared';
+import {
+  BlobSASPermissions,
+  generateBlobSASQueryParameters,
+  SASProtocol,
+  StorageSharedKeyCredential,
+} from '@azure/storage-blob';
+import { Injectable } from '@nestjs/common';
+
+import {
+  SharedAccessSignatureExpiration,
+  SharedAccessSignaturePermissions,
+  StorageAccountSharedAccessSignatureService,
+} from '../domain';
+
+interface ParsedBlobUrl {
+  containerName: string;
+  blobName: string;
+}
+
+// Azure Blob shared-access-signature service. Generates a REAL read SAS URL with
+// `@azure/storage-blob`. The shared-key credential is derived from the SAME
+// unified connection string the file-manager uses (D3) — it never reads the
+// legacy `AZURE_STORAGE_ACCOUNT_NAME` / `AZURE_STORAGE_ACCOUNT_KEY` pair.
+@Injectable()
+export class StorageAccountAzureSharedAccessSignatureService extends StorageAccountSharedAccessSignatureService {
+  private readonly credential: StorageSharedKeyCredential;
+
+  constructor() {
+    super();
+    // Fail-closed: a missing/blank connection string throws here.
+    this.credential = storageAccountResolveAzureSharedKeyCredential();
+  }
+
+  generateReadSharedAccessSignature(
+    url: string,
+    expiration: number = SharedAccessSignatureExpiration.THIRTY_SECONDS,
+  ): string {
+    const { containerName, blobName } = this.parseBlobStorageUrl(url);
+
+    const sasQueryParameters = generateBlobSASQueryParameters(
+      {
+        containerName,
+        blobName,
+        permissions: BlobSASPermissions.parse(SharedAccessSignaturePermissions.READ),
+        startsOn: new Date(),
+        expiresOn: new Date(Date.now() + expiration),
+        protocol: SASProtocol.Https,
+      },
+      this.credential,
+    ).toString();
+
+    const baseUrl = url.split('?')[0];
+    return `${baseUrl}?${sasQueryParameters}`;
+  }
+
+  private parseBlobStorageUrl(url: string): ParsedBlobUrl {
+    const parsedUrl = new URL(url);
+    const pathParts = parsedUrl.pathname.split('/').filter(Boolean);
+    const containerName = pathParts[0];
+    const blobName = decodeURIComponent(pathParts.slice(1).join('/'));
+
+    return { containerName, blobName };
+  }
+}
