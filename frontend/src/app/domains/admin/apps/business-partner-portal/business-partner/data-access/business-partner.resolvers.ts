@@ -45,5 +45,8 @@ export const businessPartnerDetailResolver: ResolveFn<
   const id = route.paramMap.get('id');
   if (!id) return null;
   const { queryObject, objectKey, fields } = BUSINESS_PARTNER_DETAIL_CONFIG;
-  return queryFindById<BusinessPartnerPortalBusinessPartner>(queryObject, objectKey, id, fields);
+  const relations = getRelationsNode(getBusinessPartnerStandaloneColumns());
+  return queryFindById<BusinessPartnerPortalBusinessPartner>(queryObject, objectKey, id, fields, {
+    constraint: { relations },
+  });
 };
