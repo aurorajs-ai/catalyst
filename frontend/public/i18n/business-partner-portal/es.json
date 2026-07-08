@@ -14,14 +14,22 @@
     "PhoneSanitized": "Teléfono normalizado",
     "RowId": "ID de fila",
     "Tenant": "Tenant",
-    "TenantCode": "Código del tenant",
+    "TenantCode": "Código",
     "TenantId": "Tenant",
-    "TenantIsActive": "Tenant activo",
-    "TenantName": "Nombre del tenant",
+    "TenantIsActive": "Activo",
+    "TenantName": "Nombre",
     "TenantSectionTitle": "Información del tenant",
     "Tin": "NIF/CIF",
     "Title": "Partners",
     "Type": "Tipo",
+    "TypeValues": {
+      "CUSTOMER": "Cliente",
+      "SUPPLIER": "Proveedor",
+      "VENDOR": "Vendedor",
+      "AFFILIATE": "Afiliado",
+      "PARTNER": "Socio",
+      "OTHER": "Otro"
+    },
     "Website": "Sitio web"
   },
   "partner-contact": {

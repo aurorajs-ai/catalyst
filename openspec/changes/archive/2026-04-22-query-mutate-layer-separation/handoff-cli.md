@@ -112,5 +112,5 @@ manual migration of their `*.resolvers.ts` to match the pattern above.
 
 ## Reference — iam/tag migration diff
 
-See `frontend/src/app/domains/admin/bounded-contexts/iam/tag/data-access/tag.resolvers.ts`
+See `frontend/src/app/domains/admin/apps/iam/tag/data-access/tag.resolvers.ts`
 for the canonical in-tree example the CLI template should produce.

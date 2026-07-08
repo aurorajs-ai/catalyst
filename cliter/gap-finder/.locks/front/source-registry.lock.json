@@ -2,55 +2,55 @@
   "files": [
     {
       "integrity": "sha1:6c17ffe2b2c355c404478290711864667fb3085d",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/gap-finder.types.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/gap-finder.types.ts"
     },
     {
       "integrity": "sha1:c8e33e0a3af8ef4b9c082efe6d6736d8a36dbfed",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/source-registry/source-registry.columns.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/source-registry/source-registry.columns.ts"
     },
     {
       "integrity": "sha1:5ffcd7b08bcdf4ddee9b65be40a26da02429754a",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/source-registry/data-access/source-registry.detail-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/source-registry/data-access/source-registry.detail-config.ts"
     },
     {
       "integrity": "sha1:065d62b86fdc4ba6714819cfa3875fe216c677a1",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/source-registry/data-access/source-registry.graphql.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/source-registry/data-access/source-registry.graphql.ts"
     },
     {
       "integrity": "sha1:2a07916a906789c1aaf9fb5f35f34e821ad05bbc",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/source-registry/data-access/source-registry.list-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/source-registry/data-access/source-registry.list-config.ts"
     },
     {
       "integrity": "sha1:7159a3cbfa6fe4db4bc41a38645a5bd1150a1131",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/source-registry/data-access/source-registry.resolvers.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/source-registry/data-access/source-registry.resolvers.ts"
     },
     {
       "integrity": "sha1:5a8e1def230523fd90212d842c3084cf356402a3",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/source-registry/data-access/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/source-registry/data-access/index.ts"
     },
     {
       "integrity": "sha1:d9a6608b0982d35324410b423238fc4ba9edfa01",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/source-registry/features/source-registry-detail.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/source-registry/features/source-registry-detail.component.ts"
     },
     {
       "integrity": "sha1:b10f79344c2ec3f95b1add270a9ba8a4c14fbc5c",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/source-registry/features/source-registry-form.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/source-registry/features/source-registry-form.component.ts"
     },
     {
       "integrity": "sha1:9ac89a5955b49b32105586a492286900a0b53747",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/source-registry/features/source-registry-list-actions-cell.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/source-registry/features/source-registry-list-actions-cell.component.ts"
     },
     {
       "integrity": "sha1:bc7b1a8ec41345e67828c30a7b27965edce644fd",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/source-registry/features/source-registry-list.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/source-registry/features/source-registry-list.component.ts"
     },
     {
       "integrity": "sha1:badc96b51d97ae6b6e8f1e4fb34bd08e354cf9d7",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/source-registry/features/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/source-registry/features/index.ts"
     },
     {
       "integrity": "sha1:81a1e202a8e67e8d066acdad331d4b78b87fdaf3",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/source-registry/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/source-registry/index.ts"
     }
   ],
   "version": "0.2.0"

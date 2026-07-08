@@ -11,7 +11,7 @@ No hay decisión de diseño abierta que resolver con el usuario: la ubicación (
 El workbench vive DENTRO del BC gap-finder del frontend, como hermano de los módulos CRUD, pero es hand-authored (sin cabecera `@aurora-catalyst-generated`).
 
 ```
-frontend/src/app/domains/admin/bounded-contexts/gap-finder/
+frontend/src/app/domains/admin/apps/gap-finder/
 ├── gap-finder.routes.ts              # GENERADO — no se toca (rutas CRUD)
 ├── gap-finder.navigation.ts          # GENERADO — no se toca (nav CRUD plana)
 ├── gap-finder-icons.providers.ts     # GENERADO — no se toca
@@ -52,7 +52,7 @@ La ruta gap-finder ya existe en `frontend/src/app/domains/admin/routes.ts`:
 
 ```ts
 { path: 'gap-finder',
-  loadChildren: () => import('./bounded-contexts/gap-finder/gap-finder.routes').then((m) => m.gapFinderRoutes) }
+  loadChildren: () => import('./apps/gap-finder/gap-finder.routes').then((m) => m.gapFinderRoutes) }
 ```
 
 El workbench se monta como un lazy-child adicional. Opción elegida: **una ruta hermana `gap-finder/workbench`** en `admin/routes.ts` que carga `workbench.routes.ts`. Deja las rutas CRUD (`gap-finder/...`) intactas y alcanzables, y aísla el workbench del fichero generado.
@@ -60,7 +60,7 @@ El workbench se monta como un lazy-child adicional. Opción elegida: **una ruta 
 ```ts
 // admin/routes.ts (hand-maintained; añadir junto a la ruta gap-finder existente)
 { path: 'gap-finder/workbench',
-  loadChildren: () => import('./bounded-contexts/gap-finder/workbench/workbench.routes').then((m) => m.gapFinderWorkbenchRoutes) }
+  loadChildren: () => import('./apps/gap-finder/workbench/workbench.routes').then((m) => m.gapFinderWorkbenchRoutes) }
 ```
 
 `workbench.routes.ts` define la vista V9 como default child y aplica el guard/permiso de lectura:
@@ -88,10 +88,10 @@ projects: [
 ] satisfies NavItem[],
 ```
 
-El swap: **sustituir `...gapFinderNavigation` por `...gapFinderWorkbenchNavigation`** (importado desde `./bounded-contexts/gap-finder/workbench`). Se retira también el import de `gapFinderNavigation` de este fichero (el fichero generado `gap-finder.navigation.ts` NO se borra — solo deja de importarse aquí).
+El swap: **sustituir `...gapFinderNavigation` por `...gapFinderWorkbenchNavigation`** (importado desde `./apps/gap-finder/workbench`). Se retira también el import de `gapFinderNavigation` de este fichero (el fichero generado `gap-finder.navigation.ts` NO se borra — solo deja de importarse aquí).
 
 ```ts
-import { gapFinderWorkbenchNavigation } from './bounded-contexts/gap-finder/workbench';
+import { gapFinderWorkbenchNavigation } from './apps/gap-finder/workbench';
 // ...
 projects: [
   { title: 'Dashboard', ... },

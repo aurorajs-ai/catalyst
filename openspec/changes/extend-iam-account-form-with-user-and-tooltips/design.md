@@ -143,8 +143,8 @@ Los validators específicos de iam (`uniqueEmailValidator`, `uniqueUsernameValid
 
 ```yaml
 excludedFiles:
-  - src/app/domains/admin/bounded-contexts/iam/account/features/account-form.component.ts
-  - src/app/domains/admin/bounded-contexts/iam/account/account.columns.ts
+  - src/app/domains/admin/apps/iam/account/features/account-form.component.ts
+  - src/app/domains/admin/apps/iam/account/account.columns.ts
 ```
 
 Y a `cliter/iam/user.aurora.yaml` los archivos UI standalone (form, list, detail, columns, list-actions-cell).

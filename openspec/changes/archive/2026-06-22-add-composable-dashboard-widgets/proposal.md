@@ -124,7 +124,7 @@ Paths touched, looked up via `cliter/harness-rules-index.json` `byPath`:
   (`DashboardWidgetDef`, `provideWidget`, grid/chart facades); no app/BC-coupled
   type, query, or import leaks into `@aurora`. BCs depend on the platform, never the
   reverse. No cross-layer dependency requires a port here.
-- **HR-BARRELS-001** (`frontend/src/@aurora/**`, `…/bounded-contexts/**`,
+- **HR-BARRELS-001** (`frontend/src/@aurora/**`, `…/apps/**`,
   informational) — **COMPLY**. New `@aurora` assets are consumed through the
   `@aurora` barrel and BC `<bc>.widgets.ts` through the BC `index.ts` spread, never
   by deep-path import.
@@ -170,7 +170,7 @@ No `blocking` rule is VIOLATED; proposal does not halt.
   `package.json` overrides touched.
 
 **Frontend — `dashboard` BC:**
-- `frontend/src/app/domains/admin/bounded-contexts/dashboard/` — page rebuilt over
+- `frontend/src/app/domains/admin/apps/dashboard/` — page rebuilt over
   the grid facade, widget catalog, explicit edit mode, `data-access/` (graphql,
   resolver, service), `dashboard.widgets.ts` is NOT here (widgets are published by
   the BCs that own the data).

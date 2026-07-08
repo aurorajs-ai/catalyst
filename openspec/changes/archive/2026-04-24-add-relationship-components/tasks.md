@@ -15,7 +15,7 @@
 - [x] 2.7 Crear `async-select-search.component.spec.ts` — tests básicos: emisión de `valueChange` al seleccionar, emisión de `searchChange` con debounce, `disabled` bloquea apertura
 - [x] 2.8 Crear `async-select-search.stories.ts` co-located: `Default`, `Loading`, `Empty`, `WithPreselected`, `LongList` (30+ options para ver scroll/UX), `Disabled`, `Error`
 - [x] 2.9 Crear `frontend/src/@aurora/components/async-select-search/index.ts` que reexporta el componente
-- [x] 2.10 Smoke manual: crear host temporal en `app/domains/admin/bounded-contexts/iam/tag/` o similar — cargar opciones con `useGraphqlPaginate` + reaccionar a `searchChange` + persistir `value`. Verificar debounce visualmente
+- [x] 2.10 Smoke manual: crear host temporal en `app/domains/admin/apps/iam/tag/` o similar — cargar opciones con `useGraphqlPaginate` + reaccionar a `searchChange` + persistir `value`. Verificar debounce visualmente
 
 ## 3. `grid-select-element` (único con test obligatorio per ROADMAP)
 

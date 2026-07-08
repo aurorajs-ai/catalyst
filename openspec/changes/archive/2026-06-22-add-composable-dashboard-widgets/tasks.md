@@ -59,7 +59,7 @@
 
 ## 8. Integration verification
 
-- [x] 8.1 Verify the "compiles without the dashboard BC" property: with the dashboard BC route disabled, the publishing BC and `@aurora` still build (`pnpm --filter aurora-front build`). (Verified structurally: `@aurora` and `iam/widgets` have zero imports from `bounded-contexts/dashboard`; dependency direction is @aurora-only.)
+- [x] 8.1 Verify the "compiles without the dashboard BC" property: with the dashboard BC route disabled, the publishing BC and `@aurora` still build (`pnpm --filter aurora-front build`). (Verified structurally: `@aurora` and `iam/widgets` have zero imports from `apps/dashboard`; dependency direction is @aurora-only.)
 - [x] 8.2 Run the full frontend and backend test suites scoped to the touched packages and the `build` to confirm no LSP-stale false positives mask real errors. (Frontend 668 tests + backend 611 tests green; backend build exit 0; frontend build fails only on PRE-EXISTING budget overflow. All recurring editor diagnostics confirmed LSP-stale against real build/test. Fixed gridster eager-leak: initial bundle 1.68→1.60 MB, gridster now lazy.)
 
 ## 9. Quality gates (FRESH context — NOT the implementer)

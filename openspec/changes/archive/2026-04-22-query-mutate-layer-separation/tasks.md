@@ -38,7 +38,7 @@
 
 ## 6. Migrate iam/tag resolvers
 
-- [x] 6.1 Edit `frontend/src/app/domains/admin/bounded-contexts/iam/tag/data-access/tag.resolvers.ts`: switch `tagListResolver` to destructure `TAG_LIST_CONFIG` and call `queryPaginate`
+- [x] 6.1 Edit `frontend/src/app/domains/admin/apps/iam/tag/data-access/tag.resolvers.ts`: switch `tagListResolver` to destructure `TAG_LIST_CONFIG` and call `queryPaginate`
 - [x] 6.2 Switch `tagDetailResolver` to destructure `TAG_DETAIL_CONFIG` and call `queryFindById`
 - [x] 6.3 Remove direct imports of `paginationQuery` / `findByIdQuery` / `fields` from `tag.graphql` inside `tag.resolvers.ts` — they come from the config now
 

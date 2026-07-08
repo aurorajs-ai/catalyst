@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-08T09:08:09.413Z",
+  "generatedAt": "2026-07-08T17:20:05.033Z",
   "totalFiles": 25,
   "totalRules": 60,
   "activeRules": 51,
@@ -21,7 +21,7 @@
         "backend/src/@api/business-partner-portal/business-partner/**",
         "backend/src/@app/business-partner-portal/shared/**",
         "backend/src/@bridges/iam/tenant/**",
-        "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/business-partner/**"
+        "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner/**"
       ],
       "keywords": [
         "business partner",
@@ -61,7 +61,7 @@
         "backend/src/@api/business-partner-portal/business-partner/**",
         "backend/src/@app/business-partner-portal/shared/**",
         "backend/src/@bridges/iam/tenant/**",
-        "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/business-partner/**"
+        "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner/**"
       ],
       "keywords": [
         "business partner",
@@ -101,7 +101,7 @@
         "backend/src/@api/business-partner-portal/partner-contact/**",
         "backend/src/@app/business-partner-portal/shared/**",
         "backend/src/@bridges/iam/account/**",
-        "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/partner-contact/**"
+        "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/**"
       ],
       "keywords": [
         "partner contact",
@@ -140,7 +140,7 @@
         "backend/src/@api/business-partner-portal/partner-contact/**",
         "backend/src/@app/business-partner-portal/shared/**",
         "backend/src/@bridges/iam/account/**",
-        "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/partner-contact/**"
+        "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/**"
       ],
       "keywords": [
         "partner contact",
@@ -177,7 +177,7 @@
       "paths": [
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
-        "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/supplier-document/**"
+        "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
       "keywords": [
         "supplier document",
@@ -214,7 +214,7 @@
       "paths": [
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
-        "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/supplier-document/**"
+        "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
       "keywords": [
         "supplier document",
@@ -711,7 +711,7 @@
         "backend/src/@app/hub/app/application/my-preferences/**",
         "backend/src/@app/hub/app-account/**",
         "backend/test/hub-app-account-composite-key.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/launchpad/**"
+        "frontend/src/app/domains/admin/apps/hub/launchpad/**"
       ],
       "keywords": [
         "preferencia de launchpad",
@@ -756,7 +756,7 @@
         "backend/src/@app/hub/app/application/my-preferences/**",
         "backend/src/@app/hub/app-account/**",
         "backend/test/hub-app-account-composite-key.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/launchpad/**"
+        "frontend/src/app/domains/admin/apps/hub/launchpad/**"
       ],
       "keywords": [
         "preferencia de launchpad",
@@ -801,7 +801,7 @@
         "backend/src/@app/hub/app/application/my-preferences/**",
         "backend/src/@app/hub/app-account/**",
         "backend/test/hub-app-account-composite-key.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/launchpad/**"
+        "frontend/src/app/domains/admin/apps/hub/launchpad/**"
       ],
       "keywords": [
         "preferencia de launchpad",
@@ -863,7 +863,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -962,7 +962,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -1061,7 +1061,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -1160,7 +1160,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -1259,7 +1259,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -1358,7 +1358,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -1457,7 +1457,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -1556,7 +1556,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -1655,7 +1655,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -1754,7 +1754,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -1853,7 +1853,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -1952,7 +1952,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -2051,7 +2051,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -2150,7 +2150,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -2249,7 +2249,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -2348,7 +2348,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -2447,7 +2447,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -5858,7 +5858,7 @@
       ]
     },
     {
-      "pattern": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/business-partner/**",
+      "pattern": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner/**",
       "ruleIds": [
         "BR-BPP-001",
         "BR-BPP-002"
@@ -5886,7 +5886,7 @@
       ]
     },
     {
-      "pattern": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/partner-contact/**",
+      "pattern": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/**",
       "ruleIds": [
         "BR-BPP-003",
         "BR-BPP-004"
@@ -5907,7 +5907,7 @@
       ]
     },
     {
-      "pattern": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/supplier-document/**",
+      "pattern": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**",
       "ruleIds": [
         "BR-BPP-SUPPLIER-DOCUMENT-001",
         "BR-BPP-SUPPLIER-DOCUMENT-002"
@@ -6219,7 +6219,7 @@
       ]
     },
     {
-      "pattern": "frontend/src/app/domains/admin/bounded-contexts/hub/launchpad/**",
+      "pattern": "frontend/src/app/domains/admin/apps/hub/launchpad/**",
       "ruleIds": [
         "BR-HUB-APP-ACCOUNT-001",
         "BR-HUB-APP-ACCOUNT-002",
@@ -6557,7 +6557,7 @@
       ]
     },
     {
-      "pattern": "frontend/src/app/domains/admin/bounded-contexts/hub/app/**",
+      "pattern": "frontend/src/app/domains/admin/apps/hub/app/**",
       "ruleIds": [
         "BR-HUB-APP-001",
         "BR-HUB-APP-002",

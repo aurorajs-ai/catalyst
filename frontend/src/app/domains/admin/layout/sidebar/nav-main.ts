@@ -12,17 +12,17 @@ import {
 import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { filter, map } from 'rxjs';
-import { businessPartnerPortalIcons } from '../../bounded-contexts/business-partner-portal/business-partner-portal-icons.providers';
-import { gapFinderIcons } from '../../bounded-contexts/gap-finder/gap-finder-icons.providers';
-import { gapFinderWorkbenchIcons } from '../../bounded-contexts/gap-finder/workbench';
-import { hubIcons } from '../../bounded-contexts/hub/hub-icons.providers';
-import { iamIcons } from '../../bounded-contexts/iam/iam-icons.providers';
-import { northwindIcons } from '../../bounded-contexts/northwind/northwind-icons.providers';
-import { oAuthIcons } from '../../bounded-contexts/o-auth/o-auth-icons.providers';
-import { queueManagerIcons } from '../../bounded-contexts/queue-manager/queue-manager-icons.providers';
-import { reportingIcons } from '../../bounded-contexts/reporting/reporting-icons.providers';
-import { sapIntegrationIcons } from '../../bounded-contexts/sap-integration/sap-integration-icons.providers';
-import { toolsIcons } from '../../bounded-contexts/tools/tools-icons.providers';
+import { businessPartnerPortalIcons } from '../../apps/business-partner-portal/business-partner-portal-icons.providers';
+import { gapFinderIcons } from '../../apps/gap-finder/gap-finder-icons.providers';
+import { gapFinderWorkbenchIcons } from '../../apps/gap-finder/workbench';
+import { hubIcons } from '../../apps/hub/hub-icons.providers';
+import { iamIcons } from '../../apps/iam/iam-icons.providers';
+import { northwindIcons } from '../../apps/northwind/northwind-icons.providers';
+import { oAuthIcons } from '../../apps/o-auth/o-auth-icons.providers';
+import { queueManagerIcons } from '../../apps/queue-manager/queue-manager-icons.providers';
+import { reportingIcons } from '../../apps/reporting/reporting-icons.providers';
+import { sapIntegrationIcons } from '../../apps/sap-integration/sap-integration-icons.providers';
+import { toolsIcons } from '../../apps/tools/tools-icons.providers';
 import { NavSubItems } from './nav-sub-items';
 import type { NavItem, NavSubItem } from './types';
 

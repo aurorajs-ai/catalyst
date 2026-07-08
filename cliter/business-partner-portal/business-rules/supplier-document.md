@@ -24,7 +24,7 @@ keywords:
 paths:
   - backend/src/@app/business-partner-portal/supplier-document/**
   - backend/src/@api/business-partner-portal/supplier-document/**
-  - frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/supplier-document/**
+  - frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**
 ---
 
 # Reglas de Supplier Document
@@ -83,8 +83,8 @@ Un `supplier-document` solo puede transicionar manualmente al estado `VALIDATED`
 
 - `backend/src/@app/business-partner-portal/supplier-document/application/validate/business-partner-portal-validate-supplier-document.handler.ts:14` — constante `VALIDATABLE_STATUSES = [UPLOADED]`
 - `backend/src/@app/business-partner-portal/supplier-document/application/validate/business-partner-portal-validate-supplier-document.handler.ts:34-38` — guard `if (!VALIDATABLE_STATUSES.includes(document.status)) throw new BadRequestException(...)`
-- `frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/supplier-document/features/supplier-document-list.component.ts:57` — constante frontend `VALIDATABLE_STATUSES = [UPLOADED]`
-- `frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/supplier-document/features/supplier-document-list.component.ts:109` — condición de visibilidad de la acción `validate` en el grid (`!isTenant() && VALIDATABLE_STATUSES.includes(row.status)`)
+- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list.component.ts:57` — constante frontend `VALIDATABLE_STATUSES = [UPLOADED]`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list.component.ts:109` — condición de visibilidad de la acción `validate` en el grid (`!isTenant() && VALIDATABLE_STATUSES.includes(row.status)`)
 
 ### Tests
 
@@ -125,8 +125,8 @@ Un `supplier-document` solo puede recuperarse desde el estado `REJECTED` hacia `
 - `backend/src/@app/business-partner-portal/supplier-document/application/recover/business-partner-portal-recover-supplier-document.handler.ts:14` — constante `RECOVERABLE_STATUSES = [REJECTED]`
 - `backend/src/@app/business-partner-portal/supplier-document/application/recover/business-partner-portal-recover-supplier-document.handler.ts:34-38` — guard `if (!RECOVERABLE_STATUSES.includes(document.status)) throw new BadRequestException(...)`
 - `backend/src/@app/business-partner-portal/supplier-document/application/recover/business-partner-portal-recover-supplier-document.handler.ts:40-55` — `UpdateSupplierDocumentByIdCommand({ id, status: UPLOADED, rejectionNotes: null })` atómico (un único UPDATE SQL)
-- `frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/supplier-document/features/supplier-document-list.component.ts:59` — constante frontend `RECOVERABLE_STATUSES = [REJECTED]`
-- `frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/supplier-document/features/supplier-document-list.component.ts:125` — condición de visibilidad de la acción `recover` en el grid (`!isTenant() && RECOVERABLE_STATUSES.includes(row.status)`)
+- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list.component.ts:59` — constante frontend `RECOVERABLE_STATUSES = [REJECTED]`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list.component.ts:125` — condición de visibilidad de la acción `recover` en el grid (`!isTenant() && RECOVERABLE_STATUSES.includes(row.status)`)
 
 ### Tests
 

@@ -2,55 +2,55 @@
   "files": [
     {
       "integrity": "sha1:6c17ffe2b2c355c404478290711864667fb3085d",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/gap-finder.types.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/gap-finder.types.ts"
     },
     {
       "integrity": "sha1:fdc68ca68d035706527721e6c0a412afe32dabe7",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ai-usage/ai-usage.columns.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-usage/ai-usage.columns.ts"
     },
     {
       "integrity": "sha1:efabd0ba826b28079f5b8f7aa35c4fcb476b1774",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ai-usage/data-access/ai-usage.detail-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-usage/data-access/ai-usage.detail-config.ts"
     },
     {
       "integrity": "sha1:208d1d34608f366566bb804c4f60bad8cfd2ffd6",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ai-usage/data-access/ai-usage.graphql.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-usage/data-access/ai-usage.graphql.ts"
     },
     {
       "integrity": "sha1:2a53c6a91eda688e3799da47e5f7394920e364ab",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ai-usage/data-access/ai-usage.list-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-usage/data-access/ai-usage.list-config.ts"
     },
     {
       "integrity": "sha1:314d145ca2a44b1414ae4b770107ac525eb1cc7c",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ai-usage/data-access/ai-usage.resolvers.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-usage/data-access/ai-usage.resolvers.ts"
     },
     {
       "integrity": "sha1:25ac0278bd4cd83ebe03f83f142eb259df26b987",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ai-usage/data-access/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-usage/data-access/index.ts"
     },
     {
       "integrity": "sha1:4d370a0461ee2769cc49e36c482dae702c248d8a",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ai-usage/features/ai-usage-detail.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-usage/features/ai-usage-detail.component.ts"
     },
     {
       "integrity": "sha1:3b35e6c070e0ad7700b18f3092c06128ca26c8a8",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ai-usage/features/ai-usage-form.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-usage/features/ai-usage-form.component.ts"
     },
     {
       "integrity": "sha1:7c248a35b8ab5ff402df9f52056a2d8d8c177e3e",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ai-usage/features/ai-usage-list-actions-cell.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-usage/features/ai-usage-list-actions-cell.component.ts"
     },
     {
       "integrity": "sha1:14ab66981448049e6ddbef9becde0009fe39b65a",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ai-usage/features/ai-usage-list.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-usage/features/ai-usage-list.component.ts"
     },
     {
       "integrity": "sha1:d8ac0a253b6cd5d0442e368a41879a0705f3cb18",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ai-usage/features/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-usage/features/index.ts"
     },
     {
       "integrity": "sha1:32c35c5ba412c775774c996bf049611b1096f40f",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ai-usage/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-usage/index.ts"
     }
   ],
   "version": "0.2.0"

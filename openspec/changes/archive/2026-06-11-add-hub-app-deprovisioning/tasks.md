@@ -58,7 +58,7 @@
 ## 4. Frontend — delete-confirmation warning copy
 
 - [x] 4.1 Add warning copy to the existing delete confirmation dialog in
-  `frontend/src/app/domains/admin/bounded-contexts/hub/app/features/app-list.component.ts` (the
+  `frontend/src/app/domains/admin/apps/hub/app/features/app-list.component.ts` (the
   `HlmAlertDialog` already exists) stating that credentials and SSO are revoked immediately and
   irreversibly. Add the i18n key(s) in both es and en JSON (mirror the existing `DeleteConfirmation`
   key). [copy/i18n — Minor, no TDD]

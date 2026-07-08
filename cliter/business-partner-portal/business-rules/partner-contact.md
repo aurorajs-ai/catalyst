@@ -26,7 +26,7 @@ paths:
   - backend/src/@api/business-partner-portal/partner-contact/**
   - backend/src/@app/business-partner-portal/shared/**
   - backend/src/@bridges/iam/account/**
-  - frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/partner-contact/**
+  - frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/**
 ---
 
 # Reglas de Partner Contact

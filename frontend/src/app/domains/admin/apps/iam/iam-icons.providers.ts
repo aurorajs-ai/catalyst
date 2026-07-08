@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source frontend/src/app/domains/admin/bounded-contexts/iam/iam.navigation.ts
+ * @source frontend/src/app/domains/admin/apps/iam/iam.navigation.ts
  */
 import {
   lucideGitFork,

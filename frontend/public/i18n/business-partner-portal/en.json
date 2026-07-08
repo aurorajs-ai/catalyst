@@ -17,11 +17,19 @@
     "TenantCode": "Tenant Code",
     "TenantId": "Tenant",
     "TenantIsActive": "Tenant Active",
-    "TenantName": "Tenant Name",
+    "TenantName": "Name",
     "TenantSectionTitle": "Tenant Information",
     "Tin": "Tax ID (TIN)",
     "Title": "Business Partners",
     "Type": "Type",
+    "TypeValues": {
+      "CUSTOMER": "Customer",
+      "SUPPLIER": "Supplier",
+      "VENDOR": "Vendor",
+      "AFFILIATE": "Affiliate",
+      "PARTNER": "Partner",
+      "OTHER": "Other"
+    },
     "Website": "Website"
   },
   "partner-contact": {

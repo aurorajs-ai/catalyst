@@ -53,7 +53,7 @@ export type TsconfigPaths = Record<string, string[]>;
  * Reglas (D2 del design):
  *   backend  @api|@app|@bridges / <bc> / <module> / **  → "<alias>/<bc>/<module>"
  *   backend  @aurora/modules/<module>/**                 → "@aurora/modules/<module>"
- *   frontend bounded-contexts/<bc>/<module>/**           → "<bc>/<module>"
+ *   frontend apps/<bc>/<module>/**           → "<bc>/<module>"
  *   resto (raíz de BC/alias, layout/, @config, seeds…)  → undefined
  *
  * El parámetro `repoRoot` permite instanciar la función con raíces distintas en tests.
@@ -67,7 +67,7 @@ export function unitOf(absolutePath: string, repoRoot: string): string | undefin
     'app',
     'domains',
     'admin',
-    'bounded-contexts',
+    'apps',
   );
 
   // Backend @api|@app|@bridges
@@ -96,7 +96,7 @@ export function unitOf(absolutePath: string, repoRoot: string): string | undefin
     return undefined;
   }
 
-  // Frontend bounded-contexts/<bc>/<module>
+  // Frontend apps/<bc>/<module>
   const frontendPrefix = frontendBc + path.sep;
   if (absolutePath.startsWith(frontendPrefix)) {
     const relative = absolutePath.slice(frontendPrefix.length);
@@ -338,7 +338,7 @@ export function suggestBarrel(
     'app',
     'domains',
     'admin',
-    'bounded-contexts',
+    'apps',
   );
 
   for (const alias of ['@api', '@app', '@bridges']) {
@@ -598,7 +598,7 @@ function collectGoverned(repoRoot: string): string[] {
     'app',
     'domains',
     'admin',
-    'bounded-contexts',
+    'apps',
   );
 
   for (const root of [...backendRoots, frontendRoot]) {

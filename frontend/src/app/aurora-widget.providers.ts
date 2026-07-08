@@ -1,6 +1,6 @@
 import type { EnvironmentProviders } from '@angular/core';
-import { iamWidgetProviders } from './domains/admin/bounded-contexts/iam/widgets/iam.widgets';
-import { oAuthWidgetProviders } from './domains/admin/bounded-contexts/o-auth/widgets/o-auth.widgets';
+import { iamWidgetProviders } from './domains/admin/apps/iam/widgets/iam.widgets';
+import { oAuthWidgetProviders } from './domains/admin/apps/o-auth/widgets/o-auth.widgets';
 
 /**
  * Composition-root aggregator of every bounded context's Aurora widget providers.

@@ -115,7 +115,7 @@
 
 - [ ] 12.1 Si emerge un patrón nuevo durante la implementación que sea relevante para futuros handlers orquestadores, documentarlo extendiendo el skill `catalyst-handler-composer/SKILL.md` con un ejemplo basado en este caso — pendiente de revisión por el usuario; el patrón "handler orquestador con `// #region`" merece nota en el skill
 - [ ] 12.2 Verificar que el skill `catalyst-backend-testing` cubre el patrón de tests con múltiples services mockeados; si no, ampliar — pendiente de revisión por el usuario
-- [x] 12.3 Actualizar `frontend/src/app/domains/admin/bounded-contexts/iam/CONTEXT.md` (si existe) o crearlo, documentando que la creación de cuentas USER orquesta la creación del IamUser asociado server-side, y los frontends NO deben hacerlo en dos pasos — actualizado `cliter/iam/CONTEXT.md` (que es el authoritative source) con los flows orquestados y la nota explícita sobre no dividir en dos mutations
+- [x] 12.3 Actualizar `frontend/src/app/domains/admin/apps/iam/CONTEXT.md` (si existe) o crearlo, documentando que la creación de cuentas USER orquesta la creación del IamUser asociado server-side, y los frontends NO deben hacerlo en dos pasos — actualizado `cliter/iam/CONTEXT.md` (que es el authoritative source) con los flows orquestados y la nota explícita sobre no dividir en dos mutations
 - [ ] 12.4 Tras `/opsx:archive` de este cambio, ejecutar `/business-rules:promote` para crystallizar las reglas declaradas en proposal.md (`Nuevas`) en el catálogo `cliter/iam/business-rules/account.md` **[POST-ARCHIVE]**
 
 ## 13. Desbloqueo del cambio frontend

@@ -42,7 +42,7 @@ Infra existente que condiciona el diseño: patrón de scripts `scripts/harness-r
 unidad(path):
   backend  @api|@app|@bridges / <bc> / <module> / **  → "<alias>/<bc>/<module>"
   backend  @aurora/modules/<module>/**                 → "@aurora/modules/<module>"
-  frontend bounded-contexts/<bc>/<module>/**           → "<bc>/<module>"
+  frontend apps/<bc>/<module>/**           → "<bc>/<module>"
   resto (raíz de BC/alias, layout/, @config, seeds…)   → SIN unidad
 
 violación(F importa S):

@@ -21,7 +21,7 @@ import {
 import { environment } from 'environments/environment';
 import { AUTH_STRATEGY, type AuthStrategy } from '../environments/environment.type';
 import { auroraWidgetProviders } from './aurora-widget.providers';
-import { CurrentAccountIamAdapter } from './domains/admin/bounded-contexts/iam/account';
+import { CurrentAccountIamAdapter } from './domains/admin/apps/iam/account';
 
 /**
  * Returns the correct authentication guard for the given deploy-time strategy.

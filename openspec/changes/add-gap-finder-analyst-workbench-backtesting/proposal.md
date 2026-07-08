@@ -2,7 +2,7 @@
 
 El producto **Valuation Gap Finder** (herramienta de análisis de valoración para un único analista) tiene ya construida su espina dorsal de dominio en backend: ingesta FMP → motor puro de valoración (baremo / fair-value / DCF) → FX point-in-time → precio histórico → runner de backtesting walk-forward (`ENGINE_VERSION 1.1.0`). Sobre ese backend existe un diseño visual de **9 vistas de analista** (V1–V9) en `design_handoff_valuation_gap_finder/`.
 
-Hoy el frontend solo tiene los **23 módulos CRUD generados** por `catalyst generate` (bajo `frontend/src/app/domains/admin/bounded-contexts/gap-finder/`) y **cero UI de analista**. Los CRUD son útiles como back-office pero NO son el producto: el analista necesita las páginas de flujo del PRD, no formularios de tabla.
+Hoy el frontend solo tiene los **23 módulos CRUD generados** por `catalyst generate` (bajo `frontend/src/app/domains/admin/apps/gap-finder/`) y **cero UI de analista**. Los CRUD son útiles como back-office pero NO son el producto: el analista necesita las páginas de flujo del PRD, no formularios de tabla.
 
 De las 9 vistas, **solo V9 (Backtesting) está respaldada por datos reales al 100%** hoy: `computeBacktestMetrics` produce `bucketMeans / isMonotonic / topBottomSpread / quintileMeans / subperiodStability` y lo persiste en `backtest-run.params.report`. Las otras 8 vistas dependen de lógica aún no construida (informe narrativo, sentimiento, decisión/post-mortem, costes IA, salud). Por eso V9 es el **vertical slice pattern-setter**: la primera vista real, la que fija el patrón que heredarán las 8 restantes.
 
@@ -10,7 +10,7 @@ Esta es la **change 1 de un programa multi-change** (tier Complex). Su alcance s
 
 ## What Changes
 
-- **Nuevo subárbol hand-authored `workbench/`** dentro del BC gap-finder del frontend: `frontend/src/app/domains/admin/bounded-contexts/gap-finder/workbench/`, con su PROPIO `workbench.routes.ts` y `workbench.navigation.ts`, SIN cabecera `@aurora-catalyst-generated` (sobrevive a `catalyst generate`). Es hermano de los 23 módulos CRUD generados y de su `gap-finder.routes.ts` / `gap-finder.navigation.ts` generados, que **no se tocan**.
+- **Nuevo subárbol hand-authored `workbench/`** dentro del BC gap-finder del frontend: `frontend/src/app/domains/admin/apps/gap-finder/workbench/`, con su PROPIO `workbench.routes.ts` y `workbench.navigation.ts`, SIN cabecera `@aurora-catalyst-generated` (sobrevive a `catalyst generate`). Es hermano de los 23 módulos CRUD generados y de su `gap-finder.routes.ts` / `gap-finder.navigation.ts` generados, que **no se tocan**.
 
 - **Page-shell reutilizable de 5 estados** (`workbench/ui/workbench-page-shell`): normal / cargando (`hlm-skeleton`) / vacío (patrón empty con acción) / error (`hlm-alert` destructive + «Reintentar» + «Ver salud del sistema») / degradado (banner ámbar + chips «sin dato»). Es el andamio que heredará cada vista futura — el núcleo de "fundaciones".
 
@@ -59,7 +59,7 @@ None. La vista V9 es **read-only** sobre datos ya persistidos por el runner de b
 
 - **HR-CODEGEN-001 — COMPLY (blocking, `frontend/src/app/**`)**: el workbench es un subárbol NET-NEW de UI de analista, NO un shadow module ni una copia paralela de un módulo generado para "no tocarlo". Los 23 CRUD generados quedan intactos y alcanzables por URL. El único fichero generado-adyacente editado es `navigation-data.ts` (composition root SIN cabecera `@aurora-catalyst-generated`, hand-maintained), donde se cambia qué navegación se compone. No se crea ningún barrel/módulo paralelo para evitar editar un generado.
 - **HR-MODES-001 — COMPLY (informational, `frontend/src/app/**`)**: Solution mode. Los componentes de dominio viven locales a `workbench/ui/` (no se generaliza a `@aurora/components` sin caso de reutilización demostrado); V9 usa números mono planos (no TraceableNumber especulativo). El page-shell reutilizable NO es generalización prematura: su caso de uso —las 8 vistas restantes del programa— es visible e inminente (paso 1 de un programa multi-change), no hipotético.
-- **HR-BARRELS-001 — COMPLY (informational, `frontend/.../bounded-contexts/**`)**: los imports del workbench van por barrel — `from '@aurora'` (barrel único frontend) para chart/graphql/servicios, `@spartan-ng/helm/*` por sus barrels, y si se reutiliza el config generado de backtest-run se importa por el barrel del módulo (`.../gap-finder/backtest-run`), nunca por deep-path a `data-access/*`. Los imports internos del propio workbench usan rutas relativas `./` (caso 6, permitido).
+- **HR-BARRELS-001 — COMPLY (informational, `frontend/.../apps/**`)**: los imports del workbench van por barrel — `from '@aurora'` (barrel único frontend) para chart/graphql/servicios, `@spartan-ng/helm/*` por sus barrels, y si se reutiliza el config generado de backtest-run se importa por el barrel del módulo (`.../gap-finder/backtest-run`), nunca por deep-path a `data-access/*`. Los imports internos del propio workbench usan rutas relativas `./` (caso 6, permitido).
 - **HR-BARRELS-002 — COMPLY (blocking, no aplica en sustancia)**: regla de contenido de barrels de `@bridges` (backend). Esta change no toca `@bridges` ni ninguna superficie backend.
 
 Ninguna otra HR gobierna los paths tocados (sin `@bridges`, sin `@api/**/*.module.ts`, sin `@aurora/**` de backend, sin `@app/**`).
@@ -71,7 +71,7 @@ Ninguna otra HR gobierna los paths tocados (sin `@bridges`, sin `@api/**/*.modul
 ## Impact
 
 - **Código (frontend, aditivo)**:
-  - `frontend/src/app/domains/admin/bounded-contexts/gap-finder/workbench/` — subárbol nuevo completo (routes, navigation, ui/, features/, data-access/, types).
+  - `frontend/src/app/domains/admin/apps/gap-finder/workbench/` — subárbol nuevo completo (routes, navigation, ui/, features/, data-access/, types).
   - `frontend/src/app/domains/admin/navigation-data.ts` — swap `...gapFinderNavigation` → `...gapFinderWorkbenchNavigation` en el array `projects` (hand-maintained; ver caveat de regen en design.md).
   - `frontend/src/app/domains/admin/routes.ts` — ruta hacia `workbench.routes.ts` (o punto de montaje del workbench dentro de la ruta gap-finder existente; ver design.md §Routing).
   - `frontend/src/app/domains/admin/layout/sidebar/nav-main.ts` — registrar los iconos del workbench (spread hand-maintained, mismo patrón que los iconos por-BC).

@@ -3,14 +3,13 @@ name: catalyst-widget-creator
 description: >
   Guides authoring and publishing a dashboard widget in Aurora Catalyst: picking the right path
   (declarative archetype vs bespoke component), declaring the data source, registering via
-  provideWidget, wiring icons and i18n, and enabling server-side aggregations when needed.
-  Trigger: any mention of "add a widget", "dashboard widget", "defineStatWidget",
-  "defineChartWidget", "defineTableWidget", "AURORA_WIDGET", "provideWidget", "widget catalog",
-  "widget archetype", or "WidgetDataSource". Also trigger when the user asks how to display a KPI,
-  a chart, or a top-N table on the dashboard.
-  Does NOT apply to: consuming / querying / filtering already-registered widgets; styling the
-  dashboard grid or tile chrome; generic Angular component composition unrelated to the widget
-  catalog.
+  provideWidget, wiring icons and i18n, and enabling server-side aggregations when needed. Trigger:
+  any mention of "add a widget", "dashboard widget", "defineStatWidget", "defineChartWidget",
+  "defineTableWidget", "AURORA_WIDGET", "provideWidget", "widget catalog", "widget archetype", or
+  "WidgetDataSource". Also trigger when the user asks how to display a KPI, a chart, or a top-N
+  table on the dashboard. Does NOT apply to: consuming / querying / filtering already-registered
+  widgets; styling the dashboard grid or tile chrome; generic Angular component composition
+  unrelated to the widget catalog.
 license: MIT
 metadata:
   author: aurora
@@ -39,8 +38,8 @@ YES → DECLARATIVE path  (no new component, factory call only)
 NO  → BESPOKE path      (new *.widget.ts component, register manually)
 ```
 
-When in doubt, prefer an archetype. If a recurring bespoke shape appears 2-3 times across BCs,
-that is the signal to graduate it into a new archetype in `@aurora/modules/widget/archetypes/`.
+When in doubt, prefer an archetype. If a recurring bespoke shape appears 2-3 times across BCs, that
+is the signal to graduate it into a new archetype in `@aurora/modules/widget/archetypes/`.
 
 ---
 
@@ -52,11 +51,11 @@ All three factories live in `@aurora` and accept the same shared fields (`id`, `
 `iconUrl`, `description?`, `permission?`, `category?`, `span?`, `link?`) plus archetype-specific
 fields:
 
-| Factory | Archetype-specific required fields | Optional fields |
-|---|---|---|
-| `defineStatWidget` | `source: WidgetDataSource<number>` | `format` (`'number'`\|`'compact'`\|`'currency'`\|`'percent'`), `delta`, `sparkline`, `label` |
-| `defineChartWidget` | `chartType` (`'area'`\|`'bar'`\|`'line'`\|`'pie'`), `source: WidgetDataSource<ChartSeries[]>` | `xAxisData`, `options` (ECharts merge) |
-| `defineTableWidget` | `source: WidgetDataSource<Record<string, unknown>[]>`, `columns: TableColumnDef[]` | `maxRows` (default 10) |
+| Factory             | Archetype-specific required fields                                                            | Optional fields                                                                              |
+| ------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `defineStatWidget`  | `source: WidgetDataSource<number>`                                                            | `format` (`'number'`\|`'compact'`\|`'currency'`\|`'percent'`), `delta`, `sparkline`, `label` |
+| `defineChartWidget` | `chartType` (`'area'`\|`'bar'`\|`'line'`\|`'pie'`), `source: WidgetDataSource<ChartSeries[]>` | `xAxisData`, `options` (ECharts merge)                                                       |
+| `defineTableWidget` | `source: WidgetDataSource<Record<string, unknown>[]>`, `columns: TableColumnDef[]`            | `maxRows` (default 10)                                                                       |
 
 ### 2. Declare the data source
 
@@ -64,6 +63,7 @@ The `WidgetDataSource<T>` discriminated union is the BC's side of the port — t
 imports BC code; the BC supplies the operation.
 
 **GraphQL kind (primary — preferred because it is auditable):**
+
 ```typescript
 source: {
   kind: 'graphql',
@@ -75,6 +75,7 @@ source: {
 ```
 
 **Observable kind (escape hatch — for non-GraphQL or composed sources):**
+
 ```typescript
 source: {
   kind: 'observable',
@@ -144,8 +145,8 @@ widget drags it into the bundle and duplicates it; the CDN path keeps widgets ze
 
 ### 6. i18n — keys live in the `dashboard` scope
 
-Widget `translation` and `description` keys are resolved in the `dashboard` scope, not the BC's
-own scope. The convention is:
+Widget `translation` and `description` keys are resolved in the `dashboard` scope, not the BC's own
+scope. The convention is:
 
 ```
 dashboard.widgets.<bc>.<WidgetName>               ← title key (translation field)
@@ -153,6 +154,7 @@ dashboard.widgets.<bc>.<WidgetName>Description    ← subtitle key (description 
 ```
 
 Example (IAM):
+
 ```json
 // frontend/public/i18n/dashboard/en.json
 {
@@ -165,19 +167,19 @@ Example (IAM):
 }
 ```
 
-This is a common gotcha: using the BC scope (e.g., `iam.account.xxx`) for widget keys will
-silently fall back to the raw key string because the catalog loads the `dashboard` scope.
+This is a common gotcha: using the BC scope (e.g., `iam.account.xxx`) for widget keys will silently
+fall back to the raw key string because the catalog loads the `dashboard` scope.
 
 ### 7. Permissions
 
 ```typescript
-permission: 'bc.entity.operation'          // single string
-permission: ['bc.entity.get', 'feature.x'] // array — require ALL
+permission: 'bc.entity.operation'; // single string
+permission: ['bc.entity.get', 'feature.x']; // array — require ALL
 ```
 
-Permission is a **client-side visibility filter only**. The server `@Auth` is the security
-boundary. By convention, mirror the `@Auth` permission(s) of the operation(s) the data source
-consumes — this ensures the widget is visible exactly to sessions that can read its data.
+Permission is a **client-side visibility filter only**. The server `@Auth` is the security boundary.
+By convention, mirror the `@Auth` permission(s) of the operation(s) the data source consumes — this
+ensures the widget is visible exactly to sessions that can read its data.
 
 Omit `permission` only for widgets that any authenticated user may see.
 
@@ -215,7 +217,7 @@ any archetype.
      category: WIDGET_CATEGORY.SYSTEM,
      span: { minCols: 2, maxCols: 6, minRows: 2, maxRows: 4, defaultCols: 3, defaultRows: 3 },
      component: () => import('./my-widget.widget').then((m) => m.MyWidgetComponent),
-   })
+   });
    ```
 
 The `component` field is always a dynamic `import()` thunk — never a static import. This keeps the
@@ -232,8 +234,8 @@ component + factory + typed config interface).
 Some operations (`count`, `sum`, `max`, `min`) are excluded by default. To enable one:
 
 1. Open `cliter/<bc>/<aggregate>.aurora.yaml` and remove the operation from `excludedOperations`.
-2. Run `catalyst generate` (read the `catalyst-cli` skill first — generated files may drift from
-   the template if the backend has unregenerated changes).
+2. Run `catalyst generate` (read the `catalyst-cli` skill first — generated files may drift from the
+   template if the backend has unregenerated changes).
 3. Add `@Auth` gating to the generated resolver method.
 4. Mirror that permission string in the widget's `permission` field.
 
@@ -246,8 +248,8 @@ The `paginate(limit:0) → total` pattern is a safe alternative that avoids enab
 
 ## Lazy / Bundle Hygiene
 
-Archetype components (and ECharts) are kept out of the eager `@aurora` barrel. The factory files
-use `import type` for the component class and reference it only inside a dynamic `import()` thunk:
+Archetype components (and ECharts) are kept out of the eager `@aurora` barrel. The factory files use
+`import type` for the component class and reference it only inside a dynamic `import()` thunk:
 
 ```typescript
 component: () => import('./stat-widget.component').then((m) => m.StatWidgetComponent),
@@ -262,8 +264,9 @@ initial bundle. Respect this pattern in bespoke widgets too — always lazy.
 
 Study these before writing a new widget — they show all the patterns above in production code:
 
-- **IAM widgets** (Stat + Chart): `frontend/src/app/domains/admin/bounded-contexts/iam/widgets/iam.widgets.ts`
-- **OAuth widgets** (Stat + Chart + Table + drill-down link): `frontend/src/app/domains/admin/bounded-contexts/o-auth/widgets/o-auth.widgets.ts`
+- **IAM widgets** (Stat + Chart): `frontend/src/app/domains/admin/apps/iam/widgets/iam.widgets.ts`
+- **OAuth widgets** (Stat + Chart + Table + drill-down link):
+  `frontend/src/app/domains/admin/apps/o-auth/widgets/o-auth.widgets.ts`
 - **Composition root**: `frontend/src/app/aurora-widget.providers.ts`
 
 ---

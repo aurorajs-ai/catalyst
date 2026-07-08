@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source frontend/src/app/domains/admin/bounded-contexts/o-auth/o-auth.navigation.ts
+ * @source frontend/src/app/domains/admin/apps/o-auth/o-auth.navigation.ts
  */
 import {
   lucideAppWindow,

@@ -7,7 +7,7 @@ El producto **Valuation Gap Finder** (PRD v1.1 en `gap-finder/PRD-valuation-gap-
 ## What Changes
 
 - Nuevo bounded context **`gap-finder`** en `cliter/gap-finder/` con **23 schemas `*.aurora.yaml`**, adaptación directa del modelo SQL del PRD (spec v2 §3 + PRD §4.7) al formato Catalyst.
-- Generación con `catalyst generate` de los **23 módulos backend** (`backend/src/@app/gap-finder/`, GraphQL + REST, Drizzle) y los **23 módulos frontend** (list + detail en `frontend/src/app/domains/admin/bounded-contexts/gap-finder/`), todos protegidos por OAuth/IAM (`hasOAuth: true`).
+- Generación con `catalyst generate` de los **23 módulos backend** (`backend/src/@app/gap-finder/`, GraphQL + REST, Drizzle) y los **23 módulos frontend** (list + detail en `frontend/src/app/domains/admin/apps/gap-finder/`), todos protegidos por OAuth/IAM (`hasOAuth: true`).
 - `CONTEXT.md` del BC documentando dominio, módulos y relación con los documentos normativos del PRD.
 - Reglas de adaptación (cerradas en exploración):
   - PKs compuestas del PRD (`annual-financial`, `market-share`, `decision-review`, `backtest-result`) → `id` uuid + índice único compuesto vía `indexFields` (primer uso en el proyecto).
@@ -56,7 +56,7 @@ Ninguna regla existente se toca (BC nuevo; el catálogo no tiene reglas para `ga
 
 ## Impact
 
-- **Nuevo código**: `cliter/gap-finder/` (23 YAML + CONTEXT.md), `backend/src/@app/gap-finder/` (generado), `frontend/src/app/domains/admin/bounded-contexts/gap-finder/` (generado), navegación/i18n del frontend, permisos IAM del BC (seeds generados; la asignación rol↔permiso es manual vía panel IAM, como en el resto de BCs).
+- **Nuevo código**: `cliter/gap-finder/` (23 YAML + CONTEXT.md), `backend/src/@app/gap-finder/` (generado), `frontend/src/app/domains/admin/apps/gap-finder/` (generado), navegación/i18n del frontend, permisos IAM del BC (seeds generados; la asignación rol↔permiso es manual vía panel IAM, como en el resto de BCs).
 - **Regenerados**: `backend/src/@api/graphql` (tipos), esquema Drizzle mergeado, índice de permisos.
 - **Base de datos**: 23 tablas nuevas vía migración SQL declarativa del tool `migrations` (el codegen no emite DDL — ver Migration Plan del design); sin impacto en tablas existentes.
 - **Dependencias**: ninguna nueva; todo usa el stack existente (NestJS, Drizzle, Angular, Spartan).
