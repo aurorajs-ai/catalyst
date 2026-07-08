@@ -1,16 +1,19 @@
 /**
- * V3 · Informe — cabecera-veredicto (spec `report-verdict-header`; design.md Decision 3). Composes
- * change 1's foundations — `WorkbenchPageHeader` (required), `WorkbenchPageShell` (5 states),
- * `WorkbenchCard`, `NullableValue`/`formatEsNumber`, `listContainerClass('standalone')` — around the
- * new domain components. The page OWNS the translated strings and the derivations; the child
- * components stay dumb renderers (design.md Decision 3).
+ * V3 · Informe — cabecera-veredicto + secciones/matriz (spec `report-verdict-header`; design.md
+ * Decision 3). Composes change 1's foundations — `WorkbenchPageHeader` (required),
+ * `WorkbenchPageShell` (5 states), `WorkbenchCard`, `NullableValue`/`formatEsNumber`,
+ * `listContainerClass('standalone')` — around the domain components. The page OWNS the translated
+ * strings and the derivations; the child components stay dumb renderers (design.md Decision 3).
  *
  * State (design.md Decision 4): derived from the resolved study — `loading` (refetch in flight),
  * `error` (query failed), `empty` (id not found → action back to the selector), `degraded` (study
  * present but the fair-value range came back NULL — a degraded snapshot, FR-18), `normal`.
  *
- * The narrative-section renderer and the SentimentMatrix 3×3 are DEFERRED (proposal.md "Out of
- * scope") — not built here. Evolución/Exportar are disabled placeholders (V4/renderer absent).
+ * Layout (design_handoff_valuation_gap_finder/README.md §V3): full-width verdict-header card on
+ * top, then a 2-column grid — LEFT = `ReportSections` (13-section narrative, "sin dato" until the
+ * AI narrative layer exists), RIGHT = `SentimentMatrix` (3×3 grid, "sin dato de sentimiento" until
+ * the sentiment layer exists) stacked above the Δ-vs-previous card. Evolución/Exportar stay
+ * disabled placeholders (V4/renderer absent).
  */
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -21,7 +24,7 @@ import { lucideFileChartColumn } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { GapFinderStudyVerdictEnum, type GapFinderStudy } from '@src/src/app/aurora.types';
 import { STUDY_DETAIL_CONFIG } from '../../../study';
-import { parseReportAppendix, parseStudyDelta } from '../../data-access/report.mapper';
+import { parseReportAppendix, parseReportSections, parseStudyDelta } from '../../data-access/report.mapper';
 import { buildStudyReportConstraint } from '../../data-access/report.resolver';
 import type { StudyDeltaAttribution, StudyDeltaView } from '../../data-access/report.types';
 import {
@@ -32,6 +35,14 @@ import {
 import { type DebtAbsoluteLevel, type DebtRelativePosition } from '../../ui/debt-traffic-light/debt.derive';
 import { DeltaCard, DEFAULT_ATTRIBUTION_LABELS } from '../../ui/delta-card/delta-card.component';
 import { FairValueRange } from '../../ui/fair-value-range/fair-value-range.component';
+import { ReportSections } from '../../ui/report-sections/report-sections.component';
+import {
+  DEFAULT_SENTIMENT_COLUMN_LABELS,
+  DEFAULT_VALUATION_ROW_LABELS,
+  SentimentMatrix,
+  type SentimentColumn,
+} from '../../ui/sentiment-matrix/sentiment-matrix.component';
+import type { ValuationRow } from '../../ui/sentiment-matrix/sentiment-matrix.derive';
 import { SentimentPercentiles } from '../../ui/sentiment-percentiles/sentiment-percentiles.component';
 import { SourceBadge } from '../../ui/source-badge/source-badge.component';
 import {
@@ -59,6 +70,8 @@ import {
     SentimentPercentiles,
     SourceBadge,
     DeltaCard,
+    ReportSections,
+    SentimentMatrix,
   ],
   providers: [provideIcons({ lucideFileChartColumn }), provideTranslocoScope('gap-finder')],
   host: { class: 'block' },
@@ -187,21 +200,48 @@ import {
             </div>
           </au-workbench-card>
 
-          @if (delta(); as d) {
-            <au-workbench-card [heading]="t('gap-finder.report.DeltaTitle')">
-              <au-delta-card
-                [delta]="d"
-                [noPreviousMessage]="t('gap-finder.report.DeltaNoPrevious')"
-                [comparabilityWarning]="t('gap-finder.report.DeltaComparabilityWarning')"
-                [deltaScoreLabel]="t('gap-finder.report.DeltaScore')"
-                [deltaUpsideLabel]="t('gap-finder.report.DeltaUpside')"
-                [verdictTransitionLabel]="t('gap-finder.report.DeltaVerdictTransition')"
-                [attributionLabels]="attributionLabels()"
-                [verdictLabels]="verdictLabels()"
-                [noDataLabel]="t('gap-finder.workbench.NoData')"
+          <!-- 2-column grid (design.md §V3 "fila inferior"): LEFT = report sections, RIGHT =
+               sentiment matrix + Δ card stacked. -->
+          <div class="grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr]">
+            <au-workbench-card [heading]="t('gap-finder.report.SectionsTitle')">
+              <au-report-sections
+                [sections]="reportSections()"
+                [emptyTitle]="t('gap-finder.report.SectionsEmptyTitle')"
+                [emptyMessage]="t('gap-finder.report.SectionsEmptyMessage')"
+                [wordsLabel]="t('gap-finder.report.SectionsWordsLabel')"
+                [subtitle]="t('gap-finder.report.SectionsSubtitle')"
               />
             </au-workbench-card>
-          }
+
+            <div class="flex flex-col gap-6">
+              <au-workbench-card [heading]="t('gap-finder.report.SentimentMatrixTitle')">
+                <au-sentiment-matrix
+                  [verdict]="s.verdict"
+                  [ticker]="s.company?.ticker ?? null"
+                  [valuationRowLabels]="valuationRowLabels()"
+                  [sentimentColumnLabels]="sentimentColumnLabels()"
+                  [noSentimentDataNote]="t('gap-finder.report.SentimentMatrixNoSentimentData')"
+                  [contrarianNote]="t('gap-finder.report.SentimentMatrixContrarianNote')"
+                />
+              </au-workbench-card>
+
+              @if (delta(); as d) {
+                <au-workbench-card [heading]="t('gap-finder.report.DeltaTitle')">
+                  <au-delta-card
+                    [delta]="d"
+                    [noPreviousMessage]="t('gap-finder.report.DeltaNoPrevious')"
+                    [comparabilityWarning]="t('gap-finder.report.DeltaComparabilityWarning')"
+                    [deltaScoreLabel]="t('gap-finder.report.DeltaScore')"
+                    [deltaUpsideLabel]="t('gap-finder.report.DeltaUpside')"
+                    [verdictTransitionLabel]="t('gap-finder.report.DeltaVerdictTransition')"
+                    [attributionLabels]="attributionLabels()"
+                    [verdictLabels]="verdictLabels()"
+                    [noDataLabel]="t('gap-finder.workbench.NoData')"
+                  />
+                </au-workbench-card>
+              }
+            </div>
+          </div>
         }
       </au-workbench-page-shell>
     </div>
@@ -234,6 +274,7 @@ export default class ReportPage {
   readonly delta = computed<StudyDeltaView | null>(() =>
     parseStudyDelta(this.study()?.fullReport ?? null),
   );
+  readonly reportSections = computed(() => parseReportSections(this.study()?.fullReport ?? null));
 
   readonly generatedAt = computed(() => this.appendix()?.generatedAt ?? null);
 
@@ -286,6 +327,18 @@ export default class ReportPage {
     below: this.tr('DebtRelativeBelow', DEFAULT_DEBT_RELATIVE_LABELS.below),
     inline: this.tr('DebtRelativeInline', DEFAULT_DEBT_RELATIVE_LABELS.inline),
     unknown: this.tr('DebtRelativeUnknown', DEFAULT_DEBT_RELATIVE_LABELS.unknown),
+  }));
+
+  readonly valuationRowLabels = computed<Record<ValuationRow, string>>(() => ({
+    overvalued: this.tr('SentimentMatrixRowOvervalued', DEFAULT_VALUATION_ROW_LABELS.overvalued),
+    fair: this.tr('SentimentMatrixRowFair', DEFAULT_VALUATION_ROW_LABELS.fair),
+    undervalued: this.tr('SentimentMatrixRowUndervalued', DEFAULT_VALUATION_ROW_LABELS.undervalued),
+  }));
+
+  readonly sentimentColumnLabels = computed<Record<SentimentColumn, string>>(() => ({
+    negative: this.tr('SentimentMatrixColNegative', DEFAULT_SENTIMENT_COLUMN_LABELS.negative),
+    neutral: this.tr('SentimentMatrixColNeutral', DEFAULT_SENTIMENT_COLUMN_LABELS.neutral),
+    positive: this.tr('SentimentMatrixColPositive', DEFAULT_SENTIMENT_COLUMN_LABELS.positive),
   }));
 
   readonly attributionLabels = computed<Record<StudyDeltaAttribution, string>>(() => ({
