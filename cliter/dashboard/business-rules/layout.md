@@ -23,7 +23,7 @@ paths:
   - backend/src/@app/dashboard/layout/domain/dashboard-layout.field-schema.ts
   - backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.ts
   - backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.spec.ts
-  - backend/src/@app/dashboard/layout/infrastructure/sequelize/dashboard-sequelize-layout.model.ts
+  - backend/src/@app/dashboard/layout/infrastructure/drizzle/dashboard-drizzle-layout.schema.ts
 ---
 
 # Reglas de DashboardLayout
@@ -69,7 +69,7 @@ A nivel de propiedad por usuario, el invariante se refuerza en la base de datos 
 - `backend/src/@app/dashboard/layout/domain/dashboard-layout.field-schema.ts:21-44` — field schema con `accountId` (`type: id`, `nullable: true`) y `roleId` (`type: id`, `nullable: true`), más sus relaciones `account`/`role` cardinalidad `one`
 - `backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.ts:54-76` — `assertXorOwner(accountId, roleId)`: lanza `BadRequestException` con `params: { rule: 'BR-DASHBOARD-LAYOUT-001' }` en los casos "ambos" y "ninguno"
 - `backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.ts:150` — invocación del guard en el camino de guardado, antes de persistir (`resolvedRoleId` siempre `null` en el camino por usuario)
-- `backend/src/@app/dashboard/layout/infrastructure/sequelize/dashboard-sequelize-layout.model.ts:31-40` — índice único parcial `dashboard_layout_account_id_unique` sobre `account_id` `WHERE role_id IS NULL`; refuerzo en BD del "máximo un layout por usuario" (caso 6). No expresable en YAML (sin cláusula `where`), por eso vive en el modelo
+- `backend/src/@app/dashboard/layout/infrastructure/drizzle/dashboard-drizzle-layout.schema.ts:31-40` — índice único parcial `dashboard_layout_account_id_unique` sobre `account_id` `WHERE role_id IS NULL`; refuerzo en BD del "máximo un layout por usuario" (caso 6). No expresable en YAML (sin cláusula `where`), por eso vive en el modelo
 
 ### Tests
 
