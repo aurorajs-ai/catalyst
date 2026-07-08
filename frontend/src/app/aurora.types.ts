@@ -4332,6 +4332,9 @@ export type Mutation = {
   sapIntegrationUpsertSapEventLog?: Maybe<SapIntegrationSapEventLog>;
   sapIntegrationUpsertSapSyncError?: Maybe<SapIntegrationSapSyncError>;
   sapIntegrationUpsertSapSyncState?: Maybe<SapIntegrationSapSyncState>;
+  storageAccountCopyFileManager?: Maybe<StorageAccountFileManagerFile>;
+  storageAccountUploadFileFileManager?: Maybe<StorageAccountFileManagerFile>;
+  storageAccountUploadFilesFileManager: Array<Maybe<StorageAccountFileManagerFile>>;
   toolsCheckScriptProcedure: Scalars['Boolean']['output'];
   toolsCreateKeyValue?: Maybe<ToolsKeyValue>;
   toolsCreateKeyValues: Scalars['Boolean']['output'];
@@ -6225,6 +6228,22 @@ export type MutationSapIntegrationUpsertSapSyncStateArgs = {
 };
 
 
+export type MutationStorageAccountCopyFileManagerArgs = {
+  dest: StorageAccountFileManagerFileInput;
+  src: StorageAccountFileManagerFileInput;
+};
+
+
+export type MutationStorageAccountUploadFileFileManagerArgs = {
+  file: StorageAccountFileManagerFileUploadedInput;
+};
+
+
+export type MutationStorageAccountUploadFilesFileManagerArgs = {
+  files: Array<StorageAccountFileManagerFileUploadedInput>;
+};
+
+
 export type MutationToolsCheckScriptProcedureArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateProcedureByIdInput;
@@ -7143,6 +7162,8 @@ export type Query = {
   sapIntegrationPaginateSapEventLogs: Pagination;
   sapIntegrationPaginateSapSyncErrors: Pagination;
   sapIntegrationPaginateSapSyncStates: Pagination;
+  storageAccountGetBase64FileFileManager?: Maybe<StorageAccountFileManagerBase64>;
+  storageAccountGetBase64FilesFileManager?: Maybe<Array<Maybe<StorageAccountFileManagerBase64>>>;
   toolsFindKeyValue?: Maybe<ToolsKeyValue>;
   toolsFindKeyValueById?: Maybe<ToolsKeyValue>;
   toolsFindMigration?: Maybe<ToolsMigration>;
@@ -8768,6 +8789,16 @@ export type QuerySapIntegrationPaginateSapSyncStatesArgs = {
 };
 
 
+export type QueryStorageAccountGetBase64FileFileManagerArgs = {
+  file: StorageAccountFileManagerFileInput;
+};
+
+
+export type QueryStorageAccountGetBase64FilesFileManagerArgs = {
+  files: Array<StorageAccountFileManagerFileInput>;
+};
+
+
 export type QueryToolsFindKeyValueArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -9730,6 +9761,41 @@ export type SapIntegrationUpdateSapSyncStatesInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
   lastSyncAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   processedCount?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type StorageAccountFileManagerBase64 = {
+  __typename?: 'StorageAccountFileManagerBase64';
+  base64: Scalars['GraphQLString']['output'];
+};
+
+export type StorageAccountFileManagerFile = {
+  __typename?: 'StorageAccountFileManagerFile';
+  containerName?: Maybe<Scalars['GraphQLString']['output']>;
+  extension: Scalars['GraphQLString']['output'];
+  filename: Scalars['GraphQLString']['output'];
+  height?: Maybe<Scalars['GraphQLInt']['output']>;
+  id: Scalars['ID']['output'];
+  isUploaded: Scalars['GraphQLBoolean']['output'];
+  meta?: Maybe<Scalars['JSON']['output']>;
+  mimetype: Scalars['GraphQLString']['output'];
+  originFilename: Scalars['GraphQLString']['output'];
+  relativePathSegments: Array<Scalars['GraphQLString']['output']>;
+  size?: Maybe<Scalars['GraphQLInt']['output']>;
+  url?: Maybe<Scalars['GraphQLString']['output']>;
+  width?: Maybe<Scalars['GraphQLInt']['output']>;
+};
+
+export type StorageAccountFileManagerFileInput = {
+  containerName?: InputMaybe<Scalars['GraphQLString']['input']>;
+  filename: Scalars['GraphQLString']['input'];
+  relativePathSegments: Array<Scalars['GraphQLString']['input']>;
+};
+
+export type StorageAccountFileManagerFileUploadedInput = {
+  containerName?: InputMaybe<Scalars['GraphQLString']['input']>;
+  file: Scalars['Upload']['input'];
+  id: Scalars['ID']['input'];
+  relativePathSegments: Array<Scalars['GraphQLString']['input']>;
 };
 
 export type ToolsCreateKeyValueInput = {
