@@ -222,6 +222,32 @@ input BusinessPartnerPortalUpdateSupplierDocumentByIdInput {
   isArchived: GraphQLBoolean
 }
 
+input BusinessPartnerPortalUploadFilesSupplierDocumentInput {
+  id: ID!
+  tenantId: ID!
+  businessPartnerId: ID!
+  documentNumber: GraphQLString
+  documentType: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum
+  supplierInvoiceNumber: GraphQLString
+  supplierInvoiceDate: GraphQLISODateTime
+  supplierInvoiceAmount: GraphQLFloat
+  currencyCode: GraphQLString
+  supplierNotes: GraphQLString
+  files: [StorageAccountFileManagerFileUploadedInput!]!
+}
+
+input BusinessPartnerPortalUploadFilesSupplierDocumentTenantInput {
+  id: ID!
+  documentNumber: GraphQLString
+  documentType: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum
+  supplierInvoiceNumber: GraphQLString
+  supplierInvoiceDate: GraphQLISODateTime
+  supplierInvoiceAmount: GraphQLFloat
+  currencyCode: GraphQLString
+  supplierNotes: GraphQLString
+  files: [StorageAccountFileManagerFileUploadedInput!]!
+}
+
 input BusinessPartnerPortalUpdateSupplierDocumentsInput {
   id: ID
   tenantId: ID
@@ -312,15 +338,18 @@ type Mutation {
     constraint: QueryStatementInput
   ): Boolean!
 
+  # Payload/return refined by hand (Phase 1/3, catalyst-handler-composer
+  # additional-apis-workflow): the CLI's generic Update-by-id scaffold has no
+  # `Upload` slot. `files` reuses storage-account's global input type verbatim
+  # (HR-ACL-001 — no local Raw* duplicate). Returns the created document
+  # instead of a bare boolean so the client gets the persisted `file` back.
   businessPartnerPortalUploadFilesSupplierDocumentTenant(
-    payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput!
-    constraint: QueryStatementInput
-  ): Boolean!
+    payload: BusinessPartnerPortalUploadFilesSupplierDocumentTenantInput!
+  ): BusinessPartnerPortalSupplierDocument
 
   businessPartnerPortalUploadFilesSupplierDocument(
-    payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput!
-    constraint: QueryStatementInput
-  ): Boolean!
+    payload: BusinessPartnerPortalUploadFilesSupplierDocumentInput!
+  ): BusinessPartnerPortalSupplierDocument
 
   businessPartnerPortalRejectSupplierDocument(
     payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput!
