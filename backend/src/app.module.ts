@@ -10,6 +10,7 @@ import { PartnerModule } from '@api/partner/partner.module';
 import { QueueManagerModule } from '@api/queue-manager/queue-manager.module';
 import { ReportingModule } from '@api/reporting/reporting.module';
 import { SapIntegrationModule } from '@api/sap-integration/sap-integration.module';
+import { StorageAccountModule } from '@api/storage-account/storage-account.module';
 import { ToolsModule } from '@api/tools/tools.module';
 import { CoreModule } from '@aurora/core.module';
 import { AuthenticationModule, HandlerRegistryModule, HealthModule } from '@aurora/modules';
@@ -52,6 +53,7 @@ import { AppService } from './app.service';
     ReportingModule,
     GapFinderModule,
     BusinessPartnerPortalModule,
+    StorageAccountModule,
   ],
   controllers: [AppController],
   providers: [AppService],
