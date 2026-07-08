@@ -52,15 +52,21 @@ jobs:
       - name: Verify index is in sync with source markdown
         run: |
           pnpm br:generate
-          if ! git diff --quiet -- cliter/business-rules-index.json docs/business-rules/INDEX.md; then
+          # The generated artifacts embed a wall-clock `generatedAt` field
+          # (business-rules-index.json) and `- Generado:` line (INDEX.md) that
+          # change on every run. Compare CONTENT only, excluding those lines,
+          # so a fresh regeneration in CI does not report a false desync.
+          DRIFT=$(git --no-pager diff -- cliter/business-rules-index.json docs/business-rules/INDEX.md \
+            | grep -E '^[+-]' | grep -vE '^(\+\+\+|---)' | grep -vE '"generatedAt"|- Generado:' || true)
+          if [ -n "$DRIFT" ]; then
             echo ""
-            echo "El indice del catalogo esta desincronizado con los .md fuente."
+            echo "El indice del catalogo esta desincronizado con los .md fuente (timestamp ignorado)."
             echo "Ejecuta 'pnpm br:generate' localmente y commitea los cambios."
             echo ""
-            git --no-pager diff -- cliter/business-rules-index.json docs/business-rules/INDEX.md
+            echo "$DRIFT"
             exit 1
           fi
-          echo "Indice sincronizado."
+          echo "Indice sincronizado (timestamp ignorado)."
 
       - name: Validate code citations (advisory, does not fail the job)
         run: pnpm br:validate:citations || true
