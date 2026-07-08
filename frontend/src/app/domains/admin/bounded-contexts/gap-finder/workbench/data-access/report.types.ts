@@ -46,3 +46,17 @@ export interface StudyReportAppendix {
   engineVersion: string | null;
   generatedAt: string | null;
 }
+
+/**
+ * One section of the 13-section narrative report template
+ * (`gap-finder/plantilla-informe-estudio.md` §0-12), parsed out of `fullReport.narrative_md` — the
+ * schema's ONLY narrative field (`Esquema del full_report (JSONB)`; there is no structured
+ * per-section array yet). `narrative_md` is `null` today (no AI layer) — `parseReportSections`
+ * returns `[]` in that case so `ReportSections` can render its first-class "sin dato" state
+ * (V3 report layout, "Secciones del informe").
+ */
+export interface ReportSectionView {
+  title: string;
+  wordCount: number;
+  body: string;
+}

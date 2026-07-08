@@ -491,6 +491,20 @@
     "DebtRelativeAbove": "above peers",
     "DebtRelativeBelow": "below peers",
     "DebtRelativeInline": "in line with peers",
-    "DebtRelativeUnknown": "no peer reference"
+    "DebtRelativeUnknown": "no peer reference",
+    "SectionsTitle": "Report sections",
+    "SectionsSubtitle": "The full report renders with a bespoke engine over `full_report.narrative_md` (not built yet).",
+    "SectionsEmptyTitle": "Narrative report not available",
+    "SectionsEmptyMessage": "The narrative report is not available for this study yet (the AI layer that drafts it has not been built).",
+    "SectionsWordsLabel": "words",
+    "SentimentMatrixTitle": "Valuation × sentiment matrix",
+    "SentimentMatrixRowOvervalued": "Overvalued",
+    "SentimentMatrixRowFair": "Fairly valued",
+    "SentimentMatrixRowUndervalued": "Undervalued",
+    "SentimentMatrixColNegative": "Negative",
+    "SentimentMatrixColNeutral": "Neutral",
+    "SentimentMatrixColPositive": "Positive",
+    "SentimentMatrixNoSentimentData": "Active cell: no sentiment data yet — the matrix will complete once the sentiment layer is available.",
+    "SentimentMatrixContrarianNote": "Active cell — contrarian zone when valuation and sentiment diverge."
   }
 }

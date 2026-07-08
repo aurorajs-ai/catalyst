@@ -491,6 +491,20 @@
     "DebtRelativeAbove": "por encima de peers",
     "DebtRelativeBelow": "por debajo de peers",
     "DebtRelativeInline": "en línea con peers",
-    "DebtRelativeUnknown": "sin referencia de peers"
+    "DebtRelativeUnknown": "sin referencia de peers",
+    "SectionsTitle": "Secciones del informe",
+    "SectionsSubtitle": "El informe completo se renderiza con un motor propio sobre `full_report.narrative_md` (pendiente de construir).",
+    "SectionsEmptyTitle": "Informe narrativo no disponible",
+    "SectionsEmptyMessage": "El informe narrativo aún no está disponible para este estudio (la capa de IA que lo redacta no está construida).",
+    "SectionsWordsLabel": "palabras",
+    "SentimentMatrixTitle": "Matriz valoración × sentimiento",
+    "SentimentMatrixRowOvervalued": "Sobrevalorada",
+    "SentimentMatrixRowFair": "En precio",
+    "SentimentMatrixRowUndervalued": "Infravalorada",
+    "SentimentMatrixColNegative": "Negativo",
+    "SentimentMatrixColNeutral": "Neutro",
+    "SentimentMatrixColPositive": "Positivo",
+    "SentimentMatrixNoSentimentData": "Celda activa: sin dato de sentimiento — la matriz se completará cuando la capa de sentimiento esté disponible.",
+    "SentimentMatrixContrarianNote": "Celda activa — zona contrarian cuando valoración y sentimiento divergen."
   }
 }
