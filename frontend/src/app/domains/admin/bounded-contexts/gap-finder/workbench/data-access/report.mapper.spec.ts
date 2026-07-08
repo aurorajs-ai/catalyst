@@ -9,7 +9,7 @@
  * datos").
  */
 import '@angular/compiler';
-import { parseReportAppendix, parseStudyDelta } from './report.mapper';
+import { parseReportAppendix, parseReportSections, parseStudyDelta } from './report.mapper';
 
 function validDelta() {
   return {
@@ -124,5 +124,78 @@ describe('parseReportAppendix', () => {
   it('returns null (never throws) when appendix is a primitive, not an object', () => {
     expect(() => parseReportAppendix({ appendix: 'oops' })).not.toThrow();
     expect(parseReportAppendix({ appendix: 'oops' })).toBeNull();
+  });
+});
+
+describe('parseReportSections', () => {
+  it('returns [] when fullReport is null (narrative layer not built yet, FR — ReportSections)', () => {
+    expect(parseReportSections(null)).toEqual([]);
+  });
+
+  it('returns [] when fullReport is undefined', () => {
+    expect(parseReportSections(undefined)).toEqual([]);
+  });
+
+  it('returns [] when fullReport is a primitive (string), not an object', () => {
+    expect(parseReportSections('not-an-object')).toEqual([]);
+  });
+
+  it('returns [] when narrative_md is absent', () => {
+    expect(parseReportSections({ appendix: {} })).toEqual([]);
+  });
+
+  it('returns [] when narrative_md is null', () => {
+    expect(parseReportSections({ narrative_md: null })).toEqual([]);
+  });
+
+  it('returns [] when narrative_md is an empty string', () => {
+    expect(parseReportSections({ narrative_md: '' })).toEqual([]);
+  });
+
+  it('returns [] when narrative_md is not a string', () => {
+    expect(parseReportSections({ narrative_md: 42 })).toEqual([]);
+  });
+
+  it('splits narrative_md into one section per "## " markdown header, with a word count over the body', () => {
+    const narrativeMd = [
+      '## 1. Resumen ejecutivo',
+      'Uno dos tres cuatro.',
+      '',
+      '## 2. El gap, descompuesto',
+      'Cinco seis siete.',
+    ].join('\n');
+
+    const result = parseReportSections({ narrative_md: narrativeMd });
+
+    expect(result).toHaveLength(2);
+    expect(result[0]).toEqual({
+      title: '1. Resumen ejecutivo',
+      wordCount: 4,
+      body: 'Uno dos tres cuatro.',
+    });
+    expect(result[1]).toEqual({
+      title: '2. El gap, descompuesto',
+      wordCount: 3,
+      body: 'Cinco seis siete.',
+    });
+  });
+
+  it('ignores any preamble text before the first "## " header', () => {
+    const narrativeMd = 'texto suelto antes de cualquier titulo\n\n## 1. Resumen ejecutivo\nContenido real.';
+
+    const result = parseReportSections({ narrative_md: narrativeMd });
+
+    expect(result).toHaveLength(1);
+    expect(result[0].title).toBe('1. Resumen ejecutivo');
+  });
+
+  it('returns [] when narrative_md has no "## " header at all', () => {
+    expect(parseReportSections({ narrative_md: 'solo un parrafo suelto, sin titulos.' })).toEqual([]);
+  });
+
+  it('handles a section with an empty body as wordCount 0', () => {
+    const result = parseReportSections({ narrative_md: '## 12. Apendice de datos\n' });
+
+    expect(result).toEqual([{ title: '12. Apendice de datos', wordCount: 0, body: '' }]);
   });
 });

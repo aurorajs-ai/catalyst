@@ -10,11 +10,16 @@
 import { GapFinderStudyVerdictEnum } from '@src/src/app/aurora.types';
 import {
   STUDY_DELTA_ATTRIBUTION,
+  type ReportSectionView,
   type StudyDeltaAttribution,
   type StudyDeltaVerdictTransition,
   type StudyDeltaView,
   type StudyReportAppendix,
 } from './report.types';
+
+/** Matches a markdown "## Title" header at the start of a line — the section boundary the 13-section
+ * narrative template (`plantilla-informe-estudio.md`) uses for every `## N. …` heading. */
+const SECTION_HEADER_PATTERN = /^##[ \t]+(.+)$/gm;
 
 const VALID_VERDICTS: readonly string[] = Object.values(GapFinderStudyVerdictEnum);
 const VALID_ATTRIBUTIONS: readonly string[] = Object.values(STUDY_DELTA_ATTRIBUTION);
@@ -87,4 +92,30 @@ export function parseReportAppendix(fullReport: unknown): StudyReportAppendix | 
     engineVersion: typeof appendix['engine_version'] === 'string' ? appendix['engine_version'] : null,
     generatedAt: typeof appendix['generated_at'] === 'string' ? appendix['generated_at'] : null,
   };
+}
+
+/**
+ * Parses `study.fullReport.narrative_md` into one `ReportSectionView` per `## ` markdown header, or
+ * `[]` when the field is absent, `null`, not a string, empty, or has no header at all — the
+ * narrative layer does not exist yet (no AI layer), so `ReportSections` renders its first-class
+ * "sin dato" empty state on `[]` rather than a fake section list. Never throws.
+ */
+export function parseReportSections(fullReport: unknown): ReportSectionView[] {
+  if (!isRecord(fullReport)) return [];
+
+  const narrativeMd = fullReport['narrative_md'];
+  if (typeof narrativeMd !== 'string' || narrativeMd.trim() === '') return [];
+
+  const headers = [...narrativeMd.matchAll(SECTION_HEADER_PATTERN)];
+  if (headers.length === 0) return [];
+
+  return headers.map((header, index) => {
+    const title = header[1].trim();
+    const bodyStart = (header.index ?? 0) + header[0].length;
+    const bodyEnd = headers[index + 1]?.index ?? narrativeMd.length;
+    const body = narrativeMd.slice(bodyStart, bodyEnd).trim();
+    const wordCount = body === '' ? 0 : body.split(/\s+/).filter(Boolean).length;
+
+    return { title, wordCount, body };
+  });
 }
