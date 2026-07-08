@@ -1,11 +1,12 @@
 /**
- * TDD spec for `buildRecentStudiesQueryVariables` — the query-variables mapping the recent-studies
- * selector resolver pre-loads with (design.md Decision 2, technical check 1): `studyDate desc`,
- * an acotado limit, and the `company` relation (so the selector can show ticker/name without a
- * second round-trip and so the row → `report/:id` link has the data it needs).
+ * TDD spec for `buildRecentStudiesQueryVariables` — the query-variables mapping the report-selector
+ * table's FIRST page pre-loads with (design.md Decision 2, technical check 1): `studyDate desc`, the
+ * table's default page size, and the `company` relation (so the selector can show ticker/name
+ * without a second round-trip and so the row → `report/:id` link has the data it needs).
  */
 import '@angular/compiler';
-import { buildRecentStudiesQueryVariables, RECENT_STUDIES_FETCH_LIMIT } from './report.resolver';
+import { DEFAULT_PAGE_SIZE } from '@aurora';
+import { buildRecentStudiesQueryVariables } from './report.resolver';
 
 describe('buildRecentStudiesQueryVariables', () => {
   it('orders by studyDate descending', () => {
@@ -14,10 +15,10 @@ describe('buildRecentStudiesQueryVariables', () => {
     expect(variables.query?.order).toContainEqual({ field: 'studyDate', dir: 'desc' });
   });
 
-  it('caps the batch at RECENT_STUDIES_FETCH_LIMIT (an acotado limit, not unbounded)', () => {
+  it('caps the first page at the table default page size (a real paginated table, not an unbounded batch)', () => {
     const variables = buildRecentStudiesQueryVariables();
 
-    expect(variables.query?.limit).toBe(RECENT_STUDIES_FETCH_LIMIT);
+    expect(variables.query?.limit).toBe(DEFAULT_PAGE_SIZE);
     expect(variables.query?.limit).toBeGreaterThan(0);
   });
 

@@ -1,28 +1,57 @@
 /**
  * Recent-studies selector (spec `report-verdict-header`, "Recent-studies selector lists studies
- * newest-first"; design.md Decision 1). The honest minimum entry point for V3: V1/V2/V4 don't exist
- * yet, so there is no cross-navigation into a study — the analyst picks one from this list, which
- * pre-loads via `recentStudiesResolver` (`studyDate desc`, `company` relation included).
+ * newest-first"; design.md Decision 1). Reuses the SAME paginated `au-data-table` pattern the rest
+ * of the admin uses (`study-list.component.ts` is the reference: `usePaginatedDataTable` +
+ * `useGraphqlList` + `au-table-search`/`au-table-filters`/`au-table-pagination`) with a bespoke
+ * column subset (`report-selector.columns.ts`: ticker, company name, verdict, studyDate — the four
+ * fields an analyst picks a report by), NOT the CLI-generated `study.columns.ts` full CRUD set.
+ *
+ * The ONLY intentional differences from the generated `study-list.component.ts`: (1) the actions
+ * cell's single menu item opens the V3 report (`report/:id`) instead of CRUD edit/delete — see
+ * `ReportSelectorActionsCell`, structurally calqued from `TagListActionsCell`/
+ * `StudyListActionsCell`; (2) the column subset above; (3) `WorkbenchPageHeader` as the page header
+ * instead of the generated inline `<h1>`. Everything else (actions-column wiring, toolbar,
+ * pagination, error handling) follows the SAME pattern as the generated list — no bespoke
+ * `[rowClickable]`/`(rowClick)`, which was mouse-only and unreachable from the keyboard.
  */
-import { Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { listContainerClass, useBreadcrumbs, useGraphqlList, type DataTableData } from '@aurora';
+import { Component, inject } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import {
+  DataTable,
+  DEFAULT_PAGE_SIZE,
+  getFilterableColumns,
+  getRelationsNode,
+  getSearchableColumnIds,
+  listContainerClass,
+  TableFilters,
+  TablePagination,
+  TableSearch,
+  useBreadcrumbs,
+  useGraphqlList,
+  usePaginatedDataTable,
+  type DataTableColumnDef,
+  type DataTableData,
+} from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { provideIcons } from '@ng-icons/core';
 import { lucideFileChartColumn } from '@ng-icons/lucide';
-import { GapFinderStudyVerdictEnum, type GapFinderStudy } from '@src/src/app/aurora.types';
+import { type GapFinderStudy } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
 import { STUDY_LIST_CONFIG } from '../../../study';
-import { buildRecentStudiesQueryVariables } from '../../data-access/report.resolver';
-import { DEFAULT_VERDICT_LABELS } from '../../ui/verdict-scale/verdict-scale.component';
 import { WorkbenchPageHeader } from '../../ui/workbench-page-header/workbench-page-header.component';
-import {
-  WorkbenchPageShell,
-  type WorkbenchState,
-} from '../../ui/workbench-page-shell/workbench-page-shell.component';
+import { ReportSelectorActionsCell } from './report-selector-actions-cell.component';
+import { getReportSelectorColumns } from './report-selector.columns';
 
 @Component({
   selector: 'au-report-selector-page',
-  imports: [TranslocoDirective, RouterLink, WorkbenchPageHeader, WorkbenchPageShell],
+  imports: [
+    TranslocoDirective,
+    WorkbenchPageHeader,
+    DataTable,
+    TableFilters,
+    TablePagination,
+    TableSearch,
+  ],
   providers: [provideIcons({ lucideFileChartColumn }), provideTranslocoScope('gap-finder')],
   host: { class: 'block' },
   template: `
@@ -36,42 +65,34 @@ import {
         icon="lucideFileChartColumn"
       />
 
-      <au-workbench-page-shell
-        [state]="state()"
-        [errorTitle]="t('gap-finder.workbench.ErrorTitle')"
-        [errorMessage]="t('gap-finder.workbench.ErrorMessage')"
-        [retryLabel]="t('gap-finder.workbench.Retry')"
-        [emptyTitle]="t('gap-finder.report.SelectorEmptyTitle')"
-        [emptyDescription]="t('gap-finder.report.SelectorEmptyDescription')"
-        [emptyActionLabel]="t('gap-finder.workbench.Retry')"
-        (retry)="retry()"
-        (emptyAction)="retry()"
-      >
-        <ul class="divide-y rounded-lg border">
-          @for (study of studies(); track study.id) {
-            <li>
-              <a
-                class="hover:bg-muted/50 flex items-center justify-between gap-4 px-4 py-3 text-sm"
-                [routerLink]="['/gap-finder/workbench/report', study.id]"
-              >
-                <span class="flex items-center gap-3">
-                  <span class="font-mono font-semibold">{{ study.company?.ticker ?? '—' }}</span>
-                  <span class="text-muted-foreground">{{ study.company?.name ?? '' }}</span>
-                </span>
-                <span class="flex items-center gap-4">
-                  <span class="text-xs">{{ verdictLabel(study) }}</span>
-                  <span class="text-muted-foreground font-mono text-xs">{{ studyDateLabel(study) }}</span>
-                </span>
-              </a>
-            </li>
-          }
-        </ul>
-      </au-workbench-page-shell>
+      <!-- Toolbar -->
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <au-table-search
+          [placeholder]="t('FilterPlaceholder')"
+          [value]="paginated.search.value()"
+          (search)="paginated.setSearch($event)"
+        />
+        <au-table-filters
+          [columns]="filterableColumns()"
+          (filtersChange)="paginated.setFilters($event)"
+        />
+      </div>
+
+      <!-- Table -->
+      <au-data-table
+        [table]="paginated.table"
+        [loading]="paginated.loading()"
+        [emptyMessage]="t('gap-finder.study.NoStudiesFound')"
+      />
+
+      <!-- Pagination -->
+      <au-table-pagination [table]="paginated.table" />
     </div>
   `,
 })
 export default class ReportSelectorPage {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
 
   protected readonly containerClass = listContainerClass('standalone');
@@ -81,51 +102,52 @@ export default class ReportSelectorPage {
     { translation: 'navigation.Report' },
   ]);
 
+  private readonly dataResolved = this.route.snapshot.data['studies'] as
+    | DataTableData<GapFinderStudy>
+    | undefined;
+
+  // columns
+  private readonly baseColumns = getReportSelectorColumns({ translator: this.transloco });
+  protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
+  private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
+  private readonly relations = getRelationsNode(this.baseColumns);
+  protected readonly columns: DataTableColumnDef<GapFinderStudy>[] = [
+    {
+      id: 'actions',
+      sticky: 'left',
+      size: 50,
+      enableHiding: false,
+      enableSorting: false,
+      header: '',
+      cell: () =>
+        flexRenderComponent(ReportSelectorActionsCell, {
+          inputs: {
+            onRequestOpen: (study: GapFinderStudy) => this.onOpenReport(study),
+          },
+        }),
+    },
+    ...this.baseColumns,
+  ];
+
+  // composables
   private readonly list = useGraphqlList<GapFinderStudy>(STUDY_LIST_CONFIG);
-
-  protected readonly studies = signal<GapFinderStudy[]>(
-    (this.route.snapshot.data['studies'] as DataTableData<GapFinderStudy> | undefined)?.rows ?? [],
-  );
-  private readonly hasFetchError = signal(false);
-
-  readonly state = computed<WorkbenchState>(() => {
-    if (this.list.loading()) return 'loading';
-    if (this.hasFetchError()) return 'error';
-    if (this.studies().length === 0) return 'empty';
-    return 'normal';
+  protected readonly paginated = usePaginatedDataTable<GapFinderStudy>({
+    paginate: (input) => this.list.paginate(input),
+    columns: this.columns,
+    searchableColumnIds: this.searchColumns,
+    defaultPageSize: DEFAULT_PAGE_SIZE,
+    relations: () => this.relations,
   });
 
-  // Translated per-verdict map — mirrors `report.page.ts`'s `verdictLabels()` so an EN user sees
-  // English here too instead of the hardcoded Spanish `DEFAULT_VERDICT_LABELS` (reuses the SAME
-  // `gap-finder.report.Verdict*` keys the report page already declares in es/en).
-  private readonly verdictLabels = computed<Record<GapFinderStudyVerdictEnum, string>>(() => ({
-    [GapFinderStudyVerdictEnum.HIGHLY_OVERVALUED]: this.tr('VerdictHighlyOvervalued', DEFAULT_VERDICT_LABELS[GapFinderStudyVerdictEnum.HIGHLY_OVERVALUED]),
-    [GapFinderStudyVerdictEnum.OVERVALUED]: this.tr('VerdictOvervalued', DEFAULT_VERDICT_LABELS[GapFinderStudyVerdictEnum.OVERVALUED]),
-    [GapFinderStudyVerdictEnum.FAIRLY_VALUED]: this.tr('VerdictFairlyValued', DEFAULT_VERDICT_LABELS[GapFinderStudyVerdictEnum.FAIRLY_VALUED]),
-    [GapFinderStudyVerdictEnum.UNDERVALUED]: this.tr('VerdictUndervalued', DEFAULT_VERDICT_LABELS[GapFinderStudyVerdictEnum.UNDERVALUED]),
-    [GapFinderStudyVerdictEnum.HIGHLY_UNDERVALUED]: this.tr('VerdictHighlyUndervalued', DEFAULT_VERDICT_LABELS[GapFinderStudyVerdictEnum.HIGHLY_UNDERVALUED]),
-  }));
-
-  private tr(key: string, fallback: string): string {
-    const translated = this.transloco.translate(`gap-finder.report.${key}`);
-    // Transloco echoes the key back when a translation is missing — fall back to the Spanish
-    // default rather than showing a raw key.
-    return translated === `gap-finder.report.${key}` ? fallback : translated;
+  constructor() {
+    if (this.dataResolved) {
+      this.paginated.seed(this.dataResolved);
+    }
   }
 
-  protected verdictLabel(study: GapFinderStudy): string {
-    return this.verdictLabels()[study.verdict];
-  }
+  // ─── methods ────────────────────────────────────────────────
 
-  protected studyDateLabel(study: GapFinderStudy): string {
-    return new Date(study.studyDate).toLocaleDateString('es-ES');
-  }
-
-  retry(): void {
-    this.hasFetchError.set(false);
-    this.list.paginate(buildRecentStudiesQueryVariables()).subscribe({
-      next: (data) => this.studies.set(data.rows),
-      error: () => this.hasFetchError.set(true),
-    });
+  onOpenReport(study: GapFinderStudy): void {
+    void this.router.navigate(['/gap-finder/workbench/report', study.id]);
   }
 }
