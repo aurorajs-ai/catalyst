@@ -445,6 +445,7 @@
     "SelectorSubtitle": "Pick a study to open its verdict header.",
     "SelectorEmptyTitle": "No studies yet",
     "SelectorEmptyDescription": "Once the pipeline generates studies, they will appear here ordered by date.",
+    "OpenReport": "Open report",
     "NotFoundTitle": "Study not found",
     "NotFoundDescription": "There is no study with that identifier.",
     "BackToSelector": "Back to selector",

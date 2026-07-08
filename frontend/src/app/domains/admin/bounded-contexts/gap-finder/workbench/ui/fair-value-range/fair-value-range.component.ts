@@ -9,14 +9,22 @@
  * aplica" instead of hiding the whole panel.
  */
 import { Component, computed, input } from '@angular/core';
+import { formatEsNumber } from '../nullable-value/es-number-format';
 import { NullableValue } from '../nullable-value/nullable-value.component';
-import { deriveFairValuePositions, deriveUpsideRow } from './fair-value.derive';
+import { deriveAbsoluteValueRow, deriveFairValuePositions, deriveUpsideRow } from './fair-value.derive';
 
 @Component({
   selector: 'au-fair-value-range',
   imports: [NullableValue],
   host: { class: 'block' },
   template: `
+    <p
+      class="mb-3 text-center text-2xl font-bold"
+      [title]="currentPriceLabel()"
+    >
+      {{ priceDisplay() }}
+    </p>
+
     @if (positions().noData) {
       <div class="border-muted text-muted-foreground rounded-md border border-dashed p-3 text-xs">
         {{ noDataMessage() }}
@@ -26,7 +34,7 @@ import { deriveFairValuePositions, deriveUpsideRow } from './fair-value.derive';
         <div
           class="bg-primary absolute top-1/2 h-4 w-0.5 -translate-y-1/2"
           [style.left.%]="positions().pricePercent"
-          [title]="currentPriceLabel()"
+          [title]="currentPriceLabel() + ': ' + priceDisplay()"
         ></div>
         @if (positions().bearPercent !== null) {
           <div
@@ -51,7 +59,14 @@ import { deriveFairValuePositions, deriveUpsideRow } from './fair-value.derive';
 
       <dl class="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
         <div>
-          <dt class="text-muted-foreground">{{ bearLabel() }}</dt>
+          <dd class="font-mono text-sm font-semibold">
+            <au-nullable-value
+              [value]="absoluteRow().bearValue"
+              [digits]="2"
+              [noDataLabel]="noDataLabel()"
+            />
+          </dd>
+          <dt class="text-muted-foreground mt-1">{{ bearLabel() }}</dt>
           <dd class="font-mono">
             <au-nullable-value
               [value]="upsideRow().bearPct"
@@ -62,7 +77,14 @@ import { deriveFairValuePositions, deriveUpsideRow } from './fair-value.derive';
           </dd>
         </div>
         <div>
-          <dt class="text-muted-foreground">{{ baseLabel() }}</dt>
+          <dd class="font-mono text-sm font-semibold">
+            <au-nullable-value
+              [value]="absoluteRow().baseValue"
+              [digits]="2"
+              [noDataLabel]="noDataLabel()"
+            />
+          </dd>
+          <dt class="text-muted-foreground mt-1">{{ baseLabel() }}</dt>
           <dd class="font-mono">
             <au-nullable-value
               [value]="upsideRow().basePct"
@@ -73,7 +95,14 @@ import { deriveFairValuePositions, deriveUpsideRow } from './fair-value.derive';
           </dd>
         </div>
         <div>
-          <dt class="text-muted-foreground">{{ bullLabel() }}</dt>
+          <dd class="font-mono text-sm font-semibold">
+            <au-nullable-value
+              [value]="absoluteRow().bullValue"
+              [digits]="2"
+              [noDataLabel]="noDataLabel()"
+            />
+          </dd>
+          <dt class="text-muted-foreground mt-1">{{ bullLabel() }}</dt>
           <dd class="font-mono">
             <au-nullable-value
               [value]="upsideRow().bullPct"
@@ -121,4 +150,18 @@ export class FairValueRange {
       upsideBasePct: this.upsideBasePct(),
     }),
   );
+
+  protected readonly absoluteRow = computed(() =>
+    deriveAbsoluteValueRow({ low: this.low(), base: this.base(), high: this.high() }),
+  );
+
+  // The current price rendered prominently above the track (design capture `03-v3-informe.png`:
+  // "39,85 €") — `price` is NOT NULL on a real study, but `noDataLabel()` covers the defensive
+  // null case the same way the rest of this component does.
+  protected readonly priceDisplay = computed(() => {
+    const price = this.price();
+    if (price === null) return this.noDataLabel();
+    const currency = this.currency();
+    return `${formatEsNumber(price, 2)}${currency ? ` ${currency}` : ''}`;
+  });
 }

@@ -445,6 +445,7 @@
     "SelectorSubtitle": "Elige un estudio para abrir su cabecera-veredicto.",
     "SelectorEmptyTitle": "Todavía no hay estudios",
     "SelectorEmptyDescription": "Cuando el pipeline genere estudios, aparecerán aquí ordenados por fecha.",
+    "OpenReport": "Abrir informe",
     "NotFoundTitle": "Estudio no encontrado",
     "NotFoundDescription": "No existe un estudio con ese identificador.",
     "BackToSelector": "Volver al selector",
