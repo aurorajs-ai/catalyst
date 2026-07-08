@@ -163,7 +163,7 @@ HubCreateAppHandler.main()
 - `backend/src/@app/hub/app/application/create/hub-create-app.handler.ts:49` — `validateRedirectUri(payload.redirectUri)` antes de abrir la transacción.
 - `backend/src/@app/hub/app/application/create/hub-create-app.handler.ts:58-62` — guard de `APP_URL` antes de abrir la transacción; lanza `InternalServerErrorException` si ausente.
 - `backend/src/@app/hub/app/application/create/hub-create-app.handler.ts:75-99` — `this.sequelize.transaction(async (t) => { ... })` que une las cuatro escrituras; cualquier throw hace rollback automático.
-- `backend/src/@bridges/o-auth/application/adapters/validate-redirect-uri.ts:18-49` — validación de `redirectUri`: requerida, parseable como URL, esquema `http`/`https`, sin fragmento `#`.
+- `backend/src/@app/hub/app/shared/functions/hub-validate-redirect-uri.function.ts:18-49` — validación de `redirectUri`: requerida, parseable como URL, esquema `http`/`https`, sin fragmento `#`.
 - `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.ts:47-102` — orquesta las tres escrituras de `o-auth` (application → client → pivot) recibiendo la transacción vía `repositoryOptions.transaction`.
 
 ### Tests
@@ -173,8 +173,8 @@ HubCreateAppHandler.main()
 - `backend/src/@app/hub/app/application/create/hub-create-app.handler.spec.ts:'(c) rejects a non-absolute redirectUri before opening the transaction'`
 - `backend/src/@app/hub/app/application/create/hub-create-app.handler.spec.ts:'(c) rejects a redirectUri with a fragment before opening the transaction'`
 - `backend/src/@app/hub/app/application/create/hub-create-app.handler.spec.ts:'(c) throws InternalServerErrorException when APP_URL is missing before opening the transaction'`
-- `backend/src/@bridges/o-auth/application/adapters/validate-redirect-uri.spec.ts:'accepts https://example.com/callback'` (y test.each de validCases)
-- `backend/src/@bridges/o-auth/application/adapters/validate-redirect-uri.spec.ts:'rejects /relative/path'` (y test.each de invalidCases)
+- `backend/src/@app/hub/app/shared/functions/hub-validate-redirect-uri.function.spec.ts:'accepts https://example.com/callback'` (y test.each de validCases)
+- `backend/src/@app/hub/app/shared/functions/hub-validate-redirect-uri.function.spec.ts:'rejects /relative/path'` (y test.each de invalidCases)
 - `backend/test/hub-app-provisioning.e2e-spec.ts:'7.1 / 7.2 — happy path: register a HubApp end-to-end > 7.1 — HubApp row exists in the DB'`
 - `backend/test/hub-app-provisioning.e2e-spec.ts:'7.1 — rollback: mid-sequence failure leaves NO rows > NO HubApp row with ROLLBACK_APP_ID was committed (real rollback)'`
 - `backend/test/hub-app-provisioning.e2e-spec.ts:'7.1 — rollback: mid-sequence failure leaves NO rows > NO OAuthApplication row with ROLLBACK_APPLICATION_ID was committed (real rollback)'`
@@ -270,7 +270,7 @@ un cambio semántico que exige derogar + crear nueva per convención #7 del cat�
 
 ### Implementa
 
-- `backend/src/@bridges/o-auth/application/adapters/generate-application-secret.ts:16-18` — `generateApplicationSecret()`: `randomBytes(32).toString('hex')` — 64 caracteres hex, criptográficamente seguros.
+- `backend/src/@app/o-auth/shared/functions/o-auth-generate-application-secret.function.ts:16-18` — `generateApplicationSecret()`: `randomBytes(32).toString('hex')` — 64 caracteres hex, criptográficamente seguros.
 - `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.ts:56` — invocación de `generateApplicationSecret()` dentro del adapter; el secret forma parte del bundle devuelto al handler.
 - `backend/src/@app/hub/app/application/create/hub-create-app.handler.ts:128-139` — construcción del `credentials` en el objeto plano de respuesta; `credentialBundle` tiene el secret solo en el camino create.
 - `frontend/src/app/domains/admin/bounded-contexts/hub/app/data-access/app.graphql.ts:63-80` — `createMutation` incluye `credentials { hubServerUrl code secret redirectUri }`; ninguna otra query o mutación del archivo lo hace.
@@ -278,9 +278,9 @@ un cambio semántico que exige derogar + crear nueva per convención #7 del cat�
 
 ### Tests
 
-- `backend/src/@bridges/o-auth/application/adapters/generate-application-secret.spec.ts:'should return exactly 64 characters (32 bytes hex-encoded)'`
-- `backend/src/@bridges/o-auth/application/adapters/generate-application-secret.spec.ts:'should return only hex characters (0-9, a-f)'`
-- `backend/src/@bridges/o-auth/application/adapters/generate-application-secret.spec.ts:'should return different secrets on successive calls (non-deterministic without seed)'`
+- `backend/src/@app/o-auth/shared/functions/o-auth-generate-application-secret.function.spec.ts:'should return exactly 64 characters (32 bytes hex-encoded)'`
+- `backend/src/@app/o-auth/shared/functions/o-auth-generate-application-secret.function.spec.ts:'should return only hex characters (0-9, a-f)'`
+- `backend/src/@app/o-auth/shared/functions/o-auth-generate-application-secret.function.spec.ts:'should return different secrets on successive calls (non-deterministic without seed)'`
 - `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.spec.ts:'should call OAuthCreateApplicationHandler with the generated secret and correct payload'`
 - `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.spec.ts:'should return the bundle with applicationId, code, secret, and redirectUri'`
 - `backend/src/@app/hub/app/application/create/hub-create-app.handler.spec.ts:'(d) returns the HubApp with one-time credentials bundle'`
