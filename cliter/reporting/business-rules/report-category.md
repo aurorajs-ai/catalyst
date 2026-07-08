@@ -64,10 +64,9 @@ El campo `color` de una `ReportCategory` DEBE ser un código hexadecimal RGB de 
 
 - `backend/src/@app/reporting/report-category/shared/functions/reporting-assert-valid-color.function.ts:13` — función `reportingAssertValidColor(color)`: valida con regex `^#[0-9A-Fa-f]{6}$`; lanza `BadRequestException` con `translation: 'reporting.error.invalidCategoryColor'` si falla.
 - `backend/src/@app/reporting/report-category/application/create/reporting-create-report-category.handler.ts:32` — llamada a `reportingAssertValidColor(payload.color)` en create single; el createService no se invoca si la validación falla.
-- `backend/src/@app/reporting/report-category/application/create/reporting-create-report-categories.handler.ts:27-29` — bucle que llama `reportingAssertValidColor(item.color)` sobre cada ítem del bulk-create antes de persistir ninguno.
+- `backend/src/@app/reporting/report-category/application/create/reporting-create-report-category.handler.ts:27-29` — bucle que llama `reportingAssertValidColor(item.color)` sobre cada ítem del bulk-create antes de persistir ninguno.
 - `backend/src/@app/reporting/report-category/application/update/reporting-update-report-category-by-id.handler.ts:32-34` — guard `if (payload.color != null)` + llamada en update-by-id (solo si el campo se está actualizando).
 - `backend/src/@app/reporting/report-category/application/update/reporting-update-report-categories.handler.ts:33-35` — guard + llamada en bulk-update.
-- `backend/src/@app/reporting/report-category/application/upsert/reporting-upsert-report-category.handler.ts:31-33` — guard + llamada en upsert.
 - `frontend/public/i18n/reporting/en.json:58` — clave `reporting.error.invalidCategoryColor`: `"The category colour must be a valid hex code (e.g. #f97316)."`.
 - `frontend/public/i18n/reporting/es.json:58` — clave `reporting.error.invalidCategoryColor`: `"El color de la categoría debe ser un hex válido (p. ej. #f97316)."`.
 
@@ -110,7 +109,7 @@ El campo `name` de una `ReportCategory` DEBE ser único en la tabla `reporting_r
 ### Implementa
 
 - `cliter/reporting/report-category.aurora.yaml:37` — `index: unique` en el campo `name`; fuente de la declaración del índice único de la columna.
-- `backend/src/@app/reporting/report-category/infrastructure/sequelize/reporting-sequelize-report-category.model.ts:22-25` — `indexes: [{ fields: ['name'], unique: true }]` en el decorator `@Table`; materialización del índice único en Sequelize.
+- `backend/src/@app/reporting/report-category/infrastructure/drizzle/reporting-drizzle-report-category.schema.ts:22-25` — `indexes: [{ fields: ['name'], unique: true }]` en el decorator `@Table`; materialización del índice único en Sequelize.
 - `backend/src/@app/reporting/report-category/application/create/reporting-seed-report-categories.service.ts:17-19` — `seedAll()`: inserta las categorías vía `repository.insert(categories, { insertOptions: { ignoreDuplicates: true } })`, apoyándose en el índice único de `name` para implementar idempotencia en el seed de arranque.
 
 ### Tests
