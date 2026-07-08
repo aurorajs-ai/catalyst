@@ -94,3 +94,26 @@ export function deriveUpsideRow({
     bullPct: computeUpsidePct(high, price),
   };
 }
+
+/**
+ * The absolute `fairValueLow/Base/High` figures shown under each dot (design capture
+ * `03-v3-informe.png`: "32,10 / 48,60 / 61,20" above the bear/base/bull labels), alongside the
+ * upside-% row `deriveUpsideRow` already produces — the design shows BOTH, not one or the other.
+ * A dedicated (trivial) passthrough function, not inline `low()`/`base()`/`high()` reads in the
+ * template, so the same honesty rule as the rest of this file is enforced in one tested place: a
+ * gated leg (e.g. `high === null` on the majority bull-gated path) renders `null` here too, never a
+ * fabricated figure.
+ */
+export interface AbsoluteValueRow {
+  bearValue: number | null;
+  baseValue: number | null;
+  bullValue: number | null;
+}
+
+export function deriveAbsoluteValueRow({
+  low,
+  base,
+  high,
+}: Pick<FairValueInput, 'low' | 'base' | 'high'>): AbsoluteValueRow {
+  return { bearValue: low, baseValue: base, bullValue: high };
+}

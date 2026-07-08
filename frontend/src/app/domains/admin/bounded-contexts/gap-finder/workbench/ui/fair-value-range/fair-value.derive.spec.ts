@@ -5,7 +5,7 @@
  * degrade honestly (a `null` range renders "sin dato", never fabricated positions at fixed spots).
  */
 import '@angular/compiler';
-import { deriveFairValuePositions, deriveUpsideRow } from './fair-value.derive';
+import { deriveAbsoluteValueRow, deriveFairValuePositions, deriveUpsideRow } from './fair-value.derive';
 
 describe('deriveFairValuePositions', () => {
   it('maps bear to 0% and bull to 100% of the track', () => {
@@ -136,5 +136,35 @@ describe('deriveUpsideRow', () => {
     const row = deriveUpsideRow({ low: null, base: 100, high: 120, price: 100 });
 
     expect(row.bearPct).toBeNull();
+  });
+});
+
+describe('deriveAbsoluteValueRow', () => {
+  it('passes through the three absolute fair-value legs untouched (realistic case)', () => {
+    const row = deriveAbsoluteValueRow({ low: 32.1, base: 48.6, high: 61.2 });
+
+    expect(row).toEqual({ bearValue: 32.1, baseValue: 48.6, bullValue: 61.2 });
+  });
+
+  it('keeps the bull leg null when the engine gates it (bull-gated case) while bear/base pass through', () => {
+    const row = deriveAbsoluteValueRow({ low: 90, base: 120, high: null });
+
+    expect(row.bearValue).toBe(90);
+    expect(row.baseValue).toBe(120);
+    expect(row.bullValue).toBeNull();
+  });
+
+  it('keeps the bear leg null when only bear is gated', () => {
+    const row = deriveAbsoluteValueRow({ low: null, base: 100, high: 120 });
+
+    expect(row.bearValue).toBeNull();
+    expect(row.baseValue).toBe(100);
+    expect(row.bullValue).toBe(120);
+  });
+
+  it('never fabricates a value: an all-null input returns an all-null row', () => {
+    const row = deriveAbsoluteValueRow({ low: null, base: null, high: null });
+
+    expect(row).toEqual({ bearValue: null, baseValue: null, bullValue: null });
   });
 });

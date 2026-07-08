@@ -16,6 +16,7 @@
 import { type ResolveFn } from '@angular/router';
 import {
   buildSortOrder,
+  DEFAULT_PAGE_SIZE,
   getRelationsNode,
   queryFindById,
   queryPaginate,
@@ -26,12 +27,6 @@ import {
 import { type GapFinderStudy } from '@src/src/app/aurora.types';
 import { of } from 'rxjs';
 import { getStudyStandaloneColumns, STUDY_DETAIL_CONFIG, STUDY_LIST_CONFIG } from '../../study';
-
-/**
- * The selector shows recent studies for cross-company triage, not a full paginated history — a
- * generous but acotado batch keeps the query cheap while covering the analyst's recent activity.
- */
-export const RECENT_STUDIES_FETCH_LIMIT = 25;
 
 const STUDY_RELATIONS = getRelationsNode(getStudyStandaloneColumns());
 
@@ -45,12 +40,17 @@ export function buildStudyReportConstraint(): QueryStatement {
   return { relations: STUDY_RELATIONS };
 }
 
-/** Shared query shape between the selector resolver's pre-load and any future re-fetch. */
+/**
+ * Query variables for the report-selector table's FIRST page — `studyDate desc`, the SAME default
+ * page size `usePaginatedDataTable` seeds the table with, and the `company` relation. Subsequent
+ * pages/sorts/filters are refetched by `usePaginatedDataTable` itself (`report-selector.page.ts`),
+ * this function only covers the resolver's pre-load.
+ */
 export function buildRecentStudiesQueryVariables(): FetchVariables {
   return {
     query: {
       offset: 0,
-      limit: RECENT_STUDIES_FETCH_LIMIT,
+      limit: DEFAULT_PAGE_SIZE,
       order: buildSortOrder([{ id: 'studyDate', desc: true }]),
       relations: STUDY_RELATIONS,
     },
