@@ -7,7 +7,7 @@ export const FRONT_TYPES_PATH = '@src/app/aurora.types';
 
 export const APP_CONTAINER = '@app';
 export const API_CONTAINER = '@api';
-export const DASHBOARD_CONTAINER = 'app/domains/admin/bounded-contexts';
+export const DASHBOARD_CONTAINER = 'app/domains/admin/apps';
 export const ADMIN_CONTAINER = 'app/domains/admin';
 export const DASHBOARD_TRANSLATIONS = 'public/i18n';
 export const AURORA_CORE_BACK = '@aurorajs.dev/core-back';
@@ -287,7 +287,8 @@ export const DRIZZLE_COLUMNS: Record<string, DrizzleColumnBuilder> = {
     };
     return `${DRIZZLE_COLUMNS[opts.type](innerProperty)}.array()`;
   },
-  bigint: (property) => `bigint('${toSnakeCase(property.name)}', { mode: 'number' })`,
+  bigint: (property) =>
+    `bigint('${toSnakeCase(property.name)}', { mode: 'number' })`,
   blob: (property) => `bytea('${toSnakeCase(property.name)}')`,
   'blob.long': (property) => `bytea('${toSnakeCase(property.name)}')`,
   'blob.medium': (property) => `bytea('${toSnakeCase(property.name)}')`,
@@ -303,7 +304,8 @@ export const DRIZZLE_COLUMNS: Record<string, DrizzleColumnBuilder> = {
   },
   // Sequelize incumbent mapped `date` to DataTypes.DATE = TIMESTAMP WITH TIME
   // ZONE on Postgres — mirror it with withTimezone (parity, not a redesign).
-  date: (property) => `timestamp('${toSnakeCase(property.name)}', { mode: 'string', withTimezone: true })`,
+  date: (property) =>
+    `timestamp('${toSnakeCase(property.name)}', { mode: 'string', withTimezone: true })`,
   dateTime(property) {
     const field = toSnakeCase(property.name);
     const withTimezone = property.applyTimezone !== false;
@@ -316,7 +318,8 @@ export const DRIZZLE_COLUMNS: Record<string, DrizzleColumnBuilder> = {
     // `decimals` is only usable as a [precision, scale] pair — a malformed
     // single-element array must not fall through to a destructured
     // `scale: undefined`, which would emit invalid-looking generated code.
-    if (!property.decimals || property.decimals.length !== 2) return `numeric('${field}')`;
+    if (!property.decimals || property.decimals.length !== 2)
+      return `numeric('${field}')`;
     const [precision, scale] = property.decimals;
     return `numeric('${field}', { precision: ${precision}, scale: ${scale} })`;
   },
@@ -336,7 +339,8 @@ export const DRIZZLE_COLUMNS: Record<string, DrizzleColumnBuilder> = {
   },
   smallint: (property) => `smallint('${toSnakeCase(property.name)}')`,
   text: (property) => `text('${toSnakeCase(property.name)}')`,
-  timestamp: (property) => `bigint('${toSnakeCase(property.name)}', { mode: 'number' })`,
+  timestamp: (property) =>
+    `bigint('${toSnakeCase(property.name)}', { mode: 'number' })`,
   varchar(property) {
     const field = toSnakeCase(property.name);
     // Sequelize STRING() without an explicit length is VARCHAR(255) — fall

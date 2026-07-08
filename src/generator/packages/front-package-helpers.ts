@@ -12,7 +12,7 @@ import type { FrontPackageInstallerContext } from './front-package-installer.js'
  * `CurrentAccountIamAdapter` (design D5).
  *
  * Operations (all idempotent):
- * 1. Add `import { CurrentAccountIamAdapter } from './domains/admin/bounded-contexts/iam/account'`
+ * 1. Add `import { CurrentAccountIamAdapter } from './domains/admin/apps/iam/account'`
  *    — skipped when the import is already present.
  * 2. Find the object literal whose `provide` property text is `CurrentAccountService`
  *    and set its `useClass` initializer to `CurrentAccountIamAdapter`
@@ -23,17 +23,19 @@ import type { FrontPackageInstallerContext } from './front-package-installer.js'
  *
  * Saves the file synchronously via ts-morph `saveSync()`.
  */
-export function swapCurrentAccountAdapter(ctx: FrontPackageInstallerContext): void {
+export function swapCurrentAccountAdapter(
+  ctx: FrontPackageInstallerContext,
+): void {
   const sf = ctx.sourceFile('app', 'aurora.provider.ts');
 
   const IAM_ADAPTER = 'CurrentAccountIamAdapter';
   const ANON_ADAPTER = 'AnonymousCurrentAccountAdapter';
-  const IAM_IMPORT_PATH = './domains/admin/bounded-contexts/iam/account';
+  const IAM_IMPORT_PATH = './domains/admin/apps/iam/account';
 
   // ── 1. Add CurrentAccountIamAdapter import ────────────────────────────────
-  const existingIamImport = sf.getImportDeclarations().find(
-    (d) => d.getModuleSpecifierValue() === IAM_IMPORT_PATH,
-  );
+  const existingIamImport = sf
+    .getImportDeclarations()
+    .find((d) => d.getModuleSpecifierValue() === IAM_IMPORT_PATH);
   if (existingIamImport) {
     // Ensure the named import is present in an existing declaration
     const alreadyNamed = existingIamImport
@@ -50,17 +52,22 @@ export function swapCurrentAccountAdapter(ctx: FrontPackageInstallerContext): vo
   }
 
   // ── 2. Swap useClass on the CurrentAccountService provider ────────────────
-  for (const obj of sf.getDescendantsOfKind(SyntaxKind.ObjectLiteralExpression)) {
+  for (const obj of sf.getDescendantsOfKind(
+    SyntaxKind.ObjectLiteralExpression,
+  )) {
     const provideProp = obj.getProperty('provide');
     if (!provideProp) continue;
 
     // The property value is the initializer of the PropertyAssignment
     const provideInit = (provideProp as PropertyAssignment).getInitializer?.();
-    const provideValueText = provideInit?.getText() ?? provideProp.getLastChild()?.getText() ?? '';
+    const provideValueText =
+      provideInit?.getText() ?? provideProp.getLastChild()?.getText() ?? '';
 
     if (provideValueText !== 'CurrentAccountService') continue;
 
-    const useClassProp = obj.getProperty('useClass') as PropertyAssignment | undefined;
+    const useClassProp = obj.getProperty('useClass') as
+      | PropertyAssignment
+      | undefined;
     if (!useClassProp) continue;
 
     const currentValue = useClassProp.getInitializer()?.getText() ?? '';
@@ -75,9 +82,9 @@ export function swapCurrentAccountAdapter(ctx: FrontPackageInstallerContext): vo
     (d) => d.getModuleSpecifierValue() === '@aurora',
   );
   if (auroraImport) {
-    const anonSpecifier = auroraImport.getNamedImports().find(
-      (n) => n.getName() === ANON_ADAPTER,
-    );
+    const anonSpecifier = auroraImport
+      .getNamedImports()
+      .find((n) => n.getName() === ANON_ADAPTER);
     if (anonSpecifier) {
       anonSpecifier.remove();
     }
@@ -109,7 +116,10 @@ export async function formatFrontWorkspaceFiles(
   // `node_modules/.bin/prettier` inside the frontend dir), then fall back to
   // `npx prettier`. Non-fatal: a failure warns and continues.
   try {
-    await ctx.exec('./node_modules/.bin/prettier', ['--write', ...relativePaths]);
+    await ctx.exec('./node_modules/.bin/prettier', [
+      '--write',
+      ...relativePaths,
+    ]);
   } catch {
     try {
       await ctx.exec('npx', ['prettier', '--write', ...relativePaths]);

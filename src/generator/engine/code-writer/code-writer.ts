@@ -12,7 +12,11 @@ import { join } from 'node:path';
 import { IndentationText, Node, Project, QuoteKind } from 'ts-morph';
 import { NewLineKind } from 'typescript';
 
-import type { DetailMode, ModuleDefinitionSchema, Property } from '../../domain/model.js';
+import type {
+  DetailMode,
+  ModuleDefinitionSchema,
+  Property,
+} from '../../domain/model.js';
 
 import {
   ADMIN_CONTAINER,
@@ -316,7 +320,11 @@ export class CodeWriter {
 
     if (!fs.existsSync(relationsPath)) {
       fs.mkdirSync(join(relationsPath, '..'), { recursive: true });
-      fs.writeFileSync(relationsPath, emptyBcRelationsSkeleton(bcKebab), 'utf8');
+      fs.writeFileSync(
+        relationsPath,
+        emptyBcRelationsSkeleton(bcKebab),
+        'utf8',
+      );
     }
 
     const sourceFile = this.project.addSourceFileAtPath(relationsPath);
@@ -349,24 +357,38 @@ export class CodeWriter {
 
     // Handle both `export default [...]` and `export default [...] satisfies Routes`
     let expr = defaultExport.getExpression();
-    if (expr && 'getExpression' in expr && expr.getKindName() === 'SatisfiesExpression') {
-      expr = (expr as unknown as { getExpression(): typeof expr }).getExpression();
+    if (
+      expr &&
+      'getExpression' in expr &&
+      expr.getKindName() === 'SatisfiesExpression'
+    ) {
+      expr = (
+        expr as unknown as { getExpression(): typeof expr }
+      ).getExpression();
     }
 
     const routesArray = expr as ArrayLiteralExpression;
     if (!routesArray?.getElements) return;
 
     // First element is the layout route with `children`
-    const layoutRoute = routesArray.getElements()[0] as ObjectLiteralExpression | undefined;
+    const layoutRoute = routesArray.getElements()[0] as
+      | ObjectLiteralExpression
+      | undefined;
     if (!layoutRoute) return;
 
-    const childrenProp = layoutRoute.getProperty('children') as InitializerExpressionGetableNode | undefined;
+    const childrenProp = layoutRoute.getProperty('children') as
+      | InitializerExpressionGetableNode
+      | undefined;
     if (!childrenProp) return;
 
-    const childrenArray = getInitializer(childrenProp) as ArrayLiteralExpression;
+    const childrenArray = getInitializer(
+      childrenProp,
+    ) as ArrayLiteralExpression;
 
     for (const element of childrenArray.getElements() as ObjectLiteralExpression[]) {
-      const pathProp = element.getProperty('path') as InitializerExpressionGetableNode | undefined;
+      const pathProp = element.getProperty('path') as
+        | InitializerExpressionGetableNode
+        | undefined;
       if (!pathProp) continue;
 
       const pathValue = getInitializer(pathProp) as unknown as StringLiteral;
@@ -374,7 +396,7 @@ export class CodeWriter {
     }
 
     childrenArray.addElement(
-      `{\n  path: '${bcKebab}',\n  loadChildren: () => import('./bounded-contexts/${bcKebab}/${bcKebab}.routes').then((m) => m.${toCamelCase(this.boundedContextName)}Routes),\n}`,
+      `{\n  path: '${bcKebab}',\n  loadChildren: () => import('./apps/${bcKebab}/${bcKebab}.routes').then((m) => m.${toCamelCase(this.boundedContextName)}Routes),\n}`,
       { useNewLines: true },
     );
 
@@ -654,16 +676,22 @@ export class CodeWriter {
     const sourceFile = this.project.addSourceFileAtPath(navFilePath);
 
     // Locate `export const {bcCamel}Navigation: NavItem[] = [{ ..., items: [] }]`
-    const navigation = sourceFile.getVariableDeclaration(`${bcCamel}Navigation`);
+    const navigation = sourceFile.getVariableDeclaration(
+      `${bcCamel}Navigation`,
+    );
     if (!navigation) return;
 
     const navArray = getInitializer(navigation) as ArrayLiteralExpression;
     if (!navArray?.getElements) return;
 
-    const bcNavItem = navArray.getElements()[0] as ObjectLiteralExpression | undefined;
+    const bcNavItem = navArray.getElements()[0] as
+      | ObjectLiteralExpression
+      | undefined;
     if (!bcNavItem) return;
 
-    const itemsProp = bcNavItem.getProperty('items') as InitializerExpressionGetableNode | undefined;
+    const itemsProp = bcNavItem.getProperty('items') as
+      | InitializerExpressionGetableNode
+      | undefined;
     if (!itemsProp) return;
 
     const itemsArray = getInitializer(itemsProp) as ArrayLiteralExpression;
@@ -671,14 +699,22 @@ export class CodeWriter {
     let mutated = false;
 
     // ── Group permission backfill (add-if-missing, never overwrite) ──────────
-    mutated = ensureStringProperty(bcNavItem, 'permission', groupPermission, itemsProp) || mutated;
+    mutated =
+      ensureStringProperty(
+        bcNavItem,
+        'permission',
+        groupPermission,
+        itemsProp,
+      ) || mutated;
 
     // ── Check whether a child with this url already exists ───────────────────
     const targetUrl = `'/${bcKebab}/${modKebab}'`;
     let existingChild: ObjectLiteralExpression | undefined;
 
     for (const element of itemsArray.getElements() as ObjectLiteralExpression[]) {
-      const urlProp = element.getProperty('url') as InitializerExpressionGetableNode | undefined;
+      const urlProp = element.getProperty('url') as
+        | InitializerExpressionGetableNode
+        | undefined;
       if (!urlProp) continue;
       const urlValue = getInitializer(urlProp) as unknown as StringLiteral;
       if (urlValue.getText() === targetUrl) {
@@ -689,7 +725,9 @@ export class CodeWriter {
 
     if (existingChild) {
       // ── Child backfill: add permission only if absent (never overwrite) ────
-      mutated = ensureStringProperty(existingChild, 'permission', childPermission) || mutated;
+      mutated =
+        ensureStringProperty(existingChild, 'permission', childPermission) ||
+        mutated;
     } else {
       // ── Append new child with permission ────────────────────────────────────
       const iconPart = outlineIcon ? `, icon: '${outlineIcon}'` : '';
@@ -759,7 +797,9 @@ export class CodeWriter {
     if (!routesArray) return;
 
     for (const element of routesArray.getElements() as ObjectLiteralExpression[]) {
-      const pathProp = element.getProperty('path') as InitializerExpressionGetableNode | undefined;
+      const pathProp = element.getProperty('path') as
+        | InitializerExpressionGetableNode
+        | undefined;
       if (!pathProp) continue;
       const pathValue = getInitializer(pathProp) as unknown as StringLiteral;
       if (pathValue.getText() === `'${modKebab}'`) return;
@@ -838,11 +878,17 @@ export class CodeWriter {
       fs.readFileSync(translationPath, 'utf8'),
     ) as Record<string, unknown>;
 
-    if (!translationObject[modKebab] || typeof translationObject[modKebab] !== 'object') {
+    if (
+      !translationObject[modKebab] ||
+      typeof translationObject[modKebab] !== 'object'
+    ) {
       translationObject[modKebab] = {};
     }
 
-    const moduleTranslations = translationObject[modKebab] as Record<string, string>;
+    const moduleTranslations = translationObject[modKebab] as Record<
+      string,
+      string
+    >;
 
     const names = getWithoutTimestampsProperties(properties)
       .filter((p) => p.name !== 'id')
@@ -891,7 +937,9 @@ export class CodeWriter {
     }
 
     translationObject[modKebab] = sortObjectByKeys(moduleTranslations);
-    const sorted = sortObjectByKeys(translationObject as Record<string, string>);
+    const sorted = sortObjectByKeys(
+      translationObject as Record<string, string>,
+    );
     fs.writeFileSync(translationPath, JSON.stringify(sorted, null, 2));
   }
 
@@ -941,7 +989,10 @@ export class CodeWriter {
 
     let provideIconsCall: CallExpression | undefined;
     for (const elem of providersArr.getElements()) {
-      if (Node.isCallExpression(elem) && elem.getExpression().getText() === 'provideIcons') {
+      if (
+        Node.isCallExpression(elem) &&
+        elem.getExpression().getText() === 'provideIcons'
+      ) {
         provideIconsCall = elem;
         break;
       }
@@ -969,7 +1020,7 @@ export class CodeWriter {
       }
     }
 
-    const importPath = `../../bounded-contexts/${bcKebab}/${bcKebab}-icons.providers`;
+    const importPath = `../../apps/${bcKebab}/${bcKebab}-icons.providers`;
     const hasImport = sourceFile
       .getImportDeclarations()
       .some((decl) => decl.getModuleSpecifierValue() === importPath);
@@ -1002,28 +1053,31 @@ export class CodeWriter {
 
     const sourceFile = this.project.addSourceFileAtPath(navDataPath);
 
-    const existingImport = sourceFile.getImportDeclaration(
-      (d) => d.getModuleSpecifierValue().includes(`bounded-contexts/${bcKebab}`),
+    const existingImport = sourceFile.getImportDeclaration((d) =>
+      d.getModuleSpecifierValue().includes(`apps/${bcKebab}`),
     );
     if (existingImport) return;
 
-    ImportDriver.createImportItems(
-      sourceFile,
-      `./bounded-contexts/${bcKebab}`,
-      [`${bcCamel}Navigation`],
-    );
+    ImportDriver.createImportItems(sourceFile, `./apps/${bcKebab}`, [
+      `${bcCamel}Navigation`,
+    ]);
 
     // Insert `...{bcCamel}Navigation` before the closing `]` of `navMain`
     const navMainText = sourceFile.getText();
     if (navMainText.includes(`...${bcCamel}Navigation`)) return;
 
-    const navMainMatch = navMainText.match(/navMain:\s*\[([^]*?)\]\s*satisfies/);
+    const navMainMatch = navMainText.match(
+      /navMain:\s*\[([^]*?)\]\s*satisfies/,
+    );
     if (navMainMatch) {
-      const insertPos = navMainText.indexOf(navMainMatch[0]) + navMainMatch[0].indexOf('] satisfies');
+      const insertPos =
+        navMainText.indexOf(navMainMatch[0]) +
+        navMainMatch[0].indexOf('] satisfies');
       // Ensure the last array element before the spread has a trailing comma so
       // the inserted spread does not produce invalid syntax.
       const textBeforeInsert = navMainText.slice(0, insertPos).trimEnd();
-      const needsComma = !textBeforeInsert.endsWith(',') && !textBeforeInsert.endsWith('[');
+      const needsComma =
+        !textBeforeInsert.endsWith(',') && !textBeforeInsert.endsWith('[');
       const prefix = needsComma ? ',\n' : '';
       sourceFile.replaceText(
         [insertPos, insertPos],
@@ -1063,7 +1117,7 @@ function buildIconsAggregatorContent(
   const header = [
     '/**',
     ' * @aurora-catalyst-generated',
-    ` * @source frontend/src/app/domains/admin/bounded-contexts/${bcKebab}/${bcKebab}.navigation.ts`,
+    ` * @source frontend/src/app/domains/admin/apps/${bcKebab}/${bcKebab}.navigation.ts`,
     ' */',
   ].join('\n');
 
