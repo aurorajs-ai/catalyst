@@ -2,24 +2,167 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/supplier-document.aurora.yaml
  */
-import { BusinessPartnerPortalUpdateSupplierDocumentByIdDto } from '@api/business-partner-portal/supplier-document';
-import { BusinessPartnerPortalUpdateSupplierDocumentByIdInput } from '@api/graphql';
-import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import {
+  BusinessPartnerPortalSupplierDocument,
+  BusinessPartnerPortalSupplierDocumentDocumentTypeEnum,
+  BusinessPartnerPortalSupplierDocumentStatusEnum,
+  IamAccount,
+} from '@api/graphql';
+import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact';
+import {
+  BusinessPartnerPortalCreateSupplierDocumentService,
+  BusinessPartnerPortalFindSupplierDocumentByIdService,
+} from '@app/business-partner-portal/supplier-document';
+import { StorageAccountFileManagerFileUploadedInput } from '@app/storage-account/file-manager';
+import { HandlerMeta } from '@aurorajs.dev/core-back';
+import {
+  IStorageAccountFileManager,
+  STORAGE_ACCOUNT_FILE_MANAGER,
+} from '@bridges/storage-account/file-manager';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
+
+import {
+  businessPartnerPortalAssertAllowedSupplierDocumentMimetype,
+  businessPartnerPortalPinSupplierDocumentUploadPath,
+} from './business-partner-portal-upload-files-supplier-document.handler';
+
+// #region customizations
+/**
+ * Tenant variant of the upload-files payload — the supplier uploads THEIR OWN
+ * document. Unlike the non-tenant payload there is deliberately NO
+ * `businessPartnerId`/`tenantId` field: the owner is ALWAYS derived
+ * server-side from the authenticated account's linked
+ * BusinessPartnerPortalPartnerContact (never trusted from client input).
+ * See `main()` for the lookup.
+ */
+export interface BusinessPartnerPortalUploadFilesSupplierDocumentTenantPayload {
+  id: string;
+  documentNumber?: string | null;
+  documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+  supplierInvoiceNumber?: string | null;
+  supplierInvoiceDate?: Date | string | null;
+  supplierInvoiceAmount?: number | null;
+  currencyCode?: string | null;
+  supplierNotes?: string | null;
+  files: StorageAccountFileManagerFileUploadedInput[];
+}
+// #endregion
 
 @Injectable()
 export class BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler {
-  // TODO: inject services needed for this operation
-  constructor() {}
+  constructor(
+    @Inject(STORAGE_ACCOUNT_FILE_MANAGER)
+    private readonly fileManager: IStorageAccountFileManager,
+    private readonly getPartnerContactsService: BusinessPartnerPortalGetPartnerContactsService,
+    private readonly createService: BusinessPartnerPortalCreateSupplierDocumentService,
+    private readonly findByIdService: BusinessPartnerPortalFindSupplierDocumentByIdService,
+  ) {}
 
   async main(
-    payload:
-      | BusinessPartnerPortalUpdateSupplierDocumentByIdInput
-      | BusinessPartnerPortalUpdateSupplierDocumentByIdDto,
-    constraint?: QueryStatement,
-    handlerMeta?: HandlerMeta,
-  ): Promise<boolean> {
-    // TODO: implement business logic
-    return true;
+    payload: BusinessPartnerPortalUploadFilesSupplierDocumentTenantPayload,
+    handlerMeta?: HandlerMeta & { currentAccount?: IamAccount },
+  ): Promise<BusinessPartnerPortalSupplierDocument> {
+    // #region customizations
+    const currentAccount = handlerMeta?.currentAccount;
+
+    if (!currentAccount) {
+      throw new UnauthorizedException(
+        '[BusinessPartnerPortalUploadFilesSupplierDocumentTenant] Authenticated account is required. Ensure the endpoint carries @CurrentAccount().',
+      );
+    }
+
+    if (payload.files.length !== 1) {
+      throw new BadRequestException(
+        'BusinessPartnerPortalSupplierDocument accepts exactly one file per upload.',
+      );
+    }
+
+    // The owner (businessPartnerId/tenantId) is ALWAYS resolved server-side
+    // from the authenticated account's linked partner-contact — the tenant
+    // payload has no such fields, so there is nothing client-supplied to
+    // trust or distrust here; this lookup is the single source of truth.
+    //
+    // Query ALL matching contacts (not `find`'s first-match) so a
+    // one-to-many accountId -> partner-contact link is never silently
+    // resolved to an arbitrary row — mirrors the sibling ambiguity guard in
+    // BusinessPartnerPortalIamProvisioningService (getPartnerContactsService +
+    // ConflictException when more than one row matches).
+    const partnerContacts = await this.getPartnerContactsService.main(
+      { where: { accountId: { eq: currentAccount.id } } },
+      undefined,
+      handlerMeta,
+    );
+
+    if (partnerContacts.length === 0) {
+      throw new ForbiddenException(
+        '[BusinessPartnerPortalUploadFilesSupplierDocumentTenant] The authenticated account has no linked supplier-portal contact.',
+      );
+    }
+
+    if (partnerContacts.length > 1) {
+      throw new ConflictException(
+        `[BusinessPartnerPortalUploadFilesSupplierDocumentTenant] Account ${currentAccount.id} is linked to more than one supplier-portal contact; ambiguous upload owner.`,
+      );
+    }
+
+    const [partnerContact] = partnerContacts;
+
+    const [clientFile] = payload.files;
+    businessPartnerPortalAssertAllowedSupplierDocumentMimetype(clientFile.file.mimetype);
+
+    // Never trust the client-supplied `id` / `relativePathSegments` /
+    // `containerName` — pin them server-side, partitioned by the
+    // SERVER-derived owner (never the client payload, which has no such
+    // fields to begin with).
+    const pinnedFile = businessPartnerPortalPinSupplierDocumentUploadPath(clientFile, {
+      tenantId: partnerContact.tenantId,
+      businessPartnerId: partnerContact.businessPartnerId,
+    });
+
+    const [uploadedFile] = await this.fileManager.uploadFiles([pinnedFile]);
+
+    try {
+      await this.createService.main(
+        {
+          id: payload.id,
+          tenantId: partnerContact.tenantId,
+          businessPartnerId: partnerContact.businessPartnerId,
+          documentNumber: payload.documentNumber,
+          documentType: payload.documentType,
+          status: BusinessPartnerPortalSupplierDocumentStatusEnum.UPLOADED,
+          file: uploadedFile,
+          supplierInvoiceNumber: payload.supplierInvoiceNumber,
+          supplierInvoiceDate: payload.supplierInvoiceDate,
+          supplierInvoiceAmount: payload.supplierInvoiceAmount,
+          currencyCode: payload.currencyCode,
+          supplierNotes: payload.supplierNotes,
+          retryCount: 0,
+          isArchived: false,
+        },
+        handlerMeta,
+      );
+    } catch (error) {
+      // The blob is already written at this point — delete it (best-effort,
+      // never masking the original error) instead of leaving an orphan file
+      // with no aggregate referencing it.
+      await this.fileManager
+        .deleteFile({
+          filename: uploadedFile.filename,
+          relativePathSegments: uploadedFile.relativePathSegments,
+          containerName: uploadedFile.containerName,
+        })
+        .catch(() => undefined);
+      throw error;
+    }
+
+    return await this.findByIdService.main(payload.id, {}, handlerMeta);
+    // #endregion
   }
 }
