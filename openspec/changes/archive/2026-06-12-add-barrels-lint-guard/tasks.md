@@ -2,7 +2,7 @@
 
 ## 1. Core del lint (TDD — la matriz de la regla es la suite)
 
-- [x] 1.1 Escribir tests EN ROJO para `unitOf()` y `resolveSpecifier()` (`node --import tsx --test scripts/harness-rules/lint-barrels.test.ts`): unidades backend `@api|@app|@bridges/<bc>/<module>` y `@aurora/modules/<module>`, unidad frontend `bounded-contexts/<bc>/<module>`, targets sin unidad (`@api/graphql`, `x.module.ts`, seeds, `@aurora/services/*`), resolución de alias por tsconfig paths y de relativos desde el fichero origen
+- [x] 1.1 Escribir tests EN ROJO para `unitOf()` y `resolveSpecifier()` (`node --import tsx --test scripts/harness-rules/lint-barrels.test.ts`): unidades backend `@api|@app|@bridges/<bc>/<module>` y `@aurora/modules/<module>`, unidad frontend `apps/<bc>/<module>`, targets sin unidad (`@api/graphql`, `x.module.ts`, seeds, `@aurora/services/*`), resolución de alias por tsconfig paths y de relativos desde el fichero origen
 - [x] 1.2 Implementar `unitOf()` y `resolveSpecifier()` hasta verde
 - [x] 1.3 Tests EN ROJO para `extractSpecifiers()`: import estático, `export … from`, `import('…')` con literal, `jest.mock('…')`, con número de línea; ignora specifiers no literales
 - [x] 1.4 Implementar `extractSpecifiers()` hasta verde
@@ -23,7 +23,7 @@
 ## 4. Barrido frontend (gate por task: tests/build front en verde)
 
 - [x] 4.1 Exponer en los `index.ts` de los módulos BC destino los símbolos hoy importados por deep-path relativo (list-configs, `*.columns`, `*.graphql` de `iam/permission`, `iam/permission-role`, `iam/tenant`, `o-auth/application`, `o-auth/scope`…) — caso 4
-- [x] 4.2 Migrar los sitios del caso 8 (escapes relativos cross-módulo en `bounded-contexts/iam|o-auth`) al barrel del módulo destino; los que vuelven al propio módulo o apuntan a `layout/` NO se tocan; `pnpm front:test` (scoped si es posible) + build en verde
+- [x] 4.2 Migrar los sitios del caso 8 (escapes relativos cross-módulo en `apps/iam|o-auth`) al barrel del módulo destino; los que vuelven al propio módulo o apuntan a `layout/` NO se tocan; `pnpm front:test` (scoped si es posible) + build en verde
 
 ## 5. Integración de superficies
 

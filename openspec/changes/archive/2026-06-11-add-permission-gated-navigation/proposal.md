@@ -95,7 +95,7 @@ create a zombie rule (no aggregate behavior to anchor it to) and duplicate BR-HU
   not a rule action: the CLI's `*.navigation.ts` / `*.routes.ts` templates could emit `permission`
   metadata and route guards in the future — flagged for the `aurora-catalyst-cli` backlog so the next
   regen does not silently drop the hand-added gating.)
-- **HR-BARRELS-001** (`frontend/src/@aurora/**`, `frontend/src/app/domains/admin/bounded-contexts/**`,
+- **HR-BARRELS-001** (`frontend/src/@aurora/**`, `frontend/src/app/domains/admin/apps/**`,
   `informational`) — **COMPLY**. The new `permissionGuard` and the extended port are exported through
   the `@aurora` authentication module barrel; consumers import via `@aurora`, not via deep paths.
 
@@ -111,17 +111,17 @@ create a zombie rule (no aggregate behavior to anchor it to) and duplicate BR-HU
     (`permissionGuard(permission)` factory).
   - `frontend/src/@aurora/modules/authentication/index.ts` — export the new guard.
 - **Frontend app (HUB consumer + IAM adapter):**
-  - `frontend/src/app/domains/admin/bounded-contexts/iam/account/data-access/current-account.adapter.ts`
+  - `frontend/src/app/domains/admin/apps/iam/account/data-access/current-account.adapter.ts`
     — feed `permissions` from `dPermissions.all`, flip `permissionsLoaded`.
-  - `frontend/src/app/domains/admin/bounded-contexts/iam/account/data-access/account.graphql.ts` —
+  - `frontend/src/app/domains/admin/apps/iam/account/data-access/account.graphql.ts` —
     add `dPermissions` to the `meAccountQuery` selection.
   - `frontend/src/app/domains/admin/layout/sidebar/types.ts` — add `permission?` to `NavItem` /
     `NavSubItem`.
   - `frontend/src/app/domains/admin/layout/sidebar/app-sidebar.ts` (+ `nav-main.ts` as needed) —
     permission-aware, readiness-gated filtering.
-  - `frontend/src/app/domains/admin/bounded-contexts/hub/hub.navigation.ts` — `permission` on group +
+  - `frontend/src/app/domains/admin/apps/hub/hub.navigation.ts` — `permission` on group +
     children.
-  - `frontend/src/app/domains/admin/bounded-contexts/hub/hub.routes.ts` — `permissionGuard` on routes.
+  - `frontend/src/app/domains/admin/apps/hub/hub.routes.ts` — `permissionGuard` on routes.
 - **Backend:** none required. `dPermissions` is already exposed on the GraphQL `IamAccount` type and
   `hub.access` already exists in `hub.seed.ts`.
 - **Out of scope (follow-up):** tagging iam / o-auth nav items and routes with permissions; emitting

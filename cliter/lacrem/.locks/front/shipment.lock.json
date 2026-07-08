@@ -2,51 +2,51 @@
   "files": [
     {
       "integrity": "sha1:f28f5a61045c704f9a92145e3a17a3171102932b",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/lacrem/lacrem.types.ts"
+      "path": "frontend/src/app/domains/admin/apps/lacrem/lacrem.types.ts"
     },
     {
       "integrity": "sha1:f150afc69cf9b5cc464cd35ea22a683272055a3c",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/lacrem/shipment/shipment.columns.ts"
+      "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/shipment.columns.ts"
     },
     {
       "integrity": "sha1:800e0208ecf1999358b746899e68e480055e4ac1",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/lacrem/shipment/data-access/shipment.detail-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/data-access/shipment.detail-config.ts"
     },
     {
       "integrity": "sha1:c255ec62acf73703918094f1823c92304141c298",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/lacrem/shipment/data-access/shipment.graphql.ts"
+      "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/data-access/shipment.graphql.ts"
     },
     {
       "integrity": "sha1:b9ceee0d6327652f4412b4c134b3451a658483dd",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/lacrem/shipment/data-access/shipment.list-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/data-access/shipment.list-config.ts"
     },
     {
       "integrity": "sha1:8171e205f817c2f53c709c4fced5edab1e1d6149",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/lacrem/shipment/data-access/shipment.resolvers.ts"
+      "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/data-access/shipment.resolvers.ts"
     },
     {
       "integrity": "sha1:86b0f0db0bed718b17b9a01b8cd4516988a2c298",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/lacrem/shipment/data-access/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/data-access/index.ts"
     },
     {
       "integrity": "sha1:e8f7b7c5a27e75cec2df56d34781eb8282115b59",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/lacrem/shipment/features/shipment-form.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/features/shipment-form.component.ts"
     },
     {
       "integrity": "sha1:5bcc560f4cd594812a633a16f03701acb1b33c60",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/lacrem/shipment/features/shipment-list-actions-cell.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/features/shipment-list-actions-cell.component.ts"
     },
     {
       "integrity": "sha1:2e9042d4db329413b9193a5631dbb0827869766e",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/lacrem/shipment/features/shipment-list.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/features/shipment-list.component.ts"
     },
     {
       "integrity": "sha1:49a3e3ce1bc91cd99c260c67daa1225a5f65d56d",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/lacrem/shipment/features/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/features/index.ts"
     },
     {
       "integrity": "sha1:45fd771cde7cca1e421e38fdaeb3e30ef87bb8d8",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/lacrem/shipment/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/index.ts"
     }
   ],
   "version": "0.2.0"

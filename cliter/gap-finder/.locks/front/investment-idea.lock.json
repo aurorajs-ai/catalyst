@@ -2,55 +2,55 @@
   "files": [
     {
       "integrity": "sha1:6c17ffe2b2c355c404478290711864667fb3085d",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/gap-finder.types.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/gap-finder.types.ts"
     },
     {
       "integrity": "sha1:21ae2b0334533492f85a411c2d28bb868da528ad",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/investment-idea/investment-idea.columns.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/investment-idea/investment-idea.columns.ts"
     },
     {
       "integrity": "sha1:5f2c7243783287afe1eb0ebebdce1d4285ca8b1d",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/investment-idea/data-access/investment-idea.detail-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/investment-idea/data-access/investment-idea.detail-config.ts"
     },
     {
       "integrity": "sha1:431270cc1d04ed49220078cb1256211ab3541de4",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/investment-idea/data-access/investment-idea.graphql.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/investment-idea/data-access/investment-idea.graphql.ts"
     },
     {
       "integrity": "sha1:dc309fa16b16d92f3b1a2c51961092a39923dbbc",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/investment-idea/data-access/investment-idea.list-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/investment-idea/data-access/investment-idea.list-config.ts"
     },
     {
       "integrity": "sha1:b138d57be80b21fb3bc364dbf3812a9bafcdce68",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/investment-idea/data-access/investment-idea.resolvers.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/investment-idea/data-access/investment-idea.resolvers.ts"
     },
     {
       "integrity": "sha1:ca71022a8fac9bf15ae6a8928999f2a595ff1128",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/investment-idea/data-access/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/investment-idea/data-access/index.ts"
     },
     {
       "integrity": "sha1:78712724e15628aaeacc845be342e0945ea86783",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/investment-idea/features/investment-idea-detail.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/investment-idea/features/investment-idea-detail.component.ts"
     },
     {
       "integrity": "sha1:6e73c0d110f434740161f5115f60e8fe680cc9c1",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/investment-idea/features/investment-idea-form.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/investment-idea/features/investment-idea-form.component.ts"
     },
     {
       "integrity": "sha1:20f631193ecdeee191daf035ba111199b87be4ce",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/investment-idea/features/investment-idea-list-actions-cell.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/investment-idea/features/investment-idea-list-actions-cell.component.ts"
     },
     {
       "integrity": "sha1:ad68504017b64ccdec0e9054386cb7622d148cf1",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/investment-idea/features/investment-idea-list.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/investment-idea/features/investment-idea-list.component.ts"
     },
     {
       "integrity": "sha1:ee5ec292acc1f1349a23e6061752ca3b12a625ce",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/investment-idea/features/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/investment-idea/features/index.ts"
     },
     {
       "integrity": "sha1:bca1b6ce4eda7208af0bd3c574c973a55d737413",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/investment-idea/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/investment-idea/index.ts"
     }
   ],
   "version": "0.2.0"

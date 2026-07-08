@@ -57,7 +57,7 @@ feat/drizzle-cutover; merge F3+F4 TOGETHER after judgment-day. Never merge F3 al
 - [x] 4.5 [TEST] Failing spec for `useAsyncSearchList`: `onSearch` builds the `where` via the ported `buildSearchWhere` (bare keys) and `order` via ported `buildSortOrder`; `hasMore`/offset heuristic unchanged.
 - [x] 4.6 [PORT] Port `use-async-search-list.ts` (inherits the ported builders; no own query logic in Sequelize form). Make 4.5 green.
 
-## 5. Hand-written usages port (`app/domains/admin/bounded-contexts/`)
+## 5. Hand-written usages port (`app/domains/admin/apps/`)
 
 - [x] 5.1 [TEST] Failing specs for the hand-written usages: `role-detail` emits `{ id: { in: [...] } }`; `iam.widgets` + `hub-launchpad` emit `{ isActive: { eq: true } }` (preserving `BR-HUB-APP-016`); `o-auth.widgets` emits `order: [{ field: 'createdAt', dir: 'desc' }]`.
 - [x] 5.2 [PORT] Port `role-detail.component.ts`, `iam/widgets/iam.widgets.ts`, `hub/launchpad/features/hub-launchpad.component.ts`, `o-auth/widgets/o-auth.widgets.ts` to bare DSL keys; drop the `Operator` import from each. Make 5.1 green.

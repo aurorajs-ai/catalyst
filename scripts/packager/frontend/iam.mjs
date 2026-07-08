@@ -14,8 +14,8 @@ const CLI_DEST = '../aurora-catalyst-cli/src/templates/frontend/packages/iam';
 async function copyIam() {
   await Promise.all([
     fse.copy(
-      'frontend/src/app/domains/admin/bounded-contexts/iam',
-      `${PUBLISH}/src/app/domains/admin/bounded-contexts/iam`,
+      'frontend/src/app/domains/admin/apps/iam',
+      `${PUBLISH}/src/app/domains/admin/apps/iam`,
     ),
     fse.copy('frontend/public/i18n/iam', `${PUBLISH}/public/i18n/iam`),
   ]);

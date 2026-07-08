@@ -55,7 +55,7 @@ None.
   - `backend/src/@bridges/tools/key-value/adapters/**` — adapter que implementa el port.
   - `backend/src/@bridges/bridges.module.ts` — registro del bridge (o variante zero-leak en `ToolsModule`).
 - **Frontend — código generado** (`catalyst generate`, editable):
-  - `frontend/src/app/domains/admin/bounded-contexts/tools/key-value/**` — data-access (graphql, list-config, detail-config, resolvers) + features (list, form).
+  - `frontend/src/app/domains/admin/apps/tools/key-value/**` — data-access (graphql, list-config, detail-config, resolvers) + features (list, form).
   - `frontend/src/app/.../tools/tools.navigation.ts`, `tools.routes.ts`, `tools-icons.providers.ts`.
 - **Frontend — código custom (hand-written)**:
   - `*-form.component.ts` — control `value` con editores por tipo (JSON, switch, number, date/time/datetime, password+reveal, text) y selector `type` i18n'd.

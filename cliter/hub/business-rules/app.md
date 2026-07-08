@@ -86,7 +86,7 @@ paths:
   - backend/test/hub-app-provisioning.e2e-spec.ts
   - backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts
   - backend/test/hub-per-app-access.e2e-spec.ts
-  - frontend/src/app/domains/admin/bounded-contexts/hub/app/**
+  - frontend/src/app/domains/admin/apps/hub/app/**
 ---
 
 # Reglas de HubApp
@@ -273,8 +273,8 @@ un cambio semántico que exige derogar + crear nueva per convención #7 del cat�
 - `backend/src/@app/o-auth/shared/functions/o-auth-generate-application-secret.function.ts:16-18` — `generateApplicationSecret()`: `randomBytes(32).toString('hex')` — 64 caracteres hex, criptográficamente seguros.
 - `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.ts:56` — invocación de `generateApplicationSecret()` dentro del adapter; el secret forma parte del bundle devuelto al handler.
 - `backend/src/@app/hub/app/application/create/hub-create-app.handler.ts:128-139` — construcción del `credentials` en el objeto plano de respuesta; `credentialBundle` tiene el secret solo en el camino create.
-- `frontend/src/app/domains/admin/bounded-contexts/hub/app/data-access/app.graphql.ts:63-80` — `createMutation` incluye `credentials { hubServerUrl code secret redirectUri }`; ninguna otra query o mutación del archivo lo hace.
-- `frontend/src/app/domains/admin/bounded-contexts/hub/app/features/app-list.component.ts:271-282` — `lastCredentials` signal + `envBlock()` que construye el bloque `.env`; solo se establece tras el create (línea 360-363).
+- `frontend/src/app/domains/admin/apps/hub/app/data-access/app.graphql.ts:63-80` — `createMutation` incluye `credentials { hubServerUrl code secret redirectUri }`; ninguna otra query o mutación del archivo lo hace.
+- `frontend/src/app/domains/admin/apps/hub/app/features/app-list.component.ts:271-282` — `lastCredentials` signal + `envBlock()` que construye el bloque `.env`; solo se establece tras el create (línea 360-363).
 
 ### Tests
 
@@ -921,8 +921,8 @@ Los campos `code` y `applicationId` de un `HubApp` son inmutables tras el regist
 ### Implementa
 
 - `backend/src/@app/hub/app/application/update/hub-update-app-by-id.handler.ts:47-48` — `delete` de `code` y `applicationId` del payload, antes del `Obj.diff` de la línea 50; cubre ambos transportes porque controller y resolver convergen en este handler.
-- `frontend/src/app/domains/admin/bounded-contexts/hub/app/features/app-form.component.ts:306` — `disable()` del control `code` en modo edición.
-- `frontend/src/app/domains/admin/bounded-contexts/hub/app/features/app-form.component.ts:311` — `disable()` del control `redirectUri` (create-only): un control habilitado viaja en `form.value` aunque no se renderice, y provocaría un GraphQL 400.
+- `frontend/src/app/domains/admin/apps/hub/app/features/app-form.component.ts:306` — `disable()` del control `code` en modo edición.
+- `frontend/src/app/domains/admin/apps/hub/app/features/app-form.component.ts:311` — `disable()` del control `redirectUri` (create-only): un control habilitado viaja en `form.value` aunque no se renderice, y provocaría un GraphQL 400.
 
 ### Tests
 

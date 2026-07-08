@@ -2,55 +2,55 @@
   "files": [
     {
       "integrity": "sha1:6c17ffe2b2c355c404478290711864667fb3085d",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/gap-finder.types.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/gap-finder.types.ts"
     },
     {
       "integrity": "sha1:cd9e7a656c79ede23f031a8b129f82c125773234",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/study-run/study-run.columns.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/study-run/study-run.columns.ts"
     },
     {
       "integrity": "sha1:42ad68a5b6e06e2fb0cc597900443b374df6fe38",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/study-run/data-access/study-run.detail-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/study-run/data-access/study-run.detail-config.ts"
     },
     {
       "integrity": "sha1:8bd8176024babb781aed339a0568d1fbf203e8fa",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/study-run/data-access/study-run.graphql.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/study-run/data-access/study-run.graphql.ts"
     },
     {
       "integrity": "sha1:5d846e2c24c322a310672a5d5b970e02ba5f2fd5",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/study-run/data-access/study-run.list-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/study-run/data-access/study-run.list-config.ts"
     },
     {
       "integrity": "sha1:0b31c08e23988f0437cf42d48308ec80e09c9c4c",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/study-run/data-access/study-run.resolvers.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/study-run/data-access/study-run.resolvers.ts"
     },
     {
       "integrity": "sha1:169519749ad026a3790d9e3c301586bd1a3b6d84",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/study-run/data-access/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/study-run/data-access/index.ts"
     },
     {
       "integrity": "sha1:f6df215354063b69d94db261176a2cf8afa4d0ae",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/study-run/features/study-run-detail.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/study-run/features/study-run-detail.component.ts"
     },
     {
       "integrity": "sha1:113ff8e41225a50e6913fda0437a4e6a62bba30a",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/study-run/features/study-run-form.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/study-run/features/study-run-form.component.ts"
     },
     {
       "integrity": "sha1:336d21bb80c1df484f8ad5485193d22cbdd0fd27",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/study-run/features/study-run-list-actions-cell.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/study-run/features/study-run-list-actions-cell.component.ts"
     },
     {
       "integrity": "sha1:8ff6532e9a9c53c22d582e4a132ccf8224c07c37",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/study-run/features/study-run-list.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/study-run/features/study-run-list.component.ts"
     },
     {
       "integrity": "sha1:8ca12896d089b5c8eb985021b36167a2ccaca49b",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/study-run/features/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/study-run/features/index.ts"
     },
     {
       "integrity": "sha1:d1e8b1f500d5f8cf45e69a4b1e342b808f43b572",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/study-run/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/study-run/index.ts"
     }
   ],
   "version": "0.2.0"

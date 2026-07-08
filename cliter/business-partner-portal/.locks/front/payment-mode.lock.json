@@ -2,55 +2,55 @@
   "files": [
     {
       "integrity": "sha1:a9109fe7fbeb491d4d59d073996231dd8f63ddd6",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/business-partner-portal.types.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
     },
     {
       "integrity": "sha1:65648ba4291e026507f1086d4aa79b4f6c16ed85",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/payment-mode/payment-mode.columns.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/payment-mode.columns.ts"
     },
     {
       "integrity": "sha1:94a29013899aedcd9e53e5a746b6cf05ec4032ae",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/payment-mode/data-access/payment-mode.detail-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/data-access/payment-mode.detail-config.ts"
     },
     {
       "integrity": "sha1:9396fd5f84a30bdcdf7a59ba8cfcc0ebbfc6ee03",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/payment-mode/data-access/payment-mode.graphql.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/data-access/payment-mode.graphql.ts"
     },
     {
       "integrity": "sha1:8c150157b65d6bdfe1bc0e0ae691a8b42a2089d7",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/payment-mode/data-access/payment-mode.list-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/data-access/payment-mode.list-config.ts"
     },
     {
       "integrity": "sha1:1d5a1ac5362f8edb74ff460b1f56043f26156e5b",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/payment-mode/data-access/payment-mode.resolvers.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/data-access/payment-mode.resolvers.ts"
     },
     {
       "integrity": "sha1:297ad9cd83b9a74561084038840dc07716da4122",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/payment-mode/data-access/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/data-access/index.ts"
     },
     {
       "integrity": "sha1:64bcffe898b69107f5dd515ed63cffd39f90ef30",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/payment-mode/features/payment-mode-detail.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/features/payment-mode-detail.component.ts"
     },
     {
       "integrity": "sha1:b77fe07c7940eccf730a9bd1e2c209c89ad90988",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/payment-mode/features/payment-mode-form.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/features/payment-mode-form.component.ts"
     },
     {
       "integrity": "sha1:3367371768b63d0689641364a0cc566dc1bc1ee2",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/payment-mode/features/payment-mode-list-actions-cell.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/features/payment-mode-list-actions-cell.component.ts"
     },
     {
       "integrity": "sha1:0409fc6891401cebbc0622e96944d05df749c991",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/payment-mode/features/payment-mode-list.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/features/payment-mode-list.component.ts"
     },
     {
       "integrity": "sha1:3f9d66b63d1c41d71738376ea7a3aecb1febdab5",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/payment-mode/features/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/features/index.ts"
     },
     {
       "integrity": "sha1:d7e9903e32239addae27b64e8109c1974038c6d0",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/payment-mode/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/index.ts"
     }
   ],
   "version": "0.2.0"

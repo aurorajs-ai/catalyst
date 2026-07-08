@@ -12,14 +12,14 @@
 
 ## 3. Packager: complete scaffold stripping + anonymous wiring
 
-- [x] 3.1 Extend the `cleanAdminNavigation([...])` call in `scripts/packager/frontend/application.mjs` to include `{ importPath: './bounded-contexts/o-auth', spreadName: 'oAuthNavigation' }`.
+- [x] 3.1 Extend the `cleanAdminNavigation([...])` call in `scripts/packager/frontend/application.mjs` to include `{ importPath: './apps/o-auth', spreadName: 'oAuthNavigation' }`.
 - [x] 3.2 Add a `cleanNavMainIcons` step that removes the `iamIcons`/`oAuthIcons` imports from `nav-main.ts` and their `...iamIcons`/`...oAuthIcons` spreads inside the `provideIcons({...})` object literal.
 - [x] 3.3 Add a `cleanAuroraProvider` step that removes the `CurrentAccountIamAdapter` import + its provider object from `aurora.provider.ts` and inserts the `AnonymousCurrentAccountAdapter` import (from `@aurora`) + `{ provide: CurrentAccountService, useClass: AnonymousCurrentAccountAdapter }`. Add a `code-writer.mjs` helper only if removing an object element from an array by property value is not already covered.
 - [x] 3.4 Wire the new steps into the pipeline (after `cleanAdminNavigation`, before `copyToCLI`).
 
 ## 4. Republish + verify clean scaffold
 
-- [x] 4.1 Run the frontend application packager and confirm the published template/`copyToCLI` output has no `bounded-contexts` import in `navigation-data.ts`, `nav-main.ts`, or `aurora.provider.ts`, and that `aurora.provider.ts` wires the anonymous default.
+- [x] 4.1 Run the frontend application packager and confirm the published template/`copyToCLI` output has no `apps` import in `navigation-data.ts`, `nav-main.ts`, or `aurora.provider.ts`, and that `aurora.provider.ts` wires the anonymous default.
 - [x] 4.2 Regenerate `aurora-hub` from the updated CLI template; run the frontend build and confirm zero TS errors (Apollo + dangling-import errors gone). DONE via patch (aurora-hub is a non-git clean install; copied the 7 touched files from the published template + bumped deps + `pnpm install` → resolved `@apollo/client@4.2.0` + `apollo-angular@14.0.0`). Verified directly: `tsc -p tsconfig.app.json --noEmit` exit 0, zero errors; both original error classes (errorPolicy TS2322; missing iam/o-auth modules) gone. Dev `ng build` completes; prod fails only on the pre-existing bundle-size budget (unrelated).
 - [~] 4.3 Boot `aurora-hub` frontend and confirm it starts in none-mode with the sidebar showing an anonymous account (no `NullInjectorError`). BUILD + wiring verified (provider resolves at compile time); the live runtime boot (`ng serve` + sidebar observation) is left to the user — a `NullInjectorError` is a runtime concern tsc cannot prove.
 

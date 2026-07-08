@@ -44,7 +44,7 @@ Gates (fresh context, before commit/PR):
 
 ## 4. CLI generate frontend (TDD-EXEMPT — generated artifacts)
 
-- [x] 4.1 Run `catalyst generate front module --name=tools/procedure` to scaffold list + detail (`view`) under `frontend/src/app/domains/admin/bounded-contexts/tools/procedure` (data-access + features). (catalyst-cli)
+- [x] 4.1 Run `catalyst generate front module --name=tools/procedure` to scaffold list + detail (`view`) under `frontend/src/app/domains/admin/apps/tools/procedure` (data-access + features). (catalyst-cli)
 - [x] 4.2 Reconcile `.origin` files; register nav/routes/i18n for the new module (the `tools` BC already exists from key-value).
 - [x] 4.3 Run `pnpm --filter aurora-front build` to confirm the generated module compiles.
 

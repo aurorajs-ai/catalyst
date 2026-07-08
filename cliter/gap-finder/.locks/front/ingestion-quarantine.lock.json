@@ -2,55 +2,55 @@
   "files": [
     {
       "integrity": "sha1:6c17ffe2b2c355c404478290711864667fb3085d",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/gap-finder.types.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/gap-finder.types.ts"
     },
     {
       "integrity": "sha1:d3821260590aff805c8c5b08dd71a4214a2b7d67",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ingestion-quarantine/ingestion-quarantine.columns.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ingestion-quarantine/ingestion-quarantine.columns.ts"
     },
     {
       "integrity": "sha1:259662edea84f72f74a51099c2b6dfe7c1a78477",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ingestion-quarantine/data-access/ingestion-quarantine.detail-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ingestion-quarantine/data-access/ingestion-quarantine.detail-config.ts"
     },
     {
       "integrity": "sha1:ece67d67e4b8aed9958e83bebf33c9980d35b7c5",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ingestion-quarantine/data-access/ingestion-quarantine.graphql.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ingestion-quarantine/data-access/ingestion-quarantine.graphql.ts"
     },
     {
       "integrity": "sha1:97a795d21cb8a43223c961812c13eaa1e0f5aaa3",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ingestion-quarantine/data-access/ingestion-quarantine.list-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ingestion-quarantine/data-access/ingestion-quarantine.list-config.ts"
     },
     {
       "integrity": "sha1:25095bf7e4111fe7dbe613e09921b7ddf212ede8",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ingestion-quarantine/data-access/ingestion-quarantine.resolvers.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ingestion-quarantine/data-access/ingestion-quarantine.resolvers.ts"
     },
     {
       "integrity": "sha1:67d990ff7c82ad0790d08bf09d0e15908c3baa6e",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ingestion-quarantine/data-access/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ingestion-quarantine/data-access/index.ts"
     },
     {
       "integrity": "sha1:ba65c196e1f8716292ed18e84d35608b95a55a1d",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ingestion-quarantine/features/ingestion-quarantine-detail.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ingestion-quarantine/features/ingestion-quarantine-detail.component.ts"
     },
     {
       "integrity": "sha1:f612412a54dfd1a8425843a69e20d34cade1f334",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ingestion-quarantine/features/ingestion-quarantine-form.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ingestion-quarantine/features/ingestion-quarantine-form.component.ts"
     },
     {
       "integrity": "sha1:647bf33d7ebab3ca6a0962cc883870b938727ab2",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ingestion-quarantine/features/ingestion-quarantine-list-actions-cell.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ingestion-quarantine/features/ingestion-quarantine-list-actions-cell.component.ts"
     },
     {
       "integrity": "sha1:28b2667749d9ddad27445793dc98b9b27d16ce0d",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ingestion-quarantine/features/ingestion-quarantine-list.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ingestion-quarantine/features/ingestion-quarantine-list.component.ts"
     },
     {
       "integrity": "sha1:c57ccf3909118e693c7cb049d517660c5ac365c2",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ingestion-quarantine/features/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ingestion-quarantine/features/index.ts"
     },
     {
       "integrity": "sha1:f5d02d76674d80cf9030cb87601652737a4a5aca",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ingestion-quarantine/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ingestion-quarantine/index.ts"
     }
   ],
   "version": "0.2.0"

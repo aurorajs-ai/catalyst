@@ -69,7 +69,7 @@ backend/HUB concerns and are left untouched.
 ## Impact
 
 - **Code**: rewrite of
-  `frontend/src/app/domains/admin/bounded-contexts/iam/account/features/account-form.component.ts`.
+  `frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.ts`.
   Possibly Signal Forms-compatible variants of the unique-email/username async validators under
   `iam/shared/validators/` (if async goes native `validateAsync`), and a new entry in the
   validation-message rules registry for any new error `kind`s (`passwordRule`, `matchOther`).

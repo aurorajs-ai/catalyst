@@ -182,7 +182,11 @@ export class BusinessPartnerPortalIamProvisioningService {
         id: tenant.id,
         parentId: parentTenantId,
         name: tenant.name,
-        code: tenant.code ?? undefined,
+        // A blank code (the form sends '' for "no code") MUST become undefined →
+        // NULL: the tenant `code` column is UNIQUE, and while Postgres lets many
+        // NULLs coexist, a second '' would violate `code_key`. `?? undefined`
+        // alone did NOT catch '' (only null/undefined), so blank codes collided.
+        code: tenant.code?.trim() || undefined,
         isActive: tenant.isActive ?? true,
       },
       options,
@@ -212,15 +216,23 @@ export class BusinessPartnerPortalIamProvisioningService {
   ): Promise<void> {
     if (newTenant === undefined) return;
 
+    // Twin of the create-path normalization: a blank code ('' or whitespace)
+    // means "no code" and MUST become null. On UPDATE this has to be null (not
+    // undefined): undefined is "no change" to Obj.diff, so it would never CLEAR
+    // an existing code. Normalizing BOTH sides of the diff also avoids a
+    // spurious write (and a redundant iam.tenant.updated event) when the code
+    // merely goes null → '' with nothing else changed. Storing null instead of
+    // '' is what keeps blank codes off the UNIQUE code_key index.
+    const normalizedCode = newTenant.code?.trim() || null;
     const nameChanged = newTenant.name !== previousTenant.name;
-    const codeChanged = (newTenant.code ?? undefined) !== (previousTenant.code ?? undefined);
+    const codeChanged = normalizedCode !== (previousTenant.code?.trim() || null);
     const isActiveChanged = (newTenant.isActive ?? true) !== (previousTenant.isActive ?? true);
 
     if (!nameChanged && !codeChanged && !isActiveChanged) return;
 
     await this.tenantWriter.update(
       tenantId,
-      { name: newTenant.name, code: newTenant.code, isActive: newTenant.isActive },
+      { name: newTenant.name, code: normalizedCode, isActive: newTenant.isActive },
       options,
     );
   }

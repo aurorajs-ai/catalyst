@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source frontend/src/app/domains/admin/bounded-contexts/reporting/reporting.navigation.ts
+ * @source frontend/src/app/domains/admin/apps/reporting/reporting.navigation.ts
  */
 import {
   lucideChartBar,

@@ -179,6 +179,22 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       expect(createInput.code).toBeUndefined();
     });
 
+    // Regression: `code: tenant.code ?? undefined` only normalized null/undefined,
+    // NOT the empty string the form sends for a blank code. `''` reached the
+    // unique `code_key` index, so the SECOND partner created without a code hit a
+    // 409 Unique constraint violation. A blank code MUST become undefined → NULL
+    // (multiple NULLs never collide in Postgres).
+    it('normalizes an EMPTY-STRING code to undefined so a blank code never collides on the unique code index', async () => {
+      tenantWriter.create.mockResolvedValue(undefined);
+      const payload: any = { id: PARTNER_ID };
+      const tenant = { id: TENANT_ID, name: 'Acme Corp', code: '', isActive: true };
+
+      await service.provisionTenantForBusinessPartnerCreate(payload, tenant, txOptions);
+
+      const [createInput] = tenantWriter.create.mock.calls[0];
+      expect(createInput.code).toBeUndefined();
+    });
+
     it('throws (fail-fast) when the PARENT_TENANT_ID key-value is null/missing', async () => {
       keyValueConfig.getKeyValue.mockResolvedValue(null);
       const payload: any = { id: PARTNER_ID };
@@ -264,6 +280,42 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
     it('does NOT sync when name/code/isActive all equal the previous values (no-op, would fail if a redundant write fired)', async () => {
       const previousTenant = { name: 'Same Name', code: 'SAME', isActive: true };
       const newTenant = { id: TENANT_ID, name: 'Same Name', code: 'SAME', isActive: true };
+
+      await service.syncTenantForBusinessPartnerUpdate(
+        TENANT_ID,
+        previousTenant,
+        newTenant,
+        txOptions,
+      );
+
+      expect(tenantWriter.update).not.toHaveBeenCalled();
+    });
+
+    // Twin of the create-path fix: clearing a code on edit must write NULL, not
+    // '' — otherwise a second cleared code collides on the UNIQUE code_key index
+    // (same 409 the create fix targeted). On UPDATE, undefined means "no change"
+    // (Obj.diff), so the blank MUST become null (a definite value) to clear.
+    it('normalizes a blank new code to null so clearing a code writes NULL, never an empty string (twin of create fix)', async () => {
+      const previousTenant = { name: 'Same Name', code: 'OLD', isActive: true };
+      const newTenant = { id: TENANT_ID, name: 'Same Name', code: '', isActive: true };
+
+      await service.syncTenantForBusinessPartnerUpdate(
+        TENANT_ID,
+        previousTenant,
+        newTenant,
+        txOptions,
+      );
+
+      expect(tenantWriter.update).toHaveBeenCalledWith(
+        TENANT_ID,
+        { name: 'Same Name', code: null, isActive: true },
+        txOptions,
+      );
+    });
+
+    it('does NOT sync when the code only goes from null to blank and nothing else changed (both normalize to null)', async () => {
+      const previousTenant = { name: 'Same Name', code: null, isActive: true };
+      const newTenant = { id: TENANT_ID, name: 'Same Name', code: '', isActive: true };
 
       await service.syncTenantForBusinessPartnerUpdate(
         TENANT_ID,

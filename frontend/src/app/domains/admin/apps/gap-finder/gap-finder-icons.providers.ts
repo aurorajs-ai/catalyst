@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source frontend/src/app/domains/admin/bounded-contexts/gap-finder/gap-finder.navigation.ts
+ * @source frontend/src/app/domains/admin/apps/gap-finder/gap-finder.navigation.ts
  */
 import {
   lucideActivity,

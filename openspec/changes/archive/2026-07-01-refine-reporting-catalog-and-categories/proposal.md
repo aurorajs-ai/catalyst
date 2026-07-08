@@ -181,7 +181,7 @@ None
   - `frontend/src/@aurora/modules/report-viewer/report-viewer.types.ts` — el color
     de categoría pasa a venir del wire; `CATEGORY_COLORS` queda como fallback o se
     retira (`FAVORITES_COLOR` se mantiene).
-  - `frontend/src/app/domains/admin/bounded-contexts/reporting/report-catalog/report-catalog.component.ts`
+  - `frontend/src/app/domains/admin/apps/reporting/report-catalog/report-catalog.component.ts`
     — (1) `query` string → `signal('')` + binding ngModel; (2) `categoryColor`
     dirigido por el `color` de la relación; (3) colapso animado sin `transition`
     sobre `width`; (4) `hlmHoverCardTrigger` movido de la fila al icono; (5)
@@ -192,7 +192,7 @@ None
     tablas la usan) — decisión global-vs-scoped en `design.md` (D5).
   - `frontend/public/i18n/reporting/{es,en}.json` — labels de `report-category`.
   - Frontend `report-category` CRUD generado bajo
-    `frontend/src/app/domains/admin/bounded-contexts/reporting/report-category/**`.
+    `frontend/src/app/domains/admin/apps/reporting/report-category/**`.
 - **Migración de datos**: **ninguna** (pre-producción; reseed idempotente). Nota
   de operador: dropear tablas `reporting` locales una vez para que
   `sync({ alter: true })` recree el esquema con la FK.

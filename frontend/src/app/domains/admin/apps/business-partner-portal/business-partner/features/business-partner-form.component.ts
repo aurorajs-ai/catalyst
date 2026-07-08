@@ -19,10 +19,14 @@ import { ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
-import { type BusinessPartnerPortalBusinessPartner } from '@src/src/app/aurora.types';
+import {
+  BusinessPartnerPortalBusinessPartnerTypeEnum,
+  type BusinessPartnerPortalBusinessPartner,
+} from '@src/src/app/aurora.types';
 
 /* #region AI customizations — tenant group model (D4) */
 interface BusinessPartnerFormTenant {
@@ -56,6 +60,7 @@ interface BusinessPartnerFormModel {
     TranslocoDirective,
     ValidationMessagePipe,
     HlmFieldImports,
+    HlmInputGroupImports,
     HlmInputImports,
     HlmLabelImports,
     HlmSelectImports,
@@ -65,37 +70,28 @@ interface BusinessPartnerFormModel {
   template: `
     <ng-container *transloco="let t; scope: 'business-partner-portal'">
       <form class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
-        <!-- #region AI customizations — tenant group (D4) -->
         <div class="col-span-12 flex items-center gap-2 border-b pb-2 text-sm font-semibold">
           {{ t('business-partner-portal.business-partner.TenantSectionTitle') }}
         </div>
 
-        <hlm-field class="col-span-12 md:col-span-6">
+        <hlm-field class="col-span-12 md:col-span-4">
           <label
             hlmLabel
-            for="tenant-name"
+            for="externalId"
           >
-            {{ t('business-partner-portal.business-partner.TenantName') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
+            {{ t('business-partner-portal.business-partner.ExternalId') }}
           </label>
           <input
-            id="tenant-name"
-            aria-required="true"
-            [formField]="signalForm.tenant.name"
+            id="externalId"
+            [formField]="signalForm.externalId"
             hlmInput
           />
-          @for (error of signalForm.tenant.name().errors(); track error.kind) {
+          @for (error of signalForm.externalId().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
             </hlm-field-error>
           }
         </hlm-field>
-
         <hlm-field class="col-span-12 md:col-span-4">
           <label
             hlmLabel
@@ -109,41 +105,6 @@ interface BusinessPartnerFormModel {
             hlmInput
           />
           @for (error of signalForm.tenant.code().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-
-        <hlm-field class="col-span-12 pt-9 md:col-span-2">
-          <label
-            class="flex items-center"
-            hlmLabel
-            for="tenant-isActive"
-          >
-            <hlm-switch
-              class="mr-2"
-              [formField]="signalForm.tenant.isActive"
-              inputId="tenant-isActive"
-            />
-            {{ t('business-partner-portal.business-partner.TenantIsActive') }}
-          </label>
-        </hlm-field>
-        <!-- #endregion AI customizations -->
-
-        <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="externalId"
-          >
-            {{ t('business-partner-portal.business-partner.ExternalId') }}
-          </label>
-          <input
-            id="externalId"
-            [formField]="signalForm.externalId"
-            hlmInput
-          />
-          @for (error of signalForm.externalId().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
             </hlm-field-error>
@@ -174,7 +135,7 @@ interface BusinessPartnerFormModel {
                 let-values
               >
                 <hlm-select-values-content>
-                  {{ t('business-partner-portal.business-partner.Type.' + values[0]) }}
+                  {{ t('business-partner-portal.business-partner.TypeValues.' + values[0]) }}
                   @if (values.length > 1) {
                     (+{{ values.length - 1 }})
                   }
@@ -182,24 +143,11 @@ interface BusinessPartnerFormModel {
               </ng-template>
             </hlm-select-trigger>
             <hlm-select-content *hlmSelectPortal>
-              <hlm-select-item value="CUSTOMER">
-                {{ t('business-partner-portal.business-partner.Type.CUSTOMER') }}
-              </hlm-select-item>
-              <hlm-select-item value="SUPPLIER">
-                {{ t('business-partner-portal.business-partner.Type.SUPPLIER') }}
-              </hlm-select-item>
-              <hlm-select-item value="VENDOR">
-                {{ t('business-partner-portal.business-partner.Type.VENDOR') }}
-              </hlm-select-item>
-              <hlm-select-item value="AFFILIATE">
-                {{ t('business-partner-portal.business-partner.Type.AFFILIATE') }}
-              </hlm-select-item>
-              <hlm-select-item value="PARTNER">
-                {{ t('business-partner-portal.business-partner.Type.PARTNER') }}
-              </hlm-select-item>
-              <hlm-select-item value="OTHER">
-                {{ t('business-partner-portal.business-partner.Type.OTHER') }}
-              </hlm-select-item>
+              @for (type of typeOptions; track type) {
+                <hlm-select-item [value]="type">
+                  {{ t('business-partner-portal.business-partner.TypeValues.' + type) }}
+                </hlm-select-item>
+              }
             </hlm-select-content>
           </hlm-select-multiple>
           @for (error of signalForm.type().errors(); track error.kind) {
@@ -208,8 +156,32 @@ interface BusinessPartnerFormModel {
             </hlm-field-error>
           }
         </hlm-field>
-
-        <hlm-field class="col-span-12 md:col-span-6">
+        <hlm-field class="col-span-12 md:col-span-8">
+          <label
+            hlmLabel
+            for="tenant-name"
+          >
+            {{ t('business-partner-portal.business-partner.TenantName') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
+          </label>
+          <input
+            id="tenant-name"
+            aria-required="true"
+            [formField]="signalForm.tenant.name"
+            hlmInput
+          />
+          @for (error of signalForm.tenant.name().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-4">
           <label
             hlmLabel
             for="tin"
@@ -227,61 +199,7 @@ interface BusinessPartnerFormModel {
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="email"
-          >
-            {{ t('business-partner-portal.business-partner.Email') }}
-          </label>
-          <input
-            id="email"
-            [formField]="signalForm.email"
-            hlmInput
-          />
-          @for (error of signalForm.email().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="website"
-          >
-            {{ t('business-partner-portal.business-partner.Website') }}
-          </label>
-          <input
-            id="website"
-            [formField]="signalForm.website"
-            hlmInput
-          />
-          @for (error of signalForm.website().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="phone"
-          >
-            {{ t('business-partner-portal.business-partner.Phone') }}
-          </label>
-          <input
-            id="phone"
-            [formField]="signalForm.phone"
-            hlmInput
-          />
-          @for (error of signalForm.phone().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-1">
           <label
             hlmLabel
             for="phoneCountryPrefix"
@@ -299,11 +217,97 @@ interface BusinessPartnerFormModel {
             </hlm-field-error>
           }
         </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-5">
+          <label
+            hlmLabel
+            for="phone"
+          >
+            {{ t('business-partner-portal.business-partner.Phone') }}
+          </label>
+          <input
+            id="phone"
+            [formField]="signalForm.phone"
+            hlmInput
+          />
+          @for (error of signalForm.phone().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-6">
+          <label
+            hlmLabel
+            for="email"
+          >
+            {{ t('business-partner-portal.business-partner.Email') }}
+          </label>
+          <input
+            id="email"
+            [formField]="signalForm.email"
+            hlmInput
+          />
+          @for (error of signalForm.email().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-9">
+          <label
+            hlmLabel
+            for="website"
+          >
+            {{ t('business-partner-portal.business-partner.Website') }}
+          </label>
+          <hlm-input-group>
+            <input
+              id="website"
+              [formField]="signalForm.website"
+              hlmInputGroupInput
+            />
+            <hlm-input-group-addon>
+              <hlm-input-group-text>https://</hlm-input-group-text>
+            </hlm-input-group-addon>
+          </hlm-input-group>
+          @for (error of signalForm.website().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 pt-9 md:col-span-2">
+          <label
+            class="flex items-center"
+            hlmLabel
+            for="tenant-isActive"
+          >
+            <hlm-switch
+              class="mr-2"
+              [formField]="signalForm.tenant.isActive"
+              inputId="tenant-isActive"
+            />
+            {{ t('business-partner-portal.business-partner.TenantIsActive') }}
+          </label>
+        </hlm-field>
       </form>
     </ng-container>
   `,
 })
 export class BusinessPartnerFormComponent {
+  // customizations
+  // Type options in BUSINESS order (Customer/Supplier first, Other last). An
+  // explicit ordered list, NOT `enum | keyvalue`: KeyValuePipe sorts keys
+  // alphabetically, which silently reordered the dropdown.
+  protected readonly typeOptions = [
+    BusinessPartnerPortalBusinessPartnerTypeEnum.CUSTOMER,
+    BusinessPartnerPortalBusinessPartnerTypeEnum.SUPPLIER,
+    BusinessPartnerPortalBusinessPartnerTypeEnum.VENDOR,
+    BusinessPartnerPortalBusinessPartnerTypeEnum.AFFILIATE,
+    BusinessPartnerPortalBusinessPartnerTypeEnum.PARTNER,
+    BusinessPartnerPortalBusinessPartnerTypeEnum.OTHER,
+  ];
+
   // inputs
   readonly initial = input<BusinessPartnerPortalBusinessPartner | null>(null);
   readonly mode = input.required<'new' | 'edit'>();

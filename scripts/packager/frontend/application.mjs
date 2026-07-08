@@ -20,7 +20,7 @@ const CLI_DEST = '../aurora-catalyst-cli/src/templates/frontend/application';
 /**
  * Discover the bounded contexts present in the frontend source tree.
  *
- * Reads directory names under `frontend/src/app/domains/admin/bounded-contexts/` and
+ * Reads directory names under `frontend/src/app/domains/admin/apps/` and
  * probes the filesystem for optional artifacts that must be stripped when present:
  *  - `hasIcons`:   `<bc>-icons.providers.ts` exists → nav-main.ts references an icon spread
  *  - `hasWidgets`: `widgets/<bc>.widgets.ts` exists  → aurora-widget.providers.ts references a widget spread
@@ -31,7 +31,7 @@ const CLI_DEST = '../aurora-catalyst-cli/src/templates/frontend/application';
  * @returns {{ name: string, camelName: string, hasIcons: boolean, hasWidgets: boolean }[]}
  */
 function discoverBoundedContexts() {
-  const bcRoot = path.join(process.cwd(), 'frontend/src/app/domains/admin/bounded-contexts');
+  const bcRoot = path.join(process.cwd(), 'frontend/src/app/domains/admin/apps');
   const names = fs
     .readdirSync(bcRoot, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
@@ -58,7 +58,7 @@ async function copyApplication(boundedContexts) {
   // Derive per-BC ignore globs from the discovered list. A glob for a missing directory
   // is a harmless no-op, so generating one entry per BC is unconditionally safe.
   const bcSourceIgnores = boundedContexts.map(
-    ({ name }) => `!src/app/domains/admin/bounded-contexts/${name}/**`,
+    ({ name }) => `!src/app/domains/admin/apps/${name}/**`,
   );
   const bcI18nIgnores = boundedContexts.map(({ name }) => `!public/i18n/${name}/**`);
 
@@ -218,7 +218,7 @@ function cleanAppRoutes(pathsToRemove, redirect) {
 
 /**
  * Remove navigation imports and spread entries from navigation-data.ts.
- * Each entry has an import like: import { iamNavigation } from './bounded-contexts/iam';
+ * Each entry has an import like: import { iamNavigation } from './apps/iam';
  * and a spread in any of the navMain/navSecondary/packages/projects arrays.
  *
  * Applies spread-removal and url-item-removal to EVERY top-level array property of the
@@ -228,7 +228,7 @@ function cleanAppRoutes(pathsToRemove, redirect) {
  * was the original bug — the spread elements it left in `navMain` caused the crash.
  *
  * @param navigations Array of objects with { importPath, spreadName }
- *   e.g. [{ importPath: './bounded-contexts/iam', spreadName: 'iamNavigation' }]
+ *   e.g. [{ importPath: './apps/iam', spreadName: 'iamNavigation' }]
  * @param options.urlsToRemove `url` values of hardcoded items to drop across ALL arrays — for
  *   dev-only entries the scaffold must not ship (e.g. the Dashboard item at `/dashboard`).
  * @param options.navMainItemsToAdd Literal NavItem object texts appended to navMain after the
@@ -384,7 +384,7 @@ function cleanNavMainIcons(boundedContexts) {
   for (const { name } of iconBcs) {
     codeWriter.removeImport(
       sourceFile,
-      `../../bounded-contexts/${name}/${name}-icons.providers`,
+      `../../apps/${name}/${name}-icons.providers`,
     );
   }
 
@@ -439,7 +439,7 @@ function cleanAuroraProvider() {
   ]);
 
   // Remove the IAM-coupled import
-  codeWriter.removeImport(sourceFile, './domains/admin/bounded-contexts/iam/account');
+  codeWriter.removeImport(sourceFile, './domains/admin/apps/iam/account');
 
   // Find the provideAurora arrow function's return array literal.
   // aurora.provider.ts: export const provideAurora = (): Array<...> => [...];
@@ -509,7 +509,7 @@ function cleanAuroraWidgetProviders(boundedContexts) {
   const widgetBcs = boundedContexts
     .filter((bc) => bc.hasWidgets)
     .map(({ name, camelName }) => ({
-      importPath: `./domains/admin/bounded-contexts/${name}/widgets/${name}.widgets`,
+      importPath: `./domains/admin/apps/${name}/widgets/${name}.widgets`,
       spreadName: `${camelName}WidgetProviders`,
     }));
 
@@ -614,7 +614,7 @@ cleanAdminNavigation(
   // Derive { importPath, spreadName } for every BC. `dashboard` has no navigation spread or
   // import — removeImport and removeArrayItemsByValue are no-ops when the target is absent.
   boundedContexts.map(({ name, camelName }) => ({
-    importPath: `./bounded-contexts/${name}`,
+    importPath: `./apps/${name}`,
     spreadName: `${camelName}Navigation`,
   })),
   // The dev app hardcodes a 'Dashboard' nav item at /dashboard (in `projects`, not `navMain`);
@@ -629,7 +629,7 @@ await cleanNavigationI18n();
 
 // ── Post-clean assertions ───────────────────────────────────
 // Guard against future regressions: these wiring files must contain no references to
-// `bounded-contexts` directories after the strip steps run (every BC is stripped from the
+// `apps` directories after the strip steps run (every BC is stripped from the
 // scaffold, so any leftover import would dangle and the scaffold would not compile).
 const WIRING_FILES_TO_CHECK = [
   `${PUBLISH}/src/app/domains/admin/routes.ts`,
@@ -638,7 +638,7 @@ const WIRING_FILES_TO_CHECK = [
   `${PUBLISH}/src/app/aurora.provider.ts`,
   `${PUBLISH}/src/app/aurora-widget.providers.ts`,
 ];
-const FORBIDDEN_SUBSTRING = 'bounded-contexts';
+const FORBIDDEN_SUBSTRING = 'apps';
 for (const wiringFile of WIRING_FILES_TO_CHECK) {
   const content = await fse.readFile(wiringFile, 'utf8');
   if (content.includes(FORBIDDEN_SUBSTRING)) {
@@ -648,7 +648,7 @@ for (const wiringFile of WIRING_FILES_TO_CHECK) {
     );
   }
 }
-console.log('✓ Verified: no bounded-contexts references in wiring files');
+console.log('✓ Verified: no apps references in wiring files');
 
 // The scaffold's landing route must resolve: the placeholder home component ships, and the root
 // route loads it. Fail loudly if either half is missing — a broken `/` would ship silently.

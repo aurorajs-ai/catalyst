@@ -62,7 +62,7 @@ run_catalog 'harness-rules' '^cliter/harness-rules/.*\.md$|^cliter/[^/]+/harness
 #   2  → informational violation (HR-BARRELS-001 today) — prints warnings but does NOT block.
 # Only runs when at least one .ts under the governed roots is staged.
 staged_ts=$(git diff --cached --name-only --diff-filter=ACMR | grep -E \
-  '^backend/src/|^frontend/src/app/domains/admin/bounded-contexts/' | \
+  '^backend/src/|^frontend/src/app/domains/admin/apps/' | \
   grep '\.ts$' || true)
 
 if [ -n "$staged_ts" ]; then

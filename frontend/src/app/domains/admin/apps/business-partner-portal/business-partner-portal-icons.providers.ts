@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/business-partner-portal.navigation.ts
+ * @source frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.navigation.ts
  */
 import {
   lucideBuilding2,
