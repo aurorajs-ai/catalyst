@@ -14,7 +14,7 @@
  * #endregion AI customizations
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
-import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
+import { email, form, FormField, maxLength, required, submit } from '@angular/forms/signals';
 import { ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -199,6 +199,7 @@ interface BusinessPartnerFormModel {
             </hlm-field-error>
           }
         </hlm-field>
+        <!--
         <hlm-field class="col-span-12 md:col-span-1">
           <label
             hlmLabel
@@ -235,6 +236,7 @@ interface BusinessPartnerFormModel {
             </hlm-field-error>
           }
         </hlm-field>
+        -->
         <hlm-field class="col-span-12 md:col-span-6">
           <label
             hlmLabel
@@ -296,9 +298,6 @@ interface BusinessPartnerFormModel {
 })
 export class BusinessPartnerFormComponent {
   // customizations
-  // Type options in BUSINESS order (Customer/Supplier first, Other last). An
-  // explicit ordered list, NOT `enum | keyvalue`: KeyValuePipe sorts keys
-  // alphabetically, which silently reordered the dropdown.
   protected readonly typeOptions = [
     BusinessPartnerPortalBusinessPartnerTypeEnum.CUSTOMER,
     BusinessPartnerPortalBusinessPartnerTypeEnum.SUPPLIER,
@@ -350,6 +349,7 @@ export class BusinessPartnerFormComponent {
     required(path.type);
     maxLength(path.tin, 64);
     maxLength(path.email, 128);
+    email(path.email);
     maxLength(path.website, 1022);
     maxLength(path.phone, 64);
     maxLength(path.phoneCountryPrefix, 4);

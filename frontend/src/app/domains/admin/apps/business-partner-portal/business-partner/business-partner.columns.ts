@@ -13,26 +13,26 @@ export const getBusinessPartnerStandaloneColumns = (properties?: {
 
   return [
     {
-      accessorFn: (row) => row.tenant?.name ?? '',
-      id: 'tenant.name',
-      size: 220,
-      minSize: 140,
-      relation: { association: 'tenant' },
-      label: () =>
-        translator?.translate('business-partner-portal.business-partner.Tenant') ?? 'Tenant',
-      sortable: true,
-      searchable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
       accessorKey: 'rowId',
       id: 'rowId',
       size: 100,
       label: () =>
         translator?.translate('business-partner-portal.business-partner.RowId') ?? 'RowId',
       sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorFn: (row) => row.tenant?.name ?? '',
+      id: 'tenant.name',
+      size: 500,
+      minSize: 400,
+      relation: { association: 'tenant' },
+      label: () =>
+        translator?.translate('business-partner-portal.business-partner.Tenant') ?? 'Tenant',
+      sortable: true,
+      searchable: true,
       filterable: true,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
