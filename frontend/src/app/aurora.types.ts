@@ -1060,6 +1060,32 @@ export type BusinessPartnerPortalUpdateSupplierDocumentsInput = {
   tenantId?: InputMaybe<Scalars['ID']['input']>;
 };
 
+export type BusinessPartnerPortalUploadFilesSupplierDocumentInput = {
+  businessPartnerId: Scalars['ID']['input'];
+  currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  documentNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  documentType?: InputMaybe<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
+  files: Array<StorageAccountFileManagerFileUploadedInput>;
+  id: Scalars['ID']['input'];
+  supplierInvoiceAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  supplierInvoiceDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  supplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  supplierNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  tenantId: Scalars['ID']['input'];
+};
+
+export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantInput = {
+  currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  documentNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  documentType?: InputMaybe<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
+  files: Array<StorageAccountFileManagerFileUploadedInput>;
+  id: Scalars['ID']['input'];
+  supplierInvoiceAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  supplierInvoiceDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  supplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  supplierNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
 export type CoreLang = {
   __typename?: 'CoreLang';
   createdAt?: Maybe<Scalars['GraphQLString']['output']>;
@@ -4033,8 +4059,8 @@ export type Mutation = {
   businessPartnerPortalUpdateSalesInvoiceHeaderById?: Maybe<BusinessPartnerPortalSalesInvoiceHeader>;
   businessPartnerPortalUpdateSalesInvoicePositionById?: Maybe<BusinessPartnerPortalSalesInvoicePosition>;
   businessPartnerPortalUpdateSupplierDocumentById?: Maybe<BusinessPartnerPortalSupplierDocument>;
-  businessPartnerPortalUploadFilesSupplierDocument: Scalars['Boolean']['output'];
-  businessPartnerPortalUploadFilesSupplierDocumentTenant: Scalars['Boolean']['output'];
+  businessPartnerPortalUploadFilesSupplierDocument?: Maybe<BusinessPartnerPortalSupplierDocument>;
+  businessPartnerPortalUploadFilesSupplierDocumentTenant?: Maybe<BusinessPartnerPortalSupplierDocument>;
   businessPartnerPortalValidateSupplierDocument: Scalars['Boolean']['output'];
   dashboardSaveMyLayoutLayout: Scalars['Boolean']['output'];
   gapFinderCreateAiPrice?: Maybe<GapFinderAiPrice>;
@@ -4561,14 +4587,12 @@ export type MutationBusinessPartnerPortalUpdateSupplierDocumentByIdArgs = {
 
 
 export type MutationBusinessPartnerPortalUploadFilesSupplierDocumentArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
+  payload: BusinessPartnerPortalUploadFilesSupplierDocumentInput;
 };
 
 
 export type MutationBusinessPartnerPortalUploadFilesSupplierDocumentTenantArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
+  payload: BusinessPartnerPortalUploadFilesSupplierDocumentTenantInput;
 };
 
 

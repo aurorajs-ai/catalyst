@@ -260,24 +260,29 @@ export const deleteByIdSupplierDocumentTenantMutation = gql`
   }
 `;
 
+// NOTE: hand-fixed (not CLI-regenerated) — the scaffolded variables below used
+// $payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput!, which has no
+// `files` slot and doesn't match the backend's hand-authored upload-files input
+// types (see business-partner-portal-supplier-document.graphql). Both mutations
+// return the full BusinessPartnerPortalSupplierDocument (not a bare boolean), so
+// the client gets the persisted `file` back — select ${fields} accordingly.
 export const uploadFilesSupplierDocumentTenantMutation = gql`
   mutation BusinessPartnerPortalUploadFilesSupplierDocumentTenant(
-    $payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput!
-    $constraint: QueryStatementInput
+    $payload: BusinessPartnerPortalUploadFilesSupplierDocumentTenantInput!
   ) {
-    businessPartnerPortalUploadFilesSupplierDocumentTenant(
-      payload: $payload
-      constraint: $constraint
-    )
+    businessPartnerPortalUploadFilesSupplierDocumentTenant(payload: $payload) {
+      ${fields}
+    }
   }
 `;
 
 export const uploadFilesSupplierDocumentMutation = gql`
   mutation BusinessPartnerPortalUploadFilesSupplierDocument(
-    $payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput!
-    $constraint: QueryStatementInput
+    $payload: BusinessPartnerPortalUploadFilesSupplierDocumentInput!
   ) {
-    businessPartnerPortalUploadFilesSupplierDocument(payload: $payload, constraint: $constraint)
+    businessPartnerPortalUploadFilesSupplierDocument(payload: $payload) {
+      ${fields}
+    }
   }
 `;
 

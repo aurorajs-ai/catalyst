@@ -2,34 +2,28 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/supplier-document.aurora.yaml
  */
-import { BusinessPartnerPortalUpdateSupplierDocumentByIdDto } from '@api/business-partner-portal/supplier-document';
-import { BusinessPartnerPortalUploadFilesSupplierDocumentHandler } from '@app/business-partner-portal/supplier-document';
 import { Auth } from '@aurora/decorators';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
-import { Body, Controller, Post } from '@nestjs/common';
-import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Controller, NotImplementedException, Post } from '@nestjs/common';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 
+// GraphQL-only, by design: the file payload is a graphql-upload `Upload`
+// scalar resolved to a stream in the resolver's ACL mapping (mirrors
+// storage-account's own upload mutations, which likewise expose NO REST
+// multipart endpoint — see
+// @api/storage-account/file-manager/controllers). Multer is deliberately NOT
+// added here to keep the two transports on one file-upload mechanism.
 @ApiTags('[business-partner-portal] supplier-document')
 @Controller('business-partner-portal/supplier-document/upload-files')
-@Auth('businessPartnerPortal.supplierDocument.update')
+@Auth('businessPartnerPortal.supplierDocument.create')
 export class BusinessPartnerPortalUploadFilesSupplierDocumentController {
-  constructor(private readonly handler: BusinessPartnerPortalUploadFilesSupplierDocumentHandler) {}
-
   @Post()
-  @ApiOperation({ summary: 'upload-files supplier-document' })
-  @ApiCreatedResponse({
-    description: 'The operation has been successfully executed.',
-    type: Boolean,
+  @ApiOperation({
+    summary: 'upload-files supplier-document (GraphQL-only — not implemented over REST)',
   })
-  async main(
-    @Body() payload: BusinessPartnerPortalUpdateSupplierDocumentByIdDto,
-    @Body('constraint') constraint?: QueryStatement,
-    @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
-  ) {
-    return await this.handler.main(payload, constraint, {
-      timezone,
-      repositoryOptions: { auditing },
-    });
+  main(): never {
+    throw new NotImplementedException(
+      'businessPartnerPortalUploadFilesSupplierDocument is GraphQL-only. Use the ' +
+        'businessPartnerPortalUploadFilesSupplierDocument mutation (multipart via graphql-upload).',
+    );
   }
 }

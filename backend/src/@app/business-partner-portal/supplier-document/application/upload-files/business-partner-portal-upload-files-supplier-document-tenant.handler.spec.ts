@@ -1,0 +1,289 @@
+// TDD — RED phase for BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler.
+//
+// Tenant variant of the upload-files flow: the supplier uploads THEIR OWN
+// document from the portal. Owner scoping is the whole point of this test
+// file — `businessPartnerId`/`tenantId` are NEVER read from client input (the
+// tenant payload type has no such fields at all); they are ALWAYS derived
+// server-side from the authenticated account's linked
+// BusinessPartnerPortalPartnerContact (accountId -> businessPartnerId/tenantId).
+// An authenticated account with no linked partner-contact cannot upload, and
+// an account linked to MORE THAN ONE partner-contact is an explicit ambiguous
+// owner error rather than a silent "first match wins" pick.
+import { BusinessPartnerPortalSupplierDocumentStatusEnum, IamAccount } from '@api/graphql';
+import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact';
+import {
+  BusinessPartnerPortalCreateSupplierDocumentService,
+  BusinessPartnerPortalFindSupplierDocumentByIdService,
+} from '@app/business-partner-portal/supplier-document';
+import { StorageAccountFileManagerFile } from '@app/storage-account/file-manager';
+import { STORAGE_ACCOUNT_FILE_MANAGER } from '@bridges/storage-account/file-manager';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
+import { Readable } from 'node:stream';
+
+import { BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler } from './business-partner-portal-upload-files-supplier-document-tenant.handler';
+
+const DOCUMENT_ID = 'doc-uuid-2222';
+const ACCOUNT_ID = 'account-uuid-2222';
+const TENANT_ID = 'tenant-uuid-2222';
+const BUSINESS_PARTNER_ID = 'bp-uuid-2222';
+
+const uploadedFile: StorageAccountFileManagerFile = {
+  id: 'file-uuid-2222',
+  originFilename: 'invoice.pdf',
+  filename: 'invoice.pdf',
+  mimetype: 'application/pdf',
+  extension: '.pdf',
+  relativePathSegments: ['business-partner-portal', 'supplier-document'],
+  isUploaded: true,
+};
+
+const currentAccount = { id: ACCOUNT_ID } as IamAccount;
+
+const singleLinkedPartnerContact = {
+  id: 'contact-uuid-2222',
+  accountId: ACCOUNT_ID,
+  businessPartnerId: BUSINESS_PARTNER_ID,
+  tenantId: TENANT_ID,
+};
+
+const buildResolvedFilePayload = () => ({
+  id: 'upload-uuid-2222',
+  file: {
+    stream: Readable.from(['pdf-bytes']),
+    filename: 'invoice.pdf',
+    mimetype: 'application/pdf',
+  },
+  relativePathSegments: ['business-partner-portal', 'supplier-document'],
+});
+
+describe('BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler', () => {
+  let handler: BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler;
+  const fileManager = { uploadFiles: jest.fn(), deleteFile: jest.fn() };
+  const getPartnerContactsService = { main: jest.fn() };
+  const createService = { main: jest.fn() };
+  const findByIdService = { main: jest.fn() };
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    const moduleRef: TestingModule = await Test.createTestingModule({
+      providers: [
+        BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler,
+        { provide: STORAGE_ACCOUNT_FILE_MANAGER, useValue: fileManager },
+        {
+          provide: BusinessPartnerPortalGetPartnerContactsService,
+          useValue: getPartnerContactsService,
+        },
+        { provide: BusinessPartnerPortalCreateSupplierDocumentService, useValue: createService },
+        {
+          provide: BusinessPartnerPortalFindSupplierDocumentByIdService,
+          useValue: findByIdService,
+        },
+      ],
+    }).compile();
+
+    handler = moduleRef.get(BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler);
+  });
+
+  it("derives businessPartnerId/tenantId from the caller's linked partner-contact, uploads, and creates the document as UPLOADED", async () => {
+    getPartnerContactsService.main.mockResolvedValue([singleLinkedPartnerContact]);
+    fileManager.uploadFiles.mockResolvedValue([uploadedFile]);
+    const hydrated = {
+      id: DOCUMENT_ID,
+      status: BusinessPartnerPortalSupplierDocumentStatusEnum.UPLOADED,
+      file: uploadedFile,
+    };
+    findByIdService.main.mockResolvedValue(hydrated);
+
+    const result = await handler.main(
+      { id: DOCUMENT_ID, documentNumber: 'DOC-002', files: [buildResolvedFilePayload()] },
+      { timezone: 'UTC', currentAccount },
+    );
+
+    expect(getPartnerContactsService.main).toHaveBeenCalledWith(
+      { where: { accountId: { eq: ACCOUNT_ID } } },
+      undefined,
+      expect.anything(),
+    );
+    expect(createService.main).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: DOCUMENT_ID,
+        tenantId: TENANT_ID,
+        businessPartnerId: BUSINESS_PARTNER_ID,
+        status: BusinessPartnerPortalSupplierDocumentStatusEnum.UPLOADED,
+        file: uploadedFile,
+      }),
+      expect.anything(),
+    );
+    expect(result).toEqual(hydrated);
+  });
+
+  it('NEVER trusts a client-supplied businessPartnerId/tenantId — only the resolved partner-contact ids reach the create service', async () => {
+    getPartnerContactsService.main.mockResolvedValue([singleLinkedPartnerContact]);
+    fileManager.uploadFiles.mockResolvedValue([uploadedFile]);
+    findByIdService.main.mockResolvedValue({ id: DOCUMENT_ID });
+
+    await handler.main(
+      {
+        id: DOCUMENT_ID,
+        files: [buildResolvedFilePayload()],
+        // A malicious client cannot even pass these — the tenant payload type
+        // has no businessPartnerId/tenantId slot — but assert defensively that
+        // whatever is persisted matches the SERVER-derived ids, not attacker
+        // data smuggled through an untyped call site.
+        ...({ businessPartnerId: 'attacker-supplied', tenantId: 'attacker-supplied' } as object),
+      },
+      { currentAccount },
+    );
+
+    expect(createService.main).toHaveBeenCalledWith(
+      expect.objectContaining({ businessPartnerId: BUSINESS_PARTNER_ID, tenantId: TENANT_ID }),
+      expect.anything(),
+    );
+  });
+
+  it('throws ForbiddenException and never uploads when the authenticated account has no linked partner-contact', async () => {
+    getPartnerContactsService.main.mockResolvedValue([]);
+
+    await expect(
+      handler.main({ id: DOCUMENT_ID, files: [buildResolvedFilePayload()] }, { currentAccount }),
+    ).rejects.toThrow(ForbiddenException);
+
+    expect(fileManager.uploadFiles).not.toHaveBeenCalled();
+    expect(createService.main).not.toHaveBeenCalled();
+  });
+
+  it('throws ConflictException and never uploads when the authenticated account has MORE THAN ONE linked partner-contact (ambiguous owner)', async () => {
+    getPartnerContactsService.main.mockResolvedValue([
+      singleLinkedPartnerContact,
+      {
+        id: 'contact-uuid-2222-b',
+        accountId: ACCOUNT_ID,
+        businessPartnerId: 'bp-uuid-other',
+        tenantId: 'tenant-uuid-other',
+      },
+    ]);
+
+    await expect(
+      handler.main({ id: DOCUMENT_ID, files: [buildResolvedFilePayload()] }, { currentAccount }),
+    ).rejects.toThrow(ConflictException);
+
+    expect(fileManager.uploadFiles).not.toHaveBeenCalled();
+    expect(createService.main).not.toHaveBeenCalled();
+  });
+
+  it('throws UnauthorizedException and never looks up a partner-contact when no authenticated account is present', async () => {
+    await expect(
+      handler.main({ id: DOCUMENT_ID, files: [buildResolvedFilePayload()] }, {}),
+    ).rejects.toThrow(UnauthorizedException);
+
+    expect(getPartnerContactsService.main).not.toHaveBeenCalled();
+    expect(fileManager.uploadFiles).not.toHaveBeenCalled();
+  });
+
+  it('throws BadRequestException and never persists when the file count is not exactly one', async () => {
+    getPartnerContactsService.main.mockResolvedValue([singleLinkedPartnerContact]);
+
+    await expect(handler.main({ id: DOCUMENT_ID, files: [] }, { currentAccount })).rejects.toThrow(
+      BadRequestException,
+    );
+
+    expect(fileManager.uploadFiles).not.toHaveBeenCalled();
+    expect(createService.main).not.toHaveBeenCalled();
+  });
+
+  it('NEVER trusts a client-smuggled id/relativePathSegments/containerName — pins them server-side from the resolved owner', async () => {
+    getPartnerContactsService.main.mockResolvedValue([singleLinkedPartnerContact]);
+    fileManager.uploadFiles.mockResolvedValue([uploadedFile]);
+    findByIdService.main.mockResolvedValue({ id: DOCUMENT_ID });
+
+    const smuggledFilePayload = {
+      ...buildResolvedFilePayload(),
+      id: 'attacker-chosen-id',
+      relativePathSegments: ['..', '..', 'etc'],
+      containerName: 'attacker-chosen-container',
+    };
+
+    await handler.main({ id: DOCUMENT_ID, files: [smuggledFilePayload] }, { currentAccount });
+
+    const [[uploadedPayloads]] = fileManager.uploadFiles.mock.calls;
+    const [pinnedFile] = uploadedPayloads;
+    expect(pinnedFile.id).not.toBe('attacker-chosen-id');
+    expect(pinnedFile.relativePathSegments).toEqual([
+      'business-partner-portal',
+      'supplier-document',
+      TENANT_ID,
+      BUSINESS_PARTNER_ID,
+    ]);
+    expect(pinnedFile.containerName).toBeUndefined();
+  });
+
+  it('throws BadRequestException for a disallowed mimetype and never calls the port or persists', async () => {
+    getPartnerContactsService.main.mockResolvedValue([singleLinkedPartnerContact]);
+
+    await expect(
+      handler.main(
+        {
+          id: DOCUMENT_ID,
+          files: [
+            {
+              ...buildResolvedFilePayload(),
+              file: { ...buildResolvedFilePayload().file, mimetype: 'text/html' },
+            },
+          ],
+        },
+        { currentAccount },
+      ),
+    ).rejects.toThrow(BadRequestException);
+
+    expect(fileManager.uploadFiles).not.toHaveBeenCalled();
+    expect(createService.main).not.toHaveBeenCalled();
+  });
+
+  it('pins the stored extension from the VALIDATED mimetype, never the client-chosen filename extension (stored-XSS guard)', async () => {
+    getPartnerContactsService.main.mockResolvedValue([singleLinkedPartnerContact]);
+    fileManager.uploadFiles.mockResolvedValue([uploadedFile]);
+    findByIdService.main.mockResolvedValue({ id: DOCUMENT_ID });
+
+    const dangerousFilePayload = {
+      id: 'upload-uuid-2222',
+      file: {
+        stream: Readable.from(['png-bytes']),
+        filename: 'evil.svg',
+        mimetype: 'image/png',
+      },
+      relativePathSegments: ['business-partner-portal', 'supplier-document'],
+    };
+
+    await handler.main({ id: DOCUMENT_ID, files: [dangerousFilePayload] }, { currentAccount });
+
+    const [[uploadedPayloads]] = fileManager.uploadFiles.mock.calls;
+    const [pinnedFile] = uploadedPayloads;
+    expect(pinnedFile.file.filename.endsWith('.png')).toBe(true);
+    expect(pinnedFile.file.filename.endsWith('.svg')).toBe(false);
+  });
+
+  it('deletes the just-uploaded blob when createService.main throws after a successful upload', async () => {
+    getPartnerContactsService.main.mockResolvedValue([singleLinkedPartnerContact]);
+    fileManager.uploadFiles.mockResolvedValue([uploadedFile]);
+    fileManager.deleteFile.mockResolvedValue(undefined);
+    const createError = new Error('persistence failed');
+    createService.main.mockRejectedValue(createError);
+
+    await expect(
+      handler.main({ id: DOCUMENT_ID, files: [buildResolvedFilePayload()] }, { currentAccount }),
+    ).rejects.toThrow(createError);
+
+    expect(fileManager.deleteFile).toHaveBeenCalledWith({
+      filename: uploadedFile.filename,
+      relativePathSegments: uploadedFile.relativePathSegments,
+      containerName: uploadedFile.containerName,
+    });
+    expect(findByIdService.main).not.toHaveBeenCalled();
+  });
+});

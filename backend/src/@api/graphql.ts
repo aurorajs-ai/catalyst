@@ -781,6 +781,32 @@ export interface BusinessPartnerPortalUpdateSupplierDocumentByIdInput {
     isArchived?: Nullable<GraphQLBoolean>;
 }
 
+export interface BusinessPartnerPortalUploadFilesSupplierDocumentInput {
+    id: string;
+    tenantId: string;
+    businessPartnerId: string;
+    documentNumber?: Nullable<GraphQLString>;
+    documentType?: Nullable<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
+    supplierInvoiceNumber?: Nullable<GraphQLString>;
+    supplierInvoiceDate?: Nullable<GraphQLISODateTime>;
+    supplierInvoiceAmount?: Nullable<GraphQLFloat>;
+    currencyCode?: Nullable<GraphQLString>;
+    supplierNotes?: Nullable<GraphQLString>;
+    files: StorageAccountFileManagerFileUploadedInput[];
+}
+
+export interface BusinessPartnerPortalUploadFilesSupplierDocumentTenantInput {
+    id: string;
+    documentNumber?: Nullable<GraphQLString>;
+    documentType?: Nullable<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
+    supplierInvoiceNumber?: Nullable<GraphQLString>;
+    supplierInvoiceDate?: Nullable<GraphQLISODateTime>;
+    supplierInvoiceAmount?: Nullable<GraphQLFloat>;
+    currencyCode?: Nullable<GraphQLString>;
+    supplierNotes?: Nullable<GraphQLString>;
+    files: StorageAccountFileManagerFileUploadedInput[];
+}
+
 export interface BusinessPartnerPortalUpdateSupplierDocumentsInput {
     id?: Nullable<string>;
     tenantId?: Nullable<string>;
@@ -3200,8 +3226,8 @@ export interface IMutation {
     businessPartnerPortalDeleteSupplierDocumentById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalSupplierDocument> | Promise<Nullable<BusinessPartnerPortalSupplierDocument>>;
     businessPartnerPortalCreateSupplierDocumentTenant(payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     businessPartnerPortalDeleteByIdSupplierDocumentTenant(payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
-    businessPartnerPortalUploadFilesSupplierDocumentTenant(payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
-    businessPartnerPortalUploadFilesSupplierDocument(payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
+    businessPartnerPortalUploadFilesSupplierDocumentTenant(payload: BusinessPartnerPortalUploadFilesSupplierDocumentTenantInput): Nullable<BusinessPartnerPortalSupplierDocument> | Promise<Nullable<BusinessPartnerPortalSupplierDocument>>;
+    businessPartnerPortalUploadFilesSupplierDocument(payload: BusinessPartnerPortalUploadFilesSupplierDocumentInput): Nullable<BusinessPartnerPortalSupplierDocument> | Promise<Nullable<BusinessPartnerPortalSupplierDocument>>;
     businessPartnerPortalRejectSupplierDocument(payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     businessPartnerPortalValidateSupplierDocument(payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     businessPartnerPortalRecoverSupplierDocument(payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
