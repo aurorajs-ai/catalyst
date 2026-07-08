@@ -30,6 +30,7 @@
     "test:packager": "node --test \"scripts/packager/**/*.test.mjs\"",
     "test:hooks": "tsx --test \".claude/hooks/**/*.test.ts\"",
     "test:theme": "node --import tsx --test \"scripts/theme/**/*.test.ts\"",
+    "test:catalog": "node --import tsx --test \"scripts/_catalog-runtime/**/*.test.ts\"",
     "test:bump-version": "node --import tsx --test \"scripts/bump-version.test.ts\"",
     "theme:adapt": "tsx scripts/theme/adapt-tweakcn.ts",
     "release": "tsx scripts/bump-version.ts"
