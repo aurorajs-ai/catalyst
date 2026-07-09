@@ -112,6 +112,11 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler', () => 
       undefined,
       expect.anything(),
     );
+    // BR-BPP-SUPPLIER-DOCUMENT (new): supplier-document files are ALWAYS
+    // private — FIXED policy, no per-file toggle.
+    expect(fileManager.uploadFiles).toHaveBeenCalledWith(expect.anything(), {
+      visibility: 'private',
+    });
     expect(createService.main).toHaveBeenCalledWith(
       expect.objectContaining({
         id: DOCUMENT_ID,

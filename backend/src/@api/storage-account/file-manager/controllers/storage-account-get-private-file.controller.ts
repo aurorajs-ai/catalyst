@@ -1,3 +1,4 @@
+import { storageAccountResolvePrivatePathWithinRoot } from '@app/storage-account/shared';
 import { storageAccountVerifyPrivateUrlSignature } from '@app/storage-account/shared-access-signature';
 import {
   Controller,
@@ -10,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { constants, createReadStream } from 'node:fs';
 import { access } from 'node:fs/promises';
-import { extname, resolve, sep } from 'node:path';
+import { extname } from 'node:path';
 
 // Minimal extension → Content-Type map for the common web/document types a
 // private `<img src>` / download would request. Falls back to a binary type.
@@ -71,21 +72,23 @@ export class StorageAccountGetPrivateFileController {
     });
   }
 
+  // Delegates the filesystem containment check to the SAME shared resolver
+  // the local file-manager's private WRITE branch uses (D5): the write side
+  // and the serve side can never disagree about what is "inside" the private
+  // root. This is layered defense-in-depth ON TOP OF the signature check in
+  // step 1 above (which uses the separate `storageAccountCanonicalizePrivatePath`
+  // string-canonicalization, not filesystem resolution) — any failure here
+  // (traversal, unsafe segment, or a missing `STORAGE_ACCOUNT_PRIVATE_PATH`)
+  // is converted to the SAME public 403 contract this endpoint always had.
   private resolveWithinPrivateRoot(relativePath: string): string {
-    const configuredPrivatePath = process.env.STORAGE_ACCOUNT_PRIVATE_PATH;
-    // Fail-closed: never serve from the process cwd if the private root is unset.
-    if (!configuredPrivatePath || configuredPrivatePath.length === 0) {
+    const segments = relativePath.split('/');
+    const filename = segments.pop() ?? '';
+
+    try {
+      return storageAccountResolvePrivatePathWithinRoot(segments, filename);
+    } catch {
       throw new ForbiddenException();
     }
-
-    const privateRoot = resolve(process.cwd(), configuredPrivatePath);
-    const absolutePath = resolve(privateRoot, relativePath);
-
-    if (absolutePath !== privateRoot && !absolutePath.startsWith(privateRoot + sep)) {
-      throw new ForbiddenException();
-    }
-
-    return absolutePath;
   }
 
   private resolveContentType(absolutePath: string): string {
