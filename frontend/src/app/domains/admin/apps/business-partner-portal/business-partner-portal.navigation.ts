@@ -20,13 +20,6 @@ export const businessPartnerPortalNavigation: NavItem[] = [
         permission: 'businessPartnerPortal.businessPartner.access',
       },
       {
-        title: 'PartnerContacts',
-        translation: 'navigation.PartnerContacts',
-        url: '/business-partner-portal/partner-contact',
-        icon: 'lucideContact',
-        permission: 'businessPartnerPortal.partnerContact.access',
-      },
-      {
         title: 'SupplierDocuments',
         translation: 'navigation.SupplierDocuments',
         url: '/business-partner-portal/supplier-document',
@@ -41,27 +34,13 @@ export const businessPartnerPortalNavigation: NavItem[] = [
         permission: 'businessPartnerPortal.purchaseInvoiceHeader.access',
       },
       {
-        title: 'PurchaseInvoicePositions',
-        translation: 'navigation.PurchaseInvoicePositions',
-        url: '/business-partner-portal/purchase-invoice-position',
-        icon: 'lucideList',
-        permission: 'businessPartnerPortal.purchaseInvoicePosition.access',
-      },
-      {
         title: 'SalesInvoiceHeaders',
         translation: 'navigation.SalesInvoiceHeaders',
         url: '/business-partner-portal/sales-invoice-header',
         icon: 'lucideFileText',
         permission: 'businessPartnerPortal.salesInvoiceHeader.access',
       },
-      {
-        title: 'SalesInvoicePositions',
-        translation: 'navigation.SalesInvoicePositions',
-        url: '/business-partner-portal/sales-invoice-position',
-        icon: 'lucideListOrdered',
-        permission: 'businessPartnerPortal.salesInvoicePosition.access',
-      },
-      {
+      /* {
         title: 'PaymentModes',
         translation: 'navigation.PaymentModes',
         url: '/business-partner-portal/payment-mode',
@@ -74,7 +53,7 @@ export const businessPartnerPortalNavigation: NavItem[] = [
         url: '/business-partner-portal/payment-collection-mode',
         icon: 'lucideLandmark',
         permission: 'businessPartnerPortal.paymentCollectionMode.access',
-      },
+      }, */
     ],
   },
 ];
