@@ -14,9 +14,6 @@
 //   @app/o-auth/application (field-schema) → @aurorajs.dev/core-back → core-back ESM.
 
 jest.mock('@api/graphql', () => ({}));
-jest.mock('@app/iam/shared', () => ({
-  BOOTSTRAP_ADMIN_ROLE_ID: 'a0000000-0000-4000-8000-000000000003',
-}));
 // The handler deep-imports its services (cycle-proofing — see the handler's
 // import comment), so the DEEP paths carry the canonical stub classes; the
 // barrel mock ALIASES them (same class identity) because the spec's DI
@@ -72,7 +69,6 @@ import { HubCreateAppHandler } from './hub-create-app.handler';
 
 const APP_ID = 'aaaaaaaa-0000-4000-8000-aaaaaaaaaaaa';
 const APP_APPLICATION_ID = 'bbbbbbbb-0000-4000-8000-bbbbbbbbbbbb';
-const CLIENT_ID = 'cccccccc-0000-4000-8000-cccccccccccc';
 const ISSUER_URL = 'http://localhost:9080';
 const FIXED_SECRET = 'deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef';
 
@@ -93,8 +89,6 @@ const buildPayload = (overrides: Partial<HubCreateAppInput> = {}): HubCreateAppI
 
 // ——— Suite ———————————————————————————————————————————————————————————————————
 
-const BOOTSTRAP_ADMIN_ROLE_ID = 'a0000000-0000-4000-8000-000000000003';
-
 describe('HubCreateAppHandler', () => {
   let handler: HubCreateAppHandler;
   let createService: { main: jest.Mock };
@@ -106,7 +100,7 @@ describe('HubCreateAppHandler', () => {
     createForBoundedContext: jest.Mock;
     findIdByName: jest.Mock;
     deleteByName: jest.Mock;
-    attachToRole: jest.Mock;
+    attachToBootstrapAdminRole: jest.Mock;
   };
   let boundedContextWriter: {
     createForApp: jest.Mock;
@@ -114,17 +108,12 @@ describe('HubCreateAppHandler', () => {
     deleteByName: jest.Mock;
   };
 
-  /** The callback passed to db.transaction() by the handler (Drizzle tx callback) */
-  let capturedCallback: ((t: unknown) => Promise<unknown>) | undefined;
   const fakeTransaction = Symbol('t') as any;
 
   beforeEach(async () => {
-    capturedCallback = undefined;
-
     // Run the callback immediately with a fake Drizzle tx handle (callback-scoped)
     db = {
       transaction: jest.fn().mockImplementation(async (cb: (t: unknown) => Promise<unknown>) => {
-        capturedCallback = cb;
         return cb(fakeTransaction);
       }),
     };
@@ -163,7 +152,7 @@ describe('HubCreateAppHandler', () => {
       createForBoundedContext: jest.fn().mockResolvedValue(undefined),
       findIdByName: jest.fn().mockResolvedValue(null),
       deleteByName: jest.fn().mockResolvedValue(undefined),
-      attachToRole: jest.fn().mockResolvedValue(undefined),
+      attachToBootstrapAdminRole: jest.fn().mockResolvedValue(undefined),
     };
     boundedContextWriter = {
       createForApp: jest.fn().mockResolvedValue(undefined),
@@ -415,17 +404,18 @@ describe('HubCreateAppHandler', () => {
       );
     });
 
-    it('(e) attaches the permission to the Administrator role (write 7) inside the transaction', async () => {
+    it('(e) attaches the permission to the bootstrap Administrator role (write 7) inside the transaction', async () => {
       await handler.main(buildPayload());
 
-      expect(permissionWriter.attachToRole).toHaveBeenCalledWith(
+      // The handler no longer knows the bootstrap role id — that's IAM's own
+      // concern, resolved supplier-side by IamPermissionWriterAdapter.
+      expect(permissionWriter.attachToBootstrapAdminRole).toHaveBeenCalledWith(
         expect.any(String), // permissionId (fresh UUID)
-        BOOTSTRAP_ADMIN_ROLE_ID,
         expect.objectContaining({ transaction: fakeTransaction }),
       );
     });
 
-    it('(e) IAM writes happen in the correct order: guard → createBC → createPerm → attachToRole', async () => {
+    it('(e) IAM writes happen in the correct order: guard → createBC → createPerm → attachToBootstrapAdminRole', async () => {
       const callOrder: string[] = [];
 
       boundedContextWriter.findIdByName.mockImplementation(async () => {
@@ -442,8 +432,8 @@ describe('HubCreateAppHandler', () => {
       permissionWriter.createForBoundedContext.mockImplementation(async () => {
         callOrder.push('createPerm');
       });
-      permissionWriter.attachToRole.mockImplementation(async () => {
-        callOrder.push('attachToRole');
+      permissionWriter.attachToBootstrapAdminRole.mockImplementation(async () => {
+        callOrder.push('attachToBootstrapAdminRole');
       });
 
       await handler.main(buildPayload());
@@ -453,7 +443,7 @@ describe('HubCreateAppHandler', () => {
         'permFindIdByName',
         'createBC',
         'createPerm',
-        'attachToRole',
+        'attachToBootstrapAdminRole',
       ]);
     });
   });
@@ -469,7 +459,7 @@ describe('HubCreateAppHandler', () => {
       // No IAM writes
       expect(boundedContextWriter.createForApp).not.toHaveBeenCalled();
       expect(permissionWriter.createForBoundedContext).not.toHaveBeenCalled();
-      expect(permissionWriter.attachToRole).not.toHaveBeenCalled();
+      expect(permissionWriter.attachToBootstrapAdminRole).not.toHaveBeenCalled();
     });
 
     it('(f) throws ConflictException and does NOT persist HubApp when permission name is taken', async () => {
@@ -508,7 +498,7 @@ describe('HubCreateAppHandler', () => {
 
       await expect(handler.main(buildPayload())).rejects.toThrow('Perm write failed');
 
-      expect(permissionWriter.attachToRole).not.toHaveBeenCalled();
+      expect(permissionWriter.attachToBootstrapAdminRole).not.toHaveBeenCalled();
     });
   });
 });

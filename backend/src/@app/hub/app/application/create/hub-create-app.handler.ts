@@ -3,11 +3,6 @@
  * @source cliter/hub/app.aurora.yaml
  */
 import { HubApp, HubAppCredentials, HubCreateAppInput } from '@api/graphql';
-// From @app/iam/shared (leaf constants), NOT @api/iam/iam-bootstrap.seeder: that
-// reverse-layer import (@app → @api) closed a module-load cycle under Jest's
-// ordering — NestJS surfaced it as "A circular dependency has been detected
-// inside HubModule" (an undefined entry in HubModule's providers array).
-import { BOOTSTRAP_ADMIN_ROLE_ID } from '@app/iam/shared';
 // Deep service imports (NOT the '@app/hub/app' barrel): this handler is
 // deep-imported FIRST by the hub e2e specs; a self-barrel import makes the
 // barrel evaluate mid-handler-initialization and freeze `undefined` into
@@ -196,11 +191,7 @@ export class HubCreateAppHandler {
       // this new permission in their dPermissions snapshot immediately. dPermissions is a
       // snapshot embedded in the JWT at token issuance time; the admin will see the new app
       // in their launchpad only after their next token issuance (login or token refresh).
-      await this.permissionWriter.attachToRole(
-        permissionId,
-        BOOTSTRAP_ADMIN_ROLE_ID,
-        txRepoOptions,
-      );
+      await this.permissionWriter.attachToBootstrapAdminRole(permissionId, txRepoOptions);
     });
 
     // 3. Fetch the committed HubApp post-transaction with the application relation

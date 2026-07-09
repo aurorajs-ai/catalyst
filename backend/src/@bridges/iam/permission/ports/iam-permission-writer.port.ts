@@ -58,4 +58,13 @@ export interface IIamPermissionWriter {
    * Threads `options` (carrying the Sequelize transaction).
    */
   attachToRole(permissionId: string, roleId: string, options: RepositoryOptions): Promise<void>;
+
+  /**
+   * Attaches a permission to the bootstrap Administrator role. Intent method on
+   * top of `attachToRole` that hardcodes the target role, so consumers (e.g.
+   * HubCreateAppHandler) never need to know or import the bootstrap role id —
+   * that constant is IAM's own concern, resolved supplier-side by the adapter.
+   * Same best-effort, no-op-if-role-absent semantics as `attachToRole`.
+   */
+  attachToBootstrapAdminRole(permissionId: string, options: RepositoryOptions): Promise<void>;
 }
