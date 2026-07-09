@@ -11,8 +11,19 @@ export const STORAGE_ACCOUNT_FILENAME_FORMAT = {
 export type StorageAccountFilenameFormat =
   (typeof STORAGE_ACCOUNT_FILENAME_FORMAT)[keyof typeof STORAGE_ACCOUNT_FILENAME_FORMAT];
 
+// Visibility discriminator (D1). Absence means `public` — every existing
+// caller that never sets it keeps its current (public) behavior unchanged.
+export const STORAGE_ACCOUNT_VISIBILITY = {
+  PUBLIC: 'public',
+  PRIVATE: 'private',
+} as const;
+
+export type StorageAccountVisibility =
+  (typeof STORAGE_ACCOUNT_VISIBILITY)[keyof typeof STORAGE_ACCOUNT_VISIBILITY];
+
 export interface StorageAccountFileManagerUploadProps {
   filenameFormat?: StorageAccountFilenameFormat;
+  visibility?: StorageAccountVisibility;
 }
 
 // Descriptor of a stored file. This is the shape consumers persist (e.g. a
@@ -31,6 +42,9 @@ export interface StorageAccountFileManagerFile {
   size?: number;
   url?: string;
   isUploaded: boolean;
+  // Absent means `public` (back-compatible). Only set to `private` by the
+  // provider's private-write branch — see `storage-account-file-management`.
+  visibility?: StorageAccountVisibility;
   meta?: Record<string, unknown>;
 }
 

@@ -1,4 +1,8 @@
-import { storageAccountResolveAzureConnectionString, storageAccountResolveAzureContainerName } from '@app/storage-account/shared';
+import {
+  storageAccountResolveAzureConnectionString,
+  storageAccountResolveAzureContainerName,
+  storageAccountResolveAzurePrivateContainerName,
+} from '@app/storage-account/shared';
 import { Fs } from '@aurorajs.dev/core-back';
 import { BlobServiceClient } from '@azure/storage-blob';
 import { BadRequestException, Injectable } from '@nestjs/common';
@@ -6,13 +10,14 @@ import { basename, extname } from 'node:path';
 import type { Readable } from 'node:stream';
 
 import {
+  STORAGE_ACCOUNT_FILENAME_FORMAT,
+  STORAGE_ACCOUNT_VISIBILITY,
   StorageAccountFileManagerBase64,
   StorageAccountFileManagerFile,
   StorageAccountFileManagerFileInput,
   StorageAccountFileManagerFileUploadedInput,
   StorageAccountFileManagerService,
   StorageAccountFileManagerUploadProps,
-  STORAGE_ACCOUNT_FILENAME_FORMAT,
 } from '../domain';
 
 const DEFAULT_CONTAINER_NAME = 'default';
@@ -109,10 +114,19 @@ export class StorageAccountAzureFileManagerService extends StorageAccountFileMan
 
   async uploadFile(
     filePayload: StorageAccountFileManagerFileUploadedInput,
-    { filenameFormat = STORAGE_ACCOUNT_FILENAME_FORMAT.UUID }: StorageAccountFileManagerUploadProps = {},
+    {
+      filenameFormat = STORAGE_ACCOUNT_FILENAME_FORMAT.UUID,
+      visibility = STORAGE_ACCOUNT_VISIBILITY.PUBLIC,
+    }: StorageAccountFileManagerUploadProps = {},
   ): Promise<StorageAccountFileManagerFile> {
     const relativePathSegments = Fs.getRelativePathSegments(filePayload.relativePathSegments);
-    const containerName = this.resolveContainerName(filePayload.containerName);
+    // Private branch (D3): FAIL-CLOSED on the required
+    // AZURE_STORAGE_ACCOUNT_PRIVATE_CONTAINER_NAME env — never silently falls
+    // back to the public/default container.
+    const containerName =
+      visibility === STORAGE_ACCOUNT_VISIBILITY.PRIVATE
+        ? storageAccountResolveAzurePrivateContainerName()
+        : this.resolveContainerName(filePayload.containerName);
 
     const { stream, filename: originFilename, mimetype } = filePayload.file;
     const extension = this.resolveExtension(originFilename);
@@ -140,8 +154,14 @@ export class StorageAccountAzureFileManagerService extends StorageAccountFileMan
       mimetype,
       extension,
       relativePathSegments,
+      // The Azure SAS impl signs the BLOB URL itself (parses container+blob
+      // name from it), so — unlike the local provider — the private branch's
+      // `url` stays the real blob URL, not the `/private/...` route path.
       url: this.sanitizeBlobUrl(blockBlobClient.url),
       isUploaded: true,
+      ...(visibility === STORAGE_ACCOUNT_VISIBILITY.PRIVATE
+        ? { visibility: STORAGE_ACCOUNT_VISIBILITY.PRIVATE }
+        : {}),
       meta: {},
     };
   }

@@ -10,6 +10,7 @@ import {
 } from '@app/storage-account/shared-access-signature';
 import { SharedModule } from '@aurora/shared.module';
 import { StorageAccountFileManagerAdapter } from '@bridges/storage-account/file-manager/adapters';
+import { StorageAccountSignedUrlAdapter } from '@bridges/storage-account/signed-url/adapters';
 import { Module } from '@nestjs/common';
 
 import {
@@ -50,9 +51,14 @@ const isAzureProvider = process.env.STORAGE_ACCOUNT_PROVIDER === 'azure';
     // intra-module. Only the adapter is exported below — the internal service
     // never leaves this module.
     StorageAccountFileManagerAdapter,
+    // Cross-BC port adapter (D4, zero-leak variant): registered HERE so it can
+    // inject the internal StorageAccountSharedAccessSignatureService
+    // intra-module. Only the adapter is exported below — the internal SAS
+    // service never leaves this module (HR-BRIDGES-001).
+    StorageAccountSignedUrlAdapter,
     // IAM seed (D10): bounded context + 3 permissions via @bridges/iam write ports.
     StorageAccountSeeder,
   ],
-  exports: [StorageAccountFileManagerAdapter],
+  exports: [StorageAccountFileManagerAdapter, StorageAccountSignedUrlAdapter],
 })
 export class StorageAccountModule {}
