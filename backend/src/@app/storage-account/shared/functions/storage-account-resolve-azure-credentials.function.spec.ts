@@ -4,11 +4,13 @@ import {
   storageAccountParseAzureConnectionString,
   storageAccountResolveAzureConnectionString,
   storageAccountResolveAzureContainerName,
+  storageAccountResolveAzurePrivateContainerName,
   storageAccountResolveAzureSharedKeyCredential,
 } from '@app/storage-account/shared';
 
 const CONNECTION_STRING_ENV_KEY = 'AZURE_STORAGE_ACCOUNT_CONNECTION_STRING';
 const CONTAINER_NAME_ENV_KEY = 'AZURE_STORAGE_ACCOUNT_CONTAINER_NAME';
+const PRIVATE_CONTAINER_NAME_ENV_KEY = 'AZURE_STORAGE_ACCOUNT_PRIVATE_CONTAINER_NAME';
 const LEGACY_NAME_ENV_KEY = 'AZURE_STORAGE_ACCOUNT_NAME';
 const LEGACY_KEY_ENV_KEY = 'AZURE_STORAGE_ACCOUNT_KEY';
 
@@ -22,6 +24,7 @@ describe('storage-account Azure credential resolution (unified — D3)', () => {
   const snapshot = {
     connectionString: process.env[CONNECTION_STRING_ENV_KEY],
     containerName: process.env[CONTAINER_NAME_ENV_KEY],
+    privateContainerName: process.env[PRIVATE_CONTAINER_NAME_ENV_KEY],
     legacyName: process.env[LEGACY_NAME_ENV_KEY],
     legacyKey: process.env[LEGACY_KEY_ENV_KEY],
   };
@@ -37,6 +40,7 @@ describe('storage-account Azure credential resolution (unified — D3)', () => {
   afterEach(() => {
     restore(CONNECTION_STRING_ENV_KEY, snapshot.connectionString);
     restore(CONTAINER_NAME_ENV_KEY, snapshot.containerName);
+    restore(PRIVATE_CONTAINER_NAME_ENV_KEY, snapshot.privateContainerName);
     restore(LEGACY_NAME_ENV_KEY, snapshot.legacyName);
     restore(LEGACY_KEY_ENV_KEY, snapshot.legacyKey);
   });
@@ -72,6 +76,26 @@ describe('storage-account Azure credential resolution (unified — D3)', () => {
       delete process.env[CONTAINER_NAME_ENV_KEY];
 
       expect(storageAccountResolveAzureContainerName()).toBeUndefined();
+    });
+  });
+
+  describe('storageAccountResolveAzurePrivateContainerName', () => {
+    it('returns the configured private container name', () => {
+      process.env[PRIVATE_CONTAINER_NAME_ENV_KEY] = 'private-documents';
+
+      expect(storageAccountResolveAzurePrivateContainerName()).toBe('private-documents');
+    });
+
+    it('throws when the private container name is missing (fail-closed — never falls back to default)', () => {
+      delete process.env[PRIVATE_CONTAINER_NAME_ENV_KEY];
+
+      expect(() => storageAccountResolveAzurePrivateContainerName()).toThrow();
+    });
+
+    it('throws when the private container name is blank (fail-closed)', () => {
+      process.env[PRIVATE_CONTAINER_NAME_ENV_KEY] = '   ';
+
+      expect(() => storageAccountResolveAzurePrivateContainerName()).toThrow();
     });
   });
 
