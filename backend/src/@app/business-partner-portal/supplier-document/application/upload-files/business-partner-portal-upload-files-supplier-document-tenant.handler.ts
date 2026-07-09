@@ -126,7 +126,13 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler {
       businessPartnerId: partnerContact.businessPartnerId,
     });
 
-    const [uploadedFile] = await this.fileManager.uploadFiles([pinnedFile]);
+    // BR-BPP-SUPPLIER-DOCUMENT (new): supplier-document files are ALWAYS
+    // private — a FIXED policy, no per-file or runtime toggle. The read side
+    // (find-by-id handlers) signs `file.url` per-read via the cross-BC
+    // signed-url port before returning it.
+    const [uploadedFile] = await this.fileManager.uploadFiles([pinnedFile], {
+      visibility: 'private',
+    });
 
     try {
       await this.createService.main(
