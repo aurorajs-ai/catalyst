@@ -1,5 +1,8 @@
 import { StorageAccountFileManagerFileInput } from '@api/graphql';
-import { StorageAccountFileManagerFile, StorageAccountFileManagerService } from '@app/storage-account/file-manager';
+import {
+  StorageAccountFileManagerFile,
+  StorageAccountFileManagerService,
+} from '@app/storage-account/file-manager';
 import { Auth } from '@aurora/decorators';
 import { Body, Controller, Post } from '@nestjs/common';
 

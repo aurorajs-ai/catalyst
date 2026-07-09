@@ -1,11 +1,21 @@
-import { StorageAccountFileManagerFile, StorageAccountFileManagerService } from '@app/storage-account/file-manager';
+import {
+  StorageAccountFileManagerFile,
+  StorageAccountFileManagerService,
+} from '@app/storage-account/file-manager';
 import { Auth } from '@aurora/decorators';
-import { BadRequestException, Body, Controller, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Post,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 
 import {
-  StorageAccountMulterFile,
   storageAccountMapMulterFileWithStream,
+  StorageAccountMulterFile,
   StorageAccountUploadFilePayload,
 } from '../shared';
 
