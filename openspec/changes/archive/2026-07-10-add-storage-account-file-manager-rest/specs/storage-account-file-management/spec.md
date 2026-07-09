@@ -1,3 +1,26 @@
+## MODIFIED Requirements
+
+### Requirement: Upload operations over GraphQL Upload scalar
+
+The system SHALL expose upload of a single file and of multiple files through GraphQL mutations that
+accept the `Upload` scalar, resolving the upload promise to a readable stream before persisting. The
+GraphQL `Upload` transport is one of two supported upload transports; the equivalent REST multipart
+transport for the same operations is specified separately under the requirement "REST transport
+parity for file-manager operations". (This supersedes the earlier prohibition on Multer/REST upload:
+a Multer-based REST POST upload endpoint IS now supported, alongside — not replacing — the GraphQL
+`Upload` path.)
+
+#### Scenario: Single-file upload persists and returns a descriptor
+
+- **WHEN** a client calls the upload-file mutation with a GraphQL `Upload`
+- **THEN** the server awaits the upload promise, obtains its `createReadStream`, persists the file via the selected provider
+- **AND** returns a populated `StorageAccountFileManagerFile` with `isUploaded` true
+
+#### Scenario: Multi-file upload persists every file
+
+- **WHEN** a client calls the upload-files mutation with several `Upload` values
+- **THEN** the server persists each file and returns one descriptor per input file
+
 ## ADDED Requirements
 
 ### Requirement: REST transport parity for file-manager operations

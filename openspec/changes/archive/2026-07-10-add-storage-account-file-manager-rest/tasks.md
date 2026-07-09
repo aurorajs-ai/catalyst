@@ -50,4 +50,4 @@
 
 ## 11. Verify + close
 
-- [ ] 11.1 Full backend test + build green (`pnpm --filter aurora-back test` scoped to storage-account + `pnpm --filter aurora-back build`). Then `/opsx:archive` and open the PR to `main`.
+- [x] 11.1 Full backend test + build green (114 unit + 17 e2e passing, `pnpm --filter aurora-back build` clean). `/opsx:archive` done: delta synced into `openspec/specs/storage-account-file-management/spec.md` (MODIFIED the GraphQL-upload requirement to drop the old no-REST prohibition + ADDED the REST transport-parity requirement), change moved to `archive/2026-07-10-...`. PR to `main` opened as the closing step.
