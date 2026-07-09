@@ -65,6 +65,7 @@ export function mutateUploadFilesSupplierDocument(
       businessPartnerPortalUploadFilesSupplierDocument: BusinessPartnerPortalSupplierDocument;
     }>({
       mutation: uploadFilesSupplierDocumentMutation,
+      context: { headers: { 'Apollo-Require-Preflight': 'true' } },
       variables: {
         payload: {
           ...documentPayload,

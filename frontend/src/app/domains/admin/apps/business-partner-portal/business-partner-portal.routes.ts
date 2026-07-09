@@ -9,11 +9,6 @@ import {
   businessPartnerNewResolver,
 } from './business-partner/data-access/business-partner.resolvers';
 import {
-  partnerContactDetailResolver,
-  partnerContactListResolver,
-  partnerContactNewResolver,
-} from './partner-contact/data-access/partner-contact.resolvers';
-import {
   paymentCollectionModeDetailResolver,
   paymentCollectionModeListResolver,
   paymentCollectionModeNewResolver,
@@ -29,20 +24,10 @@ import {
   purchaseInvoiceHeaderNewResolver,
 } from './purchase-invoice-header/data-access/purchase-invoice-header.resolvers';
 import {
-  purchaseInvoicePositionDetailResolver,
-  purchaseInvoicePositionListResolver,
-  purchaseInvoicePositionNewResolver,
-} from './purchase-invoice-position/data-access/purchase-invoice-position.resolvers';
-import {
   salesInvoiceHeaderDetailResolver,
   salesInvoiceHeaderListResolver,
   salesInvoiceHeaderNewResolver,
 } from './sales-invoice-header/data-access/sales-invoice-header.resolvers';
-import {
-  salesInvoicePositionDetailResolver,
-  salesInvoicePositionListResolver,
-  salesInvoicePositionNewResolver,
-} from './sales-invoice-position/data-access/sales-invoice-position.resolvers';
 import {
   supplierDocumentDetailResolver,
   supplierDocumentListResolver,
@@ -66,23 +51,6 @@ export const businessPartnerPortalRoutes: Routes = [
     loadComponent: () => import('./payment-mode/features/payment-mode-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: paymentModeDetailResolver },
-  },
-  {
-    path: 'partner-contact',
-    loadComponent: () => import('./partner-contact/features/partner-contact-list.component'),
-    resolve: { pagination: partnerContactListResolver },
-  },
-  {
-    path: 'partner-contact/new',
-    loadComponent: () => import('./partner-contact/features/partner-contact-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: partnerContactNewResolver },
-  },
-  {
-    path: 'partner-contact/edit/:id',
-    loadComponent: () => import('./partner-contact/features/partner-contact-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: partnerContactDetailResolver },
   },
   {
     path: 'payment-collection-mode',
@@ -142,26 +110,6 @@ export const businessPartnerPortalRoutes: Routes = [
     resolve: { item: purchaseInvoiceHeaderDetailResolver },
   },
   {
-    path: 'purchase-invoice-position',
-    loadComponent: () =>
-      import('./purchase-invoice-position/features/purchase-invoice-position-list.component'),
-    resolve: { pagination: purchaseInvoicePositionListResolver },
-  },
-  {
-    path: 'purchase-invoice-position/new',
-    loadComponent: () =>
-      import('./purchase-invoice-position/features/purchase-invoice-position-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: purchaseInvoicePositionNewResolver },
-  },
-  {
-    path: 'purchase-invoice-position/edit/:id',
-    loadComponent: () =>
-      import('./purchase-invoice-position/features/purchase-invoice-position-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: purchaseInvoicePositionDetailResolver },
-  },
-  {
     path: 'sales-invoice-header',
     loadComponent: () =>
       import('./sales-invoice-header/features/sales-invoice-header-list.component'),
@@ -180,26 +128,6 @@ export const businessPartnerPortalRoutes: Routes = [
       import('./sales-invoice-header/features/sales-invoice-header-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: salesInvoiceHeaderDetailResolver },
-  },
-  {
-    path: 'sales-invoice-position',
-    loadComponent: () =>
-      import('./sales-invoice-position/features/sales-invoice-position-list.component'),
-    resolve: { pagination: salesInvoicePositionListResolver },
-  },
-  {
-    path: 'sales-invoice-position/new',
-    loadComponent: () =>
-      import('./sales-invoice-position/features/sales-invoice-position-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: salesInvoicePositionNewResolver },
-  },
-  {
-    path: 'sales-invoice-position/edit/:id',
-    loadComponent: () =>
-      import('./sales-invoice-position/features/sales-invoice-position-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: salesInvoicePositionDetailResolver },
   },
   {
     path: 'business-partner',
