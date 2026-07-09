@@ -25,6 +25,18 @@ import type {
   StorageAccountFileManagerUploadProps,
 } from '@app/storage-account/file-manager';
 
+// Supplier-side type re-export (@bridges → @app, same side of the boundary, so
+// NOT governed by HR-BRIDGES-001). Cross-BC consumers relaying storage data
+// (e.g. business-partner-portal/supplier-document) import these RESOLVED domain
+// DTOs from the bridge instead of reaching into @app/storage-account directly.
+// NOTE: this is deliberately the domain shape (`file` already resolved to a
+// stream), NOT the `@api/graphql` counterpart, whose `file: Upload` scalar is
+// unresolved and the wrong shape for this boundary (see the header comment).
+export type {
+  StorageAccountFileManagerFile,
+  StorageAccountFileManagerFileUploadedInput,
+} from '@app/storage-account/file-manager';
+
 export interface IStorageAccountFileManager {
   uploadFiles(
     filePayloads: StorageAccountFileManagerFileUploadedInput[],

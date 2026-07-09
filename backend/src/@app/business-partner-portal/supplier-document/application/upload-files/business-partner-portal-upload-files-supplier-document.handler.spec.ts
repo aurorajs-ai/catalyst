@@ -18,8 +18,10 @@ import {
   BusinessPartnerPortalCreateSupplierDocumentService,
   BusinessPartnerPortalFindSupplierDocumentByIdService,
 } from '@app/business-partner-portal/supplier-document';
-import { StorageAccountFileManagerFile } from '@app/storage-account/file-manager';
-import { STORAGE_ACCOUNT_FILE_MANAGER } from '@bridges/storage-account/file-manager';
+import {
+  STORAGE_ACCOUNT_FILE_MANAGER,
+  StorageAccountFileManagerFile,
+} from '@bridges/storage-account/file-manager';
 import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Readable } from 'node:stream';

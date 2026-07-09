@@ -13,11 +13,11 @@ import {
   BusinessPartnerPortalCreateSupplierDocumentService,
   BusinessPartnerPortalFindSupplierDocumentByIdService,
 } from '@app/business-partner-portal/supplier-document';
-import { StorageAccountFileManagerFileUploadedInput } from '@app/storage-account/file-manager';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import {
   IStorageAccountFileManager,
   STORAGE_ACCOUNT_FILE_MANAGER,
+  StorageAccountFileManagerFileUploadedInput,
 } from '@bridges/storage-account/file-manager';
 import {
   BadRequestException,
