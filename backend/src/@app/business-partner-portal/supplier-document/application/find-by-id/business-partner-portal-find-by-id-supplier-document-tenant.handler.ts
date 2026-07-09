@@ -3,13 +3,25 @@
  * @source cliter/business-partner-portal/supplier-document.aurora.yaml
  */
 import { BusinessPartnerPortalSupplierDocument } from '@api/graphql';
+import {
+  businessPartnerPortalSignSupplierDocumentFileUrl,
+  SUPPLIER_DOCUMENT_SIGNED_URL_EXPIRATION_MS,
+} from '@app/business-partner-portal/supplier-document/shared';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import {
+  IStorageAccountSignedUrl,
+  STORAGE_ACCOUNT_SIGNED_URL,
+} from '@bridges/storage-account/signed-url';
+import { Inject, Injectable } from '@nestjs/common';
 
 @Injectable()
 export class BusinessPartnerPortalFindByIdSupplierDocumentTenantHandler {
-  // TODO: inject services needed for this operation
-  constructor() {}
+  constructor(
+    // #region customizations
+    @Inject(STORAGE_ACCOUNT_SIGNED_URL)
+    private readonly signedUrl: IStorageAccountSignedUrl,
+    // #endregion
+  ) {}
 
   async main(
     queryStatement?: QueryStatement,
@@ -17,6 +29,20 @@ export class BusinessPartnerPortalFindByIdSupplierDocumentTenantHandler {
     handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalSupplierDocument[]> {
     // TODO: implement business logic
-    return [];
+    const supplierDocuments: BusinessPartnerPortalSupplierDocument[] = [];
+
+    // #region customizations
+    // Signs every returned document's persisted UNSIGNED `file.url` per-read
+    // (BR-BPP-SUPPLIER-DOCUMENT). Inert today (the array above is always
+    // empty until the query logic is implemented) but activates
+    // automatically once it is.
+    return supplierDocuments.map((supplierDocument) =>
+      businessPartnerPortalSignSupplierDocumentFileUrl(
+        supplierDocument,
+        this.signedUrl,
+        SUPPLIER_DOCUMENT_SIGNED_URL_EXPIRATION_MS,
+      ),
+    );
+    // #endregion
   }
 }

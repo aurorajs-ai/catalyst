@@ -70,9 +70,9 @@ describe('StorageAccountGetPrivateFileController', () => {
     const { exp, sig } = storageAccountSignPrivateUrl(relativePath, TEN_MINUTES_MS);
     const tamperedSig = sig.slice(0, -1) + (sig.at(-1) === '0' ? '1' : '0');
 
-    await expect(controller.getPrivateFile(relativePath, String(exp), tamperedSig)).rejects.toBeInstanceOf(
-      ForbiddenException,
-    );
+    await expect(
+      controller.getPrivateFile(relativePath, String(exp), tamperedSig),
+    ).rejects.toBeInstanceOf(ForbiddenException);
   });
 
   it('rejects an expired signature with 403', async () => {
@@ -96,8 +96,25 @@ describe('StorageAccountGetPrivateFileController', () => {
     const missingRelativePath = 'documents/does-not-exist.pdf';
     const { exp, sig } = storageAccountSignPrivateUrl(missingRelativePath, TEN_MINUTES_MS);
 
-    await expect(controller.getPrivateFile(missingRelativePath, String(exp), sig)).rejects.toBeInstanceOf(
-      NotFoundException,
-    );
+    await expect(
+      controller.getPrivateFile(missingRelativePath, String(exp), sig),
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  // D5 — the containment step now delegates to the SAME shared resolver the
+  // local file-manager's private WRITE branch uses. Any resolver failure
+  // (including this fail-closed case) is converted to the endpoint's
+  // existing 403 contract, never a raw 400/500 leak.
+  it('rejects with 403 when STORAGE_ACCOUNT_PRIVATE_PATH becomes unset between signing and serving (shared containment, fail-closed)', async () => {
+    const { exp, sig } = storageAccountSignPrivateUrl(relativePath, TEN_MINUTES_MS);
+    delete process.env[PRIVATE_PATH_ENV_KEY];
+
+    try {
+      await expect(
+        controller.getPrivateFile(relativePath, String(exp), sig),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+    } finally {
+      process.env[PRIVATE_PATH_ENV_KEY] = privateRootName;
+    }
   });
 });
