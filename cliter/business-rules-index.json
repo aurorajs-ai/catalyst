@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-07-08T17:20:05.033Z",
+  "generatedAt": "2026-07-09T20:23:06.842Z",
   "totalFiles": 25,
-  "totalRules": 60,
-  "activeRules": 51,
+  "totalRules": 61,
+  "activeRules": 52,
   "derogatedRules": 9,
   "proposedRules": 0,
   "byId": {
@@ -204,6 +204,43 @@
     "BR-BPP-SUPPLIER-DOCUMENT-002": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-002",
       "title": "Transición de recuperación restringida a origen REJECTED con limpieza de `rejectionNotes`",
+      "filePath": "cliter/business-partner-portal/business-rules/supplier-document.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/supplier-document"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/supplier-document/**",
+        "backend/src/@api/business-partner-portal/supplier-document/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
+      ],
+      "keywords": [
+        "supplier document",
+        "documento de proveedor",
+        "supplier document status",
+        "estado de documento de proveedor",
+        "validate supplier document",
+        "validar documento de proveedor",
+        "reject supplier document",
+        "rechazar documento de proveedor",
+        "recover supplier document",
+        "recuperar documento de proveedor",
+        "validation transition guard",
+        "guard de transición de validación",
+        "recovery transition guard",
+        "guard de transición de recuperación",
+        "rejection notes cleanup",
+        "limpieza de notas de rechazo"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-05-13"
+    },
+    "BR-BPP-SUPPLIER-DOCUMENT-003": {
+      "id": "BR-BPP-SUPPLIER-DOCUMENT-003",
+      "title": "Los archivos de supplier-document se almacenan siempre como privados y se leen mediante una URL firmada de expiración corta acuñada por lectura (nunca persistida).",
       "filePath": "cliter/business-partner-portal/business-rules/supplier-document.md",
       "bounded_contexts": [
         "business-partner-portal"
@@ -3251,7 +3288,8 @@
       "BR-BPP-003",
       "BR-BPP-004",
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "dashboard": [
       "BR-DASHBOARD-LAYOUT-001"
@@ -3374,7 +3412,8 @@
     ],
     "business-partner-portal/supplier-document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "dashboard/layout": [
       "BR-DASHBOARD-LAYOUT-001"
@@ -3748,67 +3787,83 @@
     ],
     "supplier document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "supplier document status": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "estado de documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "validate supplier document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "validar documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "reject supplier document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "rechazar documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "recover supplier document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "recuperar documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "validation transition guard": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "guard de transición de validación": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "recovery transition guard": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "guard de transición de recuperación": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "rejection notes cleanup": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "limpieza de notas de rechazo": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "account xor role": [
       "BR-DASHBOARD-LAYOUT-001"
@@ -5896,21 +5951,24 @@
       "pattern": "backend/src/@app/business-partner-portal/supplier-document/**",
       "ruleIds": [
         "BR-BPP-SUPPLIER-DOCUMENT-001",
-        "BR-BPP-SUPPLIER-DOCUMENT-002"
+        "BR-BPP-SUPPLIER-DOCUMENT-002",
+        "BR-BPP-SUPPLIER-DOCUMENT-003"
       ]
     },
     {
       "pattern": "backend/src/@api/business-partner-portal/supplier-document/**",
       "ruleIds": [
         "BR-BPP-SUPPLIER-DOCUMENT-001",
-        "BR-BPP-SUPPLIER-DOCUMENT-002"
+        "BR-BPP-SUPPLIER-DOCUMENT-002",
+        "BR-BPP-SUPPLIER-DOCUMENT-003"
       ]
     },
     {
       "pattern": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**",
       "ruleIds": [
         "BR-BPP-SUPPLIER-DOCUMENT-001",
-        "BR-BPP-SUPPLIER-DOCUMENT-002"
+        "BR-BPP-SUPPLIER-DOCUMENT-002",
+        "BR-BPP-SUPPLIER-DOCUMENT-003"
       ]
     },
     {

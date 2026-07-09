@@ -131,3 +131,52 @@ Un `supplier-document` solo puede recuperarse desde el estado `REJECTED` hacia `
 ### Tests
 
 No existen tests de escenarios para esta regla. Specs scaffolded por Aurora minimalistas (`expect(handler).toBeDefined()`). Verificación del guard hecha por e2e manual durante el ciclo OpenSpec (apply → archive).
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-003 — Los archivos de supplier-document se almacenan siempre como privados y se leen mediante una URL firmada de expiración corta acuñada por lectura (nunca persistida).
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                             |
+| Origen    | `openspec/changes/archive/2026-07-09-add-storage-account-private-files/proposal.md`                |
+
+### Enunciado
+
+Todo archivo de un `supplier-document` se almacena **siempre como privado** — es
+una política **fija** del módulo, sin toggle por-fichero ni configurable en
+runtime: ambos handlers de upload (admin y tenant) invocan el port de storage
+con `visibility: 'private'`. Lo persistido en la columna `file` (jsonb) es la
+referencia **canónica SIN firmar** (`/api/storage-account/file-manager/private/<segmentos>/<filename>`);
+**nunca** se guarda una URL firmada. En cada lectura por id, el handler firma
+`file.url` mediante el port cross-BC `IStorageAccountSignedUrl` con un TTL corto
+(10 minutos), acuñando la firma en el momento de servir. La firma es
+**fail-closed**: si el firmado lanza, el error propaga y el documento nunca se
+devuelve con la URL sin firmar.
+
+### Casos exhaustivos
+
+| #   | Operación                                     | Resultado                                                                                                   |
+| --- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| 1   | `upload-files` (admin o tenant)               | El archivo se persiste con `visibility: 'private'` y `file.url` = referencia canónica SIN firmar             |
+| 2   | `find-by-id` admin, file privado con `url`    | Devuelve el documento con `file.url` firmada (`?exp=&sig=`, TTL 10 min)                                      |
+| 3   | `find-by-id`, file público / ausente / sin `url` | Passthrough: el documento se devuelve intacto, sin llamar al port (guard `visibility === 'private'`)       |
+| 4   | Error de firma durante la lectura             | Propaga (fail-closed); nunca se devuelve una `url` cruda sin firmar                                          |
+| 5   | `find-by-id` **tenant**                       | La firma está cableada pero **inerte** hoy: el `main()` es un scaffold generado (`TODO`, devuelve `[]`); se activará al implementarlo con aislamiento por `@CurrentAccount` (seguimiento fuera de este cambio) |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document.handler.ts` — `uploadFiles([...], { visibility: 'private' })` (política fija, variante admin)
+- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document-tenant.handler.ts` — idem, variante tenant
+- `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.ts` — helper de firma per-read: firma solo si `visibility === 'private'` && `url`, fail-closed, `SUPPLIER_DOCUMENT_SIGNED_URL_EXPIRATION_MS = 10 min`
+- `backend/src/@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.handler.ts` — firma `file.url` en la lectura admin
+- `backend/src/@bridges/storage-account/signed-url/ports/storage-account-signed-url.port.ts` — port `IStorageAccountSignedUrl` (token `STORAGE_ACCOUNT_SIGNED_URL`), productor de la firma
+- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-detail.component.ts` — enlace de descarga que resuelve la URL firmada contra el origen del API
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.spec.ts` — firma privado / passthrough público / passthrough sin file / propagación fail-closed
+- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document.handler.spec.ts` (+ variante `-tenant`) — aserción de que el port recibe `{ visibility: 'private' }`
+- `backend/src/@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.handler.spec.ts` — firma en lectura + fail-closed
+
