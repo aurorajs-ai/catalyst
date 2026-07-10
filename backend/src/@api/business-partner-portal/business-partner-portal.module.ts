@@ -14,6 +14,11 @@ import {
 // cross-BC IAM provisioning (group 2/3 of this change), not a per-aggregate
 // CRUD service.
 import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared';
+// Application-level guard for the supplier-document ↔ purchase-invoice 1:1 link
+// (DB UNIQUE index enforcer). Module-scoped shared service consumed by the
+// supplier-document create + update handlers; registered here (not in the
+// generated Services array) per HR-MODULES-001 (no parallel module).
+import { BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService } from '@app/business-partner-portal/supplier-document/shared';
 /* #endregion customizations */
 import { SharedModule } from '@aurora/shared.module';
 import { Module } from '@nestjs/common';
@@ -72,6 +77,7 @@ import {
     BusinessPartnerPortalSeeder,
     /* #region customizations */
     BusinessPartnerPortalIamProvisioningService,
+    BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService,
     /* #endregion customizations */
     ...BusinessPartnerPortalHandlers,
     ...BusinessPartnerPortalServices,
