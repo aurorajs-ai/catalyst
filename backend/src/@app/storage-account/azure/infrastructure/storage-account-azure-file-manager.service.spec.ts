@@ -1,9 +1,10 @@
 import {
-  StorageAccountAzureFileManagerService,
   StorageAccountFileManagerFileUploadedInput,
   StorageAccountFileManagerService,
 } from '@app/storage-account/file-manager';
 import { Readable } from 'node:stream';
+
+import { StorageAccountAzureFileManagerService } from './storage-account-azure-file-manager.service';
 
 const CONNECTION_STRING_ENV_KEY = 'AZURE_STORAGE_ACCOUNT_CONNECTION_STRING';
 const CONTAINER_NAME_ENV_KEY = 'AZURE_STORAGE_ACCOUNT_CONTAINER_NAME';

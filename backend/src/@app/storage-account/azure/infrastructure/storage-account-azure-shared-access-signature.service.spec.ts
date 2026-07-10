@@ -1,8 +1,9 @@
 import {
   SharedAccessSignatureExpiration,
-  StorageAccountAzureSharedAccessSignatureService,
   StorageAccountSharedAccessSignatureService,
 } from '@app/storage-account/shared-access-signature';
+
+import { StorageAccountAzureSharedAccessSignatureService } from './storage-account-azure-shared-access-signature.service';
 
 const CONNECTION_STRING_ENV_KEY = 'AZURE_STORAGE_ACCOUNT_CONNECTION_STRING';
 const LEGACY_NAME_ENV_KEY = 'AZURE_STORAGE_ACCOUNT_NAME';
