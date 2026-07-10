@@ -18,8 +18,10 @@ import {
   BusinessPartnerPortalCreateSupplierDocumentService,
   BusinessPartnerPortalFindSupplierDocumentByIdService,
 } from '@app/business-partner-portal/supplier-document';
-import { StorageAccountFileManagerFile } from '@app/storage-account/file-manager';
-import { STORAGE_ACCOUNT_FILE_MANAGER } from '@bridges/storage-account/file-manager';
+import {
+  STORAGE_ACCOUNT_FILE_MANAGER,
+  StorageAccountFileManagerFile,
+} from '@bridges/storage-account/file-manager';
 import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Readable } from 'node:stream';
@@ -94,17 +96,20 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentHandler', () => {
       { timezone: 'UTC' },
     );
 
-    expect(fileManager.uploadFiles).toHaveBeenCalledWith([
-      expect.objectContaining({
-        file: filePayload.file,
-        relativePathSegments: [
-          'business-partner-portal',
-          'supplier-document',
-          TENANT_ID,
-          BUSINESS_PARTNER_ID,
-        ],
-      }),
-    ]);
+    expect(fileManager.uploadFiles).toHaveBeenCalledWith(
+      [
+        expect.objectContaining({
+          file: filePayload.file,
+          relativePathSegments: [
+            'business-partner-portal',
+            'supplier-document',
+            TENANT_ID,
+            BUSINESS_PARTNER_ID,
+          ],
+        }),
+      ],
+      { visibility: 'private' },
+    );
     expect(createService.main).toHaveBeenCalledWith(
       expect.objectContaining({
         id: DOCUMENT_ID,

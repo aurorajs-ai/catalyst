@@ -1,4 +1,7 @@
-import { storageAccountResolvePublicPathWithinRoot } from '@app/storage-account/shared';
+import {
+  storageAccountResolvePrivatePathWithinRoot,
+  storageAccountResolvePublicPathWithinRoot,
+} from '@app/storage-account/shared';
 import { Fs } from '@aurorajs.dev/core-back';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { constants, createReadStream } from 'node:fs';
@@ -7,16 +10,21 @@ import { basename, extname } from 'node:path';
 import type { Readable } from 'node:stream';
 
 import {
+  STORAGE_ACCOUNT_FILENAME_FORMAT,
+  STORAGE_ACCOUNT_VISIBILITY,
   StorageAccountFileManagerBase64,
   StorageAccountFileManagerFile,
   StorageAccountFileManagerFileInput,
   StorageAccountFileManagerFileUploadedInput,
   StorageAccountFileManagerService,
   StorageAccountFileManagerUploadProps,
-  STORAGE_ACCOUNT_FILENAME_FORMAT,
 } from '../domain';
 
 const DEFAULT_COPY_MIMETYPE = 'application/octet-stream';
+// Canonical UNSIGNED private reference (D2) — signing is per-read, never at
+// write time. Mirrors the route registered by
+// `StorageAccountGetPrivateFileController` under the global `api` prefix.
+const PRIVATE_FILE_ROUTE_PREFIX = '/api/storage-account/file-manager/private';
 
 // Filesystem-backed file manager. Persists to and reads from the PUBLIC storage
 // root via core-back `Fs`. Mutating operations (`deleteFile`, `copy`) use
@@ -124,7 +132,10 @@ export class StorageAccountLocalFileManagerService extends StorageAccountFileMan
 
   async uploadFile(
     filePayload: StorageAccountFileManagerFileUploadedInput,
-    { filenameFormat = STORAGE_ACCOUNT_FILENAME_FORMAT.UUID }: StorageAccountFileManagerUploadProps = {},
+    {
+      filenameFormat = STORAGE_ACCOUNT_FILENAME_FORMAT.UUID,
+      visibility = STORAGE_ACCOUNT_VISIBILITY.PUBLIC,
+    }: StorageAccountFileManagerUploadProps = {},
   ): Promise<StorageAccountFileManagerFile> {
     // Default relative path is the `tmp` folder so files can be moved after
     // manipulation; callers that need no manipulation pass the final segments.
@@ -136,6 +147,10 @@ export class StorageAccountLocalFileManagerService extends StorageAccountFileMan
       filenameFormat === STORAGE_ACCOUNT_FILENAME_FORMAT.FILENAME
         ? basename(originFilename)
         : `${filePayload.id}${extension}`;
+
+    if (visibility === STORAGE_ACCOUNT_VISIBILITY.PRIVATE) {
+      return this.uploadPrivateFile(filePayload, relativePathSegments, filename, stream);
+    }
 
     // Validate + contain the resolved segments AND the final filename (the UUID
     // format derives it from caller-controlled `filePayload.id`) before writing.
@@ -158,6 +173,43 @@ export class StorageAccountLocalFileManagerService extends StorageAccountFileMan
       size: stats.size,
       url: Fs.storagePublicAbsoluteURL(relativePathSegments, filename),
       isUploaded: true,
+      meta: {},
+    };
+  }
+
+  // Private-write branch (D3): resolves+contains under
+  // `STORAGE_ACCOUNT_PRIVATE_PATH` via the shared resolver (D5 — the SAME
+  // function the streaming controller uses to serve), writes there, and
+  // stamps the descriptor with `visibility: 'private'` plus the canonical
+  // UNSIGNED reference (D2). Never returns a signed URL — signing is a
+  // per-read projection performed by the cross-BC signed-url port.
+  private async uploadPrivateFile(
+    filePayload: StorageAccountFileManagerFileUploadedInput,
+    relativePathSegments: string[],
+    filename: string,
+    stream: Readable,
+  ): Promise<StorageAccountFileManagerFile> {
+    const absolutePath = storageAccountResolvePrivatePathWithinRoot(relativePathSegments, filename);
+    const absoluteDirectoryPath = storageAccountResolvePrivatePathWithinRoot(relativePathSegments);
+
+    await mkdir(absoluteDirectoryPath, { recursive: true });
+    await Fs.storageStream(absolutePath, stream);
+
+    const stats = await stat(absolutePath);
+    const { filename: originFilename, mimetype } = filePayload.file;
+
+    return {
+      id: filePayload.id,
+      originFilename,
+      filename,
+      containerName: filePayload.containerName,
+      mimetype,
+      extension: this.resolveExtension(originFilename),
+      relativePathSegments,
+      size: stats.size,
+      url: `${PRIVATE_FILE_ROUTE_PREFIX}/${[...relativePathSegments, filename].join('/')}`,
+      isUploaded: true,
+      visibility: STORAGE_ACCOUNT_VISIBILITY.PRIVATE,
       meta: {},
     };
   }

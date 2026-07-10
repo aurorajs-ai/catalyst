@@ -215,6 +215,7 @@
     "CurrencyCode": "Currency",
     "DocumentNumber": "Document Number",
     "DocumentType": "Document Type",
+    "DownloadFile": "Download file",
     "ErrorCode": "Error Code",
     "ErrorMessage": "Error Message",
     "ExternalCompanyCode": "External Company Code",

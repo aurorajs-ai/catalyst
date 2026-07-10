@@ -21,6 +21,7 @@ import {
   IamGetPermissionsRolesService,
 } from '@app/iam/permission-role';
 import { IamFindRoleByIdService } from '@app/iam/role';
+import { BOOTSTRAP_ADMIN_ROLE_ID } from '@app/iam/shared';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 import { Injectable, Logger } from '@nestjs/common';
 import type { IamPermissionWriterInput, IIamPermissionWriter } from '../ports';
@@ -131,5 +132,16 @@ export class IamPermissionWriterAdapter implements IIamPermissionWriter {
     if (existing && existing.length > 0) return;
 
     await this.createPermissionsRolesService.main([{ permissionId, roleId }], handlerMeta);
+  }
+
+  async attachToBootstrapAdminRole(
+    permissionId: string,
+    options: RepositoryOptions,
+  ): Promise<void> {
+    // Delegates to attachToRole with the bootstrap Administrator role id —
+    // same best-effort, no-op-if-absent semantics. Resolving the constant here
+    // (supplier-side, intra-BC: iam adapter importing an iam constant) keeps
+    // consumers (e.g. HubCreateAppHandler) ignorant of IAM's bootstrap role id.
+    await this.attachToRole(permissionId, BOOTSTRAP_ADMIN_ROLE_ID, options);
   }
 }
