@@ -1,17 +1,27 @@
-import { StorageAccountFileManagerFile, StorageAccountFileManagerService } from '@app/storage-account/file-manager';
+import {
+  StorageAccountFileManagerFile,
+  StorageAccountFileManagerService,
+} from '@app/storage-account/file-manager';
 import { Auth } from '@aurora/decorators';
-import { BadRequestException, Body, Controller, Post, UploadedFiles, UseInterceptors } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Post,
+  UploadedFiles,
+  UseInterceptors,
+} from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 
 import {
-  StorageAccountMulterFile,
   storageAccountMapMulterFileWithStream,
+  StorageAccountMulterFile,
   StorageAccountUploadFilePayload,
 } from '../shared';
 
 // D5 — same env-driven limits as the single-upload controller and the
 // GraphQL upload transport. See that controller's comment for the module-scope
-// timing rationale (mirrors `storage-account.module.ts`'s `isAzureProvider`).
+// timing rationale.
 const maxFileSize = Number(process.env.APP_MAX_FILE_SIZE_UPLOADED);
 const maxFiles = Number(process.env.APP_MAX_FILES_UPLOADED);
 
@@ -24,7 +34,9 @@ export class StorageAccountUploadFilesFileManagerController {
   constructor(private readonly fileManagerService: StorageAccountFileManagerService) {}
 
   @Post('upload/bulk')
-  @UseInterceptors(FilesInterceptor('files', maxFiles, { limits: { fileSize: maxFileSize, files: maxFiles } }))
+  @UseInterceptors(
+    FilesInterceptor('files', maxFiles, { limits: { fileSize: maxFileSize, files: maxFiles } }),
+  )
   async uploadFiles(
     @UploadedFiles() files: StorageAccountMulterFile[],
     @Body('payload') payloadRaw: string,
@@ -35,7 +47,9 @@ export class StorageAccountUploadFilesFileManagerController {
       throw new BadRequestException('`files` and `payload` length mismatch.');
     }
 
-    const inputs = files.map((file, index) => storageAccountMapMulterFileWithStream(file, payloads[index]));
+    const inputs = files.map((file, index) =>
+      storageAccountMapMulterFileWithStream(file, payloads[index]),
+    );
 
     return this.fileManagerService.uploadFiles(inputs);
   }
