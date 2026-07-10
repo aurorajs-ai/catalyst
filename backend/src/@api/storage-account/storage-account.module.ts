@@ -1,16 +1,7 @@
-import {
-  StorageAccountAzureFileManagerService,
-  StorageAccountFileManagerService,
-  StorageAccountLocalFileManagerService,
-} from '@app/storage-account/file-manager';
-import {
-  StorageAccountAzureSharedAccessSignatureService,
-  StorageAccountLocalSharedAccessSignatureService,
-  StorageAccountSharedAccessSignatureService,
-} from '@app/storage-account/shared-access-signature';
 import { SharedModule } from '@aurora/shared.module';
 import { StorageAccountFileManagerAdapter } from '@bridges/storage-account/file-manager/adapters';
 import { StorageAccountSignedUrlAdapter } from '@bridges/storage-account/signed-url/adapters';
+import { storageAccountProviderBindings } from '@config/storage-account.providers';
 import { Module } from '@nestjs/common';
 
 import {
@@ -19,13 +10,6 @@ import {
 } from './file-manager';
 import { StorageAccountSeeder } from './storage-account.seeder';
 
-// Provider selector (D2): binds each abstract contract to its Local or Azure
-// implementation based on `STORAGE_ACCOUNT_PROVIDER` (default `local`). The
-// conditional `useClass` means ONLY the selected class is instantiated, so a
-// `local` deployment never constructs the Azure services — a missing Azure
-// connection string cannot break boot when the provider is `local`.
-const isAzureProvider = process.env.STORAGE_ACCOUNT_PROVIDER === 'azure';
-
 @Module({
   imports: [SharedModule],
   controllers: [
@@ -33,18 +17,12 @@ const isAzureProvider = process.env.STORAGE_ACCOUNT_PROVIDER === 'azure';
     ...StorageAccountFileManagerApiControllers,
   ],
   providers: [
-    {
-      provide: StorageAccountFileManagerService,
-      useClass: isAzureProvider
-        ? StorageAccountAzureFileManagerService
-        : StorageAccountLocalFileManagerService,
-    },
-    {
-      provide: StorageAccountSharedAccessSignatureService,
-      useClass: isAzureProvider
-        ? StorageAccountAzureSharedAccessSignatureService
-        : StorageAccountLocalSharedAccessSignatureService,
-    },
+    // Provider selector (D2): the composition point at `@config` binds each
+    // abstract contract (StorageAccountFileManagerService,
+    // StorageAccountSharedAccessSignatureService) to its Local or Azure
+    // implementation from `STORAGE_ACCOUNT_PROVIDER` (default `local`). This
+    // module owns NO concrete-provider knowledge — only the binding array.
+    ...storageAccountProviderBindings,
     ...StorageAccountFileManagerApiResolvers,
     // Cross-BC port adapter (D9, zero-leak variant): registered HERE (not in
     // BridgesModule) so it can inject the internal StorageAccountFileManagerService
