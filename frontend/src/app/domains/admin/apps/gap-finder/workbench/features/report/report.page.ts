@@ -24,7 +24,11 @@ import { lucideFileChartColumn } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { GapFinderStudyVerdictEnum, type GapFinderStudy } from '@src/src/app/aurora.types';
 import { STUDY_DETAIL_CONFIG } from '../../../study';
-import { parseReportAppendix, parseReportSections, parseStudyDelta } from '../../data-access/report.mapper';
+import {
+  parseReportAppendix,
+  parseReportSections,
+  parseStudyDelta,
+} from '../../data-access/report.mapper';
 import { buildStudyReportConstraint } from '../../data-access/report.resolver';
 import type { StudyDeltaAttribution, StudyDeltaView } from '../../data-access/report.types';
 import {
@@ -32,8 +36,11 @@ import {
   DEFAULT_DEBT_LEVEL_LABELS,
   DEFAULT_DEBT_RELATIVE_LABELS,
 } from '../../ui/debt-traffic-light/debt-traffic-light.component';
-import { type DebtAbsoluteLevel, type DebtRelativePosition } from '../../ui/debt-traffic-light/debt.derive';
-import { DeltaCard, DEFAULT_ATTRIBUTION_LABELS } from '../../ui/delta-card/delta-card.component';
+import {
+  type DebtAbsoluteLevel,
+  type DebtRelativePosition,
+} from '../../ui/debt-traffic-light/debt.derive';
+import { DEFAULT_ATTRIBUTION_LABELS, DeltaCard } from '../../ui/delta-card/delta-card.component';
 import { FairValueRange } from '../../ui/fair-value-range/fair-value-range.component';
 import { ReportSections } from '../../ui/report-sections/report-sections.component';
 import {
@@ -90,10 +97,12 @@ import {
             hlmBtn
             variant="outline"
             size="sm"
-            disabled
+            (click)="goToEvolution()"
           >
             {{ t('gap-finder.report.Evolution') }}
           </button>
+          <!-- "Exportar" stays a disabled placeholder — needs the fullReport narrative-section
+               renderer, still inexistent (out of scope for this change; follow-up). -->
           <button
             hlmBtn
             variant="outline"
@@ -228,13 +237,13 @@ import {
               @if (delta(); as d) {
                 <au-workbench-card [heading]="t('gap-finder.report.DeltaTitle')">
                   <au-delta-card
+                    [attributionLabels]="attributionLabels()"
                     [delta]="d"
                     [noPreviousMessage]="t('gap-finder.report.DeltaNoPrevious')"
                     [comparabilityWarning]="t('gap-finder.report.DeltaComparabilityWarning')"
                     [deltaScoreLabel]="t('gap-finder.report.DeltaScore')"
                     [deltaUpsideLabel]="t('gap-finder.report.DeltaUpside')"
                     [verdictTransitionLabel]="t('gap-finder.report.DeltaVerdictTransition')"
-                    [attributionLabels]="attributionLabels()"
                     [verdictLabels]="verdictLabels()"
                     [noDataLabel]="t('gap-finder.workbench.NoData')"
                   />
@@ -280,7 +289,9 @@ export default class ReportPage {
 
   readonly engineVersionBadge = computed(() => {
     const version = this.appendix()?.engineVersion;
-    return version ? `engine v${version}` : this.transloco.translate('gap-finder.report.EngineUnknown');
+    return version
+      ? `engine v${version}`
+      : this.transloco.translate('gap-finder.report.EngineUnknown');
   });
 
   readonly studyDateLabel = computed(() => {
@@ -307,11 +318,26 @@ export default class ReportPage {
   // Translated label maps handed to the dumb components (which default to Spanish). Built here
   // because the page is the only layer inside a `*transloco` scope with the TranslocoService.
   readonly verdictLabels = computed<Record<GapFinderStudyVerdictEnum, string>>(() => ({
-    [GapFinderStudyVerdictEnum.HIGHLY_OVERVALUED]: this.tr('VerdictHighlyOvervalued', DEFAULT_VERDICT_LABELS[GapFinderStudyVerdictEnum.HIGHLY_OVERVALUED]),
-    [GapFinderStudyVerdictEnum.OVERVALUED]: this.tr('VerdictOvervalued', DEFAULT_VERDICT_LABELS[GapFinderStudyVerdictEnum.OVERVALUED]),
-    [GapFinderStudyVerdictEnum.FAIRLY_VALUED]: this.tr('VerdictFairlyValued', DEFAULT_VERDICT_LABELS[GapFinderStudyVerdictEnum.FAIRLY_VALUED]),
-    [GapFinderStudyVerdictEnum.UNDERVALUED]: this.tr('VerdictUndervalued', DEFAULT_VERDICT_LABELS[GapFinderStudyVerdictEnum.UNDERVALUED]),
-    [GapFinderStudyVerdictEnum.HIGHLY_UNDERVALUED]: this.tr('VerdictHighlyUndervalued', DEFAULT_VERDICT_LABELS[GapFinderStudyVerdictEnum.HIGHLY_UNDERVALUED]),
+    [GapFinderStudyVerdictEnum.HIGHLY_OVERVALUED]: this.tr(
+      'VerdictHighlyOvervalued',
+      DEFAULT_VERDICT_LABELS[GapFinderStudyVerdictEnum.HIGHLY_OVERVALUED],
+    ),
+    [GapFinderStudyVerdictEnum.OVERVALUED]: this.tr(
+      'VerdictOvervalued',
+      DEFAULT_VERDICT_LABELS[GapFinderStudyVerdictEnum.OVERVALUED],
+    ),
+    [GapFinderStudyVerdictEnum.FAIRLY_VALUED]: this.tr(
+      'VerdictFairlyValued',
+      DEFAULT_VERDICT_LABELS[GapFinderStudyVerdictEnum.FAIRLY_VALUED],
+    ),
+    [GapFinderStudyVerdictEnum.UNDERVALUED]: this.tr(
+      'VerdictUndervalued',
+      DEFAULT_VERDICT_LABELS[GapFinderStudyVerdictEnum.UNDERVALUED],
+    ),
+    [GapFinderStudyVerdictEnum.HIGHLY_UNDERVALUED]: this.tr(
+      'VerdictHighlyUndervalued',
+      DEFAULT_VERDICT_LABELS[GapFinderStudyVerdictEnum.HIGHLY_UNDERVALUED],
+    ),
   }));
 
   readonly debtLevelLabels = computed<Record<DebtAbsoluteLevel, string>>(() => ({
@@ -344,7 +370,10 @@ export default class ReportPage {
   readonly attributionLabels = computed<Record<StudyDeltaAttribution, string>>(() => ({
     price: this.tr('DeltaAttributionPrice', DEFAULT_ATTRIBUTION_LABELS.price),
     fundamentals: this.tr('DeltaAttributionFundamentals', DEFAULT_ATTRIBUTION_LABELS.fundamentals),
-    composition_changed: this.tr('DeltaAttributionCompositionChanged', DEFAULT_ATTRIBUTION_LABELS.composition_changed),
+    composition_changed: this.tr(
+      'DeltaAttributionCompositionChanged',
+      DEFAULT_ATTRIBUTION_LABELS.composition_changed,
+    ),
   }));
 
   private tr(key: string, fallback: string): string {
@@ -368,5 +397,13 @@ export default class ReportPage {
 
   goToSelector(): void {
     void this.router.navigate(['/gap-finder/workbench/report']);
+  }
+
+  /** Wires the V3 header's "Evolución" button to the V4 view (design.md Decision 1) — navigates to
+   * the STUDY'S company (`study.companyId`, NOT NULL), never the ticker (BR-GAPFINDER-006). */
+  goToEvolution(): void {
+    const study = this.study();
+    if (!study) return;
+    void this.router.navigate(['/gap-finder/workbench/evolution', study.companyId]);
   }
 }
