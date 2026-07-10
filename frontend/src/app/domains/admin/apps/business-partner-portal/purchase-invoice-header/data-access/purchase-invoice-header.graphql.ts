@@ -37,6 +37,35 @@ export const fields = `
   paymentTermDays
   notes
   approvalNotes
+  supplierDocument {
+    id
+    rowId
+    documentNumber
+    documentType
+    status
+    file
+    fileHash
+    supplierInvoiceNumber
+    supplierInvoiceDate
+    supplierInvoiceAmount
+    currencyCode
+    externalDocumentId
+    externalCompanyCode
+    externalProcessingStatus
+    ocrConfidenceScore
+    ocrData
+    sentForProcessingAt
+    processedAt
+    linkedAt
+    errorCode
+    errorMessage
+    retryCount
+    lastRetryAt
+    notes
+    supplierNotes
+    rejectionNotes
+    isArchived
+  }
   createdAt
   updatedAt
 `;

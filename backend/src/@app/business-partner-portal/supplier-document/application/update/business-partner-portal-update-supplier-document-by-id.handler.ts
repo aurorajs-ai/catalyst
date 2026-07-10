@@ -11,6 +11,9 @@ import {
   BusinessPartnerPortalUpdateSupplierDocumentByIdService,
 } from '@app/business-partner-portal/supplier-document';
 import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain';
+// #region customizations
+import { BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService } from '@app/business-partner-portal/supplier-document/shared';
+// #endregion
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -21,6 +24,9 @@ export class BusinessPartnerPortalUpdateSupplierDocumentByIdHandler {
     private readonly eventEmitter: EventEmitter2,
     private readonly updateByIdService: BusinessPartnerPortalUpdateSupplierDocumentByIdService,
     private readonly findByIdService: BusinessPartnerPortalFindSupplierDocumentByIdService,
+    // #region customizations
+    private readonly purchaseInvoiceLinkService: BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService,
+    // #endregion
   ) {}
 
   @EmitEvent('businessPartnerPortal.supplierDocument.updated')
@@ -37,6 +43,23 @@ export class BusinessPartnerPortalUpdateSupplierDocumentByIdHandler {
         `BusinessPartnerPortalSupplierDocument with id: ${payload.id}, not found`,
       );
     }
+
+    // #region customizations
+    // Enforce the supplier-document ↔ purchase-invoice 1:1 link before persist,
+    // turning the DB UNIQUE-index violation into a clean ConflictException.
+    // Only re-check when the link actually changes (avoids a redundant SELECT on
+    // edits that leave `purchaseInvoiceHeaderId` untouched). Exclude this record
+    // (id != payload.id) so re-saving it never false-positives against its own
+    // existing link. The check is GLOBAL — the client `constraint` is NOT
+    // forwarded (see the guard's docstring).
+    if (payload.purchaseInvoiceHeaderId !== supplierDocument.purchaseInvoiceHeaderId) {
+      await this.purchaseInvoiceLinkService.assertPurchaseInvoiceHeaderNotAlreadyLinked(
+        payload.purchaseInvoiceHeaderId,
+        payload.id,
+        handlerMeta,
+      );
+    }
+    // #endregion
 
     const dataToUpdate = Obj.diff(payload, supplierDocument);
 

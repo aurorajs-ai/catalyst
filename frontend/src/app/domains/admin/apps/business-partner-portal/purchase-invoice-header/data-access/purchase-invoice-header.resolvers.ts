@@ -45,10 +45,13 @@ export const purchaseInvoiceHeaderDetailResolver: ResolveFn<
   const id = route.paramMap.get('id');
   if (!id) return null;
   const { queryObject, objectKey, fields } = PURCHASE_INVOICE_HEADER_DETAIL_CONFIG;
-  return queryFindById<BusinessPartnerPortalPurchaseInvoiceHeader>(
-    queryObject,
-    objectKey,
-    id,
-    fields,
-  );
+  // #region customizations
+  // Eager-load relations (incl. supplierDocument) so the detail can render the
+  // linked document. GraphQL sub-field selection alone does NOT trigger the
+  // backend Drizzle `with`; the constraint.relations node is required.
+  const relations = getRelationsNode(getPurchaseInvoiceHeaderStandaloneColumns());
+  return queryFindById<BusinessPartnerPortalPurchaseInvoiceHeader>(queryObject, objectKey, id, fields, {
+    constraint: { relations },
+  });
+  // #endregion
 };

@@ -4,6 +4,7 @@
  */
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner';
 import { BusinessPartnerPortalPurchaseInvoicePositionFieldSchema } from '@app/business-partner-portal/purchase-invoice-position';
+import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
@@ -141,6 +142,12 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
     type: 'relation',
     cardinality: 'many',
     target: () => BusinessPartnerPortalPurchaseInvoicePositionFieldSchema,
+  },
+  {
+    name: 'supplierDocument',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => BusinessPartnerPortalSupplierDocumentFieldSchema,
   },
   {
     name: 'createdAt',
