@@ -61,6 +61,8 @@ function makeStudy(overrides: Partial<GapFinderStudy> = {}): GapFinderStudy {
 }
 
 function setupPage(routeData: unknown) {
+  const navigate = vi.fn();
+
   TestBed.configureTestingModule({
     imports: [
       ReportPage,
@@ -74,13 +76,16 @@ function setupPage(routeData: unknown) {
         provide: Apollo,
         useValue: { query: vi.fn().mockReturnValue(of({ data: {} })), mutate: vi.fn() },
       },
-      { provide: ActivatedRoute, useValue: { snapshot: { data: routeData, paramMap: { get: () => 'study-1' } } } },
-      { provide: Router, useValue: { navigate: vi.fn() } },
+      {
+        provide: ActivatedRoute,
+        useValue: { snapshot: { data: routeData, paramMap: { get: () => 'study-1' } } },
+      },
+      { provide: Router, useValue: { navigate } },
     ],
   });
 
   const fixture = TestBed.createComponent(ReportPage);
-  return { fixture, component: fixture.componentInstance };
+  return { fixture, component: fixture.componentInstance, navigate };
 }
 
 describe('ReportPage — state derivation', () => {
@@ -122,5 +127,25 @@ describe('ReportPage — appendix + delta parsing from fullReport', () => {
       study: makeStudy({ fullReport: { appendix: { engine_version: '1.3.0' } } }),
     });
     expect(component.delta()).toBeNull();
+  });
+});
+
+describe('ReportPage — "Evolución" button wiring (design.md Decision 1)', () => {
+  it("navigates to the V4 evolution view for the STUDY'S company, not the ticker (BR-GAPFINDER-006)", () => {
+    const { component, navigate } = setupPage({
+      study: makeStudy({ companyId: 'company-77' }),
+    });
+
+    component.goToEvolution();
+
+    expect(navigate).toHaveBeenCalledWith(['/gap-finder/workbench/evolution', 'company-77']);
+  });
+
+  it('does nothing when the study has not resolved (empty state — no button should be reachable, but guard anyway)', () => {
+    const { component, navigate } = setupPage({ study: null });
+
+    component.goToEvolution();
+
+    expect(navigate).not.toHaveBeenCalled();
   });
 });
