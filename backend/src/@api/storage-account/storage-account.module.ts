@@ -17,11 +17,12 @@ import { StorageAccountSeeder } from './storage-account.seeder';
     ...StorageAccountFileManagerApiControllers,
   ],
   providers: [
-    // Provider selector (D2): the composition point at `@config` binds each
-    // abstract contract (StorageAccountFileManagerService,
-    // StorageAccountSharedAccessSignatureService) to its Local or Azure
-    // implementation from `STORAGE_ACCOUNT_PROVIDER` (default `local`). This
-    // module owns NO concrete-provider knowledge — only the binding array.
+    // Provider selector (D2): the composition point at `@config` hand-wires
+    // each abstract contract (StorageAccountFileManagerService,
+    // StorageAccountSharedAccessSignatureService) to a concrete provider —
+    // this repo's Local implementation. Provider choice is a per-project code
+    // decision made in that file, not an env var. This module owns NO
+    // concrete-provider knowledge — only the binding array.
     ...storageAccountProviderBindings,
     ...StorageAccountFileManagerApiResolvers,
     // Cross-BC port adapter (D9, zero-leak variant): registered HERE (not in
