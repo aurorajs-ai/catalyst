@@ -27,7 +27,7 @@
 ## 6. Verificación funcional
 
 - [x] 6.1 Migración drizzle-kit `20260710072059_bpp-supplier-document-invoice-unique` (DROP INDEX + CREATE UNIQUE INDEX). Snapshot saneado: revertida la contaminación de `iam_tag` identity (drift ajeno), verificado por re-generate que solo re-emite iam_tag (no mi índice). Boot backend aplicó la migración (`DrizzleMigrationsRunner: up to date`), índice pasó PLAIN→UNIQUE en BD. Comportamiento verificado en transacción+rollback: 2º doc a la misma factura → `duplicate key value violates unique constraint`; 2 docs con FK NULL conviven sin colisión.
-- [~] 6.2 Smoke UI del detalle (número+estado+"Abrir documento"): PENDIENTE de ejecución con front levantado; la lógica pura está cubierta por test (5.1) y el bundle compila. Nota: exposición `supplierDocument.file` es la misma sesión admin autenticada, sin superficie nueva.
+- [x] 6.2 Smoke UI del detalle: VERIFICADO en `/business-partner-portal/purchase-invoice-header/edit/<id>` (PINV-SMOKE-001). La tarjeta "Documento origen" renderiza número (`SDOC-SMOKE-000042`), estado (`LINKED`) y el botón "Abrir documento" con `href` correcto al `file.url` del storage (target=_blank, rel=noopener). Confirma end-to-end el eager-load del review [1]: la relación viajó del resolver a la vista. Screenshot en scratchpad. Nota: exposición `supplierDocument.file` es la misma sesión admin autenticada, sin superficie nueva.
 
 ## 7. Gate de calidad (Medium — contexto FRESCO, no el implementador)
 
@@ -39,5 +39,5 @@
 ## 8. Cierre
 
 - [x] 8.0 Commits por unidad (schema+regen+migración / UI frontend / guard backend / openspec) + PR a main: https://github.com/avvale/aurora-catalyst/pull/12
-- [ ] 8.1 (post-merge) `/opsx:archive` del change.
+- [x] 8.1 (post-merge) `/opsx:archive` del change. — PR #12 MERGED a `main` (2026-07-10 17:12 UTC); archive ejecutado.
 - [ ] 8.2 (post-archive) `/business-rules:promote` para cristalizar la nueva regla 1:1 documento↔factura (`business-partner-portal/supplier-document`).
