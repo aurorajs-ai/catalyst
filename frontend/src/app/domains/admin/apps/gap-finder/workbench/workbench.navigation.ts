@@ -32,6 +32,13 @@ export const gapFinderWorkbenchNavigation: NavItem[] = [
         icon: 'lucideFlaskConical',
         permission: 'gapFinder.backtestRun.get',
       },
+      {
+        title: 'Evolución del ticker',
+        translation: 'navigation.Evolution',
+        url: '/gap-finder/workbench/evolution',
+        icon: 'lucideChartLine',
+        permission: 'gapFinder.company.get',
+      },
     ],
   },
 ];
