@@ -74,7 +74,9 @@ describe('StorageAccountLocalFileManagerService', () => {
       expect(descriptor.relativePathSegments).toEqual(['documents']);
       expect(descriptor.containerName).toBe('test-container');
       expect(descriptor.size).toBe(Buffer.from('hello world').length);
-      expect(descriptor.url).toBe('http://localhost:3000/' + publicRootName + '/documents/upload-1.png');
+      expect(descriptor.url).toBe(
+        'http://localhost:3000/' + publicRootName + '/documents/upload-1.png',
+      );
       expect(descriptor.isUploaded).toBe(true);
       expect(descriptor.meta).toEqual({});
       expect(existsSync(join(publicRootAbsolute, 'documents', 'upload-1.png'))).toBe(true);
@@ -99,6 +101,75 @@ describe('StorageAccountLocalFileManagerService', () => {
       expect(descriptor).not.toHaveProperty('library');
       expect(descriptor).not.toHaveProperty('libraryId');
       expect(descriptor).not.toHaveProperty('libraryFilename');
+    });
+  });
+
+  // D3 — the private branch (visibility: 'private') writes under
+  // STORAGE_ACCOUNT_PRIVATE_PATH via the shared resolver, never the public
+  // root; the descriptor carries `visibility: 'private'` and the canonical
+  // UNSIGNED `/api/storage-account/file-manager/private/...` reference (D2 —
+  // signing is per-read, never at write time). Public/absent is unchanged.
+  describe('uploadFile visibility routing', () => {
+    const privateRootName = `.tmp-storage-fm-private-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const privateRootAbsolute = join(process.cwd(), privateRootName);
+
+    beforeAll(() => {
+      process.env.STORAGE_ACCOUNT_PRIVATE_PATH = privateRootName;
+    });
+
+    afterAll(async () => {
+      await rm(privateRootAbsolute, { recursive: true, force: true });
+    });
+
+    it("writes under the private root (not the public root) when visibility is 'private'", async () => {
+      const input = buildUploadedInput('priv-1', 'top secret', 'invoice.pdf', 'application/pdf');
+
+      const descriptor = await service.uploadFile(input, { visibility: 'private' });
+
+      expect(existsSync(join(privateRootAbsolute, 'documents', 'priv-1.pdf'))).toBe(true);
+      expect(existsSync(join(publicRootAbsolute, 'documents', 'priv-1.pdf'))).toBe(false);
+    });
+
+    it("stamps visibility: 'private' and an unsigned canonical private URL on the descriptor", async () => {
+      const input = buildUploadedInput('priv-2', 'top secret', 'invoice.pdf', 'application/pdf');
+
+      const descriptor = await service.uploadFile(input, { visibility: 'private' });
+
+      expect(descriptor.visibility).toBe('private');
+      expect(descriptor.url).toBe('/api/storage-account/file-manager/private/documents/priv-2.pdf');
+      expect(descriptor.url).not.toContain('?');
+      expect(descriptor.isUploaded).toBe(true);
+      expect(descriptor.size).toBe(Buffer.from('top secret').length);
+    });
+
+    it('leaves a PUBLIC upload (explicit) unchanged — public root, no visibility field', async () => {
+      const input = buildUploadedInput('pub-1', 'not secret', 'photo.png', 'image/png');
+
+      const descriptor = await service.uploadFile(input, { visibility: 'public' });
+
+      expect(existsSync(join(publicRootAbsolute, 'documents', 'pub-1.png'))).toBe(true);
+      expect(descriptor).not.toHaveProperty('visibility');
+      expect(descriptor.url).toBe(
+        'http://localhost:3000/' + publicRootName + '/documents/pub-1.png',
+      );
+    });
+
+    it('leaves an upload with NO visibility (absent) unchanged — public root, no visibility field', async () => {
+      const input = buildUploadedInput('pub-2', 'not secret', 'photo.png', 'image/png');
+
+      const descriptor = await service.uploadFile(input);
+
+      expect(existsSync(join(publicRootAbsolute, 'documents', 'pub-2.png'))).toBe(true);
+      expect(descriptor).not.toHaveProperty('visibility');
+    });
+
+    it('rejects a private upload whose relativePathSegments escape the private root', async () => {
+      const input = buildUploadedInput('priv-escape', 'malicious', 'x.png', 'image/png');
+      input.relativePathSegments = ['..', '..', 'tmp'];
+
+      await expect(service.uploadFile(input, { visibility: 'private' })).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
     });
   });
 
@@ -155,7 +226,9 @@ describe('StorageAccountLocalFileManagerService', () => {
 
   describe('getStreamFile', () => {
     it('returns a readable stream of the file bytes', async () => {
-      await service.uploadFile(buildUploadedInput('stream-1', 'stream contents', 's.txt', 'text/plain'));
+      await service.uploadFile(
+        buildUploadedInput('stream-1', 'stream contents', 's.txt', 'text/plain'),
+      );
 
       const stream = await service.getStreamFile({
         filename: 'stream-1.txt',
@@ -174,7 +247,10 @@ describe('StorageAccountLocalFileManagerService', () => {
       const absolutePath = join(publicRootAbsolute, 'documents', 'del-1.txt');
       expect(existsSync(absolutePath)).toBe(true);
 
-      const pending = service.deleteFile({ filename: 'del-1.txt', relativePathSegments: ['documents'] });
+      const pending = service.deleteFile({
+        filename: 'del-1.txt',
+        relativePathSegments: ['documents'],
+      });
       expect(pending).toBeInstanceOf(Promise);
       await pending;
 
@@ -190,11 +266,17 @@ describe('StorageAccountLocalFileManagerService', () => {
 
   describe('copy', () => {
     it('copies the file asynchronously and returns the destination descriptor', async () => {
-      await service.uploadFile(buildUploadedInput('copy-src', 'copy contents', 'src.txt', 'text/plain'));
+      await service.uploadFile(
+        buildUploadedInput('copy-src', 'copy contents', 'src.txt', 'text/plain'),
+      );
 
       const pending = service.copy(
         { filename: 'copy-src.txt', relativePathSegments: ['documents'] },
-        { filename: 'copy-dest.txt', relativePathSegments: ['documents', 'copies'], containerName: 'dest' },
+        {
+          filename: 'copy-dest.txt',
+          relativePathSegments: ['documents', 'copies'],
+          containerName: 'dest',
+        },
       );
       expect(pending).toBeInstanceOf(Promise);
       const descriptor = await pending;
@@ -205,7 +287,9 @@ describe('StorageAccountLocalFileManagerService', () => {
       expect(descriptor.containerName).toBe('dest');
       expect(descriptor.isUploaded).toBe(true);
       expect(descriptor.size).toBe(Buffer.from('copy contents').length);
-      expect(existsSync(join(publicRootAbsolute, 'documents', 'copies', 'copy-dest.txt'))).toBe(true);
+      expect(existsSync(join(publicRootAbsolute, 'documents', 'copies', 'copy-dest.txt'))).toBe(
+        true,
+      );
     });
   });
 
@@ -268,7 +352,10 @@ describe('StorageAccountLocalFileManagerService', () => {
 
     it('getBase64File rejects a traversal encoded in the filename', async () => {
       await expect(
-        service.getBase64File({ filename: `../../${outsideSecretName}`, relativePathSegments: ['documents'] }),
+        service.getBase64File({
+          filename: `../../${outsideSecretName}`,
+          relativePathSegments: ['documents'],
+        }),
       ).rejects.toBeInstanceOf(BadRequestException);
     });
 
@@ -295,7 +382,9 @@ describe('StorageAccountLocalFileManagerService', () => {
     });
 
     it('copy rejects a traversing destination and writes nothing outside', async () => {
-      await service.uploadFile(buildUploadedInput('copy-guard-src', 'contents', 'src.txt', 'text/plain'));
+      await service.uploadFile(
+        buildUploadedInput('copy-guard-src', 'contents', 'src.txt', 'text/plain'),
+      );
       const escapedPath = join(publicRootAbsolute, '..', 'copied-outside.txt');
 
       await expect(
@@ -310,7 +399,10 @@ describe('StorageAccountLocalFileManagerService', () => {
     it('does NOT leak the absolute filesystem path in the not-found error message', async () => {
       let thrown: unknown;
       try {
-        await service.getBase64File({ filename: 'missing.txt', relativePathSegments: ['documents'] });
+        await service.getBase64File({
+          filename: 'missing.txt',
+          relativePathSegments: ['documents'],
+        });
       } catch (error) {
         thrown = error;
       }
@@ -320,7 +412,9 @@ describe('StorageAccountLocalFileManagerService', () => {
     });
 
     it('still serves a legitimate in-root file (regression)', async () => {
-      await service.uploadFile(buildUploadedInput('legit-1', 'legit contents', 'l.txt', 'text/plain'));
+      await service.uploadFile(
+        buildUploadedInput('legit-1', 'legit contents', 'l.txt', 'text/plain'),
+      );
 
       const result = await service.getBase64File({
         filename: 'legit-1.txt',

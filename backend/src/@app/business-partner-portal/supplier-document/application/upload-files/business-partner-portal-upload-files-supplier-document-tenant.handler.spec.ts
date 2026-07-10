@@ -15,8 +15,10 @@ import {
   BusinessPartnerPortalCreateSupplierDocumentService,
   BusinessPartnerPortalFindSupplierDocumentByIdService,
 } from '@app/business-partner-portal/supplier-document';
-import { StorageAccountFileManagerFile } from '@app/storage-account/file-manager';
-import { STORAGE_ACCOUNT_FILE_MANAGER } from '@bridges/storage-account/file-manager';
+import {
+  STORAGE_ACCOUNT_FILE_MANAGER,
+  StorageAccountFileManagerFile,
+} from '@bridges/storage-account/file-manager';
 import {
   BadRequestException,
   ConflictException,
@@ -110,6 +112,11 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler', () => 
       undefined,
       expect.anything(),
     );
+    // BR-BPP-SUPPLIER-DOCUMENT (new): supplier-document files are ALWAYS
+    // private — FIXED policy, no per-file toggle.
+    expect(fileManager.uploadFiles).toHaveBeenCalledWith(expect.anything(), {
+      visibility: 'private',
+    });
     expect(createService.main).toHaveBeenCalledWith(
       expect.objectContaining({
         id: DOCUMENT_ID,

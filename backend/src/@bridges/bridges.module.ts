@@ -32,11 +32,13 @@ import {
   iamTenantWriterBridge,
   oAuthApplicationProvisionerBridge,
   storageAccountFileManagerBridge,
+  storageAccountSignedUrlBridge,
   toolsKeyValueConfigBridge,
   toolsKeyValueSeederBridge,
 } from '@bridges/providers';
 import { SAP_EVENT_PROJECTOR_TOKEN } from '@bridges/sap-integration';
 import { STORAGE_ACCOUNT_FILE_MANAGER } from '@bridges/storage-account/file-manager';
+import { STORAGE_ACCOUNT_SIGNED_URL } from '@bridges/storage-account/signed-url';
 import { TOOLS_KEY_VALUE_CONFIG, TOOLS_KEY_VALUE_SEEDER } from '@bridges/tools/key-value';
 import { Global, Module } from '@nestjs/common';
 
@@ -85,6 +87,7 @@ import { Global, Module } from '@nestjs/common';
     toolsKeyValueConfigBridge,
     toolsKeyValueSeederBridge,
     storageAccountFileManagerBridge,
+    storageAccountSignedUrlBridge,
   ],
   exports: [
     IAM_CLIENT_READER,
@@ -102,6 +105,7 @@ import { Global, Module } from '@nestjs/common';
     TOOLS_KEY_VALUE_CONFIG,
     TOOLS_KEY_VALUE_SEEDER,
     STORAGE_ACCOUNT_FILE_MANAGER,
+    STORAGE_ACCOUNT_SIGNED_URL,
   ],
 })
 export class BridgesModule {}
