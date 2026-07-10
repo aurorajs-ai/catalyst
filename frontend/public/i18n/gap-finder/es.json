@@ -533,8 +533,6 @@
     "DegradedMessage": "Esta empresa llegó degradada: falta la serie de precios y/o hay pocos estudios; las tarjetas afectadas se muestran en su estado degradado.",
     "SelectorTitle": "Evolución del ticker",
     "SelectorSubtitle": "Elige una empresa para ver la evolución de su cotización.",
-    "SelectorEmptyTitle": "Todavía no hay empresas",
-    "SelectorEmptyDescription": "Cuando existan empresas en el sistema, aparecerán aquí.",
     "SelectorOpenAction": "Ver evolución"
   }
 }
