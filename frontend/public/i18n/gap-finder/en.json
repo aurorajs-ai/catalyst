@@ -533,8 +533,6 @@
     "DegradedMessage": "This company arrived degraded: the price series and/or enough studies are missing; the affected cards render in their own degraded state.",
     "SelectorTitle": "Ticker evolution",
     "SelectorSubtitle": "Choose a company to see its price evolution.",
-    "SelectorEmptyTitle": "No companies yet",
-    "SelectorEmptyDescription": "Once companies exist in the system, they will show up here.",
     "SelectorOpenAction": "View evolution"
   }
 }

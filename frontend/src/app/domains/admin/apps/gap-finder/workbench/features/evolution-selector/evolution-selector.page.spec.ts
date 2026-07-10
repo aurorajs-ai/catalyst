@@ -1,8 +1,9 @@
 /**
  * TDD spec for `EvolutionSelectorPage` — the company picker for V4 (design.md Decision 1/3).
  * Mirrors `report-selector.page.spec.ts`'s Apollo/ActivatedRoute-mocking pattern: real child
- * components, no network. Pins the actions-cell navigation target and the empty-state derivation
- * (this page, unlike `report-selector.page.ts`, wraps the table in `WorkbenchPageShell`).
+ * components, no network. Pins the actions-cell navigation target — the ONLY hand-written logic
+ * this page adds on top of the calqued `tag`/`report-selector`-list pattern. Loading/empty state is
+ * handled BY `au-data-table`, not by the page, so there is nothing bespoke to pin here.
  */
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
@@ -59,19 +60,5 @@ describe('EvolutionSelectorPage — actions-cell navigation target', () => {
     component.onOpen(makeCompany({ id: 'company-42' }));
 
     expect(navigate).toHaveBeenCalledWith(['/gap-finder/workbench/evolution', 'company-42']);
-  });
-});
-
-describe('EvolutionSelectorPage — empty state (spec `evolution-view`)', () => {
-  it('renders "empty" when no companies exist — never a table with a fabricated row', () => {
-    const { component } = setupPage({ companies: { rows: [], total: 0, count: 0 } });
-    expect(component.state()).toBe('empty');
-  });
-
-  it('renders "normal" when companies exist', () => {
-    const { component } = setupPage({
-      companies: { rows: [makeCompany()], total: 1, count: 1 },
-    });
-    expect(component.state()).toBe('normal');
   });
 });
