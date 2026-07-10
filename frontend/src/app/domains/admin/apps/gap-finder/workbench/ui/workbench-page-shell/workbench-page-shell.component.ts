@@ -30,6 +30,11 @@ export type WorkbenchState = (typeof WORKBENCH_STATE)[keyof typeof WORKBENCH_STA
   selector: 'au-workbench-page-shell',
   imports: [HlmSkeletonImports, HlmAlertImports, HlmButtonImports, NgIcon, RouterLink],
   providers: [provideIcons({ lucideTriangleAlert, lucideRotateCw })],
+  // `block space-y-3`: the host must carry the page's vertical rhythm itself — projected
+  // children (toolbar/table/pagination) are NOT direct children of the page container, so its
+  // `space-y-3` (listContainerClass) cannot reach them. Without this, list-style pages render
+  // their blocks glued together, drifting from the iam/tag reference layout.
+  host: { class: 'block space-y-3' },
   template: `
     @switch (state()) {
       @case ('loading') {
@@ -100,7 +105,7 @@ export type WorkbenchState = (typeof WORKBENCH_STATE)[keyof typeof WORKBENCH_STA
         @if (state() === 'degraded') {
           <div
             data-testid="shell-degraded-banner"
-            class="border-warning/30 bg-warning/10 text-warning mb-3 flex items-center gap-2 rounded-md border px-3 py-2 text-sm"
+            class="border-warning/30 bg-warning/10 text-warning flex items-center gap-2 rounded-md border px-3 py-2 text-sm"
           >
             <ng-icon name="lucideTriangleAlert" />
             <span>{{ degradedMessage() }}</span>
