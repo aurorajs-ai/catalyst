@@ -158,10 +158,10 @@ aggregateProperties:
   - name: purchaseInvoiceHeaderId
     type: id
     nullable: true
-    index: index
+    index: unique
     indexName: bpp_sup_doc_pur_inv_hdr_id
     relationship:
-      type: many-to-one
+      type: one-to-one
       aggregateName: BusinessPartnerPortalPurchaseInvoiceHeader
       modulePath: business-partner-portal/purchase-invoice-header
       key: id
@@ -312,5 +312,3 @@ excludedFiles:
   - backend/src/@api/business-partner-portal/supplier-document/handlers/business-partner-portal-paginate-supplier-document-tenant.handler.ts
   - backend/src/@api/business-partner-portal/supplier-document/handlers/business-partner-portal-upload-files-supplier-document-tenant.handler.spec.ts
   - backend/src/@api/business-partner-portal/supplier-document/handlers/business-partner-portal-upload-files-supplier-document-tenant.handler.ts
-  - frontend/src/app/modules/admin/apps/business-partner-portal/supplier-document/supplier-document-detail.component.html
-  - frontend/src/app/modules/admin/apps/business-partner-portal/supplier-document/supplier-document-detail.component.ts

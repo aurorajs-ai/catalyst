@@ -506,6 +506,7 @@ export interface BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput {
     paymentTermDays?: Nullable<GraphQLInt>;
     notes?: Nullable<GraphQLString>;
     approvalNotes?: Nullable<GraphQLString>;
+    supplierDocument?: Nullable<BusinessPartnerPortalCreateSupplierDocumentInput>;
 }
 
 export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput {
@@ -528,6 +529,7 @@ export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput {
     paymentTermDays?: Nullable<GraphQLInt>;
     notes?: Nullable<GraphQLString>;
     approvalNotes?: Nullable<GraphQLString>;
+    supplierDocument?: Nullable<BusinessPartnerPortalUpdateSupplierDocumentByIdInput>;
 }
 
 export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput {
@@ -550,6 +552,7 @@ export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput {
     paymentTermDays?: Nullable<GraphQLInt>;
     notes?: Nullable<GraphQLString>;
     approvalNotes?: Nullable<GraphQLString>;
+    supplierDocument?: Nullable<BusinessPartnerPortalUpdateSupplierDocumentsInput>;
 }
 
 export interface BusinessPartnerPortalCreatePurchaseInvoicePositionInput {
@@ -3635,6 +3638,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeader {
     notes?: Nullable<GraphQLString>;
     approvalNotes?: Nullable<GraphQLString>;
     positions?: Nullable<Nullable<BusinessPartnerPortalPurchaseInvoicePosition>[]>;
+    supplierDocument?: Nullable<BusinessPartnerPortalSupplierDocument>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

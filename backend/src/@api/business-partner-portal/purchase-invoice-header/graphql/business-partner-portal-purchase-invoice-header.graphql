@@ -98,6 +98,10 @@ type BusinessPartnerPortalPurchaseInvoiceHeader {
   """
   positions: [BusinessPartnerPortalPurchaseInvoicePosition]
   """
+  Inverse 1:1 navigation to the supplier-document that originated this purchase invoice. The foreign key lives on the supplier-document side (purchaseInvoiceHeaderId); this side only declares read navigation, no FK column. NULL when no supplier document is linked to this invoice (e.g., invoices entered manually, not sourced from an uploaded document). Enforced 1:1 by a unique index on supplier-document.purchaseInvoiceHeaderId. Used in the invoice detail to view and open the original document (number, status, and its uploaded file).
+  """
+  supplierDocument: BusinessPartnerPortalSupplierDocument
+  """
   Timestamp when the purchase invoice was created in our system. Automatically set on record creation. Part of the audit trail for tracking invoice processing workflow. Used for reporting on invoice receipt patterns, processing delays, and accounts payable performance metrics.
   """
   createdAt: GraphQLISODateTime
@@ -131,6 +135,7 @@ input BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput {
   paymentTermDays: GraphQLInt
   notes: GraphQLString
   approvalNotes: GraphQLString
+  supplierDocument: BusinessPartnerPortalCreateSupplierDocumentInput
 }
 
 input BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput {
@@ -153,6 +158,7 @@ input BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput {
   paymentTermDays: GraphQLInt
   notes: GraphQLString
   approvalNotes: GraphQLString
+  supplierDocument: BusinessPartnerPortalUpdateSupplierDocumentByIdInput
 }
 
 input BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput {
@@ -175,6 +181,7 @@ input BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput {
   paymentTermDays: GraphQLInt
   notes: GraphQLString
   approvalNotes: GraphQLString
+  supplierDocument: BusinessPartnerPortalUpdateSupplierDocumentsInput
 }
 type Query {
   businessPartnerPortalFindPurchaseInvoiceHeader(

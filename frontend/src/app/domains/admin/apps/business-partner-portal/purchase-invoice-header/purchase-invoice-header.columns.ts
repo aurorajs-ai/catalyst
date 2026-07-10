@@ -256,5 +256,20 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
+    {
+      accessorFn: (row) => row.supplierDocument?.documentNumber ?? '',
+      id: 'supplierDocument.documentNumber',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'supplierDocument' },
+      label: () =>
+        translator?.translate('business-partner-portal.purchase-invoice-header.SupplierDocument') ??
+        'SupplierDocument',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
   ];
 };
