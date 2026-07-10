@@ -4,6 +4,7 @@
  */
 import type { Routes } from '@angular/router';
 import { backtestingResolver } from './data-access/backtesting.resolver';
+import { companiesSelectorResolver, evolutionResolver } from './data-access/evolution.resolver';
 import { recentStudiesResolver, studyReportResolver } from './data-access/report.resolver';
 
 export const gapFinderWorkbenchRoutes: Routes = [
@@ -14,8 +15,8 @@ export const gapFinderWorkbenchRoutes: Routes = [
     resolve: { backtestRuns: backtestingResolver },
   },
   {
-    // Recent-studies selector — the honest entry point (no V1/V2/V4 cross-navigation yet). Listed
-    // BEFORE `report/:id` so the empty path matches the selector, not a study with id "".
+    // Recent-studies selector — the honest entry point. Listed BEFORE `report/:id` so the empty
+    // path matches the selector, not a study with id "".
     path: 'report',
     pathMatch: 'full',
     loadComponent: () => import('./features/report-selector/report-selector.page'),
@@ -25,5 +26,18 @@ export const gapFinderWorkbenchRoutes: Routes = [
     path: 'report/:id',
     loadComponent: () => import('./features/report/report.page'),
     resolve: { study: studyReportResolver },
+  },
+  {
+    // Company selector for V4 (design.md Decision 1) — listed BEFORE `evolution/:companyId` so the
+    // empty path matches the selector, not a company with id "".
+    path: 'evolution',
+    pathMatch: 'full',
+    loadComponent: () => import('./features/evolution-selector/evolution-selector.page'),
+    resolve: { companies: companiesSelectorResolver },
+  },
+  {
+    path: 'evolution/:companyId',
+    loadComponent: () => import('./features/evolution/evolution.page'),
+    resolve: { data: evolutionResolver },
   },
 ];
