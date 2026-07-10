@@ -4,13 +4,13 @@ description: >
   Provider composition by code — the pattern for hand-wiring which concrete implementation of a
   bounded context's own abstract port (e.g. a storage/mailer/queue provider) is bound in a given
   project, WITHOUT the bounded context's core knowing any concrete provider class. Provider choice
-  is a PER-PROJECT CODE DECISION made once in `@config/<name>.providers.ts` — NOT a runtime env-var
+  is a PER-PROJECT CODE DECISION made once in `@config/<bc>/` — NOT a runtime env-var
   switch. Trigger: a BC needs a Local/Azure/AWS/S3/SES-style provider (including a request phrased
   as "switch by env var" — steer it to hand-wiring instead); a `.module.ts` computes
   `useClass: isX ? ConcreteA : ConcreteB` from `process.env`; a third-party SDK import (Azure, AWS,
   GCP) risks leaking into a BC's public barrels and being pulled into the boot graph even when
   unused; deciding where a provider-specific adapter submodule should live; wiring a new
-  `@config/<name>.providers.ts` composition point; adopting an available-but-unwired provider
+  `@config/<bc>/` composition point; adopting an available-but-unwired provider
   submodule. Established by `extract-storage-account-azure-adapter` (2026-07); hand-wiring adopted
   by `hand-wire-storage-provider` (2026-07). NOT for cross-BC ports (→
   `catalyst-cross-bounded-context-ports`) — this pattern is INTRA-BC: the provider implements the
@@ -66,7 +66,9 @@ Three problems compound:
   └── shared/
       └── functions/                 Provider-specific helpers (e.g. credential resolution)
 
-@config/<bc>.providers.ts          ← 2. Composition point (hand-written, `@config`-style)
+@config/<bc>/                      ← 2. Composition point (folder + barrel, like bullmq/drizzle)
+  ├── index.ts                        Re-exports the binding array; consumers import `@config/<bc>`.
+  └── <bc>.providers.ts
   Statically imports ONLY the wired provider's classes for THIS project (this repo: Local).
   Exports a `Provider[]` binding array with fixed `useClass` values — no env read, no ternary.
   Non-default providers (e.g. Azure) stay unimported here until a project adopts them.
@@ -97,21 +99,21 @@ isn't, here — the provider consumes its OWN BC's ports).
   carries no HR `byPath` glob — it is the one legitimate seam where concentrating concrete-provider
   knowledge from multiple `@app/<bc>/*` submodules is intentional, not a layering violation.
 
-Mirror the existing `@config/{bullmq,drizzle,mailer}` convention: a hand-written module under
-`@config/` (those three are folders with their own barrel; a flat `<bc>.providers.ts` file is
-equally valid), re-exported from `@config/index.ts` for discoverability.
+Mirror the existing `@config/{bullmq,drizzle,mailer}` convention: a hand-written FOLDER under
+`@config/` with its own `index.ts` barrel (e.g. `@config/storage-account/` holding
+`storage-account.providers.ts` + spec), re-exported from `@config/index.ts` for discoverability.
 
 **Import gotcha**: `tsconfig.json` maps `"@config/*": ["./src/@config/*"]` — a WILDCARD pattern only.
 There is no bare `"@config"` mapping, so `import { x } from '@config'` does NOT resolve (TS2307 at
-build time even though the barrel technically re-exports it). Consumers MUST import the concrete
-file path: `import { storageAccountProviderBindings } from '@config/storage-account.providers'`. The
-`@config/index.ts` re-export still matters for discoverability/consistency with `bullmq`/`drizzle`,
-but it is not itself an importable specifier.
+build time even though the root barrel technically re-exports it). Consumers import the folder
+barrel, same as `bullmq`/`drizzle`: `import { storageAccountProviderBindings } from
+'@config/storage-account'`. The `@config/index.ts` re-export still matters for
+discoverability/consistency, but it is not itself an importable specifier.
 
 ### 3. Hand-wired registration (decided trade-off — do not "fix" into an env-var switch or lazy import)
 
 ```ts
-// @config/storage-account.providers.ts — this repo wires Local.
+// @config/storage-account/storage-account.providers.ts — this repo wires Local.
 export const storageAccountProviderBindings: Provider[] = [
   { provide: StorageAccountFileManagerService, useClass: StorageAccountLocalFileManagerService },
   {
@@ -171,7 +173,7 @@ it('does not pull @azure/storage-blob when importing the file-manager barrel', (
 });
 
 it('does not pull @azure/storage-blob when importing the @config composition point', () => {
-  expect(() => require('@config/storage-account.providers')).not.toThrow();
+  expect(() => require('@config/storage-account')).not.toThrow();
 });
 ```
 

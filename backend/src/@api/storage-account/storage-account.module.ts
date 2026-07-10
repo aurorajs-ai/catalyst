@@ -1,7 +1,7 @@
 import { SharedModule } from '@aurora/shared.module';
 import { StorageAccountFileManagerAdapter } from '@bridges/storage-account/file-manager/adapters';
 import { StorageAccountSignedUrlAdapter } from '@bridges/storage-account/signed-url/adapters';
-import { storageAccountProviderBindings } from '@config/storage-account.providers';
+import { storageAccountProviderBindings } from '@config/storage-account';
 import { Module } from '@nestjs/common';
 
 import {
