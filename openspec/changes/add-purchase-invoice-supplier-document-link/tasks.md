@@ -36,6 +36,8 @@
 - [x] 7.2 Guard de aplicación (hallazgo [3]): usuario eligió añadirlo ahora. Nuevo `BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService` (shared/services, dos-barrel) con `assertPurchaseInvoiceHeaderNotAlreadyLinked` (no-op si null; where `and`+`ne` para excluir self en update; ConflictException raw). Cableado en los 2 handlers que persisten (create + update-by-id) dentro de #region customizations; registrado como provider en business-partner-portal.module.ts (HR-MODULES-001). Stub `create-...-tenant` dejado intacto (return true inerte; pertenece a add-bpp-supplier-document-flow). TDD 4/4 jest verde (re-verificado). Operadores eq/ne validados contra core-back (no solo mock).
 - [x] 7.3 Guard fail-loud en la migración (hallazgo [2]): bloque DO $$ que RAISE EXCEPTION con mensaje accionable si hay duplicados, SIN auto-borrar; verificado E2E (reset→reboot→índice UNIQUE). Precondición de dedup documentada en design (Migration Plan).
 
-## 8. Cierre de catálogo (tras `/opsx:archive`)
+## 8. Cierre
 
-- [ ] 8.1 Ejecutar `/business-rules:promote` para cristalizar la nueva regla 1:1 documento↔factura declarada en el proposal (`business-partner-portal/supplier-document`).
+- [x] 8.0 Commits por unidad (schema+regen+migración / UI frontend / guard backend / openspec) + PR a main: https://github.com/avvale/aurora-catalyst/pull/12
+- [ ] 8.1 (post-merge) `/opsx:archive` del change.
+- [ ] 8.2 (post-archive) `/business-rules:promote` para cristalizar la nueva regla 1:1 documento↔factura (`business-partner-portal/supplier-document`).
