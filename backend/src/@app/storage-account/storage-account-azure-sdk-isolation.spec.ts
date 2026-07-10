@@ -30,6 +30,6 @@ describe('storage-account core barrels stay Azure-SDK-free', () => {
 
   it('does not pull @azure/storage-blob when importing the @config composition point', () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    expect(() => require('@config/storage-account.providers')).not.toThrow();
+    expect(() => require('@config/storage-account')).not.toThrow();
   });
 });
