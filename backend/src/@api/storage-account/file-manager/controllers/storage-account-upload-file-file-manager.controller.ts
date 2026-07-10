@@ -20,11 +20,10 @@ import {
 } from '../shared';
 
 // D5 — reuse the SAME env limit that already bounds the GraphQL upload
-// transport (`graphqlUploadExpress` in main.ts). Read at module scope: the
-// SAME timing convention `storage-account.module.ts` already uses for
-// `STORAGE_ACCOUNT_PROVIDER` / `isAzureProvider` (both evaluate before
-// `ConfigModule.forRoot()` runs, so `.env` MUST already be exported into the
-// process environment — an existing, accepted constraint, not a new one).
+// transport (`graphqlUploadExpress` in main.ts). Read at module scope: this
+// evaluates before `ConfigModule.forRoot()` runs, so `.env` MUST already be
+// exported into the process environment — an existing, accepted constraint,
+// not a new one.
 const maxFileSize = Number(process.env.APP_MAX_FILE_SIZE_UPLOADED);
 
 // REST transport parity for `StorageAccountUploadFileFileManagerResolver` —
