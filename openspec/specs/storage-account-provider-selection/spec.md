@@ -6,7 +6,7 @@ TBD - created by archiving change add-storage-account-bc. Update Purpose after a
 ### Requirement: Provider selection is a code-level project decision
 
 The system SHALL select the concrete storage implementation through a code composition point
-(`@config/storage-account.providers.ts`), not through an environment variable. The composition point
+(`@config/storage-account/`), not through an environment variable. The composition point
 SHALL bind both the `StorageAccountFileManagerService` token and the `StorageAccountSharedAccessSignatureService`
 token to the matching implementation via `useClass`, produced by a hand-written provider-binding
 factory that the `StorageAccountModule` consumes rather than computing the binding inside the module
@@ -57,7 +57,7 @@ manifest.
 #### Scenario: The bounded-context core does not import the Azure SDK, including at boot
 
 - **WHEN** the `storage-account` core public barrels (`file-manager`, `shared-access-signature`,
-  `shared`) are imported, or the `@config/storage-account.providers` composition point is imported
+  `shared`) are imported, or the `@config/storage-account` composition point is imported
 - **THEN** `@azure/storage-blob` is not pulled into the module graph through them
 
 ### Requirement: Unified Azure credential configuration
