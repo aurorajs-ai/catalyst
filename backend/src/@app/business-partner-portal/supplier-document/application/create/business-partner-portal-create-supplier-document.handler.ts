@@ -11,6 +11,9 @@ import {
   BusinessPartnerPortalFindSupplierDocumentByIdService,
 } from '@app/business-partner-portal/supplier-document';
 import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain';
+// #region customizations
+import { BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService } from '@app/business-partner-portal/supplier-document/shared';
+// #endregion
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -21,6 +24,9 @@ export class BusinessPartnerPortalCreateSupplierDocumentHandler {
     private readonly eventEmitter: EventEmitter2,
     private readonly createService: BusinessPartnerPortalCreateSupplierDocumentService,
     private readonly findByIdService: BusinessPartnerPortalFindSupplierDocumentByIdService,
+    // #region customizations
+    private readonly purchaseInvoiceLinkService: BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService,
+    // #endregion
   ) {}
 
   @EmitEvent('businessPartnerPortal.supplierDocument.created')
@@ -29,6 +35,17 @@ export class BusinessPartnerPortalCreateSupplierDocumentHandler {
     payload: BusinessPartnerPortalCreateSupplierDocumentInput,
     handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalSupplierDocument> {
+    // #region customizations
+    // Enforce the supplier-document ↔ purchase-invoice 1:1 link before persist,
+    // turning the DB UNIQUE-index violation into a clean ConflictException.
+    // No exclusion (this is a create) and no client constraint (global check).
+    await this.purchaseInvoiceLinkService.assertPurchaseInvoiceHeaderNotAlreadyLinked(
+      payload.purchaseInvoiceHeaderId,
+      undefined,
+      handlerMeta,
+    );
+    // #endregion
+
     await this.createService.main(payload, handlerMeta);
 
     return await this.findByIdService.main(payload.id, {}, handlerMeta);

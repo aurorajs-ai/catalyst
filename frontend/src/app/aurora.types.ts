@@ -163,6 +163,7 @@ export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput = {
   receivedDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
   subtotal: Scalars['GraphQLFloat']['input'];
+  supplierDocument?: InputMaybe<BusinessPartnerPortalCreateSupplierDocumentInput>;
   supplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   taxAmount: Scalars['GraphQLFloat']['input'];
   totalAmount: Scalars['GraphQLFloat']['input'];
@@ -443,6 +444,8 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
   /** Sum of all line items before taxes and discounts. Calculated automatically from invoice lines (sum of line subtotals). Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used as base for tax calculations and for expense categorization. Represents the gross cost of goods/services received. */
   subtotal: Scalars['GraphQLFloat']['output'];
+  /** Inverse 1:1 navigation to the supplier-document that originated this purchase invoice. The foreign key lives on the supplier-document side (purchaseInvoiceHeaderId); this side only declares read navigation, no FK column. NULL when no supplier document is linked to this invoice (e.g., invoices entered manually, not sourced from an uploaded document). Enforced 1:1 by a unique index on supplier-document.purchaseInvoiceHeaderId. Used in the invoice detail to view and open the original document (number, status, and its uploaded file). */
+  supplierDocument?: Maybe<BusinessPartnerPortalSupplierDocument>;
   /** Invoice number provided by the supplier/vendor on their invoice document. Used for cross-referencing with supplier records, payment verification, and dispute resolution. NULL indicates supplier number not yet recorded. Should match exactly what appears on the supplier's invoice. Important for reconciliation and communication with suppliers. Indexed for fast lookup when referencing supplier documents. */
   supplierInvoiceNumber?: Maybe<Scalars['GraphQLString']['output']>;
   /** Total tax amount on the invoice (VAT, sales tax, etc.). Sum of all taxes from invoice lines. Stored in the invoice currency. Required field, defaults to 0.00. Used for tax recovery/deduction, accounting entries, and financial reporting. Tax treatment depends on applicable regulations and company tax status. */
@@ -859,6 +862,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput = {
   receivedDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   status?: InputMaybe<BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum>;
   subtotal?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  supplierDocument?: InputMaybe<BusinessPartnerPortalUpdateSupplierDocumentByIdInput>;
   supplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   taxAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
   totalAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
@@ -881,6 +885,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput = {
   receivedDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   status?: InputMaybe<BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum>;
   subtotal?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  supplierDocument?: InputMaybe<BusinessPartnerPortalUpdateSupplierDocumentsInput>;
   supplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   taxAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
   totalAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
