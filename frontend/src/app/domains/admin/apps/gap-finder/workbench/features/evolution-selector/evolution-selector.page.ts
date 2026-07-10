@@ -1,18 +1,14 @@
 /**
  * Company selector for the V4 evolution view (design.md Decision 1/3) — calqued 1:1 from
- * `report-selector.page.ts`: the SAME paginated `au-data-table` pattern (`usePaginatedDataTable` +
- * `au-table-search`/`au-table-pagination`) with a bespoke actions cell
- * (`EvolutionSelectorActionsCell`) whose single menu item routes to `evolution/:companyId` instead
- * of `report/:id`. Reuses the GENERATED `COMPANY_LIST_CONFIG`/`getEvolutionSelectorColumns` — no
- * duplicated query.
- *
- * Unlike `report-selector.page.ts`, this page wraps the table in `WorkbenchPageShell` (spec
- * `evolution-view`, "No companies yet shows the empty state"): zero companies must render the
- * shell's `empty` state, never an empty table. `usePaginatedDataTable` exposes no built-in error
- * signal (verified against `use-paginated-data-table.ts`), so `hasFetchError` is hand-tracked the
- * same way `backtesting.page.ts` does.
+ * `iam/tag`'s `tag-list.component.ts` reference structure (same as `report-selector.page.ts`):
+ * container div → `au-workbench-page-header` → toolbar row → `au-data-table` (loading/empty
+ * handled BY the table) → `au-table-pagination`, all direct children of the page container — NO
+ * `WorkbenchPageShell` wrapper. Errors are left to the global `GRAPHQL_ERROR_HANDLER`, like every
+ * other list page. Reuses the GENERATED `COMPANY_LIST_CONFIG`/`getEvolutionSelectorColumns` — no
+ * duplicated query — with a bespoke actions cell (`EvolutionSelectorActionsCell`) whose single menu
+ * item routes to `evolution/:companyId` instead of `report/:id`.
  */
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   DataTable,
@@ -36,10 +32,6 @@ import { type GapFinderCompany } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { COMPANY_LIST_CONFIG } from '../../../company';
 import { WorkbenchPageHeader } from '../../ui/workbench-page-header/workbench-page-header.component';
-import {
-  WorkbenchPageShell,
-  type WorkbenchState,
-} from '../../ui/workbench-page-shell/workbench-page-shell.component';
 import { EvolutionSelectorActionsCell } from './evolution-selector-actions-cell.component';
 import { getEvolutionSelectorColumns } from './evolution-selector.columns';
 
@@ -48,7 +40,6 @@ import { getEvolutionSelectorColumns } from './evolution-selector.columns';
   imports: [
     TranslocoDirective,
     WorkbenchPageHeader,
-    WorkbenchPageShell,
     DataTable,
     TableFilters,
     TablePagination,
@@ -67,37 +58,28 @@ import { getEvolutionSelectorColumns } from './evolution-selector.columns';
         icon="lucideChartLine"
       />
 
-      <au-workbench-page-shell
-        [state]="state()"
-        [errorTitle]="t('gap-finder.workbench.ErrorTitle')"
-        [errorMessage]="t('gap-finder.workbench.ErrorMessage')"
-        [retryLabel]="t('gap-finder.workbench.Retry')"
-        [emptyTitle]="t('gap-finder.evolution.SelectorEmptyTitle')"
-        [emptyDescription]="t('gap-finder.evolution.SelectorEmptyDescription')"
-        [emptyActionLabel]="t('gap-finder.workbench.Retry')"
-        (retry)="retry()"
-        (emptyAction)="retry()"
-      >
-        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <au-table-search
-            [placeholder]="t('FilterPlaceholder')"
-            [value]="paginated.search.value()"
-            (search)="paginated.setSearch($event)"
-          />
-          <au-table-filters
-            [columns]="filterableColumns()"
-            (filtersChange)="paginated.setFilters($event)"
-          />
-        </div>
-
-        <au-data-table
-          [table]="paginated.table"
-          [loading]="paginated.loading()"
-          [emptyMessage]="t('gap-finder.company.NoCompaniesFound')"
+      <!-- Toolbar -->
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <au-table-search
+          [placeholder]="t('FilterPlaceholder')"
+          [value]="paginated.search.value()"
+          (search)="paginated.setSearch($event)"
         />
+        <au-table-filters
+          [columns]="filterableColumns()"
+          (filtersChange)="paginated.setFilters($event)"
+        />
+      </div>
 
-        <au-table-pagination [table]="paginated.table" />
-      </au-workbench-page-shell>
+      <!-- Table -->
+      <au-data-table
+        [table]="paginated.table"
+        [loading]="paginated.loading()"
+        [emptyMessage]="t('gap-finder.company.NoCompaniesFound')"
+      />
+
+      <!-- Pagination -->
+      <au-table-pagination [table]="paginated.table" />
     </div>
   `,
 })
@@ -146,15 +128,6 @@ export default class EvolutionSelectorPage {
     defaultPageSize: DEFAULT_PAGE_SIZE,
   });
 
-  private readonly hasFetchError = signal(false);
-
-  readonly state = computed<WorkbenchState>(() => {
-    if (this.paginated.loading()) return 'loading';
-    if (this.hasFetchError()) return 'error';
-    if (this.paginated.data().total === 0) return 'empty';
-    return 'normal';
-  });
-
   constructor() {
     if (this.dataResolved) {
       this.paginated.seed(this.dataResolved);
@@ -165,10 +138,5 @@ export default class EvolutionSelectorPage {
 
   onOpen(company: GapFinderCompany): void {
     void this.router.navigate(['/gap-finder/workbench/evolution', company.id]);
-  }
-
-  retry(): void {
-    this.hasFetchError.set(false);
-    this.paginated.refetch().catch(() => this.hasFetchError.set(true));
   }
 }
