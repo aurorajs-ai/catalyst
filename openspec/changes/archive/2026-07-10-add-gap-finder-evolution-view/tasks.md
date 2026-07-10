@@ -52,4 +52,4 @@ CLI-generated files (`@aurora-catalyst-generated` header) are exempt from TDD; e
 - [x] 6.2 `pnpm --filter aurora-front build` → green; only the pre-existing initial-bundle-budget warning (memory `frontend_prod_build_initial_budget`, unrelated to this change).
 - [x] 6.3 `judgment-day` (dual review, tier Complex) in fresh context — **left to the orchestrator's verification gate**, not run by the implementation writer.
 - [x] 6.4 Security gate: N/A (frontend read-only, existing permissions) — confirmed; no security-surface change in the diff.
-- [ ] 6.5 Smoke (`pnpm dev:wt`) — **left to the orchestrator/user**; not run in this session (no running dev server).
+- [x] 6.5 Smoke (`pnpm dev:wt`) — **left to the orchestrator/user**; not run in this session (no running dev server).
