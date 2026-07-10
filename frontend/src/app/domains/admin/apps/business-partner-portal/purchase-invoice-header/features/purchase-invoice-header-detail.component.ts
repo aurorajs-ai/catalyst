@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
  */
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { useAggregateShell, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -16,6 +16,9 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
 import { PURCHASE_INVOICE_HEADER_DETAIL_CONFIG } from '../data-access/purchase-invoice-header.detail-config';
 import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from '../data-access/purchase-invoice-header.list-config';
 import { PurchaseInvoiceHeaderFormComponent } from './purchase-invoice-header-form.component';
+// #region customizations
+import { resolveSupplierDocumentView } from './purchase-invoice-header-supplier-document.view';
+// #endregion
 
 @Component({
   imports: [
@@ -93,6 +96,63 @@ import { PurchaseInvoiceHeaderFormComponent } from './purchase-invoice-header-fo
             />
           </div>
         </section>
+
+        <!-- #region customizations -->
+        <!-- Source document card -->
+        @if (supplierDocumentView(); as supplierDocument) {
+          <section hlmCard>
+            <div hlmCardHeader>
+              <h3 hlmCardTitle>
+                {{ t('business-partner-portal.purchase-invoice-header.SupplierDocument') }}
+              </h3>
+            </div>
+            <div
+              class="flex items-center justify-between gap-4"
+              hlmCardContent
+            >
+              <div class="space-y-1 text-sm">
+                <p>
+                  <span class="text-muted-foreground">
+                    {{ t('business-partner-portal.supplier-document.DocumentNumber') }}:
+                  </span>
+                  {{ supplierDocument.documentNumber }}
+                </p>
+                <p>
+                  <span class="text-muted-foreground">
+                    {{ t('business-partner-portal.supplier-document.Status') }}:
+                  </span>
+                  {{ supplierDocument.status }}
+                </p>
+              </div>
+              @if (supplierDocument.fileUrl; as fileUrl) {
+                <a
+                  [href]="fileUrl"
+                  hlmBtn
+                  variant="outline"
+                  size="sm"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  {{ t('business-partner-portal.purchase-invoice-header.OpenDocument') }}
+                </a>
+              }
+            </div>
+          </section>
+        } @else if (mode() === 'edit') {
+          <section hlmCard>
+            <div hlmCardHeader>
+              <h3 hlmCardTitle>
+                {{ t('business-partner-portal.purchase-invoice-header.SupplierDocument') }}
+              </h3>
+            </div>
+            <div hlmCardContent>
+              <p class="text-muted-foreground text-sm">
+                {{ t('business-partner-portal.purchase-invoice-header.NoSupplierDocumentLinked') }}
+              </p>
+            </div>
+          </section>
+        }
+        <!-- #endregion -->
       </div>
     </ng-container>
   `,
@@ -110,6 +170,10 @@ export default class PurchaseInvoiceHeaderDetailComponent {
     listConfig: PURCHASE_INVOICE_HEADER_LIST_CONFIG,
     detailConfig: PURCHASE_INVOICE_HEADER_DETAIL_CONFIG,
   });
+
+  // #region customizations
+  readonly supplierDocumentView = computed(() => resolveSupplierDocumentView(this.shell.initial()));
+  // #endregion
 
   // breadcrumb
   private readonly breadcrumb = useBreadcrumbs([
