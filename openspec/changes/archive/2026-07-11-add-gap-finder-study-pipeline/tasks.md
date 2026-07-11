@@ -51,7 +51,7 @@ Runners: backend `cd backend && npx jest --testPathPatterns=gap-finder` (la form
 ## 9. Verificación integral
 
 - [x] 9.1 Backend: build + suite del BC en verde, offline. Frontend: `pnpm --filter aurora-front build` (no fiarse del tsc raíz — reference `frontend_tsc_noemit_noop`).
-- [ ] 9.2 Smoke manual end-to-end (con `pnpm dev:wt`): validar un ticker real (✓ + name/exchange/currency); lanzar → `study_run` avanza INGESTION→CALCULATION→PERSISTENCE→DONE por polling, stepper refleja el progreso real, "Ver informe" abre el estudio; relanzar el mismo ticker < 30d sin force → aviso ámbar + no encola; con force → segundo run + segundo study. Documentar evidencia. **Pendiente — requiere `pnpm dev:wt` con BD viva, fuera del alcance de este writer.**
+- [ ] 9.2 Smoke manual end-to-end (con `pnpm dev:wt`): validar un ticker real (✓ + name/exchange/currency); lanzar → `study_run` avanza INGESTION→CALCULATION→PERSISTENCE→DONE por polling, stepper refleja el progreso real, "Ver informe" abre el estudio; relanzar el mismo ticker < 30d sin force → aviso ámbar + no encola; con force → segundo run + segundo study. Documentar evidencia. **DIFERIDA post-archive** (requiere backend+BD vivos; el usuario la ejecutará sobre main tras el merge — archivado con este warning explícito).
 - [x] 9.3 Actualizar `cliter/gap-finder/CONTEXT.md` (estado V2 / pipeline).
 
 ## 10. Gates (contexto fresco, NO el implementador)
