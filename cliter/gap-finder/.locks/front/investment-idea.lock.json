@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/gap-finder.types.ts"
     },
     {
-      "integrity": "sha1:21ae2b0334533492f85a411c2d28bb868da528ad",
+      "integrity": "sha1:d7510ac7bda0094016dc0cbd63dc2c137aa99546",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/investment-idea/investment-idea.columns.ts"
     },
     {
@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/investment-idea/data-access/investment-idea.detail-config.ts"
     },
     {
-      "integrity": "sha1:431270cc1d04ed49220078cb1256211ab3541de4",
+      "integrity": "sha1:22628d158d7d4b9da2c7bb68b4fb03c08e844b7d",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/investment-idea/data-access/investment-idea.graphql.ts"
     },
     {
@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/investment-idea/features/investment-idea-detail.component.ts"
     },
     {
-      "integrity": "sha1:6e73c0d110f434740161f5115f60e8fe680cc9c1",
+      "integrity": "sha1:78b9594d0538f5d756fbccb7d99f34bee79f6a66",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/investment-idea/features/investment-idea-form.component.ts"
     },
     {

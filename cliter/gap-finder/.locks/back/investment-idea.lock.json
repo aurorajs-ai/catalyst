@@ -1,10 +1,6 @@
 {
   "files": [
     {
-      "integrity": "sha1:c31be51f92b6f0f5d781f0b8a84b3ea74f0abeca",
-      "path": "backend/src/@app/gap-finder/gap-finder.seed.ts"
-    },
-    {
       "integrity": "sha1:dfe58e7024edf74ca625dbc8ad052d4fad8f07e9",
       "path": "backend/src/@app/gap-finder/investment-idea/application/create/gap-finder-create-investment-idea.handler.ts"
     },
@@ -85,7 +81,7 @@
       "path": "backend/src/@app/gap-finder/investment-idea/application/update/gap-finder-update-investment-ideas.service.ts"
     },
     {
-      "integrity": "sha1:aad1b3d638d694a45dc5ab49e97e503da4c2b2d8",
+      "integrity": "sha1:3bb2a8c61f3ddd5367604ea6b5254821b8ca6b95",
       "path": "backend/src/@app/gap-finder/investment-idea/domain/gap-finder-investment-idea.field-schema.ts"
     },
     {
@@ -93,7 +89,7 @@
       "path": "backend/src/@app/gap-finder/investment-idea/domain/index.ts"
     },
     {
-      "integrity": "sha1:7280fcc3173a14b20985ab737c0ecbcc908c6889",
+      "integrity": "sha1:2c08fd5735d3b44fbe171637513b0122685709e4",
       "path": "backend/src/@app/gap-finder/investment-idea/index.ts"
     },
     {
@@ -101,7 +97,7 @@
       "path": "backend/src/@app/gap-finder/investment-idea/infrastructure/drizzle/gap-finder-drizzle-investment-idea.repository.ts"
     },
     {
-      "integrity": "sha1:800e1624474c376377ad5a6d6f5cf6c97853e706",
+      "integrity": "sha1:c5f27c51d44b1410239461f5e3c786c9d72b3238",
       "path": "backend/src/@app/gap-finder/investment-idea/infrastructure/drizzle/gap-finder-drizzle-investment-idea.schema.ts"
     },
     {
@@ -149,19 +145,19 @@
       "path": "backend/src/@api/gap-finder/investment-idea/controllers/gap-finder-update-investment-ideas.controller.ts"
     },
     {
-      "integrity": "sha1:0bab50ef40330d8cd3dab00d4483fe349fe10caf",
+      "integrity": "sha1:9480ca3902a85c07e3759b8b733aecc3403af0d3",
       "path": "backend/src/@api/gap-finder/investment-idea/dto/gap-finder-investment-idea.dto.ts"
     },
     {
-      "integrity": "sha1:3e9fb8e04ea9b7dabc4dbbe847102da9bda27786",
+      "integrity": "sha1:4e58f91504cc8ef07764ed24d29611b39d1e92ab",
       "path": "backend/src/@api/gap-finder/investment-idea/dto/gap-finder-create-investment-idea.dto.ts"
     },
     {
-      "integrity": "sha1:3ccbc4e3640abc2b1d12b01dbf27b9bbd2604950",
+      "integrity": "sha1:2be2307fdeac1226efaef023633abaa153026971",
       "path": "backend/src/@api/gap-finder/investment-idea/dto/gap-finder-update-investment-idea-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:1dbadb80933151022d1a474243370a40c1502f6e",
+      "integrity": "sha1:01a68288bca2c6294c640bc3e8acaa6148f67215",
       "path": "backend/src/@api/gap-finder/investment-idea/dto/gap-finder-update-investment-ideas.dto.ts"
     },
     {
@@ -169,7 +165,7 @@
       "path": "backend/src/@api/gap-finder/investment-idea/dto/index.ts"
     },
     {
-      "integrity": "sha1:ce8b28907005ad1fe8fa880e66aa14e194af841e",
+      "integrity": "sha1:cbfa7b7898d0122fcff3708b3cfd7fa64c3199bd",
       "path": "backend/src/@api/gap-finder/investment-idea/graphql/gap-finder-investment-idea.graphql"
     },
     {

@@ -6,12 +6,21 @@ import type { Routes } from '@angular/router';
 import { backtestingResolver } from './data-access/backtesting.resolver';
 import { companiesSelectorResolver, evolutionResolver } from './data-access/evolution.resolver';
 import { recentStudiesResolver, studyReportResolver } from './data-access/report.resolver';
+import { triageResolver } from './features/triage/triage.resolver';
 
 export const gapFinderWorkbenchRoutes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'backtesting' },
   {
+    // V1 "Bandeja de triaje" (add-gap-finder-triage-view) — the analyst's inbox of captured
+    // ideas; the resolver pre-loads the first page of derived triage rows.
+    path: 'triage',
+    loadComponent: () => import('./features/triage/triage.page'),
+    resolve: { pagination: triageResolver },
+  },
+  {
     // V2 "Lanzar estudio" (add-gap-finder-study-pipeline) — a form view, no resolver: the form
     // itself drives ticker validation/peers-preview/launch, there is no route data to pre-load.
+    // Reads optional `?ticker=<T>&origin=IDEA` query params (V1 «Estudiar» cross-link).
     path: 'launch',
     loadComponent: () => import('./features/launch/launch.page'),
   },
