@@ -36,11 +36,19 @@
  *     GapFinderRealizedReturnService — fwdReturn helper, design D5)
  *   - GapFinderBacktestApiControllers spread (GapFinderRunBacktestController —
  *     POST /gap-finder/backtest/run, @Auth('gapFinder.backtestRun.create'))
+ *
+ * MANUALLY MAINTAINED — re-apply after regen (add-gap-finder-study-pipeline, V2 "Lanzar estudio"):
+ *   - GapFinderPipelineHandlers spread (LaunchStudyHandler — composite, HR-FLOWS-001; consumes
+ *     IngestionService + ComputeStudyHandler as-is)
+ *   - GapFinderPipelineApiResolvers spread (GapFinderLaunchStudyResolver
+ *     @Auth('gapFinder.pipeline.create'); GapFinderValidateTickerResolver +
+ *     GapFinderPeersPreviewResolver @Auth('gapFinder.pipeline.access'))
  */
 import { GapFinderHandlers, GapFinderRepositories, GapFinderServices } from '@app/gap-finder';
 import { GapFinderBacktestServices } from '@app/gap-finder/backtest';
 import { GapFinderEngineHandlers, GapFinderEngineServices } from '@app/gap-finder/engine';
 import { GapFinderIngestionHandlers, GapFinderIngestionServices } from '@app/gap-finder/ingestion';
+import { GapFinderPipelineHandlers } from '@app/gap-finder/pipeline';
 import { FmpProviders, FredProviders } from '@app/gap-finder/sources';
 import { SharedModule } from '@aurora/shared.module';
 import { HttpModule } from '@nestjs/axios';
@@ -95,6 +103,7 @@ import {
   GapFinderMarketShareApiResolvers,
 } from './market-share';
 import { GapFinderPeerGroupApiControllers, GapFinderPeerGroupApiResolvers } from './peer-group';
+import { GapFinderPipelineApiResolvers } from './pipeline';
 import { GapFinderPositionApiControllers, GapFinderPositionApiResolvers } from './position';
 import {
   GapFinderPositionEventApiControllers,
@@ -164,6 +173,8 @@ import {
     ...GapFinderBacktestServices,
     ...GapFinderIngestionServices,
     ...GapFinderIngestionHandlers,
+    ...GapFinderPipelineHandlers,
+    ...GapFinderPipelineApiResolvers,
     ...GapFinderHandlers,
     ...GapFinderServices,
     ...GapFinderRepositories,
