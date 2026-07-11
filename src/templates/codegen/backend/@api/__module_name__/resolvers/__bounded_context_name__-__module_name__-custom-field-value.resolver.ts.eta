@@ -1,0 +1,30 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<% if (it.schema.hasCustomFields) { -%>
+<%_
+  const importsArray = [
+    { items: ['Parent', 'ResolveField', 'Resolver'], path: '@nestjs/graphql' },
+    { items: [it.schema.aggregateName], path: '@api/graphql' },
+  ];
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+/**
+ * Field resolver stub for <%= it.schema.aggregateName %>.customFieldValues (hasCustomFields: true).
+ * Design.md D2, point 4 — the actual query wiring (fetching value rows for
+ * the parent by <%= it.customFieldValue.getCustomFieldValueForeignKeyName(it.schema) %>) is intentionally NOT emitted here:
+ * it depends on a read-side handler/repository this generator does not yet
+ * scaffold for the satellite table. Replace the body once that lands.
+ */
+@Resolver(() => <%= it.schema.aggregateName %>)
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>CustomFieldValueResolver
+{
+  @ResolveField('customFieldValues')
+  async customFieldValues(@Parent() parent: <%= it.schema.aggregateName %>): Promise<unknown[]>
+  {
+    void parent;
+    return [];
+  }
+}
+<% } -%>

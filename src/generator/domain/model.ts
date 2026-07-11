@@ -323,6 +323,17 @@ export interface ModuleDefinitionSchema {
     solidIcon?: string;
   };
   hasAuditing: boolean;
+  /**
+   * Emits the `hasCustomFields` satellite value table + wiring (design.md D2,
+   * add-custom-fields change): `<bc>_<module>_custom_field_value`, its
+   * one-to-many Drizzle relation, the per-BC relation whitelist entry, the
+   * GraphQL field + resolver, and the FieldSchema relation entry. Optional
+   * and default-absent — UNLIKE `hasOAuth`/`hasTenant`/`hasAuditing`, it is
+   * NOT in `schema-loader.ts`'s `validateSchema()` required list: every
+   * existing `.aurora.yaml` (in this repo and consumer repos) must keep
+   * working without declaring it (non-breaking opt-in).
+   */
+  hasCustomFields?: boolean;
   hasOAuth: boolean;
   hasTenant: boolean;
   moduleName: string;

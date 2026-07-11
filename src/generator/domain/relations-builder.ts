@@ -24,6 +24,10 @@ import type { BcRelationEntry, BcRelationsModuleEntry } from '../utils/relations
 import type { ModuleDefinitionSchema, Property } from './model.js';
 
 import { toCamelCase, toKebabCase, toPascalCase } from '../utils/string-utils.js';
+import {
+  getCustomFieldValueForeignKeyName,
+  getCustomFieldValueTableSymbol,
+} from './custom-field-value.js';
 import { getPropertiesWithRelationship } from './property-filters.js';
 import { getReferenceKey } from './property-mappers.js';
 import {
@@ -53,6 +57,42 @@ function isSameBoundedContext(schema: ModuleDefinitionSchema, property: Property
 
 function moduleNameFromModulePath(modulePath: string): string {
   return modulePath.split('/').slice(1).join('-');
+}
+
+/**
+ * Schema-map key for the `hasCustomFields` satellite value table — the
+ * parent's own key with a `CustomFieldValue` suffix, e.g.
+ * `iamCustomFieldsSampleCustomFieldValue`. The value table is NOT a
+ * first-class generated module (no own `.aurora.yaml`), so it has no
+ * `moduleNameFromModulePath`-style path of its own; this suffix is the only
+ * naming convention it needs.
+ */
+function customFieldValueSchemaMapKey(schema: ModuleDefinitionSchema): string {
+  return `${schemaMapKey(schema.boundedContextName, schema.moduleName)}CustomFieldValue`;
+}
+
+/**
+ * The `customFieldValues` many relation on the PARENT module's entry
+ * (design.md D2, point 2). Mirrors the same-BC one-to-many idiom above
+ * (explicit `from`/`to`, no reliance on the target declaring the reverse
+ * `r.one` at `defineRelations` call time) — the FK column name is always
+ * known deterministically (`<module>Id`), so it never needs the "unknown at
+ * this point" caveat that applies to YAML-declared relationships.
+ */
+function buildCustomFieldValueRelationEntry(schema: ModuleDefinitionSchema): BcRelationEntry {
+  const ownKey = schemaMapKey(schema.boundedContextName, schema.moduleName);
+  const valueKey = customFieldValueSchemaMapKey(schema);
+  const fkName = getCustomFieldValueForeignKeyName(schema);
+
+  return {
+    expression: [
+      `r.many.${valueKey}({`,
+      `  from: r.${ownKey}.id,`,
+      `  to: r.${valueKey}.${fkName},`,
+      '})',
+    ].join('\n'),
+    label: 'customFieldValues',
+  };
 }
 
 function buildRelationEntry(schema: ModuleDefinitionSchema, property: Property): BcRelationEntry | null {
@@ -142,6 +182,10 @@ export function buildBcRelationsModuleEntry(schema: ModuleDefinitionSchema): BcR
     .map((property) => buildRelationEntry(schema, property))
     .filter((entry): entry is BcRelationEntry => entry !== null);
 
+  if (schema.hasCustomFields) {
+    relations.push(buildCustomFieldValueRelationEntry(schema));
+  }
+
   return {
     // Barrel import (alias, not relative): even though the relations file
     // (F5 group 12.1: `@app/<bc>/<bc>.relations.ts`, BC root) and the schema
@@ -153,5 +197,35 @@ export function buildBcRelationsModuleEntry(schema: ModuleDefinitionSchema): BcR
     key: schemaMapKey(schema.boundedContextName, schema.moduleName),
     relations,
     tableSymbol: tableSymbol(schema.boundedContextName, schema.moduleName),
+  };
+}
+
+/**
+ * Builds the value table's OWN module entry (design.md D2, point 2 — "the
+ * inverse") — registered as a SEPARATE `upsertBcRelationsFile` call, since
+ * the value table is not driven by any `aggregateProperties` loop and needs
+ * its own schema-map key for `r.<key>` to resolve inside the parent's
+ * `customFieldValues` expression above. Returns `null` when the module has
+ * not opted in — callers should skip the extra upsert entirely, never
+ * upsert an empty/no-op entry (non-breaking: a module that never declares
+ * `hasCustomFields` gets zero relations-file churn).
+ */
+export function buildCustomFieldValueRelationsModuleEntry(
+  schema: ModuleDefinitionSchema,
+): BcRelationsModuleEntry | null {
+  if (!schema.hasCustomFields) return null;
+
+  const bcKebab = toKebabCase(schema.boundedContextName);
+  const modKebab = toKebabCase(schema.moduleName);
+  const ownKey = schemaMapKey(schema.boundedContextName, schema.moduleName);
+
+  return {
+    // Satellite of the parent module (design.md D2: "no separate .aurora.yaml
+    // aggregate") — the value table's pgTable symbol is exported from the
+    // SAME module barrel as the parent, not a barrel of its own.
+    importPath: `@app/${bcKebab}/${modKebab}`,
+    key: customFieldValueSchemaMapKey(schema),
+    relations: [{ expression: `r.one.${ownKey}()`, label: toCamelCase(schema.moduleName) }],
+    tableSymbol: getCustomFieldValueTableSymbol(schema),
   };
 }
