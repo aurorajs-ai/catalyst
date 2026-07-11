@@ -55,6 +55,35 @@ export function getParentTableSymbol(schema: ModuleDefinitionSchema): string {
 }
 
 /**
+ * Bare (post-substitution) filenames of the `hasCustomFields` satellite
+ * templates — for `GenerateOptions.excludedFiles`, so `isFilePathAllowed`'s
+ * `endsWith` match skips them at the `generateContents` file-tree walk when
+ * a module has NOT opted in. `generateContents` writes every file rendered
+ * from a walked template directory unconditionally (gated only by
+ * `excludedFiles`/`excludedOperations`) — an Eta template that renders to a
+ * near-empty string because of an internal `<% if %>` guard is STILL
+ * written to disk otherwise, which would silently create a new file for
+ * every existing/future module regardless of the flag. Design.md D2:
+ * "Default absent/false -> no change" — this is the file-tree-level half of
+ * that contract (the string-render half is covered by
+ * `getCustomFieldValueProperties` returning an unconditionally-safe shape
+ * plus each template's own `<% if (it.schema.hasCustomFields) %>` guard).
+ *
+ * Returns an empty array when the module HAS opted in (nothing to exclude).
+ */
+export function getCustomFieldValueExcludedFiles(schema: ModuleDefinitionSchema): string[] {
+  if (schema.hasCustomFields) return [];
+
+  const bcKebab = toKebabCase(schema.boundedContextName);
+  const modKebab = toKebabCase(schema.moduleName);
+
+  return [
+    `${bcKebab}-drizzle-${modKebab}-custom-field-value.schema.ts`,
+    `${bcKebab}-${modKebab}-custom-field-value.resolver.ts`,
+  ];
+}
+
+/**
  * The fixed, non-YAML-driven scalar property set of the value table — reused
  * to derive Drizzle columns, GraphQL fields, and the FieldSchema target
  * consistently from ONE canonical source (design.md D2, point 1).
