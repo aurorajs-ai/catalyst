@@ -36,16 +36,28 @@ describe('navigationData — gap-finder workbench swap', () => {
     expect(workbenchGroup?.permission).toBe('gapFinder.access');
   });
 
-  it('the workbench group has exactly one child: Backtesting, gated on gapFinder.backtestRun.get', () => {
+  // The workbench menu GROWS with each program change (Informe, Backtesting, Evolución,
+  // Lanzar estudio, …), so this spec must not pin an exact child count — that assertion went
+  // stale twice. It pins the invariants instead: every child is fully wired (translation,
+  // /gap-finder/workbench/* url, permission) and the original Backtesting entry stays intact.
+  it('every workbench child is fully wired and Backtesting remains present', () => {
     const projects = navigationData().projects;
     const workbenchGroup = projects.find(
       (item) => item.translation === 'navigation.ValuationGapFinder',
     );
-    expect(workbenchGroup?.items).toHaveLength(1);
-    expect(workbenchGroup?.items?.[0]).toMatchObject({
-      translation: 'navigation.Backtesting',
-      url: '/gap-finder/workbench/backtesting',
-      permission: 'gapFinder.backtestRun.get',
-    });
+    const items = workbenchGroup?.items ?? [];
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) {
+      expect(item.translation).toMatch(/^navigation\./);
+      expect(item.url).toMatch(/^\/gap-finder\/workbench\//);
+      expect(item.permission).toMatch(/^gapFinder\./);
+    }
+    expect(items).toContainEqual(
+      expect.objectContaining({
+        translation: 'navigation.Backtesting',
+        url: '/gap-finder/workbench/backtesting',
+        permission: 'gapFinder.backtestRun.get',
+      }),
+    );
   });
 });

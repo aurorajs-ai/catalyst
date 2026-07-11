@@ -1989,6 +1989,13 @@ export enum GapFinderDecisionWaitKindEnum {
   VALUATION = 'VALUATION'
 }
 
+export type GapFinderExistingRecentStudy = {
+  __typename?: 'GapFinderExistingRecentStudy';
+  studyDate: Scalars['GraphQLISODateTime']['output'];
+  studyId: Scalars['ID']['output'];
+  verdict: GapFinderStudyVerdictEnum;
+};
+
 export type GapFinderFxRate = {
   __typename?: 'GapFinderFxRate';
   /** Divisa de origen en formato ISO 4217 (p.ej. "EUR"), la divisa en la que la empresa reporta el ingreso que se va a convertir. Forma parte del índice único compuesto (baseCurrency, quoteCurrency, rateDate) declarado en el campo rateDate; no lleva índice propio porque el compuesto ya cubre las búsquedas por prefijo izquierdo. */
@@ -2099,6 +2106,38 @@ export enum GapFinderInvestmentIdeaActionEnum {
   TRIM = 'TRIM'
 }
 
+export type GapFinderLaunchStudyInput = {
+  force?: InputMaybe<Scalars['Boolean']['input']>;
+  /**
+   * Accepted for forward-compatibility with the n8n contract (Fase 5) — NOT persisted or
+   * enforced in v1 (design D6). Same-ticker double-submits are absorbed by the FR-15 dedupe gate.
+   */
+  idempotencyKey?: InputMaybe<Scalars['GraphQLString']['input']>;
+  note?: InputMaybe<Scalars['GraphQLString']['input']>;
+  origin: GapFinderStudyRunOriginEnum;
+  peerOverrides?: InputMaybe<GapFinderLaunchStudyPeerOverridesInput>;
+  ticker: Scalars['GraphQLString']['input'];
+};
+
+export type GapFinderLaunchStudyPeerOverridesInput = {
+  add?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  remove?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+};
+
+export type GapFinderLaunchStudyResponse = {
+  __typename?: 'GapFinderLaunchStudyResponse';
+  /** Present when the ticker has a prior study, whether or not the dedupe gate blocked this launch. */
+  existingRecentStudy?: Maybe<GapFinderExistingRecentStudy>;
+  /** NULL when the FR-15 dedupe gate blocked the launch (status SKIPPED) — no `study_run` was created. */
+  runId?: Maybe<Scalars['ID']['output']>;
+  status: GapFinderLaunchStudyStatusEnum;
+};
+
+export enum GapFinderLaunchStudyStatusEnum {
+  QUEUED = 'QUEUED',
+  SKIPPED = 'SKIPPED'
+}
+
 export type GapFinderMarketShare = {
   __typename?: 'GapFinderMarketShare';
   company?: Maybe<GapFinderCompany>;
@@ -2153,6 +2192,16 @@ export enum GapFinderPeerGroupSourceEnum {
   FMP_STOCK_PEERS = 'FMP_STOCK_PEERS',
   MANUAL = 'MANUAL'
 }
+
+export type GapFinderPeersPreviewPeer = {
+  __typename?: 'GapFinderPeersPreviewPeer';
+  ticker: Scalars['GraphQLString']['output'];
+};
+
+export type GapFinderPeersPreviewResult = {
+  __typename?: 'GapFinderPeersPreviewResult';
+  peers: Array<GapFinderPeersPreviewPeer>;
+};
 
 export type GapFinderPosition = {
   __typename?: 'GapFinderPosition';
@@ -3221,6 +3270,14 @@ export type GapFinderUpdateWatchlistItemsInput = {
   status?: InputMaybe<GapFinderWatchlistItemStatusEnum>;
 };
 
+export type GapFinderValidateTickerResult = {
+  __typename?: 'GapFinderValidateTickerResult';
+  currency?: Maybe<Scalars['GraphQLString']['output']>;
+  exchange?: Maybe<Scalars['GraphQLString']['output']>;
+  name?: Maybe<Scalars['GraphQLString']['output']>;
+  valid: Scalars['Boolean']['output'];
+};
+
 export type GapFinderWatchlistItem = {
   __typename?: 'GapFinderWatchlistItem';
   company?: Maybe<GapFinderCompany>;
@@ -4162,6 +4219,13 @@ export type Mutation = {
   gapFinderDeleteTickerHistoryById?: Maybe<GapFinderTickerHistory>;
   gapFinderDeleteWatchlistItemById?: Maybe<GapFinderWatchlistItem>;
   gapFinderDeleteWatchlistItems: Array<Maybe<GapFinderWatchlistItem>>;
+  /**
+   * Orchestrates the study-pipeline launch gate (design D1-D3): live ticker validation against
+   * FMP, the FR-15 recent-study dedupe, `study_run` creation, and a fire-and-forget background
+   * pipeline (ingestion → calculation → persistence). Returns immediately — never awaits the
+   * pipeline. Poll progress via the existing `gapFinderFindStudyRunById` query.
+   */
+  gapFinderLaunchStudy: GapFinderLaunchStudyResponse;
   gapFinderUpdateAiPriceById?: Maybe<GapFinderAiPrice>;
   gapFinderUpdateAiPrices: Array<Maybe<GapFinderAiPrice>>;
   gapFinderUpdateAiTaskConfigById?: Maybe<GapFinderAiTaskConfig>;
@@ -5129,6 +5193,11 @@ export type MutationGapFinderDeleteWatchlistItemByIdArgs = {
 export type MutationGapFinderDeleteWatchlistItemsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderLaunchStudyArgs = {
+  payload: GapFinderLaunchStudyInput;
 };
 
 
@@ -7060,6 +7129,13 @@ export type Query = {
   gapFinderPaginateStudyRuns: Pagination;
   gapFinderPaginateTickerHistories: Pagination;
   gapFinderPaginateWatchlistItems: Pagination;
+  /**
+   * System-proposed peer set for the launch form's editable chips (design D7), sourced from
+   * `stock-peers`. The caller's own ticker is excluded from the result.
+   */
+  gapFinderPeersPreview: GapFinderPeersPreviewResult;
+  /** Live ticker validation against the FMP profile source (design D7) — a read, no run created. */
+  gapFinderValidateTicker: GapFinderValidateTickerResult;
   hello?: Maybe<Scalars['String']['output']>;
   hubFindApp?: Maybe<HubApp>;
   hubFindAppAccount?: Maybe<HubAppAccount>;
@@ -8051,6 +8127,16 @@ export type QueryGapFinderPaginateTickerHistoriesArgs = {
 export type QueryGapFinderPaginateWatchlistItemsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryGapFinderPeersPreviewArgs = {
+  ticker: Scalars['GraphQLString']['input'];
+};
+
+
+export type QueryGapFinderValidateTickerArgs = {
+  ticker: Scalars['GraphQLString']['input'];
 };
 
 

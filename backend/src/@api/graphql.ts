@@ -117,6 +117,11 @@ export enum GapFinderPeerGroupSourceEnum {
     AI_RESEARCH = "AI_RESEARCH"
 }
 
+export enum GapFinderLaunchStudyStatusEnum {
+    QUEUED = "QUEUED",
+    SKIPPED = "SKIPPED"
+}
+
 export enum GapFinderPositionEventKindEnum {
     ENTRY = "ENTRY",
     ADD = "ADD",
@@ -1510,6 +1515,20 @@ export interface GapFinderUpdatePeerGroupsInput {
     peerCompanyId?: Nullable<string>;
     source?: Nullable<GapFinderPeerGroupSourceEnum>;
     isActive?: Nullable<GraphQLBoolean>;
+}
+
+export interface GapFinderLaunchStudyPeerOverridesInput {
+    add?: Nullable<GraphQLString[]>;
+    remove?: Nullable<GraphQLString[]>;
+}
+
+export interface GapFinderLaunchStudyInput {
+    ticker: GraphQLString;
+    origin: GapFinderStudyRunOriginEnum;
+    note?: Nullable<GraphQLString>;
+    force?: Nullable<boolean>;
+    peerOverrides?: Nullable<GapFinderLaunchStudyPeerOverridesInput>;
+    idempotencyKey?: Nullable<GraphQLString>;
 }
 
 export interface GapFinderCreatePositionEventInput {
@@ -3008,6 +3027,8 @@ export interface IQuery {
     gapFinderFindPeerGroupById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPeerGroup> | Promise<Nullable<GapFinderPeerGroup>>;
     gapFinderGetPeerGroups(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPeerGroup>[] | Promise<Nullable<GapFinderPeerGroup>[]>;
     gapFinderPaginatePeerGroups(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderValidateTicker(ticker: GraphQLString): GapFinderValidateTickerResult | Promise<GapFinderValidateTickerResult>;
+    gapFinderPeersPreview(ticker: GraphQLString): GapFinderPeersPreviewResult | Promise<GapFinderPeersPreviewResult>;
     gapFinderFindPositionEvent(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPositionEvent> | Promise<Nullable<GapFinderPositionEvent>>;
     gapFinderFindPositionEventById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPositionEvent> | Promise<Nullable<GapFinderPositionEvent>>;
     gapFinderGetPositionEvents(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPositionEvent>[] | Promise<Nullable<GapFinderPositionEvent>[]>;
@@ -3323,6 +3344,7 @@ export interface IMutation {
     gapFinderUpdatePeerGroups(payload: GapFinderUpdatePeerGroupsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPeerGroup>[] | Promise<Nullable<GapFinderPeerGroup>[]>;
     gapFinderDeletePeerGroupById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPeerGroup> | Promise<Nullable<GapFinderPeerGroup>>;
     gapFinderDeletePeerGroups(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPeerGroup>[] | Promise<Nullable<GapFinderPeerGroup>[]>;
+    gapFinderLaunchStudy(payload: GapFinderLaunchStudyInput): GapFinderLaunchStudyResponse | Promise<GapFinderLaunchStudyResponse>;
     gapFinderCreatePositionEvent(payload: GapFinderCreatePositionEventInput): Nullable<GapFinderPositionEvent> | Promise<Nullable<GapFinderPositionEvent>>;
     gapFinderUpdatePositionEventById(payload: GapFinderUpdatePositionEventByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPositionEvent> | Promise<Nullable<GapFinderPositionEvent>>;
     gapFinderDeletePositionEventById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderPositionEvent> | Promise<Nullable<GapFinderPositionEvent>>;
@@ -4061,6 +4083,33 @@ export interface GapFinderPeerGroup {
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderExistingRecentStudy {
+    studyId: string;
+    studyDate: GraphQLISODateTime;
+    verdict: GapFinderStudyVerdictEnum;
+}
+
+export interface GapFinderLaunchStudyResponse {
+    runId?: Nullable<string>;
+    status: GapFinderLaunchStudyStatusEnum;
+    existingRecentStudy?: Nullable<GapFinderExistingRecentStudy>;
+}
+
+export interface GapFinderValidateTickerResult {
+    valid: boolean;
+    name?: Nullable<GraphQLString>;
+    exchange?: Nullable<GraphQLString>;
+    currency?: Nullable<GraphQLString>;
+}
+
+export interface GapFinderPeersPreviewPeer {
+    ticker: GraphQLString;
+}
+
+export interface GapFinderPeersPreviewResult {
+    peers: GapFinderPeersPreviewPeer[];
 }
 
 export interface GapFinderPositionEvent {
