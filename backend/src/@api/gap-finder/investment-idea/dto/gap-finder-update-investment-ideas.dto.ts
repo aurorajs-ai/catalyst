@@ -2,7 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/investment-idea.aurora.yaml
  */
-import { GapFinderInvestmentIdeaActionEnum } from '@api/graphql';
+import {
+  GapFinderInvestmentIdeaActionEnum,
+  GapFinderInvestmentIdeaDiscardCategoryEnum,
+} from '@api/graphql';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class GapFinderUpdateInvestmentIdeasDto {
@@ -60,4 +63,25 @@ export class GapFinderUpdateInvestmentIdeasDto {
       'Marca si la idea ya fue procesada por el triaje lanzando su estudio (o descartada conscientemente). El inbox de ideas pendientes filtra por isStudied = false — por eso está indexado. false por defecto: toda idea nace pendiente. No se borra la idea al procesarla: el histórico de ideas revisadas es insumo del post-mortem.',
   })
   isStudied?: boolean;
+
+  @ApiProperty({
+    enum: GapFinderInvestmentIdeaDiscardCategoryEnum,
+    description:
+      'Motivo del descarte de la idea durante el triaje, de una taxonomía cerrada.TOO_EXPENSIVE: valoración demasiado exigente para el retorno esperado.DONT_UNDERSTAND_BUSINESS: fuera del círculo de competencia del analista.WEAK_MOAT: ventaja competitiva insuficiente o erosionándose.EXCESSIVE_DEBT: apalancamiento que descarta la idea sin más análisis.MACRO_TIMING: tesis válida pero el momento macro/sectorial no acompaña.NULL mientras la idea no se ha descartado. Valores UPPERCASE por convencióndel BC (D3); un descarte NO es una decision (BR-GAPFINDER-001 intacta): esuna anotación a nivel de idea que alimenta el post-mortem del coste de omisión.',
+  })
+  discardCategory?: GapFinderInvestmentIdeaDiscardCategoryEnum;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Justificación libre del descarte, obligatoria en la UI al descartar (regla deaplicación). Da contexto al post-mortem: por qué se soltó la idea y qué habríaque ver para reconsiderarla. NULL mientras la idea no se ha descartado.',
+  })
+  discardComment?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Timestamp del descarte. NULL = idea NO descartada; NOT NULL = idea descartada.Es el discriminador del estado de descarte (no se usa un boolean redundante).La idea descartada se conserva (borrado lógico reservado a deletedAt): elhistórico de descartes es insumo del post-mortem (¿qué descartes acabaronfuncionando?). Restaurar = volver los tres campos a NULL.',
+  })
+  discardedAt?: string;
 }

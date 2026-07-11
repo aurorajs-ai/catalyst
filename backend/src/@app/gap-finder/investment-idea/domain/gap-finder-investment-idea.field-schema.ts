@@ -57,6 +57,28 @@ export const GapFinderInvestmentIdeaFieldSchema: FieldSchema[] = [
     nullable: false,
   },
   {
+    name: 'discardCategory',
+    type: 'enum',
+    nullable: true,
+    enumOptions: [
+      'TOO_EXPENSIVE',
+      'DONT_UNDERSTAND_BUSINESS',
+      'WEAK_MOAT',
+      'EXCESSIVE_DEBT',
+      'MACRO_TIMING',
+    ],
+  },
+  {
+    name: 'discardComment',
+    type: 'text',
+    nullable: true,
+  },
+  {
+    name: 'discardedAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+  {
     name: 'createdAt',
     type: 'dateTime',
     nullable: true,

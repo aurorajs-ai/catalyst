@@ -61,6 +61,44 @@ describe('LaunchForm — peer overrides reset when the ticker context changes', 
   });
 });
 
+describe('LaunchForm — initialTicker prefill (add-gap-finder-triage-view, «Estudiar» cross-link)', () => {
+  let fixture: ComponentFixture<LaunchForm>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [LaunchForm] });
+    fixture = TestBed.createComponent(LaunchForm);
+  });
+
+  it('seeds the displayed ticker value from initialTicker', () => {
+    const component = fixture.componentInstance;
+
+    fixture.componentRef.setInput('initialTicker', 'AAPL');
+    fixture.detectChanges();
+
+    expect(component['tickerValue']()).toBe('AAPL');
+  });
+
+  it('user typing after the prefill overrides the seeded value (the seed must not fight keystrokes)', () => {
+    const component = fixture.componentInstance;
+
+    fixture.componentRef.setInput('initialTicker', 'AAPL');
+    fixture.detectChanges();
+    expect(component['tickerValue']()).toBe('AAPL');
+
+    component.onTickerInput({ target: { value: 'KO' } } as unknown as Event);
+
+    expect(component['tickerValue']()).toBe('KO');
+  });
+
+  it('does not seed anything when initialTicker is null (hand-typed flow, unaffected)', () => {
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    expect(component['tickerValue']()).toBe('');
+  });
+});
+
 describe('LaunchForm — launch gating while a run is in flight', () => {
   let fixture: ComponentFixture<LaunchForm>;
 

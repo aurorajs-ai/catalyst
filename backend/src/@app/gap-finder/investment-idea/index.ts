@@ -33,31 +33,6 @@ import { GapFinderPaginateInvestmentIdeasHandler } from './application/paginate/
 import { GapFinderUpdateInvestmentIdeaByIdHandler } from './application/update/gap-finder-update-investment-idea-by-id.handler';
 import { GapFinderUpdateInvestmentIdeasHandler } from './application/update/gap-finder-update-investment-ideas.handler';
 
-export const GapFinderInvestmentIdeaHandlers = [
-  GapFinderCreateInvestmentIdeaHandler,
-  GapFinderCreateInvestmentIdeasHandler,
-  GapFinderPaginateInvestmentIdeasHandler,
-  GapFinderGetInvestmentIdeasHandler,
-  GapFinderFindInvestmentIdeaByIdHandler,
-  GapFinderFindInvestmentIdeaHandler,
-  GapFinderUpdateInvestmentIdeaByIdHandler,
-  GapFinderUpdateInvestmentIdeasHandler,
-  GapFinderDeleteInvestmentIdeaByIdHandler,
-  GapFinderDeleteInvestmentIdeasHandler,
-];
-
-export const GapFinderInvestmentIdeaServices = [
-  GapFinderCreateInvestmentIdeaService,
-  GapFinderCreateInvestmentIdeasService,
-  GapFinderPaginateInvestmentIdeasService,
-  GapFinderGetInvestmentIdeasService,
-  GapFinderFindInvestmentIdeaService,
-  GapFinderFindInvestmentIdeaByIdService,
-  GapFinderUpdateInvestmentIdeaByIdService,
-  GapFinderUpdateInvestmentIdeasService,
-  GapFinderDeleteInvestmentIdeaByIdService,
-  GapFinderDeleteInvestmentIdeasService,
-];
 // 5 - export services
 export {
   GapFinderCreateInvestmentIdeaService,
@@ -86,3 +61,28 @@ export {
   GapFinderUpdateInvestmentIdeasHandler,
 };
 
+export const GapFinderInvestmentIdeaHandlers = [
+  GapFinderCreateInvestmentIdeaHandler,
+  GapFinderCreateInvestmentIdeasHandler,
+  GapFinderPaginateInvestmentIdeasHandler,
+  GapFinderGetInvestmentIdeasHandler,
+  GapFinderFindInvestmentIdeaByIdHandler,
+  GapFinderFindInvestmentIdeaHandler,
+  GapFinderUpdateInvestmentIdeaByIdHandler,
+  GapFinderUpdateInvestmentIdeasHandler,
+  GapFinderDeleteInvestmentIdeaByIdHandler,
+  GapFinderDeleteInvestmentIdeasHandler,
+];
+
+export const GapFinderInvestmentIdeaServices = [
+  GapFinderCreateInvestmentIdeaService,
+  GapFinderCreateInvestmentIdeasService,
+  GapFinderPaginateInvestmentIdeasService,
+  GapFinderGetInvestmentIdeasService,
+  GapFinderFindInvestmentIdeaService,
+  GapFinderFindInvestmentIdeaByIdService,
+  GapFinderUpdateInvestmentIdeaByIdService,
+  GapFinderUpdateInvestmentIdeasService,
+  GapFinderDeleteInvestmentIdeaByIdService,
+  GapFinderDeleteInvestmentIdeasService,
+];
