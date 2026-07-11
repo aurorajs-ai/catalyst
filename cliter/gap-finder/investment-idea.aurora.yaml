@@ -77,6 +77,41 @@ aggregateProperties:
     indexName: gap_finder_investment_idea_is_studied
     description: |
       Marca si la idea ya fue procesada por el triaje lanzando su estudio (o descartada conscientemente). El inbox de ideas pendientes filtra por isStudied = false — por eso está indexado. false por defecto: toda idea nace pendiente. No se borra la idea al procesarla: el histórico de ideas revisadas es insumo del post-mortem.
+  - name: discardCategory
+    type: enum
+    enumOptions:
+      - TOO_EXPENSIVE
+      - DONT_UNDERSTAND_BUSINESS
+      - WEAK_MOAT
+      - EXCESSIVE_DEBT
+      - MACRO_TIMING
+    nullable: true
+    description: |
+      Motivo del descarte de la idea durante el triaje, de una taxonomía cerrada.
+      TOO_EXPENSIVE: valoración demasiado exigente para el retorno esperado.
+      DONT_UNDERSTAND_BUSINESS: fuera del círculo de competencia del analista.
+      WEAK_MOAT: ventaja competitiva insuficiente o erosionándose.
+      EXCESSIVE_DEBT: apalancamiento que descarta la idea sin más análisis.
+      MACRO_TIMING: tesis válida pero el momento macro/sectorial no acompaña.
+      NULL mientras la idea no se ha descartado. Valores UPPERCASE por convención
+      del BC (D3); un descarte NO es una decision (BR-GAPFINDER-001 intacta): es
+      una anotación a nivel de idea que alimenta el post-mortem del coste de omisión.
+  - name: discardComment
+    type: text
+    nullable: true
+    description: |
+      Justificación libre del descarte, obligatoria en la UI al descartar (regla de
+      aplicación). Da contexto al post-mortem: por qué se soltó la idea y qué habría
+      que ver para reconsiderarla. NULL mientras la idea no se ha descartado.
+  - name: discardedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp del descarte. NULL = idea NO descartada; NOT NULL = idea descartada.
+      Es el discriminador del estado de descarte (no se usa un boolean redundante).
+      La idea descartada se conserva (borrado lógico reservado a deletedAt): el
+      histórico de descartes es insumo del post-mortem (¿qué descartes acabaron
+      funcionando?). Restaurar = volver los tres campos a NULL.
   - name: createdAt
     type: dateTime
     nullable: true

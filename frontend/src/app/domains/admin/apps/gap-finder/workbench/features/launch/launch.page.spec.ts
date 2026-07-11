@@ -8,7 +8,7 @@
  */
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import {
   GapFinderLaunchStudyStatusEnum,
@@ -386,6 +386,152 @@ describe('LaunchPage — double-launch / double-poll race', () => {
     expect(pollQueryFn.mock.calls.length).toBe(callsAfterError + 1);
     expect(component['stepperState']()?.status).toBe('running');
 
+    vi.useRealTimers();
+  });
+});
+
+describe('LaunchPage — query-param prefill (V1 triage cross-link, add-gap-finder-triage-view)', () => {
+  function setupPageWithParams(
+    params: Record<string, string>,
+    apollo: { query: ReturnType<typeof vi.fn>; mutate: ReturnType<typeof vi.fn> },
+  ) {
+    TestBed.configureTestingModule({
+      imports: [
+        LaunchPage,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {}, es: {} },
+          translocoConfig: { defaultLang: 'en' },
+        }),
+      ],
+      providers: [
+        { provide: Apollo, useValue: apollo },
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap(params) } },
+        },
+      ],
+    });
+
+    const fixture = TestBed.createComponent(LaunchPage);
+    fixture.detectChanges();
+    return { fixture, component: fixture.componentInstance };
+  }
+
+  it('?ticker=AAPL seeds the ticker input and fires the live validation', () => {
+    vi.useFakeTimers();
+    const queryFn = vi.fn().mockImplementation(({ query }) => {
+      const source = query.definitions[0].name.value as string;
+      if (source === 'GapFinderValidateTicker') {
+        return of({ data: { gapFinderValidateTicker: { valid: true, name: 'Apple', exchange: 'NASDAQ', currency: 'USD' } } });
+      }
+      if (source === 'GapFinderPeersPreview') {
+        return of({ data: { gapFinderPeersPreview: { peers: [] } } });
+      }
+      throw new Error(`unexpected query ${source}`);
+    });
+    const { component } = setupPageWithParams(
+      { ticker: 'AAPL', origin: 'IDEA' },
+      { query: queryFn, mutate: vi.fn() },
+    );
+
+    vi.advanceTimersByTime(400); // the seeded value goes through the same debounce pipe
+
+    expect(component['validity']()).toMatchObject({ status: 'valid', name: 'Apple' });
+    vi.useRealTimers();
+  });
+
+  it('?origin=IDEA makes a subsequent launch carry origin IDEA', () => {
+    vi.useFakeTimers();
+    const queryFn = vi.fn().mockImplementation(({ query }) => {
+      const source = query.definitions[0].name.value as string;
+      if (source === 'GapFinderValidateTicker') {
+        return of({ data: { gapFinderValidateTicker: { valid: true } } });
+      }
+      if (source === 'GapFinderPeersPreview') {
+        return of({ data: { gapFinderPeersPreview: { peers: [] } } });
+      }
+      throw new Error(`unexpected query ${source}`);
+    });
+    const mutateFn = vi.fn().mockReturnValue(
+      of({
+        data: {
+          gapFinderLaunchStudy: { runId: null, status: GapFinderLaunchStudyStatusEnum.SKIPPED, existingRecentStudy: null },
+        },
+      }),
+    );
+    const { component } = setupPageWithParams(
+      { ticker: 'AAPL', origin: 'IDEA' },
+      { query: queryFn, mutate: mutateFn },
+    );
+    vi.advanceTimersByTime(400);
+
+    TestBed.runInInjectionContext(() => component.onLaunch({ force: false }));
+
+    expect(mutateFn).toHaveBeenCalledTimes(1);
+    expect(mutateFn.mock.calls[0][0].variables.payload.origin).toBe('IDEA');
+    vi.useRealTimers();
+  });
+
+  it('an unknown origin query-param falls back to MANUAL (never trusted blindly)', () => {
+    vi.useFakeTimers();
+    const queryFn = vi.fn().mockImplementation(({ query }) => {
+      const source = query.definitions[0].name.value as string;
+      if (source === 'GapFinderValidateTicker') {
+        return of({ data: { gapFinderValidateTicker: { valid: true } } });
+      }
+      if (source === 'GapFinderPeersPreview') {
+        return of({ data: { gapFinderPeersPreview: { peers: [] } } });
+      }
+      throw new Error(`unexpected query ${source}`);
+    });
+    const mutateFn = vi.fn().mockReturnValue(
+      of({
+        data: {
+          gapFinderLaunchStudy: { runId: null, status: GapFinderLaunchStudyStatusEnum.SKIPPED, existingRecentStudy: null },
+        },
+      }),
+    );
+    const { component } = setupPageWithParams(
+      { ticker: 'AAPL', origin: 'HACKED' },
+      { query: queryFn, mutate: mutateFn },
+    );
+    vi.advanceTimersByTime(400);
+
+    TestBed.runInInjectionContext(() => component.onLaunch({ force: false }));
+
+    expect(mutateFn.mock.calls[0][0].variables.payload.origin).toBe('MANUAL');
+    vi.useRealTimers();
+  });
+
+  it('regression: no query params -> idle ticker and origin MANUAL on launch', () => {
+    vi.useFakeTimers();
+    const queryFn = vi.fn().mockImplementation(({ query }) => {
+      const source = query.definitions[0].name.value as string;
+      if (source === 'GapFinderValidateTicker') {
+        return of({ data: { gapFinderValidateTicker: { valid: true } } });
+      }
+      if (source === 'GapFinderPeersPreview') {
+        return of({ data: { gapFinderPeersPreview: { peers: [] } } });
+      }
+      throw new Error(`unexpected query ${source}`);
+    });
+    const mutateFn = vi.fn().mockReturnValue(
+      of({
+        data: {
+          gapFinderLaunchStudy: { runId: null, status: GapFinderLaunchStudyStatusEnum.SKIPPED, existingRecentStudy: null },
+        },
+      }),
+    );
+    const { component } = setupPageWithParams({}, { query: queryFn, mutate: mutateFn });
+
+    expect(component['validity']()).toEqual({ status: 'idle' }); // nothing seeded
+
+    TestBed.runInInjectionContext(() => component.onTickerInput('msft'));
+    vi.advanceTimersByTime(400);
+    TestBed.runInInjectionContext(() => component.onLaunch({ force: false }));
+
+    expect(mutateFn.mock.calls[0][0].variables.payload.origin).toBe('MANUAL');
     vi.useRealTimers();
   });
 });

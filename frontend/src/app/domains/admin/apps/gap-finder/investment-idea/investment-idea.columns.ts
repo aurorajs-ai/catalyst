@@ -101,5 +101,39 @@ export const getInvestmentIdeaStandaloneColumns = (properties?: {
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
+    {
+      accessorKey: 'discardCategory',
+      id: 'discardCategory',
+      size: 120,
+      label: () =>
+        translator?.translate('gap-finder.investment-idea.DiscardCategory') ?? 'DiscardCategory',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'discardComment',
+      id: 'discardComment',
+      size: 300,
+      minSize: 160,
+      label: () =>
+        translator?.translate('gap-finder.investment-idea.DiscardComment') ?? 'DiscardComment',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'discardedAt',
+      id: 'discardedAt',
+      size: 140,
+      label: () => translator?.translate('gap-finder.investment-idea.DiscardedAt') ?? 'DiscardedAt',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
   ];
 };

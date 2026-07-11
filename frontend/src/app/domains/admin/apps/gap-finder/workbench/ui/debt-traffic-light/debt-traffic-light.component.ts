@@ -13,7 +13,8 @@ import {
   type DebtRelativePosition,
 } from './debt.derive';
 
-const LEVEL_DOT_CLASS: Record<DebtAbsoluteLevel, string> = {
+/** Exported for reuse by cells rendering the same dot outside this component (triage pre-screen). */
+export const LEVEL_DOT_CLASS: Record<DebtAbsoluteLevel, string> = {
   low: 'bg-success',
   normal: 'bg-success/60',
   elevated: 'bg-warning',

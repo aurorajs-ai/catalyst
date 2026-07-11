@@ -13,6 +13,9 @@ export const fields = `
   capturedAt
   raw
   isStudied
+  discardCategory
+  discardComment
+  discardedAt
   createdAt
   updatedAt
 `;

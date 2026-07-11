@@ -23,6 +23,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { listContainerClass, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { provideIcons } from '@ng-icons/core';
@@ -88,6 +89,7 @@ function daysAgoFromIsoDate(isoDate: string): number {
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(380px,520px)_1fr]">
         <au-launch-form
           [validity]="validity()"
+          [initialTicker]="initialTicker()"
           [recentStudy]="recentStudy()"
           [proposedPeers]="proposedPeers()"
           [launching]="launching()"
@@ -138,6 +140,7 @@ export default class LaunchPage {
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   private readonly transloco = inject(TranslocoService);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly containerClass = listContainerClass('standalone');
 
@@ -147,6 +150,13 @@ export default class LaunchPage {
   ]);
 
   protected readonly validity = signal<TickerValidity>({ status: 'idle' });
+  /**
+   * Prefill seed for `LaunchForm`'s visible ticker text box (fix: the `?ticker=` cross-link from
+   * the triage inbox seeded `tickerInput$` — driving validation/peers — but the input box itself
+   * stayed blank, since `LaunchForm.tickerValue` was written ONLY by hand-typed keystrokes). Set
+   * once in the constructor from the query param; `LaunchForm` reads it via its own `linkedSignal`.
+   */
+  protected readonly initialTicker = signal<string | null>(null);
   protected readonly proposedPeers = signal<string[]>([]);
   protected readonly recentStudy = signal<LaunchRecentStudy | null>(null);
   protected readonly stepperState = signal<StepperState | null>(null);
@@ -167,6 +177,15 @@ export default class LaunchPage {
    *  instant a new run is launched, so two in-flight polls never fight over `stepperState`. */
   private readonly launchTrigger$ = new Subject<string>();
   private currentTicker = '';
+
+  /**
+   * Launch origin (add-gap-finder-triage-view, design D5): `MANUAL` unless the view was opened
+   * from the triage inbox's «Estudiar» cross-link (`?origin=IDEA`). ONLY the literal `IDEA` is
+   * honored — any other query-param value falls back to `MANUAL` (never trust the URL blindly).
+   */
+  protected readonly launchOrigin = signal<GapFinderStudyRunOriginEnum>(
+    GapFinderStudyRunOriginEnum.MANUAL,
+  );
 
   constructor() {
     this.tickerInput$
@@ -247,6 +266,19 @@ export default class LaunchPage {
         }
         this.stepperState.set(deriveStepperState(polled));
       });
+
+    // Query-param prefill (design D5, «Estudiar» cross-link from the triage inbox). Read AFTER
+    // the pipes above are wired: the seeded ticker goes through the SAME debounce -> validate ->
+    // peers-preview pipe as a hand-typed one, so live validation fires identically.
+    const params = this.route.snapshot.queryParamMap;
+    const seededTicker = params.get('ticker');
+    if (params.get('origin') === GapFinderStudyRunOriginEnum.IDEA) {
+      this.launchOrigin.set(GapFinderStudyRunOriginEnum.IDEA);
+    }
+    if (seededTicker) {
+      this.initialTicker.set(seededTicker);
+      this.tickerInput$.next(seededTicker);
+    }
   }
 
   onTickerInput(value: string): void {
@@ -260,7 +292,7 @@ export default class LaunchPage {
     this.runFetcher(() =>
       launchStudy({
         ticker,
-        origin: GapFinderStudyRunOriginEnum.MANUAL,
+        origin: this.launchOrigin(),
         note: event.note,
         force: event.force,
         peerOverrides: event.peerOverrides,
