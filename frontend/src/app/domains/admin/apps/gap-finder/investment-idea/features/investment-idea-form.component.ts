@@ -11,6 +11,7 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
+import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { type GapFinderInvestmentIdea } from '@src/src/app/aurora.types';
 
 @Component({
@@ -22,6 +23,7 @@ import { type GapFinderInvestmentIdea } from '@src/src/app/aurora.types';
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,
+    HlmTextareaImports,
     HlmSwitchImports,
     HlmSelectImports,
     DateTimePicker,
@@ -172,7 +174,7 @@ import { type GapFinderInvestmentIdea } from '@src/src/app/aurora.types';
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 pt-9 md:col-span-12">
+        <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
             class="flex items-center"
             hlmLabel
@@ -185,6 +187,88 @@ import { type GapFinderInvestmentIdea } from '@src/src/app/aurora.types';
             />
             {{ t('gap-finder.investment-idea.IsStudied') }}
           </label>
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-3">
+          <label
+            hlmLabel
+            for="discardCategory"
+          >
+            {{ t('gap-finder.investment-idea.DiscardCategory') }}
+          </label>
+          <hlm-select [formField]="signalForm.discardCategory">
+            <hlm-select-trigger
+              class="w-full"
+              buttonId="discardCategory"
+            >
+              <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
+              <ng-template
+                hlmSelectValueTemplate
+                let-value
+              >
+                {{ t('gap-finder.investment-idea.DiscardCategory.' + value) }}
+              </ng-template>
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              <hlm-select-item value="TOO_EXPENSIVE">
+                {{ t('gap-finder.investment-idea.DiscardCategory.TOO_EXPENSIVE') }}
+              </hlm-select-item>
+              <hlm-select-item value="DONT_UNDERSTAND_BUSINESS">
+                {{ t('gap-finder.investment-idea.DiscardCategory.DONT_UNDERSTAND_BUSINESS') }}
+              </hlm-select-item>
+              <hlm-select-item value="WEAK_MOAT">
+                {{ t('gap-finder.investment-idea.DiscardCategory.WEAK_MOAT') }}
+              </hlm-select-item>
+              <hlm-select-item value="EXCESSIVE_DEBT">
+                {{ t('gap-finder.investment-idea.DiscardCategory.EXCESSIVE_DEBT') }}
+              </hlm-select-item>
+              <hlm-select-item value="MACRO_TIMING">
+                {{ t('gap-finder.investment-idea.DiscardCategory.MACRO_TIMING') }}
+              </hlm-select-item>
+            </hlm-select-content>
+          </hlm-select>
+          @for (error of signalForm.discardCategory().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label
+            hlmLabel
+            for="discardComment"
+          >
+            {{ t('gap-finder.investment-idea.DiscardComment') }}
+          </label>
+          <textarea
+            id="discardComment"
+            [formField]="signalForm.discardComment"
+            hlmTextarea
+          ></textarea>
+          @for (error of signalForm.discardComment().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label
+            hlmLabel
+            for="discardedAt"
+          >
+            {{ t('gap-finder.investment-idea.DiscardedAt') }}
+          </label>
+          <au-datetime-picker
+            [triggerLabel]="t('SelectDate')"
+            [formField]="signalForm.discardedAt"
+            inputId="discardedAt"
+          />
+          @for (error of signalForm.discardedAt().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
       </form>
     </ng-container>
@@ -209,6 +293,9 @@ export class InvestmentIdeaFormComponent {
     capturedAt: string | null;
     raw: string | null;
     isStudied: boolean;
+    discardCategory: string | null;
+    discardComment: string;
+    discardedAt: string | null;
   }>(() => {
     const init = this.initial();
     return {
@@ -220,6 +307,9 @@ export class InvestmentIdeaFormComponent {
       capturedAt: init?.capturedAt ?? null,
       raw: init?.raw ?? null,
       isStudied: init?.isStudied ?? false,
+      discardCategory: init?.discardCategory ?? null,
+      discardComment: init?.discardComment ?? '',
+      discardedAt: init?.discardedAt ?? null,
     };
   });
 

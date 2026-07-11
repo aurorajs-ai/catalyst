@@ -57,8 +57,8 @@
   "QueueDetail": "Detalle de cola",
   "QueueManager": "Gestor de colas",
   "RefreshTokens": "Refresh Tokens",
-  "ReportCategories": "Categorías",
   "Report": "Informe",
+  "ReportCategories": "Categorías",
   "ReportManager": "Gestor de reportes",
   "Reporting": "Reportes",
   "Reports": "Reports",
@@ -84,6 +84,7 @@
   "Tenants": "Tenants",
   "TickerHistories": "Histórico de tickers",
   "Tools": "Herramientas",
+  "Triage": "Bandeja de triaje",
   "Users": "Usuarios",
   "ValuationGapFinder": "Valuation Gap Finder",
   "WatchlistItems": "Lista de vigilancia"

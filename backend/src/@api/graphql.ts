@@ -111,6 +111,14 @@ export enum GapFinderInvestmentIdeaActionEnum {
     EXIT = "EXIT"
 }
 
+export enum GapFinderInvestmentIdeaDiscardCategoryEnum {
+    TOO_EXPENSIVE = "TOO_EXPENSIVE",
+    DONT_UNDERSTAND_BUSINESS = "DONT_UNDERSTAND_BUSINESS",
+    WEAK_MOAT = "WEAK_MOAT",
+    EXCESSIVE_DEBT = "EXCESSIVE_DEBT",
+    MACRO_TIMING = "MACRO_TIMING"
+}
+
 export enum GapFinderPeerGroupSourceEnum {
     FMP_STOCK_PEERS = "FMP_STOCK_PEERS",
     MANUAL = "MANUAL",
@@ -1442,6 +1450,9 @@ export interface GapFinderCreateInvestmentIdeaInput {
     capturedAt: GraphQLISODateTime;
     raw?: Nullable<JSON>;
     isStudied: GraphQLBoolean;
+    discardCategory?: Nullable<GapFinderInvestmentIdeaDiscardCategoryEnum>;
+    discardComment?: Nullable<GraphQLString>;
+    discardedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface GapFinderUpdateInvestmentIdeaByIdInput {
@@ -1453,6 +1464,9 @@ export interface GapFinderUpdateInvestmentIdeaByIdInput {
     capturedAt?: Nullable<GraphQLISODateTime>;
     raw?: Nullable<JSON>;
     isStudied?: Nullable<GraphQLBoolean>;
+    discardCategory?: Nullable<GapFinderInvestmentIdeaDiscardCategoryEnum>;
+    discardComment?: Nullable<GraphQLString>;
+    discardedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface GapFinderUpdateInvestmentIdeasInput {
@@ -1464,6 +1478,9 @@ export interface GapFinderUpdateInvestmentIdeasInput {
     capturedAt?: Nullable<GraphQLISODateTime>;
     raw?: Nullable<JSON>;
     isStudied?: Nullable<GraphQLBoolean>;
+    discardCategory?: Nullable<GapFinderInvestmentIdeaDiscardCategoryEnum>;
+    discardComment?: Nullable<GraphQLString>;
+    discardedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface GapFinderCreateMarketShareInput {
@@ -4052,6 +4069,9 @@ export interface GapFinderInvestmentIdea {
     capturedAt: GraphQLISODateTime;
     raw?: Nullable<JSON>;
     isStudied: GraphQLBoolean;
+    discardCategory?: Nullable<GapFinderInvestmentIdeaDiscardCategoryEnum>;
+    discardComment?: Nullable<GraphQLString>;
+    discardedAt?: Nullable<GraphQLISODateTime>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

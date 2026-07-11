@@ -218,6 +218,15 @@ export class LaunchForm {
   readonly proposedPeers = input<string[]>([]);
   /** True while a launched run is polling (non-terminal) — gates re-launching (design D8). */
   readonly launching = input(false);
+  /**
+   * Prefill seed for the ticker text box (add-gap-finder-triage-view, «Estudiar» cross-link):
+   * the page's `?ticker=` query param, passed through as-is (raw case). Drives ONLY the
+   * displayed value via `tickerValue`'s `linkedSignal` below — the page seeds its OWN
+   * `tickerInput$` separately (constructor, `launch.page.ts`) so validation/peers fire exactly as
+   * if the analyst had typed it. Without this input the seeded validation ran, but the visible
+   * text box stayed blank — this closes that gap.
+   */
+  readonly initialTicker = input<string | null>(null);
 
   // ── i18n strings (dumb — the page resolves translations) ────
   readonly tickerLabel = input('Ticker');
@@ -245,7 +254,11 @@ export class LaunchForm {
   readonly cancel = output<void>();
 
   // ── local state (dumb component owns its own text/edit state) ─
-  protected readonly tickerValue = signal('');
+  // linkedSignal (project convention — `project_form_model_linkedsignal`), not signal+effect:
+  // resets to the seeded value only when `initialTicker` changes IDENTITY (a fresh prefill, e.g.
+  // navigating from the triage inbox to a different idea). A manual `.set()` from `onTickerInput`
+  // (hand-typed keystrokes) is preserved in between — the seed must not fight the user.
+  protected readonly tickerValue = linkedSignal<string>(() => this.initialTicker() ?? '');
   protected readonly noteValue = signal('');
   protected readonly newPeerValue = signal('');
   // linkedSignal (not signal+effect, project convention — `project_form_model_linkedsignal`):
