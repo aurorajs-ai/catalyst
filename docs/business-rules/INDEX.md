@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-07-10T17:24:58.601Z`
-- Reglas totales: **61**
-  - Activas: 52
+- Generado: `2026-07-11T07:52:05.629Z`
+- Reglas totales: **64**
+  - Activas: 55
   - Derogadas: 9
   - Propuestas: 0
-- Archivos: 25
+- Archivos: 26
 
 ## Catálogo
 
@@ -34,6 +34,9 @@
 | `BR-GAPFINDER-013` | La comparación multi-divisa usa una divisa común configurable con FX al cierre fiscal; sin cobertura se degrada, nunca se fabrica una tasa | gap-finder | market-share | `active` | `informational` | 2026-07-06 | [link](../../cliter/gap-finder/business-rules/market-share.md) |
 | `BR-GAPFINDER-014` | En modo `asOfDate` el snapshot de mercado se resuelve point-in-time desde el precio histórico persistido; sin cobertura degrada, nunca fabrica precio | gap-finder | historical-price | `active` | `informational` | 2026-07-06 | [link](../../cliter/gap-finder/business-rules/historical-price.md) |
 | `BR-GAPFINDER-015` | El backtesting ejecuta el motor de producción vía `asOfDate` (nunca reimplementación); comparable solo dentro de la misma `engineVersion`; sin look-ahead | gap-finder | backtest-run | `active` | `informational` | 2026-07-06 | [link](../../cliter/gap-finder/business-rules/backtest-run.md) |
+| `BR-GAPFINDER-016` | El dedupe de estudio reciente (FR-15) es un gate duro: <30 días sin `force` no encola | gap-finder | study-run | `active` | `blocking` | 2026-07-11 | [link](../../cliter/gap-finder/business-rules/study-run.md) |
+| `BR-GAPFINDER-017` | La existencia del ticker se valida en vivo contra la fuente: desconocido ⇒ 422 sin run | gap-finder | study-run | `active` | `blocking` | 2026-07-11 | [link](../../cliter/gap-finder/business-rules/study-run.md) |
+| `BR-GAPFINDER-018` | El `study_run` refleja EJECUCIÓN, no resultado | gap-finder | study-run | `active` | `informational` | 2026-07-11 | [link](../../cliter/gap-finder/business-rules/study-run.md) |
 | `BR-HUB-APP-001` | Provisión OAuth atómica al registrar un HubApp | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-002` | El create-app del HUB es el único dueño de la provisión OAuth de satélites | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-003` | El secret de OAuthApplication se genera en backend y se expone una sola vez | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app.md) |
