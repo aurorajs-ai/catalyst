@@ -10,6 +10,12 @@ import { recentStudiesResolver, studyReportResolver } from './data-access/report
 export const gapFinderWorkbenchRoutes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'backtesting' },
   {
+    // V2 "Lanzar estudio" (add-gap-finder-study-pipeline) — a form view, no resolver: the form
+    // itself drives ticker validation/peers-preview/launch, there is no route data to pre-load.
+    path: 'launch',
+    loadComponent: () => import('./features/launch/launch.page'),
+  },
+  {
     path: 'backtesting',
     loadComponent: () => import('./features/backtesting/backtesting.page'),
     resolve: { backtestRuns: backtestingResolver },

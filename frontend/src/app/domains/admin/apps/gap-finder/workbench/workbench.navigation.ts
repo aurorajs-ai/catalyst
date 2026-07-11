@@ -19,6 +19,16 @@ export const gapFinderWorkbenchNavigation: NavItem[] = [
     permission: 'gapFinder.access',
     items: [
       {
+        // V2 "Lanzar estudio" (add-gap-finder-study-pipeline, design D8) — ordered before
+        // "Informe" per the design, gated by the launch permission (the pipeline.access reads
+        // are implicit to reaching the form; the nav gate is the write permission).
+        title: 'Lanzar estudio',
+        translation: 'navigation.Launch',
+        url: '/gap-finder/workbench/launch',
+        icon: 'lucideRocket',
+        permission: 'gapFinder.pipeline.create',
+      },
+      {
         title: 'Informe',
         translation: 'navigation.Report',
         url: '/gap-finder/workbench/report',
