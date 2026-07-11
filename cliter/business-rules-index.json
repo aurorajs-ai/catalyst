@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-07-10T17:24:58.601Z",
-  "totalFiles": 25,
-  "totalRules": 61,
-  "activeRules": 52,
+  "generatedAt": "2026-07-11T07:52:05.629Z",
+  "totalFiles": 26,
+  "totalRules": 64,
+  "activeRules": 55,
   "derogatedRules": 9,
   "proposedRules": 0,
   "byId": {
@@ -656,6 +656,102 @@
       "state": "active",
       "severity": "informational",
       "last_updated": "2026-07-05"
+    },
+    "BR-GAPFINDER-016": {
+      "id": "BR-GAPFINDER-016",
+      "title": "El dedupe de estudio reciente (FR-15) es un gate duro: <30 días sin `force` no encola",
+      "filePath": "cliter/gap-finder/business-rules/study-run.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/study-run"
+      ],
+      "paths": [
+        "cliter/gap-finder/study-run.aurora.yaml",
+        "backend/src/@app/gap-finder/pipeline/application/launch-study.handler.ts",
+        "backend/src/@api/gap-finder/pipeline/"
+      ],
+      "keywords": [
+        "pipeline de estudio",
+        "study pipeline",
+        "orquestador",
+        "orchestrator",
+        "dedupe de estudio",
+        "study dedupe",
+        "FR-15",
+        "validación de ticker",
+        "ticker validation",
+        "study_run",
+        "lanzar estudio"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-11"
+    },
+    "BR-GAPFINDER-017": {
+      "id": "BR-GAPFINDER-017",
+      "title": "La existencia del ticker se valida en vivo contra la fuente: desconocido ⇒ 422 sin run",
+      "filePath": "cliter/gap-finder/business-rules/study-run.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/study-run"
+      ],
+      "paths": [
+        "cliter/gap-finder/study-run.aurora.yaml",
+        "backend/src/@app/gap-finder/pipeline/application/launch-study.handler.ts",
+        "backend/src/@api/gap-finder/pipeline/"
+      ],
+      "keywords": [
+        "pipeline de estudio",
+        "study pipeline",
+        "orquestador",
+        "orchestrator",
+        "dedupe de estudio",
+        "study dedupe",
+        "FR-15",
+        "validación de ticker",
+        "ticker validation",
+        "study_run",
+        "lanzar estudio"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-11"
+    },
+    "BR-GAPFINDER-018": {
+      "id": "BR-GAPFINDER-018",
+      "title": "El `study_run` refleja EJECUCIÓN, no resultado",
+      "filePath": "cliter/gap-finder/business-rules/study-run.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/study-run"
+      ],
+      "paths": [
+        "cliter/gap-finder/study-run.aurora.yaml",
+        "backend/src/@app/gap-finder/pipeline/application/launch-study.handler.ts",
+        "backend/src/@api/gap-finder/pipeline/"
+      ],
+      "keywords": [
+        "pipeline de estudio",
+        "study pipeline",
+        "orquestador",
+        "orchestrator",
+        "dedupe de estudio",
+        "study dedupe",
+        "FR-15",
+        "validación de ticker",
+        "ticker validation",
+        "study_run",
+        "lanzar estudio"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-07-11"
     },
     "BR-GAPFINDER-004": {
       "id": "BR-GAPFINDER-004",
@@ -3323,6 +3419,9 @@
       "BR-GAPFINDER-011",
       "BR-GAPFINDER-013",
       "BR-GAPFINDER-002",
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018",
       "BR-GAPFINDER-004",
       "BR-GAPFINDER-010",
       "BR-GAPFINDER-012"
@@ -3463,6 +3562,11 @@
     ],
     "gap-finder/position-event": [
       "BR-GAPFINDER-002"
+    ],
+    "gap-finder/study-run": [
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018"
     ],
     "gap-finder/study": [
       "BR-GAPFINDER-004",
@@ -4270,6 +4374,61 @@
     ],
     "administrative correction": [
       "BR-GAPFINDER-002"
+    ],
+    "pipeline de estudio": [
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018"
+    ],
+    "study pipeline": [
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018"
+    ],
+    "orquestador": [
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018"
+    ],
+    "orchestrator": [
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018"
+    ],
+    "dedupe de estudio": [
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018"
+    ],
+    "study dedupe": [
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018"
+    ],
+    "fr-15": [
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018"
+    ],
+    "validación de ticker": [
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018"
+    ],
+    "ticker validation": [
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018"
+    ],
+    "study_run": [
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018"
+    ],
+    "lanzar estudio": [
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018"
     ],
     "estudio": [
       "BR-GAPFINDER-004",
@@ -6215,6 +6374,30 @@
       "pattern": "backend/src/@app/gap-finder/position-event/**",
       "ruleIds": [
         "BR-GAPFINDER-002"
+      ]
+    },
+    {
+      "pattern": "cliter/gap-finder/study-run.aurora.yaml",
+      "ruleIds": [
+        "BR-GAPFINDER-016",
+        "BR-GAPFINDER-017",
+        "BR-GAPFINDER-018"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/pipeline/application/launch-study.handler.ts",
+      "ruleIds": [
+        "BR-GAPFINDER-016",
+        "BR-GAPFINDER-017",
+        "BR-GAPFINDER-018"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/gap-finder/pipeline/",
+      "ruleIds": [
+        "BR-GAPFINDER-016",
+        "BR-GAPFINDER-017",
+        "BR-GAPFINDER-018"
       ]
     },
     {
