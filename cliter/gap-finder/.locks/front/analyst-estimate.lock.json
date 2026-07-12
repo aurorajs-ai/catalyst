@@ -2,55 +2,55 @@
   "files": [
     {
       "integrity": "sha1:6c17ffe2b2c355c404478290711864667fb3085d",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/gap-finder.types.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/gap-finder.types.ts"
     },
     {
       "integrity": "sha1:f5b9216b1c8329f6c76691615816b8db963f6fe8",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/analyst-estimate/analyst-estimate.columns.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/analyst-estimate/analyst-estimate.columns.ts"
     },
     {
       "integrity": "sha1:cdec1cbd55b6890c7566bc63f71aaf5359b40f1b",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/analyst-estimate/data-access/analyst-estimate.detail-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/analyst-estimate/data-access/analyst-estimate.detail-config.ts"
     },
     {
       "integrity": "sha1:d99292a96e48c5282e60425f5a9ed9c6b0617cc7",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/analyst-estimate/data-access/analyst-estimate.graphql.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/analyst-estimate/data-access/analyst-estimate.graphql.ts"
     },
     {
       "integrity": "sha1:ea30b11db0c091d47cd0d47a9000b3297c63f7a0",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/analyst-estimate/data-access/analyst-estimate.list-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/analyst-estimate/data-access/analyst-estimate.list-config.ts"
     },
     {
       "integrity": "sha1:e9f9be54a6dcee7dfec43d14cc0452cba108c4c7",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/analyst-estimate/data-access/analyst-estimate.resolvers.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/analyst-estimate/data-access/analyst-estimate.resolvers.ts"
     },
     {
       "integrity": "sha1:05a653157d66f1b5483ea52026a33d69735da15d",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/analyst-estimate/data-access/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/analyst-estimate/data-access/index.ts"
     },
     {
       "integrity": "sha1:4f56d883ee27be5ca52ed827ef480864a0f5d74e",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/analyst-estimate/features/analyst-estimate-detail.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/analyst-estimate/features/analyst-estimate-detail.component.ts"
     },
     {
       "integrity": "sha1:4698f8133397ba77ba2d0a356aa88e4489ae9226",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/analyst-estimate/features/analyst-estimate-form.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/analyst-estimate/features/analyst-estimate-form.component.ts"
     },
     {
       "integrity": "sha1:11a2c28b3f2a7b82dfb0e3850faad63fb4441963",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/analyst-estimate/features/analyst-estimate-list-actions-cell.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/analyst-estimate/features/analyst-estimate-list-actions-cell.component.ts"
     },
     {
       "integrity": "sha1:b81110bde0e398818d8d376847a18acd847a7e7a",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/analyst-estimate/features/analyst-estimate-list.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/analyst-estimate/features/analyst-estimate-list.component.ts"
     },
     {
       "integrity": "sha1:22c366fbffc1a7a8ac1b5dcfaf855f4e5fb9c417",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/analyst-estimate/features/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/analyst-estimate/features/index.ts"
     },
     {
       "integrity": "sha1:4e792a8984b6006bcdcb0d1214223b9d771138b4",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/analyst-estimate/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/analyst-estimate/index.ts"
     }
   ],
   "version": "0.2.0"

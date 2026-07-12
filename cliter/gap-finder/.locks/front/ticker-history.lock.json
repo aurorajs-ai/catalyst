@@ -2,55 +2,55 @@
   "files": [
     {
       "integrity": "sha1:6c17ffe2b2c355c404478290711864667fb3085d",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/gap-finder.types.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/gap-finder.types.ts"
     },
     {
       "integrity": "sha1:a434593ac73dea573bbeb596834adbe317baa82c",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ticker-history/ticker-history.columns.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ticker-history/ticker-history.columns.ts"
     },
     {
       "integrity": "sha1:5f7bab9b4293ff155745036f3d8414eb1cc1f3bc",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ticker-history/data-access/ticker-history.detail-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ticker-history/data-access/ticker-history.detail-config.ts"
     },
     {
       "integrity": "sha1:20fba30e85e19be5d861361c917b1d778b0b39c5",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ticker-history/data-access/ticker-history.graphql.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ticker-history/data-access/ticker-history.graphql.ts"
     },
     {
       "integrity": "sha1:bfbd6819da3dc97461bd1ff9948bab655778b65a",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ticker-history/data-access/ticker-history.list-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ticker-history/data-access/ticker-history.list-config.ts"
     },
     {
       "integrity": "sha1:746c6ceaec1e99282db8c808898bde0b0dec8b06",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ticker-history/data-access/ticker-history.resolvers.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ticker-history/data-access/ticker-history.resolvers.ts"
     },
     {
       "integrity": "sha1:f0e5b4e40bcecaf4b14ea618b4470f8e0fc30cb3",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ticker-history/data-access/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ticker-history/data-access/index.ts"
     },
     {
       "integrity": "sha1:008adafc51ecc39aa906d01bfa1606944e64df68",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ticker-history/features/ticker-history-form-embed.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ticker-history/features/ticker-history-form-embed.component.ts"
     },
     {
       "integrity": "sha1:2f409ff83f8158b178940722526b5b31754edb5c",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ticker-history/features/ticker-history-form.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ticker-history/features/ticker-history-form.component.ts"
     },
     {
       "integrity": "sha1:b28afbcb5eb0042f1066abcb3103552bf0da387c",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ticker-history/features/ticker-history-list-actions-cell.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ticker-history/features/ticker-history-list-actions-cell.component.ts"
     },
     {
       "integrity": "sha1:c5c72ba0299ad2df325bc9404389e95ff3fb32a1",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ticker-history/features/ticker-history-list.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ticker-history/features/ticker-history-list.component.ts"
     },
     {
       "integrity": "sha1:ee7057e277e2894e60dd8b8d075ae7685fd25d5c",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ticker-history/features/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ticker-history/features/index.ts"
     },
     {
       "integrity": "sha1:d96968a176508d362640b825d17192f925b5159d",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/ticker-history/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/ticker-history/index.ts"
     }
   ],
   "version": "0.2.0"

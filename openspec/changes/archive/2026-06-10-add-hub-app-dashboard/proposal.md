@@ -92,7 +92,7 @@ No aplican `HR-BRIDGES-001`, `HR-PORTS-001` ni `HR-ACL-001`: H0 no introduce dep
   `hub.module.ts`) y `backend/src/@app/hub/**` (handlers, services, repository, model, field-schema,
   GraphQL). Edición de `backend/src/app.module.ts` para importar `HubModule`. Regeneración de tipos
   GraphQL (`backend/src/@api/graphql.ts`).
-- **Frontend (generado por la CLI):** módulo `frontend/src/app/domains/admin/bounded-contexts/hub/**`
+- **Frontend (generado por la CLI):** módulo `frontend/src/app/domains/admin/apps/hub/**`
   (navigation, routes, icons providers, módulo `app` con `features/` + `data-access/` +
   `*.columns.ts`). Cableado en `frontend/src/app/domains/admin/routes.ts`, en el barrel de
   navegación y en `frontend/src/app/domains/admin/layout/sidebar/nav-main.ts` (icons providers del

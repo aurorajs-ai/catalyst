@@ -3,7 +3,7 @@ bounded_contexts:
   - business-partner-portal
 aggregates:
   - business-partner-portal/supplier-document
-last_updated: 2026-05-13
+last_updated: 2026-07-10
 keywords:
   - supplier document
   - documento de proveedor
@@ -21,10 +21,16 @@ keywords:
   - guard de transición de recuperación
   - rejection notes cleanup
   - limpieza de notas de rechazo
+  - one to one purchase invoice
+  - uno a uno factura de compra
+  - unique purchase invoice link
+  - vínculo único con factura de compra
+  - duplicate link guard
+  - guard de vínculo duplicado
 paths:
   - backend/src/@app/business-partner-portal/supplier-document/**
   - backend/src/@api/business-partner-portal/supplier-document/**
-  - frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/supplier-document/**
+  - frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**
 ---
 
 # Reglas de Supplier Document
@@ -81,10 +87,10 @@ Un `supplier-document` solo puede transicionar manualmente al estado `VALIDATED`
 
 ### Implementa
 
-- `backend/src/@api/business-partner-portal/supplier-document/handlers/business-partner-portal-validate-supplier-document.handler.ts:14` — constante `VALIDATABLE_STATUSES = [UPLOADED]`
-- `backend/src/@api/business-partner-portal/supplier-document/handlers/business-partner-portal-validate-supplier-document.handler.ts:34-38` — guard `if (!VALIDATABLE_STATUSES.includes(document.status)) throw new BadRequestException(...)`
-- `frontend/src/app/modules/admin/apps/business-partner-portal/supplier-document/supplier-document-list.component.ts:57` — constante frontend `VALIDATABLE_STATUSES = [UPLOADED]`
-- `frontend/src/app/modules/admin/apps/business-partner-portal/supplier-document/supplier-document-list.component.ts:109` — condición de visibilidad de la acción `validate` en el grid (`!isTenant() && VALIDATABLE_STATUSES.includes(row.status)`)
+- `backend/src/@app/business-partner-portal/supplier-document/application/validate/business-partner-portal-validate-supplier-document.handler.ts:14` — constante `VALIDATABLE_STATUSES = [UPLOADED]`
+- `backend/src/@app/business-partner-portal/supplier-document/application/validate/business-partner-portal-validate-supplier-document.handler.ts:34-38` — guard `if (!VALIDATABLE_STATUSES.includes(document.status)) throw new BadRequestException(...)`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list.component.ts:57` — constante frontend `VALIDATABLE_STATUSES = [UPLOADED]`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list.component.ts:109` — condición de visibilidad de la acción `validate` en el grid (`!isTenant() && VALIDATABLE_STATUSES.includes(row.status)`)
 
 ### Tests
 
@@ -122,12 +128,69 @@ Un `supplier-document` solo puede recuperarse desde el estado `REJECTED` hacia `
 
 ### Implementa
 
-- `backend/src/@api/business-partner-portal/supplier-document/handlers/business-partner-portal-recover-supplier-document.handler.ts:14` — constante `RECOVERABLE_STATUSES = [REJECTED]`
-- `backend/src/@api/business-partner-portal/supplier-document/handlers/business-partner-portal-recover-supplier-document.handler.ts:34-38` — guard `if (!RECOVERABLE_STATUSES.includes(document.status)) throw new BadRequestException(...)`
-- `backend/src/@api/business-partner-portal/supplier-document/handlers/business-partner-portal-recover-supplier-document.handler.ts:40-55` — `UpdateSupplierDocumentByIdCommand({ id, status: UPLOADED, rejectionNotes: null })` atómico (un único UPDATE SQL)
-- `frontend/src/app/modules/admin/apps/business-partner-portal/supplier-document/supplier-document-list.component.ts:59` — constante frontend `RECOVERABLE_STATUSES = [REJECTED]`
-- `frontend/src/app/modules/admin/apps/business-partner-portal/supplier-document/supplier-document-list.component.ts:125` — condición de visibilidad de la acción `recover` en el grid (`!isTenant() && RECOVERABLE_STATUSES.includes(row.status)`)
+- `backend/src/@app/business-partner-portal/supplier-document/application/recover/business-partner-portal-recover-supplier-document.handler.ts:14` — constante `RECOVERABLE_STATUSES = [REJECTED]`
+- `backend/src/@app/business-partner-portal/supplier-document/application/recover/business-partner-portal-recover-supplier-document.handler.ts:34-38` — guard `if (!RECOVERABLE_STATUSES.includes(document.status)) throw new BadRequestException(...)`
+- `backend/src/@app/business-partner-portal/supplier-document/application/recover/business-partner-portal-recover-supplier-document.handler.ts:40-55` — `UpdateSupplierDocumentByIdCommand({ id, status: UPLOADED, rejectionNotes: null })` atómico (un único UPDATE SQL)
+- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list.component.ts:59` — constante frontend `RECOVERABLE_STATUSES = [REJECTED]`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list.component.ts:125` — condición de visibilidad de la acción `recover` en el grid (`!isTenant() && RECOVERABLE_STATUSES.includes(row.status)`)
 
 ### Tests
 
 No existen tests de escenarios para esta regla. Specs scaffolded por Aurora minimalistas (`expect(handler).toBeDefined()`). Verificación del guard hecha por e2e manual durante el ciclo OpenSpec (apply → archive).
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-003 — Cardinalidad 1:1 documento↔factura de compra
+
+| Campo      | Valor                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                    |
+| Severidad  | `blocking`                                                                                  |
+| Origen     | `openspec/changes/archive/2026-07-10-add-purchase-invoice-supplier-document-link/proposal.md` |
+| Trigger en | business-partner-portal/supplier-document (create / update-by-id con `purchaseInvoiceHeaderId`) |
+| Efecto en  | business-partner-portal/purchase-invoice-header (queda enlazada a lo sumo por un documento) |
+
+### Enunciado
+
+Como máximo un `supplier-document` puede referenciar una misma
+`purchase-invoice-header`. El invariante se garantiza en dos niveles: (1) un índice
+único sobre `supplier-document.purchaseInvoiceHeaderId` a nivel de base de datos, y
+(2) un guard de aplicación que, antes de persistir, comprueba que no exista ya otro
+documento activo enlazado a esa factura y lanza `ConflictException` con un mensaje
+accionable. El índice es no-parcial y no cuenta las filas con `purchaseInvoiceHeaderId`
+a `null` como colisión (Postgres permite múltiples `NULL` en un índice único), de modo
+que varios documentos sin factura conviven sin conflicto.
+
+### Casos exhaustivos
+
+| #   | Operación          | `purchaseInvoiceHeaderId` del payload      | Estado previo del vínculo                          | Resultado                                                             |
+| --- | ------------------ | ------------------------------------------ | -------------------------------------------------- | -------------------------------------------------------------------- |
+| 1   | create             | FK a una factura sin documento             | ninguna otra fila usa esa FK                       | OK — persiste                                                        |
+| 2   | create             | FK a una factura ya enlazada por otro doc  | otro documento activo ya usa esa FK                | 409 Conflict — guard lo bloquea antes de tocar BD                    |
+| 3   | create             | `null`                                     | (irrelevante)                                      | OK — guard es no-op; varios `null` no colisionan                    |
+| 4   | update-by-id       | FK ya usada por OTRO documento             | otro documento activo usa esa FK                   | 409 Conflict — guard con exclusión de self detecta el otro          |
+| 5   | update-by-id       | la MISMA FK que ya tenía este documento    | solo este documento usa esa FK                     | OK — guard gateado por cambio (`payload.FK !== actual.FK`), no corre |
+| 6   | update-by-id       | FK nueva no usada por nadie                | ninguna otra fila usa esa FK                       | OK — guard pasa (excluye self)                                       |
+| 7   | update-by-id       | `null` (desenlazar)                        | (irrelevante)                                      | OK — guard es no-op                                                  |
+| 8   | (defensa en BD)    | FK duplicada burlando el guard             | carrera / escritura directa                        | violación del índice único `bpp_sup_doc_pur_inv_hdr_id`             |
+
+### Asunciones a verificar
+
+- **[ASUNCIÓN]**: el índice único es no-parcial (cubre también filas soft-deleted). Un documento soft-deleted que conserve su `purchaseInvoiceHeaderId` seguiría ocupando el slot de esa factura; hoy no se ha observado el caso porque el flujo no reasigna FKs de documentos borrados. Si en el futuro se permite reenlazar una factura cuyo documento previo fue soft-deleted, habrá que revisar a índice parcial `WHERE deleted_at IS NULL`.
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/supplier-document/infrastructure/drizzle/business-partner-portal-drizzle-supplier-document.schema.ts:70` — `uniqueIndex('bpp_sup_doc_pur_inv_hdr_id').on(table.purchaseInvoiceHeaderId)` (invariante en BD)
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-purchase-invoice-link.service.ts:36-58` — `assertPurchaseInvoiceHeaderNotAlreadyLinked(purchaseInvoiceHeaderId, excludeSupplierDocumentId?, handlerMeta?)`: no-op si la FK es `null`; query GLOBAL (`constraint` no reenviado desde el cliente) con `where` `and`+`ne` para excluir self en update; lanza `ConflictException` si encuentra otro documento
+- `backend/src/@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.handler.ts:42-43` — llamada al guard antes de `createService.main`
+- `backend/src/@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.handler.ts:55-57` — llamada al guard gateada por cambio de FK (`payload.purchaseInvoiceHeaderId !== supplierDocument.purchaseInvoiceHeaderId`), pasando `payload.id` como exclusión de self
+- `backend/src/@api/business-partner-portal/business-partner-portal.module.ts:80` — registro del guard como provider del módulo del BC (HR-MODULES-001)
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-purchase-invoice-link.service.spec.ts` — 4 casos jest: no-op con FK `null`; `ConflictException` cuando otro documento ya usa la FK; `where` con `and`+`ne` (exclusión de self) en update; verificación de que el `constraint` pasado a `findSupplierDocumentService.main` es `undefined` (query global, no burlable por el cliente).
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-001** — mismo agregado; gobierna la transición a `VALIDATED` dentro del lifecycle cuyo estado terminal esperado es `LINKED` (vínculo con la factura).
+- **BR-BPP-SUPPLIER-DOCUMENT-002** — mismo agregado; gobierna la recuperación desde `REJECTED`.

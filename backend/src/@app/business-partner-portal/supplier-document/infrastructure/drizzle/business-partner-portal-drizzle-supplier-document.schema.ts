@@ -67,7 +67,7 @@ export const businessPartnerPortalSupplierDocumentTable = pgTable(
     index('bpp_sup_doc_file_hash').on(table.fileHash),
     index('bpp_sup_doc_sup_inv_number').on(table.supplierInvoiceNumber),
     index('bpp_sup_doc_ext_doc_id').on(table.externalDocumentId),
-    index('bpp_sup_doc_pur_inv_hdr_id').on(table.purchaseInvoiceHeaderId),
+    uniqueIndex('bpp_sup_doc_pur_inv_hdr_id').on(table.purchaseInvoiceHeaderId),
     index('bpp_sup_doc_error_code').on(table.errorCode),
   ],
 );

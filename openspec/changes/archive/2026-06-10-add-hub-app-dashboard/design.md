@@ -21,8 +21,8 @@ Estado actual relevante del repo:
 - Backend: `AppModule` importa los módulos por BC (`IamModule`, `OAuthModule`, …). El patrón para el
   nuevo BC es importar `HubModule` ahí.
 - Frontend: el dominio `admin` ya tiene BCs `iam`, `o-auth` y un placeholder `dashboard`
-  (`bounded-contexts/dashboard/`, un componente vacío de relleno). El módulo generado sigue la forma
-  `bounded-contexts/<bc>/<bc>.navigation.ts` + `<bc>.routes.ts` + `<bc>-icons.providers.ts` +
+  (`apps/dashboard/`, un componente vacío de relleno). El módulo generado sigue la forma
+  `apps/<bc>/<bc>.navigation.ts` + `<bc>.routes.ts` + `<bc>-icons.providers.ts` +
   `<module>/{index.ts, <module>.columns.ts, features/, data-access/}`, como `iam/tag`.
 - `nav-main.ts` agrega los icons por BC vía `...<bc>Icons` (p. ej. `...iamIcons`), inyectados por la
   CLI al emitir `<bc>-icons.providers.ts`.
@@ -65,9 +65,9 @@ emite desde el YAML; escribirlos a mano introduce drift y los pisaría la próxi
 ### D2 — El dashboard vive en el BC `hub`, no en el placeholder `dashboard`
 
 El dashboard *app launcher* es del HUB y lee `HubApp`; pertenece conceptualmente al BC `hub`. Se
-ubica como una feature hand-written dentro de `bounded-contexts/hub/` (p. ej.
+ubica como una feature hand-written dentro de `apps/hub/` (p. ej.
 `hub/dashboard/features/hub-dashboard.component.ts`), separada del módulo generado `hub/app`. El
-placeholder genérico `bounded-contexts/dashboard/` se deja intacto (fuera de alcance).
+placeholder genérico `apps/dashboard/` se deja intacto (fuera de alcance).
 
 *Alternativa descartada:* reutilizar el placeholder `dashboard`. Rechazada: acopla una vista
 específica del HUB a un BC genérico de relleno y mezcla responsabilidades; el dashboard del HUB debe
@@ -171,7 +171,7 @@ registro. No hay migración de datos destructiva (tabla nueva).
 - ~~¿El dashboard del HUB sustituye la entrada genérica `dashboard` como landing tras login?~~
   **RESOLVED (pre-apply decision):** EL HUB DASHBOARD ES EL LANDING POST-LOGIN. El redirect en
   `admin/routes.ts` apunta `path: ''` a `hub/dashboard`. La entrada "Dashboard" del sidebar
-  ya apunta a `/hub/dashboard`. El placeholder `bounded-contexts/dashboard/` queda intacto
+  ya apunta a `/hub/dashboard`. El placeholder `apps/dashboard/` queda intacto
   pero no es el landing.
 
 - ~~Confirmar que la query generada permite filtrar por `isActive` en `where`.~~

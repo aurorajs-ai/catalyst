@@ -14,8 +14,8 @@ const CLI_DEST = '../aurora-catalyst-cli/src/templates/frontend/packages/o-auth'
 async function copyOAuth() {
   await Promise.all([
     fse.copy(
-      'frontend/src/app/domains/admin/bounded-contexts/o-auth',
-      `${PUBLISH}/src/app/domains/admin/bounded-contexts/o-auth`,
+      'frontend/src/app/domains/admin/apps/o-auth',
+      `${PUBLISH}/src/app/domains/admin/apps/o-auth`,
     ),
     fse.copy('frontend/public/i18n/o-auth', `${PUBLISH}/public/i18n/o-auth`),
   ]);

@@ -93,7 +93,17 @@ export function buildIndex<TFrontmatter>(
   let includedFiles = 0;
 
   const errors: string[] = [];
-  for (const file of opts.parsed) {
+  // Every collection below (byId, byBoundedContext, byAggregate, byKeyword,
+  // byPathMap) accumulates in file-parse order. That order comes from the
+  // filesystem/glob and is NOT stable across machines or runs, so serializing
+  // it verbatim produced a non-deterministic index — a fresh `br:generate`
+  // reordered thousands of lines and the CI "index in sync" check could never
+  // pass. Sorting the parsed files by their relative path (a stable, unique
+  // key) once here makes the whole serialized index reproducible.
+  const parsedFiles = [...opts.parsed].sort((a, b) =>
+    a.relativePath.localeCompare(b.relativePath),
+  );
+  for (const file of parsedFiles) {
     const result = opts.readFields(file.frontmatter, file.relativePath);
     if (!result.ok) {
       errors.push(`Campo '${result.field}' inválido en ${file.relativePath}`);

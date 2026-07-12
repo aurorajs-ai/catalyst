@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-07-07T18:23:03.594Z`
-- Reglas totales: **60**
-  - Activas: 51
+- Generado: `2026-07-12T19:48:48.443Z`
+- Reglas totales: **66**
+  - Activas: 57
   - Derogadas: 9
   - Propuestas: 0
-- Archivos: 25
+- Archivos: 27
 
 ## Catálogo
 
@@ -17,8 +17,9 @@
 | `BR-BPP-002` | Deprovisión atómica en cascada al borrar un business-partner | business-partner-portal | business-partner | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/business-partner.md) |
 | `BR-BPP-003` | El flag isUser gobierna el ciclo de vida de la cuenta del contacto | business-partner-portal | partner-contact | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
 | `BR-BPP-004` | Unicidad del contacto principal (isPrincipal) por business-partner | business-partner-portal | partner-contact | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
-| `BR-BPP-SUPPLIER-DOCUMENT-001` | Transición de validación restringida a origen UPLOADED | business-partner-portal | supplier-document | `active` | `blocking` | 2026-05-13 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
-| `BR-BPP-SUPPLIER-DOCUMENT-002` | Transición de recuperación restringida a origen REJECTED con limpieza de `rejectionNotes` | business-partner-portal | supplier-document | `active` | `blocking` | 2026-05-13 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
+| `BR-BPP-SUPPLIER-DOCUMENT-001` | Transición de validación restringida a origen UPLOADED | business-partner-portal | supplier-document | `active` | `blocking` | 2026-07-10 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
+| `BR-BPP-SUPPLIER-DOCUMENT-002` | Transición de recuperación restringida a origen REJECTED con limpieza de `rejectionNotes` | business-partner-portal | supplier-document | `active` | `blocking` | 2026-07-10 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
+| `BR-BPP-SUPPLIER-DOCUMENT-003` | Cardinalidad 1:1 documento↔factura de compra | business-partner-portal | supplier-document | `active` | `blocking` | 2026-07-10 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-DASHBOARD-LAYOUT-001` | Un `DashboardLayout` pertenece a una account XOR a un role: propietario único, nunca ambos ni ninguno | dashboard | layout | `active` | `blocking` | 2026-06-22 | [link](../../cliter/dashboard/business-rules/layout.md) |
 | `BR-GAPFINDER-001` | Toda decisión exige comentario y queda anclada al estudio (study) que la motivó | gap-finder | decision | `active` | `blocking` | 2026-07-05 | [link](../../cliter/gap-finder/business-rules/decision.md) |
 | `BR-GAPFINDER-002` | Los eventos de posición son append-only: nunca se actualizan ni se borran (ADR-011 del PRD) | gap-finder | position-event | `active` | `informational` | 2026-07-05 | [link](../../cliter/gap-finder/business-rules/position-event.md) |
@@ -33,6 +34,11 @@
 | `BR-GAPFINDER-013` | La comparación multi-divisa usa una divisa común configurable con FX al cierre fiscal; sin cobertura se degrada, nunca se fabrica una tasa | gap-finder | market-share | `active` | `informational` | 2026-07-06 | [link](../../cliter/gap-finder/business-rules/market-share.md) |
 | `BR-GAPFINDER-014` | En modo `asOfDate` el snapshot de mercado se resuelve point-in-time desde el precio histórico persistido; sin cobertura degrada, nunca fabrica precio | gap-finder | historical-price | `active` | `informational` | 2026-07-06 | [link](../../cliter/gap-finder/business-rules/historical-price.md) |
 | `BR-GAPFINDER-015` | El backtesting ejecuta el motor de producción vía `asOfDate` (nunca reimplementación); comparable solo dentro de la misma `engineVersion`; sin look-ahead | gap-finder | backtest-run | `active` | `informational` | 2026-07-06 | [link](../../cliter/gap-finder/business-rules/backtest-run.md) |
+| `BR-GAPFINDER-016` | El dedupe de estudio reciente (FR-15) es un gate duro: <30 días sin `force` no encola | gap-finder | study-run | `active` | `blocking` | 2026-07-11 | [link](../../cliter/gap-finder/business-rules/study-run.md) |
+| `BR-GAPFINDER-017` | La existencia del ticker se valida en vivo contra la fuente: desconocido ⇒ 422 sin run | gap-finder | study-run | `active` | `blocking` | 2026-07-11 | [link](../../cliter/gap-finder/business-rules/study-run.md) |
+| `BR-GAPFINDER-018` | El `study_run` refleja EJECUCIÓN, no resultado | gap-finder | study-run | `active` | `informational` | 2026-07-11 | [link](../../cliter/gap-finder/business-rules/study-run.md) |
+| `BR-GAPFINDER-019` | El descarte de una idea es una anotación a nivel de idea, NO una `decision` | gap-finder | investment-idea | `active` | `blocking` | 2026-07-12 | [link](../../cliter/gap-finder/business-rules/investment-idea.md) |
+| `BR-GAPFINDER-020` | El pre-screen del triaje se deriva SOLO de datos ya ingeridos | gap-finder | investment-idea | `active` | `informational` | 2026-07-12 | [link](../../cliter/gap-finder/business-rules/investment-idea.md) |
 | `BR-HUB-APP-001` | Provisión OAuth atómica al registrar un HubApp | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-002` | El create-app del HUB es el único dueño de la provisión OAuth de satélites | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-003` | El secret de OAuthApplication se genera en backend y se expone una sola vez | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app.md) |

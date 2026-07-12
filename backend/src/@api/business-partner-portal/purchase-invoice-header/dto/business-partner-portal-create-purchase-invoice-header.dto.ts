@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
  */
+import { BusinessPartnerPortalCreateSupplierDocumentDto } from '@api/business-partner-portal/supplier-document';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum } from '@api/graphql';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -139,4 +140,11 @@ export class BusinessPartnerPortalCreatePurchaseInvoiceHeaderDto {
       'Notes from the approval process. Can include approver comments, conditions, or reasons for approval/rejection. NULL indicates no approval notes or invoice not yet reviewed. Used for audit trail, workflow transparency, and communicating approval decisions. Important for internal controls and compliance.',
   })
   approvalNotes?: string;
+
+  @ApiProperty({
+    type: BusinessPartnerPortalCreateSupplierDocumentDto,
+    description:
+      'Inverse 1:1 navigation to the supplier-document that originated this purchase invoice. The foreign key lives on the supplier-document side (purchaseInvoiceHeaderId); this side only declares read navigation, no FK column. NULL when no supplier document is linked to this invoice (e.g., invoices entered manually, not sourced from an uploaded document). Enforced 1:1 by a unique index on supplier-document.purchaseInvoiceHeaderId. Used in the invoice detail to view and open the original document (number, status, and its uploaded file).',
+  })
+  supplierDocument?: BusinessPartnerPortalCreateSupplierDocumentDto;
 }

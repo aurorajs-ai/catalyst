@@ -9,7 +9,7 @@ The system SHALL persist per-user dashboard preferences as a `hub/app-account` p
 - **WHEN** the `accounts` many-to-many field with its inline `pivot:` block is added to
   `cliter/hub/app.aurora.yaml` and `catalyst generate` is run for backend and frontend
 - **THEN** the `hub/app-account` module is emitted under `@api/hub/**`, `@app/hub/**`, and the
-  frontend `bounded-contexts/hub/app-account/**`, mirroring the `OAuthApplicationClient` pivot shape
+  frontend `apps/hub/app-account/**`, mirroring the `OAuthApplicationClient` pivot shape
 - **AND** the pivot carries the composite PK (`appId`, `accountId`), the `isFavorite` boolean
   (`nullable: false`, `defaultValue: false`), the nullable `sort` smallint, and `avoidConstraint: true`
   so no physical foreign key couples `hub` to `iam` at the database level

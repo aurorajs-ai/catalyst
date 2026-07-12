@@ -32,7 +32,7 @@ paths:
   - backend/src/@app/hub/app/application/my-preferences/**
   - backend/src/@app/hub/app-account/**
   - backend/test/hub-app-account-composite-key.e2e-spec.ts
-  - frontend/src/app/domains/admin/bounded-contexts/hub/launchpad/**
+  - frontend/src/app/domains/admin/apps/hub/launchpad/**
 ---
 
 # Reglas de HubAppAccount (preferencias de launchpad)

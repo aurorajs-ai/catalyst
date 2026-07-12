@@ -2,12 +2,12 @@
 
 ### Requirement: Hand-authored workbench subtree survives codegen
 
-The gap-finder analyst UI SHALL live in a hand-authored subtree `frontend/src/app/domains/admin/bounded-contexts/gap-finder/workbench/` with its own `workbench.routes.ts` and `workbench.navigation.ts`, and MUST NOT carry the `@aurora-catalyst-generated` header so that `catalyst generate` never overwrites it. The 23 generated CRUD modules and their generated `gap-finder.routes.ts` / `gap-finder.navigation.ts` MUST remain untouched.
+The gap-finder analyst UI SHALL live in a hand-authored subtree `frontend/src/app/domains/admin/apps/gap-finder/workbench/` with its own `workbench.routes.ts` and `workbench.navigation.ts`, and MUST NOT carry the `@aurora-catalyst-generated` header so that `catalyst generate` never overwrites it. The 23 generated CRUD modules and their generated `gap-finder.routes.ts` / `gap-finder.navigation.ts` MUST remain untouched.
 
 #### Scenario: catalyst generate does not overwrite the workbench
 
 - **WHEN** `catalyst generate` runs for the gap-finder bounded context
-- **THEN** every file under `bounded-contexts/gap-finder/workbench/` is left intact (no header, not a codegen target) and no `.origin` sideline is created for it
+- **THEN** every file under `apps/gap-finder/workbench/` is left intact (no header, not a codegen target) and no `.origin` sideline is created for it
 
 #### Scenario: CRUD modules remain reachable by URL
 

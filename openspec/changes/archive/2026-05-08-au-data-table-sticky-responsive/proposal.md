@@ -30,7 +30,7 @@ None. Esta propuesta toca exclusivamente el componente UI compartido (`<au-data-
 ## Impact
 
 - **Componente afectado**: `frontend/src/@aurora/components/data-table/components/data-table.component.ts` y `frontend/src/@aurora/components/data-table/types.ts`.
-- **List-components migrados** (7): `frontend/src/app/domains/admin/bounded-contexts/iam/{tag,user,role,bounded-context,account,tenant,permission}/features/*-list.component.ts`.
+- **List-components migrados** (7): `frontend/src/app/domains/admin/apps/iam/{tag,user,role,bounded-context,account,tenant,permission}/features/*-list.component.ts`.
 - **Stories**: `frontend/src/@aurora/components/data-table/components/data-table.stories.ts`.
 - **Sin impacto** en backend, API GraphQL/REST, schemas Aurora YAML, o `aurora-catalyst-cli`. El cambio paralelo en el codegen del CLI (que aprenda a emitir columnas con `sticky`/`minSize` automáticamente) vive en un proposal separado en ese otro repo — briefing ya guardado.
 - **Storybook**: tres casos nuevos (pocas, muchas, estrecho) — usar la skill `catalyst-component-story-composer` durante la implementación.

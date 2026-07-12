@@ -19,8 +19,8 @@ const CLI_DEST = '../aurora-catalyst-cli/src/templates/frontend/packages/queue-m
 async function copyQueueManager() {
   await Promise.all([
     fse.copy(
-      'frontend/src/app/domains/admin/bounded-contexts/queue-manager',
-      `${PUBLISH}/src/app/domains/admin/bounded-contexts/queue-manager`,
+      'frontend/src/app/domains/admin/apps/queue-manager',
+      `${PUBLISH}/src/app/domains/admin/apps/queue-manager`,
     ),
     fse.copy('frontend/public/i18n/queue-manager', `${PUBLISH}/public/i18n/queue-manager`),
   ]);

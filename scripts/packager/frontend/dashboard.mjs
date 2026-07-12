@@ -14,8 +14,8 @@ const CLI_DEST = '../aurora-catalyst-cli/src/templates/frontend/packages/dashboa
 async function copyDashboard() {
   await Promise.all([
     fse.copy(
-      'frontend/src/app/domains/admin/bounded-contexts/dashboard',
-      `${PUBLISH}/src/app/domains/admin/bounded-contexts/dashboard`,
+      'frontend/src/app/domains/admin/apps/dashboard',
+      `${PUBLISH}/src/app/domains/admin/apps/dashboard`,
     ),
     fse.copy('frontend/public/i18n/dashboard', `${PUBLISH}/public/i18n/dashboard`),
   ]);

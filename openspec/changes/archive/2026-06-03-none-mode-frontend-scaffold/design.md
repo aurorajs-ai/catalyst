@@ -126,7 +126,7 @@ full repo (IAM) placements must never coexist. Scaffold-only wiring keeps both w
 In `scripts/packager/frontend/application.mjs`:
 
 - Extend the `cleanAdminNavigation([...])` call to include
-  `{ importPath: './bounded-contexts/o-auth', spreadName: 'oAuthNavigation' }` (the function already
+  `{ importPath: './apps/o-auth', spreadName: 'oAuthNavigation' }` (the function already
   supports a list; only the call site is missing the entry).
 - Add a `cleanNavMainIcons` step that removes the `iamIcons` / `oAuthIcons` imports from `nav-main.ts`
   and their `...iamIcons` / `...oAuthIcons` spread entries inside the `provideIcons({...})` object
@@ -168,7 +168,7 @@ anonymous account in the sidebar.
 - **[Packager AST fragility]** → `nav-main.ts` keeps icons inside a `provideIcons({...})` call nested in
   a component `providers` array; removing spreads there is more involved than the flat-array cases.
   Mitigation: target the `ObjectLiteralExpression` argument of the `provideIcons` call specifically;
-  cover with a packager-level assertion that the published `nav-main.ts` has no `bounded-contexts` import.
+  cover with a packager-level assertion that the published `nav-main.ts` has no `apps` import.
 
 ## Migration Plan
 

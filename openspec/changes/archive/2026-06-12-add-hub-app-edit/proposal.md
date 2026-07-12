@@ -49,7 +49,7 @@ El listado de aplicaciones del Hub (`/hub/app`) no permite editar un registro: e
 
 ## Impact
 
-- **Frontend** (`frontend/src/app/domains/admin/bounded-contexts/hub/app/`):
+- **Frontend** (`frontend/src/app/domains/admin/apps/hub/app/`):
   - `features/app-list-actions-cell.component.ts` — ítem Edit + input `onRequestEdit`.
   - `features/app-list.component.ts` — `onEdit`, wiring del cell, título/botón del diálogo por modo.
   - `features/app-form.component.ts` — switch `isActive`, `code` disabled en edit, `redirectUri` solo en new.
@@ -58,4 +58,4 @@ El listado de aplicaciones del Hub (`/hub/app`) no permite editar un registro: e
   - `hub-update-app-by-id.handler.ts` — strip de `code`/`applicationId`.
   - `hub-update-app-by-id.handler.spec.ts` — test del strip (nuevo o ampliado).
 - **APIs**: ninguna firma cambia; `hubUpdateAppById` ya existía. Cambio de comportamiento: `code`/`applicationId` en el payload pasan a ser ignorados (antes se persistían — comportamiento erróneo nunca expuesto en UI).
-- **Referencia viva**: `frontend/src/app/domains/admin/bounded-contexts/o-auth/application/` implementa este mismo patrón de edición con `fetchForEdit`.
+- **Referencia viva**: `frontend/src/app/domains/admin/apps/o-auth/application/` implementa este mismo patrón de edición con `fetchForEdit`.

@@ -31,7 +31,7 @@ function existsIn(...paths: string[]): (p: string) => boolean {
 /** Root absoluta del repo para construir paths de test reproducibles. */
 const REPO = '/repo';
 const BACKEND = `${REPO}/backend/src`;
-const FRONTEND = `${REPO}/frontend/src/app/domains/admin/bounded-contexts`;
+const FRONTEND = `${REPO}/frontend/src/app/domains/admin/apps`;
 
 // ---------------------------------------------------------------------------
 // 1.1 — unitOf()
@@ -77,17 +77,17 @@ describe('unitOf()', () => {
     assert.equal(unitOf(file, REPO), undefined);
   });
 
-  it('frontend bounded-contexts/<bc>/<module>/** → "<bc>/<module>"', () => {
+  it('frontend apps/<bc>/<module>/** → "<bc>/<module>"', () => {
     const file = `${FRONTEND}/o-auth/client/ui/client-list.component.ts`;
     assert.equal(unitOf(file, REPO), 'o-auth/client');
   });
 
-  it('frontend bounded-contexts/<bc>/<module>/index.ts → "<bc>/<module>"', () => {
+  it('frontend apps/<bc>/<module>/index.ts → "<bc>/<module>"', () => {
     const file = `${FRONTEND}/iam/permission/index.ts`;
     assert.equal(unitOf(file, REPO), 'iam/permission');
   });
 
-  it('frontend bounded-contexts/<bc>/index.ts (raíz BC) → undefined (sin unidad)', () => {
+  it('frontend apps/<bc>/index.ts (raíz BC) → undefined (sin unidad)', () => {
     const file = `${FRONTEND}/iam/index.ts`;
     assert.equal(unitOf(file, REPO), undefined);
   });

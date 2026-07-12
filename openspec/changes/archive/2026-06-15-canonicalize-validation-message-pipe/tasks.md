@@ -75,12 +75,12 @@ del `@Component`. NO eliminar el import (eliminarlo dejaría el binding
 `| signalValidationMessage` sin pipe → error de plantilla). El selector
 `signalValidationMessage` del template NO se toca (design.md D4).
 
-- [ ] 4.1 `frontend/src/app/domains/admin/bounded-contexts/o-auth/client/features/client-form.component.ts`
-- [ ] 4.2 `frontend/src/app/domains/admin/bounded-contexts/iam/tag/features/tag-form.component.ts`
-- [ ] 4.3 `frontend/src/app/domains/admin/bounded-contexts/iam/tenant/features/tenant-form.component.ts`
-- [ ] 4.4 `frontend/src/app/domains/admin/bounded-contexts/iam/bounded-context/features/bounded-context-form.component.ts`
-- [ ] 4.5 `frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-form-embed.component.ts`
-- [ ] 4.6 `frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-form.component.ts`
+- [ ] 4.1 `frontend/src/app/domains/admin/apps/o-auth/client/features/client-form.component.ts`
+- [ ] 4.2 `frontend/src/app/domains/admin/apps/iam/tag/features/tag-form.component.ts`
+- [ ] 4.3 `frontend/src/app/domains/admin/apps/iam/tenant/features/tenant-form.component.ts`
+- [ ] 4.4 `frontend/src/app/domains/admin/apps/iam/bounded-context/features/bounded-context-form.component.ts`
+- [ ] 4.5 `frontend/src/app/domains/admin/apps/iam/permission/features/permission-form-embed.component.ts`
+- [ ] 4.6 `frontend/src/app/domains/admin/apps/iam/permission/features/permission-form.component.ts`
 
 > NOTA de inventario (verificado): los conjuntos signal y clásico son DISJUNTOS —
 > NINGÚN fichero importa los dos pipes a la vez. La confusión potencial es que
@@ -99,15 +99,15 @@ signal). Cambiar el `import { ValidationMessagePipe } from '@aurora'` →
 quedaría sin pipe → error de plantilla). El selector `validationMessage` del
 template NO se toca (design.md D4).
 
-- [ ] 5.1 `frontend/src/app/domains/admin/bounded-contexts/hub/app/features/app-form.component.ts`
-- [ ] 5.2 `frontend/src/app/domains/admin/bounded-contexts/iam/role/features/role-form.component.ts`
-- [ ] 5.3 `frontend/src/app/domains/admin/bounded-contexts/iam/user/features/user-form.component.ts`
-- [ ] 5.4 `frontend/src/app/domains/admin/bounded-contexts/iam/account/features/account-form.component.ts`
-- [ ] 5.5 `frontend/src/app/domains/admin/bounded-contexts/o-auth/access-token/features/access-token-form.component.ts`
-- [ ] 5.6 `frontend/src/app/domains/admin/bounded-contexts/o-auth/authorization-code/features/authorization-code-form.component.ts`
-- [ ] 5.7 `frontend/src/app/domains/admin/bounded-contexts/o-auth/application/features/application-form.component.ts`
-- [ ] 5.8 `frontend/src/app/domains/admin/bounded-contexts/o-auth/scope/features/scope-form.component.ts`
-- [ ] 5.9 `frontend/src/app/domains/admin/bounded-contexts/o-auth/refresh-token/features/refresh-token-form.component.ts`
+- [ ] 5.1 `frontend/src/app/domains/admin/apps/hub/app/features/app-form.component.ts`
+- [ ] 5.2 `frontend/src/app/domains/admin/apps/iam/role/features/role-form.component.ts`
+- [ ] 5.3 `frontend/src/app/domains/admin/apps/iam/user/features/user-form.component.ts`
+- [ ] 5.4 `frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.ts`
+- [ ] 5.5 `frontend/src/app/domains/admin/apps/o-auth/access-token/features/access-token-form.component.ts`
+- [ ] 5.6 `frontend/src/app/domains/admin/apps/o-auth/authorization-code/features/authorization-code-form.component.ts`
+- [ ] 5.7 `frontend/src/app/domains/admin/apps/o-auth/application/features/application-form.component.ts`
+- [ ] 5.8 `frontend/src/app/domains/admin/apps/o-auth/scope/features/scope-form.component.ts`
+- [ ] 5.9 `frontend/src/app/domains/admin/apps/o-auth/refresh-token/features/refresh-token-form.component.ts`
 
 > Inventario verificado: 15 ficheros distintos en total = 6 signal-only
 > (sección 4) + 9 classic-only (sección 5), conjuntos disjuntos. La nota del

@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-07-07T18:23:03.594Z",
-  "totalFiles": 25,
-  "totalRules": 60,
-  "activeRules": 51,
+  "generatedAt": "2026-07-12T19:48:48.443Z",
+  "totalFiles": 27,
+  "totalRules": 66,
+  "activeRules": 57,
   "derogatedRules": 9,
   "proposedRules": 0,
   "byId": {
@@ -21,7 +21,7 @@
         "backend/src/@api/business-partner-portal/business-partner/**",
         "backend/src/@app/business-partner-portal/shared/**",
         "backend/src/@bridges/iam/tenant/**",
-        "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/business-partner/**"
+        "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner/**"
       ],
       "keywords": [
         "business partner",
@@ -61,7 +61,7 @@
         "backend/src/@api/business-partner-portal/business-partner/**",
         "backend/src/@app/business-partner-portal/shared/**",
         "backend/src/@bridges/iam/tenant/**",
-        "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/business-partner/**"
+        "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner/**"
       ],
       "keywords": [
         "business partner",
@@ -101,7 +101,7 @@
         "backend/src/@api/business-partner-portal/partner-contact/**",
         "backend/src/@app/business-partner-portal/shared/**",
         "backend/src/@bridges/iam/account/**",
-        "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/partner-contact/**"
+        "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/**"
       ],
       "keywords": [
         "partner contact",
@@ -140,7 +140,7 @@
         "backend/src/@api/business-partner-portal/partner-contact/**",
         "backend/src/@app/business-partner-portal/shared/**",
         "backend/src/@bridges/iam/account/**",
-        "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/partner-contact/**"
+        "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/**"
       ],
       "keywords": [
         "partner contact",
@@ -177,7 +177,7 @@
       "paths": [
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
-        "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/supplier-document/**"
+        "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
       "keywords": [
         "supplier document",
@@ -195,11 +195,17 @@
         "recovery transition guard",
         "guard de transición de recuperación",
         "rejection notes cleanup",
-        "limpieza de notas de rechazo"
+        "limpieza de notas de rechazo",
+        "one to one purchase invoice",
+        "uno a uno factura de compra",
+        "unique purchase invoice link",
+        "vínculo único con factura de compra",
+        "duplicate link guard",
+        "guard de vínculo duplicado"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-05-13"
+      "last_updated": "2026-07-10"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-002": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-002",
@@ -214,7 +220,7 @@
       "paths": [
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
-        "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/supplier-document/**"
+        "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
       "keywords": [
         "supplier document",
@@ -232,11 +238,60 @@
         "recovery transition guard",
         "guard de transición de recuperación",
         "rejection notes cleanup",
-        "limpieza de notas de rechazo"
+        "limpieza de notas de rechazo",
+        "one to one purchase invoice",
+        "uno a uno factura de compra",
+        "unique purchase invoice link",
+        "vínculo único con factura de compra",
+        "duplicate link guard",
+        "guard de vínculo duplicado"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-05-13"
+      "last_updated": "2026-07-10"
+    },
+    "BR-BPP-SUPPLIER-DOCUMENT-003": {
+      "id": "BR-BPP-SUPPLIER-DOCUMENT-003",
+      "title": "Cardinalidad 1:1 documento↔factura de compra",
+      "filePath": "cliter/business-partner-portal/business-rules/supplier-document.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/supplier-document"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/supplier-document/**",
+        "backend/src/@api/business-partner-portal/supplier-document/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
+      ],
+      "keywords": [
+        "supplier document",
+        "documento de proveedor",
+        "supplier document status",
+        "estado de documento de proveedor",
+        "validate supplier document",
+        "validar documento de proveedor",
+        "reject supplier document",
+        "rechazar documento de proveedor",
+        "recover supplier document",
+        "recuperar documento de proveedor",
+        "validation transition guard",
+        "guard de transición de validación",
+        "recovery transition guard",
+        "guard de transición de recuperación",
+        "rejection notes cleanup",
+        "limpieza de notas de rechazo",
+        "one to one purchase invoice",
+        "uno a uno factura de compra",
+        "unique purchase invoice link",
+        "vínculo único con factura de compra",
+        "duplicate link guard",
+        "guard de vínculo duplicado"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-10"
     },
     "BR-DASHBOARD-LAYOUT-001": {
       "id": "BR-DASHBOARD-LAYOUT-001",
@@ -253,7 +308,7 @@
         "backend/src/@app/dashboard/layout/domain/dashboard-layout.field-schema.ts",
         "backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.ts",
         "backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.spec.ts",
-        "backend/src/@app/dashboard/layout/infrastructure/sequelize/dashboard-sequelize-layout.model.ts"
+        "backend/src/@app/dashboard/layout/infrastructure/drizzle/dashboard-drizzle-layout.schema.ts"
       ],
       "keywords": [
         "account XOR role",
@@ -508,6 +563,62 @@
       "severity": "blocking",
       "last_updated": "2026-07-05"
     },
+    "BR-GAPFINDER-019": {
+      "id": "BR-GAPFINDER-019",
+      "title": "El descarte de una idea es una anotación a nivel de idea, NO una `decision`",
+      "filePath": "cliter/gap-finder/business-rules/investment-idea.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/investment-idea"
+      ],
+      "paths": [
+        "cliter/gap-finder/investment-idea.aurora.yaml",
+        "frontend/src/app/domains/admin/apps/gap-finder/workbench/features/triage/"
+      ],
+      "keywords": [
+        "bandeja de triaje",
+        "triage inbox",
+        "descarte de idea",
+        "idea discard",
+        "coste de omisión",
+        "omission cost",
+        "pre-screen",
+        "investment idea"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-12"
+    },
+    "BR-GAPFINDER-020": {
+      "id": "BR-GAPFINDER-020",
+      "title": "El pre-screen del triaje se deriva SOLO de datos ya ingeridos",
+      "filePath": "cliter/gap-finder/business-rules/investment-idea.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/investment-idea"
+      ],
+      "paths": [
+        "cliter/gap-finder/investment-idea.aurora.yaml",
+        "frontend/src/app/domains/admin/apps/gap-finder/workbench/features/triage/"
+      ],
+      "keywords": [
+        "bandeja de triaje",
+        "triage inbox",
+        "descarte de idea",
+        "idea discard",
+        "coste de omisión",
+        "omission cost",
+        "pre-screen",
+        "investment idea"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-07-12"
+    },
     "BR-GAPFINDER-011": {
       "id": "BR-GAPFINDER-011",
       "title": "La cuota de mercado solo es comparable dentro del mismo peerGroupHash; el motor calcula el hash como huella de la composición ordenada del grupo",
@@ -601,6 +712,102 @@
       "state": "active",
       "severity": "informational",
       "last_updated": "2026-07-05"
+    },
+    "BR-GAPFINDER-016": {
+      "id": "BR-GAPFINDER-016",
+      "title": "El dedupe de estudio reciente (FR-15) es un gate duro: <30 días sin `force` no encola",
+      "filePath": "cliter/gap-finder/business-rules/study-run.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/study-run"
+      ],
+      "paths": [
+        "cliter/gap-finder/study-run.aurora.yaml",
+        "backend/src/@app/gap-finder/pipeline/application/launch-study.handler.ts",
+        "backend/src/@api/gap-finder/pipeline/"
+      ],
+      "keywords": [
+        "pipeline de estudio",
+        "study pipeline",
+        "orquestador",
+        "orchestrator",
+        "dedupe de estudio",
+        "study dedupe",
+        "FR-15",
+        "validación de ticker",
+        "ticker validation",
+        "study_run",
+        "lanzar estudio"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-11"
+    },
+    "BR-GAPFINDER-017": {
+      "id": "BR-GAPFINDER-017",
+      "title": "La existencia del ticker se valida en vivo contra la fuente: desconocido ⇒ 422 sin run",
+      "filePath": "cliter/gap-finder/business-rules/study-run.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/study-run"
+      ],
+      "paths": [
+        "cliter/gap-finder/study-run.aurora.yaml",
+        "backend/src/@app/gap-finder/pipeline/application/launch-study.handler.ts",
+        "backend/src/@api/gap-finder/pipeline/"
+      ],
+      "keywords": [
+        "pipeline de estudio",
+        "study pipeline",
+        "orquestador",
+        "orchestrator",
+        "dedupe de estudio",
+        "study dedupe",
+        "FR-15",
+        "validación de ticker",
+        "ticker validation",
+        "study_run",
+        "lanzar estudio"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-11"
+    },
+    "BR-GAPFINDER-018": {
+      "id": "BR-GAPFINDER-018",
+      "title": "El `study_run` refleja EJECUCIÓN, no resultado",
+      "filePath": "cliter/gap-finder/business-rules/study-run.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/study-run"
+      ],
+      "paths": [
+        "cliter/gap-finder/study-run.aurora.yaml",
+        "backend/src/@app/gap-finder/pipeline/application/launch-study.handler.ts",
+        "backend/src/@api/gap-finder/pipeline/"
+      ],
+      "keywords": [
+        "pipeline de estudio",
+        "study pipeline",
+        "orquestador",
+        "orchestrator",
+        "dedupe de estudio",
+        "study dedupe",
+        "FR-15",
+        "validación de ticker",
+        "ticker validation",
+        "study_run",
+        "lanzar estudio"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-07-11"
     },
     "BR-GAPFINDER-004": {
       "id": "BR-GAPFINDER-004",
@@ -711,7 +918,7 @@
         "backend/src/@app/hub/app/application/my-preferences/**",
         "backend/src/@app/hub/app-account/**",
         "backend/test/hub-app-account-composite-key.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/launchpad/**"
+        "frontend/src/app/domains/admin/apps/hub/launchpad/**"
       ],
       "keywords": [
         "preferencia de launchpad",
@@ -756,7 +963,7 @@
         "backend/src/@app/hub/app/application/my-preferences/**",
         "backend/src/@app/hub/app-account/**",
         "backend/test/hub-app-account-composite-key.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/launchpad/**"
+        "frontend/src/app/domains/admin/apps/hub/launchpad/**"
       ],
       "keywords": [
         "preferencia de launchpad",
@@ -801,7 +1008,7 @@
         "backend/src/@app/hub/app/application/my-preferences/**",
         "backend/src/@app/hub/app-account/**",
         "backend/test/hub-app-account-composite-key.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/launchpad/**"
+        "frontend/src/app/domains/admin/apps/hub/launchpad/**"
       ],
       "keywords": [
         "preferencia de launchpad",
@@ -863,7 +1070,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -962,7 +1169,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -1061,7 +1268,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -1160,7 +1367,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -1259,7 +1466,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -1358,7 +1565,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -1457,7 +1664,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -1556,7 +1763,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -1655,7 +1862,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -1754,7 +1961,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -1853,7 +2060,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -1952,7 +2159,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -2051,7 +2258,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -2150,7 +2357,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -2249,7 +2456,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -2348,7 +2555,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -2447,7 +2654,7 @@
         "backend/test/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
         "backend/test/hub-per-app-access.e2e-spec.ts",
-        "frontend/src/app/domains/admin/bounded-contexts/hub/app/**"
+        "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
         "app satélite",
@@ -3251,7 +3458,8 @@
       "BR-BPP-003",
       "BR-BPP-004",
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "dashboard": [
       "BR-DASHBOARD-LAYOUT-001"
@@ -3264,9 +3472,14 @@
       "BR-GAPFINDER-001",
       "BR-GAPFINDER-014",
       "BR-GAPFINDER-005",
+      "BR-GAPFINDER-019",
+      "BR-GAPFINDER-020",
       "BR-GAPFINDER-011",
       "BR-GAPFINDER-013",
       "BR-GAPFINDER-002",
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018",
       "BR-GAPFINDER-004",
       "BR-GAPFINDER-010",
       "BR-GAPFINDER-012"
@@ -3374,7 +3587,8 @@
     ],
     "business-partner-portal/supplier-document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "dashboard/layout": [
       "BR-DASHBOARD-LAYOUT-001"
@@ -3400,12 +3614,21 @@
     "gap-finder/ingestion-quarantine": [
       "BR-GAPFINDER-005"
     ],
+    "gap-finder/investment-idea": [
+      "BR-GAPFINDER-019",
+      "BR-GAPFINDER-020"
+    ],
     "gap-finder/market-share": [
       "BR-GAPFINDER-011",
       "BR-GAPFINDER-013"
     ],
     "gap-finder/position-event": [
       "BR-GAPFINDER-002"
+    ],
+    "gap-finder/study-run": [
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018"
     ],
     "gap-finder/study": [
       "BR-GAPFINDER-004",
@@ -3748,67 +3971,113 @@
     ],
     "supplier document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "supplier document status": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "estado de documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "validate supplier document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "validar documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "reject supplier document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "rechazar documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "recover supplier document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "recuperar documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "validation transition guard": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "guard de transición de validación": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "recovery transition guard": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "guard de transición de recuperación": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "rejection notes cleanup": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "limpieza de notas de rechazo": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
-      "BR-BPP-SUPPLIER-DOCUMENT-002"
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
+    ],
+    "one to one purchase invoice": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
+    ],
+    "uno a uno factura de compra": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
+    ],
+    "unique purchase invoice link": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
+    ],
+    "vínculo único con factura de compra": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
+    ],
+    "duplicate link guard": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
+    ],
+    "guard de vínculo duplicado": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
     "account xor role": [
       "BR-DASHBOARD-LAYOUT-001"
@@ -4101,6 +4370,38 @@
     "first match wins": [
       "BR-GAPFINDER-005"
     ],
+    "bandeja de triaje": [
+      "BR-GAPFINDER-019",
+      "BR-GAPFINDER-020"
+    ],
+    "triage inbox": [
+      "BR-GAPFINDER-019",
+      "BR-GAPFINDER-020"
+    ],
+    "descarte de idea": [
+      "BR-GAPFINDER-019",
+      "BR-GAPFINDER-020"
+    ],
+    "idea discard": [
+      "BR-GAPFINDER-019",
+      "BR-GAPFINDER-020"
+    ],
+    "coste de omisión": [
+      "BR-GAPFINDER-019",
+      "BR-GAPFINDER-020"
+    ],
+    "omission cost": [
+      "BR-GAPFINDER-019",
+      "BR-GAPFINDER-020"
+    ],
+    "pre-screen": [
+      "BR-GAPFINDER-019",
+      "BR-GAPFINDER-020"
+    ],
+    "investment idea": [
+      "BR-GAPFINDER-019",
+      "BR-GAPFINDER-020"
+    ],
     "cuota de mercado": [
       "BR-GAPFINDER-011",
       "BR-GAPFINDER-013"
@@ -4167,6 +4468,61 @@
     ],
     "administrative correction": [
       "BR-GAPFINDER-002"
+    ],
+    "pipeline de estudio": [
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018"
+    ],
+    "study pipeline": [
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018"
+    ],
+    "orquestador": [
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018"
+    ],
+    "orchestrator": [
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018"
+    ],
+    "dedupe de estudio": [
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018"
+    ],
+    "study dedupe": [
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018"
+    ],
+    "fr-15": [
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018"
+    ],
+    "validación de ticker": [
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018"
+    ],
+    "ticker validation": [
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018"
+    ],
+    "study_run": [
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018"
+    ],
+    "lanzar estudio": [
+      "BR-GAPFINDER-016",
+      "BR-GAPFINDER-017",
+      "BR-GAPFINDER-018"
     ],
     "estudio": [
       "BR-GAPFINDER-004",
@@ -5858,7 +6214,7 @@
       ]
     },
     {
-      "pattern": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/business-partner/**",
+      "pattern": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner/**",
       "ruleIds": [
         "BR-BPP-001",
         "BR-BPP-002"
@@ -5886,7 +6242,7 @@
       ]
     },
     {
-      "pattern": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/partner-contact/**",
+      "pattern": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/**",
       "ruleIds": [
         "BR-BPP-003",
         "BR-BPP-004"
@@ -5896,21 +6252,24 @@
       "pattern": "backend/src/@app/business-partner-portal/supplier-document/**",
       "ruleIds": [
         "BR-BPP-SUPPLIER-DOCUMENT-001",
-        "BR-BPP-SUPPLIER-DOCUMENT-002"
+        "BR-BPP-SUPPLIER-DOCUMENT-002",
+        "BR-BPP-SUPPLIER-DOCUMENT-003"
       ]
     },
     {
       "pattern": "backend/src/@api/business-partner-portal/supplier-document/**",
       "ruleIds": [
         "BR-BPP-SUPPLIER-DOCUMENT-001",
-        "BR-BPP-SUPPLIER-DOCUMENT-002"
+        "BR-BPP-SUPPLIER-DOCUMENT-002",
+        "BR-BPP-SUPPLIER-DOCUMENT-003"
       ]
     },
     {
-      "pattern": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/supplier-document/**",
+      "pattern": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**",
       "ruleIds": [
         "BR-BPP-SUPPLIER-DOCUMENT-001",
-        "BR-BPP-SUPPLIER-DOCUMENT-002"
+        "BR-BPP-SUPPLIER-DOCUMENT-002",
+        "BR-BPP-SUPPLIER-DOCUMENT-003"
       ]
     },
     {
@@ -5938,7 +6297,7 @@
       ]
     },
     {
-      "pattern": "backend/src/@app/dashboard/layout/infrastructure/sequelize/dashboard-sequelize-layout.model.ts",
+      "pattern": "backend/src/@app/dashboard/layout/infrastructure/drizzle/dashboard-drizzle-layout.schema.ts",
       "ruleIds": [
         "BR-DASHBOARD-LAYOUT-001"
       ]
@@ -6072,6 +6431,20 @@
       ]
     },
     {
+      "pattern": "cliter/gap-finder/investment-idea.aurora.yaml",
+      "ruleIds": [
+        "BR-GAPFINDER-019",
+        "BR-GAPFINDER-020"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/gap-finder/workbench/features/triage/",
+      "ruleIds": [
+        "BR-GAPFINDER-019",
+        "BR-GAPFINDER-020"
+      ]
+    },
+    {
       "pattern": "cliter/gap-finder/market-share.aurora.yaml",
       "ruleIds": [
         "BR-GAPFINDER-011",
@@ -6109,6 +6482,30 @@
       "pattern": "backend/src/@app/gap-finder/position-event/**",
       "ruleIds": [
         "BR-GAPFINDER-002"
+      ]
+    },
+    {
+      "pattern": "cliter/gap-finder/study-run.aurora.yaml",
+      "ruleIds": [
+        "BR-GAPFINDER-016",
+        "BR-GAPFINDER-017",
+        "BR-GAPFINDER-018"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/pipeline/application/launch-study.handler.ts",
+      "ruleIds": [
+        "BR-GAPFINDER-016",
+        "BR-GAPFINDER-017",
+        "BR-GAPFINDER-018"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/gap-finder/pipeline/",
+      "ruleIds": [
+        "BR-GAPFINDER-016",
+        "BR-GAPFINDER-017",
+        "BR-GAPFINDER-018"
       ]
     },
     {
@@ -6219,7 +6616,7 @@
       ]
     },
     {
-      "pattern": "frontend/src/app/domains/admin/bounded-contexts/hub/launchpad/**",
+      "pattern": "frontend/src/app/domains/admin/apps/hub/launchpad/**",
       "ruleIds": [
         "BR-HUB-APP-ACCOUNT-001",
         "BR-HUB-APP-ACCOUNT-002",
@@ -6557,7 +6954,7 @@
       ]
     },
     {
-      "pattern": "frontend/src/app/domains/admin/bounded-contexts/hub/app/**",
+      "pattern": "frontend/src/app/domains/admin/apps/hub/app/**",
       "ruleIds": [
         "BR-HUB-APP-001",
         "BR-HUB-APP-002",

@@ -44,7 +44,7 @@ _(HR-BRIDGES-001 / HR-MODGRAPH-001 / HR-PORTS-001 do not govern: the port and ad
 
 ## Impact
 
-- **New code:** `backend/src/@app/queue-manager/**` (domain port, infrastructure adapter, application services), `backend/src/@api/queue-manager/**` (module + GraphQL resolvers), `frontend/src/app/domains/admin/bounded-contexts/queue-manager/**`.
+- **New code:** `backend/src/@app/queue-manager/**` (domain port, infrastructure adapter, application services), `backend/src/@api/queue-manager/**` (module + GraphQL resolvers), `frontend/src/app/domains/admin/apps/queue-manager/**`.
 - **Moved/edited:** `backend/src/@config/bullmq/**` — `forRoot` extracted into a `queue-manager`-owned root module; `backend/src/@app/sap-integration/**` and `@api/sap-integration/sap-integration.module.ts` — drops `forRoot`, keeps `registerQueue`, contributes `SAP_SYNC_QUEUE` to the queue registry.
 - **New dependency:** `@bull-board/api` only (peer `@bull-board/ui` is install-time noise, never loaded at runtime).
 - **New permissions:** `queue-manager.read|operate|author|destroy` seeded for IAM.

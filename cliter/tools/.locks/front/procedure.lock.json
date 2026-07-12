@@ -10,67 +10,67 @@
     },
     {
       "integrity": "sha1:b9029212a0b0bb5fc41afd32075c913e9dd6aee1",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/tools.navigation.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.navigation.ts"
     },
     {
       "integrity": "sha1:c4eb88ed266a7ba7c9b01c8d768abd156a501773",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/tools.routes.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.routes.ts"
     },
     {
       "integrity": "sha1:937b96f0b8963f4d4467a32bef70c41a2eaccd2a",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/tools.types.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
     {
       "integrity": "sha1:767239620b7c35bd0d2cf1a25f0286221d6f6025",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/procedure/procedure.columns.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/procedure/procedure.columns.ts"
     },
     {
       "integrity": "sha1:444a0dc3dd610578f5b73adc85512271e4ef0017",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/procedure/data-access/procedure.detail-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/procedure/data-access/procedure.detail-config.ts"
     },
     {
       "integrity": "sha1:cac43a0c6d87ac28a8245e0042405fa610a9f39d",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/procedure/data-access/procedure.graphql.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/procedure/data-access/procedure.graphql.ts"
     },
     {
       "integrity": "sha1:788880a0abb3afa8e02dbd54869c8c6b83879fdf",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/procedure/data-access/procedure.list-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/procedure/data-access/procedure.list-config.ts"
     },
     {
       "integrity": "sha1:ae7743e1290c13ec3250ae28dcc4d335ca711bb2",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/procedure/data-access/procedure.resolvers.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/procedure/data-access/procedure.resolvers.ts"
     },
     {
       "integrity": "sha1:f90e00186081403c3f3b25dd1aa2dc03cfaa71e9",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/procedure/data-access/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/procedure/data-access/index.ts"
     },
     {
       "integrity": "sha1:8bc61b0cd61e4044388eb33a15f630993bba031d",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/procedure/features/procedure-detail.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/procedure/features/procedure-detail.component.ts"
     },
     {
       "integrity": "sha1:a90b5332aa06b4267867781d1e7e6a1129bde29f",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/procedure/features/procedure-form.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/procedure/features/procedure-form.component.ts"
     },
     {
       "integrity": "sha1:a9e12b4ef533ab55255d8863f62f30ab2954f10a",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/procedure/features/procedure-list-actions-cell.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/procedure/features/procedure-list-actions-cell.component.ts"
     },
     {
       "integrity": "sha1:e522af719fe1b5880a124634adcea06e19827403",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/procedure/features/procedure-list.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/procedure/features/procedure-list.component.ts"
     },
     {
       "integrity": "sha1:1a583634e67fbbe5627b1e099f248f77fbc53460",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/procedure/features/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/procedure/features/index.ts"
     },
     {
       "integrity": "sha1:97ff2a85bff924513f4bcda06433531b735bc3c3",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/procedure/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/procedure/index.ts"
     },
     {
       "integrity": "sha1:7832a627491137eb6d6ec6f226564d1c0b076b7c",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/index.ts"
     }
   ],
   "version": "0.2.0"

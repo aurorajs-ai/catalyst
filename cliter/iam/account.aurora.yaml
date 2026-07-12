@@ -166,10 +166,10 @@ aggregateProperties:
           - updateAndIncrement
           - upsert
         excludedFiles:
-          - src/app/domains/admin/bounded-contexts/iam/role-account/features/role-account-detail.component.ts
-          - src/app/domains/admin/bounded-contexts/iam/role-account/features/role-account-form.component.ts
-          - src/app/domains/admin/bounded-contexts/iam/role-account/features/role-account-list-actions-cell.component.ts
-          - src/app/domains/admin/bounded-contexts/iam/role-account/features/role-account-list.component.ts
+          - src/app/domains/admin/apps/iam/role-account/features/role-account-detail.component.ts
+          - src/app/domains/admin/apps/iam/role-account/features/role-account-form.component.ts
+          - src/app/domains/admin/apps/iam/role-account/features/role-account-list-actions-cell.component.ts
+          - src/app/domains/admin/apps/iam/role-account/features/role-account-list.component.ts
     description: |
       Many-to-many relationship defining the roles assigned to this account. An account can have zero or more roles. Roles determine the permissions and access levels for the account. NULL or empty indicates no roles assigned (account has no permissions). When roles change, denormalizedPermissions and denormalizedApplicationCodes are automatically updated.
   - name: tenants
@@ -220,10 +220,10 @@ aggregateProperties:
           - updateAndIncrement
           - upsert
         excludedFiles:
-          - src/app/domains/admin/bounded-contexts/iam/tenant-account/features/tenant-account-detail.component.ts
-          - src/app/domains/admin/bounded-contexts/iam/tenant-account/features/tenant-account-form.component.ts
-          - src/app/domains/admin/bounded-contexts/iam/tenant-account/features/tenant-account-list-actions-cell.component.ts
-          - src/app/domains/admin/bounded-contexts/iam/tenant-account/features/tenant-account-list.component.ts
+          - src/app/domains/admin/apps/iam/tenant-account/features/tenant-account-detail.component.ts
+          - src/app/domains/admin/apps/iam/tenant-account/features/tenant-account-form.component.ts
+          - src/app/domains/admin/apps/iam/tenant-account/features/tenant-account-list-actions-cell.component.ts
+          - src/app/domains/admin/apps/iam/tenant-account/features/tenant-account-list.component.ts
     widget:
       type: multiple-select
     description: |
@@ -288,8 +288,8 @@ excludedFiles:
   - src/@api/iam/account/handlers/iam-paginate-with-tenant-constraint-accounts.handler.spec.ts
   - src/@app/iam/account/application/paginate-with-tenant-constraint/iam-paginate-with-tenant-constraint-accounts.handler.ts
   - src/@app/iam/account/application/paginate-with-tenant-constraint/iam-paginate-with-tenant-constraint-accounts.handler.spec.ts
-  - src/app/domains/admin/bounded-contexts/iam/account/features/account-form.component.ts
-  - src/app/domains/admin/bounded-contexts/iam/account/features/account-detail.component.ts
-  - src/app/domains/admin/bounded-contexts/iam/account/account.columns.ts
-  - src/app/domains/admin/bounded-contexts/iam/account/data-access/account.resolvers.ts
-  - src/app/domains/admin/bounded-contexts/iam/iam.routes.ts
+  - src/app/domains/admin/apps/iam/account/features/account-form.component.ts
+  - src/app/domains/admin/apps/iam/account/features/account-detail.component.ts
+  - src/app/domains/admin/apps/iam/account/account.columns.ts
+  - src/app/domains/admin/apps/iam/account/data-access/account.resolvers.ts
+  - src/app/domains/admin/apps/iam/iam.routes.ts

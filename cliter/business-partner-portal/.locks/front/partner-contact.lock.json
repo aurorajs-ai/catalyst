@@ -2,55 +2,55 @@
   "files": [
     {
       "integrity": "sha1:a9109fe7fbeb491d4d59d073996231dd8f63ddd6",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/business-partner-portal.types.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
     },
     {
       "integrity": "sha1:3b4c7271f75a350c669200070435119ba49c882a",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/partner-contact/partner-contact.columns.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/partner-contact.columns.ts"
     },
     {
       "integrity": "sha1:3288b82f2d8a0d52683f05d518b949be28c5eced",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/partner-contact/data-access/partner-contact.detail-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/data-access/partner-contact.detail-config.ts"
     },
     {
       "integrity": "sha1:1299320a08ec7be6a66a5544d1315da4bf3c20b6",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/partner-contact/data-access/partner-contact.graphql.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/data-access/partner-contact.graphql.ts"
     },
     {
       "integrity": "sha1:9b4f1086f61483515726760d6c395dacc66f5b5e",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/partner-contact/data-access/partner-contact.list-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/data-access/partner-contact.list-config.ts"
     },
     {
       "integrity": "sha1:2f2807ef93ff5c82297ba35d4170bc741e1bcaa4",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/partner-contact/data-access/partner-contact.resolvers.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/data-access/partner-contact.resolvers.ts"
     },
     {
       "integrity": "sha1:1848499e658af85ad9afbff8a9ec15ce47eb82dd",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/partner-contact/data-access/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/data-access/index.ts"
     },
     {
       "integrity": "sha1:3d0b84e12a0ad67cb06735edb764837997f81fff",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/partner-contact/features/partner-contact-form-embed.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/features/partner-contact-form-embed.component.ts"
     },
     {
       "integrity": "sha1:d1775174364f7c106b0e4f55fc5323f74f9f187e",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/partner-contact/features/partner-contact-form.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/features/partner-contact-form.component.ts"
     },
     {
       "integrity": "sha1:dc8846f426d893f451d74c950fe46ebc4d84235a",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/partner-contact/features/partner-contact-list-actions-cell.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/features/partner-contact-list-actions-cell.component.ts"
     },
     {
       "integrity": "sha1:39d1fe43a6c893f362d05918797804f98b548588",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/partner-contact/features/partner-contact-list.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/features/partner-contact-list.component.ts"
     },
     {
       "integrity": "sha1:31f8278502065d41690cb50f9eaf811d0ba60cb5",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/partner-contact/features/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/features/index.ts"
     },
     {
       "integrity": "sha1:6e34356b40530d10ed466888de711c1d8128c62c",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/partner-contact/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/index.ts"
     }
   ],
   "version": "0.2.0"

@@ -17,69 +17,64 @@ export default [
       },
       {
         path: 'hub',
-        loadChildren: () => import('./bounded-contexts/hub/hub.routes').then((m) => m.hubRoutes),
+        loadChildren: () => import('./apps/hub/hub.routes').then((m) => m.hubRoutes),
       },
       {
         path: 'dashboard',
         loadChildren: () =>
-          import('./bounded-contexts/dashboard/dashboard.routes').then((m) => m.dashboardRoutes),
+          import('./apps/dashboard/dashboard.routes').then((m) => m.dashboardRoutes),
       },
       {
         path: 'iam',
-        loadChildren: () => import('./bounded-contexts/iam/iam.routes').then((m) => m.iamRoutes),
+        loadChildren: () => import('./apps/iam/iam.routes').then((m) => m.iamRoutes),
       },
       {
         path: 'o-auth',
-        loadChildren: () =>
-          import('./bounded-contexts/o-auth/o-auth.routes').then((m) => m.oAuthRoutes),
+        loadChildren: () => import('./apps/o-auth/o-auth.routes').then((m) => m.oAuthRoutes),
       },
       {
         path: 'lacrem',
-        loadChildren: () =>
-          import('./bounded-contexts/lacrem/lacrem.routes').then((m) => m.lacremRoutes),
+        loadChildren: () => import('./apps/lacrem/lacrem.routes').then((m) => m.lacremRoutes),
       },
       {
         path: 'sap-integration',
         loadChildren: () =>
-          import('./bounded-contexts/sap-integration/sap-integration.routes').then(
+          import('./apps/sap-integration/sap-integration.routes').then(
             (m) => m.sapIntegrationRoutes,
           ),
       },
       {
         path: 'queue-manager',
         loadChildren: () =>
-          import('./bounded-contexts/queue-manager/queue-manager.routes').then(
-            (m) => m.queueManagerRoutes,
-          ),
+          import('./apps/queue-manager/queue-manager.routes').then((m) => m.queueManagerRoutes),
       },
       {
         path: 'tools',
-        loadChildren: () =>
-          import('./bounded-contexts/tools/tools.routes').then((m) => m.toolsRoutes),
+        loadChildren: () => import('./apps/tools/tools.routes').then((m) => m.toolsRoutes),
       },
       {
         path: 'reporting',
         loadChildren: () =>
-          import('./bounded-contexts/reporting/reporting.routes').then((m) => m.reportingRoutes),
+          import('./apps/reporting/reporting.routes').then((m) => m.reportingRoutes),
       },
       {
         // More specific path listed BEFORE the generic 'gap-finder' route below so it is matched
         // deterministically (not relying on router backtracking into a lazy-loaded sibling).
         path: 'gap-finder/workbench',
         loadChildren: () =>
-          import('./bounded-contexts/gap-finder/workbench/workbench.routes').then(
+          import('./apps/gap-finder/workbench/workbench.routes').then(
             (m) => m.gapFinderWorkbenchRoutes,
           ),
       },
       {
         path: 'gap-finder',
         loadChildren: () =>
-          import('./bounded-contexts/gap-finder/gap-finder.routes').then((m) => m.gapFinderRoutes),
+          import('./apps/gap-finder/gap-finder.routes').then((m) => m.gapFinderRoutes),
       },
       {
         path: 'business-partner-portal',
         loadChildren: () =>
-          import('./bounded-contexts/business-partner-portal/business-partner-portal.routes').then(
+          import('./apps/business-partner-portal/business-partner-portal.routes').then(
             (m) => m.businessPartnerPortalRoutes,
           ),
       },

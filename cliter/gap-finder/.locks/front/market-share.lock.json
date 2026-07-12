@@ -2,55 +2,55 @@
   "files": [
     {
       "integrity": "sha1:6c17ffe2b2c355c404478290711864667fb3085d",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/gap-finder.types.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/gap-finder.types.ts"
     },
     {
       "integrity": "sha1:aa6c99a0c0b7c460b2a6340a2dc7fae89c6e0f90",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/market-share/market-share.columns.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/market-share/market-share.columns.ts"
     },
     {
       "integrity": "sha1:45dbeeb7d48be65d1420e80f90301626f0ec763e",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/market-share/data-access/market-share.detail-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/market-share/data-access/market-share.detail-config.ts"
     },
     {
       "integrity": "sha1:3bf3cf2c65056897f48611e3082dd999669ac2aa",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/market-share/data-access/market-share.graphql.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/market-share/data-access/market-share.graphql.ts"
     },
     {
       "integrity": "sha1:180733165f9257526e0f2d6ccf2809ebb318e7e0",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/market-share/data-access/market-share.list-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/market-share/data-access/market-share.list-config.ts"
     },
     {
       "integrity": "sha1:da957faf687083237d129a7cf9d9d0f2d6058278",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/market-share/data-access/market-share.resolvers.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/market-share/data-access/market-share.resolvers.ts"
     },
     {
       "integrity": "sha1:606f65467eb3c39d9710effb5db2adc81abf0112",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/market-share/data-access/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/market-share/data-access/index.ts"
     },
     {
       "integrity": "sha1:33912140141b711254ac3204fbac73bde6d49229",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/market-share/features/market-share-detail.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/market-share/features/market-share-detail.component.ts"
     },
     {
       "integrity": "sha1:2e99db671d7bf47cbec8856a2810cc2d15dec36a",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/market-share/features/market-share-form.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/market-share/features/market-share-form.component.ts"
     },
     {
       "integrity": "sha1:a599ef3cc97f61c86ef0032e2426ba3d921f88a9",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/market-share/features/market-share-list-actions-cell.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/market-share/features/market-share-list-actions-cell.component.ts"
     },
     {
       "integrity": "sha1:194aa1fa1b597a1d1516baa3344d94a32b621e37",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/market-share/features/market-share-list.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/market-share/features/market-share-list.component.ts"
     },
     {
       "integrity": "sha1:7211f11b27d85856300c493347846dee9251065a",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/market-share/features/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/market-share/features/index.ts"
     },
     {
       "integrity": "sha1:607a05f6e97ad2e2588fed230d443030d083c077",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/market-share/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/market-share/index.ts"
     }
   ],
   "version": "0.2.0"

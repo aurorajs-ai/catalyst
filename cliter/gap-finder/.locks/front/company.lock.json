@@ -2,55 +2,55 @@
   "files": [
     {
       "integrity": "sha1:6c17ffe2b2c355c404478290711864667fb3085d",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/gap-finder.types.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/gap-finder.types.ts"
     },
     {
       "integrity": "sha1:fafdd37df75dd0778667af3dd928c4437c1d9d10",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/company/company.columns.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/company/company.columns.ts"
     },
     {
       "integrity": "sha1:af71808b7553b27ad25dd0195dbedec5e6c1cbd4",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/company/data-access/company.detail-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/company/data-access/company.detail-config.ts"
     },
     {
       "integrity": "sha1:756933986e8b852af5f31161dc059605736d2667",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/company/data-access/company.graphql.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/company/data-access/company.graphql.ts"
     },
     {
       "integrity": "sha1:8ba89d96fc1051929c843bd0a89522b8ece58ba2",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/company/data-access/company.list-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/company/data-access/company.list-config.ts"
     },
     {
       "integrity": "sha1:88692c14a810e5babcde43f83247fa46c5426357",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/company/data-access/company.resolvers.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/company/data-access/company.resolvers.ts"
     },
     {
       "integrity": "sha1:a70dc3219ce0ba547b8e023677196874587ce267",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/company/data-access/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/company/data-access/index.ts"
     },
     {
       "integrity": "sha1:10da5944a37c4427661d694b35522209fab79096",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/company/features/company-detail.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/company/features/company-detail.component.ts"
     },
     {
       "integrity": "sha1:ce4f0dd535c2556b19f95320e1a7b2ed5fde88c8",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/company/features/company-form.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/company/features/company-form.component.ts"
     },
     {
       "integrity": "sha1:79dae0912142c4388449bb121ed227eaabad7b3e",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/company/features/company-list-actions-cell.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/company/features/company-list-actions-cell.component.ts"
     },
     {
       "integrity": "sha1:9011f953b87ac58c6a0cc9648c5cd57feb30cc5e",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/company/features/company-list.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/company/features/company-list.component.ts"
     },
     {
       "integrity": "sha1:8d499b0a06d1c6ba341a731d2ce5c146443ba5b2",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/company/features/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/company/features/index.ts"
     },
     {
       "integrity": "sha1:b30422ab4d6041fffbad136de76bd30e6a9081ff",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/company/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/company/index.ts"
     }
   ],
   "version": "0.2.0"

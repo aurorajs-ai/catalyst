@@ -27,7 +27,7 @@ paths:
   - backend/src/@api/business-partner-portal/business-partner/**
   - backend/src/@app/business-partner-portal/shared/**
   - backend/src/@bridges/iam/tenant/**
-  - frontend/src/app/domains/admin/bounded-contexts/business-partner-portal/business-partner/**
+  - frontend/src/app/domains/admin/apps/business-partner-portal/business-partner/**
 ---
 
 # Reglas de Business Partner
