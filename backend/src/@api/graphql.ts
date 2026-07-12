@@ -235,6 +235,15 @@ export enum SapIntegrationSapSyncErrorStageEnum {
     PROJECT = "PROJECT"
 }
 
+export enum ToolsCustomFieldDefinitionTypeEnum {
+    TEXT = "TEXT",
+    NUMBER = "NUMBER",
+    DATE = "DATE",
+    BOOLEAN = "BOOLEAN",
+    SELECT = "SELECT",
+    MULTISELECT = "MULTISELECT"
+}
+
 export enum ToolsKeyValueTypeEnum {
     ARRAY = "ARRAY",
     BOOLEAN = "BOOLEAN",
@@ -2161,6 +2170,16 @@ export interface IamUpdateTagsInput {
     name?: Nullable<GraphQLString>;
 }
 
+export interface IamCustomFieldValueSubmissionInput {
+    definitionId: string;
+    value?: Nullable<JSON>;
+}
+
+export interface IamSubmitCustomFieldValuesTagInput {
+    tagId: string;
+    values: IamCustomFieldValueSubmissionInput[];
+}
+
 export interface IamCreateTenantAccountInput {
     tenantId: string;
     accountId: string;
@@ -2731,6 +2750,123 @@ export interface SapIntegrationUpdateSapSyncStatesInput {
     failedCount?: Nullable<GraphQLInt>;
 }
 
+export interface ToolsCreateCustomFieldDefinitionInput {
+    id: string;
+    key: GraphQLString;
+    groupId: string;
+    labelI18N?: Nullable<JSON>;
+    searchText?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
+    type: ToolsCustomFieldDefinitionTypeEnum;
+    scale?: Nullable<GraphQLInt>;
+    required: GraphQLBoolean;
+    searchable: GraphQLBoolean;
+    filterable: GraphQLBoolean;
+}
+
+export interface ToolsUpdateCustomFieldDefinitionByIdInput {
+    id: string;
+    key?: Nullable<GraphQLString>;
+    groupId?: Nullable<string>;
+    labelI18N?: Nullable<JSON>;
+    searchText?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
+    type?: Nullable<ToolsCustomFieldDefinitionTypeEnum>;
+    scale?: Nullable<GraphQLInt>;
+    required?: Nullable<GraphQLBoolean>;
+    searchable?: Nullable<GraphQLBoolean>;
+    filterable?: Nullable<GraphQLBoolean>;
+}
+
+export interface ToolsUpdateCustomFieldDefinitionsInput {
+    id?: Nullable<string>;
+    key?: Nullable<GraphQLString>;
+    groupId?: Nullable<string>;
+    labelI18N?: Nullable<JSON>;
+    searchText?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
+    type?: Nullable<ToolsCustomFieldDefinitionTypeEnum>;
+    scale?: Nullable<GraphQLInt>;
+    required?: Nullable<GraphQLBoolean>;
+    searchable?: Nullable<GraphQLBoolean>;
+    filterable?: Nullable<GraphQLBoolean>;
+}
+
+export interface ToolsCreateCustomFieldGroupEntityInput {
+    id: string;
+    groupId: string;
+    entityType: GraphQLString;
+}
+
+export interface ToolsUpdateCustomFieldGroupEntityByIdInput {
+    id: string;
+    groupId?: Nullable<string>;
+    entityType?: Nullable<GraphQLString>;
+}
+
+export interface ToolsUpdateCustomFieldGroupEntitiesInput {
+    id?: Nullable<string>;
+    groupId?: Nullable<string>;
+    entityType?: Nullable<GraphQLString>;
+}
+
+export interface ToolsCreateCustomFieldGroupInput {
+    id: string;
+    code: GraphQLString;
+    labelI18N?: Nullable<JSON>;
+    searchText?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
+    sort?: Nullable<GraphQLInt>;
+    icon?: Nullable<GraphQLString>;
+}
+
+export interface ToolsUpdateCustomFieldGroupByIdInput {
+    id: string;
+    code?: Nullable<GraphQLString>;
+    labelI18N?: Nullable<JSON>;
+    searchText?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
+    sort?: Nullable<GraphQLInt>;
+    icon?: Nullable<GraphQLString>;
+}
+
+export interface ToolsUpdateCustomFieldGroupsInput {
+    id?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    labelI18N?: Nullable<JSON>;
+    searchText?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
+    sort?: Nullable<GraphQLInt>;
+    icon?: Nullable<GraphQLString>;
+}
+
+export interface ToolsCreateCustomFieldOptionInput {
+    id: string;
+    definitionId: string;
+    code: GraphQLString;
+    labelI18N?: Nullable<JSON>;
+    searchText?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
+}
+
+export interface ToolsUpdateCustomFieldOptionByIdInput {
+    id: string;
+    definitionId?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    labelI18N?: Nullable<JSON>;
+    searchText?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
+}
+
+export interface ToolsUpdateCustomFieldOptionsInput {
+    id?: Nullable<string>;
+    definitionId?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    labelI18N?: Nullable<JSON>;
+    searchText?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
+}
+
 export interface ToolsCreateKeyValueInput {
     id: string;
     key: GraphQLString;
@@ -3132,6 +3268,22 @@ export interface IQuery {
     sapIntegrationFindSapSyncStateById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapSyncState> | Promise<Nullable<SapIntegrationSapSyncState>>;
     sapIntegrationGetSapSyncStates(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapSyncState>[] | Promise<Nullable<SapIntegrationSapSyncState>[]>;
     sapIntegrationPaginateSapSyncStates(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    toolsFindCustomFieldDefinition(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
+    toolsFindCustomFieldDefinitionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
+    toolsGetCustomFieldDefinitions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition>[] | Promise<Nullable<ToolsCustomFieldDefinition>[]>;
+    toolsPaginateCustomFieldDefinitions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    toolsFindCustomFieldGroupEntity(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroupEntity> | Promise<Nullable<ToolsCustomFieldGroupEntity>>;
+    toolsFindCustomFieldGroupEntityById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroupEntity> | Promise<Nullable<ToolsCustomFieldGroupEntity>>;
+    toolsGetCustomFieldGroupEntities(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroupEntity>[] | Promise<Nullable<ToolsCustomFieldGroupEntity>[]>;
+    toolsPaginateCustomFieldGroupEntities(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    toolsFindCustomFieldGroup(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroup> | Promise<Nullable<ToolsCustomFieldGroup>>;
+    toolsFindCustomFieldGroupById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroup> | Promise<Nullable<ToolsCustomFieldGroup>>;
+    toolsGetCustomFieldGroups(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroup>[] | Promise<Nullable<ToolsCustomFieldGroup>[]>;
+    toolsPaginateCustomFieldGroups(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    toolsFindCustomFieldOption(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldOption> | Promise<Nullable<ToolsCustomFieldOption>>;
+    toolsFindCustomFieldOptionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldOption> | Promise<Nullable<ToolsCustomFieldOption>>;
+    toolsGetCustomFieldOptions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldOption>[] | Promise<Nullable<ToolsCustomFieldOption>[]>;
+    toolsPaginateCustomFieldOptions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     toolsFindKeyValue(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
     toolsFindKeyValueById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
     toolsGetKeyValues(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsKeyValue>[] | Promise<Nullable<ToolsKeyValue>[]>;
@@ -3379,6 +3531,7 @@ export interface IMutation {
     iamCreateTag(payload: IamCreateTagInput): Nullable<IamTag> | Promise<Nullable<IamTag>>;
     iamUpdateTagById(payload: IamUpdateTagByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<IamTag> | Promise<Nullable<IamTag>>;
     iamDeleteTagById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<IamTag> | Promise<Nullable<IamTag>>;
+    iamSubmitCustomFieldValuesTag(payload: IamSubmitCustomFieldValuesTagInput): boolean | Promise<boolean>;
     iamCreateTenantAccount(payload: IamCreateTenantAccountInput): Nullable<IamTenantAccount> | Promise<Nullable<IamTenantAccount>>;
     iamCreateTenantsAccounts(payload: Nullable<IamCreateTenantAccountInput>[]): boolean | Promise<boolean>;
     iamUpdateTenantAccountById(payload: IamUpdateTenantAccountByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenantAccount> | Promise<Nullable<IamTenantAccount>>;
@@ -3473,6 +3626,26 @@ export interface IMutation {
     sapIntegrationUpsertSapSyncState(payload: SapIntegrationUpdateSapSyncStateByIdInput): Nullable<SapIntegrationSapSyncState> | Promise<Nullable<SapIntegrationSapSyncState>>;
     sapIntegrationDeleteSapSyncStateById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapSyncState> | Promise<Nullable<SapIntegrationSapSyncState>>;
     sapIntegrationDeleteSapSyncStates(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapSyncState>[] | Promise<Nullable<SapIntegrationSapSyncState>[]>;
+    toolsCreateCustomFieldDefinition(payload: ToolsCreateCustomFieldDefinitionInput): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
+    toolsCreateCustomFieldDefinitions(payload: Nullable<ToolsCreateCustomFieldDefinitionInput>[]): boolean | Promise<boolean>;
+    toolsUpdateCustomFieldDefinitionById(payload: ToolsUpdateCustomFieldDefinitionByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
+    toolsDeleteCustomFieldDefinitionById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
+    toolsDeleteCustomFieldDefinitions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition>[] | Promise<Nullable<ToolsCustomFieldDefinition>[]>;
+    toolsCreateCustomFieldGroupEntity(payload: ToolsCreateCustomFieldGroupEntityInput): Nullable<ToolsCustomFieldGroupEntity> | Promise<Nullable<ToolsCustomFieldGroupEntity>>;
+    toolsCreateCustomFieldGroupEntities(payload: Nullable<ToolsCreateCustomFieldGroupEntityInput>[]): boolean | Promise<boolean>;
+    toolsUpdateCustomFieldGroupEntityById(payload: ToolsUpdateCustomFieldGroupEntityByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroupEntity> | Promise<Nullable<ToolsCustomFieldGroupEntity>>;
+    toolsDeleteCustomFieldGroupEntityById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroupEntity> | Promise<Nullable<ToolsCustomFieldGroupEntity>>;
+    toolsDeleteCustomFieldGroupEntities(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroupEntity>[] | Promise<Nullable<ToolsCustomFieldGroupEntity>[]>;
+    toolsCreateCustomFieldGroup(payload: ToolsCreateCustomFieldGroupInput): Nullable<ToolsCustomFieldGroup> | Promise<Nullable<ToolsCustomFieldGroup>>;
+    toolsCreateCustomFieldGroups(payload: Nullable<ToolsCreateCustomFieldGroupInput>[]): boolean | Promise<boolean>;
+    toolsUpdateCustomFieldGroupById(payload: ToolsUpdateCustomFieldGroupByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroup> | Promise<Nullable<ToolsCustomFieldGroup>>;
+    toolsDeleteCustomFieldGroupById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroup> | Promise<Nullable<ToolsCustomFieldGroup>>;
+    toolsDeleteCustomFieldGroups(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroup>[] | Promise<Nullable<ToolsCustomFieldGroup>[]>;
+    toolsCreateCustomFieldOption(payload: ToolsCreateCustomFieldOptionInput): Nullable<ToolsCustomFieldOption> | Promise<Nullable<ToolsCustomFieldOption>>;
+    toolsCreateCustomFieldOptions(payload: Nullable<ToolsCreateCustomFieldOptionInput>[]): boolean | Promise<boolean>;
+    toolsUpdateCustomFieldOptionById(payload: ToolsUpdateCustomFieldOptionByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldOption> | Promise<Nullable<ToolsCustomFieldOption>>;
+    toolsDeleteCustomFieldOptionById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldOption> | Promise<Nullable<ToolsCustomFieldOption>>;
+    toolsDeleteCustomFieldOptions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldOption>[] | Promise<Nullable<ToolsCustomFieldOption>[]>;
     toolsCreateKeyValue(payload: ToolsCreateKeyValueInput): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
     toolsCreateKeyValues(payload: Nullable<ToolsCreateKeyValueInput>[]): boolean | Promise<boolean>;
     toolsUpdateKeyValueById(payload: ToolsUpdateKeyValueByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
@@ -4333,6 +4506,22 @@ export interface IamTag {
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
+    customFieldValues: IamTagCustomFieldValue[];
+}
+
+export interface IamTagCustomFieldValue {
+    id: string;
+    rowId: GraphQLInt;
+    tagId: string;
+    definitionId: string;
+    valueText?: Nullable<GraphQLString>;
+    valueNumber?: Nullable<GraphQLFloat>;
+    valueDate?: Nullable<GraphQLISODateTime>;
+    valueBoolean?: Nullable<GraphQLBoolean>;
+    valueOptionId?: Nullable<string>;
+    valueOptionIds?: Nullable<string[]>;
+    createdAt?: Nullable<GraphQLTimestamp>;
+    updatedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface IamTenantAccount {
@@ -4722,6 +4911,64 @@ export interface SapIntegrationSapSyncState {
     lastSyncAt?: Nullable<GraphQLISODateTime>;
     processedCount: GraphQLInt;
     failedCount: GraphQLInt;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsCustomFieldDefinition {
+    id: string;
+    rowId: GraphQLInt;
+    key: GraphQLString;
+    groupId: string;
+    group?: Nullable<ToolsCustomFieldGroup>;
+    labelI18N?: Nullable<JSON>;
+    searchText?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
+    type: ToolsCustomFieldDefinitionTypeEnum;
+    scale?: Nullable<GraphQLInt>;
+    required: GraphQLBoolean;
+    searchable: GraphQLBoolean;
+    filterable: GraphQLBoolean;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsCustomFieldGroupEntity {
+    id: string;
+    rowId: GraphQLInt;
+    groupId: string;
+    group?: Nullable<ToolsCustomFieldGroup>;
+    entityType: GraphQLString;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsCustomFieldGroup {
+    id: string;
+    rowId: GraphQLInt;
+    code: GraphQLString;
+    labelI18N?: Nullable<JSON>;
+    searchText?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
+    sort?: Nullable<GraphQLInt>;
+    icon?: Nullable<GraphQLString>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsCustomFieldOption {
+    id: string;
+    rowId: GraphQLInt;
+    definitionId: string;
+    definition?: Nullable<ToolsCustomFieldDefinition>;
+    code: GraphQLString;
+    labelI18N?: Nullable<JSON>;
+    searchText?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

@@ -1,0 +1,76 @@
+version: 0.0.1
+boundedContextName: tools
+moduleName: custom-field-group-entity
+moduleNames: custom-field-group-entities
+aggregateName: ToolsCustomFieldGroupEntity
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  gender: feminine
+  outlineIcon: lucideLink2
+  solidIcon: lucideLink2
+  displayField: "{entityType}"
+description: |
+  M2M association between a custom_field_group and the entities (aggregates) that consume it. An "entity" here is not a single physical table — any aggregate in the system may opt in — so this module represents the association with a scalar discriminator (entityType) instead of a foreign key to one concrete table. A group associated to N entities makes its definitions available to all of them without duplicating the definition per entity (spec "El grupo de campos personalizados es una sección visual y una unidad de reutilización"). Part of the `tools` BC's custom-fields capability.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the group-entity association record. UUID v4 format, generated automatically on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all group-entity association records.
+  - name: groupId
+    type: id
+    nullable: false
+    index: unique
+    indexFields:
+      - groupId
+      - entityType
+    indexName: uniqueGroupIdEntityType
+    relationship:
+      type: many-to-one
+      aggregateName: ToolsCustomFieldGroup
+      modulePath: tools/custom-field-group
+      key: id
+      field: group
+      avoidConstraint: true
+    description: |
+      Foreign key to the custom_field_group being associated. Combined with entityType, forms the unique constraint that prevents associating the same group to the same entity twice. Removing this association retains the entity's already-persisted values for the group's definitions; it only stops them from surfacing until re-association (design.md D6).
+  - name: entityType
+    type: varchar
+    maxLength: 128
+    nullable: false
+    description: |
+      Discriminator string naming the associated aggregate — NOT a foreign key, because no single table represents "any entity that can consume custom fields". Reuses this project's existing aggregate-identity vocabulary: the aggregate's `aggregateName` as declared in its own *.aurora.yaml (BC-prefixed PascalCase, globally unique across the whole schema — e.g. "BusinessPartnerPortalBusinessPartner", "IamAccount"). Consumers resolve "which entities is this group associated to" by filtering custom_field_group_entity on their own aggregateName. See also the analogous discriminator pattern in sap-integration/sap-sync-state.aurora.yaml's entityType field (there scoped to SAP's own entity vocabulary instead of Aurora's aggregateName).
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the record was created. Automatically set by the system. Part of the audit trail.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Soft delete timestamp. NULL indicates an active association. Soft-deleting (removing) an association never destroys the entity's already-persisted values for the group's definitions (design.md D6): it only stops them from surfacing until re-association.
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - updateAndIncrement
+  - upsert

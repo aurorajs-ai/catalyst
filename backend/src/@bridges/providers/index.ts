@@ -6,6 +6,7 @@ export * from './iam-account-provisioner.bridge';
 export * from './iam-bounded-context-seeder.bridge';
 export * from './iam-bounded-context-writer.bridge';
 export * from './iam-client-reader.bridge';
+export * from './iam-custom-field-definition-reader.bridge';
 export * from './iam-permission-seeder.bridge';
 export * from './iam-permission-writer.bridge';
 export * from './iam-tenant-writer.bridge';
