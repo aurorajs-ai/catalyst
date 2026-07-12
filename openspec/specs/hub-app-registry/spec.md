@@ -7,7 +7,7 @@ module, WITHOUT modifying the authored schema.
 #### Scenario: Module generated from the authored schema
 
 - **WHEN** `catalyst generate back module --name=hub/app` and `catalyst generate front module --name=hub/app` are run
-- **THEN** the backend `@api/hub/**`, `@app/hub/**`, and the frontend `bounded-contexts/hub/app/**` files are emitted carrying the `@aurora-catalyst-generated` header
+- **THEN** the backend `@api/hub/**`, `@app/hub/**`, and the frontend `apps/hub/app/**` files are emitted carrying the `@aurora-catalyst-generated` header
 - **AND** `cliter/hub/app.aurora.yaml` remains byte-for-byte unchanged
 
 #### Scenario: HubModule registered in the application

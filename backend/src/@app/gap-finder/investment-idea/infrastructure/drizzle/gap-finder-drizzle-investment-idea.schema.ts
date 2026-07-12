@@ -8,6 +8,7 @@ import {
   index,
   jsonb,
   pgTable,
+  text,
   timestamp,
   uniqueIndex,
   uuid,
@@ -18,7 +19,7 @@ export const gapFinderInvestmentIdeaTable = pgTable(
   'gap_finder_investment_idea',
   {
     id: uuid('id').primaryKey(),
-    rowId: bigint('row_id', { mode: 'number' }).notNull().generatedByDefaultAsIdentity(), // manually maintained: identity emitted by fix F1 (judgment-day add-gap-finder-bc); re-apply if regen drops it — CLI briefing pending
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     ticker: varchar('ticker', { length: 16 }).notNull(),
     source: varchar('source', { length: 64 }).notNull(),
     investor: varchar('investor', { length: 128 }),
@@ -26,6 +27,9 @@ export const gapFinderInvestmentIdeaTable = pgTable(
     capturedAt: timestamp('captured_at', { mode: 'string', withTimezone: true }).notNull(),
     raw: jsonb('raw'),
     isStudied: boolean('is_studied').notNull().default(false),
+    discardCategory: varchar('discard_category'),
+    discardComment: text('discard_comment'),
+    discardedAt: timestamp('discarded_at', { mode: 'string', withTimezone: true }),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),

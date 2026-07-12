@@ -163,6 +163,7 @@ export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput = {
   receivedDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
   subtotal: Scalars['GraphQLFloat']['input'];
+  supplierDocument?: InputMaybe<BusinessPartnerPortalCreateSupplierDocumentInput>;
   supplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   taxAmount: Scalars['GraphQLFloat']['input'];
   totalAmount: Scalars['GraphQLFloat']['input'];
@@ -443,6 +444,8 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
   /** Sum of all line items before taxes and discounts. Calculated automatically from invoice lines (sum of line subtotals). Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used as base for tax calculations and for expense categorization. Represents the gross cost of goods/services received. */
   subtotal: Scalars['GraphQLFloat']['output'];
+  /** Inverse 1:1 navigation to the supplier-document that originated this purchase invoice. The foreign key lives on the supplier-document side (purchaseInvoiceHeaderId); this side only declares read navigation, no FK column. NULL when no supplier document is linked to this invoice (e.g., invoices entered manually, not sourced from an uploaded document). Enforced 1:1 by a unique index on supplier-document.purchaseInvoiceHeaderId. Used in the invoice detail to view and open the original document (number, status, and its uploaded file). */
+  supplierDocument?: Maybe<BusinessPartnerPortalSupplierDocument>;
   /** Invoice number provided by the supplier/vendor on their invoice document. Used for cross-referencing with supplier records, payment verification, and dispute resolution. NULL indicates supplier number not yet recorded. Should match exactly what appears on the supplier's invoice. Important for reconciliation and communication with suppliers. Indexed for fast lookup when referencing supplier documents. */
   supplierInvoiceNumber?: Maybe<Scalars['GraphQLString']['output']>;
   /** Total tax amount on the invoice (VAT, sales tax, etc.). Sum of all taxes from invoice lines. Stored in the invoice currency. Required field, defaults to 0.00. Used for tax recovery/deduction, accounting entries, and financial reporting. Tax treatment depends on applicable regulations and company tax status. */
@@ -859,6 +862,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput = {
   receivedDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   status?: InputMaybe<BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum>;
   subtotal?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  supplierDocument?: InputMaybe<BusinessPartnerPortalUpdateSupplierDocumentByIdInput>;
   supplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   taxAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
   totalAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
@@ -881,6 +885,7 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput = {
   receivedDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   status?: InputMaybe<BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum>;
   subtotal?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  supplierDocument?: InputMaybe<BusinessPartnerPortalUpdateSupplierDocumentsInput>;
   supplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   taxAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
   totalAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
@@ -1058,6 +1063,32 @@ export type BusinessPartnerPortalUpdateSupplierDocumentsInput = {
   supplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   supplierNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
   tenantId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type BusinessPartnerPortalUploadFilesSupplierDocumentInput = {
+  businessPartnerId: Scalars['ID']['input'];
+  currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  documentNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  documentType?: InputMaybe<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
+  files: Array<StorageAccountFileManagerFileUploadedInput>;
+  id: Scalars['ID']['input'];
+  supplierInvoiceAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  supplierInvoiceDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  supplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  supplierNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  tenantId: Scalars['ID']['input'];
+};
+
+export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantInput = {
+  currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  documentNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  documentType?: InputMaybe<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
+  files: Array<StorageAccountFileManagerFileUploadedInput>;
+  id: Scalars['ID']['input'];
+  supplierInvoiceAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  supplierInvoiceDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  supplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  supplierNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type CoreLang = {
@@ -1697,6 +1728,9 @@ export type GapFinderCreateIngestionQuarantineInput = {
 export type GapFinderCreateInvestmentIdeaInput = {
   action: GapFinderInvestmentIdeaActionEnum;
   capturedAt: Scalars['GraphQLISODateTime']['input'];
+  discardCategory?: InputMaybe<GapFinderInvestmentIdeaDiscardCategoryEnum>;
+  discardComment?: InputMaybe<Scalars['GraphQLString']['input']>;
+  discardedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id: Scalars['ID']['input'];
   investor?: InputMaybe<Scalars['GraphQLString']['input']>;
   isStudied: Scalars['GraphQLBoolean']['input'];
@@ -1958,6 +1992,13 @@ export enum GapFinderDecisionWaitKindEnum {
   VALUATION = 'VALUATION'
 }
 
+export type GapFinderExistingRecentStudy = {
+  __typename?: 'GapFinderExistingRecentStudy';
+  studyDate: Scalars['GraphQLISODateTime']['output'];
+  studyId: Scalars['ID']['output'];
+  verdict: GapFinderStudyVerdictEnum;
+};
+
 export type GapFinderFxRate = {
   __typename?: 'GapFinderFxRate';
   /** Divisa de origen en formato ISO 4217 (p.ej. "EUR"), la divisa en la que la empresa reporta el ingreso que se va a convertir. Forma parte del índice único compuesto (baseCurrency, quoteCurrency, rateDate) declarado en el campo rateDate; no lleva índice propio porque el compuesto ya cubre las búsquedas por prefijo izquierdo. */
@@ -2043,6 +2084,12 @@ export type GapFinderInvestmentIdea = {
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Timestamp de borrado lógico. NULL indica idea activa. Las ideas procesadas se conservan (isStudied = true), no se borran: alimentan el análisis retrospectivo del triaje. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Motivo del descarte de la idea durante el triaje, de una taxonomía cerrada.TOO_EXPENSIVE: valoración demasiado exigente para el retorno esperado.DONT_UNDERSTAND_BUSINESS: fuera del círculo de competencia del analista.WEAK_MOAT: ventaja competitiva insuficiente o erosionándose.EXCESSIVE_DEBT: apalancamiento que descarta la idea sin más análisis.MACRO_TIMING: tesis válida pero el momento macro/sectorial no acompaña.NULL mientras la idea no se ha descartado. Valores UPPERCASE por convencióndel BC (D3); un descarte NO es una decision (BR-GAPFINDER-001 intacta): esuna anotación a nivel de idea que alimenta el post-mortem del coste de omisión. */
+  discardCategory?: Maybe<GapFinderInvestmentIdeaDiscardCategoryEnum>;
+  /** Justificación libre del descarte, obligatoria en la UI al descartar (regla deaplicación). Da contexto al post-mortem: por qué se soltó la idea y qué habríaque ver para reconsiderarla. NULL mientras la idea no se ha descartado. */
+  discardComment?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp del descarte. NULL = idea NO descartada; NOT NULL = idea descartada.Es el discriminador del estado de descarte (no se usa un boolean redundante).La idea descartada se conserva (borrado lógico reservado a deletedAt): elhistórico de descartes es insumo del post-mortem (¿qué descartes acabaronfuncionando?). Restaurar = volver los tres campos a NULL. */
+  discardedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Identificador interno único de la idea. UUID v4 generado automáticamente. */
   id: Scalars['ID']['output'];
   /** Nombre del inversor o fondo cuyo movimiento originó la idea (p.ej. "Seth Klarman", "Baupost Group"). El track record del inversor es parte del criterio de triaje. NULL si la fuente no lo identifica (p.ej. una mención agregada). */
@@ -2066,6 +2113,46 @@ export enum GapFinderInvestmentIdeaActionEnum {
   EXIT = 'EXIT',
   NEW_BUY = 'NEW_BUY',
   TRIM = 'TRIM'
+}
+
+export enum GapFinderInvestmentIdeaDiscardCategoryEnum {
+  DONT_UNDERSTAND_BUSINESS = 'DONT_UNDERSTAND_BUSINESS',
+  EXCESSIVE_DEBT = 'EXCESSIVE_DEBT',
+  MACRO_TIMING = 'MACRO_TIMING',
+  TOO_EXPENSIVE = 'TOO_EXPENSIVE',
+  WEAK_MOAT = 'WEAK_MOAT'
+}
+
+export type GapFinderLaunchStudyInput = {
+  force?: InputMaybe<Scalars['Boolean']['input']>;
+  /**
+   * Accepted for forward-compatibility with the n8n contract (Fase 5) — NOT persisted or
+   * enforced in v1 (design D6). Same-ticker double-submits are absorbed by the FR-15 dedupe gate.
+   */
+  idempotencyKey?: InputMaybe<Scalars['GraphQLString']['input']>;
+  note?: InputMaybe<Scalars['GraphQLString']['input']>;
+  origin: GapFinderStudyRunOriginEnum;
+  peerOverrides?: InputMaybe<GapFinderLaunchStudyPeerOverridesInput>;
+  ticker: Scalars['GraphQLString']['input'];
+};
+
+export type GapFinderLaunchStudyPeerOverridesInput = {
+  add?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  remove?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+};
+
+export type GapFinderLaunchStudyResponse = {
+  __typename?: 'GapFinderLaunchStudyResponse';
+  /** Present when the ticker has a prior study, whether or not the dedupe gate blocked this launch. */
+  existingRecentStudy?: Maybe<GapFinderExistingRecentStudy>;
+  /** NULL when the FR-15 dedupe gate blocked the launch (status SKIPPED) — no `study_run` was created. */
+  runId?: Maybe<Scalars['ID']['output']>;
+  status: GapFinderLaunchStudyStatusEnum;
+};
+
+export enum GapFinderLaunchStudyStatusEnum {
+  QUEUED = 'QUEUED',
+  SKIPPED = 'SKIPPED'
 }
 
 export type GapFinderMarketShare = {
@@ -2122,6 +2209,16 @@ export enum GapFinderPeerGroupSourceEnum {
   FMP_STOCK_PEERS = 'FMP_STOCK_PEERS',
   MANUAL = 'MANUAL'
 }
+
+export type GapFinderPeersPreviewPeer = {
+  __typename?: 'GapFinderPeersPreviewPeer';
+  ticker: Scalars['GraphQLString']['output'];
+};
+
+export type GapFinderPeersPreviewResult = {
+  __typename?: 'GapFinderPeersPreviewResult';
+  peers: Array<GapFinderPeersPreviewPeer>;
+};
 
 export type GapFinderPosition = {
   __typename?: 'GapFinderPosition';
@@ -2859,6 +2956,9 @@ export type GapFinderUpdateIngestionQuarantinesInput = {
 export type GapFinderUpdateInvestmentIdeaByIdInput = {
   action?: InputMaybe<GapFinderInvestmentIdeaActionEnum>;
   capturedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  discardCategory?: InputMaybe<GapFinderInvestmentIdeaDiscardCategoryEnum>;
+  discardComment?: InputMaybe<Scalars['GraphQLString']['input']>;
+  discardedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id: Scalars['ID']['input'];
   investor?: InputMaybe<Scalars['GraphQLString']['input']>;
   isStudied?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
@@ -2870,6 +2970,9 @@ export type GapFinderUpdateInvestmentIdeaByIdInput = {
 export type GapFinderUpdateInvestmentIdeasInput = {
   action?: InputMaybe<GapFinderInvestmentIdeaActionEnum>;
   capturedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  discardCategory?: InputMaybe<GapFinderInvestmentIdeaDiscardCategoryEnum>;
+  discardComment?: InputMaybe<Scalars['GraphQLString']['input']>;
+  discardedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   investor?: InputMaybe<Scalars['GraphQLString']['input']>;
   isStudied?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
@@ -3188,6 +3291,14 @@ export type GapFinderUpdateWatchlistItemsInput = {
   nextEarnings?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   notes?: InputMaybe<Scalars['GraphQLString']['input']>;
   status?: InputMaybe<GapFinderWatchlistItemStatusEnum>;
+};
+
+export type GapFinderValidateTickerResult = {
+  __typename?: 'GapFinderValidateTickerResult';
+  currency?: Maybe<Scalars['GraphQLString']['output']>;
+  exchange?: Maybe<Scalars['GraphQLString']['output']>;
+  name?: Maybe<Scalars['GraphQLString']['output']>;
+  valid: Scalars['Boolean']['output'];
 };
 
 export type GapFinderWatchlistItem = {
@@ -3597,16 +3708,6 @@ export type IamCreateUserInput = {
   twoFactorAuthenticationSecret?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
-export type IamCustomFieldValueSubmissionInput = {
-  /** The custom_field_definition id this value is for. */
-  definitionId: Scalars['ID']['input'];
-  /**
-   * The raw value, typed per the definition (string/number/boolean/date/option id(s)). null clears
-   * an existing value.
-   */
-  value?: InputMaybe<Scalars['JSON']['input']>;
-};
-
 export type IamPermission = {
   __typename?: 'IamPermission';
   /** Bounded context object relationship to permission */
@@ -3675,17 +3776,10 @@ export type IamRoleAccount = {
   roleId: Scalars['ID']['output'];
 };
 
-export type IamSubmitCustomFieldValuesTagInput = {
-  /** The IamTag id these values belong to. */
-  tagId: Scalars['ID']['input'];
-  values: Array<IamCustomFieldValueSubmissionInput>;
-};
-
 export type IamTag = {
   __typename?: 'IamTag';
   /** Timestamp when the tag was created. Automatically set on record insertion. Part of the audit trail for tracking tag lifecycle and usage patterns. Used for reporting on tag creation and organizational metadata evolution. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  customFieldValues: Array<IamTagCustomFieldValue>;
   /** Soft delete timestamp. NULL indicates an active tag. When set, the tag is excluded from normal queries but preserved for audit trail and historical data integrity. Soft-deleted tags remain referenced in account.tags arrays until those accounts are updated. Used for maintaining data consistency while allowing tag cleanup. Tags can be recovered by setting this to NULL. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the tag. UUID v4 format, generated automatically on creation. Used as primary key and for referencing this tag across the system. */
@@ -3696,22 +3790,6 @@ export type IamTag = {
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp of the last modification to this tag. Automatically updated on any field change (typically name changes). Used for tracking tag evolution and cache invalidation. Helps identify recently modified tags for synchronization and audit purposes. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-export type IamTagCustomFieldValue = {
-  __typename?: 'IamTagCustomFieldValue';
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
-  definitionId: Scalars['ID']['output'];
-  id: Scalars['ID']['output'];
-  rowId: Scalars['GraphQLInt']['output'];
-  tagId: Scalars['ID']['output'];
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
-  valueBoolean?: Maybe<Scalars['GraphQLBoolean']['output']>;
-  valueDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  valueNumber?: Maybe<Scalars['GraphQLFloat']['output']>;
-  valueOptionId?: Maybe<Scalars['ID']['output']>;
-  valueOptionIds?: Maybe<Array<Scalars['ID']['output']>>;
-  valueText?: Maybe<Scalars['GraphQLString']['output']>;
 };
 
 export type IamTenant = {
@@ -4066,8 +4144,8 @@ export type Mutation = {
   businessPartnerPortalUpdateSalesInvoiceHeaderById?: Maybe<BusinessPartnerPortalSalesInvoiceHeader>;
   businessPartnerPortalUpdateSalesInvoicePositionById?: Maybe<BusinessPartnerPortalSalesInvoicePosition>;
   businessPartnerPortalUpdateSupplierDocumentById?: Maybe<BusinessPartnerPortalSupplierDocument>;
-  businessPartnerPortalUploadFilesSupplierDocument: Scalars['Boolean']['output'];
-  businessPartnerPortalUploadFilesSupplierDocumentTenant: Scalars['Boolean']['output'];
+  businessPartnerPortalUploadFilesSupplierDocument?: Maybe<BusinessPartnerPortalSupplierDocument>;
+  businessPartnerPortalUploadFilesSupplierDocumentTenant?: Maybe<BusinessPartnerPortalSupplierDocument>;
   businessPartnerPortalValidateSupplierDocument: Scalars['Boolean']['output'];
   dashboardSaveMyLayoutLayout: Scalars['Boolean']['output'];
   gapFinderCreateAiPrice?: Maybe<GapFinderAiPrice>;
@@ -4164,6 +4242,13 @@ export type Mutation = {
   gapFinderDeleteTickerHistoryById?: Maybe<GapFinderTickerHistory>;
   gapFinderDeleteWatchlistItemById?: Maybe<GapFinderWatchlistItem>;
   gapFinderDeleteWatchlistItems: Array<Maybe<GapFinderWatchlistItem>>;
+  /**
+   * Orchestrates the study-pipeline launch gate (design D1-D3): live ticker validation against
+   * FMP, the FR-15 recent-study dedupe, `study_run` creation, and a fire-and-forget background
+   * pipeline (ingestion → calculation → persistence). Returns immediately — never awaits the
+   * pipeline. Poll progress via the existing `gapFinderFindStudyRunById` query.
+   */
+  gapFinderLaunchStudy: GapFinderLaunchStudyResponse;
   gapFinderUpdateAiPriceById?: Maybe<GapFinderAiPrice>;
   gapFinderUpdateAiPrices: Array<Maybe<GapFinderAiPrice>>;
   gapFinderUpdateAiTaskConfigById?: Maybe<GapFinderAiTaskConfig>;
@@ -4256,7 +4341,6 @@ export type Mutation = {
   iamForgotPasswordUser: Scalars['Boolean']['output'];
   iamInheritPermissionsRoleRole: Scalars['Boolean']['output'];
   iamResetPasswordUser: Scalars['Boolean']['output'];
-  iamSubmitCustomFieldValuesTag: Scalars['Boolean']['output'];
   iamUpdateAccountById?: Maybe<IamAccount>;
   iamUpdateAccounts: Array<Maybe<IamAccount>>;
   iamUpdateBoundedContextById?: Maybe<IamBoundedContext>;
@@ -4366,25 +4450,12 @@ export type Mutation = {
   sapIntegrationUpsertSapEventLog?: Maybe<SapIntegrationSapEventLog>;
   sapIntegrationUpsertSapSyncError?: Maybe<SapIntegrationSapSyncError>;
   sapIntegrationUpsertSapSyncState?: Maybe<SapIntegrationSapSyncState>;
+  storageAccountCopyFileManager?: Maybe<StorageAccountFileManagerFile>;
+  storageAccountUploadFileFileManager?: Maybe<StorageAccountFileManagerFile>;
+  storageAccountUploadFilesFileManager: Array<Maybe<StorageAccountFileManagerFile>>;
   toolsCheckScriptProcedure: Scalars['Boolean']['output'];
-  toolsCreateCustomFieldDefinition?: Maybe<ToolsCustomFieldDefinition>;
-  toolsCreateCustomFieldDefinitions: Scalars['Boolean']['output'];
-  toolsCreateCustomFieldGroup?: Maybe<ToolsCustomFieldGroup>;
-  toolsCreateCustomFieldGroupEntities: Scalars['Boolean']['output'];
-  toolsCreateCustomFieldGroupEntity?: Maybe<ToolsCustomFieldGroupEntity>;
-  toolsCreateCustomFieldGroups: Scalars['Boolean']['output'];
-  toolsCreateCustomFieldOption?: Maybe<ToolsCustomFieldOption>;
-  toolsCreateCustomFieldOptions: Scalars['Boolean']['output'];
   toolsCreateKeyValue?: Maybe<ToolsKeyValue>;
   toolsCreateKeyValues: Scalars['Boolean']['output'];
-  toolsDeleteCustomFieldDefinitionById?: Maybe<ToolsCustomFieldDefinition>;
-  toolsDeleteCustomFieldDefinitions: Array<Maybe<ToolsCustomFieldDefinition>>;
-  toolsDeleteCustomFieldGroupById?: Maybe<ToolsCustomFieldGroup>;
-  toolsDeleteCustomFieldGroupEntities: Array<Maybe<ToolsCustomFieldGroupEntity>>;
-  toolsDeleteCustomFieldGroupEntityById?: Maybe<ToolsCustomFieldGroupEntity>;
-  toolsDeleteCustomFieldGroups: Array<Maybe<ToolsCustomFieldGroup>>;
-  toolsDeleteCustomFieldOptionById?: Maybe<ToolsCustomFieldOption>;
-  toolsDeleteCustomFieldOptions: Array<Maybe<ToolsCustomFieldOption>>;
   toolsDeleteKeyValueById?: Maybe<ToolsKeyValue>;
   toolsDeleteKeyValues: Array<Maybe<ToolsKeyValue>>;
   toolsDeleteMigrationById?: Maybe<ToolsMigration>;
@@ -4397,10 +4468,6 @@ export type Mutation = {
   toolsRunScriptsProcedure: Scalars['Boolean']['output'];
   toolsUpScriptMigration: Scalars['Boolean']['output'];
   toolsUpScriptProcedure: Scalars['Boolean']['output'];
-  toolsUpdateCustomFieldDefinitionById?: Maybe<ToolsCustomFieldDefinition>;
-  toolsUpdateCustomFieldGroupById?: Maybe<ToolsCustomFieldGroup>;
-  toolsUpdateCustomFieldGroupEntityById?: Maybe<ToolsCustomFieldGroupEntity>;
-  toolsUpdateCustomFieldOptionById?: Maybe<ToolsCustomFieldOption>;
   toolsUpdateKeyValueById?: Maybe<ToolsKeyValue>;
   toolsUpdateMigrationById?: Maybe<ToolsMigration>;
   toolsUpdateMigrations: Array<Maybe<ToolsMigration>>;
@@ -4612,14 +4679,12 @@ export type MutationBusinessPartnerPortalUpdateSupplierDocumentByIdArgs = {
 
 
 export type MutationBusinessPartnerPortalUploadFilesSupplierDocumentArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
+  payload: BusinessPartnerPortalUploadFilesSupplierDocumentInput;
 };
 
 
 export type MutationBusinessPartnerPortalUploadFilesSupplierDocumentTenantArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
+  payload: BusinessPartnerPortalUploadFilesSupplierDocumentTenantInput;
 };
 
 
@@ -5151,6 +5216,11 @@ export type MutationGapFinderDeleteWatchlistItemByIdArgs = {
 export type MutationGapFinderDeleteWatchlistItemsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationGapFinderLaunchStudyArgs = {
+  payload: GapFinderLaunchStudyInput;
 };
 
 
@@ -5705,11 +5775,6 @@ export type MutationIamInheritPermissionsRoleRoleArgs = {
 export type MutationIamResetPasswordUserArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateUserByIdInput;
-};
-
-
-export type MutationIamSubmitCustomFieldValuesTagArgs = {
-  payload: IamSubmitCustomFieldValuesTagInput;
 };
 
 
@@ -6284,49 +6349,25 @@ export type MutationSapIntegrationUpsertSapSyncStateArgs = {
 };
 
 
+export type MutationStorageAccountCopyFileManagerArgs = {
+  dest: StorageAccountFileManagerFileInput;
+  src: StorageAccountFileManagerFileInput;
+};
+
+
+export type MutationStorageAccountUploadFileFileManagerArgs = {
+  file: StorageAccountFileManagerFileUploadedInput;
+};
+
+
+export type MutationStorageAccountUploadFilesFileManagerArgs = {
+  files: Array<StorageAccountFileManagerFileUploadedInput>;
+};
+
+
 export type MutationToolsCheckScriptProcedureArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateProcedureByIdInput;
-};
-
-
-export type MutationToolsCreateCustomFieldDefinitionArgs = {
-  payload: ToolsCreateCustomFieldDefinitionInput;
-};
-
-
-export type MutationToolsCreateCustomFieldDefinitionsArgs = {
-  payload: Array<InputMaybe<ToolsCreateCustomFieldDefinitionInput>>;
-};
-
-
-export type MutationToolsCreateCustomFieldGroupArgs = {
-  payload: ToolsCreateCustomFieldGroupInput;
-};
-
-
-export type MutationToolsCreateCustomFieldGroupEntitiesArgs = {
-  payload: Array<InputMaybe<ToolsCreateCustomFieldGroupEntityInput>>;
-};
-
-
-export type MutationToolsCreateCustomFieldGroupEntityArgs = {
-  payload: ToolsCreateCustomFieldGroupEntityInput;
-};
-
-
-export type MutationToolsCreateCustomFieldGroupsArgs = {
-  payload: Array<InputMaybe<ToolsCreateCustomFieldGroupInput>>;
-};
-
-
-export type MutationToolsCreateCustomFieldOptionArgs = {
-  payload: ToolsCreateCustomFieldOptionInput;
-};
-
-
-export type MutationToolsCreateCustomFieldOptionsArgs = {
-  payload: Array<InputMaybe<ToolsCreateCustomFieldOptionInput>>;
 };
 
 
@@ -6337,54 +6378,6 @@ export type MutationToolsCreateKeyValueArgs = {
 
 export type MutationToolsCreateKeyValuesArgs = {
   payload: Array<InputMaybe<ToolsCreateKeyValueInput>>;
-};
-
-
-export type MutationToolsDeleteCustomFieldDefinitionByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-
-export type MutationToolsDeleteCustomFieldDefinitionsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type MutationToolsDeleteCustomFieldGroupByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-
-export type MutationToolsDeleteCustomFieldGroupEntitiesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type MutationToolsDeleteCustomFieldGroupEntityByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-
-export type MutationToolsDeleteCustomFieldGroupsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type MutationToolsDeleteCustomFieldOptionByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-
-export type MutationToolsDeleteCustomFieldOptionsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
 };
 
 
@@ -6457,30 +6450,6 @@ export type MutationToolsUpScriptMigrationArgs = {
 export type MutationToolsUpScriptProcedureArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateProcedureByIdInput;
-};
-
-
-export type MutationToolsUpdateCustomFieldDefinitionByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ToolsUpdateCustomFieldDefinitionByIdInput;
-};
-
-
-export type MutationToolsUpdateCustomFieldGroupByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ToolsUpdateCustomFieldGroupByIdInput;
-};
-
-
-export type MutationToolsUpdateCustomFieldGroupEntityByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ToolsUpdateCustomFieldGroupEntityByIdInput;
-};
-
-
-export type MutationToolsUpdateCustomFieldOptionByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ToolsUpdateCustomFieldOptionByIdInput;
 };
 
 
@@ -7183,6 +7152,13 @@ export type Query = {
   gapFinderPaginateStudyRuns: Pagination;
   gapFinderPaginateTickerHistories: Pagination;
   gapFinderPaginateWatchlistItems: Pagination;
+  /**
+   * System-proposed peer set for the launch form's editable chips (design D7), sourced from
+   * `stock-peers`. The caller's own ticker is excluded from the result.
+   */
+  gapFinderPeersPreview: GapFinderPeersPreviewResult;
+  /** Live ticker validation against the FMP profile source (design D7) — a read, no run created. */
+  gapFinderValidateTicker: GapFinderValidateTickerResult;
   hello?: Maybe<Scalars['String']['output']>;
   hubFindApp?: Maybe<HubApp>;
   hubFindAppAccount?: Maybe<HubAppAccount>;
@@ -7314,31 +7290,17 @@ export type Query = {
   sapIntegrationPaginateSapEventLogs: Pagination;
   sapIntegrationPaginateSapSyncErrors: Pagination;
   sapIntegrationPaginateSapSyncStates: Pagination;
-  toolsFindCustomFieldDefinition?: Maybe<ToolsCustomFieldDefinition>;
-  toolsFindCustomFieldDefinitionById?: Maybe<ToolsCustomFieldDefinition>;
-  toolsFindCustomFieldGroup?: Maybe<ToolsCustomFieldGroup>;
-  toolsFindCustomFieldGroupById?: Maybe<ToolsCustomFieldGroup>;
-  toolsFindCustomFieldGroupEntity?: Maybe<ToolsCustomFieldGroupEntity>;
-  toolsFindCustomFieldGroupEntityById?: Maybe<ToolsCustomFieldGroupEntity>;
-  toolsFindCustomFieldOption?: Maybe<ToolsCustomFieldOption>;
-  toolsFindCustomFieldOptionById?: Maybe<ToolsCustomFieldOption>;
+  storageAccountGetBase64FileFileManager?: Maybe<StorageAccountFileManagerBase64>;
+  storageAccountGetBase64FilesFileManager?: Maybe<Array<Maybe<StorageAccountFileManagerBase64>>>;
   toolsFindKeyValue?: Maybe<ToolsKeyValue>;
   toolsFindKeyValueById?: Maybe<ToolsKeyValue>;
   toolsFindMigration?: Maybe<ToolsMigration>;
   toolsFindMigrationById?: Maybe<ToolsMigration>;
   toolsFindProcedure?: Maybe<ToolsProcedure>;
   toolsFindProcedureById?: Maybe<ToolsProcedure>;
-  toolsGetCustomFieldDefinitions: Array<Maybe<ToolsCustomFieldDefinition>>;
-  toolsGetCustomFieldGroupEntities: Array<Maybe<ToolsCustomFieldGroupEntity>>;
-  toolsGetCustomFieldGroups: Array<Maybe<ToolsCustomFieldGroup>>;
-  toolsGetCustomFieldOptions: Array<Maybe<ToolsCustomFieldOption>>;
   toolsGetKeyValues: Array<Maybe<ToolsKeyValue>>;
   toolsGetMigrations: Array<Maybe<ToolsMigration>>;
   toolsGetProcedures: Array<Maybe<ToolsProcedure>>;
-  toolsPaginateCustomFieldDefinitions: Pagination;
-  toolsPaginateCustomFieldGroupEntities: Pagination;
-  toolsPaginateCustomFieldGroups: Pagination;
-  toolsPaginateCustomFieldOptions: Pagination;
   toolsPaginateKeyValues: Pagination;
   toolsPaginateMigrations: Pagination;
   toolsPaginateProcedures: Pagination;
@@ -8191,6 +8153,16 @@ export type QueryGapFinderPaginateWatchlistItemsArgs = {
 };
 
 
+export type QueryGapFinderPeersPreviewArgs = {
+  ticker: Scalars['GraphQLString']['input'];
+};
+
+
+export type QueryGapFinderValidateTickerArgs = {
+  ticker: Scalars['GraphQLString']['input'];
+};
+
+
 export type QueryHubFindAppArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -8955,51 +8927,13 @@ export type QuerySapIntegrationPaginateSapSyncStatesArgs = {
 };
 
 
-export type QueryToolsFindCustomFieldDefinitionArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
+export type QueryStorageAccountGetBase64FileFileManagerArgs = {
+  file: StorageAccountFileManagerFileInput;
 };
 
 
-export type QueryToolsFindCustomFieldDefinitionByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-
-export type QueryToolsFindCustomFieldGroupArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsFindCustomFieldGroupByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-
-export type QueryToolsFindCustomFieldGroupEntityArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsFindCustomFieldGroupEntityByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-
-export type QueryToolsFindCustomFieldOptionArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsFindCustomFieldOptionByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
+export type QueryStorageAccountGetBase64FilesFileManagerArgs = {
+  files: Array<StorageAccountFileManagerFileInput>;
 };
 
 
@@ -9039,30 +8973,6 @@ export type QueryToolsFindProcedureByIdArgs = {
 };
 
 
-export type QueryToolsGetCustomFieldDefinitionsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsGetCustomFieldGroupEntitiesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsGetCustomFieldGroupsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsGetCustomFieldOptionsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
 export type QueryToolsGetKeyValuesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -9076,30 +8986,6 @@ export type QueryToolsGetMigrationsArgs = {
 
 
 export type QueryToolsGetProceduresArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsPaginateCustomFieldDefinitionsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsPaginateCustomFieldGroupEntitiesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsPaginateCustomFieldGroupsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsPaginateCustomFieldOptionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -10015,43 +9901,39 @@ export type SapIntegrationUpdateSapSyncStatesInput = {
   processedCount?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
-export type ToolsCreateCustomFieldDefinitionInput = {
-  filterable: Scalars['GraphQLBoolean']['input'];
-  groupId: Scalars['ID']['input'];
-  id: Scalars['ID']['input'];
-  key: Scalars['GraphQLString']['input'];
-  labelI18N?: InputMaybe<Scalars['JSON']['input']>;
-  required: Scalars['GraphQLBoolean']['input'];
-  scale?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  searchText?: InputMaybe<Scalars['GraphQLString']['input']>;
-  searchable: Scalars['GraphQLBoolean']['input'];
-  translatedLocales?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
-  type: ToolsCustomFieldDefinitionTypeEnum;
+export type StorageAccountFileManagerBase64 = {
+  __typename?: 'StorageAccountFileManagerBase64';
+  base64: Scalars['GraphQLString']['output'];
 };
 
-export type ToolsCreateCustomFieldGroupEntityInput = {
-  entityType: Scalars['GraphQLString']['input'];
-  groupId: Scalars['ID']['input'];
-  id: Scalars['ID']['input'];
+export type StorageAccountFileManagerFile = {
+  __typename?: 'StorageAccountFileManagerFile';
+  containerName?: Maybe<Scalars['GraphQLString']['output']>;
+  extension: Scalars['GraphQLString']['output'];
+  filename: Scalars['GraphQLString']['output'];
+  height?: Maybe<Scalars['GraphQLInt']['output']>;
+  id: Scalars['ID']['output'];
+  isUploaded: Scalars['GraphQLBoolean']['output'];
+  meta?: Maybe<Scalars['JSON']['output']>;
+  mimetype: Scalars['GraphQLString']['output'];
+  originFilename: Scalars['GraphQLString']['output'];
+  relativePathSegments: Array<Scalars['GraphQLString']['output']>;
+  size?: Maybe<Scalars['GraphQLInt']['output']>;
+  url?: Maybe<Scalars['GraphQLString']['output']>;
+  width?: Maybe<Scalars['GraphQLInt']['output']>;
 };
 
-export type ToolsCreateCustomFieldGroupInput = {
-  code: Scalars['GraphQLString']['input'];
-  icon?: InputMaybe<Scalars['GraphQLString']['input']>;
-  id: Scalars['ID']['input'];
-  labelI18N?: InputMaybe<Scalars['JSON']['input']>;
-  searchText?: InputMaybe<Scalars['GraphQLString']['input']>;
-  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  translatedLocales?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+export type StorageAccountFileManagerFileInput = {
+  containerName?: InputMaybe<Scalars['GraphQLString']['input']>;
+  filename: Scalars['GraphQLString']['input'];
+  relativePathSegments: Array<Scalars['GraphQLString']['input']>;
 };
 
-export type ToolsCreateCustomFieldOptionInput = {
-  code: Scalars['GraphQLString']['input'];
-  definitionId: Scalars['ID']['input'];
+export type StorageAccountFileManagerFileUploadedInput = {
+  containerName?: InputMaybe<Scalars['GraphQLString']['input']>;
+  file: Scalars['Upload']['input'];
   id: Scalars['ID']['input'];
-  labelI18N?: InputMaybe<Scalars['JSON']['input']>;
-  searchText?: InputMaybe<Scalars['GraphQLString']['input']>;
-  translatedLocales?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  relativePathSegments: Array<Scalars['GraphQLString']['input']>;
 };
 
 export type ToolsCreateKeyValueInput = {
@@ -10085,120 +9967,6 @@ export type ToolsCreateProcedureInput = {
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
   type: ToolsProcedureTypeEnum;
   version: Scalars['GraphQLInt']['input'];
-};
-
-export type ToolsCustomFieldDefinition = {
-  __typename?: 'ToolsCustomFieldDefinition';
-  /** Timestamp when the record was created. Automatically set by the system. Part of the audit trail. */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Soft delete timestamp. NULL indicates an active definition. Soft-deleting a definition with live values never destroys them (design.md D6): the definition is marked inactive so the reader raises not-found/inactive and consumers stop surfacing it, while its already-persisted values are retained. */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Whether this definition's values are exposed as a per-column filter on the consuming entity's list. Defaults to false; the admin opts a field into filtering explicitly. */
-  filterable: Scalars['GraphQLBoolean']['output'];
-  group?: Maybe<ToolsCustomFieldGroup>;
-  /** Foreign key to the custom_field_group this definition belongs to. Required — every definition SHALL belong to exactly one group (spec "Una definición de campo personalizado pertenece a exactamente un grupo"). Creating a definition without groupId MUST be rejected by the generated FieldSchema validation (verified in task 2.4, not hand-written here). */
-  groupId: Scalars['ID']['output'];
-  /** Unique identifier for the custom field definition. UUID v4 format, generated automatically on creation. This is the value every consumer's <entity>_custom_field_value.definitionId soft-references (design.md D1 — plain uuid, no physical cross-schema FK). */
-  id: Scalars['ID']['output'];
-  /** Machine identifier for the definition. Stable, globally unique, used to resolve the definition programmatically (e.g. seeds, integration code). MUST be fixed at creation and MUST stay immutable for the definition's whole lifetime — only label_i18n is editable. Immutability is enforced by hand-written validation in the update handler (out of this task's scope; see business rule BR-TOOLS-CUSTOM-FIELD-001). */
-  key: Scalars['GraphQLString']['output'];
-  /** Human-readable, translatable label of the field, keyed by locale — e.g. { "en": "Preferred contact method", "es": "Método de contacto preferido" }. Display-only; never used to resolve the definition (that is key's job). Locale keys are validated against the active system-language list (coreLangs) by the create/update handler (out of this task's scope). */
-  labelI18N?: Maybe<Scalars['JSON']['output']>;
-  /** Whether a value for this definition is mandatory. Enforced at the value-submission boundary of the consuming entity (design.md D6) — a submission that leaves a required definition of an associated group without a non-null value is rejected. NOT enforced atomically inside the parent aggregate's generated create handler. Defaults to false (optional). */
-  required: Scalars['GraphQLBoolean']['output'];
-  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all custom field definition records. */
-  rowId: Scalars['GraphQLInt']['output'];
-  /** Number of decimal digits a NUMBER-type value is rounded to before being persisted in value_number (BR-TOOLS-CUSTOM-FIELD-002 — never compare unrounded toString() digits of a native float). Meaningful only when type is NUMBER; NULL for every other type. */
-  scale?: Maybe<Scalars['GraphQLInt']['output']>;
-  /** Plain-text concatenation of every locale's label present in label_i18n, used for general search (iLike) across all locales through a single column. No _i18n suffix because it is not a per-locale map. Computed/recomputed server-side whenever label_i18n changes (out of this task's scope). */
-  searchText?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Whether this definition's values participate in the consuming entity's general (free-text) search box. Only meaningful for TEXT, SELECT, and MULTISELECT — a NUMBER/DATE/BOOLEAN column would type-mismatch an iLike (design.md D4). Defaults to false; the admin opts a field into general search explicitly. */
-  searchable: Scalars['GraphQLBoolean']['output'];
-  /** Locale codes actually present in label_i18n (e.g. ["en", "es"]). Lets a consumer know which locales have a translation without inspecting the label_i18n map, and lets the label-read path fall back to an available locale when the requested one is missing. Computed/recomputed server-side alongside label_i18n (out of this task's scope). */
-  translatedLocales?: Maybe<Array<Scalars['GraphQLString']['output']>>;
-  /** Data type of the field's values. TEXT: free text (value_text). NUMBER: decimal, rounded to scale before persisting (value_number, BR-TOOLS-CUSTOM-FIELD-002). DATE: date-only (value_date). BOOLEAN: true/false (value_boolean). SELECT: single choice among the definition's custom_field_option catalog (value_option_id). MULTISELECT: multiple choices (value_option_ids array). A type outside this set MUST be rejected by the generated FieldSchema enum validation (verified in task 2.4, not hand-written here). */
-  type: ToolsCustomFieldDefinitionTypeEnum;
-  /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-export enum ToolsCustomFieldDefinitionTypeEnum {
-  BOOLEAN = 'BOOLEAN',
-  DATE = 'DATE',
-  MULTISELECT = 'MULTISELECT',
-  NUMBER = 'NUMBER',
-  SELECT = 'SELECT',
-  TEXT = 'TEXT'
-}
-
-export type ToolsCustomFieldGroup = {
-  __typename?: 'ToolsCustomFieldGroup';
-  /** Machine identifier for the group. Stable, globally unique, used to resolve the group programmatically (e.g. reference data, seeds). MUST be fixed at creation and MUST stay immutable for the group's whole lifetime — only label_i18n is editable. Immutability is enforced by hand-written validation in the update handler (out of this task's scope; see business rule BR-TOOLS-CUSTOM-FIELD-001). */
-  code: Scalars['GraphQLString']['output'];
-  /** Timestamp when the record was created. Automatically set by the system. Part of the audit trail. */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Soft delete timestamp. NULL indicates an active group. Soft-deleting a group never destroys the values already persisted for its definitions (design.md D6): it only stops the group's definitions from surfacing to consumers. */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Icon identifier (a lucide icon name) shown next to the group's section header on the consuming entity's form. NULL renders the section without an icon. */
-  icon?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Unique identifier for the custom field group. UUID v4 format, generated automatically on creation. Referenced by custom_field_definition.groupId and by custom_field_group_entity.groupId. */
-  id: Scalars['ID']['output'];
-  /** Human-readable, translatable label of the group's section, keyed by locale — e.g. { "en": "Shipping details", "es": "Detalles de envío" }. Display-only; never used to resolve the group (that is code's job). Locale keys are validated against the active system-language list (coreLangs) by the create/update handler (out of this task's scope). */
-  labelI18N?: Maybe<Scalars['JSON']['output']>;
-  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all custom field group records. */
-  rowId: Scalars['GraphQLInt']['output'];
-  /** Plain-text concatenation of every locale's label present in label_i18n, used for general search (iLike) across all locales through a single column. No _i18n suffix because it is not a per-locale map. Computed/recomputed server-side whenever label_i18n changes (out of this task's scope). */
-  searchText?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Display order of this group's section among the other custom-field-group sections rendered on a consuming entity's form. Lower numbers appear first. NULL falls back to alphabetical/creation order. */
-  sort?: Maybe<Scalars['GraphQLInt']['output']>;
-  /** Locale codes actually present in label_i18n (e.g. ["en", "es"]). Lets a consumer know which locales have a translation without inspecting the label_i18n map, and lets the label-read path fall back to an available locale when the requested one is missing. Computed/recomputed server-side alongside label_i18n (out of this task's scope). */
-  translatedLocales?: Maybe<Array<Scalars['GraphQLString']['output']>>;
-  /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-export type ToolsCustomFieldGroupEntity = {
-  __typename?: 'ToolsCustomFieldGroupEntity';
-  /** Timestamp when the record was created. Automatically set by the system. Part of the audit trail. */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Soft delete timestamp. NULL indicates an active association. Soft-deleting (removing) an association never destroys the entity's already-persisted values for the group's definitions (design.md D6): it only stops them from surfacing until re-association. */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Discriminator string naming the associated aggregate — NOT a foreign key, because no single table represents "any entity that can consume custom fields". Reuses this project's existing aggregate-identity vocabulary: the aggregate's `aggregateName` as declared in its own *.aurora.yaml (BC-prefixed PascalCase, globally unique across the whole schema — e.g. "BusinessPartnerPortalBusinessPartner", "IamAccount"). Consumers resolve "which entities is this group associated to" by filtering custom_field_group_entity on their own aggregateName. See also the analogous discriminator pattern in sap-integration/sap-sync-state.aurora.yaml's entityType field (there scoped to SAP's own entity vocabulary instead of Aurora's aggregateName). */
-  entityType: Scalars['GraphQLString']['output'];
-  group?: Maybe<ToolsCustomFieldGroup>;
-  /** Foreign key to the custom_field_group being associated. Combined with entityType, forms the unique constraint that prevents associating the same group to the same entity twice. Removing this association retains the entity's already-persisted values for the group's definitions; it only stops them from surfacing until re-association (design.md D6). */
-  groupId: Scalars['ID']['output'];
-  /** Unique identifier for the group-entity association record. UUID v4 format, generated automatically on creation. */
-  id: Scalars['ID']['output'];
-  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all group-entity association records. */
-  rowId: Scalars['GraphQLInt']['output'];
-  /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-export type ToolsCustomFieldOption = {
-  __typename?: 'ToolsCustomFieldOption';
-  /** Machine identifier for the option, unique within its definition (see the uniqueDefinitionIdCode compound index on definitionId). Stable; used to resolve the option programmatically (e.g. seeds, integration code). MUST be fixed at creation and MUST stay immutable for the option's whole lifetime — only label_i18n is editable (business rule BR-TOOLS-CUSTOM-FIELD-001, enforced in the update handler, out of this task's scope). */
-  code: Scalars['GraphQLString']['output'];
-  /** Timestamp when the record was created. Automatically set by the system. Part of the audit trail. */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  definition?: Maybe<ToolsCustomFieldDefinition>;
-  /** Foreign key to the custom_field_definition (SELECT/MULTISELECT) this option belongs to. Required — every option SHALL belong to exactly one definition. Combined with code, forms the unique constraint that keeps a machine code unambiguous within its own definition's catalog (a code MAY repeat across different definitions). */
-  definitionId: Scalars['ID']['output'];
-  /** Soft delete timestamp. NULL indicates an active option. Soft-deleting an option that is still referenced by persisted values never destroys those values (design.md D6); it only stops the option from surfacing as a selectable choice. */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Unique identifier for the custom field option. UUID v4 format, generated automatically on creation. This is the value a consumer's <entity>_custom_field_value.value_option_id / value_option_ids soft-reference. */
-  id: Scalars['ID']['output'];
-  /** Human-readable, translatable label of the option, keyed by locale — e.g. { "en": "Email", "es": "Correo electrónico" }. Display-only; never used to resolve the option (that is code's job). Locale keys are validated against the active system-language list (coreLangs) by the create/update handler (out of this task's scope). */
-  labelI18N?: Maybe<Scalars['JSON']['output']>;
-  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all custom field option records. */
-  rowId: Scalars['GraphQLInt']['output'];
-  /** Plain-text concatenation of every locale's label present in label_i18n. Used both for general search (iLike) and — client-side, per design.md D4 — to resolve a free-text search term to matching optionIds when the option's definition is SELECT/MULTISELECT and searchable. No _i18n suffix because it is not a per-locale map. Computed/recomputed server-side whenever label_i18n changes (out of this task's scope). */
-  searchText?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Locale codes actually present in label_i18n (e.g. ["en", "es"]). Lets a consumer know which locales have a translation without inspecting the label_i18n map, and lets the label-read path fall back to an available locale when the requested one is missing. Computed/recomputed server-side alongside label_i18n (out of this task's scope). */
-  translatedLocales?: Maybe<Array<Scalars['GraphQLString']['output']>>;
-  /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 export type ToolsKeyValue = {
@@ -10310,84 +10078,6 @@ export enum ToolsProcedureTypeEnum {
   PROCEDURE = 'PROCEDURE',
   TRIGGER = 'TRIGGER'
 }
-
-export type ToolsUpdateCustomFieldDefinitionByIdInput = {
-  filterable?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  groupId?: InputMaybe<Scalars['ID']['input']>;
-  id: Scalars['ID']['input'];
-  key?: InputMaybe<Scalars['GraphQLString']['input']>;
-  labelI18N?: InputMaybe<Scalars['JSON']['input']>;
-  required?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  scale?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  searchText?: InputMaybe<Scalars['GraphQLString']['input']>;
-  searchable?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  translatedLocales?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
-  type?: InputMaybe<ToolsCustomFieldDefinitionTypeEnum>;
-};
-
-export type ToolsUpdateCustomFieldDefinitionsInput = {
-  filterable?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  groupId?: InputMaybe<Scalars['ID']['input']>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-  key?: InputMaybe<Scalars['GraphQLString']['input']>;
-  labelI18N?: InputMaybe<Scalars['JSON']['input']>;
-  required?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  scale?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  searchText?: InputMaybe<Scalars['GraphQLString']['input']>;
-  searchable?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  translatedLocales?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
-  type?: InputMaybe<ToolsCustomFieldDefinitionTypeEnum>;
-};
-
-export type ToolsUpdateCustomFieldGroupByIdInput = {
-  code?: InputMaybe<Scalars['GraphQLString']['input']>;
-  icon?: InputMaybe<Scalars['GraphQLString']['input']>;
-  id: Scalars['ID']['input'];
-  labelI18N?: InputMaybe<Scalars['JSON']['input']>;
-  searchText?: InputMaybe<Scalars['GraphQLString']['input']>;
-  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  translatedLocales?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
-};
-
-export type ToolsUpdateCustomFieldGroupEntitiesInput = {
-  entityType?: InputMaybe<Scalars['GraphQLString']['input']>;
-  groupId?: InputMaybe<Scalars['ID']['input']>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type ToolsUpdateCustomFieldGroupEntityByIdInput = {
-  entityType?: InputMaybe<Scalars['GraphQLString']['input']>;
-  groupId?: InputMaybe<Scalars['ID']['input']>;
-  id: Scalars['ID']['input'];
-};
-
-export type ToolsUpdateCustomFieldGroupsInput = {
-  code?: InputMaybe<Scalars['GraphQLString']['input']>;
-  icon?: InputMaybe<Scalars['GraphQLString']['input']>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-  labelI18N?: InputMaybe<Scalars['JSON']['input']>;
-  searchText?: InputMaybe<Scalars['GraphQLString']['input']>;
-  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  translatedLocales?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
-};
-
-export type ToolsUpdateCustomFieldOptionByIdInput = {
-  code?: InputMaybe<Scalars['GraphQLString']['input']>;
-  definitionId?: InputMaybe<Scalars['ID']['input']>;
-  id: Scalars['ID']['input'];
-  labelI18N?: InputMaybe<Scalars['JSON']['input']>;
-  searchText?: InputMaybe<Scalars['GraphQLString']['input']>;
-  translatedLocales?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
-};
-
-export type ToolsUpdateCustomFieldOptionsInput = {
-  code?: InputMaybe<Scalars['GraphQLString']['input']>;
-  definitionId?: InputMaybe<Scalars['ID']['input']>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-  labelI18N?: InputMaybe<Scalars['JSON']['input']>;
-  searchText?: InputMaybe<Scalars['GraphQLString']['input']>;
-  translatedLocales?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
-};
 
 export type ToolsUpdateKeyValueByIdInput = {
   description?: InputMaybe<Scalars['GraphQLString']['input']>;

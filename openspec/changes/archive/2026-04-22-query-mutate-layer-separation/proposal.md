@@ -23,7 +23,7 @@ With the aurora-catalyst-cli generator about to produce many more modules, each 
 
 ## Impact
 
-- **Code**: new folder `frontend/src/@aurora/modules/graphql/fetchers/` (7 files + index); internal refactor of 7 composables (the 2 facade composables `useGraphqlList` / `useGraphqlDetail` are re-tested only); new `useGraphqlGet` composable added; `useGraphqlFind` realigned to single-result semantics; `frontend/src/@aurora/modules/graphql/index.ts` gains the fetchers re-exports; `frontend/src/app/domains/admin/bounded-contexts/iam/tag/data-access/tag.resolvers.ts` is migrated.
+- **Code**: new folder `frontend/src/@aurora/modules/graphql/fetchers/` (7 files + index); internal refactor of 7 composables (the 2 facade composables `useGraphqlList` / `useGraphqlDetail` are re-tested only); new `useGraphqlGet` composable added; `useGraphqlFind` realigned to single-result semantics; `frontend/src/@aurora/modules/graphql/index.ts` gains the fetchers re-exports; `frontend/src/app/domains/admin/apps/iam/tag/data-access/tag.resolvers.ts` is migrated.
 - **API surface**: the composables' public API stays identical for every previously consumed composable. The new fetchers are added to the public `@aurora` export, so consumers may import them directly. `useGraphqlFind` had no consumers at refactor time, so its semantic realignment is safe.
 - **Dependencies**: no new runtime dependencies.
 - **Tests**: new unit tests for the 7 fetchers; existing composable tests must keep passing unchanged.

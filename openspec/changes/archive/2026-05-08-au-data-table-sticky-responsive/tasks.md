@@ -34,13 +34,13 @@
 
 ## 6. Migration: list-components in `iam/`
 
-- [x] 6.1 `frontend/src/app/domains/admin/bounded-contexts/iam/tag/features/tag-list.component.ts` — add `sticky: 'left'` to `actions` and `select`; declare `minSize` on elastic data columns (name, description, etc.)
-- [x] 6.2 `frontend/src/app/domains/admin/bounded-contexts/iam/user/features/user-list.component.ts` — same pattern; ensure `actions` column with menu has `meta: { overflow: 'visible' }` if needed (none required — see 4.5 audit)
-- [x] 6.3 `frontend/src/app/domains/admin/bounded-contexts/iam/role/features/role-list.component.ts` — same pattern
-- [x] 6.4 `frontend/src/app/domains/admin/bounded-contexts/iam/bounded-context/features/bounded-context-list.component.ts` — same pattern
-- [x] 6.5 `frontend/src/app/domains/admin/bounded-contexts/iam/account/features/account-list.component.ts` — same pattern
-- [x] 6.6 `frontend/src/app/domains/admin/bounded-contexts/iam/tenant/features/tenant-list.component.ts` — same pattern
-- [x] 6.7 `frontend/src/app/domains/admin/bounded-contexts/iam/permission/features/permission-list.component.ts` — same pattern
+- [x] 6.1 `frontend/src/app/domains/admin/apps/iam/tag/features/tag-list.component.ts` — add `sticky: 'left'` to `actions` and `select`; declare `minSize` on elastic data columns (name, description, etc.)
+- [x] 6.2 `frontend/src/app/domains/admin/apps/iam/user/features/user-list.component.ts` — same pattern; ensure `actions` column with menu has `meta: { overflow: 'visible' }` if needed (none required — see 4.5 audit)
+- [x] 6.3 `frontend/src/app/domains/admin/apps/iam/role/features/role-list.component.ts` — same pattern
+- [x] 6.4 `frontend/src/app/domains/admin/apps/iam/bounded-context/features/bounded-context-list.component.ts` — same pattern
+- [x] 6.5 `frontend/src/app/domains/admin/apps/iam/account/features/account-list.component.ts` — same pattern
+- [x] 6.6 `frontend/src/app/domains/admin/apps/iam/tenant/features/tenant-list.component.ts` — same pattern
+- [x] 6.7 `frontend/src/app/domains/admin/apps/iam/permission/features/permission-list.component.ts` — same pattern
 
 ## 7. Manual QA
 

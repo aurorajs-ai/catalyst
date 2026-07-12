@@ -45,7 +45,7 @@ Gates (fresh context, before commit/PR):
 
 ### 2. Generate the scaffold
 
-- [x] 2.1 Run `catalyst generate reporting` (backend + frontend). This scaffolds `report-category` CRUD under `backend/src/@app/reporting/report-category/**`, `backend/src/@api/reporting/report-category/**`, and `frontend/src/app/domains/admin/bounded-contexts/reporting/report-category/**`; regenerates `report` and `backend/src/@api/graphql.ts` (adds `ReportingReportCategory`, `report.categoryId`, `report.category` relation; removes the `report.category: String!` scalar).
+- [x] 2.1 Run `catalyst generate reporting` (backend + frontend). This scaffolds `report-category` CRUD under `backend/src/@app/reporting/report-category/**`, `backend/src/@api/reporting/report-category/**`, and `frontend/src/app/domains/admin/apps/reporting/report-category/**`; regenerates `report` and `backend/src/@api/graphql.ts` (adds `ReportingReportCategory`, `report.categoryId`, `report.category` relation; removes the `report.category: String!` scalar).
   - TDD does NOT apply to generated scaffolds.
 - [x] 2.2 Reconcile any `.origin` files (`catalyst origin list --json`, then `diff`): preserve the hand-written catalog handler and seed (Phase 2); adopt template improvements only where no hand-written hunk collides. Verify the generated `reporting.module.ts` registers `report-category` via barrel-and-spread (HR-MODULES-001).
 
@@ -86,7 +86,7 @@ Gates (fresh context, before commit/PR):
 ### 5. Search fix — `query` string → signal (bug: filter never re-runs)
 
 - [x] 5.1 [TEST] Write a failing test asserting that setting the search query filters the report list (typing text reduces `filteredReports` to matching reports; clearing restores). This is real reactivity logic.
-  - Test file: `frontend/src/app/domains/admin/bounded-contexts/reporting/report-catalog/report-catalog.component.spec.ts`
+  - Test file: `frontend/src/app/domains/admin/apps/reporting/report-catalog/report-catalog.component.spec.ts`
   - Runner: `pnpm --filter aurora-front test -- report-catalog.component.spec.ts`
 - [x] 5.2 [IMPL] In `report-catalog.component.ts`: change `protected query = ''` to `protected query = signal('')`; update the `[(ngModel)]` binding (or use `[ngModel]`+`(ngModelChange)` calling `query.set(...)`); make `filteredReports` read `this.query()`. Targeted fix only — no debounce, no generic search pipe (YAGNI, solution mode).
 

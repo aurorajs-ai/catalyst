@@ -7,7 +7,7 @@ HR-BARRELS-001/002 son hoy reglas advisory cuyo único enforcement es el juicio 
 ## What Changes
 
 - **Nuevo script** `scripts/harness-rules/lint-barrels.ts` (+ alias `pnpm hr:lint-barrels`): lint determinista de la disciplina de barrels.
-  - Discriminante por **unidad gobernada**: resuelve cada specifier (alias de tsconfig **y relativos**) a path absoluto y compara `unidad(origen)` vs `unidad(destino)`. Unidades: `<bc>/<module>` en `@api|@app|@bridges`, `modules/<module>` en `@aurora`, `bounded-contexts/<bc>/<module>` en frontend. Destino sin unidad (ficheros de raíz de BC/alias: `x.module.ts`, seeds, seeders, `@api/graphql`, `@aurora/services/*`) → legítimo sin whitelist.
+  - Discriminante por **unidad gobernada**: resuelve cada specifier (alias de tsconfig **y relativos**) a path absoluto y compara `unidad(origen)` vs `unidad(destino)`. Unidades: `<bc>/<module>` en `@api|@app|@bridges`, `modules/<module>` en `@aurora`, `apps/<bc>/<module>` en frontend. Destino sin unidad (ficheros de raíz de BC/alias: `x.module.ts`, seeds, seeders, `@api/graphql`, `@aurora/services/*`) → legítimo sin whitelist.
   - Escanea imports/exports **y argumentos string de `jest.mock(...)`** (un mock cuyo specifier diverge del import es un bug silencioso).
   - Chequeos estructurales de HR-BARRELS-002: barrel de módulo `@bridges` sin re-exports de adapters; `…/adapters` solo desde composition roots; sin barrels de BC.
   - Exit codes mapeados a la severidad del catálogo: violación de regla `blocking` → exit 1; solo `informational` → exit 2; limpio → 0 (misma semántica que `hr:validate`).
@@ -19,7 +19,7 @@ HR-BARRELS-001/002 son hoy reglas advisory cuyo único enforcement es el juicio 
   - Modo full para CI/auditoría manual.
 - **Barrido de violaciones existentes** (todas en código manual, cero generados):
   - Backend: 5 specifiers deep-path (~26 sitios de import): 3 services de o-auth (`access-token`/`credential`/`refresh-token` create services), `resolve-authentication-mode` y `mailer-smtp-transport.service` — todos con barrel ya disponible.
-  - Frontend: ~10–12 sitios del caso 8 (imports relativos cross-módulo a `data-access/*`, `*.columns`, `*.graphql` en `bounded-contexts/iam|o-auth`) + exposición de esos símbolos en los `index.ts` de módulo que no los exporten (caso 4).
+  - Frontend: ~10–12 sitios del caso 8 (imports relativos cross-módulo a `data-access/*`, `*.columns`, `*.graphql` en `apps/iam|o-auth`) + exposición de esos símbolos en los `index.ts` de módulo que no los exporten (caso 4).
 - **Catálogo**: citar el script en `### Implementa` de `cliter/harness-rules/barrels.md` (edición permitida, no semántica) y añadir el alias a la tabla de comandos si procede.
 
 ## Capabilities
@@ -55,6 +55,6 @@ None — el barrido cambia exclusivamente la *forma* de los imports (specifier b
 
 - **Código nuevo**: `scripts/harness-rules/lint-barrels.ts` (+ tests), `.claude/hooks/lint-barrels.ts` (adaptador PostToolUse fino), entrada en `package.json` raíz.
 - **Modificado**: `.husky/pre-commit` (nuevo bloque staged-lint), `.claude/settings.json` (hook PostToolUse adicional), `cliter/harness-rules/barrels.md` (`### Implementa`).
-- **Barrido**: ~26 sitios backend en `@app/o-auth/flows/**`, `@api/iam/**`, `@aurora/**` (consumers de los 5 specifiers) + ~10–12 sitios frontend en `bounded-contexts/iam|o-auth/**` + los `index.ts` de módulo que necesiten exponer símbolos (caso 4). Specs afectados migran `jest.mock` junto al import (lección del fix de `o-auth-logout`).
+- **Barrido**: ~26 sitios backend en `@app/o-auth/flows/**`, `@api/iam/**`, `@aurora/**` (consumers de los 5 specifiers) + ~10–12 sitios frontend en `apps/iam|o-auth/**` + los `index.ts` de módulo que necesiten exponer símbolos (caso 4). Specs afectados migran `jest.mock` junto al import (lección del fix de `o-auth-logout`).
 - **Sin dependencias nuevas**: fs + paths de tsconfig bastan (ni ts-morph).
 - **Riesgo principal**: specs frontend/backend que carguen más módulos vía barrel (cadenas ESM en ts-jest) — mitigado por la experiencia del fix previo (96/96 verde) y porque los tests son gate de cada task del barrido.

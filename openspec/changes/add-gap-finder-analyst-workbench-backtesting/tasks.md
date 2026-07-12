@@ -24,7 +24,7 @@ BACKEND: none required. backtest-run.params is already exposed as JSON (verified
 
 ## 1. Workbench scaffold (subtree + barrel + icons)
 
-- [x] 1.1 Create the hand-authored subtree `frontend/src/app/domains/admin/bounded-contexts/gap-finder/workbench/` (NO `@aurora-catalyst-generated` header on any file): folders `ui/`, `features/backtesting/`, `data-access/`.
+- [x] 1.1 Create the hand-authored subtree `frontend/src/app/domains/admin/apps/gap-finder/workbench/` (NO `@aurora-catalyst-generated` header on any file): folders `ui/`, `features/backtesting/`, `data-access/`.
 - [x] 1.2 Create `workbench/workbench-icons.providers.ts` exporting the lucide icons the workbench needs (e.g. `lucideFlaskConical`); do NOT duplicate any icon already present in `gapFinderIcons` (avoids TS2783).
 - [x] 1.3 Create `workbench/index.ts` barrel re-exporting `gapFinderWorkbenchNavigation` and the icons provider.
 
@@ -32,7 +32,7 @@ BACKEND: none required. backtest-run.params is already exposed as JSON (verified
 
 - [x] 2.1 [TEST] Write a FAILING test (red) that asserts `navigationData().projects` contains the workbench group (`translation: 'navigation.ValuationGapFinder'`) and does NOT contain the flat `gapFinderNavigation` CRUD group. (Colocate near `nav-filter.spec.ts` conventions.)
 - [x] 2.2 Create `workbench/workbench.navigation.ts` exporting `gapFinderWorkbenchNavigation: NavItem[]` — group "Valuation Gap Finder" (`permission: 'gapFinder.access'`, `url: '/gap-finder/workbench'`) with child "Backtesting" (`permission: 'gapFinder.backtestRun.get'`, `url: '/gap-finder/workbench/backtesting'`).
-- [x] 2.3 [IMPL] In `frontend/src/app/domains/admin/navigation-data.ts`, replace `...gapFinderNavigation` with `...gapFinderWorkbenchNavigation` in the `projects` array and update the import to `./bounded-contexts/gap-finder/workbench`. Leave the generated `gap-finder.navigation.ts` file in place (just unimported here). See green.
+- [x] 2.3 [IMPL] In `frontend/src/app/domains/admin/navigation-data.ts`, replace `...gapFinderNavigation` with `...gapFinderWorkbenchNavigation` in the `projects` array and update the import to `./apps/gap-finder/workbench`. Leave the generated `gap-finder.navigation.ts` file in place (just unimported here). See green.
 - [x] 2.4 In `frontend/src/app/domains/admin/layout/sidebar/nav-main.ts`, add `...gapFinderWorkbenchIcons` to `provideIcons` (hand-maintained spread, same pattern as the per-BC icons).
 - [x] 2.5 Add navigation i18n keys `ValuationGapFinder` and `Backtesting` to `frontend/public/i18n/navigation/{es,en}.json`.
 

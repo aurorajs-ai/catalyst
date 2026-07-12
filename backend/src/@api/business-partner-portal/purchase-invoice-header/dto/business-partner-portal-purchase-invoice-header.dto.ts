@@ -4,6 +4,7 @@
  */
 import { BusinessPartnerPortalBusinessPartnerDto } from '@api/business-partner-portal/business-partner';
 import { BusinessPartnerPortalPurchaseInvoicePositionDto } from '@api/business-partner-portal/purchase-invoice-position';
+import { BusinessPartnerPortalSupplierDocumentDto } from '@api/business-partner-portal/supplier-document';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum } from '@api/graphql';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -161,6 +162,13 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderDto {
       'One-to-many relationship with purchase invoice positions. Each invoice contains one or more positions representing products, services, or expenses received from the supplier. NULL or empty is invalid for a complete invoice (at least one position is required). Positions contain detailed information about quantities, prices, taxes, and expense categories. Used to calculate invoice totals and provide itemized expense tracking.',
   })
   positions?: BusinessPartnerPortalPurchaseInvoicePositionDto[];
+
+  @ApiProperty({
+    type: () => BusinessPartnerPortalSupplierDocumentDto,
+    description:
+      'Inverse 1:1 navigation to the supplier-document that originated this purchase invoice. The foreign key lives on the supplier-document side (purchaseInvoiceHeaderId); this side only declares read navigation, no FK column. NULL when no supplier document is linked to this invoice (e.g., invoices entered manually, not sourced from an uploaded document). Enforced 1:1 by a unique index on supplier-document.purchaseInvoiceHeaderId. Used in the invoice detail to view and open the original document (number, status, and its uploaded file).',
+  })
+  supplierDocument?: BusinessPartnerPortalSupplierDocumentDto;
 
   @ApiProperty({
     type: String,

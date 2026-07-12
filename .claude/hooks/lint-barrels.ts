@@ -23,7 +23,7 @@
  *
  * Alcance: solo ficheros .ts bajo las raíces gobernadas por HR-BARRELS:
  *   - backend/src/@api|@app|@bridges|@aurora/
- *   - frontend/src/app/domains/admin/bounded-contexts/
+ *   - frontend/src/app/domains/admin/apps/
  *
  * Respuesta JSON al harness:
  *   - Violación blocking (HR-BARRELS-002 hoy) → { decision: "block", reason: "..." }
@@ -48,7 +48,7 @@ import {
 const GOVERNED_BACKEND_RE =
   /\/backend\/src\/(@api|@app|@bridges|@aurora)\//;
 const GOVERNED_FRONTEND_RE =
-  /\/frontend\/src\/app\/domains\/admin\/bounded-contexts\//;
+  /\/frontend\/src\/app\/domains\/admin\/apps\//;
 
 function isGoverned(filePath: string): boolean {
   return GOVERNED_BACKEND_RE.test(filePath) || GOVERNED_FRONTEND_RE.test(filePath);

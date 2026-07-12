@@ -126,7 +126,7 @@ Por tanto este change entrega proposal + design + tasks, SIN `specs/`.
 - `frontend/src/@aurora/pipes/index.ts` — dos rutas `export *` actualizadas.
 
 **Superficie de formularios afectada** (`*-form*.component.ts` con cabecera
-`@aurora-catalyst-generated`, bajo `frontend/src/app/domains/admin/bounded-contexts/`):
+`@aurora-catalyst-generated`, bajo `frontend/src/app/domains/admin/apps/`):
 
 - 6 formularios signal: import + `imports[]` `SignalValidationMessagePipe` →
   `ValidationMessagePipe`.

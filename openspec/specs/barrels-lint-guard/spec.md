@@ -8,7 +8,7 @@ Deterministic lint that materializes the anchor patterns of HR-BARRELS-001/002: 
 
 ### Requirement: Governed-unit discriminant classifies import specifiers
 
-The linter SHALL classify every extracted specifier by resolving it to an absolute path (tsconfig path aliases and relative specifiers alike) and comparing the governed unit of the importing file against the governed unit of the target. Governed units are `<alias>/<bc>/<module>` under `backend/src/@api|@app|@bridges`, `@aurora/modules/<module>` under `backend/src/@aurora`, and `bounded-contexts/<bc>/<module>` under the frontend admin domain. A target outside any unit, or inside the same unit as the importer, is never a violation; a cross-unit target MUST resolve to the unit's barrel (`index.ts`) or to a public sub-barrel (a directory carrying its own `index.ts`) — a cross-unit target that resolves to an implementation file is an HR-BARRELS-001 violation.
+The linter SHALL classify every extracted specifier by resolving it to an absolute path (tsconfig path aliases and relative specifiers alike) and comparing the governed unit of the importing file against the governed unit of the target. Governed units are `<alias>/<bc>/<module>` under `backend/src/@api|@app|@bridges`, `@aurora/modules/<module>` under `backend/src/@aurora`, and `apps/<bc>/<module>` under the frontend admin domain. A target outside any unit, or inside the same unit as the importer, is never a violation; a cross-unit target MUST resolve to the unit's barrel (`index.ts`) or to a public sub-barrel (a directory carrying its own `index.ts`) — a cross-unit target that resolves to an implementation file is an HR-BARRELS-001 violation.
 
 #### Scenario: Cross-unit deep-path import is flagged
 
@@ -27,7 +27,7 @@ The linter SHALL classify every extracted specifier by resolving it to an absolu
 
 #### Scenario: Relative import escaping its module is flagged
 
-- **WHEN** a frontend file in `bounded-contexts/o-auth/client` imports `../../application/data-access/application.list-config`
+- **WHEN** a frontend file in `apps/o-auth/client` imports `../../application/data-access/application.list-config`
 - **THEN** the linter resolves the relative specifier, detects the cross-unit implementation-file target, and reports an HR-BARRELS-001 violation
 
 #### Scenario: Same-unit import is accepted regardless of form

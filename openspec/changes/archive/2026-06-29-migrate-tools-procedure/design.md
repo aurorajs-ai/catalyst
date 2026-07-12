@@ -129,7 +129,7 @@ Fixes build-it-right en los handlers:
 - **Badges de estado**: `isUpdated` (drift), `isExecuted`, `isActive` se muestran como badges en list y detail.
 - **Feedback de errores**: los fallos de ejecución (propagados por D5) se muestran al usuario (toast vía el pipeline de error).
 - Todo **i18n** (Transloco; scope del BC `tools`).
-- Ubicación: `frontend/src/app/domains/admin/bounded-contexts/tools/procedure` (data-access + features). El BC `tools` ya existe (key-value lo generó); se registra nav/rutas/i18n del nuevo módulo.
+- Ubicación: `frontend/src/app/domains/admin/apps/tools/procedure` (data-access + features). El BC `tools` ya existe (key-value lo generó); se registra nav/rutas/i18n del nuevo módulo.
 
 **Por qué read-only para los scripts:** la fuente de verdad es git (D1). Permitir editar en UI crearía dos fuentes de verdad y drift entre fichero y BD. La UI consume y opera, no edita el SQL.
 

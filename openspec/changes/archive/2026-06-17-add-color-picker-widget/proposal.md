@@ -20,7 +20,7 @@ The `@aurora/components/color-picker` component (`au-color-picker`, Signal Forms
 
 ## Business rules affected
 
-- `BR-HUB-APP-ACCOUNT-001` — **mantiene**: the `hub/app` front regen lands under `frontend/src/app/domains/admin/bounded-contexts/hub/app/**`, which overlaps this rule's paths, but the change only re-emits the create/edit form; the favorites pivot invariant is untouched.
+- `BR-HUB-APP-ACCOUNT-001` — **mantiene**: the `hub/app` front regen lands under `frontend/src/app/domains/admin/apps/hub/app/**`, which overlaps this rule's paths, but the change only re-emits the create/edit form; the favorites pivot invariant is untouched.
 - `BR-HUB-APP-ACCOUNT-002` — **mantiene**: same overlap, same rationale (reorder/preferences pivot behavior unchanged).
 - `BR-HUB-APP-003` — **mantiene**: the `secret` single-exposure invariant is in the create mutation/credential bundle, not in the form widget; referenced only to record it was reviewed and is untouched.
 

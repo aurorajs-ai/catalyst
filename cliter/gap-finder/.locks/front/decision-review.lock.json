@@ -2,55 +2,55 @@
   "files": [
     {
       "integrity": "sha1:6c17ffe2b2c355c404478290711864667fb3085d",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/gap-finder.types.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/gap-finder.types.ts"
     },
     {
       "integrity": "sha1:ec9f7b791b7ca1a65df27731338cd8301117eb0d",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/decision-review/decision-review.columns.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/decision-review/decision-review.columns.ts"
     },
     {
       "integrity": "sha1:21a82abc3088913450e595049396cbc0d1abdf6d",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/decision-review/data-access/decision-review.detail-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/decision-review/data-access/decision-review.detail-config.ts"
     },
     {
       "integrity": "sha1:c8d988bac4f8023138119317b5135c33b7db2557",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/decision-review/data-access/decision-review.graphql.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/decision-review/data-access/decision-review.graphql.ts"
     },
     {
       "integrity": "sha1:4ea5e4b6ea0f999d892b8b508f4214f0b980c658",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/decision-review/data-access/decision-review.list-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/decision-review/data-access/decision-review.list-config.ts"
     },
     {
       "integrity": "sha1:f55dec42009a741ce7c8028ecf9bd9811f5c5ffd",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/decision-review/data-access/decision-review.resolvers.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/decision-review/data-access/decision-review.resolvers.ts"
     },
     {
       "integrity": "sha1:1d84f3aca53bf2f82c84b018a06609e3d67fc932",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/decision-review/data-access/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/decision-review/data-access/index.ts"
     },
     {
       "integrity": "sha1:79e3d21a8906ce099746310d36e0342d7adc1f0c",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/decision-review/features/decision-review-form-embed.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/decision-review/features/decision-review-form-embed.component.ts"
     },
     {
       "integrity": "sha1:6a7403517017a958f6d3532bbc62a63848f19152",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/decision-review/features/decision-review-form.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/decision-review/features/decision-review-form.component.ts"
     },
     {
       "integrity": "sha1:0976207d719f6f8c76669999cf8042b11dd9d759",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/decision-review/features/decision-review-list-actions-cell.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/decision-review/features/decision-review-list-actions-cell.component.ts"
     },
     {
       "integrity": "sha1:66faec770b27050e25ba294aaa7a97814ee17385",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/decision-review/features/decision-review-list.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/decision-review/features/decision-review-list.component.ts"
     },
     {
       "integrity": "sha1:546f7bb6af2806634de2b3fe11708fcd64b99ce6",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/decision-review/features/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/decision-review/features/index.ts"
     },
     {
       "integrity": "sha1:3a9a85709f31975fb9a78cfa4259a343202a0f8e",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/decision-review/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/decision-review/index.ts"
     }
   ],
   "version": "0.2.0"

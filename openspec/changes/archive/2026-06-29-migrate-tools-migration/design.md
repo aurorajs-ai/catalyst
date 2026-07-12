@@ -135,7 +135,7 @@ Fixes build-it-right en los handlers:
 - **Badges de estado**: `isExecuted` y `isActive` como badges en list y detail. (NO hay badge de drift — no existe `isUpdated`.)
 - **Feedback de errores**: los fallos de ejecución (propagados por D5) se muestran al usuario (toast vía `GRAPHQL_ERROR_HANDLER`).
 - Todo **i18n** (Transloco; scope del BC `tools`).
-- Ubicación: `frontend/src/app/domains/admin/bounded-contexts/tools/migration` (data-access + features). El BC `tools` ya existe; se registra nav/rutas/i18n del nuevo módulo.
+- Ubicación: `frontend/src/app/domains/admin/apps/tools/migration` (data-access + features). El BC `tools` ya existe; se registra nav/rutas/i18n del nuevo módulo.
 
 **Por qué read-only para los scripts:** la fuente de verdad es git (D3). Permitir editar en UI crearía dos fuentes de verdad. La UI consume y opera, no edita el SQL.
 

@@ -7,7 +7,7 @@
 
 ## 2. Resolver — carga eager del catálogo de scopes
 
-- [x] 2.1 En `frontend/src/app/domains/admin/bounded-contexts/o-auth/client/data-access/client.resolvers.ts`,
+- [x] 2.1 En `frontend/src/app/domains/admin/apps/o-auth/client/data-access/client.resolvers.ts`,
       identificar la query/resolver de detalle y añadir la carga de `OAuthScope[]` en paralelo
       junto a la carga de applications (espejo del patrón existente).
 - [x] 2.2 Exponer el array de scopes en el route data con un nombre claro (`scopes` o
@@ -29,7 +29,7 @@
 
 ## 4. Form — `<au-client-form>` expone input y renderiza el widget
 
-- [x] 4.1 En `frontend/src/app/domains/admin/bounded-contexts/o-auth/client/features/client-form.component.ts`,
+- [x] 4.1 En `frontend/src/app/domains/admin/apps/o-auth/client/features/client-form.component.ts`,
       importar `Option` desde `@aurora` (mismo barrel que `MultipleSearchSelectComponent`).
 - [x] 4.2 Añadir el input `readonly scopeOptions = input<Option[]>([])` en el bloque de inputs
       del componente.

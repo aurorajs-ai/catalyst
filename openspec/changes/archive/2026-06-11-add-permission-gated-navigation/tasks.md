@@ -16,8 +16,8 @@
 ## 4. IAM adapter — populate permissions (app-side consumer)
 
 - [x] 4.1 (TEST) Add a failing spec for `CurrentAccountIamAdapter`: on a resolved `iamMeAccount` with `dPermissions.all`, `permissions` mirrors that array and `permissionsLoaded` flips true; on a failed query, `permissions` stays empty and `permissionsLoaded` still flips true (best-effort). Runner: `pnpm --filter aurora-front test` scoped to the adapter spec.
-- [x] 4.2 Add `dPermissions` to the `meAccountQuery` selection in `frontend/src/app/domains/admin/bounded-contexts/iam/account/data-access/account.graphql.ts` (the field is already exposed on the GraphQL `IamAccount` type — no backend change).
-- [x] 4.3 Implement permission population in `frontend/src/app/domains/admin/bounded-contexts/iam/account/data-access/current-account.adapter.ts`: read `iamMeAccount.dPermissions.all` into `permissions`, flip `permissionsLoaded` on settle; narrow `dPermissions.all` to `string[]` with a localized guard (NO `as unknown as` — HR-ACL-001). Make 4.1 pass.
+- [x] 4.2 Add `dPermissions` to the `meAccountQuery` selection in `frontend/src/app/domains/admin/apps/iam/account/data-access/account.graphql.ts` (the field is already exposed on the GraphQL `IamAccount` type — no backend change).
+- [x] 4.3 Implement permission population in `frontend/src/app/domains/admin/apps/iam/account/data-access/current-account.adapter.ts`: read `iamMeAccount.dPermissions.all` into `permissions`, flip `permissionsLoaded` on settle; narrow `dPermissions.all` to `string[]` with a localized guard (NO `as unknown as` — HR-ACL-001). Make 4.1 pass.
 
 ## 5. Navigation metadata + sidebar filtering (app-side)
 
@@ -27,8 +27,8 @@
 
 ## 6. HUB consumer wiring (generated files — edit in place, HR-CODEGEN-001; NO TDD over regenerable output)
 
-- [x] 6.1 In `frontend/src/app/domains/admin/bounded-contexts/hub/hub.navigation.ts` (`@aurora-catalyst-generated`), add `permission: 'hub.access'` on the Hub group, `hub.dashboard.access` on the Dashboard child, `hub.app.get` on the Apps child. Keep the generated header.
-- [x] 6.2 In `frontend/src/app/domains/admin/bounded-contexts/hub/hub.routes.ts` (`@aurora-catalyst-generated`), guard the `dashboard` route with `permissionGuard('hub.dashboard.access')` and the `app` route with `permissionGuard('hub.app.get')` (import `permissionGuard` from `@aurora`). Keep the generated header.
+- [x] 6.1 In `frontend/src/app/domains/admin/apps/hub/hub.navigation.ts` (`@aurora-catalyst-generated`), add `permission: 'hub.access'` on the Hub group, `hub.dashboard.access` on the Dashboard child, `hub.app.get` on the Apps child. Keep the generated header.
+- [x] 6.2 In `frontend/src/app/domains/admin/apps/hub/hub.routes.ts` (`@aurora-catalyst-generated`), guard the `dashboard` route with `permissionGuard('hub.dashboard.access')` and the `app` route with `permissionGuard('hub.app.get')` (import `permissionGuard` from `@aurora`). Keep the generated header.
 
 ## 7. Verification gates (FRESH context — NOT the implementer)
 

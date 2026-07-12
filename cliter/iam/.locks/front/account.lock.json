@@ -2,71 +2,71 @@
   "files": [
     {
       "integrity": "sha1:a83ce8f0224023ab6a509eb4df4f718e8c979e25",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/iam.types.ts"
+      "path": "frontend/src/app/domains/admin/apps/iam/iam.types.ts"
     },
     {
       "integrity": "sha1:3358f3cc5dd336ecd8953c6edd78489b2441ef2c",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/account/data-access/account.detail-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/iam/account/data-access/account.detail-config.ts"
     },
     {
       "integrity": "sha1:efcbd7b3a45a1ed8a3a140b05b85c28030264d26",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/account/data-access/account.graphql.ts"
+      "path": "frontend/src/app/domains/admin/apps/iam/account/data-access/account.graphql.ts"
     },
     {
       "integrity": "sha1:c4c0787bc61d3b42d7387f442af7fd60e125ebcb",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/account/data-access/account.list-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/iam/account/data-access/account.list-config.ts"
     },
     {
       "integrity": "sha1:2bf64fe52a0b1e11e8568a3279957a3f6094180b",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/account/data-access/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/iam/account/data-access/index.ts"
     },
     {
       "integrity": "sha1:8d25dabc4f86d94b1ca8122a90c45b2f4a4cecd2",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/account/features/account-list-actions-cell.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/iam/account/features/account-list-actions-cell.component.ts"
     },
     {
       "integrity": "sha1:fb218e4144182c110ff2b64a7dc49fb628e66bcb",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/account/features/account-list.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/iam/account/features/account-list.component.ts"
     },
     {
       "integrity": "sha1:cb8cd588e08fc99344771c4d2cfb423f9d446f67",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/account/features/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/iam/account/features/index.ts"
     },
     {
       "integrity": "sha1:9f7722b4c58bac2f0884c3ce5b4b02d7ce8ba638",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/account/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/iam/account/index.ts"
     },
     {
       "integrity": "sha1:a83ce8f0224023ab6a509eb4df4f718e8c979e25",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/iam.types.ts"
+      "path": "frontend/src/app/domains/admin/apps/iam/iam.types.ts"
     },
     {
       "integrity": "sha1:b75db21f5093bd421d883cf16cf57d2e96e1addd",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role-account/data-access/role-account.detail-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/iam/role-account/data-access/role-account.detail-config.ts"
     },
     {
       "integrity": "sha1:efbb9a09b8931f14988259b3d4f79b445025700c",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role-account/data-access/role-account.graphql.ts"
+      "path": "frontend/src/app/domains/admin/apps/iam/role-account/data-access/role-account.graphql.ts"
     },
     {
       "integrity": "sha1:c8aa4bd0b35f749b0aa20e07b2ebbda79b8c4973",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/role-account/data-access/role-account.list-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/iam/role-account/data-access/role-account.list-config.ts"
     },
     {
       "integrity": "sha1:a83ce8f0224023ab6a509eb4df4f718e8c979e25",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/iam.types.ts"
+      "path": "frontend/src/app/domains/admin/apps/iam/iam.types.ts"
     },
     {
       "integrity": "sha1:7e816e10fd7ed65bfabe35fe3e93505e4646b705",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant-account/data-access/tenant-account.detail-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/iam/tenant-account/data-access/tenant-account.detail-config.ts"
     },
     {
       "integrity": "sha1:bb33c588247d7dd7b98bb40298e7878527e9ea2b",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant-account/data-access/tenant-account.graphql.ts"
+      "path": "frontend/src/app/domains/admin/apps/iam/tenant-account/data-access/tenant-account.graphql.ts"
     },
     {
       "integrity": "sha1:172087636631a71e7689fb603aa221995f1c3ac4",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/iam/tenant-account/data-access/tenant-account.list-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/iam/tenant-account/data-access/tenant-account.list-config.ts"
     }
   ],
   "version": "0.2.0"

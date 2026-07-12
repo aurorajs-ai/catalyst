@@ -114,4 +114,4 @@
 ## 13. Documentación y catálogo
 
 - [ ] 13.1 Si emerge algún patrón nuevo durante la implementación (ej. uso de `uniqueValueValidator` en otro lugar) actualizar el skill correspondiente con un ejemplo
-- [ ] 13.2 Actualizar `frontend/src/app/domains/admin/bounded-contexts/iam/CONTEXT.md` (si existe) con la nota de que la gestión de usuarios vive en `iam/account` ahora
+- [ ] 13.2 Actualizar `frontend/src/app/domains/admin/apps/iam/CONTEXT.md` (si existe) con la nota de que la gestión de usuarios vive en `iam/account` ahora

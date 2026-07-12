@@ -1,13 +1,13 @@
-import { businessPartnerPortalNavigation } from './bounded-contexts/business-partner-portal';
-import { gapFinderWorkbenchNavigation } from './bounded-contexts/gap-finder/workbench';
-import { hubNavigation } from './bounded-contexts/hub';
-import { iamNavigation } from './bounded-contexts/iam';
-import { northwindNavigation } from './bounded-contexts/northwind';
-import { oAuthNavigation } from './bounded-contexts/o-auth';
-import { queueManagerNavigation } from './bounded-contexts/queue-manager';
-import { reportingNavigation } from './bounded-contexts/reporting';
-import { sapIntegrationNavigation } from './bounded-contexts/sap-integration';
-import { toolsNavigation } from './bounded-contexts/tools';
+import { businessPartnerPortalNavigation } from './apps/business-partner-portal';
+import { gapFinderWorkbenchNavigation } from './apps/gap-finder/workbench';
+import { hubNavigation } from './apps/hub';
+import { iamNavigation } from './apps/iam';
+import { northwindNavigation } from './apps/northwind';
+import { oAuthNavigation } from './apps/o-auth';
+import { queueManagerNavigation } from './apps/queue-manager';
+import { reportingNavigation } from './apps/reporting';
+import { sapIntegrationNavigation } from './apps/sap-integration';
+import { toolsNavigation } from './apps/tools';
 import type { NavItem } from './layout/sidebar/types';
 
 export const navigationData = () => ({

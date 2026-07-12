@@ -57,6 +57,10 @@ lerna-debug.log*
 # temp directory
 .temp
 .tmp
+.tmp-*
+
+# runtime data written by local providers (e.g. storage-account private files)
+var/
 
 # Runtime data
 pids

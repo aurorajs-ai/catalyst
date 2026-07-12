@@ -1,0 +1,64 @@
+/**
+ * Hand-authored navigation for the gap-finder analyst workbench. Sibling of the GENERATED
+ * `../gap-finder.navigation.ts` (flat 23-item CRUD menu) — this file is NOT touched by
+ * `catalyst generate` (no `@aurora-catalyst-generated` header).
+ *
+ * `navigation-data.ts` composes THIS export (`gapFinderWorkbenchNavigation`) instead of the
+ * generated `gapFinderNavigation` in the `projects` array, so only one "gap-finder" group
+ * renders in the sidebar (design.md Decision 2). The 23 CRUD routes remain reachable by URL —
+ * they are simply no longer listed in the menu.
+ */
+import type { NavItem } from '../../../layout/sidebar/types';
+
+export const gapFinderWorkbenchNavigation: NavItem[] = [
+  {
+    title: 'Valuation Gap Finder',
+    translation: 'navigation.ValuationGapFinder',
+    url: '/gap-finder/workbench',
+    icon: 'lucideFlaskConical',
+    permission: 'gapFinder.access',
+    items: [
+      {
+        // V1 "Bandeja de triaje" (add-gap-finder-triage-view, design D7) — the FIRST screen of
+        // the analyst journey (triage feeds V2), listed first. Gated by the read permission of
+        // the aggregate it lists (`investmentIdea.access`); discard/study reuse `.update`.
+        title: 'Bandeja de triaje',
+        translation: 'navigation.Triage',
+        url: '/gap-finder/workbench/triage',
+        icon: 'lucideInbox',
+        permission: 'gapFinder.investmentIdea.access',
+      },
+      {
+        // V2 "Lanzar estudio" (add-gap-finder-study-pipeline, design D8) — ordered before
+        // "Informe" per the design, gated by the launch permission (the pipeline.access reads
+        // are implicit to reaching the form; the nav gate is the write permission).
+        title: 'Lanzar estudio',
+        translation: 'navigation.Launch',
+        url: '/gap-finder/workbench/launch',
+        icon: 'lucideRocket',
+        permission: 'gapFinder.pipeline.create',
+      },
+      {
+        title: 'Informe',
+        translation: 'navigation.Report',
+        url: '/gap-finder/workbench/report',
+        icon: 'lucideFileChartColumn',
+        permission: 'gapFinder.study.get',
+      },
+      {
+        title: 'Backtesting',
+        translation: 'navigation.Backtesting',
+        url: '/gap-finder/workbench/backtesting',
+        icon: 'lucideFlaskConical',
+        permission: 'gapFinder.backtestRun.get',
+      },
+      {
+        title: 'Evolución del ticker',
+        translation: 'navigation.Evolution',
+        url: '/gap-finder/workbench/evolution',
+        icon: 'lucideChartLine',
+        permission: 'gapFinder.company.get',
+      },
+    ],
+  },
+];

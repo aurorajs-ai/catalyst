@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-06-21T22:54:28.958Z",
+  "generatedAt": "2026-07-08T17:20:05.899Z",
   "totalFiles": 9,
   "totalRules": 10,
   "activeRules": 10,
@@ -18,7 +18,7 @@
         "backend/src/@bridges/**",
         "backend/src/@aurora/**",
         "frontend/src/@aurora/**",
-        "frontend/src/app/domains/admin/bounded-contexts/**"
+        "frontend/src/app/domains/admin/apps/**"
       ],
       "keywords": [
         "barrel",
@@ -33,7 +33,7 @@
         "superficie pública del módulo",
         "module encapsulation",
         "encapsulamiento de módulo",
-        "bounded-contexts frontend",
+        "apps frontend",
         "bridges barrel",
         "superficie de consumo",
         "consumer surface",
@@ -57,7 +57,7 @@
         "backend/src/@bridges/**",
         "backend/src/@aurora/**",
         "frontend/src/@aurora/**",
-        "frontend/src/app/domains/admin/bounded-contexts/**"
+        "frontend/src/app/domains/admin/apps/**"
       ],
       "keywords": [
         "barrel",
@@ -72,7 +72,7 @@
         "superficie pública del módulo",
         "module encapsulation",
         "encapsulamiento de módulo",
-        "bounded-contexts frontend",
+        "apps frontend",
         "bridges barrel",
         "superficie de consumo",
         "consumer surface",
@@ -349,7 +349,7 @@
       "HR-BARRELS-001",
       "HR-BARRELS-002"
     ],
-    "bounded-contexts frontend": [
+    "apps frontend": [
       "HR-BARRELS-001",
       "HR-BARRELS-002"
     ],
@@ -656,7 +656,7 @@
       ]
     },
     {
-      "pattern": "frontend/src/app/domains/admin/bounded-contexts/**",
+      "pattern": "frontend/src/app/domains/admin/apps/**",
       "ruleIds": [
         "HR-BARRELS-001",
         "HR-BARRELS-002"

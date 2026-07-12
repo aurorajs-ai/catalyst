@@ -14,8 +14,8 @@ const CLI_DEST = '../aurora-catalyst-cli/src/templates/frontend/packages/hub';
 async function copyHub() {
   await Promise.all([
     fse.copy(
-      'frontend/src/app/domains/admin/bounded-contexts/hub',
-      `${PUBLISH}/src/app/domains/admin/bounded-contexts/hub`,
+      'frontend/src/app/domains/admin/apps/hub',
+      `${PUBLISH}/src/app/domains/admin/apps/hub`,
     ),
     fse.copy('frontend/public/i18n/hub', `${PUBLISH}/public/i18n/hub`),
   ]);

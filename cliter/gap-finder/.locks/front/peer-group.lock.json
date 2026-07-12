@@ -2,55 +2,55 @@
   "files": [
     {
       "integrity": "sha1:6c17ffe2b2c355c404478290711864667fb3085d",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/gap-finder.types.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/gap-finder.types.ts"
     },
     {
       "integrity": "sha1:5a94aa67853a847cb41d85b528863a37c2efb5dc",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/peer-group/peer-group.columns.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/peer-group/peer-group.columns.ts"
     },
     {
       "integrity": "sha1:923bde33759984cecacd92a2e6f0d5e4a8aa8974",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/peer-group/data-access/peer-group.detail-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/peer-group/data-access/peer-group.detail-config.ts"
     },
     {
       "integrity": "sha1:d6855499939fb4bff5013a1c0b1a35fc2d305a21",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/peer-group/data-access/peer-group.graphql.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/peer-group/data-access/peer-group.graphql.ts"
     },
     {
       "integrity": "sha1:20d6f255a979784279f3780a169063f019b784a9",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/peer-group/data-access/peer-group.list-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/peer-group/data-access/peer-group.list-config.ts"
     },
     {
       "integrity": "sha1:cfeeaa3d50cd82c9a72e9431954aae01cc6a8bcd",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/peer-group/data-access/peer-group.resolvers.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/peer-group/data-access/peer-group.resolvers.ts"
     },
     {
       "integrity": "sha1:a959e16c49a2a7d2735c650564eed0c16fbebc43",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/peer-group/data-access/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/peer-group/data-access/index.ts"
     },
     {
       "integrity": "sha1:42be9fe5207b786c32b7b9677d924a0e63cac3dd",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/peer-group/features/peer-group-detail.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/peer-group/features/peer-group-detail.component.ts"
     },
     {
       "integrity": "sha1:1b71692d8723125c903fdb3decb2efc114b239de",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/peer-group/features/peer-group-form.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/peer-group/features/peer-group-form.component.ts"
     },
     {
       "integrity": "sha1:297e302231c6c42822640288e76667fea606803e",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/peer-group/features/peer-group-list-actions-cell.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/peer-group/features/peer-group-list-actions-cell.component.ts"
     },
     {
       "integrity": "sha1:0e7a24809df27e569b6ee0ee329778e93cb73d49",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/peer-group/features/peer-group-list.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/peer-group/features/peer-group-list.component.ts"
     },
     {
       "integrity": "sha1:45ca599641e4cd964334ab944428288f5d023ee8",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/peer-group/features/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/peer-group/features/index.ts"
     },
     {
       "integrity": "sha1:df9eb9a4693d57b66c4768db18b1e2b6fc06cd32",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/gap-finder/peer-group/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/gap-finder/peer-group/index.ts"
     }
   ],
   "version": "0.2.0"

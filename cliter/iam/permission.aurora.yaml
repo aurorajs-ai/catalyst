@@ -101,10 +101,10 @@ aggregateProperties:
           - updateAndIncrement
           - upsert
         excludedFiles:
-          - src/app/domains/admin/bounded-contexts/iam/permission-role/features/permission-role-detail.component.ts
-          - src/app/domains/admin/bounded-contexts/iam/permission-role/features/permission-role-list-actions-cell.component.ts
-          - src/app/domains/admin/bounded-contexts/iam/permission-role/features/permission-role-list.component.ts
-          - src/app/domains/admin/bounded-contexts/iam/permission-role/features/permission-role-form.component.ts
+          - src/app/domains/admin/apps/iam/permission-role/features/permission-role-detail.component.ts
+          - src/app/domains/admin/apps/iam/permission-role/features/permission-role-list-actions-cell.component.ts
+          - src/app/domains/admin/apps/iam/permission-role/features/permission-role-list.component.ts
+          - src/app/domains/admin/apps/iam/permission-role/features/permission-role-form.component.ts
   - name: createdAt
     description: |
       Timestamp when the permission was created. Automatically set on record creation. Part of the audit trail for tracking permission lifecycle.

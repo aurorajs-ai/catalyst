@@ -45,13 +45,13 @@ None.
 ## Impact
 
 - **Frontend afectado**:
-  - `frontend/src/app/domains/admin/bounded-contexts/iam/account/features/account-form.component.ts` — sustituye el scaffold actual por el form combinado.
-  - `frontend/src/app/domains/admin/bounded-contexts/iam/account/account.columns.ts` — enriquece celdas de relaciones.
-  - `frontend/src/app/domains/admin/bounded-contexts/iam/account/data-access/account.list-config.ts` — incluye relations `user`, `tenants`, `client`.
+  - `frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.ts` — sustituye el scaffold actual por el form combinado.
+  - `frontend/src/app/domains/admin/apps/iam/account/account.columns.ts` — enriquece celdas de relaciones.
+  - `frontend/src/app/domains/admin/apps/iam/account/data-access/account.list-config.ts` — incluye relations `user`, `tenants`, `client`.
   - Resolvers nuevos para `new` y `edit` en `iam/account`.
-  - `frontend/src/app/domains/admin/bounded-contexts/iam/user/` — feature deshabilitada como UI standalone (ruta y navegación retiradas).
+  - `frontend/src/app/domains/admin/apps/iam/user/` — feature deshabilitada como UI standalone (ruta y navegación retiradas).
   - `frontend/src/@aurora/...` — nuevos composables, validators y componentes (`HlmPasswordStrength`, `HlmBadgeIconCell`).
-  - `frontend/src/app/domains/admin/bounded-contexts/iam/shared/validators/` — validators async específicos de iam.
+  - `frontend/src/app/domains/admin/apps/iam/shared/validators/` — validators async específicos de iam.
   - `frontend/src/assets/i18n/es/iam.json` y `en/iam.json` — claves nuevas.
 - **Backend afectado**:
   - Tarea de verificación (spike) sobre `IamCreateAccountService` y `IamUpdateAccountByIdService` para confirmar que el `user` anidado del payload se persiste correctamente. Si no, ajuste mínimo en el handler. Sin cambios estructurales planeados.

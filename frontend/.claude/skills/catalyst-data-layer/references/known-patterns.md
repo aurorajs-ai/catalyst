@@ -9,7 +9,7 @@ verify against the current file on disk — generated files may change.
 
 ### 1. List config — single source of truth
 
-`frontend/src/app/domains/admin/bounded-contexts/iam/tag/data-access/tag.list-config.ts`
+`frontend/src/app/domains/admin/apps/iam/tag/data-access/tag.list-config.ts`
 
 ```typescript
 import { deleteByIdMutation, fields, paginationQuery } from './tag.graphql';
@@ -113,7 +113,7 @@ Key things to notice:
 
 ### 1. Detail config — single source of truth
 
-`frontend/src/app/domains/admin/bounded-contexts/iam/tag/data-access/tag.detail-config.ts`
+`frontend/src/app/domains/admin/apps/iam/tag/data-access/tag.detail-config.ts`
 
 ```typescript
 import { createMutation, fields, findByIdQuery, updateByIdMutation } from './tag.graphql';
@@ -185,7 +185,7 @@ Key things to notice:
 
 ## Resolver flow (iam/tag)
 
-`frontend/src/app/domains/admin/bounded-contexts/iam/tag/data-access/tag.resolvers.ts`
+`frontend/src/app/domains/admin/apps/iam/tag/data-access/tag.resolvers.ts`
 
 ```typescript
 import { type ResolveFn } from '@angular/router';

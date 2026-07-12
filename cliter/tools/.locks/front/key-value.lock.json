@@ -10,67 +10,67 @@
     },
     {
       "integrity": "sha1:8c06b9f6bd595be32acbd422559c038883b7fc57",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/tools.navigation.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.navigation.ts"
     },
     {
       "integrity": "sha1:c4eb88ed266a7ba7c9b01c8d768abd156a501773",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/tools.routes.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.routes.ts"
     },
     {
       "integrity": "sha1:937b96f0b8963f4d4467a32bef70c41a2eaccd2a",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/tools.types.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
     {
       "integrity": "sha1:58592b8fd335907574c92c84580e1dffe92530d6",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/key-value/key-value.columns.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/key-value/key-value.columns.ts"
     },
     {
       "integrity": "sha1:6bfed5186dcc2b44a0cbe751a69827c64a605e53",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/key-value/data-access/key-value.detail-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/key-value/data-access/key-value.detail-config.ts"
     },
     {
       "integrity": "sha1:07b1582e8decaf68926e71c717b5dcc6090bca25",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/key-value/data-access/key-value.graphql.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/key-value/data-access/key-value.graphql.ts"
     },
     {
       "integrity": "sha1:2aa531b34ca2ac47383ddeb84713ec56a7ccd597",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/key-value/data-access/key-value.list-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/key-value/data-access/key-value.list-config.ts"
     },
     {
       "integrity": "sha1:30fe7ccc283488b2947e5dd8ec955c0344aa5c09",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/key-value/data-access/key-value.resolvers.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/key-value/data-access/key-value.resolvers.ts"
     },
     {
       "integrity": "sha1:081ff8845d64c7dded330618973540357318f585",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/key-value/data-access/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/key-value/data-access/index.ts"
     },
     {
       "integrity": "sha1:aac637487520d0b87de650cf72c5945275653ba2",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/key-value/features/key-value-detail.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/key-value/features/key-value-detail.component.ts"
     },
     {
       "integrity": "sha1:aaf0fb3b9bee16c873595ef76f196c155300d0c6",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/key-value/features/key-value-form.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/key-value/features/key-value-form.component.ts"
     },
     {
       "integrity": "sha1:dd169c7a51c4d6efbd9994936fbc03cf8f232a17",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/key-value/features/key-value-list-actions-cell.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/key-value/features/key-value-list-actions-cell.component.ts"
     },
     {
       "integrity": "sha1:d561ec5f853560ed65590f87ef9e84777fa5f65d",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/key-value/features/key-value-list.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/key-value/features/key-value-list.component.ts"
     },
     {
       "integrity": "sha1:2149014bc474486d8e629e2d9d82d138e07aa1c8",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/key-value/features/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/key-value/features/index.ts"
     },
     {
       "integrity": "sha1:6ad6a8d164a4fcdd05318f9f9442ad02ea3bee77",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/key-value/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/key-value/index.ts"
     },
     {
       "integrity": "sha1:7832a627491137eb6d6ec6f226564d1c0b076b7c",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/index.ts"
     }
   ],
   "version": "0.2.0"

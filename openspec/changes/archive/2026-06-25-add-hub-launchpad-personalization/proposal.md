@@ -98,7 +98,7 @@ through SDD.
   `hubReorderApps` removed).
 - Affected frontend code:
   `@aurora/modules/dashboard/components/dashboard-grid/` (acceptWidgets input +
-  cross-grid output + keyboard path), `domains/admin/bounded-contexts/hub/
+  cross-grid output + keyboard path), `domains/admin/apps/hub/
   launchpad/` (component + helpers + graphql; `sort`-based logic and the
   `reorderApps` document removed).
 - DB schema change (dev-only — there are NO production deployments): the change
@@ -136,7 +136,7 @@ through SDD.
 ## Harness rules applicable
 
 Touched governed paths: `backend/src/@app/**`, `backend/src/@api/**`,
-`frontend/src/@aurora/**`, `frontend/src/app/domains/admin/bounded-contexts/**`,
+`frontend/src/@aurora/**`, `frontend/src/app/domains/admin/apps/**`,
 `frontend/src/app/**`.
 
 - **HR-CODEGEN-001** (blocking) — COMPLY. The model, field-schema, DTOs, GraphQL
