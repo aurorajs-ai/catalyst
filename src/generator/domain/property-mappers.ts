@@ -473,7 +473,12 @@ export function buildFieldSchemaEntries(properties: Property[]): FieldSchemaEntr
       out.push({
         cardinality: cardinalityOfShape2(prop.relationship.type, prop),
         kind: 'relation',
-        name: prop.name,
+        // toCamelCase — same normalization every OTHER codegen path applies (graphql.eta,
+        // *.dto.ts.eta, the Drizzle schema template) via `it.fmt.toCamelCase`. Without it, an
+        // acronym-shaped YAML name like `labelI18n` diverges from the property lodash's
+        // camelCase tokenizer actually produces elsewhere (`labelI18N`), and the field-schema
+        // entry silently stops governing the real field.
+        name: toCamelCase(prop.name),
         targetAggregate: prop.relationship.aggregateName,
         targetModulePath: prop.relationship.modulePath,
       });
@@ -534,7 +539,8 @@ function resolveFieldName(prop: Property): string {
 function makeScalarEntry(prop: Property): FieldSchemaEntry {
   const entry: FieldSchemaEntry = {
     kind: 'scalar',
-    name: prop.name,
+    // toCamelCase — see the identical comment on the relation-entry branch above.
+    name: toCamelCase(prop.name),
     type: prop.type,
   };
   if (prop.nullable !== undefined) entry.nullable = prop.nullable;
