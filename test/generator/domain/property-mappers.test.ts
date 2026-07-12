@@ -478,6 +478,16 @@ describe('property-mappers', () => {
       ]);
     });
 
+    it('normalizes an acronym-shaped YAML property name (labelI18n) to the SAME casing every other codegen path produces (labelI18N) — regression for the field-schema drift bug', () => {
+      const properties: Property[] = [
+        makeProperty({ name: 'labelI18n', nullable: true, type: 'jsonb' }),
+      ];
+      const entries = buildFieldSchemaEntries(properties);
+      expect(entries).to.deep.equal([
+        { kind: 'scalar', name: 'labelI18N', nullable: true, type: 'jsonb' },
+      ]);
+    });
+
     it('emits dual entries for many-to-one FK with explicit field', () => {
       const properties: Property[] = [
         makeProperty({

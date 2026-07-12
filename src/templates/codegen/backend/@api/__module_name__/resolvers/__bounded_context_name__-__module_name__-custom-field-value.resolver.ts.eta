@@ -17,7 +17,9 @@ _%>
  * it depends on a read-side handler/repository this generator does not yet
  * scaffold for the satellite table. Replace the body once that lands.
  */
-@Resolver(() => <%= it.schema.aggregateName %>)
+// Schema-first: @api/graphql.ts emits plain TS interfaces (no runtime classes), so the
+// code-first Resolver(() => Type) form does not compile (TS2693). Use the string overload.
+@Resolver('<%= it.schema.aggregateName %>')
 export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>CustomFieldValueResolver
 {
   @ResolveField('customFieldValues')
