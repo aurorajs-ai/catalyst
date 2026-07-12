@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-07-11T07:52:05.629Z`
-- Reglas totales: **64**
-  - Activas: 55
+- Generado: `2026-07-12T19:48:48.443Z`
+- Reglas totales: **66**
+  - Activas: 57
   - Derogadas: 9
   - Propuestas: 0
-- Archivos: 26
+- Archivos: 27
 
 ## Catálogo
 
@@ -37,6 +37,8 @@
 | `BR-GAPFINDER-016` | El dedupe de estudio reciente (FR-15) es un gate duro: <30 días sin `force` no encola | gap-finder | study-run | `active` | `blocking` | 2026-07-11 | [link](../../cliter/gap-finder/business-rules/study-run.md) |
 | `BR-GAPFINDER-017` | La existencia del ticker se valida en vivo contra la fuente: desconocido ⇒ 422 sin run | gap-finder | study-run | `active` | `blocking` | 2026-07-11 | [link](../../cliter/gap-finder/business-rules/study-run.md) |
 | `BR-GAPFINDER-018` | El `study_run` refleja EJECUCIÓN, no resultado | gap-finder | study-run | `active` | `informational` | 2026-07-11 | [link](../../cliter/gap-finder/business-rules/study-run.md) |
+| `BR-GAPFINDER-019` | El descarte de una idea es una anotación a nivel de idea, NO una `decision` | gap-finder | investment-idea | `active` | `blocking` | 2026-07-12 | [link](../../cliter/gap-finder/business-rules/investment-idea.md) |
+| `BR-GAPFINDER-020` | El pre-screen del triaje se deriva SOLO de datos ya ingeridos | gap-finder | investment-idea | `active` | `informational` | 2026-07-12 | [link](../../cliter/gap-finder/business-rules/investment-idea.md) |
 | `BR-HUB-APP-001` | Provisión OAuth atómica al registrar un HubApp | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-002` | El create-app del HUB es el único dueño de la provisión OAuth de satélites | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-003` | El secret de OAuthApplication se genera en backend y se expone una sola vez | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app.md) |
