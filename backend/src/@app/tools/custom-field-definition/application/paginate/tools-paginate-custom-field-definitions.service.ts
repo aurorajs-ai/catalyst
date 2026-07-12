@@ -1,0 +1,25 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/custom-field-definition.aurora.yaml
+ */
+import { ToolsCustomFieldDefinition } from '@api/graphql';
+import { ToolsDrizzleCustomFieldDefinitionRepository } from '@app/tools/custom-field-definition';
+import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ToolsPaginateCustomFieldDefinitionsService {
+  constructor(private readonly repository: ToolsDrizzleCustomFieldDefinitionRepository) {}
+
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<Pagination<ToolsCustomFieldDefinition>> {
+    return await this.repository.paginate({
+      queryStatement,
+      constraint,
+      handlerMeta,
+    });
+  }
+}

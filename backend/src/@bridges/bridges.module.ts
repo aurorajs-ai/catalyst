@@ -14,6 +14,7 @@ import {
   IAM_BOUNDED_CONTEXT_WRITER,
 } from '@bridges/iam/bounded-context';
 import { IAM_CLIENT_READER } from '@bridges/iam/client';
+import { IAM_CUSTOM_FIELD_DEFINITION_READER } from '@bridges/iam/custom-field';
 import { IAM_PERMISSION_SEEDER, IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
 import { IAM_TENANT_WRITER } from '@bridges/iam/tenant';
 import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
@@ -26,6 +27,7 @@ import {
   iamBoundedContextSeederBridge,
   iamBoundedContextWriterBridge,
   iamClientReaderBridge,
+  iamCustomFieldDefinitionReaderBridge,
   iamPermissionSeederBridge,
   iamPermissionWriterBridge,
   iamTenantWriterBridge,
@@ -61,6 +63,7 @@ import { Global, Module } from '@nestjs/common';
   imports: [OAuthModule, IamModule, AuthenticationModule, PartnerModule, ToolsModule],
   providers: [
     iamClientReaderBridge,
+    iamCustomFieldDefinitionReaderBridge,
     credentialVerifierBridge,
     accountLoaderBridge,
     iamBoundedContextSeederBridge,
@@ -77,6 +80,7 @@ import { Global, Module } from '@nestjs/common';
   ],
   exports: [
     IAM_CLIENT_READER,
+    IAM_CUSTOM_FIELD_DEFINITION_READER,
     CREDENTIAL_VERIFIER,
     ACCOUNT_LOADER,
     IAM_BOUNDED_CONTEXT_SEEDER,

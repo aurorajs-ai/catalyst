@@ -1,0 +1,33 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/custom-field-group.aurora.yaml
+ */
+import {
+  bigint,
+  jsonb,
+  pgTable,
+  smallint,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core';
+
+export const toolsCustomFieldGroupTable = pgTable(
+  'tools_custom_field_group',
+  {
+    id: uuid('id').primaryKey(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
+    code: varchar('code', { length: 64 }).notNull(),
+    labelI18N: jsonb('label_i_18_n'),
+    searchText: text('search_text'),
+    translatedLocales: varchar('translated_locales', { length: 8 }).array(),
+    sort: smallint('sort'),
+    icon: varchar('icon', { length: 64 }),
+    createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
+    updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
+    deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
+  },
+  (table) => [uniqueIndex('row_id_key').on(table.rowId), uniqueIndex('code_key').on(table.code)],
+);
