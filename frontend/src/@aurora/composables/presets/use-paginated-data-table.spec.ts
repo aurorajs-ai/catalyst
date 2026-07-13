@@ -170,4 +170,82 @@ describe('usePaginatedDataTable — DSL query composition', () => {
     });
     expect(spy.calls[0].constraint).toBeUndefined();
   });
+
+  describe('synthetic custom-field columns (task 6.11 widening)', () => {
+    it('accepts searchableColumnIds as a function re-evaluated on every fetch (not just a static array)', async () => {
+      let definitionsLoaded = false;
+      const { spy, table } = setup({
+        searchableColumnIds: () =>
+          definitionsLoaded
+            ? ['name', { kind: 'customField', definitionId: 'def-1', type: 'text' }]
+            : ['name'],
+      });
+
+      table.setSearch('tag');
+      await settle();
+      expect(spy.calls[spy.calls.length - 1].query.where).toEqual({
+        or: [{ name: { iLike: '%tag%' } }],
+      });
+
+      definitionsLoaded = true;
+      table.setSearch('tag2');
+      await settle();
+      expect(spy.calls[spy.calls.length - 1].query.where).toEqual({
+        or: [
+          { name: { iLike: '%tag2%' } },
+          {
+            customFieldValues: {
+              and: [{ definitionId: { eq: 'def-1' } }, { valueText: { iLike: '%tag2%' } }],
+            },
+          },
+        ],
+      });
+    });
+
+    it('applies resolveFilter to translate a raw ColumnFilter into a CustomFieldFilter before buildFilterWhere', async () => {
+      const { spy, table } = setup({
+        resolveFilter: (filter) =>
+          filter.column === 'customField.def-1'
+            ? {
+                kind: 'customField',
+                definitionId: 'def-1',
+                valueColumn: 'valueOptionId',
+                condition: { eq: 'opt-1' },
+              }
+            : filter,
+      });
+
+      table.setFilters([
+        {
+          column: 'customField.def-1',
+          columnLabel: 'Contact',
+          operator: 'contains',
+          value: 'mail',
+        },
+      ]);
+      await settle();
+
+      expect(spy.calls[spy.calls.length - 1].query.where).toEqual({
+        customFieldValues: {
+          and: [{ definitionId: { eq: 'def-1' } }, { valueOptionId: { eq: 'opt-1' } }],
+        },
+      });
+    });
+
+    it('drops a filter resolveFilter returns undefined for, instead of an always-false condition', async () => {
+      const { spy, table } = setup({ resolveFilter: () => undefined });
+
+      table.setFilters([
+        {
+          column: 'customField.def-1',
+          columnLabel: 'Contact',
+          operator: 'contains',
+          value: 'nope',
+        },
+      ]);
+      await settle();
+
+      expect(spy.calls[spy.calls.length - 1].query.where).toBeUndefined();
+    });
+  });
 });

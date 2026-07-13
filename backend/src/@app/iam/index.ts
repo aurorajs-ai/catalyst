@@ -20,7 +20,12 @@ import {
   IamRoleAccountHandlers,
   IamRoleAccountServices,
 } from './role-account';
-import { IamDrizzleTagRepository, IamTagHandlers, IamTagServices } from './tag';
+import {
+  IamDrizzleTagCustomFieldValueRepository,
+  IamDrizzleTagRepository,
+  IamTagHandlers,
+  IamTagServices,
+} from './tag';
 import { IamDrizzleTenantRepository, IamTenantHandlers, IamTenantServices } from './tenant';
 import {
   IamDrizzleTenantAccountRepository,
@@ -66,6 +71,8 @@ export const IamRepositories = [
   IamDrizzlePermissionRoleRepository,
   IamDrizzleRoleRepository,
   IamDrizzleTagRepository,
+  // MANUALLY WIRED (add-custom-fields) — hand-written repository, see task report.
+  IamDrizzleTagCustomFieldValueRepository,
   IamDrizzleTenantRepository,
   IamDrizzleUserRepository,
 ];

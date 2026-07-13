@@ -1,0 +1,31 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/account-production-order-position.aurora.yaml
+ */
+import { ProductionPlanningAccountProductionOrderPosition } from '@api/graphql';
+import { ProductionPlanningDrizzleAccountProductionOrderPositionRepository } from '@app/production-planning/account-production-order-position';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ProductionPlanningFindAccountProductionOrderPositionByIdService {
+  constructor(
+    private readonly repository: ProductionPlanningDrizzleAccountProductionOrderPositionRepository,
+  ) {}
+
+  async main(
+    accountId: string,
+    productionOrderPositionId: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ProductionPlanningAccountProductionOrderPosition> {
+    return await this.repository.findById(undefined, {
+      constraint,
+      handlerMeta,
+      findArguments: {
+        accountId: accountId,
+        productionOrderPositionId: productionOrderPositionId,
+      },
+    });
+  }
+}

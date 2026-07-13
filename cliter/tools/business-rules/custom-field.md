@@ -1,0 +1,141 @@
+---
+bounded_contexts:
+  - tools
+aggregates:
+  - tools/custom-field-definition
+  - tools/custom-field-group
+  - tools/custom-field-option
+last_updated: 2026-07-13
+keywords:
+  - campos personalizados
+  - custom fields
+  - custom_field_definition
+  - custom_field_group
+  - key inmutable
+  - immutable key
+  - redondeo de escala
+  - scale rounding
+  - permisos heredados
+  - inherited permissions
+  - ACL por campo
+  - field-level ACL
+paths:
+  - cliter/tools/custom-field-definition.aurora.yaml
+  - cliter/tools/custom-field-group.aurora.yaml
+  - cliter/tools/custom-field-option.aurora.yaml
+  - backend/src/@app/tools/custom-field-definition/**
+  - backend/src/@app/tools/custom-field-group/**
+  - backend/src/@app/tools/custom-field-option/**
+---
+
+# Reglas de Custom Field
+
+> **Glosario**:
+>
+> - **`custom_field_group`**: sección visual y unidad de reutilización de campos personalizados; se asocia a N entidades vía el M2M `custom_field_group_entity`.
+> - **`custom_field_definition`**: definición de un campo personalizado (`type`, `scale`, `required`, `searchable`); pertenece a exactamente un `custom_field_group`.
+> - **`custom_field_option`**: catálogo de opciones propio de una definición `select`/`multiselect`.
+> - **campo generado de valores**: la tabla `<entidad>_custom_field_value` que genera el agregado consumidor al activar el flag opt-in (fuera del BC `tools`).
+
+---
+
+## BR-TOOLS-CUSTOM-FIELD-001 — Una definición de campo personalizado pertenece a un grupo y su key es inmutable
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `proposed`                                                             |
+| Severidad | `blocking`                                                             |
+| Origen    | `openspec/changes/archive/2026-07-13-add-custom-fields/proposal.md`    |
+
+<!-- [VERIFICAR] Confirmar Severidad (`blocking` vs `informational`) con producto/dominio. -->
+
+### Enunciado
+
+<!-- [VERIFICAR] Redacta una o dos frases en español describiendo la regla. -->
+
+### Casos exhaustivos
+
+<!-- [VERIFICAR] Define las columnas y enumera los casos relevantes. -->
+
+| #   | <columna 1> | Resultado |
+| --- | ----------- | --------- |
+| 1   | ...         | ...       |
+
+### Implementa
+
+- `backend/src/@app/tools/custom-field-definition/application/update/tools-update-custom-field-definition-by-id.handler.ts:46` — rechaza con `BadRequestException` si el payload de update trae un `key` distinto al persistido; la creación (`tools-create-custom-field-definition.handler.ts`) no ofrece vía para reescribirlo después.
+
+### Tests
+
+- `backend/src/@app/tools/custom-field-definition/application/update/tools-update-custom-field-definition-by-id.handler.spec.ts:67` — `'rejects a payload that changes the immutable key'`
+- `backend/src/@app/tools/custom-field-definition/application/update/tools-update-custom-field-definition-by-id.handler.spec.ts:79` — `'allows updating labelI18n without changing the key'`
+
+---
+
+## BR-TOOLS-CUSTOM-FIELD-002 — El valor se persiste en la columna tipada correspondiente al type, redondeado a la escala
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `proposed`                                                             |
+| Severidad | `blocking`                                                             |
+| Origen    | `openspec/changes/archive/2026-07-13-add-custom-fields/proposal.md`    |
+
+<!-- [VERIFICAR] Confirmar Severidad (`blocking` vs `informational`) con producto/dominio. -->
+
+### Enunciado
+
+<!-- [VERIFICAR] Redacta una o dos frases en español describiendo la regla. -->
+
+### Casos exhaustivos
+
+<!-- [VERIFICAR] Define las columnas y enumera los casos relevantes. -->
+
+| #   | <columna 1> | Resultado |
+| --- | ----------- | --------- |
+| 1   | ...         | ...       |
+
+### Implementa
+
+- `backend/src/@app/iam/tag/application/submit-custom-field-values/route-custom-field-value-to-column.ts:49` — routing puro por `definition.type`: cada `type` mapea a exactamente una columna `value_*`, el resto queda `null` en la misma fila. El caso `NUMBER` (línea 56) redondea con `numeric.toFixed(definition.scale ?? 0)` antes de devolver el valor, evitando el fallo de precisión del decimal type-handler (`catalyst-field-schema`) sobre floats sin redondear (p. ej. `100 / 3`).
+
+### Tests
+
+- `backend/src/@app/iam/tag/application/submit-custom-field-values/route-custom-field-value-to-column.spec.ts:89` — `'rounds 100/3 to "33.33" for a scale: 2 definition'`
+- `backend/src/@app/iam/tag/application/submit-custom-field-values/route-custom-field-value-to-column.spec.ts:98` — `'leaves 10.5 unchanged as "10.50" for a scale: 2 definition (pad, do not truncate)'`
+- `backend/src/@app/iam/tag/application/submit-custom-field-values/route-custom-field-value-to-column.spec.ts:107` — `'rounds to 0 decimals when scale is null (defaults to integer)'`
+
+---
+
+## BR-TOOLS-CUSTOM-FIELD-003 — Los valores de campo personalizado heredan los permisos de la entidad padre, sin ACL por campo
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `proposed`                                                             |
+| Severidad | `blocking`                                                             |
+| Origen    | `openspec/changes/archive/2026-07-13-add-custom-fields/proposal.md`    |
+
+<!-- [VERIFICAR] Confirmar Severidad (`blocking` vs `informational`) con producto/dominio. -->
+
+### Enunciado
+
+<!-- [VERIFICAR] Redacta una o dos frases en español describiendo la regla. -->
+
+### Casos exhaustivos
+
+<!-- [VERIFICAR] Define las columnas y enumera los casos relevantes. -->
+
+| #   | <columna 1> | Resultado |
+| --- | ----------- | --------- |
+| 1   | ...         | ...       |
+
+### Implementa
+
+- `backend/src/@api/iam/tag/controllers/iam-get-custom-field-values-tag.controller.ts:18` — `@Auth('iam.tag.get')`, la MISMA guarda que el read del propio `tag`, sin permiso adicional para leer sus valores de campo personalizado.
+- `backend/src/@api/iam/tag/controllers/iam-submit-custom-field-values-tag.controller.ts:19` — `@Auth('iam.tag.update')`, la MISMA guarda que el edit del propio `tag`, sin permiso adicional para escribir valores.
+
+### Tests
+
+- `backend/test/acceptance/iam/tag-custom-field-values-permissions.e2e-spec.ts:172` — `'rejects an account with ONLY iam.tag.update (write perm does not grant read)'`
+- `backend/test/acceptance/iam/tag-custom-field-values-permissions.e2e-spec.ts:181` — `'accepts an account with iam.tag.get — no separate custom-field permission needed'`
+- `backend/test/acceptance/iam/tag-custom-field-values-permissions.e2e-spec.ts:200` — `'rejects an account with ONLY iam.tag.get (read perm does not grant write)'`
+- `backend/test/acceptance/iam/tag-custom-field-values-permissions.e2e-spec.ts:209` — `'accepts an account with iam.tag.update — no additional permission required to write values'`

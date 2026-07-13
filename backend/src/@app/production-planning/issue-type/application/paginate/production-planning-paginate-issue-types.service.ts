@@ -1,0 +1,25 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/issue-type.aurora.yaml
+ */
+import { ProductionPlanningIssueType } from '@api/graphql';
+import { ProductionPlanningDrizzleIssueTypeRepository } from '@app/production-planning/issue-type';
+import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ProductionPlanningPaginateIssueTypesService {
+  constructor(private readonly repository: ProductionPlanningDrizzleIssueTypeRepository) {}
+
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<Pagination<ProductionPlanningIssueType>> {
+    return await this.repository.paginate({
+      queryStatement,
+      constraint,
+      handlerMeta,
+    });
+  }
+}

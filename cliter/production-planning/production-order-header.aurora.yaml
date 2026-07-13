@@ -7,10 +7,9 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
-  outlineFontSetIcon: material-symbols-outlined
-  outlineIcon: receipt
-  solidFontSetIcon: material-symbols-outlined
-  solidIcon: receipt
+  outlineIcon: lucideReceipt
+  solidIcon: lucideReceipt
+  displayField: code
 description: |
   Module for production order management. Represents the header information of a production order, including scheduling, product reference, weight tracking, and duration metrics. Links to product module for manufactured items and to production-order-position for detailed line items. Central to the production planning workflow.
 aggregateProperties:
@@ -114,12 +113,18 @@ aggregateProperties:
     unsigned: true
     description: |
       Actual total weight produced in the smallest unit (e.g., grams). NULL indicates production has not been completed or weighed. Updated upon completion or during production progress tracking.
+  - name: totalProcessedWeight
+    type: int
+    nullable: true
+    unsigned: true
+    description: |
+      Weight produced during the compacting/granulating processing stage, accumulated across all positions of this order, in the smallest unit (e.g., grams). NULL indicates this processing stage has not yet produced output. Accumulated from position-level events during finish-production, distinct from totalWeight (initial weighing stage).
   - name: totalDuration
     type: int
     nullable: true
     unsigned: true
     description: |
-      Total duration of the production process in minutes. NULL indicates not yet calculated or production not started. Calculated as difference between endDate and startDate. Used for performance analysis and future planning.
+      Total duration of the production process in seconds. NULL indicates not yet calculated or production not started. Calculated as difference between endDate and startDate, accumulated from position-level events. Used for performance analysis and future planning.
   - name: positions
     description: List of positions associated with order header
     type: relationship
@@ -147,8 +152,13 @@ aggregateProperties:
     nullable: true
     description: |
       Soft delete timestamp. NULL means active record. When set, record is excluded from normal queries. Used for audit trail and potential recovery.
+additionalApis:
+  - path: production-planning/production-order-header/provision
+    resolverType: mutation
+    httpMethod: post
 excludedOperations:
   - count
+  - createBatch
   - delete
   - getRaw
   - max

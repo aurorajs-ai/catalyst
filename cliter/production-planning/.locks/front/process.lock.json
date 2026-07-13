@@ -1,49 +1,57 @@
 {
   "files": [
     {
-      "integrity": "sha1:21967cdfe3fa7cfbc5084f0ffae580f4848c63a0",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/production-planning.component.html"
+      "integrity": "sha1:66e886f3b83b5e89d138d758e4aed2eedbf5eead",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/production-planning.types.ts"
     },
     {
-      "integrity": "sha1:3b981424faa4ffecff5372b5842b842b00523ee8",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/production-planning.component.ts"
+      "integrity": "sha1:fdd93f2ae0ddab59148d3fa0b98dfe7482d20453",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/process/process.columns.ts"
     },
     {
-      "integrity": "sha1:78eda8f654c384edfde85409728f8f5cc08f2865",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/process/process-detail.component.html"
+      "integrity": "sha1:a3447328981c56a41f9fd35e2875fca014087d12",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/process/data-access/process.detail-config.ts"
     },
     {
-      "integrity": "sha1:e48b83131d464e7ca761468ec251833f4f0f9b4f",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/process/process-detail.component.ts"
+      "integrity": "sha1:1e16a058a17cb1d5445f4d5836f8becc0788b3cf",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/process/data-access/process.graphql.ts"
     },
     {
-      "integrity": "sha1:8983f0162f070b9706c92d1ced4f43da026ee143",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/process/process-list.component.html"
+      "integrity": "sha1:e789bc3d7522bd02aca1b3d99ef059b372e4e5b4",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/process/data-access/process.list-config.ts"
     },
     {
-      "integrity": "sha1:2aec70a59a5a0152ba7d1cad3ffbcffe2268ac92",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/process/process-list.component.ts"
+      "integrity": "sha1:a3e9d4a97f96788a5e80c8eb43dbcbfc0903b543",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/process/data-access/process.resolvers.ts"
     },
     {
-      "integrity": "sha1:ee436e8be3cf413ccb27e67b85ce86e1bed9afbd",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/process/process.columns-config.ts"
+      "integrity": "sha1:99f82c90c2f67df5d9fe0a90b5bb70256b23c989",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/process/data-access/index.ts"
     },
     {
-      "integrity": "sha1:08457078f77c5cfbf166823bbdf175b466e893b4",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/process/process.graphql.ts"
+      "integrity": "sha1:727558164b6e2c6f62d12f781f34af0255d582ee",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/process/features/process-detail.component.ts"
     },
     {
-      "integrity": "sha1:88780c76ff2fb672429434204eee6c2a27bd300a",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/process/process.resolvers.ts"
+      "integrity": "sha1:3878e901d949873f74f2f7be83a99a48b6c2574f",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/process/features/process-form.component.ts"
     },
     {
-      "integrity": "sha1:159de8758e496716177cbdb73d1cfd7b2b345340",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/process/process.service.ts"
+      "integrity": "sha1:6f366d94d7f519fb1c0640b91305d9ab20a8dc99",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/process/features/process-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:4c28bac23d0f0053de2da22995a9b0199af46afa",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/process/index.ts"
+      "integrity": "sha1:34db45c84ab7925aac386f658b4eac155b15f0ef",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/process/features/process-list.component.ts"
+    },
+    {
+      "integrity": "sha1:071a708e4f04a4f4581e94901614ee42405fe5b0",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/process/features/index.ts"
+    },
+    {
+      "integrity": "sha1:1d54d45ec23b617c09784bfe17fbf42e6cd33979",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/process/index.ts"
     }
   ],
-  "version": "0.0.1"
+  "version": "0.2.0"
 }

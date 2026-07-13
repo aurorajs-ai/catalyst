@@ -1,0 +1,78 @@
+# @aurora-catalyst-generated
+# @source cliter/production-planning/account-production-order-position.aurora.yaml
+
+type ProductionPlanningAccountProductionOrderPosition {
+  """
+  Reference to the IAM account representing the operator assigned to the production order position.
+  """
+  accountId: ID!
+  account: IamAccount
+  """
+  Reference to the production order position this operator is assigned to.
+  """
+  productionOrderPositionId: ID!
+  productionOrderPosition: ProductionPlanningProductionOrderPosition
+}
+
+input ProductionPlanningCreateAccountProductionOrderPositionInput {
+  accountId: ID!
+  productionOrderPositionId: ID!
+}
+
+input ProductionPlanningUpdateAccountProductionOrderPositionByIdInput {
+  accountId: ID!
+  productionOrderPositionId: ID!
+}
+
+input ProductionPlanningUpdateAccountsProductionOrderPositionsInput {
+  accountId: ID
+  productionOrderPositionId: ID
+}
+type Query {
+  productionPlanningFindAccountProductionOrderPosition(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): ProductionPlanningAccountProductionOrderPosition
+
+  productionPlanningFindAccountProductionOrderPositionById(
+    accountId: ID
+    productionOrderPositionId: ID
+    constraint: QueryStatementInput
+  ): ProductionPlanningAccountProductionOrderPosition
+
+  productionPlanningGetAccountsProductionOrderPositions(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ProductionPlanningAccountProductionOrderPosition]!
+
+  productionPlanningPaginateAccountsProductionOrderPositions(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  productionPlanningCreateAccountProductionOrderPosition(
+    payload: ProductionPlanningCreateAccountProductionOrderPositionInput!
+  ): ProductionPlanningAccountProductionOrderPosition
+
+  productionPlanningCreateAccountsProductionOrderPositions(
+    payload: [ProductionPlanningCreateAccountProductionOrderPositionInput]!
+  ): Boolean!
+
+  productionPlanningUpdateAccountProductionOrderPositionById(
+    payload: ProductionPlanningUpdateAccountProductionOrderPositionByIdInput!
+    constraint: QueryStatementInput
+  ): ProductionPlanningAccountProductionOrderPosition
+
+  productionPlanningDeleteAccountProductionOrderPositionById(
+    accountId: ID!
+    productionOrderPositionId: ID!
+    constraint: QueryStatementInput
+  ): ProductionPlanningAccountProductionOrderPosition
+
+  productionPlanningDeleteAccountsProductionOrderPositions(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ProductionPlanningAccountProductionOrderPosition]!
+}

@@ -1,0 +1,24 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/room.aurora.yaml
+ */
+import { ProductionPlanningRoom } from '@api/graphql';
+import { ProductionPlanningDrizzleRoomRepository } from '@app/production-planning/room';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ProductionPlanningFindRoomByIdService {
+  constructor(private readonly repository: ProductionPlanningDrizzleRoomRepository) {}
+
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ProductionPlanningRoom> {
+    return await this.repository.findById(id, {
+      constraint,
+      handlerMeta,
+    });
+  }
+}

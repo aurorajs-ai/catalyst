@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/tools/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/tools/es.json"
+    },
+    {
+      "integrity": "sha1:303aed746afbc3c9f0997aff8b2dd545aeb3e608",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/tools.navigation.ts"
+    },
+    {
+      "integrity": "sha1:c4eb88ed266a7ba7c9b01c8d768abd156a501773",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/tools.routes.ts"
+    },
+    {
+      "integrity": "sha1:937b96f0b8963f4d4467a32bef70c41a2eaccd2a",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/tools.types.ts"
+    },
+    {
+      "integrity": "sha1:ae9e551b54dfe79f177f0f5d54b9cf6e7341c062",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/custom-field-option/custom-field-option.columns.ts"
+    },
+    {
+      "integrity": "sha1:1b86a1984f53fd06e3fe71623e150090120aabb7",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/custom-field-option/data-access/custom-field-option.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:070bce7e999657689c471eea0d4397a57c30c159",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/custom-field-option/data-access/custom-field-option.graphql.ts"
+    },
+    {
+      "integrity": "sha1:53c7b23d51143f721937a54d6777577b9eb9c43f",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/custom-field-option/data-access/custom-field-option.list-config.ts"
+    },
+    {
+      "integrity": "sha1:0494948d31e6875794b47b5671bc4c85abbc13e8",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/custom-field-option/data-access/custom-field-option.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:7c45822c4d4f68b919e33d8a6f7e627178bd6cd1",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/custom-field-option/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:69ee501ae9da09e573d910f1806649d6f28a5a58",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/custom-field-option/features/custom-field-option-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:f050f19439a6bb3eb391e387a3c52ef31781e2d8",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/custom-field-option/features/custom-field-option-form.component.ts"
+    },
+    {
+      "integrity": "sha1:d37fcf9ab3e6eac0ba963740499ec1334d4f2028",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/custom-field-option/features/custom-field-option-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:6bfd5f1622a67d159400c6b73aea8729fc6bc0c2",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/custom-field-option/features/custom-field-option-list.component.ts"
+    },
+    {
+      "integrity": "sha1:ea65f42ac457173b084899fdba8211cc53632327",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/custom-field-option/features/index.ts"
+    },
+    {
+      "integrity": "sha1:e774253e0cf608bc97ddb0848f4f990a7aefa0f9",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/custom-field-option/index.ts"
+    },
+    {
+      "integrity": "sha1:7832a627491137eb6d6ec6f226564d1c0b076b7c",
+      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

@@ -1,0 +1,52 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/issue-type.aurora.yaml
+ */
+import {
+  ProductionPlanningIssueType,
+  ProductionPlanningUpdateIssueTypeByIdInput,
+} from '@api/graphql';
+import {
+  ProductionPlanningFindIssueTypeByIdService,
+  ProductionPlanningUpdateIssueTypeByIdService,
+} from '@app/production-planning/issue-type';
+import { ProductionPlanningIssueTypeFieldSchema } from '@app/production-planning/issue-type/domain';
+import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class ProductionPlanningUpdateIssueTypeByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly updateByIdService: ProductionPlanningUpdateIssueTypeByIdService,
+    private readonly findByIdService: ProductionPlanningFindIssueTypeByIdService,
+  ) {}
+
+  @EmitEvent('productionPlanning.issueType.updated')
+  @ApplySchema(ProductionPlanningIssueTypeFieldSchema)
+  async main(
+    payload: ProductionPlanningUpdateIssueTypeByIdInput,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ProductionPlanningIssueType> {
+    const issueType = await this.findByIdService.main(payload.id, constraint, handlerMeta);
+
+    if (!issueType) {
+      throw new NotFoundException(`ProductionPlanningIssueType with id: ${payload.id}, not found`);
+    }
+
+    const dataToUpdate = Obj.diff(payload, issueType);
+
+    await this.updateByIdService.main(
+      {
+        ...dataToUpdate,
+        id: payload.id,
+      },
+      constraint,
+      handlerMeta,
+    );
+
+    return await this.findByIdService.main(payload.id, constraint, handlerMeta);
+  }
+}
