@@ -11,6 +11,7 @@ import {
   ProductionPlanningUpdateProductionOrderHeaderByIdService,
 } from '@app/production-planning/production-order-header';
 import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position';
+import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
@@ -36,7 +37,7 @@ export class ProductionPlanningProvisionProductionOrderHeaderHandler {
    *
    * @rule BR-PROD-HEADER-008 — Provision with targetStatus parameterized by historical DONE positions.
    */
-  async main(id: string): Promise<boolean> {
+  async main(id: string, handlerMeta?: HandlerMeta): Promise<boolean> {
     const header = await this.findByIdService.main(id);
 
     if (!header) {
@@ -65,7 +66,7 @@ export class ProductionPlanningProvisionProductionOrderHeaderHandler {
         ? ProductionPlanningProductionOrderHeaderStatusEnum.IN_PROGRESS
         : ProductionPlanningProductionOrderHeaderStatusEnum.PROVISIONED;
 
-    await this.updateByIdService.main({ id, status: targetStatus }, undefined, undefined);
+    await this.updateByIdService.main({ id, status: targetStatus }, undefined, handlerMeta);
 
     return true;
   }

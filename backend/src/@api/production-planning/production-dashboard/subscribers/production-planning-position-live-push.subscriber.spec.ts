@@ -62,4 +62,40 @@ describe('ProductionPlanningPositionLivePushSubscriber', () => {
 
     expect(gateway.notifyPositionChange).not.toHaveBeenCalled();
   });
+
+  it('normalizes an ARRAY payload (bulk create-positions, returnInputPayload: true) into one push per id (round 2 INFO fix)', async () => {
+    getPositionsService.main.mockImplementation(({ where }: { where: { id: { eq: string } } }) => {
+      const byId: Record<string, unknown[]> = {
+        'pos-bulk-1': [{ id: 'pos-bulk-1', accounts: [{ id: 'acc-1' }] }],
+        'pos-bulk-2': [{ id: 'pos-bulk-2', accounts: [{ id: 'acc-2' }] }],
+      };
+      return Promise.resolve(byId[where.id.eq] ?? []);
+    });
+
+    await subscriber.onPositionCreated({
+      payload: [{ id: 'pos-bulk-1' }, { id: 'pos-bulk-2' }],
+      meta: {},
+    });
+
+    expect(getPositionsService.main).toHaveBeenCalledWith({
+      where: { id: { eq: 'pos-bulk-1' } },
+      relations: { accounts: true },
+    });
+    expect(getPositionsService.main).toHaveBeenCalledWith({
+      where: { id: { eq: 'pos-bulk-2' } },
+      relations: { accounts: true },
+    });
+    expect(gateway.notifyPositionChange).toHaveBeenCalledWith(['acc-1']);
+    expect(gateway.notifyPositionChange).toHaveBeenCalledWith(['acc-2']);
+    expect(gateway.notifyPositionChange).toHaveBeenCalledTimes(2);
+  });
+
+  it('awaits gateway.notifyPositionChange so a rejection propagates to the OnEvent wrapper instead of being floated (round 2 INFO fix)', async () => {
+    getPositionsService.main.mockResolvedValue([{ id: 'pos-1', accounts: [{ id: 'acc-1' }] }]);
+    gateway.notifyPositionChange.mockRejectedValue(new Error('socket push failed'));
+
+    await expect(
+      subscriber.onPositionUpdated({ payload: { id: 'pos-1' }, meta: {} }),
+    ).rejects.toThrow('socket push failed');
+  });
 });

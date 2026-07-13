@@ -133,5 +133,30 @@ describe('ProductionPlanningProductionDashboardGateway', () => {
       expect(to).not.toHaveBeenCalled();
       expect(getPositionsService.main).not.toHaveBeenCalled();
     });
+
+    it('per-account resilience: one account rejecting does not stop the remaining accounts from being refreshed, and the failure is logged (round 2 INFO fix)', async () => {
+      const emit = jest.fn();
+      const to = jest.fn().mockReturnValue({ emit });
+      (gateway as unknown as { server: { to: typeof to } }).server = { to };
+      const errorSpy = jest
+        .spyOn((gateway as unknown as { logger: { error: (...args: unknown[]) => void } }).logger, 'error')
+        .mockImplementation(() => undefined);
+
+      getPositionsService.main.mockImplementation(
+        ({ where }: { where: { accounts: { id: { eq: string } } } }) => {
+          if (where.accounts.id.eq === 'account-1') {
+            return Promise.reject(new Error('db unreachable'));
+          }
+          return Promise.resolve([{ id: 'pos-2' }]);
+        },
+      );
+
+      await gateway.notifyPositionChange(['account-1', 'account-2']);
+
+      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('account-1'), expect.anything());
+      expect(to).toHaveBeenCalledWith('account:account-2');
+      expect(emit).toHaveBeenCalledWith('positions:refresh', [{ id: 'pos-2' }]);
+      expect(to).not.toHaveBeenCalledWith('account:account-1');
+    });
   });
 });

@@ -4,6 +4,7 @@
  */
 import { ProductionPlanningProvisionProductionOrderHeaderHandler } from '@app/production-planning/production-order-header';
 import { Auth } from '@aurora/decorators';
+import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Controller, Param, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -19,7 +20,11 @@ export class ProductionPlanningProvisionProductionOrderHeaderController {
     description: 'The operation has been successfully executed.',
     type: Boolean,
   })
-  async main(@Param('id') id: string): Promise<boolean> {
-    return await this.handler.main(id);
+  async main(
+    @Param('id') id: string,
+    @Timezone() timezone?: string,
+    @Auditing() auditing?: AuditingMeta,
+  ): Promise<boolean> {
+    return await this.handler.main(id, { timezone, repositoryOptions: { auditing } });
   }
 }
