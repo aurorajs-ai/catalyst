@@ -36,7 +36,10 @@ describe('keys', () => {
     try {
       const { stdout } = await runCommand(['keys', '--out', outDir]);
       expect(stdout).to.contain('Private key saved in');
-      expect(stdout).to.contain(outDir);
+      // The command resolves `--out` to an absolute path (`resolve()`), so on
+      // Windows the printed path uses `\` — normalize before comparing
+      // against the POSIX-style flag value.
+      expect(stdout.split('\\').join('/')).to.contain(outDir);
       expect(existsSync(join(outDir, 'oauth-private.key'))).to.be.true;
       expect(existsSync(join(outDir, 'oauth-public.key'))).to.be.true;
 
