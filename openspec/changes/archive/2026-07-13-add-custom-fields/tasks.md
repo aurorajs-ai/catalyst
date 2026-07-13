@@ -129,6 +129,6 @@ from `@app` (HR-PORTS-001) — the permission-scoped definition list enters via 
 
 ## 10. Close-out
 
-- [ ] 10.1 Run `/opsx:archive` for `add-custom-fields` (moves the change into `openspec/changes/archive/`, promotes the delta specs into `openspec/specs/`).
-- [ ] 10.2 Run `/business-rules:promote` to crystallize BR-TOOLS-CUSTOM-FIELD-001 (key immutability), BR-TOOLS-CUSTOM-FIELD-002 (scale rounding), and BR-TOOLS-CUSTOM-FIELD-003 (permission inheritance, no per-field ACL) from the proposal's candidates into the `tools` business-rules catalog (`cliter/tools/business-rules/`).
+- [x] 10.1 Run `/opsx:archive` for `add-custom-fields` (moves the change into `openspec/changes/archive/`, promotes the delta specs into `openspec/specs/`).
+- [x] 10.2 Run `/business-rules:promote` to crystallize BR-TOOLS-CUSTOM-FIELD-001 (key immutability), BR-TOOLS-CUSTOM-FIELD-002 (scale rounding), and BR-TOOLS-CUSTOM-FIELD-003 (permission inheritance, no per-field ACL) from the proposal's candidates into the `tools` business-rules catalog (`cliter/tools/business-rules/`).
 - [ ] 10.3 (Optional) Add `@rule BR-TOOLS-CUSTOM-FIELD-00N` JSDoc citations in the handlers that implement key immutability (task 3.2), scale rounding (task 5.7), and permission inheritance (task 5.11).
