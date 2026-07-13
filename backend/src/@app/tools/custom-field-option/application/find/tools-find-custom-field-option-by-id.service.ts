@@ -1,0 +1,24 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/custom-field-option.aurora.yaml
+ */
+import { ToolsCustomFieldOption } from '@api/graphql';
+import { ToolsDrizzleCustomFieldOptionRepository } from '@app/tools/custom-field-option';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ToolsFindCustomFieldOptionByIdService {
+  constructor(private readonly repository: ToolsDrizzleCustomFieldOptionRepository) {}
+
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ToolsCustomFieldOption> {
+    return await this.repository.findById(id, {
+      constraint,
+      handlerMeta,
+    });
+  }
+}

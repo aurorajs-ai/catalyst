@@ -5,6 +5,10 @@ import { buildFilterWhere } from '../../components/data-table/lib/build-filter-w
 import { buildSearchWhere } from '../../components/data-table/lib/build-search-where';
 import { buildSortOrder } from '../../components/data-table/lib/build-sort-order';
 import { derivePinningState } from '../../components/data-table/lib/column-helpers';
+import type {
+  CustomFieldFilter,
+  CustomFieldSearchColumn,
+} from '../../components/data-table/lib/custom-field-column';
 import {
   DEFAULT_PAGE_SIZE,
   type ColumnFilter,
@@ -12,11 +16,7 @@ import {
   type DataTableData,
   type ServerTableState,
 } from '../../components/data-table/types';
-import type {
-  QueryStatement,
-  RelationsBlock,
-  WhereClause,
-} from '../../query-dsl';
+import type { QueryStatement, RelationsBlock, WhereClause } from '../../query-dsl';
 import { useTableColumnOrder } from '../atoms/data-table/use-table-column-order';
 import { useTableColumnPinning } from '../atoms/data-table/use-table-column-pinning';
 import { useTableColumnVisibility } from '../atoms/data-table/use-table-column-visibility';
@@ -34,10 +34,33 @@ export interface PaginatedDataTableConfig<T> {
     constraint?: QueryStatement;
   }) => Observable<DataTableData<T>>;
   readonly columns: DataTableColumnDef<T>[] | (() => DataTableColumnDef<T>[]);
-  readonly searchableColumnIds?: string[];
+  /**
+   * Column ids to run the general (free-text) search box over. A plain
+   * `string` is a static/relation column id (dot-path). A
+   * `CustomFieldSearchColumn` descriptor (see `custom-field-column.ts`)
+   * opts a SYNTHETIC custom-field column into general search — pass a
+   * function when the synthetic column set changes at runtime (e.g. as
+   * custom-field definitions load asynchronously after the component
+   * mounts), a plain array when it never changes.
+   */
+  readonly searchableColumnIds?:
+    | Array<string | CustomFieldSearchColumn>
+    | (() => Array<string | CustomFieldSearchColumn>);
   readonly defaultPageSize?: number;
   /** External `where` constraint ANDed with the user's search/filter where. */
   readonly constraint?: () => WhereClause | null | undefined;
+  /**
+   * Translates a raw `ColumnFilter` from the generic filter UI into the
+   * exact-condition `CustomFieldFilter` descriptor `buildFilterWhere`
+   * expects, when the filter targets a synthetic custom-field column
+   * (`resolveCustomFieldFilter` in `custom-field-column.ts` builds this).
+   * Return the filter unchanged to keep default behavior for plain/relation
+   * columns; return `undefined` to drop a filter that resolved to no match
+   * (e.g. a select search term with no matching option) instead of emitting
+   * an always-false condition. Omit entirely when the list has no
+   * custom-field columns.
+   */
+  readonly resolveFilter?: (filter: ColumnFilter) => ColumnFilter | CustomFieldFilter | undefined;
   /**
    * Aurora Query DSL `relations` node shaping the loaded children — derive it
    * from the columns via `getRelationsNode(columns)` and pass it through
@@ -112,8 +135,18 @@ export function usePaginatedDataTable<T>(
     const order = buildSortOrder(sort.state());
     const offset = pagination.offset();
     const limit = pagination.limit();
-    const searchWhere = buildSearchWhere(search.value(), config.searchableColumnIds ?? []);
-    const filterWhere = buildFilterWhere(filters.value());
+    const searchableColumnIds =
+      typeof config.searchableColumnIds === 'function'
+        ? config.searchableColumnIds()
+        : (config.searchableColumnIds ?? []);
+    const searchWhere = buildSearchWhere(search.value(), searchableColumnIds);
+    const resolvedFilters = config.resolveFilter
+      ? filters
+          .value()
+          .map(config.resolveFilter)
+          .filter((f): f is ColumnFilter | CustomFieldFilter => f !== undefined)
+      : filters.value();
+    const filterWhere = buildFilterWhere(resolvedFilters);
     const userWhere =
       searchWhere && filterWhere
         ? { and: [searchWhere, filterWhere] }

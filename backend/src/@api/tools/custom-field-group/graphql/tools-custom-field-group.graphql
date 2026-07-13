@@ -1,0 +1,115 @@
+# @aurora-catalyst-generated
+# @source cliter/tools/custom-field-group.aurora.yaml
+
+type ToolsCustomFieldGroup {
+  """
+  Unique identifier for the custom field group. UUID v4 format, generated automatically on creation. Referenced by custom_field_definition.groupId and by custom_field_group_entity.groupId.
+  """
+  id: ID!
+  """
+  Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all custom field group records.
+  """
+  rowId: GraphQLInt!
+  """
+  Machine identifier for the group. Stable, globally unique, used to resolve the group programmatically (e.g. reference data, seeds). MUST be fixed at creation and MUST stay immutable for the group's whole lifetime — only label_i18n is editable. Immutability is enforced by hand-written validation in the update handler (out of this task's scope; see business rule BR-TOOLS-CUSTOM-FIELD-001).
+  """
+  code: GraphQLString!
+  """
+  Human-readable, translatable label of the group's section, keyed by locale — e.g. { "en": "Shipping details", "es": "Detalles de envío" }. Display-only; never used to resolve the group (that is code's job). Locale keys are validated against the active system-language list (coreLangs) by the create/update handler (out of this task's scope).
+  """
+  labelI18N: JSON
+  """
+  Plain-text concatenation of every locale's label present in label_i18n, used for general search (iLike) across all locales through a single column. No _i18n suffix because it is not a per-locale map. Computed/recomputed server-side whenever label_i18n changes (out of this task's scope).
+  """
+  searchText: GraphQLString
+  """
+  Locale codes actually present in label_i18n (e.g. ["en", "es"]). Lets a consumer know which locales have a translation without inspecting the label_i18n map, and lets the label-read path fall back to an available locale when the requested one is missing. Computed/recomputed server-side alongside label_i18n (out of this task's scope).
+  """
+  translatedLocales: [GraphQLString!]
+  """
+  Display order of this group's section among the other custom-field-group sections rendered on a consuming entity's form. Lower numbers appear first. NULL falls back to alphabetical/creation order.
+  """
+  sort: GraphQLInt
+  """
+  Icon identifier (a lucide icon name) shown next to the group's section header on the consuming entity's form. NULL renders the section without an icon.
+  """
+  icon: GraphQLString
+  """
+  Timestamp when the record was created. Automatically set by the system. Part of the audit trail.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft delete timestamp. NULL indicates an active group. Soft-deleting a group never destroys the values already persisted for its definitions (design.md D6): it only stops the group's definitions from surfacing to consumers.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input ToolsCreateCustomFieldGroupInput {
+  id: ID!
+  code: GraphQLString!
+  labelI18N: JSON
+  searchText: GraphQLString
+  translatedLocales: [GraphQLString!]
+  sort: GraphQLInt
+  icon: GraphQLString
+}
+
+input ToolsUpdateCustomFieldGroupByIdInput {
+  id: ID!
+  code: GraphQLString
+  labelI18N: JSON
+  searchText: GraphQLString
+  translatedLocales: [GraphQLString!]
+  sort: GraphQLInt
+  icon: GraphQLString
+}
+
+input ToolsUpdateCustomFieldGroupsInput {
+  id: ID
+  code: GraphQLString
+  labelI18N: JSON
+  searchText: GraphQLString
+  translatedLocales: [GraphQLString!]
+  sort: GraphQLInt
+  icon: GraphQLString
+}
+type Query {
+  toolsFindCustomFieldGroup(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): ToolsCustomFieldGroup
+
+  toolsFindCustomFieldGroupById(id: ID, constraint: QueryStatementInput): ToolsCustomFieldGroup
+
+  toolsGetCustomFieldGroups(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ToolsCustomFieldGroup]!
+
+  toolsPaginateCustomFieldGroups(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  toolsCreateCustomFieldGroup(payload: ToolsCreateCustomFieldGroupInput!): ToolsCustomFieldGroup
+
+  toolsCreateCustomFieldGroups(payload: [ToolsCreateCustomFieldGroupInput]!): Boolean!
+
+  toolsUpdateCustomFieldGroupById(
+    payload: ToolsUpdateCustomFieldGroupByIdInput!
+    constraint: QueryStatementInput
+  ): ToolsCustomFieldGroup
+
+  toolsDeleteCustomFieldGroupById(id: ID!, constraint: QueryStatementInput): ToolsCustomFieldGroup
+
+  toolsDeleteCustomFieldGroups(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ToolsCustomFieldGroup]!
+}

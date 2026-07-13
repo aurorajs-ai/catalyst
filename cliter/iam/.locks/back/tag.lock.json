@@ -1,6 +1,10 @@
 {
   "files": [
     {
+      "integrity": "sha1:e890b6c1786b68bb13d46fab1f2d1597e1c2e4d5",
+      "path": "backend/src/@app/iam/iam.seed.ts"
+    },
+    {
       "integrity": "sha1:5ad77aaa1e358761c0c57d2938ed3b76b8ad4df4",
       "path": "backend/src/@app/iam/tag/application/create/iam-create-tag.handler.ts"
     },
@@ -57,7 +61,7 @@
       "path": "backend/src/@app/iam/tag/application/update/iam-update-tag-by-id.service.ts"
     },
     {
-      "integrity": "sha1:39be5d04e5f31469d20ce8fe6f21441d3077097d",
+      "integrity": "sha1:a879782caa838df8c3d07a3871b3790f2812ad22",
       "path": "backend/src/@app/iam/tag/domain/iam-tag.field-schema.ts"
     },
     {
@@ -65,8 +69,12 @@
       "path": "backend/src/@app/iam/tag/domain/index.ts"
     },
     {
-      "integrity": "sha1:030e0e68027302611b9922d4b49b19c8478f1fa7",
+      "integrity": "sha1:3b92bd5f63e6bbd24df97549a8c2d97da085fc78",
       "path": "backend/src/@app/iam/tag/index.ts"
+    },
+    {
+      "integrity": "sha1:7740956292d0ac41d897e7f9c46d0171fc5389f9",
+      "path": "backend/src/@app/iam/tag/infrastructure/drizzle/iam-drizzle-tag-custom-field-value.schema.ts"
     },
     {
       "integrity": "sha1:ddca810602bc5b76d027ba6a42a2f14cab4f79de",
@@ -75,6 +83,14 @@
     {
       "integrity": "sha1:5b17078f22e5267eedc1ffb31b8a21e4fc23e0de",
       "path": "backend/src/@app/iam/tag/infrastructure/drizzle/iam-drizzle-tag.schema.ts"
+    },
+    {
+      "integrity": "sha1:ad3052c5bc7f8774d8e2b9d30a449dc27ec6159c",
+      "path": "backend/src/@app/iam/index.ts"
+    },
+    {
+      "integrity": "sha1:b10f2c747352e78a46bef8fd2615e26c7228f552",
+      "path": "backend/src/@api/iam/iam.module.ts"
     },
     {
       "integrity": "sha1:747ef28b0aff92777c846804f9d1bf04e92df4e1",
@@ -129,12 +145,16 @@
       "path": "backend/src/@api/iam/tag/dto/index.ts"
     },
     {
-      "integrity": "sha1:62368fcf1fd7acc88ddfdcbf40f64adb97d94781",
+      "integrity": "sha1:363e9ec0a1dff1a242a944de8899826fb6f5324d",
       "path": "backend/src/@api/iam/tag/graphql/iam-tag.graphql"
     },
     {
-      "integrity": "sha1:acb8bf6675d179b768a23d73bab011e50dceb629",
+      "integrity": "sha1:f937f92dbe6db86128064840f598a0608cde3dfd",
       "path": "backend/src/@api/iam/tag/index.ts"
+    },
+    {
+      "integrity": "sha1:06e6e922f563d4d70fe9a96c3142f6f94f2fb454",
+      "path": "backend/src/@api/iam/tag/resolvers/iam-tag-custom-field-value.resolver.ts"
     },
     {
       "integrity": "sha1:381323b621186c70a79dc733b8dee4190eb7e4e0",
@@ -163,6 +183,18 @@
     {
       "integrity": "sha1:a61ad5b7e807246e4a130a1b75d8294ff9c018e2",
       "path": "backend/src/@api/iam/tag/resolvers/iam-update-tag-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:b8ccb96196cd32557a1936e2e25471e38da352d3",
+      "path": "backend/src/@api/iam/tag/controllers/iam-submit-custom-field-values-tag.controller.ts"
+    },
+    {
+      "integrity": "sha1:5ff3c2e732dd5a8cdfb693ca55048683facdfeed",
+      "path": "backend/src/@api/iam/tag/resolvers/iam-submit-custom-field-values-tag.resolver.ts"
+    },
+    {
+      "integrity": "sha1:15ef76b5631e71b1ff42c4f539485d21cb055205",
+      "path": "backend/src/@app/iam/tag/application/submit-custom-field-values/iam-submit-custom-field-values-tag.handler.ts"
     }
   ],
   "version": "0.2.0"

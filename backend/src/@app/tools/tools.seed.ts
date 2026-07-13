@@ -20,6 +20,19 @@ export const permissions = [
     roleIds: [],
   },
 
+  // manually maintained, re-apply after regen: single global permission gating WRITE
+  // operations (create/update/delete) across the four custom-fields metadata aggregates
+  // (custom-field-group, custom-field-definition, custom-field-option,
+  // custom-field-group-entity). Reads (get/paginate) stay on the standard authenticated
+  // guard without this permission (design.md D6). Role assignment stays the manual
+  // IAM-panel flow (roleIds: [] is intentional, not an oversight).
+  {
+    id: '9477283b-0aaf-4e58-9488-c7f1205de316',
+    name: 'customField.manage',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+
   /* #region tools.keyValue */
   {
     id: '8facf991-d03c-5419-87fb-ffbb37af8cc3',
@@ -136,4 +149,160 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion tools.migration */
+
+  /* #region tools.customFieldGroup */
+  {
+    id: 'cb2cb638-ace9-5740-8698-b81b42f5edf7',
+    name: 'tools.customFieldGroup.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'd36df44a-be07-5932-9162-533c3f1acde3',
+    name: 'tools.customFieldGroup.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '955b59fe-62bc-50c1-9e7c-cf7f2c0a0590',
+    name: 'tools.customFieldGroup.create',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '96a5403d-3d7e-5651-8076-30483df32d2d',
+    name: 'tools.customFieldGroup.update',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'c7f88fbc-1f89-59f9-a046-6d44e752a305',
+    name: 'tools.customFieldGroup.upsert',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '25bb2f76-da0d-589d-9aee-6fac6841d145',
+    name: 'tools.customFieldGroup.delete',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.customFieldGroup */
+
+  /* #region tools.customFieldDefinition */
+  {
+    id: '97364027-af0c-511c-897e-adfe78756363',
+    name: 'tools.customFieldDefinition.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'd22b2097-b45b-5710-b1d9-a58eb65f5b14',
+    name: 'tools.customFieldDefinition.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '16ccc26f-d447-5841-96eb-4867e27c2540',
+    name: 'tools.customFieldDefinition.create',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '3fd2e412-2290-5763-b4be-e9f4faa4c0d5',
+    name: 'tools.customFieldDefinition.update',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '6835a258-809d-50f2-b34e-0ee13a4023c7',
+    name: 'tools.customFieldDefinition.upsert',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '1fd18b1e-7818-5dd5-a080-8a647a28e820',
+    name: 'tools.customFieldDefinition.delete',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.customFieldDefinition */
+
+  /* #region tools.customFieldOption */
+  {
+    id: 'c789b26c-1cbd-5641-8f6d-e2f9b4269eba',
+    name: 'tools.customFieldOption.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'eaee9d5f-936d-515e-adc8-bae7323b14b4',
+    name: 'tools.customFieldOption.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '1c989532-3d13-51e7-8339-ef6d63a63e43',
+    name: 'tools.customFieldOption.create',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'a63e4cf0-6a51-5a87-bb49-1526c4ce0346',
+    name: 'tools.customFieldOption.update',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '40d9f165-a40c-5d85-a1ee-2fed47909d6a',
+    name: 'tools.customFieldOption.upsert',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'bf211229-f38e-5eb9-a561-eebf8c11d428',
+    name: 'tools.customFieldOption.delete',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.customFieldOption */
+
+  /* #region tools.customFieldGroupEntity */
+  {
+    id: '54a01ca0-0723-5a99-bdec-cf02f93069a3',
+    name: 'tools.customFieldGroupEntity.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '37f54564-db03-5f83-8398-590cedd374b4',
+    name: 'tools.customFieldGroupEntity.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '08004a8d-4337-5de2-8d9e-82db5ab9feae',
+    name: 'tools.customFieldGroupEntity.create',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '84b4a2da-ea70-5a6d-8e53-caae47fb4c8e',
+    name: 'tools.customFieldGroupEntity.update',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '4acc7f20-4403-5659-a3ab-ea019d67aff8',
+    name: 'tools.customFieldGroupEntity.upsert',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '73d09b8e-5751-58dc-8b78-406c96615c94',
+    name: 'tools.customFieldGroupEntity.delete',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.customFieldGroupEntity */
 ];
