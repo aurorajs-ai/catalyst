@@ -158,7 +158,10 @@ export function isPathAllowedByExclusions(
   operation: string,
   ...pathSegments: string[]
 ): boolean {
-  const filePath = path.join(...pathSegments);
+  // Normalize to POSIX separators for consistent comparison — pathSegments are
+  // platform-joined (path.join), but excludedFiles is authored in aurora.yaml
+  // with forward slashes. Without this, exclusions silently no-op on Windows.
+  const filePath = path.join(...pathSegments).split(path.sep).join('/');
 
   if (
     Array.isArray(excludedFiles) &&
@@ -176,7 +179,13 @@ export function isPathAllowedByExclusions(
         moduleName,
         moduleNames,
       );
-      if (excludedOperations.includes(operation) && resolved.has(filePath)) {
+      const normalizedResolved = new Set(
+        [...resolved].map((p) => p.split(path.sep).join('/')),
+      );
+      if (
+        excludedOperations.includes(operation) &&
+        normalizedResolved.has(filePath)
+      ) {
         return false;
       }
     }
