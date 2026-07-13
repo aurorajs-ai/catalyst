@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-07-12T22:40:10.368Z`
-- Reglas totales: **79**
-  - Activas: 69
+- Generado: `2026-07-13T17:13:27.653Z`
+- Reglas totales: **84**
+  - Activas: 71
   - Derogadas: 10
-  - Propuestas: 0
-- Archivos: 29
+  - Propuestas: 3
+- Archivos: 31
 
 ## Catálogo
 

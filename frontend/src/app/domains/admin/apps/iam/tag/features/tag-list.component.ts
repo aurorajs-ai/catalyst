@@ -54,9 +54,9 @@ import {
 // equivalent on the frontend (that rule governs backend @app/@app imports
 // only); the pilot list reads the SCOPED definition/group-entity/option
 // lists directly, per design.md D4 + catalyst-data-layer's fetcher pattern.
-import { CUSTOM_FIELD_DEFINITION_LIST_CONFIG } from '@src/src/app/domains/admin/bounded-contexts/tools/custom-field-definition/data-access';
-import { CUSTOM_FIELD_GROUP_ENTITY_LIST_CONFIG } from '@src/src/app/domains/admin/bounded-contexts/tools/custom-field-group-entity/data-access';
-import { CUSTOM_FIELD_OPTION_LIST_CONFIG } from '@src/src/app/domains/admin/bounded-contexts/tools/custom-field-option/data-access';
+import { CUSTOM_FIELD_DEFINITION_LIST_CONFIG } from '@src/src/app/domains/admin/apps/tools/custom-field-definition/data-access';
+import { CUSTOM_FIELD_GROUP_ENTITY_LIST_CONFIG } from '@src/src/app/domains/admin/apps/tools/custom-field-group-entity/data-access';
+import { CUSTOM_FIELD_OPTION_LIST_CONFIG } from '@src/src/app/domains/admin/apps/tools/custom-field-option/data-access';
 // #endregion
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom, map, of, switchMap, tap, type Observable } from 'rxjs';
