@@ -12,6 +12,8 @@
  * `<cwd>/<srcDirectory>/<DASHBOARD_CONTAINER>/<bcKebab>/<bcKebab>.navigation.ts`.
  * We create a minimal `<tempDir>/frontend/tsconfig.json` (same pattern as
  * register-front-navigation.test.ts) and set `srcDirectory = 'frontend/src'`.
+ * `DASHBOARD_CONTAINER` mirrors the current value in `domain/config.ts`
+ * (`app/domains/admin/apps`, renamed from `bounded-contexts` in 2c91fa7d).
  */
 
 import { expect } from 'chai';
@@ -25,7 +27,7 @@ import { CodeWriter } from '../../../src/generator/engine/code-writer/code-write
 
 const SRC_DIR = 'frontend/src';
 // mirrors DASHBOARD_CONTAINER in domain/config.ts
-const DASHBOARD_CONTAINER = 'app/domains/admin/bounded-contexts';
+const DASHBOARD_CONTAINER = 'app/domains/admin/apps';
 
 const BC = 'iam';
 const MOD = 'account';

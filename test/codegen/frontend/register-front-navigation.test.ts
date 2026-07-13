@@ -157,7 +157,7 @@ describe('CodeWriter.registerFrontNavigation()', () => {
       try {
         codeWriter.registerFrontNavigation();
         const text = readNavData(navDataPath);
-        expect(text).to.include("from './bounded-contexts/iam'");
+        expect(text).to.include("from './apps/iam'");
         expect(text).to.include('iamNavigation');
       } finally {
         cleanup();
