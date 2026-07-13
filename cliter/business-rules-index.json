@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-07-12T22:40:10.368Z",
-  "totalFiles": 29,
-  "totalRules": 79,
-  "activeRules": 69,
+  "generatedAt": "2026-07-13T17:13:27.653Z",
+  "totalFiles": 31,
+  "totalRules": 84,
+  "activeRules": 71,
   "derogatedRules": 10,
-  "proposedRules": 0,
+  "proposedRules": 3,
   "byId": {
     "BR-BPP-001": {
       "id": "BR-BPP-001",
