@@ -78,6 +78,13 @@ export default [
             (m) => m.businessPartnerPortalRoutes,
           ),
       },
+      {
+        path: 'production-planning',
+        loadChildren: () =>
+          import('./apps/production-planning/production-planning.routes').then(
+            (m) => m.productionPlanningRoutes,
+          ),
+      },
     ],
   },
 ] satisfies Routes;
