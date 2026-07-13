@@ -7,10 +7,8 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
-  outlineFontSetIcon: material-symbols-outlined
-  outlineIcon: package_2
-  solidFontSetIcon: material-symbols-outlined
-  solidIcon: package_2
+  outlineIcon: lucidePackage
+  solidIcon: lucidePackage
 description: |
   Module containing products manufactured in the production planning system. Products are referenced by production orders to define what is being manufactured. Represents the catalog of items that can be produced.
 aggregateProperties:
