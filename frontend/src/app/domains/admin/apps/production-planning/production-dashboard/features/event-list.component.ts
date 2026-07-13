@@ -1,0 +1,218 @@
+import { DatePipe } from '@angular/common';
+import {
+  Component,
+  computed,
+  effect,
+  input,
+  output,
+  signal,
+  type OnDestroy,
+} from '@angular/core';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideClipboardList, lucideOctagonX, lucideTrash2 } from '@ng-icons/lucide';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { GramsToKgPipe, SecondsToHmsPipe, StatusBadge, GetColorTypeStopPipe } from '../../shared';
+import { formatSecondsAsHms } from '../../shared/pipes/seconds-to-hms.pipe';
+import {
+  computeLiveCounters,
+  sortDashboardEvents,
+} from '../data-access/production-dashboard.derive';
+import type { DashboardPositionEvent } from '../data-access/production-dashboard.types';
+
+/**
+ * Events of the selected batch: live (`IN_PROGRESS`) cards first with a
+ * shared 1-second timer driving every counter, then terminated (`DONE`)
+ * cards with their fixed duration, stop reason, weight and observations.
+ */
+@Component({
+  selector: 'production-planning-event-list',
+  providers: [
+    provideTranslocoScope('production-planning'),
+    provideIcons({ lucideClipboardList, lucideOctagonX, lucideTrash2 }),
+  ],
+  imports: [
+    DatePipe,
+    TranslocoDirective,
+    NgIcon,
+    HlmButtonImports,
+    GramsToKgPipe,
+    SecondsToHmsPipe,
+    StatusBadge,
+    GetColorTypeStopPipe,
+  ],
+  host: { class: 'block h-full overflow-y-auto' },
+  template: `
+    <div
+      *transloco="let t; scope: 'production-planning'"
+      class="flex flex-col gap-4 p-4"
+    >
+      @if (sortedEvents().length > 0) {
+        @for (event of sortedEvents(); track event.id) {
+          @if (event.status === 'IN_PROGRESS') {
+            <!-- Live event card -->
+            <div class="border-primary bg-card flex flex-col gap-3 rounded-xl border-2 p-5 shadow-sm">
+              <div class="flex items-start justify-between gap-2 border-b pb-2">
+                <div class="flex min-w-0 flex-col">
+                  <span class="text-lg font-bold">{{ event.process?.name }}</span>
+                  @if (event.room) {
+                    <span class="text-muted-foreground text-sm">
+                      {{ t('production-planning.dashboard.Room') }}: {{ event.room.name }}
+                    </span>
+                  }
+                  @if (event.equipment) {
+                    <span class="text-muted-foreground text-sm">
+                      {{ t('production-planning.dashboard.Equipment') }}: {{ event.equipment.name }}
+                    </span>
+                  }
+                </div>
+                <div class="flex flex-col items-end gap-1">
+                  <production-planning-status-badge color="purple">
+                    {{ t('production-planning.dashboard.InProgress') }}
+                  </production-planning-status-badge>
+                  <span class="text-primary font-mono text-2xl font-bold">
+                    {{ counterDisplay()[event.id] || '00:00:00' }}
+                  </span>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button
+                  class="h-14 flex-1 text-lg"
+                  hlmBtn
+                  variant="destructive"
+                  (click)="finishRequested.emit(event)"
+                >
+                  <ng-icon
+                    name="lucideOctagonX"
+                    class="mr-2"
+                  />
+                  {{ t('production-planning.dashboard.Finish') }}
+                </button>
+                <button
+                  class="h-14"
+                  hlmBtn
+                  variant="ghost"
+                  (click)="deleteRequested.emit(event)"
+                >
+                  <ng-icon name="lucideTrash2" />
+                </button>
+              </div>
+            </div>
+          } @else {
+            <!-- Terminated event card -->
+            <div class="bg-muted/40 flex flex-col gap-2 rounded-xl border p-5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex min-w-0 flex-col">
+                  <span class="text-muted-foreground text-lg font-medium">
+                    {{ event.process?.name }}
+                  </span>
+                  @if (event.room) {
+                    <span class="text-muted-foreground text-sm">
+                      {{ t('production-planning.dashboard.Room') }}: {{ event.room.name }}
+                    </span>
+                  }
+                  @if (event.equipment) {
+                    <span class="text-muted-foreground text-sm">
+                      {{ t('production-planning.dashboard.Equipment') }}: {{ event.equipment.name }}
+                    </span>
+                  }
+                </div>
+                <div class="flex flex-col items-end gap-1">
+                  <production-planning-status-badge color="gray">
+                    {{ t('production-planning.dashboard.Finished') }}
+                  </production-planning-status-badge>
+                  <span class="text-muted-foreground font-mono text-lg">
+                    {{ event.totalDuration | secondsToHms }}
+                  </span>
+                </div>
+              </div>
+              <div class="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                @if (event.typeStop) {
+                  <production-planning-status-badge [color]="event.typeStop | getColorTypeStop">
+                    {{ t('production-planning.dashboard.TypeStop' + event.typeStop) }}
+                  </production-planning-status-badge>
+                }
+                @if (event.totalWeight) {
+                  <span>
+                    {{ t('production-planning.dashboard.Weight') }}:
+                    {{ event.totalWeight | gramsToKg }} kg
+                  </span>
+                }
+                @if (event.endAt) {
+                  <span>
+                    {{ t('production-planning.dashboard.End') }}:
+                    {{ event.endAt | date: 'dd/MM/yyyy HH:mm' }}
+                  </span>
+                }
+              </div>
+              @if (event.observations) {
+                <p class="text-muted-foreground text-sm italic">"{{ event.observations }}"</p>
+              }
+            </div>
+          }
+        }
+      } @else {
+        <div class="flex flex-col items-center justify-center py-16">
+          <ng-icon
+            name="lucideClipboardList"
+            class="text-muted-foreground/40 text-6xl"
+          />
+          <p class="text-muted-foreground mt-4 text-xl font-semibold">
+            {{ t('production-planning.dashboard.NoEvents') }}
+          </p>
+          <p class="text-muted-foreground mt-1 text-sm">
+            {{ t('production-planning.dashboard.NoEventsHint') }}
+          </p>
+        </div>
+      }
+    </div>
+  `,
+})
+export class EventListComponent implements OnDestroy {
+  readonly events = input<DashboardPositionEvent[]>([]);
+  readonly finishRequested = output<DashboardPositionEvent>();
+  readonly deleteRequested = output<DashboardPositionEvent>();
+
+  protected readonly sortedEvents = computed(() => sortDashboardEvents(this.events()));
+
+  /** Map eventId -> HH:MM:SS, refreshed by ONE shared interval for all live events. */
+  protected readonly counterDisplay = signal<Record<string, string>>({});
+
+  private timerInterval: ReturnType<typeof setInterval> | null = null;
+
+  constructor() {
+    effect(() => {
+      const events = this.events();
+      this.clearTimer();
+
+      const hasLiveEvents = events.some((e) => e.status === 'IN_PROGRESS' && e.startAt);
+      if (!hasLiveEvents) {
+        this.counterDisplay.set({});
+        return;
+      }
+
+      const tick = (): void => {
+        const seconds = computeLiveCounters(events, Date.now());
+        const display: Record<string, string> = {};
+        for (const [id, value] of Object.entries(seconds)) {
+          display[id] = formatSecondsAsHms(value);
+        }
+        this.counterDisplay.set(display);
+      };
+
+      tick(); // immediate first paint, then once per second
+      this.timerInterval = setInterval(tick, 1000);
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.clearTimer();
+  }
+
+  private clearTimer(): void {
+    if (this.timerInterval) {
+      clearInterval(this.timerInterval);
+      this.timerInterval = null;
+    }
+  }
+}
