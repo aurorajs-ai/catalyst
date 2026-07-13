@@ -153,6 +153,45 @@ describe('ProductionPlanningCreateProductionOrderPositionEventHandler', () => {
     );
   });
 
+  it('emits productionPlanning.productionOrderPosition.updated AFTER the header IN_PROGRESS update, so the live-push refresh re-query never reads a stale header (round 2 INFO fix)', async () => {
+    findPositionByIdService.main.mockResolvedValue({
+      id: POSITION_ID,
+      productionOrderHeaderId: HEADER_ID,
+      startDate: null,
+    });
+    findHeaderByIdService.main.mockResolvedValue({ id: HEADER_ID, startDate: null });
+    findEventByIdService.main.mockResolvedValue({ id: EVENT_ID });
+
+    await handler.main(ACCOUNT_ID, basePayload);
+
+    expect(updateHeaderByIdService.main).toHaveBeenCalled();
+    expect(eventEmitter.emit).toHaveBeenCalled();
+    const headerUpdateOrder = updateHeaderByIdService.main.mock.invocationCallOrder[0];
+    const emitOrder = eventEmitter.emit.mock.invocationCallOrder[0];
+    expect(headerUpdateOrder).toBeLessThan(emitOrder);
+  });
+
+  it('threads a real handlerMeta through to createService.main (round 2 INFO fix)', async () => {
+    findPositionByIdService.main.mockResolvedValue({
+      id: POSITION_ID,
+      productionOrderHeaderId: HEADER_ID,
+      startDate: null,
+    });
+    findHeaderByIdService.main.mockResolvedValue({ id: HEADER_ID, startDate: null });
+    findEventByIdService.main.mockResolvedValue({ id: EVENT_ID });
+    const handlerMeta = {
+      timezone: 'Europe/Madrid',
+      repositoryOptions: { auditing: { createdBy: ACCOUNT_ID } },
+    } as never;
+
+    await handler.main(ACCOUNT_ID, basePayload, handlerMeta);
+
+    expect(createService.main).toHaveBeenCalledWith(
+      expect.objectContaining({ id: EVENT_ID, accountId: ACCOUNT_ID }),
+      handlerMeta,
+    );
+  });
+
   describe('server-side operator attribution (accountId)', () => {
     beforeEach(() => {
       findPositionByIdService.main.mockResolvedValue({

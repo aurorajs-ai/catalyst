@@ -85,11 +85,6 @@ export class ProductionPlanningCreateProductionOrderPositionEventHandler {
       undefined,
     );
 
-    this.eventEmitter.emit('productionPlanning.productionOrderPosition.updated', {
-      payload: payload.productionOrderPositionId,
-      meta: { timestamp: new Date().toISOString() },
-    });
-
     // Load the header to decide whether to stamp startDate for the first time.
     const header = await this.findHeaderByIdService.main(position.productionOrderHeaderId);
 
@@ -104,6 +99,14 @@ export class ProductionPlanningCreateProductionOrderPositionEventHandler {
       undefined,
       undefined,
     );
+
+    // Emitted LAST (after the header update above): the D7 live-push subscriber re-queries the
+    // position's CURRENT state on receipt, so emitting before the header transition risked the
+    // refresh reading a stale (pre-cascade) header.
+    this.eventEmitter.emit('productionPlanning.productionOrderPosition.updated', {
+      payload: payload.productionOrderPositionId,
+      meta: { timestamp: new Date().toISOString() },
+    });
 
     return await this.findByIdService.main(payload.id, {}, handlerMeta);
   }

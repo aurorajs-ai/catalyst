@@ -121,8 +121,17 @@ export class ProductionPlanningProductionDashboardGateway
    */
   async notifyPositionChange(accountIds: string[]): Promise<void> {
     for (const accountId of accountIds) {
-      const positions = await this.getLivePositions(accountId);
-      this.server.to(this.accountRoom(accountId)).emit('positions:refresh', positions);
+      try {
+        const positions = await this.getLivePositions(accountId);
+        this.server.to(this.accountRoom(accountId)).emit('positions:refresh', positions);
+      } catch (error) {
+        // Per-account resilience: one account's refresh failing (e.g. a transient DB error)
+        // must not abort the fan-out for the remaining accounts in this batch.
+        this.logger.error(
+          `[notifyPositionChange] failed to refresh live positions for account ${accountId}`,
+          error instanceof Error ? error.stack : String(error),
+        );
+      }
     }
   }
 

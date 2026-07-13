@@ -84,4 +84,21 @@ describe('ProductionPlanningProvisionProductionOrderHeaderHandler', () => {
     );
     expect(result).toBe(true);
   });
+
+  it('threads a real handlerMeta (timezone + auditing) from the transports into updateByIdService.main so provision stamps the audit trail like the cascade handlers do (round 2 INFO fix)', async () => {
+    findByIdService.main.mockResolvedValue({ id: 'header-1', status: 'PENDING' });
+    getPositionsService.main.mockResolvedValue([]);
+    const handlerMeta = {
+      timezone: 'Europe/Madrid',
+      repositoryOptions: { auditing: { updatedBy: 'account-1' } },
+    } as never;
+
+    await handler.main('header-1', handlerMeta);
+
+    expect(updateByIdService.main).toHaveBeenCalledWith(
+      { id: 'header-1', status: 'PROVISIONED' },
+      undefined,
+      handlerMeta,
+    );
+  });
 });
