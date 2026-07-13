@@ -38,6 +38,10 @@ import { iamRelations, iamSchema } from '@app/iam/iam.relations';
 import { lacremRelations, lacremSchema } from '@app/lacrem/lacrem.relations';
 import { oAuthRelations, oAuthSchema } from '@app/o-auth/o-auth.relations';
 import { partnerRelations, partnerSchema } from '@app/partner/partner.relations';
+import {
+  productionPlanningRelations,
+  productionPlanningSchema,
+} from '@app/production-planning/production-planning.relations';
 import { reportingRelations, reportingSchema } from '@app/reporting/reporting.relations';
 import {
   sapIntegrationRelations,
@@ -58,6 +62,7 @@ export const auroraDrizzleSchema = {
   ...partnerSchema,
   ...gapFinderSchema,
   ...businessPartnerPortalSchema,
+  ...productionPlanningSchema,
 };
 
 /**
@@ -103,6 +108,18 @@ export const auroraDrizzleSchema = {
  *    exposes `account: IamAccount` (portal-access credentials link; the IAM
  *    provisioning logic itself arrives in the add-bpp-iam-provisioning
  *    follow-up).
+ *  - `productionPlanningProductionOrderPositionEvent.account` — the restored
+ *    `accountId` field (add-production-planning-bc D1) exposes
+ *    `account: IamAccount` in production-order-position-event.graphql (the
+ *    event's operator).
+ *  - `productionPlanningAccountProductionOrderPosition.account` — the pivot
+ *    side of production-order-position's `accounts` many-to-many to
+ *    `IamAccount` (mirrors the `hubAppAccount.account` pattern above).
+ *  - `productionPlanningProductionOrderPosition.accounts` —
+ *    production-order-position.graphql exposes `accounts: [IamAccount]`, the
+ *    cross-BC many-to-many through the
+ *    `productionPlanningAccountProductionOrderPosition` pivot (mirrors the
+ *    `reportingReport.favorites` pattern above).
  */
 const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
   hubApp: {
@@ -173,6 +190,26 @@ const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
       to: r.iamTenant.id,
     }),
   },
+  productionPlanningProductionOrderPositionEvent: {
+    account: r.one.iamAccount({
+      from: r.productionPlanningProductionOrderPositionEvent.accountId,
+      to: r.iamAccount.id,
+    }),
+  },
+  productionPlanningAccountProductionOrderPosition: {
+    account: r.one.iamAccount({
+      from: r.productionPlanningAccountProductionOrderPosition.accountId,
+      to: r.iamAccount.id,
+    }),
+  },
+  productionPlanningProductionOrderPosition: {
+    accounts: r.many.iamAccount({
+      from: r.productionPlanningProductionOrderPosition.id.through(
+        r.productionPlanningAccountProductionOrderPosition.productionOrderPositionId,
+      ),
+      to: r.iamAccount.id.through(r.productionPlanningAccountProductionOrderPosition.accountId),
+    }),
+  },
 }));
 
 export const auroraDrizzleRelations = {
@@ -189,6 +226,7 @@ export const auroraDrizzleRelations = {
   // ninguna FK cruza de BC, así que no aporta entradas a crossBcRelations.
   ...gapFinderRelations,
   ...businessPartnerPortalRelations,
+  ...productionPlanningRelations,
   // Deep-merge the cross-BC entries: EXTEND the per-BC relations map, never
   // replace the whole tablesConfig entry (hubApp keeps its per-BC relations).
   hubApp: {
@@ -259,6 +297,27 @@ export const auroraDrizzleRelations = {
     relations: {
       ...businessPartnerPortalRelations.businessPartnerPortalSupplierDocument.relations,
       ...crossBcRelations.businessPartnerPortalSupplierDocument.relations,
+    },
+  },
+  productionPlanningProductionOrderPositionEvent: {
+    ...productionPlanningRelations.productionPlanningProductionOrderPositionEvent,
+    relations: {
+      ...productionPlanningRelations.productionPlanningProductionOrderPositionEvent.relations,
+      ...crossBcRelations.productionPlanningProductionOrderPositionEvent.relations,
+    },
+  },
+  productionPlanningAccountProductionOrderPosition: {
+    ...productionPlanningRelations.productionPlanningAccountProductionOrderPosition,
+    relations: {
+      ...productionPlanningRelations.productionPlanningAccountProductionOrderPosition.relations,
+      ...crossBcRelations.productionPlanningAccountProductionOrderPosition.relations,
+    },
+  },
+  productionPlanningProductionOrderPosition: {
+    ...productionPlanningRelations.productionPlanningProductionOrderPosition,
+    relations: {
+      ...productionPlanningRelations.productionPlanningProductionOrderPosition.relations,
+      ...crossBcRelations.productionPlanningProductionOrderPosition.relations,
     },
   },
 };

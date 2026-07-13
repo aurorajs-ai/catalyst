@@ -7,10 +7,8 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
-  outlineFontSetIcon: material-symbols-outlined
-  outlineIcon: crisis_alert
-  solidFontSetIcon: material-symbols-outlined
-  solidIcon: crisis_alert
+  outlineIcon: lucideTriangleAlert
+  solidIcon: lucideTriangleAlert
 aggregateProperties:
   - name: id
     description: UUID for issue type

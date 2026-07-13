@@ -1,0 +1,25 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/product.aurora.yaml
+ */
+import { ProductionPlanningUpdateProductByIdInput } from '@api/graphql';
+import { ProductionPlanningDrizzleProductRepository } from '@app/production-planning/product';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ProductionPlanningUpdateProductByIdService {
+  constructor(private readonly repository: ProductionPlanningDrizzleProductRepository) {}
+
+  async main(
+    payload: ProductionPlanningUpdateProductByIdInput,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<void> {
+    await this.repository.updateById(payload, {
+      constraint,
+      handlerMeta,
+      updateByIdOptions: handlerMeta?.repositoryOptions,
+    });
+  }
+}

@@ -1,0 +1,25 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/production-order-position.aurora.yaml
+ */
+import { Pagination } from '@api/graphql';
+import { ProductionPlanningPaginateProductionOrderPositionsService } from '@app/production-planning/production-order-position';
+import { ProductionPlanningProductionOrderPositionFieldSchema } from '@app/production-planning/production-order-position/domain';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ProductionPlanningPaginateProductionOrderPositionsHandler {
+  constructor(
+    private readonly paginateService: ProductionPlanningPaginateProductionOrderPositionsService,
+  ) {}
+
+  @Format(ProductionPlanningProductionOrderPositionFieldSchema)
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<Pagination> {
+    return await this.paginateService.main(queryStatement, constraint, handlerMeta);
+  }
+}

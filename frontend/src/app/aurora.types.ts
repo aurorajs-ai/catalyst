@@ -4437,6 +4437,46 @@ export type Mutation = {
   partnerUpdatePartnerReplicaById?: Maybe<PartnerPartnerReplica>;
   partnerUpdatePartnerReplicas: Array<Maybe<PartnerPartnerReplica>>;
   partnerUpsertPartnerReplica?: Maybe<PartnerPartnerReplica>;
+  productionPlanningCloseProductionOrderPosition: Scalars['Boolean']['output'];
+  productionPlanningCreateAccountProductionOrderPosition?: Maybe<ProductionPlanningAccountProductionOrderPosition>;
+  productionPlanningCreateAccountsProductionOrderPositions: Scalars['Boolean']['output'];
+  productionPlanningCreateEquipment?: Maybe<ProductionPlanningEquipment>;
+  productionPlanningCreateEquipmentFormat?: Maybe<ProductionPlanningEquipmentFormat>;
+  productionPlanningCreateIssueType?: Maybe<ProductionPlanningIssueType>;
+  productionPlanningCreateProcess?: Maybe<ProductionPlanningProcess>;
+  productionPlanningCreateProcesses: Scalars['Boolean']['output'];
+  productionPlanningCreateProduct?: Maybe<ProductionPlanningProduct>;
+  productionPlanningCreateProductionCenter?: Maybe<ProductionPlanningProductionCenter>;
+  productionPlanningCreateProductionOrderHeader?: Maybe<ProductionPlanningProductionOrderHeader>;
+  productionPlanningCreateProductionOrderPosition?: Maybe<ProductionPlanningProductionOrderPosition>;
+  productionPlanningCreateProductionOrderPositionEvent?: Maybe<ProductionPlanningProductionOrderPositionEvent>;
+  productionPlanningCreateProductionOrderPositions: Scalars['Boolean']['output'];
+  productionPlanningCreateRoom?: Maybe<ProductionPlanningRoom>;
+  productionPlanningDeleteAccountProductionOrderPositionById?: Maybe<ProductionPlanningAccountProductionOrderPosition>;
+  productionPlanningDeleteAccountsProductionOrderPositions: Array<Maybe<ProductionPlanningAccountProductionOrderPosition>>;
+  productionPlanningDeleteEquipmentById?: Maybe<ProductionPlanningEquipment>;
+  productionPlanningDeleteEquipmentFormatById?: Maybe<ProductionPlanningEquipmentFormat>;
+  productionPlanningDeleteIssueTypeById?: Maybe<ProductionPlanningIssueType>;
+  productionPlanningDeleteProcessById?: Maybe<ProductionPlanningProcess>;
+  productionPlanningDeleteProductById?: Maybe<ProductionPlanningProduct>;
+  productionPlanningDeleteProductionCenterById?: Maybe<ProductionPlanningProductionCenter>;
+  productionPlanningDeleteProductionOrderHeaderById?: Maybe<ProductionPlanningProductionOrderHeader>;
+  productionPlanningDeleteProductionOrderPositionById?: Maybe<ProductionPlanningProductionOrderPosition>;
+  productionPlanningDeleteProductionOrderPositionEventById?: Maybe<ProductionPlanningProductionOrderPositionEvent>;
+  productionPlanningDeleteRoomById?: Maybe<ProductionPlanningRoom>;
+  productionPlanningFinishProductionProductionOrderPositionEvent: Scalars['Boolean']['output'];
+  productionPlanningProvisionProductionOrderHeader: Scalars['Boolean']['output'];
+  productionPlanningUpdateAccountProductionOrderPositionById?: Maybe<ProductionPlanningAccountProductionOrderPosition>;
+  productionPlanningUpdateEquipmentById?: Maybe<ProductionPlanningEquipment>;
+  productionPlanningUpdateEquipmentFormatById?: Maybe<ProductionPlanningEquipmentFormat>;
+  productionPlanningUpdateIssueTypeById?: Maybe<ProductionPlanningIssueType>;
+  productionPlanningUpdateProcessById?: Maybe<ProductionPlanningProcess>;
+  productionPlanningUpdateProductById?: Maybe<ProductionPlanningProduct>;
+  productionPlanningUpdateProductionCenterById?: Maybe<ProductionPlanningProductionCenter>;
+  productionPlanningUpdateProductionOrderHeaderById?: Maybe<ProductionPlanningProductionOrderHeader>;
+  productionPlanningUpdateProductionOrderPositionById?: Maybe<ProductionPlanningProductionOrderPosition>;
+  productionPlanningUpdateProductionOrderPositionEventById?: Maybe<ProductionPlanningProductionOrderPositionEvent>;
+  productionPlanningUpdateRoomById?: Maybe<ProductionPlanningRoom>;
   queueManagerAddJob: QueueManagerJobJson;
   queueManagerCleanQueue: Scalars['Boolean']['output'];
   queueManagerDuplicateJob: QueueManagerJobJson;
@@ -6131,6 +6171,231 @@ export type MutationPartnerUpsertPartnerReplicaArgs = {
 };
 
 
+export type MutationProductionPlanningCloseProductionOrderPositionArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationProductionPlanningCreateAccountProductionOrderPositionArgs = {
+  payload: ProductionPlanningCreateAccountProductionOrderPositionInput;
+};
+
+
+export type MutationProductionPlanningCreateAccountsProductionOrderPositionsArgs = {
+  payload: Array<InputMaybe<ProductionPlanningCreateAccountProductionOrderPositionInput>>;
+};
+
+
+export type MutationProductionPlanningCreateEquipmentArgs = {
+  payload: ProductionPlanningCreateEquipmentInput;
+};
+
+
+export type MutationProductionPlanningCreateEquipmentFormatArgs = {
+  payload: ProductionPlanningCreateEquipmentFormatInput;
+};
+
+
+export type MutationProductionPlanningCreateIssueTypeArgs = {
+  payload: ProductionPlanningCreateIssueTypeInput;
+};
+
+
+export type MutationProductionPlanningCreateProcessArgs = {
+  payload: ProductionPlanningCreateProcessInput;
+};
+
+
+export type MutationProductionPlanningCreateProcessesArgs = {
+  payload: Array<InputMaybe<ProductionPlanningCreateProcessInput>>;
+};
+
+
+export type MutationProductionPlanningCreateProductArgs = {
+  payload: ProductionPlanningCreateProductInput;
+};
+
+
+export type MutationProductionPlanningCreateProductionCenterArgs = {
+  payload: ProductionPlanningCreateProductionCenterInput;
+};
+
+
+export type MutationProductionPlanningCreateProductionOrderHeaderArgs = {
+  payload: ProductionPlanningCreateProductionOrderHeaderInput;
+};
+
+
+export type MutationProductionPlanningCreateProductionOrderPositionArgs = {
+  payload: ProductionPlanningCreateProductionOrderPositionInput;
+};
+
+
+export type MutationProductionPlanningCreateProductionOrderPositionEventArgs = {
+  payload: ProductionPlanningCreateProductionOrderPositionEventInput;
+};
+
+
+export type MutationProductionPlanningCreateProductionOrderPositionsArgs = {
+  payload: Array<InputMaybe<ProductionPlanningCreateProductionOrderPositionInput>>;
+};
+
+
+export type MutationProductionPlanningCreateRoomArgs = {
+  payload: ProductionPlanningCreateRoomInput;
+};
+
+
+export type MutationProductionPlanningDeleteAccountProductionOrderPositionByIdArgs = {
+  accountId: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+  productionOrderPositionId: Scalars['ID']['input'];
+};
+
+
+export type MutationProductionPlanningDeleteAccountsProductionOrderPositionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationProductionPlanningDeleteEquipmentByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationProductionPlanningDeleteEquipmentFormatByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationProductionPlanningDeleteIssueTypeByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationProductionPlanningDeleteProcessByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationProductionPlanningDeleteProductByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationProductionPlanningDeleteProductionCenterByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationProductionPlanningDeleteProductionOrderHeaderByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationProductionPlanningDeleteProductionOrderPositionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationProductionPlanningDeleteProductionOrderPositionEventByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationProductionPlanningDeleteRoomByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationProductionPlanningFinishProductionProductionOrderPositionEventArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ProductionPlanningUpdateProductionOrderPositionEventByIdInput;
+};
+
+
+export type MutationProductionPlanningProvisionProductionOrderHeaderArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationProductionPlanningUpdateAccountProductionOrderPositionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ProductionPlanningUpdateAccountProductionOrderPositionByIdInput;
+};
+
+
+export type MutationProductionPlanningUpdateEquipmentByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ProductionPlanningUpdateEquipmentByIdInput;
+};
+
+
+export type MutationProductionPlanningUpdateEquipmentFormatByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ProductionPlanningUpdateEquipmentFormatByIdInput;
+};
+
+
+export type MutationProductionPlanningUpdateIssueTypeByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ProductionPlanningUpdateIssueTypeByIdInput;
+};
+
+
+export type MutationProductionPlanningUpdateProcessByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ProductionPlanningUpdateProcessByIdInput;
+};
+
+
+export type MutationProductionPlanningUpdateProductByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ProductionPlanningUpdateProductByIdInput;
+};
+
+
+export type MutationProductionPlanningUpdateProductionCenterByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ProductionPlanningUpdateProductionCenterByIdInput;
+};
+
+
+export type MutationProductionPlanningUpdateProductionOrderHeaderByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ProductionPlanningUpdateProductionOrderHeaderByIdInput;
+};
+
+
+export type MutationProductionPlanningUpdateProductionOrderPositionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ProductionPlanningUpdateProductionOrderPositionByIdInput;
+};
+
+
+export type MutationProductionPlanningUpdateProductionOrderPositionEventByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ProductionPlanningUpdateProductionOrderPositionEventByIdInput;
+};
+
+
+export type MutationProductionPlanningUpdateRoomByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ProductionPlanningUpdateRoomByIdInput;
+};
+
+
 export type MutationQueueManagerAddJobArgs = {
   data: Scalars['JSON']['input'];
   name: Scalars['String']['input'];
@@ -7176,6 +7441,630 @@ export type PartnerUpdatePartnerReplicasInput = {
   syncedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
 };
 
+export type ProductionPlanningAccountProductionOrderPosition = {
+  __typename?: 'ProductionPlanningAccountProductionOrderPosition';
+  account?: Maybe<IamAccount>;
+  /** Reference to the IAM account representing the operator assigned to the production order position. */
+  accountId: Scalars['ID']['output'];
+  productionOrderPosition?: Maybe<ProductionPlanningProductionOrderPosition>;
+  /** Reference to the production order position this operator is assigned to. */
+  productionOrderPositionId: Scalars['ID']['output'];
+};
+
+export type ProductionPlanningCreateAccountProductionOrderPositionInput = {
+  accountId: Scalars['ID']['input'];
+  productionOrderPositionId: Scalars['ID']['input'];
+};
+
+export type ProductionPlanningCreateEquipmentFormatInput = {
+  equipmentId: Scalars['ID']['input'];
+  id: Scalars['ID']['input'];
+  name: Scalars['GraphQLString']['input'];
+};
+
+export type ProductionPlanningCreateEquipmentInput = {
+  id: Scalars['ID']['input'];
+  name: Scalars['GraphQLString']['input'];
+  processes: Array<Scalars['JSON']['input']>;
+  productionCenterId: Scalars['ID']['input'];
+  roomId?: InputMaybe<Scalars['ID']['input']>;
+  type: ProductionPlanningEquipmentTypeEnum;
+};
+
+export type ProductionPlanningCreateIssueTypeInput = {
+  id: Scalars['ID']['input'];
+  name: Scalars['GraphQLString']['input'];
+};
+
+export type ProductionPlanningCreateProcessInput = {
+  id: Scalars['ID']['input'];
+  isEquipmentRequired: Scalars['GraphQLBoolean']['input'];
+  isWeightRequired: Scalars['GraphQLBoolean']['input'];
+  name: Scalars['GraphQLString']['input'];
+};
+
+export type ProductionPlanningCreateProductInput = {
+  id: Scalars['ID']['input'];
+  name: Scalars['GraphQLString']['input'];
+  reference: Scalars['GraphQLString']['input'];
+};
+
+export type ProductionPlanningCreateProductionCenterInput = {
+  id: Scalars['ID']['input'];
+  name: Scalars['GraphQLString']['input'];
+};
+
+export type ProductionPlanningCreateProductionOrderHeaderInput = {
+  endDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  estimatedEndDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  estimatedStartDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id: Scalars['ID']['input'];
+  productId: Scalars['ID']['input'];
+  productionCenterId: Scalars['ID']['input'];
+  startDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  status: ProductionPlanningProductionOrderHeaderStatusEnum;
+  totalDuration?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  totalEstimatedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  totalProcessedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  totalWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type ProductionPlanningCreateProductionOrderPositionEventInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  endAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  equipmentId?: InputMaybe<Scalars['ID']['input']>;
+  id: Scalars['ID']['input'];
+  issueTypeId?: InputMaybe<Scalars['ID']['input']>;
+  observations?: InputMaybe<Scalars['GraphQLString']['input']>;
+  processId: Scalars['ID']['input'];
+  productionOrderPositionId: Scalars['ID']['input'];
+  roomId?: InputMaybe<Scalars['ID']['input']>;
+  startAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  status: ProductionPlanningProductionOrderPositionEventStatusEnum;
+  totalDuration?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  totalWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
+};
+
+export type ProductionPlanningCreateProductionOrderPositionInput = {
+  accountIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  batch?: InputMaybe<Scalars['GraphQLString']['input']>;
+  endDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  equipments?: InputMaybe<Scalars['JSON']['input']>;
+  id: Scalars['ID']['input'];
+  productionOrderHeaderId: Scalars['ID']['input'];
+  roomIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  startDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  status: ProductionPlanningProductionOrderPositionStatusEnum;
+  totalDuration?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  totalEstimatedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  totalKilosProcessed?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  totalWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type ProductionPlanningCreateRoomInput = {
+  id: Scalars['ID']['input'];
+  name: Scalars['GraphQLString']['input'];
+  productionCenterId: Scalars['ID']['input'];
+};
+
+export type ProductionPlanningEquipment = {
+  __typename?: 'ProductionPlanningEquipment';
+  /** Timestamp when the equipment was created */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft delete timestamp. NULL means active record. When set, record is excluded from normal queries. Used for audit trail and potential recovery. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Collection of format accessories attached to this equipment. For example, sieve meshes with different grain sizes. Each format defines a configuration variant for production. */
+  equipmentFormats?: Maybe<Array<Maybe<ProductionPlanningEquipmentFormat>>>;
+  /** UUID for equipment */
+  id: Scalars['ID']['output'];
+  /** Equipment name */
+  name: Scalars['GraphQLString']['output'];
+  /** JSON array of process IDs that this equipment can perform. This allows for flexible assignment of processes without needing a separate join table. For example: [ "process-uuid-1", "process-uuid-2" ]. */
+  processes: Array<Scalars['JSON']['output']>;
+  /** Production center object relationship to equipment */
+  productionCenter?: Maybe<ProductionPlanningProductionCenter>;
+  /** UUID for production center that the equipment belongs to */
+  productionCenterId: Scalars['ID']['output'];
+  /** Room relationship to equipment */
+  room?: Maybe<ProductionPlanningRoom>;
+  /** UUID for room that the equipment belongs to */
+  roomId?: Maybe<Scalars['ID']['output']>;
+  /** Sequential numeric identifier for the equipment. Auto-incremented, used for human-readable references and ordering. Complements UUID primary key for database operations. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Type of equipment, can be mobile or stationary */
+  type: ProductionPlanningEquipmentTypeEnum;
+  /** Timestamp when the equipment was last updated */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type ProductionPlanningEquipmentFormat = {
+  __typename?: 'ProductionPlanningEquipmentFormat';
+  /** Timestamp when the equipment format was created */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft delete timestamp. NULL means active record. When set, record is excluded from normal queries. Used for audit trail and potential recovery. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Equipment that owns this format accessory */
+  equipment?: Maybe<ProductionPlanningEquipment>;
+  /** UUID for equipment that this format belongs to */
+  equipmentId: Scalars['ID']['output'];
+  /** UUID for equipment format */
+  id: Scalars['ID']['output'];
+  /** Equipment format name. Identifies the accessory or configuration variant, such as mesh size for a sieve or die specification for a press. */
+  name: Scalars['GraphQLString']['output'];
+  /** Sequential numeric identifier for the equipment format. Auto-incremented, used for human-readable references and ordering. Complements UUID primary key for database operations. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp when the equipment format was last updated */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum ProductionPlanningEquipmentTypeEnum {
+  MOBILE = 'MOBILE',
+  STATIONARY = 'STATIONARY'
+}
+
+export type ProductionPlanningIssueType = {
+  __typename?: 'ProductionPlanningIssueType';
+  /** Timestamp when the issue type was created */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp when the issue type was deleted */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** UUID for issue type */
+  id: Scalars['ID']['output'];
+  /** Issue type name */
+  name: Scalars['GraphQLString']['output'];
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp when the issue type was last updated */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+/**
+ * Minimal iam account projection returned by the get-operator-accounts additionalApi — the
+ * operators holding the runtime-configured "operator" role (tools key-value port), NOT the full
+ * IamAccount graphql model. See @bridges/production-planning/operator-account/ports.
+ */
+export type ProductionPlanningOperatorAccount = {
+  __typename?: 'ProductionPlanningOperatorAccount';
+  email?: Maybe<Scalars['GraphQLString']['output']>;
+  id: Scalars['ID']['output'];
+  name?: Maybe<Scalars['GraphQLString']['output']>;
+  surname?: Maybe<Scalars['GraphQLString']['output']>;
+  username: Scalars['GraphQLString']['output'];
+};
+
+export type ProductionPlanningProcess = {
+  __typename?: 'ProductionPlanningProcess';
+  /** Timestamp when the process was created */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp when the process was deleted */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** UUID for process */
+  id: Scalars['ID']['output'];
+  /** Indicates if equipment is required for the process */
+  isEquipmentRequired: Scalars['GraphQLBoolean']['output'];
+  /** Indicates if weight measurement is required for the process */
+  isWeightRequired: Scalars['GraphQLBoolean']['output'];
+  /** Process name */
+  name: Scalars['GraphQLString']['output'];
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp when the process was last updated */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type ProductionPlanningProduct = {
+  __typename?: 'ProductionPlanningProduct';
+  /** Timestamp when the product was created */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft delete timestamp. NULL means active record. When set, record is excluded from normal queries. Used for audit trail and potential recovery. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** UUID for product */
+  id: Scalars['ID']['output'];
+  /** Product name or title. Human-readable identifier used in production orders and manufacturing records. Should be descriptive enough to distinguish between product variants. */
+  name: Scalars['GraphQLString']['output'];
+  /** Product reference or code. Human-readable identifier used in production orders and manufacturing records. */
+  reference: Scalars['GraphQLString']['output'];
+  /** Sequential numeric identifier for the product. Auto-incremented, used for human-readable references and ordering. Complements UUID primary key for database operations. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp when the product was last updated */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type ProductionPlanningProductionCenter = {
+  __typename?: 'ProductionPlanningProductionCenter';
+  /** Timestamp when the production center was created */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp when the production center was deleted */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** UUID for production center */
+  id: Scalars['ID']['output'];
+  /** Product center name */
+  name: Scalars['GraphQLString']['output'];
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp when the production center was last updated */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type ProductionPlanningProductionOrderHeader = {
+  __typename?: 'ProductionPlanningProductionOrderHeader';
+  /** Unique alphanumeric code identifying the production order header. Auto-generated by database trigger with format YYYY/NNNN (e.g., 2026/0001). Resets counter each year. */
+  code?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp when the production order header was created. Automatically set by the system on record creation. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft delete timestamp. NULL means active record. When set, record is excluded from normal queries. Used for audit trail and potential recovery. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Actual date and time when production completed. NULL indicates production is not yet finished. Must be after startDate when both are set. */
+  endDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Estimated date when production is planned to complete. NULL indicates not yet scheduled. Must be after estimatedStartDate when both are set. */
+  estimatedEndDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Estimated date when production is planned to begin. NULL indicates not yet scheduled. Used for capacity planning and resource allocation. */
+  estimatedStartDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier for the production order header. UUID v4 format, generated automatically on creation. */
+  id: Scalars['ID']['output'];
+  /** List of positions associated with order header */
+  positions?: Maybe<Array<Maybe<ProductionPlanningProductionOrderPosition>>>;
+  /** Product relationship to order header */
+  product?: Maybe<ProductionPlanningProduct>;
+  /** Reference to the product being manufactured in this production order. Links to ProductionPlanningProduct entity for product specifications. */
+  productId: Scalars['ID']['output'];
+  /** Production center where this order is manufactured */
+  productionCenter?: Maybe<ProductionPlanningProductionCenter>;
+  /** Reference to the production center where this order will be manufactured. Links to ProductionPlanningProductionCenter entity. Each order belongs to exactly one production center. */
+  productionCenterId: Scalars['ID']['output'];
+  /** Sequential numeric identifier for the production order header. Auto-incremented, used for human-readable references and ordering. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Actual date and time when production started. NULL indicates production has not yet begun. Set when production order transitions to in-progress status. */
+  startDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Current workflow status of the production order. PENDING: Initial state, awaiting approval or provisioning. PROVISIONED: Materials and resources allocated, ready to begin. CANCELLED: Order terminated, no production will occur. IN_PROGRESS: Currently being manufactured. ON_HOLD: Temporarily paused, awaiting resolution. DONE: Production finished and delivered. */
+  status: ProductionPlanningProductionOrderHeaderStatusEnum;
+  /** Total duration of the production process in seconds. NULL indicates not yet calculated or production not started. Calculated as difference between endDate and startDate, accumulated from position-level events. Used for performance analysis and future planning. */
+  totalDuration?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Total estimated weight for this production order in the smallest unit (e.g., grams). NULL indicates weight has not been estimated yet. Used for material planning and logistics preparation. */
+  totalEstimatedWeight?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Weight produced during the compacting/granulating processing stage, accumulated across all positions of this order, in the smallest unit (e.g., grams). NULL indicates this processing stage has not yet produced output. Accumulated from position-level events during finish-production, distinct from totalWeight (initial weighing stage). */
+  totalProcessedWeight?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Actual total weight produced in the smallest unit (e.g., grams). NULL indicates production has not been completed or weighed. Updated upon completion or during production progress tracking. */
+  totalWeight?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Timestamp of the last update to the production order header. Automatically updated by the system on any field modification. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum ProductionPlanningProductionOrderHeaderStatusEnum {
+  CANCELLED = 'CANCELLED',
+  DONE = 'DONE',
+  IN_PROGRESS = 'IN_PROGRESS',
+  ON_HOLD = 'ON_HOLD',
+  PENDING = 'PENDING',
+  PROVISIONED = 'PROVISIONED'
+}
+
+export type ProductionPlanningProductionOrderPosition = {
+  __typename?: 'ProductionPlanningProductionOrderPosition';
+  /** Many-to-many relationship with IAM accounts representing operators assigned to this production order position. Each position can have multiple operators working on it, and each operator can be assigned to multiple positions. Used for workforce management, shift tracking, and production responsibility assignment. */
+  accounts?: Maybe<Array<Maybe<IamAccount>>>;
+  /** Batch or lot number assigned to this production position. Used for traceability, quality control, and regulatory compliance. NULL indicates batch not yet assigned. */
+  batch?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Unique alphanumeric code identifying the production order position. Business-level identifier for tracking individual batches within an order. Example: PO-2026-001234-001 */
+  code?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp when the production order position was created. Automatically set by the system on record creation. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft delete timestamp. NULL means active record. When set, record is excluded from normal queries. Used for audit trail and potential recovery. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Actual date when production completed for this specific position/batch. NULL indicates production is not yet finished. Must be after startDate when both are set. */
+  endDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Equipments pieces are assigned to this production order position. A position can use multiple equipment items during production (e.g., mixer, dryer, packaging machine). NULL or empty indicates no equipment assigned yet. Used for tracking resource allocation, scheduling, and production capacity planning.Snapshot del momento de asignación: la lista de `equipmentProcesses` se copia desde `equipment.processes` al asignar el equipo al position y NO se sincroniza automáticamente si los procesos del `equipment` cambian después. Para refrescar el snapshot, reasignar el equipo al position.Shape del JSON (TypeScript):```tstype PositionEquipments = Array<{ equipmentId: string; equipmentName: string; equipmentFormatId: string | null; equipmentFormatName: string | null; equipmentProcesses: Array<{ id: string; name: string; rowId: number; isWeightRequired: boolean; isEquipmentRequired: boolean; }>;}>;``` */
+  equipments?: Maybe<Scalars['JSON']['output']>;
+  /** One-to-many relationship with production events. Each position has a chronological log of manufacturing events (weighings, operations, stops) used for traceability and duration/yield tracking. */
+  events?: Maybe<Array<Maybe<ProductionPlanningProductionOrderPositionEvent>>>;
+  /** Unique identifier for the production order position. UUID v4 format, generated automatically on creation. */
+  id: Scalars['ID']['output'];
+  /** Production order header relationship to position */
+  productionOrderHeader?: Maybe<ProductionPlanningProductionOrderHeader>;
+  /** Reference to the parent production order header. Links this position to its parent order, enabling hierarchical tracking of production batches. */
+  productionOrderHeaderId: Scalars['ID']['output'];
+  /** Array of rooms are assigned to this production order position. A position can use multiple rooms during production (e.g., mixing in one room, packaging in another). NULL or empty indicates no rooms assigned yet. Used for tracking resource allocation and production flow across facilities. */
+  roomIds?: Maybe<Array<Scalars['ID']['output']>>;
+  /** Sequential numeric identifier for the production order position. Auto-incremented, used for human-readable references and ordering within the production order. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Actual date when production started for this specific position/batch. NULL indicates production has not yet begun. Set when position transitions to in-progress status. */
+  startDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Current workflow status of the production order position. PENDING: Initial state, awaiting resource allocation. IN_PROGRESS: Currently being manufactured. ON_HOLD: Temporarily paused due to issues or resource constraints. DONE: Production completed for this batch. Note: Position status is a subset of header status; provisioning and cancellation are managed at parent order level. */
+  status: ProductionPlanningProductionOrderPositionStatusEnum;
+  /** Total duration of the production process for this position in seconds. NULL indicates not yet calculated or production not started. Calculated as difference between endAt and startAt at finalize time, accumulated across events. Used for performance analysis and future batch planning. */
+  totalDuration?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Total estimated weight for this position in the smallest unit (e.g., grams). NULL indicates weight has not been estimated yet. Used for material planning specific to this batch. */
+  totalEstimatedWeight?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Total weight processed in kilograms for this position. NULL indicates processing has not been completed or measured. Used for calculating processing efficiency and yield rates. */
+  totalKilosProcessed?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Actual total weight produced for this position in the smallest unit (e.g., grams). NULL indicates production has not been completed or weighed. Updated upon completion or during production progress tracking. */
+  totalWeight?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Timestamp of the last update to the production order position. Automatically updated by the system on any field modification. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type ProductionPlanningProductionOrderPositionEvent = {
+  __typename?: 'ProductionPlanningProductionOrderPositionEvent';
+  /** Account (operator) relationship to production order position event */
+  account?: Maybe<IamAccount>;
+  /** Reference to the IAM account representing the operator who performed this event. Cross-bounded-context relationship to the iam bounded context, used for operator attribution and traceability of production activity. */
+  accountId?: Maybe<Scalars['ID']['output']>;
+  /** Timestamp when the production order position was created. Automatically set by the system on record creation. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft delete timestamp. NULL means active record. When set, record is excluded from normal queries. Used for audit trail and potential recovery. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Actual date when production completed for this specific position/batch. NULL indicates production is not yet finished. Must be after startDate when both are set. */
+  endAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Equipment relationship to production order position event */
+  equipment?: Maybe<ProductionPlanningEquipment>;
+  /** UUID for equipment that the production order position is assigned to. Used for scheduling, resource allocation, and tracking equipment utilization. */
+  equipmentId?: Maybe<Scalars['ID']['output']>;
+  /** Unique identifier for the production order position. UUID v4 format, generated automatically on creation. */
+  id: Scalars['ID']['output'];
+  /** Issue type relationship to production order position event */
+  issueType?: Maybe<ProductionPlanningIssueType>;
+  /** Reference to the type of issue that motivated this event finalization.Only meaningful when typeStop = ISSUE and the operator picked a predefinedissue type; in other branches (or when the operator selected "Otras") itremains null and the qualitative reason lives in observations. Enablesstructured reporting and grouping of stoppages by issue type instead ofrelying on free-form observations text. */
+  issueTypeId?: Maybe<Scalars['ID']['output']>;
+  /** Free-form text field for recording any observations, notes, or comments related to this production order position. Can include details about issues encountered, quality notes, or other relevant information for operators and planners. */
+  observations?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Type of production process performed in this event */
+  process?: Maybe<ProductionPlanningProcess>;
+  /** Reference to the production process type being performed in this event(e.g., initial weighing, compacting, granulating, sieving, mixing,grinding, primary/secondary packaging, cleaning, assembly, maintenance).Determines whether weighing is required before starting and whetherequipment is needed. */
+  processId: Scalars['ID']['output'];
+  /** Production order position relationship to event */
+  productionOrderPosition?: Maybe<ProductionPlanningProductionOrderPosition>;
+  /** Reference to the parent production order position. Links this event to its parent position, enabling hierarchical tracking of production batches. */
+  productionOrderPositionId: Scalars['ID']['output'];
+  /** Room relationship to production order position event */
+  room?: Maybe<ProductionPlanningRoom>;
+  /** UUID for room that the production order position is assigned to. Used for scheduling and resource allocation. */
+  roomId?: Maybe<Scalars['ID']['output']>;
+  /** Sequential numeric identifier for the production order position. Auto-incremented, used for human-readable references and ordering within the production order. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Actual date when production started for this specific position/batch. NULL indicates production has not yet begun. Set when position transitions to in-progress status. */
+  startAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Current workflow status of the production order position. PENDING: Initial state, awaiting resource allocation. IN_PROGRESS: Currently being manufactured. ON_HOLD: Temporarily paused due to issues or resource constraints. DONE: Production completed for this batch. Note: Position status is a subset of header status; provisioning and cancellation are managed at parent order level. */
+  status: ProductionPlanningProductionOrderPositionEventStatusEnum;
+  /** Total duration of the production process for this position in seconds. NULL indicates not yet calculated or production not started. Calculated as difference between endAt and startAt at finalize time. Used for performance analysis and future batch planning. */
+  totalDuration?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Actual total weight produced for this position in the smallest unit (e.g., grams). NULL indicates production has not been completed or weighed. Updated upon completion or during production progress tracking. */
+  totalWeight?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Types of justification for completion of the production process. WORK_STOP: Production stopped due to end of shift or scheduled downtime. ISSUE: A problem has been identified that requires attention. PROCESS_COMPLETED: Production process completed for this batch. OTHER: Any other status not covered by the above options. Used for reporting and analysis of production performance and issues. */
+  typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
+  /** Timestamp of the last update to the production order position. Automatically updated by the system on any field modification. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum ProductionPlanningProductionOrderPositionEventStatusEnum {
+  DONE = 'DONE',
+  IN_PROGRESS = 'IN_PROGRESS'
+}
+
+export enum ProductionPlanningProductionOrderPositionEventTypeStopEnum {
+  ISSUE = 'ISSUE',
+  OTHER = 'OTHER',
+  PROCESS_COMPLETED = 'PROCESS_COMPLETED',
+  WORK_STOP = 'WORK_STOP'
+}
+
+export enum ProductionPlanningProductionOrderPositionStatusEnum {
+  DONE = 'DONE',
+  IN_PROGRESS = 'IN_PROGRESS',
+  ON_HOLD = 'ON_HOLD',
+  PENDING = 'PENDING'
+}
+
+export type ProductionPlanningRoom = {
+  __typename?: 'ProductionPlanningRoom';
+  /** Timestamp when the room was created */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Timestamp when the room was deleted */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** UUID for room */
+  id: Scalars['ID']['output'];
+  /** Room name */
+  name: Scalars['GraphQLString']['output'];
+  /** Production center object relationship to room */
+  productionCenter?: Maybe<ProductionPlanningProductionCenter>;
+  /** UUID for production center that the room belongs to */
+  productionCenterId: Scalars['ID']['output'];
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp when the room was last updated */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type ProductionPlanningUpdateAccountProductionOrderPositionByIdInput = {
+  accountId: Scalars['ID']['input'];
+  productionOrderPositionId: Scalars['ID']['input'];
+};
+
+export type ProductionPlanningUpdateAccountsProductionOrderPositionsInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  productionOrderPositionId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type ProductionPlanningUpdateEquipmentByIdInput = {
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  processes?: InputMaybe<Array<Scalars['JSON']['input']>>;
+  productionCenterId?: InputMaybe<Scalars['ID']['input']>;
+  roomId?: InputMaybe<Scalars['ID']['input']>;
+  type?: InputMaybe<ProductionPlanningEquipmentTypeEnum>;
+};
+
+export type ProductionPlanningUpdateEquipmentFormatByIdInput = {
+  equipmentId?: InputMaybe<Scalars['ID']['input']>;
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ProductionPlanningUpdateEquipmentFormatsInput = {
+  equipmentId?: InputMaybe<Scalars['ID']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ProductionPlanningUpdateEquipmentsInput = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  processes?: InputMaybe<Array<Scalars['JSON']['input']>>;
+  productionCenterId?: InputMaybe<Scalars['ID']['input']>;
+  roomId?: InputMaybe<Scalars['ID']['input']>;
+  type?: InputMaybe<ProductionPlanningEquipmentTypeEnum>;
+};
+
+export type ProductionPlanningUpdateIssueTypeByIdInput = {
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ProductionPlanningUpdateIssueTypesInput = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ProductionPlanningUpdateProcessByIdInput = {
+  id: Scalars['ID']['input'];
+  isEquipmentRequired?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isWeightRequired?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ProductionPlanningUpdateProcessesInput = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isEquipmentRequired?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isWeightRequired?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ProductionPlanningUpdateProductByIdInput = {
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  reference?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ProductionPlanningUpdateProductionCenterByIdInput = {
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ProductionPlanningUpdateProductionCentersInput = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ProductionPlanningUpdateProductionOrderHeaderByIdInput = {
+  endDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  estimatedEndDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  estimatedStartDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id: Scalars['ID']['input'];
+  productId?: InputMaybe<Scalars['ID']['input']>;
+  productionCenterId?: InputMaybe<Scalars['ID']['input']>;
+  startDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  status?: InputMaybe<ProductionPlanningProductionOrderHeaderStatusEnum>;
+  totalDuration?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  totalEstimatedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  totalProcessedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  totalWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type ProductionPlanningUpdateProductionOrderHeadersInput = {
+  endDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  estimatedEndDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  estimatedStartDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  productId?: InputMaybe<Scalars['ID']['input']>;
+  productionCenterId?: InputMaybe<Scalars['ID']['input']>;
+  startDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  status?: InputMaybe<ProductionPlanningProductionOrderHeaderStatusEnum>;
+  totalDuration?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  totalEstimatedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  totalProcessedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  totalWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type ProductionPlanningUpdateProductionOrderPositionByIdInput = {
+  accountIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  batch?: InputMaybe<Scalars['GraphQLString']['input']>;
+  endDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  equipments?: InputMaybe<Scalars['JSON']['input']>;
+  id: Scalars['ID']['input'];
+  productionOrderHeaderId?: InputMaybe<Scalars['ID']['input']>;
+  roomIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  startDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  status?: InputMaybe<ProductionPlanningProductionOrderPositionStatusEnum>;
+  totalDuration?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  totalEstimatedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  totalKilosProcessed?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  totalWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type ProductionPlanningUpdateProductionOrderPositionEventByIdInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  endAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  equipmentId?: InputMaybe<Scalars['ID']['input']>;
+  id: Scalars['ID']['input'];
+  issueTypeId?: InputMaybe<Scalars['ID']['input']>;
+  observations?: InputMaybe<Scalars['GraphQLString']['input']>;
+  processId?: InputMaybe<Scalars['ID']['input']>;
+  productionOrderPositionId?: InputMaybe<Scalars['ID']['input']>;
+  roomId?: InputMaybe<Scalars['ID']['input']>;
+  startAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  status?: InputMaybe<ProductionPlanningProductionOrderPositionEventStatusEnum>;
+  totalDuration?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  totalWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  typeStop?: InputMaybe<ProductionPlanningProductionOrderPositionEventTypeStopEnum>;
+};
+
+export type ProductionPlanningUpdateProductionOrderPositionEventsInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  endAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  equipmentId?: InputMaybe<Scalars['ID']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  issueTypeId?: InputMaybe<Scalars['ID']['input']>;
+  observations?: InputMaybe<Scalars['GraphQLString']['input']>;
+  processId?: InputMaybe<Scalars['ID']['input']>;
+  productionOrderPositionId?: InputMaybe<Scalars['ID']['input']>;
+  roomId?: InputMaybe<Scalars['ID']['input']>;
+  startAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  status?: InputMaybe<ProductionPlanningProductionOrderPositionEventStatusEnum>;
+  totalDuration?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  totalWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  typeStop?: InputMaybe<ProductionPlanningProductionOrderPositionEventTypeStopEnum>;
+};
+
+export type ProductionPlanningUpdateProductionOrderPositionsInput = {
+  accountIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  batch?: InputMaybe<Scalars['GraphQLString']['input']>;
+  endDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  equipments?: InputMaybe<Scalars['JSON']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  productionOrderHeaderId?: InputMaybe<Scalars['ID']['input']>;
+  roomIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  startDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  status?: InputMaybe<ProductionPlanningProductionOrderPositionStatusEnum>;
+  totalDuration?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  totalEstimatedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  totalKilosProcessed?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  totalWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type ProductionPlanningUpdateProductsInput = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  reference?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ProductionPlanningUpdateRoomByIdInput = {
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  productionCenterId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type ProductionPlanningUpdateRoomsInput = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  productionCenterId?: InputMaybe<Scalars['ID']['input']>;
+};
+
 export type Query = {
   __typename?: 'Query';
   businessPartnerPortalFindBusinessPartner?: Maybe<BusinessPartnerPortalBusinessPartner>;
@@ -7430,6 +8319,53 @@ export type Query = {
   partnerFindPartnerReplicaById?: Maybe<PartnerPartnerReplica>;
   partnerGetPartnerReplicas: Array<Maybe<PartnerPartnerReplica>>;
   partnerPaginatePartnerReplicas: Pagination;
+  productionPlanningFindAccountProductionOrderPosition?: Maybe<ProductionPlanningAccountProductionOrderPosition>;
+  productionPlanningFindAccountProductionOrderPositionById?: Maybe<ProductionPlanningAccountProductionOrderPosition>;
+  productionPlanningFindEquipment?: Maybe<ProductionPlanningEquipment>;
+  productionPlanningFindEquipmentById?: Maybe<ProductionPlanningEquipment>;
+  productionPlanningFindEquipmentFormat?: Maybe<ProductionPlanningEquipmentFormat>;
+  productionPlanningFindEquipmentFormatById?: Maybe<ProductionPlanningEquipmentFormat>;
+  productionPlanningFindIssueType?: Maybe<ProductionPlanningIssueType>;
+  productionPlanningFindIssueTypeById?: Maybe<ProductionPlanningIssueType>;
+  productionPlanningFindProcess?: Maybe<ProductionPlanningProcess>;
+  productionPlanningFindProcessById?: Maybe<ProductionPlanningProcess>;
+  productionPlanningFindProduct?: Maybe<ProductionPlanningProduct>;
+  productionPlanningFindProductById?: Maybe<ProductionPlanningProduct>;
+  productionPlanningFindProductionCenter?: Maybe<ProductionPlanningProductionCenter>;
+  productionPlanningFindProductionCenterById?: Maybe<ProductionPlanningProductionCenter>;
+  productionPlanningFindProductionOrderHeader?: Maybe<ProductionPlanningProductionOrderHeader>;
+  productionPlanningFindProductionOrderHeaderById?: Maybe<ProductionPlanningProductionOrderHeader>;
+  productionPlanningFindProductionOrderPosition?: Maybe<ProductionPlanningProductionOrderPosition>;
+  productionPlanningFindProductionOrderPositionById?: Maybe<ProductionPlanningProductionOrderPosition>;
+  productionPlanningFindProductionOrderPositionEvent?: Maybe<ProductionPlanningProductionOrderPositionEvent>;
+  productionPlanningFindProductionOrderPositionEventById?: Maybe<ProductionPlanningProductionOrderPositionEvent>;
+  productionPlanningFindRoom?: Maybe<ProductionPlanningRoom>;
+  productionPlanningFindRoomById?: Maybe<ProductionPlanningRoom>;
+  productionPlanningGetAccountsProductionOrderPositions: Array<Maybe<ProductionPlanningAccountProductionOrderPosition>>;
+  productionPlanningGetEquipmentFormats: Array<Maybe<ProductionPlanningEquipmentFormat>>;
+  productionPlanningGetEquipments: Array<Maybe<ProductionPlanningEquipment>>;
+  productionPlanningGetEventsByAccountProductionOrderPositionEvent: Array<Maybe<ProductionPlanningProductionOrderPositionEvent>>;
+  productionPlanningGetIssueTypes: Array<Maybe<ProductionPlanningIssueType>>;
+  productionPlanningGetOperatorAccountsProductionOrderPosition: Array<Maybe<ProductionPlanningOperatorAccount>>;
+  productionPlanningGetProcesses: Array<Maybe<ProductionPlanningProcess>>;
+  productionPlanningGetProcessesProductionOrderPosition: Array<Maybe<ProductionPlanningProcess>>;
+  productionPlanningGetProductionCenters: Array<Maybe<ProductionPlanningProductionCenter>>;
+  productionPlanningGetProductionOrderHeaders: Array<Maybe<ProductionPlanningProductionOrderHeader>>;
+  productionPlanningGetProductionOrderPositionEvents: Array<Maybe<ProductionPlanningProductionOrderPositionEvent>>;
+  productionPlanningGetProductionOrderPositions: Array<Maybe<ProductionPlanningProductionOrderPosition>>;
+  productionPlanningGetProducts: Array<Maybe<ProductionPlanningProduct>>;
+  productionPlanningGetRooms: Array<Maybe<ProductionPlanningRoom>>;
+  productionPlanningPaginateAccountsProductionOrderPositions: Pagination;
+  productionPlanningPaginateEquipmentFormats: Pagination;
+  productionPlanningPaginateEquipments: Pagination;
+  productionPlanningPaginateIssueTypes: Pagination;
+  productionPlanningPaginateProcesses: Pagination;
+  productionPlanningPaginateProductionCenters: Pagination;
+  productionPlanningPaginateProductionOrderHeaders: Pagination;
+  productionPlanningPaginateProductionOrderPositionEvents: Pagination;
+  productionPlanningPaginateProductionOrderPositions: Pagination;
+  productionPlanningPaginateProducts: Pagination;
+  productionPlanningPaginateRooms: Pagination;
   queueManagerFindJob?: Maybe<QueueManagerJob>;
   queueManagerFindQueue?: Maybe<QueueManagerQueueSummary>;
   queueManagerGetMetrics: QueueManagerMetrics;
@@ -8932,6 +9868,282 @@ export type QueryPartnerGetPartnerReplicasArgs = {
 
 
 export type QueryPartnerPaginatePartnerReplicasArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningFindAccountProductionOrderPositionArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningFindAccountProductionOrderPositionByIdArgs = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+  productionOrderPositionId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryProductionPlanningFindEquipmentArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningFindEquipmentByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryProductionPlanningFindEquipmentFormatArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningFindEquipmentFormatByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryProductionPlanningFindIssueTypeArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningFindIssueTypeByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryProductionPlanningFindProcessArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningFindProcessByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryProductionPlanningFindProductArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningFindProductByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryProductionPlanningFindProductionCenterArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningFindProductionCenterByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryProductionPlanningFindProductionOrderHeaderArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningFindProductionOrderHeaderByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryProductionPlanningFindProductionOrderPositionArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningFindProductionOrderPositionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryProductionPlanningFindProductionOrderPositionEventArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningFindProductionOrderPositionEventByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryProductionPlanningFindRoomArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningFindRoomByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryProductionPlanningGetAccountsProductionOrderPositionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningGetEquipmentFormatsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningGetEquipmentsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningGetEventsByAccountProductionOrderPositionEventArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningGetIssueTypesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningGetProcessesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningGetProcessesProductionOrderPositionArgs = {
+  productionOrderPositionId: Scalars['ID']['input'];
+};
+
+
+export type QueryProductionPlanningGetProductionCentersArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningGetProductionOrderHeadersArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningGetProductionOrderPositionEventsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningGetProductionOrderPositionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningGetProductsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningGetRoomsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningPaginateAccountsProductionOrderPositionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningPaginateEquipmentFormatsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningPaginateEquipmentsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningPaginateIssueTypesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningPaginateProcessesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningPaginateProductionCentersArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningPaginateProductionOrderHeadersArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningPaginateProductionOrderPositionEventsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningPaginateProductionOrderPositionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningPaginateProductsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningPaginateRoomsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };

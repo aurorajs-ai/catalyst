@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/product.aurora.yaml
+ */
+import { ProductionPlanningProduct } from '@api/graphql';
+import {
+  ProductionPlanningDeleteProductByIdService,
+  ProductionPlanningFindProductByIdService,
+} from '@app/production-planning/product';
+import { ProductionPlanningProductFieldSchema } from '@app/production-planning/product/domain';
+import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class ProductionPlanningDeleteProductByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly deleteByIdService: ProductionPlanningDeleteProductByIdService,
+    private readonly findByIdService: ProductionPlanningFindProductByIdService,
+  ) {}
+
+  @EmitEvent('productionPlanning.product.deleted')
+  @Format(ProductionPlanningProductFieldSchema)
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ProductionPlanningProduct> {
+    const product = await this.findByIdService.main(id, constraint, handlerMeta);
+
+    if (!product) {
+      throw new NotFoundException(`ProductionPlanningProduct with id: ${id}, not found`);
+    }
+
+    await this.deleteByIdService.main(id, constraint, handlerMeta);
+
+    return product;
+  }
+}

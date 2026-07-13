@@ -1,0 +1,49 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/product.aurora.yaml
+ */
+import { ProductionPlanningProduct, ProductionPlanningUpdateProductByIdInput } from '@api/graphql';
+import {
+  ProductionPlanningFindProductByIdService,
+  ProductionPlanningUpdateProductByIdService,
+} from '@app/production-planning/product';
+import { ProductionPlanningProductFieldSchema } from '@app/production-planning/product/domain';
+import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class ProductionPlanningUpdateProductByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly updateByIdService: ProductionPlanningUpdateProductByIdService,
+    private readonly findByIdService: ProductionPlanningFindProductByIdService,
+  ) {}
+
+  @EmitEvent('productionPlanning.product.updated')
+  @ApplySchema(ProductionPlanningProductFieldSchema)
+  async main(
+    payload: ProductionPlanningUpdateProductByIdInput,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ProductionPlanningProduct> {
+    const product = await this.findByIdService.main(payload.id, constraint, handlerMeta);
+
+    if (!product) {
+      throw new NotFoundException(`ProductionPlanningProduct with id: ${payload.id}, not found`);
+    }
+
+    const dataToUpdate = Obj.diff(payload, product);
+
+    await this.updateByIdService.main(
+      {
+        ...dataToUpdate,
+        id: payload.id,
+      },
+      constraint,
+      handlerMeta,
+    );
+
+    return await this.findByIdService.main(payload.id, constraint, handlerMeta);
+  }
+}

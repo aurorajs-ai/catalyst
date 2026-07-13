@@ -1,0 +1,58 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/production-order-position-event.aurora.yaml
+ */
+import {
+  ProductionPlanningProductionOrderPositionEvent,
+  ProductionPlanningUpdateProductionOrderPositionEventByIdInput,
+} from '@api/graphql';
+import {
+  ProductionPlanningFindProductionOrderPositionEventByIdService,
+  ProductionPlanningUpdateProductionOrderPositionEventByIdService,
+} from '@app/production-planning/production-order-position-event';
+import { ProductionPlanningProductionOrderPositionEventFieldSchema } from '@app/production-planning/production-order-position-event/domain';
+import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class ProductionPlanningUpdateProductionOrderPositionEventByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly updateByIdService: ProductionPlanningUpdateProductionOrderPositionEventByIdService,
+    private readonly findByIdService: ProductionPlanningFindProductionOrderPositionEventByIdService,
+  ) {}
+
+  @EmitEvent('productionPlanning.productionOrderPositionEvent.updated')
+  @ApplySchema(ProductionPlanningProductionOrderPositionEventFieldSchema)
+  async main(
+    payload: ProductionPlanningUpdateProductionOrderPositionEventByIdInput,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ProductionPlanningProductionOrderPositionEvent> {
+    const productionOrderPositionEvent = await this.findByIdService.main(
+      payload.id,
+      constraint,
+      handlerMeta,
+    );
+
+    if (!productionOrderPositionEvent) {
+      throw new NotFoundException(
+        `ProductionPlanningProductionOrderPositionEvent with id: ${payload.id}, not found`,
+      );
+    }
+
+    const dataToUpdate = Obj.diff(payload, productionOrderPositionEvent);
+
+    await this.updateByIdService.main(
+      {
+        ...dataToUpdate,
+        id: payload.id,
+      },
+      constraint,
+      handlerMeta,
+    );
+
+    return await this.findByIdService.main(payload.id, constraint, handlerMeta);
+  }
+}

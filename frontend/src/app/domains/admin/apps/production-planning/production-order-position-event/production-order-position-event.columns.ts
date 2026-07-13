@@ -1,0 +1,205 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/production-order-position-event.aurora.yaml
+ */
+import { type DataTableColumnDef } from '@aurora';
+import { TranslocoService } from '@jsverse/transloco';
+import { type ProductionPlanningProductionOrderPositionEvent } from '@src/src/app/aurora.types';
+
+export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
+  translator?: TranslocoService;
+}): DataTableColumnDef<ProductionPlanningProductionOrderPositionEvent>[] => {
+  const { translator = null } = properties ?? {};
+
+  return [
+    {
+      accessorKey: 'rowId',
+      id: 'rowId',
+      size: 100,
+      label: () =>
+        translator?.translate('production-planning.production-order-position-event.RowId') ??
+        'RowId',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorFn: (row) => row.productionOrderPosition?.code ?? '',
+      id: 'productionOrderPosition.code',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'productionOrderPosition' },
+      label: () =>
+        translator?.translate(
+          'production-planning.production-order-position-event.ProductionOrderPosition',
+        ) ?? 'ProductionOrderPosition',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorFn: (row) => row.account?.email ?? '',
+      id: 'account.email',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'account' },
+      label: () =>
+        translator?.translate('production-planning.production-order-position-event.Account') ??
+        'Account',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'status',
+      id: 'status',
+      size: 120,
+      label: () =>
+        translator?.translate('production-planning.production-order-position-event.Status') ??
+        'Status',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorFn: (row) => row.process?.name ?? '',
+      id: 'process.name',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'process' },
+      label: () =>
+        translator?.translate('production-planning.production-order-position-event.Process') ??
+        'Process',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorFn: (row) => row.room?.name ?? '',
+      id: 'room.name',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'room' },
+      label: () =>
+        translator?.translate('production-planning.production-order-position-event.Room') ?? 'Room',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorFn: (row) => row.equipment?.name ?? '',
+      id: 'equipment.name',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'equipment' },
+      label: () =>
+        translator?.translate('production-planning.production-order-position-event.Equipment') ??
+        'Equipment',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'startAt',
+      id: 'startAt',
+      size: 140,
+      label: () =>
+        translator?.translate('production-planning.production-order-position-event.StartAt') ??
+        'StartAt',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'endAt',
+      id: 'endAt',
+      size: 140,
+      label: () =>
+        translator?.translate('production-planning.production-order-position-event.EndAt') ??
+        'EndAt',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'typeStop',
+      id: 'typeStop',
+      size: 120,
+      label: () =>
+        translator?.translate('production-planning.production-order-position-event.TypeStop') ??
+        'TypeStop',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorFn: (row) => row.issueType?.name ?? '',
+      id: 'issueType.name',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'issueType' },
+      label: () =>
+        translator?.translate('production-planning.production-order-position-event.IssueType') ??
+        'IssueType',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'totalDuration',
+      id: 'totalDuration',
+      size: 100,
+      label: () =>
+        translator?.translate(
+          'production-planning.production-order-position-event.TotalDuration',
+        ) ?? 'TotalDuration',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'observations',
+      id: 'observations',
+      size: 300,
+      minSize: 160,
+      label: () =>
+        translator?.translate('production-planning.production-order-position-event.Observations') ??
+        'Observations',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'totalWeight',
+      id: 'totalWeight',
+      size: 100,
+      label: () =>
+        translator?.translate('production-planning.production-order-position-event.TotalWeight') ??
+        'TotalWeight',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+  ];
+};

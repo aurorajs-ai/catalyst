@@ -1,477 +1,181 @@
 {
   "files": [
     {
-      "integrity": "sha1:262b0377410203ea49d2d7160cfaf3bf15947728",
+      "integrity": "sha1:6580c06e7c084f79c3f4fd9089884e7581e28e7f",
       "path": "backend/src/@app/production-planning/production-planning.seed.ts"
     },
     {
-      "integrity": "sha1:e4d5446ea743d6cfea05672741693677f454d534",
-      "path": "backend/src/@app/production-planning/room/application/create/production-planning-create-room.command-handler.spec.ts"
+      "integrity": "sha1:e6f08f8acfdf30577cd120c9ae8fae9c7060bb43",
+      "path": "backend/src/@app/production-planning/room/application/create/production-planning-create-room.handler.ts"
     },
     {
-      "integrity": "sha1:4ec67440e270a937464b604d55f3ce67e6b7c7a1",
-      "path": "backend/src/@app/production-planning/room/application/create/production-planning-create-room.command-handler.ts"
-    },
-    {
-      "integrity": "sha1:6a1d046bb2d2e0c898ab22d1a465c152af3dfce1",
-      "path": "backend/src/@app/production-planning/room/application/create/production-planning-create-room.command.ts"
-    },
-    {
-      "integrity": "sha1:0612e6a1bceff778e94d2e20424e580b6f005ea9",
-      "path": "backend/src/@app/production-planning/room/application/create/production-planning-create-room.service.spec.ts"
-    },
-    {
-      "integrity": "sha1:0d65de933ee4d53fea0fc0d1cc72f02773621b43",
+      "integrity": "sha1:a0f3e39f9bdf0cf2a1f7fdec9a1f6e3d796a0dc2",
       "path": "backend/src/@app/production-planning/room/application/create/production-planning-create-room.service.ts"
     },
     {
-      "integrity": "sha1:d329f929995e8773a77e3013deff618cd61650c5",
-      "path": "backend/src/@app/production-planning/room/application/delete/production-planning-delete-room-by-id.command-handler.spec.ts"
+      "integrity": "sha1:141d4f533c9357926373ffb460e6f4845937383c",
+      "path": "backend/src/@app/production-planning/room/application/delete/production-planning-delete-room-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:5754b229856c7c1e7da85fc540ea230264431335",
-      "path": "backend/src/@app/production-planning/room/application/delete/production-planning-delete-room-by-id.command-handler.ts"
-    },
-    {
-      "integrity": "sha1:1ef76279970f5d5f5bb7465f4346023be4550b99",
-      "path": "backend/src/@app/production-planning/room/application/delete/production-planning-delete-room-by-id.command.ts"
-    },
-    {
-      "integrity": "sha1:621b1b894a4f4263e525247479eb708c1ca40933",
-      "path": "backend/src/@app/production-planning/room/application/delete/production-planning-delete-room-by-id.service.spec.ts"
-    },
-    {
-      "integrity": "sha1:60ceb644a94f10ab35a5f5d7099cef1b5ee910e5",
+      "integrity": "sha1:2d5d791b8a19eb8afece04e485adc521e168efe5",
       "path": "backend/src/@app/production-planning/room/application/delete/production-planning-delete-room-by-id.service.ts"
     },
     {
-      "integrity": "sha1:741f4062c244c54d89b6deffcab3b8fe8b3cf7a1",
-      "path": "backend/src/@app/production-planning/room/application/events/production-planning-add-rooms-context.event.ts"
+      "integrity": "sha1:8e8ae4d8d57e24639c87d44c4edef03c6ba99306",
+      "path": "backend/src/@app/production-planning/room/application/find/production-planning-find-room-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:d4551475af6b2d1f8d8af359fa710680d5425ec9",
-      "path": "backend/src/@app/production-planning/room/application/events/production-planning-created-room.event-handler.ts"
-    },
-    {
-      "integrity": "sha1:7c7590b0e92ab1565f9d8aac30e72b52469b2a05",
-      "path": "backend/src/@app/production-planning/room/application/events/production-planning-created-room.event.ts"
-    },
-    {
-      "integrity": "sha1:57eabbca8bd02e879db1ad56e70c9a5142d98657",
-      "path": "backend/src/@app/production-planning/room/application/events/production-planning-created-rooms.event-handler.ts"
-    },
-    {
-      "integrity": "sha1:585bbcc5532c0726cf7abc795a356e90be7d0fb2",
-      "path": "backend/src/@app/production-planning/room/application/events/production-planning-created-rooms.event.ts"
-    },
-    {
-      "integrity": "sha1:4ae92a01d53c87e1a1921c619fe6b40724b78065",
-      "path": "backend/src/@app/production-planning/room/application/events/production-planning-deleted-room.event-handler.ts"
-    },
-    {
-      "integrity": "sha1:13c48b87c28b0811547a134b544e563f4f8f8600",
-      "path": "backend/src/@app/production-planning/room/application/events/production-planning-deleted-room.event.ts"
-    },
-    {
-      "integrity": "sha1:63638809695f5341406adc1ecf7a2af7f8bf7de9",
-      "path": "backend/src/@app/production-planning/room/application/events/production-planning-updated-room.event-handler.ts"
-    },
-    {
-      "integrity": "sha1:9e5f87b6a9cd79ffe3e3449c105f2fada3eb0d27",
-      "path": "backend/src/@app/production-planning/room/application/events/production-planning-updated-room.event.ts"
-    },
-    {
-      "integrity": "sha1:8d5169688ecbdadde246804bb7a8b8667834a2e0",
-      "path": "backend/src/@app/production-planning/room/application/find/production-planning-find-room-by-id.query-handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:5b5987ff1b2630dd1120ef2367174f0519ed6224",
-      "path": "backend/src/@app/production-planning/room/application/find/production-planning-find-room-by-id.query-handler.ts"
-    },
-    {
-      "integrity": "sha1:729db5cd8850ba17487743f8d75920652e9f29b9",
-      "path": "backend/src/@app/production-planning/room/application/find/production-planning-find-room-by-id.query.ts"
-    },
-    {
-      "integrity": "sha1:46aba1d1863587049e43cadd461888cfe4e07a0d",
-      "path": "backend/src/@app/production-planning/room/application/find/production-planning-find-room-by-id.service.spec.ts"
-    },
-    {
-      "integrity": "sha1:f6f2f18706ad063ddc0973cd2675cd7fdf3a8521",
+      "integrity": "sha1:dc2c86618793d4864a81f8ede6257daed99e3c94",
       "path": "backend/src/@app/production-planning/room/application/find/production-planning-find-room-by-id.service.ts"
     },
     {
-      "integrity": "sha1:2c9462b71e741fb2c481bbede3bda72004eabdf9",
-      "path": "backend/src/@app/production-planning/room/application/find/production-planning-find-room.query-handler.spec.ts"
+      "integrity": "sha1:adde37c1146f3ff82e0db43558ab2bd92b2b490c",
+      "path": "backend/src/@app/production-planning/room/application/find/production-planning-find-room.handler.ts"
     },
     {
-      "integrity": "sha1:45b43788400d73e4e07f70aba2350ffc2bb9be11",
-      "path": "backend/src/@app/production-planning/room/application/find/production-planning-find-room.query-handler.ts"
-    },
-    {
-      "integrity": "sha1:fde55953064af2ef94016cecd32bdbe1e83d664c",
-      "path": "backend/src/@app/production-planning/room/application/find/production-planning-find-room.query.ts"
-    },
-    {
-      "integrity": "sha1:6403f74b045f635097ede0b3b86ca8eed8d47b8a",
-      "path": "backend/src/@app/production-planning/room/application/find/production-planning-find-room.service.spec.ts"
-    },
-    {
-      "integrity": "sha1:58c287467d87a4038ba9745b840e071be7743e01",
+      "integrity": "sha1:3752305ac28071194adeb2e9f8f739506db380e8",
       "path": "backend/src/@app/production-planning/room/application/find/production-planning-find-room.service.ts"
     },
     {
-      "integrity": "sha1:bca90184674a5c1f2c4de923e2ff011a68802694",
-      "path": "backend/src/@app/production-planning/room/application/get/production-planning-get-rooms.query-handler.spec.ts"
+      "integrity": "sha1:d55b82c71356408661a395e6e7c0412b0eee0ba5",
+      "path": "backend/src/@app/production-planning/room/application/get/production-planning-get-rooms.handler.ts"
     },
     {
-      "integrity": "sha1:56050354c7390ae15004ce1232128bd2a475869f",
-      "path": "backend/src/@app/production-planning/room/application/get/production-planning-get-rooms.query-handler.ts"
-    },
-    {
-      "integrity": "sha1:84030b6a698e31a69c59a8a37acadc9b45049df7",
-      "path": "backend/src/@app/production-planning/room/application/get/production-planning-get-rooms.query.ts"
-    },
-    {
-      "integrity": "sha1:169f12c0b112fe331d13a506949071685b14e2ec",
-      "path": "backend/src/@app/production-planning/room/application/get/production-planning-get-rooms.service.spec.ts"
-    },
-    {
-      "integrity": "sha1:4bcbdf2bd8df9a5979549e6d7901007853b05d2b",
+      "integrity": "sha1:ab201650bbdf1488c8050aa7b146275e0b5c31e0",
       "path": "backend/src/@app/production-planning/room/application/get/production-planning-get-rooms.service.ts"
     },
     {
-      "integrity": "sha1:3f3ac67b57df8416e6399ab0846c70cc15667e0f",
-      "path": "backend/src/@app/production-planning/room/application/paginate/production-planning-paginate-rooms.query-handler.spec.ts"
+      "integrity": "sha1:f7721bdada0c06035255af3699317bb85398bc8a",
+      "path": "backend/src/@app/production-planning/room/application/paginate/production-planning-paginate-rooms.handler.ts"
     },
     {
-      "integrity": "sha1:6466c39959da1399143a4b929e6f96a559a54a93",
-      "path": "backend/src/@app/production-planning/room/application/paginate/production-planning-paginate-rooms.query-handler.ts"
-    },
-    {
-      "integrity": "sha1:765ade6004b56b010776d9fb9c746d4a3dc7698f",
-      "path": "backend/src/@app/production-planning/room/application/paginate/production-planning-paginate-rooms.query.ts"
-    },
-    {
-      "integrity": "sha1:d34a6b1bb97aea58993c83a05a0058a2113b4187",
-      "path": "backend/src/@app/production-planning/room/application/paginate/production-planning-paginate-rooms.service.spec.ts"
-    },
-    {
-      "integrity": "sha1:09b2ef9401524da3179babe11b9c0d5f5d6b88e5",
+      "integrity": "sha1:b7e8498cf38db2022b0da5e005c164b3d2dc9d5a",
       "path": "backend/src/@app/production-planning/room/application/paginate/production-planning-paginate-rooms.service.ts"
     },
     {
-      "integrity": "sha1:a8425be41076408a1a09e431aadb9e52d00379af",
-      "path": "backend/src/@app/production-planning/room/application/sagas/production-planning-room.sagas.ts"
+      "integrity": "sha1:6526740c2e232fabbeda65492d82fb6a2b694264",
+      "path": "backend/src/@app/production-planning/room/application/update/production-planning-update-room-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:7718e51efc8b54a6c766992931532b9d894c3b7b",
-      "path": "backend/src/@app/production-planning/room/application/update/production-planning-update-room-by-id.command-handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:9f079158370cd26dd82add9f95c668c0e4c7643f",
-      "path": "backend/src/@app/production-planning/room/application/update/production-planning-update-room-by-id.command-handler.ts"
-    },
-    {
-      "integrity": "sha1:bdb3a845b5b17e70522c6d21a97e8f2417e724b5",
-      "path": "backend/src/@app/production-planning/room/application/update/production-planning-update-room-by-id.command.ts"
-    },
-    {
-      "integrity": "sha1:db1f1e338fdd854d3f1ddd8476b0edf43cacfd02",
-      "path": "backend/src/@app/production-planning/room/application/update/production-planning-update-room-by-id.service.spec.ts"
-    },
-    {
-      "integrity": "sha1:39453f129ce573c03a82c791de3be4505af3f88f",
+      "integrity": "sha1:b231bf3e947bea15eab93c4a0b3cf5650abc5998",
       "path": "backend/src/@app/production-planning/room/application/update/production-planning-update-room-by-id.service.ts"
     },
     {
-      "integrity": "sha1:3fc56647c6e92e67e5906a9ecaff9a28bbb044f2",
-      "path": "backend/src/@app/production-planning/room/domain/production-planning-room.aggregate.ts"
+      "integrity": "sha1:14d4a12f947b9194f4562eac0bbf2a221a901693",
+      "path": "backend/src/@app/production-planning/room/domain/production-planning-room.field-schema.ts"
     },
     {
-      "integrity": "sha1:0ffea7833a2df7e3070b7aae57d1491e9826bea0",
-      "path": "backend/src/@app/production-planning/room/domain/production-planning-room.mapper.ts"
+      "integrity": "sha1:be007bdd494e99f9f30637b1de238955ae37bbba",
+      "path": "backend/src/@app/production-planning/room/domain/index.ts"
     },
     {
-      "integrity": "sha1:f0fcc7f71ebc73bb1e0662dd0bdc12c97250eaf3",
-      "path": "backend/src/@app/production-planning/room/domain/production-planning-room.repository.ts"
-    },
-    {
-      "integrity": "sha1:178780dd55d3d70eb396cf4944ee2bf5c386376b",
-      "path": "backend/src/@app/production-planning/room/domain/production-planning-room.response.ts"
-    },
-    {
-      "integrity": "sha1:9cedbfb8595a7f7aa6cb3371c1f4665373208c8a",
-      "path": "backend/src/@app/production-planning/room/domain/types/index.ts"
-    },
-    {
-      "integrity": "sha1:3d5d0d047705800d8ae045b01df8f57489851615",
-      "path": "backend/src/@app/production-planning/room/domain/value-objects/index.ts"
-    },
-    {
-      "integrity": "sha1:612464bf1371b5f853562255a5a529f1586a957c",
+      "integrity": "sha1:1fe6123c1c9e2c38c62188ef3663925543ef489a",
       "path": "backend/src/@app/production-planning/room/index.ts"
     },
     {
-      "integrity": "sha1:b8d929180946b1cd47200babacd699ac78b5f4f8",
-      "path": "backend/src/@app/production-planning/room/infrastructure/mock/production-planning-mock-room.data.ts"
+      "integrity": "sha1:b6336ebe9481517c2ab42a94f49f5d9ca73b69ac",
+      "path": "backend/src/@app/production-planning/room/infrastructure/drizzle/production-planning-drizzle-room.repository.ts"
     },
     {
-      "integrity": "sha1:7faad359ca63a6ea8802e6800a46f94ff3dbbbd6",
-      "path": "backend/src/@app/production-planning/room/infrastructure/mock/production-planning-mock-room.repository.ts"
+      "integrity": "sha1:685541e88bf9eec21dd57dad446fe9b42405edd4",
+      "path": "backend/src/@app/production-planning/room/infrastructure/drizzle/production-planning-drizzle-room.schema.ts"
     },
     {
-      "integrity": "sha1:b1cc89ec476164a1855fbd41ffa880a522e4d83b",
-      "path": "backend/src/@app/production-planning/room/infrastructure/mock/production-planning-mock-room.seeder.ts"
+      "integrity": "sha1:5eb898a722b9b55ddcd0c68d1a138230c018e696",
+      "path": "backend/src/@app/production-planning/index.ts"
     },
     {
-      "integrity": "sha1:c6f4502624f2bc3400f97404d3aa5c9a03d93c97",
-      "path": "backend/src/@app/production-planning/room/infrastructure/sequelize/production-planning-sequelize-room.model.ts"
+      "integrity": "sha1:74cfeced5f32d86fba68bf4cd7fb74f9e19ab3ac",
+      "path": "backend/src/@api/production-planning/production-planning.module.ts"
     },
     {
-      "integrity": "sha1:f96e2943eb443fdaf4242b808233a0e6e3d4c418",
-      "path": "backend/src/@app/production-planning/room/infrastructure/sequelize/production-planning-sequelize-room.repository.ts"
-    },
-    {
-      "integrity": "sha1:0dcc78e29233e390a9de056451c141a5bc21e23f",
-      "path": "backend/src/@app/production-planning/room/domain/value-objects/production-planning-room-id.ts"
-    },
-    {
-      "integrity": "sha1:b9a2f35622a0f06e244d2612a4d76a0f8615e03b",
-      "path": "backend/src/@app/production-planning/room/domain/value-objects/production-planning-room-row-id.ts"
-    },
-    {
-      "integrity": "sha1:6300b1477d945ce92ec8b1e558f51e1638e00223",
-      "path": "backend/src/@app/production-planning/room/domain/value-objects/production-planning-room-name.ts"
-    },
-    {
-      "integrity": "sha1:24a1ea6a17302e540fc12d119838e502f8983a67",
-      "path": "backend/src/@app/production-planning/room/domain/value-objects/production-planning-room-production-center-id.ts"
-    },
-    {
-      "integrity": "sha1:ae7d5032d976e870d0b4d2980418cb47da94abc9",
-      "path": "backend/src/@app/production-planning/room/domain/value-objects/production-planning-room-created-at.ts"
-    },
-    {
-      "integrity": "sha1:5e1fa6f8b6583671353874e4d6d2e6e8470a1fee",
-      "path": "backend/src/@app/production-planning/room/domain/value-objects/production-planning-room-updated-at.ts"
-    },
-    {
-      "integrity": "sha1:bab35ab0726e413f01a573178c652be579e85ad1",
-      "path": "backend/src/@app/production-planning/room/domain/value-objects/production-planning-room-deleted-at.ts"
-    },
-    {
-      "integrity": "sha1:d13e1b66cdce61bb3fcd87a600f2a0445210e89c",
+      "integrity": "sha1:4661413e41963c400c31f7dbf193eba17767f9cc",
       "path": "backend/src/@api/production-planning/production-planning.seeder.ts"
     },
     {
-      "integrity": "sha1:3f0b29d8398e5d603cf35300c1133d6ce09c66cc",
-      "path": "backend/src/@api/production-planning/room/controllers/production-planning-create-room.controller.spec.ts"
-    },
-    {
-      "integrity": "sha1:a4e862cf7d1da0b5e597f95a41801b6fcc18e8ad",
+      "integrity": "sha1:58d8709e2a04a422e75d4cda62a473750fe35c76",
       "path": "backend/src/@api/production-planning/room/controllers/production-planning-create-room.controller.ts"
     },
     {
-      "integrity": "sha1:612397ba83cb4c914f28f5937df666132f12c630",
-      "path": "backend/src/@api/production-planning/room/controllers/production-planning-delete-room-by-id.controller.spec.ts"
-    },
-    {
-      "integrity": "sha1:158ef7022ad5d4a7b03b4b71e06702302861d1bb",
+      "integrity": "sha1:e6355a95a3f77b50cea287eefd6bb5d8ed61f419",
       "path": "backend/src/@api/production-planning/room/controllers/production-planning-delete-room-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:4240540a8af88f508667fc7a461788d23831a106",
-      "path": "backend/src/@api/production-planning/room/controllers/production-planning-find-room-by-id.controller.spec.ts"
-    },
-    {
-      "integrity": "sha1:d48a2e4d430c4ac75daf7c53faaab5aad767bf08",
+      "integrity": "sha1:0c13b967bcd84974d047b9aee04569095c41adbe",
       "path": "backend/src/@api/production-planning/room/controllers/production-planning-find-room-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:82e62d0dcff503befaa5ba720b1f6501bdc46b58",
-      "path": "backend/src/@api/production-planning/room/controllers/production-planning-find-room.controller.spec.ts"
-    },
-    {
-      "integrity": "sha1:85816247c65c813a2979b7122f6cbb8ba7939965",
+      "integrity": "sha1:4ed1f7c12b4760a0851cadd52864762cc80f2cb6",
       "path": "backend/src/@api/production-planning/room/controllers/production-planning-find-room.controller.ts"
     },
     {
-      "integrity": "sha1:65a7b699af92c2ad5031527c2c71cddf286fd753",
-      "path": "backend/src/@api/production-planning/room/controllers/production-planning-get-rooms.controller.spec.ts"
-    },
-    {
-      "integrity": "sha1:294e1c75ea5c1f2754a90a15be32980fabc4fa28",
+      "integrity": "sha1:bd2c06577423fa4c6ea2f498fcc3741766c88b94",
       "path": "backend/src/@api/production-planning/room/controllers/production-planning-get-rooms.controller.ts"
     },
     {
-      "integrity": "sha1:ba1d93c47a3b16ac81c392c170fa36fcda826a9c",
-      "path": "backend/src/@api/production-planning/room/controllers/production-planning-paginate-rooms.controller.spec.ts"
-    },
-    {
-      "integrity": "sha1:04ef1176419abe982b7e2e24942bfcca4c063847",
+      "integrity": "sha1:653f67f4e9e2be601293b4add46ca0f853ce663d",
       "path": "backend/src/@api/production-planning/room/controllers/production-planning-paginate-rooms.controller.ts"
     },
     {
-      "integrity": "sha1:f0bf5592a502e6fcc63c704f4ec9f1f9849870f0",
-      "path": "backend/src/@api/production-planning/room/controllers/production-planning-update-room-by-id.controller.spec.ts"
-    },
-    {
-      "integrity": "sha1:2df80258d1682274c0395e114fb13b02d7ca8962",
+      "integrity": "sha1:8ebab11bfc8c2733b37546b56fff22a8b9e32b2f",
       "path": "backend/src/@api/production-planning/room/controllers/production-planning-update-room-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:d14b61659f93e8239b4da11ee8a53b03332b5f95",
+      "integrity": "sha1:24e5d9d573493ae078ebb0ac725ab3a9057b4026",
       "path": "backend/src/@api/production-planning/room/dto/production-planning-room.dto.ts"
     },
     {
-      "integrity": "sha1:a29382a28e574f2f5733e0159de17c6485d38590",
+      "integrity": "sha1:2774e3c3a11a2991e49121cd7fafff90fe710f41",
       "path": "backend/src/@api/production-planning/room/dto/production-planning-create-room.dto.ts"
     },
     {
-      "integrity": "sha1:83ad0d872c743a535c1d89e13a2f46f14f74f79c",
+      "integrity": "sha1:7c2a4bcb0d3d5203fcda6426498ee09850a954ea",
       "path": "backend/src/@api/production-planning/room/dto/production-planning-update-room-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:926efdeb42705f3e07d4c6cddf3c9e9dfc4afdd3",
+      "integrity": "sha1:b1fb5fb77820021e1bb0fd5df40a4eed7d10821e",
       "path": "backend/src/@api/production-planning/room/dto/production-planning-update-rooms.dto.ts"
     },
     {
-      "integrity": "sha1:141eff93aa33f6f8fb2ed4e215bbd1f52090fd54",
+      "integrity": "sha1:ec0de93f585df39f2903f77ba669ec570d0b222c",
       "path": "backend/src/@api/production-planning/room/dto/index.ts"
     },
     {
-      "integrity": "sha1:a784757efed6a2c7d9a0dc3eeb95c8fc87e405ab",
+      "integrity": "sha1:6293f90cee69cc22c44b21f0c8d5cef994cdbb56",
       "path": "backend/src/@api/production-planning/room/graphql/production-planning-room.graphql"
     },
     {
-      "integrity": "sha1:73eeb2a6157a5313b38f22e4a5cee632959980fa",
-      "path": "backend/src/@api/production-planning/room/handlers/production-planning-create-room.handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:c7e0d591da42e2e5633b29df035489a6388bdd93",
-      "path": "backend/src/@api/production-planning/room/handlers/production-planning-create-room.handler.ts"
-    },
-    {
-      "integrity": "sha1:ca13a1108e45c0e444d232b7aa1a4685f239afbf",
-      "path": "backend/src/@api/production-planning/room/handlers/production-planning-delete-room-by-id.handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:9010d1da72aa0723921d318d8b8b31291e1700d8",
-      "path": "backend/src/@api/production-planning/room/handlers/production-planning-delete-room-by-id.handler.ts"
-    },
-    {
-      "integrity": "sha1:dd59c8db65e20b89d609311361c18fe09fa8204d",
-      "path": "backend/src/@api/production-planning/room/handlers/production-planning-find-room-by-id.handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:77ee5445623553c287aff062460b9a7cfd3eac30",
-      "path": "backend/src/@api/production-planning/room/handlers/production-planning-find-room-by-id.handler.ts"
-    },
-    {
-      "integrity": "sha1:a752ccd49cec522239882e7c3f8fd5087d4ad30f",
-      "path": "backend/src/@api/production-planning/room/handlers/production-planning-find-room.handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:59256a9539f41360da200390973b7b1db1c5eacf",
-      "path": "backend/src/@api/production-planning/room/handlers/production-planning-find-room.handler.ts"
-    },
-    {
-      "integrity": "sha1:3190a7e3343bcd6000057bd6accee705788f8275",
-      "path": "backend/src/@api/production-planning/room/handlers/production-planning-get-rooms.handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:4d148f2812b8c39edf7def0677f20925e952b2b7",
-      "path": "backend/src/@api/production-planning/room/handlers/production-planning-get-rooms.handler.ts"
-    },
-    {
-      "integrity": "sha1:5aab16e38c6b798356cc4455703918e82fd12103",
-      "path": "backend/src/@api/production-planning/room/handlers/production-planning-paginate-rooms.handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:60de1b0858e8fe675941bb8deabe3a8dad3b0f1b",
-      "path": "backend/src/@api/production-planning/room/handlers/production-planning-paginate-rooms.handler.ts"
-    },
-    {
-      "integrity": "sha1:d2be76b73178811ae4aee0ce75f18c94a1e10cfa",
-      "path": "backend/src/@api/production-planning/room/handlers/production-planning-update-room-by-id.handler.spec.ts"
-    },
-    {
-      "integrity": "sha1:84470f6ac92951b650c8b08f41dc994902a6e4d3",
-      "path": "backend/src/@api/production-planning/room/handlers/production-planning-update-room-by-id.handler.ts"
-    },
-    {
-      "integrity": "sha1:448d579637c21e3781f5154b65afce371e6e1af8",
+      "integrity": "sha1:1bc2a265eb0b2923dbf6ceb17dc7174136ce9fec",
       "path": "backend/src/@api/production-planning/room/index.ts"
     },
     {
-      "integrity": "sha1:3f2ab3ab9ecd801d04840e3fd012d7beadaddee4",
-      "path": "backend/src/@api/production-planning/room/resolvers/production-planning-create-room.resolver.spec.ts"
-    },
-    {
-      "integrity": "sha1:7887b98dc090a2a9cdc17872a07dddbe45fe888d",
+      "integrity": "sha1:c53fad56fa02ac8dd43105638aa2926dabb4d8be",
       "path": "backend/src/@api/production-planning/room/resolvers/production-planning-create-room.resolver.ts"
     },
     {
-      "integrity": "sha1:4d163049236214aba45745e5f507ecb0f242a38b",
-      "path": "backend/src/@api/production-planning/room/resolvers/production-planning-delete-room-by-id.resolver.spec.ts"
-    },
-    {
-      "integrity": "sha1:87fc3dc57cc415dc721e1371548a6992c60008aa",
+      "integrity": "sha1:1b06b7bca97f43974dc379c37dc423bf6f8082b5",
       "path": "backend/src/@api/production-planning/room/resolvers/production-planning-delete-room-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:c5f5eef4bdcb07cb074ac3fcd397b1266132d950",
-      "path": "backend/src/@api/production-planning/room/resolvers/production-planning-find-room-by-id.resolver.spec.ts"
-    },
-    {
-      "integrity": "sha1:531e6415ade730074041b8415282d4c7711b111a",
+      "integrity": "sha1:d650a710c255ace6f9147369730d1bb04bb60aba",
       "path": "backend/src/@api/production-planning/room/resolvers/production-planning-find-room-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:336871da3836e3b24e84387ab264a36698307498",
-      "path": "backend/src/@api/production-planning/room/resolvers/production-planning-find-room.resolver.spec.ts"
-    },
-    {
-      "integrity": "sha1:4c4420b578bedcb74354e56583826d8770025279",
+      "integrity": "sha1:325867e039e30b849fa30428e6cd60e3f7ef1bb7",
       "path": "backend/src/@api/production-planning/room/resolvers/production-planning-find-room.resolver.ts"
     },
     {
-      "integrity": "sha1:c4e0c16f1061e75b47a2595aa9b46b9a6f708175",
-      "path": "backend/src/@api/production-planning/room/resolvers/production-planning-get-rooms.resolver.spec.ts"
-    },
-    {
-      "integrity": "sha1:c2ca26529aca2fe077d7507937159790807c170d",
+      "integrity": "sha1:f918edd888e75de75768257dc021ed5f13457d01",
       "path": "backend/src/@api/production-planning/room/resolvers/production-planning-get-rooms.resolver.ts"
     },
     {
-      "integrity": "sha1:7e0f6ab6b77573e1a254e0964cac07bbfcb2e528",
-      "path": "backend/src/@api/production-planning/room/resolvers/production-planning-paginate-rooms.resolver.spec.ts"
-    },
-    {
-      "integrity": "sha1:1b561b3b3658af405c568d6d036a9d8ad28aaf0f",
+      "integrity": "sha1:fea5ff0918f253b30b7059b1acfcf17f9bf0b4cb",
       "path": "backend/src/@api/production-planning/room/resolvers/production-planning-paginate-rooms.resolver.ts"
     },
     {
-      "integrity": "sha1:e393ef3acf23329937c23351ed0c91af42aaf551",
-      "path": "backend/src/@api/production-planning/room/resolvers/production-planning-update-room-by-id.resolver.spec.ts"
-    },
-    {
-      "integrity": "sha1:1a53f6f0444a4aa45e36f6aa281b5895e73f426f",
+      "integrity": "sha1:dededc61ff455f45400c0d5d1a54c509e05c9231",
       "path": "backend/src/@api/production-planning/room/resolvers/production-planning-update-room-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:d7f076b2d5500f6a5e068bab6f15f86347d95c0c",
-      "path": "backend/src/@api/production-planning/room/seeder/production-planning-room.seeder.ts"
-    },
-    {
-      "integrity": "sha1:6263bcbe1cce4a3f61dc702cc7e077da39deb4d4",
-      "path": "backend/acceptance/production-planning/room.e2e-spec.ts"
-    },
-    {
-      "integrity": "sha1:6c124b44ecb8e36f7c956a1dcb17d6153e6bf200",
-      "path": "backend/postman/production-planning/production-planning.room.postman.json"
     }
   ],
-  "version": "0.0.1"
+  "version": "0.2.0"
 }

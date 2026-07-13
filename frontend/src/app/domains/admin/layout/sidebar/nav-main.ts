@@ -19,6 +19,7 @@ import { hubIcons } from '../../apps/hub/hub-icons.providers';
 import { iamIcons } from '../../apps/iam/iam-icons.providers';
 import { lacremIcons } from '../../apps/lacrem/lacrem-icons.providers';
 import { oAuthIcons } from '../../apps/o-auth/o-auth-icons.providers';
+import { productionPlanningIcons } from '../../apps/production-planning/production-planning-icons.providers';
 import { queueManagerIcons } from '../../apps/queue-manager/queue-manager-icons.providers';
 import { reportingIcons } from '../../apps/reporting/reporting-icons.providers';
 import { sapIntegrationIcons } from '../../apps/sap-integration/sap-integration-icons.providers';
@@ -59,6 +60,7 @@ import type { NavItem, NavSubItem } from './types';
       ...gapFinderIcons,
       ...gapFinderWorkbenchIcons,
       ...businessPartnerPortalIcons,
+      ...productionPlanningIcons,
     }),
   ],
   template: `

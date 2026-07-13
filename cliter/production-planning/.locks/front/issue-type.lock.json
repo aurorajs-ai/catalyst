@@ -1,49 +1,57 @@
 {
   "files": [
     {
-      "integrity": "sha1:21967cdfe3fa7cfbc5084f0ffae580f4848c63a0",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/production-planning.component.html"
+      "integrity": "sha1:66e886f3b83b5e89d138d758e4aed2eedbf5eead",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/production-planning.types.ts"
     },
     {
-      "integrity": "sha1:3b981424faa4ffecff5372b5842b842b00523ee8",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/production-planning.component.ts"
+      "integrity": "sha1:446b4d60e44804b737aa79c2c4f8a30fadc57cf2",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/issue-type.columns.ts"
     },
     {
-      "integrity": "sha1:762dc0cb01cfe8fabb4390db73a47d214024abe0",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/issue-type/issue-type-detail.component.html"
+      "integrity": "sha1:2ffd229d0da7935b5ab5d0cd8f541ccd3f055e87",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/data-access/issue-type.detail-config.ts"
     },
     {
-      "integrity": "sha1:d9b5586c06e11f89272351cd7df035f0cb1a55e4",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/issue-type/issue-type-detail.component.ts"
+      "integrity": "sha1:913e372eb4e3cf97de963190f055ad54ebcd625f",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/data-access/issue-type.graphql.ts"
     },
     {
-      "integrity": "sha1:f494b52f388a97c348254ba0da23ec473c0bbb79",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/issue-type/issue-type-list.component.html"
+      "integrity": "sha1:95019e53557ee80e2a859606307f72184e40280b",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/data-access/issue-type.list-config.ts"
     },
     {
-      "integrity": "sha1:f8d571669f519ce4236b24912adb39ab147a8fd8",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/issue-type/issue-type-list.component.ts"
+      "integrity": "sha1:6cbb55d98e2f1b9c54024b2df3fc35443a1170e0",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/data-access/issue-type.resolvers.ts"
     },
     {
-      "integrity": "sha1:31469c30e713629b1d5a1968c36267f116b184f5",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/issue-type/issue-type.columns-config.ts"
+      "integrity": "sha1:49d094accf4273aba2fa3a71392acad590adbccc",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/data-access/index.ts"
     },
     {
-      "integrity": "sha1:cc4ad210a9de1a93b5b309aed9b55e383f0af32e",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/issue-type/issue-type.graphql.ts"
+      "integrity": "sha1:0c3ede24a1a494d6ba5f29af7f4b743c9dcf93f8",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/features/issue-type-detail.component.ts"
     },
     {
-      "integrity": "sha1:6675c583ba66e1edae0b20c874709317cbfee217",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/issue-type/issue-type.resolvers.ts"
+      "integrity": "sha1:56f7d69d04954d2beafbd6bbb1dc81386b3f8258",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/features/issue-type-form.component.ts"
     },
     {
-      "integrity": "sha1:c87b272969e5fc9bfd533c65a66b09c4f70a5f1c",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/issue-type/issue-type.service.ts"
+      "integrity": "sha1:21149fb3196a1b090c4eca87400b1e5b873bbc35",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/features/issue-type-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:c8bd118af228a92c9747e37d0969805ebfe6e562",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/issue-type/index.ts"
+      "integrity": "sha1:f9c4a2e0cbd27312abb173c6a0bd13ba6f84b2b3",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/features/issue-type-list.component.ts"
+    },
+    {
+      "integrity": "sha1:3840984398788bab04da9683713b38828f6e89ac",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/features/index.ts"
+    },
+    {
+      "integrity": "sha1:546678c743c3c26ad823e64b0a205c9d5da0b65d",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/index.ts"
     }
   ],
-  "version": "0.0.1"
+  "version": "0.2.0"
 }
