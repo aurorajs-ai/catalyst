@@ -149,3 +149,23 @@ describe('ReportPage — "Evolución" button wiring (design.md Decision 1)', () 
     expect(navigate).not.toHaveBeenCalled();
   });
 });
+
+describe('ReportPage — "Decidir" button wiring (add-gap-finder-decisions-watchlist, design D1)', () => {
+  it('navigates to the V5 decisions view with the STUDY id as route param (the DecisionFlow anchors to it)', () => {
+    const { component, navigate } = setupPage({
+      study: makeStudy({ id: 'study-42' }),
+    });
+
+    component.goToDecide();
+
+    expect(navigate).toHaveBeenCalledWith(['/gap-finder/workbench/decisions', 'study-42']);
+  });
+
+  it('does nothing when the study has not resolved (guard, same as Evolución)', () => {
+    const { component, navigate } = setupPage({ study: null });
+
+    component.goToDecide();
+
+    expect(navigate).not.toHaveBeenCalled();
+  });
+});

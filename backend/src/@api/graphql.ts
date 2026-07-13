@@ -1525,6 +1525,43 @@ export interface GapFinderUpdateInvestmentIdeasInput {
     discardedAt?: Nullable<GraphQLISODateTime>;
 }
 
+export interface GapFinderKillCriterionInput {
+    criterion: GraphQLString;
+    auto: boolean;
+    metric?: Nullable<GraphQLString>;
+    threshold?: Nullable<GraphQLFloat>;
+    direction?: Nullable<GraphQLString>;
+    triggeredAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderRecordDecisionInput {
+    studyId: string;
+    companyId: string;
+    outcome: GapFinderDecisionOutcomeEnum;
+    comment: GraphQLString;
+    ownThesis?: Nullable<GraphQLString>;
+    killCriteria?: Nullable<GapFinderKillCriterionInput[]>;
+    discardCategory?: Nullable<GapFinderDecisionDiscardCategoryEnum>;
+    waitKind?: Nullable<GapFinderDecisionWaitKindEnum>;
+    interestPriceLow?: Nullable<GraphQLFloat>;
+    interestPriceHigh?: Nullable<GraphQLFloat>;
+    nextEarnings?: Nullable<GraphQLISODateTime>;
+    notes?: Nullable<GraphQLString>;
+    entryPrice?: Nullable<GraphQLFloat>;
+    quantity?: Nullable<GraphQLFloat>;
+    eventDate?: Nullable<GraphQLISODateTime>;
+    benchmarkSector?: Nullable<GraphQLString>;
+    benchmarkMarket?: Nullable<GraphQLString>;
+}
+
+export interface GapFinderClosePositionInput {
+    positionId: string;
+    eventDate: GraphQLISODateTime;
+    exitPrice: GraphQLFloat;
+    exitReason: GapFinderPositionExitReasonEnum;
+    exitKillCriterion?: Nullable<GraphQLString>;
+}
+
 export interface GapFinderCreateMarketShareInput {
     id: string;
     companyId: string;
@@ -3496,6 +3533,7 @@ export interface IQuery {
     gapFinderFindInvestmentIdeaById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderInvestmentIdea> | Promise<Nullable<GapFinderInvestmentIdea>>;
     gapFinderGetInvestmentIdeas(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderInvestmentIdea>[] | Promise<Nullable<GapFinderInvestmentIdea>[]>;
     gapFinderPaginateInvestmentIdeas(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderSurveillanceSnapshot(): GapFinderSurveillanceSnapshot | Promise<GapFinderSurveillanceSnapshot>;
     gapFinderFindMarketShare(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderMarketShare> | Promise<Nullable<GapFinderMarketShare>>;
     gapFinderFindMarketShareById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderMarketShare> | Promise<Nullable<GapFinderMarketShare>>;
     gapFinderGetMarketShares(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderMarketShare>[] | Promise<Nullable<GapFinderMarketShare>[]>;
@@ -3872,6 +3910,8 @@ export interface IMutation {
     gapFinderUpdateInvestmentIdeas(payload: GapFinderUpdateInvestmentIdeasInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderInvestmentIdea>[] | Promise<Nullable<GapFinderInvestmentIdea>[]>;
     gapFinderDeleteInvestmentIdeaById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderInvestmentIdea> | Promise<Nullable<GapFinderInvestmentIdea>>;
     gapFinderDeleteInvestmentIdeas(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderInvestmentIdea>[] | Promise<Nullable<GapFinderInvestmentIdea>[]>;
+    gapFinderRecordDecision(payload: GapFinderRecordDecisionInput): GapFinderRecordDecisionResponse | Promise<GapFinderRecordDecisionResponse>;
+    gapFinderClosePosition(payload: GapFinderClosePositionInput): GapFinderClosePositionResponse | Promise<GapFinderClosePositionResponse>;
     gapFinderCreateMarketShare(payload: GapFinderCreateMarketShareInput): Nullable<GapFinderMarketShare> | Promise<Nullable<GapFinderMarketShare>>;
     gapFinderCreateMarketShares(payload: Nullable<GapFinderCreateMarketShareInput>[]): boolean | Promise<boolean>;
     gapFinderUpdateMarketShareById(payload: GapFinderUpdateMarketShareByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderMarketShare> | Promise<Nullable<GapFinderMarketShare>>;
@@ -4659,6 +4699,91 @@ export interface GapFinderInvestmentIdea {
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderKillCriterionEvaluation {
+    criterion: GraphQLString;
+    auto: boolean;
+    status: GraphQLString;
+    metric?: Nullable<GraphQLString>;
+    threshold?: Nullable<GraphQLFloat>;
+    direction?: Nullable<GraphQLString>;
+    triggeredAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderRecordDecisionResponse {
+    decisionId: string;
+    outcome: GapFinderDecisionOutcomeEnum;
+    watchlistItemId?: Nullable<string>;
+    positionId?: Nullable<string>;
+    positionEventId?: Nullable<string>;
+}
+
+export interface GapFinderClosePositionResponse {
+    positionId: string;
+    status: GapFinderPositionStatusEnum;
+    realizedPnl: GraphQLFloat;
+    realizedPnlPct: GraphQLFloat;
+}
+
+export interface GapFinderSurveillanceCompanySummary {
+    id: string;
+    ticker: GraphQLString;
+    name?: Nullable<GraphQLString>;
+}
+
+export interface GapFinderSurveillanceDecisionSummary {
+    id: string;
+    outcome: GapFinderDecisionOutcomeEnum;
+    comment: GraphQLString;
+    waitKind?: Nullable<GapFinderDecisionWaitKindEnum>;
+    interestPriceLow?: Nullable<GraphQLFloat>;
+    interestPriceHigh?: Nullable<GraphQLFloat>;
+    ownThesis?: Nullable<GraphQLString>;
+    killCriteria?: Nullable<JSON>;
+    priceAtDecision: GraphQLFloat;
+}
+
+export interface GapFinderSurveillancePriceRange {
+    inRange: boolean;
+    distancePct: GraphQLFloat;
+}
+
+export interface GapFinderSurveillanceLatentPnl {
+    latentPnl: GraphQLFloat;
+    latentPnlPct: GraphQLFloat;
+}
+
+export interface GapFinderSurveillanceWatchlistRow {
+    watchlistItemId: string;
+    status: GapFinderWatchlistItemStatusEnum;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    nextEarnings?: Nullable<GraphQLISODateTime>;
+    notes?: Nullable<GraphQLString>;
+    company: GapFinderSurveillanceCompanySummary;
+    decision: GapFinderSurveillanceDecisionSummary;
+    quote?: Nullable<GraphQLFloat>;
+    degraded: boolean;
+    range?: Nullable<GapFinderSurveillancePriceRange>;
+    killCriteria: GapFinderKillCriterionEvaluation[];
+    earningsNear: boolean;
+}
+
+export interface GapFinderSurveillancePositionRow {
+    positionId: string;
+    company: GapFinderSurveillanceCompanySummary;
+    decision: GapFinderSurveillanceDecisionSummary;
+    entryPrice: GraphQLFloat;
+    quantity: GraphQLFloat;
+    quote?: Nullable<GraphQLFloat>;
+    degraded: boolean;
+    latentPnl?: Nullable<GapFinderSurveillanceLatentPnl>;
+    killCriteria: GapFinderKillCriterionEvaluation[];
+}
+
+export interface GapFinderSurveillanceSnapshot {
+    watchlist: GapFinderSurveillanceWatchlistRow[];
+    positions: GapFinderSurveillancePositionRow[];
 }
 
 export interface GapFinderMarketShare {

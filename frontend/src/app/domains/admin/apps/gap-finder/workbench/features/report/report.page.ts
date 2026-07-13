@@ -97,6 +97,14 @@ import {
             hlmBtn
             variant="outline"
             size="sm"
+            (click)="goToDecide()"
+          >
+            {{ t('gap-finder.report.Decide') }}
+          </button>
+          <button
+            hlmBtn
+            variant="outline"
+            size="sm"
             (click)="goToEvolution()"
           >
             {{ t('gap-finder.report.Evolution') }}
@@ -405,5 +413,13 @@ export default class ReportPage {
     const study = this.study();
     if (!study) return;
     void this.router.navigate(['/gap-finder/workbench/evolution', study.companyId]);
+  }
+
+  /** Wires the V3 header's "Decidir" button to the V5 view (add-gap-finder-decisions-watchlist,
+   * design D1) — the study travels as route param so the DecisionFlow renders anchored to it. */
+  goToDecide(): void {
+    const study = this.study();
+    if (!study) return;
+    void this.router.navigate(['/gap-finder/workbench/decisions', study.id]);
   }
 }

@@ -43,16 +43,34 @@
  *   - GapFinderPipelineApiResolvers spread (GapFinderLaunchStudyResolver
  *     @Auth('gapFinder.pipeline.create'); GapFinderValidateTickerResolver +
  *     GapFinderPeersPreviewResolver @Auth('gapFinder.pipeline.access'))
+ *
+ * MANUALLY MAINTAINED — re-apply after regen (add-gap-finder-decisions-watchlist, V5 "Decisiones
+ * y watchlist"):
+ *   - GapFinderJudgmentHandlers spread (RecordDecisionHandler — composite, HR-FLOWS-001;
+ *     ClosePositionHandler; SurveillanceSnapshotHandler — all delegate to the generated
+ *     decision/watchlist-item/position/position-event CRUD with a threaded transaction, design D2)
+ *   - GapFinderJudgmentApiResolvers spread (GapFinderRecordDecisionResolver +
+ *     GapFinderClosePositionResolver @Auth('gapFinder.judgment.create');
+ *     GapFinderSurveillanceSnapshotResolver @Auth('gapFinder.judgment.access'))
+ *   - ScheduleModule import (WITHOUT forRoot — already registered in OAuthModule) + surveillance
+ *     scheduler/service providers (GapFinderSurveillanceScheduler, GapFinderSurveillanceService —
+ *     FR-22 daily watchlist alert cron, not exported)
  */
 import { GapFinderHandlers, GapFinderRepositories, GapFinderServices } from '@app/gap-finder';
 import { GapFinderBacktestServices } from '@app/gap-finder/backtest';
 import { GapFinderEngineHandlers, GapFinderEngineServices } from '@app/gap-finder/engine';
 import { GapFinderIngestionHandlers, GapFinderIngestionServices } from '@app/gap-finder/ingestion';
+import { GapFinderJudgmentHandlers } from '@app/gap-finder/judgment';
 import { GapFinderPipelineHandlers } from '@app/gap-finder/pipeline';
+import {
+  GapFinderSurveillanceScheduler,
+  GapFinderSurveillanceService,
+} from '@app/gap-finder/shared/services';
 import { FmpProviders, FredProviders } from '@app/gap-finder/sources';
 import { SharedModule } from '@aurora/shared.module';
 import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
+import { ScheduleModule } from '@nestjs/schedule';
 import { GapFinderAiPriceApiControllers, GapFinderAiPriceApiResolvers } from './ai-price';
 import {
   GapFinderAiTaskConfigApiControllers,
@@ -90,6 +108,7 @@ import {
   GapFinderHistoricalPriceApiResolvers,
 } from './historical-price';
 import { GapFinderIngestionApiControllers } from './ingestion';
+import { GapFinderJudgmentApiResolvers } from './judgment';
 import {
   GapFinderIngestionQuarantineApiControllers,
   GapFinderIngestionQuarantineApiResolvers,
@@ -133,7 +152,7 @@ import {
 } from './watchlist-item';
 
 @Module({
-  imports: [SharedModule, HttpModule],
+  imports: [SharedModule, HttpModule, ScheduleModule],
   controllers: [
     ...GapFinderEngineApiControllers,
     ...GapFinderBacktestApiControllers,
@@ -175,6 +194,10 @@ import {
     ...GapFinderIngestionHandlers,
     ...GapFinderPipelineHandlers,
     ...GapFinderPipelineApiResolvers,
+    ...GapFinderJudgmentHandlers,
+    ...GapFinderJudgmentApiResolvers,
+    GapFinderSurveillanceScheduler,
+    GapFinderSurveillanceService,
     ...GapFinderHandlers,
     ...GapFinderServices,
     ...GapFinderRepositories,
