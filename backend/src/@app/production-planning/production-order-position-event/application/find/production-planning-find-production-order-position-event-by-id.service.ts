@@ -1,0 +1,26 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/production-order-position-event.aurora.yaml
+ */
+import { ProductionPlanningProductionOrderPositionEvent } from '@api/graphql';
+import { ProductionPlanningDrizzleProductionOrderPositionEventRepository } from '@app/production-planning/production-order-position-event';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ProductionPlanningFindProductionOrderPositionEventByIdService {
+  constructor(
+    private readonly repository: ProductionPlanningDrizzleProductionOrderPositionEventRepository,
+  ) {}
+
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ProductionPlanningProductionOrderPositionEvent> {
+    return await this.repository.findById(id, {
+      constraint,
+      handlerMeta,
+    });
+  }
+}

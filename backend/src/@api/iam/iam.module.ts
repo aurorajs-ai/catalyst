@@ -7,6 +7,7 @@ import { SharedModule } from '@aurora/shared.module';
 import {
   IamAccountLoaderAdapter,
   IamAccountProvisionerAdapter,
+  IamOperatorAccountReaderAdapter,
 } from '@bridges/iam/account/adapters';
 import {
   IamBoundedContextSeederAdapter,
@@ -71,6 +72,7 @@ import { IamUserApiControllers, IamUserApiResolvers } from './user';
     IamCredentialVerifierAdapter,
     IamAccountLoaderAdapter,
     IamAccountProvisionerAdapter,
+    IamOperatorAccountReaderAdapter,
     IamBoundedContextSeederAdapter,
     IamBoundedContextWriterAdapter,
     IamPermissionSeederAdapter,
@@ -81,6 +83,7 @@ import { IamUserApiControllers, IamUserApiResolvers } from './user';
     IamCredentialVerifierAdapter,
     IamAccountLoaderAdapter,
     IamAccountProvisionerAdapter,
+    IamOperatorAccountReaderAdapter,
     IamBoundedContextSeederAdapter,
     IamBoundedContextWriterAdapter,
     IamPermissionSeederAdapter,

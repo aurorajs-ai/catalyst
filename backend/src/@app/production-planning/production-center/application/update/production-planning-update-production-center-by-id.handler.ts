@@ -1,0 +1,54 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/production-center.aurora.yaml
+ */
+import {
+  ProductionPlanningProductionCenter,
+  ProductionPlanningUpdateProductionCenterByIdInput,
+} from '@api/graphql';
+import {
+  ProductionPlanningFindProductionCenterByIdService,
+  ProductionPlanningUpdateProductionCenterByIdService,
+} from '@app/production-planning/production-center';
+import { ProductionPlanningProductionCenterFieldSchema } from '@app/production-planning/production-center/domain';
+import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class ProductionPlanningUpdateProductionCenterByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly updateByIdService: ProductionPlanningUpdateProductionCenterByIdService,
+    private readonly findByIdService: ProductionPlanningFindProductionCenterByIdService,
+  ) {}
+
+  @EmitEvent('productionPlanning.productionCenter.updated')
+  @ApplySchema(ProductionPlanningProductionCenterFieldSchema)
+  async main(
+    payload: ProductionPlanningUpdateProductionCenterByIdInput,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ProductionPlanningProductionCenter> {
+    const productionCenter = await this.findByIdService.main(payload.id, constraint, handlerMeta);
+
+    if (!productionCenter) {
+      throw new NotFoundException(
+        `ProductionPlanningProductionCenter with id: ${payload.id}, not found`,
+      );
+    }
+
+    const dataToUpdate = Obj.diff(payload, productionCenter);
+
+    await this.updateByIdService.main(
+      {
+        ...dataToUpdate,
+        id: payload.id,
+      },
+      constraint,
+      handlerMeta,
+    );
+
+    return await this.findByIdService.main(payload.id, constraint, handlerMeta);
+  }
+}

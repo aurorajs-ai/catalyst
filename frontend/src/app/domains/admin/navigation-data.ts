@@ -4,6 +4,7 @@ import { hubNavigation } from './apps/hub';
 import { iamNavigation } from './apps/iam';
 import { northwindNavigation } from './apps/northwind';
 import { oAuthNavigation } from './apps/o-auth';
+import { productionPlanningNavigation } from './apps/production-planning';
 import { queueManagerNavigation } from './apps/queue-manager';
 import { reportingNavigation } from './apps/reporting';
 import { sapIntegrationNavigation } from './apps/sap-integration';
@@ -32,6 +33,7 @@ export const navigationData = () => ({
     ...iamNavigation,
     ...oAuthNavigation,
     ...toolsNavigation,
+    ...productionPlanningNavigation,
   ] satisfies NavItem[],
   navSecondary: [
     {

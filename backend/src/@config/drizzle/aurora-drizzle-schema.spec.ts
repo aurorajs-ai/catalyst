@@ -14,6 +14,7 @@ import { iamSchema } from '@app/iam/iam.relations';
 import { northwindSchema } from '@app/northwind/northwind.relations';
 import { oAuthSchema } from '@app/o-auth/o-auth.relations';
 import { partnerSchema } from '@app/partner/partner.relations';
+import { productionPlanningSchema } from '@app/production-planning/production-planning.relations';
 import { reportingSchema } from '@app/reporting/reporting.relations';
 import { sapIntegrationSchema } from '@app/sap-integration/sap-integration.relations';
 import { toolsSchema } from '@app/tools/tools.relations';
@@ -33,6 +34,7 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
     partnerSchema,
     gapFinderSchema,
     businessPartnerPortalSchema,
+    productionPlanningSchema,
   ];
 
   it('merges every BC schema without key collisions', () => {
@@ -183,6 +185,9 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
     ['businessPartnerPortalPartnerContact', 'tenant', 'iamTenant'],
     ['businessPartnerPortalPartnerContact', 'account', 'iamAccount'],
     ['businessPartnerPortalSupplierDocument', 'tenant', 'iamTenant'],
+    ['productionPlanningProductionOrderPositionEvent', 'account', 'iamAccount'],
+    ['productionPlanningAccountProductionOrderPosition', 'account', 'iamAccount'],
+    ['productionPlanningProductionOrderPosition', 'accounts', 'iamAccount'],
   ] as const)(
     'declares the CROSS-BC %s.%s relation targeting %s',
     (sourceKey, relationName, targetKey) => {

@@ -1,0 +1,387 @@
+import {
+  Component,
+  computed,
+  inject,
+  signal,
+  viewChild,
+  type OnDestroy,
+  type OnInit,
+} from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { listContainerClass, useBreadcrumbs } from '@aurora';
+import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import {
+  lucideClipboardList,
+  lucideLayoutDashboard,
+  lucidePanelLeftClose,
+  lucidePanelLeftOpen,
+  lucideSearch,
+  lucideWifi,
+  lucideWifiOff,
+} from '@ng-icons/lucide';
+import { toast } from '@spartan-ng/brain/sonner';
+import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { GetColorStatusPipe, GramsToKgPipe, StatusBadge, FinishEventFlowService } from '../../shared';
+import { parsePositionEquipments } from '../data-access/event-form.derive';
+import { ProductionDashboardSocketService } from '../data-access/production-dashboard-socket.service';
+import { ProductionDashboardService } from '../data-access/production-dashboard.service';
+import type {
+  DashboardPosition,
+  DashboardPositionEvent,
+  DashboardProcess,
+  ProductionDashboardResolvedData,
+} from '../data-access/production-dashboard.types';
+import { BatchDetailSheetComponent } from './batch-detail-sheet.component';
+import { EventFormSheetComponent, type NewEventSelection } from './event-form-sheet.component';
+import { EventListComponent } from './event-list.component';
+
+@Component({
+  selector: 'production-planning-production-dashboard',
+  providers: [
+    provideTranslocoScope('production-planning'),
+    provideIcons({
+      lucideLayoutDashboard,
+      lucideClipboardList,
+      lucidePanelLeftClose,
+      lucidePanelLeftOpen,
+      lucideSearch,
+      lucideWifi,
+      lucideWifiOff,
+    }),
+  ],
+  imports: [
+    TranslocoDirective,
+    NgIcon,
+    HlmButtonImports,
+    HlmInputImports,
+    HlmAlertDialogImports,
+    GramsToKgPipe,
+    GetColorStatusPipe,
+    StatusBadge,
+    BatchDetailSheetComponent,
+    EventFormSheetComponent,
+    EventListComponent,
+  ],
+  host: { class: 'block' },
+  template: `
+    <div
+      *transloco="let t; scope: 'production-planning'"
+      [class]="containerClass"
+    >
+      <!-- Page header — same icon+title+subtitle pattern as every screen -->
+      <div class="mb-2 flex items-center justify-between">
+        <div>
+          <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
+            <ng-icon
+              name="lucideLayoutDashboard"
+              class="text-[1em]"
+            />
+            {{ t('production-planning.dashboard.Title') }}
+          </h1>
+          <p class="text-muted-foreground mt-1 text-sm">
+            {{ t('production-planning.dashboard.Subtitle') }}
+          </p>
+        </div>
+        <div
+          class="flex shrink-0 items-center gap-1.5 text-sm"
+          [class.text-muted-foreground]="!socket.connected()"
+        >
+          <ng-icon [name]="socket.connected() ? 'lucideWifi' : 'lucideWifiOff'" />
+          {{
+            socket.connected()
+              ? t('production-planning.dashboard.Live')
+              : t('production-planning.dashboard.Offline')
+          }}
+        </div>
+      </div>
+
+      <div class="flex overflow-hidden rounded-lg border">
+        <!-- Collapsed batch-list toggle rail -->
+        @if (!batchListOpen()) {
+          <div class="flex shrink-0 flex-col items-center border-r p-2">
+            <button
+              hlmBtn
+              variant="ghost"
+              size="icon-sm"
+              (click)="batchListOpen.set(true)"
+            >
+              <ng-icon name="lucidePanelLeftOpen" />
+            </button>
+          </div>
+        }
+
+        <!-- LEFT: batch list -->
+        @if (batchListOpen()) {
+          <div class="flex w-80 shrink-0 flex-col border-r">
+            <div class="flex items-center gap-2 border-b p-3">
+              <button
+                hlmBtn
+                variant="ghost"
+                size="icon-sm"
+                (click)="batchListOpen.set(false)"
+              >
+                <ng-icon name="lucidePanelLeftClose" />
+              </button>
+              <span class="font-semibold">{{ t('production-planning.dashboard.Batches') }}</span>
+            </div>
+            <div class="border-b p-3">
+              <div class="relative">
+                <ng-icon
+                  name="lucideSearch"
+                  class="text-muted-foreground absolute top-1/2 left-2.5 -translate-y-1/2 text-sm"
+                />
+                <input
+                  class="pl-8"
+                  [placeholder]="t('production-planning.dashboard.SearchBatch')"
+                  hlmInput
+                  (input)="searchQuery.set($any($event.target).value)"
+                />
+              </div>
+            </div>
+            <div class="flex-1 overflow-y-auto">
+              @for (position of filteredPositions(); track position.id) {
+                <button
+                  class="hover:bg-muted/60 flex w-full items-center gap-3 border-b px-4 py-4 text-left"
+                  [class.bg-muted]="selectedBatch()?.id === position.id"
+                  (click)="selectBatch(position)"
+                >
+                  <span
+                    class="bg-muted text-muted-foreground flex size-14 shrink-0 items-center justify-center rounded-full text-center text-xs font-semibold"
+                  >
+                    {{ position.totalEstimatedWeight | gramsToKg }} kg
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block truncate text-base font-semibold">{{ position.code }}</span>
+                    <span class="text-muted-foreground block truncate text-sm">
+                      {{ position.productionOrderHeader?.product?.name }}
+                    </span>
+                    @if (position.batch) {
+                      <span class="text-muted-foreground block truncate text-xs">
+                        {{ t('production-planning.dashboard.Batch') }}: {{ position.batch }}
+                      </span>
+                    }
+                  </span>
+                  @if (position.status) {
+                    <production-planning-status-badge [color]="position.status | getColorStatus">
+                      {{ position.status }}
+                    </production-planning-status-badge>
+                  }
+                </button>
+              } @empty {
+                <div class="text-muted-foreground flex flex-col items-center py-12 text-sm">
+                  <ng-icon
+                    name="lucideClipboardList"
+                    class="mb-2 text-4xl opacity-40"
+                  />
+                  {{ t('production-planning.dashboard.NoBatches') }}
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- CENTER: events of the selected batch -->
+        <div class="min-h-[60vh] flex-1 overflow-hidden">
+          @if (selectedBatch()) {
+            <production-planning-event-list
+              [events]="events()"
+              (finishRequested)="onFinishEvent($event)"
+              (deleteRequested)="requestDeleteEvent($event)"
+            />
+          } @else {
+            <div class="text-muted-foreground flex h-full flex-col items-center justify-center py-24">
+              <ng-icon
+                name="lucideClipboardList"
+                class="mb-3 text-6xl opacity-40"
+              />
+              <p class="text-xl font-semibold">
+                {{ t('production-planning.dashboard.SelectABatch') }}
+              </p>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Batch detail sheet (left) -->
+      <production-planning-batch-detail-sheet
+        [open]="batchDetailOpen()"
+        [batch]="selectedBatch()"
+        [rooms]="resolvedData.rooms"
+        (closed)="batchDetailOpen.set(false)"
+        (newEventRequested)="openEventForm()"
+      />
+
+      <!-- New event sheet (right) -->
+      <production-planning-event-form-sheet
+        [open]="eventFormOpen()"
+        [batchId]="selectedBatch()?.id ?? null"
+        [processes]="processes()"
+        [rooms]="batchRooms()"
+        [equipments]="batchEquipments()"
+        (closed)="eventFormOpen.set(false)"
+        (createRequested)="onCreateEvent($event)"
+      />
+
+      <!-- Delete confirmation -->
+      <hlm-alert-dialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h3 hlmAlertDialogTitle>{{ t('production-planning.dashboard.DeleteEventTitle') }}</h3>
+            <p hlmAlertDialogDescription>
+              {{ t('production-planning.dashboard.DeleteEventMessage') }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="eventPendingDelete.set(null); ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="confirmDeleteEvent(); ctx.close()"
+            >
+              {{ t('Delete') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
+    </div>
+  `,
+})
+export default class ProductionDashboardComponent implements OnInit, OnDestroy {
+  private readonly route = inject(ActivatedRoute);
+  private readonly dashboardService = inject(ProductionDashboardService);
+  private readonly finishEventFlow = inject(FinishEventFlowService);
+  private readonly transloco = inject(TranslocoService);
+  protected readonly socket = inject(ProductionDashboardSocketService);
+
+  protected readonly containerClass = listContainerClass('standalone');
+  protected readonly resolvedData = this.route.snapshot.data['data'] as ProductionDashboardResolvedData;
+
+  protected readonly searchQuery = signal('');
+  protected readonly selectedBatch = signal<DashboardPosition | null>(null);
+  protected readonly events = signal<DashboardPositionEvent[]>([]);
+  protected readonly processes = signal<DashboardProcess[]>([]);
+  protected readonly batchListOpen = signal(true);
+  protected readonly batchDetailOpen = signal(false);
+  protected readonly eventFormOpen = signal(false);
+  protected readonly eventPendingDelete = signal<DashboardPositionEvent | null>(null);
+
+  private readonly deleteDialog = viewChild(HlmAlertDialog);
+
+  private readonly breadcrumb = useBreadcrumbs([
+    { translation: 'navigation.ProductionPlanning' },
+    { translation: 'navigation.ProductionDashboard' },
+  ]);
+
+  protected readonly filteredPositions = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const positions = this.socket.positions();
+    if (!q) return positions;
+    return positions.filter(
+      (p) =>
+        p.code?.toLowerCase().includes(q) ||
+        p.batch?.toLowerCase().includes(q) ||
+        p.productionOrderHeader?.code?.toLowerCase().includes(q),
+    );
+  });
+
+  /** Rooms of the selected batch (its `roomIds` resolved against the full catalog). */
+  protected readonly batchRooms = computed(() => {
+    const roomIds = new Set(this.selectedBatch()?.roomIds ?? []);
+    if (roomIds.size === 0) return [];
+    return this.resolvedData.rooms.filter((room) => roomIds.has(room.id));
+  });
+
+  protected readonly batchEquipments = computed(() =>
+    parsePositionEquipments(this.selectedBatch()?.equipments),
+  );
+
+  ngOnInit(): void {
+    this.socket.connect();
+  }
+
+  ngOnDestroy(): void {
+    this.socket.disconnect();
+  }
+
+  protected selectBatch(position: DashboardPosition): void {
+    this.selectedBatch.set(position);
+    this.eventFormOpen.set(false);
+    this.batchDetailOpen.set(true);
+    this.refreshEvents();
+  }
+
+  protected openEventForm(): void {
+    const positionId = this.selectedBatch()?.id;
+    if (!positionId) return;
+    this.batchDetailOpen.set(false);
+    this.processes.set([]);
+    this.dashboardService
+      .getProcessesForPosition(positionId)
+      .subscribe((processes) => this.processes.set(processes));
+    this.eventFormOpen.set(true);
+  }
+
+  protected onCreateEvent(selection: NewEventSelection): void {
+    const positionId = this.selectedBatch()?.id;
+    if (!positionId) return;
+
+    this.dashboardService
+      .createEvent({
+        id: crypto.randomUUID(),
+        productionOrderPositionId: positionId,
+        status: 'IN_PROGRESS' as never,
+        // typeStop is non-nullable with default WORK_STOP (schema); the real
+        // reason is set at finish time by the finish-production flow.
+        typeStop: 'WORK_STOP' as never,
+        startAt: new Date().toISOString(),
+        processId: selection.processId,
+        roomId: selection.roomId ?? undefined,
+        equipmentId: selection.equipmentId ?? undefined,
+      })
+      .subscribe(() => {
+        this.eventFormOpen.set(false);
+        toast.success(this.transloco.translate('production-planning.dashboard.EventCreated'));
+        this.refreshEvents();
+      });
+  }
+
+  protected onFinishEvent(event: DashboardPositionEvent): void {
+    this.finishEventFlow.start(event).subscribe(() => {
+      toast.success(this.transloco.translate('production-planning.dashboard.EventFinished'));
+      this.refreshEvents();
+    });
+  }
+
+  protected requestDeleteEvent(event: DashboardPositionEvent): void {
+    this.eventPendingDelete.set(event);
+    this.deleteDialog()?.open();
+  }
+
+  protected confirmDeleteEvent(): void {
+    const event = this.eventPendingDelete();
+    if (!event) return;
+    this.eventPendingDelete.set(null);
+    this.dashboardService.deleteEventById(event.id).subscribe(() => {
+      toast.success(this.transloco.translate('production-planning.dashboard.EventDeleted'));
+      this.refreshEvents();
+    });
+  }
+
+  private refreshEvents(): void {
+    const positionId = this.selectedBatch()?.id;
+    if (!positionId) {
+      this.events.set([]);
+      return;
+    }
+    this.dashboardService
+      .getEventsForPosition(positionId)
+      .subscribe((events) => this.events.set(events));
+  }
+}
