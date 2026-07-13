@@ -1,3 +1,4 @@
+import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import {
@@ -88,10 +89,12 @@ describe('ProductionPlanningProvisionProductionOrderHeaderHandler', () => {
   it('threads a real handlerMeta (timezone + auditing) from the transports into updateByIdService.main so provision stamps the audit trail like the cascade handlers do (round 2 INFO fix)', async () => {
     findByIdService.main.mockResolvedValue({ id: 'header-1', status: 'PENDING' });
     getPositionsService.main.mockResolvedValue([]);
-    const handlerMeta = {
+    const handlerMeta: HandlerMeta = {
       timezone: 'Europe/Madrid',
-      repositoryOptions: { auditing: { updatedBy: 'account-1' } },
-    } as never;
+      repositoryOptions: {
+        auditing: { account: { id: 'account-1', email: 'operator@test.io' } },
+      },
+    };
 
     await handler.main('header-1', handlerMeta);
 

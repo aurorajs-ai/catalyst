@@ -1,3 +1,5 @@
+import { HandlerMeta } from '@aurorajs.dev/core-back';
+import { NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
 import {
@@ -171,6 +173,40 @@ describe('ProductionPlanningCreateProductionOrderPositionEventHandler', () => {
     expect(headerUpdateOrder).toBeLessThan(emitOrder);
   });
 
+  it('still emits the live-push signal when the header update rejects (event + position are already persisted), propagating the failure (code-review finding 3)', async () => {
+    findPositionByIdService.main.mockResolvedValue({
+      id: POSITION_ID,
+      productionOrderHeaderId: HEADER_ID,
+      startDate: null,
+    });
+    findHeaderByIdService.main.mockResolvedValue({ id: HEADER_ID, startDate: null });
+    updateHeaderByIdService.main.mockRejectedValueOnce(new Error('header update failed'));
+
+    await expect(handler.main(ACCOUNT_ID, basePayload)).rejects.toThrow('header update failed');
+
+    expect(eventEmitter.emit).toHaveBeenCalledWith(
+      'productionPlanning.productionOrderPosition.updated',
+      expect.objectContaining({ payload: POSITION_ID }),
+    );
+  });
+
+  it('throws NotFoundException when the header was deleted concurrently, still emitting the live-push signal (code-review finding 3)', async () => {
+    findPositionByIdService.main.mockResolvedValue({
+      id: POSITION_ID,
+      productionOrderHeaderId: HEADER_ID,
+      startDate: null,
+    });
+    findHeaderByIdService.main.mockResolvedValueOnce(null);
+
+    await expect(handler.main(ACCOUNT_ID, basePayload)).rejects.toThrow(NotFoundException);
+
+    expect(updateHeaderByIdService.main).not.toHaveBeenCalled();
+    expect(eventEmitter.emit).toHaveBeenCalledWith(
+      'productionPlanning.productionOrderPosition.updated',
+      expect.objectContaining({ payload: POSITION_ID }),
+    );
+  });
+
   it('threads a real handlerMeta through to createService.main (round 2 INFO fix)', async () => {
     findPositionByIdService.main.mockResolvedValue({
       id: POSITION_ID,
@@ -179,10 +215,12 @@ describe('ProductionPlanningCreateProductionOrderPositionEventHandler', () => {
     });
     findHeaderByIdService.main.mockResolvedValue({ id: HEADER_ID, startDate: null });
     findEventByIdService.main.mockResolvedValue({ id: EVENT_ID });
-    const handlerMeta = {
+    const handlerMeta: HandlerMeta = {
       timezone: 'Europe/Madrid',
-      repositoryOptions: { auditing: { createdBy: ACCOUNT_ID } },
-    } as never;
+      repositoryOptions: {
+        auditing: { account: { id: ACCOUNT_ID, email: 'operator@test.io' } },
+      },
+    };
 
     await handler.main(ACCOUNT_ID, basePayload, handlerMeta);
 
