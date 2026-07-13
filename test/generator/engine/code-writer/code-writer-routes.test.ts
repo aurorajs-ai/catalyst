@@ -66,7 +66,7 @@ function writeRoutesFile(srcDir: string, bcKebab: string): string {
     'app',
     'domains',
     'admin',
-    'bounded-contexts',
+    'apps',
     bcKebab,
   );
   fs.mkdirSync(dir, { recursive: true });
@@ -86,7 +86,7 @@ function readRoutes(srcDir: string, bcKebab: string): string {
       'app',
       'domains',
       'admin',
-      'bounded-contexts',
+      'apps',
       bcKebab,
       `${bcKebab}.routes.ts`,
     ),

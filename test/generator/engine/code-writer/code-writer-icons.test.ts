@@ -61,7 +61,7 @@ function navContainerPath(srcDir: string, bcKebab: string): string {
     'app',
     'domains',
     'admin',
-    'bounded-contexts',
+    'apps',
     bcKebab,
   );
 }
@@ -215,7 +215,7 @@ export class NavMain {}
 
     const out = fs.readFileSync(file, 'utf8');
     expect(out).to.contain(
-      "import { iamIcons } from '../../bounded-contexts/iam/iam-icons.providers'",
+      "import { iamIcons } from '../../apps/iam/iam-icons.providers'",
     );
     expect(out).to.contain('...iamIcons');
     expect(out).to.contain('lucideSquareTerminal'); // framework icon preserved
