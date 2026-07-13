@@ -14,6 +14,7 @@ import type { GenerationContext, TemplateElement } from '../domain/model.js';
 import type { PackageInstaller } from '../packages/package-installer.js';
 
 import { API_CONTAINER, APP_CONTAINER, BACK_PACKAGES } from '../domain/config.js';
+import { getCustomFieldValueExcludedFiles } from '../domain/custom-field-value.js';
 import { buildPivotSchema } from '../domain/model.js';
 import {
   getEnumProperties,
@@ -246,7 +247,7 @@ async function runPackageInstaller(
   return installer({ cwd, exec, install, project, sourceFile });
 }
 
-async function generateAppFiles(
+export async function generateAppFiles(
   ctx: GenerationContext,
   result: GenerationResult,
 ): Promise<void> {
@@ -259,6 +260,16 @@ async function generateAppFiles(
   ensureDir(ctx.baseDir, join('src', APP_CONTAINER, bcKebab));
 
   const options = buildOptions(ctx.schema, ctx);
+  // hasCustomFields (design.md D2, add-custom-fields change): skip the
+  // custom-field-value satellite schema file entirely for modules that have
+  // not opted in — generateContents() would otherwise write it as a
+  // near-empty stub (only the header comment survives its internal
+  // `<% if %>` guard) for EVERY module, breaking the "no flag -> no change"
+  // non-breaking contract at the file-tree level.
+  options.excludedFiles = [
+    ...(options.excludedFiles ?? []),
+    ...getCustomFieldValueExcludedFiles(schema),
+  ];
 
   await generateFromTemplate(
     logger,
@@ -333,7 +344,15 @@ async function generateAppPivotFiles(
     );
     ensureDir(ctx.baseDir, join('src', APP_CONTAINER, pivotBcKebab));
 
-    const pivotOpts = buildOptions(buildPivotSchema(pivot), ctx);
+    const pivotSchema = buildPivotSchema(pivot);
+    const pivotOpts = buildOptions(pivotSchema, ctx);
+    // hasCustomFields: pivot (many-to-many join) tables never opt in
+    // (buildPivotSchema never sets the flag — design.md D2 excludes pivots),
+    // so this is always an exclusion for pivot generation.
+    pivotOpts.excludedFiles = [
+      ...(pivotOpts.excludedFiles ?? []),
+      ...getCustomFieldValueExcludedFiles(pivotSchema),
+    ];
 
     // Pivots only need module-level files; targeting the module subdirectory directly
     // avoids duplicating BC-level seed/index for the same bounded context.
@@ -384,7 +403,7 @@ async function generateAppPivotFiles(
   }
 }
 
-async function generateApiFiles(
+export async function generateApiFiles(
   ctx: GenerationContext,
   result: GenerationResult,
 ): Promise<void> {
@@ -396,6 +415,12 @@ async function generateApiFiles(
   ensureDir(ctx.baseDir, join('src', API_CONTAINER, bcKebab));
 
   const options = buildOptions(ctx.schema, ctx);
+  // hasCustomFields: see the matching comment in generateAppFiles above —
+  // same rationale, this time for the @api resolver stub template.
+  options.excludedFiles = [
+    ...(options.excludedFiles ?? []),
+    ...getCustomFieldValueExcludedFiles(schema),
+  ];
   await generateFromTemplate(
     logger,
     'backend/@api' as TemplateElement,
@@ -428,7 +453,13 @@ async function generateApiPivotFiles(
     );
     ensureDir(ctx.baseDir, join('src', API_CONTAINER, pivotBcKebab));
 
-    const pivotOpts = buildOptions(buildPivotSchema(pivot), ctx);
+    const pivotSchema = buildPivotSchema(pivot);
+    const pivotOpts = buildOptions(pivotSchema, ctx);
+    // hasCustomFields: pivots never opt in — see generateAppPivotFiles above.
+    pivotOpts.excludedFiles = [
+      ...(pivotOpts.excludedFiles ?? []),
+      ...getCustomFieldValueExcludedFiles(pivotSchema),
+    ];
 
     // eslint-disable-next-line no-await-in-loop
     await generateFromTemplate(

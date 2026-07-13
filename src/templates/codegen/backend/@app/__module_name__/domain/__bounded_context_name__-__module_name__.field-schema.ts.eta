@@ -45,4 +45,32 @@ export const <%= it.schema.aggregateName %>FieldSchema: FieldSchema[] = [
   },
 <%   } -%>
 <% } -%>
+<% if (it.schema.hasCustomFields) { -%>
+  {
+    name: 'customFieldValues',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => <%= it.customFieldValue.getCustomFieldValueFieldSchemaSymbol(it.schema) %>,
+  },
+<% } -%>
 ];
+<% if (it.schema.hasCustomFields) { -%>
+
+/**
+ * FieldSchema for the <%= it.schema.aggregateName %>CustomFieldValue satellite table
+ * (hasCustomFields: true — design.md D2, point 5). Referenced by the
+ * `customFieldValues` relation entry above so @Format/@ApplySchema recurse
+ * into value rows.
+ */
+export const <%= it.customFieldValue.getCustomFieldValueFieldSchemaSymbol(it.schema) %>: FieldSchema[] = [
+<% for (const entry of it.customFieldValue.getCustomFieldValueFieldSchemaEntries(it.schema)) { -%>
+  {
+    name: '<%= entry.name %>',
+    type: '<%= entry.type %>',
+<%   if (entry.nullable !== undefined) { -%>
+    nullable: <%= entry.nullable %>,
+<%   } -%>
+  },
+<% } -%>
+];
+<% } -%>

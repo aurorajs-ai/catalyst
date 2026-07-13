@@ -1,0 +1,37 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<% if (it.schema.hasCustomFields) { -%>
+<%_
+  const columns = it.customFieldValue.buildCustomFieldValueColumns(it.schema);
+  const indexProperties = it.customFieldValue.buildCustomFieldValueIndexProperties(it.schema);
+  const tableSymbol = it.customFieldValue.getCustomFieldValueTableSymbol(it.schema);
+  const tableName = it.customFieldValue.getCustomFieldValueTableName(it.schema);
+  const parentTableSymbol = it.customFieldValue.getParentTableSymbol(it.schema);
+  const parentImportSpecifier = it.customFieldValue.getParentSchemaImportSpecifier(it.schema);
+
+  const importsArray = [
+    {
+      items: ['pgTable', 'uuid', 'bigint', 'text', 'numeric', 'timestamp', 'boolean', 'index', 'uniqueIndex'],
+      path: 'drizzle-orm/pg-core',
+    },
+    { items: [parentTableSymbol], path: parentImportSpecifier },
+  ];
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+/**
+ * Custom-field value satellite table for <%= it.schema.aggregateName %> (hasCustomFields: true).
+ * One row per (parent, custom-field definition) pair — see design.md D2 of the
+ * add-custom-fields change. `definitionId` is a soft reference (no FK
+ * constraint): the target definition row is owned by a different, dynamic
+ * (tenant-authored) aggregate.
+ */
+export const <%= tableSymbol %> = pgTable('<%= tableName %>', {
+<% for (const col of columns) { -%>
+  <%= col.name %>: <%~ col.expression %>,
+<% } -%>
+}, (table) => [
+<%~ '\n  ' + it.gen.indexesManager({ indexProperties, isI18n: false }).replaceAll(',\n', ',\n  ') %>,
+]);
+<% } -%>
