@@ -1,0 +1,58 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/production-order-header.aurora.yaml
+ */
+import {
+  ProductionPlanningProductionOrderHeader,
+  ProductionPlanningUpdateProductionOrderHeaderByIdInput,
+} from '@api/graphql';
+import {
+  ProductionPlanningFindProductionOrderHeaderByIdService,
+  ProductionPlanningUpdateProductionOrderHeaderByIdService,
+} from '@app/production-planning/production-order-header';
+import { ProductionPlanningProductionOrderHeaderFieldSchema } from '@app/production-planning/production-order-header/domain';
+import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class ProductionPlanningUpdateProductionOrderHeaderByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly updateByIdService: ProductionPlanningUpdateProductionOrderHeaderByIdService,
+    private readonly findByIdService: ProductionPlanningFindProductionOrderHeaderByIdService,
+  ) {}
+
+  @EmitEvent('productionPlanning.productionOrderHeader.updated')
+  @ApplySchema(ProductionPlanningProductionOrderHeaderFieldSchema)
+  async main(
+    payload: ProductionPlanningUpdateProductionOrderHeaderByIdInput,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ProductionPlanningProductionOrderHeader> {
+    const productionOrderHeader = await this.findByIdService.main(
+      payload.id,
+      constraint,
+      handlerMeta,
+    );
+
+    if (!productionOrderHeader) {
+      throw new NotFoundException(
+        `ProductionPlanningProductionOrderHeader with id: ${payload.id}, not found`,
+      );
+    }
+
+    const dataToUpdate = Obj.diff(payload, productionOrderHeader);
+
+    await this.updateByIdService.main(
+      {
+        ...dataToUpdate,
+        id: payload.id,
+      },
+      constraint,
+      handlerMeta,
+    );
+
+    return await this.findByIdService.main(payload.id, constraint, handlerMeta);
+  }
+}

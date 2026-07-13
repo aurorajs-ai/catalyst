@@ -1,0 +1,23 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/room.aurora.yaml
+ */
+import { Pagination } from '@api/graphql';
+import { ProductionPlanningPaginateRoomsService } from '@app/production-planning/room';
+import { ProductionPlanningRoomFieldSchema } from '@app/production-planning/room/domain';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ProductionPlanningPaginateRoomsHandler {
+  constructor(private readonly paginateService: ProductionPlanningPaginateRoomsService) {}
+
+  @Format(ProductionPlanningRoomFieldSchema)
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<Pagination> {
+    return await this.paginateService.main(queryStatement, constraint, handlerMeta);
+  }
+}

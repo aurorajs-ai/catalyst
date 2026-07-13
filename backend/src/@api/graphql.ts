@@ -232,6 +232,39 @@ export enum OAuthCredentialGrantTypeEnum {
     AUTHORIZATION_CODE = "AUTHORIZATION_CODE"
 }
 
+export enum ProductionPlanningEquipmentTypeEnum {
+    MOBILE = "MOBILE",
+    STATIONARY = "STATIONARY"
+}
+
+export enum ProductionPlanningProductionOrderHeaderStatusEnum {
+    PENDING = "PENDING",
+    PROVISIONED = "PROVISIONED",
+    CANCELLED = "CANCELLED",
+    IN_PROGRESS = "IN_PROGRESS",
+    ON_HOLD = "ON_HOLD",
+    DONE = "DONE"
+}
+
+export enum ProductionPlanningProductionOrderPositionEventStatusEnum {
+    IN_PROGRESS = "IN_PROGRESS",
+    DONE = "DONE"
+}
+
+export enum ProductionPlanningProductionOrderPositionEventTypeStopEnum {
+    WORK_STOP = "WORK_STOP",
+    ISSUE = "ISSUE",
+    PROCESS_COMPLETED = "PROCESS_COMPLETED",
+    OTHER = "OTHER"
+}
+
+export enum ProductionPlanningProductionOrderPositionStatusEnum {
+    PENDING = "PENDING",
+    IN_PROGRESS = "IN_PROGRESS",
+    ON_HOLD = "ON_HOLD",
+    DONE = "DONE"
+}
+
 export enum SapIntegrationSapEventLogStatusEnum {
     RECEIVED = "RECEIVED",
     PROCESSED = "PROCESSED",
@@ -246,6 +279,15 @@ export enum SapIntegrationSapSyncErrorSourceEnum {
 export enum SapIntegrationSapSyncErrorStageEnum {
     FETCH = "FETCH",
     PROJECT = "PROJECT"
+}
+
+export enum ToolsCustomFieldDefinitionTypeEnum {
+    TEXT = "TEXT",
+    NUMBER = "NUMBER",
+    DATE = "DATE",
+    BOOLEAN = "BOOLEAN",
+    SELECT = "SELECT",
+    MULTISELECT = "MULTISELECT"
 }
 
 export enum ToolsKeyValueTypeEnum {
@@ -2263,6 +2305,16 @@ export interface IamUpdateTagsInput {
     name?: Nullable<GraphQLString>;
 }
 
+export interface IamCustomFieldValueSubmissionInput {
+    definitionId: string;
+    value?: Nullable<JSON>;
+}
+
+export interface IamSubmitCustomFieldValuesTagInput {
+    tagId: string;
+    values: IamCustomFieldValueSubmissionInput[];
+}
+
 export interface IamCreateTenantAccountInput {
     tenantId: string;
     accountId: string;
@@ -2629,6 +2681,297 @@ export interface PartnerUpdatePartnerReplicasInput {
     syncedAt?: Nullable<GraphQLISODateTime>;
 }
 
+export interface ProductionPlanningCreateAccountProductionOrderPositionInput {
+    accountId: string;
+    productionOrderPositionId: string;
+}
+
+export interface ProductionPlanningUpdateAccountProductionOrderPositionByIdInput {
+    accountId: string;
+    productionOrderPositionId: string;
+}
+
+export interface ProductionPlanningUpdateAccountsProductionOrderPositionsInput {
+    accountId?: Nullable<string>;
+    productionOrderPositionId?: Nullable<string>;
+}
+
+export interface ProductionPlanningCreateEquipmentFormatInput {
+    id: string;
+    name: GraphQLString;
+    equipmentId: string;
+}
+
+export interface ProductionPlanningUpdateEquipmentFormatByIdInput {
+    id: string;
+    name?: Nullable<GraphQLString>;
+    equipmentId?: Nullable<string>;
+}
+
+export interface ProductionPlanningUpdateEquipmentFormatsInput {
+    id?: Nullable<string>;
+    name?: Nullable<GraphQLString>;
+    equipmentId?: Nullable<string>;
+}
+
+export interface ProductionPlanningCreateEquipmentInput {
+    id: string;
+    name: GraphQLString;
+    processes: JSON[];
+    type: ProductionPlanningEquipmentTypeEnum;
+    productionCenterId: string;
+    roomId?: Nullable<string>;
+}
+
+export interface ProductionPlanningUpdateEquipmentByIdInput {
+    id: string;
+    name?: Nullable<GraphQLString>;
+    processes?: Nullable<JSON[]>;
+    type?: Nullable<ProductionPlanningEquipmentTypeEnum>;
+    productionCenterId?: Nullable<string>;
+    roomId?: Nullable<string>;
+}
+
+export interface ProductionPlanningUpdateEquipmentsInput {
+    id?: Nullable<string>;
+    name?: Nullable<GraphQLString>;
+    processes?: Nullable<JSON[]>;
+    type?: Nullable<ProductionPlanningEquipmentTypeEnum>;
+    productionCenterId?: Nullable<string>;
+    roomId?: Nullable<string>;
+}
+
+export interface ProductionPlanningCreateIssueTypeInput {
+    id: string;
+    name: GraphQLString;
+}
+
+export interface ProductionPlanningUpdateIssueTypeByIdInput {
+    id: string;
+    name?: Nullable<GraphQLString>;
+}
+
+export interface ProductionPlanningUpdateIssueTypesInput {
+    id?: Nullable<string>;
+    name?: Nullable<GraphQLString>;
+}
+
+export interface ProductionPlanningCreateProcessInput {
+    id: string;
+    name: GraphQLString;
+    isWeightRequired: GraphQLBoolean;
+    isEquipmentRequired: GraphQLBoolean;
+}
+
+export interface ProductionPlanningUpdateProcessByIdInput {
+    id: string;
+    name?: Nullable<GraphQLString>;
+    isWeightRequired?: Nullable<GraphQLBoolean>;
+    isEquipmentRequired?: Nullable<GraphQLBoolean>;
+}
+
+export interface ProductionPlanningUpdateProcessesInput {
+    id?: Nullable<string>;
+    name?: Nullable<GraphQLString>;
+    isWeightRequired?: Nullable<GraphQLBoolean>;
+    isEquipmentRequired?: Nullable<GraphQLBoolean>;
+}
+
+export interface ProductionPlanningCreateProductInput {
+    id: string;
+    name: GraphQLString;
+    reference: GraphQLString;
+}
+
+export interface ProductionPlanningUpdateProductByIdInput {
+    id: string;
+    name?: Nullable<GraphQLString>;
+    reference?: Nullable<GraphQLString>;
+}
+
+export interface ProductionPlanningUpdateProductsInput {
+    id?: Nullable<string>;
+    name?: Nullable<GraphQLString>;
+    reference?: Nullable<GraphQLString>;
+}
+
+export interface ProductionPlanningCreateProductionCenterInput {
+    id: string;
+    name: GraphQLString;
+}
+
+export interface ProductionPlanningUpdateProductionCenterByIdInput {
+    id: string;
+    name?: Nullable<GraphQLString>;
+}
+
+export interface ProductionPlanningUpdateProductionCentersInput {
+    id?: Nullable<string>;
+    name?: Nullable<GraphQLString>;
+}
+
+export interface ProductionPlanningCreateProductionOrderHeaderInput {
+    id: string;
+    productionCenterId: string;
+    status: ProductionPlanningProductionOrderHeaderStatusEnum;
+    productId: string;
+    estimatedStartDate?: Nullable<GraphQLISODateTime>;
+    estimatedEndDate?: Nullable<GraphQLISODateTime>;
+    startDate?: Nullable<GraphQLISODateTime>;
+    endDate?: Nullable<GraphQLISODateTime>;
+    totalEstimatedWeight?: Nullable<GraphQLInt>;
+    totalWeight?: Nullable<GraphQLInt>;
+    totalProcessedWeight?: Nullable<GraphQLInt>;
+    totalDuration?: Nullable<GraphQLInt>;
+}
+
+export interface ProductionPlanningUpdateProductionOrderHeaderByIdInput {
+    id: string;
+    productionCenterId?: Nullable<string>;
+    status?: Nullable<ProductionPlanningProductionOrderHeaderStatusEnum>;
+    productId?: Nullable<string>;
+    estimatedStartDate?: Nullable<GraphQLISODateTime>;
+    estimatedEndDate?: Nullable<GraphQLISODateTime>;
+    startDate?: Nullable<GraphQLISODateTime>;
+    endDate?: Nullable<GraphQLISODateTime>;
+    totalEstimatedWeight?: Nullable<GraphQLInt>;
+    totalWeight?: Nullable<GraphQLInt>;
+    totalProcessedWeight?: Nullable<GraphQLInt>;
+    totalDuration?: Nullable<GraphQLInt>;
+}
+
+export interface ProductionPlanningUpdateProductionOrderHeadersInput {
+    id?: Nullable<string>;
+    productionCenterId?: Nullable<string>;
+    status?: Nullable<ProductionPlanningProductionOrderHeaderStatusEnum>;
+    productId?: Nullable<string>;
+    estimatedStartDate?: Nullable<GraphQLISODateTime>;
+    estimatedEndDate?: Nullable<GraphQLISODateTime>;
+    startDate?: Nullable<GraphQLISODateTime>;
+    endDate?: Nullable<GraphQLISODateTime>;
+    totalEstimatedWeight?: Nullable<GraphQLInt>;
+    totalWeight?: Nullable<GraphQLInt>;
+    totalProcessedWeight?: Nullable<GraphQLInt>;
+    totalDuration?: Nullable<GraphQLInt>;
+}
+
+export interface ProductionPlanningCreateProductionOrderPositionEventInput {
+    id: string;
+    productionOrderPositionId: string;
+    accountId?: Nullable<string>;
+    status: ProductionPlanningProductionOrderPositionEventStatusEnum;
+    processId: string;
+    roomId?: Nullable<string>;
+    equipmentId?: Nullable<string>;
+    startAt?: Nullable<GraphQLISODateTime>;
+    endAt?: Nullable<GraphQLISODateTime>;
+    typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
+    issueTypeId?: Nullable<string>;
+    totalDuration?: Nullable<GraphQLInt>;
+    observations?: Nullable<GraphQLString>;
+    totalWeight?: Nullable<GraphQLInt>;
+}
+
+export interface ProductionPlanningUpdateProductionOrderPositionEventByIdInput {
+    id: string;
+    productionOrderPositionId?: Nullable<string>;
+    accountId?: Nullable<string>;
+    status?: Nullable<ProductionPlanningProductionOrderPositionEventStatusEnum>;
+    processId?: Nullable<string>;
+    roomId?: Nullable<string>;
+    equipmentId?: Nullable<string>;
+    startAt?: Nullable<GraphQLISODateTime>;
+    endAt?: Nullable<GraphQLISODateTime>;
+    typeStop?: Nullable<ProductionPlanningProductionOrderPositionEventTypeStopEnum>;
+    issueTypeId?: Nullable<string>;
+    totalDuration?: Nullable<GraphQLInt>;
+    observations?: Nullable<GraphQLString>;
+    totalWeight?: Nullable<GraphQLInt>;
+}
+
+export interface ProductionPlanningUpdateProductionOrderPositionEventsInput {
+    id?: Nullable<string>;
+    productionOrderPositionId?: Nullable<string>;
+    accountId?: Nullable<string>;
+    status?: Nullable<ProductionPlanningProductionOrderPositionEventStatusEnum>;
+    processId?: Nullable<string>;
+    roomId?: Nullable<string>;
+    equipmentId?: Nullable<string>;
+    startAt?: Nullable<GraphQLISODateTime>;
+    endAt?: Nullable<GraphQLISODateTime>;
+    typeStop?: Nullable<ProductionPlanningProductionOrderPositionEventTypeStopEnum>;
+    issueTypeId?: Nullable<string>;
+    totalDuration?: Nullable<GraphQLInt>;
+    observations?: Nullable<GraphQLString>;
+    totalWeight?: Nullable<GraphQLInt>;
+}
+
+export interface ProductionPlanningCreateProductionOrderPositionInput {
+    id: string;
+    productionOrderHeaderId: string;
+    status: ProductionPlanningProductionOrderPositionStatusEnum;
+    batch?: Nullable<GraphQLString>;
+    roomIds?: Nullable<string[]>;
+    equipments?: Nullable<JSON>;
+    startDate?: Nullable<GraphQLISODateTime>;
+    endDate?: Nullable<GraphQLISODateTime>;
+    totalEstimatedWeight?: Nullable<GraphQLInt>;
+    totalWeight?: Nullable<GraphQLInt>;
+    totalKilosProcessed?: Nullable<GraphQLInt>;
+    totalDuration?: Nullable<GraphQLInt>;
+    accountIds?: Nullable<string[]>;
+}
+
+export interface ProductionPlanningUpdateProductionOrderPositionByIdInput {
+    id: string;
+    productionOrderHeaderId?: Nullable<string>;
+    status?: Nullable<ProductionPlanningProductionOrderPositionStatusEnum>;
+    batch?: Nullable<GraphQLString>;
+    roomIds?: Nullable<string[]>;
+    equipments?: Nullable<JSON>;
+    startDate?: Nullable<GraphQLISODateTime>;
+    endDate?: Nullable<GraphQLISODateTime>;
+    totalEstimatedWeight?: Nullable<GraphQLInt>;
+    totalWeight?: Nullable<GraphQLInt>;
+    totalKilosProcessed?: Nullable<GraphQLInt>;
+    totalDuration?: Nullable<GraphQLInt>;
+    accountIds?: Nullable<string[]>;
+}
+
+export interface ProductionPlanningUpdateProductionOrderPositionsInput {
+    id?: Nullable<string>;
+    productionOrderHeaderId?: Nullable<string>;
+    status?: Nullable<ProductionPlanningProductionOrderPositionStatusEnum>;
+    batch?: Nullable<GraphQLString>;
+    roomIds?: Nullable<string[]>;
+    equipments?: Nullable<JSON>;
+    startDate?: Nullable<GraphQLISODateTime>;
+    endDate?: Nullable<GraphQLISODateTime>;
+    totalEstimatedWeight?: Nullable<GraphQLInt>;
+    totalWeight?: Nullable<GraphQLInt>;
+    totalKilosProcessed?: Nullable<GraphQLInt>;
+    totalDuration?: Nullable<GraphQLInt>;
+    accountIds?: Nullable<string[]>;
+}
+
+export interface ProductionPlanningCreateRoomInput {
+    id: string;
+    name: GraphQLString;
+    productionCenterId: string;
+}
+
+export interface ProductionPlanningUpdateRoomByIdInput {
+    id: string;
+    name?: Nullable<GraphQLString>;
+    productionCenterId?: Nullable<string>;
+}
+
+export interface ProductionPlanningUpdateRoomsInput {
+    id?: Nullable<string>;
+    name?: Nullable<GraphQLString>;
+    productionCenterId?: Nullable<string>;
+}
+
 export interface ReportingCreateReportCategoryInput {
     id: string;
     name: GraphQLString;
@@ -2844,6 +3187,123 @@ export interface StorageAccountFileManagerFileUploadedInput {
     file: Upload;
     relativePathSegments: GraphQLString[];
     containerName?: Nullable<GraphQLString>;
+}
+
+export interface ToolsCreateCustomFieldDefinitionInput {
+    id: string;
+    key: GraphQLString;
+    groupId: string;
+    labelI18N?: Nullable<JSON>;
+    searchText?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
+    type: ToolsCustomFieldDefinitionTypeEnum;
+    scale?: Nullable<GraphQLInt>;
+    required: GraphQLBoolean;
+    searchable: GraphQLBoolean;
+    filterable: GraphQLBoolean;
+}
+
+export interface ToolsUpdateCustomFieldDefinitionByIdInput {
+    id: string;
+    key?: Nullable<GraphQLString>;
+    groupId?: Nullable<string>;
+    labelI18N?: Nullable<JSON>;
+    searchText?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
+    type?: Nullable<ToolsCustomFieldDefinitionTypeEnum>;
+    scale?: Nullable<GraphQLInt>;
+    required?: Nullable<GraphQLBoolean>;
+    searchable?: Nullable<GraphQLBoolean>;
+    filterable?: Nullable<GraphQLBoolean>;
+}
+
+export interface ToolsUpdateCustomFieldDefinitionsInput {
+    id?: Nullable<string>;
+    key?: Nullable<GraphQLString>;
+    groupId?: Nullable<string>;
+    labelI18N?: Nullable<JSON>;
+    searchText?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
+    type?: Nullable<ToolsCustomFieldDefinitionTypeEnum>;
+    scale?: Nullable<GraphQLInt>;
+    required?: Nullable<GraphQLBoolean>;
+    searchable?: Nullable<GraphQLBoolean>;
+    filterable?: Nullable<GraphQLBoolean>;
+}
+
+export interface ToolsCreateCustomFieldGroupEntityInput {
+    id: string;
+    groupId: string;
+    entityType: GraphQLString;
+}
+
+export interface ToolsUpdateCustomFieldGroupEntityByIdInput {
+    id: string;
+    groupId?: Nullable<string>;
+    entityType?: Nullable<GraphQLString>;
+}
+
+export interface ToolsUpdateCustomFieldGroupEntitiesInput {
+    id?: Nullable<string>;
+    groupId?: Nullable<string>;
+    entityType?: Nullable<GraphQLString>;
+}
+
+export interface ToolsCreateCustomFieldGroupInput {
+    id: string;
+    code: GraphQLString;
+    labelI18N?: Nullable<JSON>;
+    searchText?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
+    sort?: Nullable<GraphQLInt>;
+    icon?: Nullable<GraphQLString>;
+}
+
+export interface ToolsUpdateCustomFieldGroupByIdInput {
+    id: string;
+    code?: Nullable<GraphQLString>;
+    labelI18N?: Nullable<JSON>;
+    searchText?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
+    sort?: Nullable<GraphQLInt>;
+    icon?: Nullable<GraphQLString>;
+}
+
+export interface ToolsUpdateCustomFieldGroupsInput {
+    id?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    labelI18N?: Nullable<JSON>;
+    searchText?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
+    sort?: Nullable<GraphQLInt>;
+    icon?: Nullable<GraphQLString>;
+}
+
+export interface ToolsCreateCustomFieldOptionInput {
+    id: string;
+    definitionId: string;
+    code: GraphQLString;
+    labelI18N?: Nullable<JSON>;
+    searchText?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
+}
+
+export interface ToolsUpdateCustomFieldOptionByIdInput {
+    id: string;
+    definitionId?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    labelI18N?: Nullable<JSON>;
+    searchText?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
+}
+
+export interface ToolsUpdateCustomFieldOptionsInput {
+    id?: Nullable<string>;
+    definitionId?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    labelI18N?: Nullable<JSON>;
+    searchText?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
 }
 
 export interface ToolsCreateKeyValueInput {
@@ -3219,6 +3679,53 @@ export interface IQuery {
     partnerFindPartnerReplicaById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<PartnerPartnerReplica> | Promise<Nullable<PartnerPartnerReplica>>;
     partnerGetPartnerReplicas(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<PartnerPartnerReplica>[] | Promise<Nullable<PartnerPartnerReplica>[]>;
     partnerPaginatePartnerReplicas(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    productionPlanningFindAccountProductionOrderPosition(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningAccountProductionOrderPosition> | Promise<Nullable<ProductionPlanningAccountProductionOrderPosition>>;
+    productionPlanningFindAccountProductionOrderPositionById(accountId?: Nullable<string>, productionOrderPositionId?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningAccountProductionOrderPosition> | Promise<Nullable<ProductionPlanningAccountProductionOrderPosition>>;
+    productionPlanningGetAccountsProductionOrderPositions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningAccountProductionOrderPosition>[] | Promise<Nullable<ProductionPlanningAccountProductionOrderPosition>[]>;
+    productionPlanningPaginateAccountsProductionOrderPositions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    productionPlanningFindEquipmentFormat(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipmentFormat> | Promise<Nullable<ProductionPlanningEquipmentFormat>>;
+    productionPlanningFindEquipmentFormatById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipmentFormat> | Promise<Nullable<ProductionPlanningEquipmentFormat>>;
+    productionPlanningGetEquipmentFormats(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipmentFormat>[] | Promise<Nullable<ProductionPlanningEquipmentFormat>[]>;
+    productionPlanningPaginateEquipmentFormats(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    productionPlanningFindEquipment(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipment> | Promise<Nullable<ProductionPlanningEquipment>>;
+    productionPlanningFindEquipmentById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipment> | Promise<Nullable<ProductionPlanningEquipment>>;
+    productionPlanningGetEquipments(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipment>[] | Promise<Nullable<ProductionPlanningEquipment>[]>;
+    productionPlanningPaginateEquipments(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    productionPlanningFindIssueType(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningIssueType> | Promise<Nullable<ProductionPlanningIssueType>>;
+    productionPlanningFindIssueTypeById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningIssueType> | Promise<Nullable<ProductionPlanningIssueType>>;
+    productionPlanningGetIssueTypes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningIssueType>[] | Promise<Nullable<ProductionPlanningIssueType>[]>;
+    productionPlanningPaginateIssueTypes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    productionPlanningFindProcess(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProcess> | Promise<Nullable<ProductionPlanningProcess>>;
+    productionPlanningFindProcessById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProcess> | Promise<Nullable<ProductionPlanningProcess>>;
+    productionPlanningGetProcesses(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProcess>[] | Promise<Nullable<ProductionPlanningProcess>[]>;
+    productionPlanningPaginateProcesses(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    productionPlanningFindProduct(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProduct> | Promise<Nullable<ProductionPlanningProduct>>;
+    productionPlanningFindProductById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProduct> | Promise<Nullable<ProductionPlanningProduct>>;
+    productionPlanningGetProducts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProduct>[] | Promise<Nullable<ProductionPlanningProduct>[]>;
+    productionPlanningPaginateProducts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    productionPlanningFindProductionCenter(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProductionCenter> | Promise<Nullable<ProductionPlanningProductionCenter>>;
+    productionPlanningFindProductionCenterById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProductionCenter> | Promise<Nullable<ProductionPlanningProductionCenter>>;
+    productionPlanningGetProductionCenters(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProductionCenter>[] | Promise<Nullable<ProductionPlanningProductionCenter>[]>;
+    productionPlanningPaginateProductionCenters(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    productionPlanningFindProductionOrderHeader(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProductionOrderHeader> | Promise<Nullable<ProductionPlanningProductionOrderHeader>>;
+    productionPlanningFindProductionOrderHeaderById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProductionOrderHeader> | Promise<Nullable<ProductionPlanningProductionOrderHeader>>;
+    productionPlanningGetProductionOrderHeaders(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProductionOrderHeader>[] | Promise<Nullable<ProductionPlanningProductionOrderHeader>[]>;
+    productionPlanningPaginateProductionOrderHeaders(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    productionPlanningFindProductionOrderPositionEvent(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProductionOrderPositionEvent> | Promise<Nullable<ProductionPlanningProductionOrderPositionEvent>>;
+    productionPlanningFindProductionOrderPositionEventById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProductionOrderPositionEvent> | Promise<Nullable<ProductionPlanningProductionOrderPositionEvent>>;
+    productionPlanningGetProductionOrderPositionEvents(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProductionOrderPositionEvent>[] | Promise<Nullable<ProductionPlanningProductionOrderPositionEvent>[]>;
+    productionPlanningPaginateProductionOrderPositionEvents(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    productionPlanningGetEventsByAccountProductionOrderPositionEvent(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProductionOrderPositionEvent>[] | Promise<Nullable<ProductionPlanningProductionOrderPositionEvent>[]>;
+    productionPlanningFindProductionOrderPosition(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProductionOrderPosition> | Promise<Nullable<ProductionPlanningProductionOrderPosition>>;
+    productionPlanningFindProductionOrderPositionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProductionOrderPosition> | Promise<Nullable<ProductionPlanningProductionOrderPosition>>;
+    productionPlanningGetProductionOrderPositions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProductionOrderPosition>[] | Promise<Nullable<ProductionPlanningProductionOrderPosition>[]>;
+    productionPlanningPaginateProductionOrderPositions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    productionPlanningGetOperatorAccountsProductionOrderPosition(): Nullable<ProductionPlanningOperatorAccount>[] | Promise<Nullable<ProductionPlanningOperatorAccount>[]>;
+    productionPlanningGetProcessesProductionOrderPosition(productionOrderPositionId: string): Nullable<ProductionPlanningProcess>[] | Promise<Nullable<ProductionPlanningProcess>[]>;
+    productionPlanningFindRoom(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningRoom> | Promise<Nullable<ProductionPlanningRoom>>;
+    productionPlanningFindRoomById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningRoom> | Promise<Nullable<ProductionPlanningRoom>>;
+    productionPlanningGetRooms(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningRoom>[] | Promise<Nullable<ProductionPlanningRoom>[]>;
+    productionPlanningPaginateRooms(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     queueManagerGetQueues(): QueueManagerQueueSummary[] | Promise<QueueManagerQueueSummary[]>;
     queueManagerFindQueue(name: string): Nullable<QueueManagerQueueSummary> | Promise<Nullable<QueueManagerQueueSummary>>;
     queueManagerPaginateJobs(queueName: string, status: string, page: number, pageSize: number): QueueManagerPaginatedJobs | Promise<QueueManagerPaginatedJobs>;
@@ -3252,6 +3759,22 @@ export interface IQuery {
     sapIntegrationPaginateSapSyncStates(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     storageAccountGetBase64FileFileManager(file: StorageAccountFileManagerFileInput): Nullable<StorageAccountFileManagerBase64> | Promise<Nullable<StorageAccountFileManagerBase64>>;
     storageAccountGetBase64FilesFileManager(files: StorageAccountFileManagerFileInput[]): Nullable<Nullable<StorageAccountFileManagerBase64>[]> | Promise<Nullable<Nullable<StorageAccountFileManagerBase64>[]>>;
+    toolsFindCustomFieldDefinition(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
+    toolsFindCustomFieldDefinitionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
+    toolsGetCustomFieldDefinitions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition>[] | Promise<Nullable<ToolsCustomFieldDefinition>[]>;
+    toolsPaginateCustomFieldDefinitions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    toolsFindCustomFieldGroupEntity(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroupEntity> | Promise<Nullable<ToolsCustomFieldGroupEntity>>;
+    toolsFindCustomFieldGroupEntityById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroupEntity> | Promise<Nullable<ToolsCustomFieldGroupEntity>>;
+    toolsGetCustomFieldGroupEntities(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroupEntity>[] | Promise<Nullable<ToolsCustomFieldGroupEntity>[]>;
+    toolsPaginateCustomFieldGroupEntities(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    toolsFindCustomFieldGroup(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroup> | Promise<Nullable<ToolsCustomFieldGroup>>;
+    toolsFindCustomFieldGroupById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroup> | Promise<Nullable<ToolsCustomFieldGroup>>;
+    toolsGetCustomFieldGroups(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroup>[] | Promise<Nullable<ToolsCustomFieldGroup>[]>;
+    toolsPaginateCustomFieldGroups(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    toolsFindCustomFieldOption(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldOption> | Promise<Nullable<ToolsCustomFieldOption>>;
+    toolsFindCustomFieldOptionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldOption> | Promise<Nullable<ToolsCustomFieldOption>>;
+    toolsGetCustomFieldOptions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldOption>[] | Promise<Nullable<ToolsCustomFieldOption>[]>;
+    toolsPaginateCustomFieldOptions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     toolsFindKeyValue(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
     toolsFindKeyValueById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
     toolsGetKeyValues(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsKeyValue>[] | Promise<Nullable<ToolsKeyValue>[]>;
@@ -3502,6 +4025,7 @@ export interface IMutation {
     iamCreateTag(payload: IamCreateTagInput): Nullable<IamTag> | Promise<Nullable<IamTag>>;
     iamUpdateTagById(payload: IamUpdateTagByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<IamTag> | Promise<Nullable<IamTag>>;
     iamDeleteTagById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<IamTag> | Promise<Nullable<IamTag>>;
+    iamSubmitCustomFieldValuesTag(payload: IamSubmitCustomFieldValuesTagInput): boolean | Promise<boolean>;
     iamCreateTenantAccount(payload: IamCreateTenantAccountInput): Nullable<IamTenantAccount> | Promise<Nullable<IamTenantAccount>>;
     iamCreateTenantsAccounts(payload: Nullable<IamCreateTenantAccountInput>[]): boolean | Promise<boolean>;
     iamUpdateTenantAccountById(payload: IamUpdateTenantAccountByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenantAccount> | Promise<Nullable<IamTenantAccount>>;
@@ -3549,6 +4073,46 @@ export interface IMutation {
     partnerUpsertPartnerReplica(payload: PartnerUpdatePartnerReplicaByIdInput): Nullable<PartnerPartnerReplica> | Promise<Nullable<PartnerPartnerReplica>>;
     partnerDeletePartnerReplicaById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<PartnerPartnerReplica> | Promise<Nullable<PartnerPartnerReplica>>;
     partnerDeletePartnerReplicas(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<PartnerPartnerReplica>[] | Promise<Nullable<PartnerPartnerReplica>[]>;
+    productionPlanningCreateAccountProductionOrderPosition(payload: ProductionPlanningCreateAccountProductionOrderPositionInput): Nullable<ProductionPlanningAccountProductionOrderPosition> | Promise<Nullable<ProductionPlanningAccountProductionOrderPosition>>;
+    productionPlanningCreateAccountsProductionOrderPositions(payload: Nullable<ProductionPlanningCreateAccountProductionOrderPositionInput>[]): boolean | Promise<boolean>;
+    productionPlanningUpdateAccountProductionOrderPositionById(payload: ProductionPlanningUpdateAccountProductionOrderPositionByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningAccountProductionOrderPosition> | Promise<Nullable<ProductionPlanningAccountProductionOrderPosition>>;
+    productionPlanningDeleteAccountProductionOrderPositionById(accountId: string, productionOrderPositionId: string, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningAccountProductionOrderPosition> | Promise<Nullable<ProductionPlanningAccountProductionOrderPosition>>;
+    productionPlanningDeleteAccountsProductionOrderPositions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningAccountProductionOrderPosition>[] | Promise<Nullable<ProductionPlanningAccountProductionOrderPosition>[]>;
+    productionPlanningCreateEquipmentFormat(payload: ProductionPlanningCreateEquipmentFormatInput): Nullable<ProductionPlanningEquipmentFormat> | Promise<Nullable<ProductionPlanningEquipmentFormat>>;
+    productionPlanningUpdateEquipmentFormatById(payload: ProductionPlanningUpdateEquipmentFormatByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipmentFormat> | Promise<Nullable<ProductionPlanningEquipmentFormat>>;
+    productionPlanningDeleteEquipmentFormatById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipmentFormat> | Promise<Nullable<ProductionPlanningEquipmentFormat>>;
+    productionPlanningCreateEquipment(payload: ProductionPlanningCreateEquipmentInput): Nullable<ProductionPlanningEquipment> | Promise<Nullable<ProductionPlanningEquipment>>;
+    productionPlanningUpdateEquipmentById(payload: ProductionPlanningUpdateEquipmentByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipment> | Promise<Nullable<ProductionPlanningEquipment>>;
+    productionPlanningDeleteEquipmentById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipment> | Promise<Nullable<ProductionPlanningEquipment>>;
+    productionPlanningCreateIssueType(payload: ProductionPlanningCreateIssueTypeInput): Nullable<ProductionPlanningIssueType> | Promise<Nullable<ProductionPlanningIssueType>>;
+    productionPlanningUpdateIssueTypeById(payload: ProductionPlanningUpdateIssueTypeByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningIssueType> | Promise<Nullable<ProductionPlanningIssueType>>;
+    productionPlanningDeleteIssueTypeById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningIssueType> | Promise<Nullable<ProductionPlanningIssueType>>;
+    productionPlanningCreateProcess(payload: ProductionPlanningCreateProcessInput): Nullable<ProductionPlanningProcess> | Promise<Nullable<ProductionPlanningProcess>>;
+    productionPlanningCreateProcesses(payload: Nullable<ProductionPlanningCreateProcessInput>[]): boolean | Promise<boolean>;
+    productionPlanningUpdateProcessById(payload: ProductionPlanningUpdateProcessByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProcess> | Promise<Nullable<ProductionPlanningProcess>>;
+    productionPlanningDeleteProcessById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProcess> | Promise<Nullable<ProductionPlanningProcess>>;
+    productionPlanningCreateProduct(payload: ProductionPlanningCreateProductInput): Nullable<ProductionPlanningProduct> | Promise<Nullable<ProductionPlanningProduct>>;
+    productionPlanningUpdateProductById(payload: ProductionPlanningUpdateProductByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProduct> | Promise<Nullable<ProductionPlanningProduct>>;
+    productionPlanningDeleteProductById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProduct> | Promise<Nullable<ProductionPlanningProduct>>;
+    productionPlanningCreateProductionCenter(payload: ProductionPlanningCreateProductionCenterInput): Nullable<ProductionPlanningProductionCenter> | Promise<Nullable<ProductionPlanningProductionCenter>>;
+    productionPlanningUpdateProductionCenterById(payload: ProductionPlanningUpdateProductionCenterByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProductionCenter> | Promise<Nullable<ProductionPlanningProductionCenter>>;
+    productionPlanningDeleteProductionCenterById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProductionCenter> | Promise<Nullable<ProductionPlanningProductionCenter>>;
+    productionPlanningCreateProductionOrderHeader(payload: ProductionPlanningCreateProductionOrderHeaderInput): Nullable<ProductionPlanningProductionOrderHeader> | Promise<Nullable<ProductionPlanningProductionOrderHeader>>;
+    productionPlanningUpdateProductionOrderHeaderById(payload: ProductionPlanningUpdateProductionOrderHeaderByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProductionOrderHeader> | Promise<Nullable<ProductionPlanningProductionOrderHeader>>;
+    productionPlanningDeleteProductionOrderHeaderById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProductionOrderHeader> | Promise<Nullable<ProductionPlanningProductionOrderHeader>>;
+    productionPlanningProvisionProductionOrderHeader(id: string): boolean | Promise<boolean>;
+    productionPlanningCreateProductionOrderPositionEvent(payload: ProductionPlanningCreateProductionOrderPositionEventInput): Nullable<ProductionPlanningProductionOrderPositionEvent> | Promise<Nullable<ProductionPlanningProductionOrderPositionEvent>>;
+    productionPlanningUpdateProductionOrderPositionEventById(payload: ProductionPlanningUpdateProductionOrderPositionEventByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProductionOrderPositionEvent> | Promise<Nullable<ProductionPlanningProductionOrderPositionEvent>>;
+    productionPlanningDeleteProductionOrderPositionEventById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProductionOrderPositionEvent> | Promise<Nullable<ProductionPlanningProductionOrderPositionEvent>>;
+    productionPlanningFinishProductionProductionOrderPositionEvent(payload: ProductionPlanningUpdateProductionOrderPositionEventByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
+    productionPlanningCreateProductionOrderPosition(payload: ProductionPlanningCreateProductionOrderPositionInput): Nullable<ProductionPlanningProductionOrderPosition> | Promise<Nullable<ProductionPlanningProductionOrderPosition>>;
+    productionPlanningCreateProductionOrderPositions(payload: Nullable<ProductionPlanningCreateProductionOrderPositionInput>[]): boolean | Promise<boolean>;
+    productionPlanningUpdateProductionOrderPositionById(payload: ProductionPlanningUpdateProductionOrderPositionByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProductionOrderPosition> | Promise<Nullable<ProductionPlanningProductionOrderPosition>>;
+    productionPlanningDeleteProductionOrderPositionById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningProductionOrderPosition> | Promise<Nullable<ProductionPlanningProductionOrderPosition>>;
+    productionPlanningCloseProductionOrderPosition(id: string): boolean | Promise<boolean>;
+    productionPlanningCreateRoom(payload: ProductionPlanningCreateRoomInput): Nullable<ProductionPlanningRoom> | Promise<Nullable<ProductionPlanningRoom>>;
+    productionPlanningUpdateRoomById(payload: ProductionPlanningUpdateRoomByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningRoom> | Promise<Nullable<ProductionPlanningRoom>>;
+    productionPlanningDeleteRoomById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningRoom> | Promise<Nullable<ProductionPlanningRoom>>;
     queueManagerRetryJob(queueName: string, jobId: string): boolean | Promise<boolean>;
     queueManagerRetryAllJobs(queueName: string): boolean | Promise<boolean>;
     queueManagerPromoteJob(queueName: string, jobId: string): boolean | Promise<boolean>;
@@ -3599,6 +4163,26 @@ export interface IMutation {
     storageAccountCopyFileManager(src: StorageAccountFileManagerFileInput, dest: StorageAccountFileManagerFileInput): Nullable<StorageAccountFileManagerFile> | Promise<Nullable<StorageAccountFileManagerFile>>;
     storageAccountUploadFileFileManager(file: StorageAccountFileManagerFileUploadedInput): Nullable<StorageAccountFileManagerFile> | Promise<Nullable<StorageAccountFileManagerFile>>;
     storageAccountUploadFilesFileManager(files: StorageAccountFileManagerFileUploadedInput[]): Nullable<StorageAccountFileManagerFile>[] | Promise<Nullable<StorageAccountFileManagerFile>[]>;
+    toolsCreateCustomFieldDefinition(payload: ToolsCreateCustomFieldDefinitionInput): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
+    toolsCreateCustomFieldDefinitions(payload: Nullable<ToolsCreateCustomFieldDefinitionInput>[]): boolean | Promise<boolean>;
+    toolsUpdateCustomFieldDefinitionById(payload: ToolsUpdateCustomFieldDefinitionByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
+    toolsDeleteCustomFieldDefinitionById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
+    toolsDeleteCustomFieldDefinitions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition>[] | Promise<Nullable<ToolsCustomFieldDefinition>[]>;
+    toolsCreateCustomFieldGroupEntity(payload: ToolsCreateCustomFieldGroupEntityInput): Nullable<ToolsCustomFieldGroupEntity> | Promise<Nullable<ToolsCustomFieldGroupEntity>>;
+    toolsCreateCustomFieldGroupEntities(payload: Nullable<ToolsCreateCustomFieldGroupEntityInput>[]): boolean | Promise<boolean>;
+    toolsUpdateCustomFieldGroupEntityById(payload: ToolsUpdateCustomFieldGroupEntityByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroupEntity> | Promise<Nullable<ToolsCustomFieldGroupEntity>>;
+    toolsDeleteCustomFieldGroupEntityById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroupEntity> | Promise<Nullable<ToolsCustomFieldGroupEntity>>;
+    toolsDeleteCustomFieldGroupEntities(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroupEntity>[] | Promise<Nullable<ToolsCustomFieldGroupEntity>[]>;
+    toolsCreateCustomFieldGroup(payload: ToolsCreateCustomFieldGroupInput): Nullable<ToolsCustomFieldGroup> | Promise<Nullable<ToolsCustomFieldGroup>>;
+    toolsCreateCustomFieldGroups(payload: Nullable<ToolsCreateCustomFieldGroupInput>[]): boolean | Promise<boolean>;
+    toolsUpdateCustomFieldGroupById(payload: ToolsUpdateCustomFieldGroupByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroup> | Promise<Nullable<ToolsCustomFieldGroup>>;
+    toolsDeleteCustomFieldGroupById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroup> | Promise<Nullable<ToolsCustomFieldGroup>>;
+    toolsDeleteCustomFieldGroups(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroup>[] | Promise<Nullable<ToolsCustomFieldGroup>[]>;
+    toolsCreateCustomFieldOption(payload: ToolsCreateCustomFieldOptionInput): Nullable<ToolsCustomFieldOption> | Promise<Nullable<ToolsCustomFieldOption>>;
+    toolsCreateCustomFieldOptions(payload: Nullable<ToolsCreateCustomFieldOptionInput>[]): boolean | Promise<boolean>;
+    toolsUpdateCustomFieldOptionById(payload: ToolsUpdateCustomFieldOptionByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldOption> | Promise<Nullable<ToolsCustomFieldOption>>;
+    toolsDeleteCustomFieldOptionById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldOption> | Promise<Nullable<ToolsCustomFieldOption>>;
+    toolsDeleteCustomFieldOptions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldOption>[] | Promise<Nullable<ToolsCustomFieldOption>[]>;
     toolsCreateKeyValue(payload: ToolsCreateKeyValueInput): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
     toolsCreateKeyValues(payload: Nullable<ToolsCreateKeyValueInput>[]): boolean | Promise<boolean>;
     toolsUpdateKeyValueById(payload: ToolsUpdateKeyValueByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsKeyValue> | Promise<Nullable<ToolsKeyValue>>;
@@ -4575,6 +5159,22 @@ export interface IamTag {
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
+    customFieldValues: IamTagCustomFieldValue[];
+}
+
+export interface IamTagCustomFieldValue {
+    id: string;
+    rowId: GraphQLInt;
+    tagId: string;
+    definitionId: string;
+    valueText?: Nullable<GraphQLString>;
+    valueNumber?: Nullable<GraphQLFloat>;
+    valueDate?: Nullable<GraphQLISODateTime>;
+    valueBoolean?: Nullable<GraphQLBoolean>;
+    valueOptionId?: Nullable<string>;
+    valueOptionIds?: Nullable<string[]>;
+    createdAt?: Nullable<GraphQLTimestamp>;
+    updatedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface IamTenantAccount {
@@ -4763,6 +5363,171 @@ export interface PartnerPartnerReplica {
     addressCity?: Nullable<GraphQLString>;
     addressCountry?: Nullable<GraphQLString>;
     syncedAt?: Nullable<GraphQLISODateTime>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ProductionPlanningAccountProductionOrderPosition {
+    accountId: string;
+    account?: Nullable<IamAccount>;
+    productionOrderPositionId: string;
+    productionOrderPosition?: Nullable<ProductionPlanningProductionOrderPosition>;
+}
+
+export interface ProductionPlanningEquipmentFormat {
+    id: string;
+    rowId: GraphQLInt;
+    name: GraphQLString;
+    equipmentId: string;
+    equipment?: Nullable<ProductionPlanningEquipment>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ProductionPlanningEquipment {
+    id: string;
+    rowId: GraphQLInt;
+    name: GraphQLString;
+    processes: JSON[];
+    type: ProductionPlanningEquipmentTypeEnum;
+    productionCenterId: string;
+    productionCenter?: Nullable<ProductionPlanningProductionCenter>;
+    roomId?: Nullable<string>;
+    room?: Nullable<ProductionPlanningRoom>;
+    equipmentFormats?: Nullable<Nullable<ProductionPlanningEquipmentFormat>[]>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ProductionPlanningIssueType {
+    id: string;
+    rowId: GraphQLInt;
+    name: GraphQLString;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ProductionPlanningProcess {
+    id: string;
+    rowId: GraphQLInt;
+    name: GraphQLString;
+    isWeightRequired: GraphQLBoolean;
+    isEquipmentRequired: GraphQLBoolean;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ProductionPlanningProduct {
+    id: string;
+    rowId: GraphQLInt;
+    name: GraphQLString;
+    reference: GraphQLString;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ProductionPlanningProductionCenter {
+    id: string;
+    rowId: GraphQLInt;
+    name: GraphQLString;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ProductionPlanningProductionOrderHeader {
+    id: string;
+    rowId: GraphQLInt;
+    productionCenterId: string;
+    productionCenter?: Nullable<ProductionPlanningProductionCenter>;
+    code?: Nullable<GraphQLString>;
+    status: ProductionPlanningProductionOrderHeaderStatusEnum;
+    productId: string;
+    product?: Nullable<ProductionPlanningProduct>;
+    estimatedStartDate?: Nullable<GraphQLISODateTime>;
+    estimatedEndDate?: Nullable<GraphQLISODateTime>;
+    startDate?: Nullable<GraphQLISODateTime>;
+    endDate?: Nullable<GraphQLISODateTime>;
+    totalEstimatedWeight?: Nullable<GraphQLInt>;
+    totalWeight?: Nullable<GraphQLInt>;
+    totalProcessedWeight?: Nullable<GraphQLInt>;
+    totalDuration?: Nullable<GraphQLInt>;
+    positions?: Nullable<Nullable<ProductionPlanningProductionOrderPosition>[]>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ProductionPlanningProductionOrderPositionEvent {
+    id: string;
+    rowId: GraphQLInt;
+    productionOrderPositionId: string;
+    productionOrderPosition?: Nullable<ProductionPlanningProductionOrderPosition>;
+    accountId?: Nullable<string>;
+    account?: Nullable<IamAccount>;
+    status: ProductionPlanningProductionOrderPositionEventStatusEnum;
+    processId: string;
+    process?: Nullable<ProductionPlanningProcess>;
+    roomId?: Nullable<string>;
+    room?: Nullable<ProductionPlanningRoom>;
+    equipmentId?: Nullable<string>;
+    equipment?: Nullable<ProductionPlanningEquipment>;
+    startAt?: Nullable<GraphQLISODateTime>;
+    endAt?: Nullable<GraphQLISODateTime>;
+    typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
+    issueTypeId?: Nullable<string>;
+    issueType?: Nullable<ProductionPlanningIssueType>;
+    totalDuration?: Nullable<GraphQLInt>;
+    observations?: Nullable<GraphQLString>;
+    totalWeight?: Nullable<GraphQLInt>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ProductionPlanningProductionOrderPosition {
+    id: string;
+    rowId: GraphQLInt;
+    productionOrderHeaderId: string;
+    productionOrderHeader?: Nullable<ProductionPlanningProductionOrderHeader>;
+    status: ProductionPlanningProductionOrderPositionStatusEnum;
+    code?: Nullable<GraphQLString>;
+    batch?: Nullable<GraphQLString>;
+    roomIds?: Nullable<string[]>;
+    equipments?: Nullable<JSON>;
+    startDate?: Nullable<GraphQLISODateTime>;
+    endDate?: Nullable<GraphQLISODateTime>;
+    totalEstimatedWeight?: Nullable<GraphQLInt>;
+    totalWeight?: Nullable<GraphQLInt>;
+    totalKilosProcessed?: Nullable<GraphQLInt>;
+    totalDuration?: Nullable<GraphQLInt>;
+    accounts?: Nullable<Nullable<IamAccount>[]>;
+    events?: Nullable<Nullable<ProductionPlanningProductionOrderPositionEvent>[]>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ProductionPlanningOperatorAccount {
+    id: string;
+    username: GraphQLString;
+    email?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    surname?: Nullable<GraphQLString>;
+}
+
+export interface ProductionPlanningRoom {
+    id: string;
+    rowId: GraphQLInt;
+    name: GraphQLString;
+    productionCenterId: string;
+    productionCenter?: Nullable<ProductionPlanningProductionCenter>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
@@ -4987,6 +5752,64 @@ export interface StorageAccountFileManagerFile {
     url?: Nullable<GraphQLString>;
     isUploaded: GraphQLBoolean;
     meta?: Nullable<JSON>;
+}
+
+export interface ToolsCustomFieldDefinition {
+    id: string;
+    rowId: GraphQLInt;
+    key: GraphQLString;
+    groupId: string;
+    group?: Nullable<ToolsCustomFieldGroup>;
+    labelI18N?: Nullable<JSON>;
+    searchText?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
+    type: ToolsCustomFieldDefinitionTypeEnum;
+    scale?: Nullable<GraphQLInt>;
+    required: GraphQLBoolean;
+    searchable: GraphQLBoolean;
+    filterable: GraphQLBoolean;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsCustomFieldGroupEntity {
+    id: string;
+    rowId: GraphQLInt;
+    groupId: string;
+    group?: Nullable<ToolsCustomFieldGroup>;
+    entityType: GraphQLString;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsCustomFieldGroup {
+    id: string;
+    rowId: GraphQLInt;
+    code: GraphQLString;
+    labelI18N?: Nullable<JSON>;
+    searchText?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
+    sort?: Nullable<GraphQLInt>;
+    icon?: Nullable<GraphQLString>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsCustomFieldOption {
+    id: string;
+    rowId: GraphQLInt;
+    definitionId: string;
+    definition?: Nullable<ToolsCustomFieldDefinition>;
+    code: GraphQLString;
+    labelI18N?: Nullable<JSON>;
+    searchText?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface ToolsKeyValue {

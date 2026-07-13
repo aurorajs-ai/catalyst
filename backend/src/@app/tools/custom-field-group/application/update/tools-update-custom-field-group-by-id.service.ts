@@ -1,0 +1,25 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/custom-field-group.aurora.yaml
+ */
+import { ToolsUpdateCustomFieldGroupByIdInput } from '@api/graphql';
+import { ToolsDrizzleCustomFieldGroupRepository } from '@app/tools/custom-field-group';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ToolsUpdateCustomFieldGroupByIdService {
+  constructor(private readonly repository: ToolsDrizzleCustomFieldGroupRepository) {}
+
+  async main(
+    payload: ToolsUpdateCustomFieldGroupByIdInput,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<void> {
+    await this.repository.updateById(payload, {
+      constraint,
+      handlerMeta,
+      updateByIdOptions: handlerMeta?.repositoryOptions,
+    });
+  }
+}

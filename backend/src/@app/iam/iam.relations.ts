@@ -10,7 +10,7 @@ import { iamPermissionTable } from '@app/iam/permission';
 import { iamPermissionRoleTable } from '@app/iam/permission-role';
 import { iamRoleTable } from '@app/iam/role';
 import { iamRoleAccountTable } from '@app/iam/role-account';
-import { iamTagTable } from '@app/iam/tag';
+import { iamTagCustomFieldValueTable, iamTagTable } from '@app/iam/tag';
 import { iamTenantTable } from '@app/iam/tenant';
 import { iamTenantAccountTable } from '@app/iam/tenant-account';
 import { iamUserTable } from '@app/iam/user';
@@ -26,6 +26,7 @@ export const iamSchema = {
   iamTag: iamTagTable,
   iamTenant: iamTenantTable,
   iamUser: iamUserTable,
+  iamTagCustomFieldValue: iamTagCustomFieldValueTable,
 };
 
 export const iamRelations = defineRelations(iamSchema, (r) => ({
@@ -93,7 +94,12 @@ export const iamRelations = defineRelations(iamSchema, (r) => ({
       to: r.iamAccount.id.through(r.iamRoleAccount.accountId),
     }),
   },
-  iamTag: {},
+  iamTag: {
+    customFieldValues: r.many.iamTagCustomFieldValue({
+      from: r.iamTag.id,
+      to: r.iamTagCustomFieldValue.tagId,
+    }),
+  },
   iamTenant: {
     parent: r.one.iamTenant({
       from: r.iamTenant.parentId,
@@ -109,5 +115,8 @@ export const iamRelations = defineRelations(iamSchema, (r) => ({
       from: r.iamUser.accountId,
       to: r.iamAccount.id,
     }),
+  },
+  iamTagCustomFieldValue: {
+    tag: r.one.iamTag(),
   },
 }));

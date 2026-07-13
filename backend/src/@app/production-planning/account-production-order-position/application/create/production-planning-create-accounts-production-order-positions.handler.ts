@@ -1,0 +1,31 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/account-production-order-position.aurora.yaml
+ */
+import { ProductionPlanningCreateAccountProductionOrderPositionInput } from '@api/graphql';
+import { ProductionPlanningCreateAccountsProductionOrderPositionsService } from '@app/production-planning/account-production-order-position';
+import { ProductionPlanningAccountProductionOrderPositionFieldSchema } from '@app/production-planning/account-production-order-position/domain';
+import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class ProductionPlanningCreateAccountsProductionOrderPositionsHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly createService: ProductionPlanningCreateAccountsProductionOrderPositionsService,
+  ) {}
+
+  @EmitEvent('productionPlanning.accountProductionOrderPosition.created', {
+    returnInputPayload: true,
+  })
+  @ApplySchema(ProductionPlanningAccountProductionOrderPositionFieldSchema)
+  async main(
+    payload: ProductionPlanningCreateAccountProductionOrderPositionInput[],
+    handlerMeta?: HandlerMeta,
+  ): Promise<boolean> {
+    await this.createService.main(payload, handlerMeta);
+
+    return true;
+  }
+}

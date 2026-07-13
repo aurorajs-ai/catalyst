@@ -1,0 +1,27 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/production-order-header.aurora.yaml
+ */
+import { ProductionPlanningProductionOrderHeader } from '@api/graphql';
+import { ProductionPlanningDrizzleProductionOrderHeaderRepository } from '@app/production-planning/production-order-header';
+import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ProductionPlanningPaginateProductionOrderHeadersService {
+  constructor(
+    private readonly repository: ProductionPlanningDrizzleProductionOrderHeaderRepository,
+  ) {}
+
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<Pagination<ProductionPlanningProductionOrderHeader>> {
+    return await this.repository.paginate({
+      queryStatement,
+      constraint,
+      handlerMeta,
+    });
+  }
+}

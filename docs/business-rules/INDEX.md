@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-07-12T19:48:48.443Z`
-- Reglas totales: **66**
-  - Activas: 57
-  - Derogadas: 9
-  - Propuestas: 0
-- Archivos: 27
+- Generado: `2026-07-13T17:13:27.653Z`
+- Reglas totales: **84**
+  - Activas: 71
+  - Derogadas: 10
+  - Propuestas: 3
+- Archivos: 31
 
 ## Catálogo
 
@@ -71,6 +71,21 @@
 | `BR-OAUTH-AUTHCODE-005` | `/authorize`: validación de petición y redirect_uri sin open-redirect | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-HUBSESSION-001` | El logout RP-initiated termina la sesión del hub | o-auth | hub-session | `active` | `blocking` | 2026-06-09 | [link](../../cliter/o-auth/business-rules/hub-session.md) |
 | `BR-OAUTH-HUBSESSION-002` | Validación same-origin de `post_logout_redirect_uri` (anti open-redirect) | o-auth | hub-session | `active` | `blocking` | 2026-06-09 | [link](../../cliter/o-auth/business-rules/hub-session.md) |
+| `BR-PROD-EVENT-001` | Causa identificable obligatoria al finalizar con typeStop = ISSUE | production-planning | production-order-position-event | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-position-event.md) |
+| `BR-PROD-HEADER-001` | Cascada de IN_PROGRESS al crear el primer evento | production-planning | production-order-header, production-order-position, production-order-position-event | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-header.md) |
+| `BR-PROD-HEADER-002` | Revert por borrado del último evento | production-planning | production-order-header, production-order-position, production-order-position-event | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-header.md) |
+| `BR-PROD-HEADER-003` | Cascada al finalizar evento (transición a DONE) | production-planning | production-order-header, production-order-position, production-order-position-event | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-header.md) |
+| `BR-PROD-HEADER-004` | Acumulación de duración en position y header al finalizar evento | production-planning | production-order-header, production-order-position, production-order-position-event | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-header.md) |
+| `BR-PROD-HEADER-005` | Cascada de DONE al header al cerrar el último position | production-planning | production-order-header, production-order-position, production-order-position-event | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-header.md) |
+| `BR-PROD-HEADER-006` | Re-apertura del header al crear position sobre campaña DONE + guard CANCELLED en creación | production-planning | production-order-header, production-order-position, production-order-position-event | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-header.md) |
+| `BR-PROD-HEADER-007` | Reevaluación del header tras borrar position + guard CANCELLED en borrado | production-planning | production-order-header, production-order-position, production-order-position-event | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-header.md) |
+| `BR-PROD-HEADER-008` | Provision con `targetStatus` parametrizado por positions DONE históricos | production-planning | production-order-header, production-order-position, production-order-position-event | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-header.md) |
+| `BR-PROD-POSITION-001` | Acumulación de pesos por tipo de proceso al finalizar evento | production-planning | production-order-position | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-position.md) |
+| `BR-PROD-POSITION-002` | Composición de procesos disponibles para crear evento sobre un position. | production-planning | production-order-position | `derogated` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-position.md) |
+| `BR-PROD-POSITION-003` | Sello de `position.startDate` al crear el primer evento | production-planning | production-order-position | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-position.md) |
+| `BR-PROD-POSITION-004` | Reset de `position.startDate` al borrar el último evento | production-planning | production-order-position | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-position.md) |
+| `BR-PROD-POSITION-005` | Cierre manual del position (ON_HOLD → DONE) | production-planning | production-order-position | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-position.md) |
+| `BR-PROD-POSITION-006` | Composición de procesos disponibles para crear evento, filtrada por equipos asignados al position | production-planning | production-order-position | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-position.md) |
 | `BR-REPORT-001` | El motor SIEMPRE scopea por tenant en cada tabla del cubo | reporting | report | `active` | `blocking` | 2026-07-02 | [link](../../cliter/reporting/business-rules/report.md) |
 | `BR-REPORT-002` | La selección solo es válida contra la whitelist del cubo | reporting | report | `active` | `blocking` | 2026-07-02 | [link](../../cliter/reporting/business-rules/report.md) |
 | `BR-REPORT-003` | El resultado de un reporte en modo cliente tiene un cap duro de filas | reporting | report | `active` | `blocking` | 2026-07-02 | [link](../../cliter/reporting/business-rules/report.md) |
@@ -79,3 +94,6 @@
 | `BR-REPORT-CATEGORY-002` | El nombre de una categoría debe ser único | reporting | report-category | `active` | `blocking` | 2026-07-02 | [link](../../cliter/reporting/business-rules/report-category.md) |
 | `BR-REPORT-FAVORITE-001` | El favorito de un reporte pertenece exclusivamente a la cuenta del JWT | reporting | report-favorite | `active` | `blocking` | 2026-07-02 | [link](../../cliter/reporting/business-rules/report-favorite.md) |
 | `BR-SAP-EVENT-LOG-001` | El registro durable de un evento refleja el número real de intentos de procesamiento y el instante del último intento terminal; el campo `status` es el único discriminador del resultado (procesado vs dead-letter). | sap-integration | sap-event-log | `active` | `informational` | 2026-06-24 | [link](../../cliter/sap-integration/business-rules/sap-event-log.md) |
+| `BR-TOOLS-CUSTOM-FIELD-001` | Una definición de campo personalizado pertenece a un grupo y su key es inmutable | tools | custom-field-definition, custom-field-group, custom-field-option | `proposed` | `blocking` | 2026-07-13 | [link](../../cliter/tools/business-rules/custom-field.md) |
+| `BR-TOOLS-CUSTOM-FIELD-002` | El valor se persiste en la columna tipada correspondiente al type, redondeado a la escala | tools | custom-field-definition, custom-field-group, custom-field-option | `proposed` | `blocking` | 2026-07-13 | [link](../../cliter/tools/business-rules/custom-field.md) |
+| `BR-TOOLS-CUSTOM-FIELD-003` | Los valores de campo personalizado heredan los permisos de la entidad padre, sin ACL por campo | tools | custom-field-definition, custom-field-group, custom-field-option | `proposed` | `blocking` | 2026-07-13 | [link](../../cliter/tools/business-rules/custom-field.md) |

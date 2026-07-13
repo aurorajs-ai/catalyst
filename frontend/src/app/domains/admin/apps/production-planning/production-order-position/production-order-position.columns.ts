@@ -1,0 +1,186 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/production-order-position.aurora.yaml
+ */
+import { type DataTableColumnDef } from '@aurora';
+import { TranslocoService } from '@jsverse/transloco';
+import { type ProductionPlanningProductionOrderPosition } from '@src/src/app/aurora.types';
+
+export const getProductionOrderPositionStandaloneColumns = (properties?: {
+  translator?: TranslocoService;
+}): DataTableColumnDef<ProductionPlanningProductionOrderPosition>[] => {
+  const { translator = null } = properties ?? {};
+
+  return [
+    {
+      accessorKey: 'rowId',
+      id: 'rowId',
+      size: 100,
+      label: () =>
+        translator?.translate('production-planning.production-order-position.RowId') ?? 'RowId',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorFn: (row) => row.productionOrderHeader?.code ?? '',
+      id: 'productionOrderHeader.code',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'productionOrderHeader' },
+      label: () =>
+        translator?.translate(
+          'production-planning.production-order-position.ProductionOrderHeader',
+        ) ?? 'ProductionOrderHeader',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'status',
+      id: 'status',
+      size: 120,
+      label: () =>
+        translator?.translate('production-planning.production-order-position.Status') ?? 'Status',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'code',
+      id: 'code',
+      size: 200,
+      minSize: 120,
+      label: () =>
+        translator?.translate('production-planning.production-order-position.Code') ?? 'Code',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'batch',
+      id: 'batch',
+      size: 200,
+      minSize: 120,
+      label: () =>
+        translator?.translate('production-planning.production-order-position.Batch') ?? 'Batch',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'roomIds',
+      id: 'roomIds',
+      size: 200,
+      minSize: 120,
+      label: () =>
+        translator?.translate('production-planning.production-order-position.RoomIds') ?? 'RoomIds',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'equipments',
+      id: 'equipments',
+      size: 200,
+      minSize: 120,
+      label: () =>
+        translator?.translate('production-planning.production-order-position.Equipments') ??
+        'Equipments',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'startDate',
+      id: 'startDate',
+      size: 140,
+      label: () =>
+        translator?.translate('production-planning.production-order-position.StartDate') ??
+        'StartDate',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'endDate',
+      id: 'endDate',
+      size: 140,
+      label: () =>
+        translator?.translate('production-planning.production-order-position.EndDate') ?? 'EndDate',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'totalEstimatedWeight',
+      id: 'totalEstimatedWeight',
+      size: 100,
+      label: () =>
+        translator?.translate(
+          'production-planning.production-order-position.TotalEstimatedWeight',
+        ) ?? 'TotalEstimatedWeight',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'totalWeight',
+      id: 'totalWeight',
+      size: 100,
+      label: () =>
+        translator?.translate('production-planning.production-order-position.TotalWeight') ??
+        'TotalWeight',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'totalKilosProcessed',
+      id: 'totalKilosProcessed',
+      size: 100,
+      label: () =>
+        translator?.translate(
+          'production-planning.production-order-position.TotalKilosProcessed',
+        ) ?? 'TotalKilosProcessed',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'totalDuration',
+      id: 'totalDuration',
+      size: 100,
+      label: () =>
+        translator?.translate('production-planning.production-order-position.TotalDuration') ??
+        'TotalDuration',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+  ];
+};
+
+export const getProductionOrderPositionEmbedColumns = (properties?: {
+  translator?: TranslocoService;
+}): DataTableColumnDef<ProductionPlanningProductionOrderPosition>[] =>
+  getProductionOrderPositionStandaloneColumns(properties).filter(
+    (c) => c.id !== 'productionOrderHeader.name',
+  );

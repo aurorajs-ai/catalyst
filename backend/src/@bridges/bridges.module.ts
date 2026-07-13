@@ -8,6 +8,7 @@ import {
   ACCOUNT_LOADER,
   AuthenticationModule,
   CREDENTIAL_VERIFIER,
+  HUB_SESSION_MANAGER,
 } from '@aurora/modules';
 import { IAM_ACCOUNT_PROVISIONER } from '@bridges/iam/account';
 import {
@@ -15,6 +16,7 @@ import {
   IAM_BOUNDED_CONTEXT_WRITER,
 } from '@bridges/iam/bounded-context';
 import { IAM_CLIENT_READER } from '@bridges/iam/client';
+import { IAM_CUSTOM_FIELD_DEFINITION_READER } from '@bridges/iam/custom-field';
 import { IAM_PERMISSION_SEEDER, IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
 import { IAM_TENANT_WRITER } from '@bridges/iam/tenant';
 import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
@@ -27,15 +29,18 @@ import {
   iamBoundedContextSeederBridge,
   iamBoundedContextWriterBridge,
   iamClientReaderBridge,
+  iamCustomFieldDefinitionReaderBridge,
   iamPermissionSeederBridge,
   iamPermissionWriterBridge,
   iamTenantWriterBridge,
   oAuthApplicationProvisionerBridge,
+  productionPlanningOperatorAccountReaderBridge,
   storageAccountFileManagerBridge,
   storageAccountSignedUrlBridge,
   toolsKeyValueConfigBridge,
   toolsKeyValueSeederBridge,
 } from '@bridges/providers';
+import { PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER } from '@bridges/production-planning/operator-account/ports';
 import { SAP_EVENT_PROJECTOR_TOKEN } from '@bridges/sap-integration';
 import { STORAGE_ACCOUNT_FILE_MANAGER } from '@bridges/storage-account/file-manager';
 import { STORAGE_ACCOUNT_SIGNED_URL } from '@bridges/storage-account/signed-url';
@@ -73,6 +78,7 @@ import { Global, Module } from '@nestjs/common';
   ],
   providers: [
     iamClientReaderBridge,
+    iamCustomFieldDefinitionReaderBridge,
     credentialVerifierBridge,
     accountLoaderBridge,
     iamBoundedContextSeederBridge,
@@ -84,6 +90,7 @@ import { Global, Module } from '@nestjs/common';
     oAuthApplicationProvisionerBridge,
     accountCacheInvalidatorBridge,
     businessPartnerProjectorBridge,
+    productionPlanningOperatorAccountReaderBridge,
     toolsKeyValueConfigBridge,
     toolsKeyValueSeederBridge,
     storageAccountFileManagerBridge,
@@ -91,6 +98,7 @@ import { Global, Module } from '@nestjs/common';
   ],
   exports: [
     IAM_CLIENT_READER,
+    IAM_CUSTOM_FIELD_DEFINITION_READER,
     CREDENTIAL_VERIFIER,
     ACCOUNT_LOADER,
     IAM_BOUNDED_CONTEXT_SEEDER,
@@ -106,6 +114,8 @@ import { Global, Module } from '@nestjs/common';
     TOOLS_KEY_VALUE_SEEDER,
     STORAGE_ACCOUNT_FILE_MANAGER,
     STORAGE_ACCOUNT_SIGNED_URL,
+    PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER,
+    HUB_SESSION_MANAGER,
   ],
 })
 export class BridgesModule {}

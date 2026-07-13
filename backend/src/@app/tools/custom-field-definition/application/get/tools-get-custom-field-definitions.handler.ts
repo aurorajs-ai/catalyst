@@ -1,0 +1,23 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/custom-field-definition.aurora.yaml
+ */
+import { ToolsCustomFieldDefinition } from '@api/graphql';
+import { ToolsGetCustomFieldDefinitionsService } from '@app/tools/custom-field-definition';
+import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-definition/domain';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ToolsGetCustomFieldDefinitionsHandler {
+  constructor(private readonly getService: ToolsGetCustomFieldDefinitionsService) {}
+
+  @Format(ToolsCustomFieldDefinitionFieldSchema)
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ToolsCustomFieldDefinition[]> {
+    return await this.getService.main(queryStatement, constraint, handlerMeta);
+  }
+}

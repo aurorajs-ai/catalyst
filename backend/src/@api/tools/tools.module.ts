@@ -12,12 +12,30 @@ import {
   ToolsExecuteProcedureService,
   ToolsLoadProceduresService,
 } from '@app/tools/procedure/shared/services';
+import { ToolsCustomFieldI18nService } from '@app/tools/shared/services';
 import { SharedModule } from '@aurora/shared.module';
+import { ToolsCustomFieldDefinitionReaderAdapter } from '@bridges/tools/custom-field/adapters';
 import {
   ToolsKeyValueConfigAdapter,
   ToolsKeyValueSeederAdapter,
 } from '@bridges/tools/key-value/adapters';
 import { Module } from '@nestjs/common';
+import {
+  ToolsCustomFieldDefinitionApiControllers,
+  ToolsCustomFieldDefinitionApiResolvers,
+} from './custom-field-definition';
+import {
+  ToolsCustomFieldGroupApiControllers,
+  ToolsCustomFieldGroupApiResolvers,
+} from './custom-field-group';
+import {
+  ToolsCustomFieldGroupEntityApiControllers,
+  ToolsCustomFieldGroupEntityApiResolvers,
+} from './custom-field-group-entity';
+import {
+  ToolsCustomFieldOptionApiControllers,
+  ToolsCustomFieldOptionApiResolvers,
+} from './custom-field-option';
 import { ToolsKeyValueApiControllers, ToolsKeyValueApiResolvers } from './key-value';
 import { ToolsMigrationApiControllers, ToolsMigrationApiResolvers } from './migration';
 import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './procedure';
@@ -29,6 +47,10 @@ import { ToolsSeeder } from './tools.seeder';
     ...ToolsKeyValueApiControllers,
     ...ToolsProcedureApiControllers,
     ...ToolsMigrationApiControllers,
+    ...ToolsCustomFieldGroupApiControllers,
+    ...ToolsCustomFieldDefinitionApiControllers,
+    ...ToolsCustomFieldOptionApiControllers,
+    ...ToolsCustomFieldGroupEntityApiControllers,
   ],
   providers: [
     ToolsSeeder,
@@ -37,6 +59,10 @@ import { ToolsSeeder } from './tools.seeder';
     // Migration lifecycle services — registered here alongside procedure services (HR-MODULES-001)
     ToolsLoadMigrationsService,
     ToolsExecuteMigrationService,
+    // Manually maintained — shared i18n-of-data helper (design.md D3) consumed by the
+    // custom-field-group/-definition/-option create/update handlers. Injects the upstream
+    // CoreGetLangsService directly (SharedModule, imported above); not a cross-BC port.
+    ToolsCustomFieldI18nService,
     ...ToolsHandlers,
     ...ToolsServices,
     ...ToolsRepositories,
@@ -50,9 +76,23 @@ import { ToolsSeeder } from './tools.seeder';
     // ToolsKeyValueSeederAdapter wraps ToolsCreateKeyValuesHandler (already provided via
     // ...ToolsHandlers above) for boot-time key-value seeding by consumer BCs.
     ToolsKeyValueSeederAdapter,
+    // ToolsCustomFieldDefinitionReaderAdapter implements iam's IIamCustomFieldDefinitionReader
+    // port (design.md D1). Zero-leak: registered here so it can inject
+    // ToolsFindCustomFieldDefinitionByIdService / ToolsFindCustomFieldGroupEntityService
+    // intra-module (already provided via ...ToolsServices above) without exporting them.
+    // Only the adapter is exported; BridgesModule wires the port token via useExisting.
+    ToolsCustomFieldDefinitionReaderAdapter,
     ...ToolsProcedureApiResolvers,
     ...ToolsMigrationApiResolvers,
+    ...ToolsCustomFieldGroupApiResolvers,
+    ...ToolsCustomFieldDefinitionApiResolvers,
+    ...ToolsCustomFieldOptionApiResolvers,
+    ...ToolsCustomFieldGroupEntityApiResolvers,
   ],
-  exports: [ToolsKeyValueConfigAdapter, ToolsKeyValueSeederAdapter],
+  exports: [
+    ToolsKeyValueConfigAdapter,
+    ToolsKeyValueSeederAdapter,
+    ToolsCustomFieldDefinitionReaderAdapter,
+  ],
 })
 export class ToolsModule {}

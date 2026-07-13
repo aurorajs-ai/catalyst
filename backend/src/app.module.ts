@@ -7,6 +7,7 @@ import { IamModule } from '@api/iam/iam.module';
 import { LacremModule } from '@api/lacrem/lacrem.module';
 import { OAuthModule } from '@api/o-auth/o-auth.module';
 import { PartnerModule } from '@api/partner/partner.module';
+import { ProductionPlanningModule } from '@api/production-planning/production-planning.module';
 import { QueueManagerModule } from '@api/queue-manager/queue-manager.module';
 import { ReportingModule } from '@api/reporting/reporting.module';
 import { SapIntegrationModule } from '@api/sap-integration/sap-integration.module';
@@ -54,6 +55,7 @@ import { AppService } from './app.service';
     GapFinderModule,
     BusinessPartnerPortalModule,
     StorageAccountModule,
+    ProductionPlanningModule,
   ],
   controllers: [AppController],
   providers: [AppService],

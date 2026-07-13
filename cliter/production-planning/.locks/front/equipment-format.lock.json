@@ -1,49 +1,57 @@
 {
   "files": [
     {
-      "integrity": "sha1:21967cdfe3fa7cfbc5084f0ffae580f4848c63a0",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/production-planning.component.html"
+      "integrity": "sha1:66e886f3b83b5e89d138d758e4aed2eedbf5eead",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/production-planning.types.ts"
     },
     {
-      "integrity": "sha1:3b981424faa4ffecff5372b5842b842b00523ee8",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/production-planning.component.ts"
+      "integrity": "sha1:5c59181389c6d7ce20d259a6dec3068313312641",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-format/equipment-format.columns.ts"
     },
     {
-      "integrity": "sha1:df00d4f36d83396556731bb37277890bef7537d9",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/equipment-format/equipment-format-detail.component.html"
+      "integrity": "sha1:d397a0d44ac43d15a259ec2e94e6bbda29449112",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-format/data-access/equipment-format.detail-config.ts"
     },
     {
-      "integrity": "sha1:8454ce6d99688a8b4a17cec69fba500de47192e8",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/equipment-format/equipment-format-detail.component.ts"
+      "integrity": "sha1:2e045299840c6abc569f021d306825ae7fb91077",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-format/data-access/equipment-format.graphql.ts"
     },
     {
-      "integrity": "sha1:5cde7d9f5dee674f6ae305c451578ec0fac42714",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/equipment-format/equipment-format-list.component.html"
+      "integrity": "sha1:0c7aacc7446f9738a4feb87dd0fef300821134ca",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-format/data-access/equipment-format.list-config.ts"
     },
     {
-      "integrity": "sha1:bd2752a5e7756587a4972bdeb5b7c361147e73e1",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/equipment-format/equipment-format-list.component.ts"
+      "integrity": "sha1:19fb361b272bd28500d9d66426284b3aab8901b8",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-format/data-access/equipment-format.resolvers.ts"
     },
     {
-      "integrity": "sha1:3f8dfe2a91b2d74b94b4bada018a6acb2cbfbf52",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/equipment-format/equipment-format.columns-config.ts"
+      "integrity": "sha1:240079525b6fb2767068ed47d973ff294dc0c00f",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-format/data-access/index.ts"
     },
     {
-      "integrity": "sha1:1f921a884f76b76427bf3a494cea549f9a6f6bc3",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/equipment-format/equipment-format.graphql.ts"
+      "integrity": "sha1:ff2956c805d57359911eb5246ca6c53b13e89f16",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-format/features/equipment-format-form-embed.component.ts"
     },
     {
-      "integrity": "sha1:93cb930697e87f2c99cf02c9687cebf470ff1cc5",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/equipment-format/equipment-format.resolvers.ts"
+      "integrity": "sha1:058428b88aa9f6c5b705785ef24a286abda1ab4a",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-format/features/equipment-format-form.component.ts"
     },
     {
-      "integrity": "sha1:c14fbbdb23f879dbfdcb0883a6973727e5808bfd",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/equipment-format/equipment-format.service.ts"
+      "integrity": "sha1:9fce2f7b1854b0419da6399945bf0fd214235992",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-format/features/equipment-format-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:39c257ec7ac4e95bdb032a88ebe21f80ec4aac58",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/equipment-format/index.ts"
+      "integrity": "sha1:771a5381d3fe50d58a0d05382906d25f4990ee8d",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-format/features/equipment-format-list.component.ts"
+    },
+    {
+      "integrity": "sha1:af507e7c6bd8427983627a565b87951dc684762c",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-format/features/index.ts"
+    },
+    {
+      "integrity": "sha1:c61b43c43f56eb09d9631bd63d1e2d1e6c9f98d5",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-format/index.ts"
     }
   ],
-  "version": "0.0.1"
+  "version": "0.2.0"
 }

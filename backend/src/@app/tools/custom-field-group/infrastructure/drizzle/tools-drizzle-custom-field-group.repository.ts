@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/custom-field-group.aurora.yaml
+ */
+import {
+  ToolsCreateCustomFieldGroupInput,
+  ToolsCustomFieldGroup,
+  ToolsUpdateCustomFieldGroupByIdInput,
+  ToolsUpdateCustomFieldGroupsInput,
+} from '@api/graphql';
+import { toolsCustomFieldGroupTable } from '@app/tools/custom-field-group';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCatalystRepository,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ToolsDrizzleCustomFieldGroupRepository extends DrizzleCatalystRepository<
+  typeof toolsCustomFieldGroupTable.$inferSelect,
+  ToolsCustomFieldGroup,
+  ToolsCreateCustomFieldGroupInput,
+  ToolsUpdateCustomFieldGroupByIdInput,
+  ToolsUpdateCustomFieldGroupsInput
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  ) {
+    super();
+    this.table = toolsCustomFieldGroupTable;
+    this.queryKey = 'toolsCustomFieldGroup';
+    this.aggregateName = 'ToolsCustomFieldGroup';
+  }
+}
