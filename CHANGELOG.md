@@ -9,6 +9,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`hasCustomFields` opt-in — custom-field-value satellite table (backend
+  codegen, group 1).** A new top-level, optional boolean on a module's
+  `*.aurora.yaml` (mirrors `hasOAuth`/`hasTenant`/`hasAuditing` in placement,
+  NOT in required-ness — absent or `false` is a strict no-op, non-breaking
+  for every existing schema). When `true`, the generator emits, sibling to
+  the parent module's own Drizzle schema:
+  - a dedicated `<bc>-drizzle-<module>-custom-field-value.schema.ts` value
+    table (`<bc>_<module>_custom_field_value`) with `id`, `rowId`, a hard FK
+    to the parent (`<module>Id`), a soft-referenced `definitionId` (no FK —
+    the target is a dynamic, tenant-authored definition row), the typed
+    value columns (`valueText`, `valueNumber`, `valueDate`, `valueBoolean`,
+    `valueOptionId`, `valueOptionIds` uuid array), timestamps, a UNIQUE
+    composite index on (`<module>Id`, `definitionId`), and plain indexes on
+    the FK/`definitionId`/option columns;
+  - the `customFieldValues` one-to-many Drizzle relation (RQB v2) on the
+    parent, plus the value table's own inverse `r.one` entry, upserted into
+    the per-BC `<bc>.relations.ts` relation whitelist so
+    `where: { customFieldValues: {...} }` passes the DSL's default-deny
+    validator;
+  - the `customFieldValues` GraphQL field + a dedicated
+    `<AggregateName>CustomFieldValue` type, and a `@ResolveField` resolver
+    stub (query wiring intentionally deferred — no read-side handler exists
+    yet for the satellite table);
+  - a `customFieldValues` `relation` entry (plus its own target FieldSchema
+    array) in the module's `*.field-schema.ts`, so `@Format`/`@ApplySchema`
+    recurse into value rows.
+
+  Pivot (many-to-many join) tables are explicitly excluded — custom fields
+  attach to first-class aggregates only.
 - **`catalyst add frontend` — Identity (IAM + OAuth) frontend package.** A
   single combined frontend installer that copies the `iam` and `o-auth` BC
   template trees and wires the four shared composition-root files:
