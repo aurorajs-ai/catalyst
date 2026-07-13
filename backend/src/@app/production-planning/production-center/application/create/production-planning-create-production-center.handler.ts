@@ -1,0 +1,36 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/production-center.aurora.yaml
+ */
+import {
+  ProductionPlanningCreateProductionCenterInput,
+  ProductionPlanningProductionCenter,
+} from '@api/graphql';
+import {
+  ProductionPlanningCreateProductionCenterService,
+  ProductionPlanningFindProductionCenterByIdService,
+} from '@app/production-planning/production-center';
+import { ProductionPlanningProductionCenterFieldSchema } from '@app/production-planning/production-center/domain';
+import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class ProductionPlanningCreateProductionCenterHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly createService: ProductionPlanningCreateProductionCenterService,
+    private readonly findByIdService: ProductionPlanningFindProductionCenterByIdService,
+  ) {}
+
+  @EmitEvent('productionPlanning.productionCenter.created')
+  @ApplySchema(ProductionPlanningProductionCenterFieldSchema)
+  async main(
+    payload: ProductionPlanningCreateProductionCenterInput,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ProductionPlanningProductionCenter> {
+    await this.createService.main(payload, handlerMeta);
+
+    return await this.findByIdService.main(payload.id, {}, handlerMeta);
+  }
+}

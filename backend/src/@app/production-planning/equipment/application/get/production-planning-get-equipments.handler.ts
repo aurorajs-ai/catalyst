@@ -1,0 +1,23 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/equipment.aurora.yaml
+ */
+import { ProductionPlanningEquipment } from '@api/graphql';
+import { ProductionPlanningGetEquipmentsService } from '@app/production-planning/equipment';
+import { ProductionPlanningEquipmentFieldSchema } from '@app/production-planning/equipment/domain';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ProductionPlanningGetEquipmentsHandler {
+  constructor(private readonly getService: ProductionPlanningGetEquipmentsService) {}
+
+  @Format(ProductionPlanningEquipmentFieldSchema)
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ProductionPlanningEquipment[]> {
+    return await this.getService.main(queryStatement, constraint, handlerMeta);
+  }
+}

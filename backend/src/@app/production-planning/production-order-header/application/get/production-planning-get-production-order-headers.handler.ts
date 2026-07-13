@@ -1,0 +1,23 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/production-order-header.aurora.yaml
+ */
+import { ProductionPlanningProductionOrderHeader } from '@api/graphql';
+import { ProductionPlanningGetProductionOrderHeadersService } from '@app/production-planning/production-order-header';
+import { ProductionPlanningProductionOrderHeaderFieldSchema } from '@app/production-planning/production-order-header/domain';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ProductionPlanningGetProductionOrderHeadersHandler {
+  constructor(private readonly getService: ProductionPlanningGetProductionOrderHeadersService) {}
+
+  @Format(ProductionPlanningProductionOrderHeaderFieldSchema)
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ProductionPlanningProductionOrderHeader[]> {
+    return await this.getService.main(queryStatement, constraint, handlerMeta);
+  }
+}

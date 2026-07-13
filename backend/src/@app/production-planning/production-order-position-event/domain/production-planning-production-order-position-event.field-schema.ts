@@ -1,0 +1,148 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/production-order-position-event.aurora.yaml
+ */
+import { IamAccountFieldSchema } from '@app/iam/account';
+import { ProductionPlanningEquipmentFieldSchema } from '@app/production-planning/equipment';
+import { ProductionPlanningIssueTypeFieldSchema } from '@app/production-planning/issue-type';
+import { ProductionPlanningProcessFieldSchema } from '@app/production-planning/process';
+import { ProductionPlanningProductionOrderPositionFieldSchema } from '@app/production-planning/production-order-position';
+import { ProductionPlanningRoomFieldSchema } from '@app/production-planning/room';
+import { FieldSchema } from '@aurorajs.dev/core-back';
+
+/**
+ * Field schema for ProductionPlanningProductionOrderPositionEvent, derived from cliter/production-planning/production-order-position-event.aurora.yaml.
+ * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
+ */
+export const ProductionPlanningProductionOrderPositionEventFieldSchema: FieldSchema[] = [
+  {
+    name: 'id',
+    type: 'id',
+    nullable: false,
+    maxLength: 36,
+  },
+  {
+    name: 'productionOrderPositionId',
+    type: 'id',
+    nullable: false,
+    maxLength: 36,
+  },
+  {
+    name: 'productionOrderPosition',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => ProductionPlanningProductionOrderPositionFieldSchema,
+  },
+  {
+    name: 'accountId',
+    type: 'id',
+    nullable: true,
+    maxLength: 36,
+  },
+  {
+    name: 'account',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => IamAccountFieldSchema,
+  },
+  {
+    name: 'status',
+    type: 'enum',
+    nullable: false,
+    enumOptions: ['IN_PROGRESS', 'DONE'],
+  },
+  {
+    name: 'processId',
+    type: 'id',
+    nullable: false,
+    maxLength: 36,
+  },
+  {
+    name: 'process',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => ProductionPlanningProcessFieldSchema,
+  },
+  {
+    name: 'roomId',
+    type: 'id',
+    nullable: true,
+    maxLength: 36,
+  },
+  {
+    name: 'room',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => ProductionPlanningRoomFieldSchema,
+  },
+  {
+    name: 'equipmentId',
+    type: 'id',
+    nullable: true,
+    maxLength: 36,
+  },
+  {
+    name: 'equipment',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => ProductionPlanningEquipmentFieldSchema,
+  },
+  {
+    name: 'startAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+  {
+    name: 'endAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+  {
+    name: 'typeStop',
+    type: 'enum',
+    nullable: false,
+    enumOptions: ['WORK_STOP', 'ISSUE', 'PROCESS_COMPLETED', 'OTHER'],
+  },
+  {
+    name: 'issueTypeId',
+    type: 'id',
+    nullable: true,
+    maxLength: 36,
+  },
+  {
+    name: 'issueType',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => ProductionPlanningIssueTypeFieldSchema,
+  },
+  {
+    name: 'totalDuration',
+    type: 'int',
+    nullable: true,
+  },
+  {
+    name: 'observations',
+    type: 'text',
+    nullable: true,
+  },
+  {
+    name: 'totalWeight',
+    type: 'int',
+    nullable: true,
+  },
+  {
+    name: 'createdAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+  {
+    name: 'updatedAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+  {
+    name: 'deletedAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+];
