@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-07-13T17:13:27.653Z`
-- Reglas totales: **84**
-  - Activas: 71
+- Generado: `2026-07-13T20:10:12.760Z`
+- Reglas totales: **88**
+  - Activas: 75
   - Derogadas: 10
   - Propuestas: 3
-- Archivos: 31
+- Archivos: 33
 
 ## Catálogo
 
@@ -21,7 +21,7 @@
 | `BR-BPP-SUPPLIER-DOCUMENT-002` | Transición de recuperación restringida a origen REJECTED con limpieza de `rejectionNotes` | business-partner-portal | supplier-document | `active` | `blocking` | 2026-07-10 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-003` | Cardinalidad 1:1 documento↔factura de compra | business-partner-portal | supplier-document | `active` | `blocking` | 2026-07-10 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-DASHBOARD-LAYOUT-001` | Un `DashboardLayout` pertenece a una account XOR a un role: propietario único, nunca ambos ni ninguno | dashboard | layout | `active` | `blocking` | 2026-06-22 | [link](../../cliter/dashboard/business-rules/layout.md) |
-| `BR-GAPFINDER-001` | Toda decisión exige comentario y queda anclada al estudio (study) que la motivó | gap-finder | decision | `active` | `blocking` | 2026-07-05 | [link](../../cliter/gap-finder/business-rules/decision.md) |
+| `BR-GAPFINDER-001` | Toda decisión exige comentario y queda anclada al estudio (study) que la motivó | gap-finder | decision | `active` | `blocking` | 2026-07-13 | [link](../../cliter/gap-finder/business-rules/decision.md) |
 | `BR-GAPFINDER-002` | Los eventos de posición son append-only: nunca se actualizan ni se borran (ADR-011 del PRD) | gap-finder | position-event | `active` | `informational` | 2026-07-05 | [link](../../cliter/gap-finder/business-rules/position-event.md) |
 | `BR-GAPFINDER-003` | Los vintages de estimaciones son append-only: cada captura es una fila nueva con su estimateDate, nunca un upsert (ADR-004 del PRD) | gap-finder | analyst-estimate | `active` | `blocking` | 2026-07-05 | [link](../../cliter/gap-finder/business-rules/analyst-estimate.md) |
 | `BR-GAPFINDER-004` | Cada estudio es un snapshot inmutable; la evolución se lee comparando estudios, no editándolos | gap-finder | study | `active` | `informational` | 2026-07-05 | [link](../../cliter/gap-finder/business-rules/study.md) |
@@ -39,6 +39,10 @@
 | `BR-GAPFINDER-018` | El `study_run` refleja EJECUCIÓN, no resultado | gap-finder | study-run | `active` | `informational` | 2026-07-11 | [link](../../cliter/gap-finder/business-rules/study-run.md) |
 | `BR-GAPFINDER-019` | El descarte de una idea es una anotación a nivel de idea, NO una `decision` | gap-finder | investment-idea | `active` | `blocking` | 2026-07-12 | [link](../../cliter/gap-finder/business-rules/investment-idea.md) |
 | `BR-GAPFINDER-020` | El pre-screen del triaje se deriva SOLO de datos ya ingeridos | gap-finder | investment-idea | `active` | `informational` | 2026-07-12 | [link](../../cliter/gap-finder/business-rules/investment-idea.md) |
+| `BR-GAPFINDER-021` | Registrar una decisión es atómico por outcome: WAIT escribe decisión + watchlist-item y ENTER escribe decisión + posición + evento ENTRY en una única transacción; no existen estados intermedios persistidos. | gap-finder | decision | `active` | `blocking` | 2026-07-13 | [link](../../cliter/gap-finder/business-rules/decision.md) |
+| `BR-GAPFINDER-022` | Solo se evalúan kill criteria `auto: true` con `{metric, threshold, direction}` completos; la métrica se resuelve contra el último study de la compañía (o el precio live si `metric = price`); un criterio no medible NUNCA produce evaluación fabricada (`auto: false` = seguimiento manual). | gap-finder | decision | `active` | `blocking` | 2026-07-13 | [link](../../cliter/gap-finder/business-rules/decision.md) |
+| `BR-GAPFINDER-023` | La vigilancia nunca auto-ejecuta: un disparo (rango alcanzado, kill criterion medible, earnings próximo) solo transiciona WAITING → ALERTED y reabre la decisión para juicio humano; máquina de estados WAITING → ALERTED → CONVERTED | ARCHIVED sin reversas automáticas. | gap-finder | watchlist-item | `active` | `blocking` | 2026-07-13 | [link](../../cliter/gap-finder/business-rules/watchlist-item.md) |
+| `BR-GAPFINDER-024` | Cerrar una posición = evento EXIT append-only + status CLOSED + `realizedPnl`/`realizedPnlPct` calculados de entrada→salida y redondeados a la escala del schema; benchmarks y alpha permanecen NULL hasta el cron sombra (cambio 7). | gap-finder | position | `active` | `blocking` | 2026-07-13 | [link](../../cliter/gap-finder/business-rules/position.md) |
 | `BR-HUB-APP-001` | Provisión OAuth atómica al registrar un HubApp | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-002` | El create-app del HUB es el único dueño de la provisión OAuth de satélites | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-003` | El secret de OAuthApplication se genera en backend y se expone una sola vez | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app.md) |
