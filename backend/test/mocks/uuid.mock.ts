@@ -1,6 +1,9 @@
 let counter = 0;
 
-const next = (): string => '00000000-0000-0000-0000-' + String(++counter).padStart(12, '0');
+// Deterministic BUT RFC-4122-valid (version 4 nibble + variant 8): core-back's IdTypeHandler
+// validates ids against /^...-[1-5][0-9a-f]{3}-[89ab].../ — a mock emitting version-0 UUIDs made
+// every generated-id write fail @Sanitize in e2e (found by judgment.e2e-spec, V5 decisions).
+const next = (): string => '00000000-0000-4000-8000-' + String(++counter).padStart(12, '0');
 
 export const v1 = next;
 export const v3 = next;

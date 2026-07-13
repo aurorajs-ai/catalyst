@@ -6,11 +6,12 @@
  * The workbench nav uses `lucideFlaskConical` (Backtesting), `lucideFileChartColumn` (Informe, V3),
  * `lucideChartLine` (Evolución del ticker, V4) — ALL THREE already registered by the generated
  * `gapFinderIcons` (backtest-run/study/market-share's own CRUD nav items use the same icons) — and
- * two NEW icons with no prior registration anywhere in `gapFinderIcons`, hence declared HERE
+ * three NEW icons with no prior registration anywhere in `gapFinderIcons`, hence declared HERE
  * (verified via grep before adding — see the TS2783 duplicate-key note this file's history already
- * documents for V4's icon): `lucideRocket` (Lanzar estudio, V2, add-gap-finder-study-pipeline) and
- * `lucideInbox` (Bandeja de triaje, V1, add-gap-finder-triage-view).
+ * documents for V4's icon): `lucideRocket` (Lanzar estudio, V2, add-gap-finder-study-pipeline),
+ * `lucideInbox` (Bandeja de triaje, V1, add-gap-finder-triage-view) and `lucideListChecks`
+ * (Decisiones y watchlist, V5, add-gap-finder-decisions-watchlist).
  */
-import { lucideInbox, lucideRocket } from '@ng-icons/lucide';
+import { lucideInbox, lucideListChecks, lucideRocket } from '@ng-icons/lucide';
 
-export const gapFinderWorkbenchIcons = { lucideInbox, lucideRocket };
+export const gapFinderWorkbenchIcons = { lucideInbox, lucideListChecks, lucideRocket };

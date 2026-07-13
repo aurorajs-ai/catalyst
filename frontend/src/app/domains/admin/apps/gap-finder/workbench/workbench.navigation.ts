@@ -46,6 +46,15 @@ export const gapFinderWorkbenchNavigation: NavItem[] = [
         permission: 'gapFinder.study.get',
       },
       {
+        // V5 "Decisiones y watchlist" (add-gap-finder-decisions-watchlist, design D7) — after
+        // Informe (mockup order), gated by the new judgment read permission.
+        title: 'Decisiones y watchlist',
+        translation: 'navigation.DecisionsWatchlist',
+        url: '/gap-finder/workbench/decisions',
+        icon: 'lucideListChecks',
+        permission: 'gapFinder.judgment.access',
+      },
+      {
         title: 'Backtesting',
         translation: 'navigation.Backtesting',
         url: '/gap-finder/workbench/backtesting',

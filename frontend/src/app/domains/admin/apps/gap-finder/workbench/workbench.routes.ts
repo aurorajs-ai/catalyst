@@ -4,6 +4,7 @@
  */
 import type { Routes } from '@angular/router';
 import { backtestingResolver } from './data-access/backtesting.resolver';
+import { decisionsStudyResolver } from './data-access/decisions.resolver';
 import { companiesSelectorResolver, evolutionResolver } from './data-access/evolution.resolver';
 import { recentStudiesResolver, studyReportResolver } from './data-access/report.resolver';
 import { triageResolver } from './features/triage/triage.resolver';
@@ -41,6 +42,21 @@ export const gapFinderWorkbenchRoutes: Routes = [
     path: 'report/:id',
     loadComponent: () => import('./features/report/report.page'),
     resolve: { study: studyReportResolver },
+  },
+  {
+    // V5 "Decisiones y watchlist" (add-gap-finder-decisions-watchlist, design D1) — bare route:
+    // DecisionFlow replaced by a hint, watchlist + positions still render. No resolver: the
+    // surveillance snapshot is fetched (and refetched after every action) by the page itself.
+    path: 'decisions',
+    pathMatch: 'full',
+    loadComponent: () => import('./features/decisions/decisions.page'),
+  },
+  {
+    // V5 with study context (V3 «Decidir» cross-link) — the resolver pre-loads the study so the
+    // DecisionFlow renders anchored to it (selector-before-detail pattern, like report/evolution).
+    path: 'decisions/:studyId',
+    loadComponent: () => import('./features/decisions/decisions.page'),
+    resolve: { study: decisionsStudyResolver },
   },
   {
     // Company selector for V4 (design.md Decision 1) — listed BEFORE `evolution/:companyId` so the
