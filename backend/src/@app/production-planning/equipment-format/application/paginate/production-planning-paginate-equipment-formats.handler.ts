@@ -1,0 +1,25 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/equipment-format.aurora.yaml
+ */
+import { Pagination } from '@api/graphql';
+import { ProductionPlanningPaginateEquipmentFormatsService } from '@app/production-planning/equipment-format';
+import { ProductionPlanningEquipmentFormatFieldSchema } from '@app/production-planning/equipment-format/domain';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ProductionPlanningPaginateEquipmentFormatsHandler {
+  constructor(
+    private readonly paginateService: ProductionPlanningPaginateEquipmentFormatsService,
+  ) {}
+
+  @Format(ProductionPlanningEquipmentFormatFieldSchema)
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<Pagination> {
+    return await this.paginateService.main(queryStatement, constraint, handlerMeta);
+  }
+}

@@ -1,0 +1,23 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/production-order-position.aurora.yaml
+ */
+import { ProductionPlanningProductionOrderPosition } from '@api/graphql';
+import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position';
+import { ProductionPlanningProductionOrderPositionFieldSchema } from '@app/production-planning/production-order-position/domain';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ProductionPlanningGetProductionOrderPositionsHandler {
+  constructor(private readonly getService: ProductionPlanningGetProductionOrderPositionsService) {}
+
+  @Format(ProductionPlanningProductionOrderPositionFieldSchema)
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ProductionPlanningProductionOrderPosition[]> {
+    return await this.getService.main(queryStatement, constraint, handlerMeta);
+  }
+}

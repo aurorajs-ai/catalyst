@@ -1,0 +1,24 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/process.aurora.yaml
+ */
+import { ProductionPlanningProcess } from '@api/graphql';
+import { ProductionPlanningDrizzleProcessRepository } from '@app/production-planning/process';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ProductionPlanningFindProcessByIdService {
+  constructor(private readonly repository: ProductionPlanningDrizzleProcessRepository) {}
+
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ProductionPlanningProcess> {
+    return await this.repository.findById(id, {
+      constraint,
+      handlerMeta,
+    });
+  }
+}

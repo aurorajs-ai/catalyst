@@ -1,0 +1,49 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/production-order-position.aurora.yaml
+ */
+import { productionPlanningProductionOrderHeaderTable } from '@app/production-planning/production-order-header/infrastructure/drizzle/production-planning-drizzle-production-order-header.schema';
+import {
+  bigint,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core';
+
+export const productionPlanningProductionOrderPositionTable = pgTable(
+  'production_planning_production_order_position',
+  {
+    id: uuid('id').primaryKey(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
+    productionOrderHeaderId: uuid('production_order_header_id')
+      .notNull()
+      .references(() => productionPlanningProductionOrderHeaderTable.id),
+    status: varchar('status').notNull().default('PENDING'),
+    code: varchar('code', { length: 36 }),
+    batch: varchar('batch', { length: 64 }),
+    roomIds: uuid('room_ids').array(),
+    equipments: jsonb('equipments'),
+    startDate: timestamp('start_date', { mode: 'string', withTimezone: true }),
+    endDate: timestamp('end_date', { mode: 'string', withTimezone: true }),
+    totalEstimatedWeight: integer('total_estimated_weight'),
+    totalWeight: integer('total_weight'),
+    totalKilosProcessed: integer('total_kilos_processed'),
+    totalDuration: integer('total_duration'),
+    createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
+    updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
+    deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex('row_id_key').on(table.rowId),
+    index('pp_po_position_production_order_position_header_id').on(table.productionOrderHeaderId),
+    index('status_idx').on(table.status),
+    uniqueIndex('code_key').on(table.code),
+    index('room_ids_idx').using('GIN', table.roomIds),
+    index('equipments_idx').using('GIN', table.equipments),
+  ],
+);

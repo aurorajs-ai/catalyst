@@ -1,0 +1,96 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/production-planning/equipment.aurora.yaml
+ */
+import { ProductionPlanningEquipmentTypeEnum } from '@api/graphql';
+import { ProductionPlanningEquipmentFormatDto } from '@api/production-planning/equipment-format';
+import { ProductionPlanningProductionCenterDto } from '@api/production-planning/production-center';
+import { ProductionPlanningRoomDto } from '@api/production-planning/room';
+import { ApiProperty } from '@nestjs/swagger';
+
+export class ProductionPlanningEquipmentDto {
+  @ApiProperty({
+    type: String,
+    description: 'UUID for equipment',
+  })
+  id: string;
+
+  @ApiProperty({
+    type: Number,
+    description:
+      'Sequential numeric identifier for the equipment. Auto-incremented, used for human-readable references and ordering. Complements UUID primary key for database operations.',
+  })
+  rowId: number;
+
+  @ApiProperty({
+    type: String,
+    description: 'Equipment name',
+  })
+  name: string;
+
+  @ApiProperty({
+    type: Array,
+    description:
+      'JSON array of process IDs that this equipment can perform. This allows for flexible assignment of processes without needing a separate join table. For example: [ "process-uuid-1", "process-uuid-2" ].',
+  })
+  processes: any[];
+
+  @ApiProperty({
+    enum: ProductionPlanningEquipmentTypeEnum,
+    description: 'Type of equipment, can be mobile or stationary',
+    example: ProductionPlanningEquipmentTypeEnum.MOBILE,
+  })
+  type: ProductionPlanningEquipmentTypeEnum;
+
+  @ApiProperty({
+    type: String,
+    description: 'UUID for production center that the equipment belongs to',
+    example: 'ab29e897-5286-56a9-b9be-125c0c7060f1',
+  })
+  productionCenterId: string;
+
+  @ApiProperty({
+    type: () => ProductionPlanningProductionCenterDto,
+    description: 'ProductionPlanningProductionCenter [input here api field description]',
+  })
+  productionCenter?: ProductionPlanningProductionCenterDto;
+
+  @ApiProperty({
+    type: String,
+    description: 'UUID for room that the equipment belongs to',
+    example: '6e6d63b7-fc0f-5a9b-bbec-8c4e7cb152ff',
+  })
+  roomId?: string;
+
+  @ApiProperty({
+    type: () => ProductionPlanningRoomDto,
+    description: 'ProductionPlanningRoom [input here api field description]',
+  })
+  room?: ProductionPlanningRoomDto;
+
+  @ApiProperty({
+    type: () => [ProductionPlanningEquipmentFormatDto],
+    description:
+      'Collection of format accessories attached to this equipment. For example, sieve meshes with different grain sizes. Each format defines a configuration variant for production.',
+  })
+  equipmentFormats?: ProductionPlanningEquipmentFormatDto[];
+
+  @ApiProperty({
+    type: String,
+    description: 'Timestamp when the equipment was created',
+  })
+  createdAt?: string;
+
+  @ApiProperty({
+    type: String,
+    description: 'Timestamp when the equipment was last updated',
+  })
+  updatedAt?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Soft delete timestamp. NULL means active record. When set, record is excluded from normal queries. Used for audit trail and potential recovery.',
+  })
+  deletedAt?: string;
+}
