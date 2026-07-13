@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-07-11T07:52:05.629Z",
-  "totalFiles": 26,
-  "totalRules": 64,
-  "activeRules": 55,
-  "derogatedRules": 9,
+  "generatedAt": "2026-07-12T22:40:10.368Z",
+  "totalFiles": 29,
+  "totalRules": 79,
+  "activeRules": 69,
+  "derogatedRules": 10,
   "proposedRules": 0,
   "byId": {
     "BR-BPP-001": {
@@ -3108,6 +3108,515 @@
       "severity": "blocking",
       "last_updated": "2026-06-09"
     },
+    "BR-PROD-HEADER-001": {
+      "id": "BR-PROD-HEADER-001",
+      "title": "Cascada de IN_PROGRESS al crear el primer evento",
+      "filePath": "cliter/production-planning/business-rules/production-order-header.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/production-order-header",
+        "production-planning/production-order-position",
+        "production-planning/production-order-position-event"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/production-order-header/**",
+        "backend/src/@api/production-planning/production-order-header/**",
+        "backend/src/@app/production-planning/production-order-position/**",
+        "backend/src/@api/production-planning/production-order-position/**",
+        "backend/src/@app/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-header/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/**"
+      ],
+      "keywords": [
+        "production order header",
+        "cabecera de orden de producción",
+        "cascada de IN_PROGRESS al crear evento",
+        "in-progress cascade on event creation",
+        "revert PENDING al borrar evento",
+        "revert cascade on event delete",
+        "startDate header"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-13"
+    },
+    "BR-PROD-HEADER-002": {
+      "id": "BR-PROD-HEADER-002",
+      "title": "Revert por borrado del último evento",
+      "filePath": "cliter/production-planning/business-rules/production-order-header.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/production-order-header",
+        "production-planning/production-order-position",
+        "production-planning/production-order-position-event"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/production-order-header/**",
+        "backend/src/@api/production-planning/production-order-header/**",
+        "backend/src/@app/production-planning/production-order-position/**",
+        "backend/src/@api/production-planning/production-order-position/**",
+        "backend/src/@app/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-header/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/**"
+      ],
+      "keywords": [
+        "production order header",
+        "cabecera de orden de producción",
+        "cascada de IN_PROGRESS al crear evento",
+        "in-progress cascade on event creation",
+        "revert PENDING al borrar evento",
+        "revert cascade on event delete",
+        "startDate header"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-13"
+    },
+    "BR-PROD-HEADER-003": {
+      "id": "BR-PROD-HEADER-003",
+      "title": "Cascada al finalizar evento (transición a DONE)",
+      "filePath": "cliter/production-planning/business-rules/production-order-header.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/production-order-header",
+        "production-planning/production-order-position",
+        "production-planning/production-order-position-event"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/production-order-header/**",
+        "backend/src/@api/production-planning/production-order-header/**",
+        "backend/src/@app/production-planning/production-order-position/**",
+        "backend/src/@api/production-planning/production-order-position/**",
+        "backend/src/@app/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-header/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/**"
+      ],
+      "keywords": [
+        "production order header",
+        "cabecera de orden de producción",
+        "cascada de IN_PROGRESS al crear evento",
+        "in-progress cascade on event creation",
+        "revert PENDING al borrar evento",
+        "revert cascade on event delete",
+        "startDate header"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-13"
+    },
+    "BR-PROD-HEADER-004": {
+      "id": "BR-PROD-HEADER-004",
+      "title": "Acumulación de duración en position y header al finalizar evento",
+      "filePath": "cliter/production-planning/business-rules/production-order-header.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/production-order-header",
+        "production-planning/production-order-position",
+        "production-planning/production-order-position-event"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/production-order-header/**",
+        "backend/src/@api/production-planning/production-order-header/**",
+        "backend/src/@app/production-planning/production-order-position/**",
+        "backend/src/@api/production-planning/production-order-position/**",
+        "backend/src/@app/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-header/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/**"
+      ],
+      "keywords": [
+        "production order header",
+        "cabecera de orden de producción",
+        "cascada de IN_PROGRESS al crear evento",
+        "in-progress cascade on event creation",
+        "revert PENDING al borrar evento",
+        "revert cascade on event delete",
+        "startDate header"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-13"
+    },
+    "BR-PROD-HEADER-005": {
+      "id": "BR-PROD-HEADER-005",
+      "title": "Cascada de DONE al header al cerrar el último position",
+      "filePath": "cliter/production-planning/business-rules/production-order-header.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/production-order-header",
+        "production-planning/production-order-position",
+        "production-planning/production-order-position-event"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/production-order-header/**",
+        "backend/src/@api/production-planning/production-order-header/**",
+        "backend/src/@app/production-planning/production-order-position/**",
+        "backend/src/@api/production-planning/production-order-position/**",
+        "backend/src/@app/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-header/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/**"
+      ],
+      "keywords": [
+        "production order header",
+        "cabecera de orden de producción",
+        "cascada de IN_PROGRESS al crear evento",
+        "in-progress cascade on event creation",
+        "revert PENDING al borrar evento",
+        "revert cascade on event delete",
+        "startDate header"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-13"
+    },
+    "BR-PROD-HEADER-006": {
+      "id": "BR-PROD-HEADER-006",
+      "title": "Re-apertura del header al crear position sobre campaña DONE + guard CANCELLED en creación",
+      "filePath": "cliter/production-planning/business-rules/production-order-header.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/production-order-header",
+        "production-planning/production-order-position",
+        "production-planning/production-order-position-event"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/production-order-header/**",
+        "backend/src/@api/production-planning/production-order-header/**",
+        "backend/src/@app/production-planning/production-order-position/**",
+        "backend/src/@api/production-planning/production-order-position/**",
+        "backend/src/@app/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-header/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/**"
+      ],
+      "keywords": [
+        "production order header",
+        "cabecera de orden de producción",
+        "cascada de IN_PROGRESS al crear evento",
+        "in-progress cascade on event creation",
+        "revert PENDING al borrar evento",
+        "revert cascade on event delete",
+        "startDate header"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-13"
+    },
+    "BR-PROD-HEADER-007": {
+      "id": "BR-PROD-HEADER-007",
+      "title": "Reevaluación del header tras borrar position + guard CANCELLED en borrado",
+      "filePath": "cliter/production-planning/business-rules/production-order-header.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/production-order-header",
+        "production-planning/production-order-position",
+        "production-planning/production-order-position-event"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/production-order-header/**",
+        "backend/src/@api/production-planning/production-order-header/**",
+        "backend/src/@app/production-planning/production-order-position/**",
+        "backend/src/@api/production-planning/production-order-position/**",
+        "backend/src/@app/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-header/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/**"
+      ],
+      "keywords": [
+        "production order header",
+        "cabecera de orden de producción",
+        "cascada de IN_PROGRESS al crear evento",
+        "in-progress cascade on event creation",
+        "revert PENDING al borrar evento",
+        "revert cascade on event delete",
+        "startDate header"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-13"
+    },
+    "BR-PROD-HEADER-008": {
+      "id": "BR-PROD-HEADER-008",
+      "title": "Provision con `targetStatus` parametrizado por positions DONE históricos",
+      "filePath": "cliter/production-planning/business-rules/production-order-header.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/production-order-header",
+        "production-planning/production-order-position",
+        "production-planning/production-order-position-event"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/production-order-header/**",
+        "backend/src/@api/production-planning/production-order-header/**",
+        "backend/src/@app/production-planning/production-order-position/**",
+        "backend/src/@api/production-planning/production-order-position/**",
+        "backend/src/@app/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-header/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/**"
+      ],
+      "keywords": [
+        "production order header",
+        "cabecera de orden de producción",
+        "cascada de IN_PROGRESS al crear evento",
+        "in-progress cascade on event creation",
+        "revert PENDING al borrar evento",
+        "revert cascade on event delete",
+        "startDate header"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-13"
+    },
+    "BR-PROD-EVENT-001": {
+      "id": "BR-PROD-EVENT-001",
+      "title": "Causa identificable obligatoria al finalizar con typeStop = ISSUE",
+      "filePath": "cliter/production-planning/business-rules/production-order-position-event.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/production-order-position-event"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/**"
+      ],
+      "keywords": [
+        "production order position event",
+        "evento de producción",
+        "delete event",
+        "borrar evento",
+        "create event",
+        "crear evento",
+        "finish event",
+        "finalizar evento"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-13"
+    },
+    "BR-PROD-POSITION-001": {
+      "id": "BR-PROD-POSITION-001",
+      "title": "Acumulación de pesos por tipo de proceso al finalizar evento",
+      "filePath": "cliter/production-planning/business-rules/production-order-position.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/production-order-position"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/production-order-position/**",
+        "backend/src/@api/production-planning/production-order-position/**",
+        "backend/src/@app/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position/**"
+      ],
+      "keywords": [
+        "production order position",
+        "position de orden de producción",
+        "lote",
+        "position status",
+        "cascada de estado del position",
+        "acumulación de pesos",
+        "weight accumulation",
+        "initial weighing",
+        "primary conditioning"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-13"
+    },
+    "BR-PROD-POSITION-002": {
+      "id": "BR-PROD-POSITION-002",
+      "title": "Composición de procesos disponibles para crear evento sobre un position.",
+      "filePath": "cliter/production-planning/business-rules/production-order-position.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/production-order-position"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/production-order-position/**",
+        "backend/src/@api/production-planning/production-order-position/**",
+        "backend/src/@app/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position/**"
+      ],
+      "keywords": [
+        "production order position",
+        "position de orden de producción",
+        "lote",
+        "position status",
+        "cascada de estado del position",
+        "acumulación de pesos",
+        "weight accumulation",
+        "initial weighing",
+        "primary conditioning"
+      ],
+      "state": "derogated",
+      "severity": "blocking",
+      "last_updated": "2026-07-13"
+    },
+    "BR-PROD-POSITION-003": {
+      "id": "BR-PROD-POSITION-003",
+      "title": "Sello de `position.startDate` al crear el primer evento",
+      "filePath": "cliter/production-planning/business-rules/production-order-position.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/production-order-position"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/production-order-position/**",
+        "backend/src/@api/production-planning/production-order-position/**",
+        "backend/src/@app/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position/**"
+      ],
+      "keywords": [
+        "production order position",
+        "position de orden de producción",
+        "lote",
+        "position status",
+        "cascada de estado del position",
+        "acumulación de pesos",
+        "weight accumulation",
+        "initial weighing",
+        "primary conditioning"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-13"
+    },
+    "BR-PROD-POSITION-004": {
+      "id": "BR-PROD-POSITION-004",
+      "title": "Reset de `position.startDate` al borrar el último evento",
+      "filePath": "cliter/production-planning/business-rules/production-order-position.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/production-order-position"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/production-order-position/**",
+        "backend/src/@api/production-planning/production-order-position/**",
+        "backend/src/@app/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position/**"
+      ],
+      "keywords": [
+        "production order position",
+        "position de orden de producción",
+        "lote",
+        "position status",
+        "cascada de estado del position",
+        "acumulación de pesos",
+        "weight accumulation",
+        "initial weighing",
+        "primary conditioning"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-13"
+    },
+    "BR-PROD-POSITION-005": {
+      "id": "BR-PROD-POSITION-005",
+      "title": "Cierre manual del position (ON_HOLD → DONE)",
+      "filePath": "cliter/production-planning/business-rules/production-order-position.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/production-order-position"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/production-order-position/**",
+        "backend/src/@api/production-planning/production-order-position/**",
+        "backend/src/@app/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position/**"
+      ],
+      "keywords": [
+        "production order position",
+        "position de orden de producción",
+        "lote",
+        "position status",
+        "cascada de estado del position",
+        "acumulación de pesos",
+        "weight accumulation",
+        "initial weighing",
+        "primary conditioning"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-13"
+    },
+    "BR-PROD-POSITION-006": {
+      "id": "BR-PROD-POSITION-006",
+      "title": "Composición de procesos disponibles para crear evento, filtrada por equipos asignados al position",
+      "filePath": "cliter/production-planning/business-rules/production-order-position.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/production-order-position"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/production-order-position/**",
+        "backend/src/@api/production-planning/production-order-position/**",
+        "backend/src/@app/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position/**"
+      ],
+      "keywords": [
+        "production order position",
+        "position de orden de producción",
+        "lote",
+        "position status",
+        "cascada de estado del position",
+        "acumulación de pesos",
+        "weight accumulation",
+        "initial weighing",
+        "primary conditioning"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-13"
+    },
     "BR-REPORT-CATEGORY-001": {
       "id": "BR-REPORT-CATEGORY-001",
       "title": "El color de una categoría debe ser un hex RGB válido (#rrggbb)",
@@ -3505,6 +4014,23 @@
       "BR-LACREM-SHIPMENT-002",
       "BR-LACREM-SHIPMENT-003"
     ],
+    "production-planning": [
+      "BR-PROD-HEADER-001",
+      "BR-PROD-HEADER-002",
+      "BR-PROD-HEADER-003",
+      "BR-PROD-HEADER-004",
+      "BR-PROD-HEADER-005",
+      "BR-PROD-HEADER-006",
+      "BR-PROD-HEADER-007",
+      "BR-PROD-HEADER-008",
+      "BR-PROD-EVENT-001",
+      "BR-PROD-POSITION-001",
+      "BR-PROD-POSITION-002",
+      "BR-PROD-POSITION-003",
+      "BR-PROD-POSITION-004",
+      "BR-PROD-POSITION-005",
+      "BR-PROD-POSITION-006"
+    ],
     "reporting": [
       "BR-REPORT-CATEGORY-001",
       "BR-REPORT-CATEGORY-002",
@@ -3719,6 +4245,43 @@
     "o-auth/hub-session": [
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002"
+    ],
+    "production-planning/production-order-header": [
+      "BR-PROD-HEADER-001",
+      "BR-PROD-HEADER-002",
+      "BR-PROD-HEADER-003",
+      "BR-PROD-HEADER-004",
+      "BR-PROD-HEADER-005",
+      "BR-PROD-HEADER-006",
+      "BR-PROD-HEADER-007",
+      "BR-PROD-HEADER-008"
+    ],
+    "production-planning/production-order-position": [
+      "BR-PROD-HEADER-001",
+      "BR-PROD-HEADER-002",
+      "BR-PROD-HEADER-003",
+      "BR-PROD-HEADER-004",
+      "BR-PROD-HEADER-005",
+      "BR-PROD-HEADER-006",
+      "BR-PROD-HEADER-007",
+      "BR-PROD-HEADER-008",
+      "BR-PROD-POSITION-001",
+      "BR-PROD-POSITION-002",
+      "BR-PROD-POSITION-003",
+      "BR-PROD-POSITION-004",
+      "BR-PROD-POSITION-005",
+      "BR-PROD-POSITION-006"
+    ],
+    "production-planning/production-order-position-event": [
+      "BR-PROD-HEADER-001",
+      "BR-PROD-HEADER-002",
+      "BR-PROD-HEADER-003",
+      "BR-PROD-HEADER-004",
+      "BR-PROD-HEADER-005",
+      "BR-PROD-HEADER-006",
+      "BR-PROD-HEADER-007",
+      "BR-PROD-HEADER-008",
+      "BR-PROD-EVENT-001"
     ],
     "reporting/report-category": [
       "BR-REPORT-CATEGORY-001",
@@ -5881,6 +6444,172 @@
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002"
     ],
+    "production order header": [
+      "BR-PROD-HEADER-001",
+      "BR-PROD-HEADER-002",
+      "BR-PROD-HEADER-003",
+      "BR-PROD-HEADER-004",
+      "BR-PROD-HEADER-005",
+      "BR-PROD-HEADER-006",
+      "BR-PROD-HEADER-007",
+      "BR-PROD-HEADER-008"
+    ],
+    "cabecera de orden de producción": [
+      "BR-PROD-HEADER-001",
+      "BR-PROD-HEADER-002",
+      "BR-PROD-HEADER-003",
+      "BR-PROD-HEADER-004",
+      "BR-PROD-HEADER-005",
+      "BR-PROD-HEADER-006",
+      "BR-PROD-HEADER-007",
+      "BR-PROD-HEADER-008"
+    ],
+    "cascada de in_progress al crear evento": [
+      "BR-PROD-HEADER-001",
+      "BR-PROD-HEADER-002",
+      "BR-PROD-HEADER-003",
+      "BR-PROD-HEADER-004",
+      "BR-PROD-HEADER-005",
+      "BR-PROD-HEADER-006",
+      "BR-PROD-HEADER-007",
+      "BR-PROD-HEADER-008"
+    ],
+    "in-progress cascade on event creation": [
+      "BR-PROD-HEADER-001",
+      "BR-PROD-HEADER-002",
+      "BR-PROD-HEADER-003",
+      "BR-PROD-HEADER-004",
+      "BR-PROD-HEADER-005",
+      "BR-PROD-HEADER-006",
+      "BR-PROD-HEADER-007",
+      "BR-PROD-HEADER-008"
+    ],
+    "revert pending al borrar evento": [
+      "BR-PROD-HEADER-001",
+      "BR-PROD-HEADER-002",
+      "BR-PROD-HEADER-003",
+      "BR-PROD-HEADER-004",
+      "BR-PROD-HEADER-005",
+      "BR-PROD-HEADER-006",
+      "BR-PROD-HEADER-007",
+      "BR-PROD-HEADER-008"
+    ],
+    "revert cascade on event delete": [
+      "BR-PROD-HEADER-001",
+      "BR-PROD-HEADER-002",
+      "BR-PROD-HEADER-003",
+      "BR-PROD-HEADER-004",
+      "BR-PROD-HEADER-005",
+      "BR-PROD-HEADER-006",
+      "BR-PROD-HEADER-007",
+      "BR-PROD-HEADER-008"
+    ],
+    "startdate header": [
+      "BR-PROD-HEADER-001",
+      "BR-PROD-HEADER-002",
+      "BR-PROD-HEADER-003",
+      "BR-PROD-HEADER-004",
+      "BR-PROD-HEADER-005",
+      "BR-PROD-HEADER-006",
+      "BR-PROD-HEADER-007",
+      "BR-PROD-HEADER-008"
+    ],
+    "production order position event": [
+      "BR-PROD-EVENT-001"
+    ],
+    "evento de producción": [
+      "BR-PROD-EVENT-001"
+    ],
+    "delete event": [
+      "BR-PROD-EVENT-001"
+    ],
+    "borrar evento": [
+      "BR-PROD-EVENT-001"
+    ],
+    "create event": [
+      "BR-PROD-EVENT-001"
+    ],
+    "crear evento": [
+      "BR-PROD-EVENT-001"
+    ],
+    "finish event": [
+      "BR-PROD-EVENT-001"
+    ],
+    "finalizar evento": [
+      "BR-PROD-EVENT-001"
+    ],
+    "production order position": [
+      "BR-PROD-POSITION-001",
+      "BR-PROD-POSITION-002",
+      "BR-PROD-POSITION-003",
+      "BR-PROD-POSITION-004",
+      "BR-PROD-POSITION-005",
+      "BR-PROD-POSITION-006"
+    ],
+    "position de orden de producción": [
+      "BR-PROD-POSITION-001",
+      "BR-PROD-POSITION-002",
+      "BR-PROD-POSITION-003",
+      "BR-PROD-POSITION-004",
+      "BR-PROD-POSITION-005",
+      "BR-PROD-POSITION-006"
+    ],
+    "lote": [
+      "BR-PROD-POSITION-001",
+      "BR-PROD-POSITION-002",
+      "BR-PROD-POSITION-003",
+      "BR-PROD-POSITION-004",
+      "BR-PROD-POSITION-005",
+      "BR-PROD-POSITION-006"
+    ],
+    "position status": [
+      "BR-PROD-POSITION-001",
+      "BR-PROD-POSITION-002",
+      "BR-PROD-POSITION-003",
+      "BR-PROD-POSITION-004",
+      "BR-PROD-POSITION-005",
+      "BR-PROD-POSITION-006"
+    ],
+    "cascada de estado del position": [
+      "BR-PROD-POSITION-001",
+      "BR-PROD-POSITION-002",
+      "BR-PROD-POSITION-003",
+      "BR-PROD-POSITION-004",
+      "BR-PROD-POSITION-005",
+      "BR-PROD-POSITION-006"
+    ],
+    "acumulación de pesos": [
+      "BR-PROD-POSITION-001",
+      "BR-PROD-POSITION-002",
+      "BR-PROD-POSITION-003",
+      "BR-PROD-POSITION-004",
+      "BR-PROD-POSITION-005",
+      "BR-PROD-POSITION-006"
+    ],
+    "weight accumulation": [
+      "BR-PROD-POSITION-001",
+      "BR-PROD-POSITION-002",
+      "BR-PROD-POSITION-003",
+      "BR-PROD-POSITION-004",
+      "BR-PROD-POSITION-005",
+      "BR-PROD-POSITION-006"
+    ],
+    "initial weighing": [
+      "BR-PROD-POSITION-001",
+      "BR-PROD-POSITION-002",
+      "BR-PROD-POSITION-003",
+      "BR-PROD-POSITION-004",
+      "BR-PROD-POSITION-005",
+      "BR-PROD-POSITION-006"
+    ],
+    "primary conditioning": [
+      "BR-PROD-POSITION-001",
+      "BR-PROD-POSITION-002",
+      "BR-PROD-POSITION-003",
+      "BR-PROD-POSITION-004",
+      "BR-PROD-POSITION-005",
+      "BR-PROD-POSITION-006"
+    ],
     "color hex": [
       "BR-REPORT-CATEGORY-001",
       "BR-REPORT-CATEGORY-002"
@@ -7066,6 +7795,156 @@
       "ruleIds": [
         "BR-OAUTH-HUBSESSION-001",
         "BR-OAUTH-HUBSESSION-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/production-planning/production-order-header/**",
+      "ruleIds": [
+        "BR-PROD-HEADER-001",
+        "BR-PROD-HEADER-002",
+        "BR-PROD-HEADER-003",
+        "BR-PROD-HEADER-004",
+        "BR-PROD-HEADER-005",
+        "BR-PROD-HEADER-006",
+        "BR-PROD-HEADER-007",
+        "BR-PROD-HEADER-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/production-planning/production-order-header/**",
+      "ruleIds": [
+        "BR-PROD-HEADER-001",
+        "BR-PROD-HEADER-002",
+        "BR-PROD-HEADER-003",
+        "BR-PROD-HEADER-004",
+        "BR-PROD-HEADER-005",
+        "BR-PROD-HEADER-006",
+        "BR-PROD-HEADER-007",
+        "BR-PROD-HEADER-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/production-planning/production-order-position/**",
+      "ruleIds": [
+        "BR-PROD-HEADER-001",
+        "BR-PROD-HEADER-002",
+        "BR-PROD-HEADER-003",
+        "BR-PROD-HEADER-004",
+        "BR-PROD-HEADER-005",
+        "BR-PROD-HEADER-006",
+        "BR-PROD-HEADER-007",
+        "BR-PROD-HEADER-008",
+        "BR-PROD-POSITION-001",
+        "BR-PROD-POSITION-002",
+        "BR-PROD-POSITION-003",
+        "BR-PROD-POSITION-004",
+        "BR-PROD-POSITION-005",
+        "BR-PROD-POSITION-006"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/production-planning/production-order-position/**",
+      "ruleIds": [
+        "BR-PROD-HEADER-001",
+        "BR-PROD-HEADER-002",
+        "BR-PROD-HEADER-003",
+        "BR-PROD-HEADER-004",
+        "BR-PROD-HEADER-005",
+        "BR-PROD-HEADER-006",
+        "BR-PROD-HEADER-007",
+        "BR-PROD-HEADER-008",
+        "BR-PROD-POSITION-001",
+        "BR-PROD-POSITION-002",
+        "BR-PROD-POSITION-003",
+        "BR-PROD-POSITION-004",
+        "BR-PROD-POSITION-005",
+        "BR-PROD-POSITION-006"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/production-planning/production-order-position-event/**",
+      "ruleIds": [
+        "BR-PROD-HEADER-001",
+        "BR-PROD-HEADER-002",
+        "BR-PROD-HEADER-003",
+        "BR-PROD-HEADER-004",
+        "BR-PROD-HEADER-005",
+        "BR-PROD-HEADER-006",
+        "BR-PROD-HEADER-007",
+        "BR-PROD-HEADER-008",
+        "BR-PROD-EVENT-001",
+        "BR-PROD-POSITION-001",
+        "BR-PROD-POSITION-002",
+        "BR-PROD-POSITION-003",
+        "BR-PROD-POSITION-004",
+        "BR-PROD-POSITION-005",
+        "BR-PROD-POSITION-006"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/production-planning/production-order-position-event/**",
+      "ruleIds": [
+        "BR-PROD-HEADER-001",
+        "BR-PROD-HEADER-002",
+        "BR-PROD-HEADER-003",
+        "BR-PROD-HEADER-004",
+        "BR-PROD-HEADER-005",
+        "BR-PROD-HEADER-006",
+        "BR-PROD-HEADER-007",
+        "BR-PROD-HEADER-008",
+        "BR-PROD-EVENT-001",
+        "BR-PROD-POSITION-001",
+        "BR-PROD-POSITION-002",
+        "BR-PROD-POSITION-003",
+        "BR-PROD-POSITION-004",
+        "BR-PROD-POSITION-005",
+        "BR-PROD-POSITION-006"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/production-planning/production-order-header/**",
+      "ruleIds": [
+        "BR-PROD-HEADER-001",
+        "BR-PROD-HEADER-002",
+        "BR-PROD-HEADER-003",
+        "BR-PROD-HEADER-004",
+        "BR-PROD-HEADER-005",
+        "BR-PROD-HEADER-006",
+        "BR-PROD-HEADER-007",
+        "BR-PROD-HEADER-008"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/**",
+      "ruleIds": [
+        "BR-PROD-HEADER-001",
+        "BR-PROD-HEADER-002",
+        "BR-PROD-HEADER-003",
+        "BR-PROD-HEADER-004",
+        "BR-PROD-HEADER-005",
+        "BR-PROD-HEADER-006",
+        "BR-PROD-HEADER-007",
+        "BR-PROD-HEADER-008",
+        "BR-PROD-POSITION-001",
+        "BR-PROD-POSITION-002",
+        "BR-PROD-POSITION-003",
+        "BR-PROD-POSITION-004",
+        "BR-PROD-POSITION-005",
+        "BR-PROD-POSITION-006"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/**",
+      "ruleIds": [
+        "BR-PROD-HEADER-001",
+        "BR-PROD-HEADER-002",
+        "BR-PROD-HEADER-003",
+        "BR-PROD-HEADER-004",
+        "BR-PROD-HEADER-005",
+        "BR-PROD-HEADER-006",
+        "BR-PROD-HEADER-007",
+        "BR-PROD-HEADER-008",
+        "BR-PROD-EVENT-001"
       ]
     },
     {
