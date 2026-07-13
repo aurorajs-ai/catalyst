@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-07-13T17:13:27.653Z",
-  "totalFiles": 31,
-  "totalRules": 84,
-  "activeRules": 71,
+  "generatedAt": "2026-07-13T20:10:12.760Z",
+  "totalFiles": 33,
+  "totalRules": 88,
+  "activeRules": 75,
   "derogatedRules": 10,
   "proposedRules": 3,
   "byId": {
@@ -490,7 +490,69 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-05"
+      "last_updated": "2026-07-13"
+    },
+    "BR-GAPFINDER-021": {
+      "id": "BR-GAPFINDER-021",
+      "title": "Registrar una decisión es atómico por outcome: WAIT escribe decisión + watchlist-item y ENTER escribe decisión + posición + evento ENTRY en una única transacción; no existen estados intermedios persistidos.",
+      "filePath": "cliter/gap-finder/business-rules/decision.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/decision"
+      ],
+      "paths": [
+        "cliter/gap-finder/decision.aurora.yaml",
+        "backend/src/@app/gap-finder/decision/**"
+      ],
+      "keywords": [
+        "decisión de inversión",
+        "investment decision",
+        "comentario obligatorio",
+        "mandatory comment",
+        "precio al decidir",
+        "priceAtDecision",
+        "decisión anclada al estudio",
+        "decision anchored to study",
+        "post-mortem",
+        "seguimiento sombra",
+        "shadow tracking"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-13"
+    },
+    "BR-GAPFINDER-022": {
+      "id": "BR-GAPFINDER-022",
+      "title": "Solo se evalúan kill criteria `auto: true` con `{metric, threshold, direction}` completos; la métrica se resuelve contra el último study de la compañía (o el precio live si `metric = price`); un criterio no medible NUNCA produce evaluación fabricada (`auto: false` = seguimiento manual).",
+      "filePath": "cliter/gap-finder/business-rules/decision.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/decision"
+      ],
+      "paths": [
+        "cliter/gap-finder/decision.aurora.yaml",
+        "backend/src/@app/gap-finder/decision/**"
+      ],
+      "keywords": [
+        "decisión de inversión",
+        "investment decision",
+        "comentario obligatorio",
+        "mandatory comment",
+        "precio al decidir",
+        "priceAtDecision",
+        "decisión anclada al estudio",
+        "decision anchored to study",
+        "post-mortem",
+        "seguimiento sombra",
+        "shadow tracking"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-13"
     },
     "BR-GAPFINDER-014": {
       "id": "BR-GAPFINDER-014",
@@ -713,6 +775,33 @@
       "severity": "informational",
       "last_updated": "2026-07-05"
     },
+    "BR-GAPFINDER-024": {
+      "id": "BR-GAPFINDER-024",
+      "title": "Cerrar una posición = evento EXIT append-only + status CLOSED + `realizedPnl`/`realizedPnlPct` calculados de entrada→salida y redondeados a la escala del schema; benchmarks y alpha permanecen NULL hasta el cron sombra (cambio 7).",
+      "filePath": "cliter/gap-finder/business-rules/position.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/position"
+      ],
+      "paths": [
+        "cliter/gap-finder/position.aurora.yaml",
+        "backend/src/@app/gap-finder/judgment/application/close-position.handler.ts"
+      ],
+      "keywords": [
+        "posición",
+        "position",
+        "cierre de posición",
+        "close position",
+        "P/L realizado",
+        "realized PnL",
+        "exit reason"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-13"
+    },
     "BR-GAPFINDER-016": {
       "id": "BR-GAPFINDER-016",
       "title": "El dedupe de estudio reciente (FR-15) es un gate duro: <30 días sin `force` no encola",
@@ -898,6 +987,35 @@
       "state": "active",
       "severity": "informational",
       "last_updated": "2026-07-05"
+    },
+    "BR-GAPFINDER-023": {
+      "id": "BR-GAPFINDER-023",
+      "title": "La vigilancia nunca auto-ejecuta: un disparo (rango alcanzado, kill criterion medible, earnings próximo) solo transiciona WAITING → ALERTED y reabre la decisión para juicio humano; máquina de estados WAITING → ALERTED → CONVERTED | ARCHIVED sin reversas automáticas.",
+      "filePath": "cliter/gap-finder/business-rules/watchlist-item.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/watchlist-item"
+      ],
+      "paths": [
+        "cliter/gap-finder/watchlist-item.aurora.yaml",
+        "backend/src/@app/gap-finder/shared/services/gap-finder-surveillance.service.ts"
+      ],
+      "keywords": [
+        "watchlist",
+        "vigilancia",
+        "surveillance",
+        "rango de interés",
+        "interest range",
+        "alerta",
+        "alerted",
+        "máquina de estados",
+        "state machine"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-13"
     },
     "BR-HUB-APP-ACCOUNT-001": {
       "id": "BR-HUB-APP-ACCOUNT-001",
@@ -4093,6 +4211,8 @@
       "BR-GAPFINDER-015",
       "BR-GAPFINDER-006",
       "BR-GAPFINDER-001",
+      "BR-GAPFINDER-021",
+      "BR-GAPFINDER-022",
       "BR-GAPFINDER-014",
       "BR-GAPFINDER-005",
       "BR-GAPFINDER-019",
@@ -4100,12 +4220,14 @@
       "BR-GAPFINDER-011",
       "BR-GAPFINDER-013",
       "BR-GAPFINDER-002",
+      "BR-GAPFINDER-024",
       "BR-GAPFINDER-016",
       "BR-GAPFINDER-017",
       "BR-GAPFINDER-018",
       "BR-GAPFINDER-004",
       "BR-GAPFINDER-010",
-      "BR-GAPFINDER-012"
+      "BR-GAPFINDER-012",
+      "BR-GAPFINDER-023"
     ],
     "hub": [
       "BR-HUB-APP-ACCOUNT-001",
@@ -4251,7 +4373,9 @@
       "BR-GAPFINDER-006"
     ],
     "gap-finder/decision": [
-      "BR-GAPFINDER-001"
+      "BR-GAPFINDER-001",
+      "BR-GAPFINDER-021",
+      "BR-GAPFINDER-022"
     ],
     "gap-finder/historical-price": [
       "BR-GAPFINDER-014"
@@ -4270,6 +4394,9 @@
     "gap-finder/position-event": [
       "BR-GAPFINDER-002"
     ],
+    "gap-finder/position": [
+      "BR-GAPFINDER-024"
+    ],
     "gap-finder/study-run": [
       "BR-GAPFINDER-016",
       "BR-GAPFINDER-017",
@@ -4279,6 +4406,9 @@
       "BR-GAPFINDER-004",
       "BR-GAPFINDER-010",
       "BR-GAPFINDER-012"
+    ],
+    "gap-finder/watchlist-item": [
+      "BR-GAPFINDER-023"
     ],
     "hub/app-account": [
       "BR-HUB-APP-ACCOUNT-001",
@@ -4960,37 +5090,59 @@
       "BR-GAPFINDER-006"
     ],
     "decisión de inversión": [
-      "BR-GAPFINDER-001"
+      "BR-GAPFINDER-001",
+      "BR-GAPFINDER-021",
+      "BR-GAPFINDER-022"
     ],
     "investment decision": [
-      "BR-GAPFINDER-001"
+      "BR-GAPFINDER-001",
+      "BR-GAPFINDER-021",
+      "BR-GAPFINDER-022"
     ],
     "comentario obligatorio": [
-      "BR-GAPFINDER-001"
+      "BR-GAPFINDER-001",
+      "BR-GAPFINDER-021",
+      "BR-GAPFINDER-022"
     ],
     "mandatory comment": [
-      "BR-GAPFINDER-001"
+      "BR-GAPFINDER-001",
+      "BR-GAPFINDER-021",
+      "BR-GAPFINDER-022"
     ],
     "precio al decidir": [
-      "BR-GAPFINDER-001"
+      "BR-GAPFINDER-001",
+      "BR-GAPFINDER-021",
+      "BR-GAPFINDER-022"
     ],
     "priceatdecision": [
-      "BR-GAPFINDER-001"
+      "BR-GAPFINDER-001",
+      "BR-GAPFINDER-021",
+      "BR-GAPFINDER-022"
     ],
     "decisión anclada al estudio": [
-      "BR-GAPFINDER-001"
+      "BR-GAPFINDER-001",
+      "BR-GAPFINDER-021",
+      "BR-GAPFINDER-022"
     ],
     "decision anchored to study": [
-      "BR-GAPFINDER-001"
+      "BR-GAPFINDER-001",
+      "BR-GAPFINDER-021",
+      "BR-GAPFINDER-022"
     ],
     "post-mortem": [
-      "BR-GAPFINDER-001"
+      "BR-GAPFINDER-001",
+      "BR-GAPFINDER-021",
+      "BR-GAPFINDER-022"
     ],
     "seguimiento sombra": [
-      "BR-GAPFINDER-001"
+      "BR-GAPFINDER-001",
+      "BR-GAPFINDER-021",
+      "BR-GAPFINDER-022"
     ],
     "shadow tracking": [
-      "BR-GAPFINDER-001"
+      "BR-GAPFINDER-001",
+      "BR-GAPFINDER-021",
+      "BR-GAPFINDER-022"
     ],
     "precio histórico": [
       "BR-GAPFINDER-014"
@@ -5166,6 +5318,27 @@
     "administrative correction": [
       "BR-GAPFINDER-002"
     ],
+    "posición": [
+      "BR-GAPFINDER-024"
+    ],
+    "position": [
+      "BR-GAPFINDER-024"
+    ],
+    "cierre de posición": [
+      "BR-GAPFINDER-024"
+    ],
+    "close position": [
+      "BR-GAPFINDER-024"
+    ],
+    "p/l realizado": [
+      "BR-GAPFINDER-024"
+    ],
+    "realized pnl": [
+      "BR-GAPFINDER-024"
+    ],
+    "exit reason": [
+      "BR-GAPFINDER-024"
+    ],
     "pipeline de estudio": [
       "BR-GAPFINDER-016",
       "BR-GAPFINDER-017",
@@ -5270,6 +5443,33 @@
       "BR-GAPFINDER-004",
       "BR-GAPFINDER-010",
       "BR-GAPFINDER-012"
+    ],
+    "watchlist": [
+      "BR-GAPFINDER-023"
+    ],
+    "vigilancia": [
+      "BR-GAPFINDER-023"
+    ],
+    "surveillance": [
+      "BR-GAPFINDER-023"
+    ],
+    "rango de interés": [
+      "BR-GAPFINDER-023"
+    ],
+    "interest range": [
+      "BR-GAPFINDER-023"
+    ],
+    "alerta": [
+      "BR-GAPFINDER-023"
+    ],
+    "alerted": [
+      "BR-GAPFINDER-023"
+    ],
+    "máquina de estados": [
+      "BR-GAPFINDER-023"
+    ],
+    "state machine": [
+      "BR-GAPFINDER-023"
     ],
     "preferencia de launchpad": [
       "BR-HUB-APP-ACCOUNT-001",
@@ -7302,13 +7502,17 @@
     {
       "pattern": "cliter/gap-finder/decision.aurora.yaml",
       "ruleIds": [
-        "BR-GAPFINDER-001"
+        "BR-GAPFINDER-001",
+        "BR-GAPFINDER-021",
+        "BR-GAPFINDER-022"
       ]
     },
     {
       "pattern": "backend/src/@app/gap-finder/decision/**",
       "ruleIds": [
-        "BR-GAPFINDER-001"
+        "BR-GAPFINDER-001",
+        "BR-GAPFINDER-021",
+        "BR-GAPFINDER-022"
       ]
     },
     {
@@ -7408,6 +7612,18 @@
       ]
     },
     {
+      "pattern": "cliter/gap-finder/position.aurora.yaml",
+      "ruleIds": [
+        "BR-GAPFINDER-024"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/judgment/application/close-position.handler.ts",
+      "ruleIds": [
+        "BR-GAPFINDER-024"
+      ]
+    },
+    {
       "pattern": "cliter/gap-finder/study-run.aurora.yaml",
       "ruleIds": [
         "BR-GAPFINDER-016",
@@ -7445,6 +7661,18 @@
         "BR-GAPFINDER-004",
         "BR-GAPFINDER-010",
         "BR-GAPFINDER-012"
+      ]
+    },
+    {
+      "pattern": "cliter/gap-finder/watchlist-item.aurora.yaml",
+      "ruleIds": [
+        "BR-GAPFINDER-023"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/shared/services/gap-finder-surveillance.service.ts",
+      "ruleIds": [
+        "BR-GAPFINDER-023"
       ]
     },
     {
