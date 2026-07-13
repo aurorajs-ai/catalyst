@@ -1,0 +1,24 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/custom-field-group.aurora.yaml
+ */
+import { ToolsCustomFieldGroup } from '@api/graphql';
+import { ToolsDrizzleCustomFieldGroupRepository } from '@app/tools/custom-field-group';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ToolsFindCustomFieldGroupByIdService {
+  constructor(private readonly repository: ToolsDrizzleCustomFieldGroupRepository) {}
+
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ToolsCustomFieldGroup> {
+    return await this.repository.findById(id, {
+      constraint,
+      handlerMeta,
+    });
+  }
+}

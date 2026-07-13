@@ -563,6 +563,62 @@
       "severity": "blocking",
       "last_updated": "2026-07-05"
     },
+    "BR-GAPFINDER-019": {
+      "id": "BR-GAPFINDER-019",
+      "title": "El descarte de una idea es una anotación a nivel de idea, NO una `decision`",
+      "filePath": "cliter/gap-finder/business-rules/investment-idea.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/investment-idea"
+      ],
+      "paths": [
+        "cliter/gap-finder/investment-idea.aurora.yaml",
+        "frontend/src/app/domains/admin/apps/gap-finder/workbench/features/triage/"
+      ],
+      "keywords": [
+        "bandeja de triaje",
+        "triage inbox",
+        "descarte de idea",
+        "idea discard",
+        "coste de omisión",
+        "omission cost",
+        "pre-screen",
+        "investment idea"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-12"
+    },
+    "BR-GAPFINDER-020": {
+      "id": "BR-GAPFINDER-020",
+      "title": "El pre-screen del triaje se deriva SOLO de datos ya ingeridos",
+      "filePath": "cliter/gap-finder/business-rules/investment-idea.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/investment-idea"
+      ],
+      "paths": [
+        "cliter/gap-finder/investment-idea.aurora.yaml",
+        "frontend/src/app/domains/admin/apps/gap-finder/workbench/features/triage/"
+      ],
+      "keywords": [
+        "bandeja de triaje",
+        "triage inbox",
+        "descarte de idea",
+        "idea discard",
+        "coste de omisión",
+        "omission cost",
+        "pre-screen",
+        "investment idea"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-07-12"
+    },
     "BR-GAPFINDER-011": {
       "id": "BR-GAPFINDER-011",
       "title": "La cuota de mercado solo es comparable dentro del mismo peerGroupHash; el motor calcula el hash como huella de la composición ordenada del grupo",
@@ -3902,6 +3958,120 @@
       "state": "active",
       "severity": "informational",
       "last_updated": "2026-06-24"
+    },
+    "BR-TOOLS-CUSTOM-FIELD-001": {
+      "id": "BR-TOOLS-CUSTOM-FIELD-001",
+      "title": "Una definición de campo personalizado pertenece a un grupo y su key es inmutable",
+      "filePath": "cliter/tools/business-rules/custom-field.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/custom-field-definition",
+        "tools/custom-field-group",
+        "tools/custom-field-option"
+      ],
+      "paths": [
+        "cliter/tools/custom-field-definition.aurora.yaml",
+        "cliter/tools/custom-field-group.aurora.yaml",
+        "cliter/tools/custom-field-option.aurora.yaml",
+        "backend/src/@app/tools/custom-field-definition/**",
+        "backend/src/@app/tools/custom-field-group/**",
+        "backend/src/@app/tools/custom-field-option/**"
+      ],
+      "keywords": [
+        "campos personalizados",
+        "custom fields",
+        "custom_field_definition",
+        "custom_field_group",
+        "key inmutable",
+        "immutable key",
+        "redondeo de escala",
+        "scale rounding",
+        "permisos heredados",
+        "inherited permissions",
+        "ACL por campo",
+        "field-level ACL"
+      ],
+      "state": "proposed",
+      "severity": "blocking",
+      "last_updated": "2026-07-13"
+    },
+    "BR-TOOLS-CUSTOM-FIELD-002": {
+      "id": "BR-TOOLS-CUSTOM-FIELD-002",
+      "title": "El valor se persiste en la columna tipada correspondiente al type, redondeado a la escala",
+      "filePath": "cliter/tools/business-rules/custom-field.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/custom-field-definition",
+        "tools/custom-field-group",
+        "tools/custom-field-option"
+      ],
+      "paths": [
+        "cliter/tools/custom-field-definition.aurora.yaml",
+        "cliter/tools/custom-field-group.aurora.yaml",
+        "cliter/tools/custom-field-option.aurora.yaml",
+        "backend/src/@app/tools/custom-field-definition/**",
+        "backend/src/@app/tools/custom-field-group/**",
+        "backend/src/@app/tools/custom-field-option/**"
+      ],
+      "keywords": [
+        "campos personalizados",
+        "custom fields",
+        "custom_field_definition",
+        "custom_field_group",
+        "key inmutable",
+        "immutable key",
+        "redondeo de escala",
+        "scale rounding",
+        "permisos heredados",
+        "inherited permissions",
+        "ACL por campo",
+        "field-level ACL"
+      ],
+      "state": "proposed",
+      "severity": "blocking",
+      "last_updated": "2026-07-13"
+    },
+    "BR-TOOLS-CUSTOM-FIELD-003": {
+      "id": "BR-TOOLS-CUSTOM-FIELD-003",
+      "title": "Los valores de campo personalizado heredan los permisos de la entidad padre, sin ACL por campo",
+      "filePath": "cliter/tools/business-rules/custom-field.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/custom-field-definition",
+        "tools/custom-field-group",
+        "tools/custom-field-option"
+      ],
+      "paths": [
+        "cliter/tools/custom-field-definition.aurora.yaml",
+        "cliter/tools/custom-field-group.aurora.yaml",
+        "cliter/tools/custom-field-option.aurora.yaml",
+        "backend/src/@app/tools/custom-field-definition/**",
+        "backend/src/@app/tools/custom-field-group/**",
+        "backend/src/@app/tools/custom-field-option/**"
+      ],
+      "keywords": [
+        "campos personalizados",
+        "custom fields",
+        "custom_field_definition",
+        "custom_field_group",
+        "key inmutable",
+        "immutable key",
+        "redondeo de escala",
+        "scale rounding",
+        "permisos heredados",
+        "inherited permissions",
+        "ACL por campo",
+        "field-level ACL"
+      ],
+      "state": "proposed",
+      "severity": "blocking",
+      "last_updated": "2026-07-13"
     }
   },
   "byBoundedContext": {
@@ -3925,6 +4095,8 @@
       "BR-GAPFINDER-001",
       "BR-GAPFINDER-014",
       "BR-GAPFINDER-005",
+      "BR-GAPFINDER-019",
+      "BR-GAPFINDER-020",
       "BR-GAPFINDER-011",
       "BR-GAPFINDER-013",
       "BR-GAPFINDER-002",
@@ -4042,6 +4214,11 @@
     ],
     "sap-integration": [
       "BR-SAP-EVENT-LOG-001"
+    ],
+    "tools": [
+      "BR-TOOLS-CUSTOM-FIELD-001",
+      "BR-TOOLS-CUSTOM-FIELD-002",
+      "BR-TOOLS-CUSTOM-FIELD-003"
     ]
   },
   "byAggregate": {
@@ -4081,6 +4258,10 @@
     ],
     "gap-finder/ingestion-quarantine": [
       "BR-GAPFINDER-005"
+    ],
+    "gap-finder/investment-idea": [
+      "BR-GAPFINDER-019",
+      "BR-GAPFINDER-020"
     ],
     "gap-finder/market-share": [
       "BR-GAPFINDER-011",
@@ -4298,6 +4479,21 @@
     ],
     "sap-integration/sap-event-log": [
       "BR-SAP-EVENT-LOG-001"
+    ],
+    "tools/custom-field-definition": [
+      "BR-TOOLS-CUSTOM-FIELD-001",
+      "BR-TOOLS-CUSTOM-FIELD-002",
+      "BR-TOOLS-CUSTOM-FIELD-003"
+    ],
+    "tools/custom-field-group": [
+      "BR-TOOLS-CUSTOM-FIELD-001",
+      "BR-TOOLS-CUSTOM-FIELD-002",
+      "BR-TOOLS-CUSTOM-FIELD-003"
+    ],
+    "tools/custom-field-option": [
+      "BR-TOOLS-CUSTOM-FIELD-001",
+      "BR-TOOLS-CUSTOM-FIELD-002",
+      "BR-TOOLS-CUSTOM-FIELD-003"
     ]
   },
   "byKeyword": {
@@ -4870,6 +5066,38 @@
     ],
     "first match wins": [
       "BR-GAPFINDER-005"
+    ],
+    "bandeja de triaje": [
+      "BR-GAPFINDER-019",
+      "BR-GAPFINDER-020"
+    ],
+    "triage inbox": [
+      "BR-GAPFINDER-019",
+      "BR-GAPFINDER-020"
+    ],
+    "descarte de idea": [
+      "BR-GAPFINDER-019",
+      "BR-GAPFINDER-020"
+    ],
+    "idea discard": [
+      "BR-GAPFINDER-019",
+      "BR-GAPFINDER-020"
+    ],
+    "coste de omisión": [
+      "BR-GAPFINDER-019",
+      "BR-GAPFINDER-020"
+    ],
+    "omission cost": [
+      "BR-GAPFINDER-019",
+      "BR-GAPFINDER-020"
+    ],
+    "pre-screen": [
+      "BR-GAPFINDER-019",
+      "BR-GAPFINDER-020"
+    ],
+    "investment idea": [
+      "BR-GAPFINDER-019",
+      "BR-GAPFINDER-020"
     ],
     "cuota de mercado": [
       "BR-GAPFINDER-011",
@@ -6815,6 +7043,66 @@
     ],
     "bullmq": [
       "BR-SAP-EVENT-LOG-001"
+    ],
+    "campos personalizados": [
+      "BR-TOOLS-CUSTOM-FIELD-001",
+      "BR-TOOLS-CUSTOM-FIELD-002",
+      "BR-TOOLS-CUSTOM-FIELD-003"
+    ],
+    "custom fields": [
+      "BR-TOOLS-CUSTOM-FIELD-001",
+      "BR-TOOLS-CUSTOM-FIELD-002",
+      "BR-TOOLS-CUSTOM-FIELD-003"
+    ],
+    "custom_field_definition": [
+      "BR-TOOLS-CUSTOM-FIELD-001",
+      "BR-TOOLS-CUSTOM-FIELD-002",
+      "BR-TOOLS-CUSTOM-FIELD-003"
+    ],
+    "custom_field_group": [
+      "BR-TOOLS-CUSTOM-FIELD-001",
+      "BR-TOOLS-CUSTOM-FIELD-002",
+      "BR-TOOLS-CUSTOM-FIELD-003"
+    ],
+    "key inmutable": [
+      "BR-TOOLS-CUSTOM-FIELD-001",
+      "BR-TOOLS-CUSTOM-FIELD-002",
+      "BR-TOOLS-CUSTOM-FIELD-003"
+    ],
+    "immutable key": [
+      "BR-TOOLS-CUSTOM-FIELD-001",
+      "BR-TOOLS-CUSTOM-FIELD-002",
+      "BR-TOOLS-CUSTOM-FIELD-003"
+    ],
+    "redondeo de escala": [
+      "BR-TOOLS-CUSTOM-FIELD-001",
+      "BR-TOOLS-CUSTOM-FIELD-002",
+      "BR-TOOLS-CUSTOM-FIELD-003"
+    ],
+    "scale rounding": [
+      "BR-TOOLS-CUSTOM-FIELD-001",
+      "BR-TOOLS-CUSTOM-FIELD-002",
+      "BR-TOOLS-CUSTOM-FIELD-003"
+    ],
+    "permisos heredados": [
+      "BR-TOOLS-CUSTOM-FIELD-001",
+      "BR-TOOLS-CUSTOM-FIELD-002",
+      "BR-TOOLS-CUSTOM-FIELD-003"
+    ],
+    "inherited permissions": [
+      "BR-TOOLS-CUSTOM-FIELD-001",
+      "BR-TOOLS-CUSTOM-FIELD-002",
+      "BR-TOOLS-CUSTOM-FIELD-003"
+    ],
+    "acl por campo": [
+      "BR-TOOLS-CUSTOM-FIELD-001",
+      "BR-TOOLS-CUSTOM-FIELD-002",
+      "BR-TOOLS-CUSTOM-FIELD-003"
+    ],
+    "field-level acl": [
+      "BR-TOOLS-CUSTOM-FIELD-001",
+      "BR-TOOLS-CUSTOM-FIELD-002",
+      "BR-TOOLS-CUSTOM-FIELD-003"
     ]
   },
   "byPath": [
@@ -7063,6 +7351,20 @@
       "pattern": "backend/src/@app/gap-finder/ingestion/application/quarantine-rules.ts",
       "ruleIds": [
         "BR-GAPFINDER-005"
+      ]
+    },
+    {
+      "pattern": "cliter/gap-finder/investment-idea.aurora.yaml",
+      "ruleIds": [
+        "BR-GAPFINDER-019",
+        "BR-GAPFINDER-020"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/gap-finder/workbench/features/triage/",
+      "ruleIds": [
+        "BR-GAPFINDER-019",
+        "BR-GAPFINDER-020"
       ]
     },
     {
@@ -8058,6 +8360,54 @@
       "pattern": "backend/src/@app/sap-integration/application/workers/sap-sync-worker.ts",
       "ruleIds": [
         "BR-SAP-EVENT-LOG-001"
+      ]
+    },
+    {
+      "pattern": "cliter/tools/custom-field-definition.aurora.yaml",
+      "ruleIds": [
+        "BR-TOOLS-CUSTOM-FIELD-001",
+        "BR-TOOLS-CUSTOM-FIELD-002",
+        "BR-TOOLS-CUSTOM-FIELD-003"
+      ]
+    },
+    {
+      "pattern": "cliter/tools/custom-field-group.aurora.yaml",
+      "ruleIds": [
+        "BR-TOOLS-CUSTOM-FIELD-001",
+        "BR-TOOLS-CUSTOM-FIELD-002",
+        "BR-TOOLS-CUSTOM-FIELD-003"
+      ]
+    },
+    {
+      "pattern": "cliter/tools/custom-field-option.aurora.yaml",
+      "ruleIds": [
+        "BR-TOOLS-CUSTOM-FIELD-001",
+        "BR-TOOLS-CUSTOM-FIELD-002",
+        "BR-TOOLS-CUSTOM-FIELD-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/tools/custom-field-definition/**",
+      "ruleIds": [
+        "BR-TOOLS-CUSTOM-FIELD-001",
+        "BR-TOOLS-CUSTOM-FIELD-002",
+        "BR-TOOLS-CUSTOM-FIELD-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/tools/custom-field-group/**",
+      "ruleIds": [
+        "BR-TOOLS-CUSTOM-FIELD-001",
+        "BR-TOOLS-CUSTOM-FIELD-002",
+        "BR-TOOLS-CUSTOM-FIELD-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/tools/custom-field-option/**",
+      "ruleIds": [
+        "BR-TOOLS-CUSTOM-FIELD-001",
+        "BR-TOOLS-CUSTOM-FIELD-002",
+        "BR-TOOLS-CUSTOM-FIELD-003"
       ]
     }
   ]
