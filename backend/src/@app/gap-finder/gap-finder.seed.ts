@@ -1039,4 +1039,19 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion gapFinder.pipeline */
+
+  /* #region gapFinder.judgment — MANUALLY MAINTAINED, re-apply after regen (hand-written flow, add-gap-finder-decisions-watchlist) */
+  {
+    id: '2a6f9c3e-6b1a-4a3f-9a2e-1f0d6b8c7e21',
+    name: 'gapFinder.judgment.access',
+    boundedContextId: '9095f910-64d1-5ca5-948a-b164f7434aee',
+    roleIds: [],
+  },
+  {
+    id: '7c1d4e5a-9f3b-4c6d-8e2a-5b6f7c8d9e01',
+    name: 'gapFinder.judgment.create',
+    boundedContextId: '9095f910-64d1-5ca5-948a-b164f7434aee',
+    roleIds: [],
+  },
+  /* #endregion gapFinder.judgment */
 ];

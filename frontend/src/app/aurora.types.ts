@@ -1519,6 +1519,24 @@ export enum GapFinderBacktestRunStatusEnum {
   RUNNING = 'RUNNING'
 }
 
+export type GapFinderClosePositionInput = {
+  eventDate: Scalars['GraphQLISODateTime']['input'];
+  /** Required only when `exitReason` is KILL_CRITERION. */
+  exitKillCriterion?: InputMaybe<Scalars['GraphQLString']['input']>;
+  exitPrice: Scalars['GraphQLFloat']['input'];
+  /** All SIX schema exit reasons are valid (design D6 — the mockup shows five, the schema wins). */
+  exitReason: GapFinderPositionExitReasonEnum;
+  positionId: Scalars['ID']['input'];
+};
+
+export type GapFinderClosePositionResponse = {
+  __typename?: 'GapFinderClosePositionResponse';
+  positionId: Scalars['ID']['output'];
+  realizedPnl: Scalars['GraphQLFloat']['output'];
+  realizedPnlPct: Scalars['GraphQLFloat']['output'];
+  status: GapFinderPositionStatusEnum;
+};
+
 export type GapFinderCompany = {
   __typename?: 'GapFinderCompany';
   /** Central Index Key asignado por la SEC (EDGAR) a la empresa emisora. Identificador regulatorio estable que sobrevive a cambios de ticker y de nombre; permite reconciliar la empresa con filings SEC incluso tras un delisting o relisting (gap G1). NULL si la empresa no cotiza en un mercado bajo jurisdicción SEC. */
@@ -2123,6 +2141,27 @@ export enum GapFinderInvestmentIdeaDiscardCategoryEnum {
   WEAK_MOAT = 'WEAK_MOAT'
 }
 
+/** Evaluation of one killCriteria entry (design D3): OK | TRIGGERED | UNMEASURABLE | MANUAL. */
+export type GapFinderKillCriterionEvaluation = {
+  __typename?: 'GapFinderKillCriterionEvaluation';
+  auto: Scalars['Boolean']['output'];
+  criterion: Scalars['GraphQLString']['output'];
+  direction?: Maybe<Scalars['GraphQLString']['output']>;
+  metric?: Maybe<Scalars['GraphQLString']['output']>;
+  status: Scalars['GraphQLString']['output'];
+  threshold?: Maybe<Scalars['GraphQLFloat']['output']>;
+  triggeredAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type GapFinderKillCriterionInput = {
+  auto: Scalars['Boolean']['input'];
+  criterion: Scalars['GraphQLString']['input'];
+  direction?: InputMaybe<Scalars['GraphQLString']['input']>;
+  metric?: InputMaybe<Scalars['GraphQLString']['input']>;
+  threshold?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  triggeredAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+};
+
 export type GapFinderLaunchStudyInput = {
   force?: InputMaybe<Scalars['Boolean']['input']>;
   /**
@@ -2309,6 +2348,41 @@ export enum GapFinderPositionStatusEnum {
   CLOSED = 'CLOSED',
   OPEN = 'OPEN'
 }
+
+/**
+ * Polymorphic input for `gapFinderRecordDecision`, discriminated by `outcome` (design D2). Fields
+ * below the DISCARD/WAIT/ENTER comments only apply to their respective outcome; the composite
+ * handler pre-validates the per-outcome invariants (HR-FLOWS-001 — no dispatch/validation in the
+ * resolver).
+ */
+export type GapFinderRecordDecisionInput = {
+  benchmarkMarket?: InputMaybe<Scalars['GraphQLString']['input']>;
+  benchmarkSector?: InputMaybe<Scalars['GraphQLString']['input']>;
+  comment: Scalars['GraphQLString']['input'];
+  companyId: Scalars['ID']['input'];
+  discardCategory?: InputMaybe<GapFinderDecisionDiscardCategoryEnum>;
+  entryPrice?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  eventDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  interestPriceHigh?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  interestPriceLow?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  killCriteria?: InputMaybe<Array<GapFinderKillCriterionInput>>;
+  nextEarnings?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  notes?: InputMaybe<Scalars['GraphQLString']['input']>;
+  outcome: GapFinderDecisionOutcomeEnum;
+  ownThesis?: InputMaybe<Scalars['GraphQLString']['input']>;
+  quantity?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  studyId: Scalars['ID']['input'];
+  waitKind?: InputMaybe<GapFinderDecisionWaitKindEnum>;
+};
+
+export type GapFinderRecordDecisionResponse = {
+  __typename?: 'GapFinderRecordDecisionResponse';
+  decisionId: Scalars['ID']['output'];
+  outcome: GapFinderDecisionOutcomeEnum;
+  positionEventId?: Maybe<Scalars['ID']['output']>;
+  positionId?: Maybe<Scalars['ID']['output']>;
+  watchlistItemId?: Maybe<Scalars['ID']['output']>;
+};
 
 export type GapFinderSentimentSnapshot = {
   __typename?: 'GapFinderSentimentSnapshot';
@@ -2585,6 +2659,79 @@ export enum GapFinderStudyVerdictEnum {
   OVERVALUED = 'OVERVALUED',
   UNDERVALUED = 'UNDERVALUED'
 }
+
+export type GapFinderSurveillanceCompanySummary = {
+  __typename?: 'GapFinderSurveillanceCompanySummary';
+  id: Scalars['ID']['output'];
+  name?: Maybe<Scalars['GraphQLString']['output']>;
+  ticker: Scalars['GraphQLString']['output'];
+};
+
+export type GapFinderSurveillanceDecisionSummary = {
+  __typename?: 'GapFinderSurveillanceDecisionSummary';
+  comment: Scalars['GraphQLString']['output'];
+  id: Scalars['ID']['output'];
+  interestPriceHigh?: Maybe<Scalars['GraphQLFloat']['output']>;
+  interestPriceLow?: Maybe<Scalars['GraphQLFloat']['output']>;
+  killCriteria?: Maybe<Scalars['JSON']['output']>;
+  outcome: GapFinderDecisionOutcomeEnum;
+  ownThesis?: Maybe<Scalars['GraphQLString']['output']>;
+  priceAtDecision: Scalars['GraphQLFloat']['output'];
+  waitKind?: Maybe<GapFinderDecisionWaitKindEnum>;
+};
+
+export type GapFinderSurveillanceLatentPnl = {
+  __typename?: 'GapFinderSurveillanceLatentPnl';
+  latentPnl: Scalars['GraphQLFloat']['output'];
+  latentPnlPct: Scalars['GraphQLFloat']['output'];
+};
+
+/** One OPEN position row, enriched with latent P/L against the live quote (design D3). */
+export type GapFinderSurveillancePositionRow = {
+  __typename?: 'GapFinderSurveillancePositionRow';
+  company: GapFinderSurveillanceCompanySummary;
+  decision: GapFinderSurveillanceDecisionSummary;
+  degraded: Scalars['Boolean']['output'];
+  entryPrice: Scalars['GraphQLFloat']['output'];
+  killCriteria: Array<GapFinderKillCriterionEvaluation>;
+  latentPnl?: Maybe<GapFinderSurveillanceLatentPnl>;
+  positionId: Scalars['ID']['output'];
+  quantity: Scalars['GraphQLFloat']['output'];
+  quote?: Maybe<Scalars['GraphQLFloat']['output']>;
+};
+
+export type GapFinderSurveillancePriceRange = {
+  __typename?: 'GapFinderSurveillancePriceRange';
+  distancePct: Scalars['GraphQLFloat']['output'];
+  inRange: Scalars['Boolean']['output'];
+};
+
+export type GapFinderSurveillanceSnapshot = {
+  __typename?: 'GapFinderSurveillanceSnapshot';
+  positions: Array<GapFinderSurveillancePositionRow>;
+  watchlist: Array<GapFinderSurveillanceWatchlistRow>;
+};
+
+/**
+ * One active watchlist row (WAITING|ALERTED), enriched with the live evaluation (design D3). A
+ * `degraded: true` row means the live source failed for its ticker — `quote` is null and
+ * `killCriteria`/`range` reflect the honest UNMEASURABLE/null degradation, never a fabricated value.
+ */
+export type GapFinderSurveillanceWatchlistRow = {
+  __typename?: 'GapFinderSurveillanceWatchlistRow';
+  company: GapFinderSurveillanceCompanySummary;
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  decision: GapFinderSurveillanceDecisionSummary;
+  degraded: Scalars['Boolean']['output'];
+  earningsNear: Scalars['Boolean']['output'];
+  killCriteria: Array<GapFinderKillCriterionEvaluation>;
+  nextEarnings?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  notes?: Maybe<Scalars['GraphQLString']['output']>;
+  quote?: Maybe<Scalars['GraphQLFloat']['output']>;
+  range?: Maybe<GapFinderSurveillancePriceRange>;
+  status: GapFinderWatchlistItemStatusEnum;
+  watchlistItemId: Scalars['ID']['output'];
+};
 
 export type GapFinderTickerHistory = {
   __typename?: 'GapFinderTickerHistory';
@@ -4181,6 +4328,11 @@ export type Mutation = {
   businessPartnerPortalUploadFilesSupplierDocumentTenant?: Maybe<BusinessPartnerPortalSupplierDocument>;
   businessPartnerPortalValidateSupplierDocument: Scalars['Boolean']['output'];
   dashboardSaveMyLayoutLayout: Scalars['Boolean']['output'];
+  /**
+   * Closes an OPEN position: appends an EXIT event (append-only, BR-GAPFINDER-002) and computes
+   * realized P/L (design D6). Benchmark/alpha fields remain NULL until the shadow cron (cambio 7).
+   */
+  gapFinderClosePosition: GapFinderClosePositionResponse;
   gapFinderCreateAiPrice?: Maybe<GapFinderAiPrice>;
   gapFinderCreateAiPrices: Scalars['Boolean']['output'];
   gapFinderCreateAiTaskConfig?: Maybe<GapFinderAiTaskConfig>;
@@ -4282,6 +4434,12 @@ export type Mutation = {
    * pipeline. Poll progress via the existing `gapFinderFindStudyRunById` query.
    */
   gapFinderLaunchStudy: GapFinderLaunchStudyResponse;
+  /**
+   * Records a decision, dispatching by outcome (design D2): DISCARD writes 1 aggregate, WAIT writes
+   * 2, ENTER writes 3-4 — all atomically in one transaction. `priceAtDecision` is resolved
+   * server-side (design D5), never accepted from the client.
+   */
+  gapFinderRecordDecision: GapFinderRecordDecisionResponse;
   gapFinderUpdateAiPriceById?: Maybe<GapFinderAiPrice>;
   gapFinderUpdateAiPrices: Array<Maybe<GapFinderAiPrice>>;
   gapFinderUpdateAiTaskConfigById?: Maybe<GapFinderAiTaskConfig>;
@@ -4790,6 +4948,11 @@ export type MutationBusinessPartnerPortalValidateSupplierDocumentArgs = {
 
 export type MutationDashboardSaveMyLayoutLayoutArgs = {
   payload: DashboardSaveMyLayoutInput;
+};
+
+
+export type MutationGapFinderClosePositionArgs = {
+  payload: GapFinderClosePositionInput;
 };
 
 
@@ -5315,6 +5478,11 @@ export type MutationGapFinderDeleteWatchlistItemsArgs = {
 
 export type MutationGapFinderLaunchStudyArgs = {
   payload: GapFinderLaunchStudyInput;
+};
+
+
+export type MutationGapFinderRecordDecisionArgs = {
+  payload: GapFinderRecordDecisionInput;
 };
 
 
@@ -8217,6 +8385,11 @@ export type Query = {
    * `stock-peers`. The caller's own ticker is excluded from the result.
    */
   gapFinderPeersPreview: GapFinderPeersPreviewResult;
+  /**
+   * Live evaluation snapshot for the V5 view (design D3): active watchlist + OPEN positions, each
+   * enriched with the live quote and the SAME pure evaluators the daily cron uses.
+   */
+  gapFinderSurveillanceSnapshot: GapFinderSurveillanceSnapshot;
   /** Live ticker validation against the FMP profile source (design D7) — a read, no run created. */
   gapFinderValidateTicker: GapFinderValidateTickerResult;
   hello?: Maybe<Scalars['String']['output']>;
