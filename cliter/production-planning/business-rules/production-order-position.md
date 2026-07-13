@@ -1,0 +1,483 @@
+---
+bounded_contexts:
+  - production-planning
+aggregates:
+  - production-planning/production-order-position
+last_updated: 2026-07-13
+keywords:
+  - production order position
+  - position de orden de producción
+  - lote
+  - position status
+  - cascada de estado del position
+  - acumulación de pesos
+  - weight accumulation
+  - initial weighing
+  - primary conditioning
+paths:
+  - backend/src/@app/production-planning/production-order-position/**
+  - backend/src/@api/production-planning/production-order-position/**
+  - backend/src/@app/production-planning/production-order-position-event/**
+  - backend/src/@api/production-planning/production-order-position-event/**
+  - frontend/src/app/domains/admin/apps/production-planning/production-order-position/**
+---
+
+# Reglas de Production Order Position
+
+> **Catálogo importado verbatim del repo legacy `aurora` (2026-07-13, change
+> `add-production-planning-bc`)**: identificadores y semántica preservados; las
+> secciones `### Implementa` y `### Tests` citan el código portado a catalyst.
+
+> **Glosario**:
+>
+> - **Position**: lote individual dentro de una orden de producción. Estados:
+>   `PENDING`, `IN_PROGRESS`, `ON_HOLD`, `DONE`. Cada position agrupa los
+>   eventos productivos que documentan su procesamiento.
+> - **initialWeight**: peso registrado al pesar inicialmente el lote
+>   (proceso `INITIAL_WEIGHING`). En el esquema catalyst el campo se llama
+>   `totalWeight`.
+> - **processedWeight**: peso tras condicionado primario (proceso
+>   `PRIMARY_CONDITIONING`). En el esquema catalyst el campo se llama
+>   `totalKilosProcessed`.
+
+---
+
+## Cascadas que afectan a este agregado
+
+- ← **BR-PROD-HEADER-001** (cascada de `IN_PROGRESS` al crear el primer
+  evento; vive en
+  [`production-order-header.md`](./production-order-header.md)).
+- ← **BR-PROD-HEADER-002** (revert a `PENDING` cuando se borra el último
+  evento del position; vive en
+  [`production-order-header.md`](./production-order-header.md)).
+- ← **BR-PROD-HEADER-003** (cascada de `ON_HOLD` al finalizar evento; vive en
+  [`production-order-header.md`](./production-order-header.md)).
+- ← **BR-PROD-HEADER-004** (acumulación de duración; vive en
+  [`production-order-header.md`](./production-order-header.md)).
+- ← **BR-PROD-HEADER-006** (guard CANCELLED + reapertura del header al crear
+  position; vive en [`production-order-header.md`](./production-order-header.md)).
+- ← **BR-PROD-HEADER-007** (guard CANCELLED + reevaluación del header al
+  borrar position; vive en
+  [`production-order-header.md`](./production-order-header.md)).
+
+---
+
+## BR-PROD-POSITION-001 — Acumulación de pesos por tipo de proceso al finalizar evento
+
+| Campo      | Valor                                                                  |
+| ---------- | ---------------------------------------------------------------------- |
+| Estado     | `active`                                                               |
+| Severidad  | `blocking`                                                             |
+| Origen     | retro-documentada desde código existente                               |
+| Trigger en | `production-planning/production-order-position-event` (transición DONE)|
+| Efecto en  | `production-planning/production-order-position.{initialWeight, processedWeight}` |
+
+### Enunciado
+
+Cuando un evento se finaliza, el peso registrado en el evento se acumula sobre
+un campo distinto del position según el `processId` del evento:
+
+- Si el `processId` es el de **`INITIAL_WEIGHING`** (pesaje inicial), el peso
+  se acumula en `position.initialWeight`.
+- Si el `processId` es el de **`PRIMARY_CONDITIONING`** (condicionado
+  primario), el peso se acumula en `position.processedWeight`.
+- Para cualquier otro `processId`, no se acumula peso.
+
+La operación es read-modify-write no atómico: lee el valor previo, suma el
+peso del evento, escribe.
+
+> **[NOTA DE MIGRACIÓN 2026-07-13 — import a catalyst]**: los campos del
+> esquema catalyst se renombraron respecto al legacy manteniendo la semántica:
+> `initialWeight` → `totalWeight` y `processedWeight` → `totalKilosProcessed`
+> (position), y el peso del evento vive en `event.totalWeight`. La regla y su
+> tabla se conservan con los nombres semánticos originales; el mapeo vive aquí
+> y en el JSDoc del handler.
+
+### Casos exhaustivos
+
+| # | processId del evento     | initialWeight previo | processedWeight previo | Peso del evento | initialWeight tras | processedWeight tras |
+| - | ------------------------ | -------------------- | ---------------------- | --------------- | ------------------ | -------------------- |
+| 1 | INITIAL_WEIGHING         | null                 | null                   | 50              | 50                 | null                 |
+| 2 | INITIAL_WEIGHING         | 100                  | null                   | 50              | 150                | null                 |
+| 3 | PRIMARY_CONDITIONING     | 100                  | null                   | 30              | 100                | 30                   |
+| 4 | PRIMARY_CONDITIONING     | 100                  | 80                     | 30              | 100                | 110                  |
+| 5 | otro processId           | 100                  | 80                     | 99              | 100                | 80 (sin cambio)      |
+| 6 | INITIAL_WEIGHING         | *                    | *                      | 0 o null        | **[VERIFICAR]** ¿se considera evento sin peso? | sin cambio |
+
+### Asunciones a verificar
+
+- **[VERIFICAR caso 6]**: si un evento se finaliza con `weight = 0` o `null`,
+  ¿la suma se aplica (`initialWeight += 0`) o se salta? Confirmar con producto.
+  En la implementación catalyst, `weight == null` salta la acumulación y
+  `weight = 0` la aplica (suma 0).
+- **[ASUNCIÓN]**: los IDs `INITIAL_WEIGHING_PROCESS_ID` y
+  `PRIMARY_CONDITIONING_PROCESS_ID` son constantes hardcodeadas. Si en el
+  futuro se añaden nuevos `processId` con efecto de acumulación, esta regla
+  habrá que extenderla (derogar + crear nueva, no editar la tabla).
+
+### Implementa
+
+- `backend/src/@app/production-planning/production-order-position-event/application/finish-production/production-planning-finish-production-production-order-position-event.handler.ts`
+  — métodos privados `buildPositionWeightPayload` / `buildHeaderWeightPayload`
+  seleccionan el campo según `processId` (constantes de `shared/process.ts`).
+- `backend/src/@app/production-planning/shared/process.ts`
+  — definición de `INITIAL_WEIGHING_PROCESS_ID` y
+  `PRIMARY_CONDITIONING_PROCESS_ID`.
+
+### Tests
+
+- `backend/src/@app/production-planning/production-order-position-event/application/finish-production/production-planning-finish-production-production-order-position-event.handler.spec.ts`
+  — la suite TDD del handler cubre la acumulación por tipo de proceso.
+
+### Reglas relacionadas
+
+- **BR-PROD-HEADER-003** — cascada de estado al finalizar (mismo trigger,
+  mismo handler, distinta dimensión: state machine vs derived).
+- **BR-PROD-HEADER-004** — acumulación de duración (mismo trigger, mismo
+  handler).
+
+---
+
+## BR-PROD-POSITION-002 — Composición de procesos disponibles para crear evento sobre un position.
+
+| Campo      | Valor                                                                  |
+| ---------- | ---------------------------------------------------------------------- |
+| Estado     | `derogated`                                                            |
+| Severidad  | `blocking`                                                             |
+| Origen     | `openspec/changes/archive/2026-05-13-complete-process-availability-filter/proposal.md` (repo legacy) |
+| Trigger en | `production-planning/production-order-position` (consulta `get-processes`) |
+| Efecto en  | composición del catálogo de procesos devuelto por la query             |
+
+### Enunciado
+
+El endpoint `production-planning/production-order-position/get-processes` (REST
+`POST /production-planning/production-order-position/get-processes` y la query
+GraphQL correspondiente) devuelve el
+subconjunto del catálogo de procesos disponibles para crear un nuevo
+`production-order-position-event` sobre el `productionOrderPositionId`
+recibido:
+
+- Si el position **no tiene ningún evento** (no soft-deleted) en estado
+  `IN_PROGRESS` o `DONE`, sólo se devuelven los procesos cuyo `id` esté en la
+  constante `PROCESSES_NOT_REQUIRING_PRECEDING_PROCESS`
+  (`INITIAL_WEIGHING_PROCESS_ID` + montaje + limpieza).
+- Si el position tiene **al menos un evento** en `IN_PROGRESS` o `DONE`, se
+  devuelve el catálogo completo de procesos.
+
+La regla se basa en el **historial de eventos**, no en `position.status`. El
+motivo es que `position.status` es derivado del historial (ver
+[BR-PROD-HEADER-001](./production-order-header.md),
+[BR-PROD-HEADER-002](./production-order-header.md),
+[BR-PROD-HEADER-003](./production-order-header.md)) y depender del status
+acoplaría este endpoint al state-machine de cascadas.
+
+### Casos exhaustivos
+
+| # | Eventos del position (no soft-deleted)                  | Catálogo devuelto                                       |
+| - | ------------------------------------------------------- | ------------------------------------------------------- |
+| 1 | Ninguno                                                 | Solo `PROCESSES_NOT_REQUIRING_PRECEDING_PROCESS` (3 ids)|
+| 2 | 1 evento en `IN_PROGRESS`                               | Catálogo completo                                       |
+| 3 | 1 evento en `DONE`                                      | Catálogo completo                                       |
+| 4 | Eventos sólo soft-deleted (`deletedAt` set)             | Solo restringido (paranoid filter excluye soft-deleted) |
+| 5 | ≥1 evento `DONE` + ≥1 evento `IN_PROGRESS`              | Catálogo completo                                       |
+| 6 | `productionOrderPositionId` inexistente (sin eventos)   | Solo restringido (la regla mira eventos, no la existencia del position; no se lanza 404) |
+
+### Implementa
+
+- Histórico (repo legacy): handler `get-processes` con consulta de eventos
+  previos `status IN (IN_PROGRESS, DONE)` + `limit: 1` y catálogo completo o
+  restringido según el resultado.
+- `backend/src/@app/production-planning/shared/process.ts`
+  — definición de la constante `PROCESSES_NOT_REQUIRING_PRECEDING_PROCESS`.
+
+### Tests
+
+- Histórico (repo legacy): 8 tests unitarios sobre el handler legacy.
+
+### Reglas relacionadas
+
+- **BR-PROD-POSITION-001** — Acumulación de pesos por tipo de proceso al
+  finalizar evento. Comparte la constante `INITIAL_WEIGHING_PROCESS_ID`
+  (definida junto a `PROCESSES_NOT_REQUIRING_PRECEDING_PROCESS` en
+  `shared/process.ts`) pero opera sobre la dimensión "acumulación", no
+  "composición del catálogo".
+- **BR-PROD-HEADER-001 / 002 / 003** — Cascadas que mueven `position.status`.
+  Esta regla deliberadamente no depende del status para no acoplarse a esas
+  cascadas.
+
+### Derogación
+
+Derogada el 2026-05-14 a partir del cambio archivado (repo legacy) `openspec/changes/archive/2026-05-14-filter-available-processes-by-position-equipments/`. Reemplazada por **BR-PROD-POSITION-006**, que aplica un filtrado más restrictivo combinando `PROCESSES_NOT_REQUIRING_PRECEDING_PROCESS`, procesos sin equipo requerido y procesos snapshot de los equipos asignados al position. La regla se conserva como entrada histórica; su identificador no se reutiliza.
+
+---
+
+## BR-PROD-POSITION-003 — Sello de `position.startDate` al crear el primer evento
+
+| Campo      | Valor                                                                  |
+| ---------- | ---------------------------------------------------------------------- |
+| Estado     | `active`                                                               |
+| Severidad  | `blocking`                                                             |
+| Origen     | `openspec/changes/archive/2026-05-13-close-position-and-cascade-end-date/proposal.md` (repo legacy) |
+| Trigger en | `production-planning/production-order-position-event` (creación)       |
+| Efecto en  | `production-planning/production-order-position.startDate`              |
+
+### Enunciado
+
+Cuando se crea un evento sobre un `production-order-position`, el sistema sella
+`position.startDate = NOW()` SI y solo SI el position tenía `startDate === null`
+antes de la creación. Si ya tenía valor, no se modifica.
+
+Esta regla es hermana de [BR-PROD-HEADER-001](./production-order-header.md), que
+sella `header.startDate` en el MISMO trigger. Ambos sellos ocurren en el mismo
+handler (`create-production-order-position-event`) y comparten el trigger
+atómico "creación del evento". El sello del position es independiente del
+sello del header: cada agregado se evalúa por separado.
+
+### Casos exhaustivos
+
+| # | position.startDate previo | header.startDate previo | Tras crear el evento, position queda                | header queda                          |
+| - | ------------------------- | ----------------------- | --------------------------------------------------- | ------------------------------------- |
+| 1 | null                      | null                    | IN_PROGRESS + startDate = NOW()                     | IN_PROGRESS + startDate = NOW()       |
+| 2 | null                      | NOT null                | IN_PROGRESS + startDate = NOW()                     | sin cambio                            |
+| 3 | NOT null                  | NOT null                | IN_PROGRESS (status) — `startDate` no se sobrescribe| sin cambio                            |
+| 4 | NOT null                  | null                    | IN_PROGRESS (status) — `startDate` no se sobrescribe| IN_PROGRESS + startDate = NOW() (BR-PROD-HEADER-001) |
+
+### Implementa
+
+- `backend/src/@app/production-planning/production-order-position-event/application/create/production-planning-create-production-order-position-event.handler.ts`
+  — spread condicional `...(position.startDate ? {} : { startDate: new Date().toISOString() })`
+  dentro del update del position. Cita `@rule BR-PROD-POSITION-003` en su JSDoc.
+
+### Tests
+
+- `backend/src/@app/production-planning/production-order-position-event/application/create/production-planning-create-production-order-position-event.handler.spec.ts`
+  — suite TDD que cubre el sello del primer evento, la no-modificación en
+  eventos posteriores y la independencia entre el sello del position y el del
+  header.
+
+### Reglas relacionadas
+
+- **BR-PROD-HEADER-001** — regla simétrica para `header.startDate` (mismo trigger).
+- **BR-PROD-POSITION-004** — reset inverso al borrar el último evento del position.
+
+---
+
+## BR-PROD-POSITION-004 — Reset de `position.startDate` al borrar el último evento
+
+| Campo      | Valor                                                                  |
+| ---------- | ---------------------------------------------------------------------- |
+| Estado     | `active`                                                               |
+| Severidad  | `blocking`                                                             |
+| Origen     | `openspec/changes/archive/2026-05-13-close-position-and-cascade-end-date/proposal.md` (repo legacy) |
+| Trigger en | `production-planning/production-order-position-event` (borrado)        |
+| Efecto en  | `production-planning/production-order-position.startDate`              |
+
+### Enunciado
+
+Cuando se borra el ÚNICO evento vivo de un position (rama revert de la cascada
+[BR-PROD-HEADER-002](./production-order-header.md)), el sistema incluye
+`startDate: null` en el update que transita
+el position a `PENDING`. Este reset es simétrico al reset de
+`header.startDate = null` que BR-PROD-HEADER-002 ya ejecuta cuando ningún
+position hermano queda activo.
+
+### Casos exhaustivos
+
+| # | Era el único evento vivo del position | Acción aplicada                                                | position queda                          |
+| - | ------------------------------------- | -------------------------------------------------------------- | --------------------------------------- |
+| 1 | sí                                    | update position(status=PENDING, startDate=null)                | PENDING + startDate = null              |
+| 2 | no (quedan otros eventos vivos)       | el position NO se modifica (rama early-return en el handler)   | sin cambio                              |
+
+### Implementa
+
+- `backend/src/@app/production-planning/production-order-position-event/application/delete/production-planning-delete-production-order-position-event-by-id.handler.ts`
+  — el update de la rama revert incluye `startDate: null` junto a
+  `status: PENDING` (en catalyst el update parcial admite `null` de forma
+  tipada, sin el cast `null as unknown as string` del legacy). Cita `@rule
+  BR-PROD-POSITION-004` en su JSDoc. Ver también la nota de migración del
+  filtro de hermanas en [BR-PROD-HEADER-002](./production-order-header.md).
+
+### Tests
+
+- `backend/src/@app/production-planning/production-order-position-event/application/delete/production-planning-delete-production-order-position-event-by-id.handler.spec.ts`
+  — la suite TDD verifica que el payload del update del position incluye
+  `startDate: null` además de `status: PENDING`.
+
+### Reglas relacionadas
+
+- **BR-PROD-HEADER-002** — regla simétrica para `header.startDate` (mismo trigger).
+- **BR-PROD-POSITION-003** — sello inverso al crear el primer evento.
+
+---
+
+## BR-PROD-POSITION-005 — Cierre manual del position (ON_HOLD → DONE)
+
+| Campo      | Valor                                                                  |
+| ---------- | ---------------------------------------------------------------------- |
+| Estado     | `active`                                                               |
+| Severidad  | `blocking`                                                             |
+| Origen     | `openspec/changes/archive/2026-05-13-close-position-and-cascade-end-date/proposal.md` (repo legacy) |
+| Trigger en | `production-planning/production-order-position` (acción `close` desde admin) |
+| Efecto en  | `production-planning/production-order-position.{status, endDate}`      |
+|            | `production-planning/production-order-header.{status, endDate}` (vía [BR-PROD-HEADER-005](./production-order-header.md)) |
+
+### Enunciado
+
+El sistema expone una operación de cierre
+(mutation GraphQL + endpoint
+REST `POST /production-planning/production-order-position/close`) que transita
+un position a `DONE` desde la superficie admin. El guard es estricto:
+
+- SI `position.status !== ON_HOLD`, la operación se rechaza con `400 BadRequest`
+  y NO se ejecuta ninguna mutación.
+- SI el position no existe, se devuelve `404 NotFound`.
+
+Cuando el guard se satisface, el handler actualiza el position a
+`{ status: DONE, endDate: NOW() }` y
+acto seguido evalúa la cascada al header (ver
+[BR-PROD-HEADER-005](./production-order-header.md)). En esta iteración `DONE`
+es terminal: no existe reapertura del position (la reapertura opera a nivel de
+header vía BR-PROD-HEADER-006).
+
+### Diagrama de cascada
+
+```
+close(position)
+  │
+  ├─ guard: position existe              ── no ──▶ 404 NotFound
+  ├─ guard: position.status === ON_HOLD ── no ──▶ 400 BadRequest
+  ▼ sí
+position.status = DONE
+position.endDate = NOW()
+  │
+  ▼
+[BR-PROD-HEADER-005] evalúa cascada al header
+```
+
+### Casos exhaustivos
+
+| # | Estado del position al invocar `close`               | Resultado                                                       |
+| - | ---------------------------------------------------- | --------------------------------------------------------------- |
+| 1 | ON_HOLD                                              | position → DONE + endDate = NOW(); evalúa cascada al header     |
+| 2 | IN_PROGRESS                                          | 400 BadRequest, sin mutaciones                                  |
+| 3 | PENDING                                              | 400 BadRequest, sin mutaciones                                  |
+| 4 | DONE (ya cerrado)                                    | 400 BadRequest, sin mutaciones (DONE es terminal en esta iteración) |
+| 5 | id no existente                                      | 404 NotFound                                                    |
+
+### Implementa
+
+- `backend/src/@app/production-planning/production-order-position/application/close/production-planning-close-production-order-position.handler.ts`
+  — guard `status === ON_HOLD`, update del position con `status: DONE` y
+  `endDate: closedAt` (ISO string), y query de hermanos para evaluar la
+  cascada al header. Cita `@rule BR-PROD-POSITION-005` en su JSDoc.
+- `backend/src/@api/production-planning/production-order-position/controllers/production-planning-close-production-order-position.controller.ts`
+  — controller REST `POST /production-planning/production-order-position/close`.
+- `backend/src/@api/production-planning/production-order-position/resolvers/production-planning-close-production-order-position.resolver.ts`
+  — resolver GraphQL de la mutation `close`.
+
+### Tests
+
+- `backend/src/@app/production-planning/production-order-position/application/close/production-planning-close-production-order-position.handler.spec.ts`
+  — suite TDD: guards (IN_PROGRESS / PENDING / DONE / inexistente), happy
+  path con distintas configuraciones de hermanos, `QueryStatement` exacto de
+  la query de hermanos.
+- `backend/test/acceptance/production-planning/production-order-position-close.e2e-spec.ts`
+  — e2e HTTP REST: `400` cuando el guard rechaza, `200` en happy-path.
+
+### Reglas relacionadas
+
+- **BR-PROD-HEADER-005** — cascada al header tras cerrar el último position
+  (efecto colateral del mismo handler).
+- **BR-PROD-HEADER-003** — cascada de ON_HOLD al finalizar evento. `ON_HOLD` es
+  el estado intermedio del que parte el cierre manual.
+
+---
+
+## BR-PROD-POSITION-006 — Composición de procesos disponibles para crear evento, filtrada por equipos asignados al position
+
+| Campo      | Valor                                                                  |
+| ---------- | ---------------------------------------------------------------------- |
+| Estado     | `active`                                                               |
+| Severidad  | `blocking`                                                             |
+| Origen     | `openspec/changes/archive/2026-05-14-filter-available-processes-by-position-equipments/proposal.md` (repo legacy) |
+| Trigger en | `production-planning/production-order-position` (consulta `get-processes`) |
+| Efecto en  | composición del catálogo de procesos devuelto por la query             |
+| Sucede a   | `BR-PROD-POSITION-002` (derogada)                                      |
+
+### Enunciado
+
+El endpoint `production-planning/production-order-position/get-processes` (REST `POST /production-planning/production-order-position/get-processes` y la query GraphQL correspondiente) devuelve un subconjunto del catálogo de procesos disponibles para crear un nuevo `production-order-position-event` sobre el `productionOrderPositionId` recibido, aplicando la siguiente regla.
+
+Variables del filtro:
+
+- **P** = constante `PROCESSES_NOT_REQUIRING_PRECEDING_PROCESS` (definida en `backend/src/@app/production-planning/shared/process.ts`): 3 ids hardcoded (`INITIAL_WEIGHING_PROCESS_ID`, montaje, limpieza).
+- **N** = `{ process | process.isEquipmentRequired === false }`. Procesos que no requieren ningún equipo asociado.
+- **E** = `unique( position.equipments[*].equipmentProcesses[*].id )`. Extraído del snapshot embebido en el campo `jsonb` del position. NO se hace lookup vivo contra el agregado `equipment`.
+
+Ramas:
+
+- Si el position **no tiene ningún evento** (no soft-deleted) en estado `IN_PROGRESS` o `DONE`, sólo se devuelven los procesos en `P`.
+- Si el position tiene **al menos un evento** en `IN_PROGRESS` o `DONE` Y `position.equipments` es `null`, ausente o `[]`, se devuelven los procesos en `P ∪ N`.
+- Si el position tiene al menos un evento en `IN_PROGRESS` o `DONE` Y `position.equipments` contiene al menos un equipo con `equipmentProcesses`, se devuelven los procesos en `P ∪ N ∪ E`.
+
+El conjunto resultante está deduplicado: cada proceso aparece como máximo una vez aunque pertenezca a varias variables o a `equipmentProcesses` de equipos distintos.
+
+La regla se basa en el **historial de eventos** (paranoid filter excluye soft-deleted), no en `position.status`, para no acoplarse al state-machine de cascadas (BR-PROD-HEADER-001/002/003).
+
+### Trade-off documentado
+
+El conjunto `E` se extrae del snapshot embebido en `position.equipments`. Si un admin edita los procesos asociados a un `equipment` DESPUÉS de asignarlo al position, esos cambios NO se reflejan en este endpoint hasta que se reasigne el equipo al position (lo que refresca el snapshot). Decisión consciente del usuario para evitar una query adicional contra `equipment` en cada llamada.
+
+### Casos exhaustivos
+
+| # | Eventos del position en {IN_PROGRESS, DONE} | `position.equipments` | Catálogo devuelto                              |
+| - | ------------------------------------------- | --------------------- | ---------------------------------------------- |
+| 1 | Ninguno                                     | irrelevante           | P (3 ids restringidos)                         |
+| 2 | ≥1                                          | `null`                | P ∪ N                                          |
+| 3 | ≥1                                          | `[]` (array vacío)    | P ∪ N (idéntico a null)                        |
+| 4 | ≥1                                          | ausente / `undefined` | P ∪ N (idéntico a null)                        |
+| 5 | ≥1                                          | 1 equipo con 1 proceso | P ∪ N ∪ {procesoEquipo}                       |
+| 6 | ≥1                                          | 2 equipos con mismo proceso | P ∪ N ∪ {procesoCompartido} — dedupado    |
+| 7 | ≥1                                          | 1 equipo cuyos procesos incluyen un id de P | P ∪ N ∪ E — id de P aparece una sola vez |
+| 8 | Sólo soft-deleted (paranoid filter excluye) | irrelevante           | P (3 ids restringidos)                         |
+| 9 | `productionOrderPositionId` inexistente     | irrelevante           | P (la regla mira eventos, no la existencia del position; no se lanza 404) |
+
+### Implementación SQL
+
+Para evitar dos queries (una para resolver N y otra para el filtro final), la implementación usa una sola query al catálogo de processes con cláusula compuesta:
+
+```
+WHERE
+  id IN (P ∪ E)
+  OR isEquipmentRequired = false
+```
+
+`P ∪ E` se computa en TS y se pasa como `IN (...)`; la rama `isEquipmentRequired = false` cubre el conjunto `N` sin resolverlo a una lista de ids.
+
+### Implementa
+
+- `backend/src/@app/production-planning/production-order-position/application/get-processes/production-planning-get-processes-production-order-position.handler.ts`
+  — handler completo con las tres ramas: consulta de eventos previos con
+  `limit: 1`, rama "sin eventos" (solo P), y cálculo de `E` + query final
+  compuesta (`or: [{ id: { in: idUnion } }, { isEquipmentRequired: { eq:
+  false } }]`). Tipado del snapshot jsonb con interfaces locales de narrowing
+  (HR-ACL-001, sin doble cast). Cita `@rule BR-PROD-POSITION-006` en su JSDoc.
+- `backend/src/@app/production-planning/shared/process.ts`
+  — definición de la constante `P` (`PROCESSES_NOT_REQUIRING_PRECEDING_PROCESS`).
+- `cliter/production-planning/production-order-position.aurora.yaml`
+  — `description` enriquecida del campo `equipments` con el shape TypeScript
+  del jsonb (`PositionEquipments`).
+
+### Tests
+
+- `backend/src/@app/production-planning/production-order-position/application/get-processes/production-planning-get-processes-production-order-position.handler.spec.ts`
+  — suite TDD organizada por rama: sin eventos previos (P + soft-deleted +
+  position inexistente), con eventos sin equipos (`null`/`[]`/`undefined`),
+  con eventos y equipos (dedupe entre equipos, overlap E∩P, mezcla de estados
+  de eventos).
+
+### Reglas relacionadas
+
+- **BR-PROD-POSITION-002** (`derogated`) — antecesora. Devolvía el catálogo completo cuando había eventos previos, sin filtrar por equipos. Esta regla la sucede aplicando el filtro `P ∪ N ∪ E`.
+- **BR-PROD-POSITION-001** — Acumulación de pesos. Comparte la constante `INITIAL_WEIGHING_PROCESS_ID` (definida junto a `P` en `shared/process.ts`) pero opera sobre la dimensión "acumulación", no "composición del catálogo".
+- **BR-PROD-HEADER-001 / 002 / 003** — Cascadas que mueven `position.status` y `header.status`. Esta regla deliberadamente no depende del status para no acoplarse a esas cascadas.
