@@ -90,10 +90,16 @@ describe('ProductionPlanningProductionDashboardGateway', () => {
   });
 
   describe('notifyPositionChange', () => {
-    it('re-queries each account live positions (same filter as positions:initial) and emits the ARRAY to its room', async () => {
-      const emit = jest.fn();
-      const to = jest.fn().mockReturnValue({ emit });
+    let emit: jest.Mock;
+    let to: jest.Mock;
+
+    beforeEach(() => {
+      emit = jest.fn();
+      to = jest.fn().mockReturnValue({ emit });
       (gateway as unknown as { server: { to: typeof to } }).server = { to };
+    });
+
+    it('re-queries each account live positions (same filter as positions:initial) and emits the ARRAY to its room', async () => {
       const positionsByAccount: Record<string, unknown[]> = {
         'account-1': [{ id: 'pos-1' }, { id: 'pos-2' }],
         'account-2': [{ id: 'pos-3' }],
@@ -124,10 +130,6 @@ describe('ProductionPlanningProductionDashboardGateway', () => {
     });
 
     it('is a no-op for an empty accountIds array', async () => {
-      const emit = jest.fn();
-      const to = jest.fn().mockReturnValue({ emit });
-      (gateway as unknown as { server: { to: typeof to } }).server = { to };
-
       await gateway.notifyPositionChange([]);
 
       expect(to).not.toHaveBeenCalled();
@@ -135,9 +137,6 @@ describe('ProductionPlanningProductionDashboardGateway', () => {
     });
 
     it('per-account resilience: one account rejecting does not stop the remaining accounts from being refreshed, and the failure is logged (round 2 INFO fix)', async () => {
-      const emit = jest.fn();
-      const to = jest.fn().mockReturnValue({ emit });
-      (gateway as unknown as { server: { to: typeof to } }).server = { to };
       const errorSpy = jest
         .spyOn((gateway as unknown as { logger: { error: (...args: unknown[]) => void } }).logger, 'error')
         .mockImplementation(() => undefined);

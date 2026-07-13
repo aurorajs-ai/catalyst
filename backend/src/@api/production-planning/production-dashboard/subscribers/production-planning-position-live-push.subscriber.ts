@@ -1,6 +1,6 @@
 import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position';
 import { QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { ProductionPlanningProductionDashboardGateway } from '../gateways/production-planning-production-dashboard.gateway';
 
@@ -28,6 +28,8 @@ interface ProductionOrderPositionDomainEvent {
  */
 @Injectable()
 export class ProductionPlanningPositionLivePushSubscriber {
+  private readonly logger = new Logger(ProductionPlanningPositionLivePushSubscriber.name);
+
   constructor(
     private readonly getPositionsService: ProductionPlanningGetProductionOrderPositionsService,
     private readonly gateway: ProductionPlanningProductionDashboardGateway,
@@ -43,18 +45,44 @@ export class ProductionPlanningPositionLivePushSubscriber {
     await this.pushForEvent(event);
   }
 
+  /**
+   * Resolves the accounts affected by every position id in the event and pushes ONCE with the
+   * DEDUPLICATED union: N positions assigned to the same operator produce a single
+   * `positions:refresh` for that operator's room, not N identical ones (the refresh payload is
+   * the account's WHOLE live-positions array, so one push already covers every position).
+   *
+   * Account resolution is isolated PER ID (try/catch + log + continue): one position id whose
+   * re-query fails must not silence the push for the remaining ids of a bulk payload. The final
+   * `notifyPositionChange` call IS awaited, so a push failure still propagates to the `@OnEvent`
+   * wrapper.
+   */
   private async pushForEvent(event: ProductionOrderPositionDomainEvent): Promise<void> {
     const positionIds = this.extractPositionIds(event.payload);
 
+    const accountIds = new Set<string>();
+
     for (const positionId of positionIds) {
-      await this.pushForPosition(positionId);
+      try {
+        for (const accountId of await this.resolveAccountIds(positionId)) {
+          accountIds.add(accountId);
+        }
+      } catch (error) {
+        this.logger.error(
+          `[pushForEvent] failed to resolve affected accounts for position ${positionId}`,
+          error instanceof Error ? error.stack : String(error),
+        );
+      }
     }
+
+    if (accountIds.size === 0) return;
+
+    await this.gateway.notifyPositionChange([...accountIds]);
   }
 
   /**
    * Normalizes the three payload shapes documented on `ProductionOrderPositionDomainEvent` into
    * a flat list of position ids. The bulk `create-positions` handler's ARRAY payload yields ONE
-   * id per created position, so the caller pushes once per id.
+   * id per created position.
    */
   private extractPositionIds(payload: ProductionOrderPositionDomainEvent['payload']): string[] {
     if (Array.isArray(payload)) {
@@ -65,18 +93,14 @@ export class ProductionPlanningPositionLivePushSubscriber {
     return positionId ? [positionId] : [];
   }
 
-  private async pushForPosition(positionId: string): Promise<void> {
+  private async resolveAccountIds(positionId: string): Promise<string[]> {
     const [position] = await this.getPositionsService.main({
       where: { id: { eq: positionId } },
       relations: { accounts: true },
     } satisfies QueryStatement);
 
-    const accountIds = (position?.accounts ?? [])
+    return (position?.accounts ?? [])
       .map((account) => account?.id)
       .filter((id): id is string => Boolean(id));
-
-    if (accountIds.length === 0) return;
-
-    await this.gateway.notifyPositionChange(accountIds);
   }
 }

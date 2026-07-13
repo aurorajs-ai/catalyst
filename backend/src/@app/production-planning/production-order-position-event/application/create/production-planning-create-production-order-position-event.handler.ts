@@ -22,7 +22,7 @@ import {
 } from '@app/production-planning/production-order-position-event';
 import { ProductionPlanningProductionOrderPositionEventFieldSchema } from '@app/production-planning/production-order-position-event/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
@@ -85,28 +85,40 @@ export class ProductionPlanningCreateProductionOrderPositionEventHandler {
       undefined,
     );
 
-    // Load the header to decide whether to stamp startDate for the first time.
-    const header = await this.findHeaderByIdService.main(position.productionOrderHeaderId);
+    // Header cascade wrapped in try/finally: the emit MUST fire even if this section fails,
+    // because the event and the position transition above are ALREADY persisted at this point —
+    // swallowing the push would leave the operators' dashboards stale while the exception still
+    // propagates to the caller.
+    try {
+      // Load the header to decide whether to stamp startDate for the first time.
+      const header = await this.findHeaderByIdService.main(position.productionOrderHeaderId);
 
-    // Transition the related header to IN_PROGRESS, stamping startDate the first time
-    // production effectively starts (no prior startDate recorded).
-    await this.updateHeaderByIdService.main(
-      {
-        id: position.productionOrderHeaderId,
-        status: ProductionPlanningProductionOrderHeaderStatusEnum.IN_PROGRESS,
-        ...(header.startDate ? {} : { startDate: new Date().toISOString() }),
-      },
-      undefined,
-      undefined,
-    );
+      if (!header) {
+        throw new NotFoundException(
+          `ProductionPlanningProductionOrderHeader with id: ${position.productionOrderHeaderId}, not found`,
+        );
+      }
 
-    // Emitted LAST (after the header update above): the D7 live-push subscriber re-queries the
-    // position's CURRENT state on receipt, so emitting before the header transition risked the
-    // refresh reading a stale (pre-cascade) header.
-    this.eventEmitter.emit('productionPlanning.productionOrderPosition.updated', {
-      payload: payload.productionOrderPositionId,
-      meta: { timestamp: new Date().toISOString() },
-    });
+      // Transition the related header to IN_PROGRESS, stamping startDate the first time
+      // production effectively starts (no prior startDate recorded).
+      await this.updateHeaderByIdService.main(
+        {
+          id: position.productionOrderHeaderId,
+          status: ProductionPlanningProductionOrderHeaderStatusEnum.IN_PROGRESS,
+          ...(header.startDate ? {} : { startDate: new Date().toISOString() }),
+        },
+        undefined,
+        undefined,
+      );
+    } finally {
+      // Emitted in a `finally` AFTER the header update: on the happy path the D7 live-push
+      // subscriber's refresh re-query never reads a stale (pre-cascade) header; on a header
+      // failure the push still fires for the position change that DID persist.
+      this.eventEmitter.emit('productionPlanning.productionOrderPosition.updated', {
+        payload: payload.productionOrderPositionId,
+        meta: { timestamp: new Date().toISOString() },
+      });
+    }
 
     return await this.findByIdService.main(payload.id, {}, handlerMeta);
   }
