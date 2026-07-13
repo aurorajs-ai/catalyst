@@ -1,49 +1,57 @@
 {
   "files": [
     {
-      "integrity": "sha1:21967cdfe3fa7cfbc5084f0ffae580f4848c63a0",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/production-planning.component.html"
+      "integrity": "sha1:66e886f3b83b5e89d138d758e4aed2eedbf5eead",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/production-planning.types.ts"
     },
     {
-      "integrity": "sha1:3b981424faa4ffecff5372b5842b842b00523ee8",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/production-planning.component.ts"
+      "integrity": "sha1:1bd73226d8a468e30b755e5d4c0ffdc6d6d146f6",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/room/room.columns.ts"
     },
     {
-      "integrity": "sha1:dfd9e7dc4b6878a5bcc1bd30f2b5df311416ad08",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/room/room-detail.component.html"
+      "integrity": "sha1:0ea0b4d0aea782ac6262679682781c27c015aa4f",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/room/data-access/room.detail-config.ts"
     },
     {
-      "integrity": "sha1:09ac4b7da6708b153ed54437dfa4599c7295fcaa",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/room/room-detail.component.ts"
+      "integrity": "sha1:e5155e181b3f3ba0250d900062606717d523e299",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/room/data-access/room.graphql.ts"
     },
     {
-      "integrity": "sha1:df5f6e6674848d2a857e13da829c24bb80fdaa75",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/room/room-list.component.html"
+      "integrity": "sha1:3ce8f4bf30121e543bc74c845a0b5c3ac1453cc6",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/room/data-access/room.list-config.ts"
     },
     {
-      "integrity": "sha1:3c4d20bd0377722a962cbca97bd6dbb2147a2ebe",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/room/room-list.component.ts"
+      "integrity": "sha1:8845b5e02204c80d9285964f34b68722eafa7c65",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/room/data-access/room.resolvers.ts"
     },
     {
-      "integrity": "sha1:6f7ab69390ada6cd237d0de445f40ae1df49724e",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/room/room.columns-config.ts"
+      "integrity": "sha1:087e4900718b14fdb31ba14b65e8c86009cee012",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/room/data-access/index.ts"
     },
     {
-      "integrity": "sha1:dd7725827a38be2d818bc643ce915a173cd8d78d",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/room/room.graphql.ts"
+      "integrity": "sha1:c9630e12f946950ca85dcf41222003a1d8ed8703",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/room/features/room-detail.component.ts"
     },
     {
-      "integrity": "sha1:8cf2bf961bf0914840a993c3fdbe1ff2d73933c0",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/room/room.resolvers.ts"
+      "integrity": "sha1:87f1f7b6009f4be777b5dddeb2bbb1672149a6e5",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/room/features/room-form.component.ts"
     },
     {
-      "integrity": "sha1:8742199f26a6acba15c714a27d31703880437f5f",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/room/room.service.ts"
+      "integrity": "sha1:30de51fdd30ef6bb05f3425405230e8ae50151fd",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/room/features/room-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:d4714c1a88157cad74f75ea719f865e06eda2561",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/room/index.ts"
+      "integrity": "sha1:940068e13891f78f2dad51feeadec2d8cab735f4",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/room/features/room-list.component.ts"
+    },
+    {
+      "integrity": "sha1:c41abae81fce2b357ba6715588476db9325749fe",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/room/features/index.ts"
+    },
+    {
+      "integrity": "sha1:251e0baebe8e5b5cbd481b554b3eda54c655ef3f",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/room/index.ts"
     }
   ],
-  "version": "0.0.1"
+  "version": "0.2.0"
 }

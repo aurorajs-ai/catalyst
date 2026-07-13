@@ -1,49 +1,57 @@
 {
   "files": [
     {
-      "integrity": "sha1:21967cdfe3fa7cfbc5084f0ffae580f4848c63a0",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/production-planning.component.html"
+      "integrity": "sha1:66e886f3b83b5e89d138d758e4aed2eedbf5eead",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/production-planning.types.ts"
     },
     {
-      "integrity": "sha1:3b981424faa4ffecff5372b5842b842b00523ee8",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/production-planning.component.ts"
+      "integrity": "sha1:7f18caac4b66c3e2daa7b42c2a84a896172f1957",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/production-order-position-event.columns.ts"
     },
     {
-      "integrity": "sha1:73521b926a10326dc80e5b2fcf48cd0985956bb4",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/production-order-position-event/production-order-position-event-detail.component.html"
+      "integrity": "sha1:f5bbcb8213824538cb40b41bdc5bfae4e599d3d3",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/data-access/production-order-position-event.detail-config.ts"
     },
     {
-      "integrity": "sha1:92784bab00417896512c40f3efe8f980208c722e",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/production-order-position-event/production-order-position-event-detail.component.ts"
+      "integrity": "sha1:ec938e9cccfdd7ad13079fb5fa09f7bc32571239",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/data-access/production-order-position-event.graphql.ts"
     },
     {
-      "integrity": "sha1:3a2cee01fc119c74321495b4df09dd520ed0569a",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/production-order-position-event/production-order-position-event-list.component.html"
+      "integrity": "sha1:ab8c854181ae0a90f6c5a4191f650ebf7c73ebe9",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/data-access/production-order-position-event.list-config.ts"
     },
     {
-      "integrity": "sha1:b510c74d0cf720492b961094b7c4c740e1d1b95e",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/production-order-position-event/production-order-position-event-list.component.ts"
+      "integrity": "sha1:fe27b2473de22763579f5749dd806cab4a552d15",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/data-access/production-order-position-event.resolvers.ts"
     },
     {
-      "integrity": "sha1:936652ed5de37d0e3b3c9784f36fd8d015481b41",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/production-order-position-event/production-order-position-event.columns-config.ts"
+      "integrity": "sha1:8b23c980aa7ab6d464a5cdadde5b9bf0bc44e459",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/data-access/index.ts"
     },
     {
-      "integrity": "sha1:fe66e7202d3dc3ecc410954f02d71bd8a19eaca3",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/production-order-position-event/production-order-position-event.graphql.ts"
+      "integrity": "sha1:c581b2879c27369aa66e3a089ea757983ac70868",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/features/production-order-position-event-detail.component.ts"
     },
     {
-      "integrity": "sha1:ef8e25e982a118ce1ddee509bc1f6fa753ffcda1",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/production-order-position-event/production-order-position-event.resolvers.ts"
+      "integrity": "sha1:1ed11ac22a723e0d20a20798466704a503ddd4bb",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/features/production-order-position-event-form.component.ts"
     },
     {
-      "integrity": "sha1:b5ffd2667cbdd00974b486b56431b0d844fefe5e",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/production-order-position-event/production-order-position-event.service.ts"
+      "integrity": "sha1:6853942501dd917a6472b7b0fa664d11d4549a4b",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/features/production-order-position-event-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:0abec2c52f68da542a7c3c9225a2d438bd6d24d7",
-      "path": "frontend/src/app/modules/admin/apps/production-planning/production-order-position-event/index.ts"
+      "integrity": "sha1:b5826f156f88ab19c3f0b257c29a8331decb38c9",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/features/production-order-position-event-list.component.ts"
+    },
+    {
+      "integrity": "sha1:8282335c08e4a7904884bd6d2fe774c616ce0628",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/features/index.ts"
+    },
+    {
+      "integrity": "sha1:746486369fc5e89f0810b024708373237dfa5afc",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/index.ts"
     }
   ],
-  "version": "0.0.1"
+  "version": "0.2.0"
 }
