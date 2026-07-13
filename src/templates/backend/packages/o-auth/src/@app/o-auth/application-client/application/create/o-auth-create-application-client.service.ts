@@ -16,8 +16,8 @@ export class OAuthCreateApplicationClientService {
       createOptions: handlerMeta?.repositoryOptions,
       finderQueryStatement: (aggregate: OAuthApplicationClient) => ({
         where: {
-          applicationId: aggregate.applicationId,
-          clientId: aggregate.clientId,
+          applicationId: { eq: aggregate.applicationId },
+          clientId: { eq: aggregate.clientId },
         },
       }),
     });

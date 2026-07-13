@@ -16,8 +16,8 @@ export class IamCreatePermissionRoleService {
       createOptions: handlerMeta?.repositoryOptions,
       finderQueryStatement: (aggregate: IamPermissionRole) => ({
         where: {
-          permissionId: aggregate.permissionId,
-          roleId: aggregate.roleId,
+          permissionId: { eq: aggregate.permissionId },
+          roleId: { eq: aggregate.roleId },
         },
       }),
     });

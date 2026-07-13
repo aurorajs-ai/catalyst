@@ -16,8 +16,8 @@ export class IamCreateTenantAccountService {
       createOptions: handlerMeta?.repositoryOptions,
       finderQueryStatement: (aggregate: IamTenantAccount) => ({
         where: {
-          tenantId: aggregate.tenantId,
-          accountId: aggregate.accountId,
+          tenantId: { eq: aggregate.tenantId },
+          accountId: { eq: aggregate.accountId },
         },
       }),
     });

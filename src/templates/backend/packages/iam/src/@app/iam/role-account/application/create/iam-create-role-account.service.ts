@@ -16,8 +16,8 @@ export class IamCreateRoleAccountService {
       createOptions: handlerMeta?.repositoryOptions,
       finderQueryStatement: (aggregate: IamRoleAccount) => ({
         where: {
-          roleId: aggregate.roleId,
-          accountId: aggregate.accountId,
+          roleId: { eq: aggregate.roleId },
+          accountId: { eq: aggregate.accountId },
         },
       }),
     });
