@@ -62,8 +62,46 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
     expect(auroraDrizzleRelations.hubAppAccount.relations.app).toBeDefined();
     // o-auth: oAuthApplicationClient carries relations too
     expect(auroraDrizzleRelations.oAuthApplicationClient.relations).toBeDefined();
-    // a leaf table with no relations still merges (empty relations object)
-    expect(auroraDrizzleRelations.iamTag.relations).toEqual({});
+  });
+
+  // add-custom-fields (task 5.3 smoke) — iamTag opted into `hasCustomFields: true`
+  // (cliter/iam/tag.aurora.yaml) and now carries a first-class `customFieldValues`
+  // to-many relation, consumable by the Query DSL (`where: { customFieldValues: {...} }`,
+  // `relations: { customFieldValues: true }`) exactly like any other generated relation.
+  it('declares the customFieldValues relation on iamTag (add-custom-fields opt-in)', () => {
+    const customFieldValuesRelation = auroraDrizzleRelations.iamTag.relations[
+      'customFieldValues'
+    ] as unknown as {
+      targetTable: unknown;
+      sourceTable: unknown;
+    };
+
+    expect(customFieldValuesRelation).toBeDefined();
+    expect(customFieldValuesRelation.targetTable).toBe(auroraDrizzleSchema.iamTagCustomFieldValue);
+    expect(customFieldValuesRelation.sourceTable).toBe(auroraDrizzleSchema.iamTag);
+  });
+
+  it('declares the inverse iamTagCustomFieldValue.tag relation', () => {
+    const tagRelation = auroraDrizzleRelations.iamTagCustomFieldValue.relations[
+      'tag'
+    ] as unknown as {
+      targetTable: unknown;
+      sourceTable: unknown;
+    };
+
+    expect(tagRelation).toBeDefined();
+    expect(tagRelation.targetTable).toBe(auroraDrizzleSchema.iamTag);
+    expect(tagRelation.sourceTable).toBe(auroraDrizzleSchema.iamTagCustomFieldValue);
+  });
+
+  // Sibling aggregate that did NOT opt in (hasCustomFields absent) shows zero diff —
+  // locks the spec's "no flag -> no change" contract.
+  it('leaves a sibling non-opted-in iam aggregate (iamTenant) with no customFieldValues relation', () => {
+    expect(
+      (auroraDrizzleRelations.iamTenant.relations as Record<string, unknown>)[
+        'customFieldValues'
+      ],
+    ).toBeUndefined();
   });
 
   it('does not silently drop a BC on relations merge (same key-count invariant)', () => {
