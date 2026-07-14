@@ -37,7 +37,7 @@ async function findCitations(repoRoot: string): Promise<Citation[]> {
   for (const filePath of files) {
     let content: string;
     try {
-      content = readFileSync(filePath, 'utf-8');
+      content = readFileSync(filePath, 'utf8');
     } catch {
       continue;
     }
@@ -61,7 +61,7 @@ async function findCitations(repoRoot: string): Promise<Citation[]> {
 function loadIndex(repoRoot: string): CatalogIndex | null {
   const path = resolve(repoRoot, 'cliter/business-rules-index.json');
   if (!existsSync(path)) return null;
-  return JSON.parse(readFileSync(path, 'utf-8')) as CatalogIndex;
+  return JSON.parse(readFileSync(path, 'utf8')) as CatalogIndex;
 }
 
 function daysSince(isoDate: string): number {
@@ -121,8 +121,10 @@ async function main(): Promise<void> {
   }
 }
 
-main().catch((error) => {
+try {
+  await main();
+} catch (error) {
   console.error('✗ validate-citations falló:');
   console.error(error.message ?? error);
   process.exit(1);
-});
+}

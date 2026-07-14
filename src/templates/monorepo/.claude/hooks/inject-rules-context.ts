@@ -45,7 +45,7 @@ const MAX_HR_RULES_INJECTED = 3;
 
 function readStdinSync(): string {
   try {
-    return readFileSync(0, 'utf-8');
+    return readFileSync(0, 'utf8');
   } catch {
     return '';
   }
@@ -79,7 +79,7 @@ function scoreRule(rule: IndexedRule, promptLower: string): number {
 function loadRuleBody(repoRoot: string, filePath: string, ruleId: string): null | string {
   try {
     const abs = resolve(repoRoot, filePath);
-    const content = readFileSync(abs, 'utf-8');
+    const content = readFileSync(abs, 'utf8');
     // Locate the section starting at "## <ruleId> —" until the next "## " or EOF
     const headingPattern = new RegExp(`^##\\s+${ruleId}\\s+—`, 'm');
     const match = content.match(headingPattern);
@@ -248,9 +248,10 @@ function buildHarnessRulesBlock(repoRoot: string, promptLower: string): null | s
     if (body) {
       lines.push(body, '');
     } else {
-      lines.push(`## ${rule.id} — ${rule.title}`);
       lines.push(
-        `(state: ${rule.state}, severity: ${rule.severity}, paths: ${rule.paths.join(', ')}, file: ${rule.filePath})`, ''
+        `## ${rule.id} — ${rule.title}`,
+        `(state: ${rule.state}, severity: ${rule.severity}, paths: ${rule.paths.join(', ')}, file: ${rule.filePath})`,
+        '',
       );
     }
   }

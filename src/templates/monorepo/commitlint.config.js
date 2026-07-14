@@ -1,3 +1,7 @@
+// Template payload: executes DOWNSTREAM as CommonJS (the scaffolded monorepo
+// root has no "type": "module"), where `module` is defined. This repo lints
+// it as ESM, hence the targeted exception.
+// eslint-disable-next-line no-undef
 module.exports = {
   extends: ['@commitlint/config-conventional'],
   // ignore commit messages that are just version numbers

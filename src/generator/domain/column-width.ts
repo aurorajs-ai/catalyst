@@ -62,12 +62,9 @@ export function getColumnSizingForProperty(
 
   switch (property.type) {
     case 'bigint':
-
     case 'decimal':
     case 'float':
-
     case 'int':
-
     case 'smallint':
     case 'timestamp': {
       return { size: 100 };
@@ -88,7 +85,6 @@ export function getColumnSizingForProperty(
     }
 
     case 'date':
-
     case 'dateTime': {
       return { size: 140 };
     }

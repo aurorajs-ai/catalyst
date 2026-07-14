@@ -43,7 +43,9 @@ function readStdin(): Promise<string> {
   return new Promise((resolve) => {
     let data = '';
     process.stdin.setEncoding('utf8');
-    process.stdin.on('data', (chunk) => (data += chunk));
+    process.stdin.on('data', (chunk) => {
+      data += chunk;
+    });
     process.stdin.on('end', () => resolve(data));
     // Ejecutado a mano sin pipe: no colgar esperando stdin inexistente.
     if (process.stdin.isTTY) resolve('');
@@ -95,4 +97,4 @@ async function main(): Promise<void> {
   }
 }
 
-void main();
+await main();

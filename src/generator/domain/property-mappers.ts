@@ -353,7 +353,6 @@ export function calculateFormGroupCol(property: Property): string {
     }
 
     case 'int':
-
     case 'smallint': {
       if (!property.maxLength) return 'col-12';
       if (property.maxLength < 11) return 'col-2';

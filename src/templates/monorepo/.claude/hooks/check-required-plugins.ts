@@ -60,7 +60,7 @@ function run(): void {
   // Only on fresh starts — not resume/clear/compact.
   let source = '';
   try {
-    const raw = readFileSync(0, 'utf-8');
+    const raw = readFileSync(0, 'utf8');
     if (raw.trim()) source = (JSON.parse(raw) as { source?: string }).source ?? '';
   } catch {
     process.exit(0);
@@ -73,7 +73,7 @@ function run(): void {
   let plugins: PluginEntry[];
   try {
     const out = execFileSync('claude', ['plugins', 'list', '--json'], {
-      encoding: 'utf-8',
+      encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
       timeout: 10_000,
     });

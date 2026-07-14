@@ -225,7 +225,7 @@ async function main(): Promise<void> {
       process.exit(1);
     }
 
-    const fromContent = readFileSync(fromAbs, 'utf-8');
+    const fromContent = readFileSync(fromAbs, 'utf8');
     console.log(
       `\n=== Material de referencia (--from ${args.fromMd}, ${fromContent.length} bytes) ===`,
     );
@@ -254,8 +254,10 @@ async function main(): Promise<void> {
   console.log('  6. Cuando termines: `pnpm br:generate && pnpm br:validate`.');
 }
 
-main().catch((error) => {
+try {
+  await main();
+} catch (error) {
   console.error('✗ document falló:');
   console.error(error.message ?? error);
   process.exit(1);
-});
+}

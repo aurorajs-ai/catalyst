@@ -61,8 +61,11 @@ function findLatestArchive(repoRoot: string): null | string {
 }
 
 function extractAffectedSection(proposalContent: string): null | string {
+  // (?![\s\S]) = end-of-string. The previous `\Z` is a PCRE anchor that JS
+  // does not support: it matched a literal "Z", truncating the section at the
+  // first "Z" character instead of at the end of input.
   const match = proposalContent.match(
-    /^##\s+Business rules affected[\s\S]*?(?=^##\s|\Z)/m,
+    /^##\s+Business rules affected[\s\S]*?(?=^##\s|(?![\s\S]))/m,
   );
   return match ? match[0] : null;
 }
@@ -132,7 +135,7 @@ interface CatalogIndex {
 function loadIndex(repoRoot: string): CatalogIndex | null {
   const path = resolve(repoRoot, 'cliter/business-rules-index.json');
   if (!existsSync(path)) return null;
-  return JSON.parse(readFileSync(path, 'utf-8')) as CatalogIndex;
+  return JSON.parse(readFileSync(path, 'utf8')) as CatalogIndex;
 }
 
 function applyDerogation(
@@ -141,7 +144,7 @@ function applyDerogation(
   archiveName: string,
   today: string,
 ): boolean {
-  let content = readFileSync(filePath, 'utf-8');
+  let content = readFileSync(filePath, 'utf8');
   const ruleHeadingRe = new RegExp(
     `^##\\s+${escapeRegex(ruleId)}\\s+—[^\\n]*$`,
     'm',
@@ -175,7 +178,7 @@ function applyDerogation(
   }
 
   content = content.slice(0, startIdx) + section + content.slice(sectionEnd);
-  writeFileSync(filePath, content, 'utf-8');
+  writeFileSync(filePath, content, 'utf8');
   return true;
 }
 
@@ -184,7 +187,7 @@ function escapeRegex(s: string): string {
 }
 
 function extractIdsFromFile(filePath: string): string[] {
-  const content = readFileSync(filePath, 'utf-8');
+  const content = readFileSync(filePath, 'utf8');
   const matches = content.matchAll(/^##\s+(BR-[A-Z0-9-]+)\s+—/gm);
   return [...matches].map((m) => m[1]);
 }
@@ -224,7 +227,7 @@ function nextSequentialId(
     if (!id.startsWith(`${prefix}-`)) continue;
     const tail = id.slice(prefix.length + 1);
     const n = Number.parseInt(tail, 10);
-    if (!isNaN(n) && n > max) max = n;
+    if (!Number.isNaN(n) && n > max) max = n;
   }
 
   const next = (max + 1).toString().padStart(3, '0');
@@ -302,9 +305,9 @@ function applyNewRuleScaffold(
     '',
   ].join('\n');
 
-  const content = readFileSync(filePath, 'utf-8');
+  const content = readFileSync(filePath, 'utf8');
   const trimmed = content.trimEnd();
-  writeFileSync(filePath, trimmed + '\n' + scaffold, 'utf-8');
+  writeFileSync(filePath, trimmed + '\n' + scaffold, 'utf8');
 
   return { filePath, ok: true, ruleId };
 }
@@ -312,7 +315,7 @@ function applyNewRuleScaffold(
 function regenerateIndex(repoRoot: string): { ok: boolean; output: string } {
   const result = spawnSync('pnpm', ['--silent', 'br:generate'], {
     cwd: repoRoot,
-    encoding: 'utf-8',
+    encoding: 'utf8',
   });
   return {
     ok: result.status === 0,
@@ -354,7 +357,7 @@ async function main(): Promise<void> {
   console.log(`› Promoting rules from archive: ${archiveName}`);
   if (dryRun) console.log('  (dry run — no se escribirán cambios)');
 
-  const proposalContent = readFileSync(proposalPath, 'utf-8');
+  const proposalContent = readFileSync(proposalPath, 'utf8');
   const section = extractAffectedSection(proposalContent);
   if (!section) {
     console.log('  Sin sección "## Business rules affected" en el proposal. Nada que hacer.');
@@ -525,8 +528,10 @@ async function main(): Promise<void> {
   }
 }
 
-main().catch((error) => {
+try {
+  await main();
+} catch (error) {
   console.error('✗ promote falló:');
   console.error(error.message ?? error);
   process.exit(1);
-});
+}
