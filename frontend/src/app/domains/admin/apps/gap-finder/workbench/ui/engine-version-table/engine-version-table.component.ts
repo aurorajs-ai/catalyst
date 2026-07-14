@@ -108,11 +108,11 @@ import type { EngineVersionRow } from './engine-version-table.derive';
             }
           </tr>
           <!--
-            Hit-rate is DEFERRED, not computed: the PRD's "hit-rate por cubo del baremo" is a
-            baremo-validation / V6 (decision_review) decision-level metric with no backing field
-            on backtest-run/backtest-result. Rendered as the first-class "— sin dato" state (the
-            pattern-setter the other 8 views reuse) until the V6 data source lands — "sin dato"
-            here is BY DESIGN, not a bug.
+            Hit-rate (add-gap-finder-postmortem-review, task 7.1): lit up from
+            gapFinderPostMortem.hitRateByVerdict — a SINGLE overall, n-weighted rate (real
+            decisions aren't tagged per engine version, so it cannot be split per column), applied
+            identically to every row. row.hitRate is null until the caller passes verdict data
+            (or every cube still has n:0) — same first-class sin-dato state as before.
           -->
           <tr hlmTr>
             <th
@@ -124,8 +124,10 @@ import type { EngineVersionRow } from './engine-version-table.derive';
             @for (row of rows(); track row.engineVersion) {
               <td hlmTd>
                 <au-nullable-value
-                  [value]="null"
+                  [value]="row.hitRate?.rate ?? null"
+                  [digits]="1"
                   [noDataLabel]="noDataLabel()"
+                  suffix="%"
                 />
               </td>
             }
@@ -144,6 +146,7 @@ import type { EngineVersionRow } from './engine-version-table.derive';
         </tbody>
       </table>
     </div>
+    <p class="text-muted-foreground mt-2 text-xs">{{ hitRateFootnoteLabel() }}</p>
   `,
 })
 export class EngineVersionTable {
@@ -161,6 +164,14 @@ export class EngineVersionTable {
   readonly monotonicLabel = input('Monotónica');
   readonly notMonotonicLabel = input('No monotónica');
   readonly noDataLabel = input('— sin dato');
+  /**
+   * Hit-rate footnote (dual code-review, add-gap-finder-postmortem-review): the same n-weighted
+   * overall rate is shown on every column (see comment above the hit-rate row) — this clarifies
+   * that for a reader who could otherwise assume it is per engine version.
+   */
+  readonly hitRateFootnoteLabel = input(
+    'Tasa global de acierto de todas las decisiones (no desglosada por versión)',
+  );
 
   private readonly bestSpread = computed(() =>
     this.rows().reduce<number | null>(

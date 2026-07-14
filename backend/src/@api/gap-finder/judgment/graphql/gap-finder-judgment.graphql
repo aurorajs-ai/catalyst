@@ -166,10 +166,90 @@ type Mutation {
   gapFinderClosePosition(payload: GapFinderClosePositionInput!): GapFinderClosePositionResponse!
 }
 
+"""
+Coste de omisión por categoría de descarte (V6, design D5): mean 12m `assetReturnPct` and sample
+size per `discardCategory`. ALWAYS all 6 categories; `n: 0` / `meanReturnPct: null` (sin-dato) when
+a category has no matured 12m review — never a fabricated 0.
+"""
+type GapFinderOmissionCostBucket {
+  discardCategory: GapFinderDecisionDiscardCategoryEnum!
+  meanReturnPct: GraphQLFloat
+  n: GraphQLInt!
+}
+
+"""
+Hit-rate por cubo del baremo (V6, design D5) — exactly the metric V9's engine-version table
+declares deferred. ALWAYS all 5 verdict cubes; `n: 0` / `rate: null` (sin-dato) when a cube has no
+matured 12m review.
+"""
+type GapFinderHitRateBucket {
+  verdict: GapFinderStudyVerdictEnum!
+  rate: GraphQLFloat
+  n: GraphQLInt!
+}
+
+"""
+Eficacia de esperas (V6, design D3/D5), derived from the watchlist-item lifecycle (no persisted
+`rangeReached` sample in v1).
+"""
+type GapFinderWaitEfficacy {
+  reachedExecuted: GraphQLInt!
+  reachedNotExecuted: GraphQLInt!
+  notReached: GraphQLInt!
+}
+
+type GapFinderPositionsPnlOverall {
+  meanRealizedPnlPct: GraphQLFloat
+  n: GraphQLInt!
+  """
+  ALWAYS null — no TR-index benchmark source exists yet (design D3/D5, out of scope this V6).
+  """
+  alphaVsSectorPct: GraphQLFloat
+  alphaVsMarketPct: GraphQLFloat
+}
+
+type GapFinderPositionsPnlBucket {
+  exitReason: GapFinderPositionExitReasonEnum!
+  meanRealizedPnlPct: GraphQLFloat
+  n: GraphQLInt!
+}
+
+type GapFinderPositionsPnl {
+  overall: GapFinderPositionsPnlOverall!
+  byExitReason: [GapFinderPositionsPnlBucket!]!
+}
+
+"""
+Retorno post-venta (V6, FR-25): "¿vendiste pronto?" — mean of (shadow return at horizon minus
+realized return) across CLOSED positions with a matured post-sale `decision-review`. `n: 0` /
+`meanDeltaPct: null` (sin-dato) when none is matured yet.
+"""
+type GapFinderPostSaleReturn {
+  meanDeltaPct: GraphQLFloat
+  n: GraphQLInt!
+}
+
+"""
+V6 «Post-mortem» — the analyst's mirror (design D5): honest, server-side aggregation of the
+shadow-tracked outcomes. Reuses `gapFinder.judgment.access` (design D8, no new permission). NEVER
+calls the live source — reads `decision-review` rows the shadow cron already computed.
+"""
+type GapFinderPostMortem {
+  omissionCostByCategory: [GapFinderOmissionCostBucket!]!
+  waitEfficacy: GapFinderWaitEfficacy!
+  positionsPnl: GapFinderPositionsPnl!
+  postSaleReturn: GapFinderPostSaleReturn!
+  hitRateByVerdict: [GapFinderHitRateBucket!]!
+}
+
 type Query {
   """
   Live evaluation snapshot for the V5 view (design D3): active watchlist + OPEN positions, each
   enriched with the live quote and the SAME pure evaluators the daily cron uses.
   """
   gapFinderSurveillanceSnapshot: GapFinderSurveillanceSnapshot!
+  """
+  V6 «Post-mortem» aggregation (design D5, add-gap-finder-postmortem-review).
+  """
+  gapFinderPostMortem: GapFinderPostMortem!
 }

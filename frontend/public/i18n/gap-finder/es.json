@@ -143,6 +143,7 @@
     "EngineVersionColumnSpread": "Spread",
     "EngineVersionColumnHitRate": "Tasa de acierto",
     "EngineVersionColumnN": "n",
+    "EngineVersionHitRateFootnote": "Tasa global de acierto de todas las decisiones (no desglosada por versión)",
     "MostRecent": "Más reciente",
     "Monotonic": "Monotónica",
     "NotMonotonic": "No monotónica"
@@ -462,6 +463,27 @@
     "Quantity": "Cantidad",
     "RowId": "ID de fila",
     "Title": "Eventos de posición"
+  },
+  "postmortem": {
+    "Title": "Post-mortem",
+    "Subtitle": "El espejo del analista: honesto, no complaciente.",
+    "EmptyTitle": "Aún no hay horizontes madurados",
+    "EmptyDescription": "El seguimiento sombra semanal todavía no ha completado ningún horizonte de 6, 12 o 24 meses. Vuelve más adelante.",
+    "OmissionCostTitle": "Coste de omisión por categoría",
+    "WaitEfficacyTitle": "Eficacia de esperas",
+    "WaitEfficacyStatLabel": "esperas ejecutadas al alcanzarse el rango",
+    "ReachedExecuted": "Alcanzada y ejecutada",
+    "ReachedNotExecuted": "Alcanzada, sin ejecutar",
+    "NotReached": "No alcanzada",
+    "FrankNote": "{{count}} veces llegó tu precio y no entraste.",
+    "PnlAlphaTitle": "P/L y alfa",
+    "PnlSampleLabel": "P/L medio realizado",
+    "SectorBenchmarkLabel": "S&P 500 TR (EUR)",
+    "MarketBenchmarkLabel": "MSCI World (EUR)",
+    "AlphaCaveat": "Muestra pequeña: sin fuente de índices Total-Return todavía, el alfa se interpreta con cautela.",
+    "PostSaleReturnTitle": "Retorno post-venta",
+    "PostSaleReturnHint": "Diferencia media entre lo que habrías ganado manteniendo y lo que capturaste al vender.",
+    "HitRateTitle": "Tasa de acierto por cubo del baremo"
   },
   "report": {
     "Title": "Informe",
