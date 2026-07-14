@@ -32,7 +32,10 @@ import {
   getWithoutTimestampsProperties,
   uuid,
 } from '../../domain/property-filters.js';
-import { buildBcRelationsModuleEntry } from '../../domain/relations-builder.js';
+import {
+  buildBcRelationsModuleEntry,
+  buildCustomFieldValueRelationsModuleEntry,
+} from '../../domain/relations-builder.js';
 import {
   emptyBcRelationsSkeleton,
   upsertBcRelationsFile,
@@ -330,6 +333,16 @@ export class CodeWriter {
     const sourceFile = this.project.addSourceFileAtPath(relationsPath);
     const entry = buildBcRelationsModuleEntry(schema);
     upsertBcRelationsFile(sourceFile, bcCamel, entry);
+
+    // hasCustomFields (design.md D2, add-custom-fields change): the satellite
+    // value table is not driven by aggregateProperties, so it needs a SECOND,
+    // independent upsert for its own schema-map key — otherwise `r.<key>` in
+    // the parent's `customFieldValues` expression above would not resolve.
+    // Returns null (no-op) for every module that has not opted in.
+    const customFieldValueEntry = buildCustomFieldValueRelationsModuleEntry(schema);
+    if (customFieldValueEntry) {
+      upsertBcRelationsFile(sourceFile, bcCamel, customFieldValueEntry);
+    }
 
     this.saveAndTrack(sourceFile);
   }

@@ -261,6 +261,40 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
       );
     });
 
+    it('ALSO upserts the value table entry when hasCustomFields is true (add-custom-fields, group 1)', () => {
+      const writer = makeCodeWriter(sandbox.srcDir, 'custom-fields-sample', 'custom-fields-samples');
+      const schema: ModuleDefinitionSchema = {
+        ...makeSchema('custom-fields-sample', 'custom-fields-samples'),
+        hasCustomFields: true,
+      };
+
+      writer.declareBackSchemaInBcRelations(schema);
+
+      const relationsPath = path.join(sandbox.srcDir, '@app', 'iam', 'iam.relations.ts');
+      const written = fs.readFileSync(relationsPath, 'utf8');
+
+      // Parent entry gets the customFieldValues many-relation.
+      expect(written).to.contain('iamCustomFieldsSample: iamCustomFieldsSampleTable');
+      expect(written).to.match(/customFieldValues:\s*r\.many\.iamCustomFieldsSampleCustomFieldValue\(/);
+      // The value table gets its OWN schema-map entry (same barrel import).
+      expect(written).to.contain(
+        'iamCustomFieldsSampleCustomFieldValue: iamCustomFieldsSampleCustomFieldValueTable',
+      );
+      expect(written).to.match(/import \{ iamCustomFieldsSampleTable, iamCustomFieldsSampleCustomFieldValueTable \} from '@app\/iam\/custom-fields-sample'/);
+      // Inverse one-relation on the value table's own entry.
+      expect(written).to.match(/customFieldsSample:\s*r\.one\.iamCustomFieldsSample\(\)/);
+    });
+
+    it('does NOT upsert a second entry when hasCustomFields is absent (non-breaking)', () => {
+      const writer = makeCodeWriter(sandbox.srcDir, 'user', 'users');
+      writer.declareBackSchemaInBcRelations(makeSchema('user', 'users'));
+
+      const relationsPath = path.join(sandbox.srcDir, '@app', 'iam', 'iam.relations.ts');
+      const written = fs.readFileSync(relationsPath, 'utf8');
+
+      expect(written).to.not.contain('CustomFieldValue');
+    });
+
     it('throws a descriptive error when `iamSchema` exists but `defineRelations(...)` cannot be located (corrupted file)', () => {
       const dir = path.join(sandbox.srcDir, '@app', 'iam');
       fs.mkdirSync(dir, { recursive: true });
