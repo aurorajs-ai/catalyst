@@ -34,7 +34,6 @@ aggregateProperties:
     indexFields:
       - groupId
       - entityType
-    indexName: uniqueGroupIdEntityType
     relationship:
       type: many-to-one
       aggregateName: ToolsCustomFieldGroup
