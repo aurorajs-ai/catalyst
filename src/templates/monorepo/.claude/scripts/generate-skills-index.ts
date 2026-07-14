@@ -7,18 +7,18 @@ const __dirname = path.dirname(__filename);
 
 // ─── Interfaces ───────────────────────────────────────────────
 interface SkillGroup {
-  /** Relative path from .claude/ (e.g. "skills/aurora-cqrs") */
-  relativePath: string;
   /** .md files found in this group */
   files: string[];
+  /** Relative path from .claude/ (e.g. "skills/aurora-cqrs") */
+  relativePath: string;
 }
 
 interface IndexResult {
   groups: SkillGroup[];
-  totalSkills: number;
-  totalCommands: number;
   totalAgents: number;
+  totalCommands: number;
   totalFiles: number;
+  totalSkills: number;
 }
 
 interface ProjectResult {
@@ -31,8 +31,8 @@ interface ProjectResult {
 }
 
 interface ValidationWarning {
-  path: string;
   message: string;
+  path: string;
 }
 
 // ─── Constants ────────────────────────────────────────────────
@@ -94,6 +94,7 @@ function scanMdFiles(dir: string, baseDir: string): string[] {
       results.push(rel);
     }
   }
+
   return results;
 }
 
@@ -122,7 +123,7 @@ function groupFiles(files: string[]): SkillGroup[] {
     }
 
     if (!groupMap.has(groupKey)) groupMap.set(groupKey, []);
-    groupMap.get(groupKey)!.push(parts[parts.length - 1]);
+    groupMap.get(groupKey)!.push(parts.at(-1));
   }
 
   // Sort groups: skills/* first, then the rest
@@ -133,8 +134,9 @@ function groupFiles(files: string[]): SkillGroup[] {
       if (k.startsWith('agents')) return 2;
       return 3;
     };
+
     const diff = catOrder(a) - catOrder(b);
-    return diff !== 0 ? diff : a.localeCompare(b);
+    return diff === 0 ? a.localeCompare(b) : diff;
   });
 
   return sortedKeys.map((key) => {
@@ -147,7 +149,7 @@ function groupFiles(files: string[]): SkillGroup[] {
     });
     // Remove duplicates
     const unique = [...new Set(sorted)];
-    return { relativePath: key, files: unique };
+    return { files: unique, relativePath: key };
   });
 }
 
@@ -173,7 +175,7 @@ function computeStats(groups: SkillGroup[]): IndexResult {
     else if (g.relativePath.startsWith('agents')) totalAgents++;
   }
 
-  return { groups, totalSkills, totalCommands, totalAgents, totalFiles };
+  return { groups, totalAgents, totalCommands, totalFiles, totalSkills };
 }
 
 // ─── CLAUDE.md injection ──────────────────────────────────────
@@ -181,11 +183,7 @@ function computeStats(groups: SkillGroup[]): IndexResult {
 function injectIndex(claudeMdPath: string, index: string): void {
   let content: string;
 
-  if (fs.existsSync(claudeMdPath)) {
-    content = fs.readFileSync(claudeMdPath, 'utf-8');
-  } else {
-    content = '';
-  }
+  content = fs.existsSync(claudeMdPath) ? fs.readFileSync(claudeMdPath, 'utf8') : '';
 
   const startIdx = content.indexOf(MARKER_START);
   const endIdx = content.indexOf(MARKER_END);
@@ -193,9 +191,9 @@ function injectIndex(claudeMdPath: string, index: string): void {
   if (startIdx !== -1 && endIdx !== -1) {
     // Replace between markers
     content =
-      content.substring(0, startIdx) +
+      content.slice(0, Math.max(0, startIdx)) +
       index +
-      content.substring(endIdx + MARKER_END.length);
+      content.slice(Math.max(0, endIdx + MARKER_END.length));
   } else {
     // Append at end
     content = content.trimEnd() + '\n\n' + index + '\n';
@@ -214,13 +212,13 @@ function validate(groups: SkillGroup[]): ValidationWarning[] {
 
     if (!g.files.includes('SKILL.md')) {
       warnings.push({
-        path: g.relativePath,
         message: 'SKILL.md not found',
+        path: g.relativePath,
       });
     } else if (g.files.length === 1) {
       warnings.push({
-        path: g.relativePath,
         message: 'only contains SKILL.md (consider adding more docs)',
+        path: g.relativePath,
       });
     }
   }
@@ -244,6 +242,7 @@ function watchMode(verbose: boolean): void {
       if (filename) {
         console.log(`[${timestamp}] Change detected: ${filename}`);
       }
+
       const results = runAll(false, false, verbose);
       for (const r of results) {
         console.log(
@@ -353,6 +352,7 @@ function runAll(
         `✓ ${r.name}: ${r.stats.totalSkills} skills, ${r.stats.totalCommands} commands, ${r.stats.totalAgents} agents`,
       );
     }
+
     console.log(`✓ ${results.length} CLAUDE.md files updated`);
   }
 
@@ -362,9 +362,9 @@ function runAll(
 // ─── CLI ──────────────────────────────────────────────────────
 
 function main(): void {
-  const args = process.argv.slice(2);
+  const args = new Set(process.argv.slice(2));
 
-  if (args.includes('--help')) {
+  if (args.has('--help')) {
     console.log(`
 Usage: npx tsx .claude/scripts/generate-skills-index.ts [options]
 
@@ -386,10 +386,10 @@ Examples:
     return;
   }
 
-  const dryRun = args.includes('--dry-run');
-  const validateFlag = args.includes('--validate');
-  const verbose = args.includes('--verbose');
-  const watch = args.includes('--watch');
+  const dryRun = args.has('--dry-run');
+  const validateFlag = args.has('--validate');
+  const verbose = args.has('--verbose');
+  const watch = args.has('--watch');
 
   // Initial run
   runAll(dryRun, validateFlag, verbose);

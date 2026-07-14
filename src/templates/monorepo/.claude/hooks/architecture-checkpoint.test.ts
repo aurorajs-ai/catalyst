@@ -18,7 +18,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { isMisplacedE2eSpec, isHelperFunctionPath } from './architecture-checkpoint.ts';
+import { isHelperFunctionPath, isMisplacedE2eSpec } from './architecture-checkpoint.ts';
 
 describe('isMisplacedE2eSpec', () => {
   it('flags an e2e spec loose at the test/ root', () => {

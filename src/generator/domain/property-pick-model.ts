@@ -76,6 +76,15 @@ export function getControlValueType(property: Property): string {
       return 'string[]';
     }
 
+    case 'bigint':
+
+    case 'decimal':
+    case 'float':
+    case 'int':
+    case 'smallint': {
+      return 'number | null';
+    }
+
     case 'boolean': {
       return 'boolean';
     }
@@ -85,14 +94,6 @@ export function getControlValueType(property: Property): string {
     case 'text':
     case 'varchar': {
       return 'string';
-    }
-
-    case 'bigint':
-    case 'decimal':
-    case 'float':
-    case 'int':
-    case 'smallint': {
-      return 'number | null';
     }
 
     case 'timestamp': {

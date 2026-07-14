@@ -41,8 +41,8 @@ const REQUIRED: RequiredPlugin[] = [
 const ENGRAM_MARKETPLACE = 'Gentleman-Programming/engram';
 
 interface PluginEntry {
-  id?: string;
   enabled?: boolean;
+  id?: string;
 }
 
 main();
@@ -65,6 +65,7 @@ function run(): void {
   } catch {
     process.exit(0);
   }
+
   if (source !== 'startup') process.exit(0);
 
   // Merged runtime state is the reliable source (CLI reflects the user<project<local
@@ -98,14 +99,14 @@ function run(): void {
 
   const payload = {
     continue: true,
-    systemMessage: `⚠ Plugins requeridos por el proyecto no activos: ${human}. Instala con: ${installCmds}.${engramNote}`,
     hookSpecificOutput: {
-      hookEventName: 'SessionStart',
       additionalContext:
         `REQUIRED PROJECT PLUGINS MISSING OR DISABLED: ${human}. ` +
         `Immediately tell the user (in their language) that these plugins are required for this project's workflow, ` +
         `and give the install commands: ${installCmds}.${engramNote}`,
+      hookEventName: 'SessionStart',
     },
+    systemMessage: `⚠ Plugins requeridos por el proyecto no activos: ${human}. Instala con: ${installCmds}.${engramNote}`,
   };
   process.stdout.write(JSON.stringify(payload));
   process.exit(0);

@@ -33,7 +33,6 @@ describe('cross-schema-resolver', () => {
         { name: 'id', type: 'id' },
         {
           name: 'boundedContextId',
-          type: 'id',
           relationship: {
             aggregateName: 'IamBoundedContext',
             avoidConstraint: false,
@@ -41,6 +40,7 @@ describe('cross-schema-resolver', () => {
             modulePath: 'iam/bounded-context',
             type: 'many-to-one',
           },
+          type: 'id',
         },
       ]);
 
@@ -55,7 +55,6 @@ describe('cross-schema-resolver', () => {
         { name: 'id', type: 'id' },
         {
           name: 'firstBcId',
-          type: 'id',
           relationship: {
             aggregateName: 'IamBoundedContext',
             avoidConstraint: false,
@@ -63,10 +62,10 @@ describe('cross-schema-resolver', () => {
             modulePath: 'iam/bounded-context',
             type: 'many-to-one',
           },
+          type: 'id',
         },
         {
           name: 'secondBcId',
-          type: 'id',
           relationship: {
             aggregateName: 'IamBoundedContext',
             avoidConstraint: false,
@@ -74,6 +73,7 @@ describe('cross-schema-resolver', () => {
             modulePath: 'iam/bounded-context',
             type: 'many-to-one',
           },
+          type: 'id',
         },
       ]);
 
@@ -95,7 +95,6 @@ describe('cross-schema-resolver', () => {
       const child = makeSchema('iam', 'permission', [
         {
           name: 'siblings',
-          type: 'relationship',
           relationship: {
             aggregateName: 'IamBoundedContext',
             avoidConstraint: false,
@@ -103,10 +102,10 @@ describe('cross-schema-resolver', () => {
             modulePath: 'iam/bounded-context',
             type: 'many-to-many',
           },
+          type: 'relationship',
         },
         {
           name: 'profile',
-          type: 'relationship',
           relationship: {
             aggregateName: 'IamBoundedContext',
             avoidConstraint: false,
@@ -114,6 +113,7 @@ describe('cross-schema-resolver', () => {
             modulePath: 'iam/bounded-context',
             type: 'one-to-one',
           },
+          type: 'relationship',
         },
       ]);
 
@@ -126,7 +126,6 @@ describe('cross-schema-resolver', () => {
       const child = makeSchema('iam', 'permission', [
         {
           name: 'roleId',
-          type: 'id',
           relationship: {
             aggregateName: 'IamRole',
             avoidConstraint: false,
@@ -134,6 +133,7 @@ describe('cross-schema-resolver', () => {
             modulePath: 'iam/role',
             type: 'many-to-one',
           },
+          type: 'id',
         },
       ]);
 

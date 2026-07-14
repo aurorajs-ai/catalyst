@@ -64,14 +64,14 @@ interface RuleMeta {
 
 interface RuleIndex {
   rule001: RuleMeta;
-  rule002: RuleMeta;
   rule001Active: boolean;
+  rule002: RuleMeta;
   rule002Active: boolean;
 }
 
 function loadRuleMeta(repoRoot: string): RuleIndex {
   const indexPath = path.join(repoRoot, 'cliter', 'harness-rules-index.json');
-  const raw = fs.readFileSync(indexPath, 'utf-8');
+  const raw = fs.readFileSync(indexPath, 'utf8');
   const index = JSON.parse(raw) as {
     byId: Record<string, { severity: string; state: string }>;
   };
@@ -90,8 +90,8 @@ function loadRuleMeta(repoRoot: string): RuleIndex {
 
   return {
     rule001,
-    rule002,
     rule001Active: rule001.state === 'active',
+    rule002,
     rule002Active: rule002.state === 'active',
   };
 }
@@ -101,7 +101,7 @@ function loadRuleMeta(repoRoot: string): RuleIndex {
 // ---------------------------------------------------------------------------
 function loadBackendPaths(repoRoot: string): TsconfigPaths {
   const tsconfig = path.join(repoRoot, 'backend', 'tsconfig.json');
-  const raw = fs.readFileSync(tsconfig, 'utf-8');
+  const raw = fs.readFileSync(tsconfig, 'utf8');
   const parsed = JSON.parse(raw) as {
     compilerOptions?: { paths?: Record<string, string[]> };
   };
@@ -112,6 +112,7 @@ function loadBackendPaths(repoRoot: string): TsconfigPaths {
   for (const [pattern, targets] of Object.entries(relativePaths)) {
     result[pattern] = targets.map((t) => path.join(backendDir, t));
   }
+
   return result;
 }
 
@@ -154,13 +155,13 @@ async function main(): Promise<void> {
   if (!isGoverned(filePath)) return;
 
   try {
-    const content = fs.readFileSync(filePath, 'utf-8');
+    const content = fs.readFileSync(filePath, 'utf8');
 
     // Fichero generado → salida silenciosa (D7 del design)
     if (isGeneratedFile(content)) return;
 
     const repoRoot = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
-    const { rule001, rule002, rule001Active, rule002Active } = loadRuleMeta(repoRoot);
+    const { rule001, rule001Active, rule002, rule002Active } = loadRuleMeta(repoRoot);
     const tsconfigPaths = loadBackendPaths(repoRoot);
 
     const rawFindings = lintFile(filePath, content, tsconfigPaths, repoRoot);
@@ -179,7 +180,7 @@ async function main(): Promise<void> {
 
     // Calcular severidad predominante (D6 del design)
     const exitCode = computeExitCode(
-      allFindings.map((f) => ({ kind: f.kind, isGenerated: false })),
+      allFindings.map((f) => ({ isGenerated: false, kind: f.kind })),
       rule001.severity,
       rule002.severity,
       rule001Active,
@@ -201,6 +202,7 @@ async function main(): Promise<void> {
           const barrel = f.suggestedBarrel ? ` → barrel sugerido: ${f.suggestedBarrel}` : '';
           return `  ${f.specifier}${barrel} (${where})`;
         }
+
         return `  ${f.message} (${where})`;
       });
 
@@ -222,6 +224,7 @@ async function main(): Promise<void> {
           const barrel = f.suggestedBarrel ? ` → barrel sugerido: ${f.suggestedBarrel}` : '';
           return `${path.relative(repoRoot, f.file)}:${f.line}  ${f.specifier}${barrel}`;
         }
+
         return '';
       });
 
@@ -234,16 +237,16 @@ async function main(): Promise<void> {
       process.stdout.write(
         JSON.stringify({
           hookSpecificOutput: {
-            hookEventName: 'PostToolUse',
             additionalContext,
+            hookEventName: 'PostToolUse',
           },
         }),
       );
-      return;
+      
     }
   } catch {
     // Cualquier error interno → fail-open (D8 del design)
-    return;
+    
   }
 }
 

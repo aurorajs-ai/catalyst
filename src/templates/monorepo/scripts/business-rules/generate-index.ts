@@ -10,17 +10,19 @@
  *
  * Invoked via `pnpm br:generate`.
  */
-import { writeFileSync, mkdirSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
-import { parseCatalog, findRepoRoot } from './parse-catalog';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+
+import type { ReadFieldsResult } from '../_catalog-runtime';
+import type { FileFrontmatter } from './types';
+
 import {
-  buildIndex,
   buildHumanIndex,
+  buildIndex,
   runCatalogMain,
   TOTAL_FILES_MODE,
 } from '../_catalog-runtime';
-import type { ReadFieldsResult } from '../_catalog-runtime';
-import type { FileFrontmatter } from './types';
+import { findRepoRoot, parseCatalog } from './parse-catalog';
 
 /**
  * Reads the BR index fields from the already-typed `FileFrontmatter`. BR
@@ -30,20 +32,22 @@ import type { FileFrontmatter } from './types';
  */
 function brReadFields(frontmatter: FileFrontmatter): ReadFieldsResult {
   if (!frontmatter || !Array.isArray(frontmatter.bounded_contexts)) {
-    return { ok: false, field: 'bounded_contexts' };
+    return { field: 'bounded_contexts', ok: false };
   }
+
   if (!Array.isArray(frontmatter.aggregates)) {
-    return { ok: false, field: 'aggregates' };
+    return { field: 'aggregates', ok: false };
   }
+
   return {
-    ok: true,
     fields: {
-      bounded_contexts: frontmatter.bounded_contexts,
       aggregates: frontmatter.aggregates,
-      paths: frontmatter.paths,
+      bounded_contexts: frontmatter.bounded_contexts,
       keywords: frontmatter.keywords,
       last_updated: frontmatter.last_updated,
+      paths: frontmatter.paths,
     },
+    ok: true,
   };
 }
 
@@ -55,10 +59,10 @@ async function main(): Promise<void> {
   const repoRoot = findRepoRoot();
   const parsed = await parseCatalog({ repoRoot });
   const index = buildIndex<FileFrontmatter>({
-    parsed,
-    readFields: brReadFields,
     // BR has no scope-based portability filter: every parsed file participates.
     isFileInstalled: () => true,
+    parsed,
+    readFields: brReadFields,
     totalFilesMode: TOTAL_FILES_MODE.ALL_PARSED,
   });
 
@@ -70,7 +74,7 @@ async function main(): Promise<void> {
   ensureDir(indexMdPath);
   writeFileSync(
     indexMdPath,
-    buildHumanIndex(index, { title: 'Business Rules — Index', generateCmd: 'br:generate' }),
+    buildHumanIndex(index, { generateCmd: 'br:generate', title: 'Business Rules — Index' }),
     'utf-8',
   );
 

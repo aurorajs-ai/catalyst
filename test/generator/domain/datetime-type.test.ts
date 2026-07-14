@@ -24,6 +24,7 @@ import { expect } from 'chai';
 
 import type { Property, PropertyType } from '../../../src/generator/domain/model.js';
 
+import { getColumnSizingForProperty } from '../../../src/generator/domain/column-width.js';
 import {
   DASHBOARD_COLUMN_TYPES,
   DTO_TYPES,
@@ -35,11 +36,10 @@ import {
   SWAGGER_TYPES,
   UNACCENT_MAP,
 } from '../../../src/generator/domain/config.js';
-import { getColumnSizingForProperty } from '../../../src/generator/domain/column-width.js';
 import { getDrizzleColumn } from '../../../src/generator/domain/property-mappers.js';
-import { getDefaultSpan } from '../../../src/generator/domain/property-width.js';
-import { isTimezone } from '../../../src/generator/domain/property-predicates.js';
 import { getControlValueType, getPickModelDefault } from '../../../src/generator/domain/property-pick-model.js';
+import { isTimezone } from '../../../src/generator/domain/property-predicates.js';
+import { getDefaultSpan } from '../../../src/generator/domain/property-width.js';
 import { mocker } from '../../../src/generator/utils/mocker.js';
 
 function makeProperty(type: PropertyType, overrides: Partial<Property> = {}): Property {
@@ -60,11 +60,11 @@ describe('PROPERTY_TYPE enum', () => {
 // ─────────────────────────────────────────────
 describe('GRAPHQL_TYPES', () => {
   it('dateTime → GraphQLISODateTime', () => {
-    expect(GRAPHQL_TYPES['dateTime']).to.equal('GraphQLISODateTime');
+    expect(GRAPHQL_TYPES.dateTime).to.equal('GraphQLISODateTime');
   });
 
   it('timestamp → GraphQLTimestamp (unchanged)', () => {
-    expect(GRAPHQL_TYPES['timestamp']).to.equal('GraphQLTimestamp');
+    expect(GRAPHQL_TYPES.timestamp).to.equal('GraphQLTimestamp');
   });
 });
 
@@ -90,21 +90,21 @@ describe('getDrizzleColumn — dateTime / timestamp', () => {
 // ─────────────────────────────────────────────
 describe('JAVASCRIPT_TYPES', () => {
   it('dateTime → string', () => {
-    expect(JAVASCRIPT_TYPES['dateTime']).to.equal('string');
+    expect(JAVASCRIPT_TYPES.dateTime).to.equal('string');
   });
 
   it('timestamp → number (re-modeled from string)', () => {
-    expect(JAVASCRIPT_TYPES['timestamp']).to.equal('number');
+    expect(JAVASCRIPT_TYPES.timestamp).to.equal('number');
   });
 });
 
 describe('JAVASCRIPT_MODEL_TYPES', () => {
   it('dateTime → string', () => {
-    expect(JAVASCRIPT_MODEL_TYPES['dateTime']).to.equal('string');
+    expect(JAVASCRIPT_MODEL_TYPES.dateTime).to.equal('string');
   });
 
   it('timestamp → number (re-modeled from string)', () => {
-    expect(JAVASCRIPT_MODEL_TYPES['timestamp']).to.equal('number');
+    expect(JAVASCRIPT_MODEL_TYPES.timestamp).to.equal('number');
   });
 });
 
@@ -113,11 +113,11 @@ describe('JAVASCRIPT_MODEL_TYPES', () => {
 // ─────────────────────────────────────────────
 describe('SWAGGER_TYPES', () => {
   it('dateTime → String', () => {
-    expect(SWAGGER_TYPES['dateTime']).to.equal('String');
+    expect(SWAGGER_TYPES.dateTime).to.equal('String');
   });
 
   it('timestamp → Number (re-modeled from String)', () => {
-    expect(SWAGGER_TYPES['timestamp']).to.equal('Number');
+    expect(SWAGGER_TYPES.timestamp).to.equal('Number');
   });
 });
 
@@ -126,11 +126,11 @@ describe('SWAGGER_TYPES', () => {
 // ─────────────────────────────────────────────
 describe('DTO_TYPES', () => {
   it('dateTime → string', () => {
-    expect(DTO_TYPES['dateTime']?.()).to.equal('string');
+    expect(DTO_TYPES.dateTime?.()).to.equal('string');
   });
 
   it('timestamp → number (re-modeled from string)', () => {
-    expect(DTO_TYPES['timestamp']?.()).to.equal('number');
+    expect(DTO_TYPES.timestamp?.()).to.equal('number');
   });
 });
 
@@ -139,11 +139,11 @@ describe('DTO_TYPES', () => {
 // ─────────────────────────────────────────────
 describe('QUOTATION_TYPES', () => {
   it('dateTime → true', () => {
-    expect(QUOTATION_TYPES['dateTime']).to.equal(true);
+    expect(QUOTATION_TYPES.dateTime).to.equal(true);
   });
 
   it('timestamp → false (re-modeled from true)', () => {
-    expect(QUOTATION_TYPES['timestamp']).to.equal(false);
+    expect(QUOTATION_TYPES.timestamp).to.equal(false);
   });
 });
 
@@ -152,7 +152,7 @@ describe('QUOTATION_TYPES', () => {
 // ─────────────────────────────────────────────
 describe('UNACCENT_MAP', () => {
   it('dateTime → false', () => {
-    expect(UNACCENT_MAP['dateTime']).to.equal(false);
+    expect(UNACCENT_MAP.dateTime).to.equal(false);
   });
 });
 
@@ -161,7 +161,7 @@ describe('UNACCENT_MAP', () => {
 // ─────────────────────────────────────────────
 describe('DASHBOARD_COLUMN_TYPES', () => {
   it('dateTime → DATE', () => {
-    expect(DASHBOARD_COLUMN_TYPES['dateTime']).to.equal('DATE');
+    expect(DASHBOARD_COLUMN_TYPES.dateTime).to.equal('DATE');
   });
 });
 

@@ -28,15 +28,15 @@ import { join } from 'node:path';
 // Extensiones que Prettier maneja en este proyecto y que SÍ queremos tocar.
 // Markdown y YAML se quedan fuera a propósito (catálogos, configs).
 const FORMATTABLE_EXTENSIONS = new Set([
+  '.cjs',
+  '.css',
+  '.html',
+  '.js',
+  '.json',
+  '.mjs',
+  '.scss',
   '.ts',
   '.tsx',
-  '.js',
-  '.mjs',
-  '.cjs',
-  '.html',
-  '.json',
-  '.css',
-  '.scss',
 ]);
 
 function readStdin(): Promise<string> {
@@ -73,7 +73,7 @@ async function main(): Promise<void> {
 
   // Detecta a qué workspace pertenece el fichero (anclado a la raíz del
   // proyecto para no formatear nada fuera de él).
-  let workspaceRoot: string | null = null;
+  let workspaceRoot: null | string = null;
   if (filePath.startsWith(`${backendRoot}/`)) workspaceRoot = backendRoot;
   else if (filePath.startsWith(`${frontendRoot}/`)) workspaceRoot = frontendRoot;
   if (!workspaceRoot) return;
