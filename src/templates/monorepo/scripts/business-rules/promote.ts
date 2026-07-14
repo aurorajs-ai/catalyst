@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 /**
  * Promote rules declared in an archived OpenSpec change into the catalog.
  *
@@ -27,41 +28,44 @@
  *     npx tsx scripts/business-rules/promote.ts 2026-05-03-foo           # specific archive
  *     npx tsx scripts/business-rules/promote.ts 2026-05-03-foo --dry-run # preview
  */
-import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { spawnSync } from 'node:child_process';
+
 import { findRepoRoot } from './parse-catalog';
 
 type RuleAction =
-  | { kind: 'mantiene'; id: string; title: string }
-  | { kind: 'deroga'; id: string; title: string; reason?: string }
-  | { kind: 'extiende'; id: string; title: string; relatesTo?: string }
   | {
-      kind: 'nueva';
-      boundedContext: string;
       aggregate: string;
-      title: string;
+      boundedContext: string;
       idPrefix?: string;
-    };
+      kind: 'nueva';
+      title: string;
+    }
+  | { id: string; kind: 'deroga'; reason?: string; title: string; }
+  | { id: string; kind: 'extiende'; relatesTo?: string; title: string; }
+  | { id: string; kind: 'mantiene'; title: string };
 
-const ACTION_KEYWORDS: Array<{ pattern: RegExp; kind: 'mantiene' | 'deroga' | 'extiende' }> = [
-  { pattern: /\bderog/i, kind: 'deroga' },
-  { pattern: /\bextiend/i, kind: 'extiende' },
-  { pattern: /\bmantien/i, kind: 'mantiene' },
+const ACTION_KEYWORDS: Array<{ kind: 'deroga' | 'extiende' | 'mantiene'; pattern: RegExp; }> = [
+  { kind: 'deroga', pattern: /\bderog/i },
+  { kind: 'extiende', pattern: /\bextiend/i },
+  { kind: 'mantiene', pattern: /\bmantien/i },
 ];
 
-function findLatestArchive(repoRoot: string): string | null {
+function findLatestArchive(repoRoot: string): null | string {
   const archiveDir = resolve(repoRoot, 'openspec/changes/archive');
   if (!existsSync(archiveDir)) return null;
   const entries = readdirSync(archiveDir)
     .filter((name) => statSync(resolve(archiveDir, name)).isDirectory())
     .sort();
-  return entries.length > 0 ? entries[entries.length - 1] : null;
+  return entries.length > 0 ? entries.at(-1) : null;
 }
 
-function extractAffectedSection(proposalContent: string): string | null {
+function extractAffectedSection(proposalContent: string): null | string {
+  // (?![\s\S]) = end-of-string. The previous `\Z` is a PCRE anchor that JS
+  // does not support: it matched a literal "Z", truncating the section at the
+  // first "Z" character instead of at the end of input.
   const match = proposalContent.match(
-    /^##\s+Business rules affected[\s\S]*?(?=^##\s|\Z)/m,
+    /^##\s+Business rules affected[\s\S]*?(?=^##\s|(?![\s\S]))/m,
   );
   return match ? match[0] : null;
 }
@@ -86,11 +90,11 @@ function parseRuleActions(section: string): RuleAction[] {
       const titleMatch = line.match(/—\s*(.+)$/);
       const title = titleMatch ? titleMatch[1].trim() : '';
       actions.push({
-        kind: 'nueva',
-        boundedContext,
         aggregate,
-        title,
+        boundedContext,
         idPrefix,
+        kind: 'nueva',
+        title,
       });
       continue;
     }
@@ -101,15 +105,17 @@ function parseRuleActions(section: string): RuleAction[] {
     const titleMatch = line.match(/—\s*(.+)$/) || line.match(/-\s*(.+)$/);
     const title = titleMatch ? titleMatch[1].trim() : id;
 
-    let kind: 'mantiene' | 'deroga' | 'extiende' = 'mantiene';
+    let kind: 'deroga' | 'extiende' | 'mantiene' = 'mantiene';
     for (const k of ACTION_KEYWORDS) {
       if (k.pattern.test(line)) {
         kind = k.kind;
         break;
       }
     }
-    actions.push({ kind, id, title });
+
+    actions.push({ id, kind, title });
   }
+
   return actions;
 }
 
@@ -117,11 +123,11 @@ interface CatalogIndex {
   byId: Record<
     string,
     {
-      id: string;
+      aggregates: string[];
       filePath: string;
+      id: string;
       state: string;
       title: string;
-      aggregates: string[];
     }
   >;
 }
@@ -129,7 +135,7 @@ interface CatalogIndex {
 function loadIndex(repoRoot: string): CatalogIndex | null {
   const path = resolve(repoRoot, 'cliter/business-rules-index.json');
   if (!existsSync(path)) return null;
-  return JSON.parse(readFileSync(path, 'utf-8')) as CatalogIndex;
+  return JSON.parse(readFileSync(path, 'utf8')) as CatalogIndex;
 }
 
 function applyDerogation(
@@ -138,7 +144,7 @@ function applyDerogation(
   archiveName: string,
   today: string,
 ): boolean {
-  let content = readFileSync(filePath, 'utf-8');
+  let content = readFileSync(filePath, 'utf8');
   const ruleHeadingRe = new RegExp(
     `^##\\s+${escapeRegex(ruleId)}\\s+—[^\\n]*$`,
     'm',
@@ -172,31 +178,32 @@ function applyDerogation(
   }
 
   content = content.slice(0, startIdx) + section + content.slice(sectionEnd);
-  writeFileSync(filePath, content, 'utf-8');
+  writeFileSync(filePath, content, 'utf8');
   return true;
 }
 
 function escapeRegex(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return s.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 }
 
 function extractIdsFromFile(filePath: string): string[] {
-  const content = readFileSync(filePath, 'utf-8');
+  const content = readFileSync(filePath, 'utf8');
   const matches = content.matchAll(/^##\s+(BR-[A-Z0-9-]+)\s+—/gm);
-  return Array.from(matches).map((m) => m[1]);
+  return [...matches].map((m) => m[1]);
 }
 
-function inferIdPrefixFromFile(filePath: string): string | null {
+function inferIdPrefixFromFile(filePath: string): null | string {
   const ids = extractIdsFromFile(filePath);
   if (ids.length === 0) return null;
   const counts: Record<string, number> = {};
   for (const id of ids) {
     const parts = id.split('-');
     if (parts.length < 4) continue;
-    const prefix = parts.slice(0, parts.length - 1).join('-');
+    const prefix = parts.slice(0, - 1).join('-');
     counts[prefix] = (counts[prefix] ?? 0) + 1;
   }
-  let best: string | null = null;
+
+  let best: null | string = null;
   let bestCount = 0;
   for (const [prefix, count] of Object.entries(counts)) {
     if (count > bestCount) {
@@ -204,6 +211,7 @@ function inferIdPrefixFromFile(filePath: string): string | null {
       bestCount = count;
     }
   }
+
   return best;
 }
 
@@ -218,9 +226,10 @@ function nextSequentialId(
   for (const id of candidates) {
     if (!id.startsWith(`${prefix}-`)) continue;
     const tail = id.slice(prefix.length + 1);
-    const n = parseInt(tail, 10);
-    if (!isNaN(n) && n > max) max = n;
+    const n = Number.parseInt(tail, 10);
+    if (!Number.isNaN(n) && n > max) max = n;
   }
+
   const next = (max + 1).toString().padStart(3, '0');
   return `${prefix}-${next}`;
 }
@@ -231,7 +240,7 @@ function applyNewRuleScaffold(
   index: CatalogIndex,
   reservedIds: Set<string>,
   archiveName: string,
-): { ok: true; ruleId: string; filePath: string } | { ok: false; reason: string } {
+): { filePath: string; ok: true; ruleId: string; } | { ok: false; reason: string } {
   const aggregateQualified = `${action.boundedContext}/${action.aggregate}`;
   const filePath = resolve(
     repoRoot,
@@ -296,17 +305,17 @@ function applyNewRuleScaffold(
     '',
   ].join('\n');
 
-  const content = readFileSync(filePath, 'utf-8');
+  const content = readFileSync(filePath, 'utf8');
   const trimmed = content.trimEnd();
-  writeFileSync(filePath, trimmed + '\n' + scaffold, 'utf-8');
+  writeFileSync(filePath, trimmed + '\n' + scaffold, 'utf8');
 
-  return { ok: true, ruleId, filePath };
+  return { filePath, ok: true, ruleId };
 }
 
 function regenerateIndex(repoRoot: string): { ok: boolean; output: string } {
   const result = spawnSync('pnpm', ['--silent', 'br:generate'], {
     cwd: repoRoot,
-    encoding: 'utf-8',
+    encoding: 'utf8',
   });
   return {
     ok: result.status === 0,
@@ -315,11 +324,11 @@ function regenerateIndex(repoRoot: string): { ok: boolean; output: string } {
 }
 
 interface PromoteSummary {
+  applied: { id: string; kind: string; note?: string }[];
   archive: string;
-  applied: { kind: string; id: string; note?: string }[];
+  newRulesCreated: { filePath: string; ruleId: string; title: string; }[];
+  newRulesPending: { line: string; reason: string; }[];
   skipped: { id: string; reason: string }[];
-  newRulesCreated: { ruleId: string; title: string; filePath: string }[];
-  newRulesPending: { reason: string; line: string }[];
 }
 
 async function main(): Promise<void> {
@@ -348,7 +357,7 @@ async function main(): Promise<void> {
   console.log(`› Promoting rules from archive: ${archiveName}`);
   if (dryRun) console.log('  (dry run — no se escribirán cambios)');
 
-  const proposalContent = readFileSync(proposalPath, 'utf-8');
+  const proposalContent = readFileSync(proposalPath, 'utf8');
   const section = extractAffectedSection(proposalContent);
   if (!section) {
     console.log('  Sin sección "## Business rules affected" en el proposal. Nada que hacer.');
@@ -362,11 +371,11 @@ async function main(): Promise<void> {
   }
 
   const summary: PromoteSummary = {
-    archive: archiveName,
     applied: [],
-    skipped: [],
+    archive: archiveName,
     newRulesCreated: [],
     newRulesPending: [],
+    skipped: [],
   };
 
   const index = loadIndex(repoRoot);
@@ -384,11 +393,12 @@ async function main(): Promise<void> {
     if (action.kind === 'nueva') {
       if (dryRun) {
         summary.newRulesPending.push({
-          reason: '(dry run) crearía scaffold',
           line: `${action.boundedContext}/${action.aggregate} — ${action.title}`,
+          reason: '(dry run) crearía scaffold',
         });
         continue;
       }
+
       const result = applyNewRuleScaffold(
         repoRoot,
         action,
@@ -398,16 +408,17 @@ async function main(): Promise<void> {
       );
       if (result.ok) {
         summary.newRulesCreated.push({
+          filePath: result.filePath,
           ruleId: result.ruleId,
           title: action.title,
-          filePath: result.filePath,
         });
       } else {
         summary.newRulesPending.push({
-          reason: result.reason,
           line: `${action.boundedContext}/${action.aggregate} — ${action.title}`,
+          reason: result.reason,
         });
       }
+
       continue;
     }
 
@@ -424,8 +435,8 @@ async function main(): Promise<void> {
 
     if (action.kind === 'mantiene' || action.kind === 'extiende') {
       summary.applied.push({
-        kind: action.kind,
         id: action.id,
+        kind: action.kind,
         note:
           action.kind === 'extiende'
             ? 'sin cambios automáticos; revisar "Reglas relacionadas" manualmente'
@@ -437,17 +448,18 @@ async function main(): Promise<void> {
     if (action.kind === 'deroga') {
       if (dryRun) {
         summary.applied.push({
-          kind: 'deroga',
           id: action.id,
+          kind: 'deroga',
           note: `(dry run) marcaría como derogated en ${indexEntry.filePath}`,
         });
         continue;
       }
+
       const ok = applyDerogation(filePath, action.id, archiveName, today);
       if (ok) {
         summary.applied.push({
-          kind: 'deroga',
           id: action.id,
+          kind: 'deroga',
           note: `marcada derogated en ${indexEntry.filePath}`,
         });
       } else {
@@ -478,12 +490,14 @@ async function main(): Promise<void> {
   for (const a of summary.applied) {
     console.log(`  ✓ ${a.kind} ${a.id}${a.note ? ` — ${a.note}` : ''}`);
   }
+
   if (summary.skipped.length > 0) {
     console.log(`\nAcciones saltadas: ${summary.skipped.length}`);
     for (const s of summary.skipped) {
       console.log(`  - ${s.id}: ${s.reason}`);
     }
   }
+
   if (summary.newRulesCreated.length > 0) {
     console.log(
       `\nReglas nuevas creadas (state=proposed): ${summary.newRulesCreated.length}`,
@@ -514,8 +528,10 @@ async function main(): Promise<void> {
   }
 }
 
-main().catch((err) => {
+try {
+  await main();
+} catch (error) {
   console.error('✗ promote falló:');
-  console.error(err.message ?? err);
+  console.error(error.message ?? error);
   process.exit(1);
-});
+}

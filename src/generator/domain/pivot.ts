@@ -13,13 +13,14 @@
  */
 
 import type { ModuleDefinitionSchema } from './model.js';
+
 import { DELETED_AT_FIELD, TIMESTAMP_FIELDS } from './config.js';
 
 const SYSTEM_PROPERTY_NAMES = new Set<string>([
   'id',
   'rowId',
-  ...TIMESTAMP_FIELDS,
   ...DELETED_AT_FIELD,
+  ...TIMESTAMP_FIELDS,
 ]);
 
 /**

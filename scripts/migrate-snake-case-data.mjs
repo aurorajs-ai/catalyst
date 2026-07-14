@@ -37,8 +37,8 @@
  *   - Conflict resolution. INSERT fails on duplicate PK.
  */
 
-import { execFileSync } from 'node:child_process';
 import { snakeCase } from 'lodash-es';
+import { execFileSync } from 'node:child_process';
 
 const args = parseArgs(process.argv.slice(2));
 
@@ -48,26 +48,55 @@ const env = { ...process.env, PGPASSWORD: args.password };
 function parseArgs(argv) {
   const out = {
     host: 'localhost',
-    port: '5432',
-    user: 'aurora-user',
     password: '',
+    port: '5432',
     sourceDb: '',
     targetDb: '',
+    user: 'aurora-user',
   };
   for (let i = 0; i < argv.length; i += 2) {
     const k = argv[i];
     const v = argv[i + 1];
-    if (k === '--source-db') out.sourceDb = v;
-    else if (k === '--target-db') out.targetDb = v;
-    else if (k === '--host') out.host = v;
-    else if (k === '--port') out.port = v;
-    else if (k === '--user') out.user = v;
-    else if (k === '--password') out.password = v;
-    else throw new Error(`Unknown flag: ${k}`);
+    switch (k) {
+    case '--host': {
+    out.host = v;
+    break;
+    }
+
+    case '--password': {
+    out.password = v;
+    break;
+    }
+
+    case '--port': {
+    out.port = v;
+    break;
+    }
+
+    case '--source-db': {
+    out.sourceDb = v;
+    break;
+    }
+
+    case '--target-db': {
+    out.targetDb = v;
+    break;
+    }
+
+    case '--user': {
+    out.user = v;
+    break;
+    }
+
+    default: { throw new Error(`Unknown flag: ${k}`);
+    }
+    }
   }
+
   if (!out.sourceDb || !out.targetDb) {
     throw new Error('--source-db and --target-db are required');
   }
+
   return out;
 }
 
@@ -82,7 +111,7 @@ function query(db, sql) {
       '-A', '-t', '-F', '\t',
       '-c', sql,
     ],
-    { env, encoding: 'utf8' },
+    { encoding: 'utf8', env },
   );
   return stdout
     .split('\n')
@@ -144,14 +173,15 @@ for (const table of tables) {
           `(emitting NULL — review manually)`,
         );
       }
+
       return {
-        old: col,
-        new: newCol,
-        isEnum,
-        foreignType: foreignTypeFor(dataType, udtName),
-        udtName,
-        targetUdt: tgt?.udt ?? null,
         drift,
+        foreignType: foreignTypeFor(dataType, udtName),
+        isEnum,
+        new: newCol,
+        old: col,
+        targetUdt: tgt?.udt ?? null,
+        udtName,
       };
     }),
   );
@@ -198,6 +228,7 @@ function foreignTypeFor(dataType, udtName) {
     if (elem === 'int4') return 'integer[]';
     return `${elem}[]`;
   }
+
   throw new Error(`Unmapped data type: ${dataType} (udt=${udtName})`);
 }
 
@@ -241,6 +272,7 @@ while (remaining.size > 0) {
     sorted.push(...[...remaining.keys()].sort());
     break;
   }
+
   for (const t of ready) {
     sorted.push(t);
     remaining.delete(t);
@@ -313,11 +345,13 @@ for (const table of sorted) {
       if (c.drift === 'type_mismatch') {
         return `NULL /* drift: source ${c.old} type incompatible — review manually */`;
       }
+
       const ref = `"${c.old}"`;
       // Foreign column is already text for enum sources — single cast to new enum.
       if (c.isEnum) {
         return `${ref}::"${newEnumUdt(c.udtName)}"`;
       }
+
       return ref;
     })
     .join(', ');

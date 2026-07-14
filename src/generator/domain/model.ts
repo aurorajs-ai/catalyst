@@ -84,7 +84,7 @@ export type HttpMethod =
 
 // Re-exported from widget-type.ts for backwards-compatible imports.
 import { WidgetType } from './widget-type.js';
-export { WidgetType };
+
 
 /** Which half of the generated stack a template targets. */
 export type Scope = 'back' | 'front';
@@ -446,3 +446,5 @@ export interface GenerationContext {
   schema: ModuleDefinitionSchema;
   scope: Scope;
 }
+
+export {WidgetType} from './widget-type.js';
