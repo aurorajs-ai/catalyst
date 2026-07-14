@@ -1,0 +1,82 @@
+import { buildCustomFieldCaptureModel } from './build-custom-field-capture-model';
+import type {
+  CustomFieldCaptureDefinition,
+  CustomFieldValueRow,
+} from './custom-field-capture-form.types';
+
+function definition(
+  overrides: Partial<CustomFieldCaptureDefinition>,
+): CustomFieldCaptureDefinition {
+  return {
+    definitionId: 'def-1',
+    type: 'text',
+    label: 'Preferred contact',
+    required: false,
+    ...overrides,
+  };
+}
+
+describe('buildCustomFieldCaptureModel', () => {
+  it('defaults every type to its empty value when no row matches', () => {
+    const definitions: CustomFieldCaptureDefinition[] = [
+      definition({ definitionId: 'text-1', type: 'text' }),
+      definition({ definitionId: 'number-1', type: 'number' }),
+      definition({ definitionId: 'date-1', type: 'date' }),
+      definition({ definitionId: 'boolean-1', type: 'boolean' }),
+      definition({ definitionId: 'select-1', type: 'select' }),
+      definition({ definitionId: 'multiselect-1', type: 'multiselect' }),
+    ];
+
+    const model = buildCustomFieldCaptureModel(definitions, []);
+
+    expect(model).toEqual({
+      'text-1': '',
+      'number-1': null,
+      'date-1': null,
+      'boolean-1': false,
+      'select-1': null,
+      'multiselect-1': [],
+    });
+  });
+
+  it('picks the typed value from a matching row per definition type', () => {
+    const definitions: CustomFieldCaptureDefinition[] = [
+      definition({ definitionId: 'text-1', type: 'text' }),
+      definition({ definitionId: 'number-1', type: 'number' }),
+      definition({ definitionId: 'date-1', type: 'date' }),
+      definition({ definitionId: 'boolean-1', type: 'boolean' }),
+      definition({ definitionId: 'select-1', type: 'select' }),
+      definition({ definitionId: 'multiselect-1', type: 'multiselect' }),
+    ];
+    const rows: CustomFieldValueRow[] = [
+      { definitionId: 'text-1', valueText: 'Email' },
+      { definitionId: 'number-1', valueNumber: 42.5 },
+      { definitionId: 'date-1', valueDate: '2026-01-15' },
+      { definitionId: 'boolean-1', valueBoolean: true },
+      { definitionId: 'select-1', valueOptionId: 'opt-1' },
+      { definitionId: 'multiselect-1', valueOptionIds: ['opt-1', 'opt-2'] },
+    ];
+
+    const model = buildCustomFieldCaptureModel(definitions, rows);
+
+    expect(model).toEqual({
+      'text-1': 'Email',
+      'number-1': 42.5,
+      'date-1': '2026-01-15',
+      'boolean-1': true,
+      'select-1': 'opt-1',
+      'multiselect-1': ['opt-1', 'opt-2'],
+    });
+  });
+
+  it('falls back to the empty default when the matching row has no value for that column', () => {
+    const definitions: CustomFieldCaptureDefinition[] = [
+      definition({ definitionId: 'text-1', type: 'text' }),
+    ];
+    const rows: CustomFieldValueRow[] = [{ definitionId: 'text-1', valueText: null }];
+
+    const model = buildCustomFieldCaptureModel(definitions, rows);
+
+    expect(model['text-1']).toBe('');
+  });
+});
