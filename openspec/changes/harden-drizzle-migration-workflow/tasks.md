@@ -44,9 +44,9 @@
 
 ## 7. Gates de verificación (contexto fresco, no el implementador)
 
-- [ ] 7.1 `/security-review` sobre el diff del cambio (toca configuración de entorno: eliminación de vars y flag nuevo de boot) — corregir hallazgos confirmados
-- [ ] 7.2 `judgment-day` (dual review ciego → fix → re-judge) sobre el cambio completo; juzgar también calidad de tests (¿fallaría el spec del runner si se rompe el gating?)
-- [ ] 7.3 Verificación final: `db:check` exit 0 en la rama, suite backend afectada verde, boot limpio, mutación custom-field-group OK
+- [x] 7.1 `/security-review` sobre el diff del cambio (toca configuración de entorno: eliminación de vars y flag nuevo de boot) — corregir hallazgos confirmados
+- [x] 7.2 `judgment-day` (dual review ciego → fix → re-judge) sobre el cambio completo; juzgar también calidad de tests (¿fallaría el spec del runner si se rompe el gating?)
+- [x] 7.3 Verificación final: `db:check` exit 0 en la rama, suite backend afectada verde, boot limpio, mutación custom-field-group OK
 
 ## 8. Cierre
 
