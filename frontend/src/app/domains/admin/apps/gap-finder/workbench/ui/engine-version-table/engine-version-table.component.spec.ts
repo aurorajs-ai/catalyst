@@ -17,6 +17,7 @@ function row(overrides: Partial<EngineVersionRow> = {}): EngineVersionRow {
     topBottomSpread: 0.45,
     n: 40,
     isMostRecent: true,
+    hitRate: null,
     ...overrides,
   };
 }
@@ -46,5 +47,31 @@ describe('EngineVersionTable', () => {
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('sin dato');
+  });
+
+  it('renders "sin dato" for hit-rate when hitRate is null (still the default until lit up)', () => {
+    fixture.componentRef.setInput('rows', [row({ hitRate: null })]);
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('sin dato');
+  });
+
+  it('renders the lit-up hit-rate percentage when hitRate has a rate (task 7.1)', () => {
+    fixture.componentRef.setInput('rows', [row({ hitRate: { rate: 62.5, n: 40 } })]);
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('62,5');
+  });
+
+  it('renders the hit-rate footnote clarifying the figure is overall, not per version', () => {
+    fixture.componentRef.setInput('rows', [row()]);
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain(
+      'Tasa global de acierto de todas las decisiones (no desglosada por versión)',
+    );
   });
 });

@@ -3534,6 +3534,7 @@ export interface IQuery {
     gapFinderGetInvestmentIdeas(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderInvestmentIdea>[] | Promise<Nullable<GapFinderInvestmentIdea>[]>;
     gapFinderPaginateInvestmentIdeas(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     gapFinderSurveillanceSnapshot(): GapFinderSurveillanceSnapshot | Promise<GapFinderSurveillanceSnapshot>;
+    gapFinderPostMortem(): GapFinderPostMortem | Promise<GapFinderPostMortem>;
     gapFinderFindMarketShare(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderMarketShare> | Promise<Nullable<GapFinderMarketShare>>;
     gapFinderFindMarketShareById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderMarketShare> | Promise<Nullable<GapFinderMarketShare>>;
     gapFinderGetMarketShares(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderMarketShare>[] | Promise<Nullable<GapFinderMarketShare>[]>;
@@ -4784,6 +4785,55 @@ export interface GapFinderSurveillancePositionRow {
 export interface GapFinderSurveillanceSnapshot {
     watchlist: GapFinderSurveillanceWatchlistRow[];
     positions: GapFinderSurveillancePositionRow[];
+}
+
+export interface GapFinderOmissionCostBucket {
+    discardCategory: GapFinderDecisionDiscardCategoryEnum;
+    meanReturnPct?: Nullable<GraphQLFloat>;
+    n: GraphQLInt;
+}
+
+export interface GapFinderHitRateBucket {
+    verdict: GapFinderStudyVerdictEnum;
+    rate?: Nullable<GraphQLFloat>;
+    n: GraphQLInt;
+}
+
+export interface GapFinderWaitEfficacy {
+    reachedExecuted: GraphQLInt;
+    reachedNotExecuted: GraphQLInt;
+    notReached: GraphQLInt;
+}
+
+export interface GapFinderPositionsPnlOverall {
+    meanRealizedPnlPct?: Nullable<GraphQLFloat>;
+    n: GraphQLInt;
+    alphaVsSectorPct?: Nullable<GraphQLFloat>;
+    alphaVsMarketPct?: Nullable<GraphQLFloat>;
+}
+
+export interface GapFinderPositionsPnlBucket {
+    exitReason: GapFinderPositionExitReasonEnum;
+    meanRealizedPnlPct?: Nullable<GraphQLFloat>;
+    n: GraphQLInt;
+}
+
+export interface GapFinderPositionsPnl {
+    overall: GapFinderPositionsPnlOverall;
+    byExitReason: GapFinderPositionsPnlBucket[];
+}
+
+export interface GapFinderPostSaleReturn {
+    meanDeltaPct?: Nullable<GraphQLFloat>;
+    n: GraphQLInt;
+}
+
+export interface GapFinderPostMortem {
+    omissionCostByCategory: GapFinderOmissionCostBucket[];
+    waitEfficacy: GapFinderWaitEfficacy;
+    positionsPnl: GapFinderPositionsPnl;
+    postSaleReturn: GapFinderPostSaleReturn;
+    hitRateByVerdict: GapFinderHitRateBucket[];
 }
 
 export interface GapFinderMarketShare {

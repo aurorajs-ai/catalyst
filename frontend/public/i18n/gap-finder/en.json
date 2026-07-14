@@ -143,6 +143,7 @@
     "EngineVersionColumnSpread": "Spread",
     "EngineVersionColumnHitRate": "Hit rate",
     "EngineVersionColumnN": "n",
+    "EngineVersionHitRateFootnote": "Overall hit rate across all decisions (not split by version)",
     "MostRecent": "Most recent",
     "Monotonic": "Monotonic",
     "NotMonotonic": "Not monotonic"
@@ -462,6 +463,27 @@
     "Quantity": "Quantity",
     "RowId": "RowId",
     "Title": "PositionEvents"
+  },
+  "postmortem": {
+    "Title": "Post-mortem",
+    "Subtitle": "The analyst's mirror: honest, not complacent.",
+    "EmptyTitle": "No matured horizons yet",
+    "EmptyDescription": "The weekly shadow review hasn't completed any 6, 12 or 24-month horizon yet. Check back later.",
+    "OmissionCostTitle": "Omission cost by category",
+    "WaitEfficacyTitle": "Wait efficacy",
+    "WaitEfficacyStatLabel": "waits executed once the range was reached",
+    "ReachedExecuted": "Reached and executed",
+    "ReachedNotExecuted": "Reached, not executed",
+    "NotReached": "Not reached",
+    "FrankNote": "{{count}} times your price hit and you didn't enter.",
+    "PnlAlphaTitle": "P/L and alpha",
+    "PnlSampleLabel": "Mean realized P/L",
+    "SectorBenchmarkLabel": "S&P 500 TR (EUR)",
+    "MarketBenchmarkLabel": "MSCI World (EUR)",
+    "AlphaCaveat": "Small sample: no Total-Return index source yet, interpret alpha with caution.",
+    "PostSaleReturnTitle": "Post-sale return",
+    "PostSaleReturnHint": "Mean difference between what you would have made holding and what you captured selling.",
+    "HitRateTitle": "Hit-rate by baremo cube"
   },
   "report": {
     "Title": "Report",

@@ -55,6 +55,13 @@
  *   - ScheduleModule import (WITHOUT forRoot — already registered in OAuthModule) + surveillance
  *     scheduler/service providers (GapFinderSurveillanceScheduler, GapFinderSurveillanceService —
  *     FR-22 daily watchlist alert cron, not exported)
+ *
+ * MANUALLY MAINTAINED — re-apply after regen (add-gap-finder-postmortem-review, V6 "Post-mortem"):
+ *   - Shadow-review scheduler/service providers (GapFinderShadowReviewScheduler,
+ *     GapFinderShadowReviewService — FR-24 weekly shadow-review cron, not exported; reuses the
+ *     ScheduleModule import already registered above)
+ *   - GapFinderJudgmentApiResolvers now ALSO carries GapFinderPostMortemResolver
+ *     (`gapFinderPostMortem` query, @Auth('gapFinder.judgment.access') — no new permission, D8)
  */
 import { GapFinderHandlers, GapFinderRepositories, GapFinderServices } from '@app/gap-finder';
 import { GapFinderBacktestServices } from '@app/gap-finder/backtest';
@@ -63,6 +70,8 @@ import { GapFinderIngestionHandlers, GapFinderIngestionServices } from '@app/gap
 import { GapFinderJudgmentHandlers } from '@app/gap-finder/judgment';
 import { GapFinderPipelineHandlers } from '@app/gap-finder/pipeline';
 import {
+  GapFinderShadowReviewScheduler,
+  GapFinderShadowReviewService,
   GapFinderSurveillanceScheduler,
   GapFinderSurveillanceService,
 } from '@app/gap-finder/shared/services';
@@ -108,7 +117,6 @@ import {
   GapFinderHistoricalPriceApiResolvers,
 } from './historical-price';
 import { GapFinderIngestionApiControllers } from './ingestion';
-import { GapFinderJudgmentApiResolvers } from './judgment';
 import {
   GapFinderIngestionQuarantineApiControllers,
   GapFinderIngestionQuarantineApiResolvers,
@@ -117,6 +125,7 @@ import {
   GapFinderInvestmentIdeaApiControllers,
   GapFinderInvestmentIdeaApiResolvers,
 } from './investment-idea';
+import { GapFinderJudgmentApiResolvers } from './judgment';
 import {
   GapFinderMarketShareApiControllers,
   GapFinderMarketShareApiResolvers,
@@ -198,6 +207,8 @@ import {
     ...GapFinderJudgmentApiResolvers,
     GapFinderSurveillanceScheduler,
     GapFinderSurveillanceService,
+    GapFinderShadowReviewScheduler,
+    GapFinderShadowReviewService,
     ...GapFinderHandlers,
     ...GapFinderServices,
     ...GapFinderRepositories,

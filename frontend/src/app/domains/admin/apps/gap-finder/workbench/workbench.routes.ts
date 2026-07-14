@@ -71,4 +71,11 @@ export const gapFinderWorkbenchRoutes: Routes = [
     loadComponent: () => import('./features/evolution/evolution.page'),
     resolve: { data: evolutionResolver },
   },
+  {
+    // V6 "Post-mortem" (add-gap-finder-postmortem-review, design D7) — an aggregated data view, no
+    // `:id` selector: no resolver, the page fetches `gapFinderPostMortem` itself (network-only,
+    // like `decisions.page.ts`'s surveillance snapshot).
+    path: 'postmortem',
+    loadComponent: () => import('./features/postmortem/postmortem.page'),
+  },
 ];

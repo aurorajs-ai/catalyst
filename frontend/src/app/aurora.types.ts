@@ -2070,6 +2070,18 @@ export type GapFinderHistoricalPrice = {
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
+/**
+ * Hit-rate por cubo del baremo (V6, design D5) — exactly the metric V9's engine-version table
+ * declares deferred. ALWAYS all 5 verdict cubes; `n: 0` / `rate: null` (sin-dato) when a cube has no
+ * matured 12m review.
+ */
+export type GapFinderHitRateBucket = {
+  __typename?: 'GapFinderHitRateBucket';
+  n: Scalars['GraphQLInt']['output'];
+  rate?: Maybe<Scalars['GraphQLFloat']['output']>;
+  verdict: GapFinderStudyVerdictEnum;
+};
+
 export type GapFinderIngestionQuarantine = {
   __typename?: 'GapFinderIngestionQuarantine';
   /** Timestamp de entrada en cuarentena (momento del rechazo en la ingesta). Gestionado automáticamente por la auditoría del módulo. */
@@ -2219,6 +2231,18 @@ export type GapFinderMarketShare = {
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
+/**
+ * Coste de omisión por categoría de descarte (V6, design D5): mean 12m `assetReturnPct` and sample
+ * size per `discardCategory`. ALWAYS all 6 categories; `n: 0` / `meanReturnPct: null` (sin-dato) when
+ * a category has no matured 12m review — never a fabricated 0.
+ */
+export type GapFinderOmissionCostBucket = {
+  __typename?: 'GapFinderOmissionCostBucket';
+  discardCategory: GapFinderDecisionDiscardCategoryEnum;
+  meanReturnPct?: Maybe<Scalars['GraphQLFloat']['output']>;
+  n: Scalars['GraphQLInt']['output'];
+};
+
 export type GapFinderPeerGroup = {
   __typename?: 'GapFinderPeerGroup';
   company?: Maybe<GapFinderCompany>;
@@ -2348,6 +2372,53 @@ export enum GapFinderPositionStatusEnum {
   CLOSED = 'CLOSED',
   OPEN = 'OPEN'
 }
+
+export type GapFinderPositionsPnl = {
+  __typename?: 'GapFinderPositionsPnl';
+  byExitReason: Array<GapFinderPositionsPnlBucket>;
+  overall: GapFinderPositionsPnlOverall;
+};
+
+export type GapFinderPositionsPnlBucket = {
+  __typename?: 'GapFinderPositionsPnlBucket';
+  exitReason: GapFinderPositionExitReasonEnum;
+  meanRealizedPnlPct?: Maybe<Scalars['GraphQLFloat']['output']>;
+  n: Scalars['GraphQLInt']['output'];
+};
+
+export type GapFinderPositionsPnlOverall = {
+  __typename?: 'GapFinderPositionsPnlOverall';
+  alphaVsMarketPct?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** ALWAYS null — no TR-index benchmark source exists yet (design D3/D5, out of scope this V6). */
+  alphaVsSectorPct?: Maybe<Scalars['GraphQLFloat']['output']>;
+  meanRealizedPnlPct?: Maybe<Scalars['GraphQLFloat']['output']>;
+  n: Scalars['GraphQLInt']['output'];
+};
+
+/**
+ * V6 «Post-mortem» — the analyst's mirror (design D5): honest, server-side aggregation of the
+ * shadow-tracked outcomes. Reuses `gapFinder.judgment.access` (design D8, no new permission). NEVER
+ * calls the live source — reads `decision-review` rows the shadow cron already computed.
+ */
+export type GapFinderPostMortem = {
+  __typename?: 'GapFinderPostMortem';
+  hitRateByVerdict: Array<GapFinderHitRateBucket>;
+  omissionCostByCategory: Array<GapFinderOmissionCostBucket>;
+  positionsPnl: GapFinderPositionsPnl;
+  postSaleReturn: GapFinderPostSaleReturn;
+  waitEfficacy: GapFinderWaitEfficacy;
+};
+
+/**
+ * Retorno post-venta (V6, FR-25): "¿vendiste pronto?" — mean of (shadow return at horizon minus
+ * realized return) across CLOSED positions with a matured post-sale `decision-review`. `n: 0` /
+ * `meanDeltaPct: null` (sin-dato) when none is matured yet.
+ */
+export type GapFinderPostSaleReturn = {
+  __typename?: 'GapFinderPostSaleReturn';
+  meanDeltaPct?: Maybe<Scalars['GraphQLFloat']['output']>;
+  n: Scalars['GraphQLInt']['output'];
+};
 
 /**
  * Polymorphic input for `gapFinderRecordDecision`, discriminated by `outcome` (design D2). Fields
@@ -3446,6 +3517,17 @@ export type GapFinderValidateTickerResult = {
   exchange?: Maybe<Scalars['GraphQLString']['output']>;
   name?: Maybe<Scalars['GraphQLString']['output']>;
   valid: Scalars['Boolean']['output'];
+};
+
+/**
+ * Eficacia de esperas (V6, design D3/D5), derived from the watchlist-item lifecycle (no persisted
+ * `rangeReached` sample in v1).
+ */
+export type GapFinderWaitEfficacy = {
+  __typename?: 'GapFinderWaitEfficacy';
+  notReached: Scalars['GraphQLInt']['output'];
+  reachedExecuted: Scalars['GraphQLInt']['output'];
+  reachedNotExecuted: Scalars['GraphQLInt']['output'];
 };
 
 export type GapFinderWatchlistItem = {
@@ -8385,6 +8467,8 @@ export type Query = {
    * `stock-peers`. The caller's own ticker is excluded from the result.
    */
   gapFinderPeersPreview: GapFinderPeersPreviewResult;
+  /** V6 «Post-mortem» aggregation (design D5, add-gap-finder-postmortem-review). */
+  gapFinderPostMortem: GapFinderPostMortem;
   /**
    * Live evaluation snapshot for the V5 view (design D3): active watchlist + OPEN positions, each
    * enriched with the live quote and the SAME pure evaluators the daily cron uses.
