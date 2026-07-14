@@ -44,17 +44,24 @@ muestra «— sin dato», jamás verde.
   shadow-review V6) reciben una edición pequeña para sellar también.
 - **Backend — query de salud del sistema (`system-health-view`)**: query GraphQL
   `gapFinderSystemHealth` (protegida con `@Auth('gapFinder.health.access')` — permiso NUEVO) que
-  agrega server-side: (a) `sources[]` desde las filas de `source_registry` y (b) `crons[]` uniendo
+  agrega server-side: (a) `sources[]` desde las filas de `source_registry`; (b) `crons[]` uniendo
   un catálogo de crons en código (nombre + expresión `@Cron` + gate de env) con los sellos
-  key-value. La mutation `gapFinderRefreshSourceHealth` (`@Auth('gapFinder.health.run')`) dispara
-  el ejecutor bajo demanda.
+  key-value; y (c) `pipeline` — la salud del pipeline sobre datos REALES de hoy: runs colgados
+  (`study_run` no-terminal con `updatedAt` más antiguo que el MISMO umbral del janitor), fallos
+  recientes con su último error, cuarentena de ingesta sin resolver agrupada por regla/fuente
+  (BR-005), y frescura FX por par (`rateDate` + `ingestedAt` de la última fila, sin-dato si no
+  hay). La mutation `gapFinderRefreshSourceHealth` (`@Auth('gapFinder.health.run')`) dispara el
+  ejecutor bajo demanda.
 - **Frontend — vista V8 «Salud del sistema» (`system-health-view`)** (`/gap-finder/workbench/health`):
   grid `1.4fr 1fr` con tabla de fuentes (nombre+tipo, último check, latencia mono, badge
   Éxito/Degradado/Caído con punto) y tabla de crons (nombre, expresión cron mono, última ejecución,
-  badge de resultado), calcando la estructura de tablas de iam/tag. Botón de refresco que llama a la
-  mutation. Además se **enciende el input `healthUrl`** (hoy dormido, `null` en todas partes) de
-  `WorkbenchPageShell` en TODAS las páginas del workbench, apuntando a esta ruta. Navegación gateada
-  por `gapFinder.health.access`, tokens semánticos, `sin-dato` de primera clase, `formatEsNumber`,
+  badge de resultado), calcando la estructura de tablas de iam/tag; **más una fila de salud del
+  pipeline** (extensión aprobada más allá del mockup) con tres tarjetas de solo lectura sobre datos
+  reales: runs colgados/fallidos (marcados «colgado — el janitor lo pasará a FAILED»), cuarentena de
+  ingesta pendiente, y frescura FX por par. Botón de refresco que llama a la mutation. Además se
+  **enciende el input `healthUrl`** (hoy dormido, `null` en todas partes) de `WorkbenchPageShell` en
+  TODAS las páginas del workbench, apuntando a esta ruta. Navegación gateada por
+  `gapFinder.health.access`, tokens semánticos, `sin-dato` de primera clase, `formatEsNumber`,
   paridad i18n es/en.
 
 ## Capabilities
@@ -69,9 +76,10 @@ muestra «— sin dato», jamás verde.
   no-terminal con `updatedAt` obsoleto → `FAILED('timeout/crash janitor')` preservando la semántica
   de BR-GAPFINDER-018, idempotente y honesto; cierra el follow-up D5 de V2.
 - `system-health-view`: la observabilidad de fondo — sellos key-value de última ejecución escritos
-  por TODOS los crons de gap-finder, la query `gapFinderSystemHealth` que agrega fuentes + crons, la
-  mutation de refresco, y la vista de workbench V8 con el cableado de `healthUrl` en todas las
-  páginas.
+  por TODOS los crons de gap-finder, la query `gapFinderSystemHealth` que agrega fuentes + crons +
+  salud del pipeline (runs colgados/fallidos, cuarentena pendiente, frescura FX), la mutation de
+  refresco, y la vista de workbench V8 (tablas del mockup + fila de pipeline aprobada como
+  extensión) con el cableado de `healthUrl` en todas las páginas.
 
 ### Modified Capabilities
 
@@ -93,6 +101,15 @@ muestra «— sin dato», jamás verde.
   al terminar cada run vía `TOOLS_KEY_VALUE_CONFIG`, incluidos los dos crons preexistentes.
 - Query `gapFinderSystemHealth` (agregación server-side de fuentes + crons con matemática honesta,
   `sin-dato` nunca fabricado) + mutation `gapFinderRefreshSourceHealth`.
+- Fila de salud del pipeline en la query y la vista (extensión aprobada más allá del mockup §V8),
+  solo lectura sobre datos reales de hoy: (a) runs colgados — `study_run` no-terminal con
+  `updatedAt` más antiguo que el MISMO `STALE_RUN_MINUTES` del janitor (única fuente de verdad del
+  umbral), marcados «colgado — el janitor lo pasará a FAILED» — más el conteo de `FAILED` recientes
+  con su último `error`; honesto sobre lo que NO ve: los fallos de gate (BR-016/017) no crean run y
+  por tanto no aparecen aquí; (b) cuarentena de ingesta sin resolver (`isResolved = false`, BR-005)
+  agrupada por `ruleViolated` y `source`; (c) frescura FX por par — `rateDate` (frescura de la
+  tasa) + `ingestedAt` (última escritura) de la fila más reciente de cada par, sin-dato si no hay
+  filas.
 - Dos permisos nuevos: `gapFinder.health.access` (query/vista) y `gapFinder.health.run` (mutation),
   seedeados `roleIds: []`.
 - Vista V8 completa (tablas fuentes/crons del handoff, estados obligatorios, sin-dato de primera
@@ -116,11 +133,11 @@ muestra «— sin dato», jamás verde.
   vive en Catalyst no se inventa una fila.
 - **V7 «Costes de IA» (agregados `ai_*`)**: diferido a Fase 4. Esta V8 no toca `ai-usage`,
   `ai-price` ni `ai-task-config`.
-- **Panel de salud del pipeline ampliado (cuarentena de ingesta, frescura de fx-rate, cobertura de
-  historical-price)**: el handoff §V8 muestra solo fuentes + crons. La cuarentena (`ingestion_quarantine`,
-  BR-005) tiene su propia bandeja de revisión; la frescura de fx-rate y la cobertura de precios son
-  métricas de calidad de datos que no están en el mockup V8. Se dejan como ampliación futura, no se
-  fabrican cards que el diseño no pide.
+- **Cobertura de `historical-price`**: la única métrica de calidad de datos que queda fuera de la
+  fila de pipeline (definir «cobertura» por ticker/rango exige criterio de universo que no existe
+  aún); ampliación futura. La cuarentena y la frescura FX SÍ entran (extensión aprobada, ver In
+  scope). La bandeja OPERATIVA de cuarentenas (resolver, re-ingerir) sigue siendo su propia
+  superficie: aquí solo se MUESTRA el conteo pendiente, no se gestiona.
 - **Historial/serie temporal de healthchecks**: `source_registry` guarda solo el ÚLTIMO check
   (`lastHealthcheck`/`health`/`lastLatencyMs`). No se persiste una serie histórica de latencias ni
   un gráfico de disponibilidad (requeriría un agregado nuevo; fuera de alcance).
@@ -143,9 +160,10 @@ muestra «— sin dato», jamás verde.
 
 ## Business rules affected
 
-- **BR-GAPFINDER-005 — `mantiene`**: la cuarentena ruidosa de ingesta no se toca. Esta V8 no lee ni
-  escribe `ingestion_quarantine`; la bandeja de revisión de cuarentenas sigue siendo su propia
-  superficie.
+- **BR-GAPFINDER-005 — `mantiene`**: la cuarentena ruidosa de ingesta no cambia su semántica. Esta
+  V8 la LEE (conteo de pendientes por `ruleViolated`/`source` en la fila de pipeline — precisamente
+  la visibilidad que la regla persigue: nada rechazado desaparece sin rastro) pero no la escribe ni
+  la resuelve; la bandeja operativa de cuarentenas sigue siendo su propia superficie.
 - **BR-GAPFINDER-016 — `mantiene`**: el gate de dedupe del lanzamiento no cambia. El janitor solo
   actúa sobre runs YA creados que se quedaron huérfanos; nunca crea ni evita crear un `study_run`.
 - **BR-GAPFINDER-017 — `mantiene`**: la validación live del ticker no cambia. El janitor no valida
@@ -225,7 +243,10 @@ en contexto FRESH materializada en `tasks.md` ANTES del gate de verificación fi
     schedulers (los dos nuevos + edición aditiva de `gap-finder-surveillance.scheduler.ts` y
     `gap-finder-shadow-review.scheduler.ts`).
   - Nueva query/mutation: handler(s) en `@app/gap-finder/<health-area>/application/`, resolver(s) en
-    `@api/gap-finder/<health-area>/resolvers/` + SDL, catálogo de crons en código.
+    `@api/gap-finder/<health-area>/resolvers/` + SDL, catálogo de crons en código. El handler de la
+    query LEE además (vía handlers generados) `study_run` (colgados/fallidos), `ingestion_quarantine`
+    (pendientes) y `fx_rate` (última fila por par) para la fila de pipeline — sin superficie de
+    escritura nueva.
   - `gap-finder.seed.ts`: región MANUALLY MAINTAINED con `gapFinder.health.access` y
     `gapFinder.health.run` (`roleIds: []`).
   - `gap-finder.module.ts`: providers de los crons/ejecutor + spread de los resolvers; regeneración de

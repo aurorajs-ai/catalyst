@@ -35,6 +35,39 @@ A GraphQL query `gapFinderSystemHealth` SHALL be exposed behind `@Auth('gapFinde
 - **WHEN** `gapFinderSystemHealth` is queried without `gapFinder.health.access`
 - **THEN** the request is rejected (401/403) and no health data is returned
 
+### Requirement: The query aggregates pipeline health server-side sharing the janitor threshold
+
+The `gapFinderSystemHealth` query SHALL also return a `pipeline` block aggregated server-side from real data — never composed client-side from generated CRUD queries — containing: `stuckRuns[]`, the non-terminal `study_run` rows (`QUEUED`/`RUNNING`, not deleted) whose `updatedAt` is older than the SAME `STALE_RUN_MINUTES` constant exported by the janitor module (single source of truth: what the view flags as stuck is exactly what the janitor will sweep); `recentFailures`, the count of `FAILED` runs with `finishedAt` inside `RECENT_FAILURES_DAYS` (7) plus the most recent run's `error`; `quarantine`, the total of `ingestion_quarantine` rows with `isResolved = false` plus a breakdown grouped by `(ruleViolated, source)`; and `fxFreshness[]`, the most recent `fx_rate` row per distinct `(baseCurrency, quoteCurrency)` pair as `{ pair, rateDate, ingestedAt }`. An empty `fx_rate` table MUST yield an empty `fxFreshness` array (no fabricated pair or date), while a zero quarantine count is a real `0` (an existing, empty tray is data, not sin-dato).
+
+#### Scenario: A stale run is reported with the janitor threshold
+
+- **WHEN** a `study_run` is `RUNNING` with `updatedAt` older than `STALE_RUN_MINUTES` and another is `RUNNING` with `updatedAt` 2 minutes ago
+- **THEN** `pipeline.stuckRuns` contains only the stale one, using the same constant the janitor sweeps with
+
+#### Scenario: Unresolved quarantine is grouped
+
+- **WHEN** `ingestion_quarantine` holds three unresolved rows — two for `(rule A, fmp)` and one for `(rule B, fred)` — and one resolved row
+- **THEN** `pipeline.quarantine` reports total 3 with groups `(rule A, fmp): 2` and `(rule B, fred): 1`
+
+#### Scenario: FX freshness is per pair and never fabricated
+
+- **WHEN** `fx_rate` holds several rows for EUR/USD and none for any other pair
+- **THEN** `pipeline.fxFreshness` contains exactly one entry — EUR/USD with the `rateDate` and `ingestedAt` of its most recent row — and an empty table would yield an empty array
+
+### Requirement: The pipeline row is honest about what the run counts can and cannot see
+
+The pipeline block SHALL reflect BR-GAPFINDER-016/017/018 semantics: gate failures (recent-study dedupe, unknown ticker 422, source down 503 at launch) create NO `study_run` and therefore MUST NOT be expected in `stuckRuns` or `recentFailures` — the view MUST state this scope limit in visible copy; a stuck run's `currentStep` is the last REAL step written by the orchestrator (never fabricated progress); and the view only ANTICIPATES the janitor («colgado — el janitor lo pasará a FAILED») — it never transitions a run itself.
+
+#### Scenario: A gate failure never appears in the counts
+
+- **WHEN** a launch was rejected by the live ticker validation (422, no run created per BR-GAPFINDER-017)
+- **THEN** nothing about it appears in `pipeline.stuckRuns` or `pipeline.recentFailures`, and the card's copy states that gate failures are not visible here
+
+#### Scenario: The view anticipates but never acts
+
+- **WHEN** the health view renders a stuck run
+- **THEN** it labels it «colgado — el janitor lo pasará a FAILED» and offers no action that would transition the run
+
 ### Requirement: An on-demand mutation triggers a healthcheck under a distinct permission
 
 A GraphQL mutation `gapFinderRefreshSourceHealth` SHALL be exposed behind `@Auth('gapFinder.health.run')` — a permission distinct from the read `gapFinder.health.access` because triggering probes consumes external source budget (least privilege) — and it MUST invoke the same healthcheck executor as the cron and return the updated `sources[]`. Both permissions are seeded with `roleIds: []` in a manually-maintained region of the gap-finder seed.
@@ -51,7 +84,7 @@ A GraphQL mutation `gapFinderRefreshSourceHealth` SHALL be exposed behind `@Auth
 
 ### Requirement: The V8 workbench view renders sources and crons honestly
 
-A workbench view at `/gap-finder/workbench/health` SHALL render, behind the `gapFinder.health.access`-gated navigation entry, a sources table (name+type derived from `capabilities`, last check, mono latency, Éxito/Degradado/Caído badge with a colored dot) and a crons table (name, mono cron expression, last execution, result badge), using `WorkbenchPageShell` with its mandatory states, semantic tokens only (no hardcoded colors), `NullableValue` for sin-dato, `formatEsNumber`, and es/en i18n parity. A `DOWN` or never-checked source MUST show its latency as «—»; the excluded backups/disk cards MUST be represented by an honest note (infra-level, outside Catalyst) rather than a fabricated placeholder.
+A workbench view at `/gap-finder/workbench/health` SHALL render, behind the `gapFinder.health.access`-gated navigation entry, a sources table (name+type derived from `capabilities`, last check, mono latency, Éxito/Degradado/Caído badge with a colored dot), a crons table (name, mono cron expression, last execution, result badge), and — below the mockup grid — a pipeline-health row with three read-only cards (stuck/failed runs, unresolved ingestion quarantine, FX freshness per pair) fed by the same query's `pipeline` block, using `WorkbenchPageShell` with its mandatory states, semantic tokens only (no hardcoded colors), `NullableValue` for sin-dato, `formatEsNumber`, and es/en i18n parity. A `DOWN` or never-checked source MUST show its latency as «—»; the excluded backups/disk cards MUST be represented by an honest note (infra-level, outside Catalyst) rather than a fabricated placeholder.
 
 #### Scenario: A down source shows sin-dato latency
 
