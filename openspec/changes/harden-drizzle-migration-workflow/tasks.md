@@ -23,12 +23,12 @@
 
 ## 4. Flag de boot y limpieza de env (D4 + D5)
 
-- [ ] 4.1 TEST (rojo): spec unitario de `DrizzleMigrationsRunner` — default migra, `'false'` no llama a `migrate()` y loguea, `'true'` migra; runner `pnpm --filter aurora-back test -- --testPathPattern drizzle-migrations`
-- [ ] 4.2 Implementar el gating por `DATABASE_MIGRATE_ON_BOOT` en el runner (verde) y refactor si procede
-- [ ] 4.3 TEST (rojo): casos D9 en el spec del runner — defaults `drizzle`/`__drizzle_migrations` sin vars; pass-through de `DATABASE_MIGRATIONS_SCHEMA`/`DATABASE_MIGRATIONS_TABLE` al config de `migrate()`
-- [ ] 4.4 Implementar D9 (verde): resolución de schema/tabla del journal en un punto compartido consumido por el runner y por `db:migrate`
-- [ ] 4.5 Sanear `backend/.env`: eliminar `DATABASE_SYNCHRONIZE`, `DATABASE_SYNCHRONIZE_ALTER`, `DATABASE_DIALECT`, `DATABASE_STORAGE`, `DATABASE_SOCKET`; añadir `DATABASE_MIGRATE_ON_BOOT=true` comentado y `DATABASE_MIGRATIONS_SCHEMA`/`_TABLE` documentadas comentadas (D9). Inventariar y sanear plantillas trackeadas (`.env.example`/SOPS) si existen
-- [ ] 4.6 Arrancar la app (`pnpm dev:wt`) y verificar boot limpio con el flag ausente y con `false`
+- [x] 4.1 TEST (rojo): spec unitario de `DrizzleMigrationsRunner` — default migra, `'false'` no llama a `migrate()` y loguea, `'true'` migra; runner `pnpm --filter aurora-back test -- --testPathPattern drizzle-migrations`
+- [x] 4.2 Implementar el gating por `DATABASE_MIGRATE_ON_BOOT` en el runner (verde) y refactor si procede
+- [x] 4.3 TEST (rojo): casos D9 en el spec del runner — defaults `drizzle`/`__drizzle_migrations` sin vars; pass-through de `DATABASE_MIGRATIONS_SCHEMA`/`DATABASE_MIGRATIONS_TABLE` al config de `migrate()`
+- [x] 4.4 Implementar D9 (verde): resolución de schema/tabla del journal en un punto compartido consumido por el runner y por `db:migrate`
+- [x] 4.5 Sanear `backend/.env`: eliminar `DATABASE_SYNCHRONIZE`, `DATABASE_SYNCHRONIZE_ALTER`, `DATABASE_DIALECT`, `DATABASE_STORAGE`, `DATABASE_SOCKET`; añadir `DATABASE_MIGRATE_ON_BOOT=true` comentado y `DATABASE_MIGRATIONS_SCHEMA`/`_TABLE` documentadas comentadas (D9). Inventariar y sanear plantillas trackeadas (`.env.example`/SOPS) si existen
+- [x] 4.6 Arrancar la app (`pnpm dev:wt`) y verificar boot limpio con el flag ausente y con `false`
 
 ## 5. CI drift-check (D6)
 

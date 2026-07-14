@@ -1,8 +1,10 @@
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { Inject, Injectable, Logger, Module, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import * as path from 'node:path';
+import { resolveDrizzleMigrationsJournalConfig } from './drizzle-migrations-journal.config';
 
 /**
  * Boot-time runner for the drizzle-kit schema migrations
@@ -43,11 +45,29 @@ export class DrizzleMigrationsRunner implements OnModuleInit {
   constructor(
     @Inject(DRIZZLE_CONNECTION)
     private readonly db: NodePgDatabase<Record<string, never>>,
+    private readonly configService: ConfigService,
   ) {}
 
   async onModuleInit(): Promise<void> {
+    // D4 — gate: absent or 'true' migrates (default preserves current
+    // behavior); 'false' is an explicit opt-out for multi-replica prod
+    // deploys that run `db:migrate` as a separate deploy step instead.
+    const migrateOnBoot = this.configService.get<string>('DATABASE_MIGRATE_ON_BOOT');
+    if (migrateOnBoot === 'false') {
+      this.logger.log(
+        'DATABASE_MIGRATE_ON_BOOT=false: skipping drizzle schema migrations on boot.',
+      );
+      return;
+    }
+
+    // D9 — journal location resolved from the SAME shared helper the
+    // `db:migrate` script uses, so both paths track one journal.
+    const journalConfig = resolveDrizzleMigrationsJournalConfig((key) =>
+      this.configService.get<string>(key),
+    );
+
     this.logger.log(`Applying drizzle schema migrations from ${MIGRATIONS_FOLDER}...`);
-    await migrate(this.db, { migrationsFolder: MIGRATIONS_FOLDER });
+    await migrate(this.db, { migrationsFolder: MIGRATIONS_FOLDER, ...journalConfig });
     this.logger.log('Drizzle schema migrations up to date.');
   }
 }
