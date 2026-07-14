@@ -8,19 +8,16 @@ import {
   ProductionPlanningProductionOrderPositionEvent,
   ProductionPlanningProductionOrderPositionStatusEnum,
 } from '@api/graphql';
-import {
-  ProductionPlanningFindProductionOrderHeaderByIdService,
-  ProductionPlanningUpdateProductionOrderHeaderByIdService,
-} from '@app/production-planning/production-order-header';
-import {
-  ProductionPlanningFindProductionOrderPositionByIdService,
-  ProductionPlanningUpdateProductionOrderPositionByIdService,
-} from '@app/production-planning/production-order-position';
-import {
-  ProductionPlanningCreateProductionOrderPositionEventService,
-  ProductionPlanningFindProductionOrderPositionEventByIdService,
-} from '@app/production-planning/production-order-position-event';
+// Deep leaf imports (NOT the aggregate barrel): cross-aggregate barrel imports between
+// handlers close a circular require (header <-> position <-> position-event), leaving the
+// class undefined at decoration time and crashing NestJS DI at boot.
+import { ProductionPlanningFindProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/find/production-planning-find-production-order-header-by-id.service';
+import { ProductionPlanningUpdateProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/update/production-planning-update-production-order-header-by-id.service';
+import { ProductionPlanningCreateProductionOrderPositionEventService } from '@app/production-planning/production-order-position-event/application/create/production-planning-create-production-order-position-event.service';
+import { ProductionPlanningFindProductionOrderPositionEventByIdService } from '@app/production-planning/production-order-position-event/application/find/production-planning-find-production-order-position-event-by-id.service';
 import { ProductionPlanningProductionOrderPositionEventFieldSchema } from '@app/production-planning/production-order-position-event/domain';
+import { ProductionPlanningFindProductionOrderPositionByIdService } from '@app/production-planning/production-order-position/application/find/production-planning-find-production-order-position-by-id.service';
+import { ProductionPlanningUpdateProductionOrderPositionByIdService } from '@app/production-planning/production-order-position/application/update/production-planning-update-production-order-position-by-id.service';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -60,7 +57,10 @@ export class ProductionPlanningCreateProductionOrderPositionEventHandler {
    * @rule BR-PROD-POSITION-003 — Sello de position.startDate al crear el primer evento (regla hermana).
    */
   @EmitEvent('productionPlanning.productionOrderPositionEvent.created')
-  @ApplySchema({ schema: ProductionPlanningProductionOrderPositionEventFieldSchema, payloadIndex: 1 })
+  @ApplySchema({
+    schema: ProductionPlanningProductionOrderPositionEventFieldSchema,
+    payloadIndex: 1,
+  })
   async main(
     accountId: string,
     payload: ProductionPlanningCreateProductionOrderPositionEventInput,

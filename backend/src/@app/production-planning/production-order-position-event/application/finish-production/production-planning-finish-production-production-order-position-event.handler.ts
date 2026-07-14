@@ -10,19 +10,16 @@ import {
   ProductionPlanningUpdateProductionOrderPositionEventByIdInput,
 } from '@api/graphql';
 import { ProductionPlanningUpdateProductionOrderPositionEventByIdDto } from '@api/production-planning/production-order-position-event';
-import {
-  ProductionPlanningFindProductionOrderHeaderByIdService,
-  ProductionPlanningUpdateProductionOrderHeaderByIdService,
-} from '@app/production-planning/production-order-header';
-import {
-  ProductionPlanningFindProductionOrderPositionByIdService,
-  ProductionPlanningGetProductionOrderPositionsService,
-  ProductionPlanningUpdateProductionOrderPositionByIdService,
-} from '@app/production-planning/production-order-position';
-import {
-  ProductionPlanningFindProductionOrderPositionEventByIdService,
-  ProductionPlanningUpdateProductionOrderPositionEventByIdService,
-} from '@app/production-planning/production-order-position-event';
+// Deep leaf imports (NOT the aggregate barrel): cross-aggregate barrel imports between
+// handlers close a circular require (header <-> position <-> position-event), leaving the
+// class undefined at decoration time and crashing NestJS DI at boot.
+import { ProductionPlanningFindProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/find/production-planning-find-production-order-header-by-id.service';
+import { ProductionPlanningUpdateProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/update/production-planning-update-production-order-header-by-id.service';
+import { ProductionPlanningFindProductionOrderPositionEventByIdService } from '@app/production-planning/production-order-position-event/application/find/production-planning-find-production-order-position-event-by-id.service';
+import { ProductionPlanningUpdateProductionOrderPositionEventByIdService } from '@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.service';
+import { ProductionPlanningFindProductionOrderPositionByIdService } from '@app/production-planning/production-order-position/application/find/production-planning-find-production-order-position-by-id.service';
+import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position/application/get/production-planning-get-production-order-positions.service';
+import { ProductionPlanningUpdateProductionOrderPositionByIdService } from '@app/production-planning/production-order-position/application/update/production-planning-update-production-order-position-by-id.service';
 import {
   INITIAL_WEIGHING_PROCESS_ID,
   PRIMARY_CONDITIONING_PROCESS_ID,

@@ -7,6 +7,7 @@ import {
   ProductionPlanningRepositories,
   ProductionPlanningServices,
 } from '@app/production-planning';
+import { AuthenticationModule } from '@aurora/modules';
 import { SharedModule } from '@aurora/shared.module';
 import { Module } from '@nestjs/common';
 import {
@@ -38,6 +39,10 @@ import {
   ProductionPlanningProductionCenterApiResolvers,
 } from './production-center';
 import {
+  ProductionPlanningProductionDashboardGateways,
+  ProductionPlanningProductionDashboardSubscribers,
+} from './production-dashboard';
+import {
   ProductionPlanningProductionOrderHeaderApiControllers,
   ProductionPlanningProductionOrderHeaderApiResolvers,
 } from './production-order-header';
@@ -49,15 +54,15 @@ import {
   ProductionPlanningProductionOrderPositionEventApiControllers,
   ProductionPlanningProductionOrderPositionEventApiResolvers,
 } from './production-order-position-event';
-import {
-  ProductionPlanningProductionDashboardGateways,
-  ProductionPlanningProductionDashboardSubscribers,
-} from './production-dashboard';
 import { ProductionPlanningSeeder } from './production-planning.seeder';
 import { ProductionPlanningRoomApiControllers, ProductionPlanningRoomApiResolvers } from './room';
 
 @Module({
-  imports: [SharedModule],
+  // AuthenticationModule: direct import (same pattern as OAuthModule) so the
+  // production-dashboard gateway can @Inject(HUB_SESSION_MANAGER). BridgesModule must NOT
+  // re-export this token — a NestJS module can only export providers it registers itself,
+  // and per HR-BRIDGES-001 its export surface is restricted to bridge tokens it provides.
+  imports: [SharedModule, AuthenticationModule],
   controllers: [
     ...ProductionPlanningProductionCenterApiControllers,
     ...ProductionPlanningRoomApiControllers,
