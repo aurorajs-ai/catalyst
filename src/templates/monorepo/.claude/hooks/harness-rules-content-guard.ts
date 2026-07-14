@@ -43,30 +43,32 @@
  * subdir, silently failing enforcement.
  */
 import { readFileSync } from 'node:fs';
+
+import type { IndexedRule, RuleDetect } from '../../scripts/_catalog-runtime/types.ts';
+
 import {
   loadCatalogIndex,
   rulesByPath,
   toRepoRelative,
 } from '../../scripts/_catalog-runtime/index.ts';
 import { findRepoRoot } from '../../scripts/_catalog-runtime/repo-root.ts';
-import type { IndexedRule, RuleDetect } from '../../scripts/_catalog-runtime/types.ts';
 
 interface MultiEditEntry {
   new_string?: string;
 }
 
 interface HookInput {
-  tool_name?: string;
-  tool_input?: {
-    file_path?: string;
-    content?: string;
-    new_string?: string;
-    edits?: MultiEditEntry[];
-  };
   cwd?: string;
+  tool_input?: {
+    content?: string;
+    edits?: MultiEditEntry[];
+    file_path?: string;
+    new_string?: string;
+  };
+  tool_name?: string;
 }
 
-const CONTENT_TOOLS = new Set(['Write', 'Edit', 'MultiEdit']);
+const CONTENT_TOOLS = new Set(['Edit', 'MultiEdit', 'Write']);
 const HR_INDEX_FILE = 'cliter/harness-rules-index.json';
 
 // Test files are excluded from content enforcement: the double-cast pattern
@@ -94,10 +96,11 @@ function main(): void {
 function runGuard(): void {
   let raw = '';
   try {
-    raw = readFileSync(0, 'utf-8');
+    raw = readFileSync(0, 'utf8');
   } catch {
     process.exit(0);
   }
+
   if (!raw.trim()) process.exit(0);
 
   let input: HookInput;
@@ -166,18 +169,22 @@ function extractContent(input: HookInput): string {
   if (input.tool_name === 'Write') {
     return typeof toolInput.content === 'string' ? toolInput.content : '';
   }
+
   if (input.tool_name === 'Edit') {
     return typeof toolInput.new_string === 'string' ? toolInput.new_string : '';
   }
+
   if (input.tool_name === 'MultiEdit') {
-    const edits = toolInput.edits;
+    const {edits} = toolInput;
     if (!Array.isArray(edits)) return '';
     const parts: string[] = [];
     for (const edit of edits) {
       if (edit && typeof edit.new_string === 'string') parts.push(edit.new_string);
     }
+
     return parts.join('\n');
   }
+
   return '';
 }
 
@@ -187,9 +194,9 @@ function extractContent(input: HookInput): string {
  * index is genuinely external JSON, so the shape is narrowed at runtime here
  * (honest boundary narrowing, NOT a fake ACL).
  */
-function activeDetect(rule: IndexedRule): RuleDetect | null {
+function activeDetect(rule: IndexedRule): null | RuleDetect {
   if (rule.state !== 'active') return null;
-  const detect = rule.detect;
+  const {detect} = rule;
   if (detect === undefined) return null;
   if (typeof detect.pattern !== 'string' || detect.pattern.length === 0) return null;
   if (typeof detect.message !== 'string' || detect.message.length === 0) return null;

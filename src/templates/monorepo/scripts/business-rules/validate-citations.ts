@@ -1,3 +1,4 @@
+import fastGlob from 'fast-glob';
 /**
  * Validates `@rule BR-XXX-YYY-NNN` citations in source code against the
  * business-rules index. Reports:
@@ -9,56 +10,58 @@
  *
  * Invoked via `pnpm br:validate:citations`.
  */
-import { readFileSync, existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import fastGlob from 'fast-glob';
-import { findRepoRoot } from './parse-catalog';
+
 import type { CatalogIndex } from './types';
+
+import { findRepoRoot } from './parse-catalog';
 
 const CITATION_PATTERN = /@rule\s+(BR-[A-Z0-9-]+)/g;
 const STALE_AGE_DAYS = 30;
 
 interface Citation {
-  ruleId: string;
   filePath: string;
   line: number;
+  ruleId: string;
 }
 
 async function findCitations(repoRoot: string): Promise<Citation[]> {
   const patterns = ['backend/src/**/*.{ts,tsx}', 'frontend/src/**/*.{ts,tsx,html}'];
   const files = await fastGlob(patterns, {
-    cwd: repoRoot,
     absolute: true,
+    cwd: repoRoot,
     ignore: ['**/node_modules/**', '**/dist/**', '**/.angular/**'],
   });
   const citations: Citation[] = [];
   for (const filePath of files) {
     let content: string;
     try {
-      content = readFileSync(filePath, 'utf-8');
+      content = readFileSync(filePath, 'utf8');
     } catch {
       continue;
     }
+
     if (!content.includes('@rule')) continue;
     const lines = content.split('\n');
-    for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
-      const line = lines[lineIdx];
+    for (const [lineIdx, line] of lines.entries()) {
       for (const m of line.matchAll(CITATION_PATTERN)) {
         citations.push({
-          ruleId: m[1],
           filePath,
           line: lineIdx + 1,
+          ruleId: m[1],
         });
       }
     }
   }
+
   return citations;
 }
 
 function loadIndex(repoRoot: string): CatalogIndex | null {
   const path = resolve(repoRoot, 'cliter/business-rules-index.json');
   if (!existsSync(path)) return null;
-  return JSON.parse(readFileSync(path, 'utf-8')) as CatalogIndex;
+  return JSON.parse(readFileSync(path, 'utf8')) as CatalogIndex;
 }
 
 function daysSince(isoDate: string): number {
@@ -81,17 +84,17 @@ async function main(): Promise<void> {
   const orphans: Citation[] = [];
   const cited = new Set<string>();
   for (const c of citations) {
-    if (!index.byId[c.ruleId]) orphans.push(c);
-    else cited.add(c.ruleId);
+    if (index.byId[c.ruleId]) {cited.add(c.ruleId);}
+    else {orphans.push(c);}
   }
 
-  const zombies: Array<{ ruleId: string; ageDays: number }> = [];
+  const zombies: Array<{ ageDays: number; ruleId: string; }> = [];
   for (const rule of Object.values(index.byId)) {
     if (rule.state !== 'active') continue;
     if (cited.has(rule.id)) continue;
     const age = daysSince(rule.last_updated);
     if (age >= STALE_AGE_DAYS) {
-      zombies.push({ ruleId: rule.id, ageDays: age });
+      zombies.push({ ageDays: age, ruleId: rule.id });
     }
   }
 
@@ -118,8 +121,10 @@ async function main(): Promise<void> {
   }
 }
 
-main().catch((err) => {
+try {
+  await main();
+} catch (error) {
   console.error('✗ validate-citations falló:');
-  console.error(err.message ?? err);
+  console.error(error.message ?? error);
   process.exit(1);
-});
+}

@@ -6,7 +6,6 @@
 import type { ImportStatement, ModuleDefinitionSchema, Property } from './model.js';
 
 import { toCamelCase, toPascalCase } from '../utils/string-utils.js';
-import { WidgetType } from './widget-type.js';
 import {
   DASHBOARD_COLUMN_TYPES,
   DRIZZLE_COLUMNS,
@@ -18,6 +17,7 @@ import {
   SWAGGER_TYPES,
 } from './config.js';
 import { loadSchema, parseBoundedContextModule } from './schema-loader.js';
+import { WidgetType } from './widget-type.js';
 
 /** Get the effective property name (handles many-to-many → singularNameIds). */
 export function getPropertyName(property: Property): string {
@@ -337,10 +337,6 @@ export function calculateFormGroupCol(property: Property): string {
       return 'col-4';
     }
 
-    case 'timestamp': {
-      return 'col-4';
-    }
-
     case 'decimal': {
       if (!property.decimals) return 'col-12';
       if (property.decimals[0] < 11) return 'col-2';
@@ -374,6 +370,10 @@ export function calculateFormGroupCol(property: Property): string {
 
     case 'text': {
       return 'col-12';
+    }
+
+    case 'timestamp': {
+      return 'col-4';
     }
 
     case 'varchar': {

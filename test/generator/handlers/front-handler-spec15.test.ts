@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import YAML from 'yaml';
 
 import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+
 import { validateGridElementsManagerTargets } from '../../../src/generator/handlers/front.handler.js';
 
 function makeParentSchema(
@@ -13,11 +14,10 @@ function makeParentSchema(
   return {
     aggregateName: 'IamBoundedContext',
     aggregateProperties: [
-      { name: 'id', type: 'id', primaryKey: true, nullable: false },
-      { name: 'name', type: 'varchar', nullable: false, maxLength: 64 },
+      { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+      { maxLength: 64, name: 'name', nullable: false, type: 'varchar' },
       {
         name: 'permissions',
-        type: 'relationship',
         relationship: {
           aggregateName: 'IamPermission',
           avoidConstraint: true,
@@ -26,6 +26,7 @@ function makeParentSchema(
           singularName: 'permission',
           type: 'one-to-many',
         },
+        type: 'relationship',
         widget: { property: {} as never, type: 'grid-elements-manager' },
       },
     ],
@@ -71,13 +72,13 @@ describe('SPEC-15 — validateGridElementsManagerTargets', () => {
   it('throws when the target child has no embedSupport', () => {
     writeChildYaml({
       aggregateName: 'IamPermission',
+      aggregateProperties: [{ name: 'id', type: 'id' }],
       boundedContextName: 'iam',
-      moduleName: 'permission',
-      moduleNames: 'permissions',
       hasAuditing: false,
       hasOAuth: false,
       hasTenant: false,
-      aggregateProperties: [{ name: 'id', type: 'id' }],
+      moduleName: 'permission',
+      moduleNames: 'permissions',
       // no front: { embedSupport: true }
     });
 
@@ -89,14 +90,14 @@ describe('SPEC-15 — validateGridElementsManagerTargets', () => {
   it('passes when the target child declares embedSupport: true AND detailMode: dialog', () => {
     writeChildYaml({
       aggregateName: 'IamPermission',
+      aggregateProperties: [{ name: 'id', type: 'id' }],
       boundedContextName: 'iam',
-      moduleName: 'permission',
-      moduleNames: 'permissions',
+      front: { detailMode: 'dialog', embedSupport: true },
       hasAuditing: false,
       hasOAuth: false,
       hasTenant: false,
-      aggregateProperties: [{ name: 'id', type: 'id' }],
-      front: { embedSupport: true, detailMode: 'dialog' },
+      moduleName: 'permission',
+      moduleNames: 'permissions',
     });
 
     expect(() =>
@@ -107,14 +108,14 @@ describe('SPEC-15 — validateGridElementsManagerTargets', () => {
   it('throws when target has embedSupport: true but NOT detailMode: dialog', () => {
     writeChildYaml({
       aggregateName: 'IamPermission',
+      aggregateProperties: [{ name: 'id', type: 'id' }],
       boundedContextName: 'iam',
-      moduleName: 'permission',
-      moduleNames: 'permissions',
+      front: { embedSupport: true },
       hasAuditing: false,
       hasOAuth: false,
       hasTenant: false,
-      aggregateProperties: [{ name: 'id', type: 'id' }],
-      front: { embedSupport: true },
+      moduleName: 'permission',
+      moduleNames: 'permissions',
     });
 
     expect(() =>
@@ -140,7 +141,6 @@ describe('SPEC-15 — validateGridElementsManagerTargets', () => {
       aggregateProperties: [
         {
           name: 'permissions',
-          type: 'relationship',
           relationship: {
             aggregateName: 'IamPermission',
             avoidConstraint: true,
@@ -148,6 +148,7 @@ describe('SPEC-15 — validateGridElementsManagerTargets', () => {
             modulePath: '',
             type: 'one-to-many',
           },
+          type: 'relationship',
           widget: { property: {} as never, type: 'grid-elements-manager' },
         },
       ],

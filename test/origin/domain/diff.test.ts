@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
-import * as path from 'node:path';
+import path from 'node:path';
 
 import { unifiedDiff } from '../../../src/origin/domain/diff.js';
 
@@ -60,8 +60,11 @@ describe('unifiedDiff', () => {
   it('uses current path as the "from" label and origin path as the "to" label', () => {
     const { current, origin } = writePair('foo', 'a', 'b');
     const patch = unifiedDiff(current);
-    expect(patch).to.include(current);
-    expect(patch).to.include(origin);
+    // unifiedDiff normalizes header labels to POSIX separators (`diff` would
+    // otherwise quote+escape a backslash-bearing label on Windows, meaning
+    // the raw native path never appears verbatim in the patch).
+    expect(patch).to.include(current.split(path.sep).join('/'));
+    expect(patch).to.include(origin.split(path.sep).join('/'));
   });
 
   it('does not spawn an external subprocess', () => {

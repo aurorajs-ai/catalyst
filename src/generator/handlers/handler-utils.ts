@@ -11,8 +11,8 @@ import type {
 import type { FileLogger, GenerateOptions } from '../engine/file-manager.js';
 
 import { GENDER, PROPERTY_TYPE, RELATIONSHIP_TYPE } from '../domain/config.js';
-import { WidgetType } from '../domain/widget-type.js';
 import { hasI18nProperties } from '../domain/property-filters.js';
+import { WidgetType } from '../domain/widget-type.js';
 
 export const logger: FileLogger = console;
 

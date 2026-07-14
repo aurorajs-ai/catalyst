@@ -46,4 +46,34 @@ export default [
       'no-await-in-loop': 'off',
     },
   },
+  {
+    // Monorepo template payload: shipped verbatim into scaffolded projects and
+    // executed there (tsx / node --test / Claude Code hooks). Its import graph
+    // (fast-glob, scripts/_catalog-runtime/*, scripts/harness-rules/*) exists
+    // only in the DOWNSTREAM repo — several imported paths are not even part
+    // of this template tree — so no resolver configuration can make them
+    // resolvable from this repo.
+    files: ['src/templates/monorepo/**/*.{ts,js,mjs}'],
+    rules: {
+      'import/no-unresolved': 'off',
+    },
+  },
+  {
+    // Script/hook ENTRYPOINTS where the process exit code IS the contract:
+    // Claude Code hooks signal allow/block through exit codes (2 = block),
+    // and the business-rules scripts are CI gates whose callers branch on the
+    // exit code. Throwing instead would change the observable contract.
+    // Scoped to entrypoint globs only — process.exit anywhere else in src/
+    // remains an error.
+    files: [
+      '.claude/scripts/**/*.ts',
+      'src/templates/monorepo/.claude/hooks/**/*.ts',
+      'src/templates/monorepo/.claude/scripts/**/*.ts',
+      'src/templates/monorepo/scripts/**/*.ts',
+    ],
+    rules: {
+      'n/no-process-exit': 'off',
+      'unicorn/no-process-exit': 'off',
+    },
+  },
 ];

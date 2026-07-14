@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
-import * as path from 'node:path';
+import path from 'node:path';
 
 import {
   discoverOrigins,
@@ -79,7 +79,10 @@ describe('origin-file — pure helpers', () => {
       const result = discoverOrigins(root, root);
       expect(result).to.have.lengthOf(2);
       const paths = result.map((e) => e.current).sort();
-      expect(paths).to.deep.equal(['a/b/bar.ts', 'foo.ts']);
+      // discoverOrigins returns paths relative to baseDir via path.relative,
+      // which uses the platform's native separator (path.sep) — expect that,
+      // not a hardcoded POSIX slash.
+      expect(paths).to.deep.equal([path.join('a', 'b', 'bar.ts'), 'foo.ts']);
     });
 
     it('returns paths relative to baseDir', () => {
