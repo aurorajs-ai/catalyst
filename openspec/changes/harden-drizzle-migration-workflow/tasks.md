@@ -37,7 +37,7 @@
 
 ## 6. Skill y documentación (D7 + D8)
 
-- [ ] 6.1 Crear `backend/.claude/skills/catalyst-schema-migrations/SKILL.md`: mecanismo dos tiempos, tabla generate/migrate/push, scripts `db:*`, gotchas verificados (snapshot-no-BD, editar `.sql` a mano, worktrees + BD compartida + boot-migrate, `--name` obligatorio, CLI reparte definiciones no migraciones, journal configurable D9: no cambiar schema/tabla tras el primer migrate + patrón hosting restringido `MIGRATE_ON_BOOT=false`+`db:migrate` privilegiado)
+- [x] 6.1 Crear `backend/.claude/skills/catalyst-schema-migrations/SKILL.md`: mecanismo dos tiempos, tabla generate/migrate/push, scripts `db:*`, gotchas verificados (snapshot-no-BD, editar `.sql` a mano, worktrees + BD compartida + boot-migrate, `--name` obligatorio, CLI reparte definiciones no migraciones, journal configurable D9: no cambiar schema/tabla tras el primer migrate + patrón hosting restringido `MIGRATE_ON_BOOT=false`+`db:migrate` privilegiado)
 - [ ] 6.2 Invocar `catalyst-update-skill-registry` para regenerar `REGISTRY.md` (regla de sync obligatoria)
 - [ ] 6.3 Escribir la guía de desarrollador en `aurora-catalyst-docs` (inventariar estructura del repo docs y ubicarla; paralelos Sequelize y Laravel; ciclo completo editar→generate→commit→aplicar)
 - [ ] 6.4 Registrar en engram el briefing para `aurora-catalyst-cli` (recordar/ofrecer `db:generate` al instalar módulos con `.schema.ts`) — fuera de alcance de este cambio
