@@ -1,3 +1,5 @@
+import type { FileFrontmatter, ParsedFile } from './types';
+
 /**
  * Business-rules catalog parser. Thin wrapper over the shared catalog runtime
  * (`../_catalog-runtime/`): it pins the BR globs and narrows the parsed
@@ -22,7 +24,6 @@
  * or end of file.
  */
 import { parseCatalog as parseCatalogRuntime } from '../_catalog-runtime/parse';
-import type { FileFrontmatter, ParsedFile } from './types';
 
 // Re-exported so the rest of the BR scripts keep importing it from
 // `./parse-catalog` unchanged (indirectly resolving to the shared runtime).
@@ -36,13 +37,13 @@ export async function parseCatalog(opts: ParseOptions): Promise<ParsedFile[]> {
   // The runtime is generic over the frontmatter shape: by pinning
   // `FileFrontmatter` here the result is already typed, so no cast is needed.
   const files = await parseCatalogRuntime<FileFrontmatter>({
-    repoRoot: opts.repoRoot,
     globs: ['cliter/*/business-rules/*.md'],
+    repoRoot: opts.repoRoot,
   });
   return files.map((file) => ({
     filePath: file.filePath,
-    relativePath: file.relativePath,
     frontmatter: file.frontmatter,
+    relativePath: file.relativePath,
     rules: file.rules,
   }));
 }

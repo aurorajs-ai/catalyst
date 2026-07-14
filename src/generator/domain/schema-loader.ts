@@ -96,7 +96,7 @@ function validateSchema(obj: Record<string, unknown>): void {
 }
 
 function validateFrontBlock(obj: Record<string, unknown>): void {
-  const front = obj.front;
+  const {front} = obj;
   if (front === undefined || front === null) return;
 
   if (typeof front !== 'object' || Array.isArray(front)) {

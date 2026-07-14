@@ -16,13 +16,13 @@
  *   1 — structural errors
  *   2 — only warnings
  */
-import { runCatalogValidation, runCatalogMain } from '../_catalog-runtime';
+import { runCatalogMain, runCatalogValidation } from '../_catalog-runtime';
 
 async function main(): Promise<void> {
   const exitCode = await runCatalogValidation({
-    schema: 'docs/business-rules/_schema.json',
-    globs: ['cliter/*/business-rules/*.md'],
     extraChecks: [],
+    globs: ['cliter/*/business-rules/*.md'],
+    schema: 'docs/business-rules/_schema.json',
   });
   process.exit(exitCode);
 }

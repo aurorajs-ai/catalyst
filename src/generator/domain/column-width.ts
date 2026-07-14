@@ -22,10 +22,10 @@
 import type { Property } from './model.js';
 
 export interface ColumnSizing {
-  /** Locked width for rigid columns; preferred width for elastic columns before absorption. */
-  size: number;
   /** Lower bound for elastic columns; omitted for rigid columns (TanStack default `20` keeps `isRigidColumn === true`). */
   minSize?: number;
+  /** Locked width for rigid columns; preferred width for elastic columns before absorption. */
+  size: number;
 }
 
 /** FK relation label sizing — applies regardless of the underlying property type. */
@@ -61,30 +61,20 @@ export function getColumnSizingForProperty(
   }
 
   switch (property.type) {
-    case 'boolean': {
-      return { size: 100 };
-    }
-
-    case 'date':
-    case 'dateTime': {
-      return { size: 140 };
-    }
-
-    case 'enum': {
-      return { size: 120 };
-    }
-
     case 'bigint':
+
     case 'decimal':
     case 'float':
+
     case 'int':
+
     case 'smallint':
     case 'timestamp': {
       return { size: 100 };
     }
 
-    case 'id': {
-      return { size: 280 };
+    case 'boolean': {
+      return { size: 100 };
     }
 
     case 'char':
@@ -93,15 +83,30 @@ export function getColumnSizingForProperty(
       if (length !== undefined && length > VARCHAR_LONG_THRESHOLD) {
         return VARCHAR_LONG;
       }
+
       return VARCHAR_SHORT;
     }
 
-    case 'text': {
-      return TEXT_SIZING;
+    case 'date':
+
+    case 'dateTime': {
+      return { size: 140 };
+    }
+
+    case 'enum': {
+      return { size: 120 };
+    }
+
+    case 'id': {
+      return { size: 280 };
     }
 
     case 'password': {
       return PASSWORD_SIZING;
+    }
+
+    case 'text': {
+      return TEXT_SIZING;
     }
 
     default: {

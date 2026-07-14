@@ -62,13 +62,15 @@ import {
 } from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import type { IndexedRule, RuleDetect } from '../../scripts/_catalog-runtime/types.ts';
+
 import {
   loadCatalogIndex,
   rulesByPath,
   toRepoRelative,
 } from '../../scripts/_catalog-runtime/index.ts';
 import { findRepoRoot } from '../../scripts/_catalog-runtime/repo-root.ts';
-import type { IndexedRule, RuleDetect } from '../../scripts/_catalog-runtime/types.ts';
 
 const HR_INDEX_FILE = 'cliter/harness-rules-index.json';
 
@@ -78,17 +80,17 @@ interface ContentViolation {
 }
 
 interface HookInput {
-  tool_name?: string;
-  tool_input?: {
-    file_path?: string;
-    content?: string;
-  };
   cwd?: string;
+  tool_input?: {
+    content?: string;
+    file_path?: string;
+  };
+  tool_name?: string;
 }
 
 type PathClassification =
-  | { kind: 'aggregate'; bc: string; aggregate: string }
-  | { kind: 'hand-written-flow'; bc: string; flow: string; layer: 'api' | 'app' }
+  | { aggregate: string; bc: string; kind: 'aggregate'; }
+  | { bc: string; flow: string; kind: 'hand-written-flow'; layer: 'api' | 'app' }
   | { kind: 'cross-bc' }
   | { kind: 'framework' }
   | { kind: 'misplaced-e2e' }
@@ -315,6 +317,7 @@ function resolveContentViolations(filePath: string, content: string): ContentVio
         violations.push({ id: rule.id, message: detect.message });
       }
     }
+
     return violations.sort((a, b) => a.id.localeCompare(b.id));
   } catch {
     return [];
@@ -328,9 +331,9 @@ function resolveContentViolations(filePath: string, content: string): ContentVio
  * rules carry a mechanical content check. The index is genuinely external JSON,
  * so the shape is narrowed at runtime here (honest boundary narrowing).
  */
-function activeDetect(rule: IndexedRule): RuleDetect | null {
+function activeDetect(rule: IndexedRule): null | RuleDetect {
   if (rule.state !== 'active') return null;
-  const detect = rule.detect;
+  const {detect} = rule;
   if (detect === undefined) return null;
   if (typeof detect.pattern !== 'string' || detect.pattern.length === 0) return null;
   if (typeof detect.message !== 'string' || detect.message.length === 0) return null;
@@ -343,17 +346,18 @@ function classifyPath(filePath: string, projectDir: string): PathClassification 
     const [, layer, bc, folder] = apiAppMatch;
     const aggregateYaml = resolve(projectDir, 'cliter', bc, `${folder}.aurora.yaml`);
     if (existsSync(aggregateYaml)) {
-      return { kind: 'aggregate', bc, aggregate: folder };
+      return { aggregate: folder, bc, kind: 'aggregate' };
     }
+
     // No matching YAML → hand-written flow OR a BC whose YAML uses subdirs.
     // Quick sanity check: if cliter/<bc>/ exists but no <folder>.aurora.yaml,
     // treat as hand-written. If the BC dir does not exist at all, fall through.
     const bcDir = resolve(projectDir, 'cliter', bc);
     if (existsSync(bcDir) && listYamlAggregates(bcDir).length > 0) {
       return {
-        kind: 'hand-written-flow',
         bc,
         flow: folder,
+        kind: 'hand-written-flow',
         layer: layer as 'api' | 'app',
       };
     }
@@ -449,18 +453,29 @@ function buildMessage(
 
 function describeClassification(c: PathClassification): string {
   switch (c.kind) {
-    case 'aggregate':
+    case 'aggregate': {
       return `Cliter-generated aggregate territory (${c.bc}/${c.aggregate})`;
-    case 'hand-written-flow':
-      return `HAND-WRITTEN protocol-flow (${c.bc}/${c.flow}, layer @${c.layer})`;
-    case 'cross-bc':
+    }
+
+    case 'cross-bc': {
       return 'Cross-BC bridge / port / adapter';
-    case 'framework':
+    }
+
+    case 'framework': {
       return 'Framework / shared infrastructure (@aurora)';
-    case 'misplaced-e2e':
+    }
+
+    case 'hand-written-flow': {
+      return `HAND-WRITTEN protocol-flow (${c.bc}/${c.flow}, layer @${c.layer})`;
+    }
+
+    case 'misplaced-e2e': {
       return 'MISPLACED e2e/acceptance test (belongs under test/acceptance/<bc>/)';
-    case 'unknown':
+    }
+
+    case 'unknown': {
       return 'Unclassified path under backend/src/';
+    }
   }
 }
 

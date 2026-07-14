@@ -32,7 +32,7 @@ function makeSandbox(): Sandbox {
   process.chdir(root);
 
   return {
-    cleanup: () => {
+    cleanup() {
       process.chdir(originalCwd);
       fs.rmSync(root, { force: true, recursive: true });
     },

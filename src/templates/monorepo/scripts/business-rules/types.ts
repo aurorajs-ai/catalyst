@@ -12,11 +12,11 @@
  * BR-specific (BR requires `aggregates`) and stays local.
  */
 export type {
-  RuleState,
-  RuleSeverity,
-  ParsedRule,
   CatalogIndex,
   IndexedRule,
+  ParsedRule,
+  RuleSeverity,
+  RuleState,
 } from '../_catalog-runtime/types';
 import type { BaseFrontmatter } from '../_catalog-runtime/types';
 
@@ -31,7 +31,7 @@ export interface FileFrontmatter extends BaseFrontmatter {
 
 export interface ParsedFile {
   filePath: string;
-  relativePath: string;
   frontmatter: FileFrontmatter;
+  relativePath: string;
   rules: import('../_catalog-runtime/types').ParsedRule[];
 }
