@@ -32,8 +32,8 @@
 
 ## 5. CI drift-check (D6)
 
-- [ ] 5.1 Crear `.github/workflows/schema-drift-check.yml` (trigger por paths de esquema/migraciones, corre `db:check`, sin servicio Postgres)
-- [ ] 5.2 Validar el workflow: sintaxis (actionlint o push a la rama del PR) y simulacro local del job (`db:check` en checkout limpio)
+- [x] 5.1 Crear `.github/workflows/schema-drift-check.yml` (trigger por paths de esquema/migraciones, corre `db:check`, sin servicio Postgres)
+- [x] 5.2 Validar el workflow: sintaxis (actionlint o push a la rama del PR) y simulacro local del job (`db:check` en checkout limpio)
 
 ## 6. Skill y documentación (D7 + D8)
 
