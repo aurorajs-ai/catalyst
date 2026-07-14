@@ -17,14 +17,13 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 
 import { resolveDrizzleMigrationsJournalConfig } from '@config/drizzle/drizzle-migrations-journal.config';
 
-const BACKEND_ROOT = fileURLToPath(new URL('../..', import.meta.url));
+const BACKEND_ROOT = join(__dirname, '..', '..');
 const MIGRATIONS_FOLDER = join(BACKEND_ROOT, 'src', 'database', 'migrations', 'drizzle');
 
 /**

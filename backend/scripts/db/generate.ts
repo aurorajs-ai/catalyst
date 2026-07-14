@@ -11,9 +11,9 @@
  * flags are forwarded as-is).
  */
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import * as path from 'node:path';
 
-const BACKEND_ROOT = fileURLToPath(new URL('../..', import.meta.url));
+const BACKEND_ROOT = path.join(__dirname, '..', '..');
 
 function extractName(args: string[]): string | undefined {
   const equalsForm = args.find((arg) => arg.startsWith('--name='));
