@@ -8,6 +8,9 @@ export * from './domain';
 // 2 - export infrastructure
 export { <%= it.fmt.toCamelCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Table } from './infrastructure/drizzle/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-drizzle-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.schema';
 export { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Drizzle<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository } from './infrastructure/drizzle/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-drizzle-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.repository';
+<% if (it.schema.hasCustomFields) { -%>
+export { <%= it.customFieldValue.getCustomFieldValueTableSymbol(it.schema) %> } from './infrastructure/drizzle/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-drizzle-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-custom-field-value.schema';
+<% } -%>
 
 // 3 - import services
 <% if (it.filters.isAllowPath(it.schema, 'create', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'create', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-create-${it.fmt.toKebabCase(it.schema.moduleName)}.service.ts`)) { -%>

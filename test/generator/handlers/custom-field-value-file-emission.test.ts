@@ -1,0 +1,149 @@
+/**
+ * File-tree emission gate for the `hasCustomFields` satellite templates
+ * (add-custom-fields change, group 1, task 1.7 follow-up).
+ *
+ * The render-string regression in `custom-fields-non-breaking-regression.test.ts`
+ * only proves templates that EXISTED before this change render byte-identical
+ * output when the flag is absent/false. It does NOT prove the NEW satellite
+ * templates (`*-custom-field-value.schema.ts.eta`,
+ * `*-custom-field-value.resolver.ts.eta`) are actually ABSENT from the
+ * generated file tree for modules that do not opt in — `file-manager.ts`'s
+ * `generateContents()` walks every file under a template directory and
+ * WRITES it, gated ONLY by `isFilePathAllowed(targetPath, excludedFiles, ...)`;
+ * an Eta template that renders to a near-empty string because of an
+ * internal `<% if %>` guard is still written to disk unless its path is in
+ * `excludedFiles`.
+ *
+ * This test calls the REAL, now-exported `generateAppFiles`/`generateApiFiles`
+ * from `back.handler.ts` (the actual `catalyst generate` entry points for
+ * these two template trees) against a real temp-dir sandbox, and asserts
+ * file PRESENCE/ABSENCE on disk — mirroring
+ * `test/generator/engine/avoid-overwriting-seed.test.ts`'s pattern for this
+ * exact kind of file-manager regression.
+ */
+
+import { expect } from 'chai';
+import fs from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+import type { GenerationContext, ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { GenerationResult } from '../../../src/generator/engine/file-manager.js';
+
+import { generateApiFiles, generateAppFiles } from '../../../src/generator/handlers/back.handler.js';
+import { toKebabCase } from '../../../src/generator/utils/string-utils.js';
+
+function buildCtx(schema: ModuleDefinitionSchema): GenerationContext {
+  return {
+    baseDir: '',
+    flags: {},
+    lockFiles: [],
+    overwrittenFiles: [],
+    schema,
+    scope: 'back',
+  };
+}
+
+function makeResult(): GenerationResult {
+  return { lockFiles: [], originFiles: [] };
+}
+
+function makeSchema(overrides: Partial<ModuleDefinitionSchema>): ModuleDefinitionSchema {
+  return {
+    aggregateName: 'IamTag',
+    aggregateProperties: [
+      { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+      { maxLength: 255, name: 'name', nullable: false, type: 'varchar' },
+    ],
+    boundedContextName: 'iam',
+    hasAuditing: false,
+    hasOAuth: false,
+    hasTenant: false,
+    moduleName: 'tag',
+    moduleNames: 'tags',
+    ...overrides,
+  };
+}
+
+function drizzleSchemaFilePath(moduleName: string): string {
+  const modKebab = toKebabCase(moduleName);
+  return path.join(
+    'src',
+    '@app',
+    'iam',
+    modKebab,
+    'infrastructure',
+    'drizzle',
+    `iam-drizzle-${modKebab}-custom-field-value.schema.ts`,
+  );
+}
+
+function resolverFilePath(moduleName: string): string {
+  const modKebab = toKebabCase(moduleName);
+  return path.join('src', '@api', 'iam', modKebab, 'resolvers', `iam-${modKebab}-custom-field-value.resolver.ts`);
+}
+
+describe('add-custom-fields — file-tree emission gate (back.handler.ts::generateAppFiles/generateApiFiles)', () => {
+  let tempDir: string;
+  let originalCwd: string;
+
+  beforeEach(() => {
+    originalCwd = process.cwd();
+    tempDir = fs.mkdtempSync(path.join(tmpdir(), 'aurora-custom-fields-emission-'));
+    process.chdir(tempDir);
+  });
+
+  afterEach(() => {
+    process.chdir(originalCwd);
+    fs.rmSync(tempDir, { force: true, recursive: true });
+  });
+
+  describe('hasCustomFields absent', () => {
+    const schema = makeSchema({ moduleName: 'tag' });
+
+    it('does NOT write the custom-field-value Drizzle schema file to disk', async () => {
+      await generateAppFiles(buildCtx(schema), makeResult());
+      expect(fs.existsSync(drizzleSchemaFilePath('tag'))).to.equal(false);
+    });
+
+    it('does NOT write the custom-field-value resolver file to disk', async () => {
+      await generateApiFiles(buildCtx(schema), makeResult());
+      expect(fs.existsSync(resolverFilePath('tag'))).to.equal(false);
+    });
+  });
+
+  describe('hasCustomFields explicitly false', () => {
+    const schema = makeSchema({ hasCustomFields: false, moduleName: 'tag' });
+
+    it('does NOT write the custom-field-value Drizzle schema file to disk', async () => {
+      await generateAppFiles(buildCtx(schema), makeResult());
+      expect(fs.existsSync(drizzleSchemaFilePath('tag'))).to.equal(false);
+    });
+
+    it('does NOT write the custom-field-value resolver file to disk', async () => {
+      await generateApiFiles(buildCtx(schema), makeResult());
+      expect(fs.existsSync(resolverFilePath('tag'))).to.equal(false);
+    });
+  });
+
+  describe('hasCustomFields: true', () => {
+    const schema = makeSchema({ hasCustomFields: true, moduleName: 'custom-fields-sample' });
+
+    it('WRITES the custom-field-value Drizzle schema file with real content', async () => {
+      await generateAppFiles(buildCtx(schema), makeResult());
+      const filePath = drizzleSchemaFilePath('custom-fields-sample');
+      expect(fs.existsSync(filePath)).to.equal(true);
+      const content = fs.readFileSync(filePath, 'utf8');
+      expect(content).to.contain('iamCustomFieldsSampleCustomFieldValueTable');
+      expect(content).to.contain("uniqueIndex('custom_fields_sample_id_definition_id_key')");
+    });
+
+    it('WRITES the custom-field-value resolver file with real content', async () => {
+      await generateApiFiles(buildCtx(schema), makeResult());
+      const filePath = resolverFilePath('custom-fields-sample');
+      expect(fs.existsSync(filePath)).to.equal(true);
+      const content = fs.readFileSync(filePath, 'utf8');
+      expect(content).to.contain('@ResolveField');
+    });
+  });
+});

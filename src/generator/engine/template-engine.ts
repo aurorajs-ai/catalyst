@@ -11,6 +11,7 @@ import { v4 as uuidv4, v5 as uuidv5 } from 'uuid';
 
 import * as config from '../domain/config.js';
 import * as crossSchema from '../domain/cross-schema-resolver.js';
+import * as customFieldValue from '../domain/custom-field-value.js';
 import * as filters from '../domain/property-filters.js';
 import * as mappers from '../domain/property-mappers.js';
 import * as pickModel from '../domain/property-pick-model.js';
@@ -84,6 +85,7 @@ function buildTemplateContext(data: TemplateData): Record<string, unknown> {
     additionalApi,
     config,
     crossSchema,
+    customFieldValue,
     filters,
     fmt,
     gen: buildGen(data),
