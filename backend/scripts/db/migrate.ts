@@ -83,11 +83,16 @@ async function main(): Promise<void> {
   // instead of ConfigService (no Nest app in this script).
   const journalConfig = resolveDrizzleMigrationsJournalConfig((key) => process.env[key]);
 
-  console.log(`[db:migrate] Applying pending migrations from ${MIGRATIONS_FOLDER}...`);
-  await migrate(db, { migrationsFolder: MIGRATIONS_FOLDER, ...journalConfig });
-  console.log('[db:migrate] Database is up to date.');
-
-  await pool.end();
+  try {
+    console.log(`[db:migrate] Applying pending migrations from ${MIGRATIONS_FOLDER}...`);
+    await migrate(db, { migrationsFolder: MIGRATIONS_FOLDER, ...journalConfig });
+    console.log('[db:migrate] Database is up to date.');
+  } finally {
+    // Close the pool whether migrate() resolves or rejects — otherwise a
+    // failed migration leaves the process hanging on an open connection
+    // (deploy pipelines waiting indefinitely instead of failing fast).
+    await pool.end();
+  }
 }
 
 main().catch((error: unknown) => {
