@@ -28,9 +28,9 @@ export const productionPlanningEquipmentTable = pgTable(
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
   (table) => [
-    uniqueIndex('row_id_key').on(table.rowId),
-    index('processes_idx').using('GIN', table.processes),
-    index('production_center_id_idx').on(table.productionCenterId),
-    index('room_id_idx').on(table.roomId),
+    uniqueIndex('production_planning_equipment_row_id').on(table.rowId),
+    index('production_planning_equipment_processes').using('GIN', table.processes),
+    index('production_planning_equipment_production_center_id').on(table.productionCenterId),
+    index('production_planning_equipment_room_id').on(table.roomId),
   ],
 );

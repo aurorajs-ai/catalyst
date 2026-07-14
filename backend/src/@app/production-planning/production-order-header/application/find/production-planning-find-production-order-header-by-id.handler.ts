@@ -3,7 +3,7 @@
  * @source cliter/production-planning/production-order-header.aurora.yaml
  */
 import { ProductionPlanningProductionOrderHeader } from '@api/graphql';
-import { ProductionPlanningFindProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header';
+import { ProductionPlanningFindProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/find/production-planning-find-production-order-header-by-id.service';
 import { ProductionPlanningProductionOrderHeaderFieldSchema } from '@app/production-planning/production-order-header/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

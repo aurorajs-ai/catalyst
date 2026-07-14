@@ -8,7 +8,6 @@ import {
   ACCOUNT_LOADER,
   AuthenticationModule,
   CREDENTIAL_VERIFIER,
-  HUB_SESSION_MANAGER,
 } from '@aurora/modules';
 import { IAM_ACCOUNT_PROVISIONER } from '@bridges/iam/account';
 import {
@@ -20,6 +19,7 @@ import { IAM_CUSTOM_FIELD_DEFINITION_READER } from '@bridges/iam/custom-field';
 import { IAM_PERMISSION_SEEDER, IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
 import { IAM_TENANT_WRITER } from '@bridges/iam/tenant';
 import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
+import { PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER } from '@bridges/production-planning/operator-account/ports';
 import {
   accountCacheInvalidatorBridge,
   accountLoaderBridge,
@@ -40,7 +40,6 @@ import {
   toolsKeyValueConfigBridge,
   toolsKeyValueSeederBridge,
 } from '@bridges/providers';
-import { PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER } from '@bridges/production-planning/operator-account/ports';
 import { SAP_EVENT_PROJECTOR_TOKEN } from '@bridges/sap-integration';
 import { STORAGE_ACCOUNT_FILE_MANAGER } from '@bridges/storage-account/file-manager';
 import { STORAGE_ACCOUNT_SIGNED_URL } from '@bridges/storage-account/signed-url';
@@ -115,7 +114,6 @@ import { Global, Module } from '@nestjs/common';
     STORAGE_ACCOUNT_FILE_MANAGER,
     STORAGE_ACCOUNT_SIGNED_URL,
     PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER,
-    HUB_SESSION_MANAGER,
   ],
 })
 export class BridgesModule {}

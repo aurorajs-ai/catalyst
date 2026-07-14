@@ -6,12 +6,13 @@ import {
   ProductionPlanningProductionOrderHeaderStatusEnum,
   ProductionPlanningProductionOrderPositionStatusEnum,
 } from '@api/graphql';
-import { ProductionPlanningUpdateProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header';
-import {
-  ProductionPlanningFindProductionOrderPositionByIdService,
-  ProductionPlanningGetProductionOrderPositionsService,
-  ProductionPlanningUpdateProductionOrderPositionByIdService,
-} from '@app/production-planning/production-order-position';
+// Deep leaf imports (NOT the aggregate barrel): cross-aggregate barrel imports between
+// handlers close a circular require (header <-> position <-> position-event), leaving the
+// class undefined at decoration time and crashing NestJS DI at boot.
+import { ProductionPlanningUpdateProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/update/production-planning-update-production-order-header-by-id.service';
+import { ProductionPlanningFindProductionOrderPositionByIdService } from '@app/production-planning/production-order-position/application/find/production-planning-find-production-order-position-by-id.service';
+import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position/application/get/production-planning-get-production-order-positions.service';
+import { ProductionPlanningUpdateProductionOrderPositionByIdService } from '@app/production-planning/production-order-position/application/update/production-planning-update-production-order-position-by-id.service';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
@@ -45,7 +46,9 @@ export class ProductionPlanningCloseProductionOrderPositionHandler {
     const position = await this.findPositionByIdService.main(id);
 
     if (!position) {
-      throw new NotFoundException(`ProductionPlanningProductionOrderPosition with id: ${id}, not found`);
+      throw new NotFoundException(
+        `ProductionPlanningProductionOrderPosition with id: ${id}, not found`,
+      );
     }
 
     // 2. Guard: only ON_HOLD positions are closable. Any other state

@@ -39,11 +39,11 @@ export const productionPlanningProductionOrderPositionTable = pgTable(
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
   (table) => [
-    uniqueIndex('row_id_key').on(table.rowId),
+    uniqueIndex('production_planning_production_order_position_row_id').on(table.rowId),
     index('pp_po_position_production_order_position_header_id').on(table.productionOrderHeaderId),
-    index('status_idx').on(table.status),
-    uniqueIndex('code_key').on(table.code),
-    index('room_ids_idx').using('GIN', table.roomIds),
-    index('equipments_idx').using('GIN', table.equipments),
+    index('production_planning_production_order_position_status').on(table.status),
+    uniqueIndex('production_planning_production_order_position_code').on(table.code),
+    index('production_planning_production_order_position_room_ids').using('GIN', table.roomIds),
+    index('production_planning_production_order_position_equipments').using('GIN', table.equipments),
   ],
 );

@@ -6,10 +6,8 @@ import {
   ProductionPlanningCreateProductionOrderHeaderInput,
   ProductionPlanningProductionOrderHeader,
 } from '@api/graphql';
-import {
-  ProductionPlanningCreateProductionOrderHeaderService,
-  ProductionPlanningFindProductionOrderHeaderByIdService,
-} from '@app/production-planning/production-order-header';
+import { ProductionPlanningCreateProductionOrderHeaderService } from '@app/production-planning/production-order-header/application/create/production-planning-create-production-order-header.service';
+import { ProductionPlanningFindProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/find/production-planning-find-production-order-header-by-id.service';
 import { ProductionPlanningProductionOrderHeaderFieldSchema } from '@app/production-planning/production-order-header/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
