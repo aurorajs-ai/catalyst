@@ -75,6 +75,7 @@ import type { NavItem, NavSubItem } from './types';
             >
               <li hlmSidebarMenuItem>
                 <button
+                  class="text-start"
                   hlmCollapsibleTrigger
                   hlmSidebarMenuButton
                 >

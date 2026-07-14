@@ -19,7 +19,7 @@ import type { NavSubItem } from './types';
         <hlm-collapsible [expanded]="isExpanded(subItem)">
           <li hlmSidebarMenuSubItem>
             <button
-              class="w-full"
+              class="w-full text-start"
               hlmCollapsibleTrigger
               hlmSidebarMenuSubButton
             >
