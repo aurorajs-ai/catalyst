@@ -28,7 +28,7 @@ export const toolsCustomFieldOptionTable = pgTable(
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
   (table) => [
-    uniqueIndex('row_id_key').on(table.rowId),
-    uniqueIndex('unique_definition_id_code').on(table.definitionId, table.code),
+    uniqueIndex('tools_custom_field_option_row_id').on(table.rowId),
+    uniqueIndex('tools_custom_field_option_definition_id_code').on(table.definitionId, table.code),
   ],
 );
