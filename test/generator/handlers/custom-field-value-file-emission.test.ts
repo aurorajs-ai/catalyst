@@ -127,23 +127,25 @@ describe('add-custom-fields — file-tree emission gate (back.handler.ts::genera
   });
 
   describe('hasCustomFields: true', () => {
-    const schema = makeSchema({ hasCustomFields: true, moduleName: 'custom-fields-sample' });
+    // Keeps makeSchema's default iam/tag identity — the only real
+    // hasCustomFields consumer — so the emitted satellite index names below
+    // are a consumer-parity assertion, not an arbitrary fixture artifact.
+    const schema = makeSchema({ hasCustomFields: true });
 
     it('WRITES the custom-field-value Drizzle schema file with real content', async () => {
       await generateAppFiles(buildCtx(schema), makeResult());
-      const filePath = drizzleSchemaFilePath('custom-fields-sample');
+      const filePath = drizzleSchemaFilePath('tag');
       expect(fs.existsSync(filePath)).to.equal(true);
       const content = fs.readFileSync(filePath, 'utf8');
-      expect(content).to.contain('iamCustomFieldsSampleCustomFieldValueTable');
-      // Explicit, table-qualified indexName (fix/qualified-index-names) — see
-      // buildCustomFieldValueIndexProperties for why these are NOT left to
-      // indexesManager's auto-qualified default.
-      expect(content).to.contain("uniqueIndex('iam_custom_fields_sample_custom_field_value_unique')");
+      expect(content).to.contain('iamTagCustomFieldValueTable');
+      // Qualified DEFAULT name (no indexName override) — must match the name
+      // committed in the iam/tag consumer schema.
+      expect(content).to.contain("uniqueIndex('iam_tag_custom_field_value_tag_id_definition_id')");
     });
 
     it('WRITES the custom-field-value resolver file with real content', async () => {
       await generateApiFiles(buildCtx(schema), makeResult());
-      const filePath = resolverFilePath('custom-fields-sample');
+      const filePath = resolverFilePath('tag');
       expect(fs.existsSync(filePath)).to.equal(true);
       const content = fs.readFileSync(filePath, 'utf8');
       expect(content).to.contain('@ResolveField');
