@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-07-13T20:10:12.760Z`
-- Reglas totales: **88**
-  - Activas: 75
+- Generado: `2026-07-14T08:51:00.977Z`
+- Reglas totales: **90**
+  - Activas: 77
   - Derogadas: 10
   - Propuestas: 3
-- Archivos: 33
+- Archivos: 34
 
 ## Catálogo
 
@@ -43,6 +43,8 @@
 | `BR-GAPFINDER-022` | Solo se evalúan kill criteria `auto: true` con `{metric, threshold, direction}` completos; la métrica se resuelve contra el último study de la compañía (o el precio live si `metric = price`); un criterio no medible NUNCA produce evaluación fabricada (`auto: false` = seguimiento manual). | gap-finder | decision | `active` | `blocking` | 2026-07-13 | [link](../../cliter/gap-finder/business-rules/decision.md) |
 | `BR-GAPFINDER-023` | La vigilancia nunca auto-ejecuta: un disparo (rango alcanzado, kill criterion medible, earnings próximo) solo transiciona WAITING → ALERTED y reabre la decisión para juicio humano; máquina de estados WAITING → ALERTED → CONVERTED | ARCHIVED sin reversas automáticas. | gap-finder | watchlist-item | `active` | `blocking` | 2026-07-13 | [link](../../cliter/gap-finder/business-rules/watchlist-item.md) |
 | `BR-GAPFINDER-024` | Cerrar una posición = evento EXIT append-only + status CLOSED + `realizedPnl`/`realizedPnlPct` calculados de entrada→salida y redondeados a la escala del schema; benchmarks y alpha permanecen NULL hasta el cron sombra (cambio 7). | gap-finder | position | `active` | `blocking` | 2026-07-13 | [link](../../cliter/gap-finder/business-rules/position.md) |
+| `BR-GAPFINDER-025` | Honestidad e idempotencia del seguimiento sombra: una fila `decision-review` se computa SOLO cuando un horizonte (6/12/24m) ha madurado dentro de la ventana de tolerancia, con el retorno REAL del activo desde `priceAtDecision` hasta el precio live en la medición; benchmarks y alfa quedan NULL (sin-dato) mientras no exista fuente TR; un horizonte no alcanzado o un precio que la fuente no puede dar produce NINGUNA fila (nunca un retorno fabricado); el índice único `(decisionId, horizonMonths)` hace la escritura once/idempotente (serie append-only, D6 del schema). | gap-finder | decision-review | `active` | `blocking` | 2026-07-14 | [link](../../cliter/gap-finder/business-rules/decision-review.md) |
+| `BR-GAPFINDER-026` | Cobertura universal del seguimiento sombra: TODA decisión (DISCARD, WAIT, ENTER; posición abierta o cerrada) entra en seguimiento sombra desde `priceAtDecision` (FR-24); el coste de omisión de los descartes se mide sobre retornos reales de decisión y el retorno post-venta compara el resultado realizado contra el retorno sombra al horizonte. | gap-finder | decision-review | `active` | `blocking` | 2026-07-14 | [link](../../cliter/gap-finder/business-rules/decision-review.md) |
 | `BR-HUB-APP-001` | Provisión OAuth atómica al registrar un HubApp | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-002` | El create-app del HUB es el único dueño de la provisión OAuth de satélites | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-003` | El secret de OAuthApplication se genera en backend y se expone una sola vez | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app.md) |
