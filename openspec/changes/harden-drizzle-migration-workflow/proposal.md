@@ -40,7 +40,7 @@ Sin reglas nuevas: el cambio es de harness/workflow, no introduce invariantes de
 
 ## Harness rules applicable
 
-- `HR-CODEGEN-001` (blocking) — COMPLY: los `.schema.ts` generados por el CLI no se editan ni se duplican; el resync de `busy_mystique` regenera artefactos drizzle-kit propios (migración+snapshot), no ficheros `@aurora-catalyst-generated`.
+- `HR-CODEGEN-001` (blocking) — COMPLY: los 5 `.schema.ts` tocados (cualificación de nombres de índice en las tablas custom-field) son ediciones legítimas bajo HR-CODEGEN-001 — los ficheros generados SON editables, `.origin` reconcilia en el siguiente `catalyst generate` — no duplicados paralelos; el resync de `busy_mystique` regenera además artefactos drizzle-kit propios (migración+snapshot), no ficheros `@aurora-catalyst-generated`.
 - `HR-MODULES-001` (blocking) — COMPLY: el flag se añade al `DrizzleMigrationsRunner` existente en `@config/drizzle/`; no se crea ningún módulo paralelo.
 - `HR-PORTS-001` (blocking) — COMPLY: el gating del boot vive en territorio de la app (`@config/`), core-back no aprende rutas de migraciones de la aplicación (mismo criterio que la decisión original de `add-gap-finder-bc` tarea 7.0).
 - `HR-BARRELS-001/002`, `HR-FLOWS-001`, `HR-ACL-001`, `HR-MODES-001` — no gobernadas: el cambio no toca application/domain de ningún BC, ni bridges, ni flujos, ni ACLs.
