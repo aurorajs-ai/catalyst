@@ -7,15 +7,14 @@ import {
   ProductionPlanningProductionOrderPosition,
   ProductionPlanningProductionOrderPositionStatusEnum,
 } from '@api/graphql';
-import {
-  ProductionPlanningFindProductionOrderHeaderByIdService,
-  ProductionPlanningUpdateProductionOrderHeaderByIdService,
-} from '@app/production-planning/production-order-header';
-import {
-  ProductionPlanningDeleteProductionOrderPositionByIdService,
-  ProductionPlanningFindProductionOrderPositionByIdService,
-  ProductionPlanningGetProductionOrderPositionsService,
-} from '@app/production-planning/production-order-position';
+// Deep leaf imports (NOT the aggregate barrel): cross-aggregate barrel imports between
+// handlers close a circular require (header <-> position <-> position-event), leaving the
+// class undefined at decoration time and crashing NestJS DI at boot.
+import { ProductionPlanningFindProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/find/production-planning-find-production-order-header-by-id.service';
+import { ProductionPlanningUpdateProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/update/production-planning-update-production-order-header-by-id.service';
+import { ProductionPlanningDeleteProductionOrderPositionByIdService } from '@app/production-planning/production-order-position/application/delete/production-planning-delete-production-order-position-by-id.service';
+import { ProductionPlanningFindProductionOrderPositionByIdService } from '@app/production-planning/production-order-position/application/find/production-planning-find-production-order-position-by-id.service';
+import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position/application/get/production-planning-get-production-order-positions.service';
 import { ProductionPlanningProductionOrderPositionFieldSchema } from '@app/production-planning/production-order-position/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';

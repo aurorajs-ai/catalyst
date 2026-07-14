@@ -6,10 +6,8 @@ import {
   ProductionPlanningProductionOrderPositionEvent,
   ProductionPlanningUpdateProductionOrderPositionEventByIdInput,
 } from '@api/graphql';
-import {
-  ProductionPlanningFindProductionOrderPositionEventByIdService,
-  ProductionPlanningUpdateProductionOrderPositionEventByIdService,
-} from '@app/production-planning/production-order-position-event';
+import { ProductionPlanningFindProductionOrderPositionEventByIdService } from '@app/production-planning/production-order-position-event/application/find/production-planning-find-production-order-position-event-by-id.service';
+import { ProductionPlanningUpdateProductionOrderPositionEventByIdService } from '@app/production-planning/production-order-position-event/application/update/production-planning-update-production-order-position-event-by-id.service';
 import { ProductionPlanningProductionOrderPositionEventFieldSchema } from '@app/production-planning/production-order-position-event/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

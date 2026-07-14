@@ -35,10 +35,10 @@ export const productionPlanningProductionOrderHeaderTable = pgTable(
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
   (table) => [
-    uniqueIndex('row_id_key').on(table.rowId),
+    uniqueIndex('production_planning_production_order_header_row_id').on(table.rowId),
     index('pp_prod_order_header_prod_center_id').on(table.productionCenterId),
-    uniqueIndex('code_key').on(table.code),
-    index('status_idx').on(table.status),
-    index('product_id_idx').on(table.productId),
+    uniqueIndex('production_planning_production_order_header_code').on(table.code),
+    index('production_planning_production_order_header_status').on(table.status),
+    index('production_planning_production_order_header_product_id').on(table.productId),
   ],
 );

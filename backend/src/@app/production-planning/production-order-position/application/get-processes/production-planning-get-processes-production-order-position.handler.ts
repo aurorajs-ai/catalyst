@@ -7,8 +7,11 @@ import {
   ProductionPlanningProductionOrderPositionEventStatusEnum,
 } from '@api/graphql';
 import { ProductionPlanningGetProcessesService } from '@app/production-planning/process';
-import { ProductionPlanningFindProductionOrderPositionByIdService } from '@app/production-planning/production-order-position';
-import { ProductionPlanningGetProductionOrderPositionEventsService } from '@app/production-planning/production-order-position-event';
+import { ProductionPlanningFindProductionOrderPositionByIdService } from '@app/production-planning/production-order-position/application/find/production-planning-find-production-order-position-by-id.service';
+// Deep leaf imports (NOT the aggregate barrel): cross-aggregate barrel imports between
+// handlers close a circular require (header <-> position <-> position-event), leaving the
+// class undefined at decoration time and crashing NestJS DI at boot.
+import { ProductionPlanningGetProductionOrderPositionEventsService } from '@app/production-planning/production-order-position-event/application/get/production-planning-get-production-order-position-events.service';
 import { PROCESSES_NOT_REQUIRING_PRECEDING_PROCESS } from '@app/production-planning/shared';
 import { Injectable } from '@nestjs/common';
 
