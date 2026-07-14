@@ -216,18 +216,38 @@ export function getCustomFieldValueFieldSchemaEntries(
  * `definitionId`, and the option columns used by search, plus the UNIQUE
  * composite (`<module>Id`, `definitionId`) that enforces one value row per
  * (parent, definition) pair (design.md D2, point 1).
+ *
+ * Every entry declares an explicit `indexName`, built from the already
+ * table-qualified {@link getCustomFieldValueTableName} plus a short fixed
+ * suffix, instead of relying on `indexesManager`'s auto-qualified default
+ * (`<tableName>_<fields>`). Two reasons:
+ *   1. `fkName` (`<module>Id`) already embeds the module name, and so does
+ *      `tableName` (`<bc>_<module>_custom_field_value`) — the auto-qualified
+ *      default for the FK-based entries would repeat the module name twice,
+ *      pushing the composite-unique name (`tableName` + `fkName` +
+ *      `definitionId`) past Postgres' 63-char limit for almost any
+ *      realistically-named module (verified: 81 chars for a module named
+ *      `custom-fields-sample` under `iam` — see
+ *      `test/generator/handlers/custom-field-value-file-emission.test.ts`).
+ *   2. `definitionId` / `valueOptionId` / `valueOptionIds` are property names
+ *      shared verbatim by EVERY module opting into custom fields — the exact
+ *      shape of the original bug (unqualified defaults collide across
+ *      tables) would resurface across every custom-field-value satellite
+ *      table if these entries went unqualified.
  */
 export function buildCustomFieldValueIndexProperties(schema: ModuleDefinitionSchema): Property[] {
   const fkName = getCustomFieldValueForeignKeyName(schema);
+  const tableName = getCustomFieldValueTableName(schema);
 
   return [
-    { index: 'index', name: fkName, type: 'id' },
-    { index: 'index', name: 'definitionId', type: 'id' },
-    { index: 'index', name: 'valueOptionId', type: 'id' },
-    { index: 'index', name: 'valueOptionIds', type: 'id' },
+    { index: 'index', indexName: `${tableName}_parent_idx`, name: fkName, type: 'id' },
+    { index: 'index', indexName: `${tableName}_definition_idx`, name: 'definitionId', type: 'id' },
+    { index: 'index', indexName: `${tableName}_option_idx`, name: 'valueOptionId', type: 'id' },
+    { index: 'index', indexName: `${tableName}_options_idx`, name: 'valueOptionIds', type: 'id' },
     {
       index: 'unique',
       indexFields: [fkName, 'definitionId'],
+      indexName: `${tableName}_unique`,
       name: `${fkName}DefinitionIdUnique`,
       type: 'id',
     },

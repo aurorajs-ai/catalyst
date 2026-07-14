@@ -120,17 +120,29 @@ describe('backend codegen — custom-field-value satellite Drizzle schema templa
       expect(rendered).to.contain("updatedAt: bigint('updated_at', { mode: 'number' })");
     });
 
+    // Index names are explicit, table-qualified overrides (fix/qualified-index-names) —
+    // see buildCustomFieldValueIndexProperties for why these are NOT left to
+    // indexesManager's auto-qualified default (it would repeat the module name
+    // twice and overflow Postgres' 63-char identifier limit for this fixture).
     it('emits a UNIQUE composite index on (<module>Id, definitionId) — one value row per (parent, definition)', () => {
       expect(rendered).to.match(
-        /uniqueIndex\('custom_fields_sample_id_definition_id_key'\)\.on\(table\.customFieldsSampleId, table\.definitionId\)/,
+        /uniqueIndex\('iam_custom_fields_sample_custom_field_value_unique'\)\.on\(table\.customFieldsSampleId, table\.definitionId\)/,
       );
     });
 
     it('emits plain indexes on the FK, definitionId, and the option columns used by search', () => {
-      expect(rendered).to.match(/index\('custom_fields_sample_id_idx'\)\.on\(table\.customFieldsSampleId\)/);
-      expect(rendered).to.match(/index\('definition_id_idx'\)\.on\(table\.definitionId\)/);
-      expect(rendered).to.match(/index\('value_option_id_idx'\)\.on\(table\.valueOptionId\)/);
-      expect(rendered).to.match(/index\('value_option_ids_idx'\)\.on\(table\.valueOptionIds\)/);
+      expect(rendered).to.match(
+        /index\('iam_custom_fields_sample_custom_field_value_parent_idx'\)\.on\(table\.customFieldsSampleId\)/,
+      );
+      expect(rendered).to.match(
+        /index\('iam_custom_fields_sample_custom_field_value_definition_idx'\)\.on\(table\.definitionId\)/,
+      );
+      expect(rendered).to.match(
+        /index\('iam_custom_fields_sample_custom_field_value_option_idx'\)\.on\(table\.valueOptionId\)/,
+      );
+      expect(rendered).to.match(
+        /index\('iam_custom_fields_sample_custom_field_value_options_idx'\)\.on\(table\.valueOptionIds\)/,
+      );
     });
 
     it('emits the table-level index callback (table) => [ ... ]', () => {
