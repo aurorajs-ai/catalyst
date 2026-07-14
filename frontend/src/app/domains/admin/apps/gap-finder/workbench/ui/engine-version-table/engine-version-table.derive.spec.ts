@@ -2,11 +2,14 @@
  * TDD spec for `deriveEngineVersionRows` — groups backtest-runs by `engineVersion` for the
  * comparison table (spec `backtesting-view`, "Engine-version comparison table").
  *
- * NOTE: there is deliberately NO hit-rate derivation. The PRD's "hit-rate por cubo del baremo" is a
- * baremo-validation / V6 (`decision_review`) decision-level metric with no backing field on
- * `backtest-run`/`backtest-result`. The table renders its hit-rate column as the first-class
- * "— sin dato" state instead of a fabricated proxy (see `engine-version-table.component.ts`), so
- * this derivation carries no `hitRate` field at all.
+ * Hit-rate (add-gap-finder-postmortem-review, task 7.1): the PRD's "hit-rate por cubo del baremo"
+ * is a V6 (`decision_review`) decision-level metric with no backing field on
+ * `backtest-run`/`backtest-result` — it cannot be computed PER engine version (a real decision
+ * isn't tagged with which engine version was live when it was made). Additive, honest compromise:
+ * an OPTIONAL second argument (`gapFinderPostMortem.hitRateByVerdict`) is n-weighted into ONE
+ * overall rate, attached IDENTICALLY to every row (it's the same real-world number, not a
+ * per-version breakdown) — never fabricated, and `null` when omitted or when no cube has matured
+ * data (same "— sin dato" contract as before this change).
  */
 import type { VerdictBucketMean } from '../../data-access/backtesting.types';
 import { deriveEngineVersionRows } from './engine-version-table.derive';
@@ -95,11 +98,52 @@ describe('deriveEngineVersionRows', () => {
     expect(rows[0].n).toBe(40);
   });
 
-  it('exposes monotonicity and spread but NO hitRate field (hit-rate is deferred, rendered "sin dato")', () => {
+  it('exposes monotonicity and spread as before (unchanged contract)', () => {
     const rows = deriveEngineVersionRows([makeRun('1.0.0', '2024-01-01T00:00:00Z')]);
     expect(rows[0].isMonotonic).toBe(true);
     expect(rows[0].topBottomSpread).toBe(0.17);
-    // The row shape must NOT carry a fabricated hit-rate — the column is "— sin dato" by design.
-    expect('hitRate' in rows[0]).toBe(false);
+  });
+
+  it('defaults hitRate to null when no verdict data is passed (backward compatible — additive only)', () => {
+    const rows = deriveEngineVersionRows([makeRun('1.0.0', '2024-01-01T00:00:00Z')]);
+    expect(rows[0].hitRate).toBeNull();
+  });
+
+  it('n-weights the hit-rate across verdict cubes into ONE overall rate, applied to every row', () => {
+    const rows = deriveEngineVersionRows(
+      [makeRun('1.0.0', '2024-01-01T00:00:00Z'), makeRun('1.1.0', '2024-06-01T00:00:00Z')],
+      [
+        { verdict: 'UNDERVALUED', rate: 80, n: 10 },
+        { verdict: 'OVERVALUED', rate: 20, n: 10 },
+      ],
+    );
+
+    // (80*10 + 20*10) / 20 = 50
+    expect(rows.every((row) => row.hitRate?.rate === 50)).toBe(true);
+    expect(rows.every((row) => row.hitRate?.n === 20)).toBe(true);
+  });
+
+  it('is null (sin-dato) when every verdict cube has n: 0 — never a fabricated rate', () => {
+    const rows = deriveEngineVersionRows(
+      [makeRun('1.0.0', '2024-01-01T00:00:00Z')],
+      [
+        { verdict: 'UNDERVALUED', rate: null, n: 0 },
+        { verdict: 'OVERVALUED', rate: null, n: 0 },
+      ],
+    );
+
+    expect(rows[0].hitRate).toEqual({ rate: null, n: 0 });
+  });
+
+  it('excludes cubes with n: 0 from the weighted average (they contribute no signal)', () => {
+    const rows = deriveEngineVersionRows(
+      [makeRun('1.0.0', '2024-01-01T00:00:00Z')],
+      [
+        { verdict: 'UNDERVALUED', rate: 60, n: 5 },
+        { verdict: 'OVERVALUED', rate: null, n: 0 },
+      ],
+    );
+
+    expect(rows[0].hitRate).toEqual({ rate: 60, n: 5 });
   });
 });

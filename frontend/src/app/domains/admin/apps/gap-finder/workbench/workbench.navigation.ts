@@ -62,6 +62,16 @@ export const gapFinderWorkbenchNavigation: NavItem[] = [
         permission: 'gapFinder.backtestRun.get',
       },
       {
+        // V6 "Post-mortem" (add-gap-finder-postmortem-review, design D7) — after Backtesting per
+        // the mockup order; reuses `gapFinder.judgment.access` (design D8, no new permission — the
+        // query exposes data derived from the same aggregates V5 already protects).
+        title: 'Post-mortem',
+        translation: 'navigation.PostMortem',
+        url: '/gap-finder/workbench/postmortem',
+        icon: 'lucideTelescope',
+        permission: 'gapFinder.judgment.access',
+      },
+      {
         title: 'Evolución del ticker',
         translation: 'navigation.Evolution',
         url: '/gap-finder/workbench/evolution',

@@ -474,7 +474,11 @@ describe('gap-finder judgment flow (e2e, real DB)', () => {
 
 const TEST_JWT_SECRET = 'gap-finder-judgment-e2e-secret';
 
-/** Test-double redeclaration of the six enums `gap-finder-judgment.graphql` references. */
+/**
+ * Test-double redeclaration of the enums `gap-finder-judgment.graphql` references (six from
+ * decision/position/watchlist-item.graphql, plus `GapFinderStudyVerdictEnum` since
+ * add-gap-finder-postmortem-review's `GapFinderHitRateBucket` type references it too).
+ */
 const ENUM_TYPE_DEFS = `
   enum GapFinderDecisionOutcomeEnum { DISCARD WAIT ENTER }
   enum GapFinderDecisionDiscardCategoryEnum { DEBT MOAT VALUATION COMPLEXITY SECTOR OTHER }
@@ -482,6 +486,7 @@ const ENUM_TYPE_DEFS = `
   enum GapFinderPositionStatusEnum { OPEN CLOSED }
   enum GapFinderPositionExitReasonEnum { THESIS_FULFILLED KILL_CRITERION STOP BETTER_OPPORTUNITY MISTAKE_ADMITTED LIQUIDITY_NEED }
   enum GapFinderWatchlistItemStatusEnum { WAITING ALERTED CONVERTED ARCHIVED }
+  enum GapFinderStudyVerdictEnum { HIGHLY_OVERVALUED OVERVALUED FAIRLY_VALUED UNDERVALUED HIGHLY_UNDERVALUED }
 `;
 
 const recordDecisionHandlerMock = { main: jest.fn() };

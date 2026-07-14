@@ -23,6 +23,17 @@ export type ExitReason =
   | 'MISTAKE_ADMITTED'
   | 'LIQUIDITY_NEED';
 
+/** Mirrors `GapFinderStudyVerdictEnum` (study.aurora.yaml) — 5 baremo cubes (add-gap-finder-postmortem-review). */
+export type StudyVerdict =
+  | 'HIGHLY_OVERVALUED'
+  | 'OVERVALUED'
+  | 'FAIRLY_VALUED'
+  | 'UNDERVALUED'
+  | 'HIGHLY_UNDERVALUED';
+
+/** Mirrors `GapFinderWatchlistItemStatusEnum` (watchlist-item.aurora.yaml, add-gap-finder-postmortem-review). */
+export type WatchlistItemStatus = 'WAITING' | 'ALERTED' | 'CONVERTED' | 'ARCHIVED';
+
 export type KillCriterionDirection = 'above' | 'below';
 
 /**
