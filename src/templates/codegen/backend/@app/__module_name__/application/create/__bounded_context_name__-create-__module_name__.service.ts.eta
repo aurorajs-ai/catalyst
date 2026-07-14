@@ -40,7 +40,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
         finderQueryStatement: (aggregate: <%= it.schema.aggregateName %>) => ({
           where: {
             <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
-            <%= prop.name %>: aggregate.<%= prop.name %>,
+            <%= prop.name %>: { eq: aggregate.<%= prop.name %> },
             <% } -%>
           },
         }),

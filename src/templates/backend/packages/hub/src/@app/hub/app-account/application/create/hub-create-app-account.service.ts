@@ -16,8 +16,8 @@ export class HubCreateAppAccountService {
       createOptions: handlerMeta?.repositoryOptions,
       finderQueryStatement: (aggregate: HubAppAccount) => ({
         where: {
-          appId: aggregate.appId,
-          accountId: aggregate.accountId,
+          appId: { eq: aggregate.appId },
+          accountId: { eq: aggregate.accountId },
         },
       }),
     });
