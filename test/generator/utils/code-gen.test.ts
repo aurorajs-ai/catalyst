@@ -249,10 +249,13 @@ describe('code-gen', () => {
     });
 
     describe('parity with hand-fixed names in the consumer project (drift guard)', () => {
-      it('tools_custom_field_group_row_id (single-field FK index)', () => {
-        const props: Property[] = [{ index: 'index', name: 'rowId', type: 'bigint' }];
+      it('tools_custom_field_group_row_id (single-field unique index — the consumer YAML declares index: unique)', () => {
+        // Parity with cliter/tools/custom-field-group.aurora.yaml (rowId is
+        // index: unique) and the committed schema, which emits uniqueIndex(...).
+        // The guard must pin the NAME and the unique-vs-plain SEMANTICS.
+        const props: Property[] = [{ index: 'unique', name: 'rowId', type: 'bigint' }];
         const result = indexesManager({ indexProperties: props, tableName: 'tools_custom_field_group' });
-        expect(result).to.equal("index('tools_custom_field_group_row_id').on(table.rowId)");
+        expect(result).to.equal("uniqueIndex('tools_custom_field_group_row_id').on(table.rowId)");
       });
 
       it('tools_custom_field_option_definition_id_code (composite unique, declaration order preserved)', () => {
@@ -306,6 +309,30 @@ describe('code-gen', () => {
         expect(String(warnings[0][0])).to.match(/indexName/);
       });
 
+      it('truncates an EXPLICIT indexName over 63 chars deterministically and warns recommending to shorten it', () => {
+        const explicitName = `custom_${'x'.repeat(70)}`;
+        const props: Property[] = [
+          { index: 'index', indexName: explicitName, name: 'email', type: 'varchar' },
+        ];
+        const originalWarn = console.warn;
+        const warnings: unknown[][] = [];
+        console.warn = (...args: unknown[]) => warnings.push(args);
+
+        let result: string;
+        try {
+          result = indexesManager({ indexProperties: props, tableName: 'iam_user' });
+        } finally {
+          console.warn = originalWarn;
+        }
+
+        const expectedTruncatedName = explicitName.slice(0, 63);
+        expect(expectedTruncatedName.length).to.equal(63);
+        expect(result).to.equal(`index('${expectedTruncatedName}').on(table.email)`);
+        expect(warnings).to.have.lengthOf(1);
+        expect(String(warnings[0][0])).to.match(/exceeds/i);
+        expect(String(warnings[0][0])).to.match(/indexName/);
+      });
+
       it('throws a generation error when truncation collapses two index names to the same value on the same table', () => {
         const longTableName = 'tools_custom_field_group_extended_configuration_definitions';
         const props: Property[] = [
@@ -320,6 +347,31 @@ describe('code-gen', () => {
           );
         } finally {
           console.warn = originalWarn;
+        }
+      });
+    });
+
+    describe('duplicate-name guard (fail at generate, not at CREATE INDEX)', () => {
+      it('throws for two properties declaring the same explicit indexName, listing the real causes without assuming truncation', () => {
+        const props: Property[] = [
+          { index: 'unique', indexName: 'duplicateName', name: 'email', type: 'varchar' },
+          { index: 'index', indexName: 'duplicateName', name: 'status', type: 'enum' },
+        ];
+        expect(() => indexesManager({ indexProperties: props, tableName: 'iam_user' })).to.throw(
+          Error,
+          /Duplicate Drizzle index name 'duplicate_name' on table 'iam_user'/,
+        );
+
+        try {
+          indexesManager({ indexProperties: props, tableName: 'iam_user' });
+          expect.fail('expected indexesManager to throw');
+        } catch (error) {
+          const { message } = error as Error;
+          // The message must enumerate the real causes — not assume truncation.
+          expect(message).to.match(/same field set indexed twice/i);
+          expect(message).to.match(/same explicit 'indexName'/i);
+          expect(message).to.match(/truncation/i);
+          expect(message).to.not.match(/likely truncation/i);
         }
       });
     });

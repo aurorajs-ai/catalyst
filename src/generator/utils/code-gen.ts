@@ -193,11 +193,15 @@ export interface IndexesManagerOptions {
  * The `.on(table.<field>)` accessors stay camelCase — they are JS property
  * access into the pgTable object, not DB identifiers.
  *
- * A qualified name exceeding Postgres' 63-char identifier limit is truncated
- * deterministically (`.slice(0, 63)`) with a `console.warn` recommending an
- * explicit `indexName` in the YAML. If truncation collapses two index names
- * on the SAME table to the same value, generation fails with a thrown Error
- * — better to fail at `generate` time than at migration/`CREATE INDEX` time.
+ * ANY resolved name (qualified default AND explicit `indexName`) exceeding
+ * Postgres' 63-char identifier limit is truncated deterministically
+ * (`.slice(0, 63)`) with a `console.warn` — otherwise Postgres itself would
+ * silently truncate at `CREATE INDEX` time, and a long `tableName` feeding
+ * explicit names would reintroduce silent overflow through that branch. If
+ * two index names on the SAME table resolve to the same value — same field
+ * set indexed twice, duplicated explicit `indexName`s, or truncation collapse
+ * — generation fails with a thrown Error: better to fail at `generate` time
+ * than at migration/`CREATE INDEX` time.
  */
 export function indexesManager({
     indexProperties = [],
@@ -210,6 +214,7 @@ export function indexesManager({
         props = props.filter((property) => property.isI18n === isI18n);
     }
 
+    const tableNameSnake = toSnakeCase(tableName);
     const usedNames = new Set<string>();
 
     const entries = props.map((indexProperty) => {
@@ -217,24 +222,24 @@ export function indexesManager({
         const isUnique = indexProperty.index === 'unique';
         const builderFn = isUnique ? 'uniqueIndex' : 'index';
 
-        let name: string;
-        if (indexProperty.indexName) {
-            name = toSnakeCase(indexProperty.indexName);
-        } else {
-            const qualifiedName = `${toSnakeCase(tableName)}_${fields.map((f) => toSnakeCase(f)).join('_')}`;
-            if (qualifiedName.length > POSTGRES_IDENTIFIER_MAX_LENGTH) {
-                name = qualifiedName.slice(0, POSTGRES_IDENTIFIER_MAX_LENGTH);
-                console.warn(
-                    `[codegen] Drizzle index name '${qualifiedName}' (${qualifiedName.length} chars) exceeds Postgres' ${POSTGRES_IDENTIFIER_MAX_LENGTH}-char identifier limit and was truncated to '${name}'. Set an explicit 'indexName' in the YAML for property '${indexProperty.name}' on table '${tableName}' to control the name.`,
-                );
-            } else {
-                name = qualifiedName;
-            }
+        const resolvedName = indexProperty.indexName
+            ? toSnakeCase(indexProperty.indexName)
+            : `${tableNameSnake}_${fields.map((f) => toSnakeCase(f)).join('_')}`;
+
+        let name = resolvedName;
+        if (resolvedName.length > POSTGRES_IDENTIFIER_MAX_LENGTH) {
+            name = resolvedName.slice(0, POSTGRES_IDENTIFIER_MAX_LENGTH);
+            const recommendation = indexProperty.indexName
+                ? `Shorten the explicit 'indexName' in the YAML for property '${indexProperty.name}' on table '${tableName}'.`
+                : `Set an explicit 'indexName' in the YAML for property '${indexProperty.name}' on table '${tableName}' to control the name.`;
+            console.warn(
+                `[codegen] Drizzle index name '${resolvedName}' (${resolvedName.length} chars) exceeds Postgres' ${POSTGRES_IDENTIFIER_MAX_LENGTH}-char identifier limit and was truncated to '${name}'. ${recommendation}`,
+            );
         }
 
         if (usedNames.has(name)) {
             throw new Error(
-                `[codegen] Duplicate Drizzle index name '${name}' on table '${tableName}'. Two or more indexes resolved to the same name (likely truncation at ${POSTGRES_IDENTIFIER_MAX_LENGTH} chars) — set an explicit 'indexName' in the YAML to disambiguate.`,
+                `[codegen] Duplicate Drizzle index name '${name}' on table '${tableName}'. Possible causes: the same field set indexed twice (e.g. a unique and a plain index over the same fields), two properties declaring the same explicit 'indexName', or two long names collapsing to the same value after truncation at ${POSTGRES_IDENTIFIER_MAX_LENGTH} chars. Set distinct explicit 'indexName' values in the YAML to disambiguate.`,
             );
         }
 
