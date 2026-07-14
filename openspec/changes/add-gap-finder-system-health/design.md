@@ -52,6 +52,14 @@ fuente honesta dentro de Catalyst (NFR-05 mantiene n8n/infra fuera). La honestid
   dateTime nullable, `updatedAt` dateTime nullable (auditing). Base del janitor (D2).
 - `cliter/gap-finder/business-rules/study-run.md` — BR-016/017/018. BR-018: `studyId` solo se rellena
   en `DONE`; `FAILED` lleva `error`+`finishedAt` y `currentStep: null`; el progreso jamás se finge.
+  BR-016/017: los fallos de gate (dedupe, ticker desconocido, fuente caída al lanzar) NO crean run —
+  acota honestamente lo que el conteo de la fila de pipeline puede ver.
+- `cliter/gap-finder/ingestion-quarantine.aurora.yaml` — `source` varchar, `ruleViolated` varchar,
+  `payload` jsonb, `isResolved` boolean (false = pendiente de revisión humana, el eje de la bandeja;
+  BR-005: nada rechazado desaparece sin rastro). Base del bloque de cuarentena de la fila de pipeline.
+- `cliter/gap-finder/fx-rate.aurora.yaml` — clave natural `(baseCurrency, quoteCurrency, rateDate)`;
+  `rateDate` = día hábil FRED de la tasa; `ingestedAt` NOT NULL («toda tasa persistida debe declarar
+  cuándo se resolvió, para poder auditar su frescura»). Base del bloque de frescura FX.
 - `backend/.claude/skills/catalyst-tools/SKILL.md` — key-value: port `TOOLS_KEY_VALUE_CONFIG`
   (`getKeyValue`/`setKeyValue(key, value, type)`) para runtime, `TOOLS_KEY_VALUE_SEEDER`
   (`seedAll(items, {conflictTarget, conflictUpdateFields})`) para seeding a boot con `value: null`;
@@ -245,6 +253,41 @@ la fuente live — lee estado ya persistido):
   donde `lastStatus` = `ok`/`error`/`unknown` derivado del prefijo de `lastResult` (o `unknown` si el
   sello es `null` → «— sin dato»). El catálogo es la fuente de verdad de QUÉ crons existen; sin sello =
   nunca corrió = «— sin dato», no una fila ausente.
+- `pipeline` (**extensión aprobada más allá del mockup** — vista completa: fuentes, crons, pipeline,
+  cuarentena, FX). Tres bloques de SOLO LECTURA sobre datos reales de hoy:
+  - `stuckRuns[]` + `recentFailures`: los `study_run` no-terminales (`QUEUED`/`RUNNING`, no borrados)
+    con `updatedAt` más antiguo que **el MISMO `STALE_RUN_MINUTES` del janitor** — la constante se
+    exporta desde el módulo del janitor y la consume este agregador: **única fuente de verdad**; si el
+    umbral cambia, la vista y el barrido no pueden discrepar. Cada uno viaja con `{ id, ticker, status,
+    currentStep, updatedAt }` y el frontend los etiqueta «colgado — el janitor lo pasará a FAILED»
+    (la vista ANTICIPA lo que el janitor hará, no lo hace ella). `recentFailures` = conteo de runs
+    `FAILED` con `finishedAt` dentro de `RECENT_FAILURES_DAYS = 7` + el `error` del más reciente.
+    **Honestidad sobre el alcance del conteo** (BR-016/017/018): los fallos de GATE no crean run —
+    un ticker desconocido (422) o una fuente caída al lanzar (503) no aparecen aquí; este bloque ve
+    solo runs que superaron los gates y fallaron (o colgaron) DESPUÉS. Y de BR-018: `currentStep` de
+    un run colgado es el último paso REAL escrito, nunca progreso fingido.
+  - `quarantine`: total de `ingestion_quarantine` con `isResolved = false` (BR-005) + desglose
+    agrupado por `(ruleViolated, source)` con su conteo. Solo lectura: resolver una cuarentena sigue
+    siendo la bandeja operativa, no esta vista. Cero pendientes = 0 real (aquí 0 SÍ es un dato: la
+    tabla existe y está vacía), distinto del sin-dato de una fuente jamás medida.
+  - `fxFreshness[]`: por cada par distinto `(baseCurrency, quoteCurrency)` presente en `fx_rate`, la
+    fila más reciente por `rateDate`: `{ pair, rateDate, ingestedAt }` — `rateDate` mide la frescura
+    de la TASA (día hábil FRED), `ingestedAt` cuándo la escribimos por última vez (dos frescuras
+    distintas, ambas se muestran). Tabla vacía → `fxFreshness: []` y la vista renderiza «— sin dato»
+    (no se fabrica un par ni una fecha).
+
+**Decisión: la fila de pipeline se agrega SERVER-SIDE dentro de `gapFinderSystemHealth`**, no
+componiendo queries CRUD generadas desde el frontend. Razones (precedente V6, «shared truth»):
+(1) el umbral de colgado ES la constante del janitor — solo el backend puede importarla; duplicarla en
+el frontend crearía el drift exacto que D6 evita; (2) el agrupado de cuarentena por
+`(ruleViolated, source)` y el «último por par» de FX son agregaciones, no listados — hacerlas en cliente
+significa traer N filas para quedarse con un conteo (el anti-patrón N+1 de listados que este proyecto ya
+decidió no agravar); (3) una sola query = una sola verdad y un solo estado de shell en la vista. El
+coste (tipos GraphQL nuevos en la respuesta) es marginal: la query ya existe para fuentes+crons.
+**Alternativa rechazada**: frontend componiendo `gapFinderGetStudyRuns` + `gapFinderGetIngestionQuarantines`
++ `gapFinderGetFxRates` generadas. Además del drift del umbral y el N+1, cada CRUD generado exige su
+permiso CRUD (`studyRun.access`, `ingestionQuarantine.access`, `fxRate.access`) — el operador de salud
+necesitaría TRES permisos ajenos en vez del suyo (`gapFinder.health.access`), rompiendo D7.
 
 **Mutation `gapFinderRefreshSourceHealth`** (`@Auth('gapFinder.health.run')`): dispara
 `sourceHealthcheckService.run()` y devuelve el `sources[]` actualizado (para que la vista repinte sin
@@ -274,12 +317,14 @@ Cierra el follow-up D5 de V2. Placement idéntico a los otros crons (`@app/gap-f
   **id NUEVO y distinto** de todos los reservados. NO consume FMP (solo DB), así que su cadencia no está
   atada a la ventana FMP. Escribe su sello (D4).
 
-**`STALE_RUN_MINUTES = 30`** (constante). Justificación: el pipeline de V2 (INGESTION → CALCULATION →
-PERSISTENCE) completa en segundos-a-pocos-minutos; un run que lleva 30 min en no-terminal es
-inequívocamente un proceso caído, no uno legítimamente lento. La ventana de 30 min sobre un cron de 15
-min recupera un run huérfano en ~30-45 min. El umbral se compara contra `updatedAt` (auditing lo toca en
-cada transición de paso), no contra `startedAt`: un run que avanza pasos refresca `updatedAt` y nunca se
-barre por error.
+**`STALE_RUN_MINUTES = 30`** (constante, **exportada** desde el módulo del janitor). Justificación: el
+pipeline de V2 (INGESTION → CALCULATION → PERSISTENCE) completa en segundos-a-pocos-minutos; un run que
+lleva 30 min en no-terminal es inequívocamente un proceso caído, no uno legítimamente lento. La ventana
+de 30 min sobre un cron de 15 min recupera un run huérfano en ~30-45 min. El umbral se compara contra
+`updatedAt` (auditing lo toca en cada transición de paso), no contra `startedAt`: un run que avanza
+pasos refresca `updatedAt` y nunca se barre por error. La exporta el janitor y la IMPORTA el agregador
+de la fila de pipeline de D5 (única fuente de verdad: lo que la vista marca «colgado» es exactamente lo
+que el janitor barrerá).
 
 **Barre `QUEUED` además de `RUNNING`**: un proceso que se cae justo tras crear el run `QUEUED` (antes de
 transicionar a `RUNNING`) deja el mismo huérfano; el umbral de obsolescencia protege al `QUEUED` recién
@@ -343,6 +388,24 @@ gasta cuota externa; un solo permiso violaría menor privilegio. Dos permisos.
   grid a una sola columna. **Decisión de composición**: mostrar la nota honesta (comunica POR QUÉ no está,
   en vez de dejar un hueco que parezca un bug); se resuelve en la fase de composición con el skill de
   layout.
+- **Fila de salud del pipeline** (debajo del grid fuentes/crons del mockup — **extensión aprobada**;
+  grid `1fr 1fr 1fr`, tres `WorkbenchCard` dumb que consumen el bloque `pipeline` de la MISMA query,
+  derives en la página):
+  - `stuck-runs-card.component.ts` — «Runs del pipeline»: lista corta de runs colgados (`ticker` +
+    `status`/`currentStep` + antigüedad de `updatedAt` es-ES) con el badge ámbar «colgado — el janitor
+    lo pasará a FAILED» (la vista anticipa, no actúa), más el stat de `FAILED` recientes (conteo 7d +
+    último `error` truncado). Sin colgados ni fallos → estado positivo explícito («pipeline limpio»),
+    con la nota honesta de alcance: «los fallos de gate (ticker desconocido, fuente caída al lanzar)
+    no crean run y no se cuentan aquí» (BR-016/017) — copy en i18n, visible en tooltip/nota de la card.
+  - `quarantine-card.component.ts` — «Cuarentena de ingesta»: stat del total pendiente (`isResolved =
+    false`) + microlista por `(ruleViolated, source)` con conteo mono. Cero pendientes = «0» real con
+    lectura positiva (aquí 0 es dato, no sin-dato); enlaza a la bandeja operativa si existe ruta, sin
+    botones de resolución aquí (solo lectura).
+  - `fx-freshness-card.component.ts` — «Frescura FX»: fila por par (`EUR/USD` mono) con `rateDate`
+    (frescura de la tasa) e `ingestedAt` (última escritura) formateadas es-ES; array vacío → «— sin
+    dato» de primera clase (nunca se fabrica par ni fecha).
+  Los tres derives (antigüedad relativa, truncado de error, orden de pares) viven en la página; las
+  cards son renderers puros. Tokens semánticos ONLY, `NullableValue`, `formatEsNumber`.
 - Numérica en mono/tabular-nums, es-ES (`formatEsNumber`), `sin-dato` como chip/valor de primera clase,
   nunca 0 ni celda vacía. Tokens semánticos ONLY (los colores hardcodeados del queue-manager son el
   anti-patrón a evitar).
@@ -385,6 +448,12 @@ quedan excluidos (source-registry regenerado, i18n, navegación). Runner por wor
   - Agregadores de la query: `sources[]` desde filas; `crons[]` uniendo catálogo + sellos; sello `null` →
     `lastStatus: unknown`/«— sin dato» (no fila ausente, no fabricado); derivación de `lastStatus` desde
     el prefijo de `lastResult`.
+  - Agregadores de la fila de pipeline: `stuckRuns` usa EXACTAMENTE el `STALE_RUN_MINUTES` importado del
+    janitor (un run fresco no aparece; uno obsoleto sí — el test debe FALLAR si alguien duplica/desalinea
+    el umbral); `recentFailures` cuenta solo `FAILED` con `finishedAt` dentro de la ventana y expone el
+    último `error`; agrupado de cuarentena por `(ruleViolated, source)` con total correcto y 0 real
+    cuando no hay pendientes; `fxFreshness` devuelve la fila más reciente por par por `rateDate` y `[]`
+    con tabla vacía (nunca un par fabricado).
   - Sellos: el scheduler escribe `lastRunAt`/`lastResult` al terminar (éxito y error); un fallo de
     `setKeyValue` se loguea y no tumba el cron.
 - **Backend e2e** (`backend/test/acceptance/gap-finder/`): `gapFinderSystemHealth` devuelve fuentes+crons
