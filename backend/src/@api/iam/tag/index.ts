@@ -39,9 +39,7 @@ export {
   IamUpdateTagByIdResolver,
   // MANUALLY WIRED (add-custom-fields, task 1.10) — the CLI scaffolded these resolvers
   // (hasCustomFields field resolver + additionalApis submit mutation) but did not register them
-  // in this barrel; see task report. `iam-get-custom-field-values-tag.resolver.ts` was DELETED
-  // (not wired) — redundant with `IamTagCustomFieldValueResolver`'s `customFieldValues` field,
-  // which already covers reads via GraphQL relations.
+  // in this barrel; see task report.
   IamTagCustomFieldValueResolver,
   IamSubmitCustomFieldValuesTagResolver,
 };

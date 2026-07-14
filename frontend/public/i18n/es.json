@@ -74,6 +74,7 @@
   "UnlinkSelected": "Desvincular seleccionados",
   "Validations": {
     "AbsoluteHttpUrl": "Introduce una URL http(s) absoluta y sin fragmento.",
+    "CustomFieldOption": "Selecciona una opción válida.",
     "Default": "Este campo no es válido.",
     "Email": "Introduce un email válido.",
     "MatchOther": "Los valores no coinciden.",
