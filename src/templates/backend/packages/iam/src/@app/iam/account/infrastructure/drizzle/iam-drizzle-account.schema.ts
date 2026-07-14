@@ -36,10 +36,10 @@ export const iamAccountTable = pgTable(
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
   (table) => [
-    uniqueIndex('row_id_key').on(table.rowId),
-    uniqueIndex('code_key').on(table.code),
-    uniqueIndex('email_key').on(table.email),
-    uniqueIndex('username_key').on(table.username),
-    index('tags_idx').using('GIN', table.tags),
+    uniqueIndex('iam_account_row_id').on(table.rowId),
+    uniqueIndex('iam_account_code').on(table.code),
+    uniqueIndex('iam_account_email').on(table.email),
+    uniqueIndex('iam_account_username').on(table.username),
+    index('iam_account_tags').using('GIN', table.tags),
   ],
 );

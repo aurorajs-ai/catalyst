@@ -33,10 +33,10 @@ export const oAuthAuthorizationCodeTable = pgTable(
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
   (table) => [
-    uniqueIndex('row_id_key').on(table.rowId),
-    uniqueIndex('code_key').on(table.code),
-    index('client_id_idx').on(table.clientId),
-    index('account_id_idx').on(table.accountId),
+    uniqueIndex('o_auth_authorization_code_row_id').on(table.rowId),
+    uniqueIndex('o_auth_authorization_code_code').on(table.code),
+    index('o_auth_authorization_code_client_id').on(table.clientId),
+    index('o_auth_authorization_code_account_id').on(table.accountId),
     index('o_auth_auth_code_expires_at').on(table.expiresAt),
   ],
 );

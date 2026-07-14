@@ -29,5 +29,5 @@ export const oAuthAccessTokenTable = pgTable(
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
-  (table) => [uniqueIndex('row_id_key').on(table.rowId), index('client_id_idx').on(table.clientId)],
+  (table) => [uniqueIndex('o_auth_access_token_row_id').on(table.rowId), index('o_auth_access_token_client_id').on(table.clientId)],
 );

@@ -16,5 +16,5 @@ export const oAuthScopeTable = pgTable(
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
-  (table) => [uniqueIndex('row_id_key').on(table.rowId), uniqueIndex('code_key').on(table.code)],
+  (table) => [uniqueIndex('o_auth_scope_row_id').on(table.rowId), uniqueIndex('o_auth_scope_code').on(table.code)],
 );
