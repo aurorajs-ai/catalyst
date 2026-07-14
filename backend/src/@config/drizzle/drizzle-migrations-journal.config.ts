@@ -4,7 +4,7 @@
  * harden-drizzle-migration-workflow).
  *
  * Consumed by BOTH `DrizzleMigrationsRunner` (boot, reads via `ConfigService`)
- * and the `db:migrate` script (`src/database/migrations/run-migrations.ts`,
+ * and the `db:migrate` script (`backend/scripts/db/migrate.ts`,
  * reads via `process.env`) — if they diverged, each path would track its own
  * journal and re-apply migrations the other already applied.
  *

@@ -11,6 +11,8 @@ on:
       - 'backend/src/@app/**/infrastructure/drizzle/*.schema.ts'
       - 'backend/src/database/migrations/drizzle/**'
       - 'backend/drizzle.config.ts'
+      - 'backend/scripts/db/**'
+      - 'backend/src/@config/drizzle/**'
       - 'backend/package.json'
       - 'package.json'
       - 'pnpm-lock.yaml'
