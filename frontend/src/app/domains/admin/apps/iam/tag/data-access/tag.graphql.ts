@@ -9,6 +9,18 @@ export const fields = `
   name
   createdAt
   updatedAt
+  customFieldValues {
+    id
+    rowId
+    tagId
+    definitionId
+    valueText
+    valueNumber
+    valueDate
+    valueBoolean
+    valueOptionId
+    valueOptionIds
+  }
 `;
 
 // default methods
@@ -124,3 +136,13 @@ export const deleteMutation = gql`
     }
   }
 `;
+
+// #region customizations — custom-field capture form wiring (custom-field capture form pilot)
+// additionalApi (iam/tag/submit-custom-field-values) — mirrors the backend
+// resolver `iamSubmitCustomFieldValuesTag(payload: IamSubmitCustomFieldValuesTagInput!): Boolean!`.
+export const submitCustomFieldValuesMutation = gql`
+  mutation IamSubmitCustomFieldValuesTag($payload: IamSubmitCustomFieldValuesTagInput!) {
+    iamSubmitCustomFieldValuesTag(payload: $payload)
+  }
+`;
+// #endregion
