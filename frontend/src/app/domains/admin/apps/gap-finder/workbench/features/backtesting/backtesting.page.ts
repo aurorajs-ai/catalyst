@@ -16,7 +16,14 @@
  * derived metrics needed to build them; the child components (`MonotonicityChart`,
  * `SpreadMicrobars`, `EngineVersionTable`) stay dumb renderers of their own body content.
  */
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  Injector,
+  runInInjectionContext,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { listContainerClass, useBreadcrumbs, useGraphqlList, type DataTableData } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -30,6 +37,7 @@ import { BACKTEST_RUN_LIST_CONFIG } from '../../../backtest-run';
 import { parseBacktestReport } from '../../data-access/backtesting.mapper';
 import { buildBacktestRunsQueryVariables } from '../../data-access/backtesting.resolver';
 import { DEFAULT_HORIZON } from '../../data-access/backtesting.types';
+import { fetchPostMortem } from '../../data-access/postmortem.graphql';
 import { EngineVersionTable } from '../../ui/engine-version-table/engine-version-table.component';
 import { deriveEngineVersionRows } from '../../ui/engine-version-table/engine-version-table.derive';
 import { MonotonicityChart } from '../../ui/monotonicity-chart/monotonicity-chart.component';
@@ -115,6 +123,7 @@ import {
                 [spreadHeaderLabel]="t('gap-finder.backtesting.EngineVersionColumnSpread')"
                 [hitRateHeaderLabel]="t('gap-finder.backtesting.EngineVersionColumnHitRate')"
                 [nHeaderLabel]="t('gap-finder.backtesting.EngineVersionColumnN')"
+                [hitRateFootnoteLabel]="t('gap-finder.backtesting.EngineVersionHitRateFootnote')"
                 [mostRecentLabel]="t('gap-finder.backtesting.MostRecent')"
                 [monotonicLabel]="t('gap-finder.backtesting.Monotonic')"
                 [notMonotonicLabel]="t('gap-finder.backtesting.NotMonotonic')"
@@ -129,6 +138,7 @@ import {
 })
 export default class BacktestingPage {
   private readonly route = inject(ActivatedRoute);
+  private readonly injector = inject(Injector);
 
   /**
    * Standalone page container spacing — the SAME shared convention every other screen uses
@@ -151,6 +161,15 @@ export default class BacktestingPage {
   );
   private readonly hasFetchError = signal(false);
 
+  /**
+   * Hit-rate por cubo del baremo (add-gap-finder-postmortem-review, task 7.1): the SAME
+   * `gapFinderPostMortem.hitRateByVerdict` the V6 view reads, n-weighted into the engine-version
+   * table's hit-rate column (`deriveEngineVersionRows`'s optional second argument). `null` while
+   * loading/on error — the column simply stays "— sin dato" until it resolves, exactly the state
+   * it was hardcoded to before this change (additive only, no contract change).
+   */
+  private readonly hitRateByVerdict = signal<Array<{ rate: number | null; n: number }>>([]);
+
   readonly selectedRun = computed(
     () => this.runs().find((run) => run.status === GapFinderBacktestRunStatusEnum.DONE) ?? null,
   );
@@ -170,6 +189,7 @@ export default class BacktestingPage {
         status: run.status,
         params: run.params,
       })),
+      this.hitRateByVerdict(),
     ),
   );
 
@@ -260,6 +280,16 @@ export default class BacktestingPage {
         return 'gap-finder.backtesting.EmptyDescription';
     }
   });
+
+  constructor() {
+    // Fires-and-forgets: a failed fetch just leaves `hitRateByVerdict` empty (column stays
+    // "— sin dato", exactly the pre-task-7.1 state) — it never blocks or degrades this page,
+    // whose OWN contract is the backtest-run data, not the post-mortem.
+    runInInjectionContext(this.injector, () => fetchPostMortem()).subscribe({
+      next: (postMortem) => this.hitRateByVerdict.set(postMortem.hitRateByVerdict),
+      error: () => this.hitRateByVerdict.set([]),
+    });
+  }
 
   retry(): void {
     this.hasFetchError.set(false);

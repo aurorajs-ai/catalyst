@@ -12,7 +12,38 @@ import type { GapFinderBacktestRun } from '@src/src/app/aurora.types';
 import { GapFinderBacktestRunStatusEnum } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
 import { of, throwError } from 'rxjs';
+import { postMortemQuery } from '../../data-access/postmortem.graphql';
 import BacktestingPage from './backtesting.page';
+
+const EMPTY_POST_MORTEM_RESPONSE = {
+  data: {
+    gapFinderPostMortem: {
+      omissionCostByCategory: [],
+      waitEfficacy: { reachedExecuted: 0, reachedNotExecuted: 0, notReached: 0 },
+      positionsPnl: {
+        overall: { meanRealizedPnlPct: null, n: 0, alphaVsSectorPct: null, alphaVsMarketPct: null },
+        byExitReason: [],
+      },
+      postSaleReturn: { meanDeltaPct: null, n: 0 },
+      hitRateByVerdict: [],
+    },
+  },
+};
+
+/**
+ * Wraps a `backtestRuns`-focused mock so a `gapFinderPostMortem` query (issued by the page's
+ * OWN constructor, task 7.1's hit-rate light-up) never consumes a slot meant for the runs query —
+ * routes by query document identity instead of call order.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function withPostMortemStub(runsQueryFn: any) {
+  return vi.fn((options: { query: unknown }) => {
+    if (options.query === postMortemQuery) {
+      return of(EMPTY_POST_MORTEM_RESPONSE);
+    }
+    return runsQueryFn(options);
+  });
+}
 
 // ─── Fixtures ──────────────────────────────────────────────────────────────────
 
@@ -91,7 +122,10 @@ function setupPage(
     providers: [
       {
         provide: Apollo,
-        useValue: { query: apolloQueryFn, mutate: vi.fn().mockReturnValue(of({ data: {} })) },
+        useValue: {
+          query: withPostMortemStub(apolloQueryFn),
+          mutate: vi.fn().mockReturnValue(of({ data: {} })),
+        },
       },
       { provide: ActivatedRoute, useValue: { snapshot: { data: routeData } } },
     ],
