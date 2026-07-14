@@ -49,13 +49,18 @@ export class DrizzleMigrationsRunner implements OnModuleInit {
   ) {}
 
   async onModuleInit(): Promise<void> {
-    // D4 — gate: absent or 'true' migrates (default preserves current
-    // behavior); 'false' is an explicit opt-out for multi-replica prod
-    // deploys that run `db:migrate` as a separate deploy step instead.
-    const migrateOnBoot = this.configService.get<string>('DATABASE_MIGRATE_ON_BOOT');
-    if (migrateOnBoot === 'false') {
+    // D4 — gate: absent or 'true' (normalized: trimmed + lower-cased) migrates
+    // (default preserves current behavior). Any other value — including an
+    // unrecognized typo like 'yes' — SKIPS the migration: the spec requires
+    // migrating ONLY when the flag is absent or 'true', so we fail closed
+    // rather than silently migrating on a misconfigured value.
+    const rawMigrateOnBoot = this.configService.get<string>('DATABASE_MIGRATE_ON_BOOT');
+    const normalizedMigrateOnBoot = rawMigrateOnBoot?.trim().toLowerCase();
+    const shouldMigrateOnBoot = normalizedMigrateOnBoot === undefined || normalizedMigrateOnBoot === 'true';
+    if (!shouldMigrateOnBoot) {
       this.logger.log(
-        'DATABASE_MIGRATE_ON_BOOT=false: skipping drizzle schema migrations on boot.',
+        `DATABASE_MIGRATE_ON_BOOT="${rawMigrateOnBoot}": skipping drizzle schema migrations on boot ` +
+          '(expected "true" or absent to migrate).',
       );
       return;
     }

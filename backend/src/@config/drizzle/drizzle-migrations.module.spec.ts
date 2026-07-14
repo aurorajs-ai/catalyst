@@ -66,6 +66,68 @@ describe('DrizzleMigrationsRunner', () => {
     expect(migrateMock).toHaveBeenCalledTimes(1);
   });
 
+  it('does NOT call migrate() when DATABASE_MIGRATE_ON_BOOT=FALSE (case-insensitive)', async () => {
+    configValues.DATABASE_MIGRATE_ON_BOOT = 'FALSE';
+    const logSpy = jest.spyOn(Logger.prototype, 'log');
+    const runner = await buildRunner();
+
+    await runner.onModuleInit();
+
+    expect(migrateMock).not.toHaveBeenCalled();
+    expect(logSpy).toHaveBeenCalledWith(expect.stringContaining('DATABASE_MIGRATE_ON_BOOT'));
+  });
+
+  it('does NOT call migrate() when DATABASE_MIGRATE_ON_BOOT=" false " (surrounding whitespace)', async () => {
+    configValues.DATABASE_MIGRATE_ON_BOOT = ' false ';
+    const logSpy = jest.spyOn(Logger.prototype, 'log');
+    const runner = await buildRunner();
+
+    await runner.onModuleInit();
+
+    expect(migrateMock).not.toHaveBeenCalled();
+    expect(logSpy).toHaveBeenCalledWith(expect.stringContaining('DATABASE_MIGRATE_ON_BOOT'));
+  });
+
+  it('migrates on boot when DATABASE_MIGRATE_ON_BOOT="TRUE" (case-insensitive)', async () => {
+    configValues.DATABASE_MIGRATE_ON_BOOT = 'TRUE';
+    const runner = await buildRunner();
+
+    await runner.onModuleInit();
+
+    expect(migrateMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('migrates on boot when DATABASE_MIGRATE_ON_BOOT=" true " (surrounding whitespace)', async () => {
+    configValues.DATABASE_MIGRATE_ON_BOOT = ' true ';
+    const runner = await buildRunner();
+
+    await runner.onModuleInit();
+
+    expect(migrateMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('does NOT call migrate() and logs the skip when DATABASE_MIGRATE_ON_BOOT="0"', async () => {
+    configValues.DATABASE_MIGRATE_ON_BOOT = '0';
+    const logSpy = jest.spyOn(Logger.prototype, 'log');
+    const runner = await buildRunner();
+
+    await runner.onModuleInit();
+
+    expect(migrateMock).not.toHaveBeenCalled();
+    expect(logSpy).toHaveBeenCalledWith(expect.stringContaining('DATABASE_MIGRATE_ON_BOOT'));
+  });
+
+  it('does NOT call migrate() and logs the raw value when DATABASE_MIGRATE_ON_BOOT holds an unrecognized value (typo)', async () => {
+    configValues.DATABASE_MIGRATE_ON_BOOT = 'yes';
+    const logSpy = jest.spyOn(Logger.prototype, 'log');
+    const runner = await buildRunner();
+
+    await runner.onModuleInit();
+
+    expect(migrateMock).not.toHaveBeenCalled();
+    expect(logSpy).toHaveBeenCalledWith(expect.stringContaining('yes'));
+  });
+
   it('resolves the default journal location (no schema/table override) when the D9 vars are absent', async () => {
     const runner = await buildRunner();
 
