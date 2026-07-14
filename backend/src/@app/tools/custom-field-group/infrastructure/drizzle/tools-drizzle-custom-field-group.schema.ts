@@ -29,5 +29,8 @@ export const toolsCustomFieldGroupTable = pgTable(
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
-  (table) => [uniqueIndex('row_id_key').on(table.rowId), uniqueIndex('code_key').on(table.code)],
+  (table) => [
+    uniqueIndex('tools_custom_field_group_row_id').on(table.rowId),
+    uniqueIndex('tools_custom_field_group_code').on(table.code),
+  ],
 );

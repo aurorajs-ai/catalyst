@@ -34,7 +34,6 @@ aggregateProperties:
     indexFields:
       - definitionId
       - code
-    indexName: uniqueDefinitionIdCode
     relationship:
       type: many-to-one
       aggregateName: ToolsCustomFieldDefinition
