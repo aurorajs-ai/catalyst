@@ -3,7 +3,7 @@
  * @source cliter/production-planning/production-order-position-event.aurora.yaml
  */
 import { ProductionPlanningCreateProductionOrderPositionEventInput } from '@api/graphql';
-import { ProductionPlanningDrizzleProductionOrderPositionEventRepository } from '@app/production-planning/production-order-position-event';
+import { ProductionPlanningDrizzleProductionOrderPositionEventRepository } from '@app/production-planning/production-order-position-event/infrastructure/drizzle/production-planning-drizzle-production-order-position-event.repository';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

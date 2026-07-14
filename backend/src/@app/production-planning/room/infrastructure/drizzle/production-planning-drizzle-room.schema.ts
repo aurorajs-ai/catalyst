@@ -16,7 +16,7 @@ export const productionPlanningRoomTable = pgTable(
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
   (table) => [
-    uniqueIndex('row_id_key').on(table.rowId),
-    index('production_center_id_idx').on(table.productionCenterId),
+    uniqueIndex('production_planning_room_row_id').on(table.rowId),
+    index('production_planning_room_production_center_id').on(table.productionCenterId),
   ],
 );

@@ -40,14 +40,14 @@ export const productionPlanningProductionOrderPositionEventTable = pgTable(
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
   (table) => [
-    uniqueIndex('row_id_key').on(table.rowId),
+    uniqueIndex('production_planning_production_order_position_event_row_id').on(table.rowId),
     index('pp_po_position_production_order_event_position_id').on(table.productionOrderPositionId),
     index('pp_po_pos_event_account_id').on(table.accountId),
-    index('status_idx').on(table.status),
+    index('production_planning_production_order_position_event_status').on(table.status),
     index('pp_po_pos_event_process_id').on(table.processId),
-    index('room_id_idx').on(table.roomId),
+    index('production_planning_production_order_position_event_room_id').on(table.roomId),
     index('pp_po_pos_event_equipment_id').on(table.equipmentId),
-    index('type_stop_idx').on(table.typeStop),
+    index('production_planning_production_order_position_event_type_stop').on(table.typeStop),
     index('pp_po_pos_event_issue_type_id').on(table.issueTypeId),
   ],
 );

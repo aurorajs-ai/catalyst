@@ -16,7 +16,7 @@ export const productionPlanningEquipmentFormatTable = pgTable(
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
   (table) => [
-    uniqueIndex('row_id_key').on(table.rowId),
-    index('equipment_id_idx').on(table.equipmentId),
+    uniqueIndex('production_planning_equipment_format_row_id').on(table.rowId),
+    index('production_planning_equipment_format_equipment_id').on(table.equipmentId),
   ],
 );

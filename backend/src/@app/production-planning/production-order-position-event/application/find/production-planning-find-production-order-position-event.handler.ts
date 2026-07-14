@@ -3,7 +3,7 @@
  * @source cliter/production-planning/production-order-position-event.aurora.yaml
  */
 import { ProductionPlanningProductionOrderPositionEvent } from '@api/graphql';
-import { ProductionPlanningFindProductionOrderPositionEventService } from '@app/production-planning/production-order-position-event';
+import { ProductionPlanningFindProductionOrderPositionEventService } from '@app/production-planning/production-order-position-event/application/find/production-planning-find-production-order-position-event.service';
 import { ProductionPlanningProductionOrderPositionEventFieldSchema } from '@app/production-planning/production-order-position-event/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
