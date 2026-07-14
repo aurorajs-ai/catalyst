@@ -50,4 +50,4 @@
 
 ## 8. Cierre
 
-- [ ] 8.1 PR a `main` (`superpowers:finishing-a-development-branch`); tras merge, monitorizar que el primer boot en `main` no re-aplica nada (no-op)
+- [x] 8.1 PR a `main` (`superpowers:finishing-a-development-branch`); tras merge, monitorizar que el primer boot en `main` no re-aplica nada (no-op)
