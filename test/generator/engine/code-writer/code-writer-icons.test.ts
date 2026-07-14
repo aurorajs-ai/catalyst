@@ -88,200 +88,202 @@ function readAggregator(srcDir: string, bcKebab: string): string {
   );
 }
 
-describe('CodeWriter.generateFrontIconsProviders', () => {
-  let sandbox: Sandbox;
+describe("CodeWriter icons", () => {
+  describe('CodeWriter.generateFrontIconsProviders', () => {
+    let sandbox: Sandbox;
 
-  beforeEach(() => {
-    sandbox = makeSandbox();
+    beforeEach(() => {
+      sandbox = makeSandbox();
+    });
+
+    afterEach(() => {
+      sandbox.cleanup();
+    });
+
+    it('emits sorted, deduplicated icon set from root + nested NavItems', () => {
+      writeNavigation(
+        sandbox.srcDir,
+        'iam',
+        'iam',
+        `[
+          {
+            title: 'IAM',
+            translation: 'navigation.IAM',
+            url: '/iam',
+            icon: 'lucideShield',
+            items: [
+              { title: 'Tags', translation: 'navigation.Tags', url: '/iam/tag', icon: 'lucideTag' },
+              { title: 'Users', translation: 'navigation.Users', url: '/iam/user', icon: 'lucideUsers' },
+              { title: 'Roles', translation: 'navigation.Roles', url: '/iam/role', icon: 'lucideUsers' },
+            ],
+          },
+        ]`,
+      );
+
+      makeCodeWriter(sandbox.srcDir).generateFrontIconsProviders('src', 'iam');
+
+      const out = readAggregator(sandbox.srcDir, 'iam');
+      expect(out).to.contain(
+        "import { lucideShield, lucideTag, lucideUsers } from '@ng-icons/lucide';",
+      );
+      expect(out).to.contain('export const iamIcons = {');
+      expect(out).to.contain('  lucideShield,\n  lucideTag,\n  lucideUsers,');
+      expect((out.match(/lucideUsers/g) ?? []).length).to.equal(2); // one in import, one in object literal
+    });
+
+    it('emits empty aggregator when navigation declares no icons', () => {
+      writeNavigation(
+        sandbox.srcDir,
+        'iam',
+        'iam',
+        `[
+          {
+            title: 'IAM',
+            translation: 'navigation.IAM',
+            url: '/iam',
+            items: [
+              { title: 'Users', translation: 'navigation.Users', url: '/iam/user' },
+            ],
+          },
+        ]`,
+      );
+
+      makeCodeWriter(sandbox.srcDir).generateFrontIconsProviders('src', 'iam');
+
+      const out = readAggregator(sandbox.srcDir, 'iam');
+      expect(out).to.not.contain("from '@ng-icons/lucide'");
+      expect(out).to.contain('export const iamIcons = {};');
+    });
+
+    it('is a no-op when the navigation file does not exist', () => {
+      makeCodeWriter(sandbox.srcDir).generateFrontIconsProviders('src', 'iam');
+
+      expect(
+        fs.existsSync(
+          path.join(navContainerPath(sandbox.srcDir, 'iam'), 'iam-icons.providers.ts'),
+        ),
+      ).to.equal(false);
+    });
   });
 
-  afterEach(() => {
-    sandbox.cleanup();
-  });
+  describe('CodeWriter.registerBcAggregatorInNavMain', () => {
+    let sandbox: Sandbox;
 
-  it('emits sorted, deduplicated icon set from root + nested NavItems', () => {
-    writeNavigation(
-      sandbox.srcDir,
-      'iam',
-      'iam',
-      `[
-        {
-          title: 'IAM',
-          translation: 'navigation.IAM',
-          url: '/iam',
-          icon: 'lucideShield',
-          items: [
-            { title: 'Tags', translation: 'navigation.Tags', url: '/iam/tag', icon: 'lucideTag' },
-            { title: 'Users', translation: 'navigation.Users', url: '/iam/user', icon: 'lucideUsers' },
-            { title: 'Roles', translation: 'navigation.Roles', url: '/iam/role', icon: 'lucideUsers' },
-          ],
-        },
-      ]`,
-    );
+    beforeEach(() => {
+      sandbox = makeSandbox();
+    });
 
-    makeCodeWriter(sandbox.srcDir).generateFrontIconsProviders('src', 'iam');
+    afterEach(() => {
+      sandbox.cleanup();
+    });
 
-    const out = readAggregator(sandbox.srcDir, 'iam');
-    expect(out).to.contain(
-      "import { lucideShield, lucideTag, lucideUsers } from '@ng-icons/lucide';",
-    );
-    expect(out).to.contain('export const iamIcons = {');
-    expect(out).to.contain('  lucideShield,\n  lucideTag,\n  lucideUsers,');
-    expect((out.match(/lucideUsers/g) ?? []).length).to.equal(2); // one in import, one in object literal
-  });
+    function writeNavMain(body: string): string {
+      const dir = path.join(
+        sandbox.srcDir,
+        'app',
+        'domains',
+        'admin',
+        'layout',
+        'sidebar',
+      );
+      fs.mkdirSync(dir, { recursive: true });
+      const file = path.join(dir, 'nav-main.ts');
+      fs.writeFileSync(file, body, 'utf8');
+      return file;
+    }
 
-  it('emits empty aggregator when navigation declares no icons', () => {
-    writeNavigation(
-      sandbox.srcDir,
-      'iam',
-      'iam',
-      `[
-        {
-          title: 'IAM',
-          translation: 'navigation.IAM',
-          url: '/iam',
-          items: [
-            { title: 'Users', translation: 'navigation.Users', url: '/iam/user' },
-          ],
-        },
-      ]`,
-    );
+    const baseNavMain = `
+  import { Component } from '@angular/core';
+  import { provideIcons } from '@ng-icons/core';
+  import { lucideSquareTerminal } from '@ng-icons/lucide';
 
-    makeCodeWriter(sandbox.srcDir).generateFrontIconsProviders('src', 'iam');
+  @Component({
+    selector: 'app-nav-main',
+    providers: [
+      provideIcons({
+        lucideSquareTerminal,
+      }),
+    ],
+    template: '',
+  })
+  export class NavMain {}
+  `;
 
-    const out = readAggregator(sandbox.srcDir, 'iam');
-    expect(out).to.not.contain("from '@ng-icons/lucide'");
-    expect(out).to.contain('export const iamIcons = {};');
-  });
+    it('adds the import and spread on first registration', () => {
+      const file = writeNavMain(baseNavMain);
 
-  it('is a no-op when the navigation file does not exist', () => {
-    makeCodeWriter(sandbox.srcDir).generateFrontIconsProviders('src', 'iam');
+      makeCodeWriter(sandbox.srcDir).registerBcAggregatorInNavMain('src', 'iam');
 
-    expect(
-      fs.existsSync(
-        path.join(navContainerPath(sandbox.srcDir, 'iam'), 'iam-icons.providers.ts'),
-      ),
-    ).to.equal(false);
-  });
-});
+      const out = fs.readFileSync(file, 'utf8');
+      expect(out).to.contain(
+        "import { iamIcons } from '../../apps/iam/iam-icons.providers'",
+      );
+      expect(out).to.contain('...iamIcons');
+      expect(out).to.contain('lucideSquareTerminal'); // framework icon preserved
+    });
 
-describe('CodeWriter.registerBcAggregatorInNavMain', () => {
-  let sandbox: Sandbox;
+    it('is a no-op on second registration for the same BC', () => {
+      writeNavMain(baseNavMain);
+      const writer = makeCodeWriter(sandbox.srcDir);
 
-  beforeEach(() => {
-    sandbox = makeSandbox();
-  });
+      writer.registerBcAggregatorInNavMain('src', 'iam');
+      const after1 = fs.readFileSync(
+        path.join(sandbox.srcDir, 'app/domains/admin/layout/sidebar/nav-main.ts'),
+        'utf8',
+      );
 
-  afterEach(() => {
-    sandbox.cleanup();
-  });
+      writer.registerBcAggregatorInNavMain('src', 'iam');
+      const after2 = fs.readFileSync(
+        path.join(sandbox.srcDir, 'app/domains/admin/layout/sidebar/nav-main.ts'),
+        'utf8',
+      );
 
-  function writeNavMain(body: string): string {
-    const dir = path.join(
-      sandbox.srcDir,
-      'app',
-      'domains',
-      'admin',
-      'layout',
-      'sidebar',
-    );
-    fs.mkdirSync(dir, { recursive: true });
-    const file = path.join(dir, 'nav-main.ts');
-    fs.writeFileSync(file, body, 'utf8');
-    return file;
-  }
+      expect(after2).to.equal(after1);
+    });
 
-  const baseNavMain = `
-import { Component } from '@angular/core';
-import { provideIcons } from '@ng-icons/core';
-import { lucideSquareTerminal } from '@ng-icons/lucide';
+    it('appends spreads for multiple BCs in registration order', () => {
+      writeNavMain(baseNavMain);
+      const writer = makeCodeWriter(sandbox.srcDir);
 
-@Component({
-  selector: 'app-nav-main',
-  providers: [
-    provideIcons({
-      lucideSquareTerminal,
-    }),
-  ],
-  template: '',
-})
-export class NavMain {}
-`;
+      writer.registerBcAggregatorInNavMain('src', 'iam');
+      writer.registerBcAggregatorInNavMain('src', 'commerce');
 
-  it('adds the import and spread on first registration', () => {
-    const file = writeNavMain(baseNavMain);
+      const out = fs.readFileSync(
+        path.join(sandbox.srcDir, 'app/domains/admin/layout/sidebar/nav-main.ts'),
+        'utf8',
+      );
+      const iamPos = out.indexOf('...iamIcons');
+      const commercePos = out.indexOf('...commerceIcons');
+      expect(iamPos).to.be.greaterThan(0);
+      expect(commercePos).to.be.greaterThan(iamPos);
+    });
 
-    makeCodeWriter(sandbox.srcDir).registerBcAggregatorInNavMain('src', 'iam');
+    it('skips with warning when provideIcons argument is non-canonical', () => {
+      const customNavMain = `
+  import { Component } from '@angular/core';
+  import { provideIcons } from '@ng-icons/core';
 
-    const out = fs.readFileSync(file, 'utf8');
-    expect(out).to.contain(
-      "import { iamIcons } from '../../apps/iam/iam-icons.providers'",
-    );
-    expect(out).to.contain('...iamIcons');
-    expect(out).to.contain('lucideSquareTerminal'); // framework icon preserved
-  });
+  const allIcons = {};
 
-  it('is a no-op on second registration for the same BC', () => {
-    writeNavMain(baseNavMain);
-    const writer = makeCodeWriter(sandbox.srcDir);
+  @Component({
+    selector: 'app-nav-main',
+    providers: [provideIcons(allIcons)],
+    template: '',
+  })
+  export class NavMain {}
+  `;
+      const file = writeNavMain(customNavMain);
+      const before = fs.readFileSync(file, 'utf8');
 
-    writer.registerBcAggregatorInNavMain('src', 'iam');
-    const after1 = fs.readFileSync(
-      path.join(sandbox.srcDir, 'app/domains/admin/layout/sidebar/nav-main.ts'),
-      'utf8',
-    );
+      makeCodeWriter(sandbox.srcDir).registerBcAggregatorInNavMain('src', 'iam');
 
-    writer.registerBcAggregatorInNavMain('src', 'iam');
-    const after2 = fs.readFileSync(
-      path.join(sandbox.srcDir, 'app/domains/admin/layout/sidebar/nav-main.ts'),
-      'utf8',
-    );
+      const after = fs.readFileSync(file, 'utf8');
+      expect(after).to.equal(before);
+    });
 
-    expect(after2).to.equal(after1);
-  });
-
-  it('appends spreads for multiple BCs in registration order', () => {
-    writeNavMain(baseNavMain);
-    const writer = makeCodeWriter(sandbox.srcDir);
-
-    writer.registerBcAggregatorInNavMain('src', 'iam');
-    writer.registerBcAggregatorInNavMain('src', 'commerce');
-
-    const out = fs.readFileSync(
-      path.join(sandbox.srcDir, 'app/domains/admin/layout/sidebar/nav-main.ts'),
-      'utf8',
-    );
-    const iamPos = out.indexOf('...iamIcons');
-    const commercePos = out.indexOf('...commerceIcons');
-    expect(iamPos).to.be.greaterThan(0);
-    expect(commercePos).to.be.greaterThan(iamPos);
-  });
-
-  it('skips with warning when provideIcons argument is non-canonical', () => {
-    const customNavMain = `
-import { Component } from '@angular/core';
-import { provideIcons } from '@ng-icons/core';
-
-const allIcons = {};
-
-@Component({
-  selector: 'app-nav-main',
-  providers: [provideIcons(allIcons)],
-  template: '',
-})
-export class NavMain {}
-`;
-    const file = writeNavMain(customNavMain);
-    const before = fs.readFileSync(file, 'utf8');
-
-    makeCodeWriter(sandbox.srcDir).registerBcAggregatorInNavMain('src', 'iam');
-
-    const after = fs.readFileSync(file, 'utf8');
-    expect(after).to.equal(before);
-  });
-
-  it('is a no-op when nav-main.ts does not exist', () => {
-    makeCodeWriter(sandbox.srcDir).registerBcAggregatorInNavMain('src', 'iam');
-    // No file to assert; the call returning without throwing is the assertion.
+    it('is a no-op when nav-main.ts does not exist', () => {
+      makeCodeWriter(sandbox.srcDir).registerBcAggregatorInNavMain('src', 'iam');
+      // No file to assert; the call returning without throwing is the assertion.
+    });
   });
 });

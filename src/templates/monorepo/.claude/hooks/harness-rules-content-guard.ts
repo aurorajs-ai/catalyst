@@ -96,7 +96,7 @@ function main(): void {
 function runGuard(): void {
   let raw = '';
   try {
-    raw = readFileSync(0, 'utf-8');
+    raw = readFileSync(0, 'utf8');
   } catch {
     process.exit(0);
   }

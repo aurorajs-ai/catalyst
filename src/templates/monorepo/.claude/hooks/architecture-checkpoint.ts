@@ -162,7 +162,7 @@ function isInvokedDirectly(): boolean {
 function main(): void {
   let raw = '';
   try {
-    raw = readFileSync(0, 'utf-8');
+    raw = readFileSync(0, 'utf8');
   } catch {
     process.exit(0);
   }
@@ -222,7 +222,7 @@ function main(): void {
   // NO verification signal between attempts — the cache only guarantees the nudge
   // fires at most once per path; a retry to the same path simply proceeds.
   if (existsSync(stateFile)) {
-    const nudgedPaths = readFileSync(stateFile, 'utf-8').split('\n').filter(Boolean);
+    const nudgedPaths = readFileSync(stateFile, 'utf8').split('\n').filter(Boolean);
     if (nudgedPaths.includes(filePath)) process.exit(0);
   }
 
@@ -230,7 +230,7 @@ function main(): void {
   // nudge fires once per path per session).
   try {
     mkdirSync(dirname(stateFile), { recursive: true });
-    const existing = existsSync(stateFile) ? readFileSync(stateFile, 'utf-8') : '';
+    const existing = existsSync(stateFile) ? readFileSync(stateFile, 'utf8') : '';
     writeFileSync(stateFile, existing + filePath + '\n');
   } catch {
     // Non-fatal — proceed to block message anyway.

@@ -1,5 +1,5 @@
 import * as fs from 'node:fs';
-import * as path from 'node:path';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -99,6 +99,13 @@ function scanMdFiles(dir: string, baseDir: string): string[] {
 }
 
 /** Group files by category and subfolder */
+function catOrder(k: string): number {
+  if (k.startsWith('skills/')) return 0;
+  if (k === 'commands') return 1;
+  if (k.startsWith('agents')) return 2;
+  return 3;
+}
+
 function groupFiles(files: string[]): SkillGroup[] {
   const groupMap = new Map<string, string[]>();
 
@@ -128,13 +135,6 @@ function groupFiles(files: string[]): SkillGroup[] {
 
   // Sort groups: skills/* first, then the rest
   const sortedKeys = [...groupMap.keys()].sort((a, b) => {
-    const catOrder = (k: string) => {
-      if (k.startsWith('skills/')) return 0;
-      if (k === 'commands') return 1;
-      if (k.startsWith('agents')) return 2;
-      return 3;
-    };
-
     const diff = catOrder(a) - catOrder(b);
     return diff === 0 ? a.localeCompare(b) : diff;
   });
@@ -181,25 +181,22 @@ function computeStats(groups: SkillGroup[]): IndexResult {
 // ─── CLAUDE.md injection ──────────────────────────────────────
 
 function injectIndex(claudeMdPath: string, index: string): void {
-  let content: string;
-
-  content = fs.existsSync(claudeMdPath) ? fs.readFileSync(claudeMdPath, 'utf8') : '';
+  let content = fs.existsSync(claudeMdPath)
+    ? fs.readFileSync(claudeMdPath, 'utf8')
+    : '';
 
   const startIdx = content.indexOf(MARKER_START);
   const endIdx = content.indexOf(MARKER_END);
 
-  if (startIdx !== -1 && endIdx !== -1) {
-    // Replace between markers
-    content =
-      content.slice(0, Math.max(0, startIdx)) +
-      index +
-      content.slice(Math.max(0, endIdx + MARKER_END.length));
-  } else {
-    // Append at end
-    content = content.trimEnd() + '\n\n' + index + '\n';
-  }
+  // Replace between markers when both are present; append at end otherwise.
+  content =
+    startIdx !== -1 && endIdx !== -1
+      ? content.slice(0, Math.max(0, startIdx)) +
+        index +
+        content.slice(Math.max(0, endIdx + MARKER_END.length))
+      : content.trimEnd() + '\n\n' + index + '\n';
 
-  fs.writeFileSync(claudeMdPath, content, 'utf-8');
+  fs.writeFileSync(claudeMdPath, content, 'utf8');
 }
 
 // ─── Validation ───────────────────────────────────────────────

@@ -77,7 +77,6 @@ export function getControlValueType(property: Property): string {
     }
 
     case 'bigint':
-
     case 'decimal':
     case 'float':
     case 'int':

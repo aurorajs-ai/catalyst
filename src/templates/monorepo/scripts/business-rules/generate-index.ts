@@ -42,9 +42,10 @@ function brReadFields(frontmatter: FileFrontmatter): ReadFieldsResult {
   return {
     fields: {
       aggregates: frontmatter.aggregates,
-      bounded_contexts: frontmatter.bounded_contexts,
+      // Quoted: snake_case is the frontmatter/index JSON contract
+      'bounded_contexts': frontmatter.bounded_contexts,
       keywords: frontmatter.keywords,
-      last_updated: frontmatter.last_updated,
+      'last_updated': frontmatter.last_updated,
       paths: frontmatter.paths,
     },
     ok: true,
@@ -68,14 +69,14 @@ async function main(): Promise<void> {
 
   const indexJsonPath = resolve(repoRoot, 'cliter/business-rules-index.json');
   ensureDir(indexJsonPath);
-  writeFileSync(indexJsonPath, JSON.stringify(index, null, 2) + '\n', 'utf-8');
+  writeFileSync(indexJsonPath, JSON.stringify(index, null, 2) + '\n', 'utf8');
 
   const indexMdPath = resolve(repoRoot, 'docs/business-rules/INDEX.md');
   ensureDir(indexMdPath);
   writeFileSync(
     indexMdPath,
     buildHumanIndex(index, { generateCmd: 'br:generate', title: 'Business Rules — Index' }),
-    'utf-8',
+    'utf8',
   );
 
   console.log(

@@ -83,7 +83,7 @@ async function findCitations(
   for (const filePath of files) {
     let content: string;
     try {
-      content = readFileSync(filePath, 'utf-8');
+      content = readFileSync(filePath, 'utf8');
     } catch {
       continue;
     }
@@ -149,7 +149,6 @@ function detectCrossBcMissingPointers(parsed: ParsedFile[]): Array<{
   }> = [];
   for (const file of parsed) {
     if (file.frontmatter.bounded_contexts.length <= 1) continue;
-    const ownerBc = file.frontmatter.bounded_contexts[0];
     for (const rule of file.rules) {
       for (const bc of file.frontmatter.bounded_contexts.slice(1)) {
         const found = parsed.some(
@@ -157,7 +156,7 @@ function detectCrossBcMissingPointers(parsed: ParsedFile[]): Array<{
             other !== file &&
             other.frontmatter.bounded_contexts.includes(bc) &&
             other.frontmatter.bounded_contexts[0] === bc &&
-            new RegExp(`\\b${rule.id}\\b`).test(readFileSync(other.filePath, 'utf-8')),
+            new RegExp(`\\b${rule.id}\\b`).test(readFileSync(other.filePath, 'utf8')),
         );
         if (!found) {
           issues.push({
@@ -167,8 +166,6 @@ function detectCrossBcMissingPointers(parsed: ParsedFile[]): Array<{
           });
         }
       }
-
-      void ownerBc;
     }
   }
 
@@ -186,7 +183,7 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const index = JSON.parse(readFileSync(indexPath, 'utf-8')) as CatalogIndex;
+  const index = JSON.parse(readFileSync(indexPath, 'utf8')) as CatalogIndex;
   const parsed = await parseCatalog({ repoRoot });
 
   const citations = await findCitations(repoRoot);
@@ -347,8 +344,10 @@ function printHumanReport(report: AuditReport): void {
   console.log('');
 }
 
-main().catch((error) => {
+try {
+  await main();
+} catch (error) {
   console.error('✗ audit falló:');
   console.error(error.message ?? error);
   process.exit(1);
-});
+}
