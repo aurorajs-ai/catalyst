@@ -12,7 +12,9 @@
  *     own definition, not here).
  *   - `.array()` denormalized pivot column as `<singular>_ids` (DB) /
  *     `<singular>Ids` (TS).
- *   - `index()`/`uniqueIndex()` names in snake_case, `.on(table.<camelField>)`
+ *   - `index()`/`uniqueIndex()` names in snake_case AND qualified with the
+ *     table name (fix/qualified-index-names: unqualified defaults collided
+ *     cross-table in the same Postgres schema namespace), `.on(table.<camelField>)`
  *     accessors in camelCase.
  *   - TypeScript identifiers (left of `:`) preserved in camelCase.
  *
@@ -151,12 +153,12 @@ describe('backend codegen — snake_case DB identifier emission (pgTable schema 
   });
 
   describe('index()/uniqueIndex() names and accessors', () => {
-    it('emits a snake_case index name and a camelCase .on(table.<field>) accessor for the unique rowId index', () => {
-      expect(rendered).to.match(/uniqueIndex\('row_id_key'\)\.on\(table\.rowId\)/);
+    it('emits a table-qualified snake_case index name and a camelCase .on(table.<field>) accessor for the unique rowId index', () => {
+      expect(rendered).to.match(/uniqueIndex\('iam_snake_case_sample_row_id'\)\.on\(table\.rowId\)/);
     });
 
-    it('emits a snake_case index name and a camelCase .on(table.<field>) accessor for the plain tenantName index', () => {
-      expect(rendered).to.match(/index\('tenant_name_idx'\)\.on\(table\.tenantName\)/);
+    it('emits a table-qualified snake_case index name and a camelCase .on(table.<field>) accessor for the plain tenantName index', () => {
+      expect(rendered).to.match(/index\('iam_snake_case_sample_tenant_name'\)\.on\(table\.tenantName\)/);
     });
   });
 });

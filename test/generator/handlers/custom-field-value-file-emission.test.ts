@@ -135,7 +135,10 @@ describe('add-custom-fields — file-tree emission gate (back.handler.ts::genera
       expect(fs.existsSync(filePath)).to.equal(true);
       const content = fs.readFileSync(filePath, 'utf8');
       expect(content).to.contain('iamCustomFieldsSampleCustomFieldValueTable');
-      expect(content).to.contain("uniqueIndex('custom_fields_sample_id_definition_id_key')");
+      // Explicit, table-qualified indexName (fix/qualified-index-names) — see
+      // buildCustomFieldValueIndexProperties for why these are NOT left to
+      // indexesManager's auto-qualified default.
+      expect(content).to.contain("uniqueIndex('iam_custom_fields_sample_custom_field_value_unique')");
     });
 
     it('WRITES the custom-field-value resolver file with real content', async () => {

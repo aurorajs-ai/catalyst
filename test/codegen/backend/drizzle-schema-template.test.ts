@@ -80,14 +80,14 @@ describe('backend codegen — pgTable schema template (drizzle-showcase fixture)
     expect(rendered).to.contain("id: uuid('id').primaryKey()");
   });
 
-  it('emits a not-null varchar column with length for code, with a unique index', () => {
+  it('emits a not-null varchar column with length for code, with a unique index qualified by table name', () => {
     expect(rendered).to.contain("code: varchar('code', { length: 64 }).notNull()");
-    expect(rendered).to.contain("uniqueIndex('code_key').on(table.code)");
+    expect(rendered).to.contain("uniqueIndex('iam_drizzle_showcase_code').on(table.code)");
   });
 
-  it('emits the enum column as varchar, with a plain index', () => {
+  it('emits the enum column as varchar, with a plain index qualified by table name', () => {
     expect(rendered).to.contain("status: varchar('status').notNull()");
-    expect(rendered).to.contain("index('status_idx').on(table.status)");
+    expect(rendered).to.contain("index('iam_drizzle_showcase_status').on(table.status)");
   });
 
   it('emits the array column via .array() (varchar elements carry the 255 fallback)', () => {

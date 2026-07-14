@@ -32,6 +32,6 @@ export const <%= tableSymbol %> = pgTable('<%= tableName %>', {
   <%= col.name %>: <%~ col.expression %>,
 <% } -%>
 }, (table) => [
-<%~ '\n  ' + it.gen.indexesManager({ indexProperties, isI18n: false }).replaceAll(',\n', ',\n  ') %>,
+<%~ '\n  ' + it.gen.indexesManager({ indexProperties, isI18n: false, tableName }).replaceAll(',\n', ',\n  ') %>,
 ]);
 <% } -%>

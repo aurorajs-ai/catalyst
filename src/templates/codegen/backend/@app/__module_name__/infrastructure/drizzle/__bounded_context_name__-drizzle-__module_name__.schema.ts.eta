@@ -59,9 +59,13 @@
     });
   }
   const selfTableConst = `${it.fmt.toCamelCase(it.schema.boundedContextName)}${it.fmt.toPascalCase(it.schema.moduleName)}Table`;
+  // Physical Postgres table name — also fed to indexesManager below so
+  // default index names are qualified per-table (Postgres index names share
+  // a single namespace per schema, not per table).
+  const tableName = `${it.fmt.toSnakeCase(it.schema.boundedContextName)}_${it.fmt.toSnakeCase(it.schema.moduleName)}`;
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
-export const <%= it.fmt.toCamelCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Table = pgTable('<%= it.fmt.toSnakeCase(it.schema.boundedContextName) %>_<%= it.fmt.toSnakeCase(it.schema.moduleName) %>', {
+export const <%= it.fmt.toCamelCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Table = pgTable('<%= tableName %>', {
 <% for (const prop of columnProperties) { -%>
   <%_
     const isSingleColumnPrimaryKey = prop.primaryKey && !isComposite;
@@ -101,6 +105,7 @@ export const <%= it.fmt.toCamelCase(it.schema.boundedContextName) %><%= it.fmt.t
     const indexEntries = it.gen.indexesManager({
       indexProperties: it.filters.getIndexesProperties(it.schema.aggregateProperties),
       isI18n: false,
+      tableName,
     });
     // indexesManager joins multi-entry output with a bare ",\n" — re-indent
     // continuation lines to align with this block's 2-space indentation.
