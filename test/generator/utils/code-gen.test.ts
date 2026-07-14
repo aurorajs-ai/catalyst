@@ -177,48 +177,48 @@ describe('code-gen', () => {
   });
 
   describe('indexesManager (Drizzle index()/uniqueIndex() successor — tasks.md §4)', () => {
-    it('generates a Drizzle index() call for a property with index', () => {
+    it('generates a Drizzle index() call qualified with the table name for a property with index', () => {
       const props: Property[] = [
         { index: 'index', name: 'email', type: 'varchar' },
       ];
-      const result = indexesManager({ indexProperties: props });
-      expect(result).to.equal("index('email_idx').on(table.email)");
+      const result = indexesManager({ indexProperties: props, tableName: 'iam_user' });
+      expect(result).to.equal("index('iam_user_email').on(table.email)");
     });
 
-    it('generates a Drizzle uniqueIndex() call for a unique index', () => {
+    it('generates a Drizzle uniqueIndex() call qualified with the table name for a unique index', () => {
       const props: Property[] = [
         { index: 'unique', name: 'email', type: 'varchar' },
       ];
-      const result = indexesManager({ indexProperties: props });
-      expect(result).to.equal("uniqueIndex('email_key').on(table.email)");
+      const result = indexesManager({ indexProperties: props, tableName: 'iam_user' });
+      expect(result).to.equal("uniqueIndex('iam_user_email').on(table.email)");
     });
 
-    it('generates a composite index over multiple columns from indexFields', () => {
+    it('generates a composite index over multiple columns from indexFields, qualified with the table name', () => {
       const props: Property[] = [
         { index: 'index', indexFields: ['firstName', 'lastName'], name: 'fullName', type: 'varchar' },
       ];
-      const result = indexesManager({ indexProperties: props });
-      // the default index name snake-cases the field list; the .on() accessors
-      // stay camelCase (JS property access into the pgTable object).
+      const result = indexesManager({ indexProperties: props, tableName: 'iam_user' });
+      // the default index name is `<table>_<field(s) snake_cased>`; the .on()
+      // accessors stay camelCase (JS property access into the pgTable object).
       expect(result).to.equal(
-        "index('first_name_last_name_idx').on(table.firstName, table.lastName)",
+        "index('iam_user_first_name_last_name').on(table.firstName, table.lastName)",
       );
     });
 
-    it('uses indexName (snake_cased) as the Drizzle index name when specified', () => {
+    it('uses indexName (snake_cased) as the Drizzle index name verbatim when specified, ignoring tableName', () => {
       const props: Property[] = [
         { index: 'index', indexName: 'idxEmail', name: 'email', type: 'varchar' },
       ];
-      const result = indexesManager({ indexProperties: props });
+      const result = indexesManager({ indexProperties: props, tableName: 'iam_user' });
       expect(result).to.equal("index('idx_email').on(table.email)");
     });
 
-    it('emits .using(...) when indexUsing is specified', () => {
+    it('emits .using(...) when indexUsing is specified, name still qualified with the table name', () => {
       const props: Property[] = [
         { index: 'index', indexUsing: 'GIN', name: 'data', type: 'jsonb' },
       ];
-      const result = indexesManager({ indexProperties: props });
-      expect(result).to.equal("index('data_idx').using('GIN', table.data)");
+      const result = indexesManager({ indexProperties: props, tableName: 'iam_user' });
+      expect(result).to.equal("index('iam_user_data').using('GIN', table.data)");
     });
 
     it('joins multiple index entries with a comma + newline', () => {
@@ -226,17 +226,102 @@ describe('code-gen', () => {
         { index: 'unique', name: 'email', type: 'varchar' },
         { index: 'index', name: 'status', type: 'enum' },
       ];
-      const result = indexesManager({ indexProperties: props });
+      const result = indexesManager({ indexProperties: props, tableName: 'iam_user' });
       expect(result).to.equal(
-        "uniqueIndex('email_key').on(table.email),\nindex('status_idx').on(table.status)",
+        "uniqueIndex('iam_user_email').on(table.email),\nindex('iam_user_status').on(table.status)",
       );
     });
 
     it('emits no Sequelize @Table indexes: array shape (no fields:/unique: keys)', () => {
       const props: Property[] = [{ index: 'unique', name: 'email', type: 'varchar' }];
-      const result = indexesManager({ indexProperties: props });
+      const result = indexesManager({ indexProperties: props, tableName: 'iam_user' });
       expect(result).to.not.match(/fields:\s*\[/);
       expect(result).to.not.match(/unique:\s*(true|false)/);
+    });
+
+    it('qualifies default names with the table name to avoid cross-table collisions (regression: 4x row_id_key across BCs)', () => {
+      const props: Property[] = [{ index: 'unique', name: 'rowId', type: 'bigint' }];
+      const iamResult = indexesManager({ indexProperties: props, tableName: 'iam_tag_custom_field_value' });
+      const hubResult = indexesManager({ indexProperties: props, tableName: 'hub_app_custom_field_value' });
+      expect(iamResult).to.equal("uniqueIndex('iam_tag_custom_field_value_row_id').on(table.rowId)");
+      expect(hubResult).to.equal("uniqueIndex('hub_app_custom_field_value_row_id').on(table.rowId)");
+      expect(iamResult).to.not.equal(hubResult);
+    });
+
+    describe('parity with hand-fixed names in the consumer project (drift guard)', () => {
+      it('tools_custom_field_group_row_id (single-field FK index)', () => {
+        const props: Property[] = [{ index: 'index', name: 'rowId', type: 'bigint' }];
+        const result = indexesManager({ indexProperties: props, tableName: 'tools_custom_field_group' });
+        expect(result).to.equal("index('tools_custom_field_group_row_id').on(table.rowId)");
+      });
+
+      it('tools_custom_field_option_definition_id_code (composite unique, declaration order preserved)', () => {
+        const props: Property[] = [
+          { index: 'unique', indexFields: ['definitionId', 'code'], name: 'definitionIdCodeUnique', type: 'id' },
+        ];
+        const result = indexesManager({ indexProperties: props, tableName: 'tools_custom_field_option' });
+        expect(result).to.equal(
+          "uniqueIndex('tools_custom_field_option_definition_id_code').on(table.definitionId, table.code)",
+        );
+      });
+
+      it('iam_tag_custom_field_value_tag_id_definition_id (composite unique, satellite value table)', () => {
+        const props: Property[] = [
+          { index: 'unique', indexFields: ['tagId', 'definitionId'], name: 'tagIdDefinitionIdUnique', type: 'id' },
+        ];
+        const result = indexesManager({ indexProperties: props, tableName: 'iam_tag_custom_field_value' });
+        expect(result).to.equal(
+          "uniqueIndex('iam_tag_custom_field_value_tag_id_definition_id').on(table.tagId, table.definitionId)",
+        );
+      });
+    });
+
+    describe('Postgres 63-char identifier limit', () => {
+      it('truncates a qualified name deterministically to 63 chars and warns', () => {
+        const props: Property[] = [
+          { index: 'index', name: 'veryLongPropertyName', type: 'varchar' },
+        ];
+        const originalWarn = console.warn;
+        const warnings: unknown[][] = [];
+        console.warn = (...args: unknown[]) => warnings.push(args);
+
+        let result: string;
+        try {
+          result = indexesManager({
+            indexProperties: props,
+            tableName: 'tools_custom_field_group_extended_configuration_definitions',
+          });
+        } finally {
+          console.warn = originalWarn;
+        }
+
+        const expectedTruncatedName =
+          'tools_custom_field_group_extended_configuration_definitions_ver';
+        expect(expectedTruncatedName.length).to.equal(63);
+        expect(result).to.equal(
+          `index('${expectedTruncatedName}').on(table.veryLongPropertyName)`,
+        );
+        expect(warnings).to.have.lengthOf(1);
+        expect(String(warnings[0][0])).to.match(/exceeds/i);
+        expect(String(warnings[0][0])).to.match(/indexName/);
+      });
+
+      it('throws a generation error when truncation collapses two index names to the same value on the same table', () => {
+        const longTableName = 'tools_custom_field_group_extended_configuration_definitions';
+        const props: Property[] = [
+          { index: 'index', name: 'veryLongPropertyNameA', type: 'varchar' },
+          { index: 'index', name: 'veryLongPropertyNameB', type: 'varchar' },
+        ];
+        const originalWarn = console.warn;
+        console.warn = () => {};
+        try {
+          expect(() => indexesManager({ indexProperties: props, tableName: longTableName })).to.throw(
+            /duplicate/i,
+          );
+        } finally {
+          console.warn = originalWarn;
+        }
+      });
     });
   });
 

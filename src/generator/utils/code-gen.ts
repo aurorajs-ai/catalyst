@@ -160,9 +160,20 @@ export function returnTypeManager({
     return response;
 }
 
+/** Postgres identifier length limit (applies to index names, among others). */
+const POSTGRES_IDENTIFIER_MAX_LENGTH = 63;
+
 export interface IndexesManagerOptions {
     indexProperties: Property[];
     isI18n?: boolean;
+    /**
+     * Physical (snake_case-able) table name the indexes belong to. Required so
+     * default index names can be qualified per-table — Postgres index names
+     * share a single namespace PER SCHEMA, not per table, so two tables both
+     * emitting a default `row_id_key`/`row_id_idx` collide
+     * (`relation "row_id_key" already exists`). See indexesManager JSDoc.
+     */
+    tableName: string;
 }
 
 /**
@@ -171,14 +182,27 @@ export interface IndexesManagerOptions {
  * is a standalone expression meant to sit inside a `pgTable` third-argument
  * callback: `(table) => [ <entry>, <entry>, ... ]`.
  *
- * The index NAME is snake_case (a DB identifier, defaulting to
- * `<field(s)>_key` for unique / `<field(s)>_idx` for plain when `indexName`
- * is not specified); the `.on(table.<field>)` accessors stay camelCase — they
- * are JS property access into the pgTable object, not DB identifiers.
+ * The index NAME is snake_case (a DB identifier). When `indexName` is not
+ * specified it defaults to `<tableName>_<field(s)>` — qualified with the
+ * table name because Postgres index names are unique PER SCHEMA, not per
+ * table: two tables both emitting the old unqualified default (`row_id_key`)
+ * collided at migration time (`relation "row_id_key" already exists`). When
+ * `indexName` IS specified it is used verbatim (snake_cased), un-qualified —
+ * the author took ownership of collision-avoidance.
+ *
+ * The `.on(table.<field>)` accessors stay camelCase — they are JS property
+ * access into the pgTable object, not DB identifiers.
+ *
+ * A qualified name exceeding Postgres' 63-char identifier limit is truncated
+ * deterministically (`.slice(0, 63)`) with a `console.warn` recommending an
+ * explicit `indexName` in the YAML. If truncation collapses two index names
+ * on the SAME table to the same value, generation fails with a thrown Error
+ * — better to fail at `generate` time than at migration/`CREATE INDEX` time.
  */
 export function indexesManager({
     indexProperties = [],
     isI18n = false,
+    tableName,
 }: IndexesManagerOptions): string {
     let props = indexProperties;
 
@@ -186,14 +210,35 @@ export function indexesManager({
         props = props.filter((property) => property.isI18n === isI18n);
     }
 
+    const usedNames = new Set<string>();
+
     const entries = props.map((indexProperty) => {
         const fields = indexProperty.indexFields ?? [indexProperty.name];
         const isUnique = indexProperty.index === 'unique';
         const builderFn = isUnique ? 'uniqueIndex' : 'index';
 
-        const name = indexProperty.indexName
-            ? toSnakeCase(indexProperty.indexName)
-            : `${fields.map((f) => toSnakeCase(f)).join('_')}_${isUnique ? 'key' : 'idx'}`;
+        let name: string;
+        if (indexProperty.indexName) {
+            name = toSnakeCase(indexProperty.indexName);
+        } else {
+            const qualifiedName = `${toSnakeCase(tableName)}_${fields.map((f) => toSnakeCase(f)).join('_')}`;
+            if (qualifiedName.length > POSTGRES_IDENTIFIER_MAX_LENGTH) {
+                name = qualifiedName.slice(0, POSTGRES_IDENTIFIER_MAX_LENGTH);
+                console.warn(
+                    `[codegen] Drizzle index name '${qualifiedName}' (${qualifiedName.length} chars) exceeds Postgres' ${POSTGRES_IDENTIFIER_MAX_LENGTH}-char identifier limit and was truncated to '${name}'. Set an explicit 'indexName' in the YAML for property '${indexProperty.name}' on table '${tableName}' to control the name.`,
+                );
+            } else {
+                name = qualifiedName;
+            }
+        }
+
+        if (usedNames.has(name)) {
+            throw new Error(
+                `[codegen] Duplicate Drizzle index name '${name}' on table '${tableName}'. Two or more indexes resolved to the same name (likely truncation at ${POSTGRES_IDENTIFIER_MAX_LENGTH} chars) — set an explicit 'indexName' in the YAML to disambiguate.`,
+            );
+        }
+
+        usedNames.add(name);
 
         const accessors = fields.map((f) => `table.${toCamelCase(f)}`).join(', ');
 
