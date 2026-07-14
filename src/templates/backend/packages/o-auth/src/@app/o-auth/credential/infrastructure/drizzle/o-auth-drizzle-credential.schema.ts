@@ -20,10 +20,10 @@ export const oAuthCredentialTable = pgTable(
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
   (table) => [
-    uniqueIndex('row_id_key').on(table.rowId),
-    index('grant_type_idx').on(table.grantType),
-    index('account_id_idx').on(table.accountId),
-    index('ip_address_idx').on(table.ipAddress),
-    index('created_at_idx').on(table.createdAt),
+    uniqueIndex('o_auth_credential_row_id').on(table.rowId),
+    index('o_auth_credential_grant_type').on(table.grantType),
+    index('o_auth_credential_account_id').on(table.accountId),
+    index('o_auth_credential_ip_address').on(table.ipAddress),
+    index('o_auth_credential_created_at').on(table.createdAt),
   ],
 );
