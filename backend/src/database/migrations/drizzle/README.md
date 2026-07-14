@@ -22,10 +22,59 @@ cualquier seeder (`OnApplicationBootstrap`). Idempotente: el journal
 `drizzle.__drizzle_migrations` (hash sha256 + nombre por migración) registra lo
 aplicado.
 
+### Desactivar la migración en boot (`DATABASE_MIGRATE_ON_BOOT`)
+
+Por defecto (variable ausente o `true`) el runner migra en cada boot —
+comportamiento actual preservado, pensado para dev. En producción
+multi-réplica, `migrate()` corre en una única transacción pero SIN advisory
+lock: réplicas concurrentes que arrancan a la vez pueden hacer que la
+perdedora crashee (sin corromper nada, pero con un boot fallido evitable).
+Ajusta `DATABASE_MIGRATE_ON_BOOT=false` en ese entorno y aplica el esquema
+como paso de deploy explícito con `pnpm db:migrate` (credenciales
+privilegiadas, una sola vez, antes de levantar réplicas).
+
+### Journal en otra ubicación (`DATABASE_MIGRATIONS_SCHEMA` / `_TABLE`)
+
+Ambas son opcionales (defaults `drizzle` / `__drizzle_migrations`, los mismos
+de `drizzle-orm`) y se resuelven en un único punto compartido
+(`drizzle-migrations-journal.config.ts`) consumido por el runner de boot Y por
+`db:migrate` — así ambas vías escriben siempre en el mismo journal.
+
+Gotcha verificado con un rol de Postgres restringido: `migrate()` ejecuta
+`CREATE SCHEMA IF NOT EXISTS` de forma INCONDICIONAL, y Postgres comprueba el
+privilegio `CREATE` sobre la base de datos ANTES de comprobar si el schema ya
+existe — la sentencia falla igual aunque el schema exista y aunque se
+configure `public`. Es decir: **configurar estas variables NO basta, por sí
+solo, para soportar un usuario de BD sin `CREATE`** (típico en hostings estilo
+Plesk). El patrón soportado es `DATABASE_MIGRATE_ON_BOOT=false` +
+`pnpm db:migrate` ejecutado con credenciales privilegiadas en el paso de
+deploy, dejando el arranque de la app con el usuario restringido.
+
+Otro gotcha: si cambias `DATABASE_MIGRATIONS_SCHEMA`/`_TABLE` sobre una BD que
+YA tiene migraciones aplicadas en la ubicación anterior, el journal nuevo
+aparece vacío y `migrate()` reaplicaría TODAS las migraciones desde cero. Se
+decide una vez por entorno, no se cambia después del primer `migrate()`.
+
+## Scripts `db:*` (invocables desde la raíz o desde `backend/`)
+
+| Script | Qué hace | Cuándo usarlo |
+| --- | --- | --- |
+| `pnpm db:generate --name <descriptivo>` | Wrapper sobre `drizzle-kit generate` que EXIGE `--name`; sin nombre falla con mensaje claro y no crea carpeta. Sin nombre, `drizzle-kit` inventaría un apodo aleatorio (`busy_mystique`) — el bug que originó este endurecimiento. | Tras editar cualquier `*.schema.ts`. |
+| `pnpm db:migrate` | Aplica las migraciones pendientes SIN arrancar la app, reutilizando el mismo `migrate()` de `drizzle-orm/node-postgres` que usa `DrizzleMigrationsRunner` en el boot (misma semántica de journal). Carga `.env` con un parser propio (no hay `dotenv` instalado en `backend/`). | Deploys con `DATABASE_MIGRATE_ON_BOOT=false` (multi-réplica) o para aplicar a mano sin levantar Nest. |
+| `pnpm db:check` | Sonda `drizzle-kit generate --name db-check-drift-probe`, detecta si se creó una carpeta nueva (drift) y la borra SIEMPRE (try/finally), sin tocar la BD (offline). Exit 0 = sin drift; exit ≠0 = drift o hints interactivos (exit 2 de drizzle-kit). | En CI (`schema-drift-check.yml`) y localmente antes de un PR. |
+
+Implementación: `backend/scripts/db/{generate,migrate,check}.ts` (ejecutados con
+`tsx`); la resolución de `DATABASE_MIGRATIONS_SCHEMA`/`DATABASE_MIGRATIONS_TABLE`
+(ver más abajo) vive en `backend/src/@config/drizzle/drizzle-migrations-journal.config.ts`,
+**un único punto de verdad** consumido tanto por `db:migrate` como por
+`DrizzleMigrationsRunner` — si divergieran, cada vía llevaría su propio
+journal y reaplicaría las migraciones de la otra.
+
 ## Generar una migración nueva
 
 ```bash
-cd backend
+pnpm db:generate --name <nombre>
+# equivalente, desde backend/:
 pnpm exec drizzle-kit generate --name <nombre>
 ```
 
@@ -34,6 +83,38 @@ Gotcha conocido: el analizador estático de drizzle-kit v1 no tolera barriles
 con `export { X }` ANTES de sus `import` (forma que emite el CLI de Catalyst);
 si `generate` falla con `ParseError: Export 'X' is not defined`, reordena ese
 barril (imports primero) — briefing abierto para corregir la plantilla del CLI.
+
+## Resync de una migración corrupta (snapshot desalineado a mano)
+
+Si alguien editó un `migration.sql` a mano sin regenerar el `snapshot.json`
+que lo acompaña (el antipatrón que causó el incidente original de este
+endurecimiento — 25 hints fantasma bloqueando `generate` para todo el equipo),
+el procedimiento seguro es regenerar conservando el NOMBRE EXACTO de la
+carpeta:
+
+1. `git status` limpio en `src/@app/**/drizzle/*.schema.ts` (ninguna migración
+   pendiente de otra tanda mezclada en el resync).
+2. Si hay `.schema.ts` de features en curso que NO deben entrar en este
+   snapshot, apártalos temporalmente del glob de `drizzle.config.ts` (o
+   muévelos fuera del árbol un momento).
+3. Borra la carpeta corrupta completa (`migration.sql` + `snapshot.json`).
+4. `pnpm db:generate --name <nombre-temporal>` — debe salir SIN hints
+   interactivos (si salen, el árbol de `.schema.ts` no coincide con el
+   snapshot previo; revisa el paso 2).
+5. Renombra la carpeta resultante al nombre EXACTO original
+   (`<mismo-timestamp>_<mismo-nombre>`).
+6. Restaura cualquier `.schema.ts` apartado en el paso 2.
+
+Esto es seguro porque `migrate()` decide qué aplicar comparando el **nombre
+de carpeta** contra la columna `name` de `drizzle.__drizzle_migrations`
+(`getMigrationsToRun`, verificado en drizzle-orm 1.0.0-rc.4) — el hash sha256
+solo se registra, no se usa para decidir. Una BD que YA tiene esa fila la
+salta igual tras el rename; solo se re-ejecutaría en una BD que nunca la
+hubiera aplicado, y el SQL regenerado describe el mismo estado final. Riesgo
+residual: versiones futuras de drizzle podrían empezar a casar por hash
+también — si `db:check`/`db:migrate` empiezan a comportarse distinto tras un
+upgrade de `drizzle-orm`/`drizzle-kit`, revisa el changelog antes de repetir
+este procedimiento.
 
 ## BDs preexistentes: stamp del baseline (UNA vez por BD)
 

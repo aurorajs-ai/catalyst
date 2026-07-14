@@ -1,0 +1,44 @@
+# Fails the PR if a `*.schema.ts` (drizzle-kit) changed without its
+# corresponding migration being generated. `db:check` is offline (D3 in
+# harden-drizzle-migration-workflow's design.md: `drizzle-kit generate` diffs
+# `*.schema.ts` against the last snapshot, no DB connection involved), so this
+# job needs no Postgres service.
+name: Schema drift check
+
+on:
+  pull_request:
+    paths:
+      - 'backend/src/@app/**/infrastructure/drizzle/*.schema.ts'
+      - 'backend/src/database/migrations/drizzle/**'
+      - 'backend/drizzle.config.ts'
+      - 'backend/scripts/db/**'
+      - 'backend/src/@config/drizzle/**'
+      - 'backend/package.json'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/schema-drift-check.yml'
+
+env:
+  NODE_VERSION: 24
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check schema <-> snapshot drift (no DB required)
+        run: pnpm db:check
