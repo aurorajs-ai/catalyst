@@ -1,8 +1,8 @@
 version: 0.0.1
 boundedContextName: iam
-moduleName: custom-fields-sample
-moduleNames: custom-fields-samples
-aggregateName: IamCustomFieldsSample
+moduleName: tag
+moduleNames: tags
+aggregateName: IamTag
 hasOAuth: false
 hasTenant: false
 hasAuditing: false

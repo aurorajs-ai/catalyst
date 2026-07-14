@@ -5,7 +5,8 @@
  * `hasCustomFields: true` on a module's `.aurora.yaml` emits a dedicated
  * value table sibling to the parent module's own Drizzle schema:
  * `<bc>-drizzle-<module>-custom-field-value.schema.ts`. Renders that
- * template against the `iam/custom-fields-sample` fixture and asserts the
+ * template against the `iam/tag` fixture — which mirrors the only real
+ * hasCustomFields consumer (iam/tag in aurora-catalyst) — and asserts the
  * pgTable shape (design.md D2, point 1): id, rowId, hard FK to the parent,
  * soft ref definitionId, typed value columns, timestamps, UNIQUE(<module>Id,
  * definitionId), and indexes on the FK/definitionId/option columns.
@@ -56,12 +57,15 @@ function withFixturesCwd<T>(fn: () => T): T {
 }
 
 describe('backend codegen — custom-field-value satellite Drizzle schema template', () => {
-  describe('hasCustomFields: true (iam/custom-fields-sample fixture)', () => {
+  // The fixture mirrors the ONLY real hasCustomFields consumer (iam/tag in
+  // aurora-catalyst) so every assertion below — table name, symbols, and
+  // especially the five index names — is a live consumer-parity guard.
+  describe('hasCustomFields: true (iam/tag fixture — mirrors the real consumer)', () => {
     let rendered: string;
 
     before(() => {
       withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'custom-fields-sample');
+        const schema = loadSchema('iam', 'tag');
         rendered = render(TEMPLATE_CUSTOM_FIELD_VALUE_SCHEMA, buildTemplateData(schema));
       });
     });
@@ -73,13 +77,13 @@ describe('backend codegen — custom-field-value satellite Drizzle schema templa
 
     it('imports the parent table symbol from the sibling schema file (same directory, relative import)', () => {
       expect(rendered).to.match(
-        /import\s*\{[^}]*\biamCustomFieldsSampleTable\b[^}]*\}\s*from\s*'\.\/iam-drizzle-custom-fields-sample\.schema'/,
+        /import\s*\{[^}]*\biamTagTable\b[^}]*\}\s*from\s*'\.\/iam-drizzle-tag\.schema'/,
       );
     });
 
     it('declares the table with the snake_case <bc>_<module>_custom_field_value name', () => {
       expect(rendered).to.match(
-        /export const iamCustomFieldsSampleCustomFieldValueTable = pgTable\(\s*'iam_custom_fields_sample_custom_field_value'/,
+        /export const iamTagCustomFieldValueTable = pgTable\(\s*'iam_tag_custom_field_value'/,
       );
     });
 
@@ -95,7 +99,7 @@ describe('backend codegen — custom-field-value satellite Drizzle schema templa
 
     it('emits the hard FK to the parent module (<module>Id) with .notNull().references()', () => {
       expect(rendered).to.contain(
-        "customFieldsSampleId: uuid('custom_fields_sample_id').notNull().references(() => iamCustomFieldsSampleTable.id)",
+        "tagId: uuid('tag_id').notNull().references(() => iamTagTable.id)",
       );
     });
 
@@ -120,28 +124,21 @@ describe('backend codegen — custom-field-value satellite Drizzle schema templa
       expect(rendered).to.contain("updatedAt: bigint('updated_at', { mode: 'number' })");
     });
 
-    // Index names are explicit, table-qualified overrides (fix/qualified-index-names) —
-    // see buildCustomFieldValueIndexProperties for why these are NOT left to
-    // indexesManager's auto-qualified default (it would repeat the module name
-    // twice and overflow Postgres' 63-char identifier limit for this fixture).
+    // Index names come from indexesManager's qualified DEFAULT (no indexName
+    // overrides in buildCustomFieldValueIndexProperties) and must match the
+    // names COMMITTED in the iam/tag consumer schema, character by character.
     it('emits a UNIQUE composite index on (<module>Id, definitionId) — one value row per (parent, definition)', () => {
       expect(rendered).to.match(
-        /uniqueIndex\('iam_custom_fields_sample_custom_field_value_unique'\)\.on\(table\.customFieldsSampleId, table\.definitionId\)/,
+        /uniqueIndex\('iam_tag_custom_field_value_tag_id_definition_id'\)\.on\(table\.tagId, table\.definitionId\)/,
       );
     });
 
     it('emits plain indexes on the FK, definitionId, and the option columns used by search', () => {
+      expect(rendered).to.match(/index\('iam_tag_custom_field_value_tag_id'\)\.on\(table\.tagId\)/);
+      expect(rendered).to.match(/index\('iam_tag_custom_field_value_definition_id'\)\.on\(table\.definitionId\)/);
+      expect(rendered).to.match(/index\('iam_tag_custom_field_value_value_option_id'\)\.on\(table\.valueOptionId\)/);
       expect(rendered).to.match(
-        /index\('iam_custom_fields_sample_custom_field_value_parent_idx'\)\.on\(table\.customFieldsSampleId\)/,
-      );
-      expect(rendered).to.match(
-        /index\('iam_custom_fields_sample_custom_field_value_definition_idx'\)\.on\(table\.definitionId\)/,
-      );
-      expect(rendered).to.match(
-        /index\('iam_custom_fields_sample_custom_field_value_option_idx'\)\.on\(table\.valueOptionId\)/,
-      );
-      expect(rendered).to.match(
-        /index\('iam_custom_fields_sample_custom_field_value_options_idx'\)\.on\(table\.valueOptionIds\)/,
+        /index\('iam_tag_custom_field_value_value_option_ids'\)\.on\(table\.valueOptionIds\)/,
       );
     });
 
