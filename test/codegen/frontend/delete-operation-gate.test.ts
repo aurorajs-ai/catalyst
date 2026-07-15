@@ -1,24 +1,34 @@
 /**
- * Regression guard — excludedOperations: ['delete'] MUST suppress all
- * delete-related UI from the list-component and the actions-cell.
- *
- * Problem (northwind/shipment): the list-component template emitted the
+ * Regression guard — `excludedOperations: ['deleteById']` MUST suppress all
+ * row-delete UI from the list-component and the actions-cell: the
  * HlmAlertDialog confirmation dialog, the `deleteDialog` viewChild, the
- * `<mod>ToDelete` signal, and the `onDelete`/`onConfirmDelete` handlers
- * unconditionally — regardless of `excludedOperations`. The build failed
- * because HlmAlertDialog and related imports had no usage when delete was
- * excluded.
+ * `<mod>ToDelete` signal, the `onDelete`/`onConfirmDelete` handlers, the
+ * `lucideTrash2` icon, and the delete button in the actions dropdown.
  *
- * Two schemas are tested:
+ * `deleteById` is the ONLY operation that gates row-delete UI. `delete` is
+ * reserved for a future BULK-delete operation that has no UI today — no
+ * template queries the `delete` gate. `excludedOperations: ['delete']`
+ * MUST NOT suppress row-delete UI; the inverse-guard describes below assert
+ * this explicitly, so a regression that re-couples row delete to the
+ * `delete` gate is caught immediately.
  *
- *   1. `iam/account-delete-excluded` — simple schema with
- *      `excludedOperations: ['delete']`. Asserts that the list-component and
- *      the actions-cell strip all delete artefacts.
+ * Three schemas are used. `excludedOperations` is always overridden
+ * in-memory via `withExcludedOperations` — the value stored in the fixture
+ * file is a placeholder, not the operation under test:
  *
- *   2. `iam/account` — standard schema without exclusions. Asserts that the
- *      full delete UI is still emitted (regression / backward-compat guard).
+ *   1. `iam/account-delete-excluded` — simple schema (view mode). Used both
+ *      to assert row-delete suppression (`deleteById` excluded) and the
+ *      inverse guard (`delete` excluded, row-delete UI unaffected).
  *
- * Fixture: `test/codegen/frontend/__fixtures__/cliter/iam/account-delete-excluded.aurora.yaml`
+ *   2. `iam/account-dialog-delete-excluded` — same shape with
+ *      `front.detailMode: dialog`. Asserts dialog-mode suppression with
+ *      `deleteById` excluded.
+ *
+ *   3. `iam/account` — standard schema, no `excludedOperations` override.
+ *      Asserts that the full delete UI is still emitted by default
+ *      (regression / backward-compat guard).
+ *
+ * Fixtures: `test/codegen/frontend/__fixtures__/cliter/iam/`.
  */
 
 import { expect } from 'chai';
@@ -53,6 +63,18 @@ function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unkno
   };
 }
 
+/**
+ * Returns a copy of `schema` with `excludedOperations` set explicitly.
+ * Every test declares the operation under test at the call site instead of
+ * relying on whatever value happens to be stored in the fixture file.
+ */
+function withExcludedOperations(
+  schema: ModuleDefinitionSchema,
+  excludedOperations: string[],
+): ModuleDefinitionSchema {
+  return { ...schema, excludedOperations };
+}
+
 const TEMPLATE_LIST =
   'frontend/module/__module_name__/features/__module_name__-list.component.ts.eta';
 const TEMPLATE_ACTIONS_CELL =
@@ -79,66 +101,87 @@ function parseAngularCoreImports(out: string): string[] {
 
 describe('frontend codegen — delete-operation gate', () => {
   // ────────────────────────────────────────────────────────────────────────────
-  // LIST COMPONENT — excludedOperations: ['delete'] suppresses all delete UI
+  // LIST COMPONENT — excludedOperations: ['deleteById'] suppresses all row-delete UI
   // ────────────────────────────────────────────────────────────────────────────
-  describe('__module_name__-list.component.ts.eta with excludedOperations: [delete]', () => {
-    it('(a) does NOT emit HlmAlertDialog import when delete is excluded', () => {
+  describe("__module_name__-list.component.ts.eta with excludedOperations: ['deleteById']", () => {
+    it('(a) does NOT emit HlmAlertDialog import when deleteById is excluded', () => {
       withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'account-delete-excluded');
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-delete-excluded'),
+          ['deleteById'],
+        );
         const out = render(TEMPLATE_LIST, buildTemplateData(schema));
 
         expect(out).to.not.include('HlmAlertDialog');
       });
     });
 
-    it('(b) does NOT emit the <hlm-alert-dialog> confirmation block in the template when delete is excluded', () => {
+    it('(b) does NOT emit the <hlm-alert-dialog> confirmation block in the template when deleteById is excluded', () => {
       withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'account-delete-excluded');
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-delete-excluded'),
+          ['deleteById'],
+        );
         const out = render(TEMPLATE_LIST, buildTemplateData(schema));
 
         expect(out).to.not.include('hlm-alert-dialog');
       });
     });
 
-    it('(c) does NOT emit deleteDialog viewChild when delete is excluded', () => {
+    it('(c) does NOT emit deleteDialog viewChild when deleteById is excluded', () => {
       withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'account-delete-excluded');
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-delete-excluded'),
+          ['deleteById'],
+        );
         const out = render(TEMPLATE_LIST, buildTemplateData(schema));
 
         expect(out).to.not.include('deleteDialog');
       });
     });
 
-    it('(d) does NOT emit <mod>ToDelete signal when delete is excluded', () => {
+    it('(d) does NOT emit <mod>ToDelete signal when deleteById is excluded', () => {
       withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'account-delete-excluded');
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-delete-excluded'),
+          ['deleteById'],
+        );
         const out = render(TEMPLATE_LIST, buildTemplateData(schema));
 
         expect(out).to.not.include('ToDelete');
       });
     });
 
-    it('(e) does NOT emit deleteById call when delete is excluded', () => {
+    it('(e) does NOT emit deleteById call when deleteById is excluded', () => {
       withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'account-delete-excluded');
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-delete-excluded'),
+          ['deleteById'],
+        );
         const out = render(TEMPLATE_LIST, buildTemplateData(schema));
 
         expect(out).to.not.include('deleteById');
       });
     });
 
-    it('(f) does NOT emit onDelete handler when delete is excluded', () => {
+    it('(f) does NOT emit onDelete handler when deleteById is excluded', () => {
       withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'account-delete-excluded');
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-delete-excluded'),
+          ['deleteById'],
+        );
         const out = render(TEMPLATE_LIST, buildTemplateData(schema));
 
         expect(out).to.not.include('onDelete(');
       });
     });
 
-    it('(g) does NOT emit onConfirmDelete handler when delete is excluded', () => {
+    it('(g) does NOT emit onConfirmDelete handler when deleteById is excluded', () => {
       withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'account-delete-excluded');
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-delete-excluded'),
+          ['deleteById'],
+        );
         const out = render(TEMPLATE_LIST, buildTemplateData(schema));
 
         expect(out).to.not.include('onConfirmDelete');
@@ -147,39 +190,51 @@ describe('frontend codegen — delete-operation gate', () => {
   });
 
   // ────────────────────────────────────────────────────────────────────────────
-  // ACTIONS CELL — excludedOperations: ['delete'] suppresses delete button
+  // ACTIONS CELL — excludedOperations: ['deleteById'] suppresses delete button
   // ────────────────────────────────────────────────────────────────────────────
-  describe('__module_name__-list-actions-cell.component.ts.eta with excludedOperations: [delete]', () => {
-    it('(h) does NOT emit lucideTrash2 import when delete is excluded', () => {
+  describe("__module_name__-list-actions-cell.component.ts.eta with excludedOperations: ['deleteById']", () => {
+    it('(h) does NOT emit lucideTrash2 import when deleteById is excluded', () => {
       withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'account-delete-excluded');
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-delete-excluded'),
+          ['deleteById'],
+        );
         const out = render(TEMPLATE_ACTIONS_CELL, buildTemplateData(schema));
 
         expect(out).to.not.include('lucideTrash2');
       });
     });
 
-    it('(i) does NOT emit the delete button in the dropdown when delete is excluded', () => {
+    it('(i) does NOT emit the delete button in the dropdown when deleteById is excluded', () => {
       withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'account-delete-excluded');
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-delete-excluded'),
+          ['deleteById'],
+        );
         const out = render(TEMPLATE_ACTIONS_CELL, buildTemplateData(schema));
 
         expect(out).to.not.include("t('Delete')");
       });
     });
 
-    it('(j) does NOT emit onRequestDelete input when delete is excluded', () => {
+    it('(j) does NOT emit onRequestDelete input when deleteById is excluded', () => {
       withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'account-delete-excluded');
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-delete-excluded'),
+          ['deleteById'],
+        );
         const out = render(TEMPLATE_ACTIONS_CELL, buildTemplateData(schema));
 
         expect(out).to.not.include('onRequestDelete');
       });
     });
 
-    it('(k) does NOT emit onDelete method when delete is excluded', () => {
+    it('(k) does NOT emit onDelete method when deleteById is excluded', () => {
       withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'account-delete-excluded');
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-delete-excluded'),
+          ['deleteById'],
+        );
         const out = render(TEMPLATE_ACTIONS_CELL, buildTemplateData(schema));
 
         expect(out).to.not.include('onDelete()');
@@ -239,12 +294,15 @@ describe('frontend codegen — delete-operation gate', () => {
 
   // ────────────────────────────────────────────────────────────────────────────
   // SHOULD-FIX #1 — dead imports: signal/viewChild must NOT appear in
-  // @angular/core when they have no usages (view mode + delete excluded)
+  // @angular/core when they have no usages (view mode + deleteById excluded)
   // ────────────────────────────────────────────────────────────────────────────
-  describe('@angular/core imports — view mode + delete excluded', () => {
-    it('(t) does NOT include signal in @angular/core import when view+delete-excluded', () => {
+  describe('@angular/core imports — view mode + deleteById excluded', () => {
+    it('(t) does NOT include signal in @angular/core import when view+deleteById-excluded', () => {
       withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'account-delete-excluded');
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-delete-excluded'),
+          ['deleteById'],
+        );
         const out = render(TEMPLATE_LIST, buildTemplateData(schema));
         const items = parseAngularCoreImports(out);
 
@@ -252,9 +310,12 @@ describe('frontend codegen — delete-operation gate', () => {
       });
     });
 
-    it('(u) does NOT include viewChild in @angular/core import when view+delete-excluded', () => {
+    it('(u) does NOT include viewChild in @angular/core import when view+deleteById-excluded', () => {
       withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'account-delete-excluded');
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-delete-excluded'),
+          ['deleteById'],
+        );
         const out = render(TEMPLATE_LIST, buildTemplateData(schema));
         const items = parseAngularCoreImports(out);
 
@@ -264,68 +325,89 @@ describe('frontend codegen — delete-operation gate', () => {
   });
 
   // ────────────────────────────────────────────────────────────────────────────
-  // SHOULD-FIX #2 — dialog + delete excluded: toast survives but
+  // SHOULD-FIX #2 — dialog + deleteById excluded: toast survives but
   // HlmAlertDialog/lastValueFrom/delete handlers are suppressed.
   // @angular/core: signal YES (dialog uses it), viewChild NO (delete-only).
   // ────────────────────────────────────────────────────────────────────────────
-  describe('__module_name__-list.component.ts.eta with detailMode: dialog + excludedOperations: [delete]', () => {
-    it('(v) emits toast import when dialog+delete-excluded (onDialogSave needs it)', () => {
+  describe("__module_name__-list.component.ts.eta with detailMode: dialog + excludedOperations: ['deleteById']", () => {
+    it('(v) emits toast import when dialog+deleteById-excluded (onDialogSave needs it)', () => {
       withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'account-dialog-delete-excluded');
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-dialog-delete-excluded'),
+          ['deleteById'],
+        );
         const out = render(TEMPLATE_LIST, buildTemplateData(schema));
 
         expect(out).to.include("from '@spartan-ng/brain/sonner'");
       });
     });
 
-    it('(w) does NOT emit HlmAlertDialog import when dialog+delete-excluded', () => {
+    it('(w) does NOT emit HlmAlertDialog import when dialog+deleteById-excluded', () => {
       withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'account-dialog-delete-excluded');
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-dialog-delete-excluded'),
+          ['deleteById'],
+        );
         const out = render(TEMPLATE_LIST, buildTemplateData(schema));
 
         expect(out).to.not.include('HlmAlertDialog');
       });
     });
 
-    it('(x) does NOT emit lastValueFrom import when dialog+delete-excluded', () => {
+    it('(x) does NOT emit lastValueFrom import when dialog+deleteById-excluded', () => {
       withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'account-dialog-delete-excluded');
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-dialog-delete-excluded'),
+          ['deleteById'],
+        );
         const out = render(TEMPLATE_LIST, buildTemplateData(schema));
 
         expect(out).to.not.include('lastValueFrom');
       });
     });
 
-    it('(y) does NOT emit deleteById call when dialog+delete-excluded', () => {
+    it('(y) does NOT emit deleteById call when dialog+deleteById-excluded', () => {
       withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'account-dialog-delete-excluded');
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-dialog-delete-excluded'),
+          ['deleteById'],
+        );
         const out = render(TEMPLATE_LIST, buildTemplateData(schema));
 
         expect(out).to.not.include('deleteById');
       });
     });
 
-    it('(z) does NOT emit onDelete( handler when dialog+delete-excluded', () => {
+    it('(z) does NOT emit onDelete( handler when dialog+deleteById-excluded', () => {
       withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'account-dialog-delete-excluded');
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-dialog-delete-excluded'),
+          ['deleteById'],
+        );
         const out = render(TEMPLATE_LIST, buildTemplateData(schema));
 
         expect(out).to.not.include('onDelete(');
       });
     });
 
-    it('(z1) does NOT emit DeleteConfirmation when dialog+delete-excluded', () => {
+    it('(z1) does NOT emit DeleteConfirmation when dialog+deleteById-excluded', () => {
       withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'account-dialog-delete-excluded');
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-dialog-delete-excluded'),
+          ['deleteById'],
+        );
         const out = render(TEMPLATE_LIST, buildTemplateData(schema));
 
         expect(out).to.not.include('DeleteConfirmation');
       });
     });
 
-    it('(z2) INCLUDES signal in @angular/core import when dialog+delete-excluded (dialog uses it)', () => {
+    it('(z2) INCLUDES signal in @angular/core import when dialog+deleteById-excluded (dialog uses it)', () => {
       withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'account-dialog-delete-excluded');
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-dialog-delete-excluded'),
+          ['deleteById'],
+        );
         const out = render(TEMPLATE_LIST, buildTemplateData(schema));
         const items = parseAngularCoreImports(out);
 
@@ -333,9 +415,12 @@ describe('frontend codegen — delete-operation gate', () => {
       });
     });
 
-    it('(z3) does NOT include viewChild in @angular/core import when dialog+delete-excluded', () => {
+    it('(z3) does NOT include viewChild in @angular/core import when dialog+deleteById-excluded', () => {
       withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'account-dialog-delete-excluded');
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-dialog-delete-excluded'),
+          ['deleteById'],
+        );
         const out = render(TEMPLATE_LIST, buildTemplateData(schema));
         const items = parseAngularCoreImports(out);
 
@@ -372,6 +457,148 @@ describe('frontend codegen — delete-operation gate', () => {
         const out = render(TEMPLATE_ACTIONS_CELL, buildTemplateData(schema));
 
         expect(out).to.include('onRequestDelete');
+      });
+    });
+  });
+
+  // ────────────────────────────────────────────────────────────────────────────
+  // INVERSE GUARD — excludedOperations: ['delete'] (bulk) MUST NOT suppress
+  // row-delete UI. `delete` gates a future bulk-delete operation with no UI
+  // today; only `deleteById` gates row-delete UI. This is the guard that
+  // catches a regression re-coupling row delete to the `delete` gate.
+  // ────────────────────────────────────────────────────────────────────────────
+  describe("__module_name__-list.component.ts.eta with excludedOperations: ['delete'] (bulk) — row-delete UI is untouched", () => {
+    it('(a2) STILL emits HlmAlertDialog import when only bulk delete is excluded', () => {
+      withFixturesCwd(() => {
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-delete-excluded'),
+          ['delete'],
+        );
+        const out = render(TEMPLATE_LIST, buildTemplateData(schema));
+
+        expect(out).to.include('HlmAlertDialog');
+      });
+    });
+
+    it('(b2) STILL emits the <hlm-alert-dialog> confirmation block when only bulk delete is excluded', () => {
+      withFixturesCwd(() => {
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-delete-excluded'),
+          ['delete'],
+        );
+        const out = render(TEMPLATE_LIST, buildTemplateData(schema));
+
+        expect(out).to.include('hlm-alert-dialog');
+      });
+    });
+
+    it('(c2) STILL emits deleteDialog viewChild when only bulk delete is excluded', () => {
+      withFixturesCwd(() => {
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-delete-excluded'),
+          ['delete'],
+        );
+        const out = render(TEMPLATE_LIST, buildTemplateData(schema));
+
+        expect(out).to.include('deleteDialog');
+      });
+    });
+
+    it('(d2) STILL emits <mod>ToDelete signal when only bulk delete is excluded', () => {
+      withFixturesCwd(() => {
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-delete-excluded'),
+          ['delete'],
+        );
+        const out = render(TEMPLATE_LIST, buildTemplateData(schema));
+
+        expect(out).to.include('ToDelete');
+      });
+    });
+
+    it('(e2) STILL emits deleteById call when only bulk delete is excluded', () => {
+      withFixturesCwd(() => {
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-delete-excluded'),
+          ['delete'],
+        );
+        const out = render(TEMPLATE_LIST, buildTemplateData(schema));
+
+        expect(out).to.include('deleteById');
+      });
+    });
+
+    it('(f2) STILL emits onDelete handler when only bulk delete is excluded', () => {
+      withFixturesCwd(() => {
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-delete-excluded'),
+          ['delete'],
+        );
+        const out = render(TEMPLATE_LIST, buildTemplateData(schema));
+
+        expect(out).to.include('onDelete(');
+      });
+    });
+
+    it('(g2) STILL emits onConfirmDelete handler when only bulk delete is excluded', () => {
+      withFixturesCwd(() => {
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-delete-excluded'),
+          ['delete'],
+        );
+        const out = render(TEMPLATE_LIST, buildTemplateData(schema));
+
+        expect(out).to.include('onConfirmDelete');
+      });
+    });
+  });
+
+  describe("__module_name__-list-actions-cell.component.ts.eta with excludedOperations: ['delete'] (bulk) — row-delete UI is untouched", () => {
+    it('(h2) STILL emits lucideTrash2 import when only bulk delete is excluded', () => {
+      withFixturesCwd(() => {
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-delete-excluded'),
+          ['delete'],
+        );
+        const out = render(TEMPLATE_ACTIONS_CELL, buildTemplateData(schema));
+
+        expect(out).to.include('lucideTrash2');
+      });
+    });
+
+    it('(i2) STILL emits the delete button in the dropdown when only bulk delete is excluded', () => {
+      withFixturesCwd(() => {
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-delete-excluded'),
+          ['delete'],
+        );
+        const out = render(TEMPLATE_ACTIONS_CELL, buildTemplateData(schema));
+
+        expect(out).to.include("t('Delete')");
+      });
+    });
+
+    it('(j2) STILL emits onRequestDelete input when only bulk delete is excluded', () => {
+      withFixturesCwd(() => {
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-delete-excluded'),
+          ['delete'],
+        );
+        const out = render(TEMPLATE_ACTIONS_CELL, buildTemplateData(schema));
+
+        expect(out).to.include('onRequestDelete');
+      });
+    });
+
+    it('(k2) STILL emits onDelete method when only bulk delete is excluded', () => {
+      withFixturesCwd(() => {
+        const schema = withExcludedOperations(
+          loadSchema('iam', 'account-delete-excluded'),
+          ['delete'],
+        );
+        const out = render(TEMPLATE_ACTIONS_CELL, buildTemplateData(schema));
+
+        expect(out).to.include('onDelete()');
       });
     });
   });
