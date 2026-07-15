@@ -16,10 +16,15 @@
      is no single fetched entity to fuse with, so entity fusion (above) does
      not apply. Non-destructiveness instead comes from a RUNTIME presence
      guard per i18n field: a field's search_text is only recomputed when that
-     field's map is present in the payload; translated_locales is only
-     recomputed — from the union of whichever i18n fields ARE present — when
-     at least one of them is present. A field absent from the payload is
-     conditionally spread as `{}`, so it is left out of `i18nRecompute`
+     field's map is present in the payload. translated_locales is a SHARED
+     row-level column (union across ALL i18n fields), so in bulk it is only
+     recomputed when EVERY i18n field is present in the payload (AND guard) —
+     i.e. only when the payload carries the full picture. A partial bulk update
+     that omits any i18n field leaves translated_locales untouched rather than
+     recomputing the union from a subset, which would silently drop locales
+     that only existed in the omitted field's already-persisted map (D8:
+     partial update must be non-destructive). A field absent from the payload
+     is conditionally spread as `{}`, so it is left out of `i18nRecompute`
      entirely and the repository's SET clause never touches its derived
      columns on any row.
   */
@@ -27,7 +32,7 @@
   const i18nSource = it.i18nRecomputeSource;
   const i18nRecomputePresenceGuard = i18nRecomputeProperties
     .map((prop) => `${i18nSource}.${it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name).i18nName} !== undefined`)
-    .join(' || ');
+    .join(' && ');
 _%>
 <% if (it.i18nRecomputeGuarded) { -%>
     const i18nRecompute = {

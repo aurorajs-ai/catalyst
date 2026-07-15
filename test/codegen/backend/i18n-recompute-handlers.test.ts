@@ -304,10 +304,13 @@ describe('backend codegen — i18n embedded recompute in create/update-by-id han
       );
     });
 
-    it('guards translatedLocales behind "at least one i18n field present" (union computed only from the fields present in payload)', () => {
+    it('guards translatedLocales behind "ALL i18n fields present" (AND) so a partial bulk update leaves the shared column intact instead of dropping locales from an omitted field', () => {
       expect(rendered).to.contain(
-        'payload.labelI18n !== undefined || payload.descriptionI18n !== undefined ? { translatedLocales: [...new Set([',
+        'payload.labelI18n !== undefined && payload.descriptionI18n !== undefined ? { translatedLocales: [...new Set([',
       );
+      // AND, never OR — an OR guard would recompute the shared union from a
+      // subset and silently drop locales that only exist in the omitted field.
+      expect(rendered).to.not.contain('payload.labelI18n !== undefined || payload.descriptionI18n !== undefined');
       expect(rendered).to.contain('Object.keys(payload.labelI18n ?? {})');
       expect(rendered).to.contain('Object.keys(payload.descriptionI18n ?? {})');
     });
