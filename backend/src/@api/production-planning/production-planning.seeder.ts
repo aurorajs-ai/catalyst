@@ -24,10 +24,9 @@ export class ProductionPlanningSeeder implements OnApplicationBootstrap {
     private readonly boundedContextSeeder: IIamBoundedContextSeeder,
     @Inject(IAM_PERMISSION_SEEDER)
     private readonly permissionSeeder: IIamPermissionSeeder,
+    // #region AI customizations
     @Inject(TOOLS_KEY_VALUE_SEEDER)
     private readonly keyValueSeeder: IToolsKeyValueSeeder,
-    // #region AI customizations — fixed-id catalog rows are seeded via the aggregate's own
-    // generated bulk-create handler (D3): `shared/process.ts` references these exact ids.
     private readonly createProcessesHandler: ProductionPlanningCreateProcessesHandler,
     // #endregion
   ) {}
@@ -48,7 +47,7 @@ export class ProductionPlanningSeeder implements OnApplicationBootstrap {
       conflictUpdateFields: ['key', 'type', 'description'],
     });
 
-    // #region AI customizations — D3: 11 processes with fixed ids consumed by shared/process.ts
+    // #region AI customizations
     void this.createProcessesHandler.main(processes, {
       repositoryOptions: {
         conflictTarget: ['id'],
