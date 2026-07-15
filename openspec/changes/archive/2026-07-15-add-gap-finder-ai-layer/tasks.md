@@ -105,4 +105,4 @@ SYMLINK to the primary checkout — see task 0 (orchestrator-run, before apply).
 - [x] 15.2 Build the backend to confirm no type/compile errors (do not trust the editor LSP on a large add).
 - [x] 15.3 Run `/security-review` in fresh context (FIRES — new secrets, egress, budget). Fix confirmed findings BEFORE judgment-day. (Orchestrator-run gate.)
 - [x] 15.4 Run `judgment-day` (dual adversarial review) in fresh context; fix confirmed findings. Review MUST judge test quality (would each test fail if its logic broke? no tautological/mock-asserting tests). (Orchestrator-run gate.)
-- [ ] 15.5 POST-archive: `/business-rules:promote` to crystallize BR-GAPFINDER-029 (ai-usage) and BR-GAPFINDER-030 (peer-group), and clarify BR-GAPFINDER-018 case 4 (PEERS now written). (Not part of the implementation pass.)
+- [x] 15.5 POST-archive: `/business-rules:promote` to crystallize BR-GAPFINDER-029 (ai-usage) and BR-GAPFINDER-030 (peer-group), and clarify BR-GAPFINDER-018 case 4 (PEERS now written). (Not part of the implementation pass.)
