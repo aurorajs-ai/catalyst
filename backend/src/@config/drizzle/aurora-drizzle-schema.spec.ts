@@ -7,6 +7,7 @@
 // `@config/drizzle/` — see the co-located `aurora-drizzle-schema.ts` header
 // for the HR-PORTS-001 rationale.
 import { businessPartnerPortalSchema } from '@app/business-partner-portal/business-partner-portal.relations';
+import { commonSchema } from '@app/common/common.relations';
 import { dashboardSchema } from '@app/dashboard/dashboard.relations';
 import { gapFinderSchema } from '@app/gap-finder/gap-finder.relations';
 import { hubSchema } from '@app/hub/hub.relations';
@@ -23,6 +24,7 @@ import { auroraDrizzleRelations, auroraDrizzleSchema } from './aurora-drizzle-sc
 
 describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   const perBcSchemas: Record<string, unknown>[] = [
+    commonSchema,
     toolsSchema,
     iamSchema,
     oAuthSchema,
@@ -98,9 +100,7 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   // locks the spec's "no flag -> no change" contract.
   it('leaves a sibling non-opted-in iam aggregate (iamTenant) with no customFieldValues relation', () => {
     expect(
-      (auroraDrizzleRelations.iamTenant.relations as Record<string, unknown>)[
-        'customFieldValues'
-      ],
+      (auroraDrizzleRelations.iamTenant.relations as Record<string, unknown>)['customFieldValues'],
     ).toBeUndefined();
   });
 
