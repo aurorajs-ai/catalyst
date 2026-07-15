@@ -14,9 +14,9 @@ Runner: `pnpm exec mocha "test/**/*.test.ts"` (acotable por fichero). Tras edita
 
 ## 3. Emisión en el template del schema Drizzle (TDD)
 
-- [ ] 3.1 TEST primero (patrón `drizzle-schema-template.test.ts`): render de un schema `i18nStrategy: embedded` con campo `label` `isI18n:true` → el output contiene `label_i18n: jsonb('label_i18n')`, `label_i18n_search_text: text('label_i18n_search_text')` y `translated_locales`, y NO contiene una columna escalar `label` ni `label_i_18_n`. Añadir fixture o schema inline
-- [ ] 3.2 Modificar `…/infrastructure/drizzle/__bounded_context_name__-drizzle-__module_name__.schema.ts.eta` (loop columnas ~69-97): cuando `it.i18nStrategy === 'embedded'`, excluir los campos `isI18n` de la emisión escalar y emitir sus 2 columnas derivadas (vía helper 2.2) + `translated_locales` una vez a nivel aggregate. Rama `table`: excluir los campos i18n de esta tabla sin emitir companion (diferido)
-- [ ] 3.3 TEST: aggregate sin campos `isI18n` emite el schema idéntico al anterior (no regresión)
+- [x] 3.1 `test/codegen/backend/i18n-embedded-schema.test.ts` — 12 tests (embedded emite columnas derivadas + translated_locales, no escalar; no-regresión sin i18n; table excluye sin companion). RED verificado → GREEN
+- [x] 3.2 Template Drizzle: `columnProperties` excluye campos `isI18n`; nueva lista `i18nEmbeddedProperties` (solo si embedded) emite 2 columnas/campo + `translated_locales` (`varchar(...).array()`, len 10 para BCP-47); helper expuesto como `it.i18nEmbedded` (espejo de `customFieldValue`). Rama table excluye sin companion
+- [x] 3.3 Test de no-regresión incluido (aggregate sin i18n no emite `_i18n`/`translated_locales`). Suite completa 1423 passing
 
 ## 4. Recálculo en handlers create/update (TDD)
 
