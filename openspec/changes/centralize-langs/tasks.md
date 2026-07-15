@@ -27,9 +27,9 @@
 
 ## 4. Adaptador tabla y swap (último paso backend)
 
-- [ ] 4.1 TEST primero: `CommonGetLangsFromTableService` (mapping fila→`CoreLang`, cache key `common/langs`, error accionable con tabla vacía) y `CommonGetFallbackLangFromTableService` (resolución `APP_FALLBACK_LANG` por `iso6392`)
-- [ ] 4.2 Implementar ambos adaptadores en `@app/common/lang/` (D2); citar `@rule` de las BR nuevas en JSDoc del seed y del adaptador (opcional pero recomendado)
-- [ ] 4.3 Swap del binding en `@config/lang/lang.providers.ts` al adaptador tabla (dogfooding); verificar boot + `coreGetLangs` sirviendo desde tabla + switcher y form de Account intactos en la SPA
+- [x] 4.1 TEST primero: `CommonGetLangsFromTableService` (mapping fila→`CoreLang`, cache key `common/langs`, error accionable con tabla vacía) y `CommonGetFallbackLangFromTableService` (resolución `APP_FALLBACK_LANG` por `iso6392`) — 5 tests en verde, TDD rojo→verde verificado
+- [x] 4.2 Adaptadores en `@app/common/lang/infrastructure/` (D2; lectura vía repositorio Drizzle generado; mapeo `dir` vía Record explícito sin double cast; función de mapeo pura compartida; solo exportados en barrel, sin cablear)
+- [ ] 4.3 Swap del binding en `@config/lang/lang.providers.ts` al adaptador tabla (dogfooding); verificar boot + `coreGetLangs` sirviendo desde tabla + switcher y form de Account intactos — DIFERIDO al entorno del usuario (requiere migración+seed aplicados a BD)
 
 ## 5. Briefings, skill y documentación
 
