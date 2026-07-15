@@ -52,9 +52,25 @@ Nuevo partial (p. ej. `partials/i18n-recompute.eta`) incluido condicionalmente (
 
 Runner: `pnpm exec mocha "test/**/*.test.ts"` (acotable por fichero). TDD red→green: primero el test que renderiza un schema con `i18nStrategy: embedded` + campo `isI18n:true` y afirma que el schema Drizzle contiene `label_i18n: jsonb('label_i18n')` y `label_i18n_search_text: text('label_i18n_search_text')` (y NO `label_i_18_n`, y NO el campo escalar original); luego el test del recálculo en el handler; luego implementar. Fixture nuevo bajo `test/codegen/backend/__fixtures__/` o schema inline (patrón `drizzle-schema-template.test.ts`).
 
+### D7. Contrato de entrada consistente vía `it.i18nEmbedded` (añadido tras judgment-day Ronda 1)
+
+Judgment-day encontró que la emisión de columnas de BD era correcta pero el CONTRATO DE ENTRADA no: (a) las capas DTO/GraphQL/field-schema usan `toCamelCase(prop.name)` crudo, y `lodash.camelCase('labelI18n') === 'labelI18N'` (N mayúscula) — divergente de la clave `labelI18n` (n minúscula) que el schema Drizzle y el recálculo usan; y (b) el input tipa el campo por su `type` escalar (varchar→String), no como el mapa por-locale.
+
+Resolución: **el helper `it.i18nEmbedded` es la ÚNICA fuente de los nombres i18n, en el lado físico Y en el lógico**. `${base}I18n` (n minúscula) es el camelCase correcto; `toCamelCase` produce el `labelI18N` roto (mismo bug lodash que en snake_case). Todas las capas que hoy usan `toCamelCase(prop.name)` para un campo `isI18n` deben enrutar por el helper:
+
+- **DTO** (create/update/read): rama `if (prop.isI18n)` → clave `i18nEmbedded…i18nName` (`labelI18n`), tipo = el mismo mapeo que `jsonb` (Swagger `Object` / TS `Record<string,string>`|`any`), NO el del `type` escalar.
+- **GraphQL** (type + inputs create/updateById/update): misma rama → clave `labelI18n`, tipo `JSON` (el scalar que ya usa `jsonb` en `GRAPHQL_TYPES`).
+- **FieldSchema** (`makeScalarEntry` en `property-mappers.ts`): si `prop.isI18n`, `name` = helper i18nName y `type: 'jsonb'`.
+- **`search_text` y `translated_locales` NUNCA entran en el input** (no son props YAML; se computan server-side vía D4). Preservarlo explícitamente al arreglar el naming — el fix es por-campo-`isI18n`, no "cualquier columna derivada".
+
+### D8. Update parcial no destruye columnas derivadas (añadido tras judgment-day Ronda 1)
+
+`update-by-id` opera sobre un diff parcial (`Obj.diff`); el recálculo incondicional del D4 pondría `search_text=''`/`translated_locales=[]` cuando un update no reenvía el mapa i18n, mientras el jsonb conserva datos → corrupción. El partial de recálculo en update SHALL computar el `search_text`/`translated_locales` de un campo i18n SOLO si ese campo viene presente en el payload (o computar sobre el estado fusionado `{...entity, ...payload}`), nunca pisando con vacío un campo ausente. En create no aplica (sin estado previo).
+
 ## Risks / Trade-offs
 
 - [Reactivar el pipeline `isI18n` muerto choca con supuestos legacy] → No se reactiva el pipeline legacy (companion Sequelize); se construye la emisión embedded nueva y se acota el test-candado para distinguir lo nuevo de lo muerto.
+- [Tests tautológicos (Ronda 1): aseveraban contra la salida del helper, no contra el contrato real del DTO] → los tests DEBEN renderizar DTO/GraphQL desde el MISMO schema y cruzar que la clave del input coincide con la que lee el handler y la que emite el Drizzle schema (contrato end-to-end), no solo el string del helper.
 - [El helper de naming diverge de `toSnakeCase` y crea inconsistencia] → El helper USA `toSnakeCase` sobre el nombre BASE y añade el sufijo `_i18n` literal; es una composición sobre el helper canónico, no una regla de naming paralela. Se documenta en el delta de `db-naming-convention`.
 - [Detección del nombre base cuando el campo ya se llama `labelI18n` vs `label`] → Regla explícita en el helper: si el nombre termina en `I18n` (case-insensitive), se recorta para el base; si no, se usa tal cual. Cubierto por tests con ambos nombres.
 - [`translated_locales` colisiona con un campo de negocio homónimo] → Nombre reservado del framework; si un aggregate ya declara `translatedLocales`, el generador debe detectarlo (fuera de alcance del piloto; anotar como validación futura si aparece).

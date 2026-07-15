@@ -44,6 +44,36 @@ Los handlers create y update generados para un aggregate `embedded` con campos i
 - **WHEN** una fila tiene `label_i18n` con claves `{es, en}` y `description_i18n` con claves `{es, fr}`
 - **THEN** el valor recalculado de `translated_locales` es la unión `[es, en, fr]`
 
+### Requirement: Contrato de entrada del campo i18n consistente y tipado como mapa
+
+Para un campo `isI18n: true` en estrategia `embedded`, el nombre lógico (clave camelCase) emitido en TODAS las capas — DTO input, GraphQL type/inputs, FieldSchema y schema Drizzle — SHALL derivarse de la MISMA fuente (`i18nEmbedded`), de modo que la clave que el cliente envía coincide exactamente con la que el handler lee y con la que el schema Drizzle persiste. El generador SHALL NOT usar `toCamelCase(prop.name)` crudo para estos campos (produce `labelI18N` para `labelI18n`, divergente). El tipo del campo i18n en DTO/GraphQL SHALL ser el del mapa por-locale (el mismo mapeo que `jsonb`: `JSON` en GraphQL, `Object`/`Record<string,string>` en DTO), NO el tipo escalar declarado.
+
+Las columnas derivadas `<campo>_i18n_search_text` y `translated_locales` SHALL NOT aparecer en ningún input de cliente (create/update): se computan server-side.
+
+#### Scenario: La clave del input coincide con la que lee el handler y persiste el schema
+
+- **WHEN** un aggregate `embedded` tiene un campo `label` (o `labelI18n`) con `isI18n: true`
+- **THEN** el DTO input, el GraphQL input, el FieldSchema y el schema Drizzle usan todos la clave `labelI18n`, y el handler lee `payload.labelI18n` — la misma en las cuatro capas (nunca `labelI18N` en unas y `labelI18n` en otras)
+
+#### Scenario: El campo i18n se tipa como mapa en el input
+
+- **WHEN** se genera el GraphQL input de un aggregate `embedded` con campo `label` `isI18n: true`
+- **THEN** el campo `labelI18n` se tipa como `JSON` (mapa por-locale), no como `String`
+
+#### Scenario: search_text y translated_locales no están en el input
+
+- **WHEN** se genera el DTO/GraphQL input de un aggregate `embedded` con campos i18n
+- **THEN** el input no contiene `labelI18nSearchText` ni `translatedLocales` (son write-only server-side)
+
+### Requirement: Update parcial no borra las columnas i18n derivadas
+
+Los handlers de update generados SHALL recalcular `search_text`/`translated_locales` de un campo i18n SOLO cuando ese campo esté presente en el payload (o computando sobre el estado fusionado con la entidad existente), de modo que un update parcial que no reenvía el mapa i18n NO sobrescriba con vacío las columnas derivadas ya pobladas.
+
+#### Scenario: Update parcial sin el mapa i18n preserva lo existente
+
+- **WHEN** un update-by-id envía un payload que NO incluye el mapa `labelI18n`
+- **THEN** el handler no pone `label_i18n_search_text` a `''` ni `translated_locales` a `[]` — las columnas derivadas conservan su valor previo
+
 ### Requirement: La estrategia table queda reconocida pero no emitida
 
 El modelo SHALL aceptar `i18nStrategy: table` como valor válido, pero este change NO SHALL emitir la tabla companion ni ninguna columna para esa estrategia. Un aggregate `table` con campos i18n SHALL excluir esos campos de la tabla principal sin emitir todavía su destino companion (emisión diferida a un change posterior).
