@@ -16,6 +16,7 @@ import {
   JAVASCRIPT_TYPES,
   SWAGGER_TYPES,
 } from './config.js';
+import { buildI18nEmbeddedColumns } from './i18n-embedded.js';
 import { loadSchema, parseBoundedContextModule } from './schema-loader.js';
 import { WidgetType } from './widget-type.js';
 
@@ -537,27 +538,43 @@ function resolveFieldName(prop: Property): string {
 }
 
 function makeScalarEntry(prop: Property): FieldSchemaEntry {
+  // isI18n fields route through the i18n-embedded helper instead of the plain
+  // toCamelCase(prop.name) every other scalar entry uses: they persist as the
+  // DERIVED jsonb column (`labelI18n`, lowercase n) — the same key the Drizzle
+  // schema, the GraphQL/DTO input contract (design.md D7) and the
+  // create/update-by-id recompute (design.md D8) all read/write. Plain
+  // toCamelCase('labelI18n') would instead produce 'labelI18N' (see the
+  // lodash digit/letter boundary quirk documented in i18n-embedded.ts),
+  // silently detaching the field-schema entry from the real column.
+  const isI18nField = Boolean(prop.isI18n);
   const entry: FieldSchemaEntry = {
     kind: 'scalar',
-    // toCamelCase — see the identical comment on the relation-entry branch above.
-    name: toCamelCase(prop.name),
-    type: prop.type,
+    name: isI18nField ? buildI18nEmbeddedColumns(prop.name).i18nName : toCamelCase(prop.name),
+    // isI18n fields persist as a per-locale jsonb map (design.md D2), never as
+    // their declared scalar type (e.g. varchar) — field-schema must validate
+    // the shape actually stored, not the YAML-declared one.
+    type: isI18nField ? 'jsonb' : prop.type,
   };
   if (prop.nullable !== undefined) entry.nullable = prop.nullable;
 
-  const maxLength = prop.maxLength ?? prop.length;
-  if (maxLength !== undefined) entry.maxLength = maxLength;
+  // The remaining scalar-shape constraints (maxLength, enum options, decimals,
+  // the string minLength rule) describe the DECLARED type (e.g. varchar(255))
+  // — they don't apply once the entry has been re-typed to 'jsonb' above.
+  if (!isI18nField) {
+    const maxLength = prop.maxLength ?? prop.length;
+    if (maxLength !== undefined) entry.maxLength = maxLength;
 
-  if (prop.type === 'enum' && Array.isArray(prop.enumOptions) && prop.enumOptions.length > 0) {
-    entry.enumOptions = prop.enumOptions;
-  }
+    if (prop.type === 'enum' && Array.isArray(prop.enumOptions) && prop.enumOptions.length > 0) {
+      entry.enumOptions = prop.enumOptions;
+    }
 
-  if (Array.isArray(prop.decimals) && prop.decimals.length === 2) {
-    entry.decimals = [prop.decimals[0], prop.decimals[1]];
-  }
+    if (Array.isArray(prop.decimals) && prop.decimals.length === 2) {
+      entry.decimals = [prop.decimals[0], prop.decimals[1]];
+    }
 
-  if (STRING_TYPES_REQUIRING_MIN_LENGTH.has(prop.type) && prop.nullable === false) {
-    entry.rules = { minLength: 1 };
+    if (STRING_TYPES_REQUIRING_MIN_LENGTH.has(prop.type) && prop.nullable === false) {
+      entry.rules = { minLength: 1 };
+    }
   }
 
   return entry;

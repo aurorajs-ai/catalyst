@@ -63,10 +63,16 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
     }
 
     const dataToUpdate = Obj.diff(payload, <%= it.fmt.toCamelCase(it.schema.moduleName) %>);
+<% if (it.i18nStrategy === 'embedded' && it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+<%~ include('/partials/i18n-recompute', { ...it, i18nRecomputeSource: `{ ...${it.fmt.toCamelCase(it.schema.moduleName)}, ...payload }` }) -%>
 
+<% } -%>
     await this.updateByIdService.main(
       {
         ...dataToUpdate,
+<% if (it.i18nStrategy === 'embedded' && it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+        ...i18nRecompute,
+<% } -%>
         <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
         <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
         <% } -%>

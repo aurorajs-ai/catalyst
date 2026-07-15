@@ -28,7 +28,15 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
 {
 <% for (const prop of it.filters.getDtoInputProperties(it.schema.aggregateProperties)) { -%>
 <% if (it.filters.isAllowProperty(it.schema.moduleName, prop, { allowAutoIncrement: false, allowReadonly: false })) { -%>
-<% if (prop.relationship?.type === it.relationshipType.MANY_TO_ONE) { -%>
+<% if (prop.isI18n) { -%>
+<% /* isI18n (design.md D7): key + type follow the derived i18n jsonb map, never the declared scalar type. */ -%>
+ @ApiProperty({
+  type: <%= it.mappers.getSwaggerTypeProperty({ ...prop, type: 'jsonb' }, it.config) %>,
+  description: '<%= prop.description ? it.filters.escapeSingleQuotes(it.filters.singleLine(prop.description)) : `${it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name).i18nName} [input here api field description]` %>',
+ })
+ <%= it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name).i18nName %><%= prop.nullable ? '?' : '' %>: <%= it.mappers.getDtoTypeProperty({ ...prop, type: 'jsonb' }, it.config) %>;
+
+<% } else if (prop.relationship?.type === it.relationshipType.MANY_TO_ONE) { -%>
  @ApiProperty({
   type: String,
   description: '<%= prop.description ? it.filters.escapeSingleQuotes(it.filters.singleLine(prop.description)) : `${it.fmt.toCamelCase(prop.name)} [input here api field description]` %>',
