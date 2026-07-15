@@ -1253,6 +1253,90 @@ export type DashboardUpdateLayoutsInput = {
   roleId?: InputMaybe<Scalars['ID']['input']>;
 };
 
+/**
+ * V7 «Costes de IA» — the full cost-observability aggregation (design D1): budget, monthly
+ * per-provider trend, mean cost per study + its delta vs. the previous month, per-task breakdown, and
+ * the models with a known tariff. Read-only over data Fase 4A already writes; no schema change.
+ */
+export type GapFinderAiCosts = {
+  __typename?: 'GapFinderAiCosts';
+  availableModels: Array<GapFinderAiCostsModelOption>;
+  budget: GapFinderAiCostsBudget;
+  /**
+   * `meanCostPerStudyUsd(this month) - meanCostPerStudyUsd(previous month)`. `null` (never a
+   * fabricated `0`/`+100%`) under two months of data or an empty previous month (design D4).
+   */
+  meanCostPerStudyDeltaUsd?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /**
+   * Priced month-to-date spend ÷ distinct non-null `studyRunId` count this month. `null` (never a
+   * division by zero) when zero study runs consumed AI this month (design D4).
+   */
+  meanCostPerStudyUsd?: Maybe<Scalars['GraphQLFloat']['output']>;
+  monthlyProviderCosts: Array<GapFinderAiCostsMonthlyProvider>;
+  tasks: Array<GapFinderAiCostsTask>;
+  /**
+   * Total `ai_usage` rows in the observed 6-month window — `0` drives the view's honest empty state
+   * (design D10): the AI layer is inert until an operator triggers AI-backed studies.
+   */
+  totalCalls: Scalars['GraphQLInt']['output'];
+};
+
+/**
+ * The month-in-progress spend vs. the monthly budget (design D2/D9), sourced DIRECTLY from
+ * `BudgetCheckService.checkBudget` — the SAME single source of truth the hard cap uses.
+ * `budgetUsd: null` means "no budget configured" (neither key-value nor env) — the view renders
+ * "presupuesto no configurado", NEVER a fabricated 0%/100% bar.
+ */
+export type GapFinderAiCostsBudget = {
+  __typename?: 'GapFinderAiCostsBudget';
+  budgetUsd?: Maybe<Scalars['GraphQLFloat']['output']>;
+  monthToDateUsd: Scalars['GraphQLFloat']['output'];
+  /**
+   * Count of this month's `ai_usage` rows with `costUsd: null` (no tariff vigente, BR-GAPFINDER-029)
+   * — excluded from `monthToDateUsd` but surfaced here, never hidden.
+   */
+  unpricedCalls: Scalars['GraphQLInt']['output'];
+};
+
+/**
+ * A `(provider, model)` pair with a known tariff — derived from DISTINCT `ai_price` rows (design D6).
+ * The task-model selector offers ONLY these options (plus the task's current model) so an operator
+ * can never route a task to a model with no tariff.
+ */
+export type GapFinderAiCostsModelOption = {
+  __typename?: 'GapFinderAiCostsModelOption';
+  model: Scalars['GraphQLString']['output'];
+  provider: Scalars['GraphQLString']['output'];
+};
+
+/**
+ * One `(month, provider)` bar segment of the stacked-bars chart (design D2/D5). `month` is the UTC
+ * month-start instant — the SAME boundary `BudgetCheckService` uses. A month with zero usage for a
+ * provider still yields a row with `costUsd: 0` (a real zero), never a gap in the series.
+ */
+export type GapFinderAiCostsMonthlyProvider = {
+  __typename?: 'GapFinderAiCostsMonthlyProvider';
+  costUsd: Scalars['GraphQLFloat']['output'];
+  month: Scalars['GraphQLISODateTime']['output'];
+  provider: Scalars['GraphQLString']['output'];
+  unpricedCalls: Scalars['GraphQLInt']['output'];
+};
+
+/**
+ * One `ai_task_config` row joined with this month's `ai_usage` aggregation by `task` (design D1/D6).
+ * `unitCostUsd` is `null` (never `0`/`NaN`) when the task had zero calls this month.
+ */
+export type GapFinderAiCostsTask = {
+  __typename?: 'GapFinderAiCostsTask';
+  id: Scalars['ID']['output'];
+  model: Scalars['GraphQLString']['output'];
+  monthCostUsd: Scalars['GraphQLFloat']['output'];
+  provider: Scalars['GraphQLString']['output'];
+  task: Scalars['GraphQLString']['output'];
+  unitCostUsd?: Maybe<Scalars['GraphQLFloat']['output']>;
+  unpricedCalls: Scalars['GraphQLInt']['output'];
+};
+
 export type GapFinderAiPrice = {
   __typename?: 'GapFinderAiPrice';
   /** Precio en dólares por millón de tokens servidos desde prompt cache (con descuento sobre inputPerMtok). NULL si el proveedor/modelo no soporta cache o no publica esta tarifa. */
@@ -1768,6 +1852,7 @@ export type GapFinderCreateMarketShareInput = {
 
 export type GapFinderCreatePeerGroupInput = {
   companyId: Scalars['ID']['input'];
+  curationReason?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
   isActive: Scalars['GraphQLBoolean']['input'];
   peerCompanyId: Scalars['ID']['input'];
@@ -2278,6 +2363,8 @@ export type GapFinderPeerGroup = {
   companyId: Scalars['ID']['output'];
   /** Timestamp de creación de la relación de peer. Gestionado automáticamente por la auditoría del módulo. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Motivo textual de la curación por IA (Fase 4, piloto de curación de peers): por qué el LLM descartó (isActive=false) o comentó (isActive sin cambio) este candidato ya resuelto. NULL indica que la curación no ha corrido sobre esta fila (o el LLM no comentó) — es el marcador observable e implícito de que el paso PEERS no curó este peer, sin añadir un flag dedicado (YAGNI hasta V7). NO se reutiliza source (que es proveniencia, no resultado de curación) ni ai_usage (que es contabilidad de tokens/coste, no contenido de dominio) — la razón vive con el peer que explica. */
+  curationReason?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp de borrado lógico. NULL indica relación activa o inactiva pero preservada; el borrado físico se reserva para correcciones de datos erróneos. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Identificador interno único de la relación de peer group. UUID v4 generado automáticamente. */
@@ -3329,6 +3416,7 @@ export type GapFinderUpdateMarketSharesInput = {
 
 export type GapFinderUpdatePeerGroupByIdInput = {
   companyId?: InputMaybe<Scalars['ID']['input']>;
+  curationReason?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
   isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   peerCompanyId?: InputMaybe<Scalars['ID']['input']>;
@@ -3337,6 +3425,7 @@ export type GapFinderUpdatePeerGroupByIdInput = {
 
 export type GapFinderUpdatePeerGroupsInput = {
   companyId?: InputMaybe<Scalars['ID']['input']>;
+  curationReason?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   peerCompanyId?: InputMaybe<Scalars['ID']['input']>;
@@ -8480,6 +8569,11 @@ export type Query = {
   coreGetLangs: Array<Maybe<CoreLang>>;
   coreGetSearchKeyLang?: Maybe<CoreSearchKeyLang>;
   dashboardMyLayoutLayout?: Maybe<DashboardLayout>;
+  /**
+   * Cost-observability aggregation (design D1, add-gap-finder-ai-costs-view).
+   * `@Auth('gapFinder.aiCosts.access')`.
+   */
+  gapFinderAiCosts: GapFinderAiCosts;
   gapFinderFindAiPrice?: Maybe<GapFinderAiPrice>;
   gapFinderFindAiPriceById?: Maybe<GapFinderAiPrice>;
   gapFinderFindAiTaskConfig?: Maybe<GapFinderAiTaskConfig>;

@@ -3483,6 +3483,7 @@ export interface IQuery {
     businessPartnerPortalPaginateSupplierDocumentTenant(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalSupplierDocument>[] | Promise<Nullable<BusinessPartnerPortalSupplierDocument>[]>;
     businessPartnerPortalFindByIdSupplierDocumentTenant(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalSupplierDocument>[] | Promise<Nullable<BusinessPartnerPortalSupplierDocument>[]>;
     dashboardMyLayoutLayout(): Nullable<DashboardLayout> | Promise<Nullable<DashboardLayout>>;
+    gapFinderAiCosts(): GapFinderAiCosts | Promise<GapFinderAiCosts>;
     gapFinderFindAiPrice(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAiPrice> | Promise<Nullable<GapFinderAiPrice>>;
     gapFinderFindAiPriceById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAiPrice> | Promise<Nullable<GapFinderAiPrice>>;
     gapFinderGetAiPrices(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAiPrice>[] | Promise<Nullable<GapFinderAiPrice>[]>;
@@ -4454,6 +4455,44 @@ export interface DashboardLayout {
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderAiCostsBudget {
+    monthToDateUsd: GraphQLFloat;
+    budgetUsd?: Nullable<GraphQLFloat>;
+    unpricedCalls: GraphQLInt;
+}
+
+export interface GapFinderAiCostsMonthlyProvider {
+    month: GraphQLISODateTime;
+    provider: GraphQLString;
+    costUsd: GraphQLFloat;
+    unpricedCalls: GraphQLInt;
+}
+
+export interface GapFinderAiCostsTask {
+    id: string;
+    task: GraphQLString;
+    provider: GraphQLString;
+    model: GraphQLString;
+    monthCostUsd: GraphQLFloat;
+    unitCostUsd?: Nullable<GraphQLFloat>;
+    unpricedCalls: GraphQLInt;
+}
+
+export interface GapFinderAiCostsModelOption {
+    provider: GraphQLString;
+    model: GraphQLString;
+}
+
+export interface GapFinderAiCosts {
+    budget: GapFinderAiCostsBudget;
+    monthlyProviderCosts: GapFinderAiCostsMonthlyProvider[];
+    meanCostPerStudyUsd?: Nullable<GraphQLFloat>;
+    meanCostPerStudyDeltaUsd?: Nullable<GraphQLFloat>;
+    tasks: GapFinderAiCostsTask[];
+    availableModels: GapFinderAiCostsModelOption[];
+    totalCalls: GraphQLInt;
 }
 
 export interface GapFinderAiPrice {

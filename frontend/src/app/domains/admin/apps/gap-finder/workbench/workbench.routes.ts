@@ -85,4 +85,11 @@ export const gapFinderWorkbenchRoutes: Routes = [
     path: 'health',
     loadComponent: () => import('./features/health/health.page'),
   },
+  {
+    // V7 "Costes de IA" (add-gap-finder-ai-costs-view, design D11) — closes the program 9/9. An
+    // aggregated data view, no `:id` selector: no resolver, the page fetches `gapFinderAiCosts`
+    // itself (network-only — a cached cost snapshot would lie, design D10).
+    path: 'ai-costs',
+    loadComponent: () => import('./features/ai-costs/ai-costs.page'),
+  },
 ];
