@@ -18,11 +18,12 @@
 
 ## 3. BC common: YAMLs, generación y seed
 
-- [ ] 3.1 Adaptar `cliter/common/*.aurora.yaml`: `lang` alineado con la forma `CoreLang`, `administrative-area-level-1/2/3` revisados, `country` a la convención nueva (`isI18n` solo en campos de negocio + `i18nStrategy: table`, sin bloques técnicos del legacy) SIN generarlo (gate CLI)
-- [ ] 3.2 `catalyst generate` de `lang` + `administrative-area-level-1/2/3`, migración de BD, auditar `.origin` y permisos del seed generado (recordar: asignación rol↔permiso es manual vía panel IAM)
-- [ ] 3.3 TEST primero (`pnpm --filter aurora-back test`): seed de `CommonLang` — UUIDs exactos de `core-langs.ts`, idempotencia (segunda ejecución no duplica ni regenera ids)
-- [ ] 3.4 Implementar el seed (upsert por id, metadatos de `core-langs.ts` verbatim, D4)
-- [ ] 3.5 Verificar boot completo + smoke de `commonPaginateLangs`/`commonGetLangs` (e2e en `backend/test/acceptance/common/` si aporta)
+- [x] 3.1 `lang.aurora.yaml` ya alineado con `CoreLang` (verificado, no-op). `administrative-area-level-1/2/3` NO generados en este slice (fuera de camino crítico). `country` dejado SIN adaptar: `i18nStrategy` aún no existe en el schema publicado — es material de briefing
+- [x] 3.2 `catalyst generate back module --name=common/lang` (sin `.origin`; GraphQL types +69 líneas aditivas); migración OFFLINE generada `database/migrations/drizzle/20260715151843_add-common-lang/` (NO aplicada, por decisión de BD del usuario)
+- [x] 3.3 TEST primero: seed de `CommonLang` — UUIDs/metadatos exactos de `coreLangs` (importado como fuente única), idempotencia find-then-create (`upsert` excluido en el YAML) — 4 tests en verde
+- [x] 3.4 Seed implementado en `@app/common/shared/services/common-lang.seeder.ts` (D4; `CoreLangDir→CommonLangDirEnum` vía Record, sin double cast; registrado en `common.module.ts`)
+- [ ] 3.5 Boot completo + smoke de `commonGetLangs` — DIFERIDO al entorno del usuario (requiere aplicar migración + seed a BD; consolidado con 1.3 y 4.3)
+- [ ] 3.6 SEGUIMIENTO briefing: el CLI generó handlers `update`/`delete` pese a estar en `excludedOperations` de `lang.aurora.yaml` (quirk); anotar para el briefing de aurora-catalyst-cli
 
 ## 4. Adaptador tabla y swap (último paso backend)
 
