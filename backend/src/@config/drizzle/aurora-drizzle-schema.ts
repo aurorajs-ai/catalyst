@@ -31,6 +31,7 @@ import {
   businessPartnerPortalRelations,
   businessPartnerPortalSchema,
 } from '@app/business-partner-portal/business-partner-portal.relations';
+import { commonRelations, commonSchema } from '@app/common/common.relations';
 import { dashboardRelations, dashboardSchema } from '@app/dashboard/dashboard.relations';
 import { gapFinderRelations, gapFinderSchema } from '@app/gap-finder/gap-finder.relations';
 import { hubRelations, hubSchema } from '@app/hub/hub.relations';
@@ -51,6 +52,7 @@ import { toolsRelations, toolsSchema } from '@app/tools/tools.relations';
 import { defineRelationsPart } from 'drizzle-orm';
 
 export const auroraDrizzleSchema = {
+  ...commonSchema,
   ...toolsSchema,
   ...iamSchema,
   ...oAuthSchema,
@@ -213,6 +215,7 @@ const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
 }));
 
 export const auroraDrizzleRelations = {
+  ...commonRelations,
   ...toolsRelations,
   ...iamRelations,
   ...oAuthRelations,

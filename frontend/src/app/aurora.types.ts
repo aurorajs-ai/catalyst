@@ -1091,6 +1091,82 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantInput = {
   supplierNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
+export type CommonCreateLangInput = {
+  customCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  dir: CommonLangDirEnum;
+  id: Scalars['ID']['input'];
+  ietf: Scalars['GraphQLString']['input'];
+  image?: InputMaybe<Scalars['GraphQLString']['input']>;
+  isActive: Scalars['GraphQLBoolean']['input'];
+  iso6392: Scalars['GraphQLString']['input'];
+  iso6393: Scalars['GraphQLString']['input'];
+  name: Scalars['GraphQLString']['input'];
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type CommonLang = {
+  __typename?: 'CommonLang';
+  /** Timestamp when the language was added to the system. Automatically set on insertion. Part of audit trail. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Optional custom code defined by the organization for internal identification. Can be used for legacy system integration or custom business logic. Indexed for efficient lookups. */
+  customCode?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Soft delete timestamp. NULL indicates active language. When set, language is excluded from normal queries but preserved for data integrity of existing translations and historical records. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Text directionality for the language. LTR: Left-to-right (English, Spanish, French, etc.). RTL: Right-to-left (Arabic, Hebrew, Persian, etc.). Critical for proper UI layout and text rendering. Required field. */
+  dir: CommonLangDirEnum;
+  /** Unique identifier for the language. UUID v4 format, generated automatically on creation. */
+  id: Scalars['ID']['output'];
+  /** IETF language tag (BCP 47) for language and region (e.g., "en-US", "es-ES", "fr-FR", "ja-JP"). Combines language code with region/country code. Used for locale-specific formatting (dates, numbers, currency). Indexed for efficient lookups. Required field. */
+  ietf: Scalars['GraphQLString']['output'];
+  /** URL or path to language flag/icon image. Typically country flag representing the language (e.g., UK flag for English, Spain flag for Spanish). Used for visual language identification. Maximum 1022 characters for long URLs. */
+  image?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Indicates if the language is currently active and available for use. TRUE: Language selectable and content can be translated. FALSE: Language disabled, existing translations preserved but not editable. Used for feature toggles and gradual rollout. Required field. */
+  isActive: Scalars['GraphQLBoolean']['output'];
+  /** ISO 639-2 two-letter language code (e.g., "en", "es", "fr", "ja"). Standard international identifier for languages. Most commonly used ISO standard. Indexed for efficient lookups. Required field. */
+  iso6392: Scalars['GraphQLString']['output'];
+  /** ISO 639-3 three-letter language code (e.g., "eng", "spa", "fra", "jpn"). Alternative standard identifier providing more specific language identification. Indexed for efficient lookups. Required field. */
+  iso6393: Scalars['GraphQLString']['output'];
+  /** Full name of the language in its native form (e.g., "English", "Español", "Français", "日本語"). Used for display in language selectors. Should be recognizable by native speakers. */
+  name: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing sequential identifier for the lang. Used for internal ordering, human-readable reference numbers, and optimized queries. Not exposed in external APIs. Provides a stable, predictable identifier for database operations. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Display order for language lists in UI. Lower values appear first. NULL values typically sorted last or alphabetically. Used for prioritizing commonly used languages (e.g., English first, then Spanish). */
+  sort?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Timestamp of the last update to the language record. Automatically updated on modification. Part of audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum CommonLangDirEnum {
+  LTR = 'LTR',
+  RTL = 'RTL'
+}
+
+export type CommonUpdateLangByIdInput = {
+  customCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  dir?: InputMaybe<CommonLangDirEnum>;
+  id: Scalars['ID']['input'];
+  ietf?: InputMaybe<Scalars['GraphQLString']['input']>;
+  image?: InputMaybe<Scalars['GraphQLString']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  iso6392?: InputMaybe<Scalars['GraphQLString']['input']>;
+  iso6393?: InputMaybe<Scalars['GraphQLString']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type CommonUpdateLangsInput = {
+  customCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  dir?: InputMaybe<CommonLangDirEnum>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  ietf?: InputMaybe<Scalars['GraphQLString']['input']>;
+  image?: InputMaybe<Scalars['GraphQLString']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  iso6392?: InputMaybe<Scalars['GraphQLString']['input']>;
+  iso6393?: InputMaybe<Scalars['GraphQLString']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
 export type CoreLang = {
   __typename?: 'CoreLang';
   createdAt?: Maybe<Scalars['GraphQLString']['output']>;
@@ -4610,6 +4686,10 @@ export type Mutation = {
   businessPartnerPortalUploadFilesSupplierDocument?: Maybe<BusinessPartnerPortalSupplierDocument>;
   businessPartnerPortalUploadFilesSupplierDocumentTenant?: Maybe<BusinessPartnerPortalSupplierDocument>;
   businessPartnerPortalValidateSupplierDocument: Scalars['Boolean']['output'];
+  commonCreateLang?: Maybe<CommonLang>;
+  commonCreateLangs: Scalars['Boolean']['output'];
+  commonDeleteLangById?: Maybe<CommonLang>;
+  commonUpdateLangById?: Maybe<CommonLang>;
   dashboardSaveMyLayoutLayout: Scalars['Boolean']['output'];
   /**
    * Closes an OPEN position: appends an EXIT event (append-only, BR-GAPFINDER-002) and computes
@@ -5232,6 +5312,28 @@ export type MutationBusinessPartnerPortalUploadFilesSupplierDocumentTenantArgs =
 export type MutationBusinessPartnerPortalValidateSupplierDocumentArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
+};
+
+
+export type MutationCommonCreateLangArgs = {
+  payload: CommonCreateLangInput;
+};
+
+
+export type MutationCommonCreateLangsArgs = {
+  payload: Array<InputMaybe<CommonCreateLangInput>>;
+};
+
+
+export type MutationCommonDeleteLangByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationCommonUpdateLangByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: CommonUpdateLangByIdInput;
 };
 
 
@@ -8564,6 +8666,10 @@ export type Query = {
   businessPartnerPortalPaginateSalesInvoicePositions: Pagination;
   businessPartnerPortalPaginateSupplierDocumentTenant: Array<Maybe<BusinessPartnerPortalSupplierDocument>>;
   businessPartnerPortalPaginateSupplierDocuments: Pagination;
+  commonFindLang?: Maybe<CommonLang>;
+  commonFindLangById?: Maybe<CommonLang>;
+  commonGetLangs: Array<Maybe<CommonLang>>;
+  commonPaginateLangs: Pagination;
   coreGetBase64FromFile?: Maybe<Scalars['GraphQLString']['output']>;
   coreGetFallbackLang?: Maybe<CoreLang>;
   coreGetLangs: Array<Maybe<CoreLang>>;
@@ -9136,6 +9242,30 @@ export type QueryBusinessPartnerPortalPaginateSupplierDocumentTenantArgs = {
 
 
 export type QueryBusinessPartnerPortalPaginateSupplierDocumentsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryCommonFindLangArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryCommonFindLangByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryCommonGetLangsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryCommonPaginateLangsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
