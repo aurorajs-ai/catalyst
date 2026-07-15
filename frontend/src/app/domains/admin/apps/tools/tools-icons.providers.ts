@@ -10,6 +10,7 @@ import {
   lucideLink2,
   lucideList,
   lucideListChecks,
+  lucideTextCursorInput,
   lucideToolCase,
 } from '@ng-icons/lucide';
 
@@ -21,5 +22,6 @@ export const toolsIcons = {
   lucideLink2,
   lucideList,
   lucideListChecks,
+  lucideTextCursorInput,
   lucideToolCase,
 };
