@@ -1,13 +1,18 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/gap-finder
+ *
+ * MANUALLY MAINTAINED — re-apply after regen (add-gap-finder-system-health, V8 "Salud del
+ * sistema"): `keyValues` seeding (cron run stamps, design D4) via `TOOLS_KEY_VALUE_SEEDER`,
+ * calque `BusinessPartnerPortalSeeder` (`catalyst-tools` SKILL).
  */
-import { boundedContexts, permissions } from '@app/gap-finder/gap-finder.seed';
+import { boundedContexts, keyValues, permissions } from '@app/gap-finder/gap-finder.seed';
 import {
   IAM_BOUNDED_CONTEXT_SEEDER,
   type IIamBoundedContextSeeder,
 } from '@bridges/iam/bounded-context/ports';
 import { IAM_PERMISSION_SEEDER, type IIamPermissionSeeder } from '@bridges/iam/permission/ports';
+import { TOOLS_KEY_VALUE_SEEDER, type IToolsKeyValueSeeder } from '@bridges/tools/key-value/ports';
 import { Inject, Injectable, OnApplicationBootstrap } from '@nestjs/common';
 
 @Injectable()
@@ -17,6 +22,8 @@ export class GapFinderSeeder implements OnApplicationBootstrap {
     private readonly boundedContextSeeder: IIamBoundedContextSeeder,
     @Inject(IAM_PERMISSION_SEEDER)
     private readonly permissionSeeder: IIamPermissionSeeder,
+    @Inject(TOOLS_KEY_VALUE_SEEDER)
+    private readonly keyValueSeeder: IToolsKeyValueSeeder,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -28,6 +35,11 @@ export class GapFinderSeeder implements OnApplicationBootstrap {
     void this.permissionSeeder.seedAll(permissions, {
       conflictTarget: ['name'],
       conflictUpdateFields: ['boundedContextId'],
+    });
+
+    void this.keyValueSeeder.seedAll(keyValues, {
+      conflictTarget: ['id'],
+      conflictUpdateFields: ['key', 'type', 'description'],
     });
   }
 }

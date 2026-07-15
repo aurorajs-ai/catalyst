@@ -1,3 +1,8 @@
+import {
+  SourceDownError,
+  SourceNotFoundError,
+  SourceRateLimitedError,
+} from '@app/gap-finder/sources/domain/errors';
 import { Test } from '@nestjs/testing';
 import { CAPABILITY, HEALTH_STATUS } from '../../ports';
 import analystEstimates from './__fixtures__/analyst-estimates.json';
@@ -46,8 +51,31 @@ describe('FmpAdapter', () => {
     ]);
   });
 
-  it('healthcheck() reports UNKNOWN — runtime wiring is deferred to Fase 2b (FR-36)', async () => {
-    await expect(adapter.healthcheck()).resolves.toBe(HEALTH_STATUS.UNKNOWN);
+  describe('healthcheck() — real probe, design D1 (add-gap-finder-system-health)', () => {
+    it('probes GET /profile?symbol=AAPL and reports HEALTHY on a well-formed response', async () => {
+      await expect(adapter.healthcheck()).resolves.toBe(HEALTH_STATUS.HEALTHY);
+      expect(clientGet).toHaveBeenCalledWith('/profile', { symbol: 'AAPL' }, 'AAPL');
+    });
+
+    it('reports DEGRADED when the probe is rate-limited', async () => {
+      clientGet.mockImplementation(() => Promise.reject(new SourceRateLimitedError('fmp')));
+      await expect(adapter.healthcheck()).resolves.toBe(HEALTH_STATUS.DEGRADED);
+    });
+
+    it('reports DEGRADED when AAPL (a known-good ticker) comes back not-found (anomalous)', async () => {
+      clientGet.mockImplementation(() => Promise.reject(new SourceNotFoundError('fmp', 'AAPL')));
+      await expect(adapter.healthcheck()).resolves.toBe(HEALTH_STATUS.DEGRADED);
+    });
+
+    it('reports DOWN when the source is unreachable', async () => {
+      clientGet.mockImplementation(() => Promise.reject(new SourceDownError('fmp')));
+      await expect(adapter.healthcheck()).resolves.toBe(HEALTH_STATUS.DOWN);
+    });
+
+    it('reports DOWN on any unexpected error (never fabricates HEALTHY)', async () => {
+      clientGet.mockImplementation(() => Promise.reject(new Error('boom')));
+      await expect(adapter.healthcheck()).resolves.toBe(HEALTH_STATUS.DOWN);
+    });
   });
 
   it('sends the ticker as the stable-API symbol query param, never in the path', async () => {

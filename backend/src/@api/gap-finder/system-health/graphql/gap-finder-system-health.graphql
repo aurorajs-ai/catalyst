@@ -1,0 +1,122 @@
+# Hand-maintained — GraphQL surface for the `system-health` protocol-flow (`@app/gap-finder/
+# system-health/`, add-gap-finder-system-health, V8 "Salud del sistema", design D5). Reuses
+# GapFinderSourceRegistryHealthEnum (source-registry.graphql) and GapFinderStudyRunStatusEnum /
+# GapFinderStudyRunCurrentStepEnum (study-run.graphql) — declared once there, consumed here.
+
+"""
+One `source_registry` row, as-is (design D5): a source with no adapter, inactive, or never
+checked stays UNKNOWN with null latency — rendered «— sin dato», never fabricated green.
+"""
+type GapFinderSourceHealth {
+  code: GraphQLString!
+  isActive: GraphQLBoolean!
+  health: GapFinderSourceRegistryHealthEnum!
+  lastHealthcheck: GraphQLISODateTime
+  lastLatencyMs: GraphQLInt
+  capabilities: [GraphQLString!]!
+}
+
+"""
+One backend-native cron (design D5): joined from the in-code catalogue + its key-value stamp. A
+cron that never ran still appears here (`lastStatus: "unknown"`, `lastRunAt: null`) — never an
+absent row.
+"""
+type GapFinderCronHealth {
+  job: GraphQLString!
+  cronExpression: GraphQLString!
+  enabled: GraphQLBoolean!
+  lastRunAt: GraphQLISODateTime
+  lastResult: GraphQLString
+  """
+  Derived from the `lastResult` prefix: "ok" | "error" | "unknown" (never ran).
+  """
+  lastStatus: GraphQLString!
+}
+
+"""
+A `study_run` non-terminal (QUEUED/RUNNING) with `updatedAt` older than the janitor's
+`STALE_RUN_MINUTES` (design D6, single source of truth) — the frontend labels this "colgado — el
+janitor lo pasará a FAILED" (the view anticipates, it does not act).
+"""
+type GapFinderStuckStudyRun {
+  id: ID!
+  ticker: GraphQLString!
+  status: GapFinderStudyRunStatusEnum!
+  currentStep: GapFinderStudyRunCurrentStepEnum
+  updatedAt: GraphQLISODateTime!
+}
+
+"""
+Count of `FAILED` study_run rows within `RECENT_FAILURES_DAYS` (7) + the most recent `error`.
+Honesty scope (BR-016/017/018): gate failures (dedupe, unknown ticker, source down at launch)
+never create a run and therefore never appear here.
+"""
+type GapFinderRecentFailures {
+  count: GraphQLInt!
+  lastError: GraphQLString
+}
+
+"""
+One `(ruleViolated, source)` group of UNRESOLVED ingestion-quarantine rows (BR-005).
+"""
+type GapFinderQuarantineGroup {
+  ruleViolated: GraphQLString!
+  source: GraphQLString!
+  count: GraphQLInt!
+}
+
+"""
+Unresolved ingestion-quarantine summary (design D5): `total: 0` on an empty tray is a REAL
+positive zero, never sin-dato — the tray exists and is empty.
+"""
+type GapFinderQuarantineHealth {
+  total: GraphQLInt!
+  groups: [GapFinderQuarantineGroup!]!
+}
+
+"""
+The most recent `fx_rate` row for one currency pair: `rateDate` (freshness of the RATE) and
+`ingestedAt` (freshness of the WRITE) are two distinct freshness signals, both shown.
+"""
+type GapFinderFxFreshness {
+  pair: GraphQLString!
+  rateDate: GraphQLISODateTime!
+  ingestedAt: GraphQLISODateTime!
+}
+
+"""
+Pipeline-health row (design D5, extension approved beyond the §V8 mockup): read-only, over
+today's REAL data. `fxFreshness: []` on an empty `fx_rate` table — never a fabricated pair.
+"""
+type GapFinderPipelineHealth {
+  stuckRuns: [GapFinderStuckStudyRun!]!
+  recentFailures: GapFinderRecentFailures!
+  quarantine: GapFinderQuarantineHealth!
+  fxFreshness: [GapFinderFxFreshness!]!
+}
+
+"""
+V8 «Salud del sistema» — the full system-health aggregation (design D5): sources + crons +
+pipeline, server-side, over data already persisted (NEVER calls a live source itself).
+"""
+type GapFinderSystemHealth {
+  sources: [GapFinderSourceHealth!]!
+  crons: [GapFinderCronHealth!]!
+  pipeline: GapFinderPipelineHealth!
+}
+
+type Query {
+  """
+  System-health aggregation (design D5, add-gap-finder-system-health). `@Auth('gapFinder.health.access')`.
+  """
+  gapFinderSystemHealth: GapFinderSystemHealth!
+}
+
+type Mutation {
+  """
+  Triggers the healthcheck executor on-demand (design D2) and returns the updated sources[].
+  `@Auth('gapFinder.health.run')` — separate, lower-privilege-scoped permission: this consumes
+  external source budget (FMP/FRED probes), unlike the read-only query.
+  """
+  gapFinderRefreshSourceHealth: [GapFinderSourceHealth!]!
+}

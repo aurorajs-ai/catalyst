@@ -29,7 +29,13 @@ export class FmpHistoricalPriceAdapter implements HistoricalPriceProvider {
 
   constructor(private readonly client: FmpHttpClient) {}
 
-  /** FR-36 runtime healthchecks are a non-goal here too — see design.md Non-Goals. */
+  /**
+   * Stays UNKNOWN by design (add-gap-finder-system-health, design D2): the healthcheck EXECUTOR
+   * builds its `code → SourceAdapter` map from `FmpAdapter`/`FredAdapter` ONLY — this class shares
+   * the `fmp` source id with `FmpAdapter`, which already probes it via `getProfile`. Wiring a
+   * SECOND healthcheck for the same source id here would be redundant (double FMP budget for one
+   * source's status) and is deliberately deferred, not forgotten.
+   */
   async healthcheck(): Promise<HealthStatus> {
     return HEALTH_STATUS.UNKNOWN;
   }

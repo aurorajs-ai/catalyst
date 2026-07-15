@@ -6,6 +6,7 @@
  */
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import type { GapFinderPostMortem } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
@@ -32,7 +33,12 @@ function setupPage(queryFn: ReturnType<typeof vi.fn>) {
         translocoConfig: { defaultLang: 'en' },
       }),
     ],
-    providers: [{ provide: Apollo, useValue: { query: queryFn } }],
+    providers: [
+      { provide: Apollo, useValue: { query: queryFn } },
+      // The error state now renders a real `[routerLink]` (`healthUrl`, task 11.1) — RouterLink's
+      // factory requires `ActivatedRoute` in DI, same stub pattern as `backtesting.page.spec.ts`.
+      { provide: ActivatedRoute, useValue: {} },
+    ],
   });
 
   const fixture = TestBed.createComponent(PostMortemPage);
@@ -76,6 +82,17 @@ describe('PostMortemPage', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.state()).toBe('empty');
+  });
+
+  it('binds [healthLinkLabel] on the error shell (F5) — never the hardcoded Spanish shell default', () => {
+    const queryFn = vi.fn().mockReturnValue(throwError(() => new Error('boom')));
+    const fixture = setupPage(queryFn);
+
+    expect(fixture.componentInstance.state()).toBe('error');
+    // langs: { en: {}, es: {} } — a missing translation renders the KEY itself; if the binding
+    // were absent, the shell's hardcoded Spanish default ('Ver salud del sistema') would show
+    // instead regardless of locale, which is exactly the bug this test guards against.
+    expect(fixture.nativeElement.textContent).toContain('gap-finder.workbench.SystemHealthLink');
   });
 
   it('fetches with fetchPolicy: network-only (a cached post-mortem would lie)', () => {

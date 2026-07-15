@@ -6,11 +6,13 @@
  */
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { GapFinderStudyVerdictEnum, type GapFinderStudy } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
 import { of } from 'rxjs';
+import { WorkbenchPageShell } from '../../ui/workbench-page-shell/workbench-page-shell.component';
 import ReportPage from './report.page';
 
 function makeStudy(overrides: Partial<GapFinderStudy> = {}): GapFinderStudy {
@@ -167,5 +169,20 @@ describe('ReportPage — "Decidir" button wiring (add-gap-finder-decisions-watch
     component.goToDecide();
 
     expect(navigate).not.toHaveBeenCalled();
+  });
+});
+
+describe('ReportPage — health link (judgment-day fix F5)', () => {
+  it('binds [healthLinkLabel] on the shell to the translated key, not the hardcoded shell default', () => {
+    const { fixture } = setupPage({ study: null });
+    fixture.detectChanges();
+
+    const shell = fixture.debugElement.query(By.directive(WorkbenchPageShell))
+      ?.componentInstance as WorkbenchPageShell;
+
+    // langs: { en: {}, es: {} } — a missing translation renders the (lang-prefixed) KEY itself;
+    // if the binding were absent, `healthLinkLabel()` would fall back to the shell's hardcoded
+    // Spanish default ('Ver salud del sistema') regardless of the active locale.
+    expect(shell.healthLinkLabel()).toContain('gap-finder.workbench.SystemHealthLink');
   });
 });
