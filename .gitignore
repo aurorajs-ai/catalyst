@@ -17,3 +17,6 @@ oclif.manifest.json
 yarn.lock
 package-lock.json
 
+
+# git worktrees (isolated feature workspaces)
+.worktrees/
