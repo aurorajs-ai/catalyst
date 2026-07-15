@@ -66,6 +66,13 @@ export class GapFinderPeerGroupDto {
   @ApiProperty({
     type: String,
     description:
+      'Motivo textual de la curación por IA (Fase 4, piloto de curación de peers): por qué el LLM descartó (isActive=false) o comentó (isActive sin cambio) este candidato ya resuelto. NULL indica que la curación no ha corrido sobre esta fila (o el LLM no comentó) — es el marcador observable e implícito de que el paso PEERS no curó este peer, sin añadir un flag dedicado (YAGNI hasta V7). NO se reutiliza source (que es proveniencia, no resultado de curación) ni ai_usage (que es contabilidad de tokens/coste, no contenido de dominio) — la razón vive con el peer que explica.',
+  })
+  curationReason?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
       'Timestamp de creación de la relación de peer. Gestionado automáticamente por la auditoría del módulo.',
   })
   createdAt?: string;
