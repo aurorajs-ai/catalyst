@@ -150,6 +150,15 @@ export const permissions = [
   },
   /* #endregion tools.migration */
 
+  /* #region tools.customField */
+  {
+    id: 'faa824f3-4068-4c16-a19a-41cd603dc5d8',
+    name: 'tools.customField.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.customField */
+
   /* #region tools.customFieldGroup */
   {
     id: 'cb2cb638-ace9-5740-8698-b81b42f5edf7',
