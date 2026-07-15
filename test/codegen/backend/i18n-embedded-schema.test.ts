@@ -21,8 +21,8 @@ import {
   RELATIONSHIP_TYPE,
 } from '../../../src/generator/domain/config.js';
 import { hasI18nProperties } from '../../../src/generator/domain/property-filters.js';
-import { render } from '../../../src/generator/engine/template-engine.js';
 import { WidgetType } from '../../../src/generator/domain/widget-type.js';
+import { render } from '../../../src/generator/engine/template-engine.js';
 
 const TEMPLATE_SCHEMA =
   'backend/@app/__module_name__/infrastructure/drizzle/__bounded_context_name__-drizzle-__module_name__.schema.ts.eta';

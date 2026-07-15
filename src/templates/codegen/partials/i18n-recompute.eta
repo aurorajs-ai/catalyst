@@ -1,0 +1,14 @@
+<%_ /* i18n embedded recompute (design.md D4, add-i18n-embedded-codegen change). */ _%>
+<%_ const i18nRecomputeProperties = it.filters.getI18nProperties(it.schema.aggregateProperties); _%>
+    const i18nRecompute = {
+<% for (const prop of i18nRecomputeProperties) { -%>
+<%_ const i18nRecomputeColumns = it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name); _%>
+      <%= i18nRecomputeColumns.searchTextName %>: Object.values(payload.<%= i18nRecomputeColumns.i18nName %> ?? {}).join(' ').trim(),
+<% } -%>
+      <%= it.fmt.toCamelCase(it.i18nEmbedded.TRANSLATED_LOCALES_COLUMN) %>: [...new Set([
+<% for (const prop of i18nRecomputeProperties) { -%>
+<%_ const i18nRecomputeColumns = it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name); _%>
+        ...Object.keys(payload.<%= i18nRecomputeColumns.i18nName %> ?? {}),
+<% } -%>
+      ])],
+    };

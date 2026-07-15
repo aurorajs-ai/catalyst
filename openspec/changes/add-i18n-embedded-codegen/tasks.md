@@ -20,12 +20,12 @@ Runner: `pnpm exec mocha "test/**/*.test.ts"` (acotable por fichero). Tras edita
 
 ## 4. Recálculo en handlers create/update (TDD)
 
-- [ ] 4.1 TEST primero: render del handler create de un aggregate `embedded` con campos i18n `label` y `description` → antes de la llamada al service, computa `label_i18n_search_text`/`description_i18n_search_text` y `translated_locales` (unión de claves). Igual para update
-- [ ] 4.2 Crear `partials/i18n-recompute.eta` e incluirlo condicionalmente (`it.i18nStrategy === 'embedded' && it.filters.hasI18nProperties(...)`) en los templates de handler create y update, antes de la llamada al service. Decidir emplazamiento del recálculo (helper puro emitido vs servicio de framework) — preferencia: emitido sin dep nueva de core-back (Open Question D4)
+- [x] 4.1 `test/codegen/backend/i18n-recompute-handlers.test.ts` — 13 tests (create y update computan `<campo>I18nSearchText` por campo + `translatedLocales` unión, null-safe). RED verificado → GREEN
+- [x] 4.2 `partials/i18n-recompute.eta` inline (sin dep nueva de core-back, D4 resuelta), incluido condicional en handlers create/update; usa `it.i18nEmbedded` para alinear claves con el schema (`payload.labelI18n`); `?? {}` null-safe
 
 ## 5. Test-candado
 
-- [ ] 5.1 Acotar el regex `DEAD_I18N_REFERENCE` de `test/codegen/backend/i18n-dead-branches-removed.test.ts` a las clases legacy realmente muertas (companion Sequelize-style), permitiendo `_i18n` / `_i18n_search_text` / `translated_locales`; verificar que sigue bloqueando la reintroducción del código legacy
+- [x] 5.1 NO-OP verificado: el test-candado sigue VERDE sin tocarlo — los identificadores nuevos (`i18nRecompute`, `I18nSearchText`, `translatedLocales`) no matchean el regex de clases legacy muertas. No hizo falta acotar
 
 ## 6. Verificación end-to-end y gate
 
