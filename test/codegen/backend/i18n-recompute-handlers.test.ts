@@ -115,23 +115,42 @@ describe('backend codegen — i18n embedded recompute in create/update-by-id han
   describe('update-by-id handler — embedded strategy with i18n fields', () => {
     let rendered: string;
 
+    // Entity variable the handler binds from findByIdService.main(...) —
+    // `it.fmt.toCamelCase('i18n-recompute-sample')` (a coincidental artifact
+    // of this fixture's module name also containing "i18n" — see
+    // i18n-embedded.ts for the underlying lodash digit/letter-boundary quirk;
+    // unrelated to the per-FIELD casing bug this suite otherwise guards).
+    const entityVar = 'i18NRecomputeSample';
+
     before(() => {
       rendered = render(H_UPDATE_BY_ID, buildTemplateData(EMBEDDED_I18N_SCHEMA));
     });
 
-    it('computes labelI18nSearchText and descriptionI18nSearchText', () => {
+    // design.md D8 — partial update must be non-destructive: a payload that
+    // omits a given i18n field must NOT reset its search_text/translated_locales
+    // to empty. Reading a bare `payload.<field>I18n` would do exactly that
+    // (`Object.values(undefined ?? {})` → `[]`) on every update that doesn't
+    // touch every i18n field. The recompute instead reads through the FUSED
+    // state (entity ?? payload): present in payload → new value; absent →
+    // falls back to the already-persisted value on the fetched entity.
+    it('computes labelI18nSearchText and descriptionI18nSearchText from the FUSED state (entity ?? payload), not bare payload (D8 — non-destructive partial update)', () => {
       expect(rendered).to.contain(
-        "labelI18nSearchText: Object.values(payload.labelI18n ?? {}).join(' ').trim()",
+        `labelI18nSearchText: Object.values({ ...${entityVar}, ...payload }.labelI18n ?? {}).join(' ').trim()`,
       );
       expect(rendered).to.contain(
-        "descriptionI18nSearchText: Object.values(payload.descriptionI18n ?? {}).join(' ').trim()",
+        `descriptionI18nSearchText: Object.values({ ...${entityVar}, ...payload }.descriptionI18n ?? {}).join(' ').trim()`,
       );
     });
 
-    it('computes translatedLocales as the union of every i18n field\'s locale keys', () => {
+    it('does NOT read a bare payload.<field>I18n (that would wipe the field on every update omitting it)', () => {
+      expect(rendered).to.not.contain('Object.values(payload.labelI18n');
+      expect(rendered).to.not.contain('Object.values(payload.descriptionI18n');
+    });
+
+    it('computes translatedLocales as the union of every i18n field\'s locale keys, read from the fused state', () => {
       expect(rendered).to.contain('translatedLocales: [...new Set([');
-      expect(rendered).to.contain('Object.keys(payload.labelI18n ?? {})');
-      expect(rendered).to.contain('Object.keys(payload.descriptionI18n ?? {})');
+      expect(rendered).to.contain(`Object.keys({ ...${entityVar}, ...payload }.labelI18n ?? {})`);
+      expect(rendered).to.contain(`Object.keys({ ...${entityVar}, ...payload }.descriptionI18n ?? {})`);
     });
 
     it('recomputes BEFORE calling updateByIdService.main(...)', () => {
@@ -148,6 +167,22 @@ describe('backend codegen — i18n embedded recompute in create/update-by-id han
         rendered.indexOf('this.updateByIdService.main(') + 300,
       );
       expect(serviceCallBlock).to.contain('...i18nRecompute');
+    });
+  });
+
+  describe('create vs update-by-id — recompute source differs on purpose (D8)', () => {
+    it('create reads the BARE payload (no prior row to preserve — non-regression)', () => {
+      const rendered = render(H_CREATE, buildTemplateData(EMBEDDED_I18N_SCHEMA));
+      expect(rendered).to.contain(
+        "labelI18nSearchText: Object.values(payload.labelI18n ?? {}).join(' ').trim()",
+      );
+    });
+
+    it('update-by-id reads the FUSED state, never the bare payload', () => {
+      const rendered = render(H_UPDATE_BY_ID, buildTemplateData(EMBEDDED_I18N_SCHEMA));
+      expect(rendered).to.contain(
+        "labelI18nSearchText: Object.values({ ...i18NRecomputeSample, ...payload }.labelI18n ?? {}).join(' ').trim()",
+      );
     });
   });
 

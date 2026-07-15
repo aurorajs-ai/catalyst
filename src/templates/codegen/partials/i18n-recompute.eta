@@ -1,14 +1,27 @@
-<%_ /* i18n embedded recompute (design.md D4, add-i18n-embedded-codegen change). */ _%>
-<%_ const i18nRecomputeProperties = it.filters.getI18nProperties(it.schema.aggregateProperties); _%>
+<%_
+  /* i18n embedded recompute (design.md D4/D8, add-i18n-embedded-codegen change).
+     Reads through `it.i18nRecomputeSource` — a JS expression string supplied
+     by the including handler that the recompute reads `<field>I18n` off of:
+     - create passes 'payload' (no prior row — nothing to preserve).
+     - update-by-id passes the FUSED state '{ ...<entity>, ...payload }' so an
+       update payload that omits a given i18n field falls back to the
+       already-persisted map instead of computing against undefined — a bare
+       `payload.<field>I18n` read would silently reset search_text and
+       translated_locales to empty on every partial update that doesn't touch
+       that field (D8: partial update must be non-destructive).
+  */
+  const i18nRecomputeProperties = it.filters.getI18nProperties(it.schema.aggregateProperties);
+  const i18nSource = it.i18nRecomputeSource;
+_%>
     const i18nRecompute = {
 <% for (const prop of i18nRecomputeProperties) { -%>
 <%_ const i18nRecomputeColumns = it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name); _%>
-      <%= i18nRecomputeColumns.searchTextName %>: Object.values(payload.<%= i18nRecomputeColumns.i18nName %> ?? {}).join(' ').trim(),
+      <%= i18nRecomputeColumns.searchTextName %>: Object.values(<%~ i18nSource %>.<%= i18nRecomputeColumns.i18nName %> ?? {}).join(' ').trim(),
 <% } -%>
       <%= it.fmt.toCamelCase(it.i18nEmbedded.TRANSLATED_LOCALES_COLUMN) %>: [...new Set([
 <% for (const prop of i18nRecomputeProperties) { -%>
 <%_ const i18nRecomputeColumns = it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name); _%>
-        ...Object.keys(payload.<%= i18nRecomputeColumns.i18nName %> ?? {}),
+        ...Object.keys(<%~ i18nSource %>.<%= i18nRecomputeColumns.i18nName %> ?? {}),
 <% } -%>
       ])],
     };
