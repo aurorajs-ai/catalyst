@@ -10,10 +10,10 @@
 
   // Gate for excludedOperations: 'delete' — when true, the delete button and its
   // related input/method are omitted so the component compiles without unused symbols.
-  const deleteExcluded = it.filters.isOperationExcluded(it.schema, 'delete');
+  const deleteByIdExcluded = it.filters.isOperationExcluded(it.schema, 'deleteById');
 
   const lucideIcons = ['lucideMoreHorizontal', 'lucidePencil'];
-  if (!deleteExcluded) lucideIcons.push('lucideTrash2');
+  if (!deleteByIdExcluded) lucideIcons.push('lucideTrash2');
 
   const importsArray = [
     { items: ['Component', 'input'], path: '@angular/core' },
@@ -30,7 +30,7 @@ _%>
 @Component({
   selector: 'au-<%= modKebab %>-list-actions-cell',
   imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmDropdownMenuImports],
-  providers: [provideIcons({ lucideMoreHorizontal, lucidePencil<% if (!deleteExcluded) { %>, lucideTrash2<% } %> })],
+  providers: [provideIcons({ lucideMoreHorizontal, lucidePencil<% if (!deleteByIdExcluded) { %>, lucideTrash2<% } %> })],
   template: `
     <ng-container *transloco="let t">
       <div class="flex">
@@ -58,7 +58,7 @@ _%>
               />
               {{ t('Edit') }}
             </button>
-<% if (!deleteExcluded) { -%>
+<% if (!deleteByIdExcluded) { -%>
             <button
               class="text-destructive"
               hlmDropdownMenuItem
@@ -83,7 +83,7 @@ export class <%= modPascal %>ListActionsCell {
 
   // inputs
   readonly onRequestEdit = input.required<(<%= modCamel %>: <%= it.schema.aggregateName %>) => void>();
-<% if (!deleteExcluded) { -%>
+<% if (!deleteByIdExcluded) { -%>
   readonly onRequestDelete = input.required<(<%= modCamel %>: <%= it.schema.aggregateName %>) => void>();
 <% } -%>
 
@@ -91,7 +91,7 @@ export class <%= modPascal %>ListActionsCell {
     this.onRequestEdit()(this.context.row.original);
   }
 
-<% if (!deleteExcluded) { -%>
+<% if (!deleteByIdExcluded) { -%>
   onDelete() {
     this.onRequestDelete()(this.context.row.original);
   }
