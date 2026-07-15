@@ -41,9 +41,38 @@ export interface Environment {
     graphql: string;
     rest: string;
   };
+  /**
+   * Build-time language configuration for this deployment (design D3 of
+   * `centralize-langs`). Resolution happens once, in `LangService.panel` —
+   * consumers never repeat it.
+   */
   lang: {
+    /**
+     * Principal DATA language. Used only to decide which translation is the
+     * "main" one for i18n content (the non-deletable, always-editable
+     * locale) — it does NOT intervene in the panel (switcher, Account form
+     * selector) or in the Transloco `defaultLang`/`fallbackLang`. Usually
+     * coincides with `fallback`, but they are distinct concepts: `base` is
+     * about DATA, `fallback` is about the FRONTEND UI.
+     */
     base: string;
+    /**
+     * Default language of the FRONTEND: Transloco `defaultLang`, the
+     * fallback used when a key is missing, and the language shown in
+     * contexts with no resolvable preference (e.g. the pre-auth login
+     * screen). Usually coincides with `base`, but they are distinct
+     * concepts — see `base`.
+     */
     fallback: string;
+    /**
+     * Universe of languages this installation serves: drives the panel
+     * switcher (toolbar) and the data-translation management flags. Every
+     * ISO 639-2 code listed here MUST have a matching
+     * `public/i18n/<iso6392>.json` file — the panel resolves this array
+     * against the languages catalog (`LangService.panel`) by `iso6392`,
+     * WITHOUT gating on the catalog's `isActive`; the ORDER in this array
+     * (not the catalog's `sort`) decides the panel order.
+     */
     langs: string[];
   };
   oAuth: {

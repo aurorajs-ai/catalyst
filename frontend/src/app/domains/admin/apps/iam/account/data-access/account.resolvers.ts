@@ -60,11 +60,14 @@ const optionList$ = <T>(config: {
 /**
  * Delegates to the shared `LangService` (singleton, providedIn: 'root') so
  * the resolver and the site-header language switcher consume the same
- * fetched list — single source of truth + zero duplicate requests.
+ * fetched list — single source of truth + zero duplicate requests. `panel`
+ * (not `active`) is the single point of intersection with
+ * `environment.lang.langs` (design D3 of `centralize-langs`): only
+ * languages the panel actually serves can be a user's preference.
  */
 const langOptions$ = () => {
   const langService = inject(LangService);
-  return from(langService.load()).pipe(map(() => langService.active()));
+  return from(langService.load()).pipe(map(() => langService.panel()));
 };
 
 export const accountListResolver: ResolveFn<{

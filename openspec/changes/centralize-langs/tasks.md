@@ -2,18 +2,19 @@
 
 ## 1. Composition point de idiomas (backend, no-op funcional)
 
-- [ ] 1.1 Crear `backend/src/@config/lang/lang.providers.ts` (`langProviderBindings`) ligando `CoreGetLangsService`/`CoreGetFallbackLangService` a los adaptadores JSON actuales, espejo de `storage-account.providers.ts` (D1); incluir el comentario doctrinal del composition point y la receta de swap
-- [ ] 1.2 `SharedModule` hace spread de `langProviderBindings` y elimina sus `useClass` de idiomas; import deep al fichero hoja si asoma el ciclo con `@config` (gotcha metatype)
-- [ ] 1.3 Verificar arrancando el backend (no solo build): boot sin errores de DI y `coreGetLangs` responde igual que antes
+- [x] 1.1 Crear `backend/src/@config/lang/lang.providers.ts` (`langProviderBindings`) ligando `CoreGetLangsService`/`CoreGetFallbackLangService` a los adaptadores JSON actuales, espejo de `storage-account.providers.ts` (D1); incluir el comentario doctrinal del composition point y la receta de swap
+- [x] 1.2 `SharedModule` hace spread de `langProviderBindings` y elimina sus `useClass` de idiomas; import deep al fichero hoja si asoma el ciclo con `@config` (gotcha metatype) — resuelto: folder barrel `@config/lang` + deep import a `@aurora/modules/lang`; build en verde
+- [ ] 1.3 Verificar arrancando el backend (no solo build): boot sin errores de DI y `coreGetLangs` responde igual que antes — CONSOLIDADO tras grupo 4 (boot único cuando el binding pase al adaptador tabla, riesgo real de ciclo)
 
 ## 2. Panel gobernado por environment.lang (frontend)
 
-- [ ] 2.1 TEST primero (`pnpm --filter aurora-front test`): computed `panel` de `LangService` — `environment.lang.langs` resuelto contra el catálogo por `iso6392` sin gate de `isActive`, ORDEN = posición en el array (no `sort` del catálogo), excluye idioma del catálogo ausente del entorno, incluye idioma del entorno inactivo en catálogo, omite idioma del entorno sin entrada en catálogo
-- [ ] 2.2 Implementar `panel` en `LangService` (único punto de intersección, D3)
-- [ ] 2.3 TEST primero: factoría pura que deriva la config de Transloco desde `environment.lang` (`defaultLang` y fallback de claves desde `fallback`, `availableLangs`=langs; `base` NO interviene)
-- [ ] 2.4 `app.config.ts` consume la factoría (desaparece el `'es'` hardcodeado); JSDoc de `Environment['lang']` en `environment.type.ts` documentando la semántica de los tres campos (`langs` = universo de la instalación + exige `public/i18n/<iso6392>.json`; `fallback` = default del frontend incl. pre-auth; `base` = idioma principal de datos, no interviene en panel); limpiar el `'pt'` huérfano de `environment.local.ts` o añadir su JSON — decidir al aplicar
-- [ ] 2.5 `site-header.ts`: el switcher consume `panel` en lugar de `active`
-- [ ] 2.6 `account.resolvers.ts`: `langOptions$()` consume `panel` (delta `iam-account-form`); verificar que el form sigue persistiendo el UUID del catálogo
+- [x] 2.1 TEST primero (`pnpm --filter aurora-front test`): computed `panel` de `LangService` — `environment.lang.langs` resuelto contra el catálogo por `iso6392` sin gate de `isActive`, ORDEN = posición en el array (no `sort` del catálogo), excluye idioma del catálogo ausente del entorno, incluye idioma del entorno inactivo en catálogo, omite idioma del entorno sin entrada en catálogo — 4 tests en verde
+- [x] 2.2 Implementar `panel` en `LangService` (único punto de intersección, D3)
+- [x] 2.3 TEST primero: factoría pura que deriva la config de Transloco desde `environment.lang` (`defaultLang` y fallback de claves desde `fallback`, `availableLangs`=langs; `base` NO interviene) — `transloco-lang.factory.ts`, 4 tests en verde
+- [x] 2.4 `app.config.ts` consume la factoría (desaparece el `'es'` hardcodeado); JSDoc de `Environment['lang']` en `environment.type.ts` con la semántica de los tres campos; `'pt'` huérfano eliminado de `environment.local.ts` (no existe `public/i18n/pt.json`)
+- [x] 2.5 `site-header.ts`: el switcher consume `panel` en lugar de `active`
+- [x] 2.6 `account.resolvers.ts`: `langOptions$()` consume `panel` (delta `iam-account-form`); form sigue persistiendo el UUID del catálogo — verificado
+- [ ] 2.7 SEGUIMIENTO: `LangService.active` (filtro por `isActive`) quedó SIN consumidores en frontend tras 2.5/2.6; decidir retirada junto a la open question del rol de `isActive` (no borrar aún)
 
 ## 3. BC common: YAMLs, generación y seed
 
