@@ -336,6 +336,16 @@ export interface ModuleDefinitionSchema {
   hasCustomFields?: boolean;
   hasOAuth: boolean;
   hasTenant: boolean;
+  /**
+   * How `isI18n: true` properties are persisted (design.md D1,
+   * add-i18n-embedded-codegen change). `'embedded'` (default when absent)
+   * stores the translated map + search text as columns on the aggregate's
+   * own table (design.md D2/D3). `'table'` is recognized but NOT YET emitted
+   * — its companion-table codegen is deferred to a follow-up change
+   * (design.md Non-Goals). Mirrors `hasCustomFields`: optional, default-absent,
+   * non-breaking for every existing `.aurora.yaml`.
+   */
+  i18nStrategy?: 'embedded' | 'table';
   moduleName: string;
   moduleNames: string;
 }

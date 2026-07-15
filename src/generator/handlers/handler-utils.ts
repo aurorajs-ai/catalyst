@@ -82,6 +82,7 @@ export function buildOptions(
       // Templates concatenate as `t('New.<%= it.genderKey %>')`. Falls back to `'M'` when the
       // schema has no `front` (e.g. pivots).
       genderKey: schema.front?.gender === GENDER.FEMININE ? 'F' : 'M',
+      i18nStrategy: schema.i18nStrategy ?? 'embedded',
       isI18n: hasI18nProperties(schema.aggregateProperties),
       propertyType: PROPERTY_TYPE,
       relationshipType: RELATIONSHIP_TYPE,
