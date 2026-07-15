@@ -227,7 +227,7 @@ export class SiteHeader {
 
   // signals
   readonly currentLang = signal(this.transloco.getActiveLang());
-  readonly langs = this.langService.active;
+  readonly langs = this.langService.panel;
   readonly isFullscreen = signal(false);
   readonly theme = signal<Theme>((localStorage.getItem('theme') as Theme) ?? 'system');
 

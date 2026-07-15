@@ -1,0 +1,29 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/common/lang.aurora.yaml
+ */
+import { CommonLang } from '@api/graphql';
+import { CommonFindLangByIdService } from '@app/common/lang';
+import { CommonLangFieldSchema } from '@app/common/lang/domain';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+
+@Injectable()
+export class CommonFindLangByIdHandler {
+  constructor(private readonly findByIdService: CommonFindLangByIdService) {}
+
+  @Format(CommonLangFieldSchema)
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<CommonLang> {
+    const lang = await this.findByIdService.main(id, constraint, handlerMeta);
+
+    if (!lang) {
+      throw new NotFoundException(`CommonLang with id: ${id}, not found`);
+    }
+
+    return lang;
+  }
+}

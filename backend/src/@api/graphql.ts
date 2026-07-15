@@ -69,6 +69,11 @@ export enum BusinessPartnerPortalSupplierDocumentStatusEnum {
     REJECTED = "REJECTED"
 }
 
+export enum CommonLangDirEnum {
+    LTR = "LTR",
+    RTL = "RTL"
+}
+
 export enum GapFinderBacktestResultVerdictEnum {
     HIGHLY_OVERVALUED = "HIGHLY_OVERVALUED",
     OVERVALUED = "OVERVALUED",
@@ -895,6 +900,45 @@ export interface BusinessPartnerPortalUpdateSupplierDocumentsInput {
     supplierNotes?: Nullable<GraphQLString>;
     rejectionNotes?: Nullable<GraphQLString>;
     isArchived?: Nullable<GraphQLBoolean>;
+}
+
+export interface CommonCreateLangInput {
+    id: string;
+    name: GraphQLString;
+    image?: Nullable<GraphQLString>;
+    iso6392: GraphQLString;
+    iso6393: GraphQLString;
+    ietf: GraphQLString;
+    customCode?: Nullable<GraphQLString>;
+    dir: CommonLangDirEnum;
+    sort?: Nullable<GraphQLInt>;
+    isActive: GraphQLBoolean;
+}
+
+export interface CommonUpdateLangByIdInput {
+    id: string;
+    name?: Nullable<GraphQLString>;
+    image?: Nullable<GraphQLString>;
+    iso6392?: Nullable<GraphQLString>;
+    iso6393?: Nullable<GraphQLString>;
+    ietf?: Nullable<GraphQLString>;
+    customCode?: Nullable<GraphQLString>;
+    dir?: Nullable<CommonLangDirEnum>;
+    sort?: Nullable<GraphQLInt>;
+    isActive?: Nullable<GraphQLBoolean>;
+}
+
+export interface CommonUpdateLangsInput {
+    id?: Nullable<string>;
+    name?: Nullable<GraphQLString>;
+    image?: Nullable<GraphQLString>;
+    iso6392?: Nullable<GraphQLString>;
+    iso6393?: Nullable<GraphQLString>;
+    ietf?: Nullable<GraphQLString>;
+    customCode?: Nullable<GraphQLString>;
+    dir?: Nullable<CommonLangDirEnum>;
+    sort?: Nullable<GraphQLInt>;
+    isActive?: Nullable<GraphQLBoolean>;
 }
 
 export interface DashboardCreateLayoutItemInput {
@@ -3482,6 +3526,10 @@ export interface IQuery {
     businessPartnerPortalPaginateSupplierDocuments(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     businessPartnerPortalPaginateSupplierDocumentTenant(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalSupplierDocument>[] | Promise<Nullable<BusinessPartnerPortalSupplierDocument>[]>;
     businessPartnerPortalFindByIdSupplierDocumentTenant(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalSupplierDocument>[] | Promise<Nullable<BusinessPartnerPortalSupplierDocument>[]>;
+    commonFindLang(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonLang> | Promise<Nullable<CommonLang>>;
+    commonFindLangById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonLang> | Promise<Nullable<CommonLang>>;
+    commonGetLangs(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonLang>[] | Promise<Nullable<CommonLang>[]>;
+    commonPaginateLangs(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     dashboardMyLayoutLayout(): Nullable<DashboardLayout> | Promise<Nullable<DashboardLayout>>;
     gapFinderAiCosts(): GapFinderAiCosts | Promise<GapFinderAiCosts>;
     gapFinderFindAiPrice(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderAiPrice> | Promise<Nullable<GapFinderAiPrice>>;
@@ -3842,6 +3890,10 @@ export interface IMutation {
     businessPartnerPortalRejectSupplierDocument(payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     businessPartnerPortalValidateSupplierDocument(payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     businessPartnerPortalRecoverSupplierDocument(payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
+    commonCreateLang(payload: CommonCreateLangInput): Nullable<CommonLang> | Promise<Nullable<CommonLang>>;
+    commonCreateLangs(payload: Nullable<CommonCreateLangInput>[]): boolean | Promise<boolean>;
+    commonUpdateLangById(payload: CommonUpdateLangByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<CommonLang> | Promise<Nullable<CommonLang>>;
+    commonDeleteLangById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<CommonLang> | Promise<Nullable<CommonLang>>;
     dashboardSaveMyLayoutLayout(payload: DashboardSaveMyLayoutInput): boolean | Promise<boolean>;
     gapFinderCreateAiPrice(payload: GapFinderCreateAiPriceInput): Nullable<GapFinderAiPrice> | Promise<Nullable<GapFinderAiPrice>>;
     gapFinderCreateAiPrices(payload: Nullable<GapFinderCreateAiPriceInput>[]): boolean | Promise<boolean>;
@@ -4422,6 +4474,23 @@ export interface BusinessPartnerPortalSupplierDocument {
     supplierNotes?: Nullable<GraphQLString>;
     rejectionNotes?: Nullable<GraphQLString>;
     isArchived: GraphQLBoolean;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface CommonLang {
+    id: string;
+    rowId: GraphQLInt;
+    name: GraphQLString;
+    image?: Nullable<GraphQLString>;
+    iso6392: GraphQLString;
+    iso6393: GraphQLString;
+    ietf: GraphQLString;
+    customCode?: Nullable<GraphQLString>;
+    dir: CommonLangDirEnum;
+    sort?: Nullable<GraphQLInt>;
+    isActive: GraphQLBoolean;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

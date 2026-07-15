@@ -10,11 +10,14 @@ import { provideRouter } from '@angular/router';
 import { HealthService } from '@aurora';
 import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
+import { environment } from 'environments/environment';
 import { forkJoin, lastValueFrom } from 'rxjs';
-import { availableLangs } from '../../transloco.config';
 import { routes } from './app.routes';
 import { provideAurora } from './aurora.provider';
+import { buildTranslocoLangConfig } from './transloco-lang.factory';
 import { TranslocoHttpLoader } from './transloco-loader';
+
+const translocoLangConfig = buildTranslocoLangConfig(environment.lang);
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -24,9 +27,9 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withXhr()),
     provideTransloco({
       config: {
-        availableLangs: [...availableLangs],
-        // TODO: set when we have iam account management ready
-        defaultLang: 'es',
+        availableLangs: translocoLangConfig.availableLangs,
+        defaultLang: translocoLangConfig.defaultLang,
+        fallbackLang: translocoLangConfig.fallbackLang,
         reRenderOnLangChange: true,
         prodMode: !isDevMode(),
         scopes: { keepCasing: true },
