@@ -1057,14 +1057,12 @@ export class CodeWriter {
     const iconsObj = argv[0];
     const spreadName = `${bcCamel}Icons`;
 
-    for (const prop of iconsObj.getProperties()) {
-      if (
-        Node.isSpreadAssignment(prop) &&
-        prop.getExpression().getText() === spreadName
-      ) {
-        return;
-      }
-    }
+    // Append-position upsert (the icons object is a flat spread set; a plain
+    // append preserves the pre-refactor placement). A no-op result means the
+    // spread was already present → return early WITHOUT touching the import,
+    // exactly as the previous inline loop did.
+    const mutated = ObjectDriver.upsertSpread(iconsObj, spreadName);
+    if (!mutated) return;
 
     const importPath = `../../apps/${bcKebab}/${bcKebab}-icons.providers`;
     const hasImport = sourceFile
@@ -1076,8 +1074,6 @@ export class CodeWriter {
         namedImports: [spreadName],
       });
     }
-
-    iconsObj.addSpreadAssignment({ expression: spreadName });
 
     this.saveAndTrack(sourceFile);
   }
