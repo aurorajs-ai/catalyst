@@ -1,6 +1,12 @@
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { TOOLS_KEY_VALUE_CONFIG, type IToolsKeyValueConfig } from '@bridges/tools/key-value/ports';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
+import {
+  GAP_FINDER_CRON_EXPRESSIONS,
+  GAP_FINDER_CRON_STAMP_JOB,
+  stampCronRun,
+} from './gap-finder-cron-stamp';
 import { GapFinderShadowReviewService } from './gap-finder-shadow-review.service';
 import {
   GapFinderAdvisoryLockClient,
@@ -35,9 +41,13 @@ export class GapFinderShadowReviewScheduler {
   constructor(
     @Inject(DRIZZLE_CONNECTION) private readonly db: GapFinderRawSqlConnection,
     private readonly shadowReviewService: GapFinderShadowReviewService,
+    @Inject(TOOLS_KEY_VALUE_CONFIG) private readonly keyValueConfig: IToolsKeyValueConfig,
   ) {}
 
-  @Cron('0 7 * * 1', { name: 'gap-finder-shadow-review', timeZone: 'UTC' })
+  @Cron(GAP_FINDER_CRON_EXPRESSIONS.SHADOW_REVIEW, {
+    name: 'gap-finder-shadow-review',
+    timeZone: 'UTC',
+  })
   async run(): Promise<void> {
     if (process.env.GAP_FINDER_SHADOW_REVIEW_ENABLED === 'false') {
       this.logger.debug(
@@ -66,11 +76,24 @@ export class GapFinderShadowReviewScheduler {
       let runError: unknown;
       try {
         const result = await this.shadowReviewService.run();
+        const summary = `ok: ${result.computed} computed, ${result.skippedTickers} skipped tickers, ${result.skippedNotMatured} not matured, ${result.skippedAlreadyPresent} already present`;
         this.logger.log(
           `Gap-finder shadow review run: ${result.computed} computed, ${result.skippedTickers} tickers skipped, ${result.skippedNotMatured} horizons not matured, ${result.skippedAlreadyPresent} already present.`,
         );
+        await stampCronRun(
+          this.keyValueConfig,
+          GAP_FINDER_CRON_STAMP_JOB.SHADOW_REVIEW,
+          summary,
+          this.logger,
+        );
       } catch (error) {
         runError = error;
+        await stampCronRun(
+          this.keyValueConfig,
+          GAP_FINDER_CRON_STAMP_JOB.SHADOW_REVIEW,
+          `error: ${String(error)}`,
+          this.logger,
+        );
       }
 
       // Deliberately NOT inside a `finally` with its own throw (no-unsafe-finally, calque

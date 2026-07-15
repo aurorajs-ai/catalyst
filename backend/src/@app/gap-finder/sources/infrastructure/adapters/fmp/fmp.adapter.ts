@@ -15,6 +15,7 @@ import {
   PeersProvider,
   ProfileProvider,
 } from '../../ports';
+import { mapHealthcheckErrorToStatus } from '../map-healthcheck-error-to-status';
 import { FmpHttpClient } from './fmp-http.client';
 import {
   FmpAnalystEstimateDto,
@@ -57,9 +58,20 @@ export class FmpAdapter
 
   constructor(private readonly client: FmpHttpClient) {}
 
-  /** FR-36 runtime healthchecks are a Fase 2b non-goal — see design.md Risks/Trade-offs. */
+  /**
+   * FR-36 real healthcheck (design D1, add-gap-finder-system-health): a single cheap
+   * `GET /profile?symbol=AAPL` — AAPL is a permanently liquid, always-present ticker, the SAME
+   * call V2's live-ticker validation gate already makes. A well-formed response proves FMP's
+   * authenticated route responds → HEALTHY. Latency is NOT measured here (that's the executor's
+   * job, design D1 "Overlay de latencia") — this method only reports the taxonomy-based verdict.
+   */
   async healthcheck(): Promise<HealthStatus> {
-    return HEALTH_STATUS.UNKNOWN;
+    try {
+      await this.client.get<FmpProfileDto[]>('/profile', { symbol: 'AAPL' }, 'AAPL');
+      return HEALTH_STATUS.HEALTHY;
+    } catch (error) {
+      return mapHealthcheckErrorToStatus(error);
+    }
   }
 
   async getAnnualFinancials(

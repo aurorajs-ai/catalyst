@@ -2,6 +2,7 @@ import { CanonicalFxRate } from '@app/gap-finder/sources/domain';
 import { SourceNotFoundError } from '@app/gap-finder/sources/domain/errors';
 import { Injectable } from '@nestjs/common';
 import { CAPABILITY, Capability, FxRateProvider, HEALTH_STATUS, HealthStatus } from '../../ports';
+import { mapHealthcheckErrorToStatus } from '../map-healthcheck-error-to-status';
 import { FredHttpClient } from './fred-http.client';
 import { FredObservationsResponseDto, mapFredFxObservations, resolveFredSeries } from './mappers';
 
@@ -22,9 +23,19 @@ export class FredAdapter implements FxRateProvider {
 
   constructor(private readonly client: FredHttpClient) {}
 
-  /** FR-36 runtime healthchecks are a Fase 2b non-goal — see design.md Risks/Trade-offs. */
+  /**
+   * FR-36 real healthcheck (design D1, add-gap-finder-system-health): probes `getFxRate('EUR',
+   * 'USD', today)` — one `DEXUSEU` observation. EUR/USD is FRED's most-published FX series; a
+   * recent observation proves FRED responds. Latency is NOT measured here (the executor's job,
+   * design D1 "Overlay de latencia") — this method only reports the taxonomy-based verdict.
+   */
   async healthcheck(): Promise<HealthStatus> {
-    return HEALTH_STATUS.UNKNOWN;
+    try {
+      await this.getFxRate('EUR', 'USD', new Date().toISOString().slice(0, 10));
+      return HEALTH_STATUS.HEALTHY;
+    } catch (error) {
+      return mapHealthcheckErrorToStatus(error);
+    }
   }
 
   async getFxRate(base: string, quote: string, date: string): Promise<CanonicalFxRate> {

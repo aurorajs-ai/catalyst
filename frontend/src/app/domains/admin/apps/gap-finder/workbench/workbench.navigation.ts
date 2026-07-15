@@ -78,6 +78,18 @@ export const gapFinderWorkbenchNavigation: NavItem[] = [
         icon: 'lucideChartLine',
         permission: 'gapFinder.company.get',
       },
+      {
+        // V8 "Salud del sistema" (add-gap-finder-system-health, design D8) — last per the
+        // handoff's implicit ordering (observability, not part of the analyst's core journey).
+        // `lucideActivity` is already registered by the GENERATED `gapFinderIcons` (sentiment
+        // snapshot's nav item uses the same icon) — no new entry needed in
+        // `workbench-icons.providers.ts` (adding it there too would duplicate the key, TS2783).
+        title: 'Salud del sistema',
+        translation: 'navigation.SystemHealth',
+        url: '/gap-finder/workbench/health',
+        icon: 'lucideActivity',
+        permission: 'gapFinder.health.access',
+      },
     ],
   },
 ];

@@ -51,6 +51,11 @@ aggregateProperties:
     nullable: true
     description: |
       Timestamp del último healthcheck ejecutado contra la fuente. NULL si aún no se ha comprobado nunca (estado esperable en Fase 1, donde no hay ejecutor de healthchecks). La antigüedad de este timestamp matiza la fiabilidad de health.
+  - name: lastLatencyMs
+    type: int
+    nullable: true
+    description: |
+      Latencia en milisegundos del último healthcheck con respuesta real (HEALTHY/DEGRADED). NULL cuando la fuente está DOWN (no hubo round-trip sano que medir) o nunca se comprobó (UNKNOWN) — se renderiza «— sin dato», nunca 0. Medida de pared por el ejecutor alrededor del sondeo del adaptador (FR-36).
   - name: health
     type: enum
     enumOptions:
