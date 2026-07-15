@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-07-14T08:51:00.977Z",
-  "totalFiles": 34,
-  "totalRules": 90,
-  "activeRules": 77,
+  "generatedAt": "2026-07-15T09:16:55.336Z",
+  "totalFiles": 35,
+  "totalRules": 92,
+  "activeRules": 79,
   "derogatedRules": 10,
   "proposedRules": 3,
   "byId": {
@@ -860,6 +860,33 @@
       "severity": "blocking",
       "last_updated": "2026-07-13"
     },
+    "BR-GAPFINDER-027": {
+      "id": "BR-GAPFINDER-027",
+      "title": "Honestidad del healthcheck: el `health` de una fuente refleja SIEMPRE una medición real (`HEALTHY` = sondeo con éxito y latencia bajo umbral; `DEGRADED` = respuesta lenta sobre el umbral de latencia o rate-limited; `DOWN` = caída/timeout/error de red); una fuente sin adaptador implementado, inactiva o nunca comprobada permanece `UNKNOWN` con `lastHealthcheck`/`lastLatencyMs` en `null` y se renderiza «— sin dato», NUNCA verde; `lastLatencyMs` se persiste solo cuando el sondeo produjo respuesta real (HEALTHY/DEGRADED), `null` para DOWN; el ejecutor jamás fabrica un estado para una fuente que no puede alcanzar",
+      "filePath": "cliter/gap-finder/business-rules/source-registry.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/source-registry"
+      ],
+      "paths": [
+        "cliter/gap-finder/source-registry.aurora.yaml",
+        "backend/src/@app/gap-finder/shared/services/gap-finder-source-healthcheck.service.ts"
+      ],
+      "keywords": [
+        "registro de fuentes",
+        "source registry",
+        "healthcheck",
+        "salud de fuentes",
+        "source health",
+        "latencia",
+        "latency"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-15"
+    },
     "BR-GAPFINDER-016": {
       "id": "BR-GAPFINDER-016",
       "title": "El dedupe de estudio reciente (FR-15) es un gate duro: <30 días sin `force` no encola",
@@ -890,7 +917,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-11"
+      "last_updated": "2026-07-15"
     },
     "BR-GAPFINDER-017": {
       "id": "BR-GAPFINDER-017",
@@ -922,7 +949,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-11"
+      "last_updated": "2026-07-15"
     },
     "BR-GAPFINDER-018": {
       "id": "BR-GAPFINDER-018",
@@ -954,7 +981,39 @@
       ],
       "state": "active",
       "severity": "informational",
-      "last_updated": "2026-07-11"
+      "last_updated": "2026-07-15"
+    },
+    "BR-GAPFINDER-028": {
+      "id": "BR-GAPFINDER-028",
+      "title": "Crash-recovery del janitor: un `study_run` en estado no-terminal (`QUEUED`/`RUNNING`) cuyo `updatedAt` es más antiguo que `STALE_RUN_MINUTES` se transiciona a `FAILED` con `error: 'timeout/crash janitor'`, preservando BR-GAPFINDER-018 (`studyId` `NULL`, `finishedAt` fijado, `currentStep: null`); un run fresco dentro del umbral NUNCA se toca (evita cerrar un run legítimamente en curso); la operación es idempotente (un run ya `FAILED`/`DONE` nunca se re-procesa) y solo el janitor la ejecuta",
+      "filePath": "cliter/gap-finder/business-rules/study-run.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/study-run"
+      ],
+      "paths": [
+        "cliter/gap-finder/study-run.aurora.yaml",
+        "backend/src/@app/gap-finder/pipeline/application/launch-study.handler.ts",
+        "backend/src/@api/gap-finder/pipeline/"
+      ],
+      "keywords": [
+        "pipeline de estudio",
+        "study pipeline",
+        "orquestador",
+        "orchestrator",
+        "dedupe de estudio",
+        "study dedupe",
+        "FR-15",
+        "validación de ticker",
+        "ticker validation",
+        "study_run",
+        "lanzar estudio"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-15"
     },
     "BR-GAPFINDER-004": {
       "id": "BR-GAPFINDER-004",
@@ -4281,9 +4340,11 @@
       "BR-GAPFINDER-013",
       "BR-GAPFINDER-002",
       "BR-GAPFINDER-024",
+      "BR-GAPFINDER-027",
       "BR-GAPFINDER-016",
       "BR-GAPFINDER-017",
       "BR-GAPFINDER-018",
+      "BR-GAPFINDER-028",
       "BR-GAPFINDER-004",
       "BR-GAPFINDER-010",
       "BR-GAPFINDER-012",
@@ -4461,10 +4522,14 @@
     "gap-finder/position": [
       "BR-GAPFINDER-024"
     ],
+    "gap-finder/source-registry": [
+      "BR-GAPFINDER-027"
+    ],
     "gap-finder/study-run": [
       "BR-GAPFINDER-016",
       "BR-GAPFINDER-017",
-      "BR-GAPFINDER-018"
+      "BR-GAPFINDER-018",
+      "BR-GAPFINDER-028"
     ],
     "gap-finder/study": [
       "BR-GAPFINDER-004",
@@ -5429,60 +5494,92 @@
     "exit reason": [
       "BR-GAPFINDER-024"
     ],
+    "registro de fuentes": [
+      "BR-GAPFINDER-027"
+    ],
+    "source registry": [
+      "BR-GAPFINDER-027"
+    ],
+    "healthcheck": [
+      "BR-GAPFINDER-027"
+    ],
+    "salud de fuentes": [
+      "BR-GAPFINDER-027"
+    ],
+    "source health": [
+      "BR-GAPFINDER-027"
+    ],
+    "latencia": [
+      "BR-GAPFINDER-027"
+    ],
+    "latency": [
+      "BR-GAPFINDER-027"
+    ],
     "pipeline de estudio": [
       "BR-GAPFINDER-016",
       "BR-GAPFINDER-017",
-      "BR-GAPFINDER-018"
+      "BR-GAPFINDER-018",
+      "BR-GAPFINDER-028"
     ],
     "study pipeline": [
       "BR-GAPFINDER-016",
       "BR-GAPFINDER-017",
-      "BR-GAPFINDER-018"
+      "BR-GAPFINDER-018",
+      "BR-GAPFINDER-028"
     ],
     "orquestador": [
       "BR-GAPFINDER-016",
       "BR-GAPFINDER-017",
-      "BR-GAPFINDER-018"
+      "BR-GAPFINDER-018",
+      "BR-GAPFINDER-028"
     ],
     "orchestrator": [
       "BR-GAPFINDER-016",
       "BR-GAPFINDER-017",
-      "BR-GAPFINDER-018"
+      "BR-GAPFINDER-018",
+      "BR-GAPFINDER-028"
     ],
     "dedupe de estudio": [
       "BR-GAPFINDER-016",
       "BR-GAPFINDER-017",
-      "BR-GAPFINDER-018"
+      "BR-GAPFINDER-018",
+      "BR-GAPFINDER-028"
     ],
     "study dedupe": [
       "BR-GAPFINDER-016",
       "BR-GAPFINDER-017",
-      "BR-GAPFINDER-018"
+      "BR-GAPFINDER-018",
+      "BR-GAPFINDER-028"
     ],
     "fr-15": [
       "BR-GAPFINDER-016",
       "BR-GAPFINDER-017",
-      "BR-GAPFINDER-018"
+      "BR-GAPFINDER-018",
+      "BR-GAPFINDER-028"
     ],
     "validación de ticker": [
       "BR-GAPFINDER-016",
       "BR-GAPFINDER-017",
-      "BR-GAPFINDER-018"
+      "BR-GAPFINDER-018",
+      "BR-GAPFINDER-028"
     ],
     "ticker validation": [
       "BR-GAPFINDER-016",
       "BR-GAPFINDER-017",
-      "BR-GAPFINDER-018"
+      "BR-GAPFINDER-018",
+      "BR-GAPFINDER-028"
     ],
     "study_run": [
       "BR-GAPFINDER-016",
       "BR-GAPFINDER-017",
-      "BR-GAPFINDER-018"
+      "BR-GAPFINDER-018",
+      "BR-GAPFINDER-028"
     ],
     "lanzar estudio": [
       "BR-GAPFINDER-016",
       "BR-GAPFINDER-017",
-      "BR-GAPFINDER-018"
+      "BR-GAPFINDER-018",
+      "BR-GAPFINDER-028"
     ],
     "estudio": [
       "BR-GAPFINDER-004",
@@ -7728,11 +7825,24 @@
       ]
     },
     {
+      "pattern": "cliter/gap-finder/source-registry.aurora.yaml",
+      "ruleIds": [
+        "BR-GAPFINDER-027"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/shared/services/gap-finder-source-healthcheck.service.ts",
+      "ruleIds": [
+        "BR-GAPFINDER-027"
+      ]
+    },
+    {
       "pattern": "cliter/gap-finder/study-run.aurora.yaml",
       "ruleIds": [
         "BR-GAPFINDER-016",
         "BR-GAPFINDER-017",
-        "BR-GAPFINDER-018"
+        "BR-GAPFINDER-018",
+        "BR-GAPFINDER-028"
       ]
     },
     {
@@ -7740,7 +7850,8 @@
       "ruleIds": [
         "BR-GAPFINDER-016",
         "BR-GAPFINDER-017",
-        "BR-GAPFINDER-018"
+        "BR-GAPFINDER-018",
+        "BR-GAPFINDER-028"
       ]
     },
     {
@@ -7748,7 +7859,8 @@
       "ruleIds": [
         "BR-GAPFINDER-016",
         "BR-GAPFINDER-017",
-        "BR-GAPFINDER-018"
+        "BR-GAPFINDER-018",
+        "BR-GAPFINDER-028"
       ]
     },
     {
