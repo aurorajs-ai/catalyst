@@ -9,7 +9,7 @@ import type {
 
 import * as fs from 'node:fs';
 import { join } from 'node:path';
-import { IndentationText, Node, Project, QuoteKind } from 'ts-morph';
+import { IndentationText, Node, Project, QuoteKind, SyntaxKind } from 'ts-morph';
 import { NewLineKind } from 'typescript';
 
 import type {
@@ -48,6 +48,7 @@ import {
 import { formatCode } from '../prettier-engine.js';
 import { ArrayDriver } from './drivers/array.driver.js';
 import { ImportDriver } from './drivers/import.driver.js';
+import { ObjectDriver } from './drivers/object.driver.js';
 import { getInitializer } from './helpers.js';
 
 export interface CodeWriterOptions {
@@ -345,6 +346,16 @@ export class CodeWriter {
     }
 
     this.saveAndTrack(sourceFile);
+
+    // auto-register-bc-drizzle-schema (design.md D1): this method already
+    // fires once per module (back.handler.ts addReferences) and once per
+    // pivot with the PIVOT's own bounded context (back.handler.ts
+    // addPivotReferences constructs the CodeWriter with
+    // `boundedContextName: pivot.boundedContextName`), so piggybacking here
+    // gives correct BC attribution for both cases for free. The aggregation
+    // registration is idempotent by BC name (D2), so the repeated per-module/
+    // per-pivot firing converges to a single spread pair per BC.
+    this.registerBcInDrizzleAggregation(this.boundedContextName);
   }
 
   declareFrontBoundedContext(): void {
@@ -1071,6 +1082,76 @@ export class CodeWriter {
     this.saveAndTrack(sourceFile);
   }
 
+  /**
+   * Auto-registers a bounded context into the backend Drizzle schema/relations
+   * aggregation file `src/@config/drizzle/aurora-drizzle-schema.ts`
+   * (auto-register-bc-drizzle-schema, design.md D1–D5) — the manual-extension
+   * step the scaffold's JSDoc used to require of every new BC.
+   *
+   * Adds the import `import { <bc>Schema, <bc>Relations } from '@app/<bc>/<bc>.relations';`
+   * (only if absent) and upserts `...<bc>Schema` into `auroraDrizzleSchema`
+   * and `...<bc>Relations` into `auroraDrizzleRelations`, both via
+   * `ObjectDriver.upsertSpread` with `position: 'spread-region'` — inserted
+   * after the last existing spread and BEFORE any hand-written named override
+   * property (D3: a trailing spread would shadow deep-merged overrides like
+   * `hubApp`/`iamAccount`, since object spread is last-wins). Idempotent by
+   * BC name (D2): a no-op when both spreads already exist. Shape-guarded
+   * (D3): if either target's initializer is not an inline object literal the
+   * helper can anchor, it warns and skips WITHOUT mutating anything. A
+   * missing aggregation file is a silent no-op (no throw), like
+   * `registerBcAggregatorInNavMain`.
+   */
+  registerBcInDrizzleAggregation(boundedContextName: string): void {
+    const bcKebab = toKebabCase(boundedContextName);
+    const bcCamel = toCamelCase(boundedContextName);
+
+    const aggregationPath = join(
+      process.cwd(),
+      this.srcDirectory,
+      '@config',
+      'drizzle',
+      'aurora-drizzle-schema.ts',
+    );
+
+    if (!fs.existsSync(aggregationPath)) return;
+
+    const sourceFile = this.project.addSourceFileAtPath(aggregationPath);
+
+    const schemaObj = this.getDrizzleAggregationObjectLiteral(
+      sourceFile,
+      'auroraDrizzleSchema',
+      aggregationPath,
+    );
+    const relationsObj = this.getDrizzleAggregationObjectLiteral(
+      sourceFile,
+      'auroraDrizzleRelations',
+      aggregationPath,
+    );
+
+    if (!schemaObj || !relationsObj) return;
+
+    const schemaMutated = ObjectDriver.upsertSpread(
+      schemaObj,
+      `${bcCamel}Schema`,
+      { position: 'spread-region' },
+    );
+    const relationsMutated = ObjectDriver.upsertSpread(
+      relationsObj,
+      `${bcCamel}Relations`,
+      { position: 'spread-region' },
+    );
+
+    if (!schemaMutated && !relationsMutated) return;
+
+    ImportDriver.createImportItems(
+      sourceFile,
+      `@app/${bcKebab}/${bcKebab}.relations`,
+      [`${bcCamel}Schema`, `${bcCamel}Relations`],
+    );
+
+    this.saveAndTrack(sourceFile);
+  }
+
   // ─── Formatting ─────────────────────────────────────────────────
 
   registerFrontNavigation(): void {
@@ -1121,6 +1202,33 @@ export class CodeWriter {
     }
 
     this.saveAndTrack(sourceFile);
+  }
+
+  /**
+   * Resolves the top-level exported `auroraDrizzleSchema`/`auroraDrizzleRelations`
+   * object literal by structural anchor (variable declaration name + inline
+   * object-literal initializer) — never by comment/marker. Warns and returns
+   * `undefined` when the initializer has been reshaped into something the
+   * helper cannot safely anchor (a developer customization), so the caller
+   * can skip the mutation entirely rather than clobber it.
+   */
+  private getDrizzleAggregationObjectLiteral(
+    sourceFile: SourceFile,
+    variableName: string,
+    filePath: string,
+  ): ObjectLiteralExpression | undefined {
+    const declaration = sourceFile.getVariableDeclaration(variableName);
+    const objectLiteral = declaration?.getInitializerIfKind(
+      SyntaxKind.ObjectLiteralExpression,
+    );
+
+    if (!objectLiteral) {
+      console.warn(
+        `[DRIZZLE AGGREGATION SKIPPED] '${variableName}' is not an anchorable inline object literal in ${filePath}`,
+      );
+    }
+
+    return objectLiteral;
   }
 
   private getModuleDecoratorArguments(
