@@ -29,23 +29,19 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-center/data-access/index.ts"
     },
     {
-      "integrity": "sha1:45f8f7b97eb2a29f6d208abb68a13d24871d17a0",
-      "path": "frontend/src/app/domains/admin/apps/production-planning/production-center/features/production-center-detail.component.ts"
-    },
-    {
       "integrity": "sha1:8bd7524449c7e916db1f80f918c02160b30a0a09",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-center/features/production-center-form.component.ts"
     },
     {
-      "integrity": "sha1:ee24b39c7504c71ce6245d394a63490b10c92234",
+      "integrity": "sha1:35c69c11e7fb183c280f32ed30ab97836cdcc61f",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-center/features/production-center-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:5b0dd9c9cfca024590bb4b4de0327babe42959e9",
+      "integrity": "sha1:389f383c8e580ea400165c8ed77285afabc30314",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-center/features/production-center-list.component.ts"
     },
     {
-      "integrity": "sha1:f6358e956588e9514cac2598e9b46514070637de",
+      "integrity": "sha1:e782d80d1c0e9f60568147749c13b2c0583781a9",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-center/features/index.ts"
     },
     {

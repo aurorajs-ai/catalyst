@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/issue-type.aurora.yaml
  */
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggle,
@@ -29,11 +29,13 @@ import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@js
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus, lucideTriangleAlert } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
+import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type ProductionPlanningIssueType } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { lastValueFrom } from 'rxjs';
 import { ISSUE_TYPE_DETAIL_CONFIG } from '../data-access/issue-type.detail-config';
 import { ISSUE_TYPE_LIST_CONFIG } from '../data-access/issue-type.list-config';
 import { getIssueTypeStandaloneColumns } from '../issue-type.columns';
@@ -50,6 +52,7 @@ import { IssueTypeListActionsCell } from './issue-type-list-actions-cell.compone
     TableFilters,
     TablePagination,
     TableSearch,
+    HlmAlertDialogImports,
     HlmButtonImports,
     HlmDialogImports,
     HlmSpinnerImports,
@@ -172,6 +175,34 @@ import { IssueTypeListActionsCell } from './issue-type-list-actions-cell.compone
           </hlm-dialog-footer>
         </hlm-dialog-content>
       </hlm-dialog>
+
+      <!-- Delete confirmation dialog -->
+      <hlm-alert-dialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>
+              {{ t('Delete') }} {{ t('production-planning.issue-type.IssueType') }}
+            </h2>
+            <p hlmAlertDialogDescription>
+              {{ t('DeleteConfirmation', { name: issueTypeToDelete()?.name }) }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="onConfirmDelete(); ctx.close()"
+            >
+              {{ t('Delete') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
     </div>
   `,
 })
@@ -181,11 +212,13 @@ export default class IssueTypeListComponent {
   private readonly transloco = inject(TranslocoService);
 
   // widgets
+  private readonly deleteDialog = viewChild(HlmAlertDialog);
 
   // layout
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  readonly issueTypeToDelete = signal<ProductionPlanningIssueType | null>(null);
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<ProductionPlanningIssueType | null>(null);
@@ -208,6 +241,7 @@ export default class IssueTypeListComponent {
         flexRenderComponent(IssueTypeListActionsCell, {
           inputs: {
             onRequestEdit: (issueType: ProductionPlanningIssueType) => this.onEdit(issueType),
+            onRequestDelete: (issueType: ProductionPlanningIssueType) => this.onDelete(issueType),
           },
         }),
     },
@@ -269,6 +303,28 @@ export default class IssueTypeListComponent {
       await this.paginated.refetch();
     } catch {
       // error displayed by GRAPHQL_ERROR_HANDLER
+    }
+  }
+
+  onDelete(issueType: ProductionPlanningIssueType) {
+    this.issueTypeToDelete.set(issueType);
+    this.deleteDialog()?.open();
+  }
+
+  async onConfirmDelete() {
+    const issueType = this.issueTypeToDelete();
+    if (!issueType) return;
+
+    try {
+      await lastValueFrom(this.shell.list.deleteById(issueType.id));
+      toast.success(
+        `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
+      );
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      this.issueTypeToDelete.set(null);
     }
   }
 }

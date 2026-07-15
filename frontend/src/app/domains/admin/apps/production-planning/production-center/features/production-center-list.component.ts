@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-center.aurora.yaml
  */
-import { Component, inject } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Component, inject, signal, viewChild } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggle,
   DataTable,
@@ -19,8 +19,8 @@ import {
   TableFilters,
   TablePagination,
   TableSearch,
+  useAggregateShell,
   useBreadcrumbs,
-  useGraphqlList,
   usePaginatedDataTable,
   type DataTableColumnDef,
   type DataTableData,
@@ -28,16 +28,22 @@ import {
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus, lucideWarehouse } from '@ng-icons/lucide';
+import { toast } from '@spartan-ng/brain/sonner';
+import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDialogImports } from '@spartan-ng/helm/dialog';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type ProductionPlanningProductionCenter } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { lastValueFrom } from 'rxjs';
+import { PRODUCTION_CENTER_DETAIL_CONFIG } from '../data-access/production-center.detail-config';
 import { PRODUCTION_CENTER_LIST_CONFIG } from '../data-access/production-center.list-config';
 import { getProductionCenterStandaloneColumns } from '../production-center.columns';
+import { ProductionCenterFormComponent } from './production-center-form.component';
 import { ProductionCenterListActionsCell } from './production-center-list-actions-cell.component';
 
 @Component({
   imports: [
-    RouterLink,
     TranslocoDirective,
     NgIcon,
     ColumnToggle,
@@ -46,7 +52,11 @@ import { ProductionCenterListActionsCell } from './production-center-list-action
     TableFilters,
     TablePagination,
     TableSearch,
+    HlmAlertDialogImports,
     HlmButtonImports,
+    HlmDialogImports,
+    HlmSpinnerImports,
+    ProductionCenterFormComponent,
   ],
   providers: [
     provideIcons({ lucidePlus, lucideWarehouse }),
@@ -76,10 +86,10 @@ import { ProductionCenterListActionsCell } from './production-center-list-action
           (search)="paginated.setSearch($event)"
         />
         <div class="flex items-center gap-2">
-          <a
+          <button
             hlmBtn
             size="sm"
-            routerLink="new"
+            (click)="onNew()"
           >
             <ng-icon
               name="lucidePlus"
@@ -88,7 +98,7 @@ import { ProductionCenterListActionsCell } from './production-center-list-action
             <span class="hidden sm:inline">
               {{ t('New.M') }} {{ t('production-planning.production-center.ProductionCenter') }}
             </span>
-          </a>
+          </button>
           <au-table-filters
             [columns]="filterableColumns()"
             (filtersChange)="paginated.setFilters($event)"
@@ -114,21 +124,104 @@ import { ProductionCenterListActionsCell } from './production-center-list-action
 
       <!-- Pagination -->
       <au-table-pagination [table]="paginated.table" />
+
+      <!-- Create / edit dialog -->
+      <hlm-dialog
+        [state]="dialogOpen() ? 'open' : 'closed'"
+        (closed)="dialogOpen.set(false)"
+      >
+        <hlm-dialog-content
+          *hlmDialogPortal="let ctx"
+          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+        >
+          <hlm-dialog-header>
+            <h3 hlmDialogTitle>
+              {{ dialogMode() === 'new' ? t('Create') : t('Edit') }}
+              {{ t('production-planning.production-center.ProductionCenter') }}
+            </h3>
+            <p hlmDialogDescription>
+              {{ t('production-planning.production-center.ProductionCenterDetailsDescription') }}
+            </p>
+          </hlm-dialog-header>
+          <au-production-center-form
+            #form
+            [initial]="dialogInitial()"
+            [mode]="dialogMode()"
+            (save)="onDialogSave($event)"
+            (cancel)="ctx.close()"
+          />
+          <hlm-dialog-footer>
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              type="button"
+              [disabled]="
+                form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
+              "
+              hlmBtn
+              (click)="form.submit()"
+            >
+              @if (shell.loading()) {
+                <hlm-spinner class="text-sm" />
+              }
+              {{ dialogMode() === 'new' ? t('Create') : t('Save') }}
+            </button>
+          </hlm-dialog-footer>
+        </hlm-dialog-content>
+      </hlm-dialog>
+
+      <!-- Delete confirmation dialog -->
+      <hlm-alert-dialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>
+              {{ t('Delete') }} {{ t('production-planning.production-center.ProductionCenter') }}
+            </h2>
+            <p hlmAlertDialogDescription>
+              {{ t('DeleteConfirmation', { name: productionCenterToDelete()?.name }) }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="onConfirmDelete(); ctx.close()"
+            >
+              {{ t('Delete') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
     </div>
   `,
 })
 export default class ProductionCenterListComponent {
   // injections
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
 
   // widgets
+  private readonly deleteDialog = viewChild(HlmAlertDialog);
 
   // layout
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  readonly productionCenterToDelete = signal<ProductionPlanningProductionCenter | null>(null);
+  readonly dialogOpen = signal(false);
+  readonly dialogMode = signal<'new' | 'edit'>('new');
+  readonly dialogInitial = signal<ProductionPlanningProductionCenter | null>(null);
 
   // columns
   private readonly baseColumns = getProductionCenterStandaloneColumns({
@@ -151,6 +244,8 @@ export default class ProductionCenterListComponent {
           inputs: {
             onRequestEdit: (productionCenter: ProductionPlanningProductionCenter) =>
               this.onEdit(productionCenter),
+            onRequestDelete: (productionCenter: ProductionPlanningProductionCenter) =>
+              this.onDelete(productionCenter),
           },
         }),
     },
@@ -168,11 +263,12 @@ export default class ProductionCenterListComponent {
 
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.ProductionCenters' }]);
-  private readonly list = useGraphqlList<ProductionPlanningProductionCenter>(
-    PRODUCTION_CENTER_LIST_CONFIG,
-  );
+  readonly shell = useAggregateShell<ProductionPlanningProductionCenter>({
+    listConfig: PRODUCTION_CENTER_LIST_CONFIG,
+    detailConfig: PRODUCTION_CENTER_DETAIL_CONFIG,
+  });
   protected readonly paginated = usePaginatedDataTable<ProductionPlanningProductionCenter>({
-    paginate: (input) => this.list.paginate(input),
+    paginate: (input) => this.shell.list.paginate(input),
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
@@ -187,7 +283,52 @@ export default class ProductionCenterListComponent {
 
   // ─── methods ────────────────────────────────────────────────
 
-  onEdit(productionCenter: ProductionPlanningProductionCenter) {
-    this.router.navigate(['/production-planning/production-center/edit', productionCenter.id]);
+  onNew() {
+    this.dialogMode.set('new');
+    this.dialogInitial.set(null);
+    this.dialogOpen.set(true);
+  }
+
+  async onEdit(productionCenter: ProductionPlanningProductionCenter) {
+    const obj = await this.shell.fetchForEdit(productionCenter.id);
+    this.dialogInitial.set(obj);
+    this.dialogMode.set('edit');
+    this.dialogOpen.set(true);
+  }
+
+  async onDialogSave(value: ProductionPlanningProductionCenter) {
+    try {
+      await this.shell.save(value, this.dialogMode());
+      const verb = this.dialogMode() === 'new' ? 'Created.M' : 'Saved.M';
+      toast.success(
+        `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
+      );
+      this.dialogOpen.set(false);
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    }
+  }
+
+  onDelete(productionCenter: ProductionPlanningProductionCenter) {
+    this.productionCenterToDelete.set(productionCenter);
+    this.deleteDialog()?.open();
+  }
+
+  async onConfirmDelete() {
+    const productionCenter = this.productionCenterToDelete();
+    if (!productionCenter) return;
+
+    try {
+      await lastValueFrom(this.shell.list.deleteById(productionCenter.id));
+      toast.success(
+        `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
+      );
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      this.productionCenterToDelete.set(null);
+    }
   }
 }
