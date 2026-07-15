@@ -61,4 +61,4 @@ TDD is ACTIVE for every hand-written change (red → green → refactor): write 
 
 ## 11. Post-archive
 
-- [ ] 11.1 After `/opsx:archive`, run `/business-rules:promote` for this change: it declares only `mantiene BR-GAPFINDER-029` (no new or derogated rules), so promote is a no-op on the catalog — confirm no rule drift and that the archived proposal's `## Business rules affected` matches the catalog (the view reads the accounting; no rule body to write). This closes the Valuation Gap Finder program at 9/9 views.
+- [x] 11.1 After `/opsx:archive`, run `/business-rules:promote` for this change: it declares only `mantiene BR-GAPFINDER-029` (no new or derogated rules), so promote is a no-op on the catalog — confirm no rule drift and that the archived proposal's `## Business rules affected` matches the catalog (the view reads the accounting; no rule body to write). This closes the Valuation Gap Finder program at 9/9 views.
