@@ -89,3 +89,16 @@ export function buildI18nEmbeddedColumns(fieldName: string): I18nEmbeddedColumns
     searchTextName: `${base}I18nSearchText`,
   };
 }
+
+/**
+ * Ready-to-emit Drizzle expression for the aggregate-level `translated_locales`
+ * column (design.md D3) — an array of the short locale codes (e.g. `es`,
+ * `en-US`) present across every i18n field of the row. Modeled as a
+ * `varchar(...).array()`, matching the same pattern `DRIZZLE_COLUMNS.array`
+ * already uses for other array columns (config.ts). Length 10 comfortably
+ * covers BCP-47 tags (`en-US`, `pt-BR`, `zh-Hans`) with headroom; there is no
+ * existing locale-length convention elsewhere in the generator to defer to.
+ */
+export function buildTranslatedLocalesColumn(): string {
+  return `varchar('${TRANSLATED_LOCALES_COLUMN}', { length: 10 }).array()`;
+}
