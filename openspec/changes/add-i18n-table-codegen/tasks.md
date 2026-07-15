@@ -14,8 +14,8 @@ Runner: `pnpm exec mocha "test/**/*.test.ts"` (acotable). El test lee `.eta` de 
 
 ## 3. Contrato por estrategia — arreglo del bug heredado (TDD)
 
-- [ ] 3.1 TEST primero: render DTO/GraphQL de un aggregate `table` con campo `isI18n` `name` → `name` es escalar (String), NO `nameI18n: JSON`. Y test de NO-REGRESIÓN: aggregate `embedded` con `label` → `labelI18n: JSON` intacto.
-- [ ] 3.2 Ramificar por `i18nStrategy` (no solo `isI18n`) en: DTO create/update (`*.dto.ts.eta`), GraphQL type+inputs (`*.graphql.eta`), y `isAllowProperty` (`property-mappers.ts`). Bajo `table`, el campo va como su tipo escalar; bajo `embedded`, el contrato jsonb actual. `translated_locales` nunca en el input.
+- [x] 3.1 TEST primero: render DTO/GraphQL de un aggregate `table` con campo `isI18n` `name` → `name` es escalar (String), NO `nameI18n: JSON`. Y test de NO-REGRESIÓN: aggregate `embedded` con `label` → `labelI18n: JSON` intacto.
+- [x] 3.2 Ramificado por `i18nStrategy` en DTO(4)/GraphQL/isAllowProperty/field-schema; en table el campo i18n cae por el camino escalar genérico (como legacy); embedded no-regresión (no solo `isI18n`) en: DTO create/update (`*.dto.ts.eta`), GraphQL type+inputs (`*.graphql.eta`), y `isAllowProperty` (`property-mappers.ts`). Bajo `table`, el campo va como su tipo escalar; bajo `embedded`, el contrato jsonb actual. `translated_locales` nunca en el input.
 
 ## 4. CRUD i18n-aware por Content-Language (TDD)
 
