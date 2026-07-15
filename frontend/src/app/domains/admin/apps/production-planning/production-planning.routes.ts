@@ -17,11 +17,7 @@ import {
   equipmentListResolver,
   equipmentNewResolver,
 } from './equipment/data-access/equipment.resolvers';
-import {
-  issueTypeDetailResolver,
-  issueTypeListResolver,
-  issueTypeNewResolver,
-} from './issue-type/data-access/issue-type.resolvers';
+import { issueTypeListResolver } from './issue-type/data-access/issue-type.resolvers';
 import {
   processDetailResolver,
   processListResolver,
@@ -128,23 +124,6 @@ export const productionPlanningRoutes: Routes = [
     resolve: { item: processDetailResolver },
   },
   {
-    path: 'issue-type',
-    loadComponent: () => import('./issue-type/features/issue-type-list.component'),
-    resolve: { pagination: issueTypeListResolver },
-  },
-  {
-    path: 'issue-type/new',
-    loadComponent: () => import('./issue-type/features/issue-type-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: issueTypeNewResolver },
-  },
-  {
-    path: 'issue-type/edit/:id',
-    loadComponent: () => import('./issue-type/features/issue-type-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: issueTypeDetailResolver },
-  },
-  {
     path: 'equipment-format',
     loadComponent: () => import('./equipment-format/features/equipment-format-list.component'),
     resolve: { pagination: equipmentFormatListResolver },
@@ -246,9 +225,12 @@ export const productionPlanningRoutes: Routes = [
   },
   {
     path: 'production-dashboard',
-    loadComponent: () =>
-      import('./production-dashboard/features/production-dashboard.component'),
+    loadComponent: () => import('./production-dashboard/features/production-dashboard.component'),
     resolve: { data: productionDashboardResolver },
   },
-  // #endregion
+  {
+    path: 'issue-type',
+    loadComponent: () => import('./issue-type/features/issue-type-list.component'),
+    resolve: { pagination: issueTypeListResolver },
+  },
 ];

@@ -22,7 +22,7 @@ export const productionPlanningNavigation: NavItem[] = [
         title: 'ProductionDashboard',
         translation: 'navigation.ProductionDashboard',
         url: '/production-planning/production-dashboard',
-        icon: 'lucideLayoutDashboard',
+        icon: 'lucideKanbanSquare',
         permission: 'productionPlanning.productionDashboard.access',
       },
       {

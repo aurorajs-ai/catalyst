@@ -13,7 +13,7 @@ import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@js
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideClipboardList,
-  lucideLayoutDashboard,
+  lucideKanbanSquare,
   lucidePanelLeftClose,
   lucidePanelLeftOpen,
   lucideSearch,
@@ -24,7 +24,12 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { GetColorStatusPipe, GramsToKgPipe, StatusBadge, FinishEventFlowService } from '../../shared';
+import {
+  FinishEventFlowService,
+  GetColorStatusPipe,
+  GramsToKgPipe,
+  StatusBadge,
+} from '../../shared';
 import { parsePositionEquipments } from '../data-access/event-form.derive';
 import { ProductionDashboardSocketService } from '../data-access/production-dashboard-socket.service';
 import { ProductionDashboardService } from '../data-access/production-dashboard.service';
@@ -43,8 +48,8 @@ import { EventListComponent } from './event-list.component';
   providers: [
     provideTranslocoScope('production-planning'),
     provideIcons({
-      lucideLayoutDashboard,
       lucideClipboardList,
+      lucideKanbanSquare,
       lucidePanelLeftClose,
       lucidePanelLeftOpen,
       lucideSearch,
@@ -76,7 +81,7 @@ import { EventListComponent } from './event-list.component';
         <div>
           <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
             <ng-icon
-              name="lucideLayoutDashboard"
+              name="lucideKanbanSquare"
               class="text-[1em]"
             />
             {{ t('production-planning.dashboard.Title') }}
@@ -192,7 +197,9 @@ import { EventListComponent } from './event-list.component';
               (deleteRequested)="requestDeleteEvent($event)"
             />
           } @else {
-            <div class="text-muted-foreground flex h-full flex-col items-center justify-center py-24">
+            <div
+              class="text-muted-foreground flex h-full flex-col items-center justify-center py-24"
+            >
               <ng-icon
                 name="lucideClipboardList"
                 class="mb-3 text-6xl opacity-40"
@@ -261,7 +268,9 @@ export default class ProductionDashboardComponent implements OnInit, OnDestroy {
   protected readonly socket = inject(ProductionDashboardSocketService);
 
   protected readonly containerClass = listContainerClass('standalone');
-  protected readonly resolvedData = this.route.snapshot.data['data'] as ProductionDashboardResolvedData;
+  protected readonly resolvedData = this.route.snapshot.data[
+    'data'
+  ] as ProductionDashboardResolvedData;
 
   protected readonly searchQuery = signal('');
   protected readonly selectedBatch = signal<DashboardPosition | null>(null);

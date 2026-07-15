@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/issue-type.aurora.yaml
  */
-import { Component, inject } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggle,
   DataTable,
@@ -19,8 +19,8 @@ import {
   TableFilters,
   TablePagination,
   TableSearch,
+  useAggregateShell,
   useBreadcrumbs,
-  useGraphqlList,
   usePaginatedDataTable,
   type DataTableColumnDef,
   type DataTableData,
@@ -28,16 +28,20 @@ import {
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus, lucideTriangleAlert } from '@ng-icons/lucide';
+import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDialogImports } from '@spartan-ng/helm/dialog';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type ProductionPlanningIssueType } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { ISSUE_TYPE_DETAIL_CONFIG } from '../data-access/issue-type.detail-config';
 import { ISSUE_TYPE_LIST_CONFIG } from '../data-access/issue-type.list-config';
 import { getIssueTypeStandaloneColumns } from '../issue-type.columns';
+import { IssueTypeFormComponent } from './issue-type-form.component';
 import { IssueTypeListActionsCell } from './issue-type-list-actions-cell.component';
 
 @Component({
   imports: [
-    RouterLink,
     TranslocoDirective,
     NgIcon,
     ColumnToggle,
@@ -47,6 +51,9 @@ import { IssueTypeListActionsCell } from './issue-type-list-actions-cell.compone
     TablePagination,
     TableSearch,
     HlmButtonImports,
+    HlmDialogImports,
+    HlmSpinnerImports,
+    IssueTypeFormComponent,
   ],
   providers: [
     provideIcons({ lucidePlus, lucideTriangleAlert }),
@@ -76,10 +83,10 @@ import { IssueTypeListActionsCell } from './issue-type-list-actions-cell.compone
           (search)="paginated.setSearch($event)"
         />
         <div class="flex items-center gap-2">
-          <a
+          <button
             hlmBtn
             size="sm"
-            routerLink="new"
+            (click)="onNew()"
           >
             <ng-icon
               name="lucidePlus"
@@ -88,7 +95,7 @@ import { IssueTypeListActionsCell } from './issue-type-list-actions-cell.compone
             <span class="hidden sm:inline">
               {{ t('New.M') }} {{ t('production-planning.issue-type.IssueType') }}
             </span>
-          </a>
+          </button>
           <au-table-filters
             [columns]="filterableColumns()"
             (filtersChange)="paginated.setFilters($event)"
@@ -114,13 +121,63 @@ import { IssueTypeListActionsCell } from './issue-type-list-actions-cell.compone
 
       <!-- Pagination -->
       <au-table-pagination [table]="paginated.table" />
+
+      <!-- Create / edit dialog -->
+      <hlm-dialog
+        [state]="dialogOpen() ? 'open' : 'closed'"
+        (closed)="dialogOpen.set(false)"
+      >
+        <hlm-dialog-content
+          *hlmDialogPortal="let ctx"
+          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+        >
+          <hlm-dialog-header>
+            <h3 hlmDialogTitle>
+              {{ dialogMode() === 'new' ? t('Create') : t('Edit') }}
+              {{ t('production-planning.issue-type.IssueType') }}
+            </h3>
+            <p hlmDialogDescription>
+              {{ t('production-planning.issue-type.IssueTypeDetailsDescription') }}
+            </p>
+          </hlm-dialog-header>
+          <au-issue-type-form
+            #form
+            [initial]="dialogInitial()"
+            [mode]="dialogMode()"
+            (save)="onDialogSave($event)"
+            (cancel)="ctx.close()"
+          />
+          <hlm-dialog-footer>
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              type="button"
+              [disabled]="
+                form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
+              "
+              hlmBtn
+              (click)="form.submit()"
+            >
+              @if (shell.loading()) {
+                <hlm-spinner class="text-sm" />
+              }
+              {{ dialogMode() === 'new' ? t('Create') : t('Save') }}
+            </button>
+          </hlm-dialog-footer>
+        </hlm-dialog-content>
+      </hlm-dialog>
     </div>
   `,
 })
 export default class IssueTypeListComponent {
   // injections
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
 
   // widgets
@@ -129,6 +186,9 @@ export default class IssueTypeListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  readonly dialogOpen = signal(false);
+  readonly dialogMode = signal<'new' | 'edit'>('new');
+  readonly dialogInitial = signal<ProductionPlanningIssueType | null>(null);
 
   // columns
   private readonly baseColumns = getIssueTypeStandaloneColumns({ translator: this.transloco });
@@ -165,9 +225,12 @@ export default class IssueTypeListComponent {
 
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.IssueTypes' }]);
-  private readonly list = useGraphqlList<ProductionPlanningIssueType>(ISSUE_TYPE_LIST_CONFIG);
+  readonly shell = useAggregateShell<ProductionPlanningIssueType>({
+    listConfig: ISSUE_TYPE_LIST_CONFIG,
+    detailConfig: ISSUE_TYPE_DETAIL_CONFIG,
+  });
   protected readonly paginated = usePaginatedDataTable<ProductionPlanningIssueType>({
-    paginate: (input) => this.list.paginate(input),
+    paginate: (input) => this.shell.list.paginate(input),
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
@@ -182,7 +245,30 @@ export default class IssueTypeListComponent {
 
   // ─── methods ────────────────────────────────────────────────
 
-  onEdit(issueType: ProductionPlanningIssueType) {
-    this.router.navigate(['/production-planning/issue-type/edit', issueType.id]);
+  onNew() {
+    this.dialogMode.set('new');
+    this.dialogInitial.set(null);
+    this.dialogOpen.set(true);
+  }
+
+  async onEdit(issueType: ProductionPlanningIssueType) {
+    const obj = await this.shell.fetchForEdit(issueType.id);
+    this.dialogInitial.set(obj);
+    this.dialogMode.set('edit');
+    this.dialogOpen.set(true);
+  }
+
+  async onDialogSave(value: ProductionPlanningIssueType) {
+    try {
+      await this.shell.save(value, this.dialogMode());
+      const verb = this.dialogMode() === 'new' ? 'Created.M' : 'Saved.M';
+      toast.success(
+        `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
+      );
+      this.dialogOpen.set(false);
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    }
   }
 }

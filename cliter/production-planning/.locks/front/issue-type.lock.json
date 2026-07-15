@@ -29,10 +29,6 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/data-access/index.ts"
     },
     {
-      "integrity": "sha1:0c3ede24a1a494d6ba5f29af7f4b743c9dcf93f8",
-      "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/features/issue-type-detail.component.ts"
-    },
-    {
       "integrity": "sha1:56f7d69d04954d2beafbd6bbb1dc81386b3f8258",
       "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/features/issue-type-form.component.ts"
     },
@@ -41,11 +37,11 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/features/issue-type-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:f9c4a2e0cbd27312abb173c6a0bd13ba6f84b2b3",
+      "integrity": "sha1:7969bef30ecf1502a14f056e2670a5ecb28be0b5",
       "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/features/issue-type-list.component.ts"
     },
     {
-      "integrity": "sha1:3840984398788bab04da9683713b38828f6e89ac",
+      "integrity": "sha1:8b596aa50089cc24d5d2d8dc1fdaf4be7bb7176b",
       "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/features/index.ts"
     },
     {
