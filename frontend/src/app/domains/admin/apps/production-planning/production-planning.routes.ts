@@ -44,11 +44,7 @@ import {
   productionOrderPositionListResolver,
   productionOrderPositionNewResolver,
 } from './production-order-position/data-access/production-order-position.resolvers';
-import {
-  roomDetailResolver,
-  roomListResolver,
-  roomNewResolver,
-} from './room/data-access/room.resolvers';
+import { roomListResolver } from './room/data-access/room.resolvers';
 
 export const productionPlanningRoutes: Routes = [
   {
@@ -60,18 +56,6 @@ export const productionPlanningRoutes: Routes = [
     path: 'room',
     loadComponent: () => import('./room/features/room-list.component'),
     resolve: { pagination: roomListResolver },
-  },
-  {
-    path: 'room/new',
-    loadComponent: () => import('./room/features/room-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: roomNewResolver },
-  },
-  {
-    path: 'room/edit/:id',
-    loadComponent: () => import('./room/features/room-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: roomDetailResolver },
   },
   {
     path: 'product',
