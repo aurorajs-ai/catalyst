@@ -62,6 +62,18 @@
  *     ScheduleModule import already registered above)
  *   - GapFinderJudgmentApiResolvers now ALSO carries GapFinderPostMortemResolver
  *     (`gapFinderPostMortem` query, @Auth('gapFinder.judgment.access') — no new permission, D8)
+ *
+ * MANUALLY MAINTAINED — re-apply after regen (add-gap-finder-system-health, V8 "Salud del
+ * sistema"):
+ *   - Source-healthcheck scheduler/service providers (GapFinderSourceHealthcheckScheduler,
+ *     GapFinderSourceHealthcheckService — FR-36 healthcheck executor cron, not exported; reuses
+ *     the ScheduleModule import already registered above)
+ *   - Study-run janitor scheduler/service providers (GapFinderStudyRunJanitorScheduler,
+ *     GapFinderStudyRunJanitorService — crash-recovery cron, design D6, not exported)
+ *   - GapFinderSystemHealthHandlers spread (system-health read/refresh handlers, HR-FLOWS-001) +
+ *     GapFinderSystemHealthApiResolvers spread (`gapFinderSystemHealth` query
+ *     @Auth('gapFinder.health.access'); `gapFinderRefreshSourceHealth` mutation
+ *     @Auth('gapFinder.health.run'))
  */
 import { GapFinderHandlers, GapFinderRepositories, GapFinderServices } from '@app/gap-finder';
 import { GapFinderBacktestServices } from '@app/gap-finder/backtest';
@@ -69,9 +81,14 @@ import { GapFinderEngineHandlers, GapFinderEngineServices } from '@app/gap-finde
 import { GapFinderIngestionHandlers, GapFinderIngestionServices } from '@app/gap-finder/ingestion';
 import { GapFinderJudgmentHandlers } from '@app/gap-finder/judgment';
 import { GapFinderPipelineHandlers } from '@app/gap-finder/pipeline';
+import { GapFinderSystemHealthHandlers } from '@app/gap-finder/system-health';
 import {
   GapFinderShadowReviewScheduler,
   GapFinderShadowReviewService,
+  GapFinderSourceHealthcheckScheduler,
+  GapFinderSourceHealthcheckService,
+  GapFinderStudyRunJanitorScheduler,
+  GapFinderStudyRunJanitorService,
   GapFinderSurveillanceScheduler,
   GapFinderSurveillanceService,
 } from '@app/gap-finder/shared/services';
@@ -151,6 +168,7 @@ import {
 } from './special-situation';
 import { GapFinderStudyApiControllers, GapFinderStudyApiResolvers } from './study';
 import { GapFinderStudyRunApiControllers, GapFinderStudyRunApiResolvers } from './study-run';
+import { GapFinderSystemHealthApiResolvers } from './system-health';
 import {
   GapFinderTickerHistoryApiControllers,
   GapFinderTickerHistoryApiResolvers,
@@ -209,6 +227,12 @@ import {
     GapFinderSurveillanceService,
     GapFinderShadowReviewScheduler,
     GapFinderShadowReviewService,
+    GapFinderSourceHealthcheckScheduler,
+    GapFinderSourceHealthcheckService,
+    GapFinderStudyRunJanitorScheduler,
+    GapFinderStudyRunJanitorService,
+    ...GapFinderSystemHealthHandlers,
+    ...GapFinderSystemHealthApiResolvers,
     ...GapFinderHandlers,
     ...GapFinderServices,
     ...GapFinderRepositories,

@@ -1,4 +1,8 @@
-import { SourceNotFoundError } from '@app/gap-finder/sources/domain/errors';
+import {
+  SourceDownError,
+  SourceNotFoundError,
+  SourceRateLimitedError,
+} from '@app/gap-finder/sources/domain/errors';
 import { Test } from '@nestjs/testing';
 import { CAPABILITY, HEALTH_STATUS } from '../../ports';
 import eurUsdObservations from './__fixtures__/fx-observations-eur-usd.json';
@@ -32,8 +36,32 @@ describe('FredAdapter', () => {
     expect(adapter.capabilities).toEqual([CAPABILITY.MACRO_SERIES]);
   });
 
-  it('healthcheck() reports UNKNOWN — runtime wiring deferred, same as FMP (FR-36)', async () => {
-    await expect(adapter.healthcheck()).resolves.toBe(HEALTH_STATUS.UNKNOWN);
+  describe('healthcheck() — real probe, design D1 (add-gap-finder-system-health)', () => {
+    it('probes getFxRate(EUR, USD, today) and reports HEALTHY on a well-formed observation', async () => {
+      await expect(adapter.healthcheck()).resolves.toBe(HEALTH_STATUS.HEALTHY);
+      expect(clientGet).toHaveBeenCalledWith(
+        '/series/observations',
+        expect.objectContaining({ series_id: 'DEXUSEU' }),
+        'EUR/USD',
+      );
+    });
+
+    it('reports DEGRADED when the probe is rate-limited', async () => {
+      clientGet.mockImplementation(() => Promise.reject(new SourceRateLimitedError('fred')));
+      await expect(adapter.healthcheck()).resolves.toBe(HEALTH_STATUS.DEGRADED);
+    });
+
+    it('reports DEGRADED when EUR/USD (a known-good pair) comes back not-found (anomalous)', async () => {
+      clientGet.mockImplementation(() =>
+        Promise.reject(new SourceNotFoundError('fred', 'EUR/USD')),
+      );
+      await expect(adapter.healthcheck()).resolves.toBe(HEALTH_STATUS.DEGRADED);
+    });
+
+    it('reports DOWN when the source is unreachable', async () => {
+      clientGet.mockImplementation(() => Promise.reject(new SourceDownError('fred')));
+      await expect(adapter.healthcheck()).resolves.toBe(HEALTH_STATUS.DOWN);
+    });
   });
 
   it('resolves a USD_PER_FOREIGN pair (EUR/USD) straight through', async () => {

@@ -42,6 +42,13 @@ export class GapFinderCreateSourceRegistryDto {
   lastHealthcheck?: string;
 
   @ApiProperty({
+    type: Number,
+    description:
+      'Latencia en milisegundos del último healthcheck con respuesta real (HEALTHY/DEGRADED). NULL cuando la fuente está DOWN (no hubo round-trip sano que medir) o nunca se comprobó (UNKNOWN) — se renderiza «— sin dato», nunca 0. Medida de pared por el ejecutor alrededor del sondeo del adaptador (FR-36).',
+  })
+  lastLatencyMs?: number;
+
+  @ApiProperty({
     enum: GapFinderSourceRegistryHealthEnum,
     description:
       'Resultado del último healthcheck. HEALTHY: la fuente responde con normalidad. DEGRADED: responde con errores parciales o latencias anómalas — usable con cautela. DOWN: no responde; el pipeline debe degradar a otra fuente con la misma capacidad. UNKNOWN: sin healthcheck aún (default al registrar la fuente — el escenario del spec: la fuente nace UNKNOWN hasta que un healthcheck la mida). Valores UPPERCASE (D3); literales lowercase del PRD en la frontera n8n (Fase 5). Indexado para el panel de estado de fuentes.',

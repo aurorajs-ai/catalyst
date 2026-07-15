@@ -1789,6 +1789,7 @@ export interface GapFinderCreateSourceRegistryInput {
     capabilities: JSON;
     isActive: GraphQLBoolean;
     lastHealthcheck?: Nullable<GraphQLISODateTime>;
+    lastLatencyMs?: Nullable<GraphQLInt>;
     health: GapFinderSourceRegistryHealthEnum;
 }
 
@@ -1798,6 +1799,7 @@ export interface GapFinderUpdateSourceRegistryByIdInput {
     capabilities?: Nullable<JSON>;
     isActive?: Nullable<GraphQLBoolean>;
     lastHealthcheck?: Nullable<GraphQLISODateTime>;
+    lastLatencyMs?: Nullable<GraphQLInt>;
     health?: Nullable<GapFinderSourceRegistryHealthEnum>;
 }
 
@@ -1807,6 +1809,7 @@ export interface GapFinderUpdateSourceRegistriesInput {
     capabilities?: Nullable<JSON>;
     isActive?: Nullable<GraphQLBoolean>;
     lastHealthcheck?: Nullable<GraphQLISODateTime>;
+    lastLatencyMs?: Nullable<GraphQLInt>;
     health?: Nullable<GapFinderSourceRegistryHealthEnum>;
 }
 
@@ -3573,6 +3576,7 @@ export interface IQuery {
     gapFinderFindStudyById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderStudy> | Promise<Nullable<GapFinderStudy>>;
     gapFinderGetStudies(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderStudy>[] | Promise<Nullable<GapFinderStudy>[]>;
     gapFinderPaginateStudies(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    gapFinderSystemHealth(): GapFinderSystemHealth | Promise<GapFinderSystemHealth>;
     gapFinderFindTickerHistory(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderTickerHistory> | Promise<Nullable<GapFinderTickerHistory>>;
     gapFinderFindTickerHistoryById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderTickerHistory> | Promise<Nullable<GapFinderTickerHistory>>;
     gapFinderGetTickerHistories(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderTickerHistory>[] | Promise<Nullable<GapFinderTickerHistory>[]>;
@@ -3964,6 +3968,7 @@ export interface IMutation {
     gapFinderUpdateStudies(payload: GapFinderUpdateStudiesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderStudy>[] | Promise<Nullable<GapFinderStudy>[]>;
     gapFinderDeleteStudyById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderStudy> | Promise<Nullable<GapFinderStudy>>;
     gapFinderDeleteStudies(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderStudy>[] | Promise<Nullable<GapFinderStudy>[]>;
+    gapFinderRefreshSourceHealth(): GapFinderSourceHealth[] | Promise<GapFinderSourceHealth[]>;
     gapFinderCreateTickerHistory(payload: GapFinderCreateTickerHistoryInput): Nullable<GapFinderTickerHistory> | Promise<Nullable<GapFinderTickerHistory>>;
     gapFinderCreateTickerHistories(payload: Nullable<GapFinderCreateTickerHistoryInput>[]): boolean | Promise<boolean>;
     gapFinderUpdateTickerHistoryById(payload: GapFinderUpdateTickerHistoryByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<GapFinderTickerHistory> | Promise<Nullable<GapFinderTickerHistory>>;
@@ -4966,6 +4971,7 @@ export interface GapFinderSourceRegistry {
     capabilities: JSON;
     isActive: GraphQLBoolean;
     lastHealthcheck?: Nullable<GraphQLISODateTime>;
+    lastLatencyMs?: Nullable<GraphQLInt>;
     health: GapFinderSourceRegistryHealthEnum;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
@@ -5046,6 +5052,67 @@ export interface GapFinderStudy {
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface GapFinderSourceHealth {
+    code: GraphQLString;
+    isActive: GraphQLBoolean;
+    health: GapFinderSourceRegistryHealthEnum;
+    lastHealthcheck?: Nullable<GraphQLISODateTime>;
+    lastLatencyMs?: Nullable<GraphQLInt>;
+    capabilities: GraphQLString[];
+}
+
+export interface GapFinderCronHealth {
+    job: GraphQLString;
+    cronExpression: GraphQLString;
+    enabled: GraphQLBoolean;
+    lastRunAt?: Nullable<GraphQLISODateTime>;
+    lastResult?: Nullable<GraphQLString>;
+    lastStatus: GraphQLString;
+}
+
+export interface GapFinderStuckStudyRun {
+    id: string;
+    ticker: GraphQLString;
+    status: GapFinderStudyRunStatusEnum;
+    currentStep?: Nullable<GapFinderStudyRunCurrentStepEnum>;
+    updatedAt: GraphQLISODateTime;
+}
+
+export interface GapFinderRecentFailures {
+    count: GraphQLInt;
+    lastError?: Nullable<GraphQLString>;
+}
+
+export interface GapFinderQuarantineGroup {
+    ruleViolated: GraphQLString;
+    source: GraphQLString;
+    count: GraphQLInt;
+}
+
+export interface GapFinderQuarantineHealth {
+    total: GraphQLInt;
+    groups: GapFinderQuarantineGroup[];
+}
+
+export interface GapFinderFxFreshness {
+    pair: GraphQLString;
+    rateDate: GraphQLISODateTime;
+    ingestedAt: GraphQLISODateTime;
+}
+
+export interface GapFinderPipelineHealth {
+    stuckRuns: GapFinderStuckStudyRun[];
+    recentFailures: GapFinderRecentFailures;
+    quarantine: GapFinderQuarantineHealth;
+    fxFreshness: GapFinderFxFreshness[];
+}
+
+export interface GapFinderSystemHealth {
+    sources: GapFinderSourceHealth[];
+    crons: GapFinderCronHealth[];
+    pipeline: GapFinderPipelineHealth;
 }
 
 export interface GapFinderTickerHistory {

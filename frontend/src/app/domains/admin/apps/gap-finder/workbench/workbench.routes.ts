@@ -78,4 +78,11 @@ export const gapFinderWorkbenchRoutes: Routes = [
     path: 'postmortem',
     loadComponent: () => import('./features/postmortem/postmortem.page'),
   },
+  {
+    // V8 "Salud del sistema" (add-gap-finder-system-health, design D5/D8) — an aggregated data
+    // view, no `:id` selector: no resolver, the page fetches `gapFinderSystemHealth` itself
+    // (network-only — a cached health snapshot would lie).
+    path: 'health',
+    loadComponent: () => import('./features/health/health.page'),
+  },
 ];

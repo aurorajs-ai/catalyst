@@ -38,6 +38,11 @@ export const GapFinderSourceRegistryFieldSchema: FieldSchema[] = [
     nullable: true,
   },
   {
+    name: 'lastLatencyMs',
+    type: 'int',
+    nullable: true,
+  },
+  {
     name: 'health',
     type: 'enum',
     nullable: false,

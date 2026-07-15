@@ -2,6 +2,12 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder
  */
+import { ToolsKeyValueTypeEnum } from '@api/graphql';
+import {
+  buildCronStampKeys,
+  GAP_FINDER_CRON_STAMP_JOB,
+} from '@app/gap-finder/shared/services/gap-finder-cron-stamp';
+
 export const boundedContexts = [
   {
     id: '9095f910-64d1-5ca5-948a-b164f7434aee',
@@ -1054,4 +1060,106 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion gapFinder.judgment */
+
+  /* #region gapFinder.health — MANUALLY MAINTAINED, re-apply after regen (hand-written flow, add-gap-finder-system-health) */
+  {
+    id: '7a5343cd-5028-46f7-82ce-9ea331cc8a87',
+    name: 'gapFinder.health.access',
+    boundedContextId: '9095f910-64d1-5ca5-948a-b164f7434aee',
+    roleIds: [],
+  },
+  {
+    id: '058dbc17-0818-4e5b-a0fc-f19a0dd7ac3e',
+    name: 'gapFinder.health.run',
+    boundedContextId: '9095f910-64d1-5ca5-948a-b164f7434aee',
+    roleIds: [],
+  },
+  /* #endregion gapFinder.health */
+];
+
+const surveillanceStampKeys = buildCronStampKeys(GAP_FINDER_CRON_STAMP_JOB.SURVEILLANCE);
+const shadowReviewStampKeys = buildCronStampKeys(GAP_FINDER_CRON_STAMP_JOB.SHADOW_REVIEW);
+const sourceHealthcheckStampKeys = buildCronStampKeys(GAP_FINDER_CRON_STAMP_JOB.SOURCE_HEALTHCHECK);
+const studyRunJanitorStampKeys = buildCronStampKeys(GAP_FINDER_CRON_STAMP_JOB.STUDY_RUN_JANITOR);
+
+/**
+ * MANUALLY MAINTAINED — cron run stamps (design D4, add-gap-finder-system-health). Seeded with
+ * `value: null` at boot (via `TOOLS_KEY_VALUE_SEEDER`, `conflictUpdateFields` EXCLUDING `value` —
+ * a reboot must never clobber a stamp a cron already wrote) so the system-health view never shows
+ * an empty/misleading cell before the first run. Keys come from the SAME `buildCronStampKeys`
+ * helper the schedulers use — single source of truth, no literal duplication/drift.
+ */
+export const keyValues = [
+  {
+    id: '7fd66acc-4d10-4c78-9fc0-7ca2936ff2f7',
+    key: surveillanceStampKeys.lastRunAtKey,
+    type: ToolsKeyValueTypeEnum.TIMESTAMP,
+    value: null,
+    isCached: false,
+    isActive: true,
+    description: 'Last execution timestamp of the gap-finder "surveillance" cron.',
+  },
+  {
+    id: '5d0faa47-6d2d-411d-ad6b-cb9211d2986a',
+    key: surveillanceStampKeys.lastResultKey,
+    type: ToolsKeyValueTypeEnum.STRING,
+    value: null,
+    isCached: false,
+    isActive: true,
+    description: 'Last result summary of the gap-finder "surveillance" cron.',
+  },
+  {
+    id: '6763d5f5-ed81-46b9-9493-0f134fea3697',
+    key: shadowReviewStampKeys.lastRunAtKey,
+    type: ToolsKeyValueTypeEnum.TIMESTAMP,
+    value: null,
+    isCached: false,
+    isActive: true,
+    description: 'Last execution timestamp of the gap-finder "shadowReview" cron.',
+  },
+  {
+    id: '4aeea157-296e-45a2-b70c-27003c93ff25',
+    key: shadowReviewStampKeys.lastResultKey,
+    type: ToolsKeyValueTypeEnum.STRING,
+    value: null,
+    isCached: false,
+    isActive: true,
+    description: 'Last result summary of the gap-finder "shadowReview" cron.',
+  },
+  {
+    id: '5fe87e85-96e6-4e1b-bfa1-f085b62d3421',
+    key: sourceHealthcheckStampKeys.lastRunAtKey,
+    type: ToolsKeyValueTypeEnum.TIMESTAMP,
+    value: null,
+    isCached: false,
+    isActive: true,
+    description: 'Last execution timestamp of the gap-finder "sourceHealthcheck" cron.',
+  },
+  {
+    id: '3bc2bb42-ec89-4af3-9778-558a16e6250e',
+    key: sourceHealthcheckStampKeys.lastResultKey,
+    type: ToolsKeyValueTypeEnum.STRING,
+    value: null,
+    isCached: false,
+    isActive: true,
+    description: 'Last result summary of the gap-finder "sourceHealthcheck" cron.',
+  },
+  {
+    id: '06aac848-b9f9-4e55-abda-c6136a3a3698',
+    key: studyRunJanitorStampKeys.lastRunAtKey,
+    type: ToolsKeyValueTypeEnum.TIMESTAMP,
+    value: null,
+    isCached: false,
+    isActive: true,
+    description: 'Last execution timestamp of the gap-finder "studyRunJanitor" cron.',
+  },
+  {
+    id: '1302b215-ed8a-48ee-b54e-df985a15dc2b',
+    key: studyRunJanitorStampKeys.lastResultKey,
+    type: ToolsKeyValueTypeEnum.STRING,
+    value: null,
+    isCached: false,
+    isActive: true,
+    description: 'Last result summary of the gap-finder "studyRunJanitor" cron.',
+  },
 ];

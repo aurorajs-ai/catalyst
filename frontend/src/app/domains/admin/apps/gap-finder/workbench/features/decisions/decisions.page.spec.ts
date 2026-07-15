@@ -7,6 +7,7 @@
  */
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import {
@@ -15,6 +16,7 @@ import {
 } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
 import { of } from 'rxjs';
+import { WorkbenchPageShell } from '../../ui/workbench-page-shell/workbench-page-shell.component';
 import DecisionsPage from './decisions.page';
 import type { ClosePositionPayload } from './exit-reason-picker.component';
 import type { PositionRowVm } from './positions.columns';
@@ -25,7 +27,12 @@ function makeRawPositionRow(
   return {
     __typename: 'GapFinderSurveillancePositionRow',
     positionId: 'position-1',
-    company: { __typename: 'GapFinderSurveillanceCompanySummary', id: 'company-1', ticker: 'ACME', name: 'Acme Corp' },
+    company: {
+      __typename: 'GapFinderSurveillanceCompanySummary',
+      id: 'company-1',
+      ticker: 'ACME',
+      name: 'Acme Corp',
+    },
     decision: {
       __typename: 'GapFinderSurveillanceDecisionSummary',
       id: 'decision-1',
@@ -79,7 +86,9 @@ function setupPage(mutateFn: ReturnType<typeof vi.fn> = vi.fn().mockReturnValue(
         useValue: {
           query: vi
             .fn()
-            .mockReturnValue(of({ data: { gapFinderSurveillanceSnapshot: { watchlist: [], positions: [] } } })),
+            .mockReturnValue(
+              of({ data: { gapFinderSurveillanceSnapshot: { watchlist: [], positions: [] } } }),
+            ),
           mutate: mutateFn,
         },
       },
@@ -121,5 +130,21 @@ describe('DecisionsPage — onConfirmClose (judgment-day fix F3)', () => {
     const [{ variables }] = mutateFn.mock.calls[0];
     expect(variables.payload.eventDate).toHaveLength(10);
     expect(variables.payload.eventDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});
+
+describe('DecisionsPage — health link (judgment-day fix F5)', () => {
+  it('binds [healthLinkLabel] on the shell to the translated key, not the hardcoded shell default', () => {
+    const { fixture } = setupPage();
+    fixture.detectChanges();
+
+    const shell = fixture.debugElement.query(By.directive(WorkbenchPageShell))
+      ?.componentInstance as WorkbenchPageShell;
+
+    // langs: { en: {}, es: {} } — a missing translation renders the (lang-prefixed) KEY itself; if
+    // the binding were absent, `healthLinkLabel()` would fall back to the shell's hardcoded
+    // Spanish default ('Ver salud del sistema') regardless of the active locale — the bug this
+    // test guards against.
+    expect(shell.healthLinkLabel()).toContain('gap-finder.workbench.SystemHealthLink');
   });
 });
