@@ -27,6 +27,7 @@ export const gapFinderPeerGroupTable = pgTable(
       .references(() => gapFinderCompanyTable.id),
     source: varchar('source').notNull().default('MANUAL'),
     isActive: boolean('is_active').notNull().default(true),
+    curationReason: varchar('curation_reason', { length: 500 }),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),

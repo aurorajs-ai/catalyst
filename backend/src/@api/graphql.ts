@@ -1595,6 +1595,7 @@ export interface GapFinderCreatePeerGroupInput {
     peerCompanyId: string;
     source: GapFinderPeerGroupSourceEnum;
     isActive: GraphQLBoolean;
+    curationReason?: Nullable<GraphQLString>;
 }
 
 export interface GapFinderUpdatePeerGroupByIdInput {
@@ -1603,6 +1604,7 @@ export interface GapFinderUpdatePeerGroupByIdInput {
     peerCompanyId?: Nullable<string>;
     source?: Nullable<GapFinderPeerGroupSourceEnum>;
     isActive?: Nullable<GraphQLBoolean>;
+    curationReason?: Nullable<GraphQLString>;
 }
 
 export interface GapFinderUpdatePeerGroupsInput {
@@ -1611,6 +1613,7 @@ export interface GapFinderUpdatePeerGroupsInput {
     peerCompanyId?: Nullable<string>;
     source?: Nullable<GapFinderPeerGroupSourceEnum>;
     isActive?: Nullable<GraphQLBoolean>;
+    curationReason?: Nullable<GraphQLString>;
 }
 
 export interface GapFinderLaunchStudyPeerOverridesInput {
@@ -4864,6 +4867,7 @@ export interface GapFinderPeerGroup {
     peerCompany?: Nullable<GapFinderCompany>;
     source: GapFinderPeerGroupSourceEnum;
     isActive: GraphQLBoolean;
+    curationReason?: Nullable<GraphQLString>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

@@ -52,6 +52,12 @@ export const GapFinderPeerGroupFieldSchema: FieldSchema[] = [
     nullable: false,
   },
   {
+    name: 'curationReason',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 500,
+  },
+  {
     name: 'createdAt',
     type: 'dateTime',
     nullable: true,

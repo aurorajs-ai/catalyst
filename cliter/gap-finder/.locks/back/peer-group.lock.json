@@ -1,10 +1,6 @@
 {
   "files": [
     {
-      "integrity": "sha1:c31be51f92b6f0f5d781f0b8a84b3ea74f0abeca",
-      "path": "backend/src/@app/gap-finder/gap-finder.seed.ts"
-    },
-    {
       "integrity": "sha1:659a0502e172c7897163e6109402404c6bff8082",
       "path": "backend/src/@app/gap-finder/peer-group/application/create/gap-finder-create-peer-group.handler.ts"
     },
@@ -85,7 +81,7 @@
       "path": "backend/src/@app/gap-finder/peer-group/application/update/gap-finder-update-peer-groups.service.ts"
     },
     {
-      "integrity": "sha1:12829699163b51dd208e8643f505c4d59634850e",
+      "integrity": "sha1:6845e2fc5451f59cb030ddac31672c50e4c9412d",
       "path": "backend/src/@app/gap-finder/peer-group/domain/gap-finder-peer-group.field-schema.ts"
     },
     {
@@ -93,7 +89,7 @@
       "path": "backend/src/@app/gap-finder/peer-group/domain/index.ts"
     },
     {
-      "integrity": "sha1:7e3a71bc56ed838802d57c2bed2cb95f7236106f",
+      "integrity": "sha1:ccab96e4ddfa0de48c5c16bd1eb3b3c35adb0a6b",
       "path": "backend/src/@app/gap-finder/peer-group/index.ts"
     },
     {
@@ -101,7 +97,7 @@
       "path": "backend/src/@app/gap-finder/peer-group/infrastructure/drizzle/gap-finder-drizzle-peer-group.repository.ts"
     },
     {
-      "integrity": "sha1:681203ebac59b42fc002ff92e7c90dae03a40778",
+      "integrity": "sha1:6393c1e361113dc7f2264dabced48dd9d6addf57",
       "path": "backend/src/@app/gap-finder/peer-group/infrastructure/drizzle/gap-finder-drizzle-peer-group.schema.ts"
     },
     {
@@ -149,19 +145,19 @@
       "path": "backend/src/@api/gap-finder/peer-group/controllers/gap-finder-update-peer-groups.controller.ts"
     },
     {
-      "integrity": "sha1:bff8917d9ce9164960727e176428e946a66be660",
+      "integrity": "sha1:ed3602d9263e1d923d0920172c8e4d95c99ee13f",
       "path": "backend/src/@api/gap-finder/peer-group/dto/gap-finder-peer-group.dto.ts"
     },
     {
-      "integrity": "sha1:728fd643a977d073c45d47a889ce2474c878dd32",
+      "integrity": "sha1:d91a76e85c282a7d2865854bb2f26964fdd91f31",
       "path": "backend/src/@api/gap-finder/peer-group/dto/gap-finder-create-peer-group.dto.ts"
     },
     {
-      "integrity": "sha1:b1f02e9a7ca5ed5253e8823a2bd65cef5ab57349",
+      "integrity": "sha1:6d9fde00068b4285dc682066489f0ca1f4135416",
       "path": "backend/src/@api/gap-finder/peer-group/dto/gap-finder-update-peer-group-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:aedb705e051289b956b6aa7f2721aa20abe17307",
+      "integrity": "sha1:85caf50e7fd41c11de6a573410fd136821ca1411",
       "path": "backend/src/@api/gap-finder/peer-group/dto/gap-finder-update-peer-groups.dto.ts"
     },
     {
@@ -169,7 +165,7 @@
       "path": "backend/src/@api/gap-finder/peer-group/dto/index.ts"
     },
     {
-      "integrity": "sha1:91ab1285cee2a0760ad4702294397a470e22c281",
+      "integrity": "sha1:81aa77a0fbd1a997cb27d3a06840cf3d6bad4157",
       "path": "backend/src/@api/gap-finder/peer-group/graphql/gap-finder-peer-group.graphql"
     },
     {

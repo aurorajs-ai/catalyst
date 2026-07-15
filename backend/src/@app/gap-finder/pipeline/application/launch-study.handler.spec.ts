@@ -1,8 +1,14 @@
 import { GapFinderStudyRunCurrentStepEnum, GapFinderStudyRunStatusEnum } from '@api/graphql';
+import { PeerCurationService } from '@app/gap-finder/ai';
 import { GapFinderGetCompaniesHandler } from '@app/gap-finder/company';
 import { ComputeStudyHandler } from '@app/gap-finder/engine/application';
 import { IngestionService } from '@app/gap-finder/ingestion/application';
-import { SourceDownError, SourceNotFoundError, SourceRateLimitedError } from '@app/gap-finder/sources/domain';
+import { GapFinderGetPeerGroupsHandler } from '@app/gap-finder/peer-group';
+import {
+  SourceDownError,
+  SourceNotFoundError,
+  SourceRateLimitedError,
+} from '@app/gap-finder/sources/domain';
 import {
   GAP_FINDER_PEERS_PROVIDER,
   GAP_FINDER_PROFILE_PROVIDER,
@@ -39,6 +45,8 @@ describe('LaunchStudyHandler', () => {
   const updateStudyRunByIdHandler = { main: jest.fn() };
   const ingestionService = { ingestTicker: jest.fn() };
   const computeStudyHandler = { main: jest.fn() };
+  const getPeerGroupsHandler = { main: jest.fn() };
+  const peerCurationService = { curate: jest.fn(), canCurate: jest.fn() };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -54,6 +62,8 @@ describe('LaunchStudyHandler', () => {
         { provide: GapFinderUpdateStudyRunByIdHandler, useValue: updateStudyRunByIdHandler },
         { provide: IngestionService, useValue: ingestionService },
         { provide: ComputeStudyHandler, useValue: computeStudyHandler },
+        { provide: GapFinderGetPeerGroupsHandler, useValue: getPeerGroupsHandler },
+        { provide: PeerCurationService, useValue: peerCurationService },
       ],
     }).compile();
 
@@ -70,11 +80,14 @@ describe('LaunchStudyHandler', () => {
     updateStudyRunByIdHandler.main.mockResolvedValue({});
     ingestionService.ingestTicker.mockResolvedValue({});
     computeStudyHandler.main.mockResolvedValue({ studyId: 'study-new' });
+    getPeerGroupsHandler.main.mockResolvedValue([]);
+    peerCurationService.curate.mockResolvedValue(undefined);
+    peerCurationService.canCurate.mockResolvedValue(true);
   });
 
   describe('assertValidInput', () => {
     it('rejects a null payload', async () => {
-      await expect(handler.main(null as never)).rejects.toThrow(BadRequestException);
+      await expect(handler.main(null)).rejects.toThrow(BadRequestException);
     });
 
     it('rejects an empty ticker', async () => {
@@ -142,7 +155,11 @@ describe('LaunchStudyHandler', () => {
       expect(response).toEqual({
         runId: null,
         status: 'SKIPPED',
-        existingRecentStudy: { studyId: 'study-old', studyDate: isoDateDaysAgo(12), verdict: 'UNDERVALUED' },
+        existingRecentStudy: {
+          studyId: 'study-old',
+          studyDate: isoDateDaysAgo(12),
+          verdict: 'UNDERVALUED',
+        },
       });
       expect(createStudyRunHandler.main).not.toHaveBeenCalled();
     });
@@ -237,7 +254,7 @@ describe('LaunchStudyHandler', () => {
       return new Promise((resolve) => setImmediate(resolve));
     }
 
-    it('transitions currentStep INGESTION -> CALCULATION -> PERSISTENCE and ends DONE with studyId', async () => {
+    it('transitions currentStep INGESTION -> PEERS -> CALCULATION -> PERSISTENCE and ends DONE with studyId', async () => {
       await handler.main({ ticker: 'AAPL', origin: 'MANUAL' });
       await flush();
       await flush();
@@ -255,27 +272,89 @@ describe('LaunchStudyHandler', () => {
       });
       expect(currentSteps[1]).toMatchObject({
         id: 'run-1',
-        currentStep: GapFinderStudyRunCurrentStepEnum.CALCULATION,
+        currentStep: GapFinderStudyRunCurrentStepEnum.PEERS,
       });
       expect(currentSteps[2]).toMatchObject({
         id: 'run-1',
-        currentStep: GapFinderStudyRunCurrentStepEnum.PERSISTENCE,
+        currentStep: GapFinderStudyRunCurrentStepEnum.CALCULATION,
       });
       expect(currentSteps[3]).toMatchObject({
+        id: 'run-1',
+        currentStep: GapFinderStudyRunCurrentStepEnum.PERSISTENCE,
+      });
+      expect(currentSteps[4]).toMatchObject({
         id: 'run-1',
         status: GapFinderStudyRunStatusEnum.DONE,
         currentStep: null,
         studyId: 'study-new',
       });
-      expect(typeof currentSteps[3].finishedAt).toBe('string');
+      expect(typeof currentSteps[4].finishedAt).toBe('string');
       expect(ingestionService.ingestTicker).toHaveBeenCalledWith(
         { ticker: 'AAPL', force: false, peerOverrides: undefined },
         undefined,
       );
-      expect(computeStudyHandler.main).toHaveBeenCalledWith({ ticker: 'AAPL', force: false }, undefined);
+      expect(computeStudyHandler.main).toHaveBeenCalledWith(
+        { ticker: 'AAPL', force: false },
+        undefined,
+      );
     });
 
-    it('never writes PEERS, SENTIMENT or AI_ANALYSIS as currentStep', async () => {
+    it('writes PEERS (now that it has a layer) but never SENTIMENT or AI_ANALYSIS as currentStep', async () => {
+      await handler.main({ ticker: 'AAPL', origin: 'MANUAL' });
+      await flush();
+      await flush();
+
+      const writtenSteps = updateStudyRunByIdHandler.main.mock.calls
+        .map(([payload]: [{ currentStep?: string | null }]) => payload.currentStep)
+        .filter((step: unknown) => step !== undefined && step !== null);
+
+      expect(writtenSteps).toEqual([
+        GapFinderStudyRunCurrentStepEnum.INGESTION,
+        GapFinderStudyRunCurrentStepEnum.PEERS,
+        GapFinderStudyRunCurrentStepEnum.CALCULATION,
+        GapFinderStudyRunCurrentStepEnum.PERSISTENCE,
+      ]);
+      expect(writtenSteps).not.toContain('SENTIMENT');
+      expect(writtenSteps).not.toContain('AI_ANALYSIS');
+    });
+
+    it('loads the active peer_group candidates and calls PeerCurationService.curate', async () => {
+      getCompaniesHandler.main.mockImplementation(
+        (queryStatement: { where?: { ticker?: unknown; id?: { in?: string[] } } }) => {
+          if (queryStatement?.where?.id) {
+            return Promise.resolve([{ id: 'peer-company-1', ticker: 'MSFT' }]);
+          }
+          return Promise.resolve([{ id: 'company-1', ticker: 'AAPL' }]);
+        },
+      );
+      getPeerGroupsHandler.main.mockResolvedValue([
+        { id: 'pg-1', companyId: 'company-1', peerCompanyId: 'peer-company-1', isActive: true },
+      ]);
+
+      await handler.main({ ticker: 'AAPL', origin: 'MANUAL' });
+      await flush();
+      await flush();
+
+      expect(getPeerGroupsHandler.main).toHaveBeenCalledWith(
+        { where: { companyId: { eq: 'company-1' }, isActive: { eq: true } } },
+        undefined,
+        undefined,
+      );
+      expect(peerCurationService.curate).toHaveBeenCalledWith(
+        { ticker: 'AAPL' },
+        [{ peerGroupId: 'pg-1', ticker: 'MSFT' }],
+        'run-1',
+        undefined,
+      );
+    });
+
+    it('F3 fix (BR-018 honesty): when curation is a guaranteed no-op (no ai_task_config row), PEERS is NEVER written and curate() is never called', async () => {
+      peerCurationService.canCurate.mockResolvedValue(false);
+      getCompaniesHandler.main.mockResolvedValue([{ id: 'company-1', ticker: 'AAPL' }]);
+      getPeerGroupsHandler.main.mockResolvedValue([
+        { id: 'pg-1', companyId: 'company-1', peerCompanyId: 'peer-company-1', isActive: true },
+      ]);
+
       await handler.main({ ticker: 'AAPL', origin: 'MANUAL' });
       await flush();
       await flush();
@@ -289,19 +368,67 @@ describe('LaunchStudyHandler', () => {
         GapFinderStudyRunCurrentStepEnum.CALCULATION,
         GapFinderStudyRunCurrentStepEnum.PERSISTENCE,
       ]);
+      expect(peerCurationService.curate).not.toHaveBeenCalled();
+      expect(getPeerGroupsHandler.main).not.toHaveBeenCalled();
+
+      const lastCall =
+        updateStudyRunByIdHandler.main.mock.calls[
+          updateStudyRunByIdHandler.main.mock.calls.length - 1
+        ];
+      expect(lastCall[0]).toMatchObject({ status: GapFinderStudyRunStatusEnum.DONE });
+    });
+
+    it('F3 fix (BR-018 honesty): when curation IS resolvable, PEERS is written before curate() is invoked', async () => {
+      peerCurationService.canCurate.mockResolvedValue(true);
+      getCompaniesHandler.main.mockResolvedValue([{ id: 'company-1', ticker: 'AAPL' }]);
+      getPeerGroupsHandler.main.mockResolvedValue([
+        { id: 'pg-1', companyId: 'company-1', peerCompanyId: 'peer-company-1', isActive: true },
+      ]);
+
+      await handler.main({ ticker: 'AAPL', origin: 'MANUAL' });
+      await flush();
+      await flush();
+
+      const writtenSteps = updateStudyRunByIdHandler.main.mock.calls
+        .map(([payload]: [{ currentStep?: string | null }]) => payload.currentStep)
+        .filter((step: unknown) => step !== undefined && step !== null);
+
+      expect(writtenSteps).toContain(GapFinderStudyRunCurrentStepEnum.PEERS);
+      expect(peerCurationService.curate).toHaveBeenCalled();
+    });
+
+    it('a curation degradation (PeerCurationService rejects unexpectedly) still reaches DONE', async () => {
+      getCompaniesHandler.main.mockResolvedValue([{ id: 'company-1', ticker: 'AAPL' }]);
+      getPeerGroupsHandler.main.mockResolvedValue([
+        { id: 'pg-1', companyId: 'company-1', peerCompanyId: 'peer-company-1', isActive: true },
+      ]);
+      peerCurationService.curate.mockRejectedValue(new Error('unexpected curation failure'));
+
+      await handler.main({ ticker: 'AAPL', origin: 'MANUAL' });
+      await flush();
+      await flush();
+
+      const lastCall =
+        updateStudyRunByIdHandler.main.mock.calls[
+          updateStudyRunByIdHandler.main.mock.calls.length - 1
+        ];
+      expect(lastCall[0]).toMatchObject({ status: GapFinderStudyRunStatusEnum.DONE });
+      expect(computeStudyHandler.main).toHaveBeenCalled();
     });
 
     it('a failing ingestion step marks the run FAILED with the error and does NOT re-throw (no unhandled rejection)', async () => {
       ingestionService.ingestTicker.mockRejectedValue(new Error('FMP down'));
 
-      await expect(
-        handler.main({ ticker: 'AAPL', origin: 'MANUAL' }),
-      ).resolves.toMatchObject({ status: 'QUEUED' });
+      await expect(handler.main({ ticker: 'AAPL', origin: 'MANUAL' })).resolves.toMatchObject({
+        status: 'QUEUED',
+      });
       await flush();
       await flush();
 
       const lastCall =
-        updateStudyRunByIdHandler.main.mock.calls[updateStudyRunByIdHandler.main.mock.calls.length - 1];
+        updateStudyRunByIdHandler.main.mock.calls[
+          updateStudyRunByIdHandler.main.mock.calls.length - 1
+        ];
       expect(lastCall[0]).toMatchObject({
         id: 'run-1',
         status: GapFinderStudyRunStatusEnum.FAILED,
@@ -323,9 +450,14 @@ describe('LaunchStudyHandler', () => {
         .map(([payload]: [{ status?: string }]) => payload.status)
         .filter((status: unknown) => status !== undefined);
       // RUNNING is written once, at the start; the run never reaches DONE.
-      expect(statuses).toEqual([GapFinderStudyRunStatusEnum.RUNNING, GapFinderStudyRunStatusEnum.FAILED]);
+      expect(statuses).toEqual([
+        GapFinderStudyRunStatusEnum.RUNNING,
+        GapFinderStudyRunStatusEnum.FAILED,
+      ]);
       const lastCall =
-        updateStudyRunByIdHandler.main.mock.calls[updateStudyRunByIdHandler.main.mock.calls.length - 1];
+        updateStudyRunByIdHandler.main.mock.calls[
+          updateStudyRunByIdHandler.main.mock.calls.length - 1
+        ];
       expect(lastCall[0].status).toBe(GapFinderStudyRunStatusEnum.FAILED);
     });
 
