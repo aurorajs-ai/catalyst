@@ -1,0 +1,43 @@
+# Tasks: centralize-langs
+
+## 1. Composition point de idiomas (backend, no-op funcional)
+
+- [ ] 1.1 Crear `backend/src/@config/lang/lang.providers.ts` (`langProviderBindings`) ligando `CoreGetLangsService`/`CoreGetFallbackLangService` a los adaptadores JSON actuales, espejo de `storage-account.providers.ts` (D1); incluir el comentario doctrinal del composition point y la receta de swap
+- [ ] 1.2 `SharedModule` hace spread de `langProviderBindings` y elimina sus `useClass` de idiomas; import deep al fichero hoja si asoma el ciclo con `@config` (gotcha metatype)
+- [ ] 1.3 Verificar arrancando el backend (no solo build): boot sin errores de DI y `coreGetLangs` responde igual que antes
+
+## 2. Panel gobernado por environment.lang (frontend)
+
+- [ ] 2.1 TEST primero (`pnpm --filter aurora-front test`): computed `panel` de `LangService` — `environment.lang.langs` resuelto contra el catálogo por `iso6392` sin gate de `isActive`, ORDEN = posición en el array (no `sort` del catálogo), excluye idioma del catálogo ausente del entorno, incluye idioma del entorno inactivo en catálogo, omite idioma del entorno sin entrada en catálogo
+- [ ] 2.2 Implementar `panel` en `LangService` (único punto de intersección, D3)
+- [ ] 2.3 TEST primero: factoría pura que deriva la config de Transloco desde `environment.lang` (`defaultLang` y fallback de claves desde `fallback`, `availableLangs`=langs; `base` NO interviene)
+- [ ] 2.4 `app.config.ts` consume la factoría (desaparece el `'es'` hardcodeado); JSDoc de `Environment['lang']` en `environment.type.ts` documentando la semántica de los tres campos (`langs` = universo de la instalación + exige `public/i18n/<iso6392>.json`; `fallback` = default del frontend incl. pre-auth; `base` = idioma principal de datos, no interviene en panel); limpiar el `'pt'` huérfano de `environment.local.ts` o añadir su JSON — decidir al aplicar
+- [ ] 2.5 `site-header.ts`: el switcher consume `panel` en lugar de `active`
+- [ ] 2.6 `account.resolvers.ts`: `langOptions$()` consume `panel` (delta `iam-account-form`); verificar que el form sigue persistiendo el UUID del catálogo
+
+## 3. BC common: YAMLs, generación y seed
+
+- [ ] 3.1 Adaptar `cliter/common/*.aurora.yaml`: `lang` alineado con la forma `CoreLang`, `administrative-area-level-1/2/3` revisados, `country` a la convención nueva (`isI18n` solo en campos de negocio + `i18nStrategy: table`, sin bloques técnicos del legacy) SIN generarlo (gate CLI)
+- [ ] 3.2 `catalyst generate` de `lang` + `administrative-area-level-1/2/3`, migración de BD, auditar `.origin` y permisos del seed generado (recordar: asignación rol↔permiso es manual vía panel IAM)
+- [ ] 3.3 TEST primero (`pnpm --filter aurora-back test`): seed de `CommonLang` — UUIDs exactos de `core-langs.ts`, idempotencia (segunda ejecución no duplica ni regenera ids)
+- [ ] 3.4 Implementar el seed (upsert por id, metadatos de `core-langs.ts` verbatim, D4)
+- [ ] 3.5 Verificar boot completo + smoke de `commonPaginateLangs`/`commonGetLangs` (e2e en `backend/test/acceptance/common/` si aporta)
+
+## 4. Adaptador tabla y swap (último paso backend)
+
+- [ ] 4.1 TEST primero: `CommonGetLangsFromTableService` (mapping fila→`CoreLang`, cache key `common/langs`, error accionable con tabla vacía) y `CommonGetFallbackLangFromTableService` (resolución `APP_FALLBACK_LANG` por `iso6392`)
+- [ ] 4.2 Implementar ambos adaptadores en `@app/common/lang/` (D2); citar `@rule` de las BR nuevas en JSDoc del seed y del adaptador (opcional pero recomendado)
+- [ ] 4.3 Swap del binding en `@config/lang/lang.providers.ts` al adaptador tabla (dogfooding); verificar boot + `coreGetLangs` sirviendo desde tabla + switcher y form de Account intactos en la SPA
+
+## 5. Briefings, skill y documentación
+
+- [ ] 5.1 Briefing `openspec/changes/centralize-langs/briefings/aurora-catalyst-cli.md`: codegen embedded (`<campo>_i18n` + `<campo>_i18n_search_text`, naming por generador, `translatedLocales` unión, recálculo vía servicio de framework) + porte del codegen tabla desde el legacy `aurora-cli` (derivación completa de la companion, cascada APLICATIVA en el delete handler por `<agregado>Id` sin constraint de BD) + contrato UX de gestión de traducciones (D7: columna de traducciones con desplegable por idioma de `environment.lang.langs` y bandera del catálogo por `iso6392`, bloqueo de campos no traducibles, idioma principal `environment.lang.base`, "Borrar traducción" solo en no principales) + open questions (ubicación del servicio de recálculo, variantes `ietf`, enforcement server-side del idioma base, rol residual de `isActive`) + `country.aurora.yaml` como ejemplo ejecutable
+- [ ] 5.2 Briefing `openspec/changes/centralize-langs/briefings/aurora-json-schema.md`: propiedad `i18nStrategy` (aggregate-level, `embedded|table`, default `embedded`) y semántica vigente de `isI18n`
+- [ ] 5.3 Skill nueva en `.claude/skills/` (mecanismo completo: catálogo único, swap de adaptador, panel vs datos, estrategias i18n, gotchas) + documentación de desarrollador equivalente
+- [ ] 5.4 Invocar `catalyst-update-skill-registry` (regla de sincronización del registry)
+
+## 6. Gates de verificación (contexto fresco, NO el implementador)
+
+- [ ] 6.1 `/security-review` sobre el diff del change (superficie: endpoints GraphQL nuevos del BC common + seeds de permisos IAM); corregir hallazgos confirmados
+- [ ] 6.2 `judgment-day` (dual review ciego → fix → re-judge); auditar calidad de tests, no solo presencia (¿fallaría cada test si se rompe la lógica que cubre?)
+- [ ] 6.3 Tras `/opsx:archive`: invocar `/business-rules:promote` para cristalizar las 2 BR nuevas declaradas en el proposal (`common/lang`)
