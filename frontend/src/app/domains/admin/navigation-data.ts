@@ -22,6 +22,7 @@ export const navigationData = () => ({
     },
     ...businessPartnerPortalNavigation,
     ...northwindNavigation,
+    ...productionPlanningNavigation,
     ...gapFinderWorkbenchNavigation,
   ] satisfies NavItem[],
   // "Plataforma": módulos transversales de administración de la plataforma.
@@ -33,7 +34,6 @@ export const navigationData = () => ({
     ...iamNavigation,
     ...oAuthNavigation,
     ...toolsNavigation,
-    ...productionPlanningNavigation,
   ] satisfies NavItem[],
   navSecondary: [
     {

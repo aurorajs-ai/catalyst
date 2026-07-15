@@ -1,10 +1,6 @@
 {
   "files": [
     {
-      "integrity": "sha1:6580c06e7c084f79c3f4fd9089884e7581e28e7f",
-      "path": "backend/src/@app/production-planning/production-planning.seed.ts"
-    },
-    {
       "integrity": "sha1:07d062881be80467ad379b030832264489a2477c",
       "path": "backend/src/@app/production-planning/issue-type/application/create/production-planning-create-issue-type.handler.ts"
     },
@@ -77,16 +73,8 @@
       "path": "backend/src/@app/production-planning/issue-type/infrastructure/drizzle/production-planning-drizzle-issue-type.repository.ts"
     },
     {
-      "integrity": "sha1:e2349cab13f86ac5c1ccae1915a706e581017b8e",
+      "integrity": "sha1:46c52138d970f85ebd7596121bdc4109930b4587",
       "path": "backend/src/@app/production-planning/issue-type/infrastructure/drizzle/production-planning-drizzle-issue-type.schema.ts"
-    },
-    {
-      "integrity": "sha1:5eb898a722b9b55ddcd0c68d1a138230c018e696",
-      "path": "backend/src/@app/production-planning/index.ts"
-    },
-    {
-      "integrity": "sha1:74cfeced5f32d86fba68bf4cd7fb74f9e19ab3ac",
-      "path": "backend/src/@api/production-planning/production-planning.module.ts"
     },
     {
       "integrity": "sha1:4661413e41963c400c31f7dbf193eba17767f9cc",

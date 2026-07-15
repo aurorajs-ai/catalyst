@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "ce62de43-5205-4cc9-92b1-8576ace8bebf",
+  "id": "1ceb37c3-722f-4674-b167-f35b64d29cb6",
   "prevIds": [
     "85a6ade5-ccda-4902-ad40-d7a16b431630"
   ],
@@ -17234,7 +17234,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "row_id_key",
+      "name": "production_planning_equipment_format_row_id",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_equipment_format"
@@ -17255,7 +17255,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "equipment_id_idx",
+      "name": "production_planning_equipment_format_equipment_id",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_equipment_format"
@@ -17276,7 +17276,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "row_id_key",
+      "name": "production_planning_equipment_row_id",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_equipment"
@@ -17297,7 +17297,7 @@
       "with": "",
       "method": "GIN",
       "concurrently": false,
-      "name": "processes_idx",
+      "name": "production_planning_equipment_processes",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_equipment"
@@ -17318,7 +17318,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "production_center_id_idx",
+      "name": "production_planning_equipment_production_center_id",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_equipment"
@@ -17339,7 +17339,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "room_id_idx",
+      "name": "production_planning_equipment_room_id",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_equipment"
@@ -17360,7 +17360,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "row_id_key",
+      "name": "production_planning_issue_type_row_id",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_issue_type"
@@ -17381,7 +17381,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "row_id_key",
+      "name": "production_planning_process_row_id",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_process"
@@ -17402,7 +17402,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "row_id_key",
+      "name": "production_planning_product_row_id",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_product"
@@ -17423,7 +17423,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "row_id_key",
+      "name": "production_planning_production_center_row_id",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_production_center"
@@ -17444,7 +17444,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "row_id_key",
+      "name": "production_planning_production_order_header_row_id",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_production_order_header"
@@ -17486,7 +17486,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "code_key",
+      "name": "production_planning_production_order_header_code",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_production_order_header"
@@ -17507,7 +17507,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "status_idx",
+      "name": "production_planning_production_order_header_status",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_production_order_header"
@@ -17528,7 +17528,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "product_id_idx",
+      "name": "production_planning_production_order_header_product_id",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_production_order_header"
@@ -17549,7 +17549,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "row_id_key",
+      "name": "production_planning_production_order_position_event_row_id",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_production_order_position_event"
@@ -17612,7 +17612,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "status_idx",
+      "name": "production_planning_production_order_position_event_status",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_production_order_position_event"
@@ -17654,7 +17654,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "room_id_idx",
+      "name": "production_planning_production_order_position_event_room_id",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_production_order_position_event"
@@ -17696,7 +17696,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "type_stop_idx",
+      "name": "production_planning_production_order_position_event_type_stop",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_production_order_position_event"
@@ -17738,7 +17738,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "row_id_key",
+      "name": "production_planning_production_order_position_row_id",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_production_order_position"
@@ -17780,7 +17780,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "status_idx",
+      "name": "production_planning_production_order_position_status",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_production_order_position"
@@ -17801,7 +17801,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "code_key",
+      "name": "production_planning_production_order_position_code",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_production_order_position"
@@ -17822,7 +17822,7 @@
       "with": "",
       "method": "GIN",
       "concurrently": false,
-      "name": "room_ids_idx",
+      "name": "production_planning_production_order_position_room_ids",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_production_order_position"
@@ -17843,7 +17843,7 @@
       "with": "",
       "method": "GIN",
       "concurrently": false,
-      "name": "equipments_idx",
+      "name": "production_planning_production_order_position_equipments",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_production_order_position"
@@ -17864,7 +17864,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "row_id_key",
+      "name": "production_planning_room_row_id",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_room"
@@ -17885,7 +17885,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "production_center_id_idx",
+      "name": "production_planning_room_production_center_id",
       "entityType": "indexes",
       "schema": "public",
       "table": "production_planning_room"

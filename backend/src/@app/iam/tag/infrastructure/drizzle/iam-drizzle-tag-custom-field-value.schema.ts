@@ -49,10 +49,10 @@ export const iamTagCustomFieldValueTable = pgTable(
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
   },
   (table) => [
-    index('tag_id_idx').on(table.tagId),
-    index('definition_id_idx').on(table.definitionId),
-    index('value_option_id_idx').on(table.valueOptionId),
-    index('value_option_ids_idx').on(table.valueOptionIds),
-    uniqueIndex('tag_id_definition_id_key').on(table.tagId, table.definitionId),
+    index('iam_tag_custom_field_value_tag_id').on(table.tagId),
+    index('iam_tag_custom_field_value_definition_id').on(table.definitionId),
+    index('iam_tag_custom_field_value_value_option_id').on(table.valueOptionId),
+    index('iam_tag_custom_field_value_value_option_ids').on(table.valueOptionIds),
+    uniqueIndex('iam_tag_custom_field_value_tag_id_definition_id').on(table.tagId, table.definitionId),
   ],
 );
