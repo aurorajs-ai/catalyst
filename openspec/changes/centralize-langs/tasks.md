@@ -29,7 +29,7 @@
 
 - [x] 4.1 TEST primero: `CommonGetLangsFromTableService` (mapping fila→`CoreLang`, cache key `common/langs`, error accionable con tabla vacía) y `CommonGetFallbackLangFromTableService` (resolución `APP_FALLBACK_LANG` por `iso6392`) — 5 tests en verde, TDD rojo→verde verificado
 - [x] 4.2 Adaptadores en `@app/common/lang/infrastructure/` (D2; lectura vía repositorio Drizzle generado; mapeo `dir` vía Record explícito sin double cast; función de mapeo pura compartida; solo exportados en barrel, sin cablear)
-- [ ] 4.3 Swap del binding en `@config/lang/lang.providers.ts` al adaptador tabla (dogfooding); verificar boot + `coreGetLangs` sirviendo desde tabla + switcher y form de Account intactos — DIFERIDO al entorno del usuario (requiere migración+seed aplicados a BD)
+- [ ] 4.3 Swap del binding en `@config/lang/lang.providers.ts` al adaptador tabla (dogfooding); verificar boot + `coreGetLangs` sirviendo desde tabla + switcher y form de Account intactos — DIFERIDO al entorno del usuario (requiere migración+seed aplicados a BD). NOTA judgment-day: al hacer el swap, garantizar que `CommonLangSeeder` corre ANTES del `onApplicationBootstrap` del adaptador tabla (si no, `init()` rechaza sobre tabla vacía — no fatal, se recupera al primer `get()` tras el seed, pero evítalo)
 
 ## 5. Briefings, skill y documentación
 
@@ -41,5 +41,5 @@
 ## 6. Gates de verificación (contexto fresco, NO el implementador)
 
 - [x] 6.1 `/security-review` sobre el diff (contexto fresco) — LIMPIO: endpoints `common/lang` con `@Auth` (incl. escrituras), seeds de permisos con `roleIds:[]`, adaptadores vía DSL sin SQL crudo, seed sin input, frontend sin DOM inseguro. Sin hallazgos de alta confianza
-- [ ] 6.2 `judgment-day` (dual review ciego → fix → re-judge); auditar calidad de tests, no solo presencia (¿fallaría cada test si se rompe la lógica que cubre?)
+- [x] 6.2 `judgment-day` (dual review ciego, 2×opus) → ambos APPROVED. Sin CRITICAL ni WARNING real; calidad de tests confirmada no-tautológica por ambos. Fixes de polish aplicados inline (no-lógica, sin re-judge): JSDoc de `active` marcado como no-panel (trampa detectada por ambos jueces) + ruta correcta del seeder en el mensaje de error de tabla vacía
 - [ ] 6.3 Tras `/opsx:archive`: invocar `/business-rules:promote` para cristalizar las 2 BR nuevas declaradas en el proposal (`common/lang`)

@@ -31,7 +31,15 @@ export class LangService {
   /** All languages as returned by the backend, including inactive entries. */
   readonly all: Signal<CoreLang[]> = this._langs.asReadonly();
 
-  /** Active languages sorted by `sort` — the canonical list for UI dropdowns. */
+  /**
+   * Active languages (catalog `isActive` flag) sorted by `sort`.
+   *
+   * NOT the source for panel/UI dropdowns — those use `panel`, which resolves
+   * `environment.lang.langs` against the catalog (environment activates, catalog
+   * describes; no `isActive` gate). Reusing `active` for a dropdown reintroduces
+   * the `isActive` gate the design deliberately removed. Kept for server-side /
+   * data-locale semantics; see `catalyst-langs` skill before reusing it.
+   */
   readonly active = computed<CoreLang[]>(() =>
     this._langs()
       .filter((lang) => lang.isActive)
