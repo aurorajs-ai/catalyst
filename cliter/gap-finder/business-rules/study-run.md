@@ -3,7 +3,7 @@ bounded_contexts:
   - gap-finder
 aggregates:
   - gap-finder/study-run
-last_updated: 2026-07-11
+last_updated: 2026-07-15
 keywords:
   - pipeline de estudio
   - study pipeline
@@ -140,3 +140,55 @@ el progreso jamás se finge.
 ### Tests
 
 - `launch-study.handler.spec.ts` › `background pipeline (runPipeline)` — transiciones INGESTION→CALCULATION→PERSISTENCE→DONE+studyId, nunca escribe PEERS/SENTIMENT/AI_ANALYSIS, fallo de ingesta/compute → FAILED sin re-throw ni medio-estados
+
+---
+
+## BR-GAPFINDER-028 — Crash-recovery del janitor: un `study_run` en estado no-terminal (`QUEUED`/`RUNNING`) cuyo `updatedAt` es más antiguo que `STALE_RUN_MINUTES` se transiciona a `FAILED` con `error: 'timeout/crash janitor'`, preservando BR-GAPFINDER-018 (`studyId` `NULL`, `finishedAt` fijado, `currentStep: null`); un run fresco dentro del umbral NUNCA se toca (evita cerrar un run legítimamente en curso); la operación es idempotente (un run ya `FAILED`/`DONE` nunca se re-procesa) y solo el janitor la ejecuta
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                             |
+| Origen    | `openspec/changes/archive/2026-07-15-add-gap-finder-system-health/proposal.md`                |
+
+### Enunciado
+
+El janitor barre `study_run` en `QUEUED`/`RUNNING` (no borrados) cuyo `updatedAt` es más antiguo que `STALE_RUN_MINUTES` (30 minutos) y los transiciona a `FAILED` con `error: 'timeout/crash janitor'`, `finishedAt: now`, `currentStep: null`, dejando `studyId` intacto (sigue `NULL`) — exactamente la semántica que BR-GAPFINDER-018 ya prevé para un fallo. El umbral se mide contra `updatedAt` (no `startedAt`), así que un run que avanza pasos nunca se barre por error; la comparación es estricta (`updatedAt < cutoff`), y la operación es idempotente porque solo se consultan estados no-terminales — un run ya `DONE`/`FAILED` nunca vuelve a aparecer en el barrido.
+
+### Casos exhaustivos
+
+| #   | Estado / antigüedad de `updatedAt` | ¿Se barre? | Resultado |
+| --- | ---------------------------------- | ---------- | --------- |
+| 1   | `RUNNING`, `updatedAt` más antiguo que 30 min | sí | `FAILED`, `error: 'timeout/crash janitor'`, `finishedAt: now`, `currentStep: null`, `studyId` sin tocar (`NULL`) |
+| 2   | `QUEUED`, `updatedAt` más antiguo que 30 min (proceso cayó antes de pasar a RUNNING) | sí | mismo tratamiento que el caso 1 — mismo huérfano, `studyId` ya era `NULL` (BR-018 caso 1) |
+| 3   | `RUNNING`/`QUEUED` con `updatedAt` dentro del umbral (run legítimamente en curso) | no | sin cambios — nunca se toca un run fresco |
+| 4   | `DONE` o `FAILED` (estado terminal), sea cual sea su antigüedad | no | ni siquiera se consulta (`WHERE status IN (QUEUED, RUNNING)`) — idempotencia garantizada por diseño de la query |
+| 5   | Escritura de un run individual falla (error de handler) | se loguea (`logger.warn`) y continúa con el resto | los demás runs del barrido se procesan igual — sin transacción multi-fila, sin rollback cruzado |
+| 6   | `updatedAt` es `null`/no parseable | no se barre | `Number.isNaN(updatedAt)` excluye la fila del filtro — nunca se actúa sobre un dato ambiguo |
+
+### Asunciones a verificar
+
+- **[ASUNCIÓN]**: el caso 6 (`updatedAt` null/no parseable) es un caso defensivo del código (guarda `Number.isNaN`) más que un escenario de negocio realista: `updatedAt` lo mantiene el auditing automático del módulo (`cliter/gap-finder/study-run.aurora.yaml`, citado en `design.md` §"Fuentes verificadas"). Se documenta porque el código lo maneja explícitamente y un test podría ejercitarlo, pero no hay evidencia de que ocurra en producción.
+
+### Implementa
+
+- `backend/src/@app/gap-finder/shared/services/gap-finder-study-run-janitor.service.ts:16` — `STALE_RUN_MINUTES = 30`, constante **exportada** (única fuente de verdad, consumida también por el agregador de pipeline)
+- `backend/src/@app/gap-finder/shared/services/gap-finder-study-run-janitor.service.ts:18-21` — `NON_TERMINAL_STATUSES = [QUEUED, RUNNING]`
+- `backend/src/@app/gap-finder/shared/services/gap-finder-study-run-janitor.service.ts:51-62` — `run()`: consulta solo no-terminales, filtra por `updatedAt < staleCutoff` con guarda `Number.isNaN`
+- `backend/src/@app/gap-finder/shared/services/gap-finder-study-run-janitor.service.ts:66-80` — transición por fila: `status: FAILED`, `error: 'timeout/crash janitor'`, `finishedAt: now`, `currentStep: null` (`studyId` NO se incluye en el patch → permanece intacto); try/catch por fila (sin rollback cruzado)
+- `backend/src/@app/gap-finder/shared/services/gap-finder-study-run-janitor.scheduler.ts:23` — advisory lock `265417839` (nuevo, distinto de los reservados)
+- `backend/src/@app/gap-finder/system-health/application/system-health.handler.ts:4` — `import { ..., STALE_RUN_MINUTES } from '@app/gap-finder/shared/services'` — el agregador de la fila de pipeline importa la MISMA constante (única fuente de verdad, nunca duplicada)
+- `backend/src/@app/gap-finder/system-health/domain/aggregate-system-health.ts:118-143` — `aggregateStuckRuns(nonTerminalRuns, staleRunMinutes, now)`: mismo criterio de corte que el janitor, recibido por parámetro
+
+### Tests
+
+- `backend/src/@app/gap-finder/shared/services/gap-finder-study-run-janitor.service.spec.ts` › `queries only non-terminal, non-deleted runs (QUEUED/RUNNING)`, `sweeps a stale RUNNING run to FAILED preserving BR-018 (studyId stays NULL)`, `sweeps a stale QUEUED run too (crashed before transitioning to RUNNING)`, `does NOT touch a fresh run within the STALE_RUN_MINUTES window`, `one failed write does not roll back the others (independent, idempotent per-row)`
+- `backend/src/@app/gap-finder/system-health/domain/aggregate-system-health.spec.ts` › `includes ONLY runs older than staleRunMinutes (a fresh run is excluded)`, `FAILS if the threshold were duplicated/desynced from the janitor (regression guard)`
+- `backend/test/acceptance/gap-finder/system-health.e2e-spec.ts` › `pipeline.stuckRuns contains ONLY the stale run — the janitor threshold (@rule BR-GAPFINDER-028)`
+
+### Reglas relacionadas
+
+- **BR-GAPFINDER-018** — el janitor PRESERVA exactamente esta semántica (`studyId` NULL, `finishedAt` fijado, `currentStep: null` en estados terminales); esta regla es la aplicación de BR-018 por un supervisor externo, no una excepción. Vive en este mismo archivo.
+- **BR-GAPFINDER-016 / BR-GAPFINDER-017** — acotan honestamente lo que este barrido (y el conteo de `stuckRuns`/`recentFailures` que lo importa) puede ver: los fallos de gate (dedupe, ticker desconocido) nunca crean `study_run`, así que nunca aparecen aquí. Viven en este mismo archivo.
+- **BR-GAPFINDER-027** — mismo principio rector de honestidad («nada fabricado») aplicado al healthcheck de fuentes; vive en [`source-registry.md`](./source-registry.md).
+
