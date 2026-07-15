@@ -29,23 +29,19 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/process/data-access/index.ts"
     },
     {
-      "integrity": "sha1:727558164b6e2c6f62d12f781f34af0255d582ee",
-      "path": "frontend/src/app/domains/admin/apps/production-planning/process/features/process-detail.component.ts"
-    },
-    {
       "integrity": "sha1:3878e901d949873f74f2f7be83a99a48b6c2574f",
       "path": "frontend/src/app/domains/admin/apps/production-planning/process/features/process-form.component.ts"
     },
     {
-      "integrity": "sha1:6f366d94d7f519fb1c0640b91305d9ab20a8dc99",
+      "integrity": "sha1:a579da5636fdf724193c4f1f90dd8f0db63d7e15",
       "path": "frontend/src/app/domains/admin/apps/production-planning/process/features/process-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:34db45c84ab7925aac386f658b4eac155b15f0ef",
+      "integrity": "sha1:dba355ee6058c303facaf406ead0b8a625fb9fc7",
       "path": "frontend/src/app/domains/admin/apps/production-planning/process/features/process-list.component.ts"
     },
     {
-      "integrity": "sha1:071a708e4f04a4f4581e94901614ee42405fe5b0",
+      "integrity": "sha1:e074f75ee22150ce50e085ca1fb8ec151bdbffb7",
       "path": "frontend/src/app/domains/admin/apps/production-planning/process/features/index.ts"
     },
     {

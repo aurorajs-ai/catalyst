@@ -18,11 +18,7 @@ import {
   equipmentNewResolver,
 } from './equipment/data-access/equipment.resolvers';
 import { issueTypeListResolver } from './issue-type/data-access/issue-type.resolvers';
-import {
-  processDetailResolver,
-  processListResolver,
-  processNewResolver,
-} from './process/data-access/process.resolvers';
+import { processListResolver } from './process/data-access/process.resolvers';
 import {
   productDetailResolver,
   productListResolver,
@@ -78,18 +74,6 @@ export const productionPlanningRoutes: Routes = [
     path: 'process',
     loadComponent: () => import('./process/features/process-list.component'),
     resolve: { pagination: processListResolver },
-  },
-  {
-    path: 'process/new',
-    loadComponent: () => import('./process/features/process-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: processNewResolver },
-  },
-  {
-    path: 'process/edit/:id',
-    loadComponent: () => import('./process/features/process-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: processDetailResolver },
   },
   {
     path: 'equipment-format',
