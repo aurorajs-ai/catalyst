@@ -119,8 +119,13 @@ tampoco crea run — jamás se colapsa en "ticker no reconocido".
 o en curso lo deja `NULL` (`FAILED` lleva además `error` y `finishedAt`; los estados terminales
 ponen `currentStep: null`). `origin` es obligatorio (`MANUAL` para lanzamientos desde la vista).
 El orquestador escribe **solo los pasos con trabajo real detrás** (INGESTION, CALCULATION,
-PERSISTENCE) — PEERS, SENTIMENT y AI_ANALYSIS no se escriben nunca hasta que sus capas existan:
-el progreso jamás se finge.
+PERSISTENCE, y desde la Fase 4A también PEERS **cuando la curación es resoluble**) — SENTIMENT y
+AI_ANALYSIS siguen sin escribirse nunca, porque sus capas aún no existen. PEERS es un caso
+especial de la misma disciplina: `LaunchStudyHandler` consulta `PeerCurationService.canCurate()`
+(una lectura barata de `ai_task_config`, SIN llamar al LLM) ANTES de escribir
+`currentStep: PEERS`; si no hay fila de configuración para la tarea `peer-curation`, la curación
+es un no-op garantizado y el paso se salta ENTERO — `study_run` nunca reclama un trabajo que no
+puede ocurrir.
 
 ### Casos exhaustivos
 
@@ -129,17 +134,26 @@ el progreso jamás se finge.
 | 1   | Creación (gate superado)             | `QUEUED`, `studyId: null`, `origin` obligatorio          |
 | 2   | Pipeline completa                    | `DONE`, `studyId` poblado, `finishedAt`, `currentStep: null` |
 | 3   | Fallo en cualquier paso              | `FAILED`, `error` poblado, `studyId: null`, sin medio-estados |
-| 4   | Pasos sin capa (PEERS/SENTIMENT/AI)  | Nunca aparecen en `currentStep`                          |
+| 4   | Pasos sin capa (SENTIMENT/AI_ANALYSIS) | Nunca aparecen en `currentStep` (sus capas no existen)  |
+| 5   | PEERS: `PeerCurationService.canCurate()` resuelve `true` (fila `ai_task_config` para `peer-curation` existe) | Se escribe `currentStep: PEERS` ANTES de invocar la curación (BR-GAPFINDER-030); si la curación degrada después, el PEERS ya escrito se mantiene — el paso SÍ tuvo intento real |
+| 6   | PEERS: `canCurate()` resuelve `false` (SIN fila `ai_task_config`, no-op garantizado, cero tokens gastados) | `currentStep: PEERS` **NUNCA se escribe** — el paso se salta entero; el pipeline continúa directo a `CALCULATION` |
 
 ### Implementa
 
 - `backend/src/@app/gap-finder/pipeline/application/launch-study.handler.ts:89-96` — creación `QUEUED` con `origin` y `studyId: null`
 - `backend/src/@app/gap-finder/pipeline/application/launch-study.handler.ts:184-186` — transición `DONE` + `studyId`
 - `backend/src/@app/gap-finder/pipeline/application/launch-study.handler.ts:198` — transición `FAILED` + `error`
+- `backend/src/@app/gap-finder/pipeline/application/launch-study.handler.ts:177-196` — gate `canCurate()` antes de escribir `currentStep: PEERS`; si resuelve `true` escribe PEERS y luego llama a `curatePeers`; si `false`, se salta el paso completo (`logger.debug`)
+- `backend/src/@app/gap-finder/ai/application/peer-curation.service.ts:79-90` — `canCurate()`: lectura barata de `ai_task_config` (sin llamar al LLM); `false` solo ante `LlmProviderUnavailableError`; cualquier otro error se propaga (no se enmascara como "no configurado")
 
 ### Tests
 
-- `launch-study.handler.spec.ts` › `background pipeline (runPipeline)` — transiciones INGESTION→CALCULATION→PERSISTENCE→DONE+studyId, nunca escribe PEERS/SENTIMENT/AI_ANALYSIS, fallo de ingesta/compute → FAILED sin re-throw ni medio-estados
+- `launch-study.handler.spec.ts` › `background pipeline (runPipeline)` — `transitions currentStep INGESTION -> PEERS -> CALCULATION -> PERSISTENCE and ends DONE with studyId`, `writes PEERS (now that it has a layer) but never SENTIMENT or AI_ANALYSIS as currentStep`, `F3 fix (BR-018 honesty): when curation is a guaranteed no-op (no ai_task_config row), PEERS is NEVER written and curate() is never called`, `F3 fix (BR-018 honesty): when curation IS resolvable, PEERS is written before curate() is invoked`, `a failing ingestion step marks the run FAILED with the error and does NOT re-throw (no unhandled rejection)`, `a failing compute step marks the run FAILED (never left RUNNING)`
+- `backend/test/acceptance/gap-finder/ai-peer-curation.e2e-spec.ts` › `BR-018 honesty (F3 fix, real DB): no ai_task_config row (canCurate=false) — PEERS step is skipped, curate() never attempted, peers left untouched, run still reaches DONE`
+
+### Reglas relacionadas
+
+- **BR-GAPFINDER-030** — la curación que PEERS invoca cuando el gate `canCurate()` resuelve `true`; PEERS solo se escribe cuando esa regla es aplicable (nunca inventa, degrada sin abortar). Vive en [`peer-group.md`](./peer-group.md).
 
 ---
 

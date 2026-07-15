@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-07-15T09:16:55.336Z`
-- Reglas totales: **92**
-  - Activas: 79
+- Generado: `2026-07-15T14:48:42.618Z`
+- Reglas totales: **94**
+  - Activas: 81
   - Derogadas: 10
   - Propuestas: 3
-- Archivos: 35
+- Archivos: 37
 
 ## Catálogo
 
@@ -47,6 +47,8 @@
 | `BR-GAPFINDER-026` | Cobertura universal del seguimiento sombra: TODA decisión (DISCARD, WAIT, ENTER; posición abierta o cerrada) entra en seguimiento sombra desde `priceAtDecision` (FR-24); el coste de omisión de los descartes se mide sobre retornos reales de decisión y el retorno post-venta compara el resultado realizado contra el retorno sombra al horizonte. | gap-finder | decision-review | `active` | `blocking` | 2026-07-14 | [link](../../cliter/gap-finder/business-rules/decision-review.md) |
 | `BR-GAPFINDER-027` | Honestidad del healthcheck: el `health` de una fuente refleja SIEMPRE una medición real (`HEALTHY` = sondeo con éxito y latencia bajo umbral; `DEGRADED` = respuesta lenta sobre el umbral de latencia o rate-limited; `DOWN` = caída/timeout/error de red); una fuente sin adaptador implementado, inactiva o nunca comprobada permanece `UNKNOWN` con `lastHealthcheck`/`lastLatencyMs` en `null` y se renderiza «— sin dato», NUNCA verde; `lastLatencyMs` se persiste solo cuando el sondeo produjo respuesta real (HEALTHY/DEGRADED), `null` para DOWN; el ejecutor jamás fabrica un estado para una fuente que no puede alcanzar | gap-finder | source-registry | `active` | `blocking` | 2026-07-15 | [link](../../cliter/gap-finder/business-rules/source-registry.md) |
 | `BR-GAPFINDER-028` | Crash-recovery del janitor: un `study_run` en estado no-terminal (`QUEUED`/`RUNNING`) cuyo `updatedAt` es más antiguo que `STALE_RUN_MINUTES` se transiciona a `FAILED` con `error: 'timeout/crash janitor'`, preservando BR-GAPFINDER-018 (`studyId` `NULL`, `finishedAt` fijado, `currentStep: null`); un run fresco dentro del umbral NUNCA se toca (evita cerrar un run legítimamente en curso); la operación es idempotente (un run ya `FAILED`/`DONE` nunca se re-procesa) y solo el janitor la ejecuta | gap-finder | study-run | `active` | `blocking` | 2026-07-15 | [link](../../cliter/gap-finder/business-rules/study-run.md) |
+| `BR-GAPFINDER-029` | Contabilidad obligatoria del middleware de IA: toda llamada al LLM que consume tokens registra `ai_usage` sin excepción (proveedor/modelo/tarea/tokens/coste/run/promptVersion); el presupuesto se comprueba ANTES de ejecutar; el hard cap bloquea **solo tareas no críticas** (`BudgetExceededError`), las críticas se ejecutan pero **igual registran**; coste sin fila de tarifa (`ai_price`) = `costUsd` **null honesto**, nunca un 0 fabricado. | gap-finder | ai-usage | `active` | `blocking` | 2026-07-15 | [link](../../cliter/gap-finder/business-rules/ai-usage.md) |
+| `BR-GAPFINDER-030` | La curación de peers nunca inventa: la curación por IA solo puede **descartar** (`isActive=false`) o **comentar** (`curationReason`) candidatos **ya resueltos**; un resultado que referencia un ticker fuera del conjunto candidato se **ignora**; fallo del LLM / `BudgetExceeded` / JSON inválido ⇒ **degradación** (peers sin curar, pipeline continúa a CALCULATION), nunca aborta el estudio. | gap-finder | peer-group | `active` | `blocking` | 2026-07-15 | [link](../../cliter/gap-finder/business-rules/peer-group.md) |
 | `BR-HUB-APP-001` | Provisión OAuth atómica al registrar un HubApp | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-002` | El create-app del HUB es el único dueño de la provisión OAuth de satélites | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-003` | El secret de OAuthApplication se genera en backend y se expone una sola vez | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app.md) |
