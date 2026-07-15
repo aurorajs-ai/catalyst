@@ -548,8 +548,6 @@ export const permissions = [
 ];
 
 // #region AI customizations — key-value seed (D5, exento de TDD): rol de operario
-// leído por get-operator-accounts vía @bridges/tools/key-value. `value: null` a
-// propósito — se configura manualmente desde el panel IAM/key-value tras el deploy.
 export const keyValues = [
   {
     id: 'c29d64a8-dbae-44a6-9d73-3b399945c437',
