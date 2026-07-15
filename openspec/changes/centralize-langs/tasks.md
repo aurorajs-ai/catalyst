@@ -40,6 +40,6 @@
 
 ## 6. Gates de verificación (contexto fresco, NO el implementador)
 
-- [ ] 6.1 `/security-review` sobre el diff del change (superficie: endpoints GraphQL nuevos del BC common + seeds de permisos IAM); corregir hallazgos confirmados
+- [x] 6.1 `/security-review` sobre el diff (contexto fresco) — LIMPIO: endpoints `common/lang` con `@Auth` (incl. escrituras), seeds de permisos con `roleIds:[]`, adaptadores vía DSL sin SQL crudo, seed sin input, frontend sin DOM inseguro. Sin hallazgos de alta confianza
 - [ ] 6.2 `judgment-day` (dual review ciego → fix → re-judge); auditar calidad de tests, no solo presencia (¿fallaría cada test si se rompe la lógica que cubre?)
 - [ ] 6.3 Tras `/opsx:archive`: invocar `/business-rules:promote` para cristalizar las 2 BR nuevas declaradas en el proposal (`common/lang`)

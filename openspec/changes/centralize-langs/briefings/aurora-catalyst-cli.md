@@ -274,9 +274,19 @@ SHALL, en este orden:
 
 Sin `ON DELETE CASCADE` de BD en la FK `<agregado>Id` (equivalente al `avoidConstraint:
 true` que hoy ya usa `langId` en el YAML legacy — ver gotcha §4, NO uses el
-`onDelete: 'CASCADE'` que el ejemplo legacy sí tiene en `countryId`). Motivo: la cascada
-aplicativa deja el orden y el momento del borrado bajo control explícito del handler
-generado, auditable y testeable, en vez de delegarlo a un trigger de BD implícito.
+`onDelete: 'CASCADE'` que el ejemplo legacy sí tiene en `countryId`).
+
+**Motivo de fondo (soft-delete):** los aggregates Aurora con columna `deletedAt` hacen
+**borrado lógico** por defecto — `deleteById` NO elimina la fila, le pone fecha en
+`deletedAt`. Un `ON DELETE CASCADE` de BD solo se dispara ante un `DELETE` físico de fila,
+así que con soft-delete **nunca dispararía** en el flujo normal: pondrías la constraint y
+las traducciones quedarían huérfanas de un padre "borrado" pero aún presente en tabla. La
+cascada **aplicativa** es lo único que funciona con soft-delete, y además pasa por el
+repositorio (emite eventos `@EmitEvent` y respeta auditoría en las filas hijas), cosa que un
+trigger de BD se saltaría. Esto explica también por qué el `onDelete: 'CASCADE'` del modelo
+Sequelize legacy era efectivamente inerte para el borrado normal (Sequelize `paranoid`
+tampoco cascadea el soft-delete): el borrado real se hacía en el handler. Mantén la cascada
+aplicativa, auditable y testeable.
 
 ## 8. Contrato UX de gestión de traducciones (D7 — implementación gateada a `country`)
 
