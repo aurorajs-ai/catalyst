@@ -203,6 +203,19 @@ export interface IndexesManagerOptions {
  * — generation fails with a thrown Error: better to fail at `generate` time
  * than at migration/`CREATE INDEX` time.
  */
+/**
+ * Trailing `i18n`/`_i18n` suffix (case-insensitive) on a physical table
+ * name, e.g. `common_country_i18n`. `lodash.snakeCase('common_country_i18n')`
+ * mangles this to `common_country_i_18_n` — it tokenizes the digit/letter
+ * boundary inside `i18n` as separate words, the exact same class of bug
+ * `i18n-embedded.ts`'s `getI18nEmbeddedBaseName` already works around for
+ * column names (see that module's doc comment). `indexesManager` must not
+ * re-mangle an already-snake-case `tableName` that happens to end in the
+ * companion-table suffix (add-i18n-table-codegen, design.md D1/D2): strip the
+ * suffix before snake-casing the rest, then re-append it literally.
+ */
+const TABLE_NAME_I18N_SUFFIX = /_?i18n$/i;
+
 export function indexesManager({
     indexProperties = [],
     isI18n = false,
@@ -214,7 +227,10 @@ export function indexesManager({
         props = props.filter((property) => property.isI18n === isI18n);
     }
 
-    const tableNameSnake = toSnakeCase(tableName);
+    const hasI18nTableSuffix = TABLE_NAME_I18N_SUFFIX.test(tableName);
+    const tableNameSnake = hasI18nTableSuffix
+        ? `${toSnakeCase(tableName.replace(TABLE_NAME_I18N_SUFFIX, ''))}_i18n`
+        : toSnakeCase(tableName);
     const usedNames = new Set<string>();
 
     const entries = props.map((indexProperty) => {
