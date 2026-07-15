@@ -39,7 +39,7 @@ export class CommonGetLangsFromTableService implements CoreGetLangsService {
     if (rows.length === 0) {
       throw new Error(
         'CommonLang table is empty — run the common bounded context seed before wiring ' +
-          'CommonGetLangsFromTableService (see @app/common/common.seed.ts).',
+          'CommonGetLangsFromTableService (see @app/common/shared/services/common-lang.seeder.ts).',
       );
     }
     return rows.map((row) => commonMapLangRowToCoreLang(row));
