@@ -21,6 +21,9 @@ const TEMPLATES_DIR = getTemplatesDir();
 
 const H_CREATE = `${TEMPLATES_DIR}/backend/@app/__module_name__/application/create/__bounded_context_name__-create-__module_name__.handler.ts.eta`;
 const H_UPDATE_BY_ID = `${TEMPLATES_DIR}/backend/@app/__module_name__/application/update/__bounded_context_name__-update-__module_name__-by-id.handler.ts.eta`;
+const H_CREATE_MANY = `${TEMPLATES_DIR}/backend/@app/__module_name__/application/create/__bounded_context_name__-create-__module_names__.handler.ts.eta`;
+const H_UPDATE_MANY = `${TEMPLATES_DIR}/backend/@app/__module_name__/application/update/__bounded_context_name__-update-__module_names__.handler.ts.eta`;
+const H_UPSERT = `${TEMPLATES_DIR}/backend/@app/__module_name__/application/upsert/__bounded_context_name__-upsert-__module_name__.handler.ts.eta`;
 
 function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unknown> {
   return {
@@ -210,6 +213,183 @@ describe('backend codegen — i18n embedded recompute in create/update-by-id han
     it('update handler: embedded strategy with NO i18n fields does not emit recompute', () => {
       const rendered = render(H_UPDATE_BY_ID, buildTemplateData(PLAIN_SCHEMA));
       expect(rendered).to.not.contain('i18nRecompute');
+    });
+  });
+
+  describe('create-many (batch create) handler — embedded strategy with i18n fields', () => {
+    let rendered: string;
+
+    before(() => {
+      rendered = render(H_CREATE_MANY, buildTemplateData(EMBEDDED_I18N_SCHEMA));
+    });
+
+    it('recomputes PER ELEMENT via payload.map(...), not once globally', () => {
+      expect(rendered).to.contain('payload.map((item) => {');
+    });
+
+    it('computes labelI18nSearchText and descriptionI18nSearchText from each element (item), not from the outer payload array', () => {
+      expect(rendered).to.contain(
+        "labelI18nSearchText: Object.values(item.labelI18n ?? {}).join(' ').trim()",
+      );
+      expect(rendered).to.contain(
+        "descriptionI18nSearchText: Object.values(item.descriptionI18n ?? {}).join(' ').trim()",
+      );
+    });
+
+    it('computes translatedLocales as the union of the element\'s i18n field locale keys', () => {
+      expect(rendered).to.contain('translatedLocales: [...new Set([');
+      expect(rendered).to.contain('Object.keys(item.labelI18n ?? {})');
+      expect(rendered).to.contain('Object.keys(item.descriptionI18n ?? {})');
+    });
+
+    it('returns the augmented element (spread with the recomputed i18n fields)', () => {
+      expect(rendered).to.contain('return { ...item, ...i18nRecompute };');
+    });
+
+    it('passes the mapped (recomputed) array to createService.main(...)', () => {
+      const mapIdx = rendered.indexOf('payload.map((item) => {');
+      const serviceCallIdx = rendered.indexOf('this.createService.main(');
+      expect(mapIdx, 'payload.map(...) not found').to.be.greaterThan(-1);
+      expect(serviceCallIdx, 'createService.main(...) call not found').to.be.greaterThan(-1);
+      // the map(...) call must be the argument passed to createService.main(...)
+      const serviceCallBlock = rendered.slice(serviceCallIdx, serviceCallIdx + 400);
+      expect(serviceCallBlock).to.contain('payload.map((item) => {');
+    });
+
+    it('table strategy with i18n fields does NOT emit per-element recompute (deferred change)', () => {
+      const renderedTable = render(H_CREATE_MANY, buildTemplateData(TABLE_I18N_SCHEMA));
+      expect(renderedTable).to.not.contain('i18nRecompute');
+      expect(renderedTable).to.not.contain('I18nSearchText');
+      expect(renderedTable).to.not.contain('translatedLocales');
+      expect(renderedTable).to.not.contain('payload.map(');
+    });
+
+    it('embedded strategy with NO i18n fields does not emit recompute (plain array passed through)', () => {
+      const renderedPlain = render(H_CREATE_MANY, buildTemplateData(PLAIN_SCHEMA));
+      expect(renderedPlain).to.not.contain('i18nRecompute');
+      expect(renderedPlain).to.not.contain('payload.map(');
+      expect(renderedPlain).to.contain('payload,');
+    });
+  });
+
+  describe('update-many (bulk update) handler — embedded strategy with i18n fields (guarded by presence, no single entity to fuse)', () => {
+    let rendered: string;
+
+    before(() => {
+      rendered = render(H_UPDATE_MANY, buildTemplateData(EMBEDDED_I18N_SCHEMA));
+    });
+
+    // design.md D8 nuance for bulk: there is no single fetched entity to fuse
+    // against (the payload is applied to every row matched by the
+    // constraint), so non-destructiveness comes from a RUNTIME presence
+    // guard per i18n field instead of entity fusion — a field absent from
+    // the payload is left OUT of `i18nRecompute` entirely (conditional
+    // spread of `{}`), so the repository's SET clause never touches that
+    // field's derived columns on any row.
+    it('guards labelI18nSearchText behind `payload.labelI18n !== undefined` (per-field presence, not bare compute)', () => {
+      expect(rendered).to.contain(
+        "...(payload.labelI18n !== undefined ? { labelI18nSearchText: Object.values(payload.labelI18n ?? {}).join(' ').trim() } : {})",
+      );
+    });
+
+    it('guards descriptionI18nSearchText behind `payload.descriptionI18n !== undefined`', () => {
+      expect(rendered).to.contain(
+        "...(payload.descriptionI18n !== undefined ? { descriptionI18nSearchText: Object.values(payload.descriptionI18n ?? {}).join(' ').trim() } : {})",
+      );
+    });
+
+    it('does NOT compute search_text unconditionally from bare payload (that would wipe rows whose update omits the field)', () => {
+      expect(rendered).to.not.contain(
+        "      labelI18nSearchText: Object.values(payload.labelI18n ?? {}).join(' ').trim(),\n",
+      );
+    });
+
+    it('guards translatedLocales behind "at least one i18n field present" (union computed only from the fields present in payload)', () => {
+      expect(rendered).to.contain(
+        'payload.labelI18n !== undefined || payload.descriptionI18n !== undefined ? { translatedLocales: [...new Set([',
+      );
+      expect(rendered).to.contain('Object.keys(payload.labelI18n ?? {})');
+      expect(rendered).to.contain('Object.keys(payload.descriptionI18n ?? {})');
+    });
+
+    it('recomputes BEFORE calling updateService.main(...)', () => {
+      const recomputeIdx = rendered.indexOf('i18nRecompute');
+      const serviceCallIdx = rendered.indexOf('this.updateService.main(');
+      expect(recomputeIdx, 'i18nRecompute not found').to.be.greaterThan(-1);
+      expect(serviceCallIdx, 'updateService.main(...) call not found').to.be.greaterThan(-1);
+      expect(recomputeIdx).to.be.lessThan(serviceCallIdx);
+    });
+
+    it('spreads the guarded recompute into the object sent to updateService.main(...)', () => {
+      const serviceCallBlock = rendered.slice(
+        rendered.indexOf('this.updateService.main('),
+        rendered.indexOf('this.updateService.main(') + 200,
+      );
+      expect(serviceCallBlock).to.contain('...payload');
+      expect(serviceCallBlock).to.contain('...i18nRecompute');
+    });
+
+    it('table strategy with i18n fields does NOT emit recompute (deferred change)', () => {
+      const renderedTable = render(H_UPDATE_MANY, buildTemplateData(TABLE_I18N_SCHEMA));
+      expect(renderedTable).to.not.contain('i18nRecompute');
+      expect(renderedTable).to.not.contain('I18nSearchText');
+      expect(renderedTable).to.not.contain('translatedLocales');
+    });
+
+    it('embedded strategy with NO i18n fields does not emit recompute', () => {
+      const renderedPlain = render(H_UPDATE_MANY, buildTemplateData(PLAIN_SCHEMA));
+      expect(renderedPlain).to.not.contain('i18nRecompute');
+    });
+  });
+
+  describe('upsert handler — embedded strategy with i18n fields', () => {
+    let rendered: string;
+
+    before(() => {
+      rendered = render(H_UPSERT, buildTemplateData(EMBEDDED_I18N_SCHEMA));
+    });
+
+    it('computes labelI18nSearchText and descriptionI18nSearchText from the bare payload (no prior row to fuse — like create)', () => {
+      expect(rendered).to.contain(
+        "labelI18nSearchText: Object.values(payload.labelI18n ?? {}).join(' ').trim()",
+      );
+      expect(rendered).to.contain(
+        "descriptionI18nSearchText: Object.values(payload.descriptionI18n ?? {}).join(' ').trim()",
+      );
+    });
+
+    it('computes translatedLocales as the union of every i18n field\'s locale keys', () => {
+      expect(rendered).to.contain('translatedLocales: [...new Set([');
+      expect(rendered).to.contain('Object.keys(payload.labelI18n ?? {})');
+      expect(rendered).to.contain('Object.keys(payload.descriptionI18n ?? {})');
+    });
+
+    it('recomputes BEFORE calling upsertService.main(...)', () => {
+      const recomputeIdx = rendered.indexOf('labelI18nSearchText');
+      const serviceCallIdx = rendered.indexOf('this.upsertService.main(');
+      expect(recomputeIdx, 'labelI18nSearchText not found').to.be.greaterThan(-1);
+      expect(serviceCallIdx, 'upsertService.main(...) call not found').to.be.greaterThan(-1);
+      expect(recomputeIdx).to.be.lessThan(serviceCallIdx);
+    });
+
+    it('passes the augmented payload (spread with the recomputed i18n fields) to upsertService.main(...)', () => {
+      const serviceCallBlock = rendered.slice(
+        rendered.indexOf('this.upsertService.main('),
+        rendered.indexOf('this.upsertService.main(') + 200,
+      );
+      expect(serviceCallBlock).to.contain('...i18nRecompute');
+    });
+
+    it('table strategy with i18n fields does NOT emit recompute (deferred change)', () => {
+      const renderedTable = render(H_UPSERT, buildTemplateData(TABLE_I18N_SCHEMA));
+      expect(renderedTable).to.not.contain('i18nRecompute');
+      expect(renderedTable).to.not.contain('I18nSearchText');
+      expect(renderedTable).to.not.contain('translatedLocales');
+    });
+
+    it('embedded strategy with NO i18n fields does not emit recompute', () => {
+      const renderedPlain = render(H_UPSERT, buildTemplateData(PLAIN_SCHEMA));
+      expect(renderedPlain).to.not.contain('i18nRecompute');
     });
   });
 });

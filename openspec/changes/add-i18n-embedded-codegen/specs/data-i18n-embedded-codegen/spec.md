@@ -32,7 +32,7 @@ Para un aggregate con `i18nStrategy: embedded`, por cada propiedad marcada `isI1
 
 ### Requirement: Recálculo de search_text y translated_locales en escritura
 
-Los handlers create y update generados para un aggregate `embedded` con campos i18n SHALL recalcular, antes de persistir, el `<campo>_i18n_search_text` de cada campo traducible (concatenación de los valores del mapa del campo) y `translated_locales` (unión de las claves de locale presentes en todos los campos i18n de la fila).
+TODOS los handlers de escritura generados que aceptan el mapa i18n en su input — create, create-many (batch), update-by-id, update-many (bulk) y upsert — para un aggregate `embedded` con campos i18n SHALL recalcular, antes de persistir, el `<campo>_i18n_search_text` de cada campo traducible (concatenación de los valores del mapa del campo) y `translated_locales` (unión de las claves de locale presentes en todos los campos i18n de la fila). Ninguna ruta de escritura que acepte el mapa puede dejar las columnas derivadas sin computar. Matiz por handler: create-many recalcula por cada elemento del array; update-many recalcula desde el payload (aplicado a todas las filas que casen), guardado por presencia del mapa; upsert recalcula desde el payload.
 
 #### Scenario: Create recalcula search_text por campo
 
