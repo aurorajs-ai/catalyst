@@ -1162,4 +1162,21 @@ export const keyValues = [
     isActive: true,
     description: 'Last result summary of the gap-finder "studyRunJanitor" cron.',
   },
+  /**
+   * MANUALLY MAINTAINED — AI monthly budget cap (design D5, add-gap-finder-ai-layer). Seeded with
+   * `value: null` so the budget middleware falls back to `AI_MONTHLY_BUDGET_USD` (env) until an
+   * operator sets this key from the admin UI; the seeder NEVER overwrites `value` on reboot.
+   */
+  {
+    id: '8d3a768b-1a40-4a34-9c31-98f039b598ea',
+    key: 'gapFinder.ai.monthlyBudgetUsd',
+    type: ToolsKeyValueTypeEnum.NUMBER,
+    value: null,
+    isCached: false,
+    isActive: true,
+    description:
+      'Monthly USD budget cap for gap-finder AI calls (peer-curation and future tasks). ' +
+      'Editable without redeploy; null falls back to the AI_MONTHLY_BUDGET_USD env var, and ' +
+      'if neither is set the budget check fails open (logs a warning, does not block).',
+  },
 ];

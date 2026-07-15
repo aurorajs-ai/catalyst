@@ -4,15 +4,17 @@ import {
   GapFinderStudyRunOriginEnum,
   GapFinderStudyRunStatusEnum,
 } from '@api/graphql';
+import { PeerCurationService } from '@app/gap-finder/ai';
 import { GapFinderGetCompaniesHandler } from '@app/gap-finder/company';
 import { ComputeStudyHandler } from '@app/gap-finder/engine/application';
 import { IngestionService } from '@app/gap-finder/ingestion/application';
+import { GapFinderGetPeerGroupsHandler } from '@app/gap-finder/peer-group';
 import {
+  buildAssetId,
   SourceDownError,
   SourceNotFoundError,
   SourceRateLimitedError,
 } from '@app/gap-finder/sources/domain';
-import { buildAssetId } from '@app/gap-finder/sources/domain';
 import {
   GAP_FINDER_PEERS_PROVIDER,
   GAP_FINDER_PROFILE_PROVIDER,
@@ -29,6 +31,7 @@ import {
   BadRequestException,
   Inject,
   Injectable,
+  Logger,
   ServiceUnavailableException,
   UnprocessableEntityException,
 } from '@nestjs/common';
@@ -56,6 +59,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  */
 @Injectable()
 export class LaunchStudyHandler {
+  private readonly logger = new Logger(LaunchStudyHandler.name);
+
   constructor(
     @Inject(GAP_FINDER_PROFILE_PROVIDER)
     private readonly profileProvider: ProfileProvider,
@@ -67,6 +72,8 @@ export class LaunchStudyHandler {
     private readonly updateStudyRunByIdHandler: GapFinderUpdateStudyRunByIdHandler,
     private readonly ingestionService: IngestionService,
     private readonly computeStudyHandler: ComputeStudyHandler,
+    private readonly getPeerGroupsHandler: GapFinderGetPeerGroupsHandler,
+    private readonly peerCurationService: PeerCurationService,
   ) {}
 
   async main(request: LaunchStudyRequest, handlerMeta?: HandlerMeta): Promise<LaunchStudyResponse> {
@@ -101,7 +108,9 @@ export class LaunchStudyHandler {
     // safety net (it should never actually fire) so a floating promise never surfaces an
     // unhandled rejection.
     setImmediate(() => {
-      this.runPipeline(runId, ticker, force, request.peerOverrides, handlerMeta).catch(() => undefined);
+      this.runPipeline(runId, ticker, force, request.peerOverrides, handlerMeta).catch(
+        () => undefined,
+      );
     });
 
     return { runId, status: 'QUEUED', existingRecentStudy };
@@ -139,8 +148,9 @@ export class LaunchStudyHandler {
 
   /**
    * Background pipeline (design D3-D4): transitions `currentStep` through the ONLY steps
-   * backed by real work — INGESTION → CALCULATION → PERSISTENCE — never PEERS/SENTIMENT/
-   * AI_ANALYSIS (no separable/existing work for those in v1, honest progress). Any thrown
+   * backed by real work — INGESTION → PEERS (only when curation is configured, gated by
+   * canCurate) → CALCULATION → PERSISTENCE — never SENTIMENT/AI_ANALYSIS (no layer behind
+   * them yet, honest progress). Any thrown
    * error marks the run FAILED with the error message and is NOT re-thrown — the background has
    * no one to propagate to (design D5).
    */
@@ -163,6 +173,27 @@ export class LaunchStudyHandler {
       );
 
       await this.ingestionService.ingestTicker({ ticker, force, peerOverrides }, handlerMeta);
+
+      // BR-018 honesty (F3 fix): `canCurate()` is a cheap DB read (no LLM call) that tells us
+      // WHETHER curation is even resolvable BEFORE claiming `currentStep: PEERS`. When it is a
+      // guaranteed no-op (no `ai_task_config` row for the task), PEERS is skipped ENTIRELY —
+      // `study_run.currentStep` must never claim work that cannot happen. When it IS resolvable,
+      // PEERS is written FIRST, then curation is attempted — a mid-call failure AFTER that point
+      // still leaves PEERS written, which is honest (real work was attempted).
+      if (await this.peerCurationService.canCurate()) {
+        await this.updateStudyRunByIdHandler.main(
+          { id: runId, currentStep: GapFinderStudyRunCurrentStepEnum.PEERS },
+          undefined,
+          handlerMeta,
+        );
+
+        await this.curatePeers(runId, ticker, handlerMeta);
+      } else {
+        this.logger.debug(
+          `Peer curation skipped for run "${runId}" (${ticker}) — no ai_task_config row for ` +
+            '"peer-curation"; PEERS step not written (BR-GAPFINDER-018).',
+        );
+      }
 
       await this.updateStudyRunByIdHandler.main(
         { id: runId, currentStep: GapFinderStudyRunCurrentStepEnum.CALCULATION },
@@ -202,6 +233,71 @@ export class LaunchStudyHandler {
         },
         undefined,
         handlerMeta,
+      );
+    }
+  }
+
+  /**
+   * PEERS step (design D8, BR-030): loads the target company's ACTIVE peer_group candidates
+   * (already resolved by ingestion) with their peer tickers, then delegates to
+   * `PeerCurationService.curate`. `PeerCurationService` already degrades internally on typed LLM
+   * errors (never throws); this method ALSO wraps the whole step in a try/catch as defense in
+   * depth — an unexpected error here must NEVER fail the pipeline (BR-018's escape clause makes
+   * PEERS a real step, not a step that can sink the run).
+   */
+  private async curatePeers(
+    runId: string,
+    ticker: string,
+    handlerMeta?: HandlerMeta,
+  ): Promise<void> {
+    try {
+      const companies = await this.getCompaniesHandler.main(
+        { where: { ticker: { eq: ticker } } },
+        undefined,
+        handlerMeta,
+      );
+      const [company] = companies;
+
+      if (!company) {
+        return;
+      }
+
+      const activePeerGroups = await this.getPeerGroupsHandler.main(
+        { where: { companyId: { eq: company.id }, isActive: { eq: true } } },
+        undefined,
+        handlerMeta,
+      );
+
+      if (activePeerGroups.length === 0) {
+        return;
+      }
+
+      const peerCompanyIds = [
+        ...new Set(activePeerGroups.map((peerGroup) => peerGroup.peerCompanyId)),
+      ];
+      const peerCompanies = await this.getCompaniesHandler.main(
+        { where: { id: { in: peerCompanyIds } } },
+        undefined,
+        handlerMeta,
+      );
+      const tickerByCompanyId = new Map(
+        peerCompanies.map((peerCompany) => [peerCompany.id, peerCompany.ticker]),
+      );
+
+      const candidates = activePeerGroups
+        .map((peerGroup) => ({
+          peerGroupId: peerGroup.id,
+          ticker: tickerByCompanyId.get(peerGroup.peerCompanyId),
+        }))
+        .filter((candidate): candidate is { peerGroupId: string; ticker: string } =>
+          Boolean(candidate.ticker),
+        );
+
+      await this.peerCurationService.curate({ ticker }, candidates, runId, handlerMeta);
+    } catch (error) {
+      this.logger.warn(
+        `Peer curation step degraded for run "${runId}" (${ticker}) — ` +
+          `${(error as Error).name}: ${(error as Error).message}. Peers left uncurated.`,
       );
     }
   }
@@ -275,7 +371,11 @@ export class LaunchStudyHandler {
       return null;
     }
 
-    return { studyId: latestStudy.id, studyDate: latestStudy.studyDate, verdict: latestStudy.verdict };
+    return {
+      studyId: latestStudy.id,
+      studyDate: latestStudy.studyDate,
+      verdict: latestStudy.verdict,
+    };
   }
 
   /**
@@ -297,7 +397,8 @@ export class LaunchStudyHandler {
    * a malformed payload must surface as 400 from HERE, never as a downstream TypeError.
    */
   private assertValidInput(request: LaunchStudyRequest): void {
-    const isPlainObject = request !== null && typeof request === 'object' && !Array.isArray(request);
+    const isPlainObject =
+      request !== null && typeof request === 'object' && !Array.isArray(request);
 
     if (!isPlainObject) {
       throw new BadRequestException({

@@ -74,14 +74,29 @@
  *     GapFinderSystemHealthApiResolvers spread (`gapFinderSystemHealth` query
  *     @Auth('gapFinder.health.access'); `gapFinderRefreshSourceHealth` mutation
  *     @Auth('gapFinder.health.run'))
+ *
+ * MANUALLY MAINTAINED — re-apply after regen (add-gap-finder-ai-layer, Fase 4A "capa IA"):
+ *   - AnthropicProviders / OpenAiProviders spread (SDK client factory + transport per adapter,
+ *     `ai/infrastructure/adapters/{anthropic,openai}`) + llmTransportRegistryProviders spread
+ *     (aggregates both transports into `GAP_FINDER_LLM_TRANSPORT` — NestJS has no Angular-style
+ *     `multi: true` provider flag, so this factory is the one place composing both; both
+ *     providers stay live simultaneously, selected per task from `ai_task_config`, design D3)
+ *   - GapFinderAiServices spread (`ai/` application services + the mandatory
+ *     `{ provide: GAP_FINDER_LLM_PROVIDER, useClass: BudgetedLlmProviderService }` binding — the
+ *     ONLY `LlmProvider` implementation, design D4)
+ *   - `gapFinder.ai.monthlyBudgetUsd` key-value seeded via the existing `GapFinderSeeder` (design D5;
+ *     just a new entry in `gap-finder.seed.ts`'s `keyValues` array, no seeder wiring change)
  */
 import { GapFinderHandlers, GapFinderRepositories, GapFinderServices } from '@app/gap-finder';
+import { GapFinderAiServices } from '@app/gap-finder/ai';
+import { AnthropicProviders } from '@app/gap-finder/ai/infrastructure/adapters/anthropic';
+import { llmTransportRegistryProviders } from '@app/gap-finder/ai/infrastructure/adapters/llm-transport-registry.providers';
+import { OpenAiProviders } from '@app/gap-finder/ai/infrastructure/adapters/openai';
 import { GapFinderBacktestServices } from '@app/gap-finder/backtest';
 import { GapFinderEngineHandlers, GapFinderEngineServices } from '@app/gap-finder/engine';
 import { GapFinderIngestionHandlers, GapFinderIngestionServices } from '@app/gap-finder/ingestion';
 import { GapFinderJudgmentHandlers } from '@app/gap-finder/judgment';
 import { GapFinderPipelineHandlers } from '@app/gap-finder/pipeline';
-import { GapFinderSystemHealthHandlers } from '@app/gap-finder/system-health';
 import {
   GapFinderShadowReviewScheduler,
   GapFinderShadowReviewService,
@@ -93,6 +108,7 @@ import {
   GapFinderSurveillanceService,
 } from '@app/gap-finder/shared/services';
 import { FmpProviders, FredProviders } from '@app/gap-finder/sources';
+import { GapFinderSystemHealthHandlers } from '@app/gap-finder/system-health';
 import { SharedModule } from '@aurora/shared.module';
 import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
@@ -214,6 +230,10 @@ import {
     GapFinderSeeder,
     ...FmpProviders,
     ...FredProviders,
+    ...AnthropicProviders,
+    ...OpenAiProviders,
+    ...llmTransportRegistryProviders,
+    ...GapFinderAiServices,
     ...GapFinderEngineServices,
     ...GapFinderEngineHandlers,
     ...GapFinderBacktestServices,
