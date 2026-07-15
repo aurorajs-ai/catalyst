@@ -1,0 +1,46 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/common/lang.aurora.yaml
+ */
+import { CommonLang, CommonUpdateLangByIdInput } from '@api/graphql';
+import { CommonFindLangByIdService, CommonUpdateLangByIdService } from '@app/common/lang';
+import { CommonLangFieldSchema } from '@app/common/lang/domain';
+import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class CommonUpdateLangByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly updateByIdService: CommonUpdateLangByIdService,
+    private readonly findByIdService: CommonFindLangByIdService,
+  ) {}
+
+  @EmitEvent('common.lang.updated')
+  @ApplySchema(CommonLangFieldSchema)
+  async main(
+    payload: CommonUpdateLangByIdInput,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<CommonLang> {
+    const lang = await this.findByIdService.main(payload.id, constraint, handlerMeta);
+
+    if (!lang) {
+      throw new NotFoundException(`CommonLang with id: ${payload.id}, not found`);
+    }
+
+    const dataToUpdate = Obj.diff(payload, lang);
+
+    await this.updateByIdService.main(
+      {
+        ...dataToUpdate,
+        id: payload.id,
+      },
+      constraint,
+      handlerMeta,
+    );
+
+    return await this.findByIdService.main(payload.id, constraint, handlerMeta);
+  }
+}
