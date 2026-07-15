@@ -37,7 +37,7 @@ export const toolsNavigation: NavItem[] = [
         title: 'CustomFields',
         translation: 'navigation.CustomFields',
         url: '/tools/custom-field',
-        icon: 'lucideBraces',
+        icon: 'lucideTextCursorInput',
         permission: 'tools.customField.access',
         items: [
           {
