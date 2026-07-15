@@ -9,8 +9,8 @@ Runner: `pnpm exec mocha "test/**/*.test.ts"` (acotable). El test lee `.eta` de 
 
 ## 2. Companion schema template + gate de emisión (TDD)
 
-- [ ] 2.1 TEST primero (patrón `drizzle-schema-template.test.ts`): render de la companion `…-i18n.schema.ts.eta` desde un aggregate `table` → contiene la tabla `<bc>_<module>_i18n` con sus columnas, unique compuesto, y FK sin `.references()`. Y test: aggregate `embedded`/sin i18n → la companion NO se emite (via excludedFiles).
-- [ ] 2.2 Crear `src/templates/codegen/backend/@app/__module_name__/infrastructure/drizzle/__bounded_context_name__-drizzle-__module_name__-i18n.schema.ts.eta` (clon del de custom-field-value). Añadir `getI18nTableExcludedFiles(schema)` y engancharlo en `back.handler.ts` en los 4 puntos donde vive `getCustomFieldValueExcludedFiles` (excluir cuando `i18nStrategy !== 'table'` o sin campos i18n).
+- [x] 2.1 TEST primero (patrón `drizzle-schema-template.test.ts`): render de la companion `…-i18n.schema.ts.eta` desde un aggregate `table` → contiene la tabla `<bc>_<module>_i18n` con sus columnas, unique compuesto, y FK sin `.references()`. Y test: aggregate `embedded`/sin i18n → la companion NO se emite (via excludedFiles).
+- [x] 2.2 Crear el template companion + gate en back.handler (4 puntos). BONUS: arreglada variante del bug lodash en indexesManager (nombre de TABLA common_country_i18n→common_country_i_18_n) (clon del de custom-field-value). Añadir `getI18nTableExcludedFiles(schema)` y engancharlo en `back.handler.ts` en los 4 puntos donde vive `getCustomFieldValueExcludedFiles` (excluir cuando `i18nStrategy !== 'table'` o sin campos i18n).
 
 ## 3. Contrato por estrategia — arreglo del bug heredado (TDD)
 

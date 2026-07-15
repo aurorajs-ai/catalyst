@@ -15,6 +15,7 @@ import type { PackageInstaller } from '../packages/package-installer.js';
 
 import { API_CONTAINER, APP_CONTAINER, BACK_PACKAGES } from '../domain/config.js';
 import { getCustomFieldValueExcludedFiles } from '../domain/custom-field-value.js';
+import { getI18nTableExcludedFiles } from '../domain/i18n-table.js';
 import { buildPivotSchema } from '../domain/model.js';
 import {
   getEnumProperties,
@@ -269,6 +270,7 @@ export async function generateAppFiles(
   options.excludedFiles = [
     ...(options.excludedFiles ?? []),
     ...getCustomFieldValueExcludedFiles(schema),
+    ...getI18nTableExcludedFiles(schema),
   ];
 
   await generateFromTemplate(
@@ -352,6 +354,7 @@ async function generateAppPivotFiles(
     pivotOpts.excludedFiles = [
       ...(pivotOpts.excludedFiles ?? []),
       ...getCustomFieldValueExcludedFiles(pivotSchema),
+      ...getI18nTableExcludedFiles(pivotSchema),
     ];
 
     // Pivots only need module-level files; targeting the module subdirectory directly
@@ -420,6 +423,7 @@ export async function generateApiFiles(
   options.excludedFiles = [
     ...(options.excludedFiles ?? []),
     ...getCustomFieldValueExcludedFiles(schema),
+    ...getI18nTableExcludedFiles(schema),
   ];
   await generateFromTemplate(
     logger,
@@ -459,6 +463,7 @@ async function generateApiPivotFiles(
     pivotOpts.excludedFiles = [
       ...(pivotOpts.excludedFiles ?? []),
       ...getCustomFieldValueExcludedFiles(pivotSchema),
+      ...getI18nTableExcludedFiles(pivotSchema),
     ];
 
     // eslint-disable-next-line no-await-in-loop

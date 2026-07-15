@@ -1,0 +1,47 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<% if (it.schema.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? [])) { -%>
+<%_
+  const columns = it.i18nTable.buildI18nTableColumns(it.schema);
+  const indexProperties = it.i18nTable.buildI18nTableIndexProperties(it.schema);
+  const tableSymbol = it.i18nTable.getI18nTableTableSymbol(it.schema);
+  const tableName = it.i18nTable.getI18nTableTableName(it.schema);
+  const parentTableSymbol = it.i18nTable.getI18nTableParentTableSymbol(it.schema);
+  const parentImportSpecifier = it.i18nTable.getI18nTableParentSchemaImportSpecifier(it.schema);
+
+  /* Collect the exact set of drizzle-orm/pg-core column builder identifiers
+     this companion's columns use, by reading the leading identifier off each
+     rendered column expression (mirrors the parent schema template's own
+     dynamic import derivation) — the translatable columns are schema-driven
+     (design.md D1), so a static import list would either miss a type or
+     leave an unused import behind. */
+  const pgCoreBuilders = new Set(['pgTable', 'uniqueIndex']);
+  for (const col of columns) {
+    const match = /^(\w+)\(/.exec(col.expression);
+    if (match) pgCoreBuilders.add(match[1]);
+  }
+
+  const importsArray = [
+    { items: [...pgCoreBuilders].sort(), path: 'drizzle-orm/pg-core' },
+    { items: [parentTableSymbol], path: parentImportSpecifier },
+  ];
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+/**
+ * i18n `table`-strategy companion table for <%= it.schema.aggregateName %>
+ * (i18nStrategy: table). One row per (parent, language) pair — see
+ * design.md D1 of the add-i18n-table-codegen change. `<%= it.i18nTable.getI18nTableForeignKeyName(it.schema) %>`/`langId`
+ * are soft references (no FK constraint): a DB-level ON DELETE CASCADE never
+ * fires on a logical delete, so the parent-delete cascade is handled by the
+ * handler (application-level), not by a DB constraint.
+ */
+export const <%= tableSymbol %> = pgTable('<%= tableName %>', {
+<% for (const col of columns) { -%>
+  <%= col.name %>: <%~ col.expression %>,
+<% } -%>
+}, (table) => [
+<%~ '\n  ' + it.gen.indexesManager({ indexProperties, isI18n: false, tableName }).replaceAll(',\n', ',\n  ') %>,
+]);
+<% } -%>
