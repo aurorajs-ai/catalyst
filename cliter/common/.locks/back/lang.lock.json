@@ -1,0 +1,197 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:c85e30cef756f053aa38473e740355262e70b6f1",
+      "path": "backend/src/@app/common/common.seed.ts"
+    },
+    {
+      "integrity": "sha1:79ec7e1468aac165a88e856a394b9ad5d66797a2",
+      "path": "backend/src/@app/common/lang/application/create/common-create-lang.handler.ts"
+    },
+    {
+      "integrity": "sha1:f6ac34e862f5e747df32d546b30d82ddb41c60e7",
+      "path": "backend/src/@app/common/lang/application/create/common-create-lang.service.ts"
+    },
+    {
+      "integrity": "sha1:c336cd1787e73e1f1900cd0fe173c5c3c21ed4a1",
+      "path": "backend/src/@app/common/lang/application/create/common-create-langs.handler.ts"
+    },
+    {
+      "integrity": "sha1:f6f624ee80f2e14a2c193790eef5fb77328fe045",
+      "path": "backend/src/@app/common/lang/application/create/common-create-langs.service.ts"
+    },
+    {
+      "integrity": "sha1:01da39ca321542d70e0caaa3f67d0bf284462023",
+      "path": "backend/src/@app/common/lang/application/delete/common-delete-lang-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:b0b79e2d95f7dabd8648ca0bf524878d75ded83d",
+      "path": "backend/src/@app/common/lang/application/delete/common-delete-lang-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:f86dfbae3277eafe24bba4861516048a2d11688d",
+      "path": "backend/src/@app/common/lang/application/find/common-find-lang-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:11d1deecc7a93123ade274b0c4051729b272722c",
+      "path": "backend/src/@app/common/lang/application/find/common-find-lang-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:26174054811c3f82251fde88eb2ee05c6759ae36",
+      "path": "backend/src/@app/common/lang/application/find/common-find-lang.handler.ts"
+    },
+    {
+      "integrity": "sha1:a280c2d3110a5723e5e68c976d9af5ddca0cc716",
+      "path": "backend/src/@app/common/lang/application/find/common-find-lang.service.ts"
+    },
+    {
+      "integrity": "sha1:6cbc742224d96bd08005a0ba42af8be1aa9859be",
+      "path": "backend/src/@app/common/lang/application/get/common-get-langs.handler.ts"
+    },
+    {
+      "integrity": "sha1:680efb7aa89ef20a46635cd7d21b39d57cde856b",
+      "path": "backend/src/@app/common/lang/application/get/common-get-langs.service.ts"
+    },
+    {
+      "integrity": "sha1:9137e86ef9a59936ef63a2cd08bf53dda1829d65",
+      "path": "backend/src/@app/common/lang/application/paginate/common-paginate-langs.handler.ts"
+    },
+    {
+      "integrity": "sha1:139152addbd1e9bd565f2c5e34826ce2850ae09a",
+      "path": "backend/src/@app/common/lang/application/paginate/common-paginate-langs.service.ts"
+    },
+    {
+      "integrity": "sha1:7480e8d2d7f8077223981b1ef65793ca40ff1ed7",
+      "path": "backend/src/@app/common/lang/application/update/common-update-lang-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:58df622c6f5fc9e4cbc76e89b10a2bb57280cd6a",
+      "path": "backend/src/@app/common/lang/application/update/common-update-lang-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:4e8c9c2926ea81d3a3caec923b1f7d16bea90f07",
+      "path": "backend/src/@app/common/lang/domain/common-lang.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:0d0605b318c1c127c78ff8d282f2bd95c363c260",
+      "path": "backend/src/@app/common/lang/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:7ec457f8cdd5a01cf836ac78dbf4603d79d58e7e",
+      "path": "backend/src/@app/common/lang/index.ts"
+    },
+    {
+      "integrity": "sha1:a3188dc7042c3d6b38de0ce5045d67f6342620d0",
+      "path": "backend/src/@app/common/lang/infrastructure/drizzle/common-drizzle-lang.repository.ts"
+    },
+    {
+      "integrity": "sha1:42eed64ed1e10b72c4aa141d9c9ff9dd1fa0c13c",
+      "path": "backend/src/@app/common/lang/infrastructure/drizzle/common-drizzle-lang.schema.ts"
+    },
+    {
+      "integrity": "sha1:e705bcb20a109fa11ab9e35e34a9c6a6fe50a71b",
+      "path": "backend/src/@app/common/index.ts"
+    },
+    {
+      "integrity": "sha1:ba9dd382c12d78c131de7361b1a1170e051939a2",
+      "path": "backend/src/@api/common/common.module.ts"
+    },
+    {
+      "integrity": "sha1:666483adc0d381b482d9df209b389c80ae7f6ea2",
+      "path": "backend/src/@api/common/common.seeder.ts"
+    },
+    {
+      "integrity": "sha1:88999c4425cbb1fbbf1725f901ad6775040c1518",
+      "path": "backend/src/@api/common/lang/controllers/common-create-lang.controller.ts"
+    },
+    {
+      "integrity": "sha1:8d32f7cef11bae7f8023f8b41b703966dcceb11a",
+      "path": "backend/src/@api/common/lang/controllers/common-create-langs.controller.ts"
+    },
+    {
+      "integrity": "sha1:cdf23d66b92363ccc9232ae1d3bbdf511fdbea37",
+      "path": "backend/src/@api/common/lang/controllers/common-delete-lang-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:2e09a1bf7cb79eb8f4cf39daadf43740ad15ef16",
+      "path": "backend/src/@api/common/lang/controllers/common-find-lang-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:539d6a0a6f808ec439637d0dcfbc4bbfbe16e423",
+      "path": "backend/src/@api/common/lang/controllers/common-find-lang.controller.ts"
+    },
+    {
+      "integrity": "sha1:6879083d34dfddb2101a02e029b1144e90394f35",
+      "path": "backend/src/@api/common/lang/controllers/common-get-langs.controller.ts"
+    },
+    {
+      "integrity": "sha1:dd85758b41e00c554ef1fd3acf501db759a73e1f",
+      "path": "backend/src/@api/common/lang/controllers/common-paginate-langs.controller.ts"
+    },
+    {
+      "integrity": "sha1:a31ec1752716db117e716bda3400711c60d7067e",
+      "path": "backend/src/@api/common/lang/controllers/common-update-lang-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:2bb1d957ed0390d6fc3d8d8d95e1bd0566fe0cf4",
+      "path": "backend/src/@api/common/lang/dto/common-lang.dto.ts"
+    },
+    {
+      "integrity": "sha1:adb9970dd6ca87256b1f9d0b4ac88e8207985273",
+      "path": "backend/src/@api/common/lang/dto/common-create-lang.dto.ts"
+    },
+    {
+      "integrity": "sha1:04da442733d65c91ff8d43957630b1393c94066c",
+      "path": "backend/src/@api/common/lang/dto/common-update-lang-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:6299364bf3a8f98b1a196a89de9fe71c01d18658",
+      "path": "backend/src/@api/common/lang/dto/common-update-langs.dto.ts"
+    },
+    {
+      "integrity": "sha1:831351b73afa5c96927eea84363d653666d2cb8b",
+      "path": "backend/src/@api/common/lang/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:9f9e5fb4c006534abc1df77d6ff2fead007817e9",
+      "path": "backend/src/@api/common/lang/graphql/common-lang.graphql"
+    },
+    {
+      "integrity": "sha1:94e189dbf8efaaaa760cc08e996f35368d96ce8f",
+      "path": "backend/src/@api/common/lang/index.ts"
+    },
+    {
+      "integrity": "sha1:41ce4d001bc3d390044bd1e3ca73e947fe1a87f2",
+      "path": "backend/src/@api/common/lang/resolvers/common-create-lang.resolver.ts"
+    },
+    {
+      "integrity": "sha1:7cdc6ef570954c3fa2e68cf0050b84e523812c4a",
+      "path": "backend/src/@api/common/lang/resolvers/common-create-langs.resolver.ts"
+    },
+    {
+      "integrity": "sha1:72225710fb51c0b09b04d3a77806edbada6721ce",
+      "path": "backend/src/@api/common/lang/resolvers/common-delete-lang-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:d7bca908acb3c9ab36dd708b232b754b11567443",
+      "path": "backend/src/@api/common/lang/resolvers/common-find-lang-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:db79ed24bf6ed9f129117997c34e3fa54d520c5b",
+      "path": "backend/src/@api/common/lang/resolvers/common-find-lang.resolver.ts"
+    },
+    {
+      "integrity": "sha1:c7902afa511e8a427ace514ec7eda4a4149bd7e7",
+      "path": "backend/src/@api/common/lang/resolvers/common-get-langs.resolver.ts"
+    },
+    {
+      "integrity": "sha1:c21964512e13c304b8ad4317a0837615a0ebf9f1",
+      "path": "backend/src/@api/common/lang/resolvers/common-paginate-langs.resolver.ts"
+    },
+    {
+      "integrity": "sha1:f70d2ae0cbd846b7ce20a416ba60b8f1cb0f1715",
+      "path": "backend/src/@api/common/lang/resolvers/common-update-lang-by-id.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

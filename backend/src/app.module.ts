@@ -1,5 +1,6 @@
 import { AuthorizationCodeModule } from '@api/authorization-code/authorization-code.module';
 import { BusinessPartnerPortalModule } from '@api/business-partner-portal/business-partner-portal.module';
+import { CommonModule } from '@api/common/common.module';
 import { DashboardModule } from '@api/dashboard/dashboard.module';
 import { GapFinderModule } from '@api/gap-finder/gap-finder.module';
 import { HubModule } from '@api/hub/hub.module';
@@ -56,6 +57,7 @@ import { AppService } from './app.service';
     BusinessPartnerPortalModule,
     StorageAccountModule,
     ProductionPlanningModule,
+    CommonModule,
   ],
   controllers: [AppController],
   providers: [AppService],
