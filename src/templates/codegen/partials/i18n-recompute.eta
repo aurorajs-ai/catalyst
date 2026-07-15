@@ -2,17 +2,47 @@
   /* i18n embedded recompute (design.md D4/D8, add-i18n-embedded-codegen change).
      Reads through `it.i18nRecomputeSource` — a JS expression string supplied
      by the including handler that the recompute reads `<field>I18n` off of:
-     - create passes 'payload' (no prior row — nothing to preserve).
+     - create / create-many (per element) / upsert pass 'payload' (or the
+       array element, e.g. 'item') — no prior row, nothing to preserve.
      - update-by-id passes the FUSED state '{ ...<entity>, ...payload }' so an
        update payload that omits a given i18n field falls back to the
        already-persisted map instead of computing against undefined — a bare
        `payload.<field>I18n` read would silently reset search_text and
        translated_locales to empty on every partial update that doesn't touch
        that field (D8: partial update must be non-destructive).
+
+     `it.i18nRecomputeGuarded` (update-many / bulk update ONLY): a bulk update
+     applies a single payload to every row matched by the constraint — there
+     is no single fetched entity to fuse with, so entity fusion (above) does
+     not apply. Non-destructiveness instead comes from a RUNTIME presence
+     guard per i18n field: a field's search_text is only recomputed when that
+     field's map is present in the payload; translated_locales is only
+     recomputed — from the union of whichever i18n fields ARE present — when
+     at least one of them is present. A field absent from the payload is
+     conditionally spread as `{}`, so it is left out of `i18nRecompute`
+     entirely and the repository's SET clause never touches its derived
+     columns on any row.
   */
   const i18nRecomputeProperties = it.filters.getI18nProperties(it.schema.aggregateProperties);
   const i18nSource = it.i18nRecomputeSource;
+  const i18nRecomputePresenceGuard = i18nRecomputeProperties
+    .map((prop) => `${i18nSource}.${it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name).i18nName} !== undefined`)
+    .join(' || ');
 _%>
+<% if (it.i18nRecomputeGuarded) { -%>
+    const i18nRecompute = {
+<% for (const prop of i18nRecomputeProperties) { -%>
+<%_ const i18nRecomputeColumns = it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name); _%>
+      ...(<%~ i18nSource %>.<%= i18nRecomputeColumns.i18nName %> !== undefined ? { <%= i18nRecomputeColumns.searchTextName %>: Object.values(<%~ i18nSource %>.<%= i18nRecomputeColumns.i18nName %> ?? {}).join(' ').trim() } : {}),
+<% } -%>
+      ...(<%~ i18nRecomputePresenceGuard %> ? { <%= it.fmt.toCamelCase(it.i18nEmbedded.TRANSLATED_LOCALES_COLUMN) %>: [...new Set([
+<% for (const prop of i18nRecomputeProperties) { -%>
+<%_ const i18nRecomputeColumns = it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name); _%>
+        ...Object.keys(<%~ i18nSource %>.<%= i18nRecomputeColumns.i18nName %> ?? {}),
+<% } -%>
+      ])] } : {}),
+    };
+<% } else { -%>
     const i18nRecompute = {
 <% for (const prop of i18nRecomputeProperties) { -%>
 <%_ const i18nRecomputeColumns = it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name); _%>
@@ -25,3 +55,4 @@ _%>
 <% } -%>
       ])],
     };
+<% } -%>
