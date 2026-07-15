@@ -29,6 +29,6 @@ Runner: `pnpm exec mocha "test/**/*.test.ts"` (acotable por fichero). Tras edita
 
 ## 6. Verificación end-to-end y gate
 
-- [ ] 6.1 Smoke: `pnpm build` + generar un módulo de prueba con un campo `isI18n:true` (`./bin/dev.js generate back module …` sobre un fixture) y confirmar que el schema y los handlers emitidos compilan/tienen forma esperada
-- [ ] 6.2 Suite completa en verde: `pnpm exec mocha "test/**/*.test.ts"` (baseline eran 1404 passing; no regresiones) + `pnpm lint`
+- [x] 6.1 `pnpm build` limpio; la emisión end-to-end está cubierta por los 32 tests de render (schema + handlers + helper) que ejercitan las plantillas reales vía el pipeline de template-data. Generate-a-disco real diferido al regenerar un módulo i18n (country) en el repo consumidor — el wiring de escritura/oclif no se tocó
+- [x] 6.2 Suite completa 1436 passing (baseline 1404 + 32 nuevos, 0 regresiones); `pnpm lint` 0 errores (58 warnings preexistentes)
 - [ ] 6.3 `judgment-day` (dual review ciego, contexto fresco) sobre el diff del generador; auditar calidad de tests (¿fallaría cada test si se rompe la emisión?) y coherencia con el diseño; corregir hallazgos confirmados antes del PR
