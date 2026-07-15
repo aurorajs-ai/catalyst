@@ -9,6 +9,11 @@ export * from './domain';
 export { CommonDrizzleLangRepository } from './infrastructure/drizzle/common-drizzle-lang.repository';
 export { commonLangTable } from './infrastructure/drizzle/common-drizzle-lang.schema';
 
+// 2b - export framework port adapters (D2, change centralize-langs).
+// Available capability: NOT bound in @config/lang/lang.providers.ts yet.
+export { CommonGetFallbackLangFromTableService } from './infrastructure/common-get-fallback-lang-from-table.service';
+export { CommonGetLangsFromTableService } from './infrastructure/common-get-langs-from-table.service';
+
 // 3 - import services
 import { CommonCreateLangService } from './application/create/common-create-lang.service';
 import { CommonCreateLangsService } from './application/create/common-create-langs.service';
