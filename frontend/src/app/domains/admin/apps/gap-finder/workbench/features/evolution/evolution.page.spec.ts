@@ -6,6 +6,7 @@
  */
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import {
@@ -19,6 +20,7 @@ import {
 import { Apollo } from 'apollo-angular';
 import { of } from 'rxjs';
 import type { EvolutionResolvedData } from '../../data-access/evolution.resolver';
+import { WorkbenchPageShell } from '../../ui/workbench-page-shell/workbench-page-shell.component';
 import EvolutionPage from './evolution.page';
 
 function makeCompany(overrides: Partial<GapFinderCompany> = {}): GapFinderCompany {
@@ -247,5 +249,30 @@ describe('EvolutionPage — "back to selector" empty action', () => {
     component.goToSelector();
 
     expect(navigate).toHaveBeenCalledWith(['/gap-finder/workbench/evolution']);
+  });
+});
+
+describe('EvolutionPage — health link (judgment-day fix F5)', () => {
+  it('binds [healthLinkLabel] on the shell to the translated key, not the hardcoded shell default', () => {
+    const { fixture } = setupPage({ company: null, prices: [], studies: [], decisions: [] });
+    fixture.detectChanges();
+
+    const shell = fixture.debugElement.query(By.directive(WorkbenchPageShell))
+      ?.componentInstance as WorkbenchPageShell;
+
+    // langs: { en: {}, es: {} } — a missing translation renders the (lang-prefixed) KEY itself;
+    // if the binding were absent, `healthLinkLabel()` would fall back to the shell's hardcoded
+    // Spanish default ('Ver salud del sistema') regardless of the active locale.
+    expect(shell.healthLinkLabel()).toContain('gap-finder.workbench.SystemHealthLink');
+
+    // The page content-projects `PriceEvolutionChart` (echarts/zrender) unconditionally; jsdom has
+    // no real canvas 2D context, so its teardown throws during the global TestBed fixture
+    // cleanup. Destroy it here ourselves, swallowing that known, unrelated jsdom limitation, so it
+    // never surfaces as a false failure on THIS test.
+    try {
+      fixture.destroy();
+    } catch {
+      // expected in jsdom — see comment above.
+    }
   });
 });

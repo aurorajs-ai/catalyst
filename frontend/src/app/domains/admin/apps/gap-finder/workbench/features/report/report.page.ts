@@ -127,6 +127,8 @@ import {
         [errorTitle]="t('gap-finder.workbench.ErrorTitle')"
         [errorMessage]="t('gap-finder.workbench.ErrorMessage')"
         [retryLabel]="t('gap-finder.workbench.Retry')"
+        [healthLinkLabel]="t('gap-finder.workbench.SystemHealthLink')"
+        [healthUrl]="'/gap-finder/workbench/health'"
         [emptyTitle]="t('gap-finder.report.NotFoundTitle')"
         [emptyDescription]="t('gap-finder.report.NotFoundDescription')"
         [emptyActionLabel]="t('gap-finder.report.BackToSelector')"

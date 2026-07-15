@@ -1833,6 +1833,7 @@ export type GapFinderCreateSourceRegistryInput = {
   id: Scalars['ID']['input'];
   isActive: Scalars['GraphQLBoolean']['input'];
   lastHealthcheck?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  lastLatencyMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
 export type GapFinderCreateSpecialSituationInput = {
@@ -1911,6 +1912,22 @@ export type GapFinderCreateWatchlistItemInput = {
   nextEarnings?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   notes?: InputMaybe<Scalars['GraphQLString']['input']>;
   status: GapFinderWatchlistItemStatusEnum;
+};
+
+/**
+ * One backend-native cron (design D5): joined from the in-code catalogue + its key-value stamp. A
+ * cron that never ran still appears here (`lastStatus: "unknown"`, `lastRunAt: null`) — never an
+ * absent row.
+ */
+export type GapFinderCronHealth = {
+  __typename?: 'GapFinderCronHealth';
+  cronExpression: Scalars['GraphQLString']['output'];
+  enabled: Scalars['GraphQLBoolean']['output'];
+  job: Scalars['GraphQLString']['output'];
+  lastResult?: Maybe<Scalars['GraphQLString']['output']>;
+  lastRunAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Derived from the `lastResult` prefix: "ok" | "error" | "unknown" (never ran). */
+  lastStatus: Scalars['GraphQLString']['output'];
 };
 
 export type GapFinderDecision = {
@@ -2015,6 +2032,17 @@ export type GapFinderExistingRecentStudy = {
   studyDate: Scalars['GraphQLISODateTime']['output'];
   studyId: Scalars['ID']['output'];
   verdict: GapFinderStudyVerdictEnum;
+};
+
+/**
+ * The most recent `fx_rate` row for one currency pair: `rateDate` (freshness of the RATE) and
+ * `ingestedAt` (freshness of the WRITE) are two distinct freshness signals, both shown.
+ */
+export type GapFinderFxFreshness = {
+  __typename?: 'GapFinderFxFreshness';
+  ingestedAt: Scalars['GraphQLISODateTime']['output'];
+  pair: Scalars['GraphQLString']['output'];
+  rateDate: Scalars['GraphQLISODateTime']['output'];
 };
 
 export type GapFinderFxRate = {
@@ -2283,6 +2311,18 @@ export type GapFinderPeersPreviewResult = {
   peers: Array<GapFinderPeersPreviewPeer>;
 };
 
+/**
+ * Pipeline-health row (design D5, extension approved beyond the §V8 mockup): read-only, over
+ * today's REAL data. `fxFreshness: []` on an empty `fx_rate` table — never a fabricated pair.
+ */
+export type GapFinderPipelineHealth = {
+  __typename?: 'GapFinderPipelineHealth';
+  fxFreshness: Array<GapFinderFxFreshness>;
+  quarantine: GapFinderQuarantineHealth;
+  recentFailures: GapFinderRecentFailures;
+  stuckRuns: Array<GapFinderStuckStudyRun>;
+};
+
 export type GapFinderPosition = {
   __typename?: 'GapFinderPosition';
   /** Alfa realizada contra el mercado: realizedPnlPct − benchmarkMarketReturnPct (FR-25). La segunda vara del alfa dual. NULL hasta el cierre. */
@@ -2420,6 +2460,35 @@ export type GapFinderPostSaleReturn = {
   n: Scalars['GraphQLInt']['output'];
 };
 
+/** One `(ruleViolated, source)` group of UNRESOLVED ingestion-quarantine rows (BR-005). */
+export type GapFinderQuarantineGroup = {
+  __typename?: 'GapFinderQuarantineGroup';
+  count: Scalars['GraphQLInt']['output'];
+  ruleViolated: Scalars['GraphQLString']['output'];
+  source: Scalars['GraphQLString']['output'];
+};
+
+/**
+ * Unresolved ingestion-quarantine summary (design D5): `total: 0` on an empty tray is a REAL
+ * positive zero, never sin-dato — the tray exists and is empty.
+ */
+export type GapFinderQuarantineHealth = {
+  __typename?: 'GapFinderQuarantineHealth';
+  groups: Array<GapFinderQuarantineGroup>;
+  total: Scalars['GraphQLInt']['output'];
+};
+
+/**
+ * Count of `FAILED` study_run rows within `RECENT_FAILURES_DAYS` (7) + the most recent `error`.
+ * Honesty scope (BR-016/017/018): gate failures (dedupe, unknown ticker, source down at launch)
+ * never create a run and therefore never appear here.
+ */
+export type GapFinderRecentFailures = {
+  __typename?: 'GapFinderRecentFailures';
+  count: Scalars['GraphQLInt']['output'];
+  lastError?: Maybe<Scalars['GraphQLString']['output']>;
+};
+
 /**
  * Polymorphic input for `gapFinderRecordDecision`, discriminated by `outcome` (design D2). Fields
  * below the DISCARD/WAIT/ENTER comments only apply to their respective outcome; the composite
@@ -2519,6 +2588,20 @@ export enum GapFinderSentimentSnapshotScopeEnum {
   SECTOR = 'SECTOR'
 }
 
+/**
+ * One `source_registry` row, as-is (design D5): a source with no adapter, inactive, or never
+ * checked stays UNKNOWN with null latency — rendered «— sin dato», never fabricated green.
+ */
+export type GapFinderSourceHealth = {
+  __typename?: 'GapFinderSourceHealth';
+  capabilities: Array<Scalars['GraphQLString']['output']>;
+  code: Scalars['GraphQLString']['output'];
+  health: GapFinderSourceRegistryHealthEnum;
+  isActive: Scalars['GraphQLBoolean']['output'];
+  lastHealthcheck?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  lastLatencyMs?: Maybe<Scalars['GraphQLInt']['output']>;
+};
+
 export type GapFinderSourceRegistry = {
   __typename?: 'GapFinderSourceRegistry';
   /** Lista JSON de capacidades que ofrece la fuente, según el catálogo de §4.3 del PRD (p.ej. ["fundamentals", "estimates", "quotes", "peers"]). Obligatoria: es el criterio con el que el pipeline selecciona qué adaptador puede servir cada necesidad de datos — una fuente sin capacidades declaradas es inservible para el ruteo. Array JSON y no enum porque el catálogo de capacidades evoluciona con los adaptadores (fase posterior). */
@@ -2537,6 +2620,8 @@ export type GapFinderSourceRegistry = {
   isActive: Scalars['GraphQLBoolean']['output'];
   /** Timestamp del último healthcheck ejecutado contra la fuente. NULL si aún no se ha comprobado nunca (estado esperable en Fase 1, donde no hay ejecutor de healthchecks). La antigüedad de este timestamp matiza la fiabilidad de health. */
   lastHealthcheck?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Latencia en milisegundos del último healthcheck con respuesta real (HEALTHY/DEGRADED). NULL cuando la fuente está DOWN (no hubo round-trip sano que medir) o nunca se comprobó (UNKNOWN) — se renderiza «— sin dato», nunca 0. Medida de pared por el ejecutor alrededor del sondeo del adaptador (FR-36). */
+  lastLatencyMs?: Maybe<Scalars['GraphQLInt']['output']>;
   /** Identificador secuencial autoincremental para ordenación interna y referencias legibles. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp de última modificación (healthchecks, cambios de isActive o de capacidades). */
@@ -2585,6 +2670,20 @@ export enum GapFinderSpecialSituationTypeEnum {
   RESTRUCTURING = 'RESTRUCTURING',
   SPINOFF = 'SPINOFF'
 }
+
+/**
+ * A `study_run` non-terminal (QUEUED/RUNNING) with `updatedAt` older than the janitor's
+ * `STALE_RUN_MINUTES` (design D6, single source of truth) — the frontend labels this "colgado — el
+ * janitor lo pasará a FAILED" (the view anticipates, it does not act).
+ */
+export type GapFinderStuckStudyRun = {
+  __typename?: 'GapFinderStuckStudyRun';
+  currentStep?: Maybe<GapFinderStudyRunCurrentStepEnum>;
+  id: Scalars['ID']['output'];
+  status: GapFinderStudyRunStatusEnum;
+  ticker: Scalars['GraphQLString']['output'];
+  updatedAt: Scalars['GraphQLISODateTime']['output'];
+};
 
 export type GapFinderStudy = {
   __typename?: 'GapFinderStudy';
@@ -2802,6 +2901,17 @@ export type GapFinderSurveillanceWatchlistRow = {
   range?: Maybe<GapFinderSurveillancePriceRange>;
   status: GapFinderWatchlistItemStatusEnum;
   watchlistItemId: Scalars['ID']['output'];
+};
+
+/**
+ * V8 «Salud del sistema» — the full system-health aggregation (design D5): sources + crons +
+ * pipeline, server-side, over data already persisted (NEVER calls a live source itself).
+ */
+export type GapFinderSystemHealth = {
+  __typename?: 'GapFinderSystemHealth';
+  crons: Array<GapFinderCronHealth>;
+  pipeline: GapFinderPipelineHealth;
+  sources: Array<GapFinderSourceHealth>;
 };
 
 export type GapFinderTickerHistory = {
@@ -3344,6 +3454,7 @@ export type GapFinderUpdateSourceRegistriesInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
   isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   lastHealthcheck?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  lastLatencyMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
 export type GapFinderUpdateSourceRegistryByIdInput = {
@@ -3353,6 +3464,7 @@ export type GapFinderUpdateSourceRegistryByIdInput = {
   id: Scalars['ID']['input'];
   isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   lastHealthcheck?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  lastLatencyMs?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
 export type GapFinderUpdateSpecialSituationByIdInput = {
@@ -4522,6 +4634,12 @@ export type Mutation = {
    * server-side (design D5), never accepted from the client.
    */
   gapFinderRecordDecision: GapFinderRecordDecisionResponse;
+  /**
+   * Triggers the healthcheck executor on-demand (design D2) and returns the updated sources[].
+   * `@Auth('gapFinder.health.run')` — separate, lower-privilege-scoped permission: this consumes
+   * external source budget (FMP/FRED probes), unlike the read-only query.
+   */
+  gapFinderRefreshSourceHealth: Array<GapFinderSourceHealth>;
   gapFinderUpdateAiPriceById?: Maybe<GapFinderAiPrice>;
   gapFinderUpdateAiPrices: Array<Maybe<GapFinderAiPrice>>;
   gapFinderUpdateAiTaskConfigById?: Maybe<GapFinderAiTaskConfig>;
@@ -8474,6 +8592,8 @@ export type Query = {
    * enriched with the live quote and the SAME pure evaluators the daily cron uses.
    */
   gapFinderSurveillanceSnapshot: GapFinderSurveillanceSnapshot;
+  /** System-health aggregation (design D5, add-gap-finder-system-health). `@Auth('gapFinder.health.access')`. */
+  gapFinderSystemHealth: GapFinderSystemHealth;
   /** Live ticker validation against the FMP profile source (design D7) — a read, no run created. */
   gapFinderValidateTicker: GapFinderValidateTickerResult;
   hello?: Maybe<Scalars['String']['output']>;

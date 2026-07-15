@@ -1,6 +1,12 @@
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { TOOLS_KEY_VALUE_CONFIG, type IToolsKeyValueConfig } from '@bridges/tools/key-value/ports';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
+import {
+  GAP_FINDER_CRON_EXPRESSIONS,
+  GAP_FINDER_CRON_STAMP_JOB,
+  stampCronRun,
+} from './gap-finder-cron-stamp';
 import { GapFinderSurveillanceService } from './gap-finder-surveillance.service';
 
 /**
@@ -55,9 +61,13 @@ export class GapFinderSurveillanceScheduler {
   constructor(
     @Inject(DRIZZLE_CONNECTION) private readonly db: GapFinderRawSqlConnection,
     private readonly surveillanceService: GapFinderSurveillanceService,
+    @Inject(TOOLS_KEY_VALUE_CONFIG) private readonly keyValueConfig: IToolsKeyValueConfig,
   ) {}
 
-  @Cron('0 6 * * *', { name: 'gap-finder-surveillance', timeZone: 'UTC' })
+  @Cron(GAP_FINDER_CRON_EXPRESSIONS.SURVEILLANCE, {
+    name: 'gap-finder-surveillance',
+    timeZone: 'UTC',
+  })
   async run(): Promise<void> {
     if (process.env.GAP_FINDER_SURVEILLANCE_ENABLED === 'false') {
       this.logger.debug(
@@ -86,11 +96,24 @@ export class GapFinderSurveillanceScheduler {
       let runError: unknown;
       try {
         const result = await this.surveillanceService.run();
+        const summary = `ok: ${result.alerted} alerted, ${result.stamped} stamped, ${result.skippedTickers} skipped`;
         this.logger.log(
           `Gap-finder surveillance run: ${result.alerted} alerted, ${result.stamped} killCriteria stamped, ${result.skippedTickers} tickers skipped.`,
         );
+        await stampCronRun(
+          this.keyValueConfig,
+          GAP_FINDER_CRON_STAMP_JOB.SURVEILLANCE,
+          summary,
+          this.logger,
+        );
       } catch (error) {
         runError = error;
+        await stampCronRun(
+          this.keyValueConfig,
+          GAP_FINDER_CRON_STAMP_JOB.SURVEILLANCE,
+          `error: ${String(error)}`,
+          this.logger,
+        );
       }
 
       // Deliberately NOT inside a `finally` with its own throw (no-unsafe-finally, calque

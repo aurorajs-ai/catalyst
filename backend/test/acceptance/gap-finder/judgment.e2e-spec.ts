@@ -114,6 +114,13 @@ describe('gap-finder judgment flow (e2e, real DB)', () => {
 
   beforeAll(async () => {
     process.env.OAUTH_STRATEGY = 'none';
+    // Determinism (judgment-day fix F4, calque `system-health.e2e-spec.ts`): this suite boots the
+    // full AppModule, whose study-run-janitor/source-healthcheck crons default ON and tick every
+    // 15 minutes. Jest runs e2e spec files in parallel workers against the SAME real Postgres, so
+    // an un-gated instance here could sweep/overwrite rows another concurrently-running gap-finder
+    // e2e suite (e.g. `system-health.e2e-spec.ts`) depends on staying untouched.
+    process.env.GAP_FINDER_STUDY_RUN_JANITOR_ENABLED = 'false';
+    process.env.GAP_FINDER_SOURCE_HEALTHCHECK_ENABLED = 'false';
 
     const moduleRef: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
@@ -170,6 +177,8 @@ describe('gap-finder judgment flow (e2e, real DB)', () => {
     }
 
     delete process.env.OAUTH_STRATEGY;
+    delete process.env.GAP_FINDER_STUDY_RUN_JANITOR_ENABLED;
+    delete process.env.GAP_FINDER_SOURCE_HEALTHCHECK_ENABLED;
     await app?.close();
   }, 60000);
 
