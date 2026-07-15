@@ -75,4 +75,4 @@ TDD is ACTIVE for every hand-written change (red → green → refactor): write 
 
 ## 13. Post-archive
 
-- [ ] 13.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the two new rules declared in `proposal.md` — BR-GAPFINDER-027 (healthcheck honesty, on `gap-finder/source-registry`) and BR-GAPFINDER-028 (janitor crash-recovery, on `gap-finder/study-run`) — into their aggregate catalogs; write their statements + exhaustive case tables manually (promote does not auto-fill new-rule bodies).
+- [x] 13.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the two new rules declared in `proposal.md` — BR-GAPFINDER-027 (healthcheck honesty, on `gap-finder/source-registry`) and BR-GAPFINDER-028 (janitor crash-recovery, on `gap-finder/study-run`) — into their aggregate catalogs; write their statements + exhaustive case tables manually (promote does not auto-fill new-rule bodies).
