@@ -3,7 +3,16 @@
 * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
 */
 <%_
-  const columnProperties = it.schema.aggregateProperties.filter((prop) => it.predicates.isDrizzleColumn(prop));
+  /* Fields marked isI18n:true never emit their scalar column here (design.md D3):
+     under 'embedded' they get two derived columns further down instead, plus a
+     shared translated_locales; under 'table' they are excluded outright (destined
+     for a companion table in a later change — this template does not emit it). */
+  const columnProperties = it.schema.aggregateProperties
+    .filter((prop) => it.predicates.isDrizzleColumn(prop))
+    .filter((prop) => !prop.isI18n);
+  const i18nEmbeddedProperties = it.i18nStrategy === 'embedded'
+    ? it.schema.aggregateProperties.filter((prop) => it.predicates.isDrizzleColumn(prop) && prop.isI18n)
+    : [];
   const denormalizedManyToManyProperties = it.filters.getManyToManyRelationshipProperties(it.schema.aggregateProperties)
     .filter((prop) => prop.relationship.isDenormalized);
   const isComposite = it.filters.hasCompositePrimaryKeys(it.schema.aggregateProperties);
@@ -23,6 +32,13 @@
     pgCoreBuilders.add('uniqueIndex');
   }
   if (isComposite) pgCoreBuilders.add('primaryKey');
+  /* <field>_i18n (jsonb) + <field>_i18n_search_text (text) per i18n field, plus
+     one translated_locales (varchar array) for the aggregate (design.md D3). */
+  if (i18nEmbeddedProperties.length > 0) {
+    pgCoreBuilders.add('jsonb');
+    pgCoreBuilders.add('text');
+    pgCoreBuilders.add('varchar');
+  }
 
   /* Cross-module FK imports (many-to-one / one-to-one-with-field targets),
      excluding self-references and avoidConstraint relations (no .references()
@@ -94,6 +110,14 @@ export const <%= it.fmt.toCamelCase(it.schema.boundedContextName) %><%= it.fmt.t
     if (prop.defaultValue !== undefined) columnLine += `.default(${it.mappers.getDefaultValueProperty(prop)})`;
   -%>
   <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%~ columnLine %>,
+<% } -%>
+<% if (i18nEmbeddedProperties.length > 0) { -%>
+<% for (const prop of i18nEmbeddedProperties) { -%>
+<%_ const i18nColumns = it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name); _%>
+  <%= i18nColumns.i18nName %>: <%~ i18nColumns.i18nExpression %>,
+  <%= i18nColumns.searchTextName %>: <%~ i18nColumns.searchTextExpression %>,
+<% } -%>
+  <%= it.fmt.toCamelCase(it.i18nEmbedded.TRANSLATED_LOCALES_COLUMN) %>: <%~ it.i18nEmbedded.buildTranslatedLocalesColumn() %>,
 <% } -%>
 <% for (const prop of denormalizedManyToManyProperties) { -%>
   <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: uuid('<%= it.fmt.toSnakeCase(prop.relationship.singularName) %>_ids').array()<% if (prop.nullable === false) { %>.notNull()<% } %>,

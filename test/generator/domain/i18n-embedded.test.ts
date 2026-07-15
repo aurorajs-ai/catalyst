@@ -1,0 +1,71 @@
+/**
+ * Naming/column helper for i18n `embedded` strategy fields (design.md D2,
+ * add-i18n-embedded-codegen change, group 2).
+ *
+ * Guards the exact bug documented in design.md: `lodash.snakeCase('labelI18n')`
+ * produces `label_i_18_n` (it treats the digit/letter boundary in `I18n` as a
+ * word break). The helper MUST strip the `I18n` suffix from the field name
+ * FIRST, then run `toSnakeCase` on the remaining base, and only then append
+ * the literal `_i18n` / `_i18n_search_text` suffix.
+ */
+
+import { expect } from 'chai';
+
+import {
+  buildI18nEmbeddedColumns,
+  getI18nEmbeddedColumnNames,
+  TRANSLATED_LOCALES_COLUMN,
+} from '../../../src/generator/domain/i18n-embedded.js';
+
+describe('i18n-embedded naming/column helper', () => {
+  describe('getI18nEmbeddedColumnNames', () => {
+    it('strips the I18n suffix from labelI18n and derives label_i18n / label_i18n_search_text', () => {
+      const { i18nColumn, searchTextColumn } = getI18nEmbeddedColumnNames('labelI18n');
+
+      expect(i18nColumn).to.equal('label_i18n');
+      expect(searchTextColumn).to.equal('label_i18n_search_text');
+    });
+
+    it('treats a bare base name (label, no I18n suffix) the same as labelI18n', () => {
+      const { i18nColumn, searchTextColumn } = getI18nEmbeddedColumnNames('label');
+
+      expect(i18nColumn).to.equal('label_i18n');
+      expect(searchTextColumn).to.equal('label_i18n_search_text');
+    });
+
+    it('preserves multi-word snake_case for shortDescriptionI18n', () => {
+      const { i18nColumn, searchTextColumn } = getI18nEmbeddedColumnNames('shortDescriptionI18n');
+
+      expect(i18nColumn).to.equal('short_description_i18n');
+      expect(searchTextColumn).to.equal('short_description_i18n_search_text');
+    });
+
+    it('NEVER produces label_i_18_n (the lodash snakeCase digit/letter-boundary bug)', () => {
+      const { i18nColumn, searchTextColumn } = getI18nEmbeddedColumnNames('labelI18n');
+
+      expect(i18nColumn).to.not.equal('label_i_18_n');
+      expect(searchTextColumn).to.not.equal('label_i_18_n_search_text');
+    });
+
+    it('strips the I18n suffix case-insensitively', () => {
+      const { i18nColumn } = getI18nEmbeddedColumnNames('labeli18n');
+
+      expect(i18nColumn).to.equal('label_i18n');
+    });
+  });
+
+  describe('buildI18nEmbeddedColumns', () => {
+    it('builds the jsonb + text Drizzle column-builder expressions for a field', () => {
+      const { i18nExpression, searchTextExpression } = buildI18nEmbeddedColumns('labelI18n');
+
+      expect(i18nExpression).to.equal("jsonb('label_i18n')");
+      expect(searchTextExpression).to.equal("text('label_i18n_search_text')");
+    });
+  });
+
+  describe('TRANSLATED_LOCALES_COLUMN', () => {
+    it('is the reserved translated_locales physical column name', () => {
+      expect(TRANSLATED_LOCALES_COLUMN).to.equal('translated_locales');
+    });
+  });
+});

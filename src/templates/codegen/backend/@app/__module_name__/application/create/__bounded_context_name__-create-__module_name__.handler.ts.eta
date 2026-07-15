@@ -56,10 +56,19 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
     handlerMeta?: HandlerMeta,
   ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>>
   {
+<% if (it.i18nStrategy === 'embedded' && it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+<%~ include('/partials/i18n-recompute', { ...it, i18nRecomputeSource: 'payload' }) -%>
+
+    await this.createService.main(
+      { ...payload, ...i18nRecompute },
+      handlerMeta,
+    );
+<% } else { -%>
     await this.createService.main(
       payload,
       handlerMeta,
     );
+<% } -%>
 
     return await this.findByIdService.main(
       <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
