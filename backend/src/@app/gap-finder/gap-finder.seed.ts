@@ -1075,6 +1075,15 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion gapFinder.health */
+
+  /* #region gapFinder.aiCosts — MANUALLY MAINTAINED, re-apply after regen (hand-written flow, add-gap-finder-ai-costs-view). Read-only view permission (design D8); the selector's WRITE reuses the already-generated gapFinder.aiTaskConfig.update — no new write permission here. */
+  {
+    id: '5a5e2914-3121-4cc3-80d7-173ee13a1f6e',
+    name: 'gapFinder.aiCosts.access',
+    boundedContextId: '9095f910-64d1-5ca5-948a-b164f7434aee',
+    roleIds: [],
+  },
+  /* #endregion gapFinder.aiCosts */
 ];
 
 const surveillanceStampKeys = buildCronStampKeys(GAP_FINDER_CRON_STAMP_JOB.SURVEILLANCE);

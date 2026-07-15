@@ -86,9 +86,19 @@
  *     ONLY `LlmProvider` implementation, design D4)
  *   - `gapFinder.ai.monthlyBudgetUsd` key-value seeded via the existing `GapFinderSeeder` (design D5;
  *     just a new entry in `gap-finder.seed.ts`'s `keyValues` array, no seeder wiring change)
+ *
+ * MANUALLY MAINTAINED — re-apply after regen (add-gap-finder-ai-costs-view, Fase 4B "V7 Costes de
+ * IA" — closes the Valuation Gap Finder program at 9/9 views):
+ *   - GapFinderAiCostsHandlers spread (`ai-costs/` read handler, HR-FLOWS-001 — reuses
+ *     `BudgetCheckService` from `ai/`, never duplicates its month-to-date math) +
+ *     GapFinderAiCostsApiResolvers spread (`gapFinderAiCosts` query,
+ *     @Auth('gapFinder.aiCosts.access') — new read-only permission, design D8; the selector's
+ *     write reuses the ALREADY-GENERATED `gapFinderUpdateAiTaskConfigById` under
+ *     `gapFinder.aiTaskConfig.update`, no new write permission)
  */
 import { GapFinderHandlers, GapFinderRepositories, GapFinderServices } from '@app/gap-finder';
 import { GapFinderAiServices } from '@app/gap-finder/ai';
+import { GapFinderAiCostsHandlers } from '@app/gap-finder/ai-costs';
 import { AnthropicProviders } from '@app/gap-finder/ai/infrastructure/adapters/anthropic';
 import { llmTransportRegistryProviders } from '@app/gap-finder/ai/infrastructure/adapters/llm-transport-registry.providers';
 import { OpenAiProviders } from '@app/gap-finder/ai/infrastructure/adapters/openai';
@@ -113,6 +123,7 @@ import { SharedModule } from '@aurora/shared.module';
 import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
+import { GapFinderAiCostsApiResolvers } from './ai-costs';
 import { GapFinderAiPriceApiControllers, GapFinderAiPriceApiResolvers } from './ai-price';
 import {
   GapFinderAiTaskConfigApiControllers,
@@ -253,6 +264,8 @@ import {
     GapFinderStudyRunJanitorService,
     ...GapFinderSystemHealthHandlers,
     ...GapFinderSystemHealthApiResolvers,
+    ...GapFinderAiCostsHandlers,
+    ...GapFinderAiCostsApiResolvers,
     ...GapFinderHandlers,
     ...GapFinderServices,
     ...GapFinderRepositories,

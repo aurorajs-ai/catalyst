@@ -79,6 +79,17 @@ export const gapFinderWorkbenchNavigation: NavItem[] = [
         permission: 'gapFinder.company.get',
       },
       {
+        // V7 "Costes de IA" (add-gap-finder-ai-costs-view, design D11) — BEFORE "Salud del
+        // sistema" per the design's ordering. Gated by the NEW read permission (design D8) — the
+        // selector's write reuses the already-generated `gapFinder.aiTaskConfig.update`, not gated
+        // here (the nav item only controls reaching the VIEW).
+        title: 'Costes de IA',
+        translation: 'navigation.AiCosts',
+        url: '/gap-finder/workbench/ai-costs',
+        icon: 'lucideCoins',
+        permission: 'gapFinder.aiCosts.access',
+      },
+      {
         // V8 "Salud del sistema" (add-gap-finder-system-health, design D8) — last per the
         // handoff's implicit ordering (observability, not part of the analyst's core journey).
         // `lucideActivity` is already registered by the GENERATED `gapFinderIcons` (sentiment
