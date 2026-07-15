@@ -33,10 +33,10 @@
 
 ## 5. Briefings, skill y documentación
 
-- [ ] 5.1 Briefing `openspec/changes/centralize-langs/briefings/aurora-catalyst-cli.md`: codegen embedded (`<campo>_i18n` + `<campo>_i18n_search_text`, naming por generador, `translatedLocales` unión, recálculo vía servicio de framework) + porte del codegen tabla desde el legacy `aurora-cli` (derivación completa de la companion, cascada APLICATIVA en el delete handler por `<agregado>Id` sin constraint de BD) + contrato UX de gestión de traducciones (D7: columna de traducciones con desplegable por idioma de `environment.lang.langs` y bandera del catálogo por `iso6392`, bloqueo de campos no traducibles, idioma principal `environment.lang.base`, "Borrar traducción" solo en no principales) + open questions (ubicación del servicio de recálculo, variantes `ietf`, enforcement server-side del idioma base, rol residual de `isActive`) + `country.aurora.yaml` como ejemplo ejecutable
-- [ ] 5.2 Briefing `openspec/changes/centralize-langs/briefings/aurora-json-schema.md`: propiedad `i18nStrategy` (aggregate-level, `embedded|table`, default `embedded`) y semántica vigente de `isI18n`
-- [ ] 5.3 Skill nueva en `.claude/skills/` (mecanismo completo: catálogo único, swap de adaptador, panel vs datos, estrategias i18n, gotchas) + documentación de desarrollador equivalente
-- [ ] 5.4 Invocar `catalyst-update-skill-registry` (regla de sincronización del registry)
+- [x] 5.1 Briefing `openspec/changes/centralize-langs/briefings/aurora-catalyst-cli.md`: codegen embedded (`<campo>_i18n` + `<campo>_i18n_search_text`, naming por generador, `translatedLocales` unión, recálculo vía servicio de framework) + porte del codegen tabla desde el legacy `aurora-cli` (derivación completa de la companion, cascada APLICATIVA en el delete handler por `<agregado>Id` sin constraint de BD) + contrato UX de gestión de traducciones (D7: columna de traducciones con desplegable por idioma de `environment.lang.langs` y bandera del catálogo por `iso6392`, bloqueo de campos no traducibles, idioma principal `environment.lang.base`, "Borrar traducción" solo en no principales) + open questions (ubicación del servicio de recálculo, variantes `ietf`, enforcement server-side del idioma base, rol residual de `isActive`) + `country.aurora.yaml` como ejemplo ejecutable
+- [x] 5.2 Briefing `openspec/changes/centralize-langs/briefings/aurora-json-schema.md`: propiedad `i18nStrategy` (aggregate-level, `embedded|table`, default `embedded`) y semántica vigente de `isI18n` — ubicación exacta en aurora-2.0.json
+- [x] 5.3 Skill `.claude/skills/catalyst-langs/SKILL.md` (mecanismo completo) + doc de desarrollador `docs/langs/README.md`
+- [x] 5.4 REGISTRY.md actualizado con `catalyst-langs` (Aurora Domain, monorepo scope)
 
 ## 6. Gates de verificación (contexto fresco, NO el implementador)
 
