@@ -33,11 +33,11 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/features/issue-type-form.component.ts"
     },
     {
-      "integrity": "sha1:21149fb3196a1b090c4eca87400b1e5b873bbc35",
+      "integrity": "sha1:5087c5eb4a280b0275c78ea7a0e02d52e08d5811",
       "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/features/issue-type-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:7969bef30ecf1502a14f056e2670a5ecb28be0b5",
+      "integrity": "sha1:55ac36a84b67ccaa97689b0a816e528911119150",
       "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/features/issue-type-list.component.ts"
     },
     {

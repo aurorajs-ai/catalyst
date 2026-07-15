@@ -28,11 +28,7 @@ import {
   productListResolver,
   productNewResolver,
 } from './product/data-access/product.resolvers';
-import {
-  productionCenterDetailResolver,
-  productionCenterListResolver,
-  productionCenterNewResolver,
-} from './production-center/data-access/production-center.resolvers';
+import { productionCenterListResolver } from './production-center/data-access/production-center.resolvers';
 import {
   productionOrderHeaderDetailResolver,
   productionOrderHeaderListResolver,
@@ -59,18 +55,6 @@ export const productionPlanningRoutes: Routes = [
     path: 'production-center',
     loadComponent: () => import('./production-center/features/production-center-list.component'),
     resolve: { pagination: productionCenterListResolver },
-  },
-  {
-    path: 'production-center/new',
-    loadComponent: () => import('./production-center/features/production-center-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: productionCenterNewResolver },
-  },
-  {
-    path: 'production-center/edit/:id',
-    loadComponent: () => import('./production-center/features/production-center-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: productionCenterDetailResolver },
   },
   {
     path: 'room',
