@@ -1,0 +1,34 @@
+# Tasks: add-i18n-table-codegen
+
+Runner: `pnpm exec mocha "test/**/*.test.ts"` (acotable). El test lee `.eta` de `src` (ts-node) — no requiere `pnpm build` para tests; `pnpm build` para smoke con `./bin/dev.js`. Gotcha Eta: `<% /* */ -%>` (no `<%_ _%>`) antes de líneas indentadas.
+
+## 1. Helper de dominio i18n-table (TDD)
+
+- [x] 1.1 TEST primero: `test/generator/domain/i18n-table.test.ts` — dado un aggregate `table` con campos i18n, el helper produce nombre de tabla `<bc>_<module>_i18n`, símbolo Drizzle, columnas fijas (id, rowId, `<module>Id`, langId, timestamps) + una por campo i18n, unique compuesto `(<module>Id, langId)`, y las expresiones Drizzle de FK SIN `.references()`. Casos: 1 y 2 campos i18n.
+- [x] 1.2 Implementar `src/generator/domain/i18n-table.ts` (clon de `custom-field-value.ts` PERO FK sin `.references()`; reusa `getI18nProperties`/`getNotI18nProperties` y los mappers de tipo existentes). Registrar el namespace `i18nTable` en `src/generator/engine/template-engine.ts` (espejo de `customFieldValue`/`i18nEmbedded`).
+
+## 2. Companion schema template + gate de emisión (TDD)
+
+- [ ] 2.1 TEST primero (patrón `drizzle-schema-template.test.ts`): render de la companion `…-i18n.schema.ts.eta` desde un aggregate `table` → contiene la tabla `<bc>_<module>_i18n` con sus columnas, unique compuesto, y FK sin `.references()`. Y test: aggregate `embedded`/sin i18n → la companion NO se emite (via excludedFiles).
+- [ ] 2.2 Crear `src/templates/codegen/backend/@app/__module_name__/infrastructure/drizzle/__bounded_context_name__-drizzle-__module_name__-i18n.schema.ts.eta` (clon del de custom-field-value). Añadir `getI18nTableExcludedFiles(schema)` y engancharlo en `back.handler.ts` en los 4 puntos donde vive `getCustomFieldValueExcludedFiles` (excluir cuando `i18nStrategy !== 'table'` o sin campos i18n).
+
+## 3. Contrato por estrategia — arreglo del bug heredado (TDD)
+
+- [ ] 3.1 TEST primero: render DTO/GraphQL de un aggregate `table` con campo `isI18n` `name` → `name` es escalar (String), NO `nameI18n: JSON`. Y test de NO-REGRESIÓN: aggregate `embedded` con `label` → `labelI18n: JSON` intacto.
+- [ ] 3.2 Ramificar por `i18nStrategy` (no solo `isI18n`) en: DTO create/update (`*.dto.ts.eta`), GraphQL type+inputs (`*.graphql.eta`), y `isAllowProperty` (`property-mappers.ts`). Bajo `table`, el campo va como su tipo escalar; bajo `embedded`, el contrato jsonb actual. `translated_locales` nunca en el input.
+
+## 4. CRUD i18n-aware por Content-Language (TDD)
+
+- [ ] 4.1 TEST primero: render de `create`/`update`/`delete` de un aggregate `table` con campos i18n → langId del header (`@ContentLanguage()`), split base↔companion; create añade traducción si la base existe (union en `translated_locales`) o crea base+companion; update escribe companion por `(id, langId)`; delete = cascada aplicativa si idioma base, o borra solo la companion + quita locale si no.
+- [ ] 4.2 Implementar el partial nuevo (análogo a `i18n-recompute.eta`) + su inclusión condicional (`it.i18nStrategy === 'table' && hasI18nProperties`) en los handlers create/update/delete. langId del header, mantenimiento de `translated_locales` (iso6392, valor del header — sin lookup), cascada aplicativa por `<module>Id` sin constraint. Idioma base para la regla de borrado = fallback del backend (`APP_FALLBACK_LANG`), confirmar al implementar.
+
+## 5. Lectura con join i18n (TDD)
+
+- [ ] 5.1 TEST primero: render de `paginate`/`get`/`find` de un aggregate `table` → exigen `Content-Language` e inyectan el join a la companion vía `CoreAddI18nConstraintService`.
+- [ ] 5.2 Implementar: los handlers de lectura consumen la maquinaria i18n del core-back; `relations-builder.ts` registra la relación de lectura padre→companion (clon de `buildCustomFieldValueRelationEntry`) con query REAL (no el stub `[]` de custom-field-value).
+
+## 6. Verificación y gate
+
+- [ ] 6.1 Acotar `test/codegen/backend/i18n-dead-branches-removed.test.ts` si la companion emite referencias que hoy matchea el regex legacy (solo si hace falta; verificar verde primero).
+- [ ] 6.2 Suite completa `pnpm exec mocha "test/**/*.test.ts"` sin regresiones + `pnpm build` + `pnpm lint` 0 errores. Smoke opcional: `./bin/dev.js generate` de un módulo `table` y revisar output.
+- [ ] 6.3 `judgment-day` (dual review ciego, contexto fresco) sobre el diff; auditar calidad de tests (¿fallaría cada test si se rompe la emisión?), el split base↔companion, la cascada y el contrato por estrategia; corregir hallazgos confirmados antes del PR. Superficie de seguridad: codegen (endpoints generados ya con `@Auth`) → sin `/security-review` salvo que el review revele lo contrario.
