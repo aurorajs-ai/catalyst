@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-07-14T08:51:00.977Z`
-- Reglas totales: **90**
-  - Activas: 77
+- Generado: `2026-07-15T09:16:55.336Z`
+- Reglas totales: **92**
+  - Activas: 79
   - Derogadas: 10
   - Propuestas: 3
-- Archivos: 34
+- Archivos: 35
 
 ## Catálogo
 
@@ -34,9 +34,9 @@
 | `BR-GAPFINDER-013` | La comparación multi-divisa usa una divisa común configurable con FX al cierre fiscal; sin cobertura se degrada, nunca se fabrica una tasa | gap-finder | market-share | `active` | `informational` | 2026-07-06 | [link](../../cliter/gap-finder/business-rules/market-share.md) |
 | `BR-GAPFINDER-014` | En modo `asOfDate` el snapshot de mercado se resuelve point-in-time desde el precio histórico persistido; sin cobertura degrada, nunca fabrica precio | gap-finder | historical-price | `active` | `informational` | 2026-07-06 | [link](../../cliter/gap-finder/business-rules/historical-price.md) |
 | `BR-GAPFINDER-015` | El backtesting ejecuta el motor de producción vía `asOfDate` (nunca reimplementación); comparable solo dentro de la misma `engineVersion`; sin look-ahead | gap-finder | backtest-run | `active` | `informational` | 2026-07-06 | [link](../../cliter/gap-finder/business-rules/backtest-run.md) |
-| `BR-GAPFINDER-016` | El dedupe de estudio reciente (FR-15) es un gate duro: <30 días sin `force` no encola | gap-finder | study-run | `active` | `blocking` | 2026-07-11 | [link](../../cliter/gap-finder/business-rules/study-run.md) |
-| `BR-GAPFINDER-017` | La existencia del ticker se valida en vivo contra la fuente: desconocido ⇒ 422 sin run | gap-finder | study-run | `active` | `blocking` | 2026-07-11 | [link](../../cliter/gap-finder/business-rules/study-run.md) |
-| `BR-GAPFINDER-018` | El `study_run` refleja EJECUCIÓN, no resultado | gap-finder | study-run | `active` | `informational` | 2026-07-11 | [link](../../cliter/gap-finder/business-rules/study-run.md) |
+| `BR-GAPFINDER-016` | El dedupe de estudio reciente (FR-15) es un gate duro: <30 días sin `force` no encola | gap-finder | study-run | `active` | `blocking` | 2026-07-15 | [link](../../cliter/gap-finder/business-rules/study-run.md) |
+| `BR-GAPFINDER-017` | La existencia del ticker se valida en vivo contra la fuente: desconocido ⇒ 422 sin run | gap-finder | study-run | `active` | `blocking` | 2026-07-15 | [link](../../cliter/gap-finder/business-rules/study-run.md) |
+| `BR-GAPFINDER-018` | El `study_run` refleja EJECUCIÓN, no resultado | gap-finder | study-run | `active` | `informational` | 2026-07-15 | [link](../../cliter/gap-finder/business-rules/study-run.md) |
 | `BR-GAPFINDER-019` | El descarte de una idea es una anotación a nivel de idea, NO una `decision` | gap-finder | investment-idea | `active` | `blocking` | 2026-07-12 | [link](../../cliter/gap-finder/business-rules/investment-idea.md) |
 | `BR-GAPFINDER-020` | El pre-screen del triaje se deriva SOLO de datos ya ingeridos | gap-finder | investment-idea | `active` | `informational` | 2026-07-12 | [link](../../cliter/gap-finder/business-rules/investment-idea.md) |
 | `BR-GAPFINDER-021` | Registrar una decisión es atómico por outcome: WAIT escribe decisión + watchlist-item y ENTER escribe decisión + posición + evento ENTRY en una única transacción; no existen estados intermedios persistidos. | gap-finder | decision | `active` | `blocking` | 2026-07-13 | [link](../../cliter/gap-finder/business-rules/decision.md) |
@@ -45,6 +45,8 @@
 | `BR-GAPFINDER-024` | Cerrar una posición = evento EXIT append-only + status CLOSED + `realizedPnl`/`realizedPnlPct` calculados de entrada→salida y redondeados a la escala del schema; benchmarks y alpha permanecen NULL hasta el cron sombra (cambio 7). | gap-finder | position | `active` | `blocking` | 2026-07-13 | [link](../../cliter/gap-finder/business-rules/position.md) |
 | `BR-GAPFINDER-025` | Honestidad e idempotencia del seguimiento sombra: una fila `decision-review` se computa SOLO cuando un horizonte (6/12/24m) ha madurado dentro de la ventana de tolerancia, con el retorno REAL del activo desde `priceAtDecision` hasta el precio live en la medición; benchmarks y alfa quedan NULL (sin-dato) mientras no exista fuente TR; un horizonte no alcanzado o un precio que la fuente no puede dar produce NINGUNA fila (nunca un retorno fabricado); el índice único `(decisionId, horizonMonths)` hace la escritura once/idempotente (serie append-only, D6 del schema). | gap-finder | decision-review | `active` | `blocking` | 2026-07-14 | [link](../../cliter/gap-finder/business-rules/decision-review.md) |
 | `BR-GAPFINDER-026` | Cobertura universal del seguimiento sombra: TODA decisión (DISCARD, WAIT, ENTER; posición abierta o cerrada) entra en seguimiento sombra desde `priceAtDecision` (FR-24); el coste de omisión de los descartes se mide sobre retornos reales de decisión y el retorno post-venta compara el resultado realizado contra el retorno sombra al horizonte. | gap-finder | decision-review | `active` | `blocking` | 2026-07-14 | [link](../../cliter/gap-finder/business-rules/decision-review.md) |
+| `BR-GAPFINDER-027` | Honestidad del healthcheck: el `health` de una fuente refleja SIEMPRE una medición real (`HEALTHY` = sondeo con éxito y latencia bajo umbral; `DEGRADED` = respuesta lenta sobre el umbral de latencia o rate-limited; `DOWN` = caída/timeout/error de red); una fuente sin adaptador implementado, inactiva o nunca comprobada permanece `UNKNOWN` con `lastHealthcheck`/`lastLatencyMs` en `null` y se renderiza «— sin dato», NUNCA verde; `lastLatencyMs` se persiste solo cuando el sondeo produjo respuesta real (HEALTHY/DEGRADED), `null` para DOWN; el ejecutor jamás fabrica un estado para una fuente que no puede alcanzar | gap-finder | source-registry | `active` | `blocking` | 2026-07-15 | [link](../../cliter/gap-finder/business-rules/source-registry.md) |
+| `BR-GAPFINDER-028` | Crash-recovery del janitor: un `study_run` en estado no-terminal (`QUEUED`/`RUNNING`) cuyo `updatedAt` es más antiguo que `STALE_RUN_MINUTES` se transiciona a `FAILED` con `error: 'timeout/crash janitor'`, preservando BR-GAPFINDER-018 (`studyId` `NULL`, `finishedAt` fijado, `currentStep: null`); un run fresco dentro del umbral NUNCA se toca (evita cerrar un run legítimamente en curso); la operación es idempotente (un run ya `FAILED`/`DONE` nunca se re-procesa) y solo el janitor la ejecuta | gap-finder | study-run | `active` | `blocking` | 2026-07-15 | [link](../../cliter/gap-finder/business-rules/study-run.md) |
 | `BR-HUB-APP-001` | Provisión OAuth atómica al registrar un HubApp | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-002` | El create-app del HUB es el único dueño de la provisión OAuth de satélites | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-003` | El secret de OAuthApplication se genera en backend y se expone una sola vez | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app.md) |
