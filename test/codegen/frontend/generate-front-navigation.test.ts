@@ -86,6 +86,15 @@ function makeChildItem(overrides: { permission?: string } = {}): string {
   return `{ title: 'Accounts', translation: 'navigation.Accounts', url: '/iam/account'${permPart} }`;
 }
 
+/**
+ * Build a second-level group (e.g. 'Master') whose own `items: [...]` array nests the
+ * given child literal. Mirrors the real-world `production-planning.navigation.ts` shape
+ * that exposed the bug: the target module's entry lives one level below the BC root.
+ */
+function makeNestedGroup(childItem: string): string {
+  return `{ title: 'Master', translation: 'navigation.Master', url: '/iam/master', items: [${childItem}] }`;
+}
+
 // ── setup / teardown helper ───────────────────────────────────────────────────
 
 interface TestSetup {
@@ -135,6 +144,15 @@ function setupTempDir(navFileContent: string): TestSetup {
 
 function readNavFile(navFilePath: string): string {
   return fs.readFileSync(navFilePath, 'utf8');
+}
+
+/**
+ * Count how many nav entries point at the module's url. The dedup contract is
+ * "exactly one, wherever it lives in the tree" — more than one means a duplicate
+ * was appended instead of backfilling the existing entry.
+ */
+function countUrlOccurrences(navFileText: string): number {
+  return (navFileText.match(/url: '\/iam\/account'/g) ?? []).length;
 }
 
 // ── invocation helper ─────────────────────────────────────────────────────────
@@ -231,7 +249,7 @@ describe('CodeWriter.generateFrontNavigation()', () => {
         expect(text).to.include("permission: 'iam.account.access'");
         // Backfill must MUTATE the existing child, not append a duplicate one:
         // there must be exactly one item with this url.
-        expect((text.match(/url: '\/iam\/account'/g) ?? []).length).to.equal(1);
+        expect(countUrlOccurrences(text)).to.equal(1);
       } finally {
         cleanup();
       }
@@ -251,6 +269,89 @@ describe('CodeWriter.generateFrontNavigation()', () => {
         expect(text).to.include("permission: 'iam.handTuned'");
         // The generated group key must NOT have been injected on top of it.
         expect(text).to.not.include("permission: 'iam.access'");
+      } finally {
+        cleanup();
+      }
+    });
+  });
+
+  describe('(7) Recursive lookup: url nested inside a second-level group is found', () => {
+    it('does NOT append a duplicate when the url only exists nested under a Master group', () => {
+      // The target child ('/iam/account') lives inside a nested 'Master' group, NOT as a
+      // direct child of the BC root — the exact shape that exposed the bug in
+      // production-planning.navigation.ts (IssueTypes nested under a Master group).
+      const nestedChild = makeChildItem();
+      const { cleanup, codeWriter, navFilePath } = setupTempDir(
+        makeNavFixture('', makeNestedGroup(nestedChild)),
+      );
+      try {
+        runGenerate(codeWriter);
+        const text = readNavFile(navFilePath);
+        // Exactly one occurrence of the url: the nested one. A flat, non-recursive search
+        // would miss it and append a second, top-level duplicate.
+        expect(countUrlOccurrences(text)).to.equal(1);
+        // The nested child must have been backfilled with the permission in place, not
+        // duplicated elsewhere.
+        expect(text).to.include("permission: 'iam.account.access'");
+      } finally {
+        cleanup();
+      }
+    });
+  });
+
+  describe('(8) Idempotency with nesting: second run on a nested tree is a byte-for-byte no-op', () => {
+    it('re-running against an already-backfilled nested tree does not change the file', () => {
+      const nestedChild = makeChildItem();
+      const { cleanup, codeWriter, navFilePath } = setupTempDir(
+        makeNavFixture('', makeNestedGroup(nestedChild)),
+      );
+      try {
+        runGenerate(codeWriter);
+        const afterFirst = readNavFile(navFilePath);
+        // Guard the PRE-CONDITION of idempotency, not just its symptom: run #1 must have
+        // left exactly one entry. Without this, a flat search makes run #1 append a
+        // top-level duplicate that run #2 then finds — `afterSecond === afterFirst`
+        // holds regardless of the bug, making the test tautological.
+        expect(countUrlOccurrences(afterFirst)).to.equal(1);
+
+        const codeWriter2 = new CodeWriter({
+          aggregateName: 'IamAccount',
+          apiDirectory: '@api/graphql',
+          appDirectory: 'app',
+          boundedContextName: BC,
+          hasI18n: false,
+          moduleName: MOD,
+          moduleNames: MOD_NAMES,
+          srcDirectory: SRC_DIR,
+        });
+        codeWriter2.generateFrontNavigation(SRC_DIR, BC, MOD, MOD_NAMES);
+        const afterSecond = readNavFile(navFilePath);
+
+        expect(countUrlOccurrences(afterSecond)).to.equal(1);
+        expect(afterSecond).to.equal(afterFirst);
+      } finally {
+        cleanup();
+      }
+    });
+  });
+
+  describe('(9) Spread elements in a nested items array are skipped, not crashed on', () => {
+    it('does not throw when a nested items array holds a spread element', () => {
+      // A hand-curated nav may compose shared entries via spread. Spread elements are
+      // SpreadElement nodes, NOT object literals — calling `.getProperty()` on them
+      // throws. The recursive descent now reaches nested arrays, so it must tolerate them.
+      const nestedGroup = `{ title: 'Master', translation: 'navigation.Master', url: '/iam/master', items: [...commonMasterItems, ${makeChildItem()}] }`;
+      const navContent = makeNavFixture('', nestedGroup).replace(
+        "import type { NavItem } from '../../layout/sidebar/types';",
+        "import type { NavItem } from '../../layout/sidebar/types';\nimport { commonMasterItems } from './common-master-items';",
+      );
+      const { cleanup, codeWriter, navFilePath } = setupTempDir(navContent);
+      try {
+        expect(() => runGenerate(codeWriter)).to.not.throw();
+        const text = readNavFile(navFilePath);
+        // The spread survives untouched and the real child was found (no duplicate appended).
+        expect(text).to.include('...commonMasterItems');
+        expect(countUrlOccurrences(text)).to.equal(1);
       } finally {
         cleanup();
       }
