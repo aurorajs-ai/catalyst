@@ -12,12 +12,14 @@ enum <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascal
 
 type <%= it.schema.aggregateName %> {
 <% for (const prop of it.filters.getGraphqlProperties(it.schema.aggregateProperties)) { -%>
-<% if (it.filters.isAllowProperty(it.schema.moduleName, prop, { allowOneToManyRelationShip: true })) { -%>
-<%_ /* isI18n (design.md D7): the field's contract key/type is the derived i18n
-      per-locale jsonb map (`labelI18n`, lowercase n), NEVER the declared
-      scalar type — resolved via the SAME it.i18nEmbedded helper the Drizzle
-      schema uses, so every layer names and types this field identically. */ _%>
-<% if (prop.isI18n) { -%>
+<% if (it.filters.isAllowProperty(it.schema.moduleName, prop, { allowOneToManyRelationShip: true, i18nStrategy: it.i18nStrategy })) { -%>
+<%_ /* isI18n + embedded (design.md D6/D7): the field's contract key/type is the
+      derived i18n per-locale jsonb map (`labelI18n`, lowercase n), NEVER the
+      declared scalar type — resolved via the SAME it.i18nEmbedded helper the
+      Drizzle schema uses, so every layer names and types this field
+      identically. Under 'table' this branch is skipped — the field falls
+      through below as its plain scalar column (design.md D6). */ _%>
+<% if (prop.isI18n && it.i18nStrategy !== 'table') { -%>
 <% if (prop.description) { -%>
   """<%= it.filters.singleLine(prop.description) %>"""
 <% } -%>
@@ -94,8 +96,8 @@ type <%= it.schema.aggregateName %>CustomFieldValue {
 input <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Input
 {
 <% for (const prop of it.filters.getGraphqlInputProperties(it.schema.aggregateProperties)) { -%>
-<% if (it.filters.isAllowProperty(it.schema.moduleName, prop, { allowOneToManyRelationShip: true, allowAutoIncrement: false, allowReadonly: false })) { -%>
-<% if (prop.isI18n) { -%>
+<% if (it.filters.isAllowProperty(it.schema.moduleName, prop, { allowOneToManyRelationShip: true, allowAutoIncrement: false, allowReadonly: false, i18nStrategy: it.i18nStrategy })) { -%>
+<% if (prop.isI18n && it.i18nStrategy !== 'table') { -%>
   <%= it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name).i18nName %>: <%= it.mappers.getGraphqlTypeProperty({ ...prop, type: 'jsonb' }, it.config) %><%= !prop.nullable ? '!' : '' %>
 <% } else if (prop.relationship?.type === it.relationshipType.MANY_TO_ONE) { -%>
   <%= it.fmt.toCamelCase(prop.name) %>: ID<%= !prop.nullable ? '!' : '' %>
@@ -119,8 +121,8 @@ input <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.t
 
 input <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput {
 <% for (const prop of it.filters.getGraphqlInputProperties(it.schema.aggregateProperties)) { -%>
-<% if (it.filters.isAllowProperty(it.schema.moduleName, prop, { allowOneToManyRelationShip: true, allowAutoIncrement: false, allowReadonly: false })) { -%>
-<% if (prop.isI18n) { -%>
+<% if (it.filters.isAllowProperty(it.schema.moduleName, prop, { allowOneToManyRelationShip: true, allowAutoIncrement: false, allowReadonly: false, i18nStrategy: it.i18nStrategy })) { -%>
+<% if (prop.isI18n && it.i18nStrategy !== 'table') { -%>
   <%= it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name).i18nName %>: <%= it.mappers.getGraphqlTypeProperty({ ...prop, type: 'jsonb' }, it.config) %>
 <% } else if (prop.relationship?.type === it.relationshipType.MANY_TO_ONE) { -%>
   <%= it.fmt.toCamelCase(prop.name) %>: ID<%= it.filters.isPrimaryKeyProperty(prop) ? '!' : '' %>
@@ -144,8 +146,8 @@ input <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.t
 
 input <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Input {
 <% for (const prop of it.filters.getGraphqlInputProperties(it.schema.aggregateProperties)) { -%>
-<% if (it.filters.isAllowProperty(it.schema.moduleName, prop, { allowOneToManyRelationShip: true, allowAutoIncrement: false, allowReadonly: false })) { -%>
-<% if (prop.isI18n) { -%>
+<% if (it.filters.isAllowProperty(it.schema.moduleName, prop, { allowOneToManyRelationShip: true, allowAutoIncrement: false, allowReadonly: false, i18nStrategy: it.i18nStrategy })) { -%>
+<% if (prop.isI18n && it.i18nStrategy !== 'table') { -%>
   <%= it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name).i18nName %>: <%= it.mappers.getGraphqlTypeProperty({ ...prop, type: 'jsonb' }, it.config) %>
 <% } else if (prop.relationship?.type === it.relationshipType.MANY_TO_ONE) { -%>
   <%= it.fmt.toCamelCase(prop.name) %>: ID
