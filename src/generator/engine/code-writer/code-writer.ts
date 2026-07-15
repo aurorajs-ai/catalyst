@@ -720,21 +720,43 @@ export class CodeWriter {
         itemsProp,
       ) || mutated;
 
-    // ── Check whether a child with this url already exists ───────────────────
+    // ── Check whether a child with this url already exists, at ANY depth ─────
+    // `NavSubItem.items` nests to arbitrary depth, so the lookup must descend.
     const targetUrl = `'/${bcKebab}/${modKebab}'`;
-    let existingChild: ObjectLiteralExpression | undefined;
 
-    for (const element of itemsArray.getElements() as ObjectLiteralExpression[]) {
-      const urlProp = element.getProperty('url') as
-        | InitializerExpressionGetableNode
-        | undefined;
-      if (!urlProp) continue;
-      const urlValue = getInitializer(urlProp) as unknown as StringLiteral;
-      if (urlValue.getText() === targetUrl) {
-        existingChild = element;
-        break;
+    const findChildByUrl = (
+      items: ArrayLiteralExpression | undefined,
+    ): ObjectLiteralExpression | undefined => {
+      if (!items?.getElements) return undefined;
+
+      for (const element of items.getElements()) {
+        // A hand-curated array may hold spreads (`...commonItems`), which carry no properties.
+        if (!Node.isObjectLiteralExpression(element)) continue;
+
+        const urlProp = element.getProperty('url') as
+          | InitializerExpressionGetableNode
+          | undefined;
+        if (urlProp) {
+          const urlValue = getInitializer(urlProp) as unknown as StringLiteral;
+          if (urlValue.getText() === targetUrl) return element;
+        }
+
+        const childItemsProp = element.getProperty('items') as
+          | InitializerExpressionGetableNode
+          | undefined;
+        if (!childItemsProp) continue;
+
+        const childItemsArr = getInitializer(childItemsProp) as
+          | ArrayLiteralExpression
+          | undefined;
+        const foundInChild = findChildByUrl(childItemsArr);
+        if (foundInChild) return foundInChild;
       }
-    }
+
+      return undefined;
+    };
+
+    const existingChild = findChildByUrl(itemsArray);
 
     if (existingChild) {
       // ── Child backfill: add permission only if absent (never overwrite) ────
