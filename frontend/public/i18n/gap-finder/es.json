@@ -1,4 +1,24 @@
 {
+  "ai-costs": {
+    "Title": "Costes de IA",
+    "Subtitle": "Gasto mensual de IA por proveedor y tarea, y el mapa tarea→modelo.",
+    "SpendTitle": "Gasto del mes",
+    "OfBudget": "de",
+    "Budgeted": "presupuestados",
+    "BudgetUnconfigured": "presupuesto no configurado",
+    "MeanCostTitle": "Coste medio por estudio",
+    "VsLastMonth": "vs. mes anterior",
+    "BudgetTitle": "Presupuesto",
+    "ThresholdReached": "umbral del 80% alcanzado",
+    "ChartTitle": "Gasto mensual por proveedor",
+    "SelectorTitle": "Tarea → modelo",
+    "MonthlyCost": "Coste mensual",
+    "UnitCost": "Coste unitario",
+    "UnpricedChip": "sin tarifa",
+    "AppliesToNextStudies": "El cambio aplica a los estudios siguientes.",
+    "EmptyTitle": "Aún no hay consumo de IA registrado",
+    "EmptyDescription": "Los datos aparecerán cuando se ejecuten estudios que usen IA."
+  },
   "ai-price": {
     "AiPrice": "Tarifa de IA",
     "AiPriceDetails": "Detalles de la tarifa",
