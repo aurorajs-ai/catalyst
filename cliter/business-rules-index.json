@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-07-15T09:16:55.336Z",
-  "totalFiles": 35,
-  "totalRules": 92,
-  "activeRules": 79,
+  "generatedAt": "2026-07-15T14:48:42.618Z",
+  "totalFiles": 37,
+  "totalRules": 94,
+  "activeRules": 81,
   "derogatedRules": 10,
   "proposedRules": 3,
   "byId": {
@@ -328,6 +328,34 @@
       "state": "active",
       "severity": "blocking",
       "last_updated": "2026-06-22"
+    },
+    "BR-GAPFINDER-029": {
+      "id": "BR-GAPFINDER-029",
+      "title": "Contabilidad obligatoria del middleware de IA: toda llamada al LLM que consume tokens registra `ai_usage` sin excepción (proveedor/modelo/tarea/tokens/coste/run/promptVersion); el presupuesto se comprueba ANTES de ejecutar; el hard cap bloquea **solo tareas no críticas** (`BudgetExceededError`), las críticas se ejecutan pero **igual registran**; coste sin fila de tarifa (`ai_price`) = `costUsd` **null honesto**, nunca un 0 fabricado.",
+      "filePath": "cliter/gap-finder/business-rules/ai-usage.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/ai-usage"
+      ],
+      "paths": [
+        "cliter/gap-finder/ai-usage.aurora.yaml",
+        "backend/src/@app/gap-finder/ai/application/budgeted-llm-provider.service.ts"
+      ],
+      "keywords": [
+        "contabilidad de IA",
+        "AI accounting",
+        "presupuesto",
+        "budget",
+        "hard cap",
+        "coste por llamada",
+        "cost per call",
+        "ai_usage"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-15"
     },
     "BR-GAPFINDER-003": {
       "id": "BR-GAPFINDER-003",
@@ -802,6 +830,32 @@
       "state": "active",
       "severity": "informational",
       "last_updated": "2026-07-06"
+    },
+    "BR-GAPFINDER-030": {
+      "id": "BR-GAPFINDER-030",
+      "title": "La curación de peers nunca inventa: la curación por IA solo puede **descartar** (`isActive=false`) o **comentar** (`curationReason`) candidatos **ya resueltos**; un resultado que referencia un ticker fuera del conjunto candidato se **ignora**; fallo del LLM / `BudgetExceeded` / JSON inválido ⇒ **degradación** (peers sin curar, pipeline continúa a CALCULATION), nunca aborta el estudio.",
+      "filePath": "cliter/gap-finder/business-rules/peer-group.md",
+      "bounded_contexts": [
+        "gap-finder"
+      ],
+      "aggregates": [
+        "gap-finder/peer-group"
+      ],
+      "paths": [
+        "cliter/gap-finder/peer-group.aurora.yaml",
+        "backend/src/@app/gap-finder/ai/application/peer-curation.service.ts"
+      ],
+      "keywords": [
+        "curación de peers",
+        "peer curation",
+        "comparables",
+        "peers",
+        "descarte de peer",
+        "peer discard"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-15"
     },
     "BR-GAPFINDER-002": {
       "id": "BR-GAPFINDER-002",
@@ -4323,6 +4377,7 @@
       "BR-DASHBOARD-LAYOUT-001"
     ],
     "gap-finder": [
+      "BR-GAPFINDER-029",
       "BR-GAPFINDER-003",
       "BR-GAPFINDER-007",
       "BR-GAPFINDER-015",
@@ -4338,6 +4393,7 @@
       "BR-GAPFINDER-020",
       "BR-GAPFINDER-011",
       "BR-GAPFINDER-013",
+      "BR-GAPFINDER-030",
       "BR-GAPFINDER-002",
       "BR-GAPFINDER-024",
       "BR-GAPFINDER-027",
@@ -4481,6 +4537,9 @@
     "dashboard/layout": [
       "BR-DASHBOARD-LAYOUT-001"
     ],
+    "gap-finder/ai-usage": [
+      "BR-GAPFINDER-029"
+    ],
     "gap-finder/analyst-estimate": [
       "BR-GAPFINDER-003"
     ],
@@ -4515,6 +4574,9 @@
     "gap-finder/market-share": [
       "BR-GAPFINDER-011",
       "BR-GAPFINDER-013"
+    ],
+    "gap-finder/peer-group": [
+      "BR-GAPFINDER-030"
     ],
     "gap-finder/position-event": [
       "BR-GAPFINDER-002"
@@ -5074,6 +5136,30 @@
     "role-template diferido": [
       "BR-DASHBOARD-LAYOUT-001"
     ],
+    "contabilidad de ia": [
+      "BR-GAPFINDER-029"
+    ],
+    "ai accounting": [
+      "BR-GAPFINDER-029"
+    ],
+    "presupuesto": [
+      "BR-GAPFINDER-029"
+    ],
+    "budget": [
+      "BR-GAPFINDER-029"
+    ],
+    "hard cap": [
+      "BR-GAPFINDER-029"
+    ],
+    "coste por llamada": [
+      "BR-GAPFINDER-029"
+    ],
+    "cost per call": [
+      "BR-GAPFINDER-029"
+    ],
+    "ai_usage": [
+      "BR-GAPFINDER-029"
+    ],
     "vintages de estimaciones": [
       "BR-GAPFINDER-003"
     ],
@@ -5445,6 +5531,24 @@
     "5-year series": [
       "BR-GAPFINDER-011",
       "BR-GAPFINDER-013"
+    ],
+    "curación de peers": [
+      "BR-GAPFINDER-030"
+    ],
+    "peer curation": [
+      "BR-GAPFINDER-030"
+    ],
+    "comparables": [
+      "BR-GAPFINDER-030"
+    ],
+    "peers": [
+      "BR-GAPFINDER-030"
+    ],
+    "descarte de peer": [
+      "BR-GAPFINDER-030"
+    ],
+    "peer discard": [
+      "BR-GAPFINDER-030"
     ],
     "eventos de posición": [
       "BR-GAPFINDER-002"
@@ -7613,6 +7717,18 @@
       ]
     },
     {
+      "pattern": "cliter/gap-finder/ai-usage.aurora.yaml",
+      "ruleIds": [
+        "BR-GAPFINDER-029"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/ai/application/budgeted-llm-provider.service.ts",
+      "ruleIds": [
+        "BR-GAPFINDER-029"
+      ]
+    },
+    {
       "pattern": "cliter/gap-finder/analyst-estimate.aurora.yaml",
       "ruleIds": [
         "BR-GAPFINDER-003"
@@ -7798,6 +7914,18 @@
       "ruleIds": [
         "BR-GAPFINDER-011",
         "BR-GAPFINDER-013"
+      ]
+    },
+    {
+      "pattern": "cliter/gap-finder/peer-group.aurora.yaml",
+      "ruleIds": [
+        "BR-GAPFINDER-030"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/gap-finder/ai/application/peer-curation.service.ts",
+      "ruleIds": [
+        "BR-GAPFINDER-030"
       ]
     },
     {
