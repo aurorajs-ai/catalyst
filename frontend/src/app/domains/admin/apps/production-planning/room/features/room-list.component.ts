@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/room.aurora.yaml
  */
-import { Component, inject } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Component, inject, signal, viewChild } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggle,
   DataTable,
@@ -20,8 +20,8 @@ import {
   TableFilters,
   TablePagination,
   TableSearch,
+  useAggregateShell,
   useBreadcrumbs,
-  useGraphqlList,
   usePaginatedDataTable,
   type DataTableColumnDef,
   type DataTableData,
@@ -29,19 +29,25 @@ import {
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideDoorOpen, lucidePlus } from '@ng-icons/lucide';
+import { toast } from '@spartan-ng/brain/sonner';
+import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDialogImports } from '@spartan-ng/helm/dialog';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import {
   type ProductionPlanningProductionCenter,
   type ProductionPlanningRoom,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { lastValueFrom } from 'rxjs';
+import { ROOM_DETAIL_CONFIG } from '../data-access/room.detail-config';
 import { ROOM_LIST_CONFIG } from '../data-access/room.list-config';
 import { getRoomStandaloneColumns } from '../room.columns';
+import { RoomFormComponent } from './room-form.component';
 import { RoomListActionsCell } from './room-list-actions-cell.component';
 
 @Component({
   imports: [
-    RouterLink,
     TranslocoDirective,
     NgIcon,
     ColumnToggle,
@@ -50,7 +56,11 @@ import { RoomListActionsCell } from './room-list-actions-cell.component';
     TableFilters,
     TablePagination,
     TableSearch,
+    HlmAlertDialogImports,
     HlmButtonImports,
+    HlmDialogImports,
+    HlmSpinnerImports,
+    RoomFormComponent,
   ],
   providers: [
     provideIcons({ lucidePlus, lucideDoorOpen }),
@@ -80,10 +90,10 @@ import { RoomListActionsCell } from './room-list-actions-cell.component';
           (search)="paginated.setSearch($event)"
         />
         <div class="flex items-center gap-2">
-          <a
+          <button
             hlmBtn
             size="sm"
-            routerLink="new"
+            (click)="onNew()"
           >
             <ng-icon
               name="lucidePlus"
@@ -92,7 +102,7 @@ import { RoomListActionsCell } from './room-list-actions-cell.component';
             <span class="hidden sm:inline">
               {{ t('New.M') }} {{ t('production-planning.room.Room') }}
             </span>
-          </a>
+          </button>
           <au-table-filters
             [columns]="filterableColumns()"
             (filtersChange)="paginated.setFilters($event)"
@@ -118,16 +128,92 @@ import { RoomListActionsCell } from './room-list-actions-cell.component';
 
       <!-- Pagination -->
       <au-table-pagination [table]="paginated.table" />
+
+      <!-- Create / edit dialog -->
+      <hlm-dialog
+        [state]="dialogOpen() ? 'open' : 'closed'"
+        (closed)="dialogOpen.set(false)"
+      >
+        <hlm-dialog-content
+          *hlmDialogPortal="let ctx"
+          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+        >
+          <hlm-dialog-header>
+            <h3 hlmDialogTitle>
+              {{ dialogMode() === 'new' ? t('Create') : t('Edit') }}
+              {{ t('production-planning.room.Room') }}
+            </h3>
+            <p hlmDialogDescription>{{ t('production-planning.room.RoomDetailsDescription') }}</p>
+          </hlm-dialog-header>
+          <au-room-form
+            #form
+            [initial]="dialogInitial()"
+            [mode]="dialogMode()"
+            [productionCenterOptions]="productionCenterOptions()"
+            (save)="onDialogSave($event)"
+            (cancel)="ctx.close()"
+          />
+          <hlm-dialog-footer>
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              type="button"
+              [disabled]="
+                form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
+              "
+              hlmBtn
+              (click)="form.submit()"
+            >
+              @if (shell.loading()) {
+                <hlm-spinner class="text-sm" />
+              }
+              {{ dialogMode() === 'new' ? t('Create') : t('Save') }}
+            </button>
+          </hlm-dialog-footer>
+        </hlm-dialog-content>
+      </hlm-dialog>
+
+      <!-- Delete confirmation dialog -->
+      <hlm-alert-dialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('production-planning.room.Room') }}</h2>
+            <p hlmAlertDialogDescription>
+              {{ t('DeleteConfirmation', { name: roomToDelete()?.name }) }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="onConfirmDelete(); ctx.close()"
+            >
+              {{ t('Delete') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
     </div>
   `,
 })
 export default class RoomListComponent {
   // injections
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
 
   // widgets
+  private readonly deleteDialog = viewChild(HlmAlertDialog);
 
   // layout
   protected readonly containerClass = listContainerClass('standalone');
@@ -139,6 +225,13 @@ export default class RoomListComponent {
         productionCenterOptions: ProductionPlanningProductionCenter[];
       }
     | undefined;
+  readonly roomToDelete = signal<ProductionPlanningRoom | null>(null);
+  readonly dialogOpen = signal(false);
+  readonly dialogMode = signal<'new' | 'edit'>('new');
+  readonly dialogInitial = signal<ProductionPlanningRoom | null>(null);
+  readonly productionCenterOptions = signal<ProductionPlanningProductionCenter[]>(
+    this.dataResolved?.productionCenterOptions ?? [],
+  );
 
   // columns
   private readonly baseColumns = getRoomStandaloneColumns({ translator: this.transloco });
@@ -159,6 +252,7 @@ export default class RoomListComponent {
         flexRenderComponent(RoomListActionsCell, {
           inputs: {
             onRequestEdit: (room: ProductionPlanningRoom) => this.onEdit(room),
+            onRequestDelete: (room: ProductionPlanningRoom) => this.onDelete(room),
           },
         }),
     },
@@ -176,9 +270,12 @@ export default class RoomListComponent {
 
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Rooms' }]);
-  private readonly list = useGraphqlList<ProductionPlanningRoom>(ROOM_LIST_CONFIG);
+  readonly shell = useAggregateShell<ProductionPlanningRoom>({
+    listConfig: ROOM_LIST_CONFIG,
+    detailConfig: ROOM_DETAIL_CONFIG,
+  });
   protected readonly paginated = usePaginatedDataTable<ProductionPlanningRoom>({
-    paginate: (input) => this.list.paginate(input),
+    paginate: (input) => this.shell.list.paginate(input),
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
@@ -193,7 +290,52 @@ export default class RoomListComponent {
 
   // ─── methods ────────────────────────────────────────────────
 
-  onEdit(room: ProductionPlanningRoom) {
-    this.router.navigate(['/production-planning/room/edit', room.id]);
+  onNew() {
+    this.dialogMode.set('new');
+    this.dialogInitial.set(null);
+    this.dialogOpen.set(true);
+  }
+
+  async onEdit(room: ProductionPlanningRoom) {
+    const obj = await this.shell.fetchForEdit(room.id);
+    this.dialogInitial.set(obj);
+    this.dialogMode.set('edit');
+    this.dialogOpen.set(true);
+  }
+
+  async onDialogSave(value: ProductionPlanningRoom) {
+    try {
+      await this.shell.save(value, this.dialogMode());
+      const verb = this.dialogMode() === 'new' ? 'Created.M' : 'Saved.M';
+      toast.success(
+        `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
+      );
+      this.dialogOpen.set(false);
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    }
+  }
+
+  onDelete(room: ProductionPlanningRoom) {
+    this.roomToDelete.set(room);
+    this.deleteDialog()?.open();
+  }
+
+  async onConfirmDelete() {
+    const room = this.roomToDelete();
+    if (!room) return;
+
+    try {
+      await lastValueFrom(this.shell.list.deleteById(room.id));
+      toast.success(
+        `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
+      );
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      this.roomToDelete.set(null);
+    }
   }
 }
