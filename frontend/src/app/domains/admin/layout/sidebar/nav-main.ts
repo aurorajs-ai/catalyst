@@ -47,8 +47,8 @@ import type { NavItem, NavSubItem } from './types';
       lucideSettings2,
       lucideChevronRight,
       lucideLayoutDashboard,
-      // lucideGamepadDirectional llega vía hubIcons (declararlo aquí además duplica la clave: TS2783)
-      // lucideBot llega vía gapFinderIcons (declararlo aquí además duplica la clave: TS2783)
+      // TODO, cambiar iconos: lucideGamepadDirectional llega vía hubIcons (declararlo aquí además duplica la clave: TS2783)
+      // TODO, cambiar iconos: lucideBot llega vía gapFinderIcons (declararlo aquí además duplica la clave: TS2783)
       ...hubIcons,
       ...iamIcons,
       ...oAuthIcons,
