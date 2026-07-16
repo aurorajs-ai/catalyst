@@ -15,7 +15,6 @@ _%>
   { items: [it.schema.aggregateName], path: '@api/graphql' },
   {
     items: [
-      it.schema.aggregateName,
       `${it.fmt.toPascalCase(it.schema.boundedContextName)}Drizzle${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
     ],
     path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,

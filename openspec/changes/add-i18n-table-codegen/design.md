@@ -63,6 +63,12 @@ Alternativa descartada: langId UUID (lo que hacía el legacy) — obliga a jsonb
 
 `paginate`/`get`/`find` generados, en `table`, exigen `Content-Language` e inyectan el join a la companion filtrado por idioma vía `CoreAddI18nConstraintService` (ya provisto). El listado se sirve normalmente en el idioma base/fallback (o `*` para todos), como el legacy. `relations-builder.ts` registra la relación de lectura padre→companion (clon de `buildCustomFieldValueRelationEntry`), pero con query REAL (custom-field-value la dejó como stub `[]`).
 
+### D6b. Lectura nullable bajo table (resuelto tras judgment-day — RQB v2 LEFT join)
+
+Judgment-day (+ verificación en `aurora-core-back/src/infrastructure/i18n/core-add-i18n-constraint.service.ts:8-24`) confirmó que `CoreAddI18nConstraintService` hace **siempre LEFT JOIN LATERAL, nunca INNER** — no por preferencia, sino porque Drizzle RQB v2 (`relations: {rel: true|{where}}`) NO tiene equivalente al `required: true` de Sequelize (el legacy era INNER). El autor lo documenta como hueco conocido: para "solo filas con traducción" haría falta un `where EXISTS`, no este helper. El servicio estaba SIN cablear; somos su primer consumidor.
+
+Consecuencia: al leer en un idioma sin traducción, la relación companion viene vacía → un campo i18n non-null (p.ej. `name`) no puede garantizarse. **Decisión: bajo `table`, los campos i18n son NULLABLE en el contrato de SALIDA** (tipo agregado / GraphQL `type` de lectura), independientemente de `nullable` del YAML; el **INPUT conserva la nullability del YAML** (crear/editar una traducción sigue exigiendo el campo si es requerido). Es la opción honesta y alineada con el motor; fallback-por-fila (consultar 2 idiomas) e INNER-vía-EXISTS se descartaron por construir por encima de lo que el motor deliberadamente no ofrece. UX real: el listado se navega en el idioma base (toda fila existe); el null solo aparece navegando un idioma no-traducido, señalado ya por el icono. Esto además hace que el flatten (`const {name}=row.<rel>?.[0] ?? {}` → `name: string|undefined`) compile contra el tipo de salida nullable.
+
 ### D6. Contrato por estrategia (arreglo del bug heredado)
 
 DTO (create/update), GraphQL (type + inputs) e `isAllowProperty` (`property-mappers.ts`) pasan a comprobar `i18nStrategy`, no solo `isI18n`:

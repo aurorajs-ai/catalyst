@@ -24,6 +24,17 @@ type <%= it.schema.aggregateName %> {
   """<%= it.filters.singleLine(prop.description) %>"""
 <% } -%>
   <%= it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name).i18nName %>: <%= it.mappers.getGraphqlTypeProperty({ ...prop, type: 'jsonb' }, it.config) %><%= !prop.nullable ? '!' : '' %>
+<% } else if (prop.isI18n && it.i18nStrategy === 'table') { -%>
+<%_ /* isI18n + table (design.md D6b): the OUTPUT type is ALWAYS nullable, regardless of
+      the YAML `nullable`. The core-back i18n join is a LEFT JOIN (RQB v2 has no INNER —
+      core-add-i18n-constraint.service.ts), so a row can legitimately have no companion
+      translation in the requested Content-Language, and the flattened field comes back
+      undefined. The INPUT (create/update) keeps the YAML nullability — see the input
+      blocks below, where isI18n under table falls through to the generic scalar branch. */ _%>
+<% if (prop.description) { -%>
+  """<%= it.filters.singleLine(prop.description) %>"""
+<% } -%>
+  <%= it.fmt.toCamelCase(prop.name) %>: <%= it.mappers.getGraphqlTypeProperty(prop, it.config) %>
 <% } else if (prop.relationship?.type === it.relationshipType.MANY_TO_ONE) { -%>
 <% if (prop.description) { -%>
   """<%= it.filters.singleLine(prop.description) %>"""

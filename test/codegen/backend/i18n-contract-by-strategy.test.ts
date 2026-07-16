@@ -185,6 +185,60 @@ describe('backend codegen — i18n contract by strategy (add-i18n-table-codegen,
     });
   });
 
+  // ─────────────────────────────────────────────────────────────────────
+  // design.md D6b — under `table`, an isI18n field's OUTPUT (read type / read
+  // DTO) is ALWAYS nullable regardless of the YAML `nullable`, because the
+  // core-back i18n join is a LEFT JOIN (a row may have no translation in the
+  // requested Content-Language); its INPUT (create/update) keeps the YAML
+  // nullability (writing a translation still requires the non-null field).
+  // The fixture uses a NON-NULL i18n field so output-vs-input can actually
+  // diverge (a nullable field would be optional on both sides).
+  // ─────────────────────────────────────────────────────────────────────
+  describe('table — D6b output nullable, input required (nullable:false field)', () => {
+    const schema: ModuleDefinitionSchema = {
+      aggregateName: 'IamI18nD6bSample',
+      aggregateProperties: [
+        { maxLength: 36, name: 'id', nullable: false, primaryKey: true, type: 'id' },
+        { isI18n: true, maxLength: 255, name: 'name', nullable: false, type: 'varchar' },
+      ],
+      boundedContextName: 'iam',
+      hasAuditing: false,
+      hasOAuth: false,
+      hasTenant: false,
+      i18nStrategy: 'table',
+      moduleName: 'i18n-d6b-sample',
+      moduleNames: 'i18n-d6b-samples',
+    };
+    const templateData = buildTemplateData(schema);
+
+    it('GraphQL read type: name is NULLABLE (no !) even though the YAML declares nullable:false', () => {
+      const rendered = render(TEMPLATE_GRAPHQL, templateData);
+      const typeBlock = rendered.match(/type IamI18nD6bSample\s*\{([\s\S]*?)\}/);
+      expect(typeBlock, 'aggregate type block must be present').to.not.be.null;
+      expect(typeBlock![1]).to.match(/\bname:\s*GraphQLString(?!!)/);
+      expect(typeBlock![1]).to.not.match(/\bname:\s*GraphQLString!/);
+    });
+
+    it('GraphQL Create input: name STAYS required (GraphQLString!) — input keeps YAML nullability', () => {
+      const rendered = render(TEMPLATE_GRAPHQL, templateData);
+      const createBlock = rendered.match(/input IamCreate\w+Input\s*\{([\s\S]*?)\}/);
+      expect(createBlock, 'Create input block must be present').to.not.be.null;
+      expect(createBlock![1]).to.match(/\bname:\s*GraphQLString!/);
+    });
+
+    it('read DTO: name is OPTIONAL (name?:) even though the YAML declares nullable:false', () => {
+      const rendered = render(TEMPLATE_DTO_READ, templateData);
+      expect(rendered).to.match(/\bname\?:\s*string;/);
+      expect(rendered).to.not.match(/\bname:\s*string;/);
+    });
+
+    it('create DTO: name STAYS required (name:) — input keeps YAML nullability', () => {
+      const rendered = render(TEMPLATE_DTO_CREATE, templateData);
+      expect(rendered).to.match(/\bname:\s*string;/);
+      expect(rendered).to.not.match(/\bname\?:\s*string;/);
+    });
+  });
+
   describe('embedded (no-regression)', () => {
     const schema = buildSchema('embedded', 'label', 'embedded');
     const templateData = buildTemplateData(schema);

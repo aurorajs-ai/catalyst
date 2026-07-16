@@ -16,8 +16,8 @@ _%>
   { items: ['HandlerMeta', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
   {
     items: isI18nTable
-      ? [`${bcPascal}Drizzle${modPascal}Repository`, `${bcPascal}Drizzle${modPascal}I18nRepository`, it.schema.aggregateName]
-      : [`${bcPascal}Drizzle${modPascal}Repository`, it.schema.aggregateName],
+      ? [`${bcPascal}Drizzle${modPascal}Repository`, `${bcPascal}Drizzle${modPascal}I18nRepository`]
+      : [`${bcPascal}Drizzle${modPascal}Repository`],
     path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
   },
   {
