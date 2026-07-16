@@ -45,18 +45,25 @@ type <%= it.schema.aggregateName %> {
 <% } -%>
   <%= it.fmt.toCamelCase(prop.relationship.field) %>: <%= prop.relationship.aggregateName %>
 <% } else if (prop.relationship?.type === it.relationshipType.MANY_TO_MANY) { -%>
+<%_ /* Navigation list field (design.md D1): ALWAYS a nullable list, regardless
+      of prop.nullable — the navigation is hydrated only when the query
+      constraint includes the relation; create/update re-read with an empty
+      constraint, so a non-null list marker crashes with
+      "Cannot return null for non-nullable field". */ _%>
 <% if (prop.description) { -%>
   """<%= it.filters.singleLine(prop.description) %>"""
 <% } -%>
-  <%= it.fmt.toCamelCase(prop.name) %>: [<%= it.filters.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath) %>]<%= !prop.nullable ? '!' : '' %>
+  <%= it.fmt.toCamelCase(prop.name) %>: [<%= it.filters.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath) %>]
 <% if (prop.relationship.isDenormalized) { -%>
   <%= it.fmt.toCamelCase(prop.relationship.singularName) %>Ids: [GraphQLString!]<%= !prop.nullable ? '!' : '' %>
 <% } -%>
 <% } else if (prop.relationship?.type === it.relationshipType.ONE_TO_MANY) { -%>
+<%_ /* Navigation list field (design.md D1) — same rationale as the
+      many-to-many branch above: always a nullable list. */ _%>
 <% if (prop.description) { -%>
   """<%= it.filters.singleLine(prop.description) %>"""
 <% } -%>
-  <%= it.fmt.toCamelCase(prop.name) %>: [<%= it.filters.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath) %>]<%= !prop.nullable ? '!' : '' %>
+  <%= it.fmt.toCamelCase(prop.name) %>: [<%= it.filters.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath) %>]
 <% } else if (prop.relationship?.type === it.relationshipType.ONE_TO_ONE) { -%>
 <% if (prop.type === it.propertyType.ID) { -%>
 <% if (prop.description) { -%>

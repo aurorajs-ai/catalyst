@@ -281,4 +281,121 @@ describe('CodeWriter.generateFrontTranslations', () => {
       expect(sub['Type.EVENT_MESH']).to.equal('Event Mesh');
     });
   });
+
+  describe('required many-to-many error key seeding (enforce-required-many-to-many-relationships)', () => {
+    let sandbox: Sandbox;
+
+    // F3 (Judgment Day round 1, user-approved): the translationKey's module segment is
+    // `moduleName` in camelCase (NOT `aggregateName`) — every call below passes
+    // moduleName: 'user', so the seeded key must match literally: 'userRolesRequired'
+    // (matches property-mappers.ts buildFieldSchemaEntries's derivation for the SAME
+    // moduleName, keeping the two sides of the contract in lockstep).
+    const requiredM2mProperties: Property[] = [
+      {
+        name: 'roles',
+        nullable: false,
+        relationship: {
+          aggregateName: 'IamRole',
+          avoidConstraint: false,
+          field: '',
+          modulePath: 'iam/role',
+          singularName: 'role',
+          type: 'many-to-many',
+        },
+        type: 'relationship',
+      },
+    ];
+
+    beforeEach(() => {
+      sandbox = makeSandbox();
+    });
+
+    afterEach(() => {
+      sandbox.cleanup();
+    });
+
+    it('seeds the English default under the top-level "error" object', () => {
+      writeI18n(sandbox.i18nDir, 'en', {});
+
+      makeCodeWriter(sandbox.srcDir, 'user', 'users').generateFrontTranslations(
+        requiredM2mProperties,
+        'en',
+      );
+
+      const json = readI18n(sandbox.i18nDir, 'en');
+      const errors = json.error as Record<string, string>;
+      expect(errors.userRolesRequired).to.equal(
+        'The user must have at least one role assigned.',
+      );
+    });
+
+    it('seeds the Spanish default under the top-level "error" object', () => {
+      writeI18n(sandbox.i18nDir, 'es', {});
+
+      makeCodeWriter(sandbox.srcDir, 'user', 'users').generateFrontTranslations(
+        requiredM2mProperties,
+        'es',
+      );
+
+      const json = readI18n(sandbox.i18nDir, 'es');
+      const errors = json.error as Record<string, string>;
+      expect(errors.userRolesRequired).to.equal(
+        'El/La user debe tener al menos un role asignado.',
+      );
+    });
+
+    it('does not overwrite a previously-edited error message (idempotent)', () => {
+      writeI18n(sandbox.i18nDir, 'en', {
+        error: { userRolesRequired: 'Custom required-roles message.' },
+      });
+
+      makeCodeWriter(sandbox.srcDir, 'user', 'users').generateFrontTranslations(
+        requiredM2mProperties,
+        'en',
+      );
+
+      const json = readI18n(sandbox.i18nDir, 'en');
+      const errors = json.error as Record<string, string>;
+      expect(errors.userRolesRequired).to.equal(
+        'Custom required-roles message.',
+      );
+    });
+
+    it('does NOT seed an error key for an optional (nullable: true) many-to-many', () => {
+      writeI18n(sandbox.i18nDir, 'en', {});
+
+      const optionalM2mProperties: Property[] = [
+        {
+          ...requiredM2mProperties[0],
+          nullable: true,
+        },
+      ];
+
+      makeCodeWriter(sandbox.srcDir, 'user', 'users').generateFrontTranslations(
+        optionalM2mProperties,
+        'en',
+      );
+
+      const json = readI18n(sandbox.i18nDir, 'en');
+      expect(json.error).to.be.undefined;
+    });
+
+    it('preserves other previously-seeded error keys when adding a new one', () => {
+      writeI18n(sandbox.i18nDir, 'en', {
+        error: { SomeOtherKeyRequired: 'Some other message.' },
+      });
+
+      makeCodeWriter(sandbox.srcDir, 'user', 'users').generateFrontTranslations(
+        requiredM2mProperties,
+        'en',
+      );
+
+      const json = readI18n(sandbox.i18nDir, 'en');
+      const errors = json.error as Record<string, string>;
+      expect(errors.SomeOtherKeyRequired).to.equal('Some other message.');
+      expect(errors.userRolesRequired).to.equal(
+        'The user must have at least one role assigned.',
+      );
+    });
+  });
 });
