@@ -221,6 +221,52 @@ describe('sanitizeRecord', () => {
     });
   });
 
+  describe('structured errors (enforce-required-many-to-many-relationships, design.md D3)', () => {
+    it('preserves a structured error from ArrayTypeHandler ALONGSIDE a plain string from another handler', () => {
+      const schema: FieldSchema[] = [
+        {
+          name: 'roleIds',
+          type: 'array',
+          nullable: false,
+          rules: { minLength: 1, translationKey: 'iam.error.userRolesRequired' },
+        },
+        { name: 'name', type: 'varchar', rules: { minLength: 50 } },
+      ];
+
+      expect.assertions(4);
+      try {
+        sanitizeRecord({ roleIds: [], name: 'short' }, schema);
+      } catch (error) {
+        expect(error).toBeInstanceOf(BadRequestException);
+        const response = (error as BadRequestException).getResponse() as {
+          message: (string | { message: string; translation: string })[];
+        };
+        expect(response.message).toHaveLength(2);
+
+        const structured = response.message.find(
+          (m): m is { message: string; translation: string } => typeof m === 'object',
+        );
+        expect(structured?.translation).toBe('iam.error.userRolesRequired');
+
+        const plain = response.message.find((m) => typeof m === 'string');
+        expect(plain).toMatch(/^name: /);
+      }
+    });
+
+    it('does not throw when the required array satisfies minLength', () => {
+      const schema: FieldSchema[] = [
+        {
+          name: 'roleIds',
+          type: 'array',
+          nullable: false,
+          rules: { minLength: 1, translationKey: 'iam.error.userRolesRequired' },
+        },
+      ];
+
+      expect(() => sanitizeRecord({ roleIds: ['role-1'] }, schema)).not.toThrow();
+    });
+  });
+
   describe('bidirectional thunk targets', () => {
     // A references B, B references A. Thunks break the module-level import cycle.
     const aSchema: FieldSchema[] = [
