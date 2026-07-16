@@ -30,6 +30,8 @@ aggregateProperties:
     type: varchar
     maxLength: 255
     nullable: false
+    widget:
+      span: 8
   - name: processes
     type: array
     nullable: false
@@ -47,6 +49,8 @@ aggregateProperties:
       - STATIONARY
     nullable: false
     example: ProductionPlanningEquipmentTypeEnum.MOBILE
+    widget:
+      span: 4
   - name: productionCenterId
     description: UUID for production center that the equipment belongs to
     type: id
@@ -62,6 +66,7 @@ aggregateProperties:
     index: index
     widget:
       type: select
+      span: 6
   - name: roomId
     description: UUID for room that the equipment belongs to
     type: id
@@ -77,6 +82,7 @@ aggregateProperties:
     index: index
     widget:
       type: select
+      span: 6
   - name: equipmentFormats
     description: |
       Collection of format accessories attached to this equipment. For example, sieve meshes with different grain sizes. Each format defines a configuration variant for production.

@@ -5,7 +5,7 @@
 import { Component, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideMoreHorizontal, lucidePencil } from '@ng-icons/lucide';
+import { lucideMoreHorizontal, lucidePencil, lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { type ProductionPlanningEquipment } from '@src/src/app/aurora.types';
@@ -14,7 +14,7 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
 @Component({
   selector: 'au-equipment-list-actions-cell',
   imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmDropdownMenuImports],
-  providers: [provideIcons({ lucideMoreHorizontal, lucidePencil })],
+  providers: [provideIcons({ lucideMoreHorizontal, lucidePencil, lucideTrash2 })],
   template: `
     <ng-container *transloco="let t">
       <div class="flex">
@@ -40,6 +40,17 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
               />
               {{ t('Edit') }}
             </button>
+            <button
+              class="text-destructive"
+              hlmDropdownMenuItem
+              (click)="onDelete()"
+            >
+              <ng-icon
+                name="lucideTrash2"
+                class="mr-2"
+              />
+              {{ t('Delete') }}
+            </button>
           </hlm-dropdown-menu>
         </ng-template>
       </div>
@@ -53,8 +64,13 @@ export class EquipmentListActionsCell {
 
   // inputs
   readonly onRequestEdit = input.required<(equipment: ProductionPlanningEquipment) => void>();
+  readonly onRequestDelete = input.required<(equipment: ProductionPlanningEquipment) => void>();
 
   onEdit() {
     this.onRequestEdit()(this.context.row.original);
+  }
+
+  onDelete() {
+    this.onRequestDelete()(this.context.row.original);
   }
 }
