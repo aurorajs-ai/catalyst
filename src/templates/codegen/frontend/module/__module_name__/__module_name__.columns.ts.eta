@@ -15,16 +15,18 @@
   const embedFkRelationId = ownFkProp ? it.fmt.toCamelCase(ownFkProp.relationship.field) + '.name' : null;
 
   const hasBooleanProperty = (it.schema.aggregateProperties || []).some(p => p.type === it.propertyType.BOOLEAN);
+  const hasEnumProperty = (it.schema.aggregateProperties || []).some(p => p.type === it.propertyType.ENUM);
 
   const auroraItems = ['type DataTableColumnDef'];
   if (hasBooleanProperty) auroraItems.push('BooleanCell');
+  if (hasEnumProperty) auroraItems.push('EnumCell');
 
   const importsArray = [
     { items: auroraItems, path: '@aurora' },
     { items: ['TranslocoService'], path: '@jsverse/transloco' },
     { items: ['type ' + aggregate], path: '@src/src/app/aurora.types' },
   ];
-  if (hasBooleanProperty) {
+  if (hasBooleanProperty || hasEnumProperty) {
     importsArray.push({ items: ['flexRenderComponent'], path: '@tanstack/angular-table' });
   }
 _%>
@@ -111,6 +113,23 @@ _%>
       filterable: true,
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+    },
+<% } else if (property.type === it.propertyType.ENUM) { -%>
+<%_
+  // Scalar enum only — array-of-enum keeps the generic raw-string cell below
+  // (rendering a comma-joined translated list is out of scope for now).
+  const enumSizing = it.filters.getColumnSizingForProperty(property);
+  const enumPascal = it.fmt.toPascalCase(it.mappers.getPropertyName(property));
+_%>
+    {
+      accessorKey: '<%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>',
+      id: '<%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>',
+      size: <%= enumSizing.size %>,
+      label: () => translator?.translate('<%= bcKebab %>.<%= modKebab %>.<%= enumPascal %>') ?? '<%= enumPascal %>',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: () => flexRenderComponent(EnumCell, { inputs: { prefix: '<%= bcKebab %>.<%= modKebab %>.<%= enumPascal %>' } }),
     },
 <% } else if (property.type !== it.propertyType.ID) { -%>
 <%_ const scalarSizing = it.filters.getColumnSizingForProperty(property); _%>
