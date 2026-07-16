@@ -33,14 +33,54 @@ aggregateProperties:
     widget:
       span: 8
   - name: processes
-    type: array
-    nullable: false
-    arrayOptions:
-      type: jsonb
-    index: index
-    indexUsing: GIN
     description: |
-      JSON array of process IDs that this equipment can perform. This allows for flexible assignment of processes without needing a separate join table. For example: [ "process-uuid-1", "process-uuid-2" ].
+      Many-to-many relationship defining the processes this equipment can perform. Managed through the production_planning_equipments_processes pivot table, which guarantees referential integrity with the process module (no dangling process IDs when a process is deleted). NULL or empty indicates equipment with no processes assigned yet. Note: production-order-position.equipments snapshots this list at assignment time and does NOT stay in sync with later changes here (by design).
+    type: relationship
+    nullable: true
+    widget:
+      type: grid-select-multiple-elements
+    relationship:
+      type: many-to-many
+      singularName: process
+      aggregateName: ProductionPlanningProcess
+      modulePath: production-planning/process
+      avoidConstraint: false
+      pivot:
+        boundedContextName: production-planning
+        moduleName: equipment-process
+        moduleNames: equipments-processes
+        aggregateName: ProductionPlanningEquipmentProcess
+        hasOAuth: true
+        hasAuditing: true
+        aggregateProperties:
+          - name: equipmentId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: ProductionPlanningEquipment
+              modulePath: production-planning/equipment
+              field: equipment
+              avoidConstraint: true
+          - name: processId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: ProductionPlanningProcess
+              modulePath: production-planning/process
+              field: process
+              avoidConstraint: true
+        excludedOperations:
+          - count
+          - getRaw
+          - max
+          - min
+          - sum
+          - updateAndIncrement
+          - upsert
   - name: type
     description: Type of equipment, can be mobile or stationary
     type: enum
