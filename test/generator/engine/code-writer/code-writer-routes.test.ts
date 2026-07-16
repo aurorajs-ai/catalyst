@@ -45,6 +45,7 @@ function makeSandbox(): Sandbox {
 function makeCodeWriter(
   srcDir: string,
   detailMode?: 'dialog' | 'view',
+  hasI18n = false,
 ): CodeWriter {
   return new CodeWriter({
     aggregateName: 'IamUser',
@@ -52,7 +53,7 @@ function makeCodeWriter(
     appDirectory: 'app/@app',
     boundedContextName: 'iam',
     detailMode,
-    hasI18n: false,
+    hasI18n,
     moduleName: 'user',
     moduleNames: 'users',
     srcDirectory: path.relative(process.cwd(), srcDir),
@@ -164,5 +165,46 @@ describe('CodeWriter.generateFrontRoutes', () => {
   it('is a no-op when the routes file does not exist', () => {
     // No routes file written — should return without throwing.
     makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+  });
+
+  // ── i18n translations UI (Incremento 1) ──────────────────────────────────
+  it('hasI18n=true, view mode: emits 4 routes — adds new/:id/:langId alongside edit/:id/:langId, reusing NewResolver', () => {
+    writeRoutesFile(sandbox.srcDir, 'iam');
+
+    makeCodeWriter(sandbox.srcDir, 'view', true).generateFrontRoutes();
+
+    const out = readRoutes(sandbox.srcDir, 'iam');
+    expect(out).to.contain("path: 'user'");
+    expect(out).to.contain("path: 'user/new'");
+    expect(out).to.contain("path: 'user/new/:id/:langId'");
+    expect(out).to.contain("path: 'user/edit/:id/:langId'");
+    // The per-language "new translation" route reuses the same resolver/mode
+    // as the plain /new route (increment 1 scope: no new resolver).
+    expect(out).to.contain('userNewResolver');
+    expect(out).to.contain('userDetailResolver');
+  });
+
+  it('hasI18n=false, view mode: does NOT emit new/:id/:langId — plain /new and /edit/:id only', () => {
+    writeRoutesFile(sandbox.srcDir, 'iam');
+
+    makeCodeWriter(sandbox.srcDir, 'view', false).generateFrontRoutes();
+
+    const out = readRoutes(sandbox.srcDir, 'iam');
+    expect(out).to.contain("path: 'user/new'");
+    expect(out).not.to.contain("path: 'user/new/:id/:langId'");
+    expect(out).to.contain("path: 'user/edit/:id'");
+    expect(out).not.to.contain("path: 'user/edit/:id/:langId'");
+  });
+
+  it('hasI18n=true, dialog mode: still emits ONLY the list route — no per-language routes leak into dialog mode', () => {
+    writeRoutesFile(sandbox.srcDir, 'iam');
+
+    makeCodeWriter(sandbox.srcDir, 'dialog', true).generateFrontRoutes();
+
+    const out = readRoutes(sandbox.srcDir, 'iam');
+    expect(out).to.contain("path: 'user'");
+    expect(out).not.to.contain("path: 'user/new'");
+    expect(out).not.to.contain("path: 'user/new/:id/:langId'");
+    expect(out).not.to.contain("path: 'user/edit/:id/:langId'");
   });
 });
