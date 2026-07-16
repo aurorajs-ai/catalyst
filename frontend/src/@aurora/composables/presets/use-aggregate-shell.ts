@@ -21,8 +21,9 @@ export interface UseAggregateShellConfig<T> {
  *  - `fetchForEdit(id)` — standardized fetch that returns the full aggregate
  *    (with relational includes from `detailConfig.fields`) for opening a
  *    dialog in edit mode.
- *  - `save(value, mode)` — dispatches `create` when `mode === 'new'` and
- *    `update` when `mode === 'edit'`.
+ *  - `save(value, mode, headers?)` — dispatches `create` when `mode === 'new'`
+ *    and `update` when `mode === 'edit'`, forwarding the optional `headers`
+ *    (e.g. `Content-Language`) to the underlying mutation.
  *  - `initial` / `setInitial` — signal mirroring the aggregate currently
  *    hydrated into the form.
  *  - `loading` — composite signal across all underlying ops.
@@ -53,10 +54,15 @@ export function useAggregateShell<T>(config: UseAggregateShellConfig<T>) {
     }
   }
 
-  async function save(value: T, mode: 'edit' | 'new'): Promise<void> {
+  async function save(
+    value: T,
+    mode: 'edit' | 'new',
+    headers?: Record<string, string>,
+  ): Promise<void> {
     try {
       const payload = value as unknown as Record<string, unknown>;
-      const op = mode === 'new' ? detail.create(payload) : detail.update(payload);
+      const op =
+        mode === 'new' ? detail.create(payload, headers) : detail.update(payload, headers);
       await firstValueFrom(op);
       errorSignal.set(null);
     } catch (err) {
