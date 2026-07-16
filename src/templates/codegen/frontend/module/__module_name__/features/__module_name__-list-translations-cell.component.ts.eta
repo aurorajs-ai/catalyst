@@ -78,7 +78,7 @@ export class <%= modPascal %>ListTranslationsCell {
   }
 
   hasMissingTranslation(): boolean {
-    return this.langService.panel().some((lang) => !this.isTranslated(lang.iso6392));
+    return this.langService.panel().some((lang) => lang.isActive && !this.isTranslated(lang.iso6392));
   }
 
   onLang(lang: CoreLang) {
