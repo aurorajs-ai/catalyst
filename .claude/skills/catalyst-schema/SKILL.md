@@ -189,6 +189,39 @@ which fields from the related entity are shown in the readonly input.
 
 ---
 
+### Front Config — `front.dialogWidth` (for `front.detailMode: dialog`)
+
+`front.dialogWidth` controls how wide the create/edit dialog opens. It is **only meaningful
+when `front.detailMode: dialog`** — in `view` mode (full-route screen) the property is inert,
+since the page sizes itself by the layout, not by this token.
+
+```yaml
+front:
+  detailMode: dialog
+  dialogWidth: lg
+```
+
+**Named tokens:** `sm | md | lg | xl | full`. Default `md` when unset.
+
+| Token  | Use for                                       |
+| ------ | ---------------------------------------------- |
+| `sm`   | Very short forms (1–2 fields)                   |
+| `md`   | Typical forms — the default                     |
+| `lg`   | Dense forms with several fields/sections         |
+| `xl`   | Very wide or multi-column forms                  |
+| `full` | Near-full-screen dialogs for the heaviest forms |
+
+Choose a larger token up front for forms with more fields that need more room from the start —
+don't wait until the dialog feels cramped to size it correctly.
+
+**Why tokens, not raw CSS:** each token declares *intent*, not a pixel value. It maps to a
+definite, responsive, viewport-bounded width, so the dialog never resizes with whatever content
+happens to be selected inside it. Raw CSS width values are intentionally not accepted — the
+generator turns the token into a definite Tailwind width class (mechanics documented in the
+`catalyst-cli` skill, not here).
+
+---
+
 ### JSONB Arrays vs Real Relationships (CRITICAL RULE)
 
 **NEVER use `array`/`jsonb` fields to store references to other aggregates unless explicitly justified.**
