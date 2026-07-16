@@ -37,7 +37,10 @@ import {
 } from '../../../src/generator/domain/config.js';
 import { hasI18nProperties } from '../../../src/generator/domain/property-filters.js';
 import { WidgetType } from '../../../src/generator/domain/widget-type.js';
-import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
+import {
+  getTemplatesDir,
+  render,
+} from '../../../src/generator/engine/template-engine.js';
 
 const TEMPLATES_DIR = getTemplatesDir();
 const APP = `${TEMPLATES_DIR}/backend/@app/__module_name__`;
@@ -49,6 +52,8 @@ const T = {
   companionRepo: `${APP}/infrastructure/drizzle/__bounded_context_name__-drizzle-__module_name__-i18n.repository.ts.eta`,
   createController: `${API}/controllers/__bounded_context_name__-create-__module_name__.controller.ts.eta`,
   createHandler: `${APP}/application/create/__bounded_context_name__-create-__module_name__.handler.ts.eta`,
+  createManyHandler: `${APP}/application/create/__bounded_context_name__-create-__module_names__.handler.ts.eta`,
+  createManyService: `${APP}/application/create/__bounded_context_name__-create-__module_names__.service.ts.eta`,
   createResolver: `${API}/resolvers/__bounded_context_name__-create-__module_name__.resolver.ts.eta`,
   createService: `${APP}/application/create/__bounded_context_name__-create-__module_name__.service.ts.eta`,
   deleteController: `${API}/controllers/__bounded_context_name__-delete-__module_name__-by-id.controller.ts.eta`,
@@ -63,7 +68,9 @@ const T = {
   updateService: `${APP}/application/update/__bounded_context_name__-update-__module_name__-by-id.service.ts.eta`,
 };
 
-function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unknown> {
+function buildTemplateData(
+  schema: ModuleDefinitionSchema,
+): Record<string, unknown> {
   return {
     gender: GENDER,
     genderKey: schema.front?.gender === GENDER.FEMININE ? 'F' : 'M',
@@ -77,13 +84,27 @@ function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unkno
 }
 
 /** table strategy, i18n fields name/slug — the spec.md scenario fixture. */
-function tableSchema(overrides: Partial<ModuleDefinitionSchema> = {}): ModuleDefinitionSchema {
+function tableSchema(
+  overrides: Partial<ModuleDefinitionSchema> = {},
+): ModuleDefinitionSchema {
   return {
     aggregateName: 'CommonCountry',
     aggregateProperties: [
       { name: 'id', nullable: false, primaryKey: true, type: 'id' },
-      { isI18n: true, maxLength: 128, name: 'name', nullable: false, type: 'varchar' },
-      { isI18n: true, maxLength: 160, name: 'slug', nullable: true, type: 'varchar' },
+      {
+        isI18n: true,
+        maxLength: 128,
+        name: 'name',
+        nullable: false,
+        type: 'varchar',
+      },
+      {
+        isI18n: true,
+        maxLength: 160,
+        name: 'slug',
+        nullable: true,
+        type: 'varchar',
+      },
       { maxLength: 2, name: 'iso3166Alpha2', nullable: false, type: 'varchar' },
     ],
     boundedContextName: 'common',
@@ -102,7 +123,13 @@ const EMBEDDED_SCHEMA: ModuleDefinitionSchema = {
   aggregateName: 'IamRole',
   aggregateProperties: [
     { name: 'id', nullable: false, primaryKey: true, type: 'id' },
-    { isI18n: true, maxLength: 255, name: 'label', nullable: true, type: 'varchar' },
+    {
+      isI18n: true,
+      maxLength: 255,
+      name: 'label',
+      nullable: true,
+      type: 'varchar',
+    },
   ],
   boundedContextName: 'iam',
   hasAuditing: false,
@@ -174,7 +201,12 @@ describe('backend codegen — i18n table-strategy CRUD', () => {
       const noI18n = tableSchema({
         aggregateProperties: [
           { name: 'id', nullable: false, primaryKey: true, type: 'id' },
-          { maxLength: 2, name: 'iso3166Alpha2', nullable: false, type: 'varchar' },
+          {
+            maxLength: 2,
+            name: 'iso3166Alpha2',
+            nullable: false,
+            type: 'varchar',
+          },
         ],
       });
       const out = render(T.companionRepo, buildTemplateData(noI18n));
@@ -199,7 +231,12 @@ describe('backend codegen — i18n table-strategy CRUD', () => {
       const noI18n = tableSchema({
         aggregateProperties: [
           { name: 'id', nullable: false, primaryKey: true, type: 'id' },
-          { maxLength: 2, name: 'iso3166Alpha2', nullable: false, type: 'varchar' },
+          {
+            maxLength: 2,
+            name: 'iso3166Alpha2',
+            nullable: false,
+            type: 'varchar',
+          },
         ],
       });
       const out = render(T.barrel, buildTemplateData(noI18n));
@@ -232,7 +269,9 @@ describe('backend codegen — i18n table-strategy CRUD', () => {
         });
 
         it('declares the @ContentLanguage() param', () => {
-          expect(rendered).to.match(/@ContentLanguage\(\)\s+contentLanguage\??:\s*string/);
+          expect(rendered).to.match(
+            /@ContentLanguage\(\)\s+contentLanguage\??:\s*string/,
+          );
         });
 
         it('threads it as a raw string into handlerMeta.meta.contentLanguage', () => {
@@ -242,7 +281,10 @@ describe('backend codegen — i18n table-strategy CRUD', () => {
     }
 
     it('embedded controller does NOT thread content-language (non-regression)', () => {
-      const out = render(T.createController, buildTemplateData(EMBEDDED_SCHEMA));
+      const out = render(
+        T.createController,
+        buildTemplateData(EMBEDDED_SCHEMA),
+      );
       expect(out).to.not.contain('ContentLanguage');
       expect(out).to.not.match(/meta:\s*\{\s*contentLanguage\s*\}/);
     });
@@ -265,7 +307,9 @@ describe('backend codegen — i18n table-strategy CRUD', () => {
 
     it('injects CoreGetContentLanguageObjectService', () => {
       expect(rendered).to.contain('CoreGetContentLanguageObjectService');
-      expect(rendered).to.match(/private\s+readonly\s+\w*[cC]ontentLanguage\w*Service/);
+      expect(rendered).to.match(
+        /private\s+readonly\s+\w*[cC]ontentLanguage\w*Service/,
+      );
     });
 
     it('resolves the language from handlerMeta.meta.contentLanguage', () => {
@@ -278,7 +322,9 @@ describe('backend codegen — i18n table-strategy CRUD', () => {
     });
 
     it('passes the resolved lang to the create service', () => {
-      expect(rendered).to.match(/this\.createService\.main\(\s*payload,\s*lang,/);
+      expect(rendered).to.match(
+        /this\.createService\.main\(\s*payload,\s*lang,/,
+      );
     });
 
     it('embedded create handler is unchanged (no content-language plumbing)', () => {
@@ -306,7 +352,9 @@ describe('backend codegen — i18n table-strategy CRUD', () => {
     });
 
     it('passes the fallback decision to the delete service', () => {
-      expect(rendered).to.match(/this\.deleteByIdService\.main\([^)]*isFallbackLang/s);
+      expect(rendered).to.match(
+        /this\.deleteByIdService\.main\([^)]*isFallbackLang/s,
+      );
     });
 
     it('throws BadRequestException when the language is not resolved', () => {
@@ -330,7 +378,9 @@ describe('backend codegen — i18n table-strategy CRUD', () => {
     it('resolves content-language, requires it, and passes lang to the update service', () => {
       expect(rendered).to.contain('CoreGetContentLanguageObjectService');
       expect(rendered).to.contain('BadRequestException');
-      expect(rendered).to.match(/this\.updateByIdService\.main\(\s*payload,\s*lang,/);
+      expect(rendered).to.match(
+        /this\.updateByIdService\.main\(\s*payload,\s*lang,/,
+      );
     });
   });
 
@@ -346,11 +396,15 @@ describe('backend codegen — i18n table-strategy CRUD', () => {
 
     it('injects the companion repository alongside the parent repository', () => {
       expect(rendered).to.contain('CommonDrizzleCountryI18nRepository');
-      expect(rendered).to.match(/private\s+readonly\s+repositoryI18n:\s*CommonDrizzleCountryI18nRepository/);
+      expect(rendered).to.match(
+        /private\s+readonly\s+repositoryI18n:\s*CommonDrizzleCountryI18nRepository/,
+      );
     });
 
     it('accepts the resolved lang { id, iso6392 } as a parameter', () => {
-      expect(rendered).to.match(/lang:\s*\{[^}]*id:\s*string[^}]*iso6392:\s*string[^}]*\}/s);
+      expect(rendered).to.match(
+        /lang:\s*\{[^}]*id:\s*string[^}]*iso6392:\s*string[^}]*\}/s,
+      );
     });
 
     it('reads the base row to decide create-base vs add-translation', () => {
@@ -393,6 +447,138 @@ describe('backend codegen — i18n table-strategy CRUD', () => {
     });
   });
 
+  // ─────────────────────────────────────────────────────────────────────
+  // (d) batch/plural create — table strategy (backend item 1, i18n-translations-ui)
+  //
+  // Before this fix, `-create-__module_names__.*` (the batch/plural create
+  // path) had ZERO i18n awareness — it inserted `payload` straight into the
+  // base repository regardless of `i18nStrategy`, unlike the SINGULAR create
+  // service, which splits base-vs-companion fields and computes
+  // `translatedLocales`. This mirrors the same split, applied per batch item.
+  // ─────────────────────────────────────────────────────────────────────
+  describe('(d) create-many handler — table strategy', () => {
+    let rendered: string;
+
+    before(() => {
+      rendered = render(T.createManyHandler, buildTemplateData(tableSchema()));
+    });
+
+    it('injects CoreGetContentLanguageObjectService', () => {
+      expect(rendered).to.contain('CoreGetContentLanguageObjectService');
+    });
+
+    it('resolves the language from handlerMeta.meta.contentLanguage', () => {
+      expect(rendered).to.match(/handlerMeta\??\.meta\??\.contentLanguage/);
+    });
+
+    it('throws BadRequestException when the language is not resolved', () => {
+      expect(rendered).to.contain('BadRequestException');
+      expect(rendered).to.match(/if\s*\(\s*!\s*lang\s*\)/);
+    });
+
+    it('passes the resolved lang to the create-many service', () => {
+      expect(rendered).to.match(
+        /this\.createService\.main\(\s*payload,\s*lang,/,
+      );
+    });
+
+    it('embedded create-many handler is unchanged (no content-language plumbing)', () => {
+      const out = render(
+        T.createManyHandler,
+        buildTemplateData(EMBEDDED_SCHEMA),
+      );
+      expect(out).to.not.contain('CoreGetContentLanguageObjectService');
+      expect(out).to.not.contain('BadRequestException');
+    });
+
+    it('plain (no i18n) create-many handler is unchanged (non-regression)', () => {
+      const out = render(T.createManyHandler, buildTemplateData(PLAIN_SCHEMA));
+      expect(out).to.not.contain('CoreGetContentLanguageObjectService');
+      expect(out).to.match(
+        /this\.createService\.main\(\s*payload,\s*handlerMeta,/,
+      );
+    });
+  });
+
+  describe('(d) create-many service — table strategy', () => {
+    let rendered: string;
+
+    before(() => {
+      rendered = render(T.createManyService, buildTemplateData(tableSchema()));
+    });
+
+    it('injects the companion repository alongside the parent repository', () => {
+      expect(rendered).to.contain('CommonDrizzleCountryI18nRepository');
+      expect(rendered).to.match(
+        /private\s+readonly\s+repositoryI18n:\s*CommonDrizzleCountryI18nRepository/,
+      );
+    });
+
+    it('accepts the resolved lang { id, iso6392 } as a parameter', () => {
+      expect(rendered).to.match(
+        /lang:\s*\{[^}]*id:\s*string[^}]*iso6392:\s*string[^}]*\}/s,
+      );
+    });
+
+    it('loops the payload, splitting base <-> companion per item', () => {
+      expect(rendered).to.match(/for\s*\(\s*const\s+item\s+of\s+payload\s*\)/);
+      expect(rendered).to.match(/const\s*\{[^}]*\}\s*=\s*item;/s);
+    });
+
+    it('reads the base row per item to decide create-base vs add-translation', () => {
+      expect(rendered).to.match(/this\.repository\.findById\(\s*item\.id/);
+    });
+
+    it('throws ConflictException when the locale is already translated', () => {
+      expect(rendered).to.contain('ConflictException');
+    });
+
+    it('unions the locale into translatedLocales when the base already exists', () => {
+      expect(rendered).to.contain('translatedLocales');
+      expect(rendered).to.match(/new Set\(/);
+    });
+
+    it('creates the base row with translatedLocales = [locale] when it does not exist', () => {
+      expect(rendered).to.match(/translatedLocales:\s*\[\s*lang\.iso6392\s*\]/);
+    });
+
+    it('inserts the companion row per item with a generated PK, the FK, langId and the i18n fields', () => {
+      expect(rendered).to.contain('Uuid.generate()');
+      expect(rendered).to.match(/countryId:\s*item\.id/);
+      expect(rendered).to.match(/langId:\s*lang\.id/);
+      expect(rendered).to.match(/this\.repositoryI18n\.create\(/);
+    });
+
+    it('uses the WhereLeaf shape ({ eq: ... }) in the companion finderQueryStatement, not a raw scalar', () => {
+      expect(rendered).to.match(/countryId:\s*\{\s*eq:\s*item\.id\s*\}/);
+      expect(rendered).to.match(/langId:\s*\{\s*eq:\s*lang\.id\s*\}/);
+    });
+
+    it('does NOT write the i18n fields into the base row (they live in the companion)', () => {
+      const baseCreateIdx = rendered.indexOf('this.repository.create(');
+      const companionIdx = rendered.indexOf('this.repositoryI18n.create(');
+      expect(baseCreateIdx, 'base create not found').to.be.greaterThan(-1);
+      expect(companionIdx, 'companion create not found').to.be.greaterThan(-1);
+      const baseBlock = rendered.slice(baseCreateIdx, companionIdx);
+      expect(baseBlock).to.not.match(/\bname\b:/);
+    });
+
+    it('embedded create-many service is unchanged (flat insert, non-regression)', () => {
+      const out = render(
+        T.createManyService,
+        buildTemplateData(EMBEDDED_SCHEMA),
+      );
+      expect(out).to.not.contain('repositoryI18n');
+      expect(out).to.match(/this\.repository\.insert\(/);
+    });
+
+    it('plain (no i18n) create-many service is unchanged (flat insert, non-regression)', () => {
+      const out = render(T.createManyService, buildTemplateData(PLAIN_SCHEMA));
+      expect(out).to.not.contain('repositoryI18n');
+      expect(out).to.match(/this\.repository\.insert\(/);
+    });
+  });
+
   describe('(d) update service — table strategy', () => {
     let rendered: string;
 
@@ -410,7 +596,9 @@ describe('backend codegen — i18n table-strategy CRUD', () => {
 
     it('updates the companion row by (countryId, langId)', () => {
       expect(rendered).to.match(/this\.repositoryI18n\.updateById\(/);
-      expect(rendered).to.match(/findArguments:\s*\{[^}]*countryId[^}]*langId[^}]*\}/s);
+      expect(rendered).to.match(
+        /findArguments:\s*\{[^}]*countryId[^}]*langId[^}]*\}/s,
+      );
     });
   });
 
@@ -431,12 +619,16 @@ describe('backend codegen — i18n table-strategy CRUD', () => {
 
     it('cascades on base language: deletes the base row and every companion row by countryId', () => {
       expect(rendered).to.match(/this\.repository\.deleteById\(/);
-      expect(rendered).to.match(/this\.repositoryI18n\.delete\(\s*\{[^}]*queryStatement/s);
+      expect(rendered).to.match(
+        /this\.repositoryI18n\.delete\(\s*\{[^}]*queryStatement/s,
+      );
       expect(rendered).to.match(/where:\s*\{\s*countryId/);
     });
 
     it('on a non-base language deletes only that companion row (by countryId + langId)', () => {
-      expect(rendered).to.match(/langId:\s*lang\.id/);
+      // WhereLeaf shape ({ eq: ... }), not a raw scalar — the companion query
+      // DSL `where` field is always an operator object (judgment-day follow-up).
+      expect(rendered).to.match(/langId:\s*\{\s*eq:\s*lang\.id\s*\}/);
     });
 
     it('removes the locale from translatedLocales on a non-base delete', () => {
@@ -452,7 +644,9 @@ describe('backend codegen — i18n table-strategy CRUD', () => {
   describe('(d) base schema emits translated_locales under table strategy', () => {
     it('emits the translated_locales column for a table aggregate with i18n fields', () => {
       const out = render(T.baseSchema, buildTemplateData(tableSchema()));
-      expect(out).to.match(/translatedLocales:\s*varchar\('translated_locales'/);
+      expect(out).to.match(
+        /translatedLocales:\s*varchar\('translated_locales'/,
+      );
     });
 
     it('does NOT emit the per-field jsonb i18n columns under table (those live in the companion)', () => {
@@ -463,14 +657,21 @@ describe('backend codegen — i18n table-strategy CRUD', () => {
 
     it('embedded still emits translated_locales (non-regression)', () => {
       const out = render(T.baseSchema, buildTemplateData(EMBEDDED_SCHEMA));
-      expect(out).to.match(/translatedLocales:\s*varchar\('translated_locales'/);
+      expect(out).to.match(
+        /translatedLocales:\s*varchar\('translated_locales'/,
+      );
     });
 
     it('a table aggregate with no i18n fields does NOT emit translated_locales', () => {
       const noI18n = tableSchema({
         aggregateProperties: [
           { name: 'id', nullable: false, primaryKey: true, type: 'id' },
-          { maxLength: 2, name: 'iso3166Alpha2', nullable: false, type: 'varchar' },
+          {
+            maxLength: 2,
+            name: 'iso3166Alpha2',
+            nullable: false,
+            type: 'varchar',
+          },
         ],
       });
       const out = render(T.baseSchema, buildTemplateData(noI18n));
@@ -569,12 +770,19 @@ describe('backend codegen — i18n table-strategy CRUD', () => {
     });
 
     it('cascades: deletes the companion rows by countryId IN the deleted base-row ids', () => {
-      expect(rendered).to.match(/this\.repositoryI18n\.delete\(\s*\{[\s\S]*?queryStatement/);
-      expect(rendered).to.match(/where:\s*\{\s*countryId:\s*\{\s*in:\s*countries\.map\(\(row\)\s*=>\s*row\.id\)\s*\}/);
+      expect(rendered).to.match(
+        /this\.repositoryI18n\.delete\(\s*\{[\s\S]*?queryStatement/,
+      );
+      expect(rendered).to.match(
+        /where:\s*\{\s*countryId:\s*\{\s*in:\s*countries\.map\(\(row\)\s*=>\s*row\.id\)\s*\}/,
+      );
     });
 
     it('embedded bulk delete does NOT cascade to a companion (non-regression)', () => {
-      const out = render(T.deleteManyService, buildTemplateData(EMBEDDED_SCHEMA));
+      const out = render(
+        T.deleteManyService,
+        buildTemplateData(EMBEDDED_SCHEMA),
+      );
       expect(out).to.not.contain('I18nRepository');
       expect(out).to.not.match(/repositoryI18n\.delete\(/);
     });
