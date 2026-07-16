@@ -83,6 +83,6 @@ export class <%= modPascal %>ListTranslationsCell {
 
   onLang(lang: CoreLang) {
     const mode = this.isTranslated(lang.iso6392) ? 'edit' : 'new';
-    this.router.navigate(['/<%= bcKebab %>/<%= modKebab %>', mode, this.context.row.original.id, lang.id]);
+    this.router.navigate(['/<%= bcKebab %>/<%= modKebab %>', mode, this.context.row.original.id, lang.iso6392]);
   }
 }
