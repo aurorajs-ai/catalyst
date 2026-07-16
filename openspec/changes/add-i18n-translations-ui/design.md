@@ -1,0 +1,78 @@
+# Design: add-i18n-translations-ui
+
+## Context
+
+El backend de la i18n de datos ya está resuelto (changes hermanos, embedded y table). La UI que falta está **verificada contra el legacy** `/Users/carlos/Projects/aurora/aurora/frontend/src/app/modules/admin/apps/common/country`:
+
+- `country-list.component`: una celda por fila con un dropdown de idiomas; cada entrada navega a crear/editar la traducción de ESE idioma.
+- `country.resolvers.ts::countryNewResolver`: al abrir la ruta con `:id`+`:langId`, pone `Content-Language: <langId>` y hace `findById` incluyendo la companion filtrada por el idioma **base** (`langId: fallbackLang.id`) — "retrieves object with the fallback lang to have a guide to the texts to be translated".
+- `country-detail.component::disabledNotI18nFields`: al editar una traducción cuyo idioma NO es el base (`fallbackLang.id !== currentLang.id`), deshabilita todos los campos no traducibles; el submit usa `getRawValue()` para reenviar los disabled.
+
+aurora-catalyst es Angular 22 + Signal Forms + Spartan + `useAggregateShell`; el legacy es Material + FormGroup imperativo + `ActionService`. Se replica la UX, no el código. El `LangService` moderno (`aurora-catalyst/frontend`) ya expone `panel` (computed que resuelve `environment.lang.langs` contra el catálogo por `iso6392`, sin gate `isActive`) — es la fuente única de los idiomas del panel y la que la celda consume.
+
+Estado a tener en cuenta: la spec publicada de `frontend-module-generator` (`openspec/specs/`) no describe NADA de la UI de traducciones. Por eso todo este change se declara como requirements ADDED sobre esa capability (no hay contrato previo que MODIFICAR). El incremento 1 ya está mergeado en la rama (código) pero sin archivar — las specs se sincronizarán al archivar.
+
+## Goals / Non-Goals
+
+**Goals:**
+
+- Emitir, para todo módulo `isI18n`, la columna + celda dropdown de traducciones y la ruta `new/:id/:langId` (incremento 1, HECHO — se retro-formaliza).
+- Que la navegación de la celda use `iso6392` (no el UUID) para `:langId` y `Content-Language` (incremento 2, punto 1).
+- Emitir resolvers i18n-aware: `NewResolver` lee `:langId` → `Content-Language`, y carga el registro base como guía (incremento 2, punto 2).
+- Bloquear los campos no traducibles al editar una traducción no base, reutilizando `getNotI18nProperties`/`getI18nProperties` (incremento 2, punto 2).
+- Sincronizar el scaffold `LangService` con `panel` (incremento 3, punto 3b).
+
+**Non-Goals:**
+
+- Backend de la i18n de datos (changes hermanos).
+- Regenerar/adaptar módulos concretos del consumidor; migrar el legacy `country`.
+- Un selector de idioma runtime nuevo o cambios en `environment.lang`.
+
+## Decisions
+
+### D1. `iso6392` como identidad de idioma en la UI (incremento 2, punto 1)
+
+El segmento de ruta `:langId` y el header `Content-Language` SON el código `iso6392`, en ambas estrategias. La celda (`onLang`) navega con `lang.iso6392`, no con `lang.id` (UUID). Motivo: (a) `LangService.panel()` ya resuelve por `iso6392`; (b) `translated_locales` guarda `iso6392` (decisión D4 del change table); (c) el header `Content-Language` es un código de idioma, no un UUID. La celda actual (commit `349c4b0e`) navega con `lang.id` — es el DEFECTO conocido que este punto corrige. `isTranslated(iso6392)` ya trabaja con `iso6392`; solo `onLang` está desalineado.
+
+### D2. `NewResolver` i18n-aware con registro base como guía (incremento 2, punto 2)
+
+El `<mod>NewResolver` generado gana una rama `it.isI18n`: cuando la ruta trae `:id` Y `:langId` (crear la traducción de una fila existente), en vez de devolver solo las opciones relacionales:
+
+- pone `Content-Language: <:langId iso6392>` en el header del fetch (los fetchers modernos aceptan `variables.headers`, verificado en `queryFindById`);
+- hace `queryFindById` del registro trayendo la traducción en el idioma BASE como GUÍA (el usuario ve los textos originales mientras traduce), espejo del `countryNewResolver` legacy.
+
+El idioma base para la guía es el fallback del backend expuesto al frontend (misma fuente que usa `environment.lang.base`/`fallback` — se confirma al implementar; el legacy usa `fallbackLang`). Cuando la ruta NO trae `:id`+`:langId` (crear la fila base), el resolver mantiene el comportamiento actual. Los módulos no-i18n no cambian.
+
+### D3. Bloqueo de campos no traducibles al editar una traducción no base (incremento 2, punto 2)
+
+En el detail/form generado, al editar una traducción cuyo idioma NO es el base, los campos NO traducibles se deshabilitan (solo se editan los `isI18n`). El split sale de los helpers EXISTENTES: `getI18nProperties(props)` (campos traducibles, editables) y `getNotI18nProperties(props)` (campos base, bloqueados). NO se inventan helpers nuevos. Con Signal Forms el bloqueo se expresa de forma declarativa (readonly/disabled derivado del modo + idioma), no con llamadas imperativas `.disable()` como el legacy; el submit debe seguir enviando los valores base (equivalente a `getRawValue()`). El detalle exacto (cómo Signal Forms modela el disabled y el envío de disabled) se resuelve en apply contra el patrón `app-form` vigente.
+
+### D4. `LangService.panel` en el scaffold (incremento 3, punto 3b)
+
+La plantilla scaffold `src/templates/frontend/application/src/@aurora/modules/lang/lang.service.ts` se sincroniza 1:1 con el consumidor: se añade el computed `panel` (resuelve `environment.lang.langs` contra el catálogo por `iso6392`, preservando el ORDEN del environment, sin gate `isActive`) y el import `environment`. La celda de traducciones depende de `langService.panel()`; sin este miembro un proyecto recién generado no compila la celda. Es un scaffold (`.ts` plano, init-only), no un `.eta` de codegen — se sincroniza el fichero fuente directamente. `active` se mantiene (semántica server-side / data-locale) — no se sustituye por `panel`.
+
+### D5. Estrategia de test (TDD + compile-check keystone)
+
+Runner: `pnpm test` (acotable a `test/**` del generador). Por cada cambio de codegen, TEST QUE FALLA primero, luego implementación. Los tests de render-string (regex/substring) NO bastan: dan falso verde (un `.eta` puede renderizar un string que NO compila). Se usa el keystone de compile-check `test/helpers/typecheck-rendered.ts` (compila el TS EMITIDO con ts-morph `getPreEmitDiagnostics`, no `transpileModule`). El keystone hoy solo trae ambientes BACKEND (`@api/graphql`, `@app/<bc>/<mod>`, core-back, nestjs); para la celda/el resolver/el scaffold hay que EXTENDER su juego de ambientes con los boundaries de frontend que cruza el TS emitido (`@angular/core`, `@angular/router`, `@aurora`, `@tanstack/angular-table`, `@src/src/app/aurora.types`) — o añadir un harness gemelo de frontend equivalente. La decisión concreta (extender vs. gemelo) se toma en apply; lo NO negociable es que el TS emitido se compile de verdad, no solo se regexee.
+
+## Risks / Trade-offs
+
+- [El keystone es backend-only hoy] → D5: extenderlo (o gemelo) con ambientes de frontend antes de afirmar verde; sin eso, los tests del incremento 2/3 serían render-string (falso verde).
+- [Signal Forms modela el disabled distinto al legacy] → D3: patrón declarativo contra `app-form`; el submit debe enviar los campos base (equivalente a `getRawValue`), verificar en apply que no se pierden.
+- [El idioma base de la guía: fallback backend vs `environment.lang.base`] → D2: el legacy usa el fallback; confirmar la fuente exacta en apply (misma ambigüedad ya anotada en el change table, D3/Open Questions).
+- [La celda ya está en `main` con `lang.id`] → D1 lo corrige; test de compile + render que asevera `iso6392` en `onLang`.
+
+## Migration Plan
+
+1. (HECHO, incremento 1) Columna + celda + ruta + `excludedFiles` + tests.
+2. Fix `iso6392` en la celda (D1) + test.
+3. `NewResolver` i18n-aware + guía base (D2) + bloqueo de campos no traducibles (D3) + tests con compile-check.
+4. Sync `LangService.panel` en el scaffold (D4) + test.
+5. Suite completa + build + lint; gate de review.
+
+**Rollback**: todo gateado por `it.isI18n`/`hasI18nProperties`; revertir = quitar las ramas condicionales y el `panel` del scaffold. Los módulos no-i18n no se ven afectados.
+
+## Open Questions
+
+- Fuente exacta del idioma base para la guía del `NewResolver` (fallback del backend vs `environment.lang.base`). Recomendación: alinear con lo que ya use `LangService`/`environment.lang` en el consumidor; confirmar al implementar D2.
+- Si el bloqueo de campos no traducibles (D3) debe además señalizarse visualmente (además de disabled) — fuera de alcance salvo que el patrón `app-form` ya lo cubra.
