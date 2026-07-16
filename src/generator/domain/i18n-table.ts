@@ -32,6 +32,24 @@ export function getI18nTableTableSymbol(schema: ModuleDefinitionSchema): string 
   return `${toCamelCase(schema.boundedContextName)}${toPascalCase(schema.moduleName)}I18nTable`;
 }
 
+/**
+ * `<module>I18n` — the RQB v2 relation accessor name (design.md D5, group 5)
+ * for the parent-row's join to its companion translations, e.g. `countryI18n`
+ * for module `country`. THE SAME string is used in three places that must
+ * stay in lockstep: the `defineRelations` entry registered by
+ * `relations-builder.ts` (the property key under the parent module, so
+ * `row.countryI18n` is what RQB attaches the joined rows under), the
+ * `i18NRelation` argument passed to `CoreAddI18nConstraintService.add(...)`
+ * in the read handlers, and the destructuring key the read services use to
+ * flatten `row.countryI18n[0]`'s columns back onto the parent row. Mirrors
+ * the legacy Sequelize alias convention (`i18nRelationship = 'countryI18n'`)
+ * — no bounded-context prefix, unlike the Drizzle schema-map KEY
+ * (`commonCountryI18n`), which is a different namespace.
+ */
+export function getI18nTableRelationLabel(schema: ModuleDefinitionSchema): string {
+  return `${toCamelCase(schema.moduleName)}I18n`;
+}
+
 /** `<bc>_<module>_i18n` — the physical Postgres table name. */
 export function getI18nTableTableName(schema: ModuleDefinitionSchema): string {
   return `${toSnakeCase(schema.boundedContextName)}_${toSnakeCase(schema.moduleName)}_i18n`;
