@@ -14,6 +14,11 @@ import {
   ProductionPlanningEquipmentFormatServices,
 } from './equipment-format';
 import {
+  ProductionPlanningDrizzleEquipmentProcessRepository,
+  ProductionPlanningEquipmentProcessHandlers,
+  ProductionPlanningEquipmentProcessServices,
+} from './equipment-process';
+import {
   ProductionPlanningDrizzleIssueTypeRepository,
   ProductionPlanningIssueTypeHandlers,
   ProductionPlanningIssueTypeServices,
@@ -70,6 +75,7 @@ export const ProductionPlanningHandlers = [
   ...ProductionPlanningProductionOrderPositionHandlers,
   ...ProductionPlanningAccountProductionOrderPositionHandlers,
   ...ProductionPlanningProductionOrderPositionEventHandlers,
+  ...ProductionPlanningEquipmentProcessHandlers,
 ];
 export const ProductionPlanningServices = [
   ...ProductionPlanningProductionCenterServices,
@@ -83,6 +89,7 @@ export const ProductionPlanningServices = [
   ...ProductionPlanningProductionOrderPositionServices,
   ...ProductionPlanningAccountProductionOrderPositionServices,
   ...ProductionPlanningProductionOrderPositionEventServices,
+  ...ProductionPlanningEquipmentProcessServices,
 ];
 export const ProductionPlanningRepositories = [
   ProductionPlanningDrizzleProductionCenterRepository,
@@ -96,4 +103,5 @@ export const ProductionPlanningRepositories = [
   ProductionPlanningDrizzleProductionOrderPositionRepository,
   ProductionPlanningDrizzleAccountProductionOrderPositionRepository,
   ProductionPlanningDrizzleProductionOrderPositionEventRepository,
+  ProductionPlanningDrizzleEquipmentProcessRepository,
 ];

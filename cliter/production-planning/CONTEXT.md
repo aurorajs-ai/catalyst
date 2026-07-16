@@ -165,7 +165,7 @@ este change — el legacy nunca lo conectó (bug heredado, corregido).
 Catálogos maestros (`production-center`, `room`, `product`, `equipment`, `equipment-format`,
 `issue-type`): excluyen `count`, `createBatch` (salvo `process`, que además excluye `createBatch`
 para producción pero sí lo declara para catálogo — ver YAML), `delete`, `getRaw`, `max`, `min`,
-`rawSql`, `sum`, `update`, `updateAndIncrement`, `upsert` — simplicidad de catálogo, sin update libre.
+`sum`, `update`, `updateAndIncrement`, `upsert` — simplicidad de catálogo, sin update libre.
 
 `production-order-header`: excluye además `delete`/`update` libre (solo `provision` vía
 `additionalApi`); `createBatch` explícitamente excluido (D1) porque nunca se usó en legacy.

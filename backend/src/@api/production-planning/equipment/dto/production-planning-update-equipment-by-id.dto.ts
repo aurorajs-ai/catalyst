@@ -19,11 +19,11 @@ export class ProductionPlanningUpdateEquipmentByIdDto {
   name?: string;
 
   @ApiProperty({
-    type: Array,
+    type: [String],
     description:
-      'JSON array of process IDs that this equipment can perform. This allows for flexible assignment of processes without needing a separate join table. For example: [ "process-uuid-1", "process-uuid-2" ].',
+      'Many-to-many relationship defining the processes this equipment can perform. Managed through the production_planning_equipments_processes pivot table, which guarantees referential integrity with the process module (no dangling process IDs when a process is deleted). NULL or empty indicates equipment with no processes assigned yet. Note: production-order-position.equipments snapshots this list at assignment time and does NOT stay in sync with later changes here (by design).',
   })
-  processes?: any[];
+  processIds?: string[];
 
   @ApiProperty({
     enum: ProductionPlanningEquipmentTypeEnum,

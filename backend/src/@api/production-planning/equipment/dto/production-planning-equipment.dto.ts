@@ -4,6 +4,7 @@
  */
 import { ProductionPlanningEquipmentTypeEnum } from '@api/graphql';
 import { ProductionPlanningEquipmentFormatDto } from '@api/production-planning/equipment-format';
+import { ProductionPlanningProcessDto } from '@api/production-planning/process';
 import { ProductionPlanningProductionCenterDto } from '@api/production-planning/production-center';
 import { ProductionPlanningRoomDto } from '@api/production-planning/room';
 import { ApiProperty } from '@nestjs/swagger';
@@ -29,11 +30,11 @@ export class ProductionPlanningEquipmentDto {
   name: string;
 
   @ApiProperty({
-    type: Array,
+    type: () => [ProductionPlanningProcessDto],
     description:
-      'JSON array of process IDs that this equipment can perform. This allows for flexible assignment of processes without needing a separate join table. For example: [ "process-uuid-1", "process-uuid-2" ].',
+      'Many-to-many relationship defining the processes this equipment can perform. Managed through the production_planning_equipments_processes pivot table, which guarantees referential integrity with the process module (no dangling process IDs when a process is deleted). NULL or empty indicates equipment with no processes assigned yet. Note: production-order-position.equipments snapshots this list at assignment time and does NOT stay in sync with later changes here (by design).',
   })
-  processes: any[];
+  processes: ProductionPlanningProcessDto[];
 
   @ApiProperty({
     enum: ProductionPlanningEquipmentTypeEnum,

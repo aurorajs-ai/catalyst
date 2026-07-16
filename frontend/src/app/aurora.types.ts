@@ -4969,6 +4969,8 @@ export type Mutation = {
   productionPlanningCreateAccountsProductionOrderPositions: Scalars['Boolean']['output'];
   productionPlanningCreateEquipment?: Maybe<ProductionPlanningEquipment>;
   productionPlanningCreateEquipmentFormat?: Maybe<ProductionPlanningEquipmentFormat>;
+  productionPlanningCreateEquipmentProcess?: Maybe<ProductionPlanningEquipmentProcess>;
+  productionPlanningCreateEquipmentsProcesses: Scalars['Boolean']['output'];
   productionPlanningCreateIssueType?: Maybe<ProductionPlanningIssueType>;
   productionPlanningCreateProcess?: Maybe<ProductionPlanningProcess>;
   productionPlanningCreateProcesses: Scalars['Boolean']['output'];
@@ -4983,6 +4985,8 @@ export type Mutation = {
   productionPlanningDeleteAccountsProductionOrderPositions: Array<Maybe<ProductionPlanningAccountProductionOrderPosition>>;
   productionPlanningDeleteEquipmentById?: Maybe<ProductionPlanningEquipment>;
   productionPlanningDeleteEquipmentFormatById?: Maybe<ProductionPlanningEquipmentFormat>;
+  productionPlanningDeleteEquipmentProcessById?: Maybe<ProductionPlanningEquipmentProcess>;
+  productionPlanningDeleteEquipmentsProcesses: Array<Maybe<ProductionPlanningEquipmentProcess>>;
   productionPlanningDeleteIssueTypeById?: Maybe<ProductionPlanningIssueType>;
   productionPlanningDeleteProcessById?: Maybe<ProductionPlanningProcess>;
   productionPlanningDeleteProductById?: Maybe<ProductionPlanningProduct>;
@@ -4996,6 +5000,7 @@ export type Mutation = {
   productionPlanningUpdateAccountProductionOrderPositionById?: Maybe<ProductionPlanningAccountProductionOrderPosition>;
   productionPlanningUpdateEquipmentById?: Maybe<ProductionPlanningEquipment>;
   productionPlanningUpdateEquipmentFormatById?: Maybe<ProductionPlanningEquipmentFormat>;
+  productionPlanningUpdateEquipmentProcessById?: Maybe<ProductionPlanningEquipmentProcess>;
   productionPlanningUpdateIssueTypeById?: Maybe<ProductionPlanningIssueType>;
   productionPlanningUpdateProcessById?: Maybe<ProductionPlanningProcess>;
   productionPlanningUpdateProductById?: Maybe<ProductionPlanningProduct>;
@@ -6755,6 +6760,16 @@ export type MutationProductionPlanningCreateEquipmentFormatArgs = {
 };
 
 
+export type MutationProductionPlanningCreateEquipmentProcessArgs = {
+  payload: ProductionPlanningCreateEquipmentProcessInput;
+};
+
+
+export type MutationProductionPlanningCreateEquipmentsProcessesArgs = {
+  payload: Array<InputMaybe<ProductionPlanningCreateEquipmentProcessInput>>;
+};
+
+
 export type MutationProductionPlanningCreateIssueTypeArgs = {
   payload: ProductionPlanningCreateIssueTypeInput;
 };
@@ -6827,6 +6842,19 @@ export type MutationProductionPlanningDeleteEquipmentByIdArgs = {
 export type MutationProductionPlanningDeleteEquipmentFormatByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
+};
+
+
+export type MutationProductionPlanningDeleteEquipmentProcessByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  equipmentId: Scalars['ID']['input'];
+  processId: Scalars['ID']['input'];
+};
+
+
+export type MutationProductionPlanningDeleteEquipmentsProcessesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
@@ -6904,6 +6932,12 @@ export type MutationProductionPlanningUpdateEquipmentByIdArgs = {
 export type MutationProductionPlanningUpdateEquipmentFormatByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ProductionPlanningUpdateEquipmentFormatByIdInput;
+};
+
+
+export type MutationProductionPlanningUpdateEquipmentProcessByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ProductionPlanningUpdateEquipmentProcessByIdInput;
 };
 
 
@@ -8024,10 +8058,15 @@ export type ProductionPlanningCreateEquipmentFormatInput = {
 export type ProductionPlanningCreateEquipmentInput = {
   id: Scalars['ID']['input'];
   name: Scalars['GraphQLString']['input'];
-  processes: Array<Scalars['JSON']['input']>;
+  processIds: Array<Scalars['ID']['input']>;
   productionCenterId: Scalars['ID']['input'];
   roomId?: InputMaybe<Scalars['ID']['input']>;
   type: ProductionPlanningEquipmentTypeEnum;
+};
+
+export type ProductionPlanningCreateEquipmentProcessInput = {
+  equipmentId: Scalars['ID']['input'];
+  processId: Scalars['ID']['input'];
 };
 
 export type ProductionPlanningCreateIssueTypeInput = {
@@ -8119,8 +8158,8 @@ export type ProductionPlanningEquipment = {
   id: Scalars['ID']['output'];
   /** Equipment name */
   name: Scalars['GraphQLString']['output'];
-  /** JSON array of process IDs that this equipment can perform. This allows for flexible assignment of processes without needing a separate join table. For example: [ "process-uuid-1", "process-uuid-2" ]. */
-  processes: Array<Scalars['JSON']['output']>;
+  /** Many-to-many relationship defining the processes this equipment can perform. Managed through the production_planning_equipments_processes pivot table, which guarantees referential integrity with the process module (no dangling process IDs when a process is deleted). NULL or empty indicates equipment with no processes assigned yet. Note: production-order-position.equipments snapshots this list at assignment time and does NOT stay in sync with later changes here (by design). */
+  processes: Array<Maybe<ProductionPlanningProcess>>;
   /** Production center object relationship to equipment */
   productionCenter?: Maybe<ProductionPlanningProductionCenter>;
   /** UUID for production center that the equipment belongs to */
@@ -8155,6 +8194,14 @@ export type ProductionPlanningEquipmentFormat = {
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp when the equipment format was last updated */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type ProductionPlanningEquipmentProcess = {
+  __typename?: 'ProductionPlanningEquipmentProcess';
+  equipment?: Maybe<ProductionPlanningEquipment>;
+  equipmentId: Scalars['ID']['output'];
+  process?: Maybe<ProductionPlanningProcess>;
+  processId: Scalars['ID']['output'];
 };
 
 export enum ProductionPlanningEquipmentTypeEnum {
@@ -8443,7 +8490,7 @@ export type ProductionPlanningUpdateAccountsProductionOrderPositionsInput = {
 export type ProductionPlanningUpdateEquipmentByIdInput = {
   id: Scalars['ID']['input'];
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  processes?: InputMaybe<Array<Scalars['JSON']['input']>>;
+  processIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   productionCenterId?: InputMaybe<Scalars['ID']['input']>;
   roomId?: InputMaybe<Scalars['ID']['input']>;
   type?: InputMaybe<ProductionPlanningEquipmentTypeEnum>;
@@ -8461,13 +8508,23 @@ export type ProductionPlanningUpdateEquipmentFormatsInput = {
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
+export type ProductionPlanningUpdateEquipmentProcessByIdInput = {
+  equipmentId: Scalars['ID']['input'];
+  processId: Scalars['ID']['input'];
+};
+
 export type ProductionPlanningUpdateEquipmentsInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  processes?: InputMaybe<Array<Scalars['JSON']['input']>>;
+  processIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   productionCenterId?: InputMaybe<Scalars['ID']['input']>;
   roomId?: InputMaybe<Scalars['ID']['input']>;
   type?: InputMaybe<ProductionPlanningEquipmentTypeEnum>;
+};
+
+export type ProductionPlanningUpdateEquipmentsProcessesInput = {
+  equipmentId?: InputMaybe<Scalars['ID']['input']>;
+  processId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type ProductionPlanningUpdateIssueTypeByIdInput = {
@@ -8902,6 +8959,8 @@ export type Query = {
   productionPlanningFindEquipmentById?: Maybe<ProductionPlanningEquipment>;
   productionPlanningFindEquipmentFormat?: Maybe<ProductionPlanningEquipmentFormat>;
   productionPlanningFindEquipmentFormatById?: Maybe<ProductionPlanningEquipmentFormat>;
+  productionPlanningFindEquipmentProcess?: Maybe<ProductionPlanningEquipmentProcess>;
+  productionPlanningFindEquipmentProcessById?: Maybe<ProductionPlanningEquipmentProcess>;
   productionPlanningFindIssueType?: Maybe<ProductionPlanningIssueType>;
   productionPlanningFindIssueTypeById?: Maybe<ProductionPlanningIssueType>;
   productionPlanningFindProcess?: Maybe<ProductionPlanningProcess>;
@@ -8921,6 +8980,7 @@ export type Query = {
   productionPlanningGetAccountsProductionOrderPositions: Array<Maybe<ProductionPlanningAccountProductionOrderPosition>>;
   productionPlanningGetEquipmentFormats: Array<Maybe<ProductionPlanningEquipmentFormat>>;
   productionPlanningGetEquipments: Array<Maybe<ProductionPlanningEquipment>>;
+  productionPlanningGetEquipmentsProcesses: Array<Maybe<ProductionPlanningEquipmentProcess>>;
   productionPlanningGetEventsByAccountProductionOrderPositionEvent: Array<Maybe<ProductionPlanningProductionOrderPositionEvent>>;
   productionPlanningGetIssueTypes: Array<Maybe<ProductionPlanningIssueType>>;
   productionPlanningGetOperatorAccountsProductionOrderPosition: Array<Maybe<ProductionPlanningOperatorAccount>>;
@@ -8935,6 +8995,7 @@ export type Query = {
   productionPlanningPaginateAccountsProductionOrderPositions: Pagination;
   productionPlanningPaginateEquipmentFormats: Pagination;
   productionPlanningPaginateEquipments: Pagination;
+  productionPlanningPaginateEquipmentsProcesses: Pagination;
   productionPlanningPaginateIssueTypes: Pagination;
   productionPlanningPaginateProcesses: Pagination;
   productionPlanningPaginateProductionCenters: Pagination;
@@ -10511,6 +10572,19 @@ export type QueryProductionPlanningFindEquipmentFormatByIdArgs = {
 };
 
 
+export type QueryProductionPlanningFindEquipmentProcessArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningFindEquipmentProcessByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  equipmentId?: InputMaybe<Scalars['ID']['input']>;
+  processId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
 export type QueryProductionPlanningFindIssueTypeArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -10625,6 +10699,12 @@ export type QueryProductionPlanningGetEquipmentsArgs = {
 };
 
 
+export type QueryProductionPlanningGetEquipmentsProcessesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
 export type QueryProductionPlanningGetEventsByAccountProductionOrderPositionEventArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -10697,6 +10777,12 @@ export type QueryProductionPlanningPaginateEquipmentFormatsArgs = {
 
 
 export type QueryProductionPlanningPaginateEquipmentsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryProductionPlanningPaginateEquipmentsProcessesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };

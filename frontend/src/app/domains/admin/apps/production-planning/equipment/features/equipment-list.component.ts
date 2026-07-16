@@ -36,6 +36,7 @@ import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import {
   type ProductionPlanningEquipment,
+  type ProductionPlanningProcess,
   type ProductionPlanningProductionCenter,
   type ProductionPlanningRoom,
 } from '@src/src/app/aurora.types';
@@ -152,6 +153,7 @@ import { EquipmentListActionsCell } from './equipment-list-actions-cell.componen
             #form
             [initial]="dialogInitial()"
             [mode]="dialogMode()"
+            [processOptions]="processOptions()"
             [productionCenterOptions]="productionCenterOptions()"
             [roomOptions]="roomOptions()"
             (save)="onDialogSave($event)"
@@ -228,6 +230,7 @@ export default class EquipmentListComponent {
   private readonly dataResolved = this.route.snapshot.data['pagination'] as
     | {
         pagination: DataTableData<ProductionPlanningEquipment>;
+        processOptions: ProductionPlanningProcess[];
         productionCenterOptions: ProductionPlanningProductionCenter[];
         roomOptions: ProductionPlanningRoom[];
       }
@@ -236,6 +239,9 @@ export default class EquipmentListComponent {
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<ProductionPlanningEquipment | null>(null);
+  readonly processOptions = signal<ProductionPlanningProcess[]>(
+    this.dataResolved?.processOptions ?? [],
+  );
   readonly productionCenterOptions = signal<ProductionPlanningProductionCenter[]>(
     this.dataResolved?.productionCenterOptions ?? [],
   );
@@ -287,7 +293,7 @@ export default class EquipmentListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
-    relations: () => this.relations,
+    relations: () => ({ ...this.relations, processes: true }),
   });
 
   constructor() {
@@ -305,7 +311,9 @@ export default class EquipmentListComponent {
   }
 
   async onEdit(equipment: ProductionPlanningEquipment) {
-    const obj = await this.shell.fetchForEdit(equipment.id);
+    const obj = await this.shell.fetchForEdit(equipment.id, {
+      constraint: { relations: { processes: true } },
+    });
     this.dialogInitial.set(obj);
     this.dialogMode.set('edit');
     this.dialogOpen.set(true);

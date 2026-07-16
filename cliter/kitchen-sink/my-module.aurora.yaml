@@ -110,7 +110,6 @@ aggregateProperties:
           - count
           - max
           - min
-          - rawSql
           - sum
           - updateAndIncrement
           - upsert
