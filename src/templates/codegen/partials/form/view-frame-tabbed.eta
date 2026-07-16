@@ -52,9 +52,9 @@
       isAsync: ASYNC_SEARCH_SELECT_TYPES.has(p.widget?.type),
     }));
 
-  // "Delete translation" button (i18n-translations-ui follow-up, item 4) —
-  // see the identical block in view-frame.eta (duplicated toolbar, same
-  // parked-refactor note above) for the full rationale.
+  /* Delete-translation button (i18n-translations-ui follow-up, item 4) —
+     see the identical block in view-frame.eta (duplicated toolbar, same
+     parked-refactor note above) for the full rationale. */
   const ccIsI18nTable = it.isI18n && it.i18nStrategy === 'table';
   const ccHasDeleteTranslation = ccIsI18nTable && !it.filters.isOperationExcluded(it.schema, 'deleteById');
 _%>
