@@ -3,7 +3,7 @@
 # Carries design D4's nested `tenant` group ({id, name, code, isActive}) into the
 # create/update mutations of business-partner WITHOUT touching the CLI-generated
 # business-partner-portal-business-partner.graphql fragment (avoids .origin
-# conflicts on every `catalyst load` regen — see
+# conflicts on every `catalyst generate` regen — see
 # openspec/changes/add-bpp-iam-provisioning/design.md D4, task 3.1).
 #
 # `business-partner` has NO `name` column: the company name lives on its child

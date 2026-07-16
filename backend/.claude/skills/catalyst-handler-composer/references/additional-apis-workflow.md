@@ -9,8 +9,8 @@ does not fit the CRUD vocabulary cleanly. Even though you could technically do t
 domain-specific inputs and outputs.
 
 The solution is **not** to hand-write a controller/resolver/handler. It is to declare the endpoint
-in the module's `additionalApis` block, regenerate with `catalyst load`, and refine the scaffold the
-CLI produces.
+in the module's `additionalApis` block, regenerate with `catalyst generate`, and refine the scaffold
+the CLI produces.
 
 ## The three files the CLI scaffolds
 
@@ -304,4 +304,4 @@ differ.
 
 If you arrived here and the three scaffold files do not exist yet, you skipped the regenerate step.
 Return to Step 0 of `SKILL.md`: declare `additionalApis` in the YAML, run
-`catalyst load back module --name=<bc>/<mod> --force`, then come back and refine the output.
+`catalyst generate back module --name=<bc>/<mod> --force`, then come back and refine the output.

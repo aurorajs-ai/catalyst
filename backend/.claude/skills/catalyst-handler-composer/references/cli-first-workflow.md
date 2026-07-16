@@ -10,23 +10,23 @@ already in place. For custom endpoints declared via `additionalApis`, use
 ## Why CLI-first
 
 The `aurora-catalyst` CLI emits every standard artifact of a module — controller, resolver, handler,
-service, DTO, GraphQL schema, Drizzle schema, repository, field schema, seed — from a single
-source: `cliter/<bc>/<module>.aurora.yaml`. Hand-writing one of those files is fighting the
-generator: the next `catalyst load` will either overwrite your file (if the integrity hash matches
-the previous generation) or emit a `.origin` file next to yours (if it detects a divergence) and
-leave you to reconcile. Both outcomes waste work that a YAML edit would have avoided. The rule is:
-**if the CLI can generate it, let it**.
+service, DTO, GraphQL schema, Drizzle schema, repository, field schema, seed — from a single source:
+`cliter/<bc>/<module>.aurora.yaml`. Hand-writing one of those files is fighting the generator: the
+next `catalyst generate` will either overwrite your file (if the integrity hash matches the previous
+generation) or emit a `.origin` file next to yours (if it detects a divergence) and leave you to
+reconcile. Both outcomes waste work that a YAML edit would have avoided. The rule is: **if the CLI
+can generate it, let it**.
 
 ## The regeneration command
 
 ```bash
-catalyst load back module --name=<bounded-context>/<module> --force
+catalyst generate back module --name=<bounded-context>/<module> --force
 ```
 
 Short aliases:
 
 ```bash
-catalyst load back module -n <bc>/<module> -f
+catalyst generate back module -n <bc>/<module> -f
 ```
 
 Relevant flags:
@@ -44,8 +44,8 @@ Relevant flags:
 The command also runs `pnpm back:graphql:types` automatically unless `--noGraphQLTypes` is set, so
 the GraphQL type exports stay in sync with the YAML.
 
-The frontend variant is `catalyst load front module --name=<bc>/<module>`; it is out of scope for
-this skill.
+The frontend variant is `catalyst generate front module --name=<bc>/<module>`; it is out of scope
+for this skill.
 
 ## YAML switches that control generation
 
@@ -88,10 +88,10 @@ Operations the CLI recognizes:
 | `max` / `min` / `sum` | Aggregate handlers over a column                |
 
 To add an operation the YAML currently excludes: remove it from `excludedOperations` and run
-`catalyst load back module --name=<bc>/<module> --force`. The CLI emits the handler, service,
+`catalyst generate back module --name=<bc>/<module> --force`. The CLI emits the handler, service,
 resolver, controller, DTO, and GraphQL fragment. To remove an operation that was previously
-generated: add it to `excludedOperations` and run `catalyst load ...` — **note**: the CLI does not
-delete already-generated files; you have to remove them by hand after updating the YAML.
+generated: add it to `excludedOperations` and run `catalyst generate ...` — **note**: the CLI does
+not delete already-generated files; you have to remove them by hand after updating the YAML.
 
 ### `excludedFiles`
 
@@ -106,7 +106,7 @@ excludedFiles:
 ```
 
 To include a previously-excluded file: remove its path from `excludedFiles` and run
-`catalyst load ...`. The CLI will emit it. To exclude a newly generated file: add its path to
+`catalyst generate ...`. The CLI will emit it. To exclude a newly generated file: add its path to
 `excludedFiles` (the CLI will skip it on the next run, but again won't delete what already exists on
 disk).
 
@@ -133,8 +133,8 @@ This is why Step 0 prefers editing YAML over hand-editing generated files for st
 
 ```
 Need a new CRUD operation?
-  └─ Is it in excludedOperations? → Remove the entry, run catalyst load --force.
-  └─ Is it blocked by excludedFiles? → Remove the entry, run catalyst load --force.
+  └─ Is it in excludedOperations? → Remove the entry, run catalyst generate --force.
+  └─ Is it blocked by excludedFiles? → Remove the entry, run catalyst generate --force.
   └─ Neither? → The operation is already generated; look under @app/<bc>/<module>/application/.
 
 Need a custom verb (activate, approve, cancel, …)?
@@ -142,7 +142,7 @@ Need a custom verb (activate, approve, cancel, …)?
 
 Need to remove an operation the CLI currently generates?
   └─ Add it to excludedOperations (or the relevant files to excludedFiles).
-  └─ Run catalyst load --force.
+  └─ Run catalyst generate --force.
   └─ Delete the now-orphaned files on disk by hand.
 
 Need to change the body of a generated handler's main()?
