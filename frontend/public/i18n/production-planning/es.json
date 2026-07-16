@@ -55,7 +55,9 @@
     "RoomId": "Sala",
     "RowId": "ID de fila",
     "Title": "Equipos",
-    "Type": "Tipo"
+    "Type": "Tipo",
+    "Type.MOBILE": "Mobile",
+    "Type.STATIONARY": "Stationary"
   },
   "equipment-format": {
     "Equipment": "Equipo",
