@@ -50,6 +50,17 @@ export type Gender = 'feminine' | 'masculine';
  */
 export type DetailMode = 'dialog' | 'view';
 
+/**
+ * Named-token width for the create/edit dialog, applied only when
+ * `front.detailMode: dialog`. Each token maps to a fixed, viewport-bounded
+ * Tailwind class (`w-[min(<vw>,<cap>)]`) via {@link getDialogWidthClass} —
+ * see `src/generator/domain/dialog-width.ts`. Tokens express intent (`lg` =
+ * "this is a wide form"), never raw CSS, so the emitted width can never
+ * regress to a content-driven, shrink-to-fit box (the "dance" bug).
+ * Default `'md'`.
+ */
+export type DialogWidth = 'full' | 'lg' | 'md' | 'sm' | 'xl';
+
 /** PostgreSQL index access method for properties that declare `indexUsing`. */
 export type PropertyIndexUsing =
   | 'BRIN'
@@ -283,6 +294,12 @@ export interface ModuleDefinitionSchema {
      * Default `'view'` (routed page). `'dialog'` embeds the form inside the list.
      */
     detailMode?: DetailMode;
+    /**
+     * Named-token width of the create/edit dialog. See {@link DialogWidth}.
+     * Only applies when `detailMode: 'dialog'`; inert (read by no template)
+     * in `'view'` mode. Default `'md'`.
+     */
+    dialogWidth?: DialogWidth;
     /**
      * Human-readable display label for this aggregate. Accepts two shapes
      * detected automatically by the codegen:
