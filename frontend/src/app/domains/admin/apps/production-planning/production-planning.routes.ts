@@ -12,11 +12,7 @@ import {
   equipmentFormatListResolver,
   equipmentFormatNewResolver,
 } from './equipment-format/data-access/equipment-format.resolvers';
-import {
-  equipmentDetailResolver,
-  equipmentListResolver,
-  equipmentNewResolver,
-} from './equipment/data-access/equipment.resolvers';
+import { equipmentListResolver } from './equipment/data-access/equipment.resolvers';
 import { issueTypeListResolver } from './issue-type/data-access/issue-type.resolvers';
 import { processListResolver } from './process/data-access/process.resolvers';
 import { productListResolver } from './product/data-access/product.resolvers';
@@ -120,18 +116,6 @@ export const productionPlanningRoutes: Routes = [
     path: 'equipment',
     loadComponent: () => import('./equipment/features/equipment-list.component'),
     resolve: { pagination: equipmentListResolver },
-  },
-  {
-    path: 'equipment/new',
-    loadComponent: () => import('./equipment/features/equipment-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: equipmentNewResolver },
-  },
-  {
-    path: 'equipment/edit/:id',
-    loadComponent: () => import('./equipment/features/equipment-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: equipmentDetailResolver },
   },
   {
     path: 'production-order-header',
