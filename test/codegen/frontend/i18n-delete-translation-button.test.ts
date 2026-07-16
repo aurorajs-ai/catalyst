@@ -23,6 +23,7 @@
  */
 
 import { expect } from 'chai';
+import { readFileSync } from 'node:fs';
 
 import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
 
@@ -44,6 +45,9 @@ import {
 
 const TEMPLATES_DIR = getTemplatesDir();
 const TEMPLATE_DETAIL = `${TEMPLATES_DIR}/frontend/module/__module_name__/features/__module_name__-detail.component.ts.eta`;
+// getTemplatesDir() is `<root>/src/templates/codegen`; the scaffold app i18n
+// files (init-only, plain json — not `.eta` codegen) live a sibling up.
+const SCAFFOLD_I18N_DIR = `${TEMPLATES_DIR}/../frontend/application/public/i18n`;
 
 function buildTemplateData(
   schema: ModuleDefinitionSchema,
@@ -160,6 +164,15 @@ describe('frontend codegen — delete-translation button (table strategy, item 4
       /this\.shell\.list\.deleteById\(\s*id,\s*\{\s*'Content-Language':\s*langId\s*\}\s*\)/s,
     );
 
+    // the confirmation dialog shows the human-readable language NAME, resolved
+    // from the catalog by iso6392 — NOT the raw iso6392 code ("eng")
+    expect(out).to.match(
+      /langService\.panel\(\)\.find\(\(lang\) => lang\.iso6392 === .+?\)\?\.name/,
+    );
+    expect(out).to.match(
+      /t\('DeleteConfirmation', \{ name: deleteTranslationLangName\(\) \}\)/,
+    );
+
     const diagnostics = typecheckDetail(TABLE_SCHEMA, out);
     expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
   });
@@ -190,5 +203,32 @@ describe('frontend codegen — delete-translation button (table strategy, item 4
 
     expect(out).to.not.include('DeleteTranslation');
     expect(out).to.not.include('HlmAlertDialog');
+  });
+
+  // The button + dialog reference the `DeleteTranslation` i18n key in 4 places
+  // (both toolbar buttons, dialog title, dialog action). Unlike per-module keys
+  // (seeded by the codegen into `<bc>/<lang>.json`), generic action labels
+  // (`Delete`, `Cancel`, `DeleteConfirmation`) live in the ROOT scaffold i18n
+  // files — so `DeleteTranslation` MUST be seeded there too, or it renders as
+  // the raw key at runtime. Asserting the SEED (not just the template literal)
+  // closes the false-green the template-only assertions above left open.
+  it('seeds the DeleteTranslation key in the scaffold en.json', () => {
+    const en = JSON.parse(
+      readFileSync(`${SCAFFOLD_I18N_DIR}/en.json`, 'utf8'),
+    ) as Record<string, unknown>;
+    expect(
+      en.DeleteTranslation,
+      'DeleteTranslation missing from en.json',
+    ).to.equal('Delete translation');
+  });
+
+  it('seeds the DeleteTranslation key in the scaffold es.json', () => {
+    const es = JSON.parse(
+      readFileSync(`${SCAFFOLD_I18N_DIR}/es.json`, 'utf8'),
+    ) as Record<string, unknown>;
+    expect(
+      es.DeleteTranslation,
+      'DeleteTranslation missing from es.json',
+    ).to.equal('Borrar traducción');
   });
 });
