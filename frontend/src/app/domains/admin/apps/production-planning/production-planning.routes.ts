@@ -19,11 +19,7 @@ import {
 } from './equipment/data-access/equipment.resolvers';
 import { issueTypeListResolver } from './issue-type/data-access/issue-type.resolvers';
 import { processListResolver } from './process/data-access/process.resolvers';
-import {
-  productDetailResolver,
-  productListResolver,
-  productNewResolver,
-} from './product/data-access/product.resolvers';
+import { productListResolver } from './product/data-access/product.resolvers';
 import { productionCenterListResolver } from './production-center/data-access/production-center.resolvers';
 import {
   productionOrderHeaderDetailResolver,
@@ -57,18 +53,6 @@ export const productionPlanningRoutes: Routes = [
     path: 'product',
     loadComponent: () => import('./product/features/product-list.component'),
     resolve: { pagination: productListResolver },
-  },
-  {
-    path: 'product/new',
-    loadComponent: () => import('./product/features/product-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: productNewResolver },
-  },
-  {
-    path: 'product/edit/:id',
-    loadComponent: () => import('./product/features/product-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: productDetailResolver },
   },
   {
     path: 'process',
