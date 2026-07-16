@@ -93,6 +93,9 @@ _%>
         #form
         [initial]="shell.initial()"
         [mode]="mode()"
+<% if (it.isI18n) { -%>
+        [disableNotI18nFields]="disableNotI18nFields()"
+<% } -%>
 <%_
   // Manager-pattern (grid-multi) widgets render OUTSIDE the form as their
   // own section card in the detail shell. Skip them in the form-tag
