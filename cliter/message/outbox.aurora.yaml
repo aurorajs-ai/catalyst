@@ -122,7 +122,6 @@ excludedOperations:
   - getRaw
   - max
   - min
-  - rawSql
   - sum
   - updateAndIncrement
   - upsert

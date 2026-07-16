@@ -21,7 +21,7 @@
       "path": "backend/src/@app/production-planning/equipment/application/find/production-planning-find-equipment-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:efd82c9085d302b00a87977fdfea662c153eb980",
+      "integrity": "sha1:695474f8af95ecbf061803fe513d43ef86121a70",
       "path": "backend/src/@app/production-planning/equipment/application/find/production-planning-find-equipment-by-id.service.ts"
     },
     {
@@ -29,7 +29,7 @@
       "path": "backend/src/@app/production-planning/equipment/application/find/production-planning-find-equipment.handler.ts"
     },
     {
-      "integrity": "sha1:900c8907eda4ab415fb138f385a4ca3016b8e527",
+      "integrity": "sha1:1751278dbd515b10e84cad37a5173ce18e6525c6",
       "path": "backend/src/@app/production-planning/equipment/application/find/production-planning-find-equipment.service.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "backend/src/@app/production-planning/equipment/application/get/production-planning-get-equipments.handler.ts"
     },
     {
-      "integrity": "sha1:e3e462f846ba8d7c30e0df425644e68a61435324",
+      "integrity": "sha1:e33fa8ed8fdc1195f7365e7b32e1be95e13d85a9",
       "path": "backend/src/@app/production-planning/equipment/application/get/production-planning-get-equipments.service.ts"
     },
     {
@@ -45,7 +45,7 @@
       "path": "backend/src/@app/production-planning/equipment/application/paginate/production-planning-paginate-equipments.handler.ts"
     },
     {
-      "integrity": "sha1:30a43ceb89626a847e3292c6c3febfe44b68edfc",
+      "integrity": "sha1:f8efdc0b6a61337fdbd583647c463e7a256f9045",
       "path": "backend/src/@app/production-planning/equipment/application/paginate/production-planning-paginate-equipments.service.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "backend/src/@app/production-planning/equipment/application/update/production-planning-update-equipment-by-id.service.ts"
     },
     {
-      "integrity": "sha1:7ad9b4262210ff7495488dbaba761a5f49d1a37c",
+      "integrity": "sha1:725d6caf3c28902ee25b0ee12638fc7ac95f9216",
       "path": "backend/src/@app/production-planning/equipment/domain/production-planning-equipment.field-schema.ts"
     },
     {
@@ -69,12 +69,104 @@
       "path": "backend/src/@app/production-planning/equipment/index.ts"
     },
     {
-      "integrity": "sha1:cb5fc306ac9122773651706005e46e4a9e6c9766",
+      "integrity": "sha1:79ee7ca2d17d88f5739f7e35ec74592e805335fc",
       "path": "backend/src/@app/production-planning/equipment/infrastructure/drizzle/production-planning-drizzle-equipment.repository.ts"
     },
     {
-      "integrity": "sha1:808792ecc840b98de4eb99b14c1a6b0647f2b8e9",
+      "integrity": "sha1:cf17cc675381a48034dfe2f60e78b540b38d720b",
       "path": "backend/src/@app/production-planning/equipment/infrastructure/drizzle/production-planning-drizzle-equipment.schema.ts"
+    },
+    {
+      "integrity": "sha1:d28c0890be8ba4ac2945ab7b63e39f98cb61fc68",
+      "path": "backend/src/@app/production-planning/equipment-process/application/create/production-planning-create-equipment-process.handler.ts"
+    },
+    {
+      "integrity": "sha1:5997a75f279dd200000e5a52235c7231675bf913",
+      "path": "backend/src/@app/production-planning/equipment-process/application/create/production-planning-create-equipment-process.service.ts"
+    },
+    {
+      "integrity": "sha1:53a634f9adddf9eeb4c2681c5d6ac72b76546d31",
+      "path": "backend/src/@app/production-planning/equipment-process/application/create/production-planning-create-equipments-processes.handler.ts"
+    },
+    {
+      "integrity": "sha1:a276ffc42d3c0e90242fd7ae74ef37b0515ba6ab",
+      "path": "backend/src/@app/production-planning/equipment-process/application/create/production-planning-create-equipments-processes.service.ts"
+    },
+    {
+      "integrity": "sha1:8094dbe3fff91b93f08474cc5359d540f866931f",
+      "path": "backend/src/@app/production-planning/equipment-process/application/delete/production-planning-delete-equipment-process-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:dcc3de4c1ca4a3527ba8533004c9e7148fd57777",
+      "path": "backend/src/@app/production-planning/equipment-process/application/delete/production-planning-delete-equipment-process-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:111d80c709c4d958cfd36561ea55a873188d878c",
+      "path": "backend/src/@app/production-planning/equipment-process/application/delete/production-planning-delete-equipments-processes.handler.ts"
+    },
+    {
+      "integrity": "sha1:3a38798d495c362fc1d0de0a7a3a65e1155ea04e",
+      "path": "backend/src/@app/production-planning/equipment-process/application/delete/production-planning-delete-equipments-processes.service.ts"
+    },
+    {
+      "integrity": "sha1:d77229cb8ad8e6c2667d85e050f1ab0869430549",
+      "path": "backend/src/@app/production-planning/equipment-process/application/find/production-planning-find-equipment-process-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:b850779823f1546f4d25658454624d86e76a1487",
+      "path": "backend/src/@app/production-planning/equipment-process/application/find/production-planning-find-equipment-process-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:9d118b69b6d172415c890fa24bc2bf19acb8244c",
+      "path": "backend/src/@app/production-planning/equipment-process/application/find/production-planning-find-equipment-process.handler.ts"
+    },
+    {
+      "integrity": "sha1:6a557acbfa4d26c45034a6f6ef0bf99a6f1826e4",
+      "path": "backend/src/@app/production-planning/equipment-process/application/find/production-planning-find-equipment-process.service.ts"
+    },
+    {
+      "integrity": "sha1:75067378bb978fea27e795ab4120a7f1079f0176",
+      "path": "backend/src/@app/production-planning/equipment-process/application/get/production-planning-get-equipments-processes.handler.ts"
+    },
+    {
+      "integrity": "sha1:bdb0796212200c5ab5aff48994b7f3537f4002db",
+      "path": "backend/src/@app/production-planning/equipment-process/application/get/production-planning-get-equipments-processes.service.ts"
+    },
+    {
+      "integrity": "sha1:c8178d94aee6bbc83c10eef6e212b6bcade98ac7",
+      "path": "backend/src/@app/production-planning/equipment-process/application/paginate/production-planning-paginate-equipments-processes.handler.ts"
+    },
+    {
+      "integrity": "sha1:b08a552f322b1e30c8c304604790f4266b33e5ce",
+      "path": "backend/src/@app/production-planning/equipment-process/application/paginate/production-planning-paginate-equipments-processes.service.ts"
+    },
+    {
+      "integrity": "sha1:2c0c99f74ed016b0f87b80cd023172cbf33d2cc5",
+      "path": "backend/src/@app/production-planning/equipment-process/application/update/production-planning-update-equipment-process-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:d61f3d9df7dab78a2fa962a07cee7a7cc8621764",
+      "path": "backend/src/@app/production-planning/equipment-process/application/update/production-planning-update-equipment-process-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:76ed21215d0caf3eb20d425d20088048bbb42881",
+      "path": "backend/src/@app/production-planning/equipment-process/domain/production-planning-equipment-process.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:1cc4eb3cd61f47c94cee1fc0dd0e540974906056",
+      "path": "backend/src/@app/production-planning/equipment-process/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:b5e0e832f7e595a8a53b81e6190bdc09b3cba47d",
+      "path": "backend/src/@app/production-planning/equipment-process/index.ts"
+    },
+    {
+      "integrity": "sha1:b5180c2fe188e8aa4bdbe73319dbd1f7dbc4be93",
+      "path": "backend/src/@app/production-planning/equipment-process/infrastructure/drizzle/production-planning-drizzle-equipment-process.repository.ts"
+    },
+    {
+      "integrity": "sha1:7cb459665b0f345ba9a7ae1ef7b10435fa94e666",
+      "path": "backend/src/@app/production-planning/equipment-process/infrastructure/drizzle/production-planning-drizzle-equipment-process.schema.ts"
     },
     {
       "integrity": "sha1:4661413e41963c400c31f7dbf193eba17767f9cc",
@@ -109,19 +201,19 @@
       "path": "backend/src/@api/production-planning/equipment/controllers/production-planning-update-equipment-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:243537aa57354ee9b1735d739b0214f12e0aaa4d",
+      "integrity": "sha1:46ae20dba6db9d28772c449a7495c47ecf33c4be",
       "path": "backend/src/@api/production-planning/equipment/dto/production-planning-equipment.dto.ts"
     },
     {
-      "integrity": "sha1:897333dd9c06c7a1778fbf6e6ca315d181d8082e",
+      "integrity": "sha1:439aabea155e0b6bb465c4c502a8f901632082d2",
       "path": "backend/src/@api/production-planning/equipment/dto/production-planning-create-equipment.dto.ts"
     },
     {
-      "integrity": "sha1:b8c84d6acce76f641362c41f788bbf0b2f4f02ba",
+      "integrity": "sha1:6fcb5bdba2d643b54e6077b2e74ef2dd35eee413",
       "path": "backend/src/@api/production-planning/equipment/dto/production-planning-update-equipment-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:cc6fd1ebf4884ae3f76e9e2a2e8143bb73c8bb3c",
+      "integrity": "sha1:697033f28676acbd9976f3e4722da387ca3c4985",
       "path": "backend/src/@api/production-planning/equipment/dto/production-planning-update-equipments.dto.ts"
     },
     {
@@ -129,7 +221,7 @@
       "path": "backend/src/@api/production-planning/equipment/dto/index.ts"
     },
     {
-      "integrity": "sha1:ab6a413416475f5bbacfac019791c607274f9596",
+      "integrity": "sha1:b1bc8687f07a5b6a1392416023b81d13be7100c8",
       "path": "backend/src/@api/production-planning/equipment/graphql/production-planning-equipment.graphql"
     },
     {
@@ -163,6 +255,110 @@
     {
       "integrity": "sha1:882ffbc6dbcc21bcaffb28ffb43ad9c8fd9e6f24",
       "path": "backend/src/@api/production-planning/equipment/resolvers/production-planning-update-equipment-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:4661413e41963c400c31f7dbf193eba17767f9cc",
+      "path": "backend/src/@api/production-planning/production-planning.seeder.ts"
+    },
+    {
+      "integrity": "sha1:e8c1a4d39c121040603ab9ecca9238d8726bfa7d",
+      "path": "backend/src/@api/production-planning/equipment-process/controllers/production-planning-create-equipment-process.controller.ts"
+    },
+    {
+      "integrity": "sha1:15d0d16a8a3d778ac0b57bcd805f5d9098b75770",
+      "path": "backend/src/@api/production-planning/equipment-process/controllers/production-planning-create-equipments-processes.controller.ts"
+    },
+    {
+      "integrity": "sha1:fde42884bf88abd03512733666e4293a06d5d6fb",
+      "path": "backend/src/@api/production-planning/equipment-process/controllers/production-planning-delete-equipment-process-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:a54c1d033e8d9f73ff1fd2be0b9e8fcb000c0cd8",
+      "path": "backend/src/@api/production-planning/equipment-process/controllers/production-planning-delete-equipments-processes.controller.ts"
+    },
+    {
+      "integrity": "sha1:0e46eb07ceef308c6fb7de283b67ae657b3502e5",
+      "path": "backend/src/@api/production-planning/equipment-process/controllers/production-planning-find-equipment-process-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:e9bfbbbc089743fccd05d93622970dc8e4544249",
+      "path": "backend/src/@api/production-planning/equipment-process/controllers/production-planning-find-equipment-process.controller.ts"
+    },
+    {
+      "integrity": "sha1:64a4c01d1c1cd2bea4c53e17ccb803e0ecaba9ab",
+      "path": "backend/src/@api/production-planning/equipment-process/controllers/production-planning-get-equipments-processes.controller.ts"
+    },
+    {
+      "integrity": "sha1:731d2a4ad18517f377c4e39048b3c9ce8cb6e0a7",
+      "path": "backend/src/@api/production-planning/equipment-process/controllers/production-planning-paginate-equipments-processes.controller.ts"
+    },
+    {
+      "integrity": "sha1:89f4c57ead72be94f6659c6d8d9eeb33ccc39113",
+      "path": "backend/src/@api/production-planning/equipment-process/controllers/production-planning-update-equipment-process-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:8b26612d66556d12f84ce04e2ba9a9901561c5b9",
+      "path": "backend/src/@api/production-planning/equipment-process/dto/production-planning-equipment-process.dto.ts"
+    },
+    {
+      "integrity": "sha1:a656421714f5472406be79882584e36f10792073",
+      "path": "backend/src/@api/production-planning/equipment-process/dto/production-planning-create-equipment-process.dto.ts"
+    },
+    {
+      "integrity": "sha1:1bcfdb4aca2e55b0503b622f7240a2742503cf18",
+      "path": "backend/src/@api/production-planning/equipment-process/dto/production-planning-update-equipment-process-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:2277be7879eb2022bc4de96e84e99d4e4c443025",
+      "path": "backend/src/@api/production-planning/equipment-process/dto/production-planning-update-equipments-processes.dto.ts"
+    },
+    {
+      "integrity": "sha1:9d2635603cbbf7ffde124aa1a5ad7576d08e6e8b",
+      "path": "backend/src/@api/production-planning/equipment-process/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:e0c82e2bbced0199d9e609b7420ed5d0f4471817",
+      "path": "backend/src/@api/production-planning/equipment-process/graphql/production-planning-equipment-process.graphql"
+    },
+    {
+      "integrity": "sha1:5fc1c8e6dd293f77d5b3da8351b4640f01789374",
+      "path": "backend/src/@api/production-planning/equipment-process/index.ts"
+    },
+    {
+      "integrity": "sha1:fd0c0f630c885169b3330f38ce7a3241087438eb",
+      "path": "backend/src/@api/production-planning/equipment-process/resolvers/production-planning-create-equipment-process.resolver.ts"
+    },
+    {
+      "integrity": "sha1:a57b00c6680046603823bd6c0918b09c09080574",
+      "path": "backend/src/@api/production-planning/equipment-process/resolvers/production-planning-create-equipments-processes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:52baebfc2bcd826390247078a53a4417512b29ce",
+      "path": "backend/src/@api/production-planning/equipment-process/resolvers/production-planning-delete-equipment-process-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:36f320d0874391d52de85b03b160d530d0954fee",
+      "path": "backend/src/@api/production-planning/equipment-process/resolvers/production-planning-delete-equipments-processes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:0cfa89387d5e8a48980abc7d51a92aca2286b0de",
+      "path": "backend/src/@api/production-planning/equipment-process/resolvers/production-planning-find-equipment-process-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:667bf171ec79b796e042ecd7c3f98273f1a33f55",
+      "path": "backend/src/@api/production-planning/equipment-process/resolvers/production-planning-find-equipment-process.resolver.ts"
+    },
+    {
+      "integrity": "sha1:7f0fabe660bc0e68c1b7d8bd256f5aed7efb048d",
+      "path": "backend/src/@api/production-planning/equipment-process/resolvers/production-planning-get-equipments-processes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:58674c777ea4f5723012b48a2bb8f0e8f9214ab4",
+      "path": "backend/src/@api/production-planning/equipment-process/resolvers/production-planning-paginate-equipments-processes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:63e33f2cfb7cf735caf813ce65514df835fed98a",
+      "path": "backend/src/@api/production-planning/equipment-process/resolvers/production-planning-update-equipment-process-by-id.resolver.ts"
     }
   ],
   "version": "0.2.0"

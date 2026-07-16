@@ -23,6 +23,10 @@ import {
   ProductionPlanningEquipmentFormatApiResolvers,
 } from './equipment-format';
 import {
+  ProductionPlanningEquipmentProcessApiControllers,
+  ProductionPlanningEquipmentProcessApiResolvers,
+} from './equipment-process';
+import {
   ProductionPlanningIssueTypeApiControllers,
   ProductionPlanningIssueTypeApiResolvers,
 } from './issue-type';
@@ -75,6 +79,7 @@ import { ProductionPlanningRoomApiControllers, ProductionPlanningRoomApiResolver
     ...ProductionPlanningProductionOrderPositionApiControllers,
     ...ProductionPlanningAccountProductionOrderPositionApiControllers,
     ...ProductionPlanningProductionOrderPositionEventApiControllers,
+    ...ProductionPlanningEquipmentProcessApiControllers,
   ],
   providers: [
     ProductionPlanningSeeder,
@@ -94,6 +99,7 @@ import { ProductionPlanningRoomApiControllers, ProductionPlanningRoomApiResolver
     ...ProductionPlanningProductionOrderPositionApiResolvers,
     ...ProductionPlanningAccountProductionOrderPositionApiResolvers,
     ...ProductionPlanningProductionOrderPositionEventApiResolvers,
+    ...ProductionPlanningEquipmentProcessApiResolvers,
   ],
 })
 export class ProductionPlanningModule {}

@@ -209,7 +209,6 @@ additionalApis:
 excludedOperations:
   - getRaw
   - min
-  - rawSql
   - sum
   - updateAndIncrement
   - upsert

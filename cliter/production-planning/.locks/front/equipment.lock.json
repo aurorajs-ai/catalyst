@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-planning.types.ts"
     },
     {
-      "integrity": "sha1:0970519103b7da4d1aa7481f0d12e2b91f08f1c1",
+      "integrity": "sha1:bca5354d08fb8eef1f68fb00ae47ba46da4cf065",
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment/equipment.columns.ts"
     },
     {
@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment/data-access/equipment.detail-config.ts"
     },
     {
-      "integrity": "sha1:9b638080d2c04938ec9e87e9148da0d5ed719704",
+      "integrity": "sha1:a8e87d9087db394d841264de6e56940604928739",
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment/data-access/equipment.graphql.ts"
     },
     {
@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment/data-access/equipment.list-config.ts"
     },
     {
-      "integrity": "sha1:1632472eee39290be8a73faa678a69b871578fd0",
+      "integrity": "sha1:e69c4668269203fac48b5f109bf0f7cb54cb18d8",
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment/data-access/equipment.resolvers.ts"
     },
     {
@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment/data-access/index.ts"
     },
     {
-      "integrity": "sha1:e2902bf5365e4593326fc6337d043735671f91c7",
+      "integrity": "sha1:8df0ae5833911f91add887096dd6277f3eace8d3",
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment/features/equipment-form.component.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment/features/equipment-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:40fa61191db5e86df751c73848016e5b66f16948",
+      "integrity": "sha1:857541ca00bc74d14349a2573f4e4fc91319e612",
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment/features/equipment-list.component.ts"
     },
     {
@@ -47,6 +47,22 @@
     {
       "integrity": "sha1:521bb354fd427d0ade48c77e84ea04c64e1a0d8d",
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment/index.ts"
+    },
+    {
+      "integrity": "sha1:66e886f3b83b5e89d138d758e4aed2eedbf5eead",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/production-planning.types.ts"
+    },
+    {
+      "integrity": "sha1:e25d9fe40a34301873cb87be7069914f836b60fd",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-process/data-access/equipment-process.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:fc859e2225cdd2c41b77b4718d0e6f38c14dff7d",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-process/data-access/equipment-process.graphql.ts"
+    },
+    {
+      "integrity": "sha1:7cf3e5fc4ea84e8652b90b395c6a267e62383835",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-process/data-access/equipment-process.list-config.ts"
     }
   ],
   "version": "0.2.0"

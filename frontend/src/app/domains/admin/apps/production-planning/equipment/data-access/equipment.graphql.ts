@@ -7,7 +7,13 @@ import gql from 'graphql-tag';
 export const fields = `
   rowId
   name
-  processes
+  processes {
+    id
+    rowId
+    name
+    isWeightRequired
+    isEquipmentRequired
+  }
   type
   productionCenterId
   productionCenter {

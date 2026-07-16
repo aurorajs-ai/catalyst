@@ -36,17 +36,6 @@ export const getEquipmentStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorKey: 'processes',
-      id: 'processes',
-      size: 200,
-      minSize: 120,
-      label: () => translator?.translate('production-planning.equipment.Processes') ?? 'Processes',
-      sortable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
       accessorKey: 'type',
       id: 'type',
       size: 120,

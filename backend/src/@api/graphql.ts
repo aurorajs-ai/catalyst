@@ -2764,10 +2764,25 @@ export interface ProductionPlanningUpdateEquipmentFormatsInput {
     equipmentId?: Nullable<string>;
 }
 
+export interface ProductionPlanningCreateEquipmentProcessInput {
+    equipmentId: string;
+    processId: string;
+}
+
+export interface ProductionPlanningUpdateEquipmentProcessByIdInput {
+    equipmentId: string;
+    processId: string;
+}
+
+export interface ProductionPlanningUpdateEquipmentsProcessesInput {
+    equipmentId?: Nullable<string>;
+    processId?: Nullable<string>;
+}
+
 export interface ProductionPlanningCreateEquipmentInput {
     id: string;
     name: GraphQLString;
-    processes: JSON[];
+    processIds: string[];
     type: ProductionPlanningEquipmentTypeEnum;
     productionCenterId: string;
     roomId?: Nullable<string>;
@@ -2776,7 +2791,7 @@ export interface ProductionPlanningCreateEquipmentInput {
 export interface ProductionPlanningUpdateEquipmentByIdInput {
     id: string;
     name?: Nullable<GraphQLString>;
-    processes?: Nullable<JSON[]>;
+    processIds?: Nullable<string[]>;
     type?: Nullable<ProductionPlanningEquipmentTypeEnum>;
     productionCenterId?: Nullable<string>;
     roomId?: Nullable<string>;
@@ -2785,7 +2800,7 @@ export interface ProductionPlanningUpdateEquipmentByIdInput {
 export interface ProductionPlanningUpdateEquipmentsInput {
     id?: Nullable<string>;
     name?: Nullable<GraphQLString>;
-    processes?: Nullable<JSON[]>;
+    processIds?: Nullable<string[]>;
     type?: Nullable<ProductionPlanningEquipmentTypeEnum>;
     productionCenterId?: Nullable<string>;
     roomId?: Nullable<string>;
@@ -3744,6 +3759,10 @@ export interface IQuery {
     productionPlanningFindEquipmentFormatById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipmentFormat> | Promise<Nullable<ProductionPlanningEquipmentFormat>>;
     productionPlanningGetEquipmentFormats(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipmentFormat>[] | Promise<Nullable<ProductionPlanningEquipmentFormat>[]>;
     productionPlanningPaginateEquipmentFormats(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    productionPlanningFindEquipmentProcess(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipmentProcess> | Promise<Nullable<ProductionPlanningEquipmentProcess>>;
+    productionPlanningFindEquipmentProcessById(equipmentId?: Nullable<string>, processId?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipmentProcess> | Promise<Nullable<ProductionPlanningEquipmentProcess>>;
+    productionPlanningGetEquipmentsProcesses(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipmentProcess>[] | Promise<Nullable<ProductionPlanningEquipmentProcess>[]>;
+    productionPlanningPaginateEquipmentsProcesses(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     productionPlanningFindEquipment(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipment> | Promise<Nullable<ProductionPlanningEquipment>>;
     productionPlanningFindEquipmentById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipment> | Promise<Nullable<ProductionPlanningEquipment>>;
     productionPlanningGetEquipments(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipment>[] | Promise<Nullable<ProductionPlanningEquipment>[]>;
@@ -4143,6 +4162,11 @@ export interface IMutation {
     productionPlanningCreateEquipmentFormat(payload: ProductionPlanningCreateEquipmentFormatInput): Nullable<ProductionPlanningEquipmentFormat> | Promise<Nullable<ProductionPlanningEquipmentFormat>>;
     productionPlanningUpdateEquipmentFormatById(payload: ProductionPlanningUpdateEquipmentFormatByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipmentFormat> | Promise<Nullable<ProductionPlanningEquipmentFormat>>;
     productionPlanningDeleteEquipmentFormatById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipmentFormat> | Promise<Nullable<ProductionPlanningEquipmentFormat>>;
+    productionPlanningCreateEquipmentProcess(payload: ProductionPlanningCreateEquipmentProcessInput): Nullable<ProductionPlanningEquipmentProcess> | Promise<Nullable<ProductionPlanningEquipmentProcess>>;
+    productionPlanningCreateEquipmentsProcesses(payload: Nullable<ProductionPlanningCreateEquipmentProcessInput>[]): boolean | Promise<boolean>;
+    productionPlanningUpdateEquipmentProcessById(payload: ProductionPlanningUpdateEquipmentProcessByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipmentProcess> | Promise<Nullable<ProductionPlanningEquipmentProcess>>;
+    productionPlanningDeleteEquipmentProcessById(equipmentId: string, processId: string, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipmentProcess> | Promise<Nullable<ProductionPlanningEquipmentProcess>>;
+    productionPlanningDeleteEquipmentsProcesses(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipmentProcess>[] | Promise<Nullable<ProductionPlanningEquipmentProcess>[]>;
     productionPlanningCreateEquipment(payload: ProductionPlanningCreateEquipmentInput): Nullable<ProductionPlanningEquipment> | Promise<Nullable<ProductionPlanningEquipment>>;
     productionPlanningUpdateEquipmentById(payload: ProductionPlanningUpdateEquipmentByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipment> | Promise<Nullable<ProductionPlanningEquipment>>;
     productionPlanningDeleteEquipmentById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ProductionPlanningEquipment> | Promise<Nullable<ProductionPlanningEquipment>>;
@@ -5615,11 +5639,18 @@ export interface ProductionPlanningEquipmentFormat {
     deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
+export interface ProductionPlanningEquipmentProcess {
+    equipmentId: string;
+    equipment?: Nullable<ProductionPlanningEquipment>;
+    processId: string;
+    process?: Nullable<ProductionPlanningProcess>;
+}
+
 export interface ProductionPlanningEquipment {
     id: string;
     rowId: GraphQLInt;
     name: GraphQLString;
-    processes: JSON[];
+    processes: Nullable<ProductionPlanningProcess>[];
     type: ProductionPlanningEquipmentTypeEnum;
     productionCenterId: string;
     productionCenter?: Nullable<ProductionPlanningProductionCenter>;

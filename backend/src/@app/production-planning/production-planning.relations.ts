@@ -5,6 +5,7 @@
 import { productionPlanningAccountProductionOrderPositionTable } from '@app/production-planning/account-production-order-position';
 import { productionPlanningEquipmentTable } from '@app/production-planning/equipment';
 import { productionPlanningEquipmentFormatTable } from '@app/production-planning/equipment-format';
+import { productionPlanningEquipmentProcessTable } from '@app/production-planning/equipment-process';
 import { productionPlanningIssueTypeTable } from '@app/production-planning/issue-type';
 import { productionPlanningProcessTable } from '@app/production-planning/process';
 import { productionPlanningProductTable } from '@app/production-planning/product';
@@ -29,6 +30,7 @@ export const productionPlanningSchema = {
     productionPlanningAccountProductionOrderPositionTable,
   productionPlanningProductionOrderPositionEvent:
     productionPlanningProductionOrderPositionEventTable,
+  productionPlanningEquipmentProcess: productionPlanningEquipmentProcessTable,
 };
 
 export const productionPlanningRelations = defineRelations(productionPlanningSchema, (r) => ({
@@ -43,6 +45,12 @@ export const productionPlanningRelations = defineRelations(productionPlanningSch
   productionPlanningProcess: {},
   productionPlanningIssueType: {},
   productionPlanningEquipment: {
+    processes: r.many.productionPlanningProcess({
+      from: r.productionPlanningEquipment.id.through(
+        r.productionPlanningEquipmentProcess.equipmentId,
+      ),
+      to: r.productionPlanningProcess.id.through(r.productionPlanningEquipmentProcess.processId),
+    }),
     productionCenter: r.one.productionPlanningProductionCenter({
       from: r.productionPlanningEquipment.productionCenterId,
       to: r.productionPlanningProductionCenter.id,
@@ -109,6 +117,16 @@ export const productionPlanningRelations = defineRelations(productionPlanningSch
     issueType: r.one.productionPlanningIssueType({
       from: r.productionPlanningProductionOrderPositionEvent.issueTypeId,
       to: r.productionPlanningIssueType.id,
+    }),
+  },
+  productionPlanningEquipmentProcess: {
+    equipment: r.one.productionPlanningEquipment({
+      from: r.productionPlanningEquipmentProcess.equipmentId,
+      to: r.productionPlanningEquipment.id,
+    }),
+    process: r.one.productionPlanningProcess({
+      from: r.productionPlanningEquipmentProcess.processId,
+      to: r.productionPlanningProcess.id,
     }),
   },
 }));

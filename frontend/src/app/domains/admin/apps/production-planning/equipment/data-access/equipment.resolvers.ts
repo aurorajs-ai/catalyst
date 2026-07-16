@@ -14,10 +14,12 @@ import {
 } from '@aurora';
 import {
   type ProductionPlanningEquipment,
+  type ProductionPlanningProcess,
   type ProductionPlanningProductionCenter,
   type ProductionPlanningRoom,
 } from '@src/src/app/aurora.types';
 import { forkJoin } from 'rxjs';
+import { PROCESS_LIST_CONFIG } from '../../process';
 import { PRODUCTION_CENTER_LIST_CONFIG } from '../../production-center';
 import { ROOM_LIST_CONFIG } from '../../room';
 import { getEquipmentStandaloneColumns } from '../equipment.columns';
@@ -25,6 +27,7 @@ import { EQUIPMENT_DETAIL_CONFIG } from './equipment.detail-config';
 import { EQUIPMENT_LIST_CONFIG } from './equipment.list-config';
 export const equipmentListResolver: ResolveFn<{
   pagination: DataTableData<ProductionPlanningEquipment>;
+  processOptions: ProductionPlanningProcess[];
   productionCenterOptions: ProductionPlanningProductionCenter[];
   roomOptions: ProductionPlanningRoom[];
 }> = () => {
@@ -41,7 +44,14 @@ export const equipmentListResolver: ResolveFn<{
         order: buildSortOrder([]),
         relations,
       },
+      constraint: { relations: { processes: true } },
     },
+  );
+  const processOptions$ = queryGet<ProductionPlanningProcess>(
+    PROCESS_LIST_CONFIG.queryGet,
+    PROCESS_LIST_CONFIG.getKey,
+    PROCESS_LIST_CONFIG.fields,
+    { query: { order: buildSortOrder([]) } },
   );
   const productionCenterOptions$ = queryGet<ProductionPlanningProductionCenter>(
     PRODUCTION_CENTER_LIST_CONFIG.queryGet,
@@ -57,15 +67,23 @@ export const equipmentListResolver: ResolveFn<{
   );
   return forkJoin({
     pagination: pagination$,
+    processOptions: processOptions$,
     productionCenterOptions: productionCenterOptions$,
     roomOptions: roomOptions$,
   });
 };
 
 export const equipmentNewResolver: ResolveFn<{
+  processOptions: ProductionPlanningProcess[];
   productionCenterOptions: ProductionPlanningProductionCenter[];
   roomOptions: ProductionPlanningRoom[];
 }> = () => {
+  const processOptions$ = queryGet<ProductionPlanningProcess>(
+    PROCESS_LIST_CONFIG.queryGet,
+    PROCESS_LIST_CONFIG.getKey,
+    PROCESS_LIST_CONFIG.fields,
+    { query: { order: buildSortOrder([]) } },
+  );
   const productionCenterOptions$ = queryGet<ProductionPlanningProductionCenter>(
     PRODUCTION_CENTER_LIST_CONFIG.queryGet,
     PRODUCTION_CENTER_LIST_CONFIG.getKey,
@@ -78,12 +96,17 @@ export const equipmentNewResolver: ResolveFn<{
     ROOM_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
   );
-  return forkJoin({ productionCenterOptions: productionCenterOptions$, roomOptions: roomOptions$ });
+  return forkJoin({
+    processOptions: processOptions$,
+    productionCenterOptions: productionCenterOptions$,
+    roomOptions: roomOptions$,
+  });
 };
 
 export const equipmentDetailResolver: ResolveFn<
   {
     item: ProductionPlanningEquipment | null;
+    processOptions: ProductionPlanningProcess[];
     productionCenterOptions: ProductionPlanningProductionCenter[];
     roomOptions: ProductionPlanningRoom[];
   } | null
@@ -91,7 +114,15 @@ export const equipmentDetailResolver: ResolveFn<
   const id = route.paramMap.get('id');
   if (!id) return null;
   const { queryObject, objectKey, fields } = EQUIPMENT_DETAIL_CONFIG;
-  const item$ = queryFindById<ProductionPlanningEquipment>(queryObject, objectKey, id, fields);
+  const item$ = queryFindById<ProductionPlanningEquipment>(queryObject, objectKey, id, fields, {
+    constraint: { relations: { processes: true } },
+  });
+  const processOptions$ = queryGet<ProductionPlanningProcess>(
+    PROCESS_LIST_CONFIG.queryGet,
+    PROCESS_LIST_CONFIG.getKey,
+    PROCESS_LIST_CONFIG.fields,
+    { query: { order: buildSortOrder([]) } },
+  );
   const productionCenterOptions$ = queryGet<ProductionPlanningProductionCenter>(
     PRODUCTION_CENTER_LIST_CONFIG.queryGet,
     PRODUCTION_CENTER_LIST_CONFIG.getKey,
@@ -106,6 +137,7 @@ export const equipmentDetailResolver: ResolveFn<
   );
   return forkJoin({
     item: item$,
+    processOptions: processOptions$,
     productionCenterOptions: productionCenterOptions$,
     roomOptions: roomOptions$,
   });
