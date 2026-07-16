@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/product.aurora.yaml
  */
-import { Component, inject } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Component, inject, signal, viewChild } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggle,
   DataTable,
@@ -19,8 +19,8 @@ import {
   TableFilters,
   TablePagination,
   TableSearch,
+  useAggregateShell,
   useBreadcrumbs,
-  useGraphqlList,
   usePaginatedDataTable,
   type DataTableColumnDef,
   type DataTableData,
@@ -28,16 +28,22 @@ import {
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePackage, lucidePlus } from '@ng-icons/lucide';
+import { toast } from '@spartan-ng/brain/sonner';
+import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDialogImports } from '@spartan-ng/helm/dialog';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type ProductionPlanningProduct } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { lastValueFrom } from 'rxjs';
+import { PRODUCT_DETAIL_CONFIG } from '../data-access/product.detail-config';
 import { PRODUCT_LIST_CONFIG } from '../data-access/product.list-config';
 import { getProductStandaloneColumns } from '../product.columns';
+import { ProductFormComponent } from './product-form.component';
 import { ProductListActionsCell } from './product-list-actions-cell.component';
 
 @Component({
   imports: [
-    RouterLink,
     TranslocoDirective,
     NgIcon,
     ColumnToggle,
@@ -46,7 +52,11 @@ import { ProductListActionsCell } from './product-list-actions-cell.component';
     TableFilters,
     TablePagination,
     TableSearch,
+    HlmAlertDialogImports,
     HlmButtonImports,
+    HlmDialogImports,
+    HlmSpinnerImports,
+    ProductFormComponent,
   ],
   providers: [
     provideIcons({ lucidePlus, lucidePackage }),
@@ -76,10 +86,10 @@ import { ProductListActionsCell } from './product-list-actions-cell.component';
           (search)="paginated.setSearch($event)"
         />
         <div class="flex items-center gap-2">
-          <a
+          <button
             hlmBtn
             size="sm"
-            routerLink="new"
+            (click)="onNew()"
           >
             <ng-icon
               name="lucidePlus"
@@ -88,7 +98,7 @@ import { ProductListActionsCell } from './product-list-actions-cell.component';
             <span class="hidden sm:inline">
               {{ t('New.M') }} {{ t('production-planning.product.Product') }}
             </span>
-          </a>
+          </button>
           <au-table-filters
             [columns]="filterableColumns()"
             (filtersChange)="paginated.setFilters($event)"
@@ -114,21 +124,104 @@ import { ProductListActionsCell } from './product-list-actions-cell.component';
 
       <!-- Pagination -->
       <au-table-pagination [table]="paginated.table" />
+
+      <!-- Create / edit dialog -->
+      <hlm-dialog
+        [state]="dialogOpen() ? 'open' : 'closed'"
+        (closed)="dialogOpen.set(false)"
+      >
+        <hlm-dialog-content
+          *hlmDialogPortal="let ctx"
+          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+        >
+          <hlm-dialog-header>
+            <h3 hlmDialogTitle>
+              {{ dialogMode() === 'new' ? t('Create') : t('Edit') }}
+              {{ t('production-planning.product.Product') }}
+            </h3>
+            <p hlmDialogDescription>
+              {{ t('production-planning.product.ProductDetailsDescription') }}
+            </p>
+          </hlm-dialog-header>
+          <au-product-form
+            #form
+            [initial]="dialogInitial()"
+            [mode]="dialogMode()"
+            (save)="onDialogSave($event)"
+            (cancel)="ctx.close()"
+          />
+          <hlm-dialog-footer>
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              type="button"
+              [disabled]="
+                form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
+              "
+              hlmBtn
+              (click)="form.submit()"
+            >
+              @if (shell.loading()) {
+                <hlm-spinner class="text-sm" />
+              }
+              {{ dialogMode() === 'new' ? t('Create') : t('Save') }}
+            </button>
+          </hlm-dialog-footer>
+        </hlm-dialog-content>
+      </hlm-dialog>
+
+      <!-- Delete confirmation dialog -->
+      <hlm-alert-dialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>
+              {{ t('Delete') }} {{ t('production-planning.product.Product') }}
+            </h2>
+            <p hlmAlertDialogDescription>
+              {{ t('DeleteConfirmation', { name: productToDelete()?.name }) }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="onConfirmDelete(); ctx.close()"
+            >
+              {{ t('Delete') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
     </div>
   `,
 })
 export default class ProductListComponent {
   // injections
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
 
   // widgets
+  private readonly deleteDialog = viewChild(HlmAlertDialog);
 
   // layout
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  readonly productToDelete = signal<ProductionPlanningProduct | null>(null);
+  readonly dialogOpen = signal(false);
+  readonly dialogMode = signal<'new' | 'edit'>('new');
+  readonly dialogInitial = signal<ProductionPlanningProduct | null>(null);
 
   // columns
   private readonly baseColumns = getProductStandaloneColumns({ translator: this.transloco });
@@ -148,6 +241,7 @@ export default class ProductListComponent {
         flexRenderComponent(ProductListActionsCell, {
           inputs: {
             onRequestEdit: (product: ProductionPlanningProduct) => this.onEdit(product),
+            onRequestDelete: (product: ProductionPlanningProduct) => this.onDelete(product),
           },
         }),
     },
@@ -165,9 +259,12 @@ export default class ProductListComponent {
 
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Products' }]);
-  private readonly list = useGraphqlList<ProductionPlanningProduct>(PRODUCT_LIST_CONFIG);
+  readonly shell = useAggregateShell<ProductionPlanningProduct>({
+    listConfig: PRODUCT_LIST_CONFIG,
+    detailConfig: PRODUCT_DETAIL_CONFIG,
+  });
   protected readonly paginated = usePaginatedDataTable<ProductionPlanningProduct>({
-    paginate: (input) => this.list.paginate(input),
+    paginate: (input) => this.shell.list.paginate(input),
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
@@ -182,7 +279,52 @@ export default class ProductListComponent {
 
   // ─── methods ────────────────────────────────────────────────
 
-  onEdit(product: ProductionPlanningProduct) {
-    this.router.navigate(['/production-planning/product/edit', product.id]);
+  onNew() {
+    this.dialogMode.set('new');
+    this.dialogInitial.set(null);
+    this.dialogOpen.set(true);
+  }
+
+  async onEdit(product: ProductionPlanningProduct) {
+    const obj = await this.shell.fetchForEdit(product.id);
+    this.dialogInitial.set(obj);
+    this.dialogMode.set('edit');
+    this.dialogOpen.set(true);
+  }
+
+  async onDialogSave(value: ProductionPlanningProduct) {
+    try {
+      await this.shell.save(value, this.dialogMode());
+      const verb = this.dialogMode() === 'new' ? 'Created.M' : 'Saved.M';
+      toast.success(
+        `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
+      );
+      this.dialogOpen.set(false);
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    }
+  }
+
+  onDelete(product: ProductionPlanningProduct) {
+    this.productToDelete.set(product);
+    this.deleteDialog()?.open();
+  }
+
+  async onConfirmDelete() {
+    const product = this.productToDelete();
+    if (!product) return;
+
+    try {
+      await lastValueFrom(this.shell.list.deleteById(product.id));
+      toast.success(
+        `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
+      );
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      this.productToDelete.set(null);
+    }
   }
 }
