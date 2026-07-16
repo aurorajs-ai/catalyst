@@ -1,0 +1,54 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/common/country.aurora.yaml
+ */
+import {
+  CommonCountry,
+  CommonCreateCountryInput,
+  CommonUpdateCountriesInput,
+  CommonUpdateCountryByIdInput,
+} from '@api/graphql';
+import { commonCountryTable } from '@app/common/country';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCatalystRepository,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+@Injectable()
+export class CommonDrizzleCountryRepository extends DrizzleCatalystRepository<
+  typeof commonCountryTable.$inferSelect,
+  CommonCountry,
+  Omit<
+    CommonCreateCountryInput,
+    | 'name'
+    | 'slug'
+    | 'administrativeAreaLevel1'
+    | 'administrativeAreaLevel2'
+    | 'administrativeAreaLevel3'
+  > & { translatedLocales: string[] },
+  Omit<
+    CommonUpdateCountryByIdInput,
+    | 'name'
+    | 'slug'
+    | 'administrativeAreaLevel1'
+    | 'administrativeAreaLevel2'
+    | 'administrativeAreaLevel3'
+  > & { translatedLocales?: string[] },
+  CommonUpdateCountriesInput
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  ) {
+    super();
+    this.table = commonCountryTable;
+    this.queryKey = 'commonCountry';
+    this.aggregateName = 'CommonCountry';
+  }
+}
