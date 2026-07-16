@@ -8,7 +8,7 @@ description: >
 license: MIT
 metadata:
   author: aurora
-  version: '1.1'
+  version: '1.2'
   auto_invoke:
     'Analyzing or editing *.aurora.yaml files, schema validation, field
     semantics'
@@ -189,6 +189,29 @@ which fields from the related entity are shown in the readonly input.
 
 ---
 
+### JSONB Arrays vs Real Relationships (CRITICAL RULE)
+
+**NEVER use `array`/`jsonb` fields to store references to other aggregates unless explicitly justified.**
+
+Decision question — ask it for EVERY multi-value field:
+
+> Does each stored value reference an aggregate with its own identity
+> (own table, own lifecycle, own admin screen)?
+
+- **YES** → real `many-to-many` relationship with `pivot` config (canonical example: `permissions` in `cliter/iam/role.aurora.yaml`). An `array` of foreign IDs is a hidden relationship: no FK integrity (dangling IDs when the target is deleted), value drift if you denormalize labels, no Query DSL filtering, no reporting joins, and no `grid-select-multiple-elements` widget support.
+- **NO** → array/jsonb is legitimate, in exactly four categories:
+
+| # | Category | Rule | Real example |
+| - | -------- | ---- | ------------ |
+| 1 | Value arrays without identity | Plain strings/enums that reference nothing | `iam/account.tags`, `tools/webhook.events`, `translatedLocales` |
+| 2 | Deliberate snapshots | Frozen copy at a point in time; drift is the feature, not a bug | `production-order-position.equipments` |
+| 3 | Explicit denormalized caches | Hot-path performance copy; prefix with `d` and name the re-sync owner | `iam/account.dPermissions`, `.dTenants` |
+| 4 | Multi-tenancy | `tenantIds` GIN array | `message/inbox.tenantIds` |
+
+**Every exception MUST state its category and sync semantics in the field `description`** (see `production-order-position.equipments`: it explicitly documents "snapshot, NOT auto-synced, reassign to refresh"). A jsonb field holding foreign aggregate IDs with no such justification is a schema defect — refactor it to a pivot.
+
+---
+
 ### Cross-Module Consistency
 
 Use the same field names across ALL modules:
@@ -286,6 +309,7 @@ User explicitly requested edit? ────YES───> Edit mode
 | Write "The price" as description          | Explain context: "Retail price in base currency..." |
 | Use `float` for money                     | Always use `decimal` with proper scale            |
 | Duplicate relationship definitions        | FK side uses `type: id`, inverse uses `type: relationship` |
+| Store foreign aggregate IDs in jsonb arrays | Use `many-to-many` + `pivot`; jsonb only for the 4 justified categories |
 
 ---
 
