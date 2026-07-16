@@ -117,10 +117,10 @@
     { items: [modUpperSnake + '_LIST_CONFIG'], path: './' + modKebab + '.list-config' },
   ];
 
-  // D2: the NewResolver's guide fetch (below) pins Content-Language to the
-  // BASE language, never the target :langId — the backend's i18n join
-  // resolves the companion translation solely from Content-Language, so
-  // reading "the original text to translate" means reading in the base lang.
+  /* D2: the NewResolver guide fetch (below) pins Content-Language to the
+     BASE language, never the target :langId — the backend i18n join resolves
+     the companion translation solely from Content-Language, so reading the
+     original text to translate means reading in the base lang. */
   if (it.isI18n) {
     importsArray.push({ items: ['environment'], path: 'environments/environment' });
   }

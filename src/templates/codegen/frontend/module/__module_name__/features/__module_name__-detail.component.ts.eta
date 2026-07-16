@@ -165,8 +165,8 @@
   const hasGridMulti = gridMultiMeta.length > 0 && it.schema.front?.detailMode !== 'dialog';
 
   const angularCoreItems = ['Component', 'inject', 'signal'];
-  // D3: disableNotI18nFields is derived reactively from the route's :langId
-  // vs environment.lang.base — needs `computed`.
+  /* D3: disableNotI18nFields is derived reactively from the route :langId
+     vs environment.lang.base — needs computed. */
   if (it.isI18n) angularCoreItems.push('computed');
   const importsArray = [
     { items: angularCoreItems, path: '@angular/core' },
@@ -239,8 +239,8 @@
     importsArray.push({ items: [moduleIcon], path: iconModule });
   }
 
-  // D3: disableNotI18nFields compares the route's :langId against the
-  // installation's base data language.
+  /* D3: disableNotI18nFields compares the route :langId against the
+     installation base data language. */
   if (it.isI18n) {
     importsArray.push({ items: ['environment'], path: 'environments/environment' });
   }
