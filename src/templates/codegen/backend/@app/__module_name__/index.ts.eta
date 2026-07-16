@@ -11,6 +11,10 @@ export { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Drizzle<%= it.f
 <% if (it.schema.hasCustomFields) { -%>
 export { <%= it.customFieldValue.getCustomFieldValueTableSymbol(it.schema) %> } from './infrastructure/drizzle/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-drizzle-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-custom-field-value.schema';
 <% } -%>
+<% if (it.schema.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? [])) { -%>
+export { <%= it.i18nTable.getI18nTableTableSymbol(it.schema) %> } from './infrastructure/drizzle/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-drizzle-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-i18n.schema';
+export { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Drizzle<%= it.fmt.toPascalCase(it.schema.moduleName) %>I18nRepository } from './infrastructure/drizzle/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-drizzle-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-i18n.repository';
+<% } -%>
 
 // 3 - import services
 <% if (it.filters.isAllowPath(it.schema, 'create', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'create', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-create-${it.fmt.toKebabCase(it.schema.moduleName)}.service.ts`)) { -%>

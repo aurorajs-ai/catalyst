@@ -2,6 +2,13 @@
 * @aurora-catalyst-generated
 * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
 */
+<%_
+  const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
+  const i18nRelationLabel = it.i18nTable.getI18nTableRelationLabel(it.schema);
+  const i18nFieldNames = it.filters
+    .getI18nProperties(it.schema.aggregateProperties ?? [])
+    .map((prop) => it.fmt.toCamelCase(it.mappers.getPropertyName(prop)));
+_%>
 <%_ let importsArray = [
   { items: ['Injectable'], path: '@nestjs/common' },
   { items: ['HandlerMeta', 'LiteralObject', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
@@ -27,10 +34,31 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.f
     handlerMeta?: HandlerMeta,
   ): Promise<<%= it.schema.aggregateName %>[]>
   {
-    return await this.repository.get({
+    const rows = await this.repository.get({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+<% if (isI18nTable) { -%>
+    return rows.map((row) => this.flattenI18n(row));
+<% } else { -%>
+    return rows;
+<% } -%>
   }
+
+<% if (isI18nTable) { -%>
+  // Flattens the joined `<%= i18nRelationLabel %>` companion row (design.md D5) — the
+  // DTO/GraphQL contract (design.md D6) exposes the translated fields as
+  // top-level scalars, not nested under the relation.
+  private flattenI18n(
+    row: <%= it.schema.aggregateName %> & { <%= i18nRelationLabel %>?: Pick<<%= it.schema.aggregateName %>, <% for (const [i, name] of i18nFieldNames.entries()) { -%>'<%= name %>'<% if (i < i18nFieldNames.length - 1) { -%> | <% } -%><% } -%>>[] },
+  ): <%= it.schema.aggregateName %>
+  {
+    const { <%= i18nRelationLabel %>, ...base } = row;
+    const { <%= i18nFieldNames.join(', ') %> } = <%= i18nRelationLabel %>?.[0] ?? {};
+
+    return { ...base, <%= i18nFieldNames.join(', ') %> };
+  }
+<% } -%>
 }

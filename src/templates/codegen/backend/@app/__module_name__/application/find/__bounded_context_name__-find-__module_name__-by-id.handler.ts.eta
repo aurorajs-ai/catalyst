@@ -3,9 +3,21 @@
 * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
 */
 <%_
+  const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
+  const i18nRelationLabel = it.i18nTable.getI18nTableRelationLabel(it.schema);
   let importsArray = [
-    { items: ['Injectable', 'NotFoundException'], path: '@nestjs/common' },
-    { items: ['Format', 'HandlerMeta', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
+    {
+      items: isI18nTable
+        ? ['BadRequestException', 'Injectable', 'NotFoundException']
+        : ['Injectable', 'NotFoundException'],
+      path: '@nestjs/common',
+    },
+    {
+      items: isI18nTable
+        ? ['CoreAddI18nConstraintService', 'Format', 'HandlerMeta', 'QueryStatement']
+        : ['Format', 'HandlerMeta', 'QueryStatement'],
+      path: it.config.AURORA_CORE_BACK,
+    },
     { items: it.schema.aggregateName, path: '@api/graphql' },
     {
       items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Find${it.fmt.toPascalCase(it.schema.moduleName)}ByIdService`,
@@ -26,6 +38,9 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.
 {
   constructor(
     private readonly findByIdService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService,
+<% if (isI18nTable) { -%>
+    private readonly coreAddI18nConstraintService: CoreAddI18nConstraintService,
+<% } -%>
   ) {}
 
   @Format(<%= it.schema.aggregateName %>FieldSchema)
@@ -40,6 +55,18 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.
     handlerMeta?: HandlerMeta,
   ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>>
   {
+<% if (isI18nTable) { -%>
+    // resolve the operation language from the Content-Language header (never the payload)
+    const contentLanguage = handlerMeta?.meta?.contentLanguage as string;
+
+    if (!contentLanguage)
+      throw new BadRequestException(
+        'The Content-Language header is required to find a <%= it.schema.aggregateName %> translation',
+      );
+
+    constraint = await this.coreAddI18nConstraintService.add(constraint, '<%= i18nRelationLabel %>', contentLanguage);
+
+<% } -%>
     const <%= it.fmt.toCamelCase(it.schema.moduleName) %> = await this.findByIdService.main(
       <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
       <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,

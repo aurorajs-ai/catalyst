@@ -2,33 +2,83 @@
 * @aurora-catalyst-generated
 * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
 */
+<%_
+  const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
+  const bcPascal = it.fmt.toPascalCase(it.schema.boundedContextName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const fkName = it.i18nTable.getI18nTableForeignKeyName(it.schema);
+  const i18nFieldNames = it.filters
+    .getI18nProperties(it.schema.aggregateProperties ?? [])
+    .map((prop) => it.fmt.toCamelCase(it.mappers.getPropertyName(prop)));
+_%>
 <%_ let importsArray = [
   { items: 'Injectable', path: '@nestjs/common' },
   { items: ['HandlerMeta', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
   {
-    items: [
-      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Drizzle${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
-      it.schema.aggregateName,
-    ],
+    items: isI18nTable
+      ? [`${bcPascal}Drizzle${modPascal}Repository`, `${bcPascal}Drizzle${modPascal}I18nRepository`]
+      : [`${bcPascal}Drizzle${modPascal}Repository`],
     path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
   },
   {
     items: [
-      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleName)}ByIdInput`,
+      `${bcPascal}Update${modPascal}ByIdInput`,
     ],
     path: '@api/graphql',
   },
 ]; _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
-export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService
+export class <%= bcPascal %>Update<%= modPascal %>ByIdService
 {
   constructor(
-    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Drizzle<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+    private readonly repository: <%= bcPascal %>Drizzle<%= modPascal %>Repository,
+<% if (isI18nTable) { -%>
+    private readonly repositoryI18n: <%= bcPascal %>Drizzle<%= modPascal %>I18nRepository,
+<% } -%>
   ) {}
 
+<% if (isI18nTable) { -%>
   async main(
-    payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput,
+    payload: <%= bcPascal %>Update<%= modPascal %>ByIdInput,
+    lang: { id: string; iso6392: string },
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<void>
+  {
+    // split base <-> companion: the i18n fields are companion-only columns
+    const { <%= i18nFieldNames.join(', ') %>, ...baseData } = payload;
+
+    // update the base row (non-translatable columns)
+    await this.repository.updateById(
+      baseData,
+      {
+        constraint,
+        handlerMeta,
+        updateByIdOptions: handlerMeta?.repositoryOptions,
+      },
+    );
+
+    // update the companion row identified by (<%= fkName %>, langId)
+    await this.repositoryI18n.updateById(
+      {
+        <%= fkName %>: payload.id,
+        langId: lang.id,
+        <%= i18nFieldNames.join(', ') %>,
+      },
+      {
+        handlerMeta,
+        updateByIdOptions: handlerMeta?.repositoryOptions,
+        findArguments: {
+          <%= fkName %>: payload.id,
+          langId: lang.id,
+        },
+      },
+    );
+  }
+<% } else { -%>
+  async main(
+    payload: <%= bcPascal %>Update<%= modPascal %>ByIdInput,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<void>
@@ -43,4 +93,5 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
       },
     );
   }
+<% } -%>
 }

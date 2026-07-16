@@ -3,9 +3,10 @@
 * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
 */
 <%_
+  const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
   let importsArray = [
     { items: ['Args', 'Mutation', 'Resolver'], path: '@nestjs/graphql' },
-    { items: ['Timezone'], path: it.config.AURORA_CORE_BACK },
+    { items: isI18nTable ? ['ContentLanguage', 'Timezone'] : ['Timezone'], path: it.config.AURORA_CORE_BACK },
     { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Create${it.fmt.toPascalCase(it.schema.moduleName)}Handler`, path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}` },
     {
       items: [
@@ -50,6 +51,9 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
     @CurrentAccount() account: IamAccountResponse,
     <% } -%>
     @Timezone() timezone?: string,
+    <% if (isI18nTable) { -%>
+    @ContentLanguage() contentLanguage?: string,
+    <% } -%>
     <% if (it.schema.hasAuditing) { -%>
     @Auditing() auditing?: AuditingMeta,
     <% } -%>
@@ -62,6 +66,9 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
       <% } -%>
       {
         timezone,
+        <% if (isI18nTable) { -%>
+        meta: { contentLanguage },
+        <% } -%>
         <% if (it.schema.hasAuditing) { -%>
         repositoryOptions: { auditing },
         <% } -%>

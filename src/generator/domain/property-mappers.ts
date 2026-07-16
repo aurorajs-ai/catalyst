@@ -393,7 +393,22 @@ export function calculateFormGroupCol(property: Property): string {
   }
 }
 
-/** Whether a property should be rendered (filters out internal i18n fields, etc.). */
+/**
+ * Whether a property should be rendered (filters out internal i18n fields,
+ * etc.).
+ *
+ * `i18nStrategy` (design.md D6, add-i18n-table-codegen change, group 3)
+ * gates which allow-rule an `isI18n: true` property follows:
+ * - `embedded` (default — matches `schema.i18nStrategy ?? 'embedded'`
+ *   elsewhere, e.g. `handler-utils.ts`'s `buildOptions`): the field persists
+ *   as the derived per-locale jsonb map on the PARENT row, so it is always
+ *   allowed except for the reserved structural names below.
+ * - `table`: the field is a plain scalar COLUMN on the companion table
+ *   (design.md D1/D3), written/read via `Content-Language` — it behaves like
+ *   ANY other property for allow-purposes, so it falls through to the
+ *   generic autoIncrement/readonly/relationship checks instead of the
+ *   embedded-only early return.
+ */
 export function isAllowProperty(
   moduleName: string,
   property: Property,
@@ -402,6 +417,7 @@ export function isAllowProperty(
     allowManyToManyRelationShip?: boolean;
     allowOneToManyRelationShip?: boolean;
     allowReadonly?: boolean;
+    i18nStrategy?: 'embedded' | 'table';
   } = {},
 ): boolean {
   const {
@@ -409,9 +425,10 @@ export function isAllowProperty(
     allowManyToManyRelationShip = true,
     allowOneToManyRelationShip = false,
     allowReadonly = true,
+    i18nStrategy = 'embedded',
   } = options;
 
-  if (property.isI18n) {
+  if (property.isI18n && i18nStrategy !== 'table') {
     const camelMod = toCamelCase(moduleName);
     return (
       property.name !== 'id' &&
@@ -463,7 +480,19 @@ export type FieldSchemaEntry =
 
 const STRING_TYPES_REQUIRING_MIN_LENGTH = new Set(['char', 'text', 'varchar']);
 
-export function buildFieldSchemaEntries(properties: Property[]): FieldSchemaEntry[] {
+/**
+ * `i18nStrategy` (design.md D6, add-i18n-table-codegen change, group 3)
+ * defaults to `'embedded'` — matching `schema.i18nStrategy ?? 'embedded'`
+ * elsewhere (e.g. `handler-utils.ts`'s `buildOptions`) — so every existing
+ * caller that doesn't pass it keeps the pre-existing jsonb-map behaviour for
+ * `isI18n: true` properties. Under `'table'`, those properties are plain
+ * scalar columns on the companion table (design.md D1) and are typed/named
+ * exactly like any other scalar entry.
+ */
+export function buildFieldSchemaEntries(
+  properties: Property[],
+  i18nStrategy: 'embedded' | 'table' = 'embedded',
+): FieldSchemaEntry[] {
   const out: FieldSchemaEntry[] = [];
   for (const prop of properties) {
     if (prop.autoIncrement) continue;
@@ -486,7 +515,7 @@ export function buildFieldSchemaEntries(properties: Property[]): FieldSchemaEntr
       continue;
     }
 
-    out.push(makeScalarEntry(prop));
+    out.push(makeScalarEntry(prop, i18nStrategy));
     if (isShape1 && prop.relationship) {
       out.push({
         cardinality: cardinalityOfShape1(prop.relationship.type),
@@ -537,7 +566,10 @@ function resolveFieldName(prop: Property): string {
   );
 }
 
-function makeScalarEntry(prop: Property): FieldSchemaEntry {
+function makeScalarEntry(
+  prop: Property,
+  i18nStrategy: 'embedded' | 'table' = 'embedded',
+): FieldSchemaEntry {
   // isI18n fields route through the i18n-embedded helper instead of the plain
   // toCamelCase(prop.name) every other scalar entry uses: they persist as the
   // DERIVED jsonb column (`labelI18n`, lowercase n) — the same key the Drizzle
@@ -546,7 +578,12 @@ function makeScalarEntry(prop: Property): FieldSchemaEntry {
   // toCamelCase('labelI18n') would instead produce 'labelI18N' (see the
   // lodash digit/letter boundary quirk documented in i18n-embedded.ts),
   // silently detaching the field-schema entry from the real column.
-  const isI18nField = Boolean(prop.isI18n);
+  //
+  // Under `i18nStrategy: 'table'` (design.md D6) the field is instead a
+  // plain scalar COLUMN on the companion table — it must validate the
+  // DECLARED YAML type, exactly like a non-i18n scalar entry, not the
+  // embedded strategy's derived jsonb map.
+  const isI18nField = Boolean(prop.isI18n) && i18nStrategy !== 'table';
   const entry: FieldSchemaEntry = {
     kind: 'scalar',
     name: isI18nField ? buildI18nEmbeddedColumns(prop.name).i18nName : toCamelCase(prop.name),

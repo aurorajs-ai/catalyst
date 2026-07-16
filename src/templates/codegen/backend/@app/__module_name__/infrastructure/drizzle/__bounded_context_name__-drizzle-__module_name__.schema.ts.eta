@@ -13,6 +13,11 @@
   const i18nEmbeddedProperties = it.i18nStrategy === 'embedded'
     ? it.schema.aggregateProperties.filter((prop) => it.predicates.isDrizzleColumn(prop) && prop.isI18n)
     : [];
+  /* Under 'table' the per-field jsonb columns live in the companion table, but
+     the denormalized translated_locales column stays on the BASE row — same
+     name/semantics/value (iso6392) as embedded (design.md D4). The write
+     handlers/services maintain it. */
+  const hasI18nTableTranslatedLocales = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties);
   const denormalizedManyToManyProperties = it.filters.getManyToManyRelationshipProperties(it.schema.aggregateProperties)
     .filter((prop) => prop.relationship.isDenormalized);
   const isComposite = it.filters.hasCompositePrimaryKeys(it.schema.aggregateProperties);
@@ -39,6 +44,7 @@
     pgCoreBuilders.add('text');
     pgCoreBuilders.add('varchar');
   }
+  if (hasI18nTableTranslatedLocales) pgCoreBuilders.add('varchar');
 
   /* Cross-module FK imports (many-to-one / one-to-one-with-field targets),
      excluding self-references and avoidConstraint relations (no .references()
@@ -117,6 +123,8 @@ export const <%= it.fmt.toCamelCase(it.schema.boundedContextName) %><%= it.fmt.t
   <%= i18nColumns.i18nName %>: <%~ i18nColumns.i18nExpression %>,
   <%= i18nColumns.searchTextName %>: <%~ i18nColumns.searchTextExpression %>,
 <% } -%>
+<% } -%>
+<% if (i18nEmbeddedProperties.length > 0 || hasI18nTableTranslatedLocales) { -%>
   <%= it.fmt.toCamelCase(it.i18nEmbedded.TRANSLATED_LOCALES_COLUMN) %>: <%~ it.i18nEmbedded.buildTranslatedLocalesColumn() %>,
 <% } -%>
 <% for (const prop of denormalizedManyToManyProperties) { -%>

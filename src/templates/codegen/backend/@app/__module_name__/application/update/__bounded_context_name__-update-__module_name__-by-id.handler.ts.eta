@@ -3,9 +3,11 @@
 * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
 */
 <%_
+  const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
+  const i18nRelationLabel = it.i18nTable.getI18nTableRelationLabel(it.schema);
   let importsArray = [
-    { items: ['Injectable', 'NotFoundException'], path: '@nestjs/common' },
-    { items: ['ApplySchema', 'EmitEvent', 'HandlerMeta', 'Obj', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
+    { items: isI18nTable ? ['BadRequestException', 'Injectable'] : ['Injectable', 'NotFoundException'], path: '@nestjs/common' },
+    { items: isI18nTable ? ['ApplySchema', 'CoreAddI18nConstraintService', 'CoreGetContentLanguageObjectService', 'EmitEvent', 'HandlerMeta', 'QueryStatement'] : ['ApplySchema', 'EmitEvent', 'HandlerMeta', 'Obj', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
     { items: [it.schema.aggregateName, `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleName)}ByIdInput`], path: '@api/graphql' },
     {
       items: [
@@ -35,6 +37,10 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
     private readonly eventEmitter: EventEmitter2,
     private readonly updateByIdService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService,
     private readonly findByIdService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService,
+<% if (isI18nTable) { -%>
+    private readonly coreGetContentLanguageObjectService: CoreGetContentLanguageObjectService,
+    private readonly coreAddI18nConstraintService: CoreAddI18nConstraintService,
+<% } -%>
   ) {}
 
   @EmitEvent('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toCamelCase(it.schema.moduleName) %>.updated')
@@ -48,6 +54,34 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
     handlerMeta?: HandlerMeta,
   ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>>
   {
+<% if (isI18nTable) { -%>
+    // resolve the operation language from the Content-Language header (never the payload)
+    const lang = await this.coreGetContentLanguageObjectService.get(handlerMeta?.meta?.contentLanguage as string);
+
+    if (!lang)
+      throw new BadRequestException(
+        'The Content-Language header is required to update a <%= it.schema.aggregateName %> translation',
+      );
+
+    await this.updateByIdService.main(
+      payload,
+      lang,
+      constraint,
+      handlerMeta,
+    );
+
+    // re-add the i18n join so the just-written companion row comes back on the response
+    // (design.md D5) — an empty/untouched constraint would leave the translated fields undefined
+    constraint = await this.coreAddI18nConstraintService.add(constraint, '<%= i18nRelationLabel %>', lang.iso6392);
+
+    return await this.findByIdService.main(
+      <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+      payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
+      <% } -%>
+      constraint,
+      handlerMeta,
+    );
+<% } else { -%>
     const <%= it.fmt.toCamelCase(it.schema.moduleName) %> = await this.findByIdService.main(
       <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
       payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
@@ -88,5 +122,6 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
       constraint,
       handlerMeta,
     );
+<% } -%>
   }
 }
