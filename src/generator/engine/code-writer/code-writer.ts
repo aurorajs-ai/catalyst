@@ -28,10 +28,12 @@ import {
   SCHEMA_DEFINITION_EXTENSION,
 } from '../../domain/config.js';
 import {
+  getEnumProperties,
   getForeignRelationshipProperties,
   getWithoutTimestampsProperties,
   uuid,
 } from '../../domain/property-filters.js';
+import { getPropertyEnumOptions } from '../../domain/property-mappers.js';
 import {
   buildBcRelationsModuleEntry,
   buildCustomFieldValueRelationsModuleEntry,
@@ -42,6 +44,7 @@ import {
   upsertBcRelationsFile,
 } from '../../utils/relations-file.js';
 import {
+  humanizeEnumOption,
   toCamelCase,
   toKebabCase,
   toPascalCase,
@@ -946,14 +949,44 @@ export class CodeWriter {
       string
     >;
 
-    const names = getWithoutTimestampsProperties(properties)
-      .filter((p) => p.name !== 'id')
-      .map((p) => p.name);
+    const visibleProperties = getWithoutTimestampsProperties(properties).filter(
+      (p) => p.name !== 'id',
+    );
 
-    for (const name of names) {
-      const pascalName = toPascalCase(name);
+    for (const property of visibleProperties) {
+      const pascalName = toPascalCase(property.name);
       if (moduleTranslations[pascalName] === undefined) {
         moduleTranslations[pascalName] = pascalName;
+      }
+    }
+
+    // Per-option i18n keys for enum properties (scalar OR array-of-enum): the
+    // enum form widget (partials/fields/enum-field.eta) and the ENUM table
+    // cell (EnumCell) both resolve `t('<bc>.<mod>.<Pascal>.<OPTION>')` at
+    // runtime. Flat key with a literal dot — NOT a nested object, since
+    // `sortObjectByKeys` only sorts one level. Add-if-missing: a translator
+    // may have already localized the option.
+    /*
+     * Uppercase invariant: `getPropertyEnumOptions` normalizes every option
+     * with `.trim().toUpperCase()`, so keys are always seeded as
+     * `<Pascal>.<UPPER_SNAKE_OPTION>`. `enum-field.eta` (the form widget)
+     * builds its runtime lookup key from the RAW yaml option instead — the
+     * two paths agree today only because every `enumOptions` entry in
+     * `cliter/**` is already UPPER_SNAKE_CASE (the catalyst-schema skill's
+     * documented examples, e.g. `patterns-workflow.md`'s
+     * `[PENDING, APPROVED, REJECTED, CANCELLED]`, and the backend union type
+     * derived from the same list, follow the same convention). If a schema
+     * ever declares a lowercase/mixed-case option, this seeding would drift
+     * from the value the form actually submits. Not a live bug — flag it if
+     * that assumption ever needs to be lifted.
+     */
+    for (const property of getEnumProperties(visibleProperties)) {
+      const pascalName = toPascalCase(property.name);
+      for (const option of getPropertyEnumOptions(property) ?? []) {
+        const optionKey = `${pascalName}.${option}`;
+        if (moduleTranslations[optionKey] === undefined) {
+          moduleTranslations[optionKey] = humanizeEnumOption(option);
+        }
       }
     }
 
