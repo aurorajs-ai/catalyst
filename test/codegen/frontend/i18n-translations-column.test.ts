@@ -147,14 +147,19 @@ describe('frontend codegen — i18n translations column (increment 1)', () => {
       });
     });
 
-    it('navigates to the per-language edit/new routes using lang.id as :langId', () => {
+    it('navigates to the per-language edit/new routes using lang.iso6392, NOT lang.id (D1)', () => {
       withFixturesCwd(() => {
         const schema = loadSchema('iam', 'label');
         const out = render(TEMPLATE_TRANSLATIONS_CELL, buildTemplateData(schema));
 
         expect(out).to.include('router.navigate');
         expect(out).to.include('/iam/label');
-        expect(out).to.include('lang.id');
+        // The :langId route segment (and the Content-Language header downstream)
+        // is the iso6392 CODE, never the lang's UUID (design.md D1) — the
+        // increment-1 cell navigated with `lang.id` here, which is the bug this
+        // scenario guards against regressing to.
+        expect(out).to.match(/mode, this\.context\.row\.original\.id, lang\.iso6392\]/);
+        expect(out).to.not.include('lang.id]');
       });
     });
 
