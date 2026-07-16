@@ -165,6 +165,9 @@
   const hasGridMulti = gridMultiMeta.length > 0 && it.schema.front?.detailMode !== 'dialog';
 
   const angularCoreItems = ['Component', 'inject', 'signal'];
+  // D3: disableNotI18nFields is derived reactively from the route's :langId
+  // vs environment.lang.base — needs `computed`.
+  if (it.isI18n) angularCoreItems.push('computed');
   const importsArray = [
     { items: angularCoreItems, path: '@angular/core' },
     { items: ['ActivatedRoute', 'Router'], path: '@angular/router' },
@@ -234,6 +237,12 @@
   if (moduleIcon) {
     importsArray.push({ items: ['NgIcon', 'provideIcons'], path: '@ng-icons/core' });
     importsArray.push({ items: [moduleIcon], path: iconModule });
+  }
+
+  // D3: disableNotI18nFields compares the route's :langId against the
+  // installation's base data language.
+  if (it.isI18n) {
+    importsArray.push({ items: ['environment'], path: 'environments/environment' });
   }
 
   // Manager-pattern imports per grid-multi widget on this aggregate.
@@ -415,6 +424,19 @@ export default class <%= modPascal %>DetailComponent {
 <% if (hasGem || hasGridMulti) { -%>
   readonly parentId = signal<string | null>(this.route.snapshot.paramMap.get('id'));
 <% } -%>
+<% if (it.isI18n) { -%>
+  // D2/D3: `:langId` is present on BOTH `new/:id/:langId` and `edit/:id/:langId`
+  // (see code-writer.ts's route emission) — reading it directly off the route
+  // works for either mode, independent of which resolver populated route data.
+  readonly translationLangIso6392 = signal<string | null>(this.route.snapshot.paramMap.get('langId'));
+  // true while editing a translation whose language is NOT the base one —
+  // false for the base row (no langId) and false when the langId IS the base
+  // language (design.md D3).
+  protected readonly disableNotI18nFields = computed<boolean>(() => {
+    const lang = this.translationLangIso6392();
+    return lang !== null && lang !== environment.lang.base;
+  });
+<% } -%>
 
   readonly shell = useAggregateShell<<%= aggregate %>>({
     listConfig: <%= modUpperSnake %>_LIST_CONFIG,
@@ -566,6 +588,26 @@ export default class <%= modPascal %>DetailComponent {
     const item = this.route.snapshot.data['item'] as <%= aggregate %> | null | undefined;
     if (item) {
       this.shell.setInitial(item);
+    }
+<% } -%>
+<% if (it.isI18n) { -%>
+<% /* D2: creating the translation of an EXISTING row (`/new/:id/:langId`) resolves
+      the guide via NewResolver, registered under the route's `init` data key —
+      the SAME key every `/new*` route already uses (see code-writer.ts). The
+      base row (plain `/new`, no langId) never populates `init` with a record,
+      so this is a no-op there. */ -%>
+    if (this.mode() === 'new' && this.translationLangIso6392() !== null) {
+<% if (hasResolverComposite) { -%>
+      const guide = this.route.snapshot.data['init'] as { item?: <%= aggregate %> | null } | null | undefined;
+      if (guide?.item) {
+        this.shell.setInitial(guide.item);
+      }
+<% } else { -%>
+      const guide = this.route.snapshot.data['init'] as <%= aggregate %> | null | undefined;
+      if (guide) {
+        this.shell.setInitial(guide);
+      }
+<% } -%>
     }
 <% } -%>
 <% if (hasGridMulti) { -%>

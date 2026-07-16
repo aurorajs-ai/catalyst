@@ -180,6 +180,15 @@
   // `form`, `FormField` and `submit` are always needed for a Signal Form.
   const signalsImports = ['form', 'FormField', 'submit', ...signalFormValidatorNames];
 
+  // D3: non-translatable fields (getNotI18nProperties — existing helper, no new
+  // one invented) are disabled when editing a translation whose language is
+  // not the base one. `disableNotI18nFields` defaults to `false`, so a plain
+  // (non-i18n) edit or a base-lang edit never disables anything.
+  const notI18nFieldNames = it.isI18n
+    ? new Set(it.filters.getNotI18nProperties(formGroupFields).map((property) => it.fmt.toCamelCase(it.mappers.getPropertyName(property))))
+    : new Set();
+  if (it.isI18n) signalsImports.push('disabled');
+
   const auroraImports = [];
   if (hasNonBooleanField) auroraImports.push('ValidationMessagePipe');
   if (hasAnySearchSelectField) auroraImports.push('ToOptionsPipe');
@@ -292,6 +301,11 @@ export class <%= modPascal %>FormComponent {
   // inputs
   readonly initial = input<<%= aggregate %> | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
+<% if (it.isI18n) { -%>
+  // D3: true while editing a translation whose language is not the base one —
+  // disables every field in getNotI18nProperties (only the isI18n fields stay editable).
+  readonly disableNotI18nFields = input<boolean>(false);
+<% } -%>
 
   // outputs
   readonly save = output<<%= aggregate %>>();
@@ -375,11 +389,18 @@ export class <%= modPascal %>FormComponent {
     };
   });
 
-<% if (hasAnyValidator) { -%>
+<% if (hasAnyValidator || it.isI18n) { -%>
   readonly signalForm = form(this.model, (path) => {
 <% for (const f of emittedFields) { -%>
 <% for (const validator of f.validators) { -%>
     <%= validator %>;
+<% } -%>
+<% } -%>
+<% if (it.isI18n) { -%>
+<% for (const f of emittedFields) { -%>
+<% if (notI18nFieldNames.has(f.name)) { -%>
+    disabled(path.<%= f.name %>, { when: () => this.disableNotI18nFields() });
+<% } -%>
 <% } -%>
 <% } -%>
   });
