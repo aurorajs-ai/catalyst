@@ -55,7 +55,9 @@
     "RoomId": "Room",
     "RowId": "RowId",
     "Title": "Equipment",
-    "Type": "Type"
+    "Type": "Type",
+    "Type.MOBILE": "Mobile",
+    "Type.STATIONARY": "Stationary"
   },
   "equipment-format": {
     "Equipment": "Equipment",
