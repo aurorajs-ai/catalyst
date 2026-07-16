@@ -4,6 +4,7 @@
 */
 <%_
   const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
+  const i18nRelationLabel = it.i18nTable.getI18nTableRelationLabel(it.schema);
   let importsArray = [
     { items: isI18nTable ? ['BadRequestException', 'Injectable'] : ['Injectable'], path: '@nestjs/common' },
     {
@@ -30,7 +31,7 @@
     },
     {
       items: isI18nTable
-        ? ['ApplySchema', 'CoreGetContentLanguageObjectService', 'EmitEvent', 'HandlerMeta']
+        ? ['ApplySchema', 'CoreAddI18nConstraintService', 'CoreGetContentLanguageObjectService', 'EmitEvent', 'HandlerMeta']
         : ['ApplySchema', 'EmitEvent', 'HandlerMeta'],
       path: it.config.AURORA_CORE_BACK,
     },
@@ -49,6 +50,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
     private readonly findByIdService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService,
 <% if (isI18nTable) { -%>
     private readonly coreGetContentLanguageObjectService: CoreGetContentLanguageObjectService,
+    private readonly coreAddI18nConstraintService: CoreAddI18nConstraintService,
 <% } -%>
   ) {}
 
@@ -69,6 +71,14 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
       { ...payload, ...i18nRecompute },
       handlerMeta,
     );
+
+    return await this.findByIdService.main(
+      <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+      payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
+      <% } -%>
+      {},
+      handlerMeta,
+    );
 <% } else if (isI18nTable) { -%>
     // resolve the operation language from the Content-Language header (never the payload)
     const lang = await this.coreGetContentLanguageObjectService.get(handlerMeta?.meta?.contentLanguage as string);
@@ -83,12 +93,23 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
       lang,
       handlerMeta,
     );
+
+    // re-add the i18n join so the just-written companion row comes back on the response
+    // (design.md D5) — an empty constraint would leave the translated fields undefined
+    const constraint = await this.coreAddI18nConstraintService.add({}, '<%= i18nRelationLabel %>', lang.iso6392);
+
+    return await this.findByIdService.main(
+      <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+      payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
+      <% } -%>
+      constraint,
+      handlerMeta,
+    );
 <% } else { -%>
     await this.createService.main(
       payload,
       handlerMeta,
     );
-<% } -%>
 
     return await this.findByIdService.main(
       <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
@@ -97,5 +118,6 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
       {},
       handlerMeta,
     );
+<% } -%>
   }
 }

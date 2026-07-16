@@ -95,3 +95,17 @@ DTO, GraphQL (type + inputs) y la lógica `isAllowProperty` SHALL respetar `i18n
 
 - **WHEN** se genera el DTO/GraphQL de un aggregate `embedded` con campo `isI18n` `label`
 - **THEN** `labelI18n` sigue tipado como `JSON` (mapa por-locale), sin cambios respecto al comportamiento actual
+
+### Requirement: Lectura nullable de campos i18n bajo table
+
+Dado que el join i18n del core-back es LEFT (RQB v2 no soporta INNER), un campo `isI18n` bajo `table` PUEDE no tener traducción en el idioma leído. Por tanto el contrato de SALIDA (tipo agregado / GraphQL `type` de lectura) SHALL emitir los campos i18n como NULLABLE bajo `table`, independientemente de su `nullable` en el YAML. El contrato de ENTRADA (inputs create/update) SHALL conservar la nullability declarada en el YAML (escribir una traducción exige el campo si es requerido).
+
+#### Scenario: campo i18n requerido se lee nullable bajo table
+
+- **WHEN** un aggregate `table` declara `name` con `isI18n: true` y `nullable: false`, y se genera su tipo GraphQL de lectura
+- **THEN** `name` se emite como `String` (nullable) en el tipo de salida, y como requerido en el input de create/update
+
+#### Scenario: el flatten compila contra el tipo de salida nullable
+
+- **WHEN** el service de lectura aplana la fila companion (`row.<rel>?.[0] ?? {}`) a los escalares del padre
+- **THEN** el TS emitido typechea (el campo `string | undefined` es asignable al campo de salida nullable), sin `any` ni casts sucios

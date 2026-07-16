@@ -20,6 +20,12 @@ _%>
     path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
   },
 ]; _%>
+<% if (isI18nTable) { -%>
+<%_ importsArray.push({
+  items: [it.schema.aggregateName],
+  path: '@api/graphql',
+}); _%>
+<% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
 export class <%= bcPascal %>Delete<%= modPascal %>ByIdService
@@ -71,13 +77,22 @@ export class <%= bcPascal %>Delete<%= modPascal %>ByIdService
         deleteOptions: handlerMeta?.repositoryOptions,
       });
 
-      // and drops the locale from the base row's translated_locales
-      const <%= moduleVar %> = await this.repository.findById(id, { constraint, handlerMeta });
+      // and drops the locale from the base row's translated_locales — server-managed
+      // field (design.md D6: write-only, excluded from the @api/graphql contract), read
+      // here through a narrow, honest widening of the aggregate type
+      const <%= moduleVar %> = (await this.repository.findById(id, { constraint, handlerMeta })) as
+        | (<%= it.schema.aggregateName %> & { <%= translatedLocalesField %>?: string[] })
+        | null;
 
+      // the repository's own UpdateByIdInput generic already narrows to the base-row
+      // shape (Omit the companion-only i18n fields, add translatedLocales), so this
+      // plain literal typechecks with no cast needed
       await this.repository.updateById(
         {
           id,
-          <%= translatedLocalesField %>: (<%= moduleVar %>?.<%= translatedLocalesField %> ?? []).filter((locale) => locale !== lang.iso6392),
+          <%= translatedLocalesField %>: (<%= moduleVar %>?.<%= translatedLocalesField %> ?? []).filter(
+            (locale: string) => locale !== lang.iso6392,
+          ),
         },
         {
           handlerMeta,
