@@ -39,6 +39,20 @@ export function toUpperSnakeCase(input: string): string {
     .join('_');
 }
 
+/**
+ * Title Case default label for an enum option literal (`MOBILE` -> `Mobile`,
+ * `EVENT_MESH` -> `Event Mesh`). Splits on `_` only — enum options are always
+ * UPPER_SNAKE_CASE by convention (see `getPropertyEnumOptions`), so this does
+ * NOT need the camelCase-boundary splitting `words()` applies for identifiers.
+ */
+export function humanizeEnumOption(input: string): string {
+  return input
+    .split('_')
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ');
+}
+
 export function first<T>(arr: T[]): T | undefined {
   return arr[0];
 }
