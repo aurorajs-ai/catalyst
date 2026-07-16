@@ -8,8 +8,8 @@ hasTenant: false
 hasAuditing: true
 i18nStrategy: table
 front:
-  solidIcon: mat_solid:flag
-  outlineIcon: mat_outline:flag
+  solidIcon: lucideFlag
+  outlineIcon: lucideFlag
 description: |
   Core module for country management with internationalization support. Stores country data including ISO codes, geographical information, and localized names. Root entity for geographical hierarchy, referenced by administrative-area modules.
 aggregateProperties:
@@ -107,7 +107,7 @@ aggregateProperties:
       - HYBRID
       - TERRAIN
     nullable: true
-    example: CommonCountryMapType.TERRAIN
+    example: CommonCountryMapTypeEnum.TERRAIN
     description: |
       Preferred map visualization type for this country. ROADMAP: Street map view. SATELLITE: Aerial imagery. HYBRID: Satellite with road overlay. TERRAIN: Topographic relief map. NULL uses system default.
   - name: createdAt
