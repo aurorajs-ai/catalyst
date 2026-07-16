@@ -5,7 +5,7 @@
 El backend de la i18n de datos ya está resuelto (changes hermanos, embedded y table). La UI que falta está **verificada contra el legacy** `/Users/carlos/Projects/aurora/aurora/frontend/src/app/modules/admin/apps/common/country`:
 
 - `country-list.component`: una celda por fila con un dropdown de idiomas; cada entrada navega a crear/editar la traducción de ESE idioma.
-- `country.resolvers.ts::countryNewResolver`: al abrir la ruta con `:id`+`:langId`, pone `Content-Language: <langId>` y hace `findById` incluyendo la companion filtrada por el idioma **base** (`langId: fallbackLang.id`) — "retrieves object with the fallback lang to have a guide to the texts to be translated".
+- `country.resolvers.ts::countryNewResolver` (LEGACY): al abrir la ruta con `:id`+`:langId`, pone `Content-Language: <langId>` Y hace `findById` incluyendo la companion filtrada por el idioma **base** (`langId: fallbackLang.id`) — "retrieves object with the fallback lang to have a guide to the texts to be translated". NOTA (corregido en apply, ver D2): el legacy tiene DOS palancas (header + `include.where`), por eso puede fijar el header al destino y aun así traer la guía base. El backend MODERNO de aurora-catalyst resuelve la companion ÚNICAMENTE por `Content-Language` (no hay `include.where` por idioma), así que para ver el texto base como guía el propio header debe ir a la base — el modern NewResolver pone `Content-Language = environment.lang.base`, no `:langId`.
 - `country-detail.component::disabledNotI18nFields`: al editar una traducción cuyo idioma NO es el base (`fallbackLang.id !== currentLang.id`), deshabilita todos los campos no traducibles; el submit usa `getRawValue()` para reenviar los disabled.
 
 aurora-catalyst es Angular 22 + Signal Forms + Spartan + `useAggregateShell`; el legacy es Material + FormGroup imperativo + `ActionService`. Se replica la UX, no el código. El `LangService` moderno (`aurora-catalyst/frontend`) ya expone `panel` (computed que resuelve `environment.lang.langs` contra el catálogo por `iso6392`, sin gate `isActive`) — es la fuente única de los idiomas del panel y la que la celda consume.
@@ -38,10 +38,10 @@ El segmento de ruta `:langId` y el header `Content-Language` SON el código `iso
 
 El `<mod>NewResolver` generado gana una rama `it.isI18n`: cuando la ruta trae `:id` Y `:langId` (crear la traducción de una fila existente), en vez de devolver solo las opciones relacionales:
 
-- pone `Content-Language: <:langId iso6392>` en el header del fetch (los fetchers modernos aceptan `variables.headers`, verificado en `queryFindById`);
-- hace `queryFindById` del registro trayendo la traducción en el idioma BASE como GUÍA (el usuario ve los textos originales mientras traduce), espejo del `countryNewResolver` legacy.
+- pone `Content-Language: environment.lang.base` en el header del fetch (los fetchers modernos aceptan `variables.headers`, verificado en `queryFindById`) — **CORREGIDO en apply**: es la BASE, NO `:langId`. El backend moderno resuelve la companion solo por `Content-Language`, así que ver el texto base como guía obliga a leer con el header en base;
+- hace `queryFindById` del registro trayendo la traducción en el idioma BASE como GUÍA (el usuario ve los textos originales mientras traduce a `:langId`).
 
-El idioma base para la guía es el fallback del backend expuesto al frontend (misma fuente que usa `environment.lang.base`/`fallback` — se confirma al implementar; el legacy usa `fallbackLang`). Cuando la ruta NO trae `:id`+`:langId` (crear la fila base), el resolver mantiene el comportamiento actual. Los módulos no-i18n no cambian.
+**Simétrico (añadido en apply — Fix 2):** el `<mod>DetailResolver` (ruta `edit/:id/:langId`) pone `Content-Language: :langId` DESTINO, cargando la traducción existente que se edita (no la base). NEW = guía base; EDIT = locale destino. Cuando la ruta NO trae `:id`+`:langId` (crear la fila base), el resolver mantiene el comportamiento actual. Los módulos no-i18n no cambian.
 
 ### D3. Bloqueo de campos no traducibles al editar una traducción no base (incremento 2, punto 2)
 
@@ -74,5 +74,11 @@ Runner: `pnpm test` (acotable a `test/**` del generador). Por cada cambio de cod
 
 ## Open Questions
 
-- Fuente exacta del idioma base para la guía del `NewResolver` (fallback del backend vs `environment.lang.base`). Recomendación: alinear con lo que ya use `LangService`/`environment.lang` en el consumidor; confirmar al implementar D2.
+- ~~Fuente exacta del idioma base para la guía del `NewResolver`~~ **RESUELTO en apply**: `environment.lang.base`. El backend moderno resuelve la companion ÚNICAMENTE por el header `Content-Language` (verificado en `*-find-*-by-id.handler.ts.eta` → `coreAddI18nConstraintService.add(constraint, i18nRelation, contentLanguage)`), sin una segunda palanca tipo `include.where` como el legacy; para que la guía muestre el texto base el header debe ir a la base. El EDIT (DetailResolver) fija el header al `:langId` destino (Fix 2).
 - Si el bloqueo de campos no traducibles (D3) debe además señalizarse visualmente (además de disabled) — fuera de alcance salvo que el patrón `app-form` ya lo cubra.
+
+## Apply outcomes (judgment-day fixes)
+
+- **Fix 1 (translatedLocales read path):** el backend YA escribía/almacenaba `translated_locales` (columna base en ambas estrategias) pero NO lo exponía en la lectura: el DTO/repo lo `Omit`-ea y ningún bloque `type` del SDL lo declaraba, así que `row.original.translatedLocales` en la celda era `undefined` en runtime y TS2339 en un proyecto real. Se añadió `translatedLocales: [GraphQLString!]` al `type` de lectura del SDL y `translatedLocales` a la selección `fields` del `.graphql.ts` frontend, gateado por `hasI18nProperties` (ambas estrategias), read-only (nunca input).
+- **Fix 2 (edit lang-aware):** ver D2 (simétrico) arriba.
+- **Fix 3 (cobertura relacional):** fixture i18n CON many-to-one (`iam/label-with-relation`) + compile-checks del NewResolver/DetailResolver compuestos, el bloqueo del control FK y la rama `guide?.item` del detail. Confirmado que el nombre del control FK coincide en ambos lados del split (`toCamelCase(getPropertyName)`), así que el FK SÍ se deshabilita — el riesgo señalado no se materializa.

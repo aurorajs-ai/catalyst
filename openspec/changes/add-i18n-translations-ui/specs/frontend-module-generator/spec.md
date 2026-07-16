@@ -21,6 +21,20 @@ Para un módulo con al menos un campo `isI18n: true`, el generador SHALL emitir 
 - **WHEN** una fila tiene `translatedLocales = ['es']` y `langService.panel()` incluye `es` y `en`
 - **THEN** la entrada de `en` en el dropdown se marca en `text-destructive` (traducción faltante) y la de `es` no
 
+### Requirement: Exposición de translatedLocales en la ruta de LECTURA
+
+El campo `translated_locales` (columna base gestionada por el servidor, presente en ambas estrategias) SHALL exponerse en la ruta de lectura para que la celda de traducciones sepa qué locales ya tienen traducción. Para un módulo con al menos un campo `isI18n: true`, el generador SHALL emitir `translatedLocales: [GraphQLString!]` en el `type <Aggregate>` de lectura del SDL GraphQL y SHALL seleccionar `translatedLocales` en el `fields` del `.graphql.ts` frontend; y SHALL NO emitirlo en ningún input de escritura (create/update). Para un módulo sin campos `isI18n` no se emite en ninguna de las dos superficies.
+
+#### Scenario: read type e input para módulo i18n
+
+- **WHEN** un aggregate declara al menos un campo `isI18n: true` (cualquier estrategia)
+- **THEN** el `type <Aggregate>` del SDL incluye `translatedLocales: [GraphQLString!]`, el `fields` del `.graphql.ts` lo selecciona, y ninguno de los tres inputs (`Create`/`UpdateById`/`Update`) lo declara
+
+#### Scenario: módulo no-i18n no lo expone
+
+- **WHEN** un aggregate no tiene ningún campo `isI18n: true`
+- **THEN** ni el SDL ni el `fields` frontend emiten `translatedLocales`
+
 ### Requirement: Navegación de la celda por código iso6392
 
 La celda de traducciones SHALL navegar usando el código `iso6392` del idioma (no su UUID) como segmento `:langId` de la ruta, en modo `new` cuando el idioma no está traducido y `edit` cuando sí.
@@ -49,24 +63,31 @@ El code-writer de rutas SHALL emitir, solo para módulos i18n, una ruta `<mod>/n
 - **WHEN** el módulo no es i18n
 - **THEN** no se emite ninguna ruta `<mod>/new/:id/:langId`
 
-### Requirement: Resolver i18n-aware con carga del registro base como guía
+### Requirement: Resolvers i18n-aware — guía base al CREAR, locale destino al EDITAR
 
-El `<mod>NewResolver` generado para un módulo i18n SHALL, cuando la ruta trae `:id` y `:langId`, poner el `iso6392` del `:langId` en el header `Content-Language` del fetch y cargar el registro en el idioma base como guía de los textos a traducir; cuando la ruta no trae `:id`+`:langId` (crear la fila base) SHALL conservar el comportamiento no-i18n. Los resolvers de módulos no-i18n no cambian.
+El `<mod>NewResolver` generado para un módulo i18n SHALL, cuando la ruta trae `:id` y `:langId` (crear la traducción de una fila existente), poner el idioma BASE (`environment.lang.base`) en el header `Content-Language` del fetch y cargar así el registro en el idioma base como GUÍA de los textos a traducir (el usuario ve el texto original mientras traduce a `:langId`); cuando la ruta no trae `:id`+`:langId` (crear la fila base) SHALL conservar el comportamiento no-i18n. El `<mod>DetailResolver` generado para un módulo i18n SHALL, cuando la ruta trae `:langId` (editar una traducción existente vía `edit/:id/:langId`), poner ese `:langId` (iso6392) DESTINO en el header `Content-Language` del fetch, cargando la traducción que se está editando (NO la base). Los resolvers de módulos no-i18n no cambian.
 
-#### Scenario: crear una traducción carga el registro base como guía
+Fundamento: el backend resuelve la traducción de la companion ÚNICAMENTE a partir del header `Content-Language` del fetch (no hay una segunda palanca "lee este idioma pero devuélveme la guía de aquel otro"), así que el idioma que se ve depende del header, y las dos rutas de traducción lo fijan a valores DISTINTOS.
+
+#### Scenario: crear una traducción carga el registro BASE como guía
 
 - **WHEN** se navega a `<mod>/new/:id/:langId` con `:langId = 'en'`
-- **THEN** el `NewResolver` hace `queryFindById` del registro con `Content-Language: en` y trae la traducción del idioma base como guía (espejo del `countryNewResolver` legacy)
+- **THEN** el `NewResolver` hace `queryFindById` del registro con `Content-Language: <environment.lang.base>` (el idioma base, NO `en`) y muestra el texto base como guía de lo que hay que traducir a `en` (espejo del `countryNewResolver` legacy)
+
+#### Scenario: editar una traducción carga el locale DESTINO
+
+- **WHEN** se navega a `<mod>/edit/:id/:langId` con `:langId = 'en'`
+- **THEN** el `DetailResolver` hace `queryFindById` con `Content-Language: en` (el `:langId` destino, NO la base), cargando la traducción `en` existente que el usuario va a editar
 
 #### Scenario: crear la fila base no altera el resolver
 
 - **WHEN** se navega a `<mod>/new` (sin `:id`/`:langId`)
 - **THEN** el `NewResolver` mantiene su comportamiento actual (opciones relacionales o `true`), sin header `Content-Language` de traducción
 
-#### Scenario: módulo no-i18n conserva su resolver
+#### Scenario: módulo no-i18n conserva sus resolvers
 
 - **WHEN** el módulo no tiene campos `isI18n`
-- **THEN** el `<mod>NewResolver` emitido es idéntico al de antes de este change
+- **THEN** el `<mod>NewResolver` y el `<mod>DetailResolver` emitidos son idénticos a los de antes de este change (sin header `Content-Language`)
 
 ### Requirement: Bloqueo de campos no traducibles al editar una traducción no base
 
