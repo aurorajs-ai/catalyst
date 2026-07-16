@@ -56,7 +56,6 @@ import {
             </hlm-field-error>
           }
         </hlm-field>
-
         <hlm-field class="col-span-12 md:col-span-4">
           <label
             hlmLabel
@@ -137,7 +136,7 @@ import {
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-12">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label
             hlmLabel
             for="roomId"
