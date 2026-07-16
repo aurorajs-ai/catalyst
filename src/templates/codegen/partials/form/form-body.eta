@@ -42,6 +42,18 @@
     if (field.widget?.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS) {
       return false;
     }
+    // An array whose arrayOptions.type is not enum, and which carries no
+    // relational/color widget, matches no dispatchField branch: it renders
+    // nothing. If left in, it still consumes a grid slot in the SPEC-14 span
+    // accounting (array default span is 12), corrupting auto-expand for the
+    // real fields around it. Drop it from the form entirely.
+    if (
+      field.type === 'array' &&
+      field.arrayOptions?.type !== 'enum' &&
+      !field.widget?.type
+    ) {
+      return false;
+    }
     return true;
   }
 
