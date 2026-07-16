@@ -86,6 +86,13 @@ type <%= it.schema.aggregateName %> {
 <% } -%>
 <% } -%>
 <% } -%>
+<%_ /* server-managed translated_locales column (both strategies — the base row
+      carries it per the Drizzle schema gate), exposed READ-ONLY so the frontend
+      translations cell knows which locales already have a translation. Never an
+      input (write-side maintains it) — see the input blocks below. */ _%>
+<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+  translatedLocales: [GraphQLString!]
+<% } -%>
 <%_ /* PIVOT TABLE Relationship */ _%>
 <% for (const prop of it.filters.getPrimaryKeyPropertiesFromPivotTable(it.schema.aggregateProperties)) { -%>
   <%= it.fmt.toCamelCase(it.filters.getModuleNameFromPropertyRelationship(prop.modulePath)) %>: <%= it.fmt.toPascalCase(it.filters.getAggregateNameFromPropertyRelationship(prop.modulePath)) %>
