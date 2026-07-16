@@ -34,7 +34,6 @@ export class ProductionPlanningUpdateProductByIdHandler {
     }
 
     const dataToUpdate = Obj.diff(payload, product);
-
     await this.updateByIdService.main(
       {
         ...dataToUpdate,
