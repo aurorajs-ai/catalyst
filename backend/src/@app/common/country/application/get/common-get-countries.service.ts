@@ -1,0 +1,61 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/common/country.aurora.yaml
+ */
+import { CommonCountry } from '@api/graphql';
+import { CommonDrizzleCountryRepository } from '@app/common/country';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class CommonGetCountriesService {
+  constructor(private readonly repository: CommonDrizzleCountryRepository) {}
+
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<CommonCountry[]> {
+    const rows = await this.repository.get({
+      queryStatement,
+      constraint,
+      handlerMeta,
+    });
+
+    return rows.map((row) => this.flattenI18n(row));
+  }
+
+  // Flattens the joined `countryI18n` companion row (design.md D5) — the
+  // DTO/GraphQL contract (design.md D6) exposes the translated fields as
+  // top-level scalars, not nested under the relation.
+  private flattenI18n(
+    row: CommonCountry & {
+      countryI18n?: Pick<
+        CommonCountry,
+        | 'name'
+        | 'slug'
+        | 'administrativeAreaLevel1'
+        | 'administrativeAreaLevel2'
+        | 'administrativeAreaLevel3'
+      >[];
+    },
+  ): CommonCountry {
+    const { countryI18n, ...base } = row;
+    const {
+      name,
+      slug,
+      administrativeAreaLevel1,
+      administrativeAreaLevel2,
+      administrativeAreaLevel3,
+    } = countryI18n?.[0] ?? {};
+
+    return {
+      ...base,
+      name,
+      slug,
+      administrativeAreaLevel1,
+      administrativeAreaLevel2,
+      administrativeAreaLevel3,
+    };
+  }
+}

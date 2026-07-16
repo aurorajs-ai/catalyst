@@ -13,6 +13,7 @@ import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { filter, map } from 'rxjs';
 import { businessPartnerPortalIcons } from '../../apps/business-partner-portal/business-partner-portal-icons.providers';
+import { commonIcons } from '../../apps/common/common-icons.providers';
 import { gapFinderIcons } from '../../apps/gap-finder/gap-finder-icons.providers';
 import { gapFinderWorkbenchIcons } from '../../apps/gap-finder/workbench';
 import { hubIcons } from '../../apps/hub/hub-icons.providers';
@@ -61,6 +62,7 @@ import type { NavItem, NavSubItem } from './types';
       ...gapFinderWorkbenchIcons,
       ...businessPartnerPortalIcons,
       ...productionPlanningIcons,
+      ...commonIcons,
     }),
   ],
   template: `

@@ -1,0 +1,27 @@
+{
+  "country": {
+    "AdministrativeAreaLevel1": "AdministrativeAreaLevel1",
+    "AdministrativeAreaLevel2": "AdministrativeAreaLevel2",
+    "AdministrativeAreaLevel3": "AdministrativeAreaLevel3",
+    "AdministrativeAreas": "AdministrativeAreas",
+    "Country": "Country",
+    "CountryDetails": "Country details",
+    "CountryDetailsDescription": "Fill in the country information.",
+    "CustomCode": "CustomCode",
+    "Image": "Image",
+    "Iso3166Alpha2": "Iso3166Alpha2",
+    "Iso3166Alpha3": "Iso3166Alpha3",
+    "Iso3166Numeric": "Iso3166Numeric",
+    "Latitude": "Latitude",
+    "Longitude": "Longitude",
+    "MapType": "MapType",
+    "Name": "Name",
+    "NoCountriesFound": "No se encontraron countries.",
+    "Prefix": "Prefix",
+    "RowId": "RowId",
+    "Slug": "Slug",
+    "Sort": "Sort",
+    "Title": "Countries",
+    "Zoom": "Zoom"
+  }
+}

@@ -59,6 +59,45 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion common.lang */
+
+  /* #region common.country */
+  {
+    id: '52645b42-d8a0-5a56-972c-8d5a3381d4c2',
+    name: 'common.country.access',
+    boundedContextId: '9cbb8085-3d8b-5538-98dd-3ad4cecbe432',
+    roleIds: [],
+  },
+  {
+    id: 'd2eb630e-08da-5d48-a982-abb91742b2a4',
+    name: 'common.country.get',
+    boundedContextId: '9cbb8085-3d8b-5538-98dd-3ad4cecbe432',
+    roleIds: [],
+  },
+  {
+    id: 'e363024e-bcf4-5847-8317-b3f61508285c',
+    name: 'common.country.create',
+    boundedContextId: '9cbb8085-3d8b-5538-98dd-3ad4cecbe432',
+    roleIds: [],
+  },
+  {
+    id: 'f16a6f24-50ef-52fc-ba70-8b318614417b',
+    name: 'common.country.update',
+    boundedContextId: '9cbb8085-3d8b-5538-98dd-3ad4cecbe432',
+    roleIds: [],
+  },
+  {
+    id: '4f9ef41b-ed01-5c8f-b7f3-9c5cc0513a6a',
+    name: 'common.country.upsert',
+    boundedContextId: '9cbb8085-3d8b-5538-98dd-3ad4cecbe432',
+    roleIds: [],
+  },
+  {
+    id: '45267ccb-5061-5b87-b185-a66f069f405a',
+    name: 'common.country.delete',
+    boundedContextId: '9cbb8085-3d8b-5538-98dd-3ad4cecbe432',
+    roleIds: [],
+  },
+  /* #endregion common.country */
 ];
 
 /*

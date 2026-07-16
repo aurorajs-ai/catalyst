@@ -69,6 +69,13 @@ export enum BusinessPartnerPortalSupplierDocumentStatusEnum {
     REJECTED = "REJECTED"
 }
 
+export enum CommonCountryMapTypeEnum {
+    ROADMAP = "ROADMAP",
+    SATELLITE = "SATELLITE",
+    HYBRID = "HYBRID",
+    TERRAIN = "TERRAIN"
+}
+
 export enum CommonLangDirEnum {
     LTR = "LTR",
     RTL = "RTL"
@@ -900,6 +907,69 @@ export interface BusinessPartnerPortalUpdateSupplierDocumentsInput {
     supplierNotes?: Nullable<GraphQLString>;
     rejectionNotes?: Nullable<GraphQLString>;
     isArchived?: Nullable<GraphQLBoolean>;
+}
+
+export interface CommonCreateCountryInput {
+    id: string;
+    iso3166Alpha2: GraphQLString;
+    iso3166Alpha3: GraphQLString;
+    iso3166Numeric: GraphQLString;
+    customCode?: Nullable<GraphQLString>;
+    prefix?: Nullable<GraphQLString>;
+    image?: Nullable<GraphQLString>;
+    sort?: Nullable<GraphQLInt>;
+    administrativeAreas?: Nullable<JSON>;
+    latitude?: Nullable<GraphQLFloat>;
+    longitude?: Nullable<GraphQLFloat>;
+    zoom?: Nullable<GraphQLInt>;
+    mapType?: Nullable<CommonCountryMapTypeEnum>;
+    name: GraphQLString;
+    slug: GraphQLString;
+    administrativeAreaLevel1?: Nullable<GraphQLString>;
+    administrativeAreaLevel2?: Nullable<GraphQLString>;
+    administrativeAreaLevel3?: Nullable<GraphQLString>;
+}
+
+export interface CommonUpdateCountryByIdInput {
+    id: string;
+    iso3166Alpha2?: Nullable<GraphQLString>;
+    iso3166Alpha3?: Nullable<GraphQLString>;
+    iso3166Numeric?: Nullable<GraphQLString>;
+    customCode?: Nullable<GraphQLString>;
+    prefix?: Nullable<GraphQLString>;
+    image?: Nullable<GraphQLString>;
+    sort?: Nullable<GraphQLInt>;
+    administrativeAreas?: Nullable<JSON>;
+    latitude?: Nullable<GraphQLFloat>;
+    longitude?: Nullable<GraphQLFloat>;
+    zoom?: Nullable<GraphQLInt>;
+    mapType?: Nullable<CommonCountryMapTypeEnum>;
+    name?: Nullable<GraphQLString>;
+    slug?: Nullable<GraphQLString>;
+    administrativeAreaLevel1?: Nullable<GraphQLString>;
+    administrativeAreaLevel2?: Nullable<GraphQLString>;
+    administrativeAreaLevel3?: Nullable<GraphQLString>;
+}
+
+export interface CommonUpdateCountriesInput {
+    id?: Nullable<string>;
+    iso3166Alpha2?: Nullable<GraphQLString>;
+    iso3166Alpha3?: Nullable<GraphQLString>;
+    iso3166Numeric?: Nullable<GraphQLString>;
+    customCode?: Nullable<GraphQLString>;
+    prefix?: Nullable<GraphQLString>;
+    image?: Nullable<GraphQLString>;
+    sort?: Nullable<GraphQLInt>;
+    administrativeAreas?: Nullable<JSON>;
+    latitude?: Nullable<GraphQLFloat>;
+    longitude?: Nullable<GraphQLFloat>;
+    zoom?: Nullable<GraphQLInt>;
+    mapType?: Nullable<CommonCountryMapTypeEnum>;
+    name?: Nullable<GraphQLString>;
+    slug?: Nullable<GraphQLString>;
+    administrativeAreaLevel1?: Nullable<GraphQLString>;
+    administrativeAreaLevel2?: Nullable<GraphQLString>;
+    administrativeAreaLevel3?: Nullable<GraphQLString>;
 }
 
 export interface CommonCreateLangInput {
@@ -3541,6 +3611,11 @@ export interface IQuery {
     businessPartnerPortalPaginateSupplierDocuments(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     businessPartnerPortalPaginateSupplierDocumentTenant(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalSupplierDocument>[] | Promise<Nullable<BusinessPartnerPortalSupplierDocument>[]>;
     businessPartnerPortalFindByIdSupplierDocumentTenant(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalSupplierDocument>[] | Promise<Nullable<BusinessPartnerPortalSupplierDocument>[]>;
+    commonFindCountry(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonCountry> | Promise<Nullable<CommonCountry>>;
+    commonFindCountryById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonCountry> | Promise<Nullable<CommonCountry>>;
+    commonGetCountries(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonCountry>[] | Promise<Nullable<CommonCountry>[]>;
+    commonPaginateCountries(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    commonAdministrativeAreasCountry(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonCountry>[] | Promise<Nullable<CommonCountry>[]>;
     commonFindLang(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonLang> | Promise<Nullable<CommonLang>>;
     commonFindLangById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonLang> | Promise<Nullable<CommonLang>>;
     commonGetLangs(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonLang>[] | Promise<Nullable<CommonLang>[]>;
@@ -3909,6 +3984,12 @@ export interface IMutation {
     businessPartnerPortalRejectSupplierDocument(payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     businessPartnerPortalValidateSupplierDocument(payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     businessPartnerPortalRecoverSupplierDocument(payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
+    commonCreateCountry(payload: CommonCreateCountryInput): Nullable<CommonCountry> | Promise<Nullable<CommonCountry>>;
+    commonCreateCountries(payload: Nullable<CommonCreateCountryInput>[]): boolean | Promise<boolean>;
+    commonUpdateCountryById(payload: CommonUpdateCountryByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<CommonCountry> | Promise<Nullable<CommonCountry>>;
+    commonUpdateCountries(payload: CommonUpdateCountriesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonCountry>[] | Promise<Nullable<CommonCountry>[]>;
+    commonDeleteCountryById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<CommonCountry> | Promise<Nullable<CommonCountry>>;
+    commonDeleteCountries(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonCountry>[] | Promise<Nullable<CommonCountry>[]>;
     commonCreateLang(payload: CommonCreateLangInput): Nullable<CommonLang> | Promise<Nullable<CommonLang>>;
     commonCreateLangs(payload: Nullable<CommonCreateLangInput>[]): boolean | Promise<boolean>;
     commonUpdateLangById(payload: CommonUpdateLangByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<CommonLang> | Promise<Nullable<CommonLang>>;
@@ -4501,6 +4582,32 @@ export interface BusinessPartnerPortalSupplierDocument {
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface CommonCountry {
+    id: string;
+    rowId: GraphQLInt;
+    iso3166Alpha2: GraphQLString;
+    iso3166Alpha3: GraphQLString;
+    iso3166Numeric: GraphQLString;
+    customCode?: Nullable<GraphQLString>;
+    prefix?: Nullable<GraphQLString>;
+    image?: Nullable<GraphQLString>;
+    sort?: Nullable<GraphQLInt>;
+    administrativeAreas?: Nullable<JSON>;
+    latitude?: Nullable<GraphQLFloat>;
+    longitude?: Nullable<GraphQLFloat>;
+    zoom?: Nullable<GraphQLInt>;
+    mapType?: Nullable<CommonCountryMapTypeEnum>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+    name?: Nullable<GraphQLString>;
+    slug?: Nullable<GraphQLString>;
+    administrativeAreaLevel1?: Nullable<GraphQLString>;
+    administrativeAreaLevel2?: Nullable<GraphQLString>;
+    administrativeAreaLevel3?: Nullable<GraphQLString>;
+    translatedLocales?: Nullable<GraphQLString[]>;
 }
 
 export interface CommonLang {
