@@ -1,0 +1,107 @@
+# frontend-module-generator
+
+## ADDED Requirements
+
+### Requirement: Columna y celda de traducciones para módulos i18n
+
+Para un módulo con al menos un campo `isI18n: true`, el generador SHALL emitir en `<mod>-list.component.ts` una columna sticky `translations` (izquierda, no ocultable, no ordenable) que flex-renderiza un componente de celda dedicado `<mod>-list-translations-cell.component.ts`, y SHALL excluir ese fichero de celda (`excludedFiles`) para los módulos sin ningún campo `isI18n`. La celda recorre `langService.panel()`, marca en `text-destructive` los idiomas cuyo `iso6392` NO está en `translatedLocales` de la fila, y ofrece por idioma la acción crear/editar la traducción.
+
+#### Scenario: columna y celda emitidas para módulo i18n
+
+- **WHEN** un aggregate declara al menos un campo `isI18n: true`
+- **THEN** `<mod>-list.component.ts` incluye una columna `translations` (`sticky: 'left'`, `enableHiding: false`, `enableSorting: false`) que flex-renderiza `<mod>ListTranslationsCell`, y el fichero `<mod>-list-translations-cell.component.ts` se emite
+
+#### Scenario: celda no emitida para módulo sin campos i18n
+
+- **WHEN** un aggregate no tiene ningún campo `isI18n: true`
+- **THEN** el fichero `<mod>-list-translations-cell.component.ts` NO se emite (excluido vía `excludedFiles`) y `<mod>-list.component.ts` no declara la columna `translations`
+
+#### Scenario: la celda marca los idiomas sin traducir
+
+- **WHEN** una fila tiene `translatedLocales = ['es']` y `langService.panel()` incluye `es` y `en`
+- **THEN** la entrada de `en` en el dropdown se marca en `text-destructive` (traducción faltante) y la de `es` no
+
+### Requirement: Navegación de la celda por código iso6392
+
+La celda de traducciones SHALL navegar usando el código `iso6392` del idioma (no su UUID) como segmento `:langId` de la ruta, en modo `new` cuando el idioma no está traducido y `edit` cuando sí.
+
+#### Scenario: navegar a crear una traducción usa iso6392
+
+- **WHEN** el usuario elige en el dropdown un idioma con `iso6392: 'en'` no presente en `translatedLocales`
+- **THEN** la celda navega a `['/<bc>/<mod>', 'new', <rowId>, 'en']` (el código `iso6392`, NUNCA el UUID `lang.id`)
+
+#### Scenario: navegar a editar una traducción existente usa iso6392
+
+- **WHEN** el usuario elige un idioma con `iso6392: 'es'` presente en `translatedLocales`
+- **THEN** la celda navega a `['/<bc>/<mod>', 'edit', <rowId>, 'es']`
+
+### Requirement: Ruta new/:id/:langId para editar una traducción
+
+El code-writer de rutas SHALL emitir, solo para módulos i18n, una ruta `<mod>/new/:id/:langId` que carga el `<mod>-detail.component` en modo `new` con el `<mod>NewResolver`, además de la ruta `<mod>/new` estándar. Para módulos no-i18n esa ruta NO se emite.
+
+#### Scenario: ruta de traducción emitida para módulo i18n
+
+- **WHEN** el módulo es i18n
+- **THEN** se emite la ruta `<mod>/new/:id/:langId` (`data: { mode: 'new' }`, `resolve: { init: <mod>NewResolver }`) junto a `<mod>/new`
+
+#### Scenario: sin ruta de traducción para módulo no-i18n
+
+- **WHEN** el módulo no es i18n
+- **THEN** no se emite ninguna ruta `<mod>/new/:id/:langId`
+
+### Requirement: Resolver i18n-aware con carga del registro base como guía
+
+El `<mod>NewResolver` generado para un módulo i18n SHALL, cuando la ruta trae `:id` y `:langId`, poner el `iso6392` del `:langId` en el header `Content-Language` del fetch y cargar el registro en el idioma base como guía de los textos a traducir; cuando la ruta no trae `:id`+`:langId` (crear la fila base) SHALL conservar el comportamiento no-i18n. Los resolvers de módulos no-i18n no cambian.
+
+#### Scenario: crear una traducción carga el registro base como guía
+
+- **WHEN** se navega a `<mod>/new/:id/:langId` con `:langId = 'en'`
+- **THEN** el `NewResolver` hace `queryFindById` del registro con `Content-Language: en` y trae la traducción del idioma base como guía (espejo del `countryNewResolver` legacy)
+
+#### Scenario: crear la fila base no altera el resolver
+
+- **WHEN** se navega a `<mod>/new` (sin `:id`/`:langId`)
+- **THEN** el `NewResolver` mantiene su comportamiento actual (opciones relacionales o `true`), sin header `Content-Language` de traducción
+
+#### Scenario: módulo no-i18n conserva su resolver
+
+- **WHEN** el módulo no tiene campos `isI18n`
+- **THEN** el `<mod>NewResolver` emitido es idéntico al de antes de este change
+
+### Requirement: Bloqueo de campos no traducibles al editar una traducción no base
+
+El formulario/detalle generado para un módulo i18n SHALL deshabilitar los campos NO traducibles cuando se edita una traducción cuyo idioma no es el base, dejando editables solo los campos `isI18n`, y SHALL seguir enviando los valores de los campos base en el submit. El split entre campos editables y bloqueados SHALL derivarse de los helpers existentes `getI18nProperties` / `getNotI18nProperties`, sin introducir helpers nuevos.
+
+#### Scenario: editar una traducción no base bloquea los campos base
+
+- **WHEN** se edita una fila en un idioma distinto del base
+- **THEN** los campos devueltos por `getNotI18nProperties` se emiten deshabilitados y solo los de `getI18nProperties` quedan editables; el submit sigue incluyendo los valores de los campos base
+
+#### Scenario: editar en el idioma base deja todo editable
+
+- **WHEN** se edita una fila en el idioma base
+- **THEN** ningún campo se bloquea por la regla de traducción (formulario completo editable)
+
+#### Scenario: el split reutiliza los helpers existentes
+
+- **WHEN** el generador decide qué campos bloquear
+- **THEN** usa `getNotI18nProperties`/`getI18nProperties` de `src/generator/domain/property-filters.ts`, sin definir un helper nuevo equivalente
+
+### Requirement: El scaffold LangService emite el computed panel
+
+El scaffold generado del `LangService` (`@aurora/modules/lang/lang.service.ts`) SHALL emitir un computed `panel` que resuelve `environment.lang.langs` contra el catálogo de idiomas por `iso6392`, preservando el orden del environment y sin aplicar el gate `isActive`, de modo que un proyecto recién generado compile la celda de traducciones (que consume `langService.panel()`) sin edición manual. El computed `active` existente SHALL conservarse (semántica server-side / data-locale).
+
+#### Scenario: panel resuelve environment.lang.langs por iso6392
+
+- **WHEN** se genera un proyecto nuevo y `environment.lang.langs = ['es', 'en']`
+- **THEN** el `LangService` scaffold expone `panel` que devuelve las entradas del catálogo cuyo `iso6392` está en `environment.lang.langs`, en ese orden, sin filtrar por `isActive`
+
+#### Scenario: la celda compila contra el scaffold recién generado
+
+- **WHEN** un módulo i18n emite `<mod>-list-translations-cell.component.ts` (que llama a `langService.panel()`)
+- **THEN** el TS emitido typechea contra el `LangService` scaffold (el miembro `panel` existe), sin editar el scaffold a mano
+
+#### Scenario: active se mantiene
+
+- **WHEN** se genera el `LangService` scaffold
+- **THEN** el computed `active` (filtrado por `isActive`, orden por `sort`) sigue presente, no se sustituye por `panel`
