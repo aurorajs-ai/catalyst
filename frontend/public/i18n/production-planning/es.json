@@ -56,8 +56,8 @@
     "RowId": "ID de fila",
     "Title": "Equipos",
     "Type": "Tipo",
-    "Type.MOBILE": "Mobile",
-    "Type.STATIONARY": "Stationary"
+    "Type.MOBILE": "Móvil",
+    "Type.STATIONARY": "Fijo"
   },
   "equipment-format": {
     "Equipment": "Equipo",
