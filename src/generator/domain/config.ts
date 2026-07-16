@@ -458,3 +458,12 @@ export const DETAIL_MODE = {
   DIALOG: 'dialog' as const,
   VIEW: 'view' as const,
 };
+
+/** Named-token → emitted Tailwind width class for the create/edit dialog. See {@link DialogWidth}. */
+export const DIALOG_WIDTH = {
+  FULL: 'w-[min(95vw,90rem)]' as const,
+  LG: 'w-[min(92vw,56rem)]' as const,
+  MD: 'w-[min(92vw,42rem)]' as const,
+  SM: 'w-[min(92vw,28rem)]' as const,
+  XL: 'w-[min(92vw,72rem)]' as const,
+};
