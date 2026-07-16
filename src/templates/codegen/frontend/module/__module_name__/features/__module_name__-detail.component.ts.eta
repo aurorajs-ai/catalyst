@@ -164,10 +164,21 @@
   });
   const hasGridMulti = gridMultiMeta.length > 0 && it.schema.front?.detailMode !== 'dialog';
 
+  // "Delete translation" button (i18n-translations-ui follow-up, frontend item 4).
+  // Gated on `table` strategy specifically (NOT just `it.isI18n`): under
+  // `embedded` there is no companion row — the plain delete-by-id mutation
+  // would remove the WHOLE aggregate, not just one locale. Also respects
+  // `excludedOperations: ['deleteById']` like every other consumer of that
+  // mutation (the list component's own delete dialog).
+  const isI18nTable = it.isI18n && it.i18nStrategy === 'table';
+  const deleteByIdExcluded = it.filters.isOperationExcluded(it.schema, 'deleteById');
+  const hasDeleteTranslation = isI18nTable && !deleteByIdExcluded;
+
   const angularCoreItems = ['Component', 'inject', 'signal'];
   /* D3: disableNotI18nFields is derived reactively from the route :langId
      vs environment.lang.base — needs computed. */
   if (it.isI18n) angularCoreItems.push('computed');
+  if (hasDeleteTranslation) angularCoreItems.push('viewChild');
   const importsArray = [
     { items: angularCoreItems, path: '@angular/core' },
     { items: ['ActivatedRoute', 'Router'], path: '@angular/router' },
@@ -181,6 +192,10 @@
     { items: [modUpperSnake + '_LIST_CONFIG'], path: '../data-access/' + modKebab + '.list-config' },
     { items: [modPascal + 'FormComponent'], path: './' + modKebab + '-form.component' },
   ];
+  if (hasDeleteTranslation) {
+    importsArray.push({ items: ['HlmAlertDialog', 'HlmAlertDialogImports'], path: '@spartan-ng/helm/alert-dialog' });
+    importsArray.push({ items: ['lastValueFrom'], path: 'rxjs' });
+  }
 
   // Aggregate type imports — own + relational targets.
   const aggregateTypeItems = ['type ' + aggregate];
@@ -352,6 +367,10 @@
   if (hasGridMulti) {
     componentImports.push('GridSelectMultipleElements');
   }
+
+  if (hasDeleteTranslation) {
+    componentImports.push('HlmAlertDialogImports');
+  }
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Component({
@@ -409,6 +428,33 @@ _%>
 <%~ include('/partials/relationships/grid-elements-manager', { ...it, gem }) %>
 <% } -%>
 <% } -%>
+<% if (hasDeleteTranslation) { -%>
+        <!-- Delete translation confirmation dialog -->
+        <hlm-alert-dialog>
+          <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+            <hlm-alert-dialog-header>
+              <h2 hlmAlertDialogTitle>{{ t('DeleteTranslation') }}</h2>
+              <p hlmAlertDialogDescription>
+                {{ t('DeleteConfirmation', { name: translationLangIso6392() }) }}
+              </p>
+            </hlm-alert-dialog-header>
+            <hlm-alert-dialog-footer>
+              <button
+                hlmAlertDialogCancel
+                (click)="ctx.close()"
+              >
+                {{ t('Cancel') }}
+              </button>
+              <button
+                hlmAlertDialogAction
+                (click)="onConfirmDeleteTranslation(); ctx.close()"
+              >
+                {{ t('DeleteTranslation') }}
+              </button>
+            </hlm-alert-dialog-footer>
+          </hlm-alert-dialog-content>
+        </hlm-alert-dialog>
+<% } -%>
       </div>
     </ng-container>
   `,
@@ -436,6 +482,11 @@ export default class <%= modPascal %>DetailComponent {
     const lang = this.translationLangIso6392();
     return lang !== null && lang !== environment.lang.base;
   });
+<% } -%>
+<% if (hasDeleteTranslation) { -%>
+
+  // widgets
+  private readonly deleteTranslationDialog = viewChild(HlmAlertDialog);
 <% } -%>
 
   readonly shell = useAggregateShell<<%= aggregate %>>({
@@ -633,4 +684,26 @@ export default class <%= modPascal %>DetailComponent {
   onCancel(): void {
     this.router.navigate(['/<%= bcKebab %>/<%= modKebab %>']);
   }
+<% if (hasDeleteTranslation) { -%>
+
+  onDeleteTranslation(): void {
+    this.deleteTranslationDialog()?.open();
+  }
+
+  async onConfirmDeleteTranslation(): Promise<void> {
+    const id = this.route.snapshot.paramMap.get('id');
+    const langId = this.translationLangIso6392();
+    if (!id || !langId) return;
+
+    try {
+      await lastValueFrom(this.shell.list.deleteById(id, { 'Content-Language': langId }));
+      toast.success(
+        `${this.transloco.translate('Deleted.<%= it.genderKey %>')} ${this.transloco.translate('Successfully')}`,
+      );
+      this.router.navigate(['/<%= bcKebab %>/<%= modKebab %>']);
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    }
+  }
+<% } -%>
 }

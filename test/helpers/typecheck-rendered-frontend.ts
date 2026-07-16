@@ -36,7 +36,11 @@ import { Project, ts } from 'ts-morph';
 
 import type { Property } from '../../src/generator/domain/model.js';
 
-import { getDtoTypeProperty, getPropertyName, isAllowProperty } from '../../src/generator/domain/property-mappers.js';
+import {
+  getDtoTypeProperty,
+  getPropertyName,
+  isAllowProperty,
+} from '../../src/generator/domain/property-mappers.js';
 import { toCamelCase } from '../../src/generator/utils/string-utils.js';
 
 export interface FrontendTypecheckFixtureSchema {
@@ -63,8 +67,12 @@ function fieldDecl(prop: Property): string {
  * graphql-codegen-shaped read type the frontend imports. See the KNOWN GAP
  * doc-comment above re: `translatedLocales`.
  */
-export function buildAuroraTypesAmbient(schema: FrontendTypecheckFixtureSchema): string {
-  const props = schema.aggregateProperties.filter((p) => isAllowProperty(schema.moduleName, p, { allowOneToManyRelationShip: true }));
+export function buildAuroraTypesAmbient(
+  schema: FrontendTypecheckFixtureSchema,
+): string {
+  const props = schema.aggregateProperties.filter((p) =>
+    isAllowProperty(schema.moduleName, p, { allowOneToManyRelationShip: true }),
+  );
   const hasI18n = schema.aggregateProperties.some((p) => p.isI18n);
   const fields = props.map((p) => fieldDecl(p)).join('\n  ');
 
@@ -118,6 +126,7 @@ declare module '@angular/core' {
     emit(value: T): void;
   }
   export declare function output<T = void>(): OutputEmitterRef<T>;
+  export declare function viewChild<T>(locator: abstract new (...args: any[]) => T): Signal<T | undefined>;
 }
 `;
 
@@ -169,6 +178,7 @@ declare module 'rxjs' {
   ): Observable<{ [K in keyof T]: T[K] extends Observable<infer U> ? U : never }>;
   export declare function map<T, R>(fn: (value: T, index: number) => R): (source: Observable<T>) => Observable<R>;
   export declare function firstValueFrom<T>(source: Observable<T>): Promise<T>;
+  export declare function lastValueFrom<T>(source: Observable<T>): Promise<T>;
 }
 `;
 
@@ -281,6 +291,12 @@ declare module '@spartan-ng/helm/select' {
 declare module '@spartan-ng/helm/tabs' {
   export declare const HlmTabsImports: unknown[];
 }
+declare module '@spartan-ng/helm/alert-dialog' {
+  export declare class HlmAlertDialog {
+    open(): void;
+  }
+  export declare const HlmAlertDialogImports: unknown[];
+}
 declare module '@spartan-ng/brain/sonner' {
   export declare function toast(message: string): void;
   export declare namespace toast {
@@ -307,6 +323,12 @@ declare module '@aurora' {
   }
 
   export declare function useAggregateShell<T>(config: { listConfig: unknown; detailConfig: unknown }): {
+    // 'list' re-exposes the underlying 'useGraphqlList' composable — only
+    // 'deleteById' is precisely typed here (the delete-translation button in
+    // the i18n detail shell is the only consumer of shell.list today).
+    list: {
+      deleteById(id: string, headers?: Record<string, string>): Observable<unknown>;
+    };
     initial: () => T | null;
     setInitial: (value: T | null) => void;
     save: (value: T, mode: 'new' | 'edit') => Promise<void>;
@@ -404,7 +426,9 @@ export interface FrontendTypecheckOptions {
  * file's own directory, so those must be real sibling source files in the
  * in-memory project, not `declare module` ambients).
  */
-export function typecheckRenderedFrontend(options: FrontendTypecheckOptions): ts.Diagnostic[] {
+export function typecheckRenderedFrontend(
+  options: FrontendTypecheckOptions,
+): ts.Diagnostic[] {
   const project = new Project({
     compilerOptions: {
       esModuleInterop: true,
@@ -443,7 +467,9 @@ export function typecheckRenderedFrontend(options: FrontendTypecheckOptions): ts
 
   const diagnostics = project.getPreEmitDiagnostics();
 
-  return diagnostics.map((d) => d.compilerObject).filter((d) => d.file?.fileName === targetFile.getFilePath());
+  return diagnostics
+    .map((d) => d.compilerObject)
+    .filter((d) => d.file?.fileName === targetFile.getFilePath());
 }
 
 export { formatDiagnostics } from './typecheck-rendered.js';

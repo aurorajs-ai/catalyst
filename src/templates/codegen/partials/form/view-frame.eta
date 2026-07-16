@@ -46,6 +46,16 @@
       needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT || p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
       isAsync: ASYNC_SEARCH_SELECT_TYPES.has(p.widget?.type),
     }));
+
+  // "Delete translation" button (i18n-translations-ui follow-up, item 4):
+  // table-strategy i18n modules only (embedded has no companion row to
+  // delete independently), and only while editing a NON-base translation.
+  // Mirrors the detail component's own `hasDeleteTranslation` gate (see
+  // `__module_name__-detail.component.ts.eta`) — this partial derives it
+  // locally the same way it already derives `it.isI18n` for
+  // `[disableNotI18nFields]` below, rather than threading an extra prop.
+  const ccIsI18nTable = it.isI18n && it.i18nStrategy === 'table';
+  const ccHasDeleteTranslation = ccIsI18nTable && !it.filters.isOperationExcluded(it.schema, 'deleteById');
 _%>
       <!-- Header -->
       <div class="mb-2 flex items-center justify-between">
@@ -70,6 +80,18 @@ _%>
         >
           {{ t('Cancel') }}
         </button>
+<% if (ccHasDeleteTranslation) { -%>
+        @if (mode() === 'edit' && disableNotI18nFields()) {
+          <button
+            hlmBtn
+            variant="destructive"
+            size="sm"
+            (click)="onDeleteTranslation()"
+          >
+            {{ t('DeleteTranslation') }}
+          </button>
+        }
+<% } -%>
         <button
           [disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"
           hlmBtn
