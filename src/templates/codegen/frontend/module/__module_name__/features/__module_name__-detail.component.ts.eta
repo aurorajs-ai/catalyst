@@ -164,12 +164,12 @@
   });
   const hasGridMulti = gridMultiMeta.length > 0 && it.schema.front?.detailMode !== 'dialog';
 
-  // "Delete translation" button (i18n-translations-ui follow-up, frontend item 4).
-  // Gated on `table` strategy specifically (NOT just `it.isI18n`): under
-  // `embedded` there is no companion row — the plain delete-by-id mutation
-  // would remove the WHOLE aggregate, not just one locale. Also respects
-  // `excludedOperations: ['deleteById']` like every other consumer of that
-  // mutation (the list component's own delete dialog).
+  /* Delete-translation button (i18n-translations-ui follow-up, frontend item 4).
+     Gated on `table` strategy specifically (NOT just `it.isI18n`): under
+     `embedded` there is no companion row — the plain delete-by-id mutation
+     would remove the WHOLE aggregate, not just one locale. Also respects
+     `excludedOperations: ['deleteById']` like every other consumer of that
+     mutation (the list component's own delete dialog). */
   const isI18nTable = it.isI18n && it.i18nStrategy === 'table';
   const deleteByIdExcluded = it.filters.isOperationExcluded(it.schema, 'deleteById');
   const hasDeleteTranslation = isI18nTable && !deleteByIdExcluded;
@@ -179,10 +179,14 @@
      vs environment.lang.base — needs computed. */
   if (it.isI18n) angularCoreItems.push('computed');
   if (hasDeleteTranslation) angularCoreItems.push('viewChild');
+  const auroraItems = ['useAggregateShell', 'useBreadcrumbs'];
+  /* The delete-translation dialog resolves the human-readable language name
+     from the catalog via LangService.panel() (never shows the raw iso6392). */
+  if (hasDeleteTranslation) auroraItems.push('LangService');
   const importsArray = [
     { items: angularCoreItems, path: '@angular/core' },
     { items: ['ActivatedRoute', 'Router'], path: '@angular/router' },
-    { items: ['useAggregateShell', 'useBreadcrumbs'], path: '@aurora' },
+    { items: auroraItems, path: '@aurora' },
     { items: ['provideTranslocoScope', 'TranslocoDirective', 'TranslocoService'], path: '@jsverse/transloco' },
     { items: ['toast'], path: '@spartan-ng/brain/sonner' },
     { items: ['HlmButtonImports'], path: '@spartan-ng/helm/button' },
@@ -435,7 +439,7 @@ _%>
             <hlm-alert-dialog-header>
               <h2 hlmAlertDialogTitle>{{ t('DeleteTranslation') }}</h2>
               <p hlmAlertDialogDescription>
-                {{ t('DeleteConfirmation', { name: translationLangIso6392() }) }}
+                {{ t('DeleteConfirmation', { name: deleteTranslationLangName() }) }}
               </p>
             </hlm-alert-dialog-header>
             <hlm-alert-dialog-footer>
@@ -487,6 +491,14 @@ export default class <%= modPascal %>DetailComponent {
 
   // widgets
   private readonly deleteTranslationDialog = viewChild(HlmAlertDialog);
+
+  // human-readable name of the translation being deleted (falls back to the
+  // iso6392 code if the language is not in the catalog panel).
+  private readonly langService = inject(LangService);
+  protected readonly deleteTranslationLangName = computed<string>(() => {
+    const langId = this.translationLangIso6392();
+    return this.langService.panel().find((lang) => lang.iso6392 === langId)?.name ?? langId ?? '';
+  });
 <% } -%>
 
   readonly shell = useAggregateShell<<%= aggregate %>>({
