@@ -163,8 +163,19 @@ describe('backend codegen — i18n contract by strategy (add-i18n-table-codegen,
         expect(updateManyBlock![1]).to.not.contain('nameI18n');
       });
 
-      it('does NOT emit translated_locales/translatedLocales as an input field', () => {
-        expect(rendered).to.not.contain('translatedLocales');
+      it('does NOT emit translated_locales/translatedLocales as an INPUT field (read type may expose it — Fix 1)', () => {
+        // translatedLocales is a server-managed READ-ONLY field: the aggregate
+        // read `type` DOES expose it (judgment-day Fix 1), but NONE of the three
+        // write inputs may carry it. Scope the guard to the input blocks.
+        for (const re of [
+          /input IamCreate\w+Input\s*\{([\s\S]*?)\}/,
+          /input IamUpdate\w+ByIdInput\s*\{([\s\S]*?)\}/,
+          /input IamUpdate\w+Samples[\w-]*Input\s*\{([\s\S]*?)\}/,
+        ]) {
+          const block = rendered.match(re);
+          expect(block, `input block ${re} must be present`).to.not.be.null;
+          expect(block![1]).to.not.contain('translatedLocales');
+        }
       });
     });
 
@@ -254,7 +265,11 @@ describe('backend codegen — i18n contract by strategy (add-i18n-table-codegen,
       const typeBlock = rendered.match(/type IamI18nStrategyContractSample\s*\{([\s\S]*?)\}/);
       expect(typeBlock, 'aggregate type block must be present').to.not.be.null;
       expect(typeBlock![1]).to.contain('labelI18n: JSON');
-      expect(typeBlock![1]).to.not.contain('GraphQLString');
+      // `label` must NOT be emitted as a plain scalar (it lives in the jsonb map).
+      // NB: the block DOES now contain `translatedLocales: [GraphQLString!]`
+      // (server-managed read-only field, Fix 1) — so guard `label` specifically,
+      // not the whole block against the substring `GraphQLString`.
+      expect(typeBlock![1]).to.not.match(/\blabel:\s*GraphQLString/);
     });
 
     it('field-schema still emits a jsonb-typed labelI18n entry, unchanged', () => {

@@ -132,7 +132,10 @@ for (const [label, fieldName] of NAME_CONVENTIONS) {
         expect(typeBlock, 'aggregate type block must be present').to.not.be.null;
         expect(typeBlock![1]).to.contain('labelI18n: JSON');
         expect(typeBlock![1]).to.not.contain('labelI18N');
-        expect(typeBlock![1]).to.not.contain('GraphQLString');
+        // `label` is not emitted as a plain scalar (it is the jsonb map). Guard
+        // the label field specifically — the block DOES now contain
+        // `translatedLocales: [GraphQLString!]` (server-managed read-only, Fix 1).
+        expect(typeBlock![1]).to.not.match(/\blabel:\s*GraphQLString/);
       });
 
       it('Create input emits labelI18n: JSON', () => {
@@ -158,9 +161,20 @@ for (const [label, fieldName] of NAME_CONVENTIONS) {
         expect(updateManyBlock![1]).to.not.contain('labelI18N');
       });
 
-      it('does NOT emit the derived search-text/translated-locales columns as input fields (not YAML props)', () => {
+      it('does NOT emit the derived search-text/translated-locales columns as INPUT fields (not YAML props)', () => {
         expect(rendered).to.not.contain('labelI18nSearchText');
-        expect(rendered).to.not.contain('translatedLocales');
+        // translatedLocales IS now a server-managed READ-ONLY field on the read
+        // `type` (Fix 1) — but must never appear on a write input. Scope the
+        // guard to the three input blocks.
+        for (const re of [
+          /input IamCreate\w+Input\s*\{([\s\S]*?)\}/,
+          /input IamUpdate\w+ByIdInput\s*\{([\s\S]*?)\}/,
+          /input IamUpdate\w+Samples[\w-]*Input\s*\{([\s\S]*?)\}/,
+        ]) {
+          const block = rendered.match(re);
+          expect(block, `input block ${re} must be present`).to.not.be.null;
+          expect(block![1]).to.not.contain('translatedLocales');
+        }
       });
     });
 

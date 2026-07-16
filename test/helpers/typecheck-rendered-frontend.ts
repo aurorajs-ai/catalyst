@@ -21,17 +21,15 @@
  * they're cosmetic `@Component.imports` entries for THESE templates, never
  * type-referenced in class bodies, so precision there would buy nothing.
  *
- * KNOWN GAP (discovered while authoring this harness, out of THIS change's
- * scope): the GraphQL SDL template
- * (`backend/@api/__module_name__/graphql/*.graphql.eta`) never emits a
- * `translatedLocales` field on the aggregate's `type` block — only the
- * write-side services intersect it in ad hoc (`Aggregate & { translatedLocales?
- * string[] }`). The increment-1 cell (`isTranslated()`) already reads
- * `row.original.translatedLocales`, so the ambient aggregate type below
- * includes it (matching what the feature assumes), but a real generated
- * project would NOT get this field back from the API today. Flagged in the
- * apply report; not fixed here (belongs to the GraphQL SDL template /
- * sibling i18n-table change, not to this frontend-UI change).
+ * FAITHFUL `translatedLocales` (judgment-day Fix 1): the ambient aggregate
+ * read type below carries `translatedLocales?: string[] | null` ONLY for i18n
+ * fixtures — and that is now a FAITHFUL mirror of what the pipeline actually
+ * emits, NOT an invention: the GraphQL SDL read `type` emits
+ * `translatedLocales: [GraphQLString!]` and the frontend `.graphql.ts` `fields`
+ * selects it (both gated on `hasI18nProperties`, both strategies). graphql-codegen
+ * turns `[GraphQLString!]` (nullable list) into `Maybe<Array<string>>`, i.e. an
+ * optional `string[] | null` key — exactly the shape declared here. A non-i18n
+ * fixture gets no such field, matching the SDL.
  */
 
 import { Project, ts } from 'ts-morph';
