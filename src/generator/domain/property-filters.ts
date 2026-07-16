@@ -132,7 +132,9 @@ export const hasCompositePrimaryKeys = (props: Property[]): boolean =>
  * Drizzle a FK is an inline `.references(...)` on the column itself, so this
  * decides whether the schema template adds that modifier — no import needed.
  */
-export const hasDrizzleForeignKeyColumnProperties = (props: Property[]): boolean =>
+export const hasDrizzleForeignKeyColumnProperties = (
+  props: Property[],
+): boolean =>
   props?.some(
     (p) =>
       (isDrizzleColumn(p) && p.relationship?.type === 'one-to-one') ||
@@ -146,11 +148,13 @@ export const hasDrizzleManyToManyRelationProperties = (
 export const hasDrizzleManyRelationProperties = (props: Property[]): boolean =>
   props?.some(isDrizzleManyRelation);
 
-export const hasDrizzleOneRelationInverseProperties = (props: Property[]): boolean =>
-  props?.some(isDrizzleOneRelationInverse);
+export const hasDrizzleOneRelationInverseProperties = (
+  props: Property[],
+): boolean => props?.some(isDrizzleOneRelationInverse);
 
-export const hasDrizzleOneRelationOwnerProperties = (props: Property[]): boolean =>
-  props?.some(isDrizzleOneRelationOwner);
+export const hasDrizzleOneRelationOwnerProperties = (
+  props: Property[],
+): boolean => props?.some(isDrizzleOneRelationOwner);
 
 export const getI18nProperties = (props: Property[]): Property[] =>
   props?.filter((p) => p.isI18n);
@@ -188,8 +192,13 @@ export const getMaxLengthProperties = (props: Property[]): Property[] =>
 export const getMinLengthProperties = (props: Property[]): Property[] =>
   props?.filter((p) => Boolean(p.minLength));
 
+// isI18n columns never live on the base table under `i18nStrategy: 'table'`
+// (they move to the `<agg>_i18n` companion table) — an index built from this
+// list feeds the BASE table's Drizzle schema, so it must exclude them the
+// same way `hasIndexProperties` already does, or the emitted index references
+// a column that doesn't exist on that table.
 export const getIndexesProperties = (props: Property[]): Property[] =>
-  props?.filter((p) => p.index);
+  props?.filter((p) => p.index && !p.isI18n);
 
 export const getPrimaryKeyProperties = (props: Property[]): Property[] =>
   props
