@@ -24,8 +24,8 @@ Runner: `pnpm exec mocha "test/**/*.test.ts"` (acotable). El test lee `.eta` de 
 
 ## 5. Lectura con join i18n (TDD)
 
-- [ ] 5.1 TEST primero: render de `paginate`/`get`/`find` de un aggregate `table` → exigen `Content-Language` e inyectan el join a la companion vía `CoreAddI18nConstraintService`.
-- [ ] 5.2 Implementar: los handlers de lectura consumen la maquinaria i18n del core-back; `relations-builder.ts` registra la relación de lectura padre→companion (clon de `buildCustomFieldValueRelationEntry`) con query REAL (no el stub `[]` de custom-field-value).
+- [x] 5.1 TEST primero: render de `paginate`/`get`/`find` de un aggregate `table` → exigen `Content-Language` e inyectan el join a la companion vía `CoreAddI18nConstraintService`.
+- [x] 5.2 Implementado: @ContentLanguage en controllers/resolvers de lectura; handlers exigen header + CoreAddI18nConstraintService.add (Drizzle-native); relación padre→companion con query real; flatten de la fila companion→escalares del padre en el service (Pick, ?.[0]??{}). : los handlers de lectura consumen la maquinaria i18n del core-back; `relations-builder.ts` registra la relación de lectura padre→companion (clon de `buildCustomFieldValueRelationEntry`) con query REAL (no el stub `[]` de custom-field-value).
 
 ## 6. Verificación y gate
 
