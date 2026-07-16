@@ -138,7 +138,7 @@ import { EquipmentListActionsCell } from './equipment-list-actions-cell.componen
       >
         <hlm-dialog-content
           *hlmDialogPortal="let ctx"
-          class="max-h-[90vh] w-[min(92vw,42rem)] overflow-y-auto"
+          class="max-h-[90vh] w-[min(92vw,42rem)] overflow-y-auto sm:max-w-none"
         >
           <hlm-dialog-header>
             <h3 hlmDialogTitle>
