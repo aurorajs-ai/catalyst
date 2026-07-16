@@ -1,10 +1,6 @@
 {
   "files": [
     {
-      "integrity": "sha1:6580c06e7c084f79c3f4fd9089884e7581e28e7f",
-      "path": "backend/src/@app/production-planning/production-planning.seed.ts"
-    },
-    {
       "integrity": "sha1:b2d0263a30fcf38d676e6265560dea0d80eff417",
       "path": "backend/src/@app/production-planning/equipment/application/create/production-planning-create-equipment.handler.ts"
     },
@@ -53,7 +49,7 @@
       "path": "backend/src/@app/production-planning/equipment/application/paginate/production-planning-paginate-equipments.service.ts"
     },
     {
-      "integrity": "sha1:6669f866ef32235d0f163b60f758422b7d65b94f",
+      "integrity": "sha1:cd63fa3c44d7efc791b980ed45655a6df58eff64",
       "path": "backend/src/@app/production-planning/equipment/application/update/production-planning-update-equipment-by-id.handler.ts"
     },
     {
@@ -77,16 +73,8 @@
       "path": "backend/src/@app/production-planning/equipment/infrastructure/drizzle/production-planning-drizzle-equipment.repository.ts"
     },
     {
-      "integrity": "sha1:4ce53c39e61c68872af35b32cbd28c5838e52c21",
+      "integrity": "sha1:808792ecc840b98de4eb99b14c1a6b0647f2b8e9",
       "path": "backend/src/@app/production-planning/equipment/infrastructure/drizzle/production-planning-drizzle-equipment.schema.ts"
-    },
-    {
-      "integrity": "sha1:5eb898a722b9b55ddcd0c68d1a138230c018e696",
-      "path": "backend/src/@app/production-planning/index.ts"
-    },
-    {
-      "integrity": "sha1:74cfeced5f32d86fba68bf4cd7fb74f9e19ab3ac",
-      "path": "backend/src/@api/production-planning/production-planning.module.ts"
     },
     {
       "integrity": "sha1:4661413e41963c400c31f7dbf193eba17767f9cc",
