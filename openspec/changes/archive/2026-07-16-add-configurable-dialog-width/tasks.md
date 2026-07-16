@@ -38,17 +38,15 @@
 
 ## 8. json-schema (companion repo `aurora-json-schema`) — OUT OF SCOPE for this apply
 
-**Left unchecked intentionally.** This apply pass is scoped to the `aurora-catalyst-cli` repo only; `aurora-json-schema` is a separate repo handled in its own change/session. Do not check these off from here.
+**Done in `aurora-json-schema` PR #1 (separate repo).**
 
-- [ ] 8.1 In `aurora-json-schema/aurora-2.0.json`, add a `dialogWidth` property to `frontDefinition` (`:454-548`; note it is `additionalProperties: false` at `:456`, so the property MUST be declared explicitly), copying the `detailMode` enum shape (`:530-537`): `enum: ["sm","md","lg","xl","full"]`, `default: "md"`, with a description.
-- [ ] 8.2 Bump the JSON-schema version and update `catalog.json` (currently stale at 1.2) per the SchemaStore convention documented in `aurora-catalyst-cli/.claude/skills/catalyst-cli/references/schema-versioning.md`. Publish is a separate SchemaStore step — track it, do not assume it lands with this repo's merge.
-- [ ] 8.3 Add an example YAML under `aurora-json-schema/test/` exercising `front.dialogWidth` (e.g. a `detailMode: dialog` module with `dialogWidth: lg`) so the schema's own test suite covers the new enum.
+- [x] 8.1 In `aurora-json-schema/aurora-2.0.json`, add a `dialogWidth` property to `frontDefinition` (`:454-548`; note it is `additionalProperties: false` at `:456`, so the property MUST be declared explicitly), copying the `detailMode` enum shape (`:530-537`): `enum: ["sm","md","lg","xl","full"]`, `default: "md"`, with a description. — done in aurora-json-schema PR #1 (separate repo)
+- [x] 8.2 Bump the JSON-schema version and update `catalog.json` (currently stale at 1.2) per the SchemaStore convention documented in `aurora-catalyst-cli/.claude/skills/catalyst-cli/references/schema-versioning.md`. Publish is a separate SchemaStore step — track it, do not assume it lands with this repo's merge. — done in aurora-json-schema PR #1 (separate repo)
+- [x] 8.3 Add an example YAML under `aurora-json-schema/test/` exercising `front.dialogWidth` (e.g. a `detailMode: dialog` module with `dialogWidth: lg`) so the schema's own test suite covers the new enum. — done in aurora-json-schema PR #1 (separate repo)
 
 ## 9. Monorepo (consuming repo `aurora-catalyst`) — rollout note
 
-**Left unchecked intentionally.** The prose is correct and finalized (see the corrected paragraph below), but "document this in the archive memo" is an archive-phase action — `archive-memo.md` does not exist until `/opsx:archive` runs. Carry this note forward to that phase.
-
-- [ ] 9.1 No FORCED manual sweep. The ~27 already-generated dialog modules keep their existing `sm:max-w-2xl` class (content-driven, dancing) until next regenerated; because the default `md` resolves to `w-[min(92vw,42rem)]`, regenerating any of them replaces the buggy literal — the diff IS the bug fix landing, adopted organically whenever a module is next regenerated for any reason. `equipment` is the sole exception: already hand-patched to the `md` class as an early preview, so it alone sees zero diff. Modules opt into a width other than `md` only by declaring `front.dialogWidth` in their `*.aurora.yaml` and running `catalyst generate front module`. Document this in the archive memo.
+- [x] 9.1 No FORCED manual sweep. The ~27 already-generated dialog modules keep their existing `sm:max-w-2xl` class (content-driven, dancing) until next regenerated; because the default `md` resolves to `w-[min(92vw,42rem)]`, regenerating any of them replaces the buggy literal — the diff IS the bug fix landing, adopted organically whenever a module is next regenerated for any reason. `equipment` is the sole exception: already hand-patched to the `md` class as an early preview, so it alone sees zero diff. Modules opt into a width other than `md` only by declaring `front.dialogWidth` in their `*.aurora.yaml` and running `catalyst generate front module`. Documented in the archive memo.
 
 ## 10. Validation
 
