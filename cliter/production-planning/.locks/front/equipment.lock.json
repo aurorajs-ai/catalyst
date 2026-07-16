@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-planning.types.ts"
     },
     {
-      "integrity": "sha1:40814a497cd636cc5fcf5c5154d6bc783748960d",
+      "integrity": "sha1:0970519103b7da4d1aa7481f0d12e2b91f08f1c1",
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment/equipment.columns.ts"
     },
     {
