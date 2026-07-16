@@ -19,8 +19,8 @@ Runner: `pnpm exec mocha "test/**/*.test.ts"` (acotable). El test lee `.eta` de 
 
 ## 4. CRUD i18n-aware por Content-Language (TDD)
 
-- [ ] 4.1 TEST primero: render de `create`/`update`/`delete` de un aggregate `table` con campos i18n → langId del header (`@ContentLanguage()`), split base↔companion; create añade traducción si la base existe (union en `translated_locales`) o crea base+companion; update escribe companion por `(id, langId)`; delete = cascada aplicativa si idioma base, o borra solo la companion + quita locale si no.
-- [ ] 4.2 Implementar el partial nuevo (análogo a `i18n-recompute.eta`) + su inclusión condicional (`it.i18nStrategy === 'table' && hasI18nProperties`) en los handlers create/update/delete. langId del header, mantenimiento de `translated_locales` (iso6392, valor del header — sin lookup), cascada aplicativa por `<module>Id` sin constraint. Idioma base para la regla de borrado = fallback del backend (`APP_FALLBACK_LANG`), confirmar al implementar.
+- [x] 4.1 TEST primero: render de `create`/`update`/`delete` de un aggregate `table` con campos i18n → langId del header (`@ContentLanguage()`), split base↔companion; create añade traducción si la base existe (union en `translated_locales`) o crea base+companion; update escribe companion por `(id, langId)`; delete = cascada aplicativa si idioma base, o borra solo la companion + quita locale si no.
+- [x] 4.2 Implementado: repo companion (barrel-export condicional; alta manual en <Bc>Repositories como el repo padre) + @ContentLanguage por controllers/resolvers→handlerMeta.meta + handler resuelve/ramifica + services split base↔companion + cascada aplicativa + Uuid.generate PK + translated_locales en schema base bajo table. Nota original del partial (análogo a `i18n-recompute.eta`) + su inclusión condicional (`it.i18nStrategy === 'table' && hasI18nProperties`) en los handlers create/update/delete. langId del header, mantenimiento de `translated_locales` (iso6392, valor del header — sin lookup), cascada aplicativa por `<module>Id` sin constraint. Idioma base para la regla de borrado = fallback del backend (`APP_FALLBACK_LANG`), confirmar al implementar.
 
 ## 5. Lectura con join i18n (TDD)
 
@@ -29,6 +29,6 @@ Runner: `pnpm exec mocha "test/**/*.test.ts"` (acotable). El test lee `.eta` de 
 
 ## 6. Verificación y gate
 
-- [ ] 6.1 Acotar `test/codegen/backend/i18n-dead-branches-removed.test.ts` si la companion emite referencias que hoy matchea el regex legacy (solo si hace falta; verificar verde primero).
+- [x] 6.1 Reapuntado el candado en `i18n-embedded-schema.test.ts` (codificaba el viejo 'table no emite translated_locales' → ahora asevera D4). `i18n-dead-branches-removed.test.ts` si la companion emite referencias que hoy matchea el regex legacy (solo si hace falta; verificar verde primero).
 - [ ] 6.2 Suite completa `pnpm exec mocha "test/**/*.test.ts"` sin regresiones + `pnpm build` + `pnpm lint` 0 errores. Smoke opcional: `./bin/dev.js generate` de un módulo `table` y revisar output.
 - [ ] 6.3 `judgment-day` (dual review ciego, contexto fresco) sobre el diff; auditar calidad de tests (¿fallaría cada test si se rompe la emisión?), el split base↔companion, la cascada y el contrato por estrategia; corregir hallazgos confirmados antes del PR. Superficie de seguridad: codegen (endpoints generados ya con `@Auth`) → sin `/security-review` salvo que el review revele lo contrario.

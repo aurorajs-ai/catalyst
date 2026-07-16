@@ -3,10 +3,11 @@
 * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
 */
 <%_
+  const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
   let importsArray = [
     { items: ['Body', 'Controller', 'Put'], path: '@nestjs/common' },
     { items: ['ApiOkResponse', 'ApiTags', 'ApiOperation'], path: '@nestjs/swagger' },
-    { items: ['QueryStatement', 'Timezone'], path: it.config.AURORA_CORE_BACK },
+    { items: isI18nTable ? ['ContentLanguage', 'QueryStatement', 'Timezone'] : ['QueryStatement', 'Timezone'], path: it.config.AURORA_CORE_BACK },
     {
       items: [
         `${it.schema.aggregateName}Dto`,
@@ -60,6 +61,9 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
     <% } -%>
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
+    <% if (isI18nTable) { -%>
+    @ContentLanguage() contentLanguage?: string,
+    <% } -%>
     <% if (it.schema.hasAuditing) { -%>
     @Auditing() auditing?: AuditingMeta,
     <% } -%>
@@ -73,6 +77,9 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
       constraint,
       {
         timezone,
+        <% if (isI18nTable) { -%>
+        meta: { contentLanguage },
+        <% } -%>
         <% if (it.schema.hasAuditing) { -%>
         repositoryOptions: { auditing },
         <% } -%>

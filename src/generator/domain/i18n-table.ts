@@ -63,6 +63,11 @@ export function getI18nTableParentTableSymbol(schema: ModuleDefinitionSchema): s
  * so an Eta template guarded only by an internal `<% if %>` would still be
  * written to disk as a near-empty file otherwise.
  *
+ * Two satellite templates are gated together: the companion Drizzle SCHEMA
+ * and the companion REPOSITORY (design.md D3, add-i18n-table-codegen group 4).
+ * The repository extends `DrizzleCatalystRepository` over the companion table
+ * and is injected by the create/update/delete services under `table` + i18n.
+ *
  * Returns an empty array when the module DOES opt into `table` with i18n
  * fields (nothing to exclude).
  */
@@ -73,7 +78,10 @@ export function getI18nTableExcludedFiles(schema: ModuleDefinitionSchema): strin
   const bcKebab = toKebabCase(schema.boundedContextName);
   const modKebab = toKebabCase(schema.moduleName);
 
-  return [`${bcKebab}-drizzle-${modKebab}-i18n.schema.ts`];
+  return [
+    `${bcKebab}-drizzle-${modKebab}-i18n.schema.ts`,
+    `${bcKebab}-drizzle-${modKebab}-i18n.repository.ts`,
+  ];
 }
 
 /**

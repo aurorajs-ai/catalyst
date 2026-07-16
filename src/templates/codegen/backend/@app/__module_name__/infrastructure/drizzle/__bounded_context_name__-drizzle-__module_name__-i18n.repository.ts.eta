@@ -1,0 +1,66 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<% if (it.schema.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? [])) { -%>
+<%_
+  const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const bcPascal = it.fmt.toPascalCase(it.schema.boundedContextName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const tableSymbol = it.i18nTable.getI18nTableTableSymbol(it.schema);
+  const queryKey = `${it.fmt.toCamelCase(it.schema.boundedContextName)}${modPascal}I18n`;
+  const aggregateName = it.i18nTable.getI18nTableAggregateName(it.schema);
+
+  const importsArray = [
+    { items: ['Inject', 'Injectable'], path: '@nestjs/common' },
+    {
+      items: [
+        'AuditingRunner',
+        'DRIZZLE_CONNECTION',
+        'DrizzleCatalystRepository',
+        'DrizzleCriteria',
+        'type DrizzleDatabaseLike',
+      ],
+      path: it.config.AURORA_CORE_BACK,
+    },
+    {
+      items: [tableSymbol],
+      path: `${it.config.APP_CONTAINER}/${bcKebab}/${modKebab}`,
+    },
+  ];
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+/**
+ * i18n `table`-strategy companion repository for <%= it.schema.aggregateName %>
+ * (design.md D3, add-i18n-table-codegen). Persists one row per (parent,
+ * language) pair in the `<%= it.i18nTable.getI18nTableTableName(it.schema) %>` companion table. The
+ * create/update/delete services inject this repository alongside the parent
+ * `<%= bcPascal %>Drizzle<%= modPascal %>Repository` and split the write between the base row and
+ * the companion row, keyed by the `Content-Language` header.
+ *
+ * MANUAL WIRING REQUIRED: like every generated Drizzle repository, this class
+ * is NOT auto-registered as a NestJS provider — `@app/<%= bcKebab %>/index.ts`
+ * (`<%= bcPascal %>Repositories`) and the `<%= bcKebab %>.module.ts` providers array are
+ * hand-maintained scaffolds. Add `<%= bcPascal %>Drizzle<%= modPascal %>I18nRepository` to the
+ * `<%= bcPascal %>Repositories` array (next to `<%= bcPascal %>Drizzle<%= modPascal %>Repository`) so it can be
+ * injected, exactly as the parent repository already requires.
+ */
+@Injectable()
+export class <%= bcPascal %>Drizzle<%= modPascal %>I18nRepository extends DrizzleCatalystRepository<
+  typeof <%= tableSymbol %>.$inferSelect
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  )
+  {
+    super();
+    this.table = <%= tableSymbol %>;
+    this.queryKey = '<%= queryKey %>';
+    this.aggregateName = '<%= aggregateName %>';
+  }
+}
+<% } -%>

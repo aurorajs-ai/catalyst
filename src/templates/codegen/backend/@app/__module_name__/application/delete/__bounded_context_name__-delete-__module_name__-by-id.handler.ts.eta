@@ -3,9 +3,10 @@
 * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
 */
 <%_
+  const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
   let importsArray = [
-    { items: ['Injectable', 'NotFoundException'], path: '@nestjs/common' },
-    { items: ['Format', 'EmitEvent', 'HandlerMeta', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
+    { items: isI18nTable ? ['BadRequestException', 'Injectable', 'NotFoundException'] : ['Injectable', 'NotFoundException'], path: '@nestjs/common' },
+    { items: isI18nTable ? ['Format', 'CoreGetContentLanguageObjectService', 'CoreGetFallbackLangService', 'EmitEvent', 'HandlerMeta', 'QueryStatement'] : ['Format', 'EmitEvent', 'HandlerMeta', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
     { items: it.schema.aggregateName, path: '@api/graphql' },
     {
       items: [
@@ -35,6 +36,10 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
     private readonly eventEmitter: EventEmitter2,
     private readonly deleteByIdService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService,
     private readonly findByIdService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService,
+<% if (isI18nTable) { -%>
+    private readonly coreGetContentLanguageObjectService: CoreGetContentLanguageObjectService,
+    private readonly coreGetFallbackLangService: CoreGetFallbackLangService,
+<% } -%>
   ) {}
 
   @EmitEvent('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toCamelCase(it.schema.moduleName) %>.deleted')
@@ -64,6 +69,27 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
       );
     }
 
+<% if (isI18nTable) { -%>
+    // resolve the operation language from the Content-Language header (never the payload)
+    const lang = await this.coreGetContentLanguageObjectService.get(handlerMeta?.meta?.contentLanguage as string);
+
+    if (!lang)
+      throw new BadRequestException(
+        'The Content-Language header is required to delete a <%= it.schema.aggregateName %> translation',
+      );
+
+    // deleting the base (fallback) language cascades to the whole aggregate (design.md D7)
+    const fallbackLang = await this.coreGetFallbackLangService.get<{ iso6392: string }>();
+    const isFallbackLang = lang.iso6392 === fallbackLang?.iso6392;
+
+    await this.deleteByIdService.main(
+      <%= it.fmt.toCamelCase(it.mappers.getPropertyName(it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)[0])) %>,
+      lang,
+      isFallbackLang,
+      constraint,
+      handlerMeta,
+    );
+<% } else { -%>
     await this.deleteByIdService.main(
       <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
       <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
@@ -71,6 +97,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
       constraint,
       handlerMeta,
     );
+<% } -%>
 
     return <%= it.fmt.toCamelCase(it.schema.moduleName) %>;
   }
