@@ -251,10 +251,21 @@ export const <%= modCamel %>DetailResolver: ResolveFn<{
 } | null> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
+<% if (it.isI18n) { -%>
+<%_ /* EDIT of a translation (edit/:id/:langId): load the TARGET locale by pinning
+      Content-Language to the route :langId (iso6392) — NOT the base language.
+      That is NEW's guide behaviour; EDIT must fetch what the user is editing. */ -%>
+  const langId = route.paramMap.get('langId');
+<% } -%>
   const { queryObject, objectKey, fields } = <%= modUpperSnake %>_DETAIL_CONFIG;
-<% if (hasM2mInclude) { -%>
+<% if (it.isI18n || hasM2mInclude) { -%>
   const item$ = queryFindById<<%= aggregate %>>(queryObject, objectKey, id, fields, {
+<% if (it.isI18n) { -%>
+    headers: langId ? { 'Content-Language': langId } : undefined,
+<% } -%>
+<% if (hasM2mInclude) { -%>
     constraint: { relations: <%= m2mRelationsLiteral %> },
+<% } -%>
   });
 <% } else { -%>
   const item$ = queryFindById<<%= aggregate %>>(queryObject, objectKey, id, fields);
@@ -301,7 +312,17 @@ export const <%= modCamel %>NewResolver: ResolveFn<boolean> = () => {
 export const <%= modCamel %>DetailResolver: ResolveFn<<%= aggregate %> | null> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
+<% if (it.isI18n) { -%>
+<%_ /* EDIT of a translation (edit/:id/:langId): load the TARGET locale by pinning
+      Content-Language to the route :langId (iso6392) — NOT the base language. */ -%>
+  const langId = route.paramMap.get('langId');
+  const { queryObject, objectKey, fields } = <%= modUpperSnake %>_DETAIL_CONFIG;
+  return queryFindById<<%= aggregate %>>(queryObject, objectKey, id, fields, {
+    headers: langId ? { 'Content-Language': langId } : undefined,
+  });
+<% } else { -%>
   const { queryObject, objectKey, fields } = <%= modUpperSnake %>_DETAIL_CONFIG;
   return queryFindById<<%= aggregate %>>(queryObject, objectKey, id, fields);
+<% } -%>
 };
 <% } -%>

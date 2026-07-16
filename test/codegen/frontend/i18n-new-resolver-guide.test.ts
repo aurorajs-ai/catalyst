@@ -105,11 +105,43 @@ describe('frontend codegen — i18n-aware NewResolver (increment 2, point 2)', (
     expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
   });
 
-  it('non-i18n module: NewResolver is unchanged (still `ResolveFn<boolean> => true`)', () => {
+  it('i18n module: DetailResolver (edit route) pins Content-Language to the route :langId TARGET, not base', () => {
+    const out = render(TEMPLATE_RESOLVERS, buildTemplateData(I18N_SCHEMA));
+
+    // Isolate the DetailResolver body (from its declaration to the next export).
+    const detailBlock = out.match(/export const labelDetailResolver[\s\S]*?\n};/);
+    expect(detailBlock, 'DetailResolver must be present').to.not.be.null;
+    const detail = detailBlock![0];
+
+    expect(detail).to.include("const langId = route.paramMap.get('langId');");
+    // EDIT loads the TARGET locale (route :langId), NOT environment.lang.base (that's NEW's guide).
+    expect(detail).to.include("'Content-Language': langId");
+    expect(detail).to.not.include('environment.lang.base');
+
+    const diagnostics = typecheckRenderedFrontend({
+      fileName: '/data-access/label.resolvers.ts',
+      schema: I18N_SCHEMA,
+      siblingFiles: {
+        '/data-access/label.detail-config.ts': `
+          import type { IamLabel } from '@src/src/app/aurora.types';
+          export const LABEL_DETAIL_CONFIG = { fields: '' as string, objectKey: 'object' as string, queryObject: {} as unknown } as const;
+        `,
+        '/data-access/label.list-config.ts': `
+          export const LABEL_LIST_CONFIG = { fields: '' as string, paginationKey: 'objects' as string, queryPagination: {} as unknown } as const;
+        `,
+      },
+      source: out,
+    });
+
+    expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+  });
+
+  it('non-i18n module: NewResolver is unchanged (still `ResolveFn<boolean> => true`) and DetailResolver sets no Content-Language', () => {
     const out = render(TEMPLATE_RESOLVERS, buildTemplateData(PLAIN_SCHEMA));
 
     expect(out).to.include('export const permissionNewResolver: ResolveFn<boolean> = () => {\n  return true;\n};');
     expect(out).to.not.include("route.paramMap.get('langId')");
     expect(out).to.not.include('environment.lang.base');
+    expect(out).to.not.include("'Content-Language'");
   });
 });
