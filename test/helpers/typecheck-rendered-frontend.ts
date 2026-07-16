@@ -355,10 +355,36 @@ declare module '@aurora' {
   export declare class ValidationMessagePipe {
     transform(...args: unknown[]): string;
   }
+
+  // Relational widget directives + the Option adapter pipe — imported by forms
+  // that render a search-select family widget (cosmetic @Component.imports
+  // entries; never type-referenced in the class body).
+  export declare class SearchSelect {}
+  export declare class MultipleSearchSelect {}
+  export declare class AsyncSearchSelect {}
+  export declare class AsyncMultipleSearchSelect {}
+  export declare class GridSelectElement {}
+  export declare class ToOptionsPipe {
+    transform(...args: unknown[]): unknown;
+  }
+  export interface Option {
+    value: string;
+    label: string;
+  }
+
+  export declare function getSearchableColumnIds(columns: unknown): string[];
+  export declare function useAsyncSearchList<T>(config: unknown): unknown;
 }
 `;
 
 export interface FrontendTypecheckOptions {
+  /**
+   * Extra ambient declarations to concat with the built-in ones — e.g.
+   * relation-target aggregate interfaces (module augmentation of
+   * `@src/src/app/aurora.types` merges across files). Use for fixtures whose
+   * emitted code references a type/symbol beyond the aggregate under test.
+   */
+  extraAmbient?: string;
   /** Virtual path of the file under test, e.g. `/features/label-detail.component.ts`. */
   fileName: string;
   /** Fixture schema the source was rendered against — drives the `@src/src/app/aurora.types` ambient. */
@@ -404,6 +430,7 @@ export function typecheckRenderedFrontend(options: FrontendTypecheckOptions): ts
     COSMETIC_AMBIENT,
     AURORA_AMBIENT,
     buildAuroraTypesAmbient(options.schema),
+    options.extraAmbient ?? '',
   ].join('\n');
 
   project.createSourceFile('/ambient.d.ts', ambient);
