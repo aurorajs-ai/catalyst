@@ -53,8 +53,10 @@ const T = {
   createService: `${APP}/application/create/__bounded_context_name__-create-__module_name__.service.ts.eta`,
   deleteController: `${API}/controllers/__bounded_context_name__-delete-__module_name__-by-id.controller.ts.eta`,
   deleteHandler: `${APP}/application/delete/__bounded_context_name__-delete-__module_name__-by-id.handler.ts.eta`,
+  deleteManyService: `${APP}/application/delete/__bounded_context_name__-delete-__module_names__.service.ts.eta`,
   deleteResolver: `${API}/resolvers/__bounded_context_name__-delete-__module_name__-by-id.resolver.ts.eta`,
   deleteService: `${APP}/application/delete/__bounded_context_name__-delete-__module_name__-by-id.service.ts.eta`,
+  parentRepo: `${APP}/infrastructure/drizzle/__bounded_context_name__-drizzle-__module_name__.repository.ts.eta`,
   updateController: `${API}/controllers/__bounded_context_name__-update-__module_name__-by-id.controller.ts.eta`,
   updateHandler: `${APP}/application/update/__bounded_context_name__-update-__module_name__-by-id.handler.ts.eta`,
   updateResolver: `${API}/resolvers/__bounded_context_name__-update-__module_name__-by-id.resolver.ts.eta`,
@@ -494,6 +496,92 @@ describe('backend codegen — i18n table-strategy CRUD', () => {
       const out = render(T.deleteService, buildTemplateData(EMBEDDED_SCHEMA));
       expect(out).to.not.contain('I18nRepository');
       expect(out).to.not.contain('isFallbackLang');
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────────────
+  // (f) parent repository generics narrow the BASE-ROW Create/UpdateByIdInput
+  //     under table (fix #2, write side — design.md D3/D6). The i18n fields
+  //     are companion-only columns and the server-managed translated_locales
+  //     is NOT in the @api/graphql input, so the repo's own CreateInput /
+  //     UpdateByIdInput generics must diverge from the client DTO:
+  //     `Omit<...Input, 'name' | 'slug'> & { translatedLocales }`. Without
+  //     this, the base create()/updateById() calls in the write services do
+  //     NOT typecheck — a regression the compile-check catches only if the
+  //     generic stays narrowed, so this render-string guard pins it directly.
+  // ─────────────────────────────────────────────────────────────────────
+  describe('(f) parent repository generics — table strategy', () => {
+    let rendered: string;
+
+    before(() => {
+      rendered = render(T.parentRepo, buildTemplateData(tableSchema()));
+    });
+
+    it('narrows the CreateInput generic to Omit<...Input, i18n fields> & { translatedLocales }', () => {
+      expect(rendered).to.match(
+        /Omit<CommonCreateCountryInput,\s*'name'\s*\|\s*'slug'>\s*&\s*\{\s*translatedLocales:\s*string\[\]\s*\}/,
+      );
+    });
+
+    it('narrows the UpdateByIdInput generic to Omit<...Input, i18n fields> & { translatedLocales? }', () => {
+      expect(rendered).to.match(
+        /Omit<CommonUpdateCountryByIdInput,\s*'name'\s*\|\s*'slug'>\s*&\s*\{\s*translatedLocales\?:\s*string\[\]\s*\}/,
+      );
+    });
+
+    it('does NOT pass the raw client Create/UpdateByIdInput as the base-row generic under table', () => {
+      // the exact generic-slot regressions Juez A reverted to: the bare DTO on
+      // its own line as the 3rd/4th type argument (with no Omit wrapper)
+      expect(rendered).to.not.match(/\n\s*CommonCreateCountryInput,\s*\n/);
+      expect(rendered).to.not.match(/\n\s*CommonUpdateCountryByIdInput,\s*\n/);
+    });
+
+    it('embedded parent repo keeps the raw client Create/UpdateByIdInput generics (non-regression)', () => {
+      const out = render(T.parentRepo, buildTemplateData(EMBEDDED_SCHEMA));
+      expect(out).to.not.contain('Omit<');
+      expect(out).to.match(/IamCreateRoleInput,/);
+      expect(out).to.match(/IamUpdateRoleByIdInput,/);
+    });
+
+    it('plain (no i18n) parent repo keeps the raw client generics (non-regression)', () => {
+      const out = render(T.parentRepo, buildTemplateData(PLAIN_SCHEMA));
+      expect(out).to.not.contain('Omit<');
+      expect(out).to.not.contain('translatedLocales');
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────────────
+  // (g) bulk delete cascades the companion rows under table (fix #4 — design.md
+  //     D1/D7). delete-<modules> has no DB constraint on the companion FK, so
+  //     without an application-level cascade the bulk delete orphans every
+  //     companion row. This guard pins the cascade block (delete the companion
+  //     by `<fk> in [...ids]`).
+  // ─────────────────────────────────────────────────────────────────────
+  describe('(g) bulk delete service cascade — table strategy', () => {
+    let rendered: string;
+
+    before(() => {
+      rendered = render(T.deleteManyService, buildTemplateData(tableSchema()));
+    });
+
+    it('injects the companion repository', () => {
+      expect(rendered).to.contain('CommonDrizzleCountryI18nRepository');
+    });
+
+    it('cascades: deletes the companion rows by countryId IN the deleted base-row ids', () => {
+      expect(rendered).to.match(/this\.repositoryI18n\.delete\(\s*\{[\s\S]*?queryStatement/);
+      expect(rendered).to.match(/where:\s*\{\s*countryId:\s*\{\s*in:\s*countries\.map\(\(row\)\s*=>\s*row\.id\)\s*\}/);
+    });
+
+    it('embedded bulk delete does NOT cascade to a companion (non-regression)', () => {
+      const out = render(T.deleteManyService, buildTemplateData(EMBEDDED_SCHEMA));
+      expect(out).to.not.contain('I18nRepository');
+      expect(out).to.not.match(/repositoryI18n\.delete\(/);
+    });
+
+    it('plain (no i18n) bulk delete does NOT cascade to a companion (non-regression)', () => {
+      const out = render(T.deleteManyService, buildTemplateData(PLAIN_SCHEMA));
+      expect(out).to.not.contain('I18nRepository');
     });
   });
 });

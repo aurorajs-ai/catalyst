@@ -207,15 +207,25 @@ describe('backend codegen — i18n table-strategy compile-check (judgment-day)',
       expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
     });
 
-    it('create handler re-adds the i18n constraint before the read-back (not an empty {})', () => {
+    it('create handler CALLS coreAddI18nConstraintService.add({}, relationLabel, lang.iso6392) and threads it into the read-back', () => {
       const source = render(T.createHandler, buildTemplateData(TABLE_SCHEMA));
-      expect(source).to.contain('CoreAddI18nConstraintService');
+      // assert the ACTUAL .add(...) CALL with its args, not just the injected
+      // dependency — a mere constructor injection must NOT satisfy this guard
+      expect(source).to.match(
+        /this\.coreAddI18nConstraintService\.add\(\s*\{\},\s*'countryI18n',\s*lang\.iso6392\s*\)/,
+      );
       expect(source).to.match(/this\.findByIdService\.main\(\s*payload\.id,\s*constraint,/s);
     });
 
-    it('update handler re-adds the i18n constraint before the read-back', () => {
+    it('update handler CALLS coreAddI18nConstraintService.add(constraint, relationLabel, lang.iso6392) and threads it into the read-back', () => {
       const source = render(T.updateHandler, buildTemplateData(TABLE_SCHEMA));
-      expect(source).to.contain('CoreAddI18nConstraintService');
+      // mirror the create-handler guard: assert the ACTUAL .add(...) CALL with
+      // its args (existing constraint reused, relation label, resolved locale),
+      // so removing the .add() re-join while keeping the injection FAILS this test
+      expect(source).to.match(
+        /this\.coreAddI18nConstraintService\.add\(\s*constraint,\s*'countryI18n',\s*lang\.iso6392\s*\)/,
+      );
+      expect(source).to.match(/this\.findByIdService\.main\(\s*payload\.id,\s*constraint,/s);
     });
 
     it('create handler still compiles for the embedded fixture (non-regression)', () => {
