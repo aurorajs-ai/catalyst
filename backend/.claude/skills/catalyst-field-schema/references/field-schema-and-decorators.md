@@ -2,7 +2,7 @@
 
 > **Prerequisite**: the `*.field-schema.ts` file you need to read or reason about already exists on
 > disk — the CLI generated it from the module's YAML. If the file does not exist or you need a field
-> that is not in it, return to Step 0 of `SKILL.md` and use the YAML + `catalyst load` path.
+> that is not in it, return to Step 0 of `SKILL.md` and use the YAML + `catalyst generate` path.
 > Hand-editing a field-schema bypasses the generator and breaks on the next regeneration.
 
 ## When it applies
@@ -297,8 +297,8 @@ for the full update-handler flow.
 ## Archetype-specific anti-patterns
 
 - **Hand-editing `*.field-schema.ts`.** The file is CLI-generated. Edit the YAML + run
-  `catalyst load back module --name=<bc>/<module> --force`. The lockfile + integrity-hash mechanism
-  will flag a hand-edit on the next regeneration and emit a `.origin` conflict.
+  `catalyst generate back module --name=<bc>/<module> --force`. The lockfile + integrity-hash
+  mechanism will flag a hand-edit on the next regeneration and emit a `.origin` conflict.
 - **Duplicating validation inside `main()`.** `@ApplySchema` already enforces `maxLength`,
   `nullable`, `enumOptions`, and declared `rules`. Adding `if (payload.name.length > 128) throw …`
   inside `main()` is dead code; remove it and let the decorator run. Keep only business validation

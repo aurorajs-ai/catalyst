@@ -493,7 +493,7 @@ Don't place \`*.controller.ts\` / \`*.resolver.ts\` flat in the flow root — us
 Path under a Cliter-managed aggregate (\`${c.bc}/${c.aggregate}\`) — most code here is CLI-generated.
   • Skill 'catalyst-project-structure' → "Decision trees" → "I need a new file. Where does it go?"
   • CRUD on the aggregate → edit \`cliter/${c.bc}/${c.aggregate}.aurora.yaml\` and run
-    \`catalyst load back module --name=${c.bc}/${c.aggregate} --force\`.
+    \`catalyst generate back module --name=${c.bc}/${c.aggregate} --force\`.
   • \`@aurora-catalyst-generated\` files ARE editable (.origin reconciles) — do NOT create a shadow module.
 `;
   }

@@ -3,9 +3,9 @@
 > **Prerequisite**: this reference applies only when the handler file already exists on disk — the
 > CLI generated it from a standard `find`, `findById`, `get`, or `paginate` operation declared in
 > the module's YAML. If the file does not exist, return to Step 0 of `SKILL.md`: edit the YAML, run
-> `catalyst load back module --name=<bc>/<module> --force`, and the CLI emits the handler, service,
-> resolver, controller, DTO, and GraphQL fragment together. Hand-writing the handler bypasses the
-> generator and breaks on the next regeneration.
+> `catalyst generate back module --name=<bc>/<module> --force`, and the CLI emits the handler,
+> service, resolver, controller, DTO, and GraphQL fragment together. Hand-writing the handler
+> bypasses the generator and breaks on the next regeneration.
 
 ## When it applies
 
@@ -142,16 +142,16 @@ const queryStatement: QueryStatement = {
 recursive (`relations: { roles: { relations: { permissions: true } } }`), and a `RelationNode`
 object can further restrict/order/paginate the loaded children WITHOUT filtering the parent set —
 see `catalyst-field-schema/references/query-statement.md` for the full shape, including the
-important distinction between a relation key inside `where` (filters the PARENT via EXISTS) and
-the same key inside `relations` (shapes the CHILDREN, parent set untouched).
+important distinction between a relation key inside `where` (filters the PARENT via EXISTS) and the
+same key inside `relations` (shapes the CHILDREN, parent set untouched).
 
 Relations are declared in the aurora YAML; the field names (`'owner'`, `'roles'`) match the YAML
-`aggregateProperties` and must correspond to a relation actually declared in the module's
-generated `<bc>.relations.ts` (or hand-written `crossBcRelations` for cross-BC relations) — an
-unknown relation name fails at the repository layer before ever reaching Drizzle's RQB. If you are
-hand-writing a handler that needs a relation the CLI-generated variant does not include, adjust
-the service-side default or pass the `relations` block through a hand edit to the handler — both
-are accepted, though adjusting the service is preferred because it keeps the handler regenerable.
+`aggregateProperties` and must correspond to a relation actually declared in the module's generated
+`<bc>.relations.ts` (or hand-written `crossBcRelations` for cross-BC relations) — an unknown
+relation name fails at the repository layer before ever reaching Drizzle's RQB. If you are
+hand-writing a handler that needs a relation the CLI-generated variant does not include, adjust the
+service-side default or pass the `relations` block through a hand edit to the handler — both are
+accepted, though adjusting the service is preferred because it keeps the handler regenerable.
 
 ## Pagination response shape
 
