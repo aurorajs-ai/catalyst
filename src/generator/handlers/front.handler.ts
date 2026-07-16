@@ -269,7 +269,11 @@ async function generateTranslationFiles(
   );
 }
 
-async function generateModuleFiles(
+// Exported (like `generateAppFiles`/`generateApiFiles` in back.handler.ts) so
+// file-tree emission gates (excludedFiles-driven presence/absence on disk)
+// can be tested directly against a real temp-dir sandbox — see
+// `test/generator/handlers/front-module-file-emission.test.ts`.
+export async function generateModuleFiles(
   ctx: GenerationContext,
   result: GenerationResult,
 ): Promise<void> {
@@ -322,6 +326,18 @@ async function generateModuleFiles(
     options.excludedFiles = [
       ...(options.excludedFiles ?? []),
       `${modKebab}-form-embed.component.ts`,
+    ];
+  }
+
+  // i18n translations UI (increment 1): the translations dropdown cell only
+  // makes sense for modules with at least one `isI18n: true` field — the list
+  // component only references it (and only the column that flexRenders it)
+  // under `it.isI18n`. Non-i18n modules must not get an orphaned, unreferenced
+  // file on disk.
+  if (!hasI18nProperties(schema.aggregateProperties)) {
+    options.excludedFiles = [
+      ...(options.excludedFiles ?? []),
+      `${modKebab}-list-translations-cell.component.ts`,
     ];
   }
 

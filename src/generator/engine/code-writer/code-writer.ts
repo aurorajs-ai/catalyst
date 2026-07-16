@@ -895,6 +895,18 @@ export class CodeWriter {
         { useNewLines: true },
       );
 
+      if (this.hasI18n) {
+        // New TRANSLATION for an EXISTING row (id known, langId missing a
+        // translation): reuses the same detail component, 'new' mode and
+        // NewResolver as the plain /new route — increment 1 scope only wires
+        // column + cell + route; the form/resolver read the extra :id/:langId
+        // params in increment 2.
+        routesArray.addElement(
+          `{\n  path: '${modKebab}/new/:id/:langId',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  data: { mode: 'new' },\n  resolve: { init: ${modCamel}NewResolver },\n}`,
+          { useNewLines: true },
+        );
+      }
+
       const editPath = this.hasI18n
         ? `${modKebab}/edit/:id/:langId`
         : `${modKebab}/edit/:id`;
