@@ -1026,6 +1026,9 @@ export class CodeWriter {
     }
 
     translationObject[modKebab] = sortObjectByKeys(moduleTranslations);
+
+    this.seedRequiredManyToManyErrors(translationObject, properties, langCode, singularLower);
+
     const sorted = sortObjectByKeys(
       translationObject as Record<string, string>,
     );
@@ -1284,11 +1287,65 @@ export class CodeWriter {
     sourceFile.saveSync();
     this.savedFiles.add(sourceFile.getFilePath());
   }
+
+  /**
+   * Required many-to-many error keys (enforce-required-many-to-many-relationships,
+   * design.md D4): top-level `error` object, sibling of the module keys — NOT nested
+   * under `translationObject[modKebab]`. The key MUST match, literally, the
+   * `rules.translationKey` derived by `buildFieldSchemaEntries` for the SAME property
+   * (property-mappers.ts) — `<bc-kebab>.error.<moduleCamel><PascalCase(prop.name)>Required` —
+   * so the runtime ArrayTypeHandler's translation and this seeded default resolve to the
+   * same i18n entry. Same if-undefined idempotent pattern as `No<Plural>Found`: a
+   * manually-edited message survives regeneration.
+   *
+   * `<moduleCamel>` (NOT `aggregateName`) — revised post-Judgment-Day round 1 (F3,
+   * user-approved): matches the hand-written production precedent and avoids
+   * duplicating the bounded context, already present via `<bc-kebab>`.
+   */
+  private seedRequiredManyToManyErrors(
+    translationObject: Record<string, unknown>,
+    properties: Property[],
+    langCode: string,
+    entitySingular: string,
+  ): void {
+    const requiredManyToManyProperties = properties.filter(
+      (p) => p.type === 'relationship' && p.relationship?.type === 'many-to-many' && p.nullable === false,
+    );
+
+    if (requiredManyToManyProperties.length === 0) return;
+
+    const errorTranslations = (
+      typeof translationObject.error === 'object' && translationObject.error !== null
+        ? translationObject.error
+        : {}
+    ) as Record<string, string>;
+
+    for (const property of requiredManyToManyProperties) {
+      const errorKey = `${toCamelCase(this.moduleName)}${toPascalCase(property.name)}Required`;
+      if (errorTranslations[errorKey] !== undefined) continue;
+
+      const defaultFn =
+        REQUIRED_MANY_TO_MANY_ERROR_DEFAULTS[langCode] ?? REQUIRED_MANY_TO_MANY_ERROR_DEFAULTS.en;
+      errorTranslations[errorKey] = defaultFn(entitySingular, property.relationship?.singularName ?? '');
+    }
+
+    translationObject.error = sortObjectByKeys(errorTranslations);
+  }
 }
 
 const NO_RESULTS_FOUND_DEFAULTS: Record<string, (plural: string) => string> = {
   en: (plural) => `No ${plural} found.`,
   es: (plural) => `No se encontraron ${plural}.`,
+};
+
+const REQUIRED_MANY_TO_MANY_ERROR_DEFAULTS: Record<
+  string,
+  (entitySingular: string, relationSingular: string) => string
+> = {
+  en: (entitySingular, relationSingular) =>
+    `The ${entitySingular} must have at least one ${relationSingular} assigned.`,
+  es: (entitySingular, relationSingular) =>
+    `El/La ${entitySingular} debe tener al menos un ${relationSingular} asignado.`,
 };
 
 function buildIconsAggregatorContent(
