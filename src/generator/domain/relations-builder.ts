@@ -28,7 +28,12 @@ import {
   getCustomFieldValueForeignKeyName,
   getCustomFieldValueTableSymbol,
 } from './custom-field-value.js';
-import { getPropertiesWithRelationship } from './property-filters.js';
+import {
+  getI18nTableForeignKeyName,
+  getI18nTableRelationLabel,
+  getI18nTableTableSymbol,
+} from './i18n-table.js';
+import { getPropertiesWithRelationship, hasI18nProperties } from './property-filters.js';
 import { getReferenceKey } from './property-mappers.js';
 import {
   isDrizzleManyRelation,
@@ -72,6 +77,20 @@ function customFieldValueSchemaMapKey(schema: ModuleDefinitionSchema): string {
 }
 
 /**
+ * Schema-map key for the `i18nStrategy: 'table'` companion table — same
+ * naming family as {@link customFieldValueSchemaMapKey} (the parent's own
+ * key with an `I18n` suffix, e.g. `commonCountryI18n`). NOT the same string
+ * as the relation LABEL ({@link getI18nTableRelationLabel}, e.g.
+ * `countryI18n`, no bc prefix) — the schema-map key is how `r.<key>` resolves
+ * the companion TABLE inside `defineRelations`; the label is the property
+ * name the relation is registered under (and what RQB attaches the joined
+ * rows as, e.g. `row.countryI18n`).
+ */
+function i18nTableSchemaMapKey(schema: ModuleDefinitionSchema): string {
+  return `${schemaMapKey(schema.boundedContextName, schema.moduleName)}I18n`;
+}
+
+/**
  * The `customFieldValues` many relation on the PARENT module's entry
  * (design.md D2, point 2). Mirrors the same-BC one-to-many idiom above
  * (explicit `from`/`to`, no reliance on the target declaring the reverse
@@ -92,6 +111,34 @@ function buildCustomFieldValueRelationEntry(schema: ModuleDefinitionSchema): BcR
       '})',
     ].join('\n'),
     label: 'customFieldValues',
+  };
+}
+
+/**
+ * The `<module>I18n` many relation on the PARENT module's entry (design.md
+ * D5, add-i18n-table-codegen change, group 5) — clone of
+ * {@link buildCustomFieldValueRelationEntry}'s shape (explicit `from`/`to`,
+ * same-BC satellite table), but for the i18n companion. Both entries carry a
+ * REAL query here — the `[]` stub design.md's Risks section warns about
+ * belongs to a DIFFERENT artifact (the GraphQL field-resolver for
+ * `customFieldValues`, which has no read-side handler yet), not to this
+ * Drizzle relations-file registration, which `buildCustomFieldValueRelationEntry`
+ * itself already does for real (explicit `from: r.<ownKey>.id` /
+ * `to: r.<valueKey>.<fk>`).
+ */
+function buildI18nTableRelationEntry(schema: ModuleDefinitionSchema): BcRelationEntry {
+  const ownKey = schemaMapKey(schema.boundedContextName, schema.moduleName);
+  const i18nKey = i18nTableSchemaMapKey(schema);
+  const fkName = getI18nTableForeignKeyName(schema);
+
+  return {
+    expression: [
+      `r.many.${i18nKey}({`,
+      `  from: r.${ownKey}.id,`,
+      `  to: r.${i18nKey}.${fkName},`,
+      '})',
+    ].join('\n'),
+    label: getI18nTableRelationLabel(schema),
   };
 }
 
@@ -186,6 +233,10 @@ export function buildBcRelationsModuleEntry(schema: ModuleDefinitionSchema): BcR
     relations.push(buildCustomFieldValueRelationEntry(schema));
   }
 
+  if (schema.i18nStrategy === 'table' && hasI18nProperties(schema.aggregateProperties ?? [])) {
+    relations.push(buildI18nTableRelationEntry(schema));
+  }
+
   return {
     // Barrel import (alias, not relative): even though the relations file
     // (F5 group 12.1: `@app/<bc>/<bc>.relations.ts`, BC root) and the schema
@@ -227,5 +278,37 @@ export function buildCustomFieldValueRelationsModuleEntry(
     key: customFieldValueSchemaMapKey(schema),
     relations: [{ expression: `r.one.${ownKey}()`, label: toCamelCase(schema.moduleName) }],
     tableSymbol: getCustomFieldValueTableSymbol(schema),
+  };
+}
+
+/**
+ * Builds the i18n companion table's OWN module entry (design.md D5, mirrors
+ * {@link buildCustomFieldValueRelationsModuleEntry} — "the inverse") —
+ * registered as a SEPARATE `upsertBcRelationsFile` call, since the companion
+ * is not driven by an `aggregateProperties` relationship loop and needs its
+ * own schema-map key for `r.<key>` to resolve inside the parent's
+ * `<module>I18n` expression above. Returns `null` when the aggregate has not
+ * opted into `i18nStrategy: 'table'` with `isI18n` fields — callers should
+ * skip the extra upsert entirely (non-breaking: `embedded`/plain modules get
+ * zero relations-file churn).
+ */
+export function buildI18nTableRelationsModuleEntry(
+  schema: ModuleDefinitionSchema,
+): BcRelationsModuleEntry | null {
+  if (!(schema.i18nStrategy === 'table' && hasI18nProperties(schema.aggregateProperties ?? [])))
+    return null;
+
+  const bcKebab = toKebabCase(schema.boundedContextName);
+  const modKebab = toKebabCase(schema.moduleName);
+  const ownKey = schemaMapKey(schema.boundedContextName, schema.moduleName);
+
+  return {
+    // Satellite of the parent module (same convention as the custom-field-value
+    // companion) — the i18n table's pgTable symbol is exported from the SAME
+    // module barrel as the parent, not a barrel of its own.
+    importPath: `@app/${bcKebab}/${modKebab}`,
+    key: i18nTableSchemaMapKey(schema),
+    relations: [{ expression: `r.one.${ownKey}()`, label: toCamelCase(schema.moduleName) }],
+    tableSymbol: getI18nTableTableSymbol(schema),
   };
 }

@@ -125,7 +125,7 @@ describe('backend codegen — pgTable schema template embedded i18n columns', ()
     });
   });
 
-  describe("table strategy — an isI18n:true field is excluded from the main table, no companion emitted", () => {
+  describe("table strategy — an isI18n:true field is excluded from the main table, but translated_locales stays", () => {
     let rendered: string;
 
     before(() => {
@@ -154,9 +154,15 @@ describe('backend codegen — pgTable schema template embedded i18n columns', ()
       expect(rendered).to.not.match(/\blabel:\s*varchar/);
     });
 
-    it('does NOT emit any derived _i18n companion column (deferred to a later change)', () => {
+    it('does NOT emit the per-field derived _i18n columns (those live in the companion table)', () => {
+      // no `<field>_i18n` jsonb nor `<field>_i18n_search_text` on the base row
       expect(rendered).to.not.match(/_i18n/);
-      expect(rendered).to.not.match(/translatedLocales|translated_locales/);
+    });
+
+    it('DOES emit the denormalized translated_locales column on the base row (design.md D4, add-i18n-table-codegen)', () => {
+      // unified with embedded: same name/semantics/value (iso6392), maintained
+      // by the i18n-aware write services — see i18n-table-crud.test.ts
+      expect(rendered).to.match(/translatedLocales:\s*varchar\('translated_locales'/);
     });
   });
 });

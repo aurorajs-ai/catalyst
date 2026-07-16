@@ -35,6 +35,7 @@ import {
 import {
   buildBcRelationsModuleEntry,
   buildCustomFieldValueRelationsModuleEntry,
+  buildI18nTableRelationsModuleEntry,
 } from '../../domain/relations-builder.js';
 import {
   emptyBcRelationsSkeleton,
@@ -343,6 +344,15 @@ export class CodeWriter {
     const customFieldValueEntry = buildCustomFieldValueRelationsModuleEntry(schema);
     if (customFieldValueEntry) {
       upsertBcRelationsFile(sourceFile, bcCamel, customFieldValueEntry);
+    }
+
+    // i18nStrategy: 'table' (design.md D5, add-i18n-table-codegen group 5):
+    // same rationale as the customFieldValue entry above — the companion's
+    // own schema-map key needs a separate upsert so `r.<key>` resolves inside
+    // the parent's `<module>I18n` relation expression.
+    const i18nTableEntry = buildI18nTableRelationsModuleEntry(schema);
+    if (i18nTableEntry) {
+      upsertBcRelationsFile(sourceFile, bcCamel, i18nTableEntry);
     }
 
     this.saveAndTrack(sourceFile);
