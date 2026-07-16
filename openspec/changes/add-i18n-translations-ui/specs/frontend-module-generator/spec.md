@@ -108,6 +108,49 @@ El formulario/detalle generado para un módulo i18n SHALL deshabilitar los campo
 - **WHEN** el generador decide qué campos bloquear
 - **THEN** usa `getNotI18nProperties`/`getI18nProperties` de `src/generator/domain/property-filters.ts`, sin definir un helper nuevo equivalente
 
+### Requirement: Botón "Borrar traducción" en el detail shell (table strategy)
+
+Para un módulo con `i18nStrategy: 'table'` y al menos un campo `isI18n: true`, cuyo operación `deleteById` no esté excluida (`excludedOperations`), el detail shell generado SHALL emitir un botón destructivo "Borrar traducción" en el toolbar (junto al botón de Guardar/Actualizar) visible únicamente cuando `mode() === 'edit'` y la traducción editada NO es la del idioma base. Al confirmar, SHALL invocar la mutación de borrado con el header `Content-Language` fijado al `:langId` de la ruta, de modo que se elimine SOLO la fila companion de ese idioma, nunca la fila base. Para un módulo `i18nStrategy: 'embedded'` (aunque tenga campos `isI18n`), para un módulo sin campos `isI18n`, o para un módulo `table` que excluye `deleteById`, el botón NO SHALL emitirse.
+
+#### Scenario: el botón aparece al editar una traducción no base
+
+- **WHEN** un módulo `table` con campos `isI18n` está en modo `edit` y la ruta trae un `:langId` distinto del idioma base
+- **THEN** el detail shell emite un botón destructivo "Borrar traducción" junto al botón de Guardar
+
+#### Scenario: confirmar el borrado usa el Content-Language del langId destino
+
+- **WHEN** el usuario confirma el borrado de la traducción `:langId`
+- **THEN** se invoca `shell.list.deleteById(id, { 'Content-Language': langId })`, eliminando solo la companion de ese idioma
+
+#### Scenario: no aparece en modo new, ni editando el idioma base
+
+- **WHEN** el detail shell está en modo `new`, o está en modo `edit` sin `:langId`, o `:langId` es el idioma base
+- **THEN** el botón "Borrar traducción" no se emite
+
+#### Scenario: no aparece bajo embedded, sin i18n, ni con deleteById excluido
+
+- **WHEN** el módulo es `i18nStrategy: 'embedded'`, o no tiene campos `isI18n`, o excluye la operación `deleteById`
+- **THEN** el botón "Borrar traducción" no se emite en ningún caso
+
+### Requirement: Semántica de idioma activo en el disparador de la celda de traducciones
+
+El indicador rojo/azul del disparador de la celda de traducciones (`hasMissingTranslation()`) SHALL considerar únicamente los idiomas cuyo `isActive` es `true` dentro de `langService.panel()`: el disparador se marca en `text-destructive` (rojo) cuando al menos un idioma ACTIVO no está traducido, y permanece neutro (azul/normal) cuando todos los idiomas activos están traducidos, sin importar los idiomas listados-pero-inactivos. El propio dropdown (el `@for` que itera `langService.panel()`) SHALL seguir ofreciendo todos los idiomas del panel sin este filtro, y el indicador `text-destructive` por-idioma dentro del dropdown tampoco cambia.
+
+#### Scenario: idioma inactivo con traducción faltante no marca el disparador en rojo
+
+- **WHEN** `langService.panel()` incluye un idioma con `isActive: false` que no está en `translatedLocales`, y todos los idiomas `isActive: true` SÍ lo están
+- **THEN** `hasMissingTranslation()` devuelve `false` (disparador neutro)
+
+#### Scenario: idioma activo con traducción faltante marca el disparador en rojo
+
+- **WHEN** al menos un idioma con `isActive: true` en `langService.panel()` no está en `translatedLocales`
+- **THEN** `hasMissingTranslation()` devuelve `true` (disparador en `text-destructive`)
+
+#### Scenario: el dropdown sigue mostrando todos los idiomas del panel
+
+- **WHEN** se abre el dropdown de la celda
+- **THEN** itera `langService.panel()` sin el filtro `isActive` (idiomas inactivos-pero-listados siguen apareciendo como opción)
+
 ### Requirement: El scaffold LangService emite el computed panel
 
 El scaffold generado del `LangService` (`@aurora/modules/lang/lang.service.ts`) SHALL emitir un computed `panel` que resuelve `environment.lang.langs` contra el catálogo de idiomas por `iso6392`, preservando el orden del environment y sin aplicar el gate `isActive`, de modo que un proyecto recién generado compile la celda de traducciones (que consume `langService.panel()`) sin edición manual. El computed `active` existente SHALL conservarse (semántica server-side / data-locale).

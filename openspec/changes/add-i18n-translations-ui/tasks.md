@@ -41,3 +41,42 @@ TDD OBLIGATORIO (Medium/Complex): por cada cambio de codegen, TEST QUE FALLA pri
 - [x] 6.4 (WARNING) Eta Rule 4b: convertidos a `/* */` los comentarios `//` con apóstrofes/comillas/backticks DENTRO de bloques `<%_ _%>` (resolvers, form, detail). Los `//` en la porción de OUTPUT (código generado) son texto plano para Eta → seguros, sin tocar. No es cambio de comportamiento (output idéntico): guard = las 190 pruebas frontend siguen verdes sin diff.
 - [x] 6.5 (WARNING, doc) Corregida la contradicción `Content-Language` en spec.md + design.md: NEW guía = `environment.lang.base`; EDIT = `:langId` destino. Open Question resuelta. Añadida requirement de la ruta de lectura de `translatedLocales`. `openspec validate --strict` verde.
 - [x] 6.6 (INFO, opcional) `data: any` en el ambiente frontend: se DEJA como está (documentado). Es FIEL al tipo real de Angular (`ActivatedRouteSnapshot.data: Data = { [key: string]: any }`); estrecharlo a `unknown` causaría falsos positivos en call sites existentes (`signal<'new'|'edit'>(data['mode'])` sin cast). Limitación documentada en el ambiente.
+
+## 7. Fixture realista de `country` (backend, base de los puntos 8-10 — TDD)
+
+- [x] 7.1 Nuevo fixture compartido `test/codegen/backend/__fixtures__/i18n-country-realistic.fixture.ts` (`buildRealisticCountrySchema`), mirroring el `common/country.aurora.yaml` real: campo `enum` (`mapType`), varias columnas base indexadas (`iso3166Alpha2`/`iso3166Alpha3`/`customCode`), y campos `isI18n` (`name`/`slug`) que TAMBIÉN declaran `index: 'index'` — el gap concreto que los fixtures mínimos preexistentes (`{ id, name, slug }`, sin `index` en los campos i18n) nunca ejercitaban. Usado por los tests de los puntos 8-10 y añadido como caso adicional (no sustituto) en `i18n-table-typecheck.test.ts`.
+
+## 8. Batch create sin split base/companion bajo table strategy (backend, punto 1 — TDD)
+
+- [x] 8.1 TEST primero (render + compile-check): `-create-__module_names__.handler.ts.eta`/`.service.ts.eta` para un aggregate `table`+`isI18n` → el handler resuelve `lang` desde `Content-Language` (igual que el singular) y el service, por cada ítem del payload, separa campos base/companion, crea o actualiza la fila base con `translatedLocales`, y crea la companion vía `repositoryI18n`. Non-regression: `embedded`/plain mantienen el insert plano (`this.repository.insert(payload, ...)`), sin `repositoryI18n` inyectado. Verificado ROJO contra las plantillas sin la rama `isI18nTable` (cero awareness de i18n en el batch).
+- [x] 8.2 Implementado: rama `isI18nTable` en ambas plantillas, mismo split que el create singular (D6 design.md) aplicado en un `for...of` sobre `payload` (no hay operación bulk equivalente para el path i18n — cada ítem puede caer en crear-base o unir-locale independientemente). `lang` se resuelve UNA vez para todo el batch. Verde.
+
+## 9. Where-clause crudo → `WhereLeaf` en create/delete-by-id (backend, punto 2 — TDD)
+
+- [x] 9.1 TEST primero (compile-check): se endurece el ambiente `QueryStatement.where` en `test/helpers/typecheck-rendered.ts` de `Record<string, unknown>` a un `WhereClause`/`WhereLeaf` fiel al DSL real (`domain/persistence/query-dsl/query-statement.ts` de `aurora-core-back`) — como INTERFAZ con index signature (un `type` alias recursivo `Record<string, WhereLeaf | WhereClause>` produce TS2456 "circularly references itself" y el compilador lo trata permisivamente, enmascarando el propio bug). Verificado ROJO: 2 tests preexistentes (`create service`/`delete-by-id service compiles clean for the table fixture`) pasan a fallar con el ambiente endurecido, señalando el escalar crudo exacto.
+- [x] 9.2 Implementado: `{ eq: payload.id }`/`{ eq: lang.id }`/`{ eq: id }` en el `finderQueryStatement` del create singular (rama i18n) y en ambas ramas del delete-by-id (cascada y locale único). Actualizado el render-string test preexistente que aseveraba el escalar crudo (`i18n-table-crud.test.ts`). Verde.
+- [x] 9.3 TEST + implementación del batch create (punto 8) usa la misma forma `WhereLeaf` desde el origen — cubierto por 8.1/8.2, sin trabajo adicional.
+- [x] 9.4 Non-regression: el delete PLURAL/bulk (`{ in: [...] }`) y la rama no-i18n del create singular (`{ eq: aggregate.<pk> }`) ya usaban la forma correcta — confirmado sin cambios, siguen verdes tras el endurecimiento del ambiente.
+
+## 10. Índice de tabla base sobre columnas `isI18n` (backend, punto 3 — TDD)
+
+- [x] 10.1 TEST primero: `test/generator/domain/property-filters.test.ts` — `getIndexesProperties` debe excluir `isI18n` igual que su hermano `hasIndexProperties` (que ya lo hacía). Verificado ROJO (`expected 3 to have length 1`).
+- [x] 10.2 Implementado: `getIndexesProperties` filtra `p.index && !p.isI18n`. Único call site en todo el generador (la plantilla de esquema Drizzle base), así que el fix vive en el helper. Verde.
+- [x] 10.3 TEST de integración con el fixture realista: `test/codegen/backend/i18n-table-base-index.test.ts` — el esquema base renderizado para `country` (con `name`/`slug` `isI18n`+`index`) no referencia `table.name`/`table.slug` en el bloque de índices, mientras SÍ referencia `table.iso3166Alpha2`/`iso3166Alpha3`/`customCode` (no-regresión). Verificado ROJO contra la implementación original de `getIndexesProperties` (vía stash temporal), verde tras el fix.
+
+## 11. Botón "Borrar traducción" (frontend, punto 4 — funcionalidad nueva, TDD)
+
+- [x] 11.1 TEST primero (render + compile-check, `test/codegen/frontend/i18n-delete-translation-button.test.ts`): para un módulo `table`+`isI18n` con `deleteById` no excluido, el detail shell emite el botón destructivo gateado en `mode() === 'edit' && disableNotI18nFields()`, wireado a `this.shell.list.deleteById(id, { 'Content-Language': langId })`; no aparece si `deleteById` está excluido, si el módulo es `embedded`, o si no tiene campos `isI18n`. Ambiente de compile-check frontend (`test/helpers/typecheck-rendered-frontend.ts`) extendido con `viewChild`, `@spartan-ng/helm/alert-dialog` (`HlmAlertDialog`/`HlmAlertDialogImports`), `rxjs::lastValueFrom`, y `shell.list.deleteById` en el ambiente de `useAggregateShell`. Verificado ROJO contra el detail component sin el feature.
+- [x] 11.2 Implementado: gate `hasDeleteTranslation = it.isI18n && it.i18nStrategy === 'table' && !isOperationExcluded(schema, 'deleteById')` (D9 design.md — deliberadamente MÁS estricto que "gatear todo en `it.isI18n`" tal como lo pedía el brief original, porque bajo `embedded` no hay companion independiente y la misma mutación borraría el agregado completo). Botón + `hlm-alert-dialog` de confirmación en `partials/form/view-frame.eta` y `view-frame-tabbed.eta` (mismo patrón que el botón de borrado del list component: `viewChild(HlmAlertDialog)`, `onDeleteTranslation`/`onConfirmDeleteTranslation`, `lastValueFrom` + `toast.success` + swallow-and-let-GRAPHQL_ERROR_HANDLER-display). Reutiliza el computed `disableNotI18nFields` existente (D3) para el gate de visibilidad — no se introduce un computed nuevo. Verde.
+
+## 12. Semántica de idioma activo en el disparador de la celda (frontend, punto 5 — TDD)
+
+- [x] 12.1 TEST primero (`test/codegen/frontend/i18n-active-language-cell.test.ts`): `hasMissingTranslation()` debe filtrar por `lang.isActive` (rojo cuando ≥1 idioma ACTIVO sin traducir, azul si todos los activos están traducidos); el `@for` del dropdown sigue iterando `langService.panel()` sin el filtro. Verificado que `LangService.panel()` (consumidor real, `aurora-catalyst/frontend`) NO tiene gate `isActive` por diseño (D3 del change hermano) — confirmado NO es una contradicción con este punto: son dos preguntas distintas (qué se OFRECE vs qué IMPORTA para la alerta), ver D10 design.md. Verificado ROJO contra la implementación sin el filtro.
+- [x] 12.2 Implementado: `hasMissingTranslation()` → `this.langService.panel().some((lang) => lang.isActive && !this.isTranslated(lang.iso6392))`. Sin cambios en `panel()` ni en el `@for` del dropdown. Verde.
+
+## 13. Verificación y gate (incrementos 4/5)
+
+- [x] 13.1 Suite completa `pnpm test`: 1782 passing (1775 tras incrementos 1-3 + 7 nuevos de este apply), 0 fallando.
+- [x] 13.2 `pnpm lint`: 0 errores (solo warnings preexistentes, mismos ficheros/conteo que antes de este apply — verificado por comparación `git stash`).
+- [x] 13.3 `pnpm build`: NO ejecutado — regla explícita del CLAUDE.md raíz del proyecto ("Never build after changes").
+- [x] 13.4 `openspec validate add-i18n-translations-ui --strict`: verde tras añadir las nuevas requirements (frontend + nueva delta `specs/backend-module-generator/`).
