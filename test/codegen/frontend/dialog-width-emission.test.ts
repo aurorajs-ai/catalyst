@@ -13,6 +13,22 @@
  * Fixture: `iam/tag` (`front.detailMode: dialog`) — `front.dialogWidth` is
  * overridden per-case directly on the loaded schema object (bypassing a
  * second on-disk YAML per token).
+ *
+ * IMPORTANT LIMITATION — string assertions only, not rendered pixels:
+ * these tests assert the emitted CLASS STRING, not the actual rendered
+ * `width`/`max-width` computed style in a browser. The `sm:max-w-none`
+ * segment exists because Spartan's `HlmDialogContent` host carries a base
+ * `sm:max-w-md` (max-width: 28rem/448px) that twMerge only drops when a
+ * later `sm:max-w-*` utility is present in the merged class list; without
+ * it, a `width` utility (a different CSS property) does NOT override that
+ * cap, so every token except `sm` would silently render clipped at 448px.
+ * That mechanism — twMerge conflict resolution against Spartan's actual
+ * host classes — is NOT exercised by these string assertions; it was
+ * verified manually in a real browser (viewport 1920px): `sm:max-w-none`
+ * present → `computedMaxWidth: none`, `computedWidth` matches the token
+ * (e.g. 672px for `md`), stable across content changes. Do not treat a
+ * passing test here as proof the dialog renders at the correct width —
+ * only as proof the correct class STRING is emitted.
  */
 
 import { expect } from 'chai';
@@ -76,11 +92,11 @@ function loadDialogSchemaWithWidth(
 }
 
 const TOKEN_TO_CLASS: Record<DialogWidth, string> = {
-  full: 'w-[min(95vw,90rem)]',
-  lg: 'w-[min(92vw,56rem)]',
-  md: 'w-[min(92vw,42rem)]',
-  sm: 'w-[min(92vw,28rem)]',
-  xl: 'w-[min(92vw,72rem)]',
+  full: 'w-[min(95vw,90rem)] sm:max-w-none',
+  lg: 'w-[min(92vw,56rem)] sm:max-w-none',
+  md: 'w-[min(92vw,42rem)] sm:max-w-none',
+  sm: 'w-[min(92vw,28rem)] sm:max-w-none',
+  xl: 'w-[min(92vw,72rem)] sm:max-w-none',
 };
 
 describe('frontend codegen — front.dialogWidth emission (dialog-frame.eta)', () => {
@@ -97,13 +113,13 @@ describe('frontend codegen — front.dialogWidth emission (dialog-frame.eta)', (
     });
   }
 
-  it('unset dialogWidth (undefined) falls back to the md class', () => {
+  it('unset dialogWidth (undefined) falls back to the md class + sm:max-w-none', () => {
     withFixturesCwd(() => {
       const schema = loadDialogSchemaWithWidth();
       const out = render(TEMPLATE_DIALOG_FRAME, buildTemplateData(schema));
 
       expect(out).to.include(
-        'class="max-h-[90vh] w-[min(92vw,42rem)] overflow-y-auto"',
+        'class="max-h-[90vh] w-[min(92vw,42rem)] sm:max-w-none overflow-y-auto"',
       );
     });
   });
@@ -114,6 +130,20 @@ describe('frontend codegen — front.dialogWidth emission (dialog-frame.eta)', (
       const out = render(TEMPLATE_DIALOG_FRAME, buildTemplateData(schema));
 
       expect(out).to.not.include('sm:max-w-2xl');
+    });
+  });
+
+  it('never relies on the bare Spartan sm:max-w-md host cap — sm:max-w-none is always present to neutralize it', () => {
+    withFixturesCwd(() => {
+      for (const token of Object.keys(TOKEN_TO_CLASS) as DialogWidth[]) {
+        const schema = loadDialogSchemaWithWidth(token);
+        const out = render(TEMPLATE_DIALOG_FRAME, buildTemplateData(schema));
+
+        expect(out).to.include('sm:max-w-none');
+        // Regression guard: 'sm:max-w-md' as a standalone class (not part of
+        // 'sm:max-w-none') would mean the Spartan host cap was not neutralized.
+        expect(out).to.not.match(/\bsm:max-w-md\b/);
+      }
     });
   });
 });

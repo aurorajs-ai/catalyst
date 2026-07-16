@@ -8,35 +8,37 @@ Each token maps to a fixed Tailwind arbitrary-value width class emitted onto `<h
 
 | Token | Emitted class |
 | --- | --- |
-| `sm` | `w-[min(92vw,28rem)]` |
-| `md` (default) | `w-[min(92vw,42rem)]` |
-| `lg` | `w-[min(92vw,56rem)]` |
-| `xl` | `w-[min(92vw,72rem)]` |
-| `full` | `w-[min(95vw,90rem)]` |
+| `sm` | `w-[min(92vw,28rem)] sm:max-w-none` |
+| `md` (default) | `w-[min(92vw,42rem)] sm:max-w-none` |
+| `lg` | `w-[min(92vw,56rem)] sm:max-w-none` |
+| `xl` | `w-[min(92vw,72rem)] sm:max-w-none` |
+| `full` | `w-[min(95vw,90rem)] sm:max-w-none` |
+
+`sm:max-w-none` SHALL be present in every emitted class, for every token including `sm`. Rationale (confirmed via live browser verification, not merely by unit assertion — see the test-limitation note in `dialog-width-emission.test.ts`): Spartan's `HlmDialogContent` host carries a base `sm:max-w-md` (max-width: 448px) class. `width` and `max-width` are different CSS properties, so the `w-[min(...)]` utility alone does not override that host cap — `twMerge` only drops `sm:max-w-md` when a later `sm:max-w-*` utility is present in the merged class list. Without `sm:max-w-none`, every token except `sm` (which happens to equal 448px) would render silently clipped at 448px regardless of the token declared.
 
 The token→class mapping SHALL be implemented as a pure helper `getDialogWidthClass(token)` in `src/generator/domain/dialog-width.ts`, backed by a `DIALOG_WIDTH` token map in `src/generator/domain/config.ts`, and re-exported through the `property-filters` barrel so it is reachable from templates as `it.filters.getDialogWidthClass(...)`. The class strings SHALL NOT be inlined in the `.eta` template.
 
 The schema loader SHALL validate `dialogWidth` against the five tokens (unknown value → load-time error), default an unset value to `md`, and strip the value when it equals `md` before persisting a schema, so round-tripped schemas stay minimal.
 
-The `md` token SHALL emit the class `w-[min(92vw,42rem)]`. This replaces the width class the template hard-coded before this change, `sm:max-w-2xl` — a content-driven, non-definite width that caused the dialog to visibly resize ("dance") as form contents changed. Regenerating an existing dialog module that does not declare `dialogWidth` therefore fixes the dance: the resulting diff (`sm:max-w-2xl` → `w-[min(92vw,42rem)]`) is the intended outcome of a regen, not a regression to avoid. No forced sweep of already-generated modules is required by this change — each module picks up the fix organically the next time it is regenerated for any reason.
+The `md` token SHALL emit the class `w-[min(92vw,42rem)] sm:max-w-none`. This replaces the width class the template hard-coded before this change, `sm:max-w-2xl` — a content-driven, non-definite width that caused the dialog to visibly resize ("dance") as form contents changed. Regenerating an existing dialog module that does not declare `dialogWidth` therefore fixes the dance: the resulting diff (`sm:max-w-2xl` → `w-[min(92vw,42rem)] sm:max-w-none`) is the intended outcome of a regen, not a regression to avoid. No forced sweep of already-generated modules is required by this change — each module picks up the fix organically the next time it is regenerated for any reason.
 
 #### Scenario: Default (unset) dialogWidth resolves to the md class, fixing the dance
 
 - **WHEN** the codegen processes a `detailMode: dialog` aggregate that does not declare `front.dialogWidth`
 - **THEN** the loader resolves `dialogWidth` to `md`
-- **AND** the emitted `<hlm-dialog-content>` carries `w-[min(92vw,42rem)]`
-- **AND** regenerating a module previously generated with the old `sm:max-w-2xl` literal replaces it with `w-[min(92vw,42rem)]`, fixing the width-dancing bug for that module
+- **AND** the emitted `<hlm-dialog-content>` carries `w-[min(92vw,42rem)] sm:max-w-none`
+- **AND** regenerating a module previously generated with the old `sm:max-w-2xl` literal replaces it with `w-[min(92vw,42rem)] sm:max-w-none`, fixing the width-dancing bug for that module
 
 #### Scenario: Each token emits its mapped width class
 
 - **WHEN** the codegen processes a `detailMode: dialog` aggregate declaring `front.dialogWidth: sm` (respectively `lg`, `xl`, `full`)
-- **THEN** `getDialogWidthClass` returns `w-[min(92vw,28rem)]` (respectively `w-[min(92vw,56rem)]`, `w-[min(92vw,72rem)]`, `w-[min(95vw,90rem)]`)
+- **THEN** `getDialogWidthClass` returns `w-[min(92vw,28rem)] sm:max-w-none` (respectively `w-[min(92vw,56rem)] sm:max-w-none`, `w-[min(92vw,72rem)] sm:max-w-none`, `w-[min(95vw,90rem)] sm:max-w-none`)
 - **AND** the emitted `<hlm-dialog-content>` carries exactly that class
 
 #### Scenario: full token is ultrawide-capped
 
 - **WHEN** the codegen processes an aggregate declaring `front.dialogWidth: full`
-- **THEN** the emitted class is `w-[min(95vw,90rem)]` (capped at 90rem), NOT a bare `w-[95vw]`
+- **THEN** the emitted class is `w-[min(95vw,90rem)] sm:max-w-none` (capped at 90rem), NOT a bare `w-[95vw]`
 
 #### Scenario: Unknown token is a load-time error
 
@@ -81,7 +83,7 @@ The generator SHALL provide three Eta partials under
   `max-h-[90vh] <width-class> overflow-y-auto`, where `<width-class>` is the
   definite, viewport-bounded width resolved from `front.dialogWidth` via
   `it.filters.getDialogWidthClass(it.schema.front?.dialogWidth)` (default token
-  `md` → `w-[min(92vw,42rem)]`). The width class SHALL NOT be a hard-coded
+  `md` → `w-[min(92vw,42rem)] sm:max-w-none`). The width class SHALL NOT be a hard-coded
   literal in the template. `max-h-[90vh]` and `overflow-y-auto` are invariant.
   Dialog mode IGNORES tabs (per the dialog-mode-tabs warning requirement);
   `widget.tab` declarations on fields are still preserved in the schema
@@ -116,7 +118,7 @@ declarations.
 #### Scenario: dialog-frame width class comes from the resolved dialogWidth token
 
 - **WHEN** the generator renders `dialog-frame.eta` for a module whose resolved `front.dialogWidth` is `lg`
-- **THEN** the emitted `<hlm-dialog-content>` class is `max-h-[90vh] w-[min(92vw,56rem)] overflow-y-auto`
+- **THEN** the emitted `<hlm-dialog-content>` class is `max-h-[90vh] w-[min(92vw,56rem)] sm:max-w-none overflow-y-auto`
 - **AND** the width segment is produced by `it.filters.getDialogWidthClass(...)`, not a literal in the template
 
 #### Scenario: Detail template chooses correct frame based on hasTabs
