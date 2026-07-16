@@ -4,7 +4,7 @@
  */
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { useAggregateShell, useBreadcrumbs } from '@aurora';
+import { LangService, useAggregateShell, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideFlag } from '@ng-icons/lucide';
@@ -104,7 +104,7 @@ import { CountryFormComponent } from './country-form.component';
             <hlm-alert-dialog-header>
               <h2 hlmAlertDialogTitle>{{ t('DeleteTranslation') }}</h2>
               <p hlmAlertDialogDescription>
-                {{ t('DeleteConfirmation', { name: translationLangIso6392() }) }}
+                {{ t('DeleteConfirmation', { name: deleteTranslationLangName() }) }}
               </p>
             </hlm-alert-dialog-header>
             <hlm-alert-dialog-footer>
@@ -151,6 +151,14 @@ export default class CountryDetailComponent {
 
   // widgets
   private readonly deleteTranslationDialog = viewChild(HlmAlertDialog);
+
+  // human-readable name of the translation being deleted (falls back to the
+  // iso6392 code if the language is not in the catalog panel).
+  private readonly langService = inject(LangService);
+  protected readonly deleteTranslationLangName = computed<string>(() => {
+    const langId = this.translationLangIso6392();
+    return this.langService.panel().find((lang) => lang.iso6392 === langId)?.name ?? langId ?? '';
+  });
 
   readonly shell = useAggregateShell<CommonCountry>({
     listConfig: COUNTRY_LIST_CONFIG,

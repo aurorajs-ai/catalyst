@@ -1,22 +1,6 @@
 {
   "files": [
     {
-      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
-      "path": "frontend/public/i18n/common/en.json"
-    },
-    {
-      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
-      "path": "frontend/public/i18n/common/es.json"
-    },
-    {
-      "integrity": "sha1:2afff8de320eeac7c26b78914e02f1cac8e8b9c8",
-      "path": "frontend/src/app/domains/admin/apps/common/common.navigation.ts"
-    },
-    {
-      "integrity": "sha1:c8afd153f7789feb7a066530ded343bb894a758a",
-      "path": "frontend/src/app/domains/admin/apps/common/common.routes.ts"
-    },
-    {
       "integrity": "sha1:e483d7a326087afc39884ac96e349f60da4d7674",
       "path": "frontend/src/app/domains/admin/apps/common/common.types.ts"
     },
@@ -45,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/country/data-access/index.ts"
     },
     {
-      "integrity": "sha1:a375fe18d19562dc68a04568c6217b4838b264f7",
+      "integrity": "sha1:0c73923f8cd5a7dc9fb122e3dede6c1d175f407c",
       "path": "frontend/src/app/domains/admin/apps/common/country/features/country-detail.component.ts"
     },
     {
@@ -71,10 +55,6 @@
     {
       "integrity": "sha1:a6e308c11bc9c7a29b5cd9519642da7b217f14b8",
       "path": "frontend/src/app/domains/admin/apps/common/country/index.ts"
-    },
-    {
-      "integrity": "sha1:70f52d742408ed355d0c28b1034a5c5b0279d0e6",
-      "path": "frontend/src/app/domains/admin/apps/common/index.ts"
     }
   ],
   "version": "0.2.0"
