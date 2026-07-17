@@ -11,7 +11,7 @@ import {
   HandlerMeta,
   QueryStatement,
 } from '@aurorajs.dev/core-back';
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class CommonFindCountryHandler {
@@ -26,13 +26,10 @@ export class CommonFindCountryHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<CommonCountry> {
-    // resolve the operation language from the Content-Language header (never the payload)
+    // read locale: no header required — an absent/unknown Content-Language falls
+    // back server-side to APP_FALLBACK_LANG inside coreAddI18nConstraintService.add()
+    // (and '*' selects every translation); an explicit header overrides the default.
     const contentLanguage = handlerMeta?.meta?.contentLanguage as string;
-
-    if (!contentLanguage)
-      throw new BadRequestException(
-        'The Content-Language header is required to find a CommonCountry translation',
-      );
 
     constraint = await this.coreAddI18nConstraintService.add(
       constraint,
