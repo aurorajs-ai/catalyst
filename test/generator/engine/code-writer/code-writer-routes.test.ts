@@ -88,6 +88,19 @@ function readRoutes(srcDir: string, bcKebab: string): string {
   );
 }
 
+/** Write an arbitrary, hand-crafted bc.routes.ts (fixtures the generator itself would never produce: spreads, aliased imports, custom routes, non-standard formatting). */
+function writeRawRoutesFile(
+  srcDir: string,
+  bcKebab: string,
+  content: string,
+): string {
+  const dir = path.join(srcDir, 'app', 'domains', 'admin', 'apps', bcKebab);
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, `${bcKebab}.routes.ts`);
+  fs.writeFileSync(file, content, 'utf8');
+  return file;
+}
+
 describe('CodeWriter.generateFrontRoutes', () => {
   let sandbox: Sandbox;
 
@@ -372,6 +385,318 @@ export const iamRoutes: Routes = [
       expect(out).not.to.contain('userDetailResolver');
       expect(out).not.to.contain('userNewResolver');
       expect(out).to.contain('userListResolver');
+    });
+  });
+
+  // ── Adversarial code-review hardening (10 confirmed root causes) ────────
+  describe('reconciliation hardening (adversarial review findings)', () => {
+    it('[Finding 1] recognizes double-quoted path literals and does not duplicate the module block on reconciliation', () => {
+      writeRawRoutesFile(
+        sandbox.srcDir,
+        'iam',
+        `import type { Routes } from "@angular/router";
+import { userDetailResolver, userListResolver, userNewResolver } from "./user/data-access/user.resolvers";
+
+export const iamRoutes: Routes = [
+  {
+    path: "user",
+    loadComponent: () => import("./user/features/user-list.component"),
+    resolve: { pagination: userListResolver },
+  },
+  {
+    path: "user/new",
+    loadComponent: () => import("./user/features/user-detail.component"),
+    data: { mode: "new" },
+    resolve: { init: userNewResolver },
+  },
+  {
+    path: "user/edit/:id",
+    loadComponent: () => import("./user/features/user-detail.component"),
+    data: { mode: "edit" },
+    resolve: { item: userDetailResolver },
+  },
+];
+`,
+      );
+
+      makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      // No single-quoted duplicate was appended alongside the double-quoted originals.
+      expect(out).not.to.contain("path: 'user'");
+      expect(out).not.to.contain("path: 'user/new'");
+      expect(out).not.to.contain("path: 'user/edit/:id'");
+      expect((out.match(/path: /g) ?? []).length).to.equal(3);
+    });
+
+    it('[Finding 2] does not crash on a spread element in the routes array, and still reconciles the module block', () => {
+      writeRawRoutesFile(
+        sandbox.srcDir,
+        'iam',
+        `import type { Routes } from '@angular/router';
+import { sharedRoutes } from './shared.routes';
+
+export const iamRoutes: Routes = [
+  ...sharedRoutes,
+];
+`,
+      );
+
+      expect(() =>
+        makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes(),
+      ).not.to.throw();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).to.contain('...sharedRoutes');
+      expect(out).to.contain("path: 'user'");
+      expect(out).to.contain("path: 'user/new'");
+      expect(out).to.contain("path: 'user/edit/:id'");
+    });
+
+    it('[Finding 3] leaves a hand-written custom route sharing a codegen path untouched (ownership check), while removing the codegen-owned detail route', () => {
+      writeRawRoutesFile(
+        sandbox.srcDir,
+        'iam',
+        `import type { Routes } from '@angular/router';
+import { userDetailResolver, userListResolver } from './user/data-access/user.resolvers';
+
+export const iamRoutes: Routes = [
+  {
+    path: 'user',
+    loadComponent: () => import('./user/features/user-list.component'),
+    resolve: { pagination: userListResolver },
+  },
+  {
+    path: 'user/new',
+    loadComponent: () => import('./user/features/user-onboarding-wizard.component'),
+  },
+  {
+    path: 'user/edit/:id',
+    loadComponent: () => import('./user/features/user-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: userDetailResolver },
+  },
+];
+`,
+      );
+
+      makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      // Hand-written custom wizard route at the SAME path survives.
+      expect(out).to.contain("path: 'user/new'");
+      expect(out).to.contain('user-onboarding-wizard.component');
+      // The codegen-owned edit route IS removed.
+      expect(out).not.to.contain("path: 'user/edit/:id'");
+    });
+
+    it('[Finding 4] keeps an aliased resolver import that is still used under its alias', () => {
+      writeRawRoutesFile(
+        sandbox.srcDir,
+        'iam',
+        `import type { Routes } from '@angular/router';
+import { userListResolver, userNewResolver as wizardInit } from './user/data-access/user.resolvers';
+
+export const iamRoutes: Routes = [
+  {
+    path: 'user',
+    loadComponent: () => import('./user/features/user-list.component'),
+    resolve: { pagination: userListResolver },
+  },
+  {
+    path: 'user/new',
+    loadComponent: () => import('./user/features/user-onboarding-wizard.component'),
+    resolve: { init: wizardInit },
+  },
+];
+`,
+      );
+
+      makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).to.contain('userNewResolver as wizardInit');
+      expect(out).to.contain('resolve: { init: wizardInit }');
+    });
+
+    it('[Finding 5] removes stale i18n detail routes when a module drops hasI18n while staying in view mode', () => {
+      writeRoutesFile(sandbox.srcDir, 'iam');
+
+      makeCodeWriter(sandbox.srcDir, 'view', true).generateFrontRoutes();
+      makeCodeWriter(sandbox.srcDir, 'view', false).generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).to.contain("path: 'user/new'");
+      expect(out).not.to.contain("path: 'user/new/:id/:langId'");
+      expect(out).to.contain("path: 'user/edit/:id'");
+      expect(out).not.to.contain("path: 'user/edit/:id/:langId'");
+    });
+
+    it('[Finding 6] inserts backfilled detail routes BEFORE a trailing wildcard catch-all route', () => {
+      writeRawRoutesFile(
+        sandbox.srcDir,
+        'iam',
+        `import type { Routes } from '@angular/router';
+import { userListResolver } from './user/data-access/user.resolvers';
+import { NotFoundComponent } from './not-found.component';
+
+export const iamRoutes: Routes = [
+  {
+    path: 'user',
+    loadComponent: () => import('./user/features/user-list.component'),
+    resolve: { pagination: userListResolver },
+  },
+  {
+    path: '**',
+    component: NotFoundComponent,
+  },
+];
+`,
+      );
+
+      makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      const wildcardIndex = out.indexOf("path: '**'");
+      const newIndex = out.indexOf("path: 'user/new'");
+      const editIndex = out.indexOf("path: 'user/edit/:id'");
+      expect(wildcardIndex).to.be.greaterThan(-1);
+      expect(newIndex).to.be.greaterThan(-1);
+      expect(editIndex).to.be.greaterThan(-1);
+      expect(newIndex).to.be.lessThan(wildcardIndex);
+      expect(editIndex).to.be.lessThan(wildcardIndex);
+    });
+
+    it('[Finding 7] removes ALL duplicate stale detail routes for the same path, not just the first', () => {
+      writeRawRoutesFile(
+        sandbox.srcDir,
+        'iam',
+        `import type { Routes } from '@angular/router';
+import { userDetailResolver, userListResolver } from './user/data-access/user.resolvers';
+
+export const iamRoutes: Routes = [
+  {
+    path: 'user',
+    loadComponent: () => import('./user/features/user-list.component'),
+    resolve: { pagination: userListResolver },
+  },
+  {
+    path: 'user/edit/:id',
+    loadComponent: () => import('./user/features/user-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: userDetailResolver },
+  },
+  {
+    path: 'user/edit/:id',
+    loadComponent: () => import('./user/features/user-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: userDetailResolver },
+  },
+];
+`,
+      );
+
+      makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect((out.match(/path: 'user\/edit\/:id'/g) ?? []).length).to.equal(0);
+    });
+
+    it('[Finding 8] does not re-add a resolver import the user deliberately removed after replacing the route’s resolve', () => {
+      writeRawRoutesFile(
+        sandbox.srcDir,
+        'iam',
+        `import type { Routes } from '@angular/router';
+import { customListLoader } from './user/custom-list-loader';
+
+export const iamRoutes: Routes = [
+  {
+    path: 'user',
+    loadComponent: () => import('./user/features/user-list.component'),
+    resolve: { pagination: customListLoader },
+  },
+];
+`,
+      );
+
+      makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).not.to.contain('userListResolver');
+      expect(out).to.contain('customListLoader');
+    });
+
+    it('[Finding 9] makes ZERO disk writes when reconciliation is a true no-op (no unconditional save)', () => {
+      writeRawRoutesFile(
+        sandbox.srcDir,
+        'iam',
+        `import type { Routes } from '@angular/router';
+import { userListResolver } from './user/data-access/user.resolvers';
+
+export const iamRoutes: Routes = [
+  {
+    path: 'user',
+    loadComponent: () => import('./user/features/user-list.component'),
+    resolve: { pagination: userListResolver },
+  },
+];
+`,
+      );
+
+      const originalWriteFileSync = fs.writeFileSync;
+      let writeCount = 0;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (fs as any).writeFileSync = (...args: unknown[]) => {
+        writeCount += 1;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        return (originalWriteFileSync as any)(...args);
+      };
+
+      try {
+        makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+      } finally {
+        fs.writeFileSync = originalWriteFileSync;
+      }
+
+      expect(writeCount).to.equal(0);
+    });
+
+    it('[Finding 10] a property KEY that collides with a resolver name does not block the import from being removed', () => {
+      writeRawRoutesFile(
+        sandbox.srcDir,
+        'iam',
+        `import type { Routes } from '@angular/router';
+import { userDetailResolver, userListResolver } from './user/data-access/user.resolvers';
+
+export const iamRoutes: Routes = [
+  {
+    path: 'user',
+    loadComponent: () => import('./user/features/user-list.component'),
+    resolve: { pagination: userListResolver },
+    data: { userDetailResolver: false },
+  },
+  {
+    path: 'user/edit/:id',
+    loadComponent: () => import('./user/features/user-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: userDetailResolver },
+  },
+];
+`,
+      );
+
+      makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      // The hand-written key collision on the list route survives verbatim.
+      expect(out).to.contain('data: { userDetailResolver: false }');
+      // But the import specifier for the now-truly-unused resolver is gone.
+      const importLineMatch = out.match(
+        /import \{([^}]*)\} from '\.\/user\/data-access\/user\.resolvers';/,
+      );
+      expect(importLineMatch).to.not.equal(null);
+      expect(importLineMatch?.[1]).to.not.contain('userDetailResolver');
+      expect(importLineMatch?.[1]).to.contain('userListResolver');
     });
   });
 });

@@ -865,6 +865,11 @@ export class CodeWriter {
     if (!fs.existsSync(routesFilePath)) return;
 
     const sourceFile = this.project.addSourceFileAtPath(routesFilePath);
+    // Captured BEFORE any manipulation — compared at the end so a run that
+    // changes nothing (already-reconciled file) makes ZERO disk writes,
+    // instead of unconditionally re-saving (which would feed a hand-maintained
+    // file into `formatSavedFiles()`'s Prettier pass on every regen).
+    const originalText = sourceFile.getFullText();
 
     const bcCamel = toCamelCase(this.boundedContextName);
     const routesVarName = `${bcCamel}Routes`;
@@ -879,127 +884,160 @@ export class CodeWriter {
     const newResolverImport = `${modCamel}NewResolver`;
     const detailResolverImport = `${modCamel}DetailResolver`;
 
+    // ── path/element helpers ────────────────────────────────────────────
+    // Non-object elements (e.g. a `...sharedRoutes` spread) are skipped, never
+    // force-cast — an unchecked cast used to crash `.getProperty()` on them.
+    const getObjectElements = (): ObjectLiteralExpression[] =>
+      routesArray
+        .getElements()
+        .filter((element): element is ObjectLiteralExpression =>
+          Node.isObjectLiteralExpression(element),
+        );
+
+    const findRouteElementsByPath = (
+      path: string,
+    ): ObjectLiteralExpression[] =>
+      getObjectElements().filter(
+        (element) => getRoutePathValue(element) === path,
+      );
+
     const findRouteElementByPath = (
       path: string,
-    ): ObjectLiteralExpression | undefined => {
-      for (const element of routesArray.getElements() as ObjectLiteralExpression[]) {
-        const pathProp = element.getProperty('path') as
-          InitializerExpressionGetableNode | undefined;
-        if (!pathProp) continue;
-        const pathValue = getInitializer(pathProp) as unknown as StringLiteral;
-        if (pathValue?.getText() === `'${path}'`) return element;
-      }
+    ): ObjectLiteralExpression | undefined =>
+      findRouteElementsByPath(path)[0];
 
-      return undefined;
+    // Codegen ownership: a detail route is OURS only if its `loadComponent`
+    // points at THIS module's detail component. A hand-written custom route
+    // sharing the same `path` (e.g. a bespoke onboarding wizard mounted at
+    // `<module>/new`) must never be deleted during reconciliation.
+    const isOwnedDetailRoute = (element: ObjectLiteralExpression): boolean => {
+      const loadComponentProp = element.getProperty('loadComponent') as
+        PropertyAssignment | undefined;
+      const text = loadComponentProp?.getInitializer()?.getText();
+      return (
+        text?.includes(
+          `./${modKebab}/features/${modKebab}-detail.component`,
+        ) ?? false
+      );
     };
 
-    // ── List route: reconciled unconditionally in BOTH modes ─────────────────
-    // Insert-if-missing, NEVER rewritten if present — it may carry user
-    // customizations (guards, extra data). The list resolver/route is the one
-    // piece shared by dialog and view, so it's handled before branching.
-    ImportDriver.createImportItems(sourceFile, resolversModulePath, [
-      listResolverImport,
-    ]);
+    // Insert new elements before a trailing wildcard (`path: '**'`) catch-all
+    // route when present — appending after it would put this module's routes
+    // behind the catch-all, where Angular's router never reaches them.
+    const addRouteElement = (text: string): void => {
+      const elements = routesArray.getElements();
+      const last = elements.at(-1);
+      const lastIsWildcard =
+        last !== undefined &&
+        Node.isObjectLiteralExpression(last) &&
+        getRoutePathValue(last) === '**';
 
+      if (lastIsWildcard) {
+        routesArray.insertElement(elements.length - 1, text, {
+          useNewLines: true,
+        });
+      } else {
+        routesArray.addElement(text, { useNewLines: true });
+      }
+    };
+
+    // ── List route: insert-if-missing, NEVER rewritten if present — it may
+    // carry user customizations (guards, extra data). Shared by both modes.
     if (!findRouteElementByPath(modKebab)) {
-      routesArray.addElement(
+      addRouteElement(
         `{\n  path: '${modKebab}',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-list.component'),\n  resolve: { pagination: ${modCamel}ListResolver },\n}`,
-        { useNewLines: true },
       );
     }
 
-    // Codegen-owned detail route paths, enumerated regardless of the CURRENT
-    // hasI18n flag: a module that used to be view+i18n and just switched to
-    // dialog may still carry the `/new/:id/:langId` and `/edit/:id/:langId`
-    // variants from a prior run — those must be reconciled away too, not
-    // just the base two.
-    const detailRoutePaths = [
+    // ── Detail routes: full set-reconciliation, in BOTH modes ───────────────
+    // `allDetailPaths` enumerates every path the generator can ever own for
+    // this module; `expectedDetailPaths` is the subset that must exist for
+    // the CURRENT detailMode/hasI18n. Anything owned-but-not-expected is
+    // removed (ALL matches — stale duplicates included, not just the first);
+    // anything expected-but-missing (and not already claimed by a hand-written
+    // route at that exact path) is inserted.
+    const allDetailPaths = [
       `${modKebab}/new`,
       `${modKebab}/new/:id/:langId`,
       `${modKebab}/edit/:id`,
       `${modKebab}/edit/:id/:langId`,
     ];
 
-    if (this.detailMode === DETAIL_MODE.DIALOG) {
-      // dialog mode: no detail component is emitted — remove any detail
-      // routes and now-dead resolver imports left over from a prior
-      // view-mode generation (NG04002 regression: front.detailMode flipped
-      // view → dialog after first generation).
-      for (const path of detailRoutePaths) {
-        const element = findRouteElementByPath(path);
-        if (element) routesArray.removeElement(element);
+    const expectedDetailPaths: string[] =
+      this.detailMode === DETAIL_MODE.DIALOG
+        ? []
+        : this.hasI18n
+          ? allDetailPaths
+          : [`${modKebab}/new`, `${modKebab}/edit/:id`];
+
+    for (const path of allDetailPaths) {
+      if (expectedDetailPaths.includes(path)) continue;
+      for (const element of findRouteElementsByPath(path)) {
+        if (isOwnedDetailRoute(element)) routesArray.removeElement(element);
       }
+    }
 
-      ImportDriver.removeUnusedNamedImport(
-        sourceFile,
-        resolversModulePath,
-        newResolverImport,
-      );
-      ImportDriver.removeUnusedNamedImport(
-        sourceFile,
-        resolversModulePath,
-        detailResolverImport,
-      );
-    } else {
-      // view mode (default): list + /new + /edit/:id — insert only what's
-      // missing, in the same shape a fresh module generation produces (a
-      // module that flipped dialog → view after first generation must get
-      // its detail routes/resolvers backfilled, not just newly-created ones).
-      ImportDriver.createImportItems(sourceFile, resolversModulePath, [
-        detailResolverImport,
-        newResolverImport,
-      ]);
-
-      if (!findRouteElementByPath(`${modKebab}/new`)) {
-        routesArray.addElement(
-          `{\n  path: '${modKebab}/new',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  data: { mode: 'new' },\n  resolve: { init: ${modCamel}NewResolver },\n}`,
-          { useNewLines: true },
-        );
-      }
-
-      if (
-        this.hasI18n &&
-        !findRouteElementByPath(`${modKebab}/new/:id/:langId`)
-      ) {
-        // New TRANSLATION for an EXISTING row (id known, langId missing a
-        // translation): reuses the same detail component, 'new' mode and
-        // NewResolver as the plain /new route — increment 1 scope only wires
-        // column + cell + route; the form/resolver read the extra :id/:langId
-        // params in increment 2.
-        routesArray.addElement(
-          `{\n  path: '${modKebab}/new/:id/:langId',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  data: { mode: 'new' },\n  resolve: { init: ${modCamel}NewResolver },\n}`,
-          { useNewLines: true },
-        );
-      }
-
+    const detailRouteText: Record<string, string> = {
+      // Translation edit — same component/data/resolver; the :langId segment
+      // drives the Content-Language header and the not-translatable-fields
+      // lock. Angular matches by exact segment count, so both routes coexist
+      // without ambiguity.
+      [`${modKebab}/edit/:id/:langId`]: `{\n  path: '${modKebab}/edit/:id/:langId',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  data: { mode: 'edit' },\n  resolve: { item: ${modCamel}DetailResolver },\n}`,
       // Base-language edit — ALWAYS emitted: the actions-column Edit navigates
-      // to ['/<bc>/<mod>/edit', id] (2 segments), so this route must exist even
-      // for i18n modules (replacing it with the :langId variant leaves that
-      // click dead). With no :langId the DetailResolver pins no Content-Language
-      // header and the server resolves APP_FALLBACK_LANG (design.md D11).
-      if (!findRouteElementByPath(`${modKebab}/edit/:id`)) {
-        routesArray.addElement(
-          `{\n  path: '${modKebab}/edit/:id',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  data: { mode: 'edit' },\n  resolve: { item: ${modCamel}DetailResolver },\n}`,
-          { useNewLines: true },
-        );
-      }
+      // to ['/<bc>/<mod>/edit', id] (2 segments), so this route must exist
+      // even for i18n modules (replacing it with the :langId variant leaves
+      // that click dead). With no :langId the DetailResolver pins no
+      // Content-Language header and the server resolves APP_FALLBACK_LANG
+      // (design.md D11).
+      [`${modKebab}/edit/:id`]: `{\n  path: '${modKebab}/edit/:id',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  data: { mode: 'edit' },\n  resolve: { item: ${modCamel}DetailResolver },\n}`,
+      // New TRANSLATION for an EXISTING row (id known, langId missing a
+      // translation): reuses the same detail component, 'new' mode and
+      // NewResolver as the plain /new route — increment 1 scope only wires
+      // column + cell + route; the form/resolver read the extra :id/:langId
+      // params in increment 2.
+      [`${modKebab}/new/:id/:langId`]: `{\n  path: '${modKebab}/new/:id/:langId',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  data: { mode: 'new' },\n  resolve: { init: ${modCamel}NewResolver },\n}`,
+      [`${modKebab}/new`]: `{\n  path: '${modKebab}/new',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  data: { mode: 'new' },\n  resolve: { init: ${modCamel}NewResolver },\n}`,
+    };
 
+    for (const path of expectedDetailPaths) {
+      const ownedMatch = findRouteElementsByPath(path).some((element) =>
+        isOwnedDetailRoute(element),
+      );
+      if (ownedMatch) continue;
+      // Never insert a duplicate/conflicting path — a hand-written custom
+      // route already claiming it wins (see Finding 3: ownership check).
+      if (findRouteElementByPath(path)) continue;
+      addRouteElement(detailRouteText[path]);
+    }
+
+    // ── Resolver imports: reconciled AFTER routes, driven purely by whether
+    // each resolver's LOCAL name is still referenced somewhere in the file.
+    // Inserting a route above naturally makes its resolver "referenced"; a
+    // user who deliberately deleted an import and rewired the route to a
+    // custom resolver must not have it silently resurrected.
+    for (const resolverName of [
+      listResolverImport,
+      newResolverImport,
+      detailResolverImport,
+    ]) {
       if (
-        this.hasI18n &&
-        !findRouteElementByPath(`${modKebab}/edit/:id/:langId`)
+        ImportDriver.isIdentifierUsedOutsideImports(sourceFile, resolverName)
       ) {
-        // Translation edit — same component/data/resolver; the :langId segment
-        // drives the Content-Language header and the not-translatable-fields
-        // lock. Angular matches by exact segment count, so both routes coexist
-        // without ambiguity.
-        routesArray.addElement(
-          `{\n  path: '${modKebab}/edit/:id/:langId',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  data: { mode: 'edit' },\n  resolve: { item: ${modCamel}DetailResolver },\n}`,
-          { useNewLines: true },
+        ImportDriver.createImportItems(sourceFile, resolversModulePath, [
+          resolverName,
+        ]);
+      } else {
+        ImportDriver.removeUnusedNamedImport(
+          sourceFile,
+          resolversModulePath,
+          resolverName,
         );
       }
     }
 
-    this.saveAndTrack(sourceFile);
+    if (sourceFile.getFullText() !== originalText) {
+      this.saveAndTrack(sourceFile);
+    }
   }
 
   /**
@@ -1436,6 +1474,30 @@ const REQUIRED_MANY_TO_MANY_ERROR_DEFAULTS: Record<
   es: (entitySingular, relationSingular) =>
     `El/La ${entitySingular} debe tener al menos un ${relationSingular} asignado.`,
 };
+
+/**
+ * Read a route object literal's `path` VALUE, not its raw source text — so a
+ * consumer whose Prettier config uses double quotes (or a template literal
+ * with no substitutions) is still recognized as the same route by
+ * `generateFrontRoutes`'s reconciliation. Returns `undefined` for a missing
+ * `path` property or a non-literal initializer (e.g. a computed expression).
+ */
+function getRoutePathValue(
+  element: ObjectLiteralExpression,
+): string | undefined {
+  const pathProp = element.getProperty('path') as
+    PropertyAssignment | undefined;
+  const initializer = pathProp?.getInitializer();
+  if (!initializer) return undefined;
+  if (
+    Node.isStringLiteral(initializer) ||
+    Node.isNoSubstitutionTemplateLiteral(initializer)
+  ) {
+    return initializer.getLiteralValue();
+  }
+
+  return undefined;
+}
 
 function buildIconsAggregatorContent(
   bcKebab: string,

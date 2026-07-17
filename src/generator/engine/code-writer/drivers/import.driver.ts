@@ -72,12 +72,56 @@ export const ImportDriver = {
   },
 
   /**
+   * True if `name` appears as a real value/type reference somewhere in the
+   * file — excluding the import specifier that introduces it, and excluding
+   * declaration-site property keys (`{ name: value }` key, method name, enum
+   * member) which are NOT usages. A `ShorthandPropertyAssignment` (`{ name }`)
+   * IS a real usage — it's simultaneously the key and the value reference, so
+   * it must NOT be excluded like a regular property-assignment key.
+   */
+  isIdentifierUsedOutsideImports(
+    sourceFile: SourceFile,
+    name: string,
+  ): boolean {
+    return sourceFile
+      .getDescendantsOfKind(SyntaxKind.Identifier)
+      .some((id) => {
+        if (id.getText() !== name) return false;
+
+        const parent = id.getParent();
+        if (!parent) return true;
+        if (Node.isImportSpecifier(parent)) return false;
+        if (Node.isPropertyAssignment(parent) && parent.getNameNode() === id) {
+          return false;
+        }
+
+        if (Node.isPropertySignature(parent) && parent.getNameNode() === id) {
+          return false;
+        }
+
+        if (Node.isMethodDeclaration(parent) && parent.getNameNode() === id) {
+          return false;
+        }
+
+        if (Node.isEnumMember(parent) && parent.getNameNode() === id) {
+          return false;
+        }
+
+        return true;
+      });
+  },
+
+  /**
    * Remove a named import specifier from `modulePath` if present AND unused
    * elsewhere in the file. No-op when the import isn't there, or when
-   * something else in the SAME file still references the name (e.g. a
-   * hand-written route/guard) — reconciliation must not delete live code.
-   * Drops the whole import declaration when it becomes empty. Scoped to the
-   * file being edited, not a project-wide unused-symbol check.
+   * something else in the SAME file still references it (e.g. a hand-written
+   * route/guard) — reconciliation must not delete live code. When the
+   * specifier is aliased (`{ userNewResolver as wizardInit }`), usage is
+   * checked under the EFFECTIVE local name (the alias), since that's what the
+   * rest of the file actually references — scanning for the original exported
+   * name would find nothing and wrongly conclude "unused". Drops the whole
+   * import declaration when it becomes empty. Scoped to the file being
+   * edited, not a project-wide unused-symbol check.
    */
   removeUnusedNamedImport(
     sourceFile: SourceFile,
@@ -92,13 +136,15 @@ export const ImportDriver = {
       .find((ni) => ni.getName() === name);
     if (!specifier) return;
 
-    const usedElsewhere = sourceFile
-      .getDescendantsOfKind(SyntaxKind.Identifier)
-      .some(
-        (id) =>
-          id.getText() === name && !Node.isImportSpecifier(id.getParent()),
-      );
-    if (usedElsewhere) return;
+    const effectiveLocalName = specifier.getAliasNode()?.getText() ?? name;
+    if (
+      ImportDriver.isIdentifierUsedOutsideImports(
+        sourceFile,
+        effectiveLocalName,
+      )
+    ) {
+      return;
+    }
 
     specifier.remove();
     if (importDecl.getNamedImports().length === 0) importDecl.remove();
