@@ -500,4 +500,102 @@ describe('schema-loader', () => {
       expect(loaded.front?.embedSupport).to.be.undefined;
     });
   });
+
+  describe('front.dialogWidth', () => {
+    let tempDir: string;
+
+    beforeEach(() => {
+      tempDir = join(tmpdir(), `aurora-schema-dialog-width-${Date.now()}`);
+      mkdirSync(tempDir, { recursive: true });
+    });
+
+    afterEach(() => {
+      rmSync(tempDir, { force: true, recursive: true });
+    });
+
+    function writeRaw(raw: Record<string, unknown>): void {
+      const schemaDir = join(tempDir, 'cliter', 'iam');
+      mkdirSync(schemaDir, { recursive: true });
+      writeFileSync(
+        join(schemaDir, 'user.aurora.yaml'),
+        YAML.stringify(raw),
+        'utf8',
+      );
+    }
+
+    it('parses a valid token (lg) on load', () => {
+      writeRaw({
+        ...validSchema,
+        front: { detailMode: 'dialog', dialogWidth: 'lg' },
+      });
+      const loaded = loadSchema('iam', 'user', tempDir);
+      expect(loaded.front?.dialogWidth).to.equal('lg');
+    });
+
+    it('defaults dialogWidth to "md" when unset', () => {
+      writeRaw({ ...validSchema, front: { detailMode: 'dialog' } });
+      const loaded = loadSchema('iam', 'user', tempDir);
+      expect(loaded.front?.dialogWidth).to.equal('md');
+    });
+
+    it('rejects an unknown token with a load-time error', () => {
+      writeRaw({
+        ...validSchema,
+        front: { detailMode: 'dialog', dialogWidth: 'huge' },
+      });
+      expect(() => loadSchema('iam', 'user', tempDir)).to.throw(
+        /dialogWidth/,
+      );
+    });
+
+    it('strips "md" from saved YAML (round-trip clean)', () => {
+      writeRaw({ ...validSchema });
+      const loaded = loadSchema('iam', 'user', tempDir);
+      expect(loaded.front?.dialogWidth).to.equal('md');
+
+      saveSchema(loaded, tempDir);
+      const raw = readFileSync(
+        join(tempDir, 'cliter', 'iam', 'user.aurora.yaml'),
+        'utf8',
+      );
+      const parsed = YAML.parse(raw) as Record<string, unknown>;
+      expect(parsed.front).to.be.undefined;
+    });
+
+    it('preserves a non-default token ("lg") in saved YAML', () => {
+      saveSchema(
+        { ...validSchema, front: { dialogWidth: 'lg' } },
+        tempDir,
+      );
+      const raw = readFileSync(
+        join(tempDir, 'cliter', 'iam', 'user.aurora.yaml'),
+        'utf8',
+      );
+      const parsed = YAML.parse(raw) as Record<string, unknown>;
+      const front = parsed.front as Record<string, unknown>;
+      expect(front.dialogWidth).to.equal('lg');
+    });
+
+    it('preserves sibling front fields when stripping "md" on save', () => {
+      saveSchema(
+        {
+          ...validSchema,
+          front: { detailMode: 'dialog', dialogWidth: 'md', outlineIcon: 'user' },
+        },
+        tempDir,
+      );
+      const raw = readFileSync(
+        join(tempDir, 'cliter', 'iam', 'user.aurora.yaml'),
+        'utf8',
+      );
+      const parsed = YAML.parse(raw) as Record<string, unknown>;
+      const front = parsed.front as Record<string, unknown>;
+
+      // dialogWidth stripped (implied default)
+      expect(front.dialogWidth).to.be.undefined;
+      // sibling fields preserved
+      expect(front.detailMode).to.equal('dialog');
+      expect(front.outlineIcon).to.equal('user');
+    });
+  });
 });

@@ -19,9 +19,9 @@
       <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
       <ng-template hlmSelectValues let-values>
         <hlm-select-values-content>
-          {{ t('<%= enumKeyPrefix %>.' + values[0]) }}
+          <span class="truncate">{{ t('<%= enumKeyPrefix %>.' + values[0]) }}</span>
           @if (values.length > 1) {
-            (+{{ values.length - 1 }})
+            <span class="shrink-0">(+{{ values.length - 1 }})</span>
           }
         </hlm-select-values-content>
       </ng-template>

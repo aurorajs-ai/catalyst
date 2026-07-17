@@ -1,0 +1,107 @@
+version: 0.0.1
+boundedContextName: iam
+moduleName: required-relation-sample
+moduleNames: required-relation-samples
+aggregateName: IamRequiredRelationSample
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: tags
+    type: relationship
+    nullable: false
+    relationship:
+      type: many-to-many
+      singularName: tag
+      aggregateName: IamTag
+      modulePath: iam/tag
+      isDenormalized: false
+      avoidConstraint: false
+      pivot:
+        boundedContextName: iam
+        moduleName: tag-required-relation-sample
+        moduleNames: tags-required-relation-samples
+        aggregateName: IamTagRequiredRelationSample
+        hasOAuth: false
+        hasAuditing: false
+        aggregateProperties:
+          - name: tagId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamTag
+              modulePath: iam/tag
+              field: tag
+              avoidConstraint: true
+          - name: requiredRelationSampleId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamRequiredRelationSample
+              modulePath: iam/required-relation-sample
+              field: requiredRelationSample
+              avoidConstraint: true
+  - name: optionalTags
+    type: relationship
+    nullable: true
+    relationship:
+      type: many-to-many
+      singularName: optionalTag
+      aggregateName: IamTag
+      modulePath: iam/tag
+      isDenormalized: false
+      avoidConstraint: false
+      pivot:
+        boundedContextName: iam
+        moduleName: optional-tag-required-relation-sample
+        moduleNames: optional-tags-required-relation-samples
+        aggregateName: IamOptionalTagRequiredRelationSample
+        hasOAuth: false
+        hasAuditing: false
+        aggregateProperties:
+          - name: optionalTagId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamTag
+              modulePath: iam/tag
+              field: optionalTag
+              avoidConstraint: true
+          - name: requiredRelationSampleId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamRequiredRelationSample
+              modulePath: iam/required-relation-sample
+              field: requiredRelationSample
+              avoidConstraint: true
+  - name: children
+    type: relationship
+    nullable: false
+    relationship:
+      type: one-to-many
+      aggregateName: IamTag
+      modulePath: iam/tag
+      field: ''
+      avoidConstraint: false
+  - name: optionalChildren
+    type: relationship
+    nullable: true
+    relationship:
+      type: one-to-many
+      aggregateName: IamTag
+      modulePath: iam/tag
+      field: ''
+      avoidConstraint: false

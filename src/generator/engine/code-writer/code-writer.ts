@@ -34,10 +34,12 @@ import {
   SCHEMA_DEFINITION_EXTENSION,
 } from '../../domain/config.js';
 import {
+  getEnumProperties,
   getForeignRelationshipProperties,
   getWithoutTimestampsProperties,
   uuid,
 } from '../../domain/property-filters.js';
+import { getPropertyEnumOptions } from '../../domain/property-mappers.js';
 import {
   buildBcRelationsModuleEntry,
   buildCustomFieldValueRelationsModuleEntry,
@@ -48,6 +50,7 @@ import {
   upsertBcRelationsFile,
 } from '../../utils/relations-file.js';
 import {
+  humanizeEnumOption,
   toCamelCase,
   toKebabCase,
   toPascalCase,
@@ -987,14 +990,44 @@ export class CodeWriter {
       string
     >;
 
-    const names = getWithoutTimestampsProperties(properties)
-      .filter((p) => p.name !== 'id')
-      .map((p) => p.name);
+    const visibleProperties = getWithoutTimestampsProperties(properties).filter(
+      (p) => p.name !== 'id',
+    );
 
-    for (const name of names) {
-      const pascalName = toPascalCase(name);
+    for (const property of visibleProperties) {
+      const pascalName = toPascalCase(property.name);
       if (moduleTranslations[pascalName] === undefined) {
         moduleTranslations[pascalName] = pascalName;
+      }
+    }
+
+    // Per-option i18n keys for enum properties (scalar OR array-of-enum): the
+    // enum form widget (partials/fields/enum-field.eta) and the ENUM table
+    // cell (EnumCell) both resolve `t('<bc>.<mod>.<Pascal>.<OPTION>')` at
+    // runtime. Flat key with a literal dot — NOT a nested object, since
+    // `sortObjectByKeys` only sorts one level. Add-if-missing: a translator
+    // may have already localized the option.
+    /*
+     * Uppercase invariant: `getPropertyEnumOptions` normalizes every option
+     * with `.trim().toUpperCase()`, so keys are always seeded as
+     * `<Pascal>.<UPPER_SNAKE_OPTION>`. `enum-field.eta` (the form widget)
+     * builds its runtime lookup key from the RAW yaml option instead — the
+     * two paths agree today only because every `enumOptions` entry in
+     * `cliter/**` is already UPPER_SNAKE_CASE (the catalyst-schema skill's
+     * documented examples, e.g. `patterns-workflow.md`'s
+     * `[PENDING, APPROVED, REJECTED, CANCELLED]`, and the backend union type
+     * derived from the same list, follow the same convention). If a schema
+     * ever declares a lowercase/mixed-case option, this seeding would drift
+     * from the value the form actually submits. Not a live bug — flag it if
+     * that assumption ever needs to be lifted.
+     */
+    for (const property of getEnumProperties(visibleProperties)) {
+      const pascalName = toPascalCase(property.name);
+      for (const option of getPropertyEnumOptions(property) ?? []) {
+        const optionKey = `${pascalName}.${option}`;
+        if (moduleTranslations[optionKey] === undefined) {
+          moduleTranslations[optionKey] = humanizeEnumOption(option);
+        }
       }
     }
 
@@ -1034,6 +1067,9 @@ export class CodeWriter {
     }
 
     translationObject[modKebab] = sortObjectByKeys(moduleTranslations);
+
+    this.seedRequiredManyToManyErrors(translationObject, properties, langCode, singularLower);
+
     const sorted = sortObjectByKeys(
       translationObject as Record<string, string>,
     );
@@ -1290,11 +1326,65 @@ export class CodeWriter {
     sourceFile.saveSync();
     this.savedFiles.add(sourceFile.getFilePath());
   }
+
+  /**
+   * Required many-to-many error keys (enforce-required-many-to-many-relationships,
+   * design.md D4): top-level `error` object, sibling of the module keys — NOT nested
+   * under `translationObject[modKebab]`. The key MUST match, literally, the
+   * `rules.translationKey` derived by `buildFieldSchemaEntries` for the SAME property
+   * (property-mappers.ts) — `<bc-kebab>.error.<moduleCamel><PascalCase(prop.name)>Required` —
+   * so the runtime ArrayTypeHandler's translation and this seeded default resolve to the
+   * same i18n entry. Same if-undefined idempotent pattern as `No<Plural>Found`: a
+   * manually-edited message survives regeneration.
+   *
+   * `<moduleCamel>` (NOT `aggregateName`) — revised post-Judgment-Day round 1 (F3,
+   * user-approved): matches the hand-written production precedent and avoids
+   * duplicating the bounded context, already present via `<bc-kebab>`.
+   */
+  private seedRequiredManyToManyErrors(
+    translationObject: Record<string, unknown>,
+    properties: Property[],
+    langCode: string,
+    entitySingular: string,
+  ): void {
+    const requiredManyToManyProperties = properties.filter(
+      (p) => p.type === 'relationship' && p.relationship?.type === 'many-to-many' && p.nullable === false,
+    );
+
+    if (requiredManyToManyProperties.length === 0) return;
+
+    const errorTranslations = (
+      typeof translationObject.error === 'object' && translationObject.error !== null
+        ? translationObject.error
+        : {}
+    ) as Record<string, string>;
+
+    for (const property of requiredManyToManyProperties) {
+      const errorKey = `${toCamelCase(this.moduleName)}${toPascalCase(property.name)}Required`;
+      if (errorTranslations[errorKey] !== undefined) continue;
+
+      const defaultFn =
+        REQUIRED_MANY_TO_MANY_ERROR_DEFAULTS[langCode] ?? REQUIRED_MANY_TO_MANY_ERROR_DEFAULTS.en;
+      errorTranslations[errorKey] = defaultFn(entitySingular, property.relationship?.singularName ?? '');
+    }
+
+    translationObject.error = sortObjectByKeys(errorTranslations);
+  }
 }
 
 const NO_RESULTS_FOUND_DEFAULTS: Record<string, (plural: string) => string> = {
   en: (plural) => `No ${plural} found.`,
   es: (plural) => `No se encontraron ${plural}.`,
+};
+
+const REQUIRED_MANY_TO_MANY_ERROR_DEFAULTS: Record<
+  string,
+  (entitySingular: string, relationSingular: string) => string
+> = {
+  en: (entitySingular, relationSingular) =>
+    `The ${entitySingular} must have at least one ${relationSingular} assigned.`,
+  es: (entitySingular, relationSingular) =>
+    `El/La ${entitySingular} debe tener al menos un ${relationSingular} asignado.`,
 };
 
 function buildIconsAggregatorContent(

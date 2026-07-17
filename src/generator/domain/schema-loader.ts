@@ -6,7 +6,12 @@ import YAML from 'yaml';
 
 import type { ModuleDefinitionSchema, Property } from './model.js';
 
-import { DETAIL_MODE, GENDER, SCHEMA_DEFINITION_EXTENSION } from './config.js';
+import {
+  DETAIL_MODE,
+  DIALOG_WIDTH,
+  GENDER,
+  SCHEMA_DEFINITION_EXTENSION,
+} from './config.js';
 
 /**
  * Load a module definition schema from a YAML file.
@@ -115,6 +120,20 @@ function validateFrontBlock(obj: Record<string, unknown>): void {
       `YAML schema error in "${String(obj.moduleName)}": "front.detailMode" must be one of ${validDetailModes.map(v => `'${v}'`).join(' | ')} (got ${JSON.stringify(frontObj.detailMode)})`,
     );
   }
+
+  // DIALOG_WIDTH keys (SM/MD/LG/XL/FULL) map 1:1 to the lowercase tokens —
+  // derive the valid-token list from it instead of duplicating the enum.
+  const validDialogWidths = Object.keys(DIALOG_WIDTH).map((key) =>
+    key.toLowerCase(),
+  );
+  if (
+    frontObj.dialogWidth !== undefined &&
+    !validDialogWidths.includes(frontObj.dialogWidth as string)
+  ) {
+    throw new TypeError(
+      `YAML schema error in "${String(obj.moduleName)}": "front.dialogWidth" must be one of ${validDialogWidths.map((v) => `'${v}'`).join(' | ')} (got ${JSON.stringify(frontObj.dialogWidth)})`,
+    );
+  }
 }
 
 function applyPropertyDefaults(properties: Property[]): void {
@@ -147,6 +166,11 @@ function addDefaults(schema: ModuleDefinitionSchema): ModuleDefinitionSchema {
     front: {
       ...schema.front,
       detailMode: schema.front?.detailMode ?? DETAIL_MODE.VIEW,
+      // Default `md` — the DIALOG_WIDTH const map holds token→class strings,
+      // not tokens, so the default token itself is the literal (mirrors the
+      // `detailMode` default above, which IS a DETAIL_MODE value). Stripped
+      // by `stripDefaults` before persisting.
+      dialogWidth: schema.front?.dialogWidth ?? 'md',
       // Default `masculine` so generators can read `schema.front.gender` without a nullish
       // fallback. Stripped by `stripDefaults` before persisting.
       gender: schema.front?.gender ?? GENDER.MASCULINE,
@@ -204,6 +228,10 @@ function stripDefaults(
 
     if (front.detailMode === DETAIL_MODE.VIEW) {
       delete front.detailMode;
+    }
+
+    if (front.dialogWidth === 'md') {
+      delete front.dialogWidth;
     }
 
     if (Object.keys(front).length === 0) {
