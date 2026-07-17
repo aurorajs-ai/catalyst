@@ -21,7 +21,7 @@ export class ProductionPlanningUpdateEquipmentsDto {
   @ApiProperty({
     type: [String],
     description:
-      'Many-to-many relationship defining the processes this equipment can perform. Managed through the production_planning_equipments_processes pivot table, which guarantees referential integrity with the process module (no dangling process IDs when a process is deleted). NULL or empty indicates equipment with no processes assigned yet. Note: production-order-position.equipments snapshots this list at assignment time and does NOT stay in sync with later changes here (by design).',
+      'Many-to-many relationship defining the processes this equipment can perform. Managed through the production_planning_equipment_process pivot table; processes deleted from the process module no longer surface in equipment reads (the pivot join drops them), though pivot rows are not FK-enforced (per project convention). NULL or empty indicates equipment with no processes assigned yet. Note: production-order-position.equipments snapshots this list at assignment time and does NOT stay in sync with later changes here (by design).',
   })
   processIds?: string[];
 
