@@ -39,12 +39,11 @@ _%>
  * `<%= bcPascal %>Drizzle<%= modPascal %>Repository` and split the write between the base row and
  * the companion row, keyed by the `Content-Language` header.
  *
- * MANUAL WIRING REQUIRED: like every generated Drizzle repository, this class
- * is NOT auto-registered as a NestJS provider — `@app/<%= bcKebab %>/index.ts`
- * (`<%= bcPascal %>Repositories`) and the `<%= bcKebab %>.module.ts` providers array are
- * hand-maintained scaffolds. Add `<%= bcPascal %>Drizzle<%= modPascal %>I18nRepository` to the
- * `<%= bcPascal %>Repositories` array (next to `<%= bcPascal %>Drizzle<%= modPascal %>Repository`) so it can be
- * injected, exactly as the parent repository already requires.
+ * PROVIDER REGISTRATION: the CLI auto-registers this companion in the BC
+ * repositories aggregation `@app/<%= bcKebab %>/index.ts` (`<%= bcPascal %>Repositories`),
+ * right next to the parent `<%= bcPascal %>Drizzle<%= modPascal %>Repository`. The
+ * `<%= bcKebab %>.module.ts` providers array spreads `...<%= bcPascal %>Repositories`, so both
+ * repositories are available for injection after a regen with no manual step.
  */
 @Injectable()
 export class <%= bcPascal %>Drizzle<%= modPascal %>I18nRepository extends DrizzleCatalystRepository<

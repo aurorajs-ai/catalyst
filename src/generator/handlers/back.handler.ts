@@ -13,7 +13,11 @@ import { NewLineKind } from 'typescript';
 import type { GenerationContext, TemplateElement } from '../domain/model.js';
 import type { PackageInstaller } from '../packages/package-installer.js';
 
-import { API_CONTAINER, APP_CONTAINER, BACK_PACKAGES } from '../domain/config.js';
+import {
+  API_CONTAINER,
+  APP_CONTAINER,
+  BACK_PACKAGES,
+} from '../domain/config.js';
 import { getCustomFieldValueExcludedFiles } from '../domain/custom-field-value.js';
 import { getI18nTableExcludedFiles } from '../domain/i18n-table.js';
 import { buildPivotSchema } from '../domain/model.js';
@@ -138,7 +142,9 @@ export async function addBackPackage(
     );
   }
 
-  const definition = BACK_PACKAGES.find((p) => p.packageFolder === packageFolder);
+  const definition = BACK_PACKAGES.find(
+    (p) => p.packageFolder === packageFolder,
+  );
   const force = flags.force ?? false;
   const allSkipped: string[] = [];
 
@@ -157,12 +163,21 @@ export async function addBackPackage(
         );
       }
 
-      const memberSkipped = copyDirRecursive(memberSrc, resolvedWorkspaceDir, force);
+      const memberSkipped = copyDirRecursive(
+        memberSrc,
+        resolvedWorkspaceDir,
+        force,
+      );
       allSkipped.push(...memberSkipped);
     }
   } else {
     // Single-package: copy the package template tree (original behavior).
-    const src = join(getBaseTemplatesDir(), 'backend', 'packages', packageFolder);
+    const src = join(
+      getBaseTemplatesDir(),
+      'backend',
+      'packages',
+      packageFolder,
+    );
     if (!fs.existsSync(src)) {
       throw new Error(
         `Back package folder "${packageFolder}" not found at ${src}`,
@@ -173,14 +188,15 @@ export async function addBackPackage(
     allSkipped.push(...singleSkipped);
   }
 
-  const installerMessage = await runPackageInstaller(packageFolder, workspaceDir, 'aurora-back');
+  const installerMessage = await runPackageInstaller(
+    packageFolder,
+    workspaceDir,
+    'aurora-back',
+  );
 
   if (allSkipped.length > 0 && !force) {
-    const skipNotice =
-      `⚠ Skipped ${allSkipped.length} existing file(s). Re-run with --force to overwrite them.`;
-    return installerMessage
-      ? `${installerMessage}\n${skipNotice}`
-      : skipNotice;
+    const skipNotice = `⚠ Skipped ${allSkipped.length} existing file(s). Re-run with --force to overwrite them.`;
+    return installerMessage ? `${installerMessage}\n${skipNotice}` : skipNotice;
   }
 
   return installerMessage;
@@ -577,6 +593,7 @@ async function addReferences(ctx: GenerationContext): Promise<void> {
     appDirectory: join(APP_CONTAINER),
     boundedContextName: schema.boundedContextName.toLowerCase(),
     hasI18n: hasI18nProperties(schema.aggregateProperties),
+    i18nStrategy: schema.i18nStrategy ?? 'embedded',
     moduleName: schema.moduleName.toLowerCase(),
     moduleNames: schema.moduleNames.toLowerCase(),
     srcDirectory: srcDir,

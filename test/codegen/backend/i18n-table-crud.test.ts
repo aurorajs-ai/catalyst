@@ -183,12 +183,12 @@ describe('backend codegen — i18n table-strategy CRUD', () => {
       expect(rendered).to.match(/\bcommonCountryI18nTable\b/);
     });
 
-    it('leaves a visible note that the repo must be hand-wired into the BC providers (like the parent repo)', () => {
-      // design.md D2/blocker-4: @app/<bc>/index.ts (<Bc>Repositories) and the
-      // <bc>.module.ts are hand-maintained scaffolds, so the generator cannot
-      // auto-register this provider — the note tells the developer to do it.
-      expect(rendered.toLowerCase()).to.contain('repositories');
-      expect(rendered).to.match(/manual|hand-?wire|register|provider/i);
+    it('documents that the CLI auto-registers the companion in the BC repositories aggregation', () => {
+      // The CLI now registers this companion in <Bc>Repositories automatically
+      // (code-writer `generateBackAppBoundedContextReferences`), next to the
+      // parent repo — the note reflects the auto-registration, no manual step.
+      expect(rendered).to.contain('CommonRepositories');
+      expect(rendered).to.match(/auto-register|no manual step/i);
     });
 
     it('does NOT emit the repository for an embedded aggregate', () => {
