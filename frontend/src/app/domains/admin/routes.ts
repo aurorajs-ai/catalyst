@@ -85,6 +85,10 @@ export default [
             (m) => m.productionPlanningRoutes,
           ),
       },
+      {
+        path: 'common',
+        loadChildren: () => import('./apps/common/common.routes').then((m) => m.commonRoutes),
+      },
     ],
   },
 ] satisfies Routes;

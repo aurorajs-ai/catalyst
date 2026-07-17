@@ -1,0 +1,32 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/common/country.aurora.yaml
+ */
+import { CommonCountry, CommonUpdateCountriesInput } from '@api/graphql';
+import { CommonGetCountriesService, CommonUpdateCountriesService } from '@app/common/country';
+import { CommonCountryFieldSchema } from '@app/common/country/domain';
+import { ApplySchema, EmitEvent, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class CommonUpdateCountriesHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly updateService: CommonUpdateCountriesService,
+    private readonly getService: CommonGetCountriesService,
+  ) {}
+
+  @EmitEvent('common.country.updated')
+  @ApplySchema(CommonCountryFieldSchema)
+  async main(
+    payload: CommonUpdateCountriesInput,
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<CommonCountry[]> {
+    await this.updateService.main(payload, queryStatement, constraint, handlerMeta);
+
+    return await this.getService.main(queryStatement, constraint, handlerMeta);
+  }
+}

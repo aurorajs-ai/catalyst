@@ -1,0 +1,27 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/common/country.aurora.yaml
+ */
+import { CommonUpdateCountriesInput } from '@api/graphql';
+import { CommonDrizzleCountryRepository } from '@app/common/country';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class CommonUpdateCountriesService {
+  constructor(private readonly repository: CommonDrizzleCountryRepository) {}
+
+  async main(
+    payload: CommonUpdateCountriesInput,
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<void> {
+    await this.repository.update(payload, {
+      queryStatement,
+      constraint,
+      handlerMeta,
+      updateOptions: handlerMeta?.repositoryOptions,
+    });
+  }
+}

@@ -7,11 +7,12 @@ import { CommonLangSeeder } from '@app/common/shared';
 import { SharedModule } from '@aurora/shared.module';
 import { Module } from '@nestjs/common';
 import { CommonSeeder } from './common.seeder';
+import { CommonCountryApiControllers, CommonCountryApiResolvers } from './country';
 import { CommonLangApiControllers, CommonLangApiResolvers } from './lang';
 
 @Module({
   imports: [SharedModule],
-  controllers: [...CommonLangApiControllers],
+  controllers: [...CommonLangApiControllers, ...CommonCountryApiControllers],
   providers: [
     CommonSeeder,
     // manually maintained, re-apply after regen: boot-time data seed for CommonLang
@@ -22,6 +23,7 @@ import { CommonLangApiControllers, CommonLangApiResolvers } from './lang';
     ...CommonServices,
     ...CommonRepositories,
     ...CommonLangApiResolvers,
+    ...CommonCountryApiResolvers,
   ],
 })
 export class CommonModule {}
