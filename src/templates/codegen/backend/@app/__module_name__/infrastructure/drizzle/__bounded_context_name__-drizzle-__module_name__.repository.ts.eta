@@ -120,6 +120,7 @@ export class <%= bcPascal %>Drizzle<%= modPascal %>Repository extends DrizzleCat
       catch (error)
       {
         console.error('[Error] <%= bcPascal %>Drizzle<%= modPascal %>Repository:', error);
+        throw error;
       }
     }
 <% } -%>
@@ -170,6 +171,7 @@ export class <%= bcPascal %>Drizzle<%= modPascal %>Repository extends DrizzleCat
       catch (error)
       {
         console.error('[Error] <%= bcPascal %>Drizzle<%= modPascal %>Repository:', error);
+        throw error;
       }
     }
 <% } -%>
