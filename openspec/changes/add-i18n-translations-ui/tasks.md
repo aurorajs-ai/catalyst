@@ -87,3 +87,9 @@ TDD OBLIGATORIO (Medium/Complex): por cada cambio de codegen, TEST QUE FALLA pri
 - [x] 14.2 Implementado: quitado el `throw` y el import de `BadRequestException` de los 4 read handler templates; el comentario explica el fallback (`APP_FALLBACK_LANG` dentro de `coreAddI18nConstraintService.add()`, `'*'` = todas, header explícito manda). count/max/min/sum/getRaw no llevaban el guard (sin rama i18n) — sin cambios. Escrituras intactas. Verde.
 - [x] 14.3 Scaffold `.env`: verificado que `src/templates/backend/env/.env` YA envía `APP_FALLBACK_LANG = es` — sin cambios necesarios.
 - [x] 14.4 OpenSpec: decisión D11 en design.md + requirement ADDED "Reads resolve a server-side fallback locale; writes require Content-Language" en la delta `backend-module-generator`. `openspec validate --strict` verde.
+
+## 15. Ruta de edición base perdida en módulos i18n (bug de live testing — TDD)
+
+- [x] 15.1 TEST primero: `code-writer-routes.test.ts` — un módulo i18n en modo view debe emitir AMBAS rutas de edición (`edit/:id` Y `edit/:id/:langId`), no solo la de traducción. Verificado ROJO contra el code-writer que REEMPLAZABA la ruta base por la variante `:langId` (el Edit de la columna de acciones navega con 2 segmentos → clic muerto). El test no-i18n existente (solo `edit/:id`, sin variante) queda como no-regresión.
+- [x] 15.2 Implementado en `code-writer.ts::generateFrontRoutes`: `edit/:id` se emite SIEMPRE (mismo componente/data/resolver) y la variante `edit/:id/:langId` se AÑADE gateada por `hasI18n` — espejo del patrón ya usado para `new`/`new/:id/:langId`. La ruta base sin `:langId` no fija `Content-Language` → el servidor resuelve `APP_FALLBACK_LANG` (D11); `disableNotI18nFields` computa false; `onSave` cae a `environment.lang.base`. Verde.
+- [x] 15.3 OpenSpec: requirement ADDED "Rutas de edición — la base y la de traducción coexisten" en la delta `frontend-module-generator`. `openspec validate --strict` verde.
