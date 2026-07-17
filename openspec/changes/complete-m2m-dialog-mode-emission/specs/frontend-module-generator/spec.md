@@ -17,7 +17,7 @@ The error message MUST be actionable, naming the offending `<bc>/<module>.<prope
 
 - **WHEN** the codegen processes an aggregate with `front.detailMode: 'dialog'` and a property with `widget.type: 'grid-select-multiple-elements'`
 - **THEN** the codegen throws an error naming `<bc>/<module>.<property>` and listing the two remedies (use a many-to-many form widget, or set `front.detailMode: view`)
-- **AND** no module files are written for that aggregate
+- **AND** no files at all are written for that aggregate (not module files, not translation files, not pivot files) — the validation runs before every emission step in `generateFrontModule`
 
 #### Scenario: View-mode aggregate with grid-multi widget renders the manager section
 
