@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { isEmpty } from 'lodash';
-import { IRepository, QueryStatement } from '../../../../domain/persistence';
+import { QueryStatement, IRepository } from '../../../../domain/persistence';
 import { Obj, Pagination } from '../../../../domain/shared';
 import {
   AuditingSideEffectEvent,

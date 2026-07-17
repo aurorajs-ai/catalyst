@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { isEmpty } from 'lodash';
-import { IRepository, QueryStatement } from '../../../../domain/persistence';
+import { QueryStatement, IRepository } from '../../../../domain/persistence';
 import { AggregateBase, IMapper, Obj, Pagination } from '../../../../domain/shared';
 import {
   AuditingSideEffectEvent,
@@ -98,7 +98,10 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
   }
 
   // hook when compose find statement
-  composeStatementFindHook(queryStatement?: QueryStatement, cQMetadata?: CQMetadata): HookResponse {
+  composeStatementFindHook(
+    queryStatement?: QueryStatement,
+    cQMetadata?: CQMetadata,
+  ): HookResponse {
     return { queryStatement, cQMetadata };
   }
 
@@ -167,7 +170,10 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
   }
 
   // hook when compose get statement
-  composeStatementGetHook(queryStatement?: QueryStatement, cQMetadata?: CQMetadata): HookResponse {
+  composeStatementGetHook(
+    queryStatement?: QueryStatement,
+    cQMetadata?: CQMetadata,
+  ): HookResponse {
     return { queryStatement, cQMetadata };
   }
 
@@ -219,7 +225,10 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
   }
 
   // hook to add max
-  composeStatementMaxHook(queryStatement?: QueryStatement, cQMetadata?: CQMetadata): HookResponse {
+  composeStatementMaxHook(
+    queryStatement?: QueryStatement,
+    cQMetadata?: CQMetadata,
+  ): HookResponse {
     return { queryStatement, cQMetadata };
   }
 
@@ -245,7 +254,10 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
   }
 
   // hook to add min
-  composeStatementMinHook(queryStatement?: QueryStatement, cQMetadata?: CQMetadata): HookResponse {
+  composeStatementMinHook(
+    queryStatement?: QueryStatement,
+    cQMetadata?: CQMetadata,
+  ): HookResponse {
     return { queryStatement, cQMetadata };
   }
 
@@ -271,7 +283,10 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
   }
 
   // hook to add sum
-  composeStatementSumHook(queryStatement?: QueryStatement, cQMetadata?: CQMetadata): HookResponse {
+  composeStatementSumHook(
+    queryStatement?: QueryStatement,
+    cQMetadata?: CQMetadata,
+  ): HookResponse {
     return { queryStatement, cQMetadata };
   }
 

@@ -3,6 +3,8 @@ import { typeHandlers } from '../shared/type-handler.mapper';
 import {
   FieldSchema,
   isFieldSchemaRelation,
+  isStructuredHandlerError,
+  StructuredHandlerError,
   TypeHandlerOptions,
 } from '../shared/type-handler.types';
 
@@ -13,13 +15,19 @@ import {
  * Recursion: entries with `type: 'relation'` recurse into nested payloads
  * using the thunked target schema. Errors accumulate across the whole tree
  * and are thrown as a single BadRequestException at the root call.
+ *
+ * `errorSink` mixes plain strings (15/16 handlers — unchanged) with
+ * `StructuredHandlerError` objects (enforce-required-many-to-many-relationships,
+ * design.md D3 — currently only `ArrayTypeHandler`'s `rules.minLength` violation).
+ * Additive/backward-compatible: existing consumers that only ever saw strings
+ * still see strings from every handler except the new one.
  */
 export function sanitizeRecord(
   payload: Record<string, unknown>,
   schema: FieldSchema[],
   timezone?: string,
   pathPrefix: string = '',
-  errorSink: string[] = [],
+  errorSink: (string | StructuredHandlerError)[] = [],
 ): Record<string, unknown> {
   const result = { ...payload };
 
@@ -74,7 +82,13 @@ export function sanitizeRecord(
       try {
         handler.validate(result[field.name], options);
       } catch (error) {
-        errorSink.push(error instanceof Error ? error.message : String(error));
+        if (isStructuredHandlerError(error)) {
+          errorSink.push(error);
+        } else if (error instanceof Error) {
+          errorSink.push(error.message);
+        } else {
+          errorSink.push(String(error));
+        }
       }
     }
 
