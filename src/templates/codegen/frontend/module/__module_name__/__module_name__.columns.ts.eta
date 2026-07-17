@@ -112,12 +112,16 @@ _%>
   // `applySortHeaders` only synthesizes a header for `sortable` columns.
   const m2mCamel = it.fmt.toCamelCase(property.name);
   const m2mPascal = it.fmt.toPascalCase(property.name);
+  // semantic lambda parameter: the relation singular (e.g. `process`), so the
+  // emitted accessorFn reads naturally; falls back to the plural property name
+  // if a legacy YAML omits singularName
+  const m2mSingular = it.fmt.toCamelCase(property.relationship.singularName ?? property.name);
   const m2mDisplayField = it.crossSchema.getTargetDisplayField(property.relationship.modulePath);
   const m2mSizing = it.filters.getColumnSizingForProperty(property, { isFkLabel: true });
   const m2mLabel = `translator?.translate('${bcKebab}.${modKebab}.${m2mPascal}') ?? '${m2mPascal}'`;
 _%>
     {
-      accessorFn: (row) => (row.<%= m2mCamel %> ?? []).map((x) => x?.<%= m2mDisplayField %>).filter(Boolean).join(', '),
+      accessorFn: (row) => (row.<%= m2mCamel %> ?? []).map((<%= m2mSingular %>) => <%= m2mSingular %>?.<%= m2mDisplayField %>).filter(Boolean).join(', '),
       id: '<%= m2mCamel %>.<%= m2mDisplayField %>',
       size: <%= m2mSizing.size %>,
       minSize: <%= m2mSizing.minSize %>,
