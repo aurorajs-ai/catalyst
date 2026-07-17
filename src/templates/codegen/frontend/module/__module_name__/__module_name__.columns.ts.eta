@@ -38,7 +38,7 @@ export const get<%= modPascal %>StandaloneColumns = (properties?: {
 
   return [
 <% for (const property of it.filters.getGridFieldsProperties(it.schema.aggregateProperties)) { -%>
-<% if (it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false })) { -%>
+<% if (it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: true })) { -%>
 <%_
   // Both many-to-one (FK owner) and BelongsTo one-to-one (one-to-one WITH `field`)
   // use a null-safe `accessorFn` — identical to the HasOne branch below. A non-null
@@ -97,6 +97,33 @@ _%>
       relation: { association: '<%= hasOneTargetCamel %>' },
       label: () => translator?.translate('<%= bcKebab %>.<%= modKebab %>.<%= hasOneTargetPascal %>') ?? '<%= hasOneTargetPascal %>',
       sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+<% } else if (property.relationship?.type === 'many-to-many') { -%>
+<%_
+  // complete-m2m-dialog-mode-emission (D2): one column per m2m relation,
+  // regardless of front.detailMode and regardless of widget.type (GSME
+  // included) — the relation must be visible/searchable/filterable/exportable
+  // in the list either way. `sortable` is OMITTED: the backend rejects
+  // ordering by a to-many relation. `header` is EXPLICIT because
+  // `applySortHeaders` only synthesizes a header for `sortable` columns.
+  const m2mCamel = it.fmt.toCamelCase(property.name);
+  const m2mPascal = it.fmt.toPascalCase(property.name);
+  const m2mDisplayField = it.crossSchema.getTargetDisplayField(property.relationship.modulePath);
+  const m2mSizing = it.filters.getColumnSizingForProperty(property, { isFkLabel: true });
+  const m2mLabel = `translator?.translate('${bcKebab}.${modKebab}.${m2mPascal}') ?? '${m2mPascal}'`;
+_%>
+    {
+      accessorFn: (row) => (row.<%= m2mCamel %> ?? []).map((x) => x?.<%= m2mDisplayField %>).filter(Boolean).join(', '),
+      id: '<%= m2mCamel %>.<%= m2mDisplayField %>',
+      size: <%= m2mSizing.size %>,
+      minSize: <%= m2mSizing.minSize %>,
+      relation: { association: '<%= m2mCamel %>' },
+      label: () => <%= m2mLabel %>,
+      header: () => <%= m2mLabel %>,
       searchable: true,
       filterable: true,
       exportable: true,
