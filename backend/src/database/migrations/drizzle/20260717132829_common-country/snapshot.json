@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "9e519acb-114e-4526-8473-4ad3a98b8863",
+  "id": "934e1a9f-1508-4ea2-9466-3c2b90d2502d",
   "prevIds": [
     "fd603f7f-5e0c-4639-8899-beddf8a0f63b"
   ],
@@ -3180,7 +3180,7 @@
       "table": "common_country_i18n"
     },
     {
-      "type": "bigint",
+      "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
       "dimensions": 0,
@@ -3193,7 +3193,7 @@
       "table": "common_country_i18n"
     },
     {
-      "type": "bigint",
+      "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
       "dimensions": 0,
@@ -3206,7 +3206,7 @@
       "table": "common_country_i18n"
     },
     {
-      "type": "bigint",
+      "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
       "dimensions": 0,

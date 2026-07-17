@@ -97,7 +97,7 @@
       "path": "backend/src/@app/common/country/infrastructure/drizzle/common-drizzle-country-i18n.repository.ts"
     },
     {
-      "integrity": "sha1:d970d3b46bedfcdb4d9e2857e3db2f7ab4836af6",
+      "integrity": "sha1:1a0b1ef0d0fcfb4960b92dacefa774779b5bd4fc",
       "path": "backend/src/@app/common/country/infrastructure/drizzle/common-drizzle-country-i18n.schema.ts"
     },
     {
