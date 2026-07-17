@@ -63,6 +63,25 @@ El code-writer de rutas SHALL emitir, solo para módulos i18n, una ruta `<mod>/n
 - **WHEN** el módulo no es i18n
 - **THEN** no se emite ninguna ruta `<mod>/new/:id/:langId`
 
+### Requirement: Rutas de edición — la base y la de traducción coexisten
+
+El code-writer de rutas SHALL emitir, para módulos i18n en modo view, AMBAS rutas de edición — `<mod>/edit/:id` (edición base) Y `<mod>/edit/:id/:langId` (edición de traducción) — con el mismo componente, `data: { mode: 'edit' }` y `<mod>DetailResolver`; la ruta de traducción NUNCA sustituye a la base, porque la columna de acciones del listado navega a `['/<bc>/<mod>/edit', id]` (2 segmentos) y sin la ruta base ese clic queda muerto. En la ruta base (sin `:langId`) el `DetailResolver` no fija `Content-Language` y el servidor resuelve `APP_FALLBACK_LANG` (contrato de lecturas con fallback). Para módulos no-i18n SHALL emitirse solo `<mod>/edit/:id`.
+
+#### Scenario: módulo i18n emite ambas rutas de edición
+
+- **WHEN** el módulo es i18n (modo view)
+- **THEN** se emiten `<mod>/edit/:id` Y `<mod>/edit/:id/:langId`, ambas con `data: { mode: 'edit' }` y `resolve: { item: <mod>DetailResolver }`
+
+#### Scenario: el Edit de la columna de acciones funciona en módulos i18n
+
+- **WHEN** el usuario pulsa Edit en la columna de acciones (navega a `['/<bc>/<mod>/edit', id]`, sin `:langId`)
+- **THEN** la ruta base `<mod>/edit/:id` resuelve; el fetch va sin `Content-Language` y el servidor devuelve el idioma `APP_FALLBACK_LANG`
+
+#### Scenario: módulo no-i18n solo emite la ruta base
+
+- **WHEN** el módulo no es i18n
+- **THEN** se emite `<mod>/edit/:id` y ninguna variante `<mod>/edit/:id/:langId`
+
 ### Requirement: Resolvers i18n-aware — guía base al CREAR, locale destino al EDITAR
 
 El `<mod>NewResolver` generado para un módulo i18n SHALL, cuando la ruta trae `:id` y `:langId` (crear la traducción de una fila existente), poner el idioma BASE (`environment.lang.base`) en el header `Content-Language` del fetch y cargar así el registro en el idioma base como GUÍA de los textos a traducir (el usuario ve el texto original mientras traduce a `:langId`); cuando la ruta no trae `:id`+`:langId` (crear la fila base) SHALL conservar el comportamiento no-i18n. El `<mod>DetailResolver` generado para un módulo i18n SHALL, cuando la ruta trae `:langId` (editar una traducción existente vía `edit/:id/:langId`), poner ese `:langId` (iso6392) DESTINO en el header `Content-Language` del fetch, cargando la traducción que se está editando (NO la base). Los resolvers de módulos no-i18n no cambian.

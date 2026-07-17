@@ -924,14 +924,26 @@ export class CodeWriter {
         );
       }
 
-      const editPath = this.hasI18n
-        ? `${modKebab}/edit/:id/:langId`
-        : `${modKebab}/edit/:id`;
-
+      // Base-language edit — ALWAYS emitted: the actions-column Edit navigates
+      // to ['/<bc>/<mod>/edit', id] (2 segments), so this route must exist even
+      // for i18n modules (replacing it with the :langId variant leaves that
+      // click dead). With no :langId the DetailResolver pins no Content-Language
+      // header and the server resolves APP_FALLBACK_LANG (design.md D11).
       routesArray.addElement(
-        `{\n  path: '${editPath}',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  data: { mode: 'edit' },\n  resolve: { item: ${modCamel}DetailResolver },\n}`,
+        `{\n  path: '${modKebab}/edit/:id',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  data: { mode: 'edit' },\n  resolve: { item: ${modCamel}DetailResolver },\n}`,
         { useNewLines: true },
       );
+
+      if (this.hasI18n) {
+        // Translation edit — same component/data/resolver; the :langId segment
+        // drives the Content-Language header and the not-translatable-fields
+        // lock. Angular matches by exact segment count, so both routes coexist
+        // without ambiguity.
+        routesArray.addElement(
+          `{\n  path: '${modKebab}/edit/:id/:langId',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  data: { mode: 'edit' },\n  resolve: { item: ${modCamel}DetailResolver },\n}`,
+          { useNewLines: true },
+        );
+      }
     }
 
     this.saveAndTrack(sourceFile);

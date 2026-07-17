@@ -62,14 +62,7 @@ function makeCodeWriter(
 
 /** Write a minimal bc.routes.ts that generateFrontRoutes can append to. */
 function writeRoutesFile(srcDir: string, bcKebab: string): string {
-  const dir = path.join(
-    srcDir,
-    'app',
-    'domains',
-    'admin',
-    'apps',
-    bcKebab,
-  );
+  const dir = path.join(srcDir, 'app', 'domains', 'admin', 'apps', bcKebab);
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `${bcKebab}.routes.ts`);
   fs.writeFileSync(
@@ -168,7 +161,7 @@ describe('CodeWriter.generateFrontRoutes', () => {
   });
 
   // ── i18n translations UI (Incremento 1) ──────────────────────────────────
-  it('hasI18n=true, view mode: emits 4 routes — adds new/:id/:langId alongside edit/:id/:langId, reusing NewResolver', () => {
+  it('hasI18n=true, view mode: emits 5 routes — new/:id/:langId AND edit/:id/:langId ALONGSIDE (not replacing) edit/:id', () => {
     writeRoutesFile(sandbox.srcDir, 'iam');
 
     makeCodeWriter(sandbox.srcDir, 'view', true).generateFrontRoutes();
@@ -177,6 +170,13 @@ describe('CodeWriter.generateFrontRoutes', () => {
     expect(out).to.contain("path: 'user'");
     expect(out).to.contain("path: 'user/new'");
     expect(out).to.contain("path: 'user/new/:id/:langId'");
+    // BOTH edit routes: the actions-column Edit navigates to
+    // ['/<bc>/<mod>/edit', id] (2 segments) — dropping the base edit/:id route
+    // in favor of edit/:id/:langId leaves that click dead (no route matches).
+    // The base route pins no :langId → DetailResolver sends no header → the
+    // server resolves APP_FALLBACK_LANG (D11); the translations cell keeps
+    // navigating to the 3-segment variant.
+    expect(out).to.contain("path: 'user/edit/:id'");
     expect(out).to.contain("path: 'user/edit/:id/:langId'");
     // The per-language "new translation" route reuses the same resolver/mode
     // as the plain /new route (increment 1 scope: no new resolver).
