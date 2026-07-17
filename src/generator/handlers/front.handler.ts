@@ -56,6 +56,11 @@ export async function generateFrontModule(
   const { schema } = ctx;
   const result: GenerationResult = { lockFiles: [], originFiles: [] };
 
+  // 0. GSME + dialog fail-fast (complete-m2m-dialog-mode-emission D1.2): hoisted
+  // ahead of every emission step so "aborts BEFORE any file is written" is
+  // literal — validateGridMultiNotInDialog no-ops when detailMode !== 'dialog'.
+  validateGridMultiNotInDialog(schema);
+
   // 1. Generate translation files
   await generateTranslationFiles(ctx, result);
 
@@ -301,11 +306,6 @@ async function generateModuleFiles(
         `[SPEC-12 warning] tabs declared on module ${schema.moduleName} with detailMode: dialog — tabs are ignored in dialog mode (space too limited). Render proceeds without tabs.`,
       );
     }
-
-    // grid-select-multiple-elements (GSME) is a view-mode-only manager widget
-    // (see validateGridMultiNotInDialog below): fail fast BEFORE any file is
-    // written rather than silently dropping the developer's declared intent.
-    validateGridMultiNotInDialog(schema);
   }
 
   // SPEC-15: skip form-embed unless `front.embedSupport: true`. The template throws without
@@ -579,12 +579,15 @@ export function validateGridElementsManagerTargets(
  * complete-m2m-dialog-mode-emission (D1.2): `grid-select-multiple-elements`
  * (GSME) is a manager widget that renders as a `<section hlmCard>` in the
  * detail shell — a shell dialog-mode aggregates never emit (the detail
- * component is excluded via `excludedFiles` above). Declaring the widget on a
- * `front.detailMode: 'dialog'` aggregate is therefore a generation error
- * (fail fast, schema-first): the codegen no longer prints a warning and
- * silently drops the widget, it aborts BEFORE any file is written with an
- * actionable message naming the offending property and listing the two
- * remedies. Mirrors the `[SPEC-15 ERROR]` fail-fast precedent
+ * component is excluded via `excludedFiles` in `generateModuleFiles` above).
+ * Declaring the widget on a `front.detailMode: 'dialog'` aggregate is
+ * therefore a generation error (fail fast, schema-first): the codegen no
+ * longer prints a warning and silently drops the widget, it aborts BEFORE any
+ * file is written with an actionable message naming the offending property
+ * and listing the two remedies. `generateFrontModule` calls this validator
+ * FIRST, ahead of `generateTranslationFiles` and `generateModuleFiles`, so the
+ * guarantee is literal — no file (not even a translation file) is written for
+ * the offending aggregate. Mirrors the `[SPEC-15 ERROR]` fail-fast precedent
  * (`validateGridElementsManagerTargets` above).
  */
 export function validateGridMultiNotInDialog(
