@@ -327,12 +327,21 @@ async function generateModuleFiles(
   );
 }
 
-async function generateModulePivotFiles(
+export async function generateModulePivotFiles(
   ctx: GenerationContext,
   result: GenerationResult,
 ): Promise<void> {
   const { schema } = ctx;
   if (!Array.isArray(schema.aggregateProperties)) return;
+
+  // complete-m2m-dialog-mode-emission (D5): the pivot's frontend data-access
+  // files (list-config/detail-config/graphql) exist only to feed the GSME
+  // manager widget, which renders exclusively in view mode (declaring it in
+  // dialog mode is now a generation error — see validateGridMultiNotInDialog).
+  // In dialog mode the m2m relation is edited via a select-family widget
+  // bound to the TARGET aggregate's own data-access, so the pivot frontend
+  // files would be dead code.
+  if (schema.front?.detailMode === DETAIL_MODE.DIALOG) return;
 
   for (const property of getManyToManyRelationshipProperties(
     schema.aggregateProperties,
