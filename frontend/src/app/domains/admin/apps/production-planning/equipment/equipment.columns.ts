@@ -35,6 +35,28 @@ export const getEquipmentStandaloneColumns = (properties?: {
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
+    // #region AI customizations
+    {
+      accessorFn: (row) =>
+        (row.processes ?? [])
+          .map((process) => process?.name)
+          .filter(Boolean)
+          .join(', '),
+      id: 'processes.name',
+      size: 280,
+      minSize: 160,
+      relation: { association: 'processes' },
+      label: () => translator?.translate('production-planning.equipment.Processes') ?? 'Processes',
+      // not sortable (backend rejects to-many sorts), so applySortHeaders skips this column
+      // and the header must be declared explicitly
+      header: () =>
+        translator?.translate('production-planning.equipment.Processes') ?? 'Processes',
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    // #endregion AI customizations
     {
       accessorKey: 'type',
       id: 'type',
