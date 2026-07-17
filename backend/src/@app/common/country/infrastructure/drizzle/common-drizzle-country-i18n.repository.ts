@@ -21,12 +21,11 @@ import { Inject, Injectable } from '@nestjs/common';
  * `CommonDrizzleCountryRepository` and split the write between the base row and
  * the companion row, keyed by the `Content-Language` header.
  *
- * MANUAL WIRING REQUIRED: like every generated Drizzle repository, this class
- * is NOT auto-registered as a NestJS provider — `@app/common/index.ts`
- * (`CommonRepositories`) and the `common.module.ts` providers array are
- * hand-maintained scaffolds. Add `CommonDrizzleCountryI18nRepository` to the
- * `CommonRepositories` array (next to `CommonDrizzleCountryRepository`) so it can be
- * injected, exactly as the parent repository already requires.
+ * PROVIDER REGISTRATION: the CLI auto-registers this companion in the BC
+ * repositories aggregation `@app/common/index.ts` (`CommonRepositories`),
+ * right next to the parent `CommonDrizzleCountryRepository`. The
+ * `common.module.ts` providers array spreads `...CommonRepositories`, so both
+ * repositories are available for injection after a regen with no manual step.
  */
 @Injectable()
 export class CommonDrizzleCountryI18nRepository extends DrizzleCatalystRepository<

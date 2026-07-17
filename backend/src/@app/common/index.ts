@@ -1,6 +1,7 @@
 import {
   CommonCountryHandlers,
   CommonCountryServices,
+  CommonDrizzleCountryI18nRepository,
   CommonDrizzleCountryRepository,
 } from './country';
 import { CommonDrizzleLangRepository, CommonLangHandlers, CommonLangServices } from './lang';
@@ -11,4 +12,8 @@ import { CommonDrizzleLangRepository, CommonLangHandlers, CommonLangServices } f
  */
 export const CommonHandlers = [...CommonLangHandlers, ...CommonCountryHandlers];
 export const CommonServices = [...CommonLangServices, ...CommonCountryServices];
-export const CommonRepositories = [CommonDrizzleLangRepository, CommonDrizzleCountryRepository];
+export const CommonRepositories = [
+  CommonDrizzleLangRepository,
+  CommonDrizzleCountryRepository,
+  CommonDrizzleCountryI18nRepository,
+];
