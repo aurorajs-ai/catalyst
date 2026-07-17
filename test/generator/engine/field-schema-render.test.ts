@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 import path from 'node:path';
 
+import { buildFieldSchemaEntries } from '../../../src/generator/domain/property-mappers.js';
 import {
   getTemplatesDir,
   render,
@@ -262,5 +263,181 @@ describe('field-schema .eta render', () => {
     const imports = output.match(/import \{ IamAccountFieldSchema \}/g) ?? [];
     expect(imports).to.have.lengthOf(1);
     expect(output).to.include('target: () => IamAccountFieldSchema');
+  });
+
+  // ── enforce-required-many-to-many-relationships — sibling <singular>Ids entry ──
+
+  it('emits the relation entry PLUS a sibling <singular>Ids array entry for required (nullable: false) many-to-many', () => {
+    const output = render(TEMPLATE, {
+      schema: {
+        aggregateName: 'IamUser',
+        aggregateProperties: [
+          { maxLength: 36, name: 'id', nullable: false, type: 'id' },
+          {
+            name: 'roles',
+            nullable: false,
+            relationship: {
+              aggregateName: 'IamRole',
+              avoidConstraint: false,
+              field: '',
+              modulePath: 'iam/role',
+              pivot: {
+                aggregateName: 'IamRoleUser',
+                aggregateProperties: [],
+                boundedContextName: 'iam',
+                moduleName: 'role-user',
+                moduleNames: 'role-users',
+              },
+              singularName: 'role',
+              type: 'many-to-many',
+            },
+            type: 'relationship',
+          },
+        ],
+        boundedContextName: 'iam',
+        moduleName: 'user',
+      },
+    });
+
+    // Relation entry is preserved (dual emission — design.md D2).
+    expect(output).to.include("name: 'roles'");
+    expect(output).to.include("cardinality: 'many'");
+    expect(output).to.include('target: () => IamRoleFieldSchema');
+
+    // Sibling write-key entry. F3 (Judgment Day round 1, user-approved): the translationKey's
+    // module segment is `moduleName` in camelCase ('user'), NOT `aggregateName` ('IamUser') —
+    // matches the hand-written production precedent and avoids duplicating the bounded context.
+    expect(output).to.include("name: 'roleIds'");
+    expect(output).to.include("type: 'array'");
+    expect(output).to.include('nullable: false');
+    // F2/F4c: minLength and translationKey MUST render inside the SAME `rules: { ... }` object,
+    // not as two separately-matched substrings that could tolerate a broken split.
+    expect(output).to.include(
+      "rules: { minLength: 1, translationKey: 'iam.error.userRolesRequired' }",
+    );
+  });
+
+  it('emits ONLY the relation entry for optional (nullable: true) many-to-many — no sibling entry', () => {
+    const output = render(TEMPLATE, {
+      schema: {
+        aggregateName: 'IamUser',
+        aggregateProperties: [
+          { maxLength: 36, name: 'id', nullable: false, type: 'id' },
+          {
+            name: 'roles',
+            nullable: true,
+            relationship: {
+              aggregateName: 'IamRole',
+              avoidConstraint: false,
+              field: '',
+              modulePath: 'iam/role',
+              pivot: {
+                aggregateName: 'IamRoleUser',
+                aggregateProperties: [],
+                boundedContextName: 'iam',
+                moduleName: 'role-user',
+                moduleNames: 'role-users',
+              },
+              singularName: 'role',
+              type: 'many-to-many',
+            },
+            type: 'relationship',
+          },
+        ],
+        boundedContextName: 'iam',
+        moduleName: 'user',
+      },
+    });
+
+    expect(output).to.include("name: 'roles'");
+    expect(output).to.not.include("name: 'roleIds'");
+  });
+
+  it('F4c: hyphenated bounded context kebab-cases correctly in the translationKey (production-planning.error.equipmentProcessesRequired)', () => {
+    const output = render(TEMPLATE, {
+      schema: {
+        aggregateName: 'ProductionPlanningEquipment',
+        aggregateProperties: [
+          { maxLength: 36, name: 'id', nullable: false, type: 'id' },
+          {
+            name: 'processes',
+            nullable: false,
+            relationship: {
+              aggregateName: 'ProductionPlanningProcess',
+              avoidConstraint: false,
+              field: '',
+              modulePath: 'production-planning/process',
+              pivot: {
+                aggregateName: 'ProductionPlanningEquipmentProcess',
+                aggregateProperties: [],
+                boundedContextName: 'production-planning',
+                moduleName: 'equipment-process',
+                moduleNames: 'equipment-processes',
+              },
+              singularName: 'process',
+              type: 'many-to-many',
+            },
+            type: 'relationship',
+          },
+        ],
+        boundedContextName: 'production-planning',
+        moduleName: 'equipment',
+      },
+    });
+
+    expect(output).to.include(
+      "rules: { minLength: 1, translationKey: 'production-planning.error.equipmentProcessesRequired' }",
+    );
+  });
+
+  it('F4a: throws a clear error instead of deriving a malformed key when owner context is missing', () => {
+    // buildFieldSchemaEntries is exercised directly here (not through the template's `it.schema`
+    // path, which always supplies owner) to prove the hardening fires for a bare/misused caller.
+    expect(() =>
+      buildFieldSchemaEntries([
+        {
+          name: 'roles',
+          nullable: false,
+          relationship: {
+            aggregateName: 'IamRole',
+            avoidConstraint: false,
+            field: '',
+            modulePath: 'iam/role',
+            singularName: 'role',
+            type: 'many-to-many',
+          },
+          type: 'relationship',
+        },
+      ]),
+    ).to.throw(/roles/);
+  });
+
+  it('does NOT emit a sibling entry for required one-to-many (sibling is m2m-only)', () => {
+    const output = render(TEMPLATE, {
+      schema: {
+        aggregateName: 'IamAccount',
+        aggregateProperties: [
+          { maxLength: 36, name: 'id', nullable: false, type: 'id' },
+          {
+            name: 'tenants',
+            nullable: false,
+            relationship: {
+              aggregateName: 'IamTenant',
+              avoidConstraint: false,
+              field: '',
+              modulePath: 'iam/tenant',
+              singularName: 'tenant',
+              type: 'one-to-many',
+            },
+            type: 'relationship',
+          },
+        ],
+        boundedContextName: 'iam',
+        moduleName: 'account',
+      },
+    });
+
+    expect(output).to.include("name: 'tenants'");
+    expect(output).to.not.include("name: 'tenantIds'");
   });
 });

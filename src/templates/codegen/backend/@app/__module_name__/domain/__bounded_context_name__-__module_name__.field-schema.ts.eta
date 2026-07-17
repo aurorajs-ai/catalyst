@@ -3,7 +3,10 @@
 * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
 */
 <%_
-  const entries = it.mappers.buildFieldSchemaEntries(it.schema.aggregateProperties, it.i18nStrategy);
+  const entries = it.mappers.buildFieldSchemaEntries(it.schema.aggregateProperties, it.i18nStrategy, {
+    boundedContextName: it.schema.boundedContextName,
+    moduleName: it.schema.moduleName,
+  });
   const importsArray = [
     { items: ['FieldSchema'], path: it.config.AURORA_CORE_BACK },
     ...it.mappers.buildFieldSchemaImports(entries),
@@ -32,7 +35,9 @@ export const <%= it.schema.aggregateName %>FieldSchema: FieldSchema[] = [
 <%     if (entry.decimals) { -%>
     decimals: [<%= entry.decimals[0] %>, <%= entry.decimals[1] %>],
 <%     } -%>
-<%     if (entry.rules) { -%>
+<%     if (entry.rules && entry.rules.translationKey) { -%>
+    rules: { minLength: <%= entry.rules.minLength %>, translationKey: '<%= entry.rules.translationKey %>' },
+<%     } else if (entry.rules) { -%>
     rules: { minLength: <%= entry.rules.minLength %> },
 <%     } -%>
   },
