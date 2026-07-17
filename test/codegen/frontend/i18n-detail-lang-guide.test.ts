@@ -27,16 +27,28 @@ import { expect } from 'chai';
 
 import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
 
-import { GENDER, PROPERTY_TYPE, RELATIONSHIP_TYPE } from '../../../src/generator/domain/config.js';
+import {
+  GENDER,
+  PROPERTY_TYPE,
+  RELATIONSHIP_TYPE,
+} from '../../../src/generator/domain/config.js';
 import { hasI18nProperties } from '../../../src/generator/domain/property-filters.js';
 import { WidgetType } from '../../../src/generator/domain/widget-type.js';
-import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
-import { formatDiagnostics, typecheckRenderedFrontend } from '../../helpers/typecheck-rendered-frontend.js';
+import {
+  getTemplatesDir,
+  render,
+} from '../../../src/generator/engine/template-engine.js';
+import {
+  formatDiagnostics,
+  typecheckRenderedFrontend,
+} from '../../helpers/typecheck-rendered-frontend.js';
 
 const TEMPLATES_DIR = getTemplatesDir();
 const TEMPLATE_DETAIL = `${TEMPLATES_DIR}/frontend/module/__module_name__/features/__module_name__-detail.component.ts.eta`;
 
-function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unknown> {
+function buildTemplateData(
+  schema: ModuleDefinitionSchema,
+): Record<string, unknown> {
   return {
     gender: GENDER,
     genderKey: schema.front?.gender === GENDER.FEMININE ? 'F' : 'M',
@@ -53,7 +65,13 @@ const I18N_SCHEMA: ModuleDefinitionSchema = {
   aggregateProperties: [
     { name: 'id', nullable: false, primaryKey: true, type: 'id' },
     { maxLength: 64, name: 'code', nullable: false, type: 'varchar' },
-    { isI18n: true, maxLength: 128, name: 'name', nullable: false, type: 'varchar' },
+    {
+      isI18n: true,
+      maxLength: 128,
+      name: 'name',
+      nullable: false,
+      type: 'varchar',
+    },
   ],
   boundedContextName: 'iam',
   front: {},
@@ -87,7 +105,9 @@ describe('frontend codegen — i18n-aware detail shell (increment 2, point 2)', 
   it('i18n module: reads :langId, computes disableNotI18nFields against environment.lang.base, consumes the init guide', () => {
     const out = render(TEMPLATE_DETAIL, buildTemplateData(I18N_SCHEMA));
 
-    expect(out).to.include("import { environment } from 'environments/environment';");
+    expect(out).to.include(
+      "import { environment } from 'environments/environment';",
+    );
     expect(out).to.include("this.route.snapshot.paramMap.get('langId')");
     expect(out).to.include('environment.lang.base');
     expect(out).to.include("this.route.snapshot.data['init']");
@@ -122,8 +142,12 @@ describe('frontend codegen — i18n-aware detail shell (increment 2, point 2)', 
       fileName: '/features/permission-detail.component.ts',
       schema: PLAIN_SCHEMA,
       siblingFiles: {
-        '/data-access/permission.detail-config.ts': DETAIL_CONFIG_STUB.replaceAll('LABEL', 'PERMISSION'),
-        '/data-access/permission.list-config.ts': LIST_CONFIG_STUB.replaceAll('LABEL', 'PERMISSION'),
+        '/data-access/permission.detail-config.ts':
+          DETAIL_CONFIG_STUB.replaceAll('LABEL', 'PERMISSION'),
+        '/data-access/permission.list-config.ts': LIST_CONFIG_STUB.replaceAll(
+          'LABEL',
+          'PERMISSION',
+        ),
         '/features/permission-form.component.ts': `export declare class PermissionFormComponent {}`,
       },
       source: out,
@@ -131,31 +155,31 @@ describe('frontend codegen — i18n-aware detail shell (increment 2, point 2)', 
 
     expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
   });
-});
 
-describe('frontend codegen — i18n-aware save Content-Language header', () => {
-  /* The backend create/update services resolve the WRITE locale solely from
-     the Content-Language header ("The Content-Language header is required to
-     create a <Aggregate> translation" when absent) — verified live against
-     common/country. The generated onSave must therefore always send it for
-     i18n aggregates: base row -> environment.lang.base, translation edit ->
-     the route's :langId. */
-  it('i18n module: onSave forwards Content-Language (base fallback to environment.lang.base)', () => {
-    const out = render(TEMPLATE_DETAIL, buildTemplateData(I18N_SCHEMA));
+  describe('i18n-aware save Content-Language header', () => {
+    /* The backend create/update services resolve the WRITE locale solely from
+       the Content-Language header ("The Content-Language header is required to
+       create a <Aggregate> translation" when absent) — verified live against
+       common/country. The generated onSave must therefore always send it for
+       i18n aggregates: base row -> environment.lang.base, translation edit ->
+       the route's :langId. */
+    it('i18n module: onSave forwards Content-Language (base fallback to environment.lang.base)', () => {
+      const out = render(TEMPLATE_DETAIL, buildTemplateData(I18N_SCHEMA));
 
-    expect(out).to.include(
-      'const contentLanguage = this.translationLangIso6392() ?? environment.lang.base;',
-    );
-    expect(out).to.include(
-      "await this.shell.save(value, this.mode(), { 'Content-Language': contentLanguage });",
-    );
-    expect(out).to.not.include('await this.shell.save(value, this.mode());');
-  });
+      expect(out).to.include(
+        'const contentLanguage = this.translationLangIso6392() ?? environment.lang.base;',
+      );
+      expect(out).to.include(
+        "await this.shell.save(value, this.mode(), { 'Content-Language': contentLanguage });",
+      );
+      expect(out).to.not.include('await this.shell.save(value, this.mode());');
+    });
 
-  it('non-i18n module: onSave stays header-less (no-regression)', () => {
-    const out = render(TEMPLATE_DETAIL, buildTemplateData(PLAIN_SCHEMA));
+    it('non-i18n module: onSave stays header-less (no-regression)', () => {
+      const out = render(TEMPLATE_DETAIL, buildTemplateData(PLAIN_SCHEMA));
 
-    expect(out).to.include('await this.shell.save(value, this.mode());');
-    expect(out).to.not.include('Content-Language');
+      expect(out).to.include('await this.shell.save(value, this.mode());');
+      expect(out).to.not.include('Content-Language');
+    });
   });
 });
