@@ -132,3 +132,30 @@ describe('frontend codegen — i18n-aware detail shell (increment 2, point 2)', 
     expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
   });
 });
+
+describe('frontend codegen — i18n-aware save Content-Language header', () => {
+  /* The backend create/update services resolve the WRITE locale solely from
+     the Content-Language header ("The Content-Language header is required to
+     create a <Aggregate> translation" when absent) — verified live against
+     common/country. The generated onSave must therefore always send it for
+     i18n aggregates: base row -> environment.lang.base, translation edit ->
+     the route's :langId. */
+  it('i18n module: onSave forwards Content-Language (base fallback to environment.lang.base)', () => {
+    const out = render(TEMPLATE_DETAIL, buildTemplateData(I18N_SCHEMA));
+
+    expect(out).to.include(
+      'const contentLanguage = this.translationLangIso6392() ?? environment.lang.base;',
+    );
+    expect(out).to.include(
+      "await this.shell.save(value, this.mode(), { 'Content-Language': contentLanguage });",
+    );
+    expect(out).to.not.include('await this.shell.save(value, this.mode());');
+  });
+
+  it('non-i18n module: onSave stays header-less (no-regression)', () => {
+    const out = render(TEMPLATE_DETAIL, buildTemplateData(PLAIN_SCHEMA));
+
+    expect(out).to.include('await this.shell.save(value, this.mode());');
+    expect(out).to.not.include('Content-Language');
+  });
+});

@@ -331,7 +331,10 @@ declare module '@aurora' {
     };
     initial: () => T | null;
     setInitial: (value: T | null) => void;
-    save: (value: T, mode: 'new' | 'edit') => Promise<void>;
+    /* headers? mirrors the real consumer signature (point 3a of the i18n
+       program): useAggregateShell.save forwards them to detail.create/update
+       so i18n writes can pin Content-Language. */
+    save: (value: T, mode: 'new' | 'edit', headers?: Record<string, string>) => Promise<void>;
     loading: () => boolean;
     error: () => Error | null;
   };
