@@ -29,7 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment/data-access/index.ts"
     },
     {
-      "integrity": "sha1:841f32705e5378fc7073e7d4ac4ea92193388c7e",
+      "integrity": "sha1:182751d200ccce883abeb5ebfe6c44ffbf38937c",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/equipment/features/equipment-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:a8676fd69abfa7a243ce758fd6f82018fda8b0f7",
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment/features/equipment-form.component.ts"
     },
     {
@@ -37,16 +41,32 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment/features/equipment-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:5d1bb1093521926db8582b2aedf7f28a8189c297",
+      "integrity": "sha1:42c384572edf1361cea0d5756f4d35fea17ea52a",
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment/features/equipment-list.component.ts"
     },
     {
-      "integrity": "sha1:c19ea50c2f2a7b91b0203174ff432722a1c5b779",
+      "integrity": "sha1:5724930773698424a52579d81a6d33b45fc07d84",
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment/features/index.ts"
     },
     {
       "integrity": "sha1:521bb354fd427d0ade48c77e84ea04c64e1a0d8d",
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment/index.ts"
+    },
+    {
+      "integrity": "sha1:66e886f3b83b5e89d138d758e4aed2eedbf5eead",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/production-planning.types.ts"
+    },
+    {
+      "integrity": "sha1:e25d9fe40a34301873cb87be7069914f836b60fd",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-process/data-access/equipment-process.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:fc859e2225cdd2c41b77b4718d0e6f38c14dff7d",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-process/data-access/equipment-process.graphql.ts"
+    },
+    {
+      "integrity": "sha1:7cf3e5fc4ea84e8652b90b395c6a267e62383835",
+      "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-process/data-access/equipment-process.list-config.ts"
     }
   ],
   "version": "0.2.0"

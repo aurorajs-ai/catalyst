@@ -4,7 +4,7 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, minLength, required, submit } from '@angular/forms/signals';
-import { itemLabelOf, MultipleSearchSelect, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
+import { itemLabelOf, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -27,8 +27,6 @@ import {
     HlmInputImports,
     HlmLabelImports,
     HlmSelectImports,
-    MultipleSearchSelect,
-    ToOptionsPipe,
   ],
   providers: [provideTranslocoScope('production-planning')],
   template: `
@@ -115,14 +113,34 @@ import {
               *
             </span>
           </label>
-          <au-multiple-search-select
-            aria-required="true"
-            [inputId]="'processIds'"
+          <hlm-select-multiple
             [formField]="signalForm.processIds"
-            [options]="processOptions() | toOptions: '{name}'"
-            [placeholder]="t('Select')"
-            [emptyMessage]="t('NoResults')"
-          />
+            [itemToString]="processItemToString"
+          >
+            <hlm-select-trigger
+              aria-required="true"
+              class="w-full"
+              buttonId="processIds"
+            >
+              <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
+              <ng-template
+                hlmSelectValues
+                let-values
+              >
+                <hlm-select-values-content>
+                  <span class="truncate">{{ processItemToString(values[0]) }}</span>
+                  @if (values.length > 1) {
+                    <span class="shrink-0">(+{{ values.length - 1 }})</span>
+                  }
+                </hlm-select-values-content>
+              </ng-template>
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              @for (option of processOptions(); track option.id) {
+                <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
+              }
+            </hlm-select-content>
+          </hlm-select-multiple>
           @for (error of signalForm.processIds().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
@@ -212,6 +230,7 @@ export class EquipmentFormComponent {
   readonly productionCenterOptions = input<ProductionPlanningProductionCenter[]>([]);
   readonly roomOptions = input<ProductionPlanningRoom[]>([]);
 
+  protected readonly processItemToString = itemLabelOf(this.processOptions);
   protected readonly productionCenterItemToString = itemLabelOf(this.productionCenterOptions);
   protected readonly roomItemToString = itemLabelOf(this.roomOptions);
 

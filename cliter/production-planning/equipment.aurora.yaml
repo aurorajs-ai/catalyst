@@ -7,7 +7,6 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
-  detailMode: dialog
   outlineIcon: lucideWrench
   solidIcon: lucideWrench
 description: |
@@ -48,7 +47,7 @@ aggregateProperties:
     type: relationship
     nullable: false
     widget:
-      type: multiple-search-select
+      type: multiple-select
       span: 12
     relationship:
       type: many-to-many
