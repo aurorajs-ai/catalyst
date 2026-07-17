@@ -1,22 +1,6 @@
 {
   "files": [
     {
-      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
-      "path": "frontend/public/i18n/production-planning/en.json"
-    },
-    {
-      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
-      "path": "frontend/public/i18n/production-planning/es.json"
-    },
-    {
-      "integrity": "sha1:d06fce2a96db04e580e6677ba54650899508487c",
-      "path": "frontend/src/app/domains/admin/apps/production-planning/production-planning.navigation.ts"
-    },
-    {
-      "integrity": "sha1:34f5b3fd41f45fee8acd25851dc64f8ba63ed1d8",
-      "path": "frontend/src/app/domains/admin/apps/production-planning/production-planning.routes.ts"
-    },
-    {
       "integrity": "sha1:66e886f3b83b5e89d138d758e4aed2eedbf5eead",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-planning.types.ts"
     },
@@ -63,18 +47,6 @@
     {
       "integrity": "sha1:521bb354fd427d0ade48c77e84ea04c64e1a0d8d",
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment/index.ts"
-    },
-    {
-      "integrity": "sha1:c0d6d65d2af53cac46fd43ce841d0f48b0e73ca3",
-      "path": "frontend/src/app/domains/admin/apps/production-planning/index.ts"
-    },
-    {
-      "integrity": "sha1:8ceae38aa235c009f623480b30f430fc4a6bb2bc",
-      "path": "frontend/src/app/domains/admin/apps/production-planning/production-planning.navigation.ts"
-    },
-    {
-      "integrity": "sha1:34f5b3fd41f45fee8acd25851dc64f8ba63ed1d8",
-      "path": "frontend/src/app/domains/admin/apps/production-planning/production-planning.routes.ts"
     },
     {
       "integrity": "sha1:66e886f3b83b5e89d138d758e4aed2eedbf5eead",
