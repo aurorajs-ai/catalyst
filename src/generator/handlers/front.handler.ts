@@ -56,6 +56,11 @@ export async function generateFrontModule(
   const { schema } = ctx;
   const result: GenerationResult = { lockFiles: [], originFiles: [] };
 
+  // 0. GSME + dialog fail-fast (complete-m2m-dialog-mode-emission D1.2): hoisted
+  // ahead of every emission step so "aborts BEFORE any file is written" is
+  // literal — validateGridMultiNotInDialog no-ops when detailMode !== 'dialog'.
+  validateGridMultiNotInDialog(schema);
+
   // 1. Generate translation files
   await generateTranslationFiles(ctx, result);
 
@@ -305,19 +310,6 @@ export async function generateModuleFiles(
         `[SPEC-12 warning] tabs declared on module ${schema.moduleName} with detailMode: dialog — tabs are ignored in dialog mode (space too limited). Render proceeds without tabs.`,
       );
     }
-
-    // grid-select-multiple-elements widget is unsupported in dialog mode: the
-    // widget renders as a separate <section hlmCard> in the detail shell, which
-    // is not emitted for dialog-mode aggregates. This warning makes the choice
-    // visible to the developer.
-    const gridMultiInDialog = (schema.aggregateProperties ?? []).some(
-      (p) => p.widget?.type === WidgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
-    );
-    if (gridMultiInDialog) {
-      console.warn(
-        `[grid-select-multiple-elements warning] Module ${schema.boundedContextName}/${schema.moduleName} declares widget.type: 'grid-select-multiple-elements' but uses detailMode: 'dialog'. The manager widget renders as a separate <section hlmCard> in the detail shell, which is not emitted for dialog-mode aggregates. The widget is skipped at codegen time.`,
-      );
-    }
   }
 
   // SPEC-15: skip form-embed unless `front.embedSupport: true`. The template throws without
@@ -351,12 +343,21 @@ export async function generateModuleFiles(
   );
 }
 
-async function generateModulePivotFiles(
+export async function generateModulePivotFiles(
   ctx: GenerationContext,
   result: GenerationResult,
 ): Promise<void> {
   const { schema } = ctx;
   if (!Array.isArray(schema.aggregateProperties)) return;
+
+  // complete-m2m-dialog-mode-emission (D5): the pivot's frontend data-access
+  // files (list-config/detail-config/graphql) exist only to feed the GSME
+  // manager widget, which renders exclusively in view mode (declaring it in
+  // dialog mode is now a generation error — see validateGridMultiNotInDialog).
+  // In dialog mode the m2m relation is edited via a select-family widget
+  // bound to the TARGET aggregate's own data-access, so the pivot frontend
+  // files would be dead code.
+  if (schema.front?.detailMode === DETAIL_MODE.DIALOG) return;
 
   for (const property of getManyToManyRelationshipProperties(
     schema.aggregateProperties,
@@ -588,4 +589,34 @@ export function validateGridElementsManagerTargets(
       );
     }
   }
+}
+
+/**
+ * complete-m2m-dialog-mode-emission (D1.2): `grid-select-multiple-elements`
+ * (GSME) is a manager widget that renders as a `<section hlmCard>` in the
+ * detail shell — a shell dialog-mode aggregates never emit (the detail
+ * component is excluded via `excludedFiles` in `generateModuleFiles` above).
+ * Declaring the widget on a `front.detailMode: 'dialog'` aggregate is
+ * therefore a generation error (fail fast, schema-first): the codegen no
+ * longer prints a warning and silently drops the widget, it aborts BEFORE any
+ * file is written with an actionable message naming the offending property
+ * and listing the two remedies. `generateFrontModule` calls this validator
+ * FIRST, ahead of `generateTranslationFiles` and `generateModuleFiles`, so the
+ * guarantee is literal — no file (not even a translation file) is written for
+ * the offending aggregate. Mirrors the `[SPEC-15 ERROR]` fail-fast precedent
+ * (`validateGridElementsManagerTargets` above).
+ */
+export function validateGridMultiNotInDialog(
+  schema: import('../domain/model.js').ModuleDefinitionSchema,
+): void {
+  if (schema.front?.detailMode !== DETAIL_MODE.DIALOG) return;
+
+  const offender = (schema.aggregateProperties ?? []).find(
+    (p) => p.widget?.type === WidgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+  );
+  if (!offender) return;
+
+  throw new Error(
+    `[grid-select-multiple-elements ERROR] ${schema.boundedContextName}/${schema.moduleName}.${offender.name} declares widget.type: 'grid-select-multiple-elements' but uses front.detailMode: 'dialog'. This widget requires front.detailMode: 'view' — it renders as a manager section in the detail shell, which dialog mode does not emit. Use one of the many-to-many form widgets ('multiple-select', 'multiple-search-select', 'async-multiple-search-select') for this relation, or change front.detailMode to 'view'.`,
+  );
 }

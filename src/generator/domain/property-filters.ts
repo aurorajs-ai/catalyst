@@ -33,6 +33,8 @@ export {
   getColumnSizingForProperty,
 } from './column-width.js';
 
+export { getDialogWidthClass } from './dialog-width.js';
+
 export {
   getDisplayField,
   getDisplayFieldExpr,

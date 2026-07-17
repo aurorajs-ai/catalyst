@@ -1,0 +1,59 @@
+boundedContextName: production-planning
+moduleName: equipment
+moduleNames: equipments
+aggregateName: ProductionPlanningEquipment
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+# Regression fixture for the "phantom array field" layout bug.
+#
+# `processes` is an `array` whose `arrayOptions.type` is NOT `enum` and which
+# carries NO widget: `dispatchField` has no branch for it, so it renders
+# nothing. Before the fix it still passed `isRenderableField`, consuming a
+# full-width (default span 12) slot in the SPEC-14 auto-expand accounting.
+# That phantom slot pushed the LAST real field onto an incomplete final row,
+# where auto-expand stretched it to `md:col-span-12` — even though its
+# declared `widget.span` was 6.
+#
+# Declared spans (real fields): name=8, type=4, productionCenter=6, room=6.
+# Correct packing: [name(8)+type(4)] and [productionCenter(6)+room(6)] — two
+# full rows, nothing to expand → `room` keeps span 6.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    maxLength: 255
+    nullable: false
+    widget:
+      span: 8
+  - name: processes
+    type: array
+    nullable: false
+    arrayOptions:
+      type: jsonb
+    description: JSON array of process IDs; no form widget, renders nothing.
+  - name: type
+    type: enum
+    enumOptions:
+      - MOBILE
+      - STATIONARY
+    nullable: false
+    widget:
+      span: 4
+  - name: productionCenter
+    type: varchar
+    maxLength: 255
+    nullable: false
+    widget:
+      span: 6
+  - name: room
+    type: varchar
+    maxLength: 255
+    nullable: true
+    widget:
+      span: 6
