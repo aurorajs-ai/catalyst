@@ -53,10 +53,15 @@ export function useAggregateShell<T>(config: UseAggregateShellConfig<T>) {
     }
   }
 
-  async function save(value: T, mode: 'edit' | 'new'): Promise<void> {
+  async function save(
+    value: T,
+    mode: 'edit' | 'new',
+    headers?: Record<string, string>,
+  ): Promise<void> {
     try {
       const payload = value as unknown as Record<string, unknown>;
-      const op = mode === 'new' ? detail.create(payload) : detail.update(payload);
+      const op =
+        mode === 'new' ? detail.create(payload, headers) : detail.update(payload, headers);
       await firstValueFrom(op);
       errorSignal.set(null);
     } catch (err) {
