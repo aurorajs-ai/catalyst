@@ -57,6 +57,7 @@ export class ProductionPlanningDrizzleEquipmentRepository extends DrizzleCatalys
           );
       } catch (error) {
         console.error('[Error] ProductionPlanningDrizzleEquipmentRepository:', error);
+        throw error;
       }
     }
   }
@@ -96,6 +97,7 @@ export class ProductionPlanningDrizzleEquipmentRepository extends DrizzleCatalys
         }
       } catch (error) {
         console.error('[Error] ProductionPlanningDrizzleEquipmentRepository:', error);
+        throw error;
       }
     }
   }
