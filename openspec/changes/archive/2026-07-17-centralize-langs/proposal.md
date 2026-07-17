@@ -36,8 +36,8 @@ Ninguna regla existente se contradice ni se modifica: las BR de `tools` (custom-
 
 ### Nuevas
 
-- en `common/lang` — Los UUIDs del catálogo de idiomas son estables e inmutables: el seed de `CommonLang` conserva los identificadores de `core-langs.ts` porque `IamUser.langId` los referencia sin FK física.
-- en `common/lang` — Los idiomas de la instalación (panel y gestión de traducciones de datos) los gobierna `environment.lang` en build-time; `isActive` del catálogo queda como interruptor server-side de locales de datos (rol final pendiente de la open question del briefing).
+- BR-COMMON-LANG en `common/lang` — Los UUIDs del catálogo de idiomas son estables e inmutables: el seed de `CommonLang` conserva los identificadores de `core-langs.ts` porque `IamUser.langId` los referencia sin FK física.
+- BR-COMMON-LANG en `common/lang` — Los idiomas de la instalación (panel y gestión de traducciones de datos) los gobierna `environment.lang` en build-time; `isActive` del catálogo queda como interruptor server-side de locales de datos (rol final pendiente de la open question del briefing).
 
 ## Harness rules applicable
 

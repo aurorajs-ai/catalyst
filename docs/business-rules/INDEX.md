@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-07-17T07:57:57.538Z`
-- Reglas totales: **95**
-  - Activas: 82
+- Generado: `2026-07-17T21:36:13.818Z`
+- Reglas totales: **97**
+  - Activas: 84
   - Derogadas: 10
   - Propuestas: 3
-- Archivos: 38
+- Archivos: 39
 
 ## Catálogo
 
@@ -20,6 +20,8 @@
 | `BR-BPP-SUPPLIER-DOCUMENT-001` | Transición de validación restringida a origen UPLOADED | business-partner-portal | supplier-document | `active` | `blocking` | 2026-07-10 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-002` | Transición de recuperación restringida a origen REJECTED con limpieza de `rejectionNotes` | business-partner-portal | supplier-document | `active` | `blocking` | 2026-07-10 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-003` | Cardinalidad 1:1 documento↔factura de compra | business-partner-portal | supplier-document | `active` | `blocking` | 2026-07-10 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
+| `BR-COMMON-LANG-001` | Los UUIDs del catálogo de idiomas son estables e inmutables | common | lang | `active` | `blocking` | 2026-07-17 | [link](../../cliter/common/business-rules/lang.md) |
+| `BR-COMMON-LANG-002` | `environment.lang` gobierna los idiomas de la instalación en build-time | common | lang | `active` | `informational` | 2026-07-17 | [link](../../cliter/common/business-rules/lang.md) |
 | `BR-DASHBOARD-LAYOUT-001` | Un `DashboardLayout` pertenece a una account XOR a un role: propietario único, nunca ambos ni ninguno | dashboard | layout | `active` | `blocking` | 2026-06-22 | [link](../../cliter/dashboard/business-rules/layout.md) |
 | `BR-GAPFINDER-001` | Toda decisión exige comentario y queda anclada al estudio (study) que la motivó | gap-finder | decision | `active` | `blocking` | 2026-07-13 | [link](../../cliter/gap-finder/business-rules/decision.md) |
 | `BR-GAPFINDER-002` | Los eventos de posición son append-only: nunca se actualizan ni se borran (ADR-011 del PRD) | gap-finder | position-event | `active` | `informational` | 2026-07-05 | [link](../../cliter/gap-finder/business-rules/position-event.md) |
