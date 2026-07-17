@@ -1,21 +1,38 @@
-import { asc, avg, count, desc, eq, getTableColumns, max, min, relationsFilterToSQL, sum } from 'drizzle-orm';
+import dayjs from 'dayjs';
+import timezone from 'dayjs/plugin/timezone';
+import utc from 'dayjs/plugin/utc';
+import {
+  asc,
+  avg,
+  count,
+  desc,
+  eq,
+  getColumns,
+  max,
+  min,
+  relationsFilterToSQL,
+  sum,
+} from 'drizzle-orm';
 import { isEmpty, merge } from 'lodash';
 import {
-  AURORA_LOGICAL_OPERATOR,
-  AURORA_WHERE_OPERATOR,
-  AuroraAggregateFunction,
-  AuroraAggregationBlock,
-  AuroraOrderClause,
-  AuroraQueryDslValidator,
-  AuroraQueryStatement,
-  AuroraRelationNode,
-  AuroraRelationsBlock,
-  AuroraWhereClause,
-  AuroraWhereLeaf,
-  CQMetadata,
-  ICriteria,
+  LOGICAL_OPERATOR,
+  WHERE_OPERATOR,
+  AggregateFunction,
+  AggregationBlock,
+  OrderClause,
+  QueryDslValidator,
   QueryStatement,
+  RelationNode,
+  RelationsBlock,
+  WhereClause,
+  WhereLeaf,
+  CQMetadata,
+  DateTime,
+  ICriteria,
 } from '../../../domain';
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
 
 /** RQB v2 `where` shape produced by the translation — Aurora operator keys renamed. */
 export type DrizzleRqbWhere = Record<string, unknown>;
@@ -53,8 +70,8 @@ export interface DrizzleCoreFallbackTranslation {
   reason: 'order-by-relation' | 'aggregation';
   where?: DrizzleRqbWhere;
   with?: DrizzleRqbWith;
-  orderBy?: AuroraOrderClause[];
-  aggregation?: AuroraAggregationBlock;
+  orderBy?: OrderClause[];
+  aggregation?: AggregationBlock;
   limit?: number;
   offset?: number;
 }
@@ -75,6 +92,25 @@ export interface DrizzleRelationJoin {
   table: DrizzleTableLike;
   sourceColumn: unknown;
   targetColumn: unknown;
+}
+
+/**
+ * Structural shape of a SINGLE entry inside `db._.relations[queryKey].relations`
+ * — RQB v2's processed `One`/`Many` relation object (`defineRelations` output).
+ * SPIKEd directly against a live `drizzle()` instance (`relationType`,
+ * `sourceColumns`/`targetColumns`, `targetTable`, `targetTableName` are the real
+ * accessor names on both classes). Kept structural/narrow, mirroring
+ * `DrizzleCoreBuilder`, so
+ * `DrizzleRepositoryBase.resolveRelationJoins` can be unit-tested with a
+ * plain object instead of a live Drizzle relation instance.
+ */
+export interface DrizzleProcessedRelation {
+  relationType: 'one' | 'many';
+  sourceColumns: unknown[];
+  targetColumns: unknown[];
+  targetTable: DrizzleTableLike;
+  /** Schema key of the target table — needed to walk NESTED relation validation one level down (`assertKnownRelations`). */
+  targetTableName: string;
 }
 
 /**
@@ -112,17 +148,17 @@ export interface DrizzleCoreBuilder {
  * (absent from the RQB leaf grammar) decomposed to `gte` + `lte`.
  */
 const WHERE_OPERATOR_TO_RQB: Record<string, string> = {
-  [AURORA_WHERE_OPERATOR.I_LIKE]: 'ilike',
-  [AURORA_WHERE_OPERATOR.EQ]: 'eq',
-  [AURORA_WHERE_OPERATOR.NE]: 'ne',
-  [AURORA_WHERE_OPERATOR.GT]: 'gt',
-  [AURORA_WHERE_OPERATOR.GTE]: 'gte',
-  [AURORA_WHERE_OPERATOR.LT]: 'lt',
-  [AURORA_WHERE_OPERATOR.LTE]: 'lte',
-  [AURORA_WHERE_OPERATOR.IN]: 'in',
-  [AURORA_WHERE_OPERATOR.NOT_IN]: 'notIn',
-  [AURORA_WHERE_OPERATOR.CONTAINS]: 'arrayContains',
-  [AURORA_WHERE_OPERATOR.OVERLAP]: 'arrayOverlaps',
+  [WHERE_OPERATOR.I_LIKE]: 'ilike',
+  [WHERE_OPERATOR.EQ]: 'eq',
+  [WHERE_OPERATOR.NE]: 'ne',
+  [WHERE_OPERATOR.GT]: 'gt',
+  [WHERE_OPERATOR.GTE]: 'gte',
+  [WHERE_OPERATOR.LT]: 'lt',
+  [WHERE_OPERATOR.LTE]: 'lte',
+  [WHERE_OPERATOR.IN]: 'in',
+  [WHERE_OPERATOR.NOT_IN]: 'notIn',
+  [WHERE_OPERATOR.CONTAINS]: 'arrayContains',
+  [WHERE_OPERATOR.OVERLAP]: 'arrayOverlaps',
 };
 
 /**
@@ -131,14 +167,14 @@ const WHERE_OPERATOR_TO_RQB: Record<string, string> = {
  * runtime by `relationsFilterToSQL`.
  */
 const LOGICAL_OPERATOR_TO_RQB: Record<string, string> = {
-  [AURORA_LOGICAL_OPERATOR.AND]: 'AND',
-  [AURORA_LOGICAL_OPERATOR.OR]: 'OR',
-  [AURORA_LOGICAL_OPERATOR.NOT]: 'NOT',
+  [LOGICAL_OPERATOR.AND]: 'AND',
+  [LOGICAL_OPERATOR.OR]: 'OR',
+  [LOGICAL_OPERATOR.NOT]: 'NOT',
 };
 
-const WHERE_LEAF_OPERATOR_KEYS = new Set<string>(Object.values(AURORA_WHERE_OPERATOR));
+const WHERE_LEAF_OPERATOR_KEYS = new Set<string>(Object.values(WHERE_OPERATOR));
 
-const AGGREGATE_FUNCTION_BUILDERS: Record<AuroraAggregateFunction, (column: unknown) => unknown> = {
+const AGGREGATE_FUNCTION_BUILDERS: Record<AggregateFunction, (column: unknown) => unknown> = {
   count: (column) => count(column as never),
   sum: (column) => sum(column as never),
   max: (column) => max(column as never),
@@ -149,38 +185,39 @@ const AGGREGATE_FUNCTION_BUILDERS: Record<AuroraAggregateFunction, (column: unkn
 /**
  * The single DSL→RQB v2 translation seam — successor of `SequelizeCriteria`.
  * ALL Drizzle/RQB v2 knowledge lives here (D3): if the release candidate's
- * shape changes at GA, only this file changes. Implements `ICriteria`
- * unchanged (HR-PORTS-001 COMPLY) — the class is a new adapter behind the
- * existing port, coexisting with `SequelizeCriteria`.
- *
- * `QueryStatement`'s fields are all optional and untyped (`any`), so an
- * `AuroraQueryStatement`-shaped value is structurally assignable to it in
- * both directions with no cast — that is how this seam bridges the legacy
- * port signature and the new DSL type.
+ * shape changes at GA, only this file changes. Implements
+ * `ICriteria<QueryStatement, DrizzleQueryTranslation>` (F5 D1) — the
+ * port is generic over the translation result, so this adapter declares its
+ * REAL output type (`translate()`'s rich descriptor) with zero casts, and
+ * the input is the ORM-neutral DSL, with no Sequelize-shaped
+ * `QueryStatement` to bridge via structural assignability.
  */
-export class DrizzleCriteria implements ICriteria {
-  implements(queryStatement?: QueryStatement, _cQMetadata?: CQMetadata): QueryStatement {
-    const dsl: AuroraQueryStatement = AuroraQueryDslValidator.validate(queryStatement ?? {});
-    return this.translate(dsl);
+export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTranslation> {
+  implements(
+    queryStatement?: QueryStatement,
+    cQMetadata?: CQMetadata,
+  ): DrizzleQueryTranslation {
+    const dsl: QueryStatement = QueryDslValidator.validate(queryStatement ?? {});
+    return this.translate(dsl, cQMetadata);
   }
 
   mergeQueryConstraintStatement(
     queryStatement: QueryStatement,
     constraint: QueryStatement,
   ): QueryStatement {
-    const query: AuroraQueryStatement = queryStatement ?? {};
-    const constraintDsl: AuroraQueryStatement = constraint ?? {};
+    const query: QueryStatement = queryStatement ?? {};
+    const constraintDsl: QueryStatement = constraint ?? {};
 
     // Deep-merge (not a shallow spread) so a constraint's `relations`/`order`
     // do not wholesale-replace the query's — mirrors SequelizeCriteria's
     // `merge({}, queryStatement, constraint)`.
-    const merged: AuroraQueryStatement = merge({}, query, constraintDsl);
+    const merged: QueryStatement = merge({}, query, constraintDsl);
 
     // Only combine under AND when BOTH sides provide a NON-EMPTY `where` —
     // an empty object `{}` is truthy in JS but counts as "absent" here,
     // otherwise an empty branch leaks into the AND (`{ and: [{}, x] }`).
     if (!isEmpty(query.where) && !isEmpty(constraintDsl.where)) {
-      merged.where = { [AURORA_LOGICAL_OPERATOR.AND]: [query.where, constraintDsl.where] };
+      merged.where = { [LOGICAL_OPERATOR.AND]: [query.where, constraintDsl.where] };
     }
 
     return merged;
@@ -188,13 +225,18 @@ export class DrizzleCriteria implements ICriteria {
 
   /**
    * Translates a validated Aurora DSL statement into either an RQB v2 query
-   * shape or a core-builder fallback descriptor. Public (beyond the
-   * `ICriteria` port) so repositories can consume the richly-typed result
-   * directly instead of reading loosely-typed fields off `QueryStatement`.
+   * shape or a core-builder fallback descriptor. `implements()` above (the
+   * `ICriteria` port method) is validate-then-translate; this method is the
+   * raw translation step, public for callers that already hold a validated
+   * statement.
    */
-  translate(queryStatement: AuroraQueryStatement): DrizzleQueryTranslation {
-    const where = this.translateWhereClause(queryStatement.where);
-    const withClause = this.translateRelationsBlock(queryStatement.relations);
+  translate(
+    queryStatement: QueryStatement,
+    cQMetadata?: CQMetadata,
+  ): DrizzleQueryTranslation {
+    const requestTimezone = cQMetadata?.timezone;
+    const where = this.translateWhereClause(queryStatement.where, requestTimezone);
+    const withClause = this.translateRelationsBlock(queryStatement.relations, requestTimezone);
 
     const needsAggregationFallback = queryStatement.aggregation !== undefined;
     const needsOrderFallback = this.hasRelationOrderColumn(queryStatement.order);
@@ -249,7 +291,7 @@ export class DrizzleCriteria implements ICriteria {
     // query keyed on the returned parent ids (see `attachRelations`).
     let query = aggregation
       ? db.select(this.buildAggregationSelection(baseTable, relationJoins, aggregation))
-      : db.select(getTableColumns(baseTable as never));
+      : db.select(getColumns(baseTable as never));
 
     query = query.from(baseTable);
 
@@ -319,22 +361,26 @@ export class DrizzleCriteria implements ICriteria {
   // where / relations / order translation (RQB v2 object syntax)
   // ────────────────────────────────────────────────────────────────
 
-  private translateWhereClause(where?: AuroraWhereClause): DrizzleRqbWhere | undefined {
+  private translateWhereClause(
+    where?: WhereClause,
+    requestTimezone?: string,
+  ): DrizzleRqbWhere | undefined {
     if (!where) return undefined;
 
     const translated: DrizzleRqbWhere = {};
 
     for (const [key, value] of Object.entries(where)) {
-      if (key === AURORA_LOGICAL_OPERATOR.AND || key === AURORA_LOGICAL_OPERATOR.OR) {
-        translated[LOGICAL_OPERATOR_TO_RQB[key]] = (value as AuroraWhereClause[]).map((clause) =>
-          this.translateWhereClause(clause),
+      if (key === LOGICAL_OPERATOR.AND || key === LOGICAL_OPERATOR.OR) {
+        translated[LOGICAL_OPERATOR_TO_RQB[key]] = (value as WhereClause[]).map((clause) =>
+          this.translateWhereClause(clause, requestTimezone),
         );
         continue;
       }
 
-      if (key === AURORA_LOGICAL_OPERATOR.NOT) {
+      if (key === LOGICAL_OPERATOR.NOT) {
         translated[LOGICAL_OPERATOR_TO_RQB[key]] = this.translateWhereClause(
-          value as AuroraWhereClause,
+          value as WhereClause,
+          requestTimezone,
         );
         continue;
       }
@@ -345,29 +391,34 @@ export class DrizzleCriteria implements ICriteria {
         childKeys.length > 0 && childKeys.every((key) => WHERE_LEAF_OPERATOR_KEYS.has(key));
 
       translated[key] = isLeaf
-        ? this.translateWhereLeaf(child as AuroraWhereLeaf)
-        : this.translateWhereClause(child as AuroraWhereClause);
+        ? this.translateWhereLeaf(child as WhereLeaf, requestTimezone)
+        : this.translateWhereClause(child as WhereClause, requestTimezone);
     }
 
     return translated;
   }
 
-  private translateWhereLeaf(leaf: AuroraWhereLeaf): DrizzleRqbWhere {
+  private translateWhereLeaf(leaf: WhereLeaf, requestTimezone?: string): DrizzleRqbWhere {
     const translated: DrizzleRqbWhere = {};
 
-    for (const [operator, value] of Object.entries(leaf)) {
-      if (operator === AURORA_WHERE_OPERATOR.IS_NULL) {
+    for (const [operator, rawValue] of Object.entries(leaf)) {
+      const value = this.normalizeTimestampFilterValue(rawValue, requestTimezone);
+
+      if (operator === WHERE_OPERATOR.IS_NULL) {
         translated[value ? 'isNull' : 'isNotNull'] = true;
         continue;
       }
-      if (operator === AURORA_WHERE_OPERATOR.BETWEEN) {
+      if (operator === WHERE_OPERATOR.BETWEEN) {
         // RQB v2's leaf grammar has no `between` — decompose to gte + lte
         const [low, high] = value as [unknown, unknown];
         translated.gte = low;
         translated.lte = high;
         continue;
       }
-      if (operator === AURORA_WHERE_OPERATOR.CONTAINS || operator === AURORA_WHERE_OPERATOR.OVERLAP) {
+      if (
+        operator === WHERE_OPERATOR.CONTAINS ||
+        operator === WHERE_OPERATOR.OVERLAP
+      ) {
         // Ergonomic DSL contract: "array contains/overlaps this value" accepts a
         // scalar RHS — but PG's `@>`/`&&` operators require an array operand on
         // both sides, so a scalar is normalized to a single-element array.
@@ -380,24 +431,53 @@ export class DrizzleCriteria implements ICriteria {
     return translated;
   }
 
-  private translateRelationsBlock(relations?: AuroraRelationsBlock): DrizzleRqbWith | undefined {
+  /**
+   * Limitation (f) closed (deferred by F1 to F2): re-interprets a filter
+   * value that LOOKS like a timestamp (`YYYY-MM-DD HH:mm:ss`) from the
+   * request timezone (`cQMetadata.timezone`) into the datasource timezone
+   * (`process.env.TZ`), mirroring the Sequelize incumbent's
+   * `setSequelizeFunctions` date handling. Arrays (`in`, `between` bounds)
+   * are normalized element-wise; everything else passes through untouched.
+   */
+  private normalizeTimestampFilterValue(value: unknown, requestTimezone?: string): unknown {
+    if (!requestTimezone) return value;
+
+    if (Array.isArray(value)) {
+      return value.map((element) => this.normalizeTimestampFilterValue(element, requestTimezone));
+    }
+
+    if (!DateTime.isTimestamp(value)) return value;
+
+    return dayjs
+      .tz(value as string, requestTimezone)
+      .tz(process.env.TZ ?? dayjs.tz.guess?.() ?? 'UTC')
+      .format('YYYY-MM-DD HH:mm:ss');
+  }
+
+  private translateRelationsBlock(
+    relations?: RelationsBlock,
+    requestTimezone?: string,
+  ): DrizzleRqbWith | undefined {
     if (!relations) return undefined;
 
     const translated: DrizzleRqbWith = {};
     for (const [name, node] of Object.entries(relations)) {
-      translated[name] = node === true ? true : this.translateRelationNode(node);
+      translated[name] = node === true ? true : this.translateRelationNode(node, requestTimezone);
     }
     return translated;
   }
 
-  private translateRelationNode(node: AuroraRelationNode): Exclude<DrizzleRqbWith[string], true> {
+  private translateRelationNode(
+    node: RelationNode,
+    requestTimezone?: string,
+  ): Exclude<DrizzleRqbWith[string], true> {
     // Emit only defined keys (same convention as `toRqbFindConfig`) — an
     // `undefined` `where`/`orderBy`/`with` still travels as an own key
     // otherwise, which changes the RQB v2 config shape unnecessarily.
     const translated: Exclude<DrizzleRqbWith[string], true> = {};
-    const where = this.translateWhereClause(node.where);
+    const where = this.translateWhereClause(node.where, requestTimezone);
     const orderBy = this.toRqbOrderBy(node.order);
-    const withClause = this.translateRelationsBlock(node.relations);
+    const withClause = this.translateRelationsBlock(node.relations, requestTimezone);
 
     if (where !== undefined) translated.where = where;
     if (orderBy !== undefined) translated.orderBy = orderBy;
@@ -408,11 +488,11 @@ export class DrizzleCriteria implements ICriteria {
     return translated;
   }
 
-  private hasRelationOrderColumn(order?: AuroraOrderClause[]): boolean {
+  private hasRelationOrderColumn(order?: OrderClause[]): boolean {
     return (order ?? []).some((clause) => clause.field.includes('.'));
   }
 
-  private toRqbOrderBy(order?: AuroraOrderClause[]): Record<string, 'asc' | 'desc'> | undefined {
+  private toRqbOrderBy(order?: OrderClause[]): Record<string, 'asc' | 'desc'> | undefined {
     if (!order || order.length === 0) return undefined;
     return order.reduce<Record<string, 'asc' | 'desc'>>((acc, clause) => {
       acc[clause.field] = clause.dir;
@@ -424,7 +504,15 @@ export class DrizzleCriteria implements ICriteria {
   // core select builder fallback helpers
   // ────────────────────────────────────────────────────────────────
 
-  private collectNeededRelations(translation: DrizzleCoreFallbackTranslation): string[] {
+  /**
+   * Public (beyond the fallback-select internals) so a repository can
+   * pre-validate, BEFORE calling `buildCoreFallbackSelect`, which relation
+   * names a translation's order/aggregation dot-paths actually need — e.g. to
+   * reject a to-MANY relation with a descriptive error instead of letting the
+   * generic "Unknown relation" throw below surface for a relation the
+   * core-builder fallback can never join (see `DrizzleRepositoryBase.resolveRelationJoins`).
+   */
+  collectNeededRelations(translation: DrizzleCoreFallbackTranslation): string[] {
     const relationNames = new Set<string>();
 
     for (const clause of translation.orderBy ?? []) {
@@ -470,7 +558,7 @@ export class DrizzleCriteria implements ICriteria {
   private buildAggregationSelection(
     baseTable: DrizzleTableLike,
     relationJoins: Record<string, DrizzleRelationJoin>,
-    aggregation: AuroraAggregationBlock,
+    aggregation: AggregationBlock,
   ): Record<string, unknown> {
     const selection: Record<string, unknown> = {};
 

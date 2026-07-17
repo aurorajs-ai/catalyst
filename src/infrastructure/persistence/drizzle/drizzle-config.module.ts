@@ -1,4 +1,4 @@
-import { DynamicModule, Module } from '@nestjs/common';
+import { DynamicModule, Inject, Module, OnApplicationShutdown, Optional } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
@@ -23,12 +23,38 @@ export interface DrizzleConfigModuleOptions {
  * builds the `pg.Pool` and the Drizzle instance from `ConfigService` — the
  * SAME env keys the Sequelize module reads — and exposes it via
  * {@link DRIZZLE_CONNECTION}. Mirrors `SequelizeConfigModule.forRootAsync`.
+ *
+ * Teardown: the module implements `OnApplicationShutdown` and ends the pool —
+ * parity with `@nestjs/sequelize`'s `SequelizeCoreModule.onApplicationShutdown`
+ * (which calls `connection.close()`). Without it, the pool's open sockets keep
+ * the Node event loop alive after `app.close()`, hanging every Jest e2e run
+ * ("Jest did not exit one second after the test run has completed").
  */
 @Module({})
-export class DrizzleConfigModule {
+export class DrizzleConfigModule implements OnApplicationShutdown {
+  constructor(
+    // @Optional: the bare (non-forRoot) module class carries no provider for the
+    // token — only the DynamicModule returned by forRoot does.
+    @Optional()
+    @Inject(DRIZZLE_CONNECTION)
+    private readonly db: { $client: Pool } | undefined,
+  ) {}
+
+  async onApplicationShutdown(): Promise<void> {
+    if (this.db?.$client && !this.db.$client.ended) {
+      await this.db.$client.end();
+    }
+  }
+
   static forRoot(options: DrizzleConfigModuleOptions): DynamicModule {
     return {
       module: DrizzleConfigModule,
+      // @Global — mirrors SequelizeConfigModule's real-world behavior: `SequelizeModule.forRootAsync()`
+      // wraps an internally-@Global `SequelizeCoreModule`, so every BC's generated repository resolves
+      // its connection token without importing the config module itself; only the app-root module
+      // (core.module.ts) does. Without `global: true` here, DRIZZLE_CONNECTION is scoped to whichever
+      // module calls `.forRoot()` and every other module fails to resolve it.
+      global: true,
       imports: [ConfigModule],
       providers: [
         {

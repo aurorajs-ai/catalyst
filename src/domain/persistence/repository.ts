@@ -1,7 +1,7 @@
 import { Pagination } from '../shared';
 import { CQMetadata, LiteralObject } from '../types';
 import { UuidValueObject } from '../value-objects';
-import { QueryStatement } from './sql-statement/sql-statement';
+import { QueryStatement } from './query-dsl';
 
 export interface IRepository<Aggregate = LiteralObject> {
   repository: any;

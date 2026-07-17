@@ -1,11 +1,11 @@
 import {
-  AURORA_AGGREGATE_FUNCTION,
-  AURORA_LOGICAL_OPERATOR,
-  AURORA_ORDER_DIRECTION,
-  AURORA_WHERE_OPERATOR,
-} from './aurora-operator';
-import { AuroraQueryDslError } from './aurora-query-dsl.error';
-import { AuroraQueryStatement } from './aurora-query-statement';
+  AGGREGATE_FUNCTION,
+  LOGICAL_OPERATOR,
+  ORDER_DIRECTION,
+  WHERE_OPERATOR,
+} from './operator';
+import { QueryDslError } from './query-dsl.error';
+import { QueryStatement } from './query-statement';
 
 const TOP_LEVEL_KEYS = new Set<string>([
   'where',
@@ -15,9 +15,9 @@ const TOP_LEVEL_KEYS = new Set<string>([
   'limit',
   'offset',
 ]);
-const WHERE_OPERATOR_KEYS = new Set<string>(Object.values(AURORA_WHERE_OPERATOR));
-const ORDER_DIRECTION_KEYS = new Set<string>(Object.values(AURORA_ORDER_DIRECTION));
-const AGGREGATE_FUNCTION_KEYS = new Set<string>(Object.values(AURORA_AGGREGATE_FUNCTION));
+const WHERE_OPERATOR_KEYS = new Set<string>(Object.values(WHERE_OPERATOR));
+const ORDER_DIRECTION_KEYS = new Set<string>(Object.values(ORDER_DIRECTION));
+const AGGREGATE_FUNCTION_KEYS = new Set<string>(Object.values(AGGREGATE_FUNCTION));
 const RELATION_NODE_KEYS = new Set<string>(['where', 'order', 'limit', 'offset', 'relations']);
 const ORDER_CLAUSE_KEYS = new Set<string>(['field', 'dir']);
 const AGGREGATION_KEYS = new Set<string>(['fields', 'groupBy']);
@@ -32,8 +32,8 @@ const AGGREGATE_FIELD_KEYS = new Set<string>(['fn', 'field', 'as']);
  */
 const RESERVED_RQB_KEYS = new Set<string>(['RAW', 'AND', 'OR', 'NOT']);
 
-/** Options of {@link AuroraQueryDslValidator.validate}. */
-export interface AuroraQueryDslValidatorOptions {
+/** Options of {@link QueryDslValidator.validate}. */
+export interface QueryDslValidatorOptions {
   /** Upper bound for `limit` (top level and relation nodes). Default {@link DEFAULT_MAX_LIMIT}. */
   maxLimit?: number;
   /** Maximum nesting depth of `where`/`relations` recursion. Default {@link DEFAULT_MAX_DEPTH}. */
@@ -78,7 +78,7 @@ function assertKnownKeys(
 ): void {
   for (const key of Object.keys(target)) {
     if (!allowed.has(key)) {
-      throw new AuroraQueryDslError(`${path}.${key}`, `unknown key "${key}"`);
+      throw new QueryDslError(`${path}.${key}`, `unknown key "${key}"`);
     }
   }
 }
@@ -92,13 +92,13 @@ function assertKnownKeys(
  * Pure and DB-free: it only walks the tree and checks shape, so it is
  * exhaustively unit-testable.
  */
-export class AuroraQueryDslValidator {
+export class QueryDslValidator {
   static validate(
     statement: unknown,
-    options?: AuroraQueryDslValidatorOptions,
-  ): AuroraQueryStatement {
+    options?: QueryDslValidatorOptions,
+  ): QueryStatement {
     if (!isPlainObject(statement)) {
-      throw new AuroraQueryDslError('$', 'query statement must be a plain object');
+      throw new QueryDslError('$', 'query statement must be a plain object');
     }
 
     const context: ValidationContext = {
@@ -119,27 +119,27 @@ export class AuroraQueryDslValidator {
     if ('limit' in statement) this.validateLimit(statement.limit, '$.limit', context);
     if ('offset' in statement) this.validateOffset(statement.offset, '$.offset');
 
-    return statement as AuroraQueryStatement;
+    return statement as QueryStatement;
   }
 
   private static validateLimit(value: unknown, path: string, context: ValidationContext): void {
     if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
-      throw new AuroraQueryDslError(path, 'must be a non-negative safe integer');
+      throw new QueryDslError(path, 'must be a non-negative safe integer');
     }
     if (value > context.maxLimit) {
-      throw new AuroraQueryDslError(path, `must not exceed ${context.maxLimit}`);
+      throw new QueryDslError(path, `must not exceed ${context.maxLimit}`);
     }
   }
 
   private static validateOffset(value: unknown, path: string): void {
     if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
-      throw new AuroraQueryDslError(path, 'must be a non-negative safe integer');
+      throw new QueryDslError(path, 'must be a non-negative safe integer');
     }
   }
 
   private static assertDepth(depth: number, context: ValidationContext, path: string): void {
     if (depth > context.maxDepth) {
-      throw new AuroraQueryDslError(path, `maximum nesting depth of ${context.maxDepth} exceeded`);
+      throw new QueryDslError(path, `maximum nesting depth of ${context.maxDepth} exceeded`);
     }
   }
 
@@ -152,15 +152,15 @@ export class AuroraQueryDslValidator {
     this.assertDepth(depth, context, path);
 
     if (!isPlainObject(value)) {
-      throw new AuroraQueryDslError(path, 'must be a plain object');
+      throw new QueryDslError(path, 'must be a plain object');
     }
 
     for (const [key, child] of Object.entries(value)) {
       const childPath = `${path}.${key}`;
 
-      if (key === AURORA_LOGICAL_OPERATOR.AND || key === AURORA_LOGICAL_OPERATOR.OR) {
+      if (key === LOGICAL_OPERATOR.AND || key === LOGICAL_OPERATOR.OR) {
         if (!Array.isArray(child)) {
-          throw new AuroraQueryDslError(childPath, `"${key}" must be an array of where clauses`);
+          throw new QueryDslError(childPath, `"${key}" must be an array of where clauses`);
         }
         child.forEach((node, index) =>
           this.validateWhereClause(node, `${childPath}[${index}]`, context, depth + 1),
@@ -168,19 +168,19 @@ export class AuroraQueryDslValidator {
         continue;
       }
 
-      if (key === AURORA_LOGICAL_OPERATOR.NOT) {
+      if (key === LOGICAL_OPERATOR.NOT) {
         this.validateWhereClause(child, childPath, context, depth + 1);
         continue;
       }
 
       // Defense-in-depth: RQB reserved keys must never travel as field/relation names.
       if (RESERVED_RQB_KEYS.has(key)) {
-        throw new AuroraQueryDslError(childPath, `reserved key "${key}" is not allowed`);
+        throw new QueryDslError(childPath, `reserved key "${key}" is not allowed`);
       }
 
       // Field or relation key: `{ eq: ... }` (leaf) vs `{ someField: { ... } }` (nested relation where).
       if (!isPlainObject(child)) {
-        throw new AuroraQueryDslError(
+        throw new QueryDslError(
           childPath,
           'must be an operator object (e.g. { eq: ... }) or a nested relation where clause',
         );
@@ -194,7 +194,7 @@ export class AuroraQueryDslValidator {
       // below (an empty object tree validates fine) and only explodes later,
       // at RQB runtime, with an opaque "Unknown relational field" error.
       if (childKeys.length === 0) {
-        throw new AuroraQueryDslError(childPath, 'must not be an empty object');
+        throw new QueryDslError(childPath, 'must not be an empty object');
       }
 
       const isLeaf = childKeys.every((key) => WHERE_OPERATOR_KEYS.has(key));
@@ -213,50 +213,50 @@ export class AuroraQueryDslValidator {
       const operatorPath = `${path}.${operator}`;
 
       if (!WHERE_OPERATOR_KEYS.has(operator)) {
-        throw new AuroraQueryDslError(operatorPath, `unknown operator "${operator}"`);
+        throw new QueryDslError(operatorPath, `unknown operator "${operator}"`);
       }
 
       switch (operator) {
-        case AURORA_WHERE_OPERATOR.I_LIKE:
+        case WHERE_OPERATOR.I_LIKE:
           if (typeof value !== 'string') {
-            throw new AuroraQueryDslError(operatorPath, 'iLike expects a string');
+            throw new QueryDslError(operatorPath, 'iLike expects a string');
           }
           break;
-        case AURORA_WHERE_OPERATOR.EQ:
-        case AURORA_WHERE_OPERATOR.NE:
-        case AURORA_WHERE_OPERATOR.GT:
-        case AURORA_WHERE_OPERATOR.GTE:
-        case AURORA_WHERE_OPERATOR.LT:
-        case AURORA_WHERE_OPERATOR.LTE:
+        case WHERE_OPERATOR.EQ:
+        case WHERE_OPERATOR.NE:
+        case WHERE_OPERATOR.GT:
+        case WHERE_OPERATOR.GTE:
+        case WHERE_OPERATOR.LT:
+        case WHERE_OPERATOR.LTE:
           if (!isScalar(value)) {
-            throw new AuroraQueryDslError(operatorPath, `${operator} expects a scalar value`);
+            throw new QueryDslError(operatorPath, `${operator} expects a scalar value`);
           }
           break;
-        case AURORA_WHERE_OPERATOR.IN:
-        case AURORA_WHERE_OPERATOR.NOT_IN:
+        case WHERE_OPERATOR.IN:
+        case WHERE_OPERATOR.NOT_IN:
           if (!Array.isArray(value) || !value.every(isScalar)) {
-            throw new AuroraQueryDslError(operatorPath, `${operator} expects an array of scalars`);
+            throw new QueryDslError(operatorPath, `${operator} expects an array of scalars`);
           }
           break;
-        case AURORA_WHERE_OPERATOR.BETWEEN:
+        case WHERE_OPERATOR.BETWEEN:
           if (!Array.isArray(value) || value.length !== 2 || !value.every(isScalar)) {
-            throw new AuroraQueryDslError(operatorPath, 'between expects a 2-element scalar tuple');
+            throw new QueryDslError(operatorPath, 'between expects a 2-element scalar tuple');
           }
           break;
-        case AURORA_WHERE_OPERATOR.IS_NULL:
+        case WHERE_OPERATOR.IS_NULL:
           if (typeof value !== 'boolean') {
-            throw new AuroraQueryDslError(operatorPath, 'isNull expects a boolean');
+            throw new QueryDslError(operatorPath, 'isNull expects a boolean');
           }
           break;
-        case AURORA_WHERE_OPERATOR.CONTAINS:
-        case AURORA_WHERE_OPERATOR.OVERLAP:
+        case WHERE_OPERATOR.CONTAINS:
+        case WHERE_OPERATOR.OVERLAP:
           // Symmetric with `contains`: the translator (`DrizzleCriteria.translateWhereLeaf`)
           // normalizes a scalar RHS to a single-element array for BOTH operators
           // before compiling to PG's `@>`/`&&`, so the validator must accept the
           // same shape for both — rejecting a scalar `overlap` here would make
           // that normalization dead code in practice.
           if (!isScalar(value) && !(Array.isArray(value) && value.every(isScalar))) {
-            throw new AuroraQueryDslError(
+            throw new QueryDslError(
               operatorPath,
               `${operator} expects a scalar or an array of scalars`,
             );
@@ -275,7 +275,7 @@ export class AuroraQueryDslValidator {
     this.assertDepth(depth, context, path);
 
     if (!isPlainObject(value)) {
-      throw new AuroraQueryDslError(path, 'must be a plain object');
+      throw new QueryDslError(path, 'must be a plain object');
     }
 
     for (const [relationName, node] of Object.entries(value)) {
@@ -283,7 +283,7 @@ export class AuroraQueryDslValidator {
 
       // Defense-in-depth: RQB reserved keys must never travel as relation names.
       if (RESERVED_RQB_KEYS.has(relationName)) {
-        throw new AuroraQueryDslError(nodePath, `reserved key "${relationName}" is not allowed`);
+        throw new QueryDslError(nodePath, `reserved key "${relationName}" is not allowed`);
       }
 
       if (node === true) continue;
@@ -298,7 +298,7 @@ export class AuroraQueryDslValidator {
     depth: number,
   ): void {
     if (!isPlainObject(value)) {
-      throw new AuroraQueryDslError(path, 'must be `true` or a relation node object');
+      throw new QueryDslError(path, 'must be `true` or a relation node object');
     }
 
     assertKnownKeys(value, RELATION_NODE_KEYS, path);
@@ -330,58 +330,58 @@ export class AuroraQueryDslValidator {
     allowRelationPath: boolean = true,
   ): void {
     if (!Array.isArray(value)) {
-      throw new AuroraQueryDslError(path, 'must be an array of { field, dir }');
+      throw new QueryDslError(path, 'must be an array of { field, dir }');
     }
 
     value.forEach((clause, index) => {
       const clausePath = `${path}[${index}]`;
       if (!isPlainObject(clause)) {
-        throw new AuroraQueryDslError(clausePath, 'must be an object { field, dir }');
+        throw new QueryDslError(clausePath, 'must be an object { field, dir }');
       }
 
       assertKnownKeys(clause, ORDER_CLAUSE_KEYS, clausePath);
 
       if (typeof clause.field !== 'string' || clause.field.length === 0) {
-        throw new AuroraQueryDslError(`${clausePath}.field`, 'must be a non-empty string');
+        throw new QueryDslError(`${clausePath}.field`, 'must be a non-empty string');
       }
       if (!allowRelationPath && clause.field.includes('.')) {
-        throw new AuroraQueryDslError(
+        throw new QueryDslError(
           `${clausePath}.field`,
           'dot-path relation-column ordering is not supported inside a relation node',
         );
       }
       if (typeof clause.dir !== 'string' || !ORDER_DIRECTION_KEYS.has(clause.dir)) {
-        throw new AuroraQueryDslError(`${clausePath}.dir`, 'must be "asc" or "desc"');
+        throw new QueryDslError(`${clausePath}.dir`, 'must be "asc" or "desc"');
       }
     });
   }
 
   private static validateAggregation(value: unknown, path: string): void {
     if (!isPlainObject(value)) {
-      throw new AuroraQueryDslError(path, 'must be a plain object');
+      throw new QueryDslError(path, 'must be a plain object');
     }
 
     assertKnownKeys(value, AGGREGATION_KEYS, path);
 
     if (!Array.isArray(value.fields) || value.fields.length === 0) {
-      throw new AuroraQueryDslError(`${path}.fields`, 'must be a non-empty array');
+      throw new QueryDslError(`${path}.fields`, 'must be a non-empty array');
     }
 
     value.fields.forEach((field: unknown, index: number) => {
       const fieldPath = `${path}.fields[${index}]`;
       if (!isPlainObject(field)) {
-        throw new AuroraQueryDslError(fieldPath, 'must be an object { fn, field, as? }');
+        throw new QueryDslError(fieldPath, 'must be an object { fn, field, as? }');
       }
       assertKnownKeys(field, AGGREGATE_FIELD_KEYS, fieldPath);
 
       if (typeof field.fn !== 'string' || !AGGREGATE_FUNCTION_KEYS.has(field.fn)) {
-        throw new AuroraQueryDslError(`${fieldPath}.fn`, 'unknown aggregate function');
+        throw new QueryDslError(`${fieldPath}.fn`, 'unknown aggregate function');
       }
       if (typeof field.field !== 'string' || field.field.length === 0) {
-        throw new AuroraQueryDslError(`${fieldPath}.field`, 'must be a non-empty string');
+        throw new QueryDslError(`${fieldPath}.field`, 'must be a non-empty string');
       }
       if ('as' in field && typeof field.as !== 'string') {
-        throw new AuroraQueryDslError(`${fieldPath}.as`, 'must be a string');
+        throw new QueryDslError(`${fieldPath}.as`, 'must be a string');
       }
     });
 
@@ -390,7 +390,7 @@ export class AuroraQueryDslValidator {
         !Array.isArray(value.groupBy) ||
         !value.groupBy.every((entry) => typeof entry === 'string')
       ) {
-        throw new AuroraQueryDslError(`${path}.groupBy`, 'must be an array of strings');
+        throw new QueryDslError(`${path}.groupBy`, 'must be an array of strings');
       }
     }
   }

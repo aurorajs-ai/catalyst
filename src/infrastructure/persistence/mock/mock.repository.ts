@@ -4,12 +4,13 @@
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import {
   AggregateBase,
+  QueryStatement,
+  WhereLeaf,
   CQMetadata,
   IRepository,
   LiteralObject,
   Obj,
   Pagination,
-  QueryStatement,
   TimestampValueObject,
   UuidValueObject,
 } from '../../../domain';
@@ -56,9 +57,12 @@ export abstract class MockRepository<
     constraint?: QueryStatement;
     cQMetadata?: CQMetadata;
   } = {}): Promise<Aggregate | null> {
-    const aggregate = this.collectionSource.find(
-      (item) => item.id?.value === queryStatement.where.id,
-    );
+    // F5 D1: the DSL `where` is leaf-operator-shaped (`{ id: { eq: value } }`),
+    // not the legacy Sequelize flat `{ id: value }` — read the `eq` leaf. Cast
+    // to the field-where variant (`where` is also possibly the AND/OR/NOT
+    // logical shape, which this mock does not need to support).
+    const idFilter = (queryStatement.where as Record<string, WhereLeaf> | undefined)?.id;
+    const aggregate = this.collectionSource.find((item) => item.id?.value === idFilter?.eq);
 
     return aggregate ?? null;
   }
@@ -177,7 +181,7 @@ export abstract class MockRepository<
       dataFactory: _dataFactory = (aggregate: Aggregate) => aggregate.toDTO(),
       // arguments to find object and check if object is duplicated
       finderQueryStatement: _finderQueryStatement = (aggregate: Aggregate) => ({
-        where: { id: aggregate.id?.value },
+        where: { id: { eq: aggregate.id?.value } },
       }),
     }: {
       createOptions?: LiteralObject;

@@ -106,44 +106,6 @@ export class Obj {
   }
 
   /**
-   * Recursively transforms the keys of a plain object using the provided
-   * mapping function. Objects whose constructor is `Fn` or `Cast` are
-   * treated as opaque and returned as-is (preserving special domain types).
-   *
-   * Arrays are traversed element by element. Nested objects are processed
-   * recursively.
-   *
-   * @param obj - The value to process (object, array, or primitive).
-   * @param fn  - Callback that receives each key and returns the new key name.
-   * @returns A new structure with all keys transformed.
-   */
-  static deepMapKeysOperators(
-    obj: unknown,
-    fn: (key: string) => string,
-  ): unknown {
-    if (Array.isArray(obj)) {
-      return obj.map((val) => Obj.deepMapKeysOperators(val, fn));
-    }
-    if (
-      typeof obj === 'object' &&
-      obj !== null &&
-      obj.constructor.name !== 'Fn' &&
-      obj.constructor.name !== 'Cast'
-    ) {
-      return Object.keys(obj).reduce((acc: LiteralObject, current: string) => {
-        const key = fn(current);
-        const val = (obj as LiteralObject)[current];
-        acc[key] =
-          val !== null && typeof val === 'object'
-            ? Obj.deepMapKeysOperators(val, fn)
-            : val;
-        return acc;
-      }, {});
-    }
-    return obj;
-  }
-
-  /**
    * Recursively removes all properties whose value is `undefined` from a
    * plain object. Nested objects are processed recursively, while arrays
    * and `Date` instances are kept intact.

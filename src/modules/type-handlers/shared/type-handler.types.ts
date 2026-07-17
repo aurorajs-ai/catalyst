@@ -80,3 +80,29 @@ export type FieldSchema = FieldSchemaScalar | FieldSchemaRelation;
 export function isFieldSchemaRelation(field: FieldSchema): field is FieldSchemaRelation {
   return field.type === 'relation';
 }
+
+/**
+ * Structured validation error (enforce-required-many-to-many-relationships, design.md D3):
+ * thrown by a type handler when it needs to transport an i18n `translationKey` alongside
+ * the plain-string `message` the other 15 handlers throw. `sanitizeRecord`'s `errorSink`
+ * preserves this shape as-is (not flattened to a string) next to plain-string errors from
+ * every other handler — additive, backward compatible.
+ */
+export interface StructuredHandlerError {
+  message: string;
+  translation: string;
+}
+
+/**
+ * Type guard: distinguishes a `StructuredHandlerError` from a plain `Error` (or any other
+ * thrown value) so `sanitizeRecord`'s catch block can preserve it instead of collapsing it
+ * to `error.message`.
+ */
+export function isStructuredHandlerError(error: unknown): error is StructuredHandlerError {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    typeof (error as Record<string, unknown>).message === 'string' &&
+    typeof (error as Record<string, unknown>).translation === 'string'
+  );
+}
