@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/country/data-access/index.ts"
     },
     {
-      "integrity": "sha1:0c73923f8cd5a7dc9fb122e3dede6c1d175f407c",
+      "integrity": "sha1:3c28826fcf95d3d89bff515110f8bc6b10c2355a",
       "path": "frontend/src/app/domains/admin/apps/common/country/features/country-detail.component.ts"
     },
     {

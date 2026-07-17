@@ -186,7 +186,11 @@ export default class CountryDetailComponent {
 
   async onSave(value: CommonCountry): Promise<void> {
     try {
-      await this.shell.save(value, this.mode());
+      /* the create/update services resolve the write locale SOLELY from the
+         Content-Language header: base row -> environment.lang.base, translation
+         (new/edit /:id/:langId) -> the target langId from the route */
+      const contentLanguage = this.translationLangIso6392() ?? environment.lang.base;
+      await this.shell.save(value, this.mode(), { 'Content-Language': contentLanguage });
       const verb = this.mode() === 'new' ? 'Created.M' : 'Saved.M';
       toast.success(
         `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,

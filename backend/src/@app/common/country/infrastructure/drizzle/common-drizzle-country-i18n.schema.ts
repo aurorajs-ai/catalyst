@@ -3,7 +3,7 @@
  * @source cliter/common/country.aurora.yaml
  */
 
-import { bigint, pgTable, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core';
+import { bigint, pgTable, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core';
 
 /**
  * i18n `table`-strategy companion table for CommonCountry
@@ -25,9 +25,9 @@ export const commonCountryI18nTable = pgTable(
     administrativeAreaLevel1: varchar('administrative_area_level_1', { length: 64 }),
     administrativeAreaLevel2: varchar('administrative_area_level_2', { length: 64 }),
     administrativeAreaLevel3: varchar('administrative_area_level_3', { length: 64 }),
-    createdAt: bigint('created_at', { mode: 'number' }),
-    updatedAt: bigint('updated_at', { mode: 'number' }),
-    deletedAt: bigint('deleted_at', { mode: 'number' }),
+    createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
+    updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
+    deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
   (table) => [
     uniqueIndex('common_country_i18n_country_id_lang_id').on(table.countryId, table.langId),

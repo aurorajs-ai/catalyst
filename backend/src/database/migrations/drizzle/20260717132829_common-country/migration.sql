@@ -8,9 +8,9 @@ CREATE TABLE "common_country_i18n" (
 	"administrative_area_level_1" varchar(64),
 	"administrative_area_level_2" varchar(64),
 	"administrative_area_level_3" varchar(64),
-	"created_at" bigint,
-	"updated_at" bigint,
-	"deleted_at" bigint
+	"created_at" timestamp with time zone,
+	"updated_at" timestamp with time zone,
+	"deleted_at" timestamp with time zone
 );
 --> statement-breakpoint
 CREATE TABLE "common_country" (
