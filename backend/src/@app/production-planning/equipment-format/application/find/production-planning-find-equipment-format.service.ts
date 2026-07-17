@@ -16,10 +16,12 @@ export class ProductionPlanningFindEquipmentFormatService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<ProductionPlanningEquipmentFormat> {
-    return await this.repository.find({
+    const equipmentFormat = await this.repository.find({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return equipmentFormat;
   }
 }
