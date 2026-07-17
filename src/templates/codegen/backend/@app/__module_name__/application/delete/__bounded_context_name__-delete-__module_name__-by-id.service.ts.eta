@@ -60,7 +60,7 @@ export class <%= bcPascal %>Delete<%= modPascal %>ByIdService
       await this.repositoryI18n.delete({
         queryStatement: {
           where: {
-            <%= fkName %>: id,
+            <%= fkName %>: { eq: id },
           },
         },
         deleteOptions: handlerMeta?.repositoryOptions,
@@ -70,8 +70,8 @@ export class <%= bcPascal %>Delete<%= modPascal %>ByIdService
       await this.repositoryI18n.delete({
         queryStatement: {
           where: {
-            <%= fkName %>: id,
-            langId: lang.id,
+            <%= fkName %>: { eq: id },
+            langId: { eq: lang.id },
           },
         },
         deleteOptions: handlerMeta?.repositoryOptions,

@@ -45,6 +45,12 @@ _%>
 <% } -%>
 <% } -%>
 <% } -%>
+<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+<%_ /* server-managed read-only column (SDL read type exposes it) — the list
+      translations cell reads row.original.translatedLocales to mark which
+      locales already have a translation. */ -%>
+  translatedLocales
+<% } -%>
 `;
 
 // default methods

@@ -8,6 +8,7 @@ import {
   getFormDetailFieldsProperties,
   getFormDetailFieldsPropertiesForTab,
   getI18nProperties,
+  getIndexesProperties,
   getManyToManyRelationshipProperties,
   getTabsFromProperties,
   getValueObjectsProperties,
@@ -27,23 +28,51 @@ function makeProperty(overrides: Partial<Property> = {}): Property {
 }
 
 const fixtureProperties: Property[] = [
-  makeProperty({ autoIncrement: true, name: 'id', primaryKey: true, type: 'id' }),
+  makeProperty({
+    autoIncrement: true,
+    name: 'id',
+    primaryKey: true,
+    type: 'id',
+  }),
   makeProperty({ length: 255, name: 'name', type: 'varchar' }),
   makeProperty({ name: 'email', nullable: true, type: 'varchar' }),
-  makeProperty({ enumOptions: ['ACTIVE', 'INACTIVE'], name: 'status', type: 'enum' }),
+  makeProperty({
+    enumOptions: ['ACTIVE', 'INACTIVE'],
+    name: 'status',
+    type: 'enum',
+  }),
   makeProperty({
     name: 'categoryId',
-    relationship: { aggregateName: 'Category', avoidConstraint: false, field: 'categoryId', modulePath: 'app/category', type: 'many-to-one' },
+    relationship: {
+      aggregateName: 'Category',
+      avoidConstraint: false,
+      field: 'categoryId',
+      modulePath: 'app/category',
+      type: 'many-to-one',
+    },
     type: 'id',
   }),
   makeProperty({
     name: 'tags',
-    relationship: { aggregateName: 'Tag', avoidConstraint: false, field: '', modulePath: 'app/tag', singularName: 'tag', type: 'many-to-many' },
+    relationship: {
+      aggregateName: 'Tag',
+      avoidConstraint: false,
+      field: '',
+      modulePath: 'app/tag',
+      singularName: 'tag',
+      type: 'many-to-many',
+    },
     type: 'relationship',
   }),
   makeProperty({
     name: 'profile',
-    relationship: { aggregateName: 'Profile', avoidConstraint: false, field: '', modulePath: 'app/profile', type: 'one-to-one' },
+    relationship: {
+      aggregateName: 'Profile',
+      avoidConstraint: false,
+      field: '',
+      modulePath: 'app/profile',
+      type: 'one-to-one',
+    },
     type: 'relationship',
   }),
   makeProperty({ isI18n: true, name: 'description', type: 'varchar' }),
@@ -88,6 +117,52 @@ describe('property-filters', () => {
     });
   });
 
+  describe('getIndexesProperties', () => {
+    // table-strategy i18n fields (name/slug) are never columns on the base
+    // table — they live exclusively on the `<agg>_i18n` companion table
+    // (i18n-table-schema-template contract). A base-table index built from
+    // this property list must never reference a column that doesn't exist
+    // on that table, or the emitted Drizzle schema fails to compile.
+    it('excludes isI18n properties even when they declare an index', () => {
+      const props = [
+        makeProperty({
+          index: 'index',
+          name: 'iso3166Alpha2',
+          type: 'varchar',
+        }),
+        makeProperty({
+          index: 'index',
+          isI18n: true,
+          name: 'name',
+          type: 'varchar',
+        }),
+        makeProperty({
+          index: 'unique',
+          isI18n: true,
+          name: 'slug',
+          type: 'varchar',
+        }),
+      ];
+      const result = getIndexesProperties(props);
+      expect(result).to.have.length(1);
+      expect(result[0].name).to.equal('iso3166Alpha2');
+    });
+
+    it('returns non-i18n indexed properties unfiltered otherwise', () => {
+      const props = [
+        makeProperty({
+          index: 'index',
+          name: 'iso3166Alpha2',
+          type: 'varchar',
+        }),
+        makeProperty({ name: 'prefix', type: 'varchar' }),
+      ];
+      const result = getIndexesProperties(props);
+      expect(result).to.have.length(1);
+      expect(result[0].name).to.equal('iso3166Alpha2');
+    });
+  });
+
   describe('hasCompositePrimaryKeys', () => {
     it('returns false when only one primary key', () => {
       expect(hasCompositePrimaryKeys(fixtureProperties)).to.be.false;
@@ -120,7 +195,8 @@ describe('property-filters', () => {
 
   describe('getWithRelationshipOneToOneWithoutFieldProperties', () => {
     it('returns one-to-one without field properties', () => {
-      const result = getWithRelationshipOneToOneWithoutFieldProperties(fixtureProperties);
+      const result =
+        getWithRelationshipOneToOneWithoutFieldProperties(fixtureProperties);
       expect(result).to.have.length(1);
       expect(result[0].name).to.equal('profile');
     });
@@ -134,7 +210,13 @@ describe('property-filters', () => {
         makeProperty({ name: 'createdAt', type: 'timestamp' }),
         makeProperty({
           name: 'items',
-          relationship: { aggregateName: 'Item', avoidConstraint: false, field: '', modulePath: 'app/item', type: 'one-to-many' },
+          relationship: {
+            aggregateName: 'Item',
+            avoidConstraint: false,
+            field: '',
+            modulePath: 'app/item',
+            type: 'one-to-many',
+          },
           type: 'relationship',
         }),
       ];
@@ -190,10 +272,41 @@ describe('property-filters', () => {
 
   describe('SPEC-12 form tab/sort/hidden helpers', () => {
     const tabFixture: Property[] = [
-      makeProperty({ name: 'name', type: 'varchar', widget: { detailSort: 2, property: {} as Property, tab: 'personal-data', type: 'select' } }),
-      makeProperty({ name: 'email', type: 'varchar', widget: { detailSort: 1, property: {} as Property, tab: 'personal-data', type: 'select' } }),
-      makeProperty({ name: 'password', type: 'password', widget: { isDetailHidden: true, property: {} as Property, tab: 'security', type: 'select' } }),
-      makeProperty({ name: 'role', type: 'enum', widget: { property: {} as Property, tab: 'security', type: 'select' } }),
+      makeProperty({
+        name: 'name',
+        type: 'varchar',
+        widget: {
+          detailSort: 2,
+          property: {} as Property,
+          tab: 'personal-data',
+          type: 'select',
+        },
+      }),
+      makeProperty({
+        name: 'email',
+        type: 'varchar',
+        widget: {
+          detailSort: 1,
+          property: {} as Property,
+          tab: 'personal-data',
+          type: 'select',
+        },
+      }),
+      makeProperty({
+        name: 'password',
+        type: 'password',
+        widget: {
+          isDetailHidden: true,
+          property: {} as Property,
+          tab: 'security',
+          type: 'select',
+        },
+      }),
+      makeProperty({
+        name: 'role',
+        type: 'enum',
+        widget: { property: {} as Property, tab: 'security', type: 'select' },
+      }),
       makeProperty({ name: 'untabbed', type: 'varchar' }),
     ];
 
@@ -205,9 +318,17 @@ describe('property-filters', () => {
 
       it('sorts by detailSort ascending with Infinity default at the tail', () => {
         const props: Property[] = [
-          makeProperty({ name: 'a', type: 'varchar', widget: { detailSort: 3, property: {} as Property, type: 'select' } }),
+          makeProperty({
+            name: 'a',
+            type: 'varchar',
+            widget: { detailSort: 3, property: {} as Property, type: 'select' },
+          }),
           makeProperty({ name: 'b', type: 'varchar' }),
-          makeProperty({ name: 'c', type: 'varchar', widget: { detailSort: 1, property: {} as Property, type: 'select' } }),
+          makeProperty({
+            name: 'c',
+            type: 'varchar',
+            widget: { detailSort: 1, property: {} as Property, type: 'select' },
+          }),
           makeProperty({ name: 'd', type: 'varchar' }),
         ];
         const result = getFormDetailFieldsProperties(props);
@@ -217,63 +338,139 @@ describe('property-filters', () => {
 
     describe('getFormDetailFieldsPropertiesForTab', () => {
       it('returns only fields whose widget.tab matches', () => {
-        const result = getFormDetailFieldsPropertiesForTab(tabFixture, 'personal-data');
+        const result = getFormDetailFieldsPropertiesForTab(
+          tabFixture,
+          'personal-data',
+        );
         expect(result.map((p) => p.name)).to.deep.equal(['email', 'name']);
       });
 
       it('respects isDetailHidden when filtering by tab', () => {
-        const result = getFormDetailFieldsPropertiesForTab(tabFixture, 'security');
+        const result = getFormDetailFieldsPropertiesForTab(
+          tabFixture,
+          'security',
+        );
         expect(result.map((p) => p.name)).to.deep.equal(['role']);
       });
 
       it('is case-sensitive on tab id', () => {
         const props: Property[] = [
-          makeProperty({ name: 'a', type: 'varchar', widget: { property: {} as Property, tab: 'personal-data', type: 'select' } }),
-          makeProperty({ name: 'b', type: 'varchar', widget: { property: {} as Property, tab: 'PersonalData', type: 'select' } }),
+          makeProperty({
+            name: 'a',
+            type: 'varchar',
+            widget: {
+              property: {} as Property,
+              tab: 'personal-data',
+              type: 'select',
+            },
+          }),
+          makeProperty({
+            name: 'b',
+            type: 'varchar',
+            widget: {
+              property: {} as Property,
+              tab: 'PersonalData',
+              type: 'select',
+            },
+          }),
         ];
-        expect(getFormDetailFieldsPropertiesForTab(props, 'personal-data').map((p) => p.name)).to.deep.equal(['a']);
-        expect(getFormDetailFieldsPropertiesForTab(props, 'PersonalData').map((p) => p.name)).to.deep.equal(['b']);
+        expect(
+          getFormDetailFieldsPropertiesForTab(props, 'personal-data').map(
+            (p) => p.name,
+          ),
+        ).to.deep.equal(['a']);
+        expect(
+          getFormDetailFieldsPropertiesForTab(props, 'PersonalData').map(
+            (p) => p.name,
+          ),
+        ).to.deep.equal(['b']);
       });
 
       it('returns empty array when no field matches', () => {
-        expect(getFormDetailFieldsPropertiesForTab(tabFixture, 'nonexistent')).to.deep.equal([]);
+        expect(
+          getFormDetailFieldsPropertiesForTab(tabFixture, 'nonexistent'),
+        ).to.deep.equal([]);
       });
     });
 
     describe('getTabsFromProperties', () => {
       it('returns ordered unique tab ids by first-appearance order', () => {
-        expect(getTabsFromProperties(tabFixture)).to.deep.equal(['personal-data', 'security']);
+        expect(getTabsFromProperties(tabFixture)).to.deep.equal([
+          'personal-data',
+          'security',
+        ]);
       });
 
       it('returns empty array when no field declares widget.tab', () => {
         const props: Property[] = [
           makeProperty({ name: 'a', type: 'varchar' }),
-          makeProperty({ name: 'b', type: 'varchar', widget: { property: {} as Property, type: 'select' } }),
+          makeProperty({
+            name: 'b',
+            type: 'varchar',
+            widget: { property: {} as Property, type: 'select' },
+          }),
         ];
         expect(getTabsFromProperties(props)).to.deep.equal([]);
       });
 
       it('preserves first-appearance order across reused tabs', () => {
         const props: Property[] = [
-          makeProperty({ name: 'a', type: 'varchar', widget: { property: {} as Property, tab: 'one', type: 'select' } }),
-          makeProperty({ name: 'b', type: 'varchar', widget: { property: {} as Property, tab: 'two', type: 'select' } }),
-          makeProperty({ name: 'c', type: 'varchar', widget: { property: {} as Property, tab: 'one', type: 'select' } }),
-          makeProperty({ name: 'd', type: 'varchar', widget: { property: {} as Property, tab: 'three', type: 'select' } }),
+          makeProperty({
+            name: 'a',
+            type: 'varchar',
+            widget: { property: {} as Property, tab: 'one', type: 'select' },
+          }),
+          makeProperty({
+            name: 'b',
+            type: 'varchar',
+            widget: { property: {} as Property, tab: 'two', type: 'select' },
+          }),
+          makeProperty({
+            name: 'c',
+            type: 'varchar',
+            widget: { property: {} as Property, tab: 'one', type: 'select' },
+          }),
+          makeProperty({
+            name: 'd',
+            type: 'varchar',
+            widget: { property: {} as Property, tab: 'three', type: 'select' },
+          }),
         ];
-        expect(getTabsFromProperties(props)).to.deep.equal(['one', 'two', 'three']);
+        expect(getTabsFromProperties(props)).to.deep.equal([
+          'one',
+          'two',
+          'three',
+        ]);
       });
 
       it('excludes tabs whose only fields are hidden', () => {
         const props: Property[] = [
-          makeProperty({ name: 'a', type: 'varchar', widget: { isDetailHidden: true, property: {} as Property, tab: 'audit', type: 'select' } }),
-          makeProperty({ name: 'b', type: 'varchar', widget: { property: {} as Property, tab: 'main', type: 'select' } }),
+          makeProperty({
+            name: 'a',
+            type: 'varchar',
+            widget: {
+              isDetailHidden: true,
+              property: {} as Property,
+              tab: 'audit',
+              type: 'select',
+            },
+          }),
+          makeProperty({
+            name: 'b',
+            type: 'varchar',
+            widget: { property: {} as Property, tab: 'main', type: 'select' },
+          }),
         ];
         expect(getTabsFromProperties(props)).to.deep.equal(['main']);
       });
 
       it('treats empty-string tab as no tab', () => {
         const props: Property[] = [
-          makeProperty({ name: 'a', type: 'varchar', widget: { property: {} as Property, tab: '', type: 'select' } }),
+          makeProperty({
+            name: 'a',
+            type: 'varchar',
+            widget: { property: {} as Property, tab: '', type: 'select' },
+          }),
         ];
         expect(getTabsFromProperties(props)).to.deep.equal([]);
       });
@@ -285,13 +482,24 @@ describe('property-filters', () => {
       });
 
       it('returns false when no field declares widget.tab', () => {
-        const props: Property[] = [makeProperty({ name: 'a', type: 'varchar' })];
+        const props: Property[] = [
+          makeProperty({ name: 'a', type: 'varchar' }),
+        ];
         expect(hasFormTabsProperties(props)).to.be.false;
       });
 
       it('returns false when the only tab-bearing field is hidden', () => {
         const props: Property[] = [
-          makeProperty({ name: 'a', type: 'varchar', widget: { isDetailHidden: true, property: {} as Property, tab: 'audit', type: 'select' } }),
+          makeProperty({
+            name: 'a',
+            type: 'varchar',
+            widget: {
+              isDetailHidden: true,
+              property: {} as Property,
+              tab: 'audit',
+              type: 'select',
+            },
+          }),
         ];
         expect(hasFormTabsProperties(props)).to.be.false;
       });
@@ -315,7 +523,8 @@ describe('property-filters', () => {
     });
 
     it('returns false when bare name matches a full path entry (user-detail.component.ts)', () => {
-      expect(isAllowFile('user-detail.component.ts', iamUserExcludedFiles)).to.be.false;
+      expect(isAllowFile('user-detail.component.ts', iamUserExcludedFiles)).to
+        .be.false;
     });
 
     it('returns false when bare name matches a full path entry (user.columns.ts)', () => {
@@ -323,7 +532,8 @@ describe('property-filters', () => {
     });
 
     it('returns true when bare name is not in excludedFiles', () => {
-      expect(isAllowFile('user-list.component.ts', iamUserExcludedFiles)).to.be.true;
+      expect(isAllowFile('user-list.component.ts', iamUserExcludedFiles)).to.be
+        .true;
     });
 
     it('returns true for a name that is a textual suffix of another entry but NOT the file (suffix false-positive guard)', () => {

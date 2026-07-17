@@ -30,7 +30,10 @@ import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import type { ModuleDefinitionSchema, Property } from '../../../../src/generator/domain/model.js';
+import type {
+  ModuleDefinitionSchema,
+  Property,
+} from '../../../../src/generator/domain/model.js';
 
 import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.js';
 
@@ -69,7 +72,11 @@ function makeSandbox(): Sandbox {
   };
 }
 
-function makeCodeWriter(srcDir: string, moduleName = 'user', moduleNames = 'users'): CodeWriter {
+function makeCodeWriter(
+  srcDir: string,
+  moduleName = 'user',
+  moduleNames = 'users',
+): CodeWriter {
   return new CodeWriter({
     aggregateName: 'IamUser',
     apiDirectory: '@api',
@@ -81,6 +88,46 @@ function makeCodeWriter(srcDir: string, moduleName = 'user', moduleNames = 'user
     srcDirectory: path.relative(process.cwd(), srcDir),
   });
 }
+
+/** Writer for an i18n aggregate, parameterized by strategy — table emits a companion repo. */
+function makeI18nCodeWriter(
+  srcDir: string,
+  i18nStrategy: 'embedded' | 'table',
+  moduleName = 'country',
+  moduleNames = 'countries',
+): CodeWriter {
+  return new CodeWriter({
+    aggregateName: `Iam${moduleName[0].toUpperCase()}${moduleName.slice(1)}`,
+    apiDirectory: '@api',
+    appDirectory: '@app',
+    boundedContextName: 'iam',
+    hasI18n: true,
+    i18nStrategy,
+    moduleName,
+    moduleNames,
+    srcDirectory: path.relative(process.cwd(), srcDir),
+  });
+}
+
+/** Realistic i18n-table property shape: base column + isI18n columns (name/slug). */
+const I18N_TABLE_PROPERTIES: Property[] = [
+  { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+  { maxLength: 2, name: 'iso3166Alpha2', nullable: false, type: 'varchar' },
+  {
+    isI18n: true,
+    maxLength: 128,
+    name: 'name',
+    nullable: false,
+    type: 'varchar',
+  },
+  {
+    isI18n: true,
+    maxLength: 160,
+    name: 'slug',
+    nullable: true,
+    type: 'varchar',
+  },
+];
 
 /** The Drizzle-shaped @api module the template now emits — NO SequelizeModule.forFeature. */
 const DRIZZLE_MODULE_SOURCE = `import { SharedModule } from '@aurora/shared.module';
@@ -121,7 +168,10 @@ function writeAppBarrel(srcDir: string): string {
   return filePath;
 }
 
-function makeSchema(moduleName: string, moduleNames: string): ModuleDefinitionSchema {
+function makeSchema(
+  moduleName: string,
+  moduleNames: string,
+): ModuleDefinitionSchema {
   return {
     aggregateName: `Iam${moduleName[0].toUpperCase()}${moduleName.slice(1)}`,
     aggregateProperties: [
@@ -193,16 +243,28 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
     it('CREATES the per-BC relations file with the exported anchor when missing (first module — no throw)', () => {
       const writer = makeCodeWriter(sandbox.srcDir);
 
-      expect(() => writer.declareBackSchemaInBcRelations(makeSchema('user', 'users'))).to.not.throw();
+      expect(() =>
+        writer.declareBackSchemaInBcRelations(makeSchema('user', 'users')),
+      ).to.not.throw();
 
-      const relationsPath = path.join(sandbox.srcDir, '@app', 'iam', 'iam.relations.ts');
-      expect(fs.existsSync(relationsPath), 'relations file must be created').to.be.true;
+      const relationsPath = path.join(
+        sandbox.srcDir,
+        '@app',
+        'iam',
+        'iam.relations.ts',
+      );
+      expect(fs.existsSync(relationsPath), 'relations file must be created').to
+        .be.true;
 
       const written = fs.readFileSync(relationsPath, 'utf8');
       expect(written).to.contain('export const iamSchema');
-      expect(written).to.contain('export const iamRelations = defineRelations(iamSchema');
+      expect(written).to.contain(
+        'export const iamRelations = defineRelations(iamSchema',
+      );
       expect(written).to.contain('iamUser: iamUserTable');
-      expect(written).to.match(/import \{ iamUserTable \} from '@app\/iam\/user'/);
+      expect(written).to.match(
+        /import \{ iamUserTable \} from '@app\/iam\/user'/,
+      );
       // group 13: the marker mechanism is gone — the file must carry ZERO
       // `AURORA:*` comments (user rationale: "the code is semantic enough").
       expect(written).to.not.contain('AURORA:');
@@ -213,7 +275,12 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
       const schema = makeSchema('user', 'users');
 
       writer.declareBackSchemaInBcRelations(schema);
-      const relationsPath = path.join(sandbox.srcDir, '@app', 'iam', 'iam.relations.ts');
+      const relationsPath = path.join(
+        sandbox.srcDir,
+        '@app',
+        'iam',
+        'iam.relations.ts',
+      );
       const once = fs.readFileSync(relationsPath, 'utf8');
 
       writer.declareBackSchemaInBcRelations(schema);
@@ -229,11 +296,20 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
       writer.declareBackSchemaInBcRelations(schema);
       writer.declareBackSchemaInBcRelations(schema);
 
-      const relationsPath = path.join(sandbox.srcDir, '@app', 'iam', 'iam.relations.ts');
+      const relationsPath = path.join(
+        sandbox.srcDir,
+        '@app',
+        'iam',
+        'iam.relations.ts',
+      );
       const written = fs.readFileSync(relationsPath, 'utf8');
 
-      expect((written.match(/import \{ iamUserTable \}/g) ?? []).length).to.equal(1);
-      expect((written.match(/iamUser: iamUserTable/g) ?? []).length).to.equal(1);
+      expect(
+        (written.match(/import \{ iamUserTable \}/g) ?? []).length,
+      ).to.equal(1);
+      expect((written.match(/iamUser: iamUserTable/g) ?? []).length).to.equal(
+        1,
+      );
     });
 
     it('registering a SECOND module upserts only its entry, preserving the first', () => {
@@ -241,7 +317,12 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
       writer.declareBackSchemaInBcRelations(makeSchema('user', 'users'));
       writer.declareBackSchemaInBcRelations(makeSchema('role', 'roles'));
 
-      const relationsPath = path.join(sandbox.srcDir, '@app', 'iam', 'iam.relations.ts');
+      const relationsPath = path.join(
+        sandbox.srcDir,
+        '@app',
+        'iam',
+        'iam.relations.ts',
+      );
       const written = fs.readFileSync(relationsPath, 'utf8');
 
       expect(written).to.contain('iamUser: iamUserTable');
@@ -252,17 +333,25 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
     it('throws a descriptive error when the file exists but the `iamSchema` object literal is missing (corrupted file)', () => {
       const dir = path.join(sandbox.srcDir, '@app', 'iam');
       fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(path.join(dir, 'iam.relations.ts'), '// not a relations file\n', 'utf8');
+      fs.writeFileSync(
+        path.join(dir, 'iam.relations.ts'),
+        '// not a relations file\n',
+        'utf8',
+      );
 
       const writer = makeCodeWriter(sandbox.srcDir);
 
-      expect(() => writer.declareBackSchemaInBcRelations(makeSchema('user', 'users'))).to.throw(
-        /iamSchema/,
-      );
+      expect(() =>
+        writer.declareBackSchemaInBcRelations(makeSchema('user', 'users')),
+      ).to.throw(/iamSchema/);
     });
 
     it('ALSO upserts the value table entry when hasCustomFields is true (add-custom-fields, group 1)', () => {
-      const writer = makeCodeWriter(sandbox.srcDir, 'custom-fields-sample', 'custom-fields-samples');
+      const writer = makeCodeWriter(
+        sandbox.srcDir,
+        'custom-fields-sample',
+        'custom-fields-samples',
+      );
       const schema: ModuleDefinitionSchema = {
         ...makeSchema('custom-fields-sample', 'custom-fields-samples'),
         hasCustomFields: true,
@@ -270,26 +359,44 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
 
       writer.declareBackSchemaInBcRelations(schema);
 
-      const relationsPath = path.join(sandbox.srcDir, '@app', 'iam', 'iam.relations.ts');
+      const relationsPath = path.join(
+        sandbox.srcDir,
+        '@app',
+        'iam',
+        'iam.relations.ts',
+      );
       const written = fs.readFileSync(relationsPath, 'utf8');
 
       // Parent entry gets the customFieldValues many-relation.
-      expect(written).to.contain('iamCustomFieldsSample: iamCustomFieldsSampleTable');
-      expect(written).to.match(/customFieldValues:\s*r\.many\.iamCustomFieldsSampleCustomFieldValue\(/);
+      expect(written).to.contain(
+        'iamCustomFieldsSample: iamCustomFieldsSampleTable',
+      );
+      expect(written).to.match(
+        /customFieldValues:\s*r\.many\.iamCustomFieldsSampleCustomFieldValue\(/,
+      );
       // The value table gets its OWN schema-map entry (same barrel import).
       expect(written).to.contain(
         'iamCustomFieldsSampleCustomFieldValue: iamCustomFieldsSampleCustomFieldValueTable',
       );
-      expect(written).to.match(/import \{ iamCustomFieldsSampleTable, iamCustomFieldsSampleCustomFieldValueTable \} from '@app\/iam\/custom-fields-sample'/);
+      expect(written).to.match(
+        /import \{ iamCustomFieldsSampleTable, iamCustomFieldsSampleCustomFieldValueTable \} from '@app\/iam\/custom-fields-sample'/,
+      );
       // Inverse one-relation on the value table's own entry.
-      expect(written).to.match(/customFieldsSample:\s*r\.one\.iamCustomFieldsSample\(\)/);
+      expect(written).to.match(
+        /customFieldsSample:\s*r\.one\.iamCustomFieldsSample\(\)/,
+      );
     });
 
     it('does NOT upsert a second entry when hasCustomFields is absent (non-breaking)', () => {
       const writer = makeCodeWriter(sandbox.srcDir, 'user', 'users');
       writer.declareBackSchemaInBcRelations(makeSchema('user', 'users'));
 
-      const relationsPath = path.join(sandbox.srcDir, '@app', 'iam', 'iam.relations.ts');
+      const relationsPath = path.join(
+        sandbox.srcDir,
+        '@app',
+        'iam',
+        'iam.relations.ts',
+      );
       const written = fs.readFileSync(relationsPath, 'utf8');
 
       expect(written).to.not.contain('CustomFieldValue');
@@ -306,9 +413,9 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
 
       const writer = makeCodeWriter(sandbox.srcDir);
 
-      expect(() => writer.declareBackSchemaInBcRelations(makeSchema('user', 'users'))).to.throw(
-        /defineRelations/,
-      );
+      expect(() =>
+        writer.declareBackSchemaInBcRelations(makeSchema('user', 'users')),
+      ).to.throw(/defineRelations/);
     });
   });
 
@@ -321,7 +428,9 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
 
       const written = fs.readFileSync(barrelPath, 'utf8');
       expect(written).to.contain('IamDrizzleUserRepository');
-      expect(written).to.match(/IamRepositories = \[[^\]]*IamDrizzleUserRepository/s);
+      expect(written).to.match(
+        /IamRepositories = \[[^\]]*IamDrizzleUserRepository/s,
+      );
       expect(written).to.contain('...IamUserHandlers');
       expect(written).to.contain('...IamUserServices');
     });
@@ -346,6 +455,65 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
       const once = fs.readFileSync(barrelPath, 'utf8');
 
       writer.generateBackAppBoundedContextReferences(USER_PROPERTIES);
+      const twice = fs.readFileSync(barrelPath, 'utf8');
+
+      expect(twice).to.equal(once);
+    });
+  });
+
+  // A NestJS boot resolves providers at instantiation time — tsc/compile-check
+  // can't catch a missing provider. The i18n-`table` create/update/delete
+  // services INJECT `<Bc>Drizzle<Mod>I18nRepository`, so it MUST be registered
+  // in `<Bc>Repositories` (which the module spreads into `providers`), or the
+  // real boot fails with "can't resolve dependencies of <Bc>Create<Mod>Service".
+  describe('generateBackAppBoundedContextReferences — i18n table companion repository', () => {
+    it('registers the companion <Bc>Drizzle<Mod>I18nRepository for an i18n-table module', () => {
+      const barrelPath = writeAppBarrel(sandbox.srcDir);
+      const writer = makeI18nCodeWriter(sandbox.srcDir, 'table');
+
+      writer.generateBackAppBoundedContextReferences(I18N_TABLE_PROPERTIES);
+
+      const written = fs.readFileSync(barrelPath, 'utf8');
+      // both the base and the companion repo registered in the array
+      expect(written).to.match(
+        /IamRepositories = \[[^\]]*IamDrizzleCountryRepository/s,
+      );
+      expect(written).to.match(
+        /IamRepositories = \[[^\]]*IamDrizzleCountryI18nRepository/s,
+      );
+      // both imported from the module barrel
+      expect(written).to.contain('IamDrizzleCountryI18nRepository');
+    });
+
+    it('does NOT register a companion repo for an embedded i18n module', () => {
+      const barrelPath = writeAppBarrel(sandbox.srcDir);
+      const writer = makeI18nCodeWriter(sandbox.srcDir, 'embedded');
+
+      writer.generateBackAppBoundedContextReferences(I18N_TABLE_PROPERTIES);
+
+      const written = fs.readFileSync(barrelPath, 'utf8');
+      expect(written).to.contain('IamDrizzleCountryRepository');
+      expect(written).to.not.contain('I18nRepository');
+    });
+
+    it('does NOT register a companion repo for a non-i18n module', () => {
+      const barrelPath = writeAppBarrel(sandbox.srcDir);
+      const writer = makeCodeWriter(sandbox.srcDir);
+
+      writer.generateBackAppBoundedContextReferences(USER_PROPERTIES);
+
+      const written = fs.readFileSync(barrelPath, 'utf8');
+      expect(written).to.not.contain('I18nRepository');
+    });
+
+    it('is idempotent for an i18n-table module — running twice yields identical content', () => {
+      const barrelPath = writeAppBarrel(sandbox.srcDir);
+      const writer = makeI18nCodeWriter(sandbox.srcDir, 'table');
+
+      writer.generateBackAppBoundedContextReferences(I18N_TABLE_PROPERTIES);
+      const once = fs.readFileSync(barrelPath, 'utf8');
+
+      writer.generateBackAppBoundedContextReferences(I18N_TABLE_PROPERTIES);
       const twice = fs.readFileSync(barrelPath, 'utf8');
 
       expect(twice).to.equal(once);

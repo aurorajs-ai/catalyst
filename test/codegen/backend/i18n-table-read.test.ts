@@ -10,11 +10,13 @@
  * - the READ CONTROLLERS and RESOLVERS capture the header via
  *   `@ContentLanguage()` and thread it as a raw string into
  *   `handlerMeta.meta.contentLanguage` (exactly like create/update/delete);
- * - the HANDLERS require it (`BadRequestException` when missing) and inject
- *   the join to the companion via `CoreAddI18nConstraintService.add(constraint,
- *   '<module>I18n', contentLanguage)` — the relation label is shared with the
- *   Drizzle relations-file registration (`relations-builder.ts`) so
- *   `constraint.relations` and `row.<label>` line up;
+ * - the HANDLERS pass it through WITHOUT requiring it (design.md D11: an
+ *   absent/unknown locale falls back server-side to APP_FALLBACK_LANG inside
+ *   `CoreAddI18nConstraintService.add(constraint, '<module>I18n',
+ *   contentLanguage)`; `'*'` selects every translation) — the relation label
+ *   is shared with the Drizzle relations-file registration
+ *   (`relations-builder.ts`) so `constraint.relations` and `row.<label>`
+ *   line up. WRITE handlers keep their strict guard (see i18n-table-crud);
  * - the SERVICES flatten the joined companion row's translated columns back
  *   onto the parent row before returning (the DTO/GraphQL contract, design.md
  *   D6, exposes them as top-level scalars, not nested under the relation).
@@ -45,7 +47,10 @@ import {
   buildI18nTableRelationsModuleEntry,
 } from '../../../src/generator/domain/relations-builder.js';
 import { WidgetType } from '../../../src/generator/domain/widget-type.js';
-import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
+import {
+  getTemplatesDir,
+  render,
+} from '../../../src/generator/engine/template-engine.js';
 
 const TEMPLATES_DIR = getTemplatesDir();
 const APP = `${TEMPLATES_DIR}/backend/@app/__module_name__`;
@@ -71,7 +76,9 @@ const T = {
   paginateService: `${APP}/application/paginate/__bounded_context_name__-paginate-__module_names__.service.ts.eta`,
 };
 
-function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unknown> {
+function buildTemplateData(
+  schema: ModuleDefinitionSchema,
+): Record<string, unknown> {
   return {
     gender: GENDER,
     genderKey: schema.front?.gender === GENDER.FEMININE ? 'F' : 'M',
@@ -85,13 +92,27 @@ function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unkno
 }
 
 /** table strategy, i18n fields name/slug — same spec.md scenario fixture as the CRUD suite. */
-function tableSchema(overrides: Partial<ModuleDefinitionSchema> = {}): ModuleDefinitionSchema {
+function tableSchema(
+  overrides: Partial<ModuleDefinitionSchema> = {},
+): ModuleDefinitionSchema {
   return {
     aggregateName: 'CommonCountry',
     aggregateProperties: [
       { name: 'id', nullable: false, primaryKey: true, type: 'id' },
-      { isI18n: true, maxLength: 128, name: 'name', nullable: false, type: 'varchar' },
-      { isI18n: true, maxLength: 160, name: 'slug', nullable: true, type: 'varchar' },
+      {
+        isI18n: true,
+        maxLength: 128,
+        name: 'name',
+        nullable: false,
+        type: 'varchar',
+      },
+      {
+        isI18n: true,
+        maxLength: 160,
+        name: 'slug',
+        nullable: true,
+        type: 'varchar',
+      },
       { maxLength: 2, name: 'iso3166Alpha2', nullable: false, type: 'varchar' },
     ],
     boundedContextName: 'common',
@@ -110,7 +131,13 @@ const EMBEDDED_SCHEMA: ModuleDefinitionSchema = {
   aggregateName: 'IamRole',
   aggregateProperties: [
     { name: 'id', nullable: false, primaryKey: true, type: 'id' },
-    { isI18n: true, maxLength: 255, name: 'label', nullable: true, type: 'varchar' },
+    {
+      isI18n: true,
+      maxLength: 255,
+      name: 'label',
+      nullable: true,
+      type: 'varchar',
+    },
   ],
   boundedContextName: 'iam',
   hasAuditing: false,
@@ -144,25 +171,36 @@ describe('backend codegen — i18n table-strategy READ', () => {
   describe('(a) relations-builder registers the parent→companion relation', () => {
     it('registers a countryI18n relation with a REAL from/to query on the parent entry', () => {
       const entry = buildBcRelationsModuleEntry(tableSchema());
-      const i18nRelation = entry.relations.find((r) => r.label === 'countryI18n');
+      const i18nRelation = entry.relations.find(
+        (r) => r.label === 'countryI18n',
+      );
 
-      expect(i18nRelation, 'countryI18n relation must be present').to.not.be.undefined;
-      expect(i18nRelation!.expression).to.match(/r\.many\.commonCountryI18n\(\{/);
+      expect(i18nRelation, 'countryI18n relation must be present').to.not.be
+        .undefined;
+      expect(i18nRelation!.expression).to.match(
+        /r\.many\.commonCountryI18n\(\{/,
+      );
       expect(i18nRelation!.expression).to.contain('from: r.commonCountry.id');
-      expect(i18nRelation!.expression).to.contain('to: r.commonCountryI18n.countryId');
+      expect(i18nRelation!.expression).to.contain(
+        'to: r.commonCountryI18n.countryId',
+      );
     });
 
     it('does NOT register a countryI18n relation for an embedded aggregate', () => {
       const entry = buildBcRelationsModuleEntry(EMBEDDED_SCHEMA);
-      expect(entry.relations.some((r) => r.label.endsWith('I18n'))).to.equal(false);
+      expect(entry.relations.some((r) => r.label.endsWith('I18n'))).to.equal(
+        false,
+      );
     });
 
     it('does NOT register a countryI18n relation for a plain (no i18n) aggregate', () => {
       const entry = buildBcRelationsModuleEntry(PLAIN_SCHEMA);
-      expect(entry.relations.some((r) => r.label.endsWith('I18n'))).to.equal(false);
+      expect(entry.relations.some((r) => r.label.endsWith('I18n'))).to.equal(
+        false,
+      );
     });
 
-    it('builds the companion module\'s own inverse entry (r.one back to the parent)', () => {
+    it("builds the companion module's own inverse entry (r.one back to the parent)", () => {
       const entry = buildI18nTableRelationsModuleEntry(tableSchema());
       expect(entry, 'companion module entry must be present').to.not.be.null;
       expect(entry!.key).to.equal('commonCountryI18n');
@@ -207,7 +245,9 @@ describe('backend codegen — i18n table-strategy READ', () => {
         });
 
         it('declares the @ContentLanguage() param', () => {
-          expect(rendered).to.match(/@ContentLanguage\(\)\s+contentLanguage\??:\s*string/);
+          expect(rendered).to.match(
+            /@ContentLanguage\(\)\s+contentLanguage\??:\s*string/,
+          );
         });
 
         it('threads it as a raw string into handlerMeta.meta.contentLanguage', () => {
@@ -217,7 +257,10 @@ describe('backend codegen — i18n table-strategy READ', () => {
     }
 
     it('embedded paginate controller does NOT thread content-language (non-regression)', () => {
-      const out = render(T.paginateController, buildTemplateData(EMBEDDED_SCHEMA));
+      const out = render(
+        T.paginateController,
+        buildTemplateData(EMBEDDED_SCHEMA),
+      );
       expect(out).to.not.contain('ContentLanguage');
       expect(out).to.not.match(/meta:\s*\{\s*contentLanguage\s*\}/);
     });
@@ -241,7 +284,11 @@ describe('backend codegen — i18n table-strategy READ', () => {
       ['paginate handler', T.paginateHandler, /this\.paginateService\.main\(/],
       ['get handler', T.getHandler, /this\.getService\.main\(/],
       ['find handler', T.findHandler, /this\.findService\.main\(/],
-      ['find-by-id handler', T.findByIdHandler, /this\.findByIdService\.main\(/],
+      [
+        'find-by-id handler',
+        T.findByIdHandler,
+        /this\.findByIdService\.main\(/,
+      ],
     ] as const) {
       describe(label, () => {
         let rendered: string;
@@ -252,19 +299,28 @@ describe('backend codegen — i18n table-strategy READ', () => {
 
         it('injects CoreAddI18nConstraintService', () => {
           expect(rendered).to.contain('CoreAddI18nConstraintService');
-          expect(rendered).to.match(/private\s+readonly\s+coreAddI18nConstraintService:\s*CoreAddI18nConstraintService/);
+          expect(rendered).to.match(
+            /private\s+readonly\s+coreAddI18nConstraintService:\s*CoreAddI18nConstraintService/,
+          );
         });
 
         it('reads contentLanguage from handlerMeta.meta', () => {
           expect(rendered).to.match(/handlerMeta\??\.meta\??\.contentLanguage/);
         });
 
-        it('throws BadRequestException when Content-Language is missing', () => {
-          expect(rendered).to.contain('BadRequestException');
-          expect(rendered).to.match(/if\s*\(\s*!\s*contentLanguage\s*\)/);
+        it('does NOT require Content-Language — reads fall back server-side to APP_FALLBACK_LANG', () => {
+          // core-back's CoreAddI18nConstraintService.add() already resolves a
+          // missing/unknown locale to the APP_FALLBACK_LANG env var (and
+          // supports '*'); a BadRequest guard here would block that built-in
+          // fallback. Writes keep their strict guard — see i18n-table-crud.
+          expect(rendered).to.not.contain('BadRequestException');
+          expect(rendered).to.not.match(/if\s*\(\s*!\s*contentLanguage\s*\)/);
+          expect(rendered).to.not.contain(
+            'Content-Language header is required',
+          );
         });
 
-        it('injects the join via coreAddI18nConstraintService.add with the shared relation label', () => {
+        it('injects the join via coreAddI18nConstraintService.add with the shared relation label (pass-through contentLanguage)', () => {
           expect(rendered).to.match(
             /this\.coreAddI18nConstraintService\.add\(\s*constraint,\s*'countryI18n',\s*contentLanguage,?\s*\)/,
           );
@@ -295,23 +351,34 @@ describe('backend codegen — i18n table-strategy READ', () => {
       });
 
       it('maps pagination.rows through a flatten step', () => {
-        expect(rendered).to.match(/pagination\.rows\.map\(\s*\(row\)\s*=>\s*this\.flattenI18n\(row\)\s*\)/);
+        expect(rendered).to.match(
+          /pagination\.rows\.map\(\s*\(row\)\s*=>\s*this\.flattenI18n\(row\)\s*\)/,
+        );
       });
 
       it('the flatten step destructures the shared relation label off the row', () => {
-        expect(rendered).to.match(/const\s*\{\s*countryI18n,\s*\.\.\.base\s*\}\s*=\s*row/);
+        expect(rendered).to.match(
+          /const\s*\{\s*countryI18n,\s*\.\.\.base\s*\}\s*=\s*row/,
+        );
       });
 
       it('pulls the i18n field names out of the joined companion row', () => {
-        expect(rendered).to.match(/const\s*\{\s*name,\s*slug\s*\}\s*=\s*countryI18n\?\.\[0\]\s*\?\?\s*\{\}/);
+        expect(rendered).to.match(
+          /const\s*\{\s*name,\s*slug\s*\}\s*=\s*countryI18n\?\.\[0\]\s*\?\?\s*\{\}/,
+        );
       });
 
       it('returns the base row spread with the flattened i18n fields', () => {
-        expect(rendered).to.match(/return\s*\{\s*\.\.\.base,\s*name,\s*slug\s*\}/);
+        expect(rendered).to.match(
+          /return\s*\{\s*\.\.\.base,\s*name,\s*slug\s*\}/,
+        );
       });
 
       it('embedded paginate service is unchanged (no flatten step)', () => {
-        const out = render(T.paginateService, buildTemplateData(EMBEDDED_SCHEMA));
+        const out = render(
+          T.paginateService,
+          buildTemplateData(EMBEDDED_SCHEMA),
+        );
         expect(out).to.not.contain('flattenI18n');
       });
     });
@@ -319,7 +386,9 @@ describe('backend codegen — i18n table-strategy READ', () => {
     describe('get service', () => {
       it('maps the array result through the flatten step', () => {
         const rendered = render(T.getService, buildTemplateData(tableSchema()));
-        expect(rendered).to.match(/\.map\(\s*\(row\)\s*=>\s*this\.flattenI18n\(row\)\s*\)/);
+        expect(rendered).to.match(
+          /\.map\(\s*\(row\)\s*=>\s*this\.flattenI18n\(row\)\s*\)/,
+        );
       });
 
       it('plain (no i18n) get service is unchanged', () => {
@@ -330,19 +399,28 @@ describe('backend codegen — i18n table-strategy READ', () => {
 
     describe('find service (single object)', () => {
       it('flattens the single resolved row when present', () => {
-        const rendered = render(T.findService, buildTemplateData(tableSchema()));
+        const rendered = render(
+          T.findService,
+          buildTemplateData(tableSchema()),
+        );
         expect(rendered).to.match(/this\.flattenI18n\(/);
       });
     });
 
     describe('find-by-id service (single object)', () => {
       it('flattens the single resolved row when present', () => {
-        const rendered = render(T.findByIdService, buildTemplateData(tableSchema()));
+        const rendered = render(
+          T.findByIdService,
+          buildTemplateData(tableSchema()),
+        );
         expect(rendered).to.match(/this\.flattenI18n\(/);
       });
 
       it('embedded find-by-id service is unchanged', () => {
-        const out = render(T.findByIdService, buildTemplateData(EMBEDDED_SCHEMA));
+        const out = render(
+          T.findByIdService,
+          buildTemplateData(EMBEDDED_SCHEMA),
+        );
         expect(out).to.not.contain('flattenI18n');
       });
     });
