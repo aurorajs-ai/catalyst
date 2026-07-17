@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-07-17T07:57:57.538Z",
-  "totalFiles": 38,
-  "totalRules": 95,
-  "activeRules": 82,
+  "generatedAt": "2026-07-17T21:36:13.818Z",
+  "totalFiles": 39,
+  "totalRules": 97,
+  "activeRules": 84,
   "derogatedRules": 10,
   "proposedRules": 3,
   "byId": {
@@ -292,6 +292,58 @@
       "state": "active",
       "severity": "blocking",
       "last_updated": "2026-07-10"
+    },
+    "BR-COMMON-LANG-001": {
+      "id": "BR-COMMON-LANG-001",
+      "title": "Los UUIDs del catálogo de idiomas son estables e inmutables",
+      "filePath": "cliter/common/business-rules/lang.md",
+      "bounded_contexts": [
+        "common"
+      ],
+      "aggregates": [
+        "common/lang"
+      ],
+      "paths": [
+        "backend/src/@app/common/lang/**",
+        "backend/src/@config/lang/**",
+        "frontend/src/@aurora/modules/lang/**",
+        "frontend/src/environments/**"
+      ],
+      "keywords": [
+        "catálogo de idiomas",
+        "lang catalog",
+        "CommonLang",
+        "environment.lang"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-17"
+    },
+    "BR-COMMON-LANG-002": {
+      "id": "BR-COMMON-LANG-002",
+      "title": "`environment.lang` gobierna los idiomas de la instalación en build-time",
+      "filePath": "cliter/common/business-rules/lang.md",
+      "bounded_contexts": [
+        "common"
+      ],
+      "aggregates": [
+        "common/lang"
+      ],
+      "paths": [
+        "backend/src/@app/common/lang/**",
+        "backend/src/@config/lang/**",
+        "frontend/src/@aurora/modules/lang/**",
+        "frontend/src/environments/**"
+      ],
+      "keywords": [
+        "catálogo de idiomas",
+        "lang catalog",
+        "CommonLang",
+        "environment.lang"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-07-17"
     },
     "BR-DASHBOARD-LAYOUT-001": {
       "id": "BR-DASHBOARD-LAYOUT-001",
@@ -4402,6 +4454,10 @@
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003"
     ],
+    "common": [
+      "BR-COMMON-LANG-001",
+      "BR-COMMON-LANG-002"
+    ],
     "dashboard": [
       "BR-DASHBOARD-LAYOUT-001"
     ],
@@ -4563,6 +4619,10 @@
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003"
+    ],
+    "common/lang": [
+      "BR-COMMON-LANG-001",
+      "BR-COMMON-LANG-002"
     ],
     "dashboard/layout": [
       "BR-DASHBOARD-LAYOUT-001"
@@ -5129,6 +5189,22 @@
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003"
+    ],
+    "catálogo de idiomas": [
+      "BR-COMMON-LANG-001",
+      "BR-COMMON-LANG-002"
+    ],
+    "lang catalog": [
+      "BR-COMMON-LANG-001",
+      "BR-COMMON-LANG-002"
+    ],
+    "commonlang": [
+      "BR-COMMON-LANG-001",
+      "BR-COMMON-LANG-002"
+    ],
+    "environment.lang": [
+      "BR-COMMON-LANG-001",
+      "BR-COMMON-LANG-002"
     ],
     "account xor role": [
       "BR-DASHBOARD-LAYOUT-001"
@@ -7738,6 +7814,34 @@
         "BR-BPP-SUPPLIER-DOCUMENT-001",
         "BR-BPP-SUPPLIER-DOCUMENT-002",
         "BR-BPP-SUPPLIER-DOCUMENT-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/common/lang/**",
+      "ruleIds": [
+        "BR-COMMON-LANG-001",
+        "BR-COMMON-LANG-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@config/lang/**",
+      "ruleIds": [
+        "BR-COMMON-LANG-001",
+        "BR-COMMON-LANG-002"
+      ]
+    },
+    {
+      "pattern": "frontend/src/@aurora/modules/lang/**",
+      "ruleIds": [
+        "BR-COMMON-LANG-001",
+        "BR-COMMON-LANG-002"
+      ]
+    },
+    {
+      "pattern": "frontend/src/environments/**",
+      "ruleIds": [
+        "BR-COMMON-LANG-001",
+        "BR-COMMON-LANG-002"
       ]
     },
     {
