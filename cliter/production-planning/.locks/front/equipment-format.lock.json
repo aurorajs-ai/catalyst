@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-format/data-access/equipment-format.detail-config.ts"
     },
     {
-      "integrity": "sha1:2e045299840c6abc569f021d306825ae7fb91077",
+      "integrity": "sha1:d777af0274fc08f94f278ee0d0008d377b0ea001",
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-format/data-access/equipment-format.graphql.ts"
     },
     {
@@ -37,11 +37,11 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-format/features/equipment-format-form.component.ts"
     },
     {
-      "integrity": "sha1:9fce2f7b1854b0419da6399945bf0fd214235992",
+      "integrity": "sha1:492e147f059db23d238a4a4104b8f03f1c993460",
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-format/features/equipment-format-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:771a5381d3fe50d58a0d05382906d25f4990ee8d",
+      "integrity": "sha1:dbb6df9f5ffb76c61d993aed6f88a1e933ee5683",
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-format/features/equipment-format-list.component.ts"
     },
     {
