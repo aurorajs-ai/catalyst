@@ -207,4 +207,171 @@ describe('CodeWriter.generateFrontRoutes', () => {
     expect(out).not.to.contain("path: 'user/new/:id/:langId'");
     expect(out).not.to.contain("path: 'user/edit/:id/:langId'");
   });
+
+  // ── Reconciliation on front.detailMode change (regression for NG04002) ──
+  // A module's `front.detailMode` can change AFTER the first generation. The
+  // routes file must be reconciled on every run, not just on first creation.
+  describe('detailMode reconciliation across regenerations', () => {
+    it('dialog → view toggle: adds the missing detail routes and resolver imports', () => {
+      writeRoutesFile(sandbox.srcDir, 'iam');
+
+      // First generation: dialog mode — list route only.
+      makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+
+      // detailMode key removed from YAML / changed to view — regen runs again.
+      makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).to.contain("path: 'user'");
+      expect(out).to.contain("path: 'user/new'");
+      expect(out).to.contain("path: 'user/edit/:id'");
+      expect(out).to.contain('userDetailResolver');
+      expect(out).to.contain('userNewResolver');
+      expect(out).to.contain('userListResolver');
+      // Exactly one list route — reconciliation must not duplicate it.
+      expect((out.match(/path: 'user'/g) ?? []).length).to.equal(1);
+    });
+
+    it('view → dialog toggle: removes the detail routes and the now-unused resolver imports, leaves the list route untouched', () => {
+      writeRoutesFile(sandbox.srcDir, 'iam');
+
+      // First generation: view mode — list + /new + /edit/:id.
+      makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
+
+      // detailMode switched to dialog — regen runs again.
+      makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).to.contain("path: 'user'");
+      expect(out).not.to.contain("path: 'user/new'");
+      expect(out).not.to.contain("path: 'user/edit/:id'");
+      expect(out).not.to.contain('userDetailResolver');
+      expect(out).not.to.contain('userNewResolver');
+      expect(out).to.contain('userListResolver');
+    });
+
+    it('view+i18n → dialog toggle: removes ALL detail routes, including the i18n variants', () => {
+      writeRoutesFile(sandbox.srcDir, 'iam');
+
+      makeCodeWriter(sandbox.srcDir, 'view', true).generateFrontRoutes();
+      makeCodeWriter(sandbox.srcDir, 'dialog', true).generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).to.contain("path: 'user'");
+      expect(out).not.to.contain("path: 'user/new'");
+      expect(out).not.to.contain("path: 'user/new/:id/:langId'");
+      expect(out).not.to.contain("path: 'user/edit/:id'");
+      expect(out).not.to.contain("path: 'user/edit/:id/:langId'");
+      expect(out).not.to.contain('userDetailResolver');
+      expect(out).not.to.contain('userNewResolver');
+      expect(out).to.contain('userListResolver');
+    });
+
+    it('dialog → view+i18n toggle: adds the base detail routes AND the i18n variants', () => {
+      writeRoutesFile(sandbox.srcDir, 'iam');
+
+      makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+      makeCodeWriter(sandbox.srcDir, 'view', true).generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).to.contain("path: 'user/new'");
+      expect(out).to.contain("path: 'user/new/:id/:langId'");
+      expect(out).to.contain("path: 'user/edit/:id'");
+      expect(out).to.contain("path: 'user/edit/:id/:langId'");
+    });
+
+    it('view mode: second run on an already-reconciled file is a no-op (byte-identical)', () => {
+      writeRoutesFile(sandbox.srcDir, 'iam');
+      const writer = makeCodeWriter(sandbox.srcDir, 'view');
+
+      writer.generateFrontRoutes();
+      const after1 = readRoutes(sandbox.srcDir, 'iam');
+
+      writer.generateFrontRoutes();
+      const after2 = readRoutes(sandbox.srcDir, 'iam');
+
+      expect(after2).to.equal(after1);
+    });
+
+    it('dialog mode: second run on an already-reconciled file is a no-op (byte-identical)', () => {
+      writeRoutesFile(sandbox.srcDir, 'iam');
+      const writer = makeCodeWriter(sandbox.srcDir, 'dialog');
+
+      writer.generateFrontRoutes();
+      const after1 = readRoutes(sandbox.srcDir, 'iam');
+
+      writer.generateFrontRoutes();
+      const after2 = readRoutes(sandbox.srcDir, 'iam');
+
+      expect(after2).to.equal(after1);
+    });
+
+    it('reconciles only this module’s block: on dialog toggle, leaves another module’s route and a hand-written guard on the list route untouched', () => {
+      const dir = path.join(
+        sandbox.srcDir,
+        'app',
+        'domains',
+        'admin',
+        'apps',
+        'iam',
+      );
+      fs.mkdirSync(dir, { recursive: true });
+      const file = path.join(dir, 'iam.routes.ts');
+      fs.writeFileSync(
+        file,
+        `import type { Routes } from '@angular/router';
+import { companyListResolver } from './company/data-access/company.resolvers';
+import {
+  userDetailResolver,
+  userListResolver,
+  userNewResolver,
+} from './user/data-access/user.resolvers';
+import { SomeGuard } from './some.guard';
+
+export const iamRoutes: Routes = [
+  {
+    path: 'company',
+    loadComponent: () => import('./company/features/company-list.component'),
+    resolve: { pagination: companyListResolver },
+  },
+  {
+    path: 'user',
+    loadComponent: () => import('./user/features/user-list.component'),
+    resolve: { pagination: userListResolver },
+    canActivate: [SomeGuard],
+  },
+  {
+    path: 'user/new',
+    loadComponent: () => import('./user/features/user-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: userNewResolver },
+  },
+  {
+    path: 'user/edit/:id',
+    loadComponent: () => import('./user/features/user-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: userDetailResolver },
+  },
+];
+`,
+        'utf8',
+      );
+
+      makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      // Other module's route and import untouched.
+      expect(out).to.contain("path: 'company'");
+      expect(out).to.contain('companyListResolver');
+      // Hand-written customization on the list route survives (not rewritten).
+      expect(out).to.contain("path: 'user'");
+      expect(out).to.contain('canActivate: [SomeGuard]');
+      // This module's detail routes + now-unused resolver imports are gone.
+      expect(out).not.to.contain("path: 'user/new'");
+      expect(out).not.to.contain("path: 'user/edit/:id'");
+      expect(out).not.to.contain('userDetailResolver');
+      expect(out).not.to.contain('userNewResolver');
+      expect(out).to.contain('userListResolver');
+    });
+  });
 });

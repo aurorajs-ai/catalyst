@@ -1,5 +1,7 @@
 import type { SourceFile } from 'ts-morph';
 
+import { Node, SyntaxKind } from 'ts-morph';
+
 export const ImportDriver = {
   /**
    * Add named imports to a source file.
@@ -67,5 +69,38 @@ export const ImportDriver = {
     return ImportDriver.getImportedDeclarations(sourceFile).includes(
       declaration,
     );
+  },
+
+  /**
+   * Remove a named import specifier from `modulePath` if present AND unused
+   * elsewhere in the file. No-op when the import isn't there, or when
+   * something else in the SAME file still references the name (e.g. a
+   * hand-written route/guard) — reconciliation must not delete live code.
+   * Drops the whole import declaration when it becomes empty. Scoped to the
+   * file being edited, not a project-wide unused-symbol check.
+   */
+  removeUnusedNamedImport(
+    sourceFile: SourceFile,
+    modulePath: string,
+    name: string,
+  ): void {
+    const importDecl = sourceFile.getImportDeclaration(modulePath);
+    if (!importDecl) return;
+
+    const specifier = importDecl
+      .getNamedImports()
+      .find((ni) => ni.getName() === name);
+    if (!specifier) return;
+
+    const usedElsewhere = sourceFile
+      .getDescendantsOfKind(SyntaxKind.Identifier)
+      .some(
+        (id) =>
+          id.getText() === name && !Node.isImportSpecifier(id.getParent()),
+      );
+    if (usedElsewhere) return;
+
+    specifier.remove();
+    if (importDecl.getNamedImports().length === 0) importDecl.remove();
   },
 };
