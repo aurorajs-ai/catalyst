@@ -28,6 +28,12 @@ export const commonRoutes: Routes = [
     resolve: { init: countryNewResolver },
   },
   {
+    path: 'country/edit/:id',
+    loadComponent: () => import('./country/features/country-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: countryDetailResolver },
+  },
+  {
     path: 'country/edit/:id/:langId',
     loadComponent: () => import('./country/features/country-detail.component'),
     data: { mode: 'edit' },
