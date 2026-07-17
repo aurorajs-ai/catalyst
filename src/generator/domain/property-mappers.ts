@@ -5,7 +5,7 @@
 
 import type { ImportStatement, ModuleDefinitionSchema, Property } from './model.js';
 
-import { toCamelCase, toPascalCase } from '../utils/string-utils.js';
+import { toCamelCase, toKebabCase, toPascalCase } from '../utils/string-utils.js';
 import {
   DASHBOARD_COLUMN_TYPES,
   DRIZZLE_COLUMNS,
@@ -474,7 +474,7 @@ export type FieldSchemaEntry =
       maxLength?: number;
       name: string;
       nullable?: boolean;
-      rules?: { minLength: number };
+      rules?: { minLength: number; translationKey?: string };
       type: string;
     };
 
@@ -489,9 +489,29 @@ const STRING_TYPES_REQUIRING_MIN_LENGTH = new Set(['char', 'text', 'varchar']);
  * scalar columns on the companion table (design.md D1) and are typed/named
  * exactly like any other scalar entry.
  */
+/**
+ * Owning-schema identity needed to derive the i18n `translationKey` of the
+ * required-many-to-many sibling entry (design.md D2/D4) — NOT carried by
+ * `Property` itself (`prop.aggregateName` is optional and unset by the
+ * schema-loader for top-level properties; see resolveFieldName's fallback).
+ * Callers that never emit a required-m2m sibling (e.g. existing unit tests
+ * asserting the `relation`-only shape) can omit this — the sibling branch
+ * simply doesn't fire without a `nullable === false` many-to-many property.
+ *
+ * `moduleName` (NOT `aggregateName`) is the segment that goes into the key —
+ * revised post-Judgment-Day round 1 (F3, user-approved): matches the
+ * hand-written production precedent and avoids duplicating the bounded
+ * context, which is already present via `boundedContextName`.
+ */
+export interface FieldSchemaOwnerContext {
+  boundedContextName?: string;
+  moduleName?: string;
+}
+
 export function buildFieldSchemaEntries(
   properties: Property[],
   i18nStrategy: 'embedded' | 'table' = 'embedded',
+  owner?: FieldSchemaOwnerContext,
 ): FieldSchemaEntry[] {
   const out: FieldSchemaEntry[] = [];
   for (const prop of properties) {
@@ -512,6 +532,35 @@ export function buildFieldSchemaEntries(
         targetAggregate: prop.relationship.aggregateName,
         targetModulePath: prop.relationship.modulePath,
       });
+
+      // Required many-to-many sibling entry (design.md D2/D3, field-schema-generator
+      // spec delta): dual emission — the `relation` entry above governs the read-side
+      // navigation, this ADDITIONAL scalar entry governs the write-side `<singular>Ids`
+      // key that the runtime ArrayTypeHandler validates against `rules.minLength`.
+      // one-to-many is explicitly OUT of scope (its form widget is disabled in codegen —
+      // see design.md Non-Goals), so this only fires for many-to-many.
+      if (prop.relationship.type === 'many-to-many' && prop.nullable === false) {
+        // F4a (Judgment Day round 1, hardening): fail loudly instead of silently
+        // deriving a malformed key (empty bc/module segments, e.g. '.error.RolesRequired')
+        // when the caller omits the context this derivation needs.
+        if (!owner?.boundedContextName || !owner?.moduleName) {
+          throw new Error(
+            `buildFieldSchemaEntries: property "${prop.name}" is a required (nullable: false) many-to-many relationship and needs a translationKey, but no "owner" (boundedContextName/moduleName) was provided. Pass { boundedContextName, moduleName } as the 3rd argument.`,
+          );
+        }
+
+        out.push({
+          kind: 'scalar',
+          name: `${prop.relationship.singularName}Ids`,
+          nullable: false,
+          rules: {
+            minLength: 1,
+            translationKey: `${toKebabCase(owner.boundedContextName)}.error.${toCamelCase(owner.moduleName)}${toPascalCase(prop.name)}Required`,
+          },
+          type: 'array',
+        });
+      }
+
       continue;
     }
 
