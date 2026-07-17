@@ -33,6 +33,12 @@ export const ProductionPlanningEquipmentFieldSchema: FieldSchema[] = [
     target: () => ProductionPlanningProcessFieldSchema,
   },
   {
+    name: 'processIds',
+    type: 'array',
+    nullable: false,
+    rules: { minLength: 1, translationKey: 'production-planning.error.equipmentProcessesRequired' },
+  },
+  {
     name: 'type',
     type: 'enum',
     nullable: false,

@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-07-15T14:48:42.618Z`
-- Reglas totales: **94**
-  - Activas: 81
+- Generado: `2026-07-17T07:57:57.538Z`
+- Reglas totales: **95**
+  - Activas: 82
   - Derogadas: 10
   - Propuestas: 3
-- Archivos: 37
+- Archivos: 38
 
 ## Catálogo
 
@@ -81,6 +81,7 @@
 | `BR-OAUTH-AUTHCODE-005` | `/authorize`: validación de petición y redirect_uri sin open-redirect | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-HUBSESSION-001` | El logout RP-initiated termina la sesión del hub | o-auth | hub-session | `active` | `blocking` | 2026-06-09 | [link](../../cliter/o-auth/business-rules/hub-session.md) |
 | `BR-OAUTH-HUBSESSION-002` | Validación same-origin de `post_logout_redirect_uri` (anti open-redirect) | o-auth | hub-session | `active` | `blocking` | 2026-06-09 | [link](../../cliter/o-auth/business-rules/hub-session.md) |
+| `BR-PROD-EQUIPMENT-001` | Un equipment debe tener al menos un proceso asignado | production-planning | equipment | `active` | `blocking` | 2026-07-16 | [link](../../cliter/production-planning/business-rules/equipment.md) |
 | `BR-PROD-EVENT-001` | Causa identificable obligatoria al finalizar con typeStop = ISSUE | production-planning | production-order-position-event | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-position-event.md) |
 | `BR-PROD-HEADER-001` | Cascada de IN_PROGRESS al crear el primer evento | production-planning | production-order-header, production-order-position, production-order-position-event | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-header.md) |
 | `BR-PROD-HEADER-002` | Revert por borrado del último evento | production-planning | production-order-header, production-order-position, production-order-position-event | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-header.md) |

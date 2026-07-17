@@ -57,7 +57,7 @@
       "path": "backend/src/@app/production-planning/equipment/application/update/production-planning-update-equipment-by-id.service.ts"
     },
     {
-      "integrity": "sha1:725d6caf3c28902ee25b0ee12638fc7ac95f9216",
+      "integrity": "sha1:955cb4b6411c058b054b28a531a73196cf1f2119",
       "path": "backend/src/@app/production-planning/equipment/domain/production-planning-equipment.field-schema.ts"
     },
     {
@@ -221,7 +221,7 @@
       "path": "backend/src/@api/production-planning/equipment/dto/index.ts"
     },
     {
-      "integrity": "sha1:b1bc8687f07a5b6a1392416023b81d13be7100c8",
+      "integrity": "sha1:fa9a01c35282ca173d29fd779b87736366ad24ae",
       "path": "backend/src/@api/production-planning/equipment/graphql/production-planning-equipment.graphql"
     },
     {
