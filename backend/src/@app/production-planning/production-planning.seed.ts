@@ -545,6 +545,45 @@ export const permissions = [
   },
   /* #endregion productionPlanning.accountProductionOrderPosition */
   // #endregion
+
+  /* #region productionPlanning.equipmentProcess */
+  {
+    id: '0fdf4c51-1af9-59bc-9423-62f98dcbabd9',
+    name: 'productionPlanning.equipmentProcess.access',
+    boundedContextId: '4a251839-daee-50c9-923c-9ac95e8a149c',
+    roleIds: [],
+  },
+  {
+    id: '4f4fffa8-5c76-5eac-931d-0e7d55264394',
+    name: 'productionPlanning.equipmentProcess.get',
+    boundedContextId: '4a251839-daee-50c9-923c-9ac95e8a149c',
+    roleIds: [],
+  },
+  {
+    id: '3c283b32-61ae-5632-a767-f644c89b756a',
+    name: 'productionPlanning.equipmentProcess.create',
+    boundedContextId: '4a251839-daee-50c9-923c-9ac95e8a149c',
+    roleIds: [],
+  },
+  {
+    id: '62d0598f-f4f1-5765-a1b5-3107bb77a07b',
+    name: 'productionPlanning.equipmentProcess.update',
+    boundedContextId: '4a251839-daee-50c9-923c-9ac95e8a149c',
+    roleIds: [],
+  },
+  {
+    id: 'acc13d10-1b2f-561b-b8cb-cac5f1f5f29c',
+    name: 'productionPlanning.equipmentProcess.upsert',
+    boundedContextId: '4a251839-daee-50c9-923c-9ac95e8a149c',
+    roleIds: [],
+  },
+  {
+    id: '573107dc-8fb4-582c-a8cc-fdf80a7d4043',
+    name: 'productionPlanning.equipmentProcess.delete',
+    boundedContextId: '4a251839-daee-50c9-923c-9ac95e8a149c',
+    roleIds: [],
+  },
+  /* #endregion productionPlanning.equipmentProcess */
 ];
 
 // #region AI customizations — key-value seed (D5, exento de TDD): rol de operario
