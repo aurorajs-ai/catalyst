@@ -71,6 +71,9 @@
     "RowId": "RowId",
     "Title": "Equipment Formats"
   },
+  "error": {
+    "equipmentProcessesRequired": "Equipment must have at least one process assigned."
+  },
   "issue-type": {
     "IssueType": "Issue Type",
     "IssueTypeDetails": "Issue type details",

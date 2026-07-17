@@ -5650,7 +5650,7 @@ export interface ProductionPlanningEquipment {
     id: string;
     rowId: GraphQLInt;
     name: GraphQLString;
-    processes: Nullable<ProductionPlanningProcess>[];
+    processes?: Nullable<Nullable<ProductionPlanningProcess>[]>;
     type: ProductionPlanningEquipmentTypeEnum;
     productionCenterId: string;
     productionCenter?: Nullable<ProductionPlanningProductionCenter>;

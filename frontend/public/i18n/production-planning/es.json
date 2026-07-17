@@ -71,6 +71,9 @@
     "RowId": "ID de fila",
     "Title": "Formatos de equipo"
   },
+  "error": {
+    "equipmentProcessesRequired": "El equipo debe tener al menos un proceso asignado."
+  },
   "issue-type": {
     "IssueType": "Tipo de incidencia",
     "IssueTypeDetails": "Detalles del tipo de incidencia",

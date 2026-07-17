@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-07-15T14:48:42.618Z",
-  "totalFiles": 37,
-  "totalRules": 94,
-  "activeRules": 81,
+  "generatedAt": "2026-07-17T07:57:57.538Z",
+  "totalFiles": 38,
+  "totalRules": 95,
+  "activeRules": 82,
   "derogatedRules": 10,
   "proposedRules": 3,
   "byId": {
@@ -3453,6 +3453,35 @@
       "severity": "blocking",
       "last_updated": "2026-06-09"
     },
+    "BR-PROD-EQUIPMENT-001": {
+      "id": "BR-PROD-EQUIPMENT-001",
+      "title": "Un equipment debe tener al menos un proceso asignado",
+      "filePath": "cliter/production-planning/business-rules/equipment.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/equipment"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/equipment/**",
+        "backend/src/@api/production-planning/equipment/**",
+        "frontend/src/app/domains/admin/apps/production-planning/equipment/**",
+        "frontend/public/i18n/production-planning/**"
+      ],
+      "keywords": [
+        "equipment",
+        "equipo de producción",
+        "processIds",
+        "proceso requerido",
+        "required process",
+        "many-to-many processes",
+        "relación many-to-many procesos"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-16"
+    },
     "BR-PROD-HEADER-001": {
       "id": "BR-PROD-HEADER-001",
       "title": "Cascada de IN_PROGRESS al crear el primer evento",
@@ -4486,6 +4515,7 @@
       "BR-NORTHWIND-SHIPMENT-003"
     ],
     "production-planning": [
+      "BR-PROD-EQUIPMENT-001",
       "BR-PROD-HEADER-001",
       "BR-PROD-HEADER-002",
       "BR-PROD-HEADER-003",
@@ -4747,6 +4777,9 @@
     "o-auth/hub-session": [
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002"
+    ],
+    "production-planning/equipment": [
+      "BR-PROD-EQUIPMENT-001"
     ],
     "production-planning/production-order-header": [
       "BR-PROD-HEADER-001",
@@ -7163,6 +7196,27 @@
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002"
     ],
+    "equipment": [
+      "BR-PROD-EQUIPMENT-001"
+    ],
+    "equipo de producción": [
+      "BR-PROD-EQUIPMENT-001"
+    ],
+    "processids": [
+      "BR-PROD-EQUIPMENT-001"
+    ],
+    "proceso requerido": [
+      "BR-PROD-EQUIPMENT-001"
+    ],
+    "required process": [
+      "BR-PROD-EQUIPMENT-001"
+    ],
+    "many-to-many processes": [
+      "BR-PROD-EQUIPMENT-001"
+    ],
+    "relación many-to-many procesos": [
+      "BR-PROD-EQUIPMENT-001"
+    ],
     "production order header": [
       "BR-PROD-HEADER-001",
       "BR-PROD-HEADER-002",
@@ -8669,6 +8723,30 @@
       "ruleIds": [
         "BR-OAUTH-HUBSESSION-001",
         "BR-OAUTH-HUBSESSION-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/production-planning/equipment/**",
+      "ruleIds": [
+        "BR-PROD-EQUIPMENT-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/production-planning/equipment/**",
+      "ruleIds": [
+        "BR-PROD-EQUIPMENT-001"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/production-planning/equipment/**",
+      "ruleIds": [
+        "BR-PROD-EQUIPMENT-001"
+      ]
+    },
+    {
+      "pattern": "frontend/public/i18n/production-planning/**",
+      "ruleIds": [
+        "BR-PROD-EQUIPMENT-001"
       ]
     },
     {
