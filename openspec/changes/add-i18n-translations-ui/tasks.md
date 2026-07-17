@@ -80,3 +80,10 @@ TDD OBLIGATORIO (Medium/Complex): por cada cambio de codegen, TEST QUE FALLA pri
 - [x] 13.2 `pnpm lint`: 0 errores (solo warnings preexistentes, mismos ficheros/conteo que antes de este apply — verificado por comparación `git stash`).
 - [x] 13.3 `pnpm build`: NO ejecutado — regla explícita del CLAUDE.md raíz del proyecto ("Never build after changes").
 - [x] 13.4 `openspec validate add-i18n-translations-ui --strict`: verde tras añadir las nuevas requirements (frontend + nueva delta `specs/backend-module-generator/`).
+
+## 14. Lecturas sin Content-Language: fallback de servidor (opción C — TDD)
+
+- [x] 14.1 TEST primero: en `i18n-table-read.test.ts`, los 4 read handlers (paginate/get/find/find-by-id) NO deben contener el guard (`BadRequestException` / `if (!contentLanguage)` / "Content-Language header is required") y SÍ el pass-through a `coreAddI18nConstraintService.add(constraint, '<label>', contentLanguage)`. Verificado ROJO contra las plantillas con el guard (4 fallos). Los tests de guard de ESCRITURA en `i18n-table-crud.test.ts` (create/create-many/update/delete: "throws BadRequestException when the language is not resolved") quedan como no-regresión, sin tocar.
+- [x] 14.2 Implementado: quitado el `throw` y el import de `BadRequestException` de los 4 read handler templates; el comentario explica el fallback (`APP_FALLBACK_LANG` dentro de `coreAddI18nConstraintService.add()`, `'*'` = todas, header explícito manda). count/max/min/sum/getRaw no llevaban el guard (sin rama i18n) — sin cambios. Escrituras intactas. Verde.
+- [x] 14.3 Scaffold `.env`: verificado que `src/templates/backend/env/.env` YA envía `APP_FALLBACK_LANG = es` — sin cambios necesarios.
+- [x] 14.4 OpenSpec: decisión D11 en design.md + requirement ADDED "Reads resolve a server-side fallback locale; writes require Content-Language" en la delta `backend-module-generator`. `openspec validate --strict` verde.

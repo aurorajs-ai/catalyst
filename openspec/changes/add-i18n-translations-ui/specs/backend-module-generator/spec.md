@@ -16,6 +16,25 @@ For an aggregate with `i18nStrategy: 'table'` and at least one `isI18n: true` pr
 - **WHEN** a batch create request targets an `embedded` or non-i18n aggregate
 - **THEN** the generated batch create service performs the unchanged flat `this.repository.insert(payload, ...)` call, with no companion repository injected
 
+### Requirement: Reads resolve a server-side fallback locale; writes require Content-Language
+
+The generated READ handlers of an `i18nStrategy: 'table'` aggregate (find, find-by-id, get, paginate) SHALL NOT require the `Content-Language` header: they pass the header value through to `coreAddI18nConstraintService.add(...)` as-is, and an absent or unknown locale falls back server-side to the `APP_FALLBACK_LANG` environment variable inside core-back (which also supports `'*'` for all translations); an explicit header overrides the default. The generated WRITE handlers (create, batch create, update-by-id, delete-by-id) SHALL keep their strict guard, throwing `BadRequestException` when the header does not resolve to a catalog language — writing to an implicit locale would silently corrupt data.
+
+#### Scenario: read without Content-Language resolves the fallback locale
+
+- **WHEN** a find/find-by-id/get/paginate request reaches an i18n-table handler without a `Content-Language` header
+- **THEN** the handler does NOT throw; the i18n join is added with the pass-through (undefined) locale and core-back resolves `APP_FALLBACK_LANG`
+
+#### Scenario: read with an explicit Content-Language overrides the default
+
+- **WHEN** a read request carries `Content-Language: en` (or `'*'`)
+- **THEN** the i18n join resolves that locale (or every translation for `'*'`), not the fallback
+
+#### Scenario: writes still require the header
+
+- **WHEN** a create/batch-create/update/delete request reaches an i18n-table handler without a resolvable `Content-Language`
+- **THEN** the handler throws `BadRequestException` before touching the repositories
+
 ### Requirement: Companion where-clauses use the Query DSL WhereLeaf shape
 
 Every `where` clause the generated create and delete-by-id services build against the `<agg>_i18n` companion table (under `i18nStrategy: 'table'`) SHALL express each field as a Query DSL `WhereLeaf` operator object (e.g. `{ eq: value }`, `{ in: [values] }`), never as a raw scalar value.

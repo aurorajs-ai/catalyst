@@ -6,12 +6,7 @@
   const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
   const i18nRelationLabel = it.i18nTable.getI18nTableRelationLabel(it.schema);
   let importsArray = [
-    {
-      items: isI18nTable
-        ? ['BadRequestException', 'Injectable', 'NotFoundException']
-        : ['Injectable', 'NotFoundException'],
-      path: '@nestjs/common',
-    },
+    { items: ['Injectable', 'NotFoundException'], path: '@nestjs/common' },
     {
       items: isI18nTable
         ? ['CoreAddI18nConstraintService', 'Format', 'HandlerMeta', 'QueryStatement']
@@ -54,13 +49,10 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.
   ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>>
   {
 <% if (isI18nTable) { -%>
-    // resolve the operation language from the Content-Language header (never the payload)
+    // read locale: no header required — an absent/unknown Content-Language falls
+    // back server-side to APP_FALLBACK_LANG inside coreAddI18nConstraintService.add()
+    // (and '*' selects every translation); an explicit header overrides the default.
     const contentLanguage = handlerMeta?.meta?.contentLanguage as string;
-
-    if (!contentLanguage)
-      throw new BadRequestException(
-        'The Content-Language header is required to find a <%= it.schema.aggregateName %> translation',
-      );
 
     constraint = await this.coreAddI18nConstraintService.add(constraint, '<%= i18nRelationLabel %>', contentLanguage);
 
