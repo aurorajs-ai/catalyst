@@ -23,9 +23,9 @@ _%>
       <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
       <ng-template hlmSelectValues let-values>
         <hlm-select-values-content>
-          {{ <%= relSingular %>ItemToString(values[0]) }}
+          <span class="truncate">{{ <%= relSingular %>ItemToString(values[0]) }}</span>
           @if (values.length > 1) {
-            (+{{ values.length - 1 }})
+            <span class="shrink-0">(+{{ values.length - 1 }})</span>
           }
         </hlm-select-values-content>
       </ng-template>
