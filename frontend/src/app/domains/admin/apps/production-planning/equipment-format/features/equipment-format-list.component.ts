@@ -129,6 +129,7 @@ import { EquipmentFormatListActionsCell } from './equipment-format-list-actions-
         [table]="paginated.table"
         [loading]="paginated.loading()"
         [emptyMessage]="t('production-planning.equipment-format.NoEquipmentFormatsFound')"
+        [surface]="surface()"
       />
 
       <!-- Pagination -->
@@ -253,6 +254,7 @@ export default class EquipmentFormatListComponent implements OnInit {
   // inputs
   readonly mode = input<'standalone' | 'embed'>('standalone');
   readonly parentFilter = input<{ field: string; value: string } | null>(null);
+  readonly surface = input<'background' | 'card' | 'popover' | 'muted'>('background');
 
   // injections
   private readonly route = inject(ActivatedRoute);
