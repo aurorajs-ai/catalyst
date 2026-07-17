@@ -27,6 +27,12 @@ export const ProductionPlanningEquipmentFieldSchema: FieldSchema[] = [
     rules: { minLength: 1 },
   },
   {
+    name: 'type',
+    type: 'enum',
+    nullable: false,
+    enumOptions: ['MOBILE', 'STATIONARY'],
+  },
+  {
     name: 'processes',
     type: 'relation',
     cardinality: 'many',
@@ -37,12 +43,6 @@ export const ProductionPlanningEquipmentFieldSchema: FieldSchema[] = [
     type: 'array',
     nullable: false,
     rules: { minLength: 1, translationKey: 'production-planning.error.equipmentProcessesRequired' },
-  },
-  {
-    name: 'type',
-    type: 'enum',
-    nullable: false,
-    enumOptions: ['MOBILE', 'STATIONARY'],
   },
   {
     name: 'productionCenterId',

@@ -19,18 +19,18 @@ export class ProductionPlanningUpdateEquipmentByIdDto {
   name?: string;
 
   @ApiProperty({
-    type: [String],
-    description:
-      'Many-to-many relationship defining the processes this equipment can perform. Managed through the production_planning_equipment_process pivot table; processes deleted from the process module no longer surface in equipment reads (the pivot join drops them), though pivot rows are not FK-enforced (per project convention). NULL or empty indicates equipment with no processes assigned yet. Note: production-order-position.equipments snapshots this list at assignment time and does NOT stay in sync with later changes here (by design).',
-  })
-  processIds?: string[];
-
-  @ApiProperty({
     enum: ProductionPlanningEquipmentTypeEnum,
     description: 'Type of equipment, can be mobile or stationary',
     example: ProductionPlanningEquipmentTypeEnum.MOBILE,
   })
   type?: ProductionPlanningEquipmentTypeEnum;
+
+  @ApiProperty({
+    type: [String],
+    description:
+      'Many-to-many relationship defining the processes this equipment can perform. Managed through the production_planning_equipment_process pivot table; processes deleted from the process module no longer surface in equipment reads (the pivot join drops them), though pivot rows are not FK-enforced (per project convention). NULL or empty indicates equipment with no processes assigned yet. Note: production-order-position.equipments snapshots this list at assignment time and does NOT stay in sync with later changes here (by design).',
+  })
+  processIds?: string[];
 
   @ApiProperty({
     type: String,
