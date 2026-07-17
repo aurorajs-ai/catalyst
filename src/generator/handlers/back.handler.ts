@@ -603,7 +603,9 @@ async function addReferences(ctx: GenerationContext): Promise<void> {
   await codeWriter.formatSavedFiles();
 }
 
-async function addPivotReferences(ctx: GenerationContext): Promise<void> {
+export async function addPivotReferences(
+  ctx: GenerationContext,
+): Promise<void> {
   const { schema } = ctx;
   if (!Array.isArray(schema.aggregateProperties)) return;
 
@@ -644,6 +646,12 @@ async function addPivotReferences(ctx: GenerationContext): Promise<void> {
     }
 
     codeWriter.declareBackBoundedContextModuleInApplicationModule();
+    // complete-m2m-dialog-mode-emission (D3): seed the pivot's own CRUD
+    // permissions, mirroring what `addReferences` already does for the
+    // owning module (line above, `addReferences`). Without this, the pivot
+    // module is generated with no seeded permissions and any endpoint
+    // guarded by a pivot permission is unreachable.
+    codeWriter.addSeedPermissions();
 
     // eslint-disable-next-line no-await-in-loop
     await codeWriter.formatSavedFiles();
