@@ -9,7 +9,13 @@ import type {
 
 import * as fs from 'node:fs';
 import { join } from 'node:path';
-import { IndentationText, Node, Project, QuoteKind, SyntaxKind } from 'ts-morph';
+import {
+  IndentationText,
+  Node,
+  Project,
+  QuoteKind,
+  SyntaxKind,
+} from 'ts-morph';
 import { NewLineKind } from 'typescript';
 
 import type {
@@ -59,6 +65,8 @@ export interface CodeWriterOptions {
   boundedContextName: string;
   detailMode?: DetailMode;
   hasI18n: boolean;
+  /** Data-i18n strategy; `table` emits a companion repository that also needs BC-level registration. */
+  i18nStrategy?: 'embedded' | 'table';
   moduleName: string;
   moduleNames: string;
   srcDirectory: string;
@@ -71,6 +79,7 @@ export class CodeWriter {
   public readonly boundedContextName: string;
   public readonly detailMode?: DetailMode;
   public readonly hasI18n: boolean;
+  public readonly i18nStrategy?: 'embedded' | 'table';
   public readonly moduleName: string;
   public readonly moduleNames: string;
   public readonly srcDirectory: string;
@@ -84,6 +93,7 @@ export class CodeWriter {
     this.boundedContextName = opts.boundedContextName;
     this.detailMode = opts.detailMode;
     this.hasI18n = opts.hasI18n;
+    this.i18nStrategy = opts.i18nStrategy;
     this.moduleName = opts.moduleName;
     this.moduleNames = opts.moduleNames;
     this.srcDirectory = opts.srcDirectory;
@@ -341,7 +351,8 @@ export class CodeWriter {
     // independent upsert for its own schema-map key — otherwise `r.<key>` in
     // the parent's `customFieldValues` expression above would not resolve.
     // Returns null (no-op) for every module that has not opted in.
-    const customFieldValueEntry = buildCustomFieldValueRelationsModuleEntry(schema);
+    const customFieldValueEntry =
+      buildCustomFieldValueRelationsModuleEntry(schema);
     if (customFieldValueEntry) {
       upsertBcRelationsFile(sourceFile, bcCamel, customFieldValueEntry);
     }
@@ -406,13 +417,11 @@ export class CodeWriter {
 
     // First element is the layout route with `children`
     const layoutRoute = routesArray.getElements()[0] as
-      | ObjectLiteralExpression
-      | undefined;
+      ObjectLiteralExpression | undefined;
     if (!layoutRoute) return;
 
     const childrenProp = layoutRoute.getProperty('children') as
-      | InitializerExpressionGetableNode
-      | undefined;
+      InitializerExpressionGetableNode | undefined;
     if (!childrenProp) return;
 
     const childrenArray = getInitializer(
@@ -421,8 +430,7 @@ export class CodeWriter {
 
     for (const element of childrenArray.getElements() as ObjectLiteralExpression[]) {
       const pathProp = element.getProperty('path') as
-        | InitializerExpressionGetableNode
-        | undefined;
+        InitializerExpressionGetableNode | undefined;
       if (!pathProp) continue;
 
       const pathValue = getInitializer(pathProp) as unknown as StringLiteral;
@@ -520,12 +528,22 @@ export class CodeWriter {
 
     // No Model entry (Drizzle has no model classes — the pgTable symbol is
     // exported by the module barrel and consumed by the per-BC relations
-    // file) and no I18n variant (dead branch removed per D7).
+    // file). Under `i18nStrategy: 'table'` the module barrel ALSO exports a
+    // companion `<Bc>Drizzle<Mod>I18nRepository` (one row per (parent, lang)
+    // pair) that the create/update/delete services inject — it must be
+    // registered in `<Bc>Repositories` alongside the base repo, or the NestJS
+    // boot fails to resolve `<Bc>Create<Mod>Service`'s companion dependency
+    // (a runtime DI error tsc/compile-check cannot catch).
+    const isI18nTable = this.hasI18n && this.i18nStrategy === 'table';
+
     const imports = [
       `${bcPascal}${modPascal}Handlers`,
       `${bcPascal}${modPascal}Services`,
       `${bcPascal}Drizzle${modPascal}Repository`,
     ];
+    if (isI18nTable) {
+      imports.push(`${bcPascal}Drizzle${modPascal}I18nRepository`);
+    }
 
     ImportDriver.createImportItems(sourceFile, `./${modKebab}`, imports);
 
@@ -546,6 +564,14 @@ export class CodeWriter {
       `${bcPascal}Drizzle${modPascal}Repository`,
       `${bcPascal}Repositories`,
     );
+
+    if (isI18nTable) {
+      ArrayDriver.addArrayItem(
+        sourceFile,
+        `${bcPascal}Drizzle${modPascal}I18nRepository`,
+        `${bcPascal}Repositories`,
+      );
+    }
 
     this.saveAndTrack(sourceFile);
   }
@@ -625,8 +651,7 @@ export class CodeWriter {
     const icons = new Set<string>();
     const collectIcons = (item: ObjectLiteralExpression): void => {
       const iconProp = item.getProperty('icon') as
-        | InitializerExpressionGetableNode
-        | undefined;
+        InitializerExpressionGetableNode | undefined;
       if (iconProp) {
         const iconValue = getInitializer(iconProp) as unknown as StringLiteral;
         const literal = iconValue.getLiteralValue?.() ?? '';
@@ -634,13 +659,11 @@ export class CodeWriter {
       }
 
       const itemsProp = item.getProperty('items') as
-        | InitializerExpressionGetableNode
-        | undefined;
+        InitializerExpressionGetableNode | undefined;
       if (!itemsProp) return;
 
       const itemsArr = getInitializer(itemsProp) as
-        | ArrayLiteralExpression
-        | undefined;
+        ArrayLiteralExpression | undefined;
       if (!itemsArr?.getElements) return;
 
       for (const child of itemsArr.getElements() as ObjectLiteralExpression[]) {
@@ -719,13 +742,11 @@ export class CodeWriter {
     if (!navArray?.getElements) return;
 
     const bcNavItem = navArray.getElements()[0] as
-      | ObjectLiteralExpression
-      | undefined;
+      ObjectLiteralExpression | undefined;
     if (!bcNavItem) return;
 
     const itemsProp = bcNavItem.getProperty('items') as
-      | InitializerExpressionGetableNode
-      | undefined;
+      InitializerExpressionGetableNode | undefined;
     if (!itemsProp) return;
 
     const itemsArray = getInitializer(itemsProp) as ArrayLiteralExpression;
@@ -755,21 +776,18 @@ export class CodeWriter {
         if (!Node.isObjectLiteralExpression(element)) continue;
 
         const urlProp = element.getProperty('url') as
-          | InitializerExpressionGetableNode
-          | undefined;
+          InitializerExpressionGetableNode | undefined;
         if (urlProp) {
           const urlValue = getInitializer(urlProp) as unknown as StringLiteral;
           if (urlValue.getText() === targetUrl) return element;
         }
 
         const childItemsProp = element.getProperty('items') as
-          | InitializerExpressionGetableNode
-          | undefined;
+          InitializerExpressionGetableNode | undefined;
         if (!childItemsProp) continue;
 
         const childItemsArr = getInitializer(childItemsProp) as
-          | ArrayLiteralExpression
-          | undefined;
+          ArrayLiteralExpression | undefined;
         const foundInChild = findChildByUrl(childItemsArr);
         if (foundInChild) return foundInChild;
       }
@@ -854,8 +872,7 @@ export class CodeWriter {
 
     for (const element of routesArray.getElements() as ObjectLiteralExpression[]) {
       const pathProp = element.getProperty('path') as
-        | InitializerExpressionGetableNode
-        | undefined;
+        InitializerExpressionGetableNode | undefined;
       if (!pathProp) continue;
       const pathValue = getInitializer(pathProp) as unknown as StringLiteral;
       if (pathValue.getText() === `'${modKebab}'`) return;
@@ -1046,13 +1063,11 @@ export class CodeWriter {
     if (!componentArg) return;
 
     const providersProp = componentArg.getProperty('providers') as
-      | InitializerExpressionGetableNode
-      | undefined;
+      InitializerExpressionGetableNode | undefined;
     if (!providersProp) return;
 
     const providersArr = getInitializer(providersProp) as
-      | ArrayLiteralExpression
-      | undefined;
+      ArrayLiteralExpression | undefined;
     if (!providersArr?.getElements) return;
 
     let provideIconsCall: CallExpression | undefined;
