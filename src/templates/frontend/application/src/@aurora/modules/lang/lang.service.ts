@@ -1,6 +1,7 @@
 import { computed, inject, Service, signal, type Signal } from '@angular/core';
 import { type CoreLang } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
+import { environment } from 'environments/environment';
 import { firstValueFrom } from 'rxjs';
 import { SessionService } from '../session';
 import { coreGetLangsQuery } from './lang.graphql';
@@ -30,12 +31,41 @@ export class LangService {
   /** All languages as returned by the backend, including inactive entries. */
   readonly all: Signal<CoreLang[]> = this._langs.asReadonly();
 
-  /** Active languages sorted by `sort` — the canonical list for UI dropdowns. */
+  /**
+   * Active languages (catalog `isActive` flag) sorted by `sort`.
+   *
+   * NOT the source for panel/UI dropdowns — those use `panel`, which resolves
+   * `environment.lang.langs` against the catalog (environment activates, catalog
+   * describes; no `isActive` gate). Reusing `active` for a dropdown reintroduces
+   * the `isActive` gate the design deliberately removed. Kept for server-side /
+   * data-locale semantics; see `catalyst-langs` skill before reusing it.
+   */
   readonly active = computed<CoreLang[]>(() =>
     this._langs()
       .filter((lang) => lang.isActive)
       .sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0)),
   );
+
+  /**
+   * Panel languages: `environment.lang.langs` resolved against the catalog
+   * by `iso6392` — the SINGLE point of intersection. The environment
+   * ACTIVATES a language (the universe of the installation); the catalog
+   * only DESCRIBES it (name, flag, UUID) — there is NO `isActive` gate here,
+   * so a catalog entry that is inactive server-side still appears if
+   * `environment.lang.langs` lists it.
+   *
+   * The ORDER is the POSITION in `environment.lang.langs`, not the
+   * catalog's `sort` — whoever activates a language also decides where it
+   * appears, without touching the database. A language listed in the
+   * environment with no matching catalog entry is omitted: there are no
+   * metadata (name/flag) to render it with.
+   */
+  readonly panel = computed<CoreLang[]>(() => {
+    const catalog = this._langs();
+    return environment.lang.langs
+      .map((iso6392) => catalog.find((lang) => lang.iso6392 === iso6392))
+      .filter((lang): lang is CoreLang => lang !== undefined);
+  });
 
   /**
    * Fetches languages on first call (or when cache is stale). Concurrent

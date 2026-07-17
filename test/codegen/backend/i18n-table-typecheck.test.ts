@@ -37,14 +37,23 @@ import {
 } from '../../../src/generator/domain/config.js';
 import { hasI18nProperties } from '../../../src/generator/domain/property-filters.js';
 import { WidgetType } from '../../../src/generator/domain/widget-type.js';
-import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
-import { formatDiagnostics, typecheckRendered } from '../../helpers/typecheck-rendered.js';
+import {
+  getTemplatesDir,
+  render,
+} from '../../../src/generator/engine/template-engine.js';
+import {
+  formatDiagnostics,
+  typecheckRendered,
+} from '../../helpers/typecheck-rendered.js';
+import { buildRealisticCountrySchema } from './__fixtures__/i18n-country-realistic.fixture.js';
 
 const TEMPLATES_DIR = getTemplatesDir();
 const APP = `${TEMPLATES_DIR}/backend/@app/__module_name__`;
 
 const T = {
   createHandler: `${APP}/application/create/__bounded_context_name__-create-__module_name__.handler.ts.eta`,
+  createManyHandler: `${APP}/application/create/__bounded_context_name__-create-__module_names__.handler.ts.eta`,
+  createManyService: `${APP}/application/create/__bounded_context_name__-create-__module_names__.service.ts.eta`,
   createService: `${APP}/application/create/__bounded_context_name__-create-__module_name__.service.ts.eta`,
   deleteByIdService: `${APP}/application/delete/__bounded_context_name__-delete-__module_name__-by-id.service.ts.eta`,
   deleteManyService: `${APP}/application/delete/__bounded_context_name__-delete-__module_names__.service.ts.eta`,
@@ -56,7 +65,9 @@ const T = {
   updateService: `${APP}/application/update/__bounded_context_name__-update-__module_name__-by-id.service.ts.eta`,
 };
 
-function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unknown> {
+function buildTemplateData(
+  schema: ModuleDefinitionSchema,
+): Record<string, unknown> {
   return {
     gender: GENDER,
     genderKey: schema.front?.gender === GENDER.FEMININE ? 'F' : 'M',
@@ -74,8 +85,20 @@ const TABLE_SCHEMA: ModuleDefinitionSchema = {
   aggregateName: 'CommonCountry',
   aggregateProperties: [
     { name: 'id', nullable: false, primaryKey: true, type: 'id' },
-    { isI18n: true, maxLength: 128, name: 'name', nullable: false, type: 'varchar' },
-    { isI18n: true, maxLength: 160, name: 'slug', nullable: true, type: 'varchar' },
+    {
+      isI18n: true,
+      maxLength: 128,
+      name: 'name',
+      nullable: false,
+      type: 'varchar',
+    },
+    {
+      isI18n: true,
+      maxLength: 160,
+      name: 'slug',
+      nullable: true,
+      type: 'varchar',
+    },
     { maxLength: 2, name: 'iso3166Alpha2', nullable: false, type: 'varchar' },
   ],
   boundedContextName: 'common',
@@ -92,7 +115,13 @@ const EMBEDDED_SCHEMA: ModuleDefinitionSchema = {
   aggregateName: 'IamRole',
   aggregateProperties: [
     { name: 'id', nullable: false, primaryKey: true, type: 'id' },
-    { isI18n: true, maxLength: 255, name: 'label', nullable: true, type: 'varchar' },
+    {
+      isI18n: true,
+      maxLength: 255,
+      name: 'label',
+      nullable: true,
+      type: 'varchar',
+    },
   ],
   boundedContextName: 'iam',
   hasAuditing: false,
@@ -187,8 +216,79 @@ describe('backend codegen — i18n table-strategy compile-check (judgment-day)',
       expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
     });
 
+    // The minimal TABLE_SCHEMA above ({ id, name, slug, iso3166Alpha2 }) is
+    // too thin to exercise a realistic write path: no enum field, no indexed
+    // isI18n columns, few properties overall. The realistic `common/country`
+    // fixture (enum `mapType`, several indexed base columns, indexed i18n
+    // columns) is what actually caught the raw-scalar `where` bug (WhereLeaf
+    // shape) — keep compiling it here so a regression can't slip back in
+    // behind the minimal fixture's blind spots.
+    it('create service compiles clean for the realistic country fixture (enum + many properties)', () => {
+      const diagnostics = check(T.createService, buildRealisticCountrySchema());
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+    });
+
+    it('delete-by-id service compiles clean for the realistic country fixture (enum + many properties)', () => {
+      const diagnostics = check(
+        T.deleteByIdService,
+        buildRealisticCountrySchema(),
+      );
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+    });
+
     it('create service still compiles for the plain fixture (non-regression)', () => {
       const diagnostics = check(T.createService, PLAIN_SCHEMA);
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────────────
+  // (2b) batch/plural create — table strategy (backend item 1, i18n-translations-ui)
+  // ─────────────────────────────────────────────────────────────────────
+  describe('(2b) batch/plural create — table strategy compiles against the real DSL types', () => {
+    it('create-many handler compiles clean for the table fixture', () => {
+      const diagnostics = check(T.createManyHandler, TABLE_SCHEMA);
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+    });
+
+    it('create-many service compiles clean for the table fixture', () => {
+      const diagnostics = check(T.createManyService, TABLE_SCHEMA);
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+    });
+
+    it('create-many handler compiles clean for the realistic country fixture (enum + many properties)', () => {
+      const diagnostics = check(
+        T.createManyHandler,
+        buildRealisticCountrySchema(),
+      );
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+    });
+
+    it('create-many service compiles clean for the realistic country fixture (enum + many properties)', () => {
+      const diagnostics = check(
+        T.createManyService,
+        buildRealisticCountrySchema(),
+      );
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+    });
+
+    it('create-many handler still compiles for the embedded fixture (non-regression)', () => {
+      const diagnostics = check(T.createManyHandler, EMBEDDED_SCHEMA);
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+    });
+
+    it('create-many service still compiles for the embedded fixture (non-regression)', () => {
+      const diagnostics = check(T.createManyService, EMBEDDED_SCHEMA);
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+    });
+
+    it('create-many handler still compiles for the plain fixture (non-regression)', () => {
+      const diagnostics = check(T.createManyHandler, PLAIN_SCHEMA);
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+    });
+
+    it('create-many service still compiles for the plain fixture (non-regression)', () => {
+      const diagnostics = check(T.createManyService, PLAIN_SCHEMA);
       expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
     });
   });
@@ -214,7 +314,9 @@ describe('backend codegen — i18n table-strategy compile-check (judgment-day)',
       expect(source).to.match(
         /this\.coreAddI18nConstraintService\.add\(\s*\{\},\s*'countryI18n',\s*lang\.iso6392\s*\)/,
       );
-      expect(source).to.match(/this\.findByIdService\.main\(\s*payload\.id,\s*constraint,/s);
+      expect(source).to.match(
+        /this\.findByIdService\.main\(\s*payload\.id,\s*constraint,/s,
+      );
     });
 
     it('update handler CALLS coreAddI18nConstraintService.add(constraint, relationLabel, lang.iso6392) and threads it into the read-back', () => {
@@ -225,7 +327,9 @@ describe('backend codegen — i18n table-strategy compile-check (judgment-day)',
       expect(source).to.match(
         /this\.coreAddI18nConstraintService\.add\(\s*constraint,\s*'countryI18n',\s*lang\.iso6392\s*\)/,
       );
-      expect(source).to.match(/this\.findByIdService\.main\(\s*payload\.id,\s*constraint,/s);
+      expect(source).to.match(
+        /this\.findByIdService\.main\(\s*payload\.id,\s*constraint,/s,
+      );
     });
 
     it('create handler still compiles for the embedded fixture (non-regression)', () => {

@@ -127,9 +127,14 @@ export function getI18nTableProperties(schema: ModuleDefinitionSchema): Property
     { name: fkName, nullable: false, type: 'id' },
     { name: 'langId', nullable: false, type: 'id' },
     ...translatableProperties,
-    { name: 'createdAt', nullable: true, type: 'timestamp' },
-    { name: 'updatedAt', nullable: true, type: 'timestamp' },
-    { name: 'deletedAt', nullable: true, type: 'timestamp' },
+    // `dateTime` (NOT `timestamp`): the base table declares its auditing columns
+    // as `dateTime` → `timestamp(col, { mode: 'string', withTimezone: true })`,
+    // and the auditing runner writes ISO date strings. `timestamp` (the Aurora
+    // TYPE) maps to a `bigint` Drizzle column, which rejects those strings at
+    // insert ("invalid input syntax for type bigint"). Mirror the base exactly.
+    { name: 'createdAt', nullable: true, type: 'dateTime' },
+    { name: 'updatedAt', nullable: true, type: 'dateTime' },
+    { name: 'deletedAt', nullable: true, type: 'dateTime' },
   ];
 }
 

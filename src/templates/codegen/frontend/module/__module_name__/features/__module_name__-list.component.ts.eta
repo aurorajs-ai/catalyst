@@ -153,6 +153,10 @@
     { items: [modPascal + 'ListActionsCell'], path: './' + modKebab + '-list-actions-cell.component' },
   ];
 
+  if (it.isI18n) {
+    importsArray.push({ items: [modPascal + 'ListTranslationsCell'], path: './' + modKebab + '-list-translations-cell.component' });
+  }
+
   if (isDialog) {
     importsArray.push({ items: ['HlmDialogImports'], path: '@spartan-ng/helm/dialog' });
     importsArray.push({ items: ['HlmSpinnerImports'], path: '@spartan-ng/helm/spinner' });
@@ -504,6 +508,17 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
           },
         }),
     },
+<% if (it.isI18n) { -%>
+    {
+      id: 'translations',
+      sticky: 'left',
+      size: 50,
+      enableHiding: false,
+      enableSorting: false,
+      header: '',
+      cell: () => flexRenderComponent(<%= modPascal %>ListTranslationsCell),
+    },
+<% } -%>
     {
       id: 'select',
       sticky: 'left',

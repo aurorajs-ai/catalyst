@@ -164,11 +164,29 @@
   });
   const hasGridMulti = gridMultiMeta.length > 0 && it.schema.front?.detailMode !== 'dialog';
 
+  /* Delete-translation button (i18n-translations-ui follow-up, frontend item 4).
+     Gated on `table` strategy specifically (NOT just `it.isI18n`): under
+     `embedded` there is no companion row — the plain delete-by-id mutation
+     would remove the WHOLE aggregate, not just one locale. Also respects
+     `excludedOperations: ['deleteById']` like every other consumer of that
+     mutation (the list component's own delete dialog). */
+  const isI18nTable = it.isI18n && it.i18nStrategy === 'table';
+  const deleteByIdExcluded = it.filters.isOperationExcluded(it.schema, 'deleteById');
+  const hasDeleteTranslation = isI18nTable && !deleteByIdExcluded;
+
   const angularCoreItems = ['Component', 'inject', 'signal'];
+  /* D3: disableNotI18nFields is derived reactively from the route :langId
+     vs environment.lang.base — needs computed. */
+  if (it.isI18n) angularCoreItems.push('computed');
+  if (hasDeleteTranslation) angularCoreItems.push('viewChild');
+  const auroraItems = ['useAggregateShell', 'useBreadcrumbs'];
+  /* The delete-translation dialog resolves the human-readable language name
+     from the catalog via LangService.panel() (never shows the raw iso6392). */
+  if (hasDeleteTranslation) auroraItems.push('LangService');
   const importsArray = [
     { items: angularCoreItems, path: '@angular/core' },
     { items: ['ActivatedRoute', 'Router'], path: '@angular/router' },
-    { items: ['useAggregateShell', 'useBreadcrumbs'], path: '@aurora' },
+    { items: auroraItems, path: '@aurora' },
     { items: ['provideTranslocoScope', 'TranslocoDirective', 'TranslocoService'], path: '@jsverse/transloco' },
     { items: ['toast'], path: '@spartan-ng/brain/sonner' },
     { items: ['HlmButtonImports'], path: '@spartan-ng/helm/button' },
@@ -178,6 +196,10 @@
     { items: [modUpperSnake + '_LIST_CONFIG'], path: '../data-access/' + modKebab + '.list-config' },
     { items: [modPascal + 'FormComponent'], path: './' + modKebab + '-form.component' },
   ];
+  if (hasDeleteTranslation) {
+    importsArray.push({ items: ['HlmAlertDialog', 'HlmAlertDialogImports'], path: '@spartan-ng/helm/alert-dialog' });
+    importsArray.push({ items: ['lastValueFrom'], path: 'rxjs' });
+  }
 
   // Aggregate type imports — own + relational targets.
   const aggregateTypeItems = ['type ' + aggregate];
@@ -234,6 +256,12 @@
   if (moduleIcon) {
     importsArray.push({ items: ['NgIcon', 'provideIcons'], path: '@ng-icons/core' });
     importsArray.push({ items: [moduleIcon], path: iconModule });
+  }
+
+  /* D3: disableNotI18nFields compares the route :langId against the
+     installation base data language. */
+  if (it.isI18n) {
+    importsArray.push({ items: ['environment'], path: 'environments/environment' });
   }
 
   // Manager-pattern imports per grid-multi widget on this aggregate.
@@ -343,6 +371,10 @@
   if (hasGridMulti) {
     componentImports.push('GridSelectMultipleElements');
   }
+
+  if (hasDeleteTranslation) {
+    componentImports.push('HlmAlertDialogImports');
+  }
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Component({
@@ -400,6 +432,33 @@ _%>
 <%~ include('/partials/relationships/grid-elements-manager', { ...it, gem }) %>
 <% } -%>
 <% } -%>
+<% if (hasDeleteTranslation) { -%>
+        <!-- Delete translation confirmation dialog -->
+        <hlm-alert-dialog>
+          <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+            <hlm-alert-dialog-header>
+              <h2 hlmAlertDialogTitle>{{ t('DeleteTranslation') }}</h2>
+              <p hlmAlertDialogDescription>
+                {{ t('DeleteConfirmation', { name: deleteTranslationLangName() }) }}
+              </p>
+            </hlm-alert-dialog-header>
+            <hlm-alert-dialog-footer>
+              <button
+                hlmAlertDialogCancel
+                (click)="ctx.close()"
+              >
+                {{ t('Cancel') }}
+              </button>
+              <button
+                hlmAlertDialogAction
+                (click)="onConfirmDeleteTranslation(); ctx.close()"
+              >
+                {{ t('DeleteTranslation') }}
+              </button>
+            </hlm-alert-dialog-footer>
+          </hlm-alert-dialog-content>
+        </hlm-alert-dialog>
+<% } -%>
       </div>
     </ng-container>
   `,
@@ -414,6 +473,32 @@ export default class <%= modPascal %>DetailComponent {
   readonly mode = signal<'new' | 'edit'>(this.route.snapshot.data['mode']);
 <% if (hasGem || hasGridMulti) { -%>
   readonly parentId = signal<string | null>(this.route.snapshot.paramMap.get('id'));
+<% } -%>
+<% if (it.isI18n) { -%>
+  // D2/D3: `:langId` is present on BOTH `new/:id/:langId` and `edit/:id/:langId`
+  // (see code-writer.ts's route emission) — reading it directly off the route
+  // works for either mode, independent of which resolver populated route data.
+  readonly translationLangIso6392 = signal<string | null>(this.route.snapshot.paramMap.get('langId'));
+  // true while editing a translation whose language is NOT the base one —
+  // false for the base row (no langId) and false when the langId IS the base
+  // language (design.md D3).
+  protected readonly disableNotI18nFields = computed<boolean>(() => {
+    const lang = this.translationLangIso6392();
+    return lang !== null && lang !== environment.lang.base;
+  });
+<% } -%>
+<% if (hasDeleteTranslation) { -%>
+
+  // widgets
+  private readonly deleteTranslationDialog = viewChild(HlmAlertDialog);
+
+  // human-readable name of the translation being deleted (falls back to the
+  // iso6392 code if the language is not in the catalog panel).
+  private readonly langService = inject(LangService);
+  protected readonly deleteTranslationLangName = computed<string>(() => {
+    const langId = this.translationLangIso6392();
+    return this.langService.panel().find((lang) => lang.iso6392 === langId)?.name ?? langId ?? '';
+  });
 <% } -%>
 
   readonly shell = useAggregateShell<<%= aggregate %>>({
@@ -568,6 +653,26 @@ export default class <%= modPascal %>DetailComponent {
       this.shell.setInitial(item);
     }
 <% } -%>
+<% if (it.isI18n) { -%>
+<% /* D2: creating the translation of an EXISTING row (`/new/:id/:langId`) resolves
+      the guide via NewResolver, registered under the route's `init` data key —
+      the SAME key every `/new*` route already uses (see code-writer.ts). The
+      base row (plain `/new`, no langId) never populates `init` with a record,
+      so this is a no-op there. */ -%>
+    if (this.mode() === 'new' && this.translationLangIso6392() !== null) {
+<% if (hasResolverComposite) { -%>
+      const guide = this.route.snapshot.data['init'] as { item?: <%= aggregate %> | null } | null | undefined;
+      if (guide?.item) {
+        this.shell.setInitial(guide.item);
+      }
+<% } else { -%>
+      const guide = this.route.snapshot.data['init'] as <%= aggregate %> | null | undefined;
+      if (guide) {
+        this.shell.setInitial(guide);
+      }
+<% } -%>
+    }
+<% } -%>
 <% if (hasGridMulti) { -%>
 <% for (const meta of gridMultiMeta) { -%>
     void this.<%= meta.relSingular %>Pivot.init();
@@ -577,7 +682,15 @@ export default class <%= modPascal %>DetailComponent {
 
   async onSave(value: <%= aggregate %>): Promise<void> {
     try {
+<% if (it.isI18n) { -%>
+      /* the create/update services resolve the write locale SOLELY from the
+         Content-Language header: base row -> environment.lang.base, translation
+         (new/edit /:id/:langId) -> the target langId from the route */
+      const contentLanguage = this.translationLangIso6392() ?? environment.lang.base;
+      await this.shell.save(value, this.mode(), { 'Content-Language': contentLanguage });
+<% } else { -%>
       await this.shell.save(value, this.mode());
+<% } -%>
       const verb = this.mode() === 'new' ? 'Created.<%= it.genderKey %>' : 'Saved.<%= it.genderKey %>';
       toast.success(
         `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
@@ -591,4 +704,26 @@ export default class <%= modPascal %>DetailComponent {
   onCancel(): void {
     this.router.navigate(['/<%= bcKebab %>/<%= modKebab %>']);
   }
+<% if (hasDeleteTranslation) { -%>
+
+  onDeleteTranslation(): void {
+    this.deleteTranslationDialog()?.open();
+  }
+
+  async onConfirmDeleteTranslation(): Promise<void> {
+    const id = this.route.snapshot.paramMap.get('id');
+    const langId = this.translationLangIso6392();
+    if (!id || !langId) return;
+
+    try {
+      await lastValueFrom(this.shell.list.deleteById(id, { 'Content-Language': langId }));
+      toast.success(
+        `${this.transloco.translate('Deleted.<%= it.genderKey %>')} ${this.transloco.translate('Successfully')}`,
+      );
+      this.router.navigate(['/<%= bcKebab %>/<%= modKebab %>']);
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    }
+  }
+<% } -%>
 }

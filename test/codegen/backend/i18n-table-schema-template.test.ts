@@ -112,10 +112,30 @@ describe('backend codegen — i18n table-strategy companion Drizzle schema templ
       expect(rendered).to.not.match(/slug:[^,]*\.notNull\(\)/);
     });
 
-    it('emits createdAt/updatedAt/deletedAt timestamp columns as bigint with mode: number (matches the custom-field-value convention)', () => {
-      expect(rendered).to.contain("createdAt: bigint('created_at', { mode: 'number' })");
-      expect(rendered).to.contain("updatedAt: bigint('updated_at', { mode: 'number' })");
-      expect(rendered).to.contain("deletedAt: bigint('deleted_at', { mode: 'number' })");
+    it('emits createdAt/updatedAt/deletedAt as timestamptz columns (mode: string, withTimezone), byte-identical to the BASE table', () => {
+      // The auditing runner writes ISO date strings ('2026-07-17T…Z') — a bigint
+      // companion column rejects them ("invalid input syntax for type bigint")
+      // at insert time. These MUST mirror the base table's dateTime emission
+      // (`timestamp(..., { mode: 'string', withTimezone: true })`), not bigint.
+      expect(rendered).to.contain(
+        "createdAt: timestamp('created_at', { mode: 'string', withTimezone: true })",
+      );
+      expect(rendered).to.contain(
+        "updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true })",
+      );
+      expect(rendered).to.contain(
+        "deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true })",
+      );
+      // and NEVER the previous bigint emission for these columns
+      expect(rendered).to.not.match(/created_at', \{ mode: 'number' \}/);
+      expect(rendered).to.not.match(/updated_at', \{ mode: 'number' \}/);
+      expect(rendered).to.not.match(/deleted_at', \{ mode: 'number' \}/);
+    });
+
+    it('imports the timestamp column builder from drizzle-orm/pg-core (needed by the auditing columns)', () => {
+      expect(rendered).to.match(
+        /import\s*\{[^}]*\btimestamp\b[^}]*\}\s*from\s*'drizzle-orm\/pg-core'/,
+      );
     });
 
     it('emits a UNIQUE composite index on (countryId, langId) — one companion row per (parent, language)', () => {

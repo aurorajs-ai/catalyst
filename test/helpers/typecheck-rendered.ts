@@ -32,8 +32,16 @@ import { Project, ts } from 'ts-morph';
 import type { Property } from '../../src/generator/domain/model.js';
 
 import { buildI18nEmbeddedColumns } from '../../src/generator/domain/i18n-embedded.js';
-import { getDtoTypeProperty , getPropertyName, isAllowProperty } from '../../src/generator/domain/property-mappers.js';
-import { toCamelCase, toKebabCase, toPascalCase } from '../../src/generator/utils/string-utils.js';
+import {
+  getDtoTypeProperty,
+  getPropertyName,
+  isAllowProperty,
+} from '../../src/generator/domain/property-mappers.js';
+import {
+  toCamelCase,
+  toKebabCase,
+  toPascalCase,
+} from '../../src/generator/utils/string-utils.js';
 
 export interface TypecheckFixtureSchema {
   aggregateName: string;
@@ -51,7 +59,11 @@ export interface TypecheckFixtureSchema {
  * embedded change) — same divergence the real DTO/GraphQL-SDL templates apply
  * via `it.i18nEmbedded.buildI18nEmbeddedColumns`.
  */
-function fieldDecl(prop: Property, required: boolean, i18nStrategy: 'embedded' | 'table'): string {
+function fieldDecl(
+  prop: Property,
+  required: boolean,
+  i18nStrategy: 'embedded' | 'table',
+): string {
   if (prop.isI18n && i18nStrategy !== 'table') {
     const name = buildI18nEmbeddedColumns(prop.name).i18nName;
 
@@ -80,7 +92,10 @@ export function buildApiGraphqlAmbient(
   const modPascal = toPascalCase(schema.moduleName);
   const modNamesPascal = toPascalCase(schema.moduleNames);
   const props = schema.aggregateProperties.filter((p) =>
-    isAllowProperty(schema.moduleName, p, { allowOneToManyRelationShip: true, i18nStrategy }),
+    isAllowProperty(schema.moduleName, p, {
+      allowOneToManyRelationShip: true,
+      i18nStrategy,
+    }),
   );
 
   // read type: required iff !nullable (matches `<%= !prop.nullable ? '!' : '' %>`), EXCEPT
@@ -90,14 +105,22 @@ export function buildApiGraphqlAmbient(
   // `type` block now emits (no `!` for table+isI18n), which drives the `@api/graphql`
   // codegen to type these as `Maybe<T>` (T | null).
   const readFields = props
-    .map((p) => fieldDecl(p, i18nStrategy === 'table' && p.isI18n ? false : p.nullable !== true, i18nStrategy))
+    .map((p) =>
+      fieldDecl(
+        p,
+        i18nStrategy === 'table' && p.isI18n ? false : p.nullable !== true,
+        i18nStrategy,
+      ),
+    )
     .join('\n  ');
 
   // create input: keeps the YAML nullability for EVERY field, including isI18n under table
   // (design.md D6b: the INPUT is NOT relaxed — writing a translation still requires the
   // non-null fields). Mirrors the SDL create input block, where table+isI18n falls through
   // to the generic scalar branch using `<%= !prop.nullable ? '!' : '' %>`.
-  const createFields = props.map((p) => fieldDecl(p, p.nullable !== true, i18nStrategy)).join('\n  ');
+  const createFields = props
+    .map((p) => fieldDecl(p, p.nullable !== true, i18nStrategy))
+    .join('\n  ');
 
   // update-by-id input: only the primary key is required, everything else optional
   const updateByIdFields = props
@@ -105,7 +128,9 @@ export function buildApiGraphqlAmbient(
     .join('\n  ');
 
   // bulk update input: nothing required
-  const updateFields = props.map((p) => fieldDecl(p, false, i18nStrategy)).join('\n  ');
+  const updateFields = props
+    .map((p) => fieldDecl(p, false, i18nStrategy))
+    .join('\n  ');
 
   return `
 declare module '@api/graphql' {
@@ -150,8 +175,12 @@ export function buildAppModuleAmbient(
   const modPascal = toPascalCase(schema.moduleName);
   const modNamesPascal = toPascalCase(schema.moduleNames);
   const isI18nTable = i18nStrategy === 'table' && hasI18nProperties;
-  const i18nFieldNames = schema.aggregateProperties.filter((p) => p.isI18n).map((p) => toCamelCase(getPropertyName(p)));
-  const i18nFieldNameUnion = i18nFieldNames.map((name) => `'${name}'`).join(' | ');
+  const i18nFieldNames = schema.aggregateProperties
+    .filter((p) => p.isI18n)
+    .map((p) => toCamelCase(getPropertyName(p)));
+  const i18nFieldNameUnion = i18nFieldNames
+    .map((name) => `'${name}'`)
+    .join(' | ');
   const translatedLocalesField = toCamelCase('translated_locales');
 
   // Mirrors the REAL repository template's generics (judgment-day fix): under `table`,
@@ -204,6 +233,9 @@ declare module '@app/${bcKebab}/${modKebab}' {
   export declare class ${bcPascal}Create${modPascal}Service {
     main(...args: unknown[]): Promise<void>;
   }
+  export declare class ${bcPascal}Create${modNamesPascal}Service {
+    main(...args: unknown[]): Promise<void>;
+  }
   export declare class ${bcPascal}Update${modPascal}ByIdService {
     main(...args: unknown[]): Promise<void>;
   }
@@ -239,8 +271,38 @@ const CORE_BACK_AMBIENT = `
 declare module '@aurorajs.dev/core-back' {
   export type LiteralObject = Record<string, any>;
 
+  /**
+   * Mirrors the real \`WhereLeaf\` shape (\`aurora-core-back\`
+   * \`domain/persistence/query-dsl/query-statement.ts\`) — a where-clause FIELD
+   * value is ALWAYS an operator object (\`{ eq: value }\`, \`{ in: [values] }\`,
+   * ...), NEVER a bare scalar. The previous \`Record<string, unknown>\` ambient
+   * was too loose to catch a raw-scalar \`where\` value (e.g. \`{ id: id }\`
+   * instead of \`{ id: { eq: id } }\`) — a real bug the judgment-day review
+   * found in the create/delete-by-id table-strategy templates (TS2322 against
+   * the real DSL types, silently accepted here before this tightening).
+   */
+  export interface WhereLeaf {
+    iLike?: string;
+    eq?: unknown;
+    ne?: unknown;
+    gt?: unknown;
+    gte?: unknown;
+    lt?: unknown;
+    lte?: unknown;
+    in?: unknown[];
+    notIn?: unknown[];
+    between?: [unknown, unknown];
+    isNull?: boolean;
+    contains?: unknown;
+    overlap?: unknown;
+  }
+
+  export interface WhereClause {
+    [field: string]: WhereLeaf | WhereClause;
+  }
+
   export interface QueryStatement {
-    where?: Record<string, unknown>;
+    where?: WhereClause;
     relations?: Record<string, unknown>;
     order?: unknown;
     limit?: number;
@@ -300,6 +362,14 @@ declare module '@aurorajs.dev/core-back' {
         createOptions?: LiteralObject;
         dataFactory?: (aggregate: CreateInput) => LiteralObject;
         finderQueryStatement?: (aggregate: CreateInput) => QueryStatement;
+      },
+    ): Promise<void>;
+
+    insert(
+      aggregates: CreateInput[],
+      options?: {
+        insertOptions?: LiteralObject;
+        dataFactory?: (aggregate: CreateInput) => LiteralObject;
       },
     ): Promise<void>;
 
@@ -374,7 +444,12 @@ declare module '@aurorajs.dev/core-back' {
 
   export declare function ApplySchema(schema: unknown): MethodDecorator;
   export declare function Format(schema: unknown): MethodDecorator;
-  export declare function EmitEvent(eventName: string): MethodDecorator;
+  export interface EmitEventOptions {
+    returnInputPayload?: boolean;
+    payloadIndex?: number;
+  }
+
+  export declare function EmitEvent(eventName: string, options?: EmitEventOptions): MethodDecorator;
   export declare function Timezone(): ParameterDecorator;
   export declare function ContentLanguage(): ParameterDecorator;
 
@@ -470,11 +545,18 @@ export function typecheckRendered(options: TypecheckOptions): ts.Diagnostic[] {
     NESTJS_COMMON_AMBIENT,
     NESTJS_EVENT_EMITTER_AMBIENT,
     buildApiGraphqlAmbient(options.schema, options.i18nStrategy),
-    buildAppModuleAmbient(options.schema, options.i18nStrategy, options.hasI18nProperties),
+    buildAppModuleAmbient(
+      options.schema,
+      options.i18nStrategy,
+      options.hasI18nProperties,
+    ),
   ].join('\n');
 
   project.createSourceFile('/ambient.d.ts', ambient);
-  const targetFile = project.createSourceFile('/rendered-under-test.ts', options.source);
+  const targetFile = project.createSourceFile(
+    '/rendered-under-test.ts',
+    options.source,
+  );
 
   const diagnostics = project.getPreEmitDiagnostics();
 
@@ -491,7 +573,9 @@ export function formatDiagnostics(diagnostics: ts.Diagnostic[]): string {
       const position =
         d.file && d.start !== undefined
           ? (() => {
-              const { character, line } = d.file.getLineAndCharacterOfPosition(d.start!);
+              const { character, line } = d.file.getLineAndCharacterOfPosition(
+                d.start!,
+              );
               return `${line + 1}:${character + 1}`;
             })()
           : '?';

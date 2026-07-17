@@ -104,8 +104,8 @@ export class <%= bcPascal %>Create<%= modPascal %>Service
         createOptions: handlerMeta?.repositoryOptions,
         finderQueryStatement: () => ({
           where: {
-            <%= fkName %>: payload.id,
-            langId: lang.id,
+            <%= fkName %>: { eq: payload.id },
+            langId: { eq: lang.id },
           },
         }),
       },

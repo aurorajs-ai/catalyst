@@ -6,7 +6,7 @@
   const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
   const i18nRelationLabel = it.i18nTable.getI18nTableRelationLabel(it.schema);
   let importsArray = [
-    { items: isI18nTable ? ['BadRequestException', 'Injectable'] : ['Injectable'], path: '@nestjs/common' },
+    { items: 'Injectable', path: '@nestjs/common' },
     {
       items: isI18nTable
         ? ['CoreAddI18nConstraintService', 'Format', 'HandlerMeta', 'QueryStatement']
@@ -46,13 +46,10 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%=
   ): Promise<Pagination>
   {
 <% if (isI18nTable) { -%>
-    // resolve the operation language from the Content-Language header (never the payload)
+    // read locale: no header required — an absent/unknown Content-Language falls
+    // back server-side to APP_FALLBACK_LANG inside coreAddI18nConstraintService.add()
+    // (and '*' selects every translation); an explicit header overrides the default.
     const contentLanguage = handlerMeta?.meta?.contentLanguage as string;
-
-    if (!contentLanguage)
-      throw new BadRequestException(
-        'The Content-Language header is required to paginate <%= it.schema.aggregateName %> translations',
-      );
 
     constraint = await this.coreAddI18nConstraintService.add(constraint, '<%= i18nRelationLabel %>', contentLanguage);
 

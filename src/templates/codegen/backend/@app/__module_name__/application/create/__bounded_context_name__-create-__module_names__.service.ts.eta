@@ -2,33 +2,115 @@
 * @aurora-catalyst-generated
 * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
 */
+<%_
+  const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
+  const bcPascal = it.fmt.toPascalCase(it.schema.boundedContextName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const moduleVar = it.fmt.toCamelCase(it.schema.moduleName);
+  const fkName = it.i18nTable.getI18nTableForeignKeyName(it.schema);
+  const translatedLocalesField = it.fmt.toCamelCase(it.i18nEmbedded.TRANSLATED_LOCALES_COLUMN);
+  const i18nFieldNames = it.filters
+    .getI18nProperties(it.schema.aggregateProperties ?? [])
+    .map((prop) => it.fmt.toCamelCase(it.mappers.getPropertyName(prop)));
+_%>
 <%_ let importsArray = [
-  { items: 'Injectable', path: '@nestjs/common' },
-  { items: 'HandlerMeta', path: it.config.AURORA_CORE_BACK },
+  { items: isI18nTable ? ['ConflictException', 'Injectable'] : ['Injectable'], path: '@nestjs/common' },
+  { items: isI18nTable ? ['HandlerMeta', 'Uuid'] : ['HandlerMeta'], path: it.config.AURORA_CORE_BACK },
   {
-    items: [
-      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Drizzle${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
-      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Add${it.fmt.toPascalCase(it.schema.moduleNames)}ContextEvent`,
-    ],
+    items: isI18nTable
+      ? [`${bcPascal}Drizzle${modPascal}Repository`, `${bcPascal}Drizzle${modPascal}I18nRepository`, `${bcPascal}Add${it.fmt.toPascalCase(it.schema.moduleNames)}ContextEvent`]
+      : [`${bcPascal}Drizzle${modPascal}Repository`, `${bcPascal}Add${it.fmt.toPascalCase(it.schema.moduleNames)}ContextEvent`],
     path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
   },
   {
-    items: [
-      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Create${it.fmt.toPascalCase(it.schema.moduleName)}Input`,
-    ],
+    items: isI18nTable
+      ? [it.schema.aggregateName, `${bcPascal}Create${modPascal}Input`]
+      : [`${bcPascal}Create${modPascal}Input`],
     path: '@api/graphql',
   },
 ]; _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
-export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service
+export class <%= bcPascal %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service
 {
   constructor(
-    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Drizzle<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+    private readonly repository: <%= bcPascal %>Drizzle<%= modPascal %>Repository,
+<% if (isI18nTable) { -%>
+    private readonly repositoryI18n: <%= bcPascal %>Drizzle<%= modPascal %>I18nRepository,
+<% } -%>
   ) {}
 
+<% if (isI18nTable) { -%>
   async main(
-    payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Input[],
+    payload: <%= bcPascal %>Create<%= modPascal %>Input[],
+    lang: { id: string; iso6392: string },
+    handlerMeta?: HandlerMeta,
+  ): Promise<void>
+  {
+    // one (parent, language) pair per batch item — same base/companion split
+    // as the singular create service, applied per row (design.md D3/D6).
+    for (const item of payload) {
+      // split base <-> companion: the i18n fields are companion-only columns
+      const { <%= i18nFieldNames.join(', ') %>, ...baseData } = item;
+
+      // check if the base row already exists to decide create-base vs add-translation
+      const <%= moduleVar %> = (await this.repository.findById(item.id, { handlerMeta })) as
+        | (<%= it.schema.aggregateName %> & { <%= translatedLocalesField %>?: string[] })
+        | null;
+
+      if (<%= moduleVar %>) {
+        if ((<%= moduleVar %>.<%= translatedLocalesField %> ?? []).includes(lang.iso6392))
+          throw new ConflictException(
+            `Error to create <%= it.schema.aggregateName %>, the id ${item.id} is already translated to ${lang.iso6392}`,
+          );
+
+        // base row exists: just union the new locale into translated_locales
+        await this.repository.updateById(
+          {
+            id: item.id,
+            <%= translatedLocalesField %>: [...new Set([...(<%= moduleVar %>.<%= translatedLocalesField %> ?? []), lang.iso6392])],
+          },
+          {
+            handlerMeta,
+            updateByIdOptions: handlerMeta?.repositoryOptions,
+          },
+        );
+      } else {
+        // first translation: create the base row seeded with this locale
+        await this.repository.create(
+          {
+            ...baseData,
+            <%= translatedLocalesField %>: [lang.iso6392],
+          },
+          {
+            createOptions: handlerMeta?.repositoryOptions,
+          },
+        );
+      }
+
+      // create the companion row for this (parent, language) pair
+      await this.repositoryI18n.create(
+        {
+          id: Uuid.generate(),
+          <%= fkName %>: item.id,
+          langId: lang.id,
+          <%= i18nFieldNames.join(', ') %>,
+        },
+        {
+          createOptions: handlerMeta?.repositoryOptions,
+          finderQueryStatement: () => ({
+            where: {
+              <%= fkName %>: { eq: item.id },
+              langId: { eq: lang.id },
+            },
+          }),
+        },
+      );
+    }
+  }
+<% } else { -%>
+  async main(
+    payload: <%= bcPascal %>Create<%= modPascal %>Input[],
     handlerMeta?: HandlerMeta,
   ): Promise<void>
   {
@@ -39,4 +121,5 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
       },
     );
   }
+<% } -%>
 }
