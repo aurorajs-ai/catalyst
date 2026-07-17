@@ -68,6 +68,12 @@ export const getPivotFrontendExcludedFiles = (modKebab: string): string[] => [
   `${modKebab}-form.component.ts`,
   `${modKebab}-form-embed.component.ts`,
   `${modKebab}-list-actions-cell.component.ts`,
+  // i18n translations cell: the pivot path builds its own excludedFiles and
+  // never goes through the main module's !hasI18nProperties gate — without
+  // this entry, generating any module with an m2m pivot writes an orphaned,
+  // unreferenced translations cell for the pivot (pivots have no list
+  // component and cannot be i18n).
+  `${modKebab}-list-translations-cell.component.ts`,
   `${modKebab}.columns.ts`,
   // Pivot's barrel re-exports `<mod>.columns`. With columns excluded, the
   // barrel would dangle (TS2305). Skip it entirely; nothing imports the

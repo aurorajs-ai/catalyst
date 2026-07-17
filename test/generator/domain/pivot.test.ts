@@ -180,8 +180,8 @@ describe("pivot domain helpers", () => {
   });
 
   describe('getPivotFrontendExcludedFiles', () => {
-    it('returns 9 paths', () => {
-      expect(getPivotFrontendExcludedFiles('permission-role')).to.have.lengthOf(9);
+    it('returns 10 paths', () => {
+      expect(getPivotFrontendExcludedFiles('permission-role')).to.have.lengthOf(10);
     });
 
     it('paths are prefixed with the kebab-case module name', () => {
@@ -191,6 +191,9 @@ describe("pivot domain helpers", () => {
       expect(paths).to.include('permission-role-form.component.ts');
       expect(paths).to.include('permission-role-form-embed.component.ts');
       expect(paths).to.include('permission-role-list-actions-cell.component.ts');
+      // i18n translations cell: pivots have NO list component, so the cell would
+      // be an orphaned, unreferenced file — and pivots cannot be i18n anyway.
+      expect(paths).to.include('permission-role-list-translations-cell.component.ts');
       expect(paths).to.include('permission-role.columns.ts');
       expect(paths).to.include('index.ts');
       expect(paths).to.include('data-access/index.ts');
