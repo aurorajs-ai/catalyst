@@ -8159,7 +8159,7 @@ export type ProductionPlanningEquipment = {
   /** Equipment name */
   name: Scalars['GraphQLString']['output'];
   /** Many-to-many relationship defining the processes this equipment can perform. Managed through the production_planning_equipments_processes pivot table, which guarantees referential integrity with the process module (no dangling process IDs when a process is deleted). NULL or empty indicates equipment with no processes assigned yet. Note: production-order-position.equipments snapshots this list at assignment time and does NOT stay in sync with later changes here (by design). */
-  processes: Array<Maybe<ProductionPlanningProcess>>;
+  processes?: Maybe<Array<Maybe<ProductionPlanningProcess>>>;
   /** Production center object relationship to equipment */
   productionCenter?: Maybe<ProductionPlanningProductionCenter>;
   /** UUID for production center that the equipment belongs to */
