@@ -1,10 +1,6 @@
 {
   "files": [
     {
-      "integrity": "sha1:6580c06e7c084f79c3f4fd9089884e7581e28e7f",
-      "path": "backend/src/@app/production-planning/production-planning.seed.ts"
-    },
-    {
       "integrity": "sha1:a72d4a9dcf4af6f14c0be2f6be0c94c4d8c7430f",
       "path": "backend/src/@app/production-planning/equipment-format/application/create/production-planning-create-equipment-format.handler.ts"
     },
@@ -25,7 +21,7 @@
       "path": "backend/src/@app/production-planning/equipment-format/application/find/production-planning-find-equipment-format-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:8bdf5eebf4e74a960ae56a6771ab464e459e773f",
+      "integrity": "sha1:5c8e5cb61845c04cb695ed75154582d7e3c9f00e",
       "path": "backend/src/@app/production-planning/equipment-format/application/find/production-planning-find-equipment-format-by-id.service.ts"
     },
     {
@@ -33,7 +29,7 @@
       "path": "backend/src/@app/production-planning/equipment-format/application/find/production-planning-find-equipment-format.handler.ts"
     },
     {
-      "integrity": "sha1:be67453987b84c1bf71be2ed361e9f55754e1503",
+      "integrity": "sha1:e2b4e83fd5a48e2f8e066855e0fd39a5c24d53e2",
       "path": "backend/src/@app/production-planning/equipment-format/application/find/production-planning-find-equipment-format.service.ts"
     },
     {
@@ -41,7 +37,7 @@
       "path": "backend/src/@app/production-planning/equipment-format/application/get/production-planning-get-equipment-formats.handler.ts"
     },
     {
-      "integrity": "sha1:f7c94cf91e69f62dbb8ae39e41511da6aaa61af9",
+      "integrity": "sha1:c537a166d84319e57113a64f33aaa81449fdf392",
       "path": "backend/src/@app/production-planning/equipment-format/application/get/production-planning-get-equipment-formats.service.ts"
     },
     {
@@ -49,11 +45,11 @@
       "path": "backend/src/@app/production-planning/equipment-format/application/paginate/production-planning-paginate-equipment-formats.handler.ts"
     },
     {
-      "integrity": "sha1:bd74de1ad17c8a5ffd6b2a765e8fa880e4056ca0",
+      "integrity": "sha1:831668110cddcf8c6e9cb8a95d60b83e0a47b0fe",
       "path": "backend/src/@app/production-planning/equipment-format/application/paginate/production-planning-paginate-equipment-formats.service.ts"
     },
     {
-      "integrity": "sha1:271753027921f0a3bb7a4f6e558314602da7b656",
+      "integrity": "sha1:835966108bf080ef2162833b655f318f53c01bc3",
       "path": "backend/src/@app/production-planning/equipment-format/application/update/production-planning-update-equipment-format-by-id.handler.ts"
     },
     {
@@ -77,16 +73,8 @@
       "path": "backend/src/@app/production-planning/equipment-format/infrastructure/drizzle/production-planning-drizzle-equipment-format.repository.ts"
     },
     {
-      "integrity": "sha1:40d6806f5b8d70a21e096724da83b617625cc003",
+      "integrity": "sha1:8ba5b63ed3195b73894c755ab0b82733d479cf6b",
       "path": "backend/src/@app/production-planning/equipment-format/infrastructure/drizzle/production-planning-drizzle-equipment-format.schema.ts"
-    },
-    {
-      "integrity": "sha1:5eb898a722b9b55ddcd0c68d1a138230c018e696",
-      "path": "backend/src/@app/production-planning/index.ts"
-    },
-    {
-      "integrity": "sha1:74cfeced5f32d86fba68bf4cd7fb74f9e19ab3ac",
-      "path": "backend/src/@api/production-planning/production-planning.module.ts"
     },
     {
       "integrity": "sha1:4661413e41963c400c31f7dbf193eba17767f9cc",
