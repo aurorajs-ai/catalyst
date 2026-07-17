@@ -100,7 +100,7 @@ describe('frontend codegen — many-to-many list column (D2)', () => {
         const column = captureColumn(out, 'tags.name');
 
         expect(column).to.include(
-          "(row.tags ?? []).map((x) => x?.name).filter(Boolean).join(', ')",
+          "(row.tags ?? []).map((tag) => tag?.name).filter(Boolean).join(', ')",
         );
         expect(column).to.include("relation: { association: 'tags' }");
       });
@@ -131,7 +131,7 @@ describe('frontend codegen — many-to-many list column (D2)', () => {
 
         expect(column).to.include("relation: { association: 'permissions' }");
         expect(column).to.include(
-          "(row.permissions ?? []).map((x) => x?.code).filter(Boolean).join(', ')",
+          "(row.permissions ?? []).map((permission) => permission?.code).filter(Boolean).join(', ')",
         );
         expect(column).to.not.include('sortable');
       });
