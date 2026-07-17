@@ -135,9 +135,11 @@ interface BusinessPartnerFormModel {
                 let-values
               >
                 <hlm-select-values-content>
-                  {{ t('business-partner-portal.business-partner.TypeValues.' + values[0]) }}
+                  <span class="truncate">
+                    {{ t('business-partner-portal.business-partner.TypeValues.' + values[0]) }}
+                  </span>
                   @if (values.length > 1) {
-                    (+{{ values.length - 1 }})
+                    <span class="shrink-0">(+{{ values.length - 1 }})</span>
                   }
                 </hlm-select-values-content>
               </ng-template>

@@ -85,9 +85,9 @@ import {
                 let-values
               >
                 <hlm-select-values-content>
-                  {{ processItemToString(values[0]) }}
+                  <span class="truncate">{{ processItemToString(values[0]) }}</span>
                   @if (values.length > 1) {
-                    (+{{ values.length - 1 }})
+                    <span class="shrink-0">(+{{ values.length - 1 }})</span>
                   }
                 </hlm-select-values-content>
               </ng-template>
