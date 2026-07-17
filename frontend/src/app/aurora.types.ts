@@ -1091,6 +1091,83 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantInput = {
   supplierNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
+export type CommonCountry = {
+  __typename?: 'CommonCountry';
+  /** Localized label for administrative area level 1 in this country and language (e.g., "State" in English, "État" in French, "Bundesland" in German). Used for dynamic form labels. */
+  administrativeAreaLevel1?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Localized label for administrative area level 2 in this country and language (e.g., "County" in English, "Comté" in French, "Landkreis" in German). Used for dynamic form labels. */
+  administrativeAreaLevel2?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Localized label for administrative area level 3 in this country and language (e.g., "City" in English, "Ville" in French, "Stadt" in German). Used for dynamic form labels. */
+  administrativeAreaLevel3?: Maybe<Scalars['GraphQLString']['output']>;
+  /** JSON structure defining the administrative divisions hierarchy for this country. Specifies how many levels exist and their names (e.g., state/county/city). Used to configure address forms dynamically. */
+  administrativeAreas?: Maybe<Scalars['JSON']['output']>;
+  /** Timestamp when the record was created. Automatically set on insertion. Part of audit trail. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Optional custom code defined by the organization for internal identification. Can be used for legacy system integration or custom business logic. Indexed for efficient lookups. */
+  customCode?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Soft delete timestamp. NULL indicates active record. When set, record is excluded from normal queries but preserved for audit and recovery. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier for the country. UUID v4 format, generated automatically on creation. */
+  id: Scalars['ID']['output'];
+  /** URL or path to country flag image or icon. Used for visual representation in UI. Maximum 1022 characters for long URLs. */
+  image?: Maybe<Scalars['GraphQLString']['output']>;
+  /** ISO 3166-1 alpha-2 country code (two-letter code, e.g., "US", "GB", "FR"). Standard international identifier for countries. Indexed for efficient lookups. */
+  iso3166Alpha2: Scalars['GraphQLString']['output'];
+  /** ISO 3166-1 alpha-3 country code (three-letter code, e.g., "USA", "GBR", "FRA"). Alternative standard identifier. Indexed for efficient lookups. */
+  iso3166Alpha3: Scalars['GraphQLString']['output'];
+  /** ISO 3166-1 numeric country code (three-digit code, e.g., "840", "826", "250"). Numeric standard identifier. Stored as char to preserve leading zeros. Indexed for efficient lookups. */
+  iso3166Numeric: Scalars['GraphQLString']['output'];
+  /** Geographical latitude coordinate of the country's center point. Precision of 14 decimal places allows sub-meter accuracy. Used for map visualization and initial map positioning. */
+  latitude?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Geographical longitude coordinate of the country's center point. Precision of 14 decimal places allows sub-meter accuracy. Used for map visualization and initial map positioning. */
+  longitude?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Preferred map visualization type for this country. ROADMAP: Street map view. SATELLITE: Aerial imagery. HYBRID: Satellite with road overlay. TERRAIN: Topographic relief map. NULL uses system default. */
+  mapType?: Maybe<CommonCountryMapTypeEnum>;
+  /** Localized name of the country in the specified language (e.g., "United States" in English, "États-Unis" in French). Indexed for efficient searching and sorting. */
+  name?: Maybe<Scalars['GraphQLString']['output']>;
+  /** International dialing prefix for phone numbers (e.g., "+1", "+44", "+33"). Used for phone number validation and formatting. Maximum 5 characters. */
+  prefix?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Auto-incrementing sequential identifier for the country. Used for internal ordering, human-readable reference numbers, and optimized queries. Not exposed in external APIs. Provides a stable, predictable identifier for database operations. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Localized URL-friendly identifier derived from the translated name. Lowercase, hyphenated format. Used for SEO-friendly multilingual URLs. Indexed for routing. */
+  slug?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Display order for country lists. Lower values appear first. NULL values typically sorted last or alphabetically. Used for prioritizing commonly selected countries. */
+  sort?: Maybe<Scalars['GraphQLInt']['output']>;
+  translatedLocales?: Maybe<Array<Scalars['GraphQLString']['output']>>;
+  /** Timestamp of the last update to the record. Automatically updated on modification. Part of audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Default zoom level for map display when viewing this country. Typical range: 1 (world view) to 21 (building level). Lower values for larger countries. Determines initial map scale in UI. */
+  zoom?: Maybe<Scalars['GraphQLInt']['output']>;
+};
+
+export enum CommonCountryMapTypeEnum {
+  HYBRID = 'HYBRID',
+  ROADMAP = 'ROADMAP',
+  SATELLITE = 'SATELLITE',
+  TERRAIN = 'TERRAIN'
+}
+
+export type CommonCreateCountryInput = {
+  administrativeAreaLevel1?: InputMaybe<Scalars['GraphQLString']['input']>;
+  administrativeAreaLevel2?: InputMaybe<Scalars['GraphQLString']['input']>;
+  administrativeAreaLevel3?: InputMaybe<Scalars['GraphQLString']['input']>;
+  administrativeAreas?: InputMaybe<Scalars['JSON']['input']>;
+  customCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  image?: InputMaybe<Scalars['GraphQLString']['input']>;
+  iso3166Alpha2: Scalars['GraphQLString']['input'];
+  iso3166Alpha3: Scalars['GraphQLString']['input'];
+  iso3166Numeric: Scalars['GraphQLString']['input'];
+  latitude?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  longitude?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  mapType?: InputMaybe<CommonCountryMapTypeEnum>;
+  name: Scalars['GraphQLString']['input'];
+  prefix?: InputMaybe<Scalars['GraphQLString']['input']>;
+  slug: Scalars['GraphQLString']['input'];
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  zoom?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
 export type CommonCreateLangInput = {
   customCode?: InputMaybe<Scalars['GraphQLString']['input']>;
   dir: CommonLangDirEnum;
@@ -1140,6 +1217,48 @@ export enum CommonLangDirEnum {
   LTR = 'LTR',
   RTL = 'RTL'
 }
+
+export type CommonUpdateCountriesInput = {
+  administrativeAreaLevel1?: InputMaybe<Scalars['GraphQLString']['input']>;
+  administrativeAreaLevel2?: InputMaybe<Scalars['GraphQLString']['input']>;
+  administrativeAreaLevel3?: InputMaybe<Scalars['GraphQLString']['input']>;
+  administrativeAreas?: InputMaybe<Scalars['JSON']['input']>;
+  customCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  image?: InputMaybe<Scalars['GraphQLString']['input']>;
+  iso3166Alpha2?: InputMaybe<Scalars['GraphQLString']['input']>;
+  iso3166Alpha3?: InputMaybe<Scalars['GraphQLString']['input']>;
+  iso3166Numeric?: InputMaybe<Scalars['GraphQLString']['input']>;
+  latitude?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  longitude?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  mapType?: InputMaybe<CommonCountryMapTypeEnum>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  prefix?: InputMaybe<Scalars['GraphQLString']['input']>;
+  slug?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  zoom?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type CommonUpdateCountryByIdInput = {
+  administrativeAreaLevel1?: InputMaybe<Scalars['GraphQLString']['input']>;
+  administrativeAreaLevel2?: InputMaybe<Scalars['GraphQLString']['input']>;
+  administrativeAreaLevel3?: InputMaybe<Scalars['GraphQLString']['input']>;
+  administrativeAreas?: InputMaybe<Scalars['JSON']['input']>;
+  customCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  image?: InputMaybe<Scalars['GraphQLString']['input']>;
+  iso3166Alpha2?: InputMaybe<Scalars['GraphQLString']['input']>;
+  iso3166Alpha3?: InputMaybe<Scalars['GraphQLString']['input']>;
+  iso3166Numeric?: InputMaybe<Scalars['GraphQLString']['input']>;
+  latitude?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  longitude?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  mapType?: InputMaybe<CommonCountryMapTypeEnum>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  prefix?: InputMaybe<Scalars['GraphQLString']['input']>;
+  slug?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  zoom?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
 
 export type CommonUpdateLangByIdInput = {
   customCode?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -4686,9 +4805,15 @@ export type Mutation = {
   businessPartnerPortalUploadFilesSupplierDocument?: Maybe<BusinessPartnerPortalSupplierDocument>;
   businessPartnerPortalUploadFilesSupplierDocumentTenant?: Maybe<BusinessPartnerPortalSupplierDocument>;
   businessPartnerPortalValidateSupplierDocument: Scalars['Boolean']['output'];
+  commonCreateCountries: Scalars['Boolean']['output'];
+  commonCreateCountry?: Maybe<CommonCountry>;
   commonCreateLang?: Maybe<CommonLang>;
   commonCreateLangs: Scalars['Boolean']['output'];
+  commonDeleteCountries: Array<Maybe<CommonCountry>>;
+  commonDeleteCountryById?: Maybe<CommonCountry>;
   commonDeleteLangById?: Maybe<CommonLang>;
+  commonUpdateCountries: Array<Maybe<CommonCountry>>;
+  commonUpdateCountryById?: Maybe<CommonCountry>;
   commonUpdateLangById?: Maybe<CommonLang>;
   dashboardSaveMyLayoutLayout: Scalars['Boolean']['output'];
   /**
@@ -5320,6 +5445,16 @@ export type MutationBusinessPartnerPortalValidateSupplierDocumentArgs = {
 };
 
 
+export type MutationCommonCreateCountriesArgs = {
+  payload: Array<InputMaybe<CommonCreateCountryInput>>;
+};
+
+
+export type MutationCommonCreateCountryArgs = {
+  payload: CommonCreateCountryInput;
+};
+
+
 export type MutationCommonCreateLangArgs = {
   payload: CommonCreateLangInput;
 };
@@ -5330,9 +5465,34 @@ export type MutationCommonCreateLangsArgs = {
 };
 
 
+export type MutationCommonDeleteCountriesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationCommonDeleteCountryByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
 export type MutationCommonDeleteLangByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
+};
+
+
+export type MutationCommonUpdateCountriesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: CommonUpdateCountriesInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationCommonUpdateCountryByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: CommonUpdateCountryByIdInput;
 };
 
 
@@ -8723,9 +8883,14 @@ export type Query = {
   businessPartnerPortalPaginateSalesInvoicePositions: Pagination;
   businessPartnerPortalPaginateSupplierDocumentTenant: Array<Maybe<BusinessPartnerPortalSupplierDocument>>;
   businessPartnerPortalPaginateSupplierDocuments: Pagination;
+  commonAdministrativeAreasCountry: Array<Maybe<CommonCountry>>;
+  commonFindCountry?: Maybe<CommonCountry>;
+  commonFindCountryById?: Maybe<CommonCountry>;
   commonFindLang?: Maybe<CommonLang>;
   commonFindLangById?: Maybe<CommonLang>;
+  commonGetCountries: Array<Maybe<CommonCountry>>;
   commonGetLangs: Array<Maybe<CommonLang>>;
+  commonPaginateCountries: Pagination;
   commonPaginateLangs: Pagination;
   coreGetBase64FromFile?: Maybe<Scalars['GraphQLString']['output']>;
   coreGetFallbackLang?: Maybe<CoreLang>;
@@ -9308,6 +9473,24 @@ export type QueryBusinessPartnerPortalPaginateSupplierDocumentsArgs = {
 };
 
 
+export type QueryCommonAdministrativeAreasCountryArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryCommonFindCountryArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryCommonFindCountryByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
 export type QueryCommonFindLangArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -9320,7 +9503,19 @@ export type QueryCommonFindLangByIdArgs = {
 };
 
 
+export type QueryCommonGetCountriesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
 export type QueryCommonGetLangsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryCommonPaginateCountriesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };

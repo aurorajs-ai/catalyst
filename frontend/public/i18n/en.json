@@ -18,6 +18,7 @@
     "M": "Deleted"
   },
   "DeleteConfirmation": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
+  "DeleteTranslation": "Delete translation",
   "Edit": "Edit",
   "Errors": {
     "UniqueConstraint": "A record with {{field}}: '{{value}}' already exists."

@@ -1,4 +1,5 @@
 import { businessPartnerPortalNavigation } from './apps/business-partner-portal';
+import { commonNavigation } from './apps/common';
 import { gapFinderWorkbenchNavigation } from './apps/gap-finder/workbench';
 import { hubNavigation } from './apps/hub';
 import { iamNavigation } from './apps/iam';
@@ -34,6 +35,7 @@ export const navigationData = () => ({
     ...iamNavigation,
     ...oAuthNavigation,
     ...toolsNavigation,
+    ...commonNavigation,
   ] satisfies NavItem[],
   navSecondary: [
     {
