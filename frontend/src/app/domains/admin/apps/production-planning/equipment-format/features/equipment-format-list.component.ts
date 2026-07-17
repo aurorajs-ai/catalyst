@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/equipment-format.aurora.yaml
  */
-import { Component, computed, inject, input, signal, type OnInit } from '@angular/core';
+import { Component, computed, inject, input, signal, viewChild, type OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggle,
@@ -30,11 +30,13 @@ import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@js
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideFilter, lucidePlus } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
+import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type ProductionPlanningEquipmentFormat } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { lastValueFrom } from 'rxjs';
 import { EQUIPMENT_FORMAT_DETAIL_CONFIG } from '../data-access/equipment-format.detail-config';
 import { EQUIPMENT_FORMAT_LIST_CONFIG } from '../data-access/equipment-format.list-config';
 import {
@@ -56,6 +58,7 @@ import { EquipmentFormatListActionsCell } from './equipment-format-list-actions-
     TableFilters,
     TablePagination,
     TableSearch,
+    HlmAlertDialogImports,
     HlmButtonImports,
     HlmDialogImports,
     HlmSpinnerImports,
@@ -138,7 +141,7 @@ import { EquipmentFormatListActionsCell } from './equipment-format-list-actions-
       >
         <hlm-dialog-content
           *hlmDialogPortal="let ctx"
-          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+          class="max-h-[90vh] w-[min(92vw,42rem)] overflow-y-auto sm:max-w-none"
         >
           <hlm-dialog-header>
             <h3 hlmDialogTitle>
@@ -215,6 +218,34 @@ import { EquipmentFormatListActionsCell } from './equipment-format-list-actions-
           }
         </hlm-dialog-content>
       </hlm-dialog>
+
+      <!-- Delete confirmation dialog -->
+      <hlm-alert-dialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>
+              {{ t('Delete') }} {{ t('production-planning.equipment-format.EquipmentFormat') }}
+            </h2>
+            <p hlmAlertDialogDescription>
+              {{ t('DeleteConfirmation', { name: equipmentFormatToDelete()?.name }) }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="onConfirmDelete(); ctx.close()"
+            >
+              {{ t('Delete') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
     </div>
   `,
 })
@@ -228,11 +259,13 @@ export default class EquipmentFormatListComponent implements OnInit {
   private readonly transloco = inject(TranslocoService);
 
   // widgets
+  private readonly deleteDialog = viewChild(HlmAlertDialog);
 
   // layout
   protected readonly containerClass = computed(() => listContainerClass(this.mode()));
 
   // state
+  readonly equipmentFormatToDelete = signal<ProductionPlanningEquipmentFormat | null>(null);
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<ProductionPlanningEquipmentFormat | null>(null);
@@ -261,6 +294,8 @@ export default class EquipmentFormatListComponent implements OnInit {
           inputs: {
             onRequestEdit: (equipmentFormat: ProductionPlanningEquipmentFormat) =>
               this.onEdit(equipmentFormat),
+            onRequestDelete: (equipmentFormat: ProductionPlanningEquipmentFormat) =>
+              this.onDelete(equipmentFormat),
           },
         }),
     },
@@ -338,6 +373,28 @@ export default class EquipmentFormatListComponent implements OnInit {
       await this.paginated.refetch();
     } catch {
       // error displayed by GRAPHQL_ERROR_HANDLER
+    }
+  }
+
+  onDelete(equipmentFormat: ProductionPlanningEquipmentFormat) {
+    this.equipmentFormatToDelete.set(equipmentFormat);
+    this.deleteDialog()?.open();
+  }
+
+  async onConfirmDelete() {
+    const equipmentFormat = this.equipmentFormatToDelete();
+    if (!equipmentFormat) return;
+
+    try {
+      await lastValueFrom(this.shell.list.deleteById(equipmentFormat.id));
+      toast.success(
+        `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
+      );
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      this.equipmentFormatToDelete.set(null);
     }
   }
 }

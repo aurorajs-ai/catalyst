@@ -7,11 +7,7 @@ import type { Routes } from '@angular/router';
 import { plannerResolver } from './planner/data-access/planner.resolvers';
 import { productionDashboardResolver } from './production-dashboard/data-access/production-dashboard.resolvers';
 // #endregion
-import {
-  equipmentFormatDetailResolver,
-  equipmentFormatListResolver,
-  equipmentFormatNewResolver,
-} from './equipment-format/data-access/equipment-format.resolvers';
+import { equipmentFormatListResolver } from './equipment-format/data-access/equipment-format.resolvers';
 import {
   equipmentDetailResolver,
   equipmentListResolver,
@@ -63,18 +59,6 @@ export const productionPlanningRoutes: Routes = [
     path: 'equipment-format',
     loadComponent: () => import('./equipment-format/features/equipment-format-list.component'),
     resolve: { pagination: equipmentFormatListResolver },
-  },
-  {
-    path: 'equipment-format/new',
-    loadComponent: () => import('./equipment-format/features/equipment-format-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: equipmentFormatNewResolver },
-  },
-  {
-    path: 'equipment-format/edit/:id',
-    loadComponent: () => import('./equipment-format/features/equipment-format-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: equipmentFormatDetailResolver },
   },
   {
     path: 'production-order-position',
