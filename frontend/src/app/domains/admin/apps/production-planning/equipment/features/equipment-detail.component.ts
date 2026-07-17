@@ -111,6 +111,7 @@ import { EquipmentFormComponent } from './equipment-form.component';
               <au-equipment-format-list
                 [parentFilter]="{ field: 'equipmentId', value: parentId() ?? '' }"
                 mode="embed"
+                surface="card"
               />
             </div>
           </section>

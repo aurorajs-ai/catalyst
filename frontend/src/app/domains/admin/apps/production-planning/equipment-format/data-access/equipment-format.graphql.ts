@@ -12,13 +12,6 @@ export const fields = `
     id
     rowId
     name
-    processes {
-      id
-      rowId
-      name
-      isWeightRequired
-      isEquipmentRequired
-    }
     type
   }
   createdAt
