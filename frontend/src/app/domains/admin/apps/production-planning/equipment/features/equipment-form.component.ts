@@ -4,7 +4,7 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, minLength, required, submit } from '@angular/forms/signals';
-import { itemLabelOf, ValidationMessagePipe } from '@aurora';
+import { itemLabelOf, MultipleSearchSelect, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -27,6 +27,8 @@ import {
     HlmInputImports,
     HlmLabelImports,
     HlmSelectImports,
+    MultipleSearchSelect,
+    ToOptionsPipe,
   ],
   providers: [provideTranslocoScope('production-planning')],
   template: `
@@ -57,54 +59,6 @@ import {
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="processIds"
-          >
-            {{ t('production-planning.equipment.ProcessIds') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
-          </label>
-          <hlm-select-multiple
-            [formField]="signalForm.processIds"
-            [itemToString]="processItemToString"
-          >
-            <hlm-select-trigger
-              aria-required="true"
-              class="w-full"
-              buttonId="processIds"
-            >
-              <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
-              <ng-template
-                hlmSelectValues
-                let-values
-              >
-                <hlm-select-values-content>
-                  <span class="truncate">{{ processItemToString(values[0]) }}</span>
-                  @if (values.length > 1) {
-                    <span class="shrink-0">(+{{ values.length - 1 }})</span>
-                  }
-                </hlm-select-values-content>
-              </ng-template>
-            </hlm-select-trigger>
-            <hlm-select-content *hlmSelectPortal>
-              @for (option of processOptions(); track option.id) {
-                <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
-              }
-            </hlm-select-content>
-          </hlm-select-multiple>
-          @for (error of signalForm.processIds().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-
         <hlm-field class="col-span-12 md:col-span-4">
           <label
             hlmLabel
@@ -148,7 +102,35 @@ import {
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-6">
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label
+            hlmLabel
+            for="processIds"
+          >
+            {{ t('production-planning.equipment.ProcessIds') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
+          </label>
+          <au-multiple-search-select
+            aria-required="true"
+            [inputId]="'processIds'"
+            [formField]="signalForm.processIds"
+            [options]="processOptions() | toOptions: '{name}'"
+            [placeholder]="t('Select')"
+            [emptyMessage]="t('NoResults')"
+          />
+          @for (error of signalForm.processIds().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-4">
           <label
             hlmLabel
             for="productionCenterId"
@@ -185,7 +167,7 @@ import {
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-12">
+        <hlm-field class="col-span-12 md:col-span-8">
           <label
             hlmLabel
             for="roomId"
@@ -230,7 +212,6 @@ export class EquipmentFormComponent {
   readonly productionCenterOptions = input<ProductionPlanningProductionCenter[]>([]);
   readonly roomOptions = input<ProductionPlanningRoom[]>([]);
 
-  protected readonly processItemToString = itemLabelOf(this.processOptions);
   protected readonly productionCenterItemToString = itemLabelOf(this.productionCenterOptions);
   protected readonly roomItemToString = itemLabelOf(this.roomOptions);
 
@@ -238,8 +219,8 @@ export class EquipmentFormComponent {
   protected readonly model = linkedSignal<{
     id: string | null;
     name: string;
-    processIds: string[];
     type: string | null;
+    processIds: string[];
     productionCenterId: string | null;
     roomId: string | null;
   }>(() => {
@@ -247,8 +228,8 @@ export class EquipmentFormComponent {
     return {
       id: init?.id ?? null,
       name: init?.name ?? '',
-      processIds: (init?.processes ?? []).flatMap((item) => (item?.id ? [item.id] : [])),
       type: init?.type ?? null,
+      processIds: (init?.processes ?? []).flatMap((item) => (item?.id ? [item.id] : [])),
       productionCenterId: init?.productionCenterId ?? null,
       roomId: init?.roomId ?? null,
     };
@@ -257,9 +238,9 @@ export class EquipmentFormComponent {
   readonly signalForm = form(this.model, (path) => {
     required(path.name);
     maxLength(path.name, 255);
+    required(path.type);
     required(path.processIds);
     minLength(path.processIds, 1);
-    required(path.type);
     required(path.productionCenterId);
   });
 

@@ -19,13 +19,13 @@ type ProductionPlanningEquipment {
   """
   name: GraphQLString!
   """
-  Many-to-many relationship defining the processes this equipment can perform. Managed through the production_planning_equipment_process pivot table; processes deleted from the process module no longer surface in equipment reads (the pivot join drops them), though pivot rows are not FK-enforced (per project convention). NULL or empty indicates equipment with no processes assigned yet. Note: production-order-position.equipments snapshots this list at assignment time and does NOT stay in sync with later changes here (by design).
-  """
-  processes: [ProductionPlanningProcess]
-  """
   Type of equipment, can be mobile or stationary
   """
   type: ProductionPlanningEquipmentTypeEnum!
+  """
+  Many-to-many relationship defining the processes this equipment can perform. Managed through the production_planning_equipment_process pivot table; processes deleted from the process module no longer surface in equipment reads (the pivot join drops them), though pivot rows are not FK-enforced (per project convention). NULL or empty indicates equipment with no processes assigned yet. Note: production-order-position.equipments snapshots this list at assignment time and does NOT stay in sync with later changes here (by design).
+  """
+  processes: [ProductionPlanningProcess]
   """
   UUID for production center that the equipment belongs to
   """
@@ -63,8 +63,8 @@ type ProductionPlanningEquipment {
 input ProductionPlanningCreateEquipmentInput {
   id: ID!
   name: GraphQLString!
-  processIds: [ID!]!
   type: ProductionPlanningEquipmentTypeEnum!
+  processIds: [ID!]!
   productionCenterId: ID!
   roomId: ID
 }
@@ -72,8 +72,8 @@ input ProductionPlanningCreateEquipmentInput {
 input ProductionPlanningUpdateEquipmentByIdInput {
   id: ID!
   name: GraphQLString
-  processIds: [ID!]
   type: ProductionPlanningEquipmentTypeEnum
+  processIds: [ID!]
   productionCenterId: ID
   roomId: ID
 }
@@ -81,8 +81,8 @@ input ProductionPlanningUpdateEquipmentByIdInput {
 input ProductionPlanningUpdateEquipmentsInput {
   id: ID
   name: GraphQLString
-  processIds: [ID!]
   type: ProductionPlanningEquipmentTypeEnum
+  processIds: [ID!]
   productionCenterId: ID
   roomId: ID
 }

@@ -32,13 +32,24 @@ aggregateProperties:
     nullable: false
     widget:
       span: 8
+  - name: type
+    description: Type of equipment, can be mobile or stationary
+    type: enum
+    enumOptions:
+      - MOBILE
+      - STATIONARY
+    nullable: false
+    example: ProductionPlanningEquipmentTypeEnum.MOBILE
+    widget:
+      span: 4
   - name: processes
     description: |
       Many-to-many relationship defining the processes this equipment can perform. Managed through the production_planning_equipment_process pivot table; processes deleted from the process module no longer surface in equipment reads (the pivot join drops them), though pivot rows are not FK-enforced (per project convention). NULL or empty indicates equipment with no processes assigned yet. Note: production-order-position.equipments snapshots this list at assignment time and does NOT stay in sync with later changes here (by design).
     type: relationship
     nullable: false
     widget:
-      type: multiple-select
+      type: multiple-search-select
+      span: 12
     relationship:
       type: many-to-many
       singularName: process
@@ -82,16 +93,6 @@ aggregateProperties:
           - update
           - updateAndIncrement
           - upsert
-  - name: type
-    description: Type of equipment, can be mobile or stationary
-    type: enum
-    enumOptions:
-      - MOBILE
-      - STATIONARY
-    nullable: false
-    example: ProductionPlanningEquipmentTypeEnum.MOBILE
-    widget:
-      span: 4
   - name: productionCenterId
     description: UUID for production center that the equipment belongs to
     type: id
@@ -107,7 +108,7 @@ aggregateProperties:
     index: index
     widget:
       type: select
-      span: 6
+      span: 4
   - name: roomId
     description: UUID for room that the equipment belongs to
     type: id
@@ -123,7 +124,7 @@ aggregateProperties:
     index: index
     widget:
       type: select
-      span: 6
+      span: 8
   - name: equipmentFormats
     description: |
       Collection of format accessories attached to this equipment. For example, sieve meshes with different grain sizes. Each format defines a configuration variant for production.

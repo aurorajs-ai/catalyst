@@ -2852,8 +2852,8 @@ export interface ProductionPlanningUpdateEquipmentsProcessesInput {
 export interface ProductionPlanningCreateEquipmentInput {
     id: string;
     name: GraphQLString;
-    processIds: string[];
     type: ProductionPlanningEquipmentTypeEnum;
+    processIds: string[];
     productionCenterId: string;
     roomId?: Nullable<string>;
 }
@@ -2861,8 +2861,8 @@ export interface ProductionPlanningCreateEquipmentInput {
 export interface ProductionPlanningUpdateEquipmentByIdInput {
     id: string;
     name?: Nullable<GraphQLString>;
-    processIds?: Nullable<string[]>;
     type?: Nullable<ProductionPlanningEquipmentTypeEnum>;
+    processIds?: Nullable<string[]>;
     productionCenterId?: Nullable<string>;
     roomId?: Nullable<string>;
 }
@@ -2870,8 +2870,8 @@ export interface ProductionPlanningUpdateEquipmentByIdInput {
 export interface ProductionPlanningUpdateEquipmentsInput {
     id?: Nullable<string>;
     name?: Nullable<GraphQLString>;
-    processIds?: Nullable<string[]>;
     type?: Nullable<ProductionPlanningEquipmentTypeEnum>;
+    processIds?: Nullable<string[]>;
     productionCenterId?: Nullable<string>;
     roomId?: Nullable<string>;
 }
@@ -5757,8 +5757,8 @@ export interface ProductionPlanningEquipment {
     id: string;
     rowId: GraphQLInt;
     name: GraphQLString;
-    processes?: Nullable<Nullable<ProductionPlanningProcess>[]>;
     type: ProductionPlanningEquipmentTypeEnum;
+    processes?: Nullable<Nullable<ProductionPlanningProcess>[]>;
     productionCenterId: string;
     productionCenter?: Nullable<ProductionPlanningProductionCenter>;
     roomId?: Nullable<string>;
