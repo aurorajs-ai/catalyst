@@ -15,7 +15,7 @@
     { items: ['lucideLanguages'], path: '@ng-icons/lucide' },
     { items: ['HlmButtonImports'], path: '@spartan-ng/helm/button' },
     { items: ['HlmDropdownMenuImports'], path: '@spartan-ng/helm/dropdown-menu' },
-    { items: ['LangService'], path: '@aurora' },
+    { items: ['langFlagIconName', 'langFlagIcons', 'LangService'], path: '@aurora' },
     { items: ['type CoreLang', 'type ' + it.schema.aggregateName], path: '@src/src/app/aurora.types' },
     { items: ['type CellContext', 'injectFlexRenderContext'], path: '@tanstack/angular-table' },
   ];
@@ -24,7 +24,7 @@ _%>
 @Component({
   selector: 'au-<%= modKebab %>-list-translations-cell',
   imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmDropdownMenuImports],
-  providers: [provideIcons({ lucideLanguages })],
+  providers: [provideIcons({ lucideLanguages, ...langFlagIcons })],
   template: `
     <ng-container *transloco="let t">
       <div class="flex">
@@ -49,11 +49,10 @@ _%>
                 [class.text-destructive]="!isTranslated(lang.iso6392)"
                 (click)="onLang(lang)"
               >
-                @if (lang.image) {
-                  <img
-                    [src]="lang.image"
-                    [alt]="lang.name"
-                    class="mr-2 h-4 w-4"
+                @if (flagIcon(lang); as icon) {
+                  <ng-icon
+                    class="mr-2"
+                    [name]="icon"
                   />
                 } @else {
                   <span class="mr-2">{{ lang.name }}</span>
@@ -72,6 +71,10 @@ export class <%= modPascal %>ListTranslationsCell {
   private readonly router = inject(Router);
   readonly langService = inject(LangService);
   private readonly context = injectFlexRenderContext<CellContext<<%= it.schema.aggregateName %>, unknown>>();
+
+  flagIcon(lang: CoreLang): string | undefined {
+    return langFlagIconName(lang.image);
+  }
 
   isTranslated(iso6392: string): boolean {
     return this.context.row.original.translatedLocales?.includes(iso6392) ?? false;
