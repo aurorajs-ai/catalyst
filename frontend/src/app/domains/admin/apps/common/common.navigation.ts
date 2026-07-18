@@ -13,18 +13,18 @@ export const commonNavigation: NavItem[] = [
     permission: 'common.access',
     items: [
       {
-        title: 'Countries',
-        translation: 'navigation.Countries',
-        url: '/common/country',
-        icon: 'lucideFlag',
-        permission: 'common.country.access',
-      },
-      {
         title: 'Langs',
         translation: 'navigation.Langs',
         url: '/common/lang',
         icon: 'lucideLanguages',
         permission: 'common.lang.access',
+      },
+      {
+        title: 'Countries',
+        translation: 'navigation.Countries',
+        url: '/common/country',
+        icon: 'lucideFlag',
+        permission: 'common.country.access',
       },
     ],
   },

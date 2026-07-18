@@ -79,6 +79,8 @@ aggregateProperties:
     nullable: true
     description: |
       Display order for language lists in UI. Lower values appear first. NULL values typically sorted last or alphabetically. Used for prioritizing commonly used languages (e.g., English first, then Spanish).
+    widget:
+      span: 3
   - name: isActive
     type: boolean
     nullable: false

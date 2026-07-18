@@ -208,7 +208,7 @@ import { type CommonLang } from '@src/src/app/aurora.types';
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-3">
           <label
             hlmLabel
             for="sort"
@@ -228,7 +228,7 @@ import { type CommonLang } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 pt-9 md:col-span-8">
+        <hlm-field class="col-span-12 pt-9 md:col-span-12">
           <label
             class="flex items-center"
             hlmLabel
