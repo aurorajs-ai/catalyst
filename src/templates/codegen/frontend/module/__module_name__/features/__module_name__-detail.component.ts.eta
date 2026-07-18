@@ -631,7 +631,6 @@ export default class <%= modPascal %>DetailComponent {
 
   constructor() {
 <% if (hasResolverComposite) { -%>
-    /* edit routes resolve under the `item` data key, new routes under `init` (see code-writer.ts) */
     const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as {
       item?: <%= aggregate %> | null;
 <% for (const meta of relMeta) { -%>
