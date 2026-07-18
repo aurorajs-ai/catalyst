@@ -322,6 +322,9 @@ declare module '@aurora' {
     active(): CoreLang[];
   }
 
+  export declare const langFlagIcons: Record<string, string>;
+  export declare function langFlagIconName(image: string | null | undefined): string | undefined;
+
   export declare function useAggregateShell<T>(config: { listConfig: unknown; detailConfig: unknown }): {
     // 'list' re-exposes the underlying 'useGraphqlList' composable — only
     // 'deleteById' is precisely typed here (the delete-translation button in
