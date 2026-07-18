@@ -97,6 +97,13 @@ export const productionPlanningNavigation: NavItem[] = [
           },
         ],
       },
+      {
+        title: 'EquipmentFormats',
+        translation: 'navigation.EquipmentFormats',
+        url: '/production-planning/equipment-format',
+        icon: 'lucideFilter',
+        permission: 'productionPlanning.equipmentFormat.access',
+      },
     ],
   },
 ];
