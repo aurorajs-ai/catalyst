@@ -8,6 +8,11 @@ import {
   countryListResolver,
   countryNewResolver,
 } from './country/data-access/country.resolvers';
+import {
+  langDetailResolver,
+  langListResolver,
+  langNewResolver,
+} from './lang/data-access/lang.resolvers';
 
 export const commonRoutes: Routes = [
   {
@@ -38,5 +43,22 @@ export const commonRoutes: Routes = [
     loadComponent: () => import('./country/features/country-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: countryDetailResolver },
+  },
+  {
+    path: 'lang',
+    loadComponent: () => import('./lang/features/lang-list.component'),
+    resolve: { pagination: langListResolver },
+  },
+  {
+    path: 'lang/new',
+    loadComponent: () => import('./lang/features/lang-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: langNewResolver },
+  },
+  {
+    path: 'lang/edit/:id',
+    loadComponent: () => import('./lang/features/lang-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: langDetailResolver },
   },
 ];

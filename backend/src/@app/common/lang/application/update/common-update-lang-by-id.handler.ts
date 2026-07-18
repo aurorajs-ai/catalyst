@@ -31,7 +31,6 @@ export class CommonUpdateLangByIdHandler {
     }
 
     const dataToUpdate = Obj.diff(payload, lang);
-
     await this.updateByIdService.main(
       {
         ...dataToUpdate,

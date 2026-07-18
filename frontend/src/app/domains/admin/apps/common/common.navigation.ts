@@ -19,6 +19,13 @@ export const commonNavigation: NavItem[] = [
         icon: 'lucideFlag',
         permission: 'common.country.access',
       },
+      {
+        title: 'Langs',
+        translation: 'navigation.Langs',
+        url: '/common/lang',
+        icon: 'lucideLanguages',
+        permission: 'common.lang.access',
+      },
     ],
   },
 ];

@@ -23,7 +23,7 @@ export class CommonUpdateLangByIdDto {
   @ApiProperty({
     type: String,
     description:
-      'URL or path to language flag/icon image. Typically country flag representing the language (e.g., UK flag for English, Spain flag for Spanish). Used for visual language identification. Maximum 1022 characters for long URLs.',
+      "Flag country code representing the language (e.g., 'es' for Spanish, 'us' for English), resolved in the frontend against the @ng-icons/flag-icons registry (langFlagIcons in @aurora/modules/lang). Not derivable from iso6392: the language-to-country mapping is a per-language decision (en -> us/gb). Used for visual language identification; falls back to the language name when the flag is not registered.",
   })
   image?: string;
 

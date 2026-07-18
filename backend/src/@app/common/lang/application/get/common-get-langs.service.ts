@@ -16,10 +16,12 @@ export class CommonGetLangsService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<CommonLang[]> {
-    return await this.repository.get({
+    const rows = await this.repository.get({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return rows;
   }
 }
