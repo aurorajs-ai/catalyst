@@ -612,7 +612,7 @@ export default class <%= modPascal %>DetailComponent {
   protected readonly <%= meta.relSingular %> = useAsyncSearchList<<%= meta.targetAggregate %>>({
     listConfig: <%= meta.targetUpperSnake %>_LIST_CONFIG,
     searchColumns: getSearchableColumnIds(get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco })),
-    initial: (this.route.snapshot.data['item'] as { <%= meta.relSingular %>Options?: <%= meta.targetAggregate %>[] } | null | undefined)?.<%= meta.relSingular %>Options ?? [],
+    initial: ((this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as { <%= meta.relSingular %>Options?: <%= meta.targetAggregate %>[] } | null | undefined)?.<%= meta.relSingular %>Options ?? [],
   });
 <% } else { -%>
   readonly <%= meta.relSingular %>Options = signal<<%= meta.targetAggregate %>[]>([]);
@@ -631,7 +631,8 @@ export default class <%= modPascal %>DetailComponent {
 
   constructor() {
 <% if (hasResolverComposite) { -%>
-    const data = this.route.snapshot.data['item'] as {
+    /* edit routes resolve under the `item` data key, new routes under `init` (see code-writer.ts) */
+    const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as {
       item?: <%= aggregate %> | null;
 <% for (const meta of relMeta) { -%>
 <% if (!meta.isGridMulti) { -%>
