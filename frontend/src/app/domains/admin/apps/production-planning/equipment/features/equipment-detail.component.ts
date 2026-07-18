@@ -146,7 +146,7 @@ export default class EquipmentDetailComponent {
   ]);
 
   constructor() {
-    const data = this.route.snapshot.data['item'] as
+    const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as
       | {
           item?: ProductionPlanningEquipment | null;
           processOptions?: ProductionPlanningProcess[];

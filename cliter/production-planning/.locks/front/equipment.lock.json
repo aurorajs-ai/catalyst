@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment/data-access/index.ts"
     },
     {
-      "integrity": "sha1:bc25dadc3417ae6f49516818c6cad3d9e449ce35",
+      "integrity": "sha1:4830480655d73ebc85610a0d64afaa23024c0c63",
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment/features/equipment-detail.component.ts"
     },
     {
