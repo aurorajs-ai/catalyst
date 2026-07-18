@@ -355,6 +355,9 @@ _%>
         [table]="paginated.table"
         [loading]="paginated.loading()"
         [emptyMessage]="t('<%= bcKebab %>.<%= modKebab %>.No<%= modNamesPascal %>Found')"
+<% if (supportsEmbed) { -%>
+        [surface]="surface()"
+<% } -%>
       />
 
       <!-- Pagination -->
@@ -405,6 +408,9 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   // inputs
   readonly mode = input<'standalone' | 'embed'>('standalone');
   readonly parentFilter = input<{ field: string; value: string } | null>(null);
+  // Surface the table sits on — sticky cells paint this color to stay opaque
+  // while scrolling; it must match the embedding container (see au-data-table).
+  readonly surface = input<'background' | 'card' | 'popover' | 'muted'>('background');
 
 <% } -%>
   // injections
