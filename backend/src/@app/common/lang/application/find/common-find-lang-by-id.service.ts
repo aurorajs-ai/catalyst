@@ -16,9 +16,11 @@ export class CommonFindLangByIdService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<CommonLang> {
-    return await this.repository.findById(id, {
+    const lang = await this.repository.findById(id, {
       constraint,
       handlerMeta,
     });
+
+    return lang;
   }
 }

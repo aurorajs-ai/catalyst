@@ -7,8 +7,8 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
-  solidIcon: mat_solid:language
-  outlineIcon: mat_outline:language
+  solidIcon: lucideLanguages
+  outlineIcon: lucideLanguages
 description: |
   Language configurations for internationalization. Stores language definitions with ISO codes and display properties. Referenced by country (i18n), attachment, and other modules supporting multi-language content.
 aggregateProperties:

@@ -1195,7 +1195,7 @@ export type CommonLang = {
   id: Scalars['ID']['output'];
   /** IETF language tag (BCP 47) for language and region (e.g., "en-US", "es-ES", "fr-FR", "ja-JP"). Combines language code with region/country code. Used for locale-specific formatting (dates, numbers, currency). Indexed for efficient lookups. Required field. */
   ietf: Scalars['GraphQLString']['output'];
-  /** URL or path to language flag/icon image. Typically country flag representing the language (e.g., UK flag for English, Spain flag for Spanish). Used for visual language identification. Maximum 1022 characters for long URLs. */
+  /** Flag country code representing the language (e.g., 'es' for Spanish, 'us' for English), resolved in the frontend against the @ng-icons/flag-icons registry (langFlagIcons in @aurora/modules/lang). Not derivable from iso6392: the language-to-country mapping is a per-language decision (en -> us/gb). Used for visual language identification; falls back to the language name when the flag is not registered. */
   image?: Maybe<Scalars['GraphQLString']['output']>;
   /** Indicates if the language is currently active and available for use. TRUE: Language selectable and content can be translated. FALSE: Language disabled, existing translations preserved but not editable. Used for feature toggles and gradual rollout. Required field. */
   isActive: Scalars['GraphQLBoolean']['output'];

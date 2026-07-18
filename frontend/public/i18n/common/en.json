@@ -23,5 +23,24 @@
     "Sort": "Sort",
     "Title": "Countries",
     "Zoom": "Zoom"
+  },
+  "lang": {
+    "CustomCode": "CustomCode",
+    "Dir": "Dir",
+    "Dir.LTR": "Ltr",
+    "Dir.RTL": "Rtl",
+    "Ietf": "Ietf",
+    "Image": "Image",
+    "IsActive": "IsActive",
+    "Iso6392": "Iso6392",
+    "Iso6393": "Iso6393",
+    "Lang": "Lang",
+    "LangDetails": "Lang details",
+    "LangDetailsDescription": "Fill in the lang information.",
+    "Name": "Name",
+    "NoLangsFound": "No langs found.",
+    "RowId": "RowId",
+    "Sort": "Sort",
+    "Title": "Langs"
   }
 }
