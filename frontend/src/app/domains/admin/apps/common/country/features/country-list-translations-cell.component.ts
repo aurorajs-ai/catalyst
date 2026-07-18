@@ -39,7 +39,6 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
                 hlmDropdownMenuItem
                 (click)="onLang(lang)"
               >
-                <!-- #region AI customizations — flag icon resolved from the catalog flag code -->
                 @if (flagIcon(lang); as icon) {
                   <ng-icon
                     class="mr-2"
@@ -48,7 +47,6 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
                 } @else {
                   <span class="mr-2">{{ lang.name }}</span>
                 }
-                <!-- #endregion AI customizations -->
                 {{ isTranslated(lang.iso6392) ? t('Edit') : t('New.M') }}
               </button>
             }
@@ -64,11 +62,9 @@ export class CountryListTranslationsCell {
   readonly langService = inject(LangService);
   private readonly context = injectFlexRenderContext<CellContext<CommonCountry, unknown>>();
 
-  // #region AI customizations — flag icon resolved from the catalog flag code
   flagIcon(lang: CoreLang): string | undefined {
     return langFlagIconName(lang.image);
   }
-  // #endregion AI customizations
 
   isTranslated(iso6392: string): boolean {
     return this.context.row.original.translatedLocales?.includes(iso6392) ?? false;

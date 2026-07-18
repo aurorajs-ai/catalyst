@@ -2,9 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/common/country.aurora.yaml
  */
-import { type DataTableColumnDef } from '@aurora';
+import { EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type CommonCountry } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getCountryStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -155,7 +156,7 @@ export const getCountryStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () => flexRenderComponent(EnumCell, { inputs: { prefix: 'common.country.MapType' } }),
     },
     {
       accessorKey: 'name',
