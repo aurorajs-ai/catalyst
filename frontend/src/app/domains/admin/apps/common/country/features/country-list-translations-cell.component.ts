@@ -4,7 +4,7 @@
  */
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { LangService } from '@aurora';
+import { langFlagIconName, langFlagIcons, LangService } from '@aurora';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLanguages } from '@ng-icons/lucide';
@@ -16,7 +16,7 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
 @Component({
   selector: 'au-country-list-translations-cell',
   imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmDropdownMenuImports],
-  providers: [provideIcons({ lucideLanguages })],
+  providers: [provideIcons({ lucideLanguages, ...langFlagIcons })],
   template: `
     <ng-container *transloco="let t">
       <div class="flex">
@@ -39,15 +39,16 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
                 hlmDropdownMenuItem
                 (click)="onLang(lang)"
               >
-                @if (lang.image) {
-                  <img
-                    class="mr-2 h-4 w-4"
-                    [src]="lang.image"
-                    [alt]="lang.name"
+                <!-- #region AI customizations — flag icon resolved from the catalog flag code -->
+                @if (flagIcon(lang); as icon) {
+                  <ng-icon
+                    class="mr-2"
+                    [name]="icon"
                   />
                 } @else {
                   <span class="mr-2">{{ lang.name }}</span>
                 }
+                <!-- #endregion AI customizations -->
                 {{ isTranslated(lang.iso6392) ? t('Edit') : t('New.M') }}
               </button>
             }
@@ -62,6 +63,12 @@ export class CountryListTranslationsCell {
   private readonly router = inject(Router);
   readonly langService = inject(LangService);
   private readonly context = injectFlexRenderContext<CellContext<CommonCountry, unknown>>();
+
+  // #region AI customizations — flag icon resolved from the catalog flag code
+  flagIcon(lang: CoreLang): string | undefined {
+    return langFlagIconName(lang.image);
+  }
+  // #endregion AI customizations
 
   isTranslated(iso6392: string): boolean {
     return this.context.row.original.translatedLocales?.includes(iso6392) ?? false;

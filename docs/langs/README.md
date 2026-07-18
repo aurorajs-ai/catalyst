@@ -156,7 +156,7 @@ componente nuevo, usa `panel` — no reimplementes el cruce.
 
 ### Cómo añadir un idioma nuevo al panel
 
-Tres pasos, en este orden:
+Cuatro pasos, en este orden:
 
 1. **Que el idioma exista en el catálogo.** Si usas el adaptador JSON, añádelo a `coreLangs`
    (`backend/src/@aurora/modules/lang/core-langs.ts`) con un UUID propio. Si usas el adaptador
@@ -170,6 +170,12 @@ Tres pasos, en este orden:
    interfaz no tiene traducciones para él. La responsabilidad de mantener sincronizados
    `environment.lang.langs` y los ficheros `public/i18n/*.json` es del desarrollador que añade el
    idioma.
+4. **Registrar su bandera en `langFlagIcons`**
+   (`frontend/src/@aurora/modules/lang/lang-flag-icons.ts`). El campo `image` del catálogo guarda
+   el código de bandera del idioma (`'es'`, `'us'`, …) y la UI lo resuelve contra los iconos de
+   `@ng-icons/flag-icons` registrados en ese mapa. Los iconos de ng-icons se importan en tiempo de
+   build (no hay import dinámico posible), así que la bandera nueva se añade al mapa en el mismo
+   PR. Si falta, no hay error: la UI cae al nombre del idioma como texto.
 
 Si te saltas el paso 3, no hay ningún aviso en tiempo de compilación ni en tiempo de ejecución —
 simplemente el idioma se muestra con claves de traducción rotas o vacías. Verifícalo manualmente
