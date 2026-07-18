@@ -339,6 +339,9 @@ importers:
       '@ng-icons/core':
         specifier: ^32.2.0
         version: 32.5.0(@angular/common@22.0.5(@angular/core@22.0.5(@angular/compiler@22.0.5)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.5(@angular/compiler@22.0.5)(rxjs@7.8.2))(rxjs@7.8.2)
+      '@ng-icons/flag-icons':
+        specifier: ^32.5.0
+        version: 32.5.0
       '@ng-icons/lucide':
         specifier: ^32.2.0
         version: 32.5.0
@@ -411,7 +414,7 @@ importers:
         version: 5.0.10(graphql@16.14.0)
       '@spartan-ng/cli':
         specifier: 1.1.0
-        version: 1.1.0(8a5415f19a63f575f278b4663ec46532)
+        version: 1.1.0(ce23cec67c180bd70784452fb0e62357)
       '@tailwindcss/postcss':
         specifier: ^4.3.0
         version: 4.3.0
@@ -3830,6 +3833,9 @@ packages:
       '@angular/common': '>=20.0.0'
       '@angular/core': '>=20.0.0'
       rxjs: 7.8.2
+
+  '@ng-icons/flag-icons@32.5.0':
+    resolution: {integrity: sha512-e1yC1XK6lR7/xCVsblyjNr6cUminzvx3wqRMzk/AbkLKR2CL4d7+kxnZk5BUcMIs1/C7dvAEJQ8gu7UYCdlF1A==}
 
   '@ng-icons/lucide@32.5.0':
     resolution: {integrity: sha512-oLIkz2tB4ZnO3JoLQ8pS15AaR7kxBpF81s/e3mGALqNXSu2U2u0TgiP88CF/4DQ14ONFD7S/gT4Ej4gIESvbeQ==}
@@ -15803,6 +15809,10 @@ snapshots:
       rxjs: 7.8.2
       tslib: 2.8.1
 
+  '@ng-icons/flag-icons@32.5.0':
+    dependencies:
+      tslib: 2.8.1
+
   '@ng-icons/lucide@32.5.0':
     dependencies:
       tslib: 2.8.1
@@ -15885,17 +15895,17 @@ snapshots:
     dependencies:
       consola: 3.4.2
 
-  '@nx/angular@22.7.1(556de44687537ee1a6e98ec4c70c09c8)':
+  '@nx/angular@22.7.1(c329f9735fc2412bc548911420e6886f)':
     dependencies:
-      '@angular-devkit/core': 22.0.5(chokidar@5.0.0)
-      '@angular-devkit/schematics': 22.0.5(chokidar@5.0.0)
-      '@nx/devkit': 22.7.1(nx@22.7.1)
-      '@nx/eslint': 22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1)
-      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1)
-      '@nx/module-federation': 22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1)(typescript@6.0.3))(lightningcss@1.32.0)(node-fetch@2.7.0(encoding@0.1.13))(nx@22.7.1)(postcss@8.5.15)(typescript@6.0.3)
-      '@nx/rspack': 22.7.1(@babel/traverse@7.29.7)(@module-federation/enhanced@2.4.0(@rspack/core@1.6.8)(node-fetch@2.7.0(encoding@0.1.13))(typescript@6.0.3)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15)))(@module-federation/node@2.7.42(@rspack/core@1.6.8)(typescript@6.0.3)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15)))(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1)(typescript@6.0.3))(less@4.5.1)(lightningcss@1.32.0)(node-fetch@2.7.0(encoding@0.1.13))(nx@22.7.1)(react-refresh@0.18.0)(typescript@6.0.3)
-      '@nx/web': 22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1)(typescript@6.0.3))(nx@22.7.1)
-      '@nx/webpack': 22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1)(typescript@6.0.3)
+      '@angular-devkit/core': 21.2.14(chokidar@5.0.0)
+      '@angular-devkit/schematics': 21.2.14(chokidar@5.0.0)
+      '@nx/devkit': 22.7.1(nx@22.7.1(debug@4.4.3))
+      '@nx/eslint': 22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1(debug@4.4.3))
+      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1(debug@4.4.3))
+      '@nx/module-federation': 22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1(debug@4.4.3)))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1(debug@4.4.3))(typescript@6.0.3))(lightningcss@1.32.0)(node-fetch@2.7.0(encoding@0.1.13))(nx@22.7.1(debug@4.4.3))(postcss@8.5.15)(typescript@6.0.3)
+      '@nx/rspack': 22.7.1(@babel/traverse@7.29.7)(@module-federation/enhanced@2.4.0(@rspack/core@1.6.8)(node-fetch@2.7.0(encoding@0.1.13))(typescript@6.0.3)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15)))(@module-federation/node@2.7.42(@rspack/core@1.6.8)(typescript@6.0.3)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15)))(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1(debug@4.4.3)))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1(debug@4.4.3))(typescript@6.0.3))(less@4.5.1)(lightningcss@1.32.0)(node-fetch@2.7.0(encoding@0.1.13))(nx@22.7.1(debug@4.4.3))(react-refresh@0.18.0)(typescript@6.0.3)
+      '@nx/web': 22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1(debug@4.4.3)))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1(debug@4.4.3))(typescript@6.0.3))(nx@22.7.1(debug@4.4.3))
+      '@nx/webpack': 22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1(debug@4.4.3))(typescript@6.0.3)
       '@nx/workspace': 22.7.1
       '@phenomnomnominal/tsquery': 6.1.4(typescript@6.0.3)
       '@schematics/angular': 21.2.14(chokidar@5.0.0)
@@ -15952,21 +15962,21 @@ snapshots:
       - webpack-cli
       - webpack-hot-middleware
 
-  '@nx/devkit@22.7.1(nx@22.7.1)':
+  '@nx/devkit@22.7.1(nx@22.7.1(debug@4.4.3))':
     dependencies:
       '@zkochan/js-yaml': 0.0.7
       ejs: 5.0.1
       enquirer: 2.3.6
       minimatch: 10.2.4
-      nx: 22.7.1
+      nx: 22.7.1(debug@4.4.3)
       semver: 7.8.5
       tslib: 2.8.1
       yargs-parser: 21.1.1
 
-  '@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1)':
+  '@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1(debug@4.4.3))':
     dependencies:
-      '@nx/devkit': 22.7.1(nx@22.7.1)
-      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1)
+      '@nx/devkit': 22.7.1(nx@22.7.1(debug@4.4.3))
+      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1(debug@4.4.3))
       eslint: 9.39.4(jiti@2.7.0)
       semver: 7.8.5
       tslib: 2.8.1
@@ -15982,7 +15992,7 @@ snapshots:
       - supports-color
       - verdaccio
 
-  '@nx/js@22.7.1(@babel/traverse@7.29.7)(nx@22.7.1)':
+  '@nx/js@22.7.1(@babel/traverse@7.29.7)(nx@22.7.1(debug@4.4.3))':
     dependencies:
       '@babel/core': 7.29.7
       '@babel/plugin-proposal-decorators': 7.29.0(@babel/core@7.29.7)
@@ -15991,7 +16001,7 @@ snapshots:
       '@babel/preset-env': 7.29.5(@babel/core@7.29.7)
       '@babel/preset-typescript': 7.28.5(@babel/core@7.29.7)
       '@babel/runtime': 7.29.7
-      '@nx/devkit': 22.7.1(nx@22.7.1)
+      '@nx/devkit': 22.7.1(nx@22.7.1(debug@4.4.3))
       '@nx/workspace': 22.7.1
       '@zkochan/js-yaml': 0.0.7
       babel-plugin-const-enum: 1.2.0(@babel/core@7.29.7)
@@ -16018,14 +16028,14 @@ snapshots:
       - nx
       - supports-color
 
-  '@nx/module-federation@22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1)(typescript@6.0.3))(lightningcss@1.32.0)(node-fetch@2.7.0(encoding@0.1.13))(nx@22.7.1)(postcss@8.5.15)(typescript@6.0.3)':
+  '@nx/module-federation@22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1(debug@4.4.3)))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1(debug@4.4.3))(typescript@6.0.3))(lightningcss@1.32.0)(node-fetch@2.7.0(encoding@0.1.13))(nx@22.7.1(debug@4.4.3))(postcss@8.5.15)(typescript@6.0.3)':
     dependencies:
       '@module-federation/enhanced': 2.4.0(@rspack/core@1.6.8)(node-fetch@2.7.0(encoding@0.1.13))(typescript@6.0.3)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15))
       '@module-federation/node': 2.7.42(@rspack/core@1.6.8)(typescript@6.0.3)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15))
       '@module-federation/sdk': 2.4.0(node-fetch@2.7.0(encoding@0.1.13))
-      '@nx/devkit': 22.7.1(nx@22.7.1)
-      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1)
-      '@nx/web': 22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1)(typescript@6.0.3))(nx@22.7.1)
+      '@nx/devkit': 22.7.1(nx@22.7.1(debug@4.4.3))
+      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1(debug@4.4.3))
+      '@nx/web': 22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1(debug@4.4.3)))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1(debug@4.4.3))(typescript@6.0.3))(nx@22.7.1(debug@4.4.3))
       '@rspack/core': 1.6.8
       express: 4.22.1
       http-proxy-middleware: 3.0.5
@@ -16095,14 +16105,14 @@ snapshots:
   '@nx/nx-win32-x64-msvc@22.7.1':
     optional: true
 
-  '@nx/rspack@22.7.1(@babel/traverse@7.29.7)(@module-federation/enhanced@2.4.0(@rspack/core@1.6.8)(node-fetch@2.7.0(encoding@0.1.13))(typescript@6.0.3)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15)))(@module-federation/node@2.7.42(@rspack/core@1.6.8)(typescript@6.0.3)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15)))(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1)(typescript@6.0.3))(less@4.5.1)(lightningcss@1.32.0)(node-fetch@2.7.0(encoding@0.1.13))(nx@22.7.1)(react-refresh@0.18.0)(typescript@6.0.3)':
+  '@nx/rspack@22.7.1(@babel/traverse@7.29.7)(@module-federation/enhanced@2.4.0(@rspack/core@1.6.8)(node-fetch@2.7.0(encoding@0.1.13))(typescript@6.0.3)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15)))(@module-federation/node@2.7.42(@rspack/core@1.6.8)(typescript@6.0.3)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15)))(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1(debug@4.4.3)))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1(debug@4.4.3))(typescript@6.0.3))(less@4.5.1)(lightningcss@1.32.0)(node-fetch@2.7.0(encoding@0.1.13))(nx@22.7.1(debug@4.4.3))(react-refresh@0.18.0)(typescript@6.0.3)':
     dependencies:
       '@module-federation/enhanced': 2.4.0(@rspack/core@1.6.8)(node-fetch@2.7.0(encoding@0.1.13))(typescript@6.0.3)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15))
       '@module-federation/node': 2.7.42(@rspack/core@1.6.8)(typescript@6.0.3)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15))
-      '@nx/devkit': 22.7.1(nx@22.7.1)
-      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1)
-      '@nx/module-federation': 22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1)(typescript@6.0.3))(lightningcss@1.32.0)(node-fetch@2.7.0(encoding@0.1.13))(nx@22.7.1)(postcss@8.5.15)(typescript@6.0.3)
-      '@nx/web': 22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1)(typescript@6.0.3))(nx@22.7.1)
+      '@nx/devkit': 22.7.1(nx@22.7.1(debug@4.4.3))
+      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1(debug@4.4.3))
+      '@nx/module-federation': 22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1(debug@4.4.3)))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1(debug@4.4.3))(typescript@6.0.3))(lightningcss@1.32.0)(node-fetch@2.7.0(encoding@0.1.13))(nx@22.7.1(debug@4.4.3))(postcss@8.5.15)(typescript@6.0.3)
+      '@nx/web': 22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1(debug@4.4.3)))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1(debug@4.4.3))(typescript@6.0.3))(nx@22.7.1(debug@4.4.3))
       '@phenomnomnominal/tsquery': 6.1.4(typescript@6.0.3)
       '@rspack/core': 1.6.8
       '@rspack/dev-server': 1.2.1(@rspack/core@1.6.8)(tslib@2.8.1)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15))
@@ -16166,17 +16176,17 @@ snapshots:
       - webpack-cli
       - webpack-hot-middleware
 
-  '@nx/web@22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1)(typescript@6.0.3))(nx@22.7.1)':
+  '@nx/web@22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1(debug@4.4.3)))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1(debug@4.4.3))(typescript@6.0.3))(nx@22.7.1(debug@4.4.3))':
     dependencies:
-      '@nx/devkit': 22.7.1(nx@22.7.1)
-      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1)
+      '@nx/devkit': 22.7.1(nx@22.7.1(debug@4.4.3))
+      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1(debug@4.4.3))
       detect-port: 1.6.1
       http-server: 14.1.1
       picocolors: 1.1.1
       tslib: 2.8.1
     optionalDependencies:
-      '@nx/eslint': 22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1)
-      '@nx/webpack': 22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1)(typescript@6.0.3)
+      '@nx/eslint': 22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1(debug@4.4.3))
+      '@nx/webpack': 22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1(debug@4.4.3))(typescript@6.0.3)
     transitivePeerDependencies:
       - '@babel/traverse'
       - '@swc-node/register'
@@ -16186,11 +16196,11 @@ snapshots:
       - supports-color
       - verdaccio
 
-  '@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1)(typescript@6.0.3)':
+  '@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1(debug@4.4.3))(typescript@6.0.3)':
     dependencies:
       '@babel/core': 7.29.7
-      '@nx/devkit': 22.7.1(nx@22.7.1)
-      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1)
+      '@nx/devkit': 22.7.1(nx@22.7.1(debug@4.4.3))
+      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1(debug@4.4.3))
       '@phenomnomnominal/tsquery': 6.1.4(typescript@6.0.3)
       ajv: 8.20.0
       autoprefixer: 10.5.0(postcss@8.5.15)
@@ -16253,11 +16263,11 @@ snapshots:
 
   '@nx/workspace@22.7.1':
     dependencies:
-      '@nx/devkit': 22.7.1(nx@22.7.1)
+      '@nx/devkit': 22.7.1(nx@22.7.1(debug@4.4.3))
       '@zkochan/js-yaml': 0.0.7
       chalk: 4.1.2
       enquirer: 2.3.6
-      nx: 22.7.1
+      nx: 22.7.1(debug@4.4.3)
       picomatch: 4.0.4
       semver: 7.8.5
       tslib: 2.8.1
@@ -16812,19 +16822,19 @@ snapshots:
     optionalDependencies:
       luxon: 3.7.2
 
-  '@spartan-ng/cli@1.1.0(8a5415f19a63f575f278b4663ec46532)':
+  '@spartan-ng/cli@1.1.0(ce23cec67c180bd70784452fb0e62357)':
     dependencies:
       '@angular/core': 22.0.5(@angular/compiler@22.0.5)(rxjs@7.8.2)
-      '@nx/angular': 22.7.1(556de44687537ee1a6e98ec4c70c09c8)
-      '@nx/devkit': 22.7.1(nx@22.7.1)
-      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1)
+      '@nx/angular': 22.7.1(c329f9735fc2412bc548911420e6886f)
+      '@nx/devkit': 22.7.1(nx@22.7.1(debug@4.4.3))
+      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1(debug@4.4.3))
       '@nx/workspace': 22.7.1
       '@phenomnomnominal/tsquery': 6.2.0(typescript@6.0.3)
       '@schematics/angular': 21.2.14(chokidar@5.0.0)
       enquirer: 2.3.6
       jsonc-eslint-parser: 2.4.2
       node-html-parser: 7.1.0
-      nx: 22.7.1
+      nx: 22.7.1(debug@4.4.3)
       picocolors: 1.1.1
       postcss: 8.5.15
       postcss-selector-parser: 7.1.1
@@ -17897,7 +17907,7 @@ snapshots:
     dependencies:
       possible-typed-array-names: 1.1.0
 
-  axios@1.15.0:
+  axios@1.15.0(debug@4.4.3):
     dependencies:
       follow-redirects: 1.16.0(debug@4.4.3)
       form-data: 4.0.5
@@ -22350,7 +22360,7 @@ snapshots:
       chokidar: 4.0.3
     optional: true
 
-  nx@22.7.1:
+  nx@22.7.1(debug@4.4.3):
     dependencies:
       '@emnapi/core': 1.4.5
       '@emnapi/runtime': 1.4.5
@@ -22365,7 +22375,7 @@ snapshots:
       ansi-styles: 4.3.0
       argparse: 2.0.1
       asynckit: 0.4.0
-      axios: 1.15.0
+      axios: 1.15.0(debug@4.4.3)
       balanced-match: 4.0.3
       base64-js: 1.5.1
       bl: 4.1.0
