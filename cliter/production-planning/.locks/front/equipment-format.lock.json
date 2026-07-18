@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-format/features/equipment-format-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:dbb6df9f5ffb76c61d993aed6f88a1e933ee5683",
+      "integrity": "sha1:ab18ddbf5aa23b24161ec1859b909d520ab0f04c",
       "path": "frontend/src/app/domains/admin/apps/production-planning/equipment-format/features/equipment-format-list.component.ts"
     },
     {
