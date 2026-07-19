@@ -54,12 +54,13 @@ import { SpecialSituationFormComponent } from './special-situation-form.componen
             {{ t('Cancel') }}
           </button>
           <button
+            type="submit"
             [disabled]="
               form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
             "
             hlmBtn
             size="sm"
-            (click)="form.submit()"
+            form="special-situation-form"
           >
             @if (shell.loading()) {
               <hlm-spinner class="text-sm" />

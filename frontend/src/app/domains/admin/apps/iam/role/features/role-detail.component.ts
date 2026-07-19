@@ -76,12 +76,13 @@ import { RoleFormComponent } from './role-form.component';
             {{ t('Cancel') }}
           </button>
           <button
+            type="submit"
             [disabled]="
               form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
             "
             hlmBtn
             size="sm"
-            (click)="form.submit()"
+            form="role-form"
           >
             @if (shell.loading()) {
               <hlm-spinner class="text-sm" />

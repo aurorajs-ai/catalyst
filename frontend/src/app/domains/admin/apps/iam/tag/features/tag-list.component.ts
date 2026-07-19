@@ -141,12 +141,7 @@ function toCustomFieldLabel(definition: ToolsCustomFieldDefinition, activeLang: 
 
 /** Same locale-with-fallback resolution as `toCustomFieldLabel`, for an option's label. */
 function toOptionLabel(option: ToolsCustomFieldOption, activeLang: string): string {
-  return resolveLocalizedLabel(
-    option.labelI18N,
-    option.translatedLocales,
-    activeLang,
-    option.code,
-  );
+  return resolveLocalizedLabel(option.labelI18N, option.translatedLocales, activeLang, option.code);
 }
 
 /**
@@ -374,7 +369,7 @@ function toCustomFieldCaptureGroups(
               {{ t('Cancel') }}
             </button>
             <button
-              type="button"
+              type="submit"
               [disabled]="
                 isSaveDisabled({
                   mode: dialogMode(),
@@ -386,8 +381,8 @@ function toCustomFieldCaptureGroups(
                   saving: shell.loading() || submitting(),
                 })
               "
+              form="tag-form"
               hlmBtn
-              (click)="form.submit()"
             >
               @if (shell.loading() || submitting()) {
                 <hlm-spinner class="text-sm" />

@@ -53,12 +53,13 @@ import { SentimentSnapshotFormComponent } from './sentiment-snapshot-form.compon
             {{ t('Cancel') }}
           </button>
           <button
+            type="submit"
             [disabled]="
               form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
             "
             hlmBtn
             size="sm"
-            (click)="form.submit()"
+            form="sentiment-snapshot-form"
           >
             @if (shell.loading()) {
               <hlm-spinner class="text-sm" />

@@ -56,12 +56,13 @@ import { resolveSupplierDocumentView } from './purchase-invoice-header-supplier-
             {{ t('Cancel') }}
           </button>
           <button
+            type="submit"
             [disabled]="
               form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
             "
             hlmBtn
             size="sm"
-            (click)="form.submit()"
+            form="purchase-invoice-header-form"
           >
             @if (shell.loading()) {
               <hlm-spinner class="text-sm" />

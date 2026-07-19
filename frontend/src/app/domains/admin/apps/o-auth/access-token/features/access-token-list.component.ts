@@ -143,12 +143,12 @@ import { AccessTokenListActionsCell } from './access-token-list-actions-cell.com
               {{ t('Cancel') }}
             </button>
             <button
-              type="button"
+              type="submit"
               [disabled]="
                 form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
               "
+              form="access-token-form"
               hlmBtn
-              (click)="form.submit()"
             >
               @if (shell.loading()) {
                 <hlm-spinner class="text-sm" />

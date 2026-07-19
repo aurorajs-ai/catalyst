@@ -175,12 +175,12 @@ import { ProductionOrderPositionListActionsCell } from './production-order-posit
                 {{ t('Cancel') }}
               </button>
               <button
-                type="button"
+                type="submit"
                 [disabled]="
                   form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
                 "
+                form="production-order-position-form-embed"
                 hlmBtn
-                (click)="form.submit()"
               >
                 @if (shell.loading()) {
                   <hlm-spinner class="text-sm" />
@@ -206,12 +206,12 @@ import { ProductionOrderPositionListActionsCell } from './production-order-posit
                 {{ t('Cancel') }}
               </button>
               <button
-                type="button"
+                type="submit"
                 [disabled]="
                   form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
                 "
+                form="production-order-position-form"
                 hlmBtn
-                (click)="form.submit()"
               >
                 @if (shell.loading()) {
                   <hlm-spinner class="text-sm" />

@@ -172,12 +172,12 @@ import { PositionEventListActionsCell } from './position-event-list-actions-cell
                 {{ t('Cancel') }}
               </button>
               <button
-                type="button"
+                type="submit"
                 [disabled]="
                   form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
                 "
+                form="position-event-form-embed"
                 hlmBtn
-                (click)="form.submit()"
               >
                 @if (shell.loading()) {
                   <hlm-spinner class="text-sm" />
@@ -205,12 +205,12 @@ import { PositionEventListActionsCell } from './position-event-list-actions-cell
                 {{ t('Cancel') }}
               </button>
               <button
-                type="button"
+                type="submit"
                 [disabled]="
                   form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
                 "
+                form="position-event-form"
                 hlmBtn
-                (click)="form.submit()"
               >
                 @if (shell.loading()) {
                   <hlm-spinner class="text-sm" />

@@ -53,12 +53,13 @@ import { SourceRegistryFormComponent } from './source-registry-form.component';
             {{ t('Cancel') }}
           </button>
           <button
+            type="submit"
             [disabled]="
               form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
             "
             hlmBtn
             size="sm"
-            (click)="form.submit()"
+            form="source-registry-form"
           >
             @if (shell.loading()) {
               <hlm-spinner class="text-sm" />

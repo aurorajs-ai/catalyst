@@ -53,12 +53,13 @@ import { CustomFieldOptionFormComponent } from './custom-field-option-form.compo
             {{ t('Cancel') }}
           </button>
           <button
+            type="submit"
             [disabled]="
               form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
             "
             hlmBtn
             size="sm"
-            (click)="form.submit()"
+            form="custom-field-option-form"
           >
             @if (shell.loading()) {
               <hlm-spinner class="text-sm" />

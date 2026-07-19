@@ -25,7 +25,12 @@ import { type ReportingReportCategory } from '@src/src/app/aurora.types';
   providers: [provideTranslocoScope('reporting')],
   template: `
     <ng-container *transloco="let t; scope: 'reporting'">
-      <form class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
+      <form
+        id="report-category-form"
+        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
+        novalidate
+        (submit)="$event.preventDefault(); submit()"
+      >
         <hlm-field class="col-span-12 md:col-span-12">
           <label
             hlmLabel

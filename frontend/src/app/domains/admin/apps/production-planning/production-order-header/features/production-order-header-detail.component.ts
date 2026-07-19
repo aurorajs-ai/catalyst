@@ -59,12 +59,13 @@ import { ProductionOrderHeaderFormComponent } from './production-order-header-fo
             {{ t('Cancel') }}
           </button>
           <button
+            type="submit"
             [disabled]="
               form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
             "
             hlmBtn
             size="sm"
-            (click)="form.submit()"
+            form="production-order-header-form"
           >
             @if (shell.loading()) {
               <hlm-spinner class="text-sm" />

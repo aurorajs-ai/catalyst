@@ -51,10 +51,10 @@ import { SupplierDocumentFormComponent } from './supplier-document-form.componen
           <!-- #region AI customizations: signed download link (task 8.1) -->
           @if (fileUrl(); as url) {
             <a
+              [href]="url"
               hlmBtn
               variant="outline"
               size="sm"
-              [href]="url"
               target="_blank"
               rel="noopener"
             >
@@ -79,12 +79,13 @@ import { SupplierDocumentFormComponent } from './supplier-document-form.componen
             {{ t('Cancel') }}
           </button>
           <button
+            type="submit"
             [disabled]="
               form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
             "
             hlmBtn
             size="sm"
-            (click)="form.submit()"
+            form="supplier-document-form"
           >
             @if (shell.loading()) {
               <hlm-spinner class="text-sm" />
