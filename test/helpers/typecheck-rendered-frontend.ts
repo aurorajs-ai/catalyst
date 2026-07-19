@@ -242,6 +242,7 @@ declare module '@jsverse/transloco' {
   export declare class TranslocoDirective {}
   export declare class TranslocoService {
     translate(key: string, params?: Record<string, unknown>): string;
+    getActiveLang(): string;
   }
 }
 `;
@@ -396,8 +397,24 @@ declare module '@aurora' {
     rows: T[];
     total: number;
   }
+  export interface CellContext<T> {
+    getValue<V = unknown>(): V;
+  }
   export interface DataTableColumnDef<T> {
+    accessorKey?: string;
+    accessorFn?: (row: T) => unknown;
     id?: string;
+    size?: number;
+    minSize?: number;
+    relation?: { association: string };
+    label?: () => string;
+    header?: () => string;
+    sortable?: boolean;
+    searchable?: boolean;
+    filterable?: boolean;
+    exportable?: boolean;
+    sticky?: 'left' | 'right';
+    cell?: (info: CellContext<T>) => unknown;
     [key: string]: unknown;
   }
 

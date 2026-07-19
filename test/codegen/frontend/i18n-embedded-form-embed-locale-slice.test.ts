@@ -91,7 +91,9 @@ describe('frontend codegen — embedded i18n form-embed locale slicing (dialog p
       expect(out).to.include(
         "const labelMap = (init?.labelI18n ?? {}) as Record<string, string>;",
       );
-      expect(out).to.include("label: labelMap[this.editLang()] ?? '',");
+      expect(out).to.include(
+        "label: labelMap[this.editLang()] ?? labelMap[environment.lang.base] ?? '',",
+      );
       expect(out).to.not.match(/init\?\.label(?!I18n)/);
     });
 

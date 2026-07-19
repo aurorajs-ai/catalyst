@@ -98,7 +98,16 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
 
     const dataToUpdate = Obj.diff(payload, <%= it.fmt.toCamelCase(it.schema.moduleName) %>);
 <% if (it.i18nStrategy === 'embedded' && it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
-<%~ include('/partials/i18n-recompute', { ...it, i18nRecomputeSource: `{ ...${it.fmt.toCamelCase(it.schema.moduleName)}, ...payload }` }) -%>
+<%_
+  /* Obj.diff key-diffs nested objects — for an embedded i18n map it returns
+     ONLY the changed keys, and that partial object would REPLACE the whole
+     jsonb column on persist (real data loss, reproduced live). Gate on
+     presence in the payload (D8 option A) and override the map field itself
+     with the verbatim payload value — safe because the frontend always sends
+     the COMPLETE map for a touched field, never a partial patch. Spread
+     AFTER dataToUpdate below so this override wins over the corrupted diff. */
+_%>
+<%~ include('/partials/i18n-recompute', { ...it, i18nRecomputeGuarded: true, i18nRecomputeIncludeMap: true, i18nRecomputeSource: 'payload' }) -%>
 
 <% } -%>
     await this.updateByIdService.main(
