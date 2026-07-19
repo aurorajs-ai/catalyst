@@ -72,7 +72,8 @@ import { AccountFormComponent } from './account-form.component';
             "
             hlmBtn
             size="sm"
-            (click)="form.submit()"
+            type="submit"
+            form="account-form"
           >
             @if (shell.loading()) {
               <hlm-spinner class="text-sm" />

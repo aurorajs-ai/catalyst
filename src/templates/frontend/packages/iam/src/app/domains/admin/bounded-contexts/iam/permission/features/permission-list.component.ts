@@ -167,12 +167,12 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
                 {{ t('Cancel') }}
               </button>
               <button
-                type="button"
+                type="submit"
+                form="permission-form-embed"
                 [disabled]="
                   form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
                 "
                 hlmBtn
-                (click)="form.submit()"
               >
                 @if (shell.loading()) {
                   <hlm-spinner class="text-sm" />
@@ -199,12 +199,12 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
                 {{ t('Cancel') }}
               </button>
               <button
-                type="button"
+                type="submit"
+                form="permission-form"
                 [disabled]="
                   form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
                 "
                 hlmBtn
-                (click)="form.submit()"
               >
                 @if (shell.loading()) {
                   <hlm-spinner class="text-sm" />

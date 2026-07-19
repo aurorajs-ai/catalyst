@@ -273,7 +273,7 @@ _%>
   providers: [provideTranslocoScope('<%= bcKebab %>')],
   template: `
     <ng-container *transloco="let t; scope: '<%= bcKebab %>'">
-<%~ include('/partials/form/form-body', { ...it, schema: embedSchema }) -%>
+<%~ include('/partials/form/form-body', { ...it, schema: embedSchema, formIdEmbed: true }) -%>
     </ng-container>
   `,
 })

@@ -195,10 +195,10 @@ readonly initial = input<T | null>(null);             // null = new, object = ed
 readonly mode = input.required<'new' | 'edit'>();     // required — compile error if shell omits it (prevents clone-from-existing footgun)
 readonly save = output<T>();                          // emitted on valid submit
 readonly cancel = output<void>();                     // shell decides side-effect (router.back vs ctx.close)
-submit(): void;                                       // public — shells call from their Save button (uses template-ref `#form`)
+submit(): void;                                       // public — invoked by the form's own (submit) handler; custom shells may call it via template-ref `#form`
 ```
 
-Frame + buttons live in the shell's partial (`view-frame.eta` for view mode, `dialog-frame.eta` for dialog mode). Both partials use `<au-<mod>-form #form />` + `f.submit()` / `ctx.close()` bindings.
+The `<form>` element carries `id="<mod>-form"` (embed variant: `<mod>-form-embed`), `novalidate`, and `(submit)="$event.preventDefault(); submit()"` — so Enter inside any text control submits (browser implicit submission). Frame + buttons live in the shell's partial (`view-frame.eta` / `view-frame-tabbed.eta` for view mode, `dialog-frame.eta` for dialog mode). The Save button is `type="submit"` associated to the form via the HTML `form` attribute (valid across DOM boundaries), keeping its `[disabled]` gate (invalid / pristine / loading) authoritative for BOTH click and Enter; `#form` remains for the `[disabled]` binding, and `ctx.close()` handles dialog dismissal. Both sides of the id pairing resolve through `getFormHtmlId` (`src/generator/domain/form-id.ts`, `it.filters.getFormHtmlId`) — never hardcode the id in a template.
 
 **Data access** — generated shells (both view and dialog) consume `useAggregateShell<T>({ listConfig, detailConfig })` from `@aurora/lib/` (hand-authored in `aurora-catalyst/frontend/src/@aurora/lib/use-aggregate-shell.ts`, NOT emitted by the CLI). Wraps `useGraphqlDetail` + `useGraphqlList`.
 

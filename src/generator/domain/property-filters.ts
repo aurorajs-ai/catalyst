@@ -41,6 +41,8 @@ export {
   getDisplayFieldFirstIdentifier,
 } from './display-field.js';
 
+export { getFormHtmlId } from './form-id.js';
+
 export {
   getPivotFrontendExcludedFiles,
   getPivotFrontendKeptFiles,
