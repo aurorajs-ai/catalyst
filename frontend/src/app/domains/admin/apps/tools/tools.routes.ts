@@ -9,11 +9,6 @@ import {
   customFieldDefinitionNewResolver,
 } from './custom-field-definition/data-access/custom-field-definition.resolvers';
 import {
-  customFieldGroupEntityDetailResolver,
-  customFieldGroupEntityListResolver,
-  customFieldGroupEntityNewResolver,
-} from './custom-field-group-entity/data-access/custom-field-group-entity.resolvers';
-import {
   customFieldGroupDetailResolver,
   customFieldGroupListResolver,
   customFieldGroupNewResolver,
@@ -135,26 +130,6 @@ export const toolsRoutes: Routes = [
       import('./custom-field-option/features/custom-field-option-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: customFieldOptionDetailResolver },
-  },
-  {
-    path: 'custom-field-group-entity',
-    loadComponent: () =>
-      import('./custom-field-group-entity/features/custom-field-group-entity-list.component'),
-    resolve: { pagination: customFieldGroupEntityListResolver },
-  },
-  {
-    path: 'custom-field-group-entity/new',
-    loadComponent: () =>
-      import('./custom-field-group-entity/features/custom-field-group-entity-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: customFieldGroupEntityNewResolver },
-  },
-  {
-    path: 'custom-field-group-entity/edit/:id',
-    loadComponent: () =>
-      import('./custom-field-group-entity/features/custom-field-group-entity-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: customFieldGroupEntityDetailResolver },
   },
   {
     path: 'custom-field-group/new/:id/:langId',

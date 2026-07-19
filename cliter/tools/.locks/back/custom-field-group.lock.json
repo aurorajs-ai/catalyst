@@ -73,7 +73,7 @@
       "path": "backend/src/@app/tools/custom-field-group/application/update/tools-update-custom-field-group-by-id.service.ts"
     },
     {
-      "integrity": "sha1:743a954f72fccdd2bc2d54d684159d4e0611f100",
+      "integrity": "sha1:6f78ae1b5ba7fbc51256a9f4f185b93532afe28b",
       "path": "backend/src/@app/tools/custom-field-group/domain/tools-custom-field-group.field-schema.ts"
     },
     {
@@ -89,7 +89,7 @@
       "path": "backend/src/@app/tools/custom-field-group/infrastructure/drizzle/tools-drizzle-custom-field-group.repository.ts"
     },
     {
-      "integrity": "sha1:00d8e3ccdd48d6c6d5f28822883555d13e8b2afb",
+      "integrity": "sha1:7ae93232944d9366e83452f911834e39dc627aea",
       "path": "backend/src/@app/tools/custom-field-group/infrastructure/drizzle/tools-drizzle-custom-field-group.schema.ts"
     },
     {
@@ -133,19 +133,19 @@
       "path": "backend/src/@api/tools/custom-field-group/controllers/tools-update-custom-field-group-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:4320ad30487cce7c1dee19af010c3b5b424f14ef",
+      "integrity": "sha1:1383613f494cefb05ed58dc334204a84811f34af",
       "path": "backend/src/@api/tools/custom-field-group/dto/tools-custom-field-group.dto.ts"
     },
     {
-      "integrity": "sha1:52c511f13638d3b6aaa61d96b5a77459bb611ddc",
+      "integrity": "sha1:3c3d32df8c6e4dd43cddc106cc432b21b474e324",
       "path": "backend/src/@api/tools/custom-field-group/dto/tools-create-custom-field-group.dto.ts"
     },
     {
-      "integrity": "sha1:f8d9f8283e6449c436fb201c34de6de6daa447e3",
+      "integrity": "sha1:4b3d6a7cee63ed7fad52eb923c47d236f7707ce4",
       "path": "backend/src/@api/tools/custom-field-group/dto/tools-update-custom-field-group-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:d38d7474178f2a85b6ed6dbd52aad5bd7f7e29be",
+      "integrity": "sha1:3f9b4bce8e59b1e7b25bd75db06d78cd2a349a92",
       "path": "backend/src/@api/tools/custom-field-group/dto/tools-update-custom-field-groups.dto.ts"
     },
     {
@@ -153,7 +153,7 @@
       "path": "backend/src/@api/tools/custom-field-group/dto/index.ts"
     },
     {
-      "integrity": "sha1:ac72d1b2d34800d985badddd61f28bc3bb0d8c2f",
+      "integrity": "sha1:906f301729779fb3f5943f576acc62969a92e1c8",
       "path": "backend/src/@api/tools/custom-field-group/graphql/tools-custom-field-group.graphql"
     },
     {

@@ -1,14 +1,19 @@
 // TDD — RED phase for ToolsCustomFieldDefinitionReaderAdapter
 //
-// Covers design.md D1 (zero-leak cross-BC read port) + tasks 4.2 and 4.6:
-// - resolveDefinition() maps the tools-internal definition into the
-//   consumer-shaped DTO (id/key/type/scale/required/searchable/filterable/
-//   labelI18N) using canonical @api/graphql types (no `as unknown as`).
-// - A missing/soft-deleted definition rejects (NotFoundException), same style
-//   as IIamClientReader.findByIdWithApplications (o-auth-client-reader.adapter.ts).
-// - A definition whose custom_field_group is NOT associated (via
-//   custom_field_group_entity) with the requesting entityType rejects too,
-//   even though the definition itself exists (task 4.6).
+// Covers design.md D1 (zero-leak cross-BC read port) + tasks 4.2/4.6 (original) and the
+// remodel-custom-field-group-association change (D2/D6): the group↔entity association now
+// resolves via array-contains on `custom_field_group.entity_types` instead of a lookup on the
+// retired `custom_field_group_entity` pivot.
+// - resolveDefinition() maps the tools-internal definition into the consumer-shaped DTO
+//   (id/key/type/scale/required/searchable/filterable/labelI18N) using canonical @api/graphql
+//   types (no `as unknown as`).
+// - A missing/soft-deleted definition rejects (NotFoundException), same style as
+//   IIamClientReader.findByIdWithApplications (o-auth-client-reader.adapter.ts).
+// - A definition whose custom_field_group is NOT associated (entityTypes does NOT contain the
+//   requesting entityType) rejects too, even though the definition itself exists.
+// - Resolution is FAIL-CLOSED (design.md D2): a group with NULL/empty entity_types never
+//   resolves for any entityType — no `IS NULL OR` branch is added (that would flip the
+//   semantics to "visible to all", the opposite of what this field means).
 
 import { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql';
 import {
@@ -16,9 +21,9 @@ import {
   ToolsGetCustomFieldDefinitionsService,
 } from '@app/tools/custom-field-definition';
 import {
-  ToolsFindCustomFieldGroupEntityService,
-  ToolsGetCustomFieldGroupEntitiesService,
-} from '@app/tools/custom-field-group-entity';
+  ToolsFindCustomFieldGroupService,
+  ToolsGetCustomFieldGroupsService,
+} from '@app/tools/custom-field-group';
 import { ToolsGetCustomFieldOptionsService } from '@app/tools/custom-field-option';
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -48,18 +53,18 @@ const rawDefinition = {
   deletedAt: null,
 };
 
-const associatedGroupEntity = {
-  id: 'group-entity-uuid',
-  groupId: GROUP_ID,
-  entityType: ENTITY_TYPE,
+const associatedGroup = {
+  id: GROUP_ID,
+  entityTypes: [ENTITY_TYPE],
+  deletedAt: null,
 };
 
 describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
   let adapter: ToolsCustomFieldDefinitionReaderAdapter;
 
   const findByIdService = { main: jest.fn() };
-  const findGroupEntityService = { main: jest.fn() };
-  const getGroupEntitiesService = { main: jest.fn() };
+  const findGroupService = { main: jest.fn() };
+  const getGroupsService = { main: jest.fn() };
   const getDefinitionsService = { main: jest.fn() };
   const getOptionsService = { main: jest.fn() };
 
@@ -70,8 +75,8 @@ describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
       providers: [
         ToolsCustomFieldDefinitionReaderAdapter,
         { provide: ToolsFindCustomFieldDefinitionByIdService, useValue: findByIdService },
-        { provide: ToolsFindCustomFieldGroupEntityService, useValue: findGroupEntityService },
-        { provide: ToolsGetCustomFieldGroupEntitiesService, useValue: getGroupEntitiesService },
+        { provide: ToolsFindCustomFieldGroupService, useValue: findGroupService },
+        { provide: ToolsGetCustomFieldGroupsService, useValue: getGroupsService },
         { provide: ToolsGetCustomFieldDefinitionsService, useValue: getDefinitionsService },
         { provide: ToolsGetCustomFieldOptionsService, useValue: getOptionsService },
       ],
@@ -85,7 +90,7 @@ describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
   describe('resolveDefinition — DTO mapping', () => {
     it('maps the tools-internal definition to the minimal consumer-shaped DTO — would fail if it leaked groupId/searchText/rowId or any other supplier-only field', async () => {
       findByIdService.main.mockResolvedValue(rawDefinition);
-      findGroupEntityService.main.mockResolvedValue(associatedGroupEntity);
+      findGroupService.main.mockResolvedValue(associatedGroup);
 
       const result = await adapter.resolveDefinition(DEFINITION_ID, ENTITY_TYPE);
 
@@ -103,7 +108,7 @@ describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
 
     it('queries the definition by id via ToolsFindCustomFieldDefinitionByIdService', async () => {
       findByIdService.main.mockResolvedValue(rawDefinition);
-      findGroupEntityService.main.mockResolvedValue(associatedGroupEntity);
+      findGroupService.main.mockResolvedValue(associatedGroup);
 
       await adapter.resolveDefinition(DEFINITION_ID, ENTITY_TYPE);
 
@@ -116,7 +121,7 @@ describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
       await expect(adapter.resolveDefinition(DEFINITION_ID, ENTITY_TYPE)).rejects.toThrow(
         NotFoundException,
       );
-      expect(findGroupEntityService.main).not.toHaveBeenCalled();
+      expect(findGroupService.main).not.toHaveBeenCalled();
     });
 
     it('throws NotFoundException when the definition is soft-deleted (deletedAt set) — the base repository does NOT auto-exclude soft-deleted rows, so this check would silently return stale/inactive metadata if removed', async () => {
@@ -128,44 +133,60 @@ describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
       await expect(adapter.resolveDefinition(DEFINITION_ID, ENTITY_TYPE)).rejects.toThrow(
         NotFoundException,
       );
-      expect(findGroupEntityService.main).not.toHaveBeenCalled();
+      expect(findGroupService.main).not.toHaveBeenCalled();
     });
   });
 
-  // ─── 4.6 — group-entity association check ──────────────────────────────────
+  // ─── array-contains association check (remodel-custom-field-group-association) ──
 
-  describe('resolveDefinition — group-entity association (task 4.6)', () => {
-    it('checks the association by groupId + entityType via ToolsFindCustomFieldGroupEntityService', async () => {
+  describe('resolveDefinition — array-contains group association', () => {
+    it('checks the association by groupId + entityTypes array-contains via ToolsFindCustomFieldGroupService — plain `contains`, no `IS NULL OR` branch (fail-closed, design.md D2)', async () => {
       findByIdService.main.mockResolvedValue(rawDefinition);
-      findGroupEntityService.main.mockResolvedValue(associatedGroupEntity);
+      findGroupService.main.mockResolvedValue(associatedGroup);
 
       await adapter.resolveDefinition(DEFINITION_ID, ENTITY_TYPE);
 
-      expect(findGroupEntityService.main).toHaveBeenCalledWith(
+      const callArg = findGroupService.main.mock.calls[0][0];
+      expect(callArg).toEqual(
         expect.objectContaining({
-          where: expect.objectContaining({
-            groupId: { eq: GROUP_ID },
-            entityType: { eq: ENTITY_TYPE },
-          }),
+          where: {
+            id: { eq: GROUP_ID },
+            entityTypes: { contains: ENTITY_TYPE },
+          },
         }),
       );
+      // The fail-closed semantics come from `contains` alone — asserting the exact `where`
+      // shape above already proves no sibling `or`/`isNull` key was added; this is a second,
+      // explicit guard against exactly that regression.
+      expect(JSON.stringify(callArg)).not.toMatch(/isNull|IS NULL|\bor\b/i);
     });
 
-    it('rejects when the definition exists but its group is NOT associated with entityType — would pass silently if the association check were missing', async () => {
+    it('rejects when the definition exists but its group is NOT associated with entityType (entityTypes does not contain it) — would pass silently if the association check were missing', async () => {
       findByIdService.main.mockResolvedValue(rawDefinition);
-      findGroupEntityService.main.mockResolvedValue(null);
+      findGroupService.main.mockResolvedValue(null);
 
       await expect(
         adapter.resolveDefinition(DEFINITION_ID, 'BusinessPartnerPortalBusinessPartner'),
       ).rejects.toThrow(NotFoundException);
     });
 
-    it('rejects when the group-entity association was soft-deleted (disassociated) — the base repository does NOT auto-exclude soft-deleted rows either, same gotcha as the definition itself', async () => {
+    it('rejects when the associated group was soft-deleted — the base repository does NOT auto-exclude soft-deleted rows either, same gotcha as the definition itself', async () => {
       findByIdService.main.mockResolvedValue(rawDefinition);
-      findGroupEntityService.main.mockResolvedValue({
-        ...associatedGroupEntity,
+      findGroupService.main.mockResolvedValue({
+        ...associatedGroup,
         deletedAt: '2026-07-05T00:00:00.000Z',
       });
+
+      await expect(adapter.resolveDefinition(DEFINITION_ID, ENTITY_TYPE)).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+
+    it('fail-closed: a group with NULL entity_types never resolves for any entityType (no matching row comes back from the array-contains query)', async () => {
+      findByIdService.main.mockResolvedValue(rawDefinition);
+      // A NULL/empty entity_types row never satisfies `@>` — the query returns nothing,
+      // modelled here as the service resolving null (same as "no match").
+      findGroupService.main.mockResolvedValue(null);
 
       await expect(adapter.resolveDefinition(DEFINITION_ID, ENTITY_TYPE)).rejects.toThrow(
         NotFoundException,
@@ -191,17 +212,15 @@ describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
       required: false,
     };
 
-    it('resolves the groups associated with entityType, then the required definitions among them', async () => {
-      getGroupEntitiesService.main.mockResolvedValue([
-        { ...associatedGroupEntity, groupId: GROUP_ID },
-      ]);
+    it('resolves the groups whose entityTypes contains entityType (array-contains), then the required definitions among them', async () => {
+      getGroupsService.main.mockResolvedValue([{ ...associatedGroup, id: GROUP_ID }]);
       getDefinitionsService.main.mockResolvedValue([requiredDefinition]);
 
       const result = await adapter.listRequiredDefinitions(ENTITY_TYPE);
 
-      expect(getGroupEntitiesService.main).toHaveBeenCalledWith(
+      expect(getGroupsService.main).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: expect.objectContaining({ entityType: { eq: ENTITY_TYPE } }),
+          where: { entityTypes: { contains: ENTITY_TYPE } },
         }),
       );
       expect(getDefinitionsService.main).toHaveBeenCalledWith(
@@ -227,9 +246,7 @@ describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
     });
 
     it('never returns a non-required definition — would fail if the required filter were dropped', async () => {
-      getGroupEntitiesService.main.mockResolvedValue([
-        { ...associatedGroupEntity, groupId: GROUP_ID },
-      ]);
+      getGroupsService.main.mockResolvedValue([{ ...associatedGroup, id: GROUP_ID }]);
       getDefinitionsService.main.mockResolvedValue([requiredDefinition, optionalDefinition]);
 
       const result = await adapter.listRequiredDefinitions(ENTITY_TYPE);
@@ -238,9 +255,7 @@ describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
     });
 
     it('excludes soft-deleted definitions even if the repository returns them', async () => {
-      getGroupEntitiesService.main.mockResolvedValue([
-        { ...associatedGroupEntity, groupId: GROUP_ID },
-      ]);
+      getGroupsService.main.mockResolvedValue([{ ...associatedGroup, id: GROUP_ID }]);
       getDefinitionsService.main.mockResolvedValue([
         requiredDefinition,
         { ...requiredDefinition, id: 'req-def-deleted', deletedAt: '2026-07-05T00:00:00.000Z' },
@@ -251,8 +266,8 @@ describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
       expect(result.map((definition) => definition.id)).toEqual(['req-def-1']);
     });
 
-    it('returns an empty array when no group is associated with entityType — never throws', async () => {
-      getGroupEntitiesService.main.mockResolvedValue([]);
+    it('returns an empty array when no group is associated with entityType (fail-closed) — never throws', async () => {
+      getGroupsService.main.mockResolvedValue([]);
 
       const result = await adapter.listRequiredDefinitions(ENTITY_TYPE);
 
@@ -260,12 +275,12 @@ describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
       expect(getDefinitionsService.main).not.toHaveBeenCalled();
     });
 
-    it('excludes soft-deleted (disassociated) group-entity rows from the associated-groups set', async () => {
-      getGroupEntitiesService.main.mockResolvedValue([
-        { ...associatedGroupEntity, groupId: GROUP_ID },
+    it('excludes soft-deleted groups from the associated-groups set', async () => {
+      getGroupsService.main.mockResolvedValue([
+        { ...associatedGroup, id: GROUP_ID },
         {
-          ...associatedGroupEntity,
-          groupId: OTHER_GROUP_ID,
+          ...associatedGroup,
+          id: OTHER_GROUP_ID,
           deletedAt: '2026-07-05T00:00:00.000Z',
         },
       ]);
@@ -278,6 +293,27 @@ describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
           where: expect.objectContaining({ groupId: { in: [GROUP_ID] } }),
         }),
       );
+    });
+  });
+
+  // ─── cross-entity isolation (task 7.2, pilot: iam/tag) ─────────────────────
+
+  describe('cross-entity isolation — removing IamTag from entityTypes does not affect other entities', () => {
+    it('a group associated to BOTH IamTag and IamAccount still resolves for IamAccount after IamTag is removed from entityTypes', async () => {
+      // Simulates the group's entity_types going from ['IamTag', 'IamAccount']
+      // to ['IamAccount'] (IamTag removed): the array-contains query for
+      // 'IamTag' now matches nothing, while the SAME group still matches for
+      // 'IamAccount' — the association is per-entityType, not per-group.
+      findByIdService.main.mockResolvedValue(rawDefinition);
+      findGroupService.main.mockImplementation((query: { where: { entityTypes: unknown } }) => {
+        const contains = (query.where.entityTypes as { contains: string }).contains;
+        return Promise.resolve(contains === 'IamAccount' ? associatedGroup : null);
+      });
+
+      await expect(adapter.resolveDefinition(DEFINITION_ID, 'IamTag')).rejects.toThrow(
+        NotFoundException,
+      );
+      await expect(adapter.resolveDefinition(DEFINITION_ID, 'IamAccount')).resolves.toBeDefined();
     });
   });
 

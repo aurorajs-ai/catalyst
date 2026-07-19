@@ -30,19 +30,20 @@ export interface IIamCustomFieldDefinitionReader {
   /**
    * Resolves a `custom_field_definition`'s consumer-shaped metadata, scoped
    * to `entityType` — the requesting aggregate's `aggregateName` (e.g.
-   * `"IamTag"`), the same discriminator stored in
-   * `custom_field_group_entity.entityType`.
+   * `"IamTag"`), the same discriminator stored (as an array element) in
+   * `custom_field_group.entityTypes` (remodel-custom-field-group-association,
+   * design.md D2 — replaces the retired `custom_field_group_entity` pivot).
    *
    * Rejects explicitly (`NotFoundException`), never defaulting silently,
    * when: the definition does not exist or is soft-deleted/inactive, OR its
-   * `custom_field_group` is not associated with `entityType` via
-   * `custom_field_group_entity`.
+   * `custom_field_group`'s `entityTypes` does not contain `entityType`
+   * (array-contains, fail-closed).
    */
   resolveDefinition(definitionId: string, entityType: string): Promise<IamCustomFieldDefinition>;
 
   /**
    * Resolves every `required: true` definition among the `custom_field_group`s
-   * currently associated (via `custom_field_group_entity`) with `entityType`.
+   * whose `entityTypes` currently contains `entityType` (array-contains).
    *
    * Added for task 5.14/5.15 (design.md D6 / FIX F3): a consumer enforcing
    * "required at value-submission boundary" needs the FULL required set for

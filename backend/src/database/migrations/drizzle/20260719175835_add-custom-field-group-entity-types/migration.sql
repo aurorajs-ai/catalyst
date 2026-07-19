@@ -1,0 +1,2 @@
+ALTER TABLE "tools_custom_field_group" ADD COLUMN "entity_types" varchar(255)[];--> statement-breakpoint
+CREATE INDEX "tools_custom_field_group_entity_types" ON "tools_custom_field_group" USING GIN ("entity_types");

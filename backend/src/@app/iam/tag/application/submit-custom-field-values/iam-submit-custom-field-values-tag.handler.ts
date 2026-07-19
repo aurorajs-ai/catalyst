@@ -32,8 +32,8 @@ import { randomUUID } from 'node:crypto';
 import { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql';
 import { DRIZZLE_CONNECTION, type HandlerMeta } from '@aurorajs.dev/core-back';
 import {
-  IamCustomFieldDefinition,
   IAM_CUSTOM_FIELD_DEFINITION_READER,
+  IamCustomFieldDefinition,
   IIamCustomFieldDefinitionReader,
 } from '@bridges/iam/custom-field';
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
@@ -46,7 +46,12 @@ import {
   type IamTagCustomFieldValueColumns,
 } from './route-custom-field-value-to-column';
 
-/** entityType discriminator used by `custom_field_group_entity` for this aggregate. */
+/**
+ * entityType discriminator (the aggregateName IamTag) used to resolve associated
+ * custom_field_group rows via array-contains on `entity_types`
+ * (remodel-custom-field-group-association, design.md D2 — replaces the retired
+ * custom_field_group_entity pivot).
+ */
 const IAM_TAG_ENTITY_TYPE = 'IamTag';
 
 /**
@@ -99,9 +104,8 @@ export class IamSubmitCustomFieldValuesTagHandler {
 
     // 2. Required check BEFORE any write — the full required set for the entity type, not just
     // the definitions the caller happened to submit (task 5.14/5.15, F3).
-    const requiredDefinitions = await this.definitionReader.listRequiredDefinitions(
-      IAM_TAG_ENTITY_TYPE,
-    );
+    const requiredDefinitions =
+      await this.definitionReader.listRequiredDefinitions(IAM_TAG_ENTITY_TYPE);
     const missing = requiredDefinitions.filter((required) => {
       const submitted = values.find((value) => value.definitionId === required.id);
       return !submitted || submitted.value === null || submitted.value === undefined;

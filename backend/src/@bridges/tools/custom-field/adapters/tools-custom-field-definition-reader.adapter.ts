@@ -3,41 +3,50 @@
  * (design.md D1). Resolves a `tools.custom_field_definition` by id, reduces
  * it to the consumer-shaped DTO, and rejects explicitly — never defaulting
  * silently — when the definition is missing/soft-deleted OR its
- * `custom_field_group` is not associated (via `custom_field_group_entity`)
- * with the requesting `entityType`.
+ * `custom_field_group` is not associated with the requesting `entityType`.
+ *
+ * remodel-custom-field-group-association (design.md D2/D6): the association
+ * check switched from a `custom_field_group_entity` pivot lookup to an
+ * array-contains query on `custom_field_group.entity_types` — plain
+ * `{ contains: entityType }`, deliberately with NO `IS NULL OR` branch (a
+ * NULL/empty `entity_types` means "associated to nothing", the opposite of
+ * the `tenantIds` precedent's "visible to all" semantics — see design.md D2).
  *
  * Zero-leak variant: registered in `ToolsModule.providers` (not
  * `BridgesModule`), so `ToolsFindCustomFieldDefinitionByIdService` and
- * `ToolsFindCustomFieldGroupEntityService` never need to be exported
- * wholesale. `BridgesModule` maps the port token via `useExisting` from the
- * exported adapter — mirrors `ToolsKeyValueConfigAdapter` /
- * `OAuthClientReaderAdapter`.
+ * `ToolsFindCustomFieldGroupService` never need to be exported wholesale.
+ * `BridgesModule` maps the port token via `useExisting` from the exported
+ * adapter — mirrors `ToolsKeyValueConfigAdapter` / `OAuthClientReaderAdapter`.
  *
  * Uses the internal *Services* (not the *Handlers*) directly, like
  * `OAuthClientReaderAdapter`, so the adapter owns the not-found error shape
  * instead of inheriting the handler's generic message.
  *
  * See: openspec/changes/add-custom-fields/design.md — D1.
+ * See: openspec/changes/remodel-custom-field-group-association/design.md — D2/D6.
  */
 import {
   ToolsFindCustomFieldDefinitionByIdService,
   ToolsGetCustomFieldDefinitionsService,
 } from '@app/tools/custom-field-definition';
 import {
-  ToolsFindCustomFieldGroupEntityService,
-  ToolsGetCustomFieldGroupEntitiesService,
-} from '@app/tools/custom-field-group-entity';
+  ToolsFindCustomFieldGroupService,
+  ToolsGetCustomFieldGroupsService,
+} from '@app/tools/custom-field-group';
 import { ToolsGetCustomFieldOptionsService } from '@app/tools/custom-field-option';
 import { QueryStatement } from '@aurorajs.dev/core-back';
-import { IamCustomFieldDefinition, IIamCustomFieldDefinitionReader } from '@bridges/iam/custom-field';
+import {
+  IamCustomFieldDefinition,
+  IIamCustomFieldDefinitionReader,
+} from '@bridges/iam/custom-field';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class ToolsCustomFieldDefinitionReaderAdapter implements IIamCustomFieldDefinitionReader {
   constructor(
     private readonly findByIdService: ToolsFindCustomFieldDefinitionByIdService,
-    private readonly findGroupEntityService: ToolsFindCustomFieldGroupEntityService,
-    private readonly getGroupEntitiesService: ToolsGetCustomFieldGroupEntitiesService,
+    private readonly findGroupService: ToolsFindCustomFieldGroupService,
+    private readonly getGroupsService: ToolsGetCustomFieldGroupsService,
     private readonly getDefinitionsService: ToolsGetCustomFieldDefinitionsService,
     private readonly getOptionsService: ToolsGetCustomFieldOptionsService,
   ) {}
@@ -61,21 +70,23 @@ export class ToolsCustomFieldDefinitionReaderAdapter implements IIamCustomFieldD
       });
     }
 
-    // Task 4.6/4.7 — a definition that exists is still rejected when its
-    // group has not been associated (custom_field_group_entity) with the
-    // requesting entityType. Checked AFTER the existence check so a missing
-    // definition surfaces its own, more specific error.
-    const groupEntity = await this.findGroupEntityService.main({
+    // Task 4.6/4.7 (superseded by remodel-custom-field-group-association D2) —
+    // a definition that exists is still rejected when its group's
+    // `entity_types` does NOT contain the requesting entityType. Checked
+    // AFTER the existence check so a missing definition surfaces its own,
+    // more specific error. Plain `contains`, deliberately no `IS NULL OR`
+    // branch: a NULL/empty entity_types row never matches (fail-closed).
+    const group = await this.findGroupService.main({
       where: {
-        groupId: { eq: definition.groupId },
-        entityType: { eq: entityType },
+        id: { eq: definition.groupId },
+        entityTypes: { contains: entityType },
       },
     } satisfies QueryStatement);
 
     // Same gotcha as the definition check above — a disassociated
-    // (soft-deleted) custom_field_group_entity row is still returned by the
-    // base repository unless deletedAt is checked explicitly.
-    if (!groupEntity || groupEntity.deletedAt) {
+    // (soft-deleted) custom_field_group row is still returned by the base
+    // repository unless deletedAt is checked explicitly.
+    if (!group || group.deletedAt) {
       throw new NotFoundException({
         message: `ToolsCustomFieldDefinition with id: ${definitionId}, not associated with entityType: ${entityType}`,
         translation: 'tools.error.customFieldDefinitionNotAssociated',
@@ -96,23 +107,25 @@ export class ToolsCustomFieldDefinitionReaderAdapter implements IIamCustomFieldD
   }
 
   /**
-   * Task 5.14/5.15 (design.md D6 / FIX F3) — resolves every `required: true`
-   * definition among the groups currently associated with `entityType`, so a
-   * consumer can detect an OMITTED required definition at the value-submission
-   * boundary (not just a null value for one it happened to submit).
+   * Task 5.14/5.15 (design.md D6 / FIX F3), array-contains resolution per
+   * remodel-custom-field-group-association D2 — resolves every
+   * `required: true` definition among the groups whose `entity_types`
+   * contains `entityType`, so a consumer can detect an OMITTED required
+   * definition at the value-submission boundary (not just a null value for
+   * one it happened to submit).
    *
    * Same lifecycle rule as `resolveDefinition`: soft-deleted definitions and
-   * disassociated (soft-deleted) group-entity rows are excluded explicitly —
-   * the base repository does not auto-filter `deletedAt`.
+   * soft-deleted groups are excluded explicitly — the base repository does
+   * not auto-filter `deletedAt`. Plain `contains`, no `IS NULL OR` branch —
+   * a group with NULL/empty `entity_types` never contributes an id here
+   * (fail-closed).
    */
   async listRequiredDefinitions(entityType: string): Promise<IamCustomFieldDefinition[]> {
-    const groupEntities = await this.getGroupEntitiesService.main({
-      where: { entityType: { eq: entityType } },
+    const groups = await this.getGroupsService.main({
+      where: { entityTypes: { contains: entityType } },
     } satisfies QueryStatement);
 
-    const associatedGroupIds = groupEntities
-      .filter((groupEntity) => !groupEntity.deletedAt)
-      .map((groupEntity) => groupEntity.groupId);
+    const associatedGroupIds = groups.filter((group) => !group.deletedAt).map((group) => group.id);
 
     if (associatedGroupIds.length === 0) {
       return [];

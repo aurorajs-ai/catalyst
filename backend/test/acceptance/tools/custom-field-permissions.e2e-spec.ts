@@ -1,6 +1,8 @@
 /**
- * e2e — `customField.manage` permission gate on the four custom-fields metadata resources
- * (custom-field-group, custom-field-definition, custom-field-option, custom-field-group-entity).
+ * e2e — `customField.manage` permission gate on the three custom-fields metadata resources
+ * (custom-field-group, custom-field-definition, custom-field-option). The pivot
+ * `custom-field-group-entity` was retired by remodel-custom-field-group-association (replaced by
+ * the group's own `entityTypes` array) — its fixtures/imports were removed from this suite.
  *
  * Verifies task 2.3's hand-wired `@Auth` split: WRITE operations (create/update/delete) require
  * `customField.manage`; READ operations (find/paginate) are reachable by any authenticated
@@ -38,37 +40,6 @@ jest.mock(
 );
 
 import {
-  ToolsCreateCustomFieldDefinitionHandler,
-  ToolsDeleteCustomFieldDefinitionByIdHandler,
-  ToolsFindCustomFieldDefinitionByIdHandler,
-  ToolsPaginateCustomFieldDefinitionsHandler,
-  ToolsUpdateCustomFieldDefinitionByIdHandler,
-} from '@app/tools/custom-field-definition';
-import {
-  ToolsCreateCustomFieldGroupHandler,
-  ToolsDeleteCustomFieldGroupByIdHandler,
-  ToolsFindCustomFieldGroupByIdHandler,
-  ToolsPaginateCustomFieldGroupsHandler,
-  ToolsUpdateCustomFieldGroupByIdHandler,
-} from '@app/tools/custom-field-group';
-import {
-  ToolsCreateCustomFieldGroupEntityHandler,
-  ToolsDeleteCustomFieldGroupEntityByIdHandler,
-  ToolsFindCustomFieldGroupEntityByIdHandler,
-  ToolsPaginateCustomFieldGroupEntitiesHandler,
-  ToolsUpdateCustomFieldGroupEntityByIdHandler,
-} from '@app/tools/custom-field-group-entity';
-import {
-  ToolsCreateCustomFieldOptionHandler,
-  ToolsDeleteCustomFieldOptionByIdHandler,
-  ToolsFindCustomFieldOptionByIdHandler,
-  ToolsPaginateCustomFieldOptionsHandler,
-  ToolsUpdateCustomFieldOptionByIdHandler,
-} from '@app/tools/custom-field-option';
-import { AuthenticationModule } from '@aurora/modules/authentication/authentication.module';
-import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports';
-import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter';
-import {
   ToolsCreateCustomFieldDefinitionController,
   ToolsDeleteCustomFieldDefinitionByIdController,
   ToolsFindCustomFieldDefinitionByIdController,
@@ -83,19 +54,36 @@ import {
   ToolsUpdateCustomFieldGroupByIdController,
 } from '@api/tools/custom-field-group';
 import {
-  ToolsCreateCustomFieldGroupEntityController,
-  ToolsDeleteCustomFieldGroupEntityByIdController,
-  ToolsFindCustomFieldGroupEntityByIdController,
-  ToolsPaginateCustomFieldGroupEntitiesController,
-  ToolsUpdateCustomFieldGroupEntityByIdController,
-} from '@api/tools/custom-field-group-entity';
-import {
   ToolsCreateCustomFieldOptionController,
   ToolsDeleteCustomFieldOptionByIdController,
   ToolsFindCustomFieldOptionByIdController,
   ToolsPaginateCustomFieldOptionsController,
   ToolsUpdateCustomFieldOptionByIdController,
 } from '@api/tools/custom-field-option';
+import {
+  ToolsCreateCustomFieldDefinitionHandler,
+  ToolsDeleteCustomFieldDefinitionByIdHandler,
+  ToolsFindCustomFieldDefinitionByIdHandler,
+  ToolsPaginateCustomFieldDefinitionsHandler,
+  ToolsUpdateCustomFieldDefinitionByIdHandler,
+} from '@app/tools/custom-field-definition';
+import {
+  ToolsCreateCustomFieldGroupHandler,
+  ToolsDeleteCustomFieldGroupByIdHandler,
+  ToolsFindCustomFieldGroupByIdHandler,
+  ToolsPaginateCustomFieldGroupsHandler,
+  ToolsUpdateCustomFieldGroupByIdHandler,
+} from '@app/tools/custom-field-group';
+import {
+  ToolsCreateCustomFieldOptionHandler,
+  ToolsDeleteCustomFieldOptionByIdHandler,
+  ToolsFindCustomFieldOptionByIdHandler,
+  ToolsPaginateCustomFieldOptionsHandler,
+  ToolsUpdateCustomFieldOptionByIdHandler,
+} from '@app/tools/custom-field-option';
+import { AuthenticationModule } from '@aurora/modules/authentication/authentication.module';
+import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports';
+import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter';
 import { CacheModule } from '@nestjs/cache-manager';
 import { INestApplication, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
@@ -147,11 +135,6 @@ const noopHandler = () => ({ main: jest.fn().mockResolvedValue({ id: 'stub' }) }
     ToolsDeleteCustomFieldOptionByIdController,
     ToolsFindCustomFieldOptionByIdController,
     ToolsPaginateCustomFieldOptionsController,
-    ToolsCreateCustomFieldGroupEntityController,
-    ToolsUpdateCustomFieldGroupEntityByIdController,
-    ToolsDeleteCustomFieldGroupEntityByIdController,
-    ToolsFindCustomFieldGroupEntityByIdController,
-    ToolsPaginateCustomFieldGroupEntitiesController,
   ],
   providers: [
     Reflector,
@@ -171,11 +154,6 @@ const noopHandler = () => ({ main: jest.fn().mockResolvedValue({ id: 'stub' }) }
     { provide: ToolsDeleteCustomFieldOptionByIdHandler, useValue: noopHandler() },
     { provide: ToolsFindCustomFieldOptionByIdHandler, useValue: noopHandler() },
     { provide: ToolsPaginateCustomFieldOptionsHandler, useValue: noopHandler() },
-    { provide: ToolsCreateCustomFieldGroupEntityHandler, useValue: noopHandler() },
-    { provide: ToolsUpdateCustomFieldGroupEntityByIdHandler, useValue: noopHandler() },
-    { provide: ToolsDeleteCustomFieldGroupEntityByIdHandler, useValue: noopHandler() },
-    { provide: ToolsFindCustomFieldGroupEntityByIdHandler, useValue: noopHandler() },
-    { provide: ToolsPaginateCustomFieldGroupEntitiesHandler, useValue: noopHandler() },
   ],
 })
 class CustomFieldPermissionsTestModule {}
@@ -245,7 +223,6 @@ describe('tools custom-fields — customField.manage permission gate (e2e)', () 
     ['custom-field-group', 'tools/custom-field-group'],
     ['custom-field-definition', 'tools/custom-field-definition'],
     ['custom-field-option', 'tools/custom-field-option'],
-    ['custom-field-group-entity', 'tools/custom-field-group-entity'],
   ])('%s', (_name, basePath) => {
     // NOTE: no request body is sent on any request. The auth guards run BEFORE the handler
     // reads the body, so the 403 assertions never need one; and the e2e harness's `mime` mock
@@ -296,7 +273,6 @@ describe('tools custom-fields — customField.manage permission gate (e2e)', () 
     ['custom-field-groups', 'tools/custom-field-groups'],
     ['custom-field-definitions', 'tools/custom-field-definitions'],
     ['custom-field-options', 'tools/custom-field-options'],
-    ['custom-field-group-entities', 'tools/custom-field-group-entities'],
   ])('%s', (_name, basePath) => {
     it('allows PAGINATE WITHOUT customField.manage (read is not manage-gated)', async () => {
       await request(app.getHttpServer())

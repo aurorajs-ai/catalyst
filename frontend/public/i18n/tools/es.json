@@ -29,6 +29,7 @@
     "CustomFieldGroup": "Grupo de campos personalizados",
     "CustomFieldGroupDetails": "Detalles del grupo de campos personalizados",
     "CustomFieldGroupDetailsDescription": "Completa la información del grupo de campos personalizados.",
+    "EntityTypes": "Entidades asociadas",
     "Icon": "Icono",
     "Label": "Label",
     "LabelI18N": "Etiqueta",
@@ -38,17 +39,6 @@
     "Sort": "Orden",
     "Title": "Grupos de campos personalizados",
     "TranslatedLocales": "Idiomas traducidos"
-  },
-  "custom-field-group-entity": {
-    "CustomFieldGroup": "Grupo",
-    "CustomFieldGroupEntity": "Asociación grupo-entidad",
-    "CustomFieldGroupEntityDetails": "Detalles de la asociación grupo-entidad",
-    "CustomFieldGroupEntityDetailsDescription": "Completa la asociación entre un grupo de campos personalizados y una entidad.",
-    "EntityType": "Tipo de entidad",
-    "GroupId": "Grupo",
-    "NoCustomFieldGroupEntitiesFound": "No se encontraron asociaciones grupo-entidad.",
-    "RowId": "ID de fila",
-    "Title": "Asociaciones grupo-entidad"
   },
   "custom-field-option": {
     "Code": "Código",

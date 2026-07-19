@@ -4,7 +4,7 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { disabled, form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import { ValidationMessagePipe } from '@aurora';
+import { MultipleSearchSelect, Option, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -21,6 +21,7 @@ import { environment } from 'environments/environment';
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,
+    MultipleSearchSelect,
   ],
   providers: [provideTranslocoScope('tools')],
   template: `
@@ -94,7 +95,7 @@ import { environment } from 'environments/environment';
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-8">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label
             hlmLabel
             for="icon"
@@ -107,6 +108,26 @@ import { environment } from 'environments/environment';
             hlmInput
           />
           @for (error of signalForm.icon().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label
+            hlmLabel
+            for="entityTypes"
+          >
+            {{ t('tools.custom-field-group.EntityTypes') }}
+          </label>
+          <au-multiple-search-select
+            [inputId]="'entityTypes'"
+            [formField]="signalForm.entityTypes"
+            [options]="entityTypes()"
+            [placeholder]="t('Select')"
+            [emptyMessage]="t('NoResults')"
+          />
+          @for (error of signalForm.entityTypes().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
             </hlm-field-error>
@@ -132,6 +153,7 @@ export class CustomFieldGroupFormComponent {
   // outputs
   readonly save = output<ToolsCustomFieldGroup>();
   readonly cancel = output<void>();
+  readonly entityTypes = input<Option[]>([]);
 
   // form
   protected readonly model = linkedSignal<{
@@ -140,6 +162,7 @@ export class CustomFieldGroupFormComponent {
     label: string;
     sort: number | null;
     icon: string;
+    entityTypes: string[];
   }>(() => {
     const init = this.initial();
     const labelMap = (init?.labelI18n ?? {}) as Record<string, string>;
@@ -149,6 +172,7 @@ export class CustomFieldGroupFormComponent {
       label: labelMap[this.editLang()] ?? labelMap[environment.lang.base] ?? '',
       sort: init?.sort ?? null,
       icon: init?.icon ?? '',
+      entityTypes: (init?.entityTypes ?? []).flatMap((v) => (v != null ? [v] : [])),
     };
   });
 
@@ -161,6 +185,7 @@ export class CustomFieldGroupFormComponent {
     disabled(path.code, { when: () => this.disableNotI18nFields() });
     disabled(path.sort, { when: () => this.disableNotI18nFields() });
     disabled(path.icon, { when: () => this.disableNotI18nFields() });
+    disabled(path.entityTypes, { when: () => this.disableNotI18nFields() });
   });
 
   submit(): void {

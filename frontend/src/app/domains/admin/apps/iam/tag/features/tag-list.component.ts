@@ -85,10 +85,12 @@ import { TagListActionsCell } from './tag-list-actions-cell.component';
 
 // #region customizations — custom-field fusion wiring (task 6.11, add-custom-fields)
 /**
- * Discriminator this pilot registers itself under in
- * `custom_field_group_entity.entityType` — MUST match `IamTag`'s
+ * Discriminator this pilot registers itself under — MUST match `IamTag`'s
  * `aggregateName` (cliter/iam/tag.aurora.yaml), the project's existing
- * aggregate-identity vocabulary (design.md D2).
+ * aggregate-identity vocabulary. Resolved against
+ * `custom_field_group.entityTypes` via array-contains
+ * (remodel-custom-field-group-association, design.md D2 — replaces the
+ * retired `custom_field_group_entity` pivot).
  */
 const IAM_TAG_ENTITY_TYPE = 'IamTag';
 

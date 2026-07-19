@@ -10,7 +10,7 @@ import {
 import { ToolsCustomFieldGroupFieldSchema } from '@app/tools/custom-field-group/domain';
 import { ToolsCustomFieldI18nService } from '@app/tools/shared/services';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
@@ -35,16 +35,6 @@ export class ToolsUpdateCustomFieldGroupByIdHandler {
       throw new NotFoundException(`ToolsCustomFieldGroup with id: ${payload.id}, not found`);
     }
 
-    // #region customizations
-    // @rule BR-TOOLS-CUSTOM-FIELD-001 — code is fixed at creation and immutable
-    // for the group's whole lifetime; only label_i18n is editable.
-    if (payload.code !== undefined && payload.code !== customFieldGroup.code) {
-      throw new BadRequestException(
-        'ToolsCustomFieldGroup code is immutable and cannot be changed',
-      );
-    }
-    // #endregion
-
     const dataToUpdate = Obj.diff(payload, customFieldGroup);
 
     // #region customizations — embedded i18n
@@ -64,10 +54,21 @@ export class ToolsUpdateCustomFieldGroupByIdHandler {
         : {};
     // #endregion
 
+    // #region customizations — atomic entityTypes (design.md D3,
+    // remodel-custom-field-group-association). Same class of bug as
+    // labelI18n above: entityTypes is a GIN varchar[] column and Obj.diff
+    // diffs arrays BY INDEX — a partial/sparse diff would corrupt the column
+    // (drop unchanged entries, write holes as null). The incoming array
+    // REPLACES the persisted one whole, never index-diffed.
+    const entityTypesOverride =
+      'entityTypes' in payload ? { entityTypes: payload.entityTypes } : {};
+    // #endregion
+
     await this.updateByIdService.main(
       {
         ...dataToUpdate,
         ...i18nRecompute,
+        ...entityTypesOverride,
         id: payload.id,
       },
       constraint,

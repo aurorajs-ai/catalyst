@@ -29,6 +29,7 @@
     "CustomFieldGroup": "Custom field group",
     "CustomFieldGroupDetails": "Custom field group details",
     "CustomFieldGroupDetailsDescription": "Fill in the custom field group information.",
+    "EntityTypes": "Associated entities",
     "Icon": "Icon",
     "Label": "Label",
     "LabelI18N": "Label",
@@ -38,17 +39,6 @@
     "Sort": "Sort",
     "Title": "Custom field groups",
     "TranslatedLocales": "Translated locales"
-  },
-  "custom-field-group-entity": {
-    "CustomFieldGroup": "Group",
-    "CustomFieldGroupEntity": "Group-entity association",
-    "CustomFieldGroupEntityDetails": "Group-entity association details",
-    "CustomFieldGroupEntityDetailsDescription": "Fill in the association between a custom field group and an entity.",
-    "EntityType": "Entity type",
-    "GroupId": "Group",
-    "NoCustomFieldGroupEntitiesFound": "No group-entity associations found.",
-    "RowId": "Row ID",
-    "Title": "Group-entity associations"
   },
   "custom-field-option": {
     "Code": "Code",

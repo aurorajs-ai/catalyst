@@ -61,13 +61,6 @@ export const toolsNavigation: NavItem[] = [
             icon: 'lucideList',
             permission: 'tools.customFieldOption.access',
           },
-          {
-            title: 'CustomFieldGroupEntities',
-            translation: 'navigation.CustomFieldGroupEntities',
-            url: '/tools/custom-field-group-entity',
-            icon: 'lucideLink2',
-            permission: 'tools.customFieldGroupEntity.access',
-          },
         ],
       },
     ],
