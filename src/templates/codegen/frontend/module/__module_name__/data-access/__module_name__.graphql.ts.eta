@@ -32,9 +32,21 @@ export const fields = `
     ? it.fmt.toCamelCase(it.mappers.getPropertyName(property))
     : (property.relationship?.field ? it.fmt.toCamelCase(property.relationship.field) : null);
   const needsSubfieldBlock = isManyToOne || isOneToOneHasOne || isOneToOneBelongsTo;
+  // Embedded `isI18n: true` fields persist as the derived per-locale jsonb
+  // map on the row (design.md D2, add-i18n-embedded-codegen) — the GraphQL
+  // SDL read type exposes ONLY that map key (e.g. labelI18n), NEVER the raw
+  // scalar (see the .graphql.eta SDL template). Selecting the scalar here
+  // fails GraphQL validation at runtime for every list/detail query, and
+  // starves the submit-merge base of the form (fields never fetched the map
+  // needed to preserve other locales). Table strategy is unaffected: its
+  // scalar IS the contract, resolved server-side via Content-Language.
+  const isEmbeddedI18nProperty = it.i18nEmbedded.isEmbeddedI18n(Boolean(property.isI18n), it.i18nStrategy);
+  const fieldSelectionName = isEmbeddedI18nProperty
+    ? it.i18nEmbedded.buildI18nEmbeddedColumns(property.name).i18nName
+    : it.fmt.toCamelCase(it.mappers.getPropertyName(property));
 _%>
 <% if (!it.predicates.isPrimaryKeyProperty(property) && !isOneToOneHasOne) { -%>
-  <%= it.fmt.toCamelCase(it.mappers.getPropertyName(property)) %>
+  <%= fieldSelectionName %>
 <% } -%>
 <% if (needsSubfieldBlock && navAlias) { -%>
   <%= navAlias %> {

@@ -36,6 +36,7 @@ import { Project, ts } from 'ts-morph';
 
 import type { Property } from '../../src/generator/domain/model.js';
 
+import { buildI18nEmbeddedColumns } from '../../src/generator/domain/i18n-embedded.js';
 import {
   getDtoTypeProperty,
   getPropertyName,
@@ -47,11 +48,30 @@ export interface FrontendTypecheckFixtureSchema {
   aggregateName: string;
   aggregateProperties: Property[];
   boundedContextName: string;
+  /**
+   * Matches `schema.i18nStrategy ?? 'embedded'` everywhere else in the
+   * generator (`handler-utils.ts::buildOptions`, etc.). Drives `fieldDecl`
+   * below: EMBEDDED exposes only the per-locale map key on an `isI18n: true`
+   * property (e.g. `labelI18n`) — the GraphQL SDL never emits the raw scalar
+   * for embedded (see `i18n-embedded.ts` / the `.graphql.eta` template) — while
+   * TABLE exposes the scalar (nullable, LEFT JOIN-resolved).
+   */
+  i18nStrategy?: 'embedded' | 'table';
   moduleName: string;
 }
 
 /** camelCase field decl for the frontend (graphql-codegen-shaped) aggregate type. */
-function fieldDecl(prop: Property): string {
+function fieldDecl(prop: Property, i18nStrategy: 'embedded' | 'table'): string {
+  // Embedded `isI18n: true` fields persist as the derived per-locale jsonb
+  // map (design.md D2 of add-i18n-embedded-codegen) — the read type exposes
+  // ONLY that map key, never the raw scalar (judgment-day Fix, the bug this
+  // ambient used to mask by faithfully mirroring the WRONG contract).
+  if (prop.isI18n && i18nStrategy !== 'table') {
+    const { i18nName } = buildI18nEmbeddedColumns(prop.name);
+    const tsType = getDtoTypeProperty(prop);
+    return `${i18nName}?: Record<string, ${tsType}> | null;`;
+  }
+
   const name = toCamelCase(getPropertyName(prop));
   const tsType = getDtoTypeProperty(prop);
   // Table-strategy i18n fields are ALWAYS nullable in the read type (LEFT JOIN —
@@ -70,11 +90,12 @@ function fieldDecl(prop: Property): string {
 export function buildAuroraTypesAmbient(
   schema: FrontendTypecheckFixtureSchema,
 ): string {
+  const i18nStrategy = schema.i18nStrategy ?? 'embedded';
   const props = schema.aggregateProperties.filter((p) =>
     isAllowProperty(schema.moduleName, p, { allowOneToManyRelationShip: true }),
   );
   const hasI18n = schema.aggregateProperties.some((p) => p.isI18n);
-  const fields = props.map((p) => fieldDecl(p)).join('\n  ');
+  const fields = props.map((p) => fieldDecl(p, i18nStrategy)).join('\n  ');
 
   return `
 declare module '@src/src/app/aurora.types' {
