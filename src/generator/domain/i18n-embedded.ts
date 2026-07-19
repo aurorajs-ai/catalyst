@@ -102,3 +102,24 @@ export function buildI18nEmbeddedColumns(fieldName: string): I18nEmbeddedColumns
 export function buildTranslatedLocalesColumn(): string {
   return `varchar('${TRANSLATED_LOCALES_COLUMN}', { length: 10 }).array()`;
 }
+
+/**
+ * True when a module's `isI18n` fields route through the derived per-locale
+ * jsonb map on the aggregate's OWN row — i.e. `i18nStrategy` is anything but
+ * `'table'` (defaults to `'embedded'` everywhere else in the generator, see
+ * `handler-utils.ts::buildOptions`). `false` for `table` strategy (companion
+ * row, Content-Language-resolved server-side) and for modules with no
+ * `isI18n` fields at all.
+ *
+ * Single source of truth for a predicate that was previously spelled 3
+ * different ways across the frontend form/detail/view-frame templates
+ * (`it.i18nStrategy !== 'table'`, `!isI18nTable`, `!ccIsI18nTable`) — reachable
+ * from every template as `it.i18nEmbedded.isEmbeddedI18n(...)`, mirroring how
+ * `buildI18nEmbeddedColumns` is already exposed.
+ */
+export function isEmbeddedI18n(
+  hasI18n: boolean,
+  i18nStrategy?: 'embedded' | 'table',
+): boolean {
+  return hasI18n && i18nStrategy !== 'table';
+}
