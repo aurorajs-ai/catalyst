@@ -7,13 +7,12 @@ import gql from 'graphql-tag';
 export const fields = `
   rowId
   code
-  labelI18N
-  searchText
-  translatedLocales
+  labelI18n
   sort
   icon
   createdAt
   updatedAt
+  translatedLocales
 `;
 
 // default methods

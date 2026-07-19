@@ -10,7 +10,7 @@ import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger'
 
 @ApiTags('[tools] custom-field-group')
 @Controller('tools/custom-field-groups/paginate')
-@Auth() // manually maintained, re-apply after regen (design.md D6 - reads stay authenticated-only, no customField.manage)
+@Auth('tools.customFieldGroup.get')
 export class ToolsPaginateCustomFieldGroupsController {
   constructor(private readonly handler: ToolsPaginateCustomFieldGroupsHandler) {}
 

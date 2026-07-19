@@ -45,12 +45,12 @@ describe('ToolsCreateCustomFieldGroupHandler', () => {
     const payload = {
       id: GROUP_ID,
       code: 'shipping',
-      labelI18N: { en: 'Shipping', es: 'Envío' },
+      labelI18n: { en: 'Shipping', es: 'Envío' },
     };
 
     await handler.main(payload, handlerMeta);
 
-    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith(payload.labelI18N);
+    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith(payload.labelI18n);
     expect(createService.main).toHaveBeenCalledWith(
       expect.objectContaining({ translatedLocales: ['en', 'es'] }),
       handlerMeta,
@@ -62,14 +62,14 @@ describe('ToolsCreateCustomFieldGroupHandler', () => {
     const payload = {
       id: GROUP_ID,
       code: 'shipping',
-      labelI18N: { en: 'Shipping', es: 'Envío' },
+      labelI18n: { en: 'Shipping', es: 'Envío' },
     };
 
     await handler.main(payload, handlerMeta);
 
-    expect(i18nService.computeSearchText).toHaveBeenCalledWith(payload.labelI18N);
+    expect(i18nService.computeSearchText).toHaveBeenCalledWith(payload.labelI18n);
     expect(createService.main).toHaveBeenCalledWith(
-      expect.objectContaining({ searchText: 'Shipping Envío' }),
+      expect.objectContaining({ labelI18nSearchText: 'Shipping Envío' }),
       handlerMeta,
     );
   });
@@ -79,7 +79,7 @@ describe('ToolsCreateCustomFieldGroupHandler', () => {
 
     await expect(
       handler.main(
-        { id: GROUP_ID, code: 'shipping', labelI18N: { en: 'Shipping', de: 'Versand' } },
+        { id: GROUP_ID, code: 'shipping', labelI18n: { en: 'Shipping', de: 'Versand' } },
         handlerMeta,
       ),
     ).rejects.toThrow(BadRequestException);

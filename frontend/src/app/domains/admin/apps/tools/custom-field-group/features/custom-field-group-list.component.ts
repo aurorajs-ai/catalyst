@@ -37,6 +37,7 @@ import { lastValueFrom } from 'rxjs';
 import { getCustomFieldGroupStandaloneColumns } from '../custom-field-group.columns';
 import { CUSTOM_FIELD_GROUP_LIST_CONFIG } from '../data-access/custom-field-group.list-config';
 import { CustomFieldGroupListActionsCell } from './custom-field-group-list-actions-cell.component';
+import { CustomFieldGroupListTranslationsCell } from './custom-field-group-list-translations-cell.component';
 
 @Component({
   imports: [
@@ -186,6 +187,15 @@ export default class CustomFieldGroupListComponent {
               this.onDelete(customFieldGroup),
           },
         }),
+    },
+    {
+      id: 'translations',
+      sticky: 'left',
+      size: 50,
+      enableHiding: false,
+      enableSorting: false,
+      header: '',
+      cell: () => flexRenderComponent(CustomFieldGroupListTranslationsCell),
     },
     {
       id: 'select',

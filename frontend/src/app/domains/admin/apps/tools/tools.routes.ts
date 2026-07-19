@@ -156,4 +156,18 @@ export const toolsRoutes: Routes = [
     data: { mode: 'edit' },
     resolve: { item: customFieldGroupEntityDetailResolver },
   },
+  {
+    path: 'custom-field-group/new/:id/:langId',
+    loadComponent: () =>
+      import('./custom-field-group/features/custom-field-group-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: customFieldGroupNewResolver },
+  },
+  {
+    path: 'custom-field-group/edit/:id/:langId',
+    loadComponent: () =>
+      import('./custom-field-group/features/custom-field-group-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: customFieldGroupDetailResolver },
+  },
 ];

@@ -8,7 +8,8 @@ import { ToolsUpdateCustomFieldGroupByIdService } from './tools-update-custom-fi
 
 /**
  * @rule BR-TOOLS-CUSTOM-FIELD-001 — code immutability after creation.
- * Covers design.md D3 (i18n-of-data: active-locale validation + translatedLocales computation).
+ * Covers design.md D3 (i18n-of-data: active-locale validation + translatedLocales computation)
+ * and the atomic-jsonb rule: the labelI18n map is persisted verbatim, never key-diffed.
  */
 describe('ToolsUpdateCustomFieldGroupByIdHandler', () => {
   const GROUP_ID = '11111111-1111-4111-8111-111111111111';
@@ -27,9 +28,9 @@ describe('ToolsUpdateCustomFieldGroupByIdHandler', () => {
   const existingGroup = {
     id: GROUP_ID,
     code: 'shipping',
-    labelI18N: { en: 'Shipping' },
+    labelI18n: { en: 'Shipping' },
     translatedLocales: ['en'],
-    searchText: 'Shipping',
+    labelI18nSearchText: 'Shipping',
     sort: null,
     icon: null,
   };
@@ -75,7 +76,7 @@ describe('ToolsUpdateCustomFieldGroupByIdHandler', () => {
     i18nService.computeSearchText.mockReturnValue('Shipping Envío');
 
     const result = await handler.main(
-      { id: GROUP_ID, code: 'shipping', labelI18N: { en: 'Shipping', es: 'Envío' } },
+      { id: GROUP_ID, code: 'shipping', labelI18n: { en: 'Shipping', es: 'Envío' } },
       undefined,
       handlerMeta,
     );
@@ -84,9 +85,9 @@ describe('ToolsUpdateCustomFieldGroupByIdHandler', () => {
     expect(updateByIdService.main).toHaveBeenCalledWith(
       expect.objectContaining({
         id: GROUP_ID,
-        labelI18N: { en: 'Shipping', es: 'Envío' },
+        labelI18n: { en: 'Shipping', es: 'Envío' },
         translatedLocales: ['en', 'es'],
-        searchText: 'Shipping Envío',
+        labelI18nSearchText: 'Shipping Envío',
       }),
       undefined,
       handlerMeta,
@@ -96,12 +97,67 @@ describe('ToolsUpdateCustomFieldGroupByIdHandler', () => {
     expect(result).toEqual(existingGroup);
   });
 
+  // Regression — data-loss bug found live (2026-07-19): Obj.diff key-diffs the
+  // jsonb map, and the partial result REPLACES the whole column on persist,
+  // silently dropping every unchanged locale. The map is an atomic value.
+  it('persists the payload labelI18n map verbatim when a locale is removed', async () => {
+    findByIdService.main.mockResolvedValue({
+      ...existingGroup,
+      labelI18n: { en: 'Shipping', es: 'Envío' },
+      translatedLocales: ['en', 'es'],
+      labelI18nSearchText: 'Shipping Envío',
+    });
+    i18nService.computeTranslatedLocales.mockReturnValue(['en']);
+    i18nService.computeSearchText.mockReturnValue('Shipping');
+
+    await handler.main(
+      { id: GROUP_ID, code: 'shipping', labelI18n: { en: 'Shipping' } },
+      undefined,
+      handlerMeta,
+    );
+
+    expect(updateByIdService.main).toHaveBeenCalledWith(
+      expect.objectContaining({
+        labelI18n: { en: 'Shipping' },
+        translatedLocales: ['en'],
+        labelI18nSearchText: 'Shipping',
+      }),
+      undefined,
+      handlerMeta,
+    );
+  });
+
+  // Same root cause, edit direction: changing ONE locale must persist the FULL
+  // map, not only the changed key.
+  it('persists unchanged locales when another locale is edited', async () => {
+    findByIdService.main.mockResolvedValue({
+      ...existingGroup,
+      labelI18n: { en: 'Shipping', es: 'Envío' },
+      translatedLocales: ['en', 'es'],
+      labelI18nSearchText: 'Shipping Envío',
+    });
+    i18nService.computeTranslatedLocales.mockReturnValue(['en', 'es']);
+    i18nService.computeSearchText.mockReturnValue('Shipping v2 Envío');
+
+    await handler.main(
+      { id: GROUP_ID, code: 'shipping', labelI18n: { en: 'Shipping v2', es: 'Envío' } },
+      undefined,
+      handlerMeta,
+    );
+
+    expect(updateByIdService.main).toHaveBeenCalledWith(
+      expect.objectContaining({ labelI18n: { en: 'Shipping v2', es: 'Envío' } }),
+      undefined,
+      handlerMeta,
+    );
+  });
+
   // judgment-day Round 1, issue 5 — searchText was never recomputed on update.
-  it('recomputes searchText when labelI18n changes', async () => {
+  it('recomputes labelI18nSearchText when labelI18n changes', async () => {
     i18nService.computeSearchText.mockReturnValue('Shipping Envío');
 
     await handler.main(
-      { id: GROUP_ID, code: 'shipping', labelI18N: { en: 'Shipping', es: 'Envío' } },
+      { id: GROUP_ID, code: 'shipping', labelI18n: { en: 'Shipping', es: 'Envío' } },
       undefined,
       handlerMeta,
     );
@@ -114,7 +170,7 @@ describe('ToolsUpdateCustomFieldGroupByIdHandler', () => {
 
     await expect(
       handler.main(
-        { id: GROUP_ID, code: 'shipping', labelI18N: { en: 'Shipping', de: 'Versand' } },
+        { id: GROUP_ID, code: 'shipping', labelI18n: { en: 'Shipping', de: 'Versand' } },
         undefined,
         handlerMeta,
       ),
@@ -123,12 +179,12 @@ describe('ToolsUpdateCustomFieldGroupByIdHandler', () => {
     expect(updateByIdService.main).not.toHaveBeenCalled();
   });
 
-  it('does not touch translatedLocales/searchText when labelI18n is not part of the payload', async () => {
+  it('does not touch translatedLocales/labelI18nSearchText when labelI18n is not part of the payload', async () => {
     await handler.main({ id: GROUP_ID, code: 'shipping', sort: 2 }, undefined, handlerMeta);
 
     expect(i18nService.computeTranslatedLocales).not.toHaveBeenCalled();
     expect(i18nService.computeSearchText).not.toHaveBeenCalled();
     expect(updateByIdService.main.mock.calls[0][0]).not.toHaveProperty('translatedLocales');
-    expect(updateByIdService.main.mock.calls[0][0]).not.toHaveProperty('searchText');
+    expect(updateByIdService.main.mock.calls[0][0]).not.toHaveProperty('labelI18nSearchText');
   });
 });
