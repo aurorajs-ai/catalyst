@@ -66,12 +66,13 @@ import { CountryFormComponent } from './country-form.component';
             </button>
           }
           <button
+            type="submit"
             [disabled]="
               form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
             "
             hlmBtn
             size="sm"
-            (click)="form.submit()"
+            form="country-form"
           >
             @if (shell.loading()) {
               <hlm-spinner class="text-sm" />

@@ -169,12 +169,12 @@ import { TickerHistoryListActionsCell } from './ticker-history-list-actions-cell
                 {{ t('Cancel') }}
               </button>
               <button
-                type="button"
+                type="submit"
                 [disabled]="
                   form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
                 "
+                form="ticker-history-form-embed"
                 hlmBtn
-                (click)="form.submit()"
               >
                 @if (shell.loading()) {
                   <hlm-spinner class="text-sm" />
@@ -202,12 +202,12 @@ import { TickerHistoryListActionsCell } from './ticker-history-list-actions-cell
                 {{ t('Cancel') }}
               </button>
               <button
-                type="button"
+                type="submit"
                 [disabled]="
                   form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
                 "
+                form="ticker-history-form"
                 hlmBtn
-                (click)="form.submit()"
               >
                 @if (shell.loading()) {
                   <hlm-spinner class="text-sm" />

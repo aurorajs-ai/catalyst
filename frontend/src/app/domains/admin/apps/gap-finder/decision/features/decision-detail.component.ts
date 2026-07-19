@@ -60,12 +60,13 @@ import { DecisionFormComponent } from './decision-form.component';
             {{ t('Cancel') }}
           </button>
           <button
+            type="submit"
             [disabled]="
               form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
             "
             hlmBtn
             size="sm"
-            (click)="form.submit()"
+            form="decision-form"
           >
             @if (shell.loading()) {
               <hlm-spinner class="text-sm" />

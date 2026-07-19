@@ -169,12 +169,12 @@ import { PartnerContactListActionsCell } from './partner-contact-list-actions-ce
                 {{ t('Cancel') }}
               </button>
               <button
-                type="button"
+                type="submit"
                 [disabled]="
                   form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
                 "
+                form="partner-contact-form-embed"
                 hlmBtn
-                (click)="form.submit()"
               >
                 @if (shell.loading()) {
                   <hlm-spinner class="text-sm" />
@@ -200,12 +200,12 @@ import { PartnerContactListActionsCell } from './partner-contact-list-actions-ce
                 {{ t('Cancel') }}
               </button>
               <button
-                type="button"
+                type="submit"
                 [disabled]="
                   form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
                 "
+                form="partner-contact-form"
                 hlmBtn
-                (click)="form.submit()"
               >
                 @if (shell.loading()) {
                   <hlm-spinner class="text-sm" />

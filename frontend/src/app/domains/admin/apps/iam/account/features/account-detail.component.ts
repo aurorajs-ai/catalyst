@@ -64,6 +64,7 @@ import { AccountFormComponent } from './account-form.component';
             {{ t('Cancel') }}
           </button>
           <button
+            type="submit"
             [disabled]="
               form.signalForm().invalid() ||
               form.signalForm().pending() ||
@@ -72,7 +73,7 @@ import { AccountFormComponent } from './account-form.component';
             "
             hlmBtn
             size="sm"
-            (click)="form.submit()"
+            form="account-form"
           >
             @if (shell.loading()) {
               <hlm-spinner class="text-sm" />

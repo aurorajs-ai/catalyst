@@ -54,12 +54,13 @@ import { PeerGroupFormComponent } from './peer-group-form.component';
             {{ t('Cancel') }}
           </button>
           <button
+            type="submit"
             [disabled]="
               form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
             "
             hlmBtn
             size="sm"
-            (click)="form.submit()"
+            form="peer-group-form"
           >
             @if (shell.loading()) {
               <hlm-spinner class="text-sm" />

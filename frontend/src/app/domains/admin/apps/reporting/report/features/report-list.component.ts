@@ -156,12 +156,12 @@ import { ReportListActionsCell } from './report-list-actions-cell.component';
               {{ t('Cancel') }}
             </button>
             <button
-              type="button"
+              type="submit"
               [disabled]="
                 form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
               "
+              form="report-form"
               hlmBtn
-              (click)="form.submit()"
             >
               @if (shell.loading()) {
                 <hlm-spinner class="text-sm" />

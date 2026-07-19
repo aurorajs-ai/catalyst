@@ -29,7 +29,12 @@ import { type BusinessPartnerPortalSalesInvoiceHeader } from '@src/src/app/auror
   providers: [provideTranslocoScope('business-partner-portal')],
   template: `
     <ng-container *transloco="let t; scope: 'business-partner-portal'">
-      <form class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
+      <form
+        id="sales-invoice-header-form"
+        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
+        novalidate
+        (submit)="$event.preventDefault(); submit()"
+      >
         <hlm-field class="col-span-12 md:col-span-6">
           <label
             hlmLabel

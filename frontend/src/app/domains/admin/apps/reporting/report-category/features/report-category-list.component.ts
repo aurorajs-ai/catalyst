@@ -157,12 +157,12 @@ import { ReportCategoryListActionsCell } from './report-category-list-actions-ce
               {{ t('Cancel') }}
             </button>
             <button
-              type="button"
+              type="submit"
               [disabled]="
                 form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
               "
+              form="report-category-form"
               hlmBtn
-              (click)="form.submit()"
             >
               @if (shell.loading()) {
                 <hlm-spinner class="text-sm" />

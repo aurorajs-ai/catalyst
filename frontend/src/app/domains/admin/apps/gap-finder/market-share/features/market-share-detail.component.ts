@@ -54,12 +54,13 @@ import { MarketShareFormComponent } from './market-share-form.component';
             {{ t('Cancel') }}
           </button>
           <button
+            type="submit"
             [disabled]="
               form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
             "
             hlmBtn
             size="sm"
-            (click)="form.submit()"
+            form="market-share-form"
           >
             @if (shell.loading()) {
               <hlm-spinner class="text-sm" />

@@ -56,7 +56,12 @@ import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.t
   ],
   template: `
     <ng-container *transloco="let t; scope: 'tools'">
-      <form class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
+      <form
+        id="key-value-form"
+        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
+        novalidate
+        (submit)="$event.preventDefault(); submit()"
+      >
         <!-- key -->
         <hlm-field class="col-span-12 md:col-span-6">
           <label

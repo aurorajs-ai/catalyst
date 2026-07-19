@@ -69,7 +69,12 @@ interface BusinessPartnerFormModel {
   providers: [provideTranslocoScope('business-partner-portal')],
   template: `
     <ng-container *transloco="let t; scope: 'business-partner-portal'">
-      <form class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
+      <form
+        id="business-partner-form"
+        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
+        novalidate
+        (submit)="$event.preventDefault(); submit()"
+      >
         <div class="col-span-12 flex items-center gap-2 border-b pb-2 text-sm font-semibold">
           {{ t('business-partner-portal.business-partner.TenantSectionTitle') }}
         </div>

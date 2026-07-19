@@ -57,12 +57,13 @@ import { PaymentCollectionModeFormComponent } from './payment-collection-mode-fo
             {{ t('Cancel') }}
           </button>
           <button
+            type="submit"
             [disabled]="
               form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
             "
             hlmBtn
             size="sm"
-            (click)="form.submit()"
+            form="payment-collection-mode-form"
           >
             @if (shell.loading()) {
               <hlm-spinner class="text-sm" />

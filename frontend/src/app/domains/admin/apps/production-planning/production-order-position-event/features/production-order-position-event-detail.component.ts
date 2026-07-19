@@ -61,12 +61,13 @@ import { ProductionOrderPositionEventFormComponent } from './production-order-po
             {{ t('Cancel') }}
           </button>
           <button
+            type="submit"
             [disabled]="
               form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
             "
             hlmBtn
             size="sm"
-            (click)="form.submit()"
+            form="production-order-position-event-form"
           >
             @if (shell.loading()) {
               <hlm-spinner class="text-sm" />

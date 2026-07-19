@@ -53,12 +53,13 @@ import { CustomFieldGroupEntityFormComponent } from './custom-field-group-entity
             {{ t('Cancel') }}
           </button>
           <button
+            type="submit"
             [disabled]="
               form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
             "
             hlmBtn
             size="sm"
-            (click)="form.submit()"
+            form="custom-field-group-entity-form"
           >
             @if (shell.loading()) {
               <hlm-spinner class="text-sm" />

@@ -53,12 +53,13 @@ import { SalesInvoiceHeaderFormComponent } from './sales-invoice-header-form.com
             {{ t('Cancel') }}
           </button>
           <button
+            type="submit"
             [disabled]="
               form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
             "
             hlmBtn
             size="sm"
-            (click)="form.submit()"
+            form="sales-invoice-header-form"
           >
             @if (shell.loading()) {
               <hlm-spinner class="text-sm" />
