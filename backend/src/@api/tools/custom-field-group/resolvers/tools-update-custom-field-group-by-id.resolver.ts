@@ -9,7 +9,7 @@ import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
-@Auth('customField.manage') // manually maintained, re-apply after regen (design.md D6 - write ops require customField.manage)
+@Auth('tools.customFieldGroup.update')
 export class ToolsUpdateCustomFieldGroupByIdResolver {
   constructor(private readonly handler: ToolsUpdateCustomFieldGroupByIdHandler) {}
 

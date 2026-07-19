@@ -1,12 +1,6 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-group.aurora.yaml
- *
- * REFINED (judgment-day Round 1, issue 6) — the bulk create bypassed the i18n validation +
- * derived-column computation the SINGULAR `ToolsCreateCustomFieldGroupHandler` already applies
- * (design.md D3). Applied per-item so a bulk submission gets the exact same guarantees as N
- * individual creates: every item's `labelI18n` locales must be active system languages, and
- * `translatedLocales`/`searchText` are computed from it, never left to whatever the caller sent.
  */
 import { ToolsCreateCustomFieldGroupInput } from '@api/graphql';
 import { ToolsCreateCustomFieldGroupsService } from '@app/tools/custom-field-group';
@@ -30,16 +24,26 @@ export class ToolsCreateCustomFieldGroupsHandler {
     payload: ToolsCreateCustomFieldGroupInput[],
     handlerMeta?: HandlerMeta,
   ): Promise<boolean> {
-    // design.md D3 — every item validated BEFORE any write, same as the singular handler.
-    await Promise.all(payload.map((item) => this.i18nService.assertActiveLocales(item.labelI18N)));
+    // #region customizations — embedded i18n: validate every item's locale keys
+    // against the active system-language list before any insert
+    for (const item of payload) {
+      await this.i18nService.assertActiveLocales(item.labelI18n);
+    }
+    // #endregion
 
-    const enrichedPayload = payload.map((item) => ({
-      ...item,
-      translatedLocales: this.i18nService.computeTranslatedLocales(item.labelI18N),
-      searchText: this.i18nService.computeSearchText(item.labelI18N),
-    }));
+    await this.createService.main(
+      payload.map((item) => {
+        // #region customizations — embedded i18n: derived columns via the shared service
+        const i18nRecompute = {
+          labelI18nSearchText: this.i18nService.computeSearchText(item.labelI18n),
+          translatedLocales: this.i18nService.computeTranslatedLocales(item.labelI18n),
+        };
+        // #endregion
 
-    await this.createService.main(enrichedPayload, handlerMeta);
+        return { ...item, ...i18nRecompute };
+      }),
+      handlerMeta,
+    );
 
     return true;
   }

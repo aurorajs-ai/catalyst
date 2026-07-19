@@ -3387,9 +3387,7 @@ export interface ToolsUpdateCustomFieldGroupEntitiesInput {
 export interface ToolsCreateCustomFieldGroupInput {
     id: string;
     code: GraphQLString;
-    labelI18N?: Nullable<JSON>;
-    searchText?: Nullable<GraphQLString>;
-    translatedLocales?: Nullable<GraphQLString[]>;
+    labelI18n?: Nullable<JSON>;
     sort?: Nullable<GraphQLInt>;
     icon?: Nullable<GraphQLString>;
 }
@@ -3397,9 +3395,7 @@ export interface ToolsCreateCustomFieldGroupInput {
 export interface ToolsUpdateCustomFieldGroupByIdInput {
     id: string;
     code?: Nullable<GraphQLString>;
-    labelI18N?: Nullable<JSON>;
-    searchText?: Nullable<GraphQLString>;
-    translatedLocales?: Nullable<GraphQLString[]>;
+    labelI18n?: Nullable<JSON>;
     sort?: Nullable<GraphQLInt>;
     icon?: Nullable<GraphQLString>;
 }
@@ -3407,9 +3403,7 @@ export interface ToolsUpdateCustomFieldGroupByIdInput {
 export interface ToolsUpdateCustomFieldGroupsInput {
     id?: Nullable<string>;
     code?: Nullable<GraphQLString>;
-    labelI18N?: Nullable<JSON>;
-    searchText?: Nullable<GraphQLString>;
-    translatedLocales?: Nullable<GraphQLString[]>;
+    labelI18n?: Nullable<JSON>;
     sort?: Nullable<GraphQLInt>;
     icon?: Nullable<GraphQLString>;
 }
@@ -6155,14 +6149,13 @@ export interface ToolsCustomFieldGroup {
     id: string;
     rowId: GraphQLInt;
     code: GraphQLString;
-    labelI18N?: Nullable<JSON>;
-    searchText?: Nullable<GraphQLString>;
-    translatedLocales?: Nullable<GraphQLString[]>;
+    labelI18n?: Nullable<JSON>;
     sort?: Nullable<GraphQLInt>;
     icon?: Nullable<GraphQLString>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
+    translatedLocales?: Nullable<GraphQLString[]>;
 }
 
 export interface ToolsCustomFieldOption {

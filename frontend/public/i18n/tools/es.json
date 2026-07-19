@@ -30,6 +30,7 @@
     "CustomFieldGroupDetails": "Detalles del grupo de campos personalizados",
     "CustomFieldGroupDetailsDescription": "Completa la información del grupo de campos personalizados.",
     "Icon": "Icono",
+    "Label": "Label",
     "LabelI18N": "Etiqueta",
     "NoCustomFieldGroupsFound": "No se encontraron grupos de campos personalizados.",
     "RowId": "ID de fila",

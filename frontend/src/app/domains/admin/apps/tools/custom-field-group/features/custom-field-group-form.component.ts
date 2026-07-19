@@ -3,14 +3,14 @@
  * @source cliter/tools/custom-field-group.aurora.yaml
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
-import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
+import { disabled, form, FormField, maxLength, required, submit } from '@angular/forms/signals';
 import { ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
-import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { type ToolsCustomFieldGroup } from '@src/src/app/aurora.types';
+import { environment } from 'environments/environment';
 
 @Component({
   selector: 'au-custom-field-group-form',
@@ -21,7 +21,6 @@ import { type ToolsCustomFieldGroup } from '@src/src/app/aurora.types';
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,
-    HlmTextareaImports,
   ],
   providers: [provideTranslocoScope('tools')],
   template: `
@@ -57,26 +56,24 @@ import { type ToolsCustomFieldGroup } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
-
         <hlm-field class="col-span-12 md:col-span-12">
           <label
             hlmLabel
-            for="searchText"
+            for="label"
           >
-            {{ t('tools.custom-field-group.SearchText') }}
+            {{ t('tools.custom-field-group.Label') }}
           </label>
-          <textarea
-            id="searchText"
-            [formField]="signalForm.searchText"
-            hlmTextarea
-          ></textarea>
-          @for (error of signalForm.searchText().errors(); track error.kind) {
+          <input
+            id="label"
+            [formField]="signalForm.label"
+            hlmInput
+          />
+          @for (error of signalForm.label().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
             </hlm-field-error>
           }
         </hlm-field>
-
         <hlm-field class="col-span-12 md:col-span-4">
           <label
             hlmLabel
@@ -123,6 +120,14 @@ export class CustomFieldGroupFormComponent {
   // inputs
   readonly initial = input<ToolsCustomFieldGroup | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
+  // D3: true while editing a translation whose language is not the base one —
+  // disables every field in getNotI18nProperties (only the isI18n fields stay editable).
+  readonly disableNotI18nFields = input<boolean>(false);
+  // Embedded stores the full per-locale map on the row and the backend
+  // ignores Content-Language for embedded writes — this form edits ONE
+  // locale slice (defaulting to the base language) and the shell merges it
+  // back into the map client-side on submit.
+  readonly editLang = input<string>(environment.lang.base);
 
   // outputs
   readonly save = output<ToolsCustomFieldGroup>();
@@ -132,19 +137,16 @@ export class CustomFieldGroupFormComponent {
   protected readonly model = linkedSignal<{
     id: string | null;
     code: string;
-    labelI18N: string | null;
-    searchText: string;
-    translatedLocales: string[];
+    label: string;
     sort: number | null;
     icon: string;
   }>(() => {
     const init = this.initial();
+    const labelMap = (init?.labelI18n ?? {}) as Record<string, string>;
     return {
       id: init?.id ?? null,
       code: init?.code ?? '',
-      labelI18N: init?.labelI18N ?? null,
-      searchText: init?.searchText ?? '',
-      translatedLocales: init?.translatedLocales ?? [],
+      label: labelMap[this.editLang()] ?? labelMap[environment.lang.base] ?? '',
       sort: init?.sort ?? null,
       icon: init?.icon ?? '',
     };
@@ -153,12 +155,24 @@ export class CustomFieldGroupFormComponent {
   readonly signalForm = form(this.model, (path) => {
     required(path.code);
     maxLength(path.code, 64);
+    maxLength(path.label, 128);
     maxLength(path.icon, 64);
+    disabled(path.id, { when: () => this.disableNotI18nFields() });
+    disabled(path.code, { when: () => this.disableNotI18nFields() });
+    disabled(path.sort, { when: () => this.disableNotI18nFields() });
+    disabled(path.icon, { when: () => this.disableNotI18nFields() });
   });
 
   submit(): void {
     submit(this.signalForm, async () => {
-      this.save.emit(this.model() as unknown as ToolsCustomFieldGroup);
+      const { label, ...rest } = this.model();
+      const labelI18n = { ...((this.initial()?.labelI18n ?? {}) as Record<string, string>) };
+      if (label.trim()) {
+        labelI18n[this.editLang()] = label;
+      } else {
+        delete labelI18n[this.editLang()];
+      }
+      this.save.emit({ ...rest, labelI18n } as unknown as ToolsCustomFieldGroup);
     });
   }
 }

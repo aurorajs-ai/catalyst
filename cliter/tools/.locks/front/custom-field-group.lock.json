@@ -1,76 +1,60 @@
 {
   "files": [
     {
-      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
-      "path": "frontend/public/i18n/tools/en.json"
-    },
-    {
-      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
-      "path": "frontend/public/i18n/tools/es.json"
-    },
-    {
-      "integrity": "sha1:8b56d343ed5c4df08008c08023a350b5263fb286",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/tools.navigation.ts"
-    },
-    {
-      "integrity": "sha1:c4eb88ed266a7ba7c9b01c8d768abd156a501773",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/tools.routes.ts"
-    },
-    {
       "integrity": "sha1:937b96f0b8963f4d4467a32bef70c41a2eaccd2a",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/tools.types.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
     {
-      "integrity": "sha1:8b85f6d55139c4ecdeeddf0c81f771568e232a7b",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/custom-field-group/custom-field-group.columns.ts"
+      "integrity": "sha1:5bb8e4926e4471f61c206d61bb6aa4146cdf3086",
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/custom-field-group.columns.ts"
     },
     {
       "integrity": "sha1:24b9ee900d654cb2c73182c4a03bfda39af8342a",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/custom-field-group/data-access/custom-field-group.detail-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/data-access/custom-field-group.detail-config.ts"
     },
     {
-      "integrity": "sha1:c99fcbf91219f82fbde06d125f8f478e3787fa29",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/custom-field-group/data-access/custom-field-group.graphql.ts"
+      "integrity": "sha1:c3f8c4024b7304763ea88d918decad5d7329a6bb",
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/data-access/custom-field-group.graphql.ts"
     },
     {
       "integrity": "sha1:54fd24ac7a3cd4855d223b2c503045d1c17a9e2b",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/custom-field-group/data-access/custom-field-group.list-config.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/data-access/custom-field-group.list-config.ts"
     },
     {
-      "integrity": "sha1:b4efc7fb0b821c8b046ed845dbbfb4073a5ce59b",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/custom-field-group/data-access/custom-field-group.resolvers.ts"
+      "integrity": "sha1:8a57b47e700851088c85ef0fef30e2b0f2a4e913",
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/data-access/custom-field-group.resolvers.ts"
     },
     {
       "integrity": "sha1:f9649bf0f5d8ebe29ed793643de2ed6fa12d9b26",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/custom-field-group/data-access/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/data-access/index.ts"
     },
     {
-      "integrity": "sha1:30e5af100df199fab9947f6eeb32a9a52a9142fb",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/custom-field-group/features/custom-field-group-detail.component.ts"
+      "integrity": "sha1:01c9ba8e30080afa565f6920cce10d7eddb178eb",
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/custom-field-group-detail.component.ts"
     },
     {
-      "integrity": "sha1:14b53fe9efc3de9336a7745a10d3cd19164b6cb0",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/custom-field-group/features/custom-field-group-form.component.ts"
+      "integrity": "sha1:a5948908e7c56d087fb69cb1445cc6642da81f47",
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/custom-field-group-form.component.ts"
     },
     {
       "integrity": "sha1:ece98fa66efc3ccb5895e1a7f57f0a9fdc97566c",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/custom-field-group/features/custom-field-group-list-actions-cell.component.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/custom-field-group-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:b19fceb3eabcef3eeff4075626b5a73834174738",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/custom-field-group/features/custom-field-group-list.component.ts"
+      "integrity": "sha1:8a8202d3ba2253a8510f61c0c77a987e27662e93",
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/custom-field-group-list-translations-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:93a095ddaf5018308a59e06534fde54bedefd22b",
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/custom-field-group-list.component.ts"
     },
     {
       "integrity": "sha1:ea3fe4facdc84e55168fd5b11ff1b5237c9f1fcb",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/custom-field-group/features/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/index.ts"
     },
     {
       "integrity": "sha1:2f33aa530cd0484fa91e0981f287c385bbe8978f",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/custom-field-group/index.ts"
-    },
-    {
-      "integrity": "sha1:7832a627491137eb6d6ec6f226564d1c0b076b7c",
-      "path": "frontend/src/app/domains/admin/bounded-contexts/tools/index.ts"
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/index.ts"
     }
   ],
   "version": "0.2.0"

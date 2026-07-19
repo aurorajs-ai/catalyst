@@ -30,6 +30,7 @@
     "CustomFieldGroupDetails": "Custom field group details",
     "CustomFieldGroupDetailsDescription": "Fill in the custom field group information.",
     "Icon": "Icon",
+    "Label": "Label",
     "LabelI18N": "Label",
     "NoCustomFieldGroupsFound": "No custom field groups found.",
     "RowId": "Row ID",

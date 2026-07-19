@@ -35,32 +35,39 @@ export class ToolsUpdateCustomFieldGroupByIdHandler {
       throw new NotFoundException(`ToolsCustomFieldGroup with id: ${payload.id}, not found`);
     }
 
-    // @rule BR-TOOLS-CUSTOM-FIELD-001 — code is the machine identifier, fixed at creation.
+    // #region customizations
+    // @rule BR-TOOLS-CUSTOM-FIELD-001 — code is fixed at creation and immutable
+    // for the group's whole lifetime; only label_i18n is editable.
     if (payload.code !== undefined && payload.code !== customFieldGroup.code) {
-      throw new BadRequestException('ToolsCustomFieldGroup.code is immutable after creation');
+      throw new BadRequestException(
+        'ToolsCustomFieldGroup code is immutable and cannot be changed',
+      );
     }
-
-    // design.md D3 — labelI18n locale keys must be active system languages.
-    await this.i18nService.assertActiveLocales(payload.labelI18N);
+    // #endregion
 
     const dataToUpdate = Obj.diff(payload, customFieldGroup);
 
-    if (payload.labelI18N !== undefined) {
-      // Obj.diff performs a key-level diff on nested objects (jsonb maps included), so it
-      // would only carry the CHANGED locale keys — a partial object that would wipe every
-      // other locale on a full-column jsonb replace. labelI18n is client-owned wholesale:
-      // always persist the FULL submitted map, never the diffed partial.
-      dataToUpdate['labelI18N'] = payload.labelI18N;
-      dataToUpdate['translatedLocales'] = this.i18nService.computeTranslatedLocales(
-        payload.labelI18N,
-      );
-      // spec `custom-fields` — search_text recomputed whenever a group's labels change.
-      dataToUpdate['searchText'] = this.i18nService.computeSearchText(payload.labelI18N);
+    // #region customizations — embedded i18n
+    // the map is an ATOMIC value: Obj.diff key-diffs nested objects and its
+    // partial result would REPLACE the whole jsonb column on persist, silently
+    // dropping every unchanged locale — persist the payload map verbatim.
+    if ('labelI18n' in payload) {
+      await this.i18nService.assertActiveLocales(payload.labelI18n);
     }
+    const i18nRecompute =
+      'labelI18n' in payload
+        ? {
+            labelI18n: payload.labelI18n,
+            labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n),
+            translatedLocales: this.i18nService.computeTranslatedLocales(payload.labelI18n),
+          }
+        : {};
+    // #endregion
 
     await this.updateByIdService.main(
       {
         ...dataToUpdate,
+        ...i18nRecompute,
         id: payload.id,
       },
       constraint,

@@ -12337,10 +12337,8 @@ export type ToolsCreateCustomFieldGroupInput = {
   code: Scalars['GraphQLString']['input'];
   icon?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
-  labelI18N?: InputMaybe<Scalars['JSON']['input']>;
-  searchText?: InputMaybe<Scalars['GraphQLString']['input']>;
+  labelI18n?: InputMaybe<Scalars['JSON']['input']>;
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  translatedLocales?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
 };
 
 export type ToolsCreateCustomFieldOptionInput = {
@@ -12441,15 +12439,12 @@ export type ToolsCustomFieldGroup = {
   icon?: Maybe<Scalars['GraphQLString']['output']>;
   /** Unique identifier for the custom field group. UUID v4 format, generated automatically on creation. Referenced by custom_field_definition.groupId and by custom_field_group_entity.groupId. */
   id: Scalars['ID']['output'];
-  /** Human-readable, translatable label of the group's section, keyed by locale — e.g. { "en": "Shipping details", "es": "Detalles de envío" }. Display-only; never used to resolve the group (that is code's job). Locale keys are validated against the active system-language list (coreLangs) by the create/update handler (out of this task's scope). */
-  labelI18N?: Maybe<Scalars['JSON']['output']>;
+  /** Human-readable, translatable label of the group's section. Declared with its logical scalar type; the embedded i18n strategy derives the physical shape — a label_i18n jsonb map keyed by locale (e.g. { "en": "Shipping details", "es": "Detalles de envío" }), a label_i18n_search_text column for cross-locale iLike search, and the row-level translated_locales column — all computed server-side, never declared here. Display-only; never used to resolve the group (that is code's job). Locale keys are validated against the active system-language list (coreLangs) by the create/update handler. */
+  labelI18n?: Maybe<Scalars['JSON']['output']>;
   /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all custom field group records. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** Plain-text concatenation of every locale's label present in label_i18n, used for general search (iLike) across all locales through a single column. No _i18n suffix because it is not a per-locale map. Computed/recomputed server-side whenever label_i18n changes (out of this task's scope). */
-  searchText?: Maybe<Scalars['GraphQLString']['output']>;
   /** Display order of this group's section among the other custom-field-group sections rendered on a consuming entity's form. Lower numbers appear first. NULL falls back to alphabetical/creation order. */
   sort?: Maybe<Scalars['GraphQLInt']['output']>;
-  /** Locale codes actually present in label_i18n (e.g. ["en", "es"]). Lets a consumer know which locales have a translation without inspecting the label_i18n map, and lets the label-read path fall back to an available locale when the requested one is missing. Computed/recomputed server-side alongside label_i18n (out of this task's scope). */
   translatedLocales?: Maybe<Array<Scalars['GraphQLString']['output']>>;
   /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -12641,10 +12636,8 @@ export type ToolsUpdateCustomFieldGroupByIdInput = {
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   icon?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
-  labelI18N?: InputMaybe<Scalars['JSON']['input']>;
-  searchText?: InputMaybe<Scalars['GraphQLString']['input']>;
+  labelI18n?: InputMaybe<Scalars['JSON']['input']>;
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  translatedLocales?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
 };
 
 export type ToolsUpdateCustomFieldGroupEntitiesInput = {
@@ -12663,10 +12656,8 @@ export type ToolsUpdateCustomFieldGroupsInput = {
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   icon?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
-  labelI18N?: InputMaybe<Scalars['JSON']['input']>;
-  searchText?: InputMaybe<Scalars['GraphQLString']['input']>;
+  labelI18n?: InputMaybe<Scalars['JSON']['input']>;
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  translatedLocales?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
 };
 
 export type ToolsUpdateCustomFieldOptionByIdInput = {

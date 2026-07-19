@@ -190,7 +190,7 @@ function toDefinitionInput(
 // #region customizations — custom-field capture form wiring (custom-field capture form pilot)
 /** Same locale-with-fallback resolution as `toCustomFieldLabel`, for a group's section label. */
 function toCustomFieldGroupLabel(group: ToolsCustomFieldGroup, activeLang: string): string {
-  return resolveLocalizedLabel(group.labelI18N, group.translatedLocales, activeLang, group.code);
+  return resolveLocalizedLabel(group.labelI18n, group.translatedLocales, activeLang, group.code);
 }
 
 /**

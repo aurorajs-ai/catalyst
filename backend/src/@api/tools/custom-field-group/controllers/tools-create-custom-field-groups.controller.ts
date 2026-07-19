@@ -14,7 +14,7 @@ import { ApiBody, ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swag
 
 @ApiTags('[tools] custom-field-group')
 @Controller('tools/custom-field-groups/create')
-@Auth('customField.manage') // manually maintained, re-apply after regen (design.md D6 - write ops require customField.manage)
+@Auth('tools.customFieldGroup.create')
 export class ToolsCreateCustomFieldGroupsController {
   constructor(private readonly handler: ToolsCreateCustomFieldGroupsHandler) {}
 

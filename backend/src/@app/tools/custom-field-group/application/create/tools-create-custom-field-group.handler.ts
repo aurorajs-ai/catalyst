@@ -28,18 +28,16 @@ export class ToolsCreateCustomFieldGroupHandler {
     payload: ToolsCreateCustomFieldGroupInput,
     handlerMeta?: HandlerMeta,
   ): Promise<ToolsCustomFieldGroup> {
-    // design.md D3 — labelI18n locale keys must be active system languages.
-    await this.i18nService.assertActiveLocales(payload.labelI18N);
+    // #region customizations — embedded i18n: locale keys must belong to the
+    // active system-language list; derived columns computed by the shared service
+    await this.i18nService.assertActiveLocales(payload.labelI18n);
+    const i18nRecompute = {
+      labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n),
+      translatedLocales: this.i18nService.computeTranslatedLocales(payload.labelI18n),
+    };
+    // #endregion
 
-    await this.createService.main(
-      {
-        ...payload,
-        translatedLocales: this.i18nService.computeTranslatedLocales(payload.labelI18N),
-        // spec `custom-fields` — search_text concatenates every locale present in labelI18n.
-        searchText: this.i18nService.computeSearchText(payload.labelI18N),
-      },
-      handlerMeta,
-    );
+    await this.createService.main({ ...payload, ...i18nRecompute }, handlerMeta);
 
     return await this.findByIdService.main(payload.id, {}, handlerMeta);
   }

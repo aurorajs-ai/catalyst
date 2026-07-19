@@ -26,11 +26,11 @@ describe('ToolsCreateCustomFieldGroupsHandler', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
     i18nService.assertActiveLocales.mockResolvedValue(undefined);
-    i18nService.computeTranslatedLocales.mockImplementation((labelI18N?: Record<string, string>) =>
-      labelI18N ? Object.keys(labelI18N) : [],
+    i18nService.computeTranslatedLocales.mockImplementation((labelI18n?: Record<string, string>) =>
+      labelI18n ? Object.keys(labelI18n) : [],
     );
-    i18nService.computeSearchText.mockImplementation((labelI18N?: Record<string, string>) =>
-      labelI18N ? Object.values(labelI18N).join(' ') : '',
+    i18nService.computeSearchText.mockImplementation((labelI18n?: Record<string, string>) =>
+      labelI18n ? Object.values(labelI18n).join(' ') : '',
     );
 
     const moduleRef = await Test.createTestingModule({
@@ -47,25 +47,25 @@ describe('ToolsCreateCustomFieldGroupsHandler', () => {
 
   it('validates every item locale and persists computed translatedLocales/searchText per item', async () => {
     const payload = [
-      { id: GROUP_ID_1, code: 'shipping', labelI18N: { en: 'Shipping', es: 'Envío' } },
-      { id: GROUP_ID_2, code: 'billing', labelI18N: { en: 'Billing' } },
+      { id: GROUP_ID_1, code: 'shipping', labelI18n: { en: 'Shipping', es: 'Envío' } },
+      { id: GROUP_ID_2, code: 'billing', labelI18n: { en: 'Billing' } },
     ];
 
     await handler.main(payload, handlerMeta);
 
-    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith(payload[0].labelI18N);
-    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith(payload[1].labelI18N);
+    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith(payload[0].labelI18n);
+    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith(payload[1].labelI18n);
     expect(createService.main).toHaveBeenCalledWith(
       [
         expect.objectContaining({
           id: GROUP_ID_1,
           translatedLocales: ['en', 'es'],
-          searchText: 'Shipping Envío',
+          labelI18nSearchText: 'Shipping Envío',
         }),
         expect.objectContaining({
           id: GROUP_ID_2,
           translatedLocales: ['en'],
-          searchText: 'Billing',
+          labelI18nSearchText: 'Billing',
         }),
       ],
       handlerMeta,
@@ -80,8 +80,8 @@ describe('ToolsCreateCustomFieldGroupsHandler', () => {
     await expect(
       handler.main(
         [
-          { id: GROUP_ID_1, code: 'shipping', labelI18N: { en: 'Shipping' } },
-          { id: GROUP_ID_2, code: 'billing', labelI18N: { de: 'Rechnung' } },
+          { id: GROUP_ID_1, code: 'shipping', labelI18n: { en: 'Shipping' } },
+          { id: GROUP_ID_2, code: 'billing', labelI18n: { de: 'Rechnung' } },
         ],
         handlerMeta,
       ),

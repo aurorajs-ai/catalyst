@@ -11,7 +11,7 @@ import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs
 
 @ApiTags('[tools] custom-field-group')
 @Controller('tools/custom-field-groups/get')
-@Auth() // manually maintained, re-apply after regen (design.md D6 - reads stay authenticated-only, no customField.manage)
+@Auth('tools.customFieldGroup.get')
 export class ToolsGetCustomFieldGroupsController {
   constructor(private readonly handler: ToolsGetCustomFieldGroupsHandler) {}
 

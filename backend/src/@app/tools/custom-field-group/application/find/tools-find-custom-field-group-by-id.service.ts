@@ -16,9 +16,11 @@ export class ToolsFindCustomFieldGroupByIdService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<ToolsCustomFieldGroup> {
-    return await this.repository.findById(id, {
+    const customFieldGroup = await this.repository.findById(id, {
       constraint,
       handlerMeta,
     });
+
+    return customFieldGroup;
   }
 }
