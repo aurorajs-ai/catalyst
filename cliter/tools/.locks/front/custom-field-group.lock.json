@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
     {
-      "integrity": "sha1:5bb8e4926e4471f61c206d61bb6aa4146cdf3086",
+      "integrity": "sha1:dd51c2122794ee26e5c2e7be40ede58ee32bf877",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/custom-field-group.columns.ts"
     },
     {
@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/data-access/custom-field-group.detail-config.ts"
     },
     {
-      "integrity": "sha1:c3f8c4024b7304763ea88d918decad5d7329a6bb",
+      "integrity": "sha1:cd94a05c6ac56722eb051b00e14eb6825734dafa",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/data-access/custom-field-group.graphql.ts"
     },
     {
@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/custom-field-group-detail.component.ts"
     },
     {
-      "integrity": "sha1:a5948908e7c56d087fb69cb1445cc6642da81f47",
+      "integrity": "sha1:360aafa5aa40b9c630c0f39fc6cf2db2a4998f82",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/custom-field-group-form.component.ts"
     },
     {

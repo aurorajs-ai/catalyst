@@ -1,19 +1,21 @@
 // #region customizations — shared custom-field catalog fetcher (custom-field capture form pilot)
 // Cross-BC frontend read of the `tools` admin GraphQL API — no HR-BRIDGES-001
 // equivalent on the frontend (that rule governs backend @app/@app imports
-// only); reads the SCOPED group-entity/definition/option lists directly, per
-// design.md D4 + catalyst-data-layer's fetcher pattern. Extracted from
-// `IamTag`'s list component (task 6.11) so the list AND the custom-field
-// capture form wiring share ONE fetch pipeline instead of duplicating it —
-// each consumer maps the raw `CustomFieldCatalog` into its own shape
-// (`CustomFieldDefinitionInput[]` for the list, `CustomFieldCaptureGroup[]`
-// for the capture form).
+// only). remodel-custom-field-group-association (design.md D2): resolves
+// groups via array-contains on `custom_field_group.entity_types` instead of
+// a lookup on the retired `custom_field_group_entity` pivot, then their
+// definitions/options, per catalyst-data-layer's fetcher pattern. Extracted
+// from `IamTag`'s list component (task 6.11) so the list AND the
+// custom-field capture form wiring share ONE fetch pipeline instead of
+// duplicating it — each consumer maps the raw `CustomFieldCatalog` into its
+// own shape (`CustomFieldDefinitionInput[]` for the list,
+// `CustomFieldCaptureGroup[]` for the capture form).
 import { inject, Injector, runInInjectionContext } from '@angular/core';
 import { queryGet } from '@aurora';
 import {
   type ToolsCustomFieldDefinition,
   ToolsCustomFieldDefinitionTypeEnum,
-  type ToolsCustomFieldGroupEntity,
+  type ToolsCustomFieldGroup,
   type ToolsCustomFieldOption,
 } from '@src/src/app/aurora.types';
 import { map, type Observable, of, switchMap } from 'rxjs';
@@ -21,7 +23,7 @@ import { map, type Observable, of, switchMap } from 'rxjs';
 // import back through THIS module's own `data-access/index.ts` barrel
 // (see reference_barrel_cycle_metatype_crash — the frontend barrel graph
 // carries the same class of hazard as the backend NestJS one).
-import { CUSTOM_FIELD_GROUP_ENTITY_LIST_CONFIG } from '../../custom-field-group-entity/data-access/custom-field-group-entity.list-config';
+import { CUSTOM_FIELD_GROUP_LIST_CONFIG } from '../../custom-field-group/data-access/custom-field-group.list-config';
 import { CUSTOM_FIELD_OPTION_LIST_CONFIG } from '../../custom-field-option/data-access/custom-field-option.list-config';
 import { CUSTOM_FIELD_DEFINITION_LIST_CONFIG } from './custom-field-definition.list-config';
 
@@ -37,18 +39,19 @@ export interface CustomFieldCatalogEntry {
 }
 
 export interface CustomFieldCatalog {
-  /** The `custom_field_group` ids associated to the queried `entityType` (`custom_field_group_entity`). */
+  /** The `custom_field_group` ids whose `entityTypes` contains the queried `entityType` (array-contains, design.md D2). */
   readonly groupIds: ReadonlyArray<string>;
   readonly entries: ReadonlyArray<CustomFieldCatalogEntry>;
 }
 
 /**
  * Resolves the full custom-field catalog for a consuming entity: which
- * groups are associated to it (`custom_field_group_entity` scoped by
- * `entityType`), that group set's definitions, and — for SELECT/MULTISELECT
- * definitions only — their option catalogs. Three sequential queries,
- * skipping the later ones when there is nothing to fetch (no groups → no
- * definitions; no option-eligible definitions → no options).
+ * groups are associated to it (`custom_field_group.entityTypes` array-contains
+ * `entityType` — design.md D2, remodel-custom-field-group-association), that
+ * group set's definitions, and — for SELECT/MULTISELECT definitions only —
+ * their option catalogs. Three sequential queries, skipping the later ones
+ * when there is nothing to fetch (no groups → no definitions; no
+ * option-eligible definitions → no options).
  *
  * Each `queryGet` call runs wrapped in `runInInjectionContext` against an
  * `Injector` captured at the call site (a valid injection context) — the
@@ -65,15 +68,15 @@ export function fetchCustomFieldCatalog(entityType: string): Observable<CustomFi
     runInInjectionContext(injector, factory);
 
   return run(() =>
-    queryGet<ToolsCustomFieldGroupEntity>(
-      CUSTOM_FIELD_GROUP_ENTITY_LIST_CONFIG.queryGet,
-      CUSTOM_FIELD_GROUP_ENTITY_LIST_CONFIG.getKey,
-      CUSTOM_FIELD_GROUP_ENTITY_LIST_CONFIG.fields,
-      { query: { where: { entityType: { eq: entityType } } } },
+    queryGet<ToolsCustomFieldGroup>(
+      CUSTOM_FIELD_GROUP_LIST_CONFIG.queryGet,
+      CUSTOM_FIELD_GROUP_LIST_CONFIG.getKey,
+      CUSTOM_FIELD_GROUP_LIST_CONFIG.fields,
+      { query: { where: { entityTypes: { contains: entityType } } } },
     ),
   ).pipe(
-    switchMap((groupEntities) => {
-      const groupIds = [...new Set(groupEntities.map((entity) => entity.groupId))];
+    switchMap((groups) => {
+      const groupIds = groups.map((group) => group.id);
       if (groupIds.length === 0) return of<CustomFieldCatalog>({ groupIds, entries: [] });
 
       return run(() =>

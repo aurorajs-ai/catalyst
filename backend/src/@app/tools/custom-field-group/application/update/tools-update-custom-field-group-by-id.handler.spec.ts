@@ -7,7 +7,6 @@ import { ToolsUpdateCustomFieldGroupByIdHandler } from './tools-update-custom-fi
 import { ToolsUpdateCustomFieldGroupByIdService } from './tools-update-custom-field-group-by-id.service';
 
 /**
- * @rule BR-TOOLS-CUSTOM-FIELD-001 — code immutability after creation.
  * Covers design.md D3 (i18n-of-data: active-locale validation + translatedLocales computation)
  * and the atomic-jsonb rule: the labelI18n map is persisted verbatim, never key-diffed.
  */
@@ -63,12 +62,17 @@ describe('ToolsUpdateCustomFieldGroupByIdHandler', () => {
     ).rejects.toThrow(NotFoundException);
   });
 
-  it('rejects a payload that changes the immutable code', async () => {
-    await expect(
-      handler.main({ id: GROUP_ID, code: 'shipping-changed' }, undefined, handlerMeta),
-    ).rejects.toThrow(BadRequestException);
+  // Product decision (2026-07-19): the group code is UNIQUE but EDITABLE — all
+  // persisted relations go by UUID and nothing resolves the group by code, so
+  // renaming it is safe. Uniqueness stays enforced by the DB unique index.
+  it('allows changing the code', async () => {
+    await handler.main({ id: GROUP_ID, code: 'shipping-renamed' }, undefined, handlerMeta);
 
-    expect(updateByIdService.main).not.toHaveBeenCalled();
+    expect(updateByIdService.main).toHaveBeenCalledWith(
+      expect.objectContaining({ id: GROUP_ID, code: 'shipping-renamed' }),
+      undefined,
+      handlerMeta,
+    );
   });
 
   it('allows updating labelI18n without changing the code', async () => {
@@ -186,5 +190,62 @@ describe('ToolsUpdateCustomFieldGroupByIdHandler', () => {
     expect(i18nService.computeSearchText).not.toHaveBeenCalled();
     expect(updateByIdService.main.mock.calls[0][0]).not.toHaveProperty('translatedLocales');
     expect(updateByIdService.main.mock.calls[0][0]).not.toHaveProperty('labelI18nSearchText');
+  });
+
+  // remodel-custom-field-group-association — design.md D3: `entityTypes` is a GIN varchar[]
+  // column. `Obj.diff` diffs arrays BY INDEX (verified against core-back's `Obj.diff`
+  // implementation), so it must be pulled out of the diff and persisted VERBATIM, the exact
+  // same escape hatch already used for `labelI18n` above. The spec's own scenario: a group
+  // goes from `['IamTag', 'IamAccount']` to `['IamAccount']` and must persist exactly
+  // `['IamAccount']`.
+  it('persists the entityTypes array verbatim when an entity is removed (spec scenario)', async () => {
+    findByIdService.main.mockResolvedValue({
+      ...existingGroup,
+      entityTypes: ['IamTag', 'IamAccount'],
+    });
+
+    await handler.main(
+      { id: GROUP_ID, code: 'shipping', entityTypes: ['IamAccount'] },
+      undefined,
+      handlerMeta,
+    );
+
+    expect(updateByIdService.main).toHaveBeenCalledWith(
+      expect.objectContaining({ entityTypes: ['IamAccount'] }),
+      undefined,
+      handlerMeta,
+    );
+  });
+
+  // This is the scenario that ACTUALLY demonstrates the corruption `Obj.diff` alone would
+  // cause: adding a second entity to a 1-element array. `Obj.diff` only walks the NEW array's
+  // own indices, so unchanged index 0 is skipped and the diffed result becomes a SPARSE array
+  // with a hole at index 0 (`[ <1 empty item>, 'IamAccount' ]`) instead of the full
+  // `['IamTag', 'IamAccount']` — writing that to the GIN column would silently drop 'IamTag'
+  // and corrupt the array with a null. Would fail (assert a hole) if entityTypes were left to
+  // flow through `Obj.diff` unescaped.
+  it('persists the full entityTypes array verbatim when an entity is added — would corrupt to a sparse array with a hole if left to Obj.diff', async () => {
+    findByIdService.main.mockResolvedValue({
+      ...existingGroup,
+      entityTypes: ['IamTag'],
+    });
+
+    await handler.main(
+      { id: GROUP_ID, code: 'shipping', entityTypes: ['IamTag', 'IamAccount'] },
+      undefined,
+      handlerMeta,
+    );
+
+    expect(updateByIdService.main).toHaveBeenCalledWith(
+      expect.objectContaining({ entityTypes: ['IamTag', 'IamAccount'] }),
+      undefined,
+      handlerMeta,
+    );
+  });
+
+  it('does not touch entityTypes when it is not part of the payload', async () => {
+    await handler.main({ id: GROUP_ID, code: 'shipping', sort: 2 }, undefined, handlerMeta);
+
+    expect(updateByIdService.main.mock.calls[0][0]).not.toHaveProperty('entityTypes');
   });
 });

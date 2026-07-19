@@ -8,14 +8,14 @@ export class ToolsUpdateCustomFieldGroupsDto {
   @ApiProperty({
     type: String,
     description:
-      'Unique identifier for the custom field group. UUID v4 format, generated automatically on creation. Referenced by custom_field_definition.groupId and by custom_field_group_entity.groupId.',
+      'Unique identifier for the custom field group. UUID v4 format, generated automatically on creation. Referenced by custom_field_definition.groupId.',
   })
   id?: string;
 
   @ApiProperty({
     type: String,
     description:
-      "Machine identifier for the group. Stable, globally unique, used to resolve the group programmatically (e.g. reference data, seeds). MUST be fixed at creation and MUST stay immutable for the group's whole lifetime — only label_i18n is editable. Immutability is enforced by hand-written validation in the update handler (out of this task's scope; see business rule BR-TOOLS-CUSTOM-FIELD-001).",
+      'Machine identifier for the group. Globally unique (DB unique index) and EDITABLE — every persisted relation references the group by its UUID id, nothing resolves the group by code, and the UI only shows it as a display fallback when the label has no translation, so renaming it is safe (product decision 2026-07-19; supersedes the earlier immutability reserve). Any future seed or integration wanting a stable external key must reference the id, not the code.',
   })
   code?: string;
 
@@ -39,4 +39,11 @@ export class ToolsUpdateCustomFieldGroupsDto {
       "Icon identifier (a lucide icon name) shown next to the group's section header on the consuming entity's form. NULL renders the section without an icon.",
   })
   icon?: string;
+
+  @ApiProperty({
+    type: Array,
+    description:
+      "Category-1 value array WITHOUT identity (catalyst-schema doctrine): each value is the aggregateName of a consuming entity (BC-prefixed PascalCase, e.g. 'IamTag'), a string discriminator that references NO aggregate table — so a pivot would overshoot the criterion. Source of truth for group↔entity associations (replaces the custom_field_group_entity M2M). Sync semantics: replaced atomically on write (never index-diffed); resolution is fail-closed (NULL/empty = associated to nothing). GIN-indexed for array-contains (@>) filtering.",
+  })
+  entityTypes?: string[];
 }

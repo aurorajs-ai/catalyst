@@ -4,6 +4,7 @@
  */
 import {
   bigint,
+  index,
   jsonb,
   pgTable,
   smallint,
@@ -22,6 +23,7 @@ export const toolsCustomFieldGroupTable = pgTable(
     code: varchar('code', { length: 64 }).notNull(),
     sort: smallint('sort'),
     icon: varchar('icon', { length: 64 }),
+    entityTypes: varchar('entity_types', { length: 255 }).array(),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
@@ -32,5 +34,6 @@ export const toolsCustomFieldGroupTable = pgTable(
   (table) => [
     uniqueIndex('tools_custom_field_group_row_id').on(table.rowId),
     uniqueIndex('tools_custom_field_group_code').on(table.code),
+    index('tools_custom_field_group_entity_types').using('GIN', table.entityTypes),
   ],
 );

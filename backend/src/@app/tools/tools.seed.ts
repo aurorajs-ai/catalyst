@@ -2,6 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/tools
  */
+import { ToolsKeyValueTypeEnum } from '@api/graphql';
+
 export const boundedContexts = [
   {
     id: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
@@ -21,11 +23,12 @@ export const permissions = [
   },
 
   // manually maintained, re-apply after regen: single global permission gating WRITE
-  // operations (create/update/delete) across the four custom-fields metadata aggregates
-  // (custom-field-group, custom-field-definition, custom-field-option,
-  // custom-field-group-entity). Reads (get/paginate) stay on the standard authenticated
-  // guard without this permission (design.md D6). Role assignment stays the manual
-  // IAM-panel flow (roleIds: [] is intentional, not an oversight).
+  // operations (create/update/delete) across the three custom-fields metadata aggregates
+  // (custom-field-group, custom-field-definition, custom-field-option — the retired
+  // custom-field-group-entity pivot used to be a fourth, see
+  // remodel-custom-field-group-association). Reads (get/paginate) stay on the standard
+  // authenticated guard without this permission (design.md D6). Role assignment stays the
+  // manual IAM-panel flow (roleIds: [] is intentional, not an oversight).
   {
     id: '9477283b-0aaf-4e58-9488-c7f1205de316',
     name: 'customField.manage',
@@ -275,43 +278,28 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion tools.customFieldOption */
-
-  /* #region tools.customFieldGroupEntity */
-  {
-    id: '54a01ca0-0723-5a99-bdec-cf02f93069a3',
-    name: 'tools.customFieldGroupEntity.access',
-    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
-    roleIds: [],
-  },
-  {
-    id: '37f54564-db03-5f83-8398-590cedd374b4',
-    name: 'tools.customFieldGroupEntity.get',
-    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
-    roleIds: [],
-  },
-  {
-    id: '08004a8d-4337-5de2-8d9e-82db5ab9feae',
-    name: 'tools.customFieldGroupEntity.create',
-    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
-    roleIds: [],
-  },
-  {
-    id: '84b4a2da-ea70-5a6d-8e53-caae47fb4c8e',
-    name: 'tools.customFieldGroupEntity.update',
-    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
-    roleIds: [],
-  },
-  {
-    id: '4acc7f20-4403-5659-a3ab-ea019d67aff8',
-    name: 'tools.customFieldGroupEntity.upsert',
-    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
-    roleIds: [],
-  },
-  {
-    id: '73d09b8e-5751-58dc-8b78-406c96615c94',
-    name: 'tools.customFieldGroupEntity.delete',
-    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
-    roleIds: [],
-  },
-  /* #endregion tools.customFieldGroupEntity */
 ];
+
+// #region customizations — curated custom-field entity catalog (design.md D5,
+// remodel-custom-field-group-association). Seeded at boot via
+// TOOLS_KEY_VALUE_SEEDER so the frontend `custom-field-group` form's
+// entityTypes multiple-select has options from day one, editable at runtime
+// without a redeploy. `value` is EXCLUDED from the seeder's
+// conflictUpdateFields (see tools.seeder.ts) so an operator's runtime edits
+// survive reboots — only `key`/`type`/`description` are re-synced.
+export const keyValues = [
+  {
+    id: 'f4dbf4ed-1860-4051-ab3f-bd99b4e7e93e',
+    key: 'tools.customField.entityCatalog',
+    type: ToolsKeyValueTypeEnum.ARRAY,
+    value: JSON.stringify([{ value: 'IamTag', label: 'Tags' }]),
+    isCached: true,
+    isActive: true,
+    description:
+      'Curated catalog of aggregates enabled for custom-field association. Each entry is ' +
+      '{ value: aggregateName, label: humanName }; the custom-field-group form multiple-select ' +
+      'reads it to populate its entityTypes options. Enable/disable an entity by editing this ' +
+      'value at runtime (tools/key-value admin screen) — no redeploy required.',
+  },
+];
+// #endregion

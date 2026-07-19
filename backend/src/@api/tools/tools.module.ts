@@ -29,10 +29,6 @@ import {
   ToolsCustomFieldGroupApiResolvers,
 } from './custom-field-group';
 import {
-  ToolsCustomFieldGroupEntityApiControllers,
-  ToolsCustomFieldGroupEntityApiResolvers,
-} from './custom-field-group-entity';
-import {
   ToolsCustomFieldOptionApiControllers,
   ToolsCustomFieldOptionApiResolvers,
 } from './custom-field-option';
@@ -50,7 +46,6 @@ import { ToolsSeeder } from './tools.seeder';
     ...ToolsCustomFieldGroupApiControllers,
     ...ToolsCustomFieldDefinitionApiControllers,
     ...ToolsCustomFieldOptionApiControllers,
-    ...ToolsCustomFieldGroupEntityApiControllers,
   ],
   providers: [
     ToolsSeeder,
@@ -78,16 +73,16 @@ import { ToolsSeeder } from './tools.seeder';
     ToolsKeyValueSeederAdapter,
     // ToolsCustomFieldDefinitionReaderAdapter implements iam's IIamCustomFieldDefinitionReader
     // port (design.md D1). Zero-leak: registered here so it can inject
-    // ToolsFindCustomFieldDefinitionByIdService / ToolsFindCustomFieldGroupEntityService
-    // intra-module (already provided via ...ToolsServices above) without exporting them.
-    // Only the adapter is exported; BridgesModule wires the port token via useExisting.
+    // ToolsFindCustomFieldDefinitionByIdService / ToolsFindCustomFieldGroupService /
+    // ToolsGetCustomFieldGroupsService intra-module (already provided via ...ToolsServices
+    // above) without exporting them. Only the adapter is exported; BridgesModule wires the
+    // port token via useExisting.
     ToolsCustomFieldDefinitionReaderAdapter,
     ...ToolsProcedureApiResolvers,
     ...ToolsMigrationApiResolvers,
     ...ToolsCustomFieldGroupApiResolvers,
     ...ToolsCustomFieldDefinitionApiResolvers,
     ...ToolsCustomFieldOptionApiResolvers,
-    ...ToolsCustomFieldGroupEntityApiResolvers,
   ],
   exports: [
     ToolsKeyValueConfigAdapter,

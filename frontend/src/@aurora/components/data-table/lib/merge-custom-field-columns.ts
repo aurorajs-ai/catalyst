@@ -50,8 +50,10 @@ const GENERAL_SEARCH_ELIGIBLE_TYPES: ReadonlySet<CustomFieldValueType> = new Set
  *
  * **Scoping gate (permission-aware, not per-field ACL).** A definition
  * produces a synthetic column ONLY when its `groupId` is present in
- * `associatedGroupIds` — the pre-scoped set of groups associated (via
- * `custom_field_group_entity`) to the entity actually being queried. A
+ * `associatedGroupIds` — the pre-scoped set of groups whose `entityTypes`
+ * array-contains the entity actually being queried
+ * (remodel-custom-field-group-association, design.md D2 — replaces the
+ * retired `custom_field_group_entity` pivot lookup). A
  * definition whose group is NOT in that set is silently omitted: it never
  * becomes a column, so it never reaches `buildSearchWhere` / `buildFilterWhere`
  * and never reaches `where`. There is no per-definition permission check —
@@ -73,8 +75,8 @@ const GENERAL_SEARCH_ELIGIBLE_TYPES: ReadonlySet<CustomFieldValueType> = new Set
  * @param definitions - Custom-field definitions already resolved for this
  *   consumer (e.g. via the admin GraphQL API), REGARDLESS of group
  *   association — the function itself applies the scoping gate.
- * @param associatedGroupIds - The `groupId`s associated to the queried
- *   entity (from `custom_field_group_entity`, filtered by `entityType`).
+ * @param associatedGroupIds - The `groupId`s whose `entityTypes` contains the
+ *   queried entity's `entityType` (array-contains resolution).
  */
 export function mergeCustomFieldColumns<T>(
   staticColumns: DataTableColumnDef<T>[],

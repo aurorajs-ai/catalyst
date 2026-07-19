@@ -39,6 +39,11 @@ export const ToolsCustomFieldGroupFieldSchema: FieldSchema[] = [
     maxLength: 64,
   },
   {
+    name: 'entityTypes',
+    type: 'array',
+    nullable: true,
+  },
+  {
     name: 'createdAt',
     type: 'dateTime',
     nullable: true,

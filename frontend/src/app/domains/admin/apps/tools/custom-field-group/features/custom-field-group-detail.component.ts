@@ -3,6 +3,7 @@
  * @source cliter/tools/custom-field-group.aurora.yaml
  */
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LangService, useAggregateShell, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -15,6 +16,13 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type ToolsCustomFieldGroup } from '@src/src/app/aurora.types';
 import { environment } from 'environments/environment';
+// #region customizations — curated entity catalog feed (design.md D4/Gap B,
+// remodel-custom-field-group-association). The CLI-generated shell only
+// feeds Option[] inputs for RELATIONSHIP fields; entityTypes is a
+// no-relationship scalar array, so this fetch is a hand-wire, reconciled via
+// .origin on future regens.
+import { fetchCustomFieldEntityCatalogOptions } from '../../custom-field-definition/data-access';
+// #endregion
 import { CUSTOM_FIELD_GROUP_DETAIL_CONFIG } from '../data-access/custom-field-group.detail-config';
 import { CUSTOM_FIELD_GROUP_LIST_CONFIG } from '../data-access/custom-field-group.list-config';
 import { CustomFieldGroupFormComponent } from './custom-field-group-form.component';
@@ -99,6 +107,7 @@ import { CustomFieldGroupFormComponent } from './custom-field-group-form.compone
               [mode]="mode()"
               [disableNotI18nFields]="disableNotI18nFields()"
               [editLang]="editLang()"
+              [entityTypes]="entityTypeOptions()"
               (save)="onSave($event)"
               (cancel)="onCancel()"
             />
@@ -177,6 +186,15 @@ export default class CustomFieldGroupDetailComponent {
     listConfig: CUSTOM_FIELD_GROUP_LIST_CONFIG,
     detailConfig: CUSTOM_FIELD_GROUP_DETAIL_CONFIG,
   });
+
+  // #region customizations — curated entity catalog feed (design.md D4/Gap B).
+  // Resolves the key-value catalog once and feeds the form's entityTypes
+  // Option[] input; [] until the fetch resolves, [] forever if the key is
+  // missing/inactive (fetcher never throws).
+  protected readonly entityTypeOptions = toSignal(fetchCustomFieldEntityCatalogOptions(), {
+    initialValue: [],
+  });
+  // #endregion
 
   // breadcrumb
   private readonly breadcrumb = useBreadcrumbs([

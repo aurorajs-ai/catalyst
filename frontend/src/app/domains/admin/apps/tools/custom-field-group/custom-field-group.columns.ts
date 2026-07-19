@@ -81,5 +81,19 @@ export const getCustomFieldGroupStandaloneColumns = (properties?: {
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
+    {
+      accessorKey: 'entityTypes',
+      id: 'entityTypes',
+      size: 200,
+      minSize: 120,
+      label: () => translator?.translate('tools.custom-field-group.EntityTypes') ?? 'EntityTypes',
+      sortable: true,
+      // filterable: false — the generic filter compiles to an ILIKE, which has
+      // no operator for a Postgres varchar[] column; array-contains filtering
+      // would need dedicated support, out of scope here.
+      filterable: false,
+      exportable: true,
+      cell: (info) => (info.getValue<string[]>() ?? []).join(', '),
+    },
   ];
 };
