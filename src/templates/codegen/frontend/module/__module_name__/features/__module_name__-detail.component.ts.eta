@@ -164,15 +164,7 @@
   });
   const hasGridMulti = gridMultiMeta.length > 0 && it.schema.front?.detailMode !== 'dialog';
 
-  /* Delete-translation button (i18n-translations-ui follow-up, frontend item 4).
-     Gated on `table` strategy specifically (NOT just `it.isI18n`): under
-     `embedded` there is no companion row — the plain delete-by-id mutation
-     would remove the WHOLE aggregate, not just one locale. Also respects
-     `excludedOperations: ['deleteById']` like every other consumer of that
-     mutation (the list component's own delete dialog). */
   const isI18nTable = it.isI18n && it.i18nStrategy === 'table';
-  const deleteByIdExcluded = it.filters.isOperationExcluded(it.schema, 'deleteById');
-  const hasDeleteTranslation = isI18nTable && !deleteByIdExcluded;
 
   /* Embedded strategy stores the full per-locale map on the row and the
      backend IGNORES Content-Language for embedded writes (verified against
@@ -181,6 +173,34 @@
      Centralized in i18n-embedded.ts (it.i18nEmbedded.isEmbeddedI18n) — single
      source of truth across every template that needs this predicate. */
   const isEmbeddedI18n = it.i18nEmbedded.isEmbeddedI18n(it.isI18n, it.i18nStrategy);
+
+  /* Delete-translation button (i18n-translations-ui follow-up, frontend item
+     4; extended to embedded strategy in feat/embedded-delete-translation).
+     Both strategies share the IDENTICAL visibility gate (mode() === 'edit'
+     && disableNotI18nFields()) and confirmation dialog — only the CONFIRM
+     action's transport differs:
+       - table: deletes ONLY that language's companion row via
+         shell.list.deleteById + Content-Language. Gated on `deleteById` not
+         excluded — the delete-by-id mutation IS the companion-row delete.
+       - embedded: there is no companion row — deleting a translation means
+         PRUNING the langId key from every isI18n field's per-locale map and
+         persisting via shell.save(..., 'edit') (an UPDATE, never
+         deleteById, which would remove the WHOLE aggregate). Gated on
+         `updateById` not excluded — the update mutation IS the transport. */
+  const deleteByIdExcluded = it.filters.isOperationExcluded(it.schema, 'deleteById');
+  const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById');
+  const hasDeleteTranslationTable = isI18nTable && !deleteByIdExcluded;
+  const hasDeleteTranslationEmbedded = isEmbeddedI18n && !updateByIdExcluded;
+  const hasDeleteTranslation = hasDeleteTranslationTable || hasDeleteTranslationEmbedded;
+
+  // Per-isI18n-field metadata for the embedded prune (map key + control value
+  // type — mirrors the same fields the form/columns templates already derive).
+  const i18nTranslationDeleteFields = hasDeleteTranslationEmbedded
+    ? it.filters.getI18nProperties(it.schema.aggregateProperties).map((p) => {
+        const cols = it.i18nEmbedded.buildI18nEmbeddedColumns(p.name);
+        return { i18nName: cols.i18nName, valueType: it.pickModel.getControlValueType(p) };
+      })
+    : [];
 
   const angularCoreItems = ['Component', 'inject', 'signal'];
   /* D3: disableNotI18nFields is derived reactively from the route :langId
@@ -206,6 +226,10 @@
   ];
   if (hasDeleteTranslation) {
     importsArray.push({ items: ['HlmAlertDialog', 'HlmAlertDialogImports'], path: '@spartan-ng/helm/alert-dialog' });
+  }
+  // Only the table transport is Observable-based (shell.list.deleteById);
+  // the embedded transport is a plain await shell.save(...) — no rxjs needed.
+  if (hasDeleteTranslationTable) {
     importsArray.push({ items: ['lastValueFrom'], path: 'rxjs' });
   }
 
@@ -744,7 +768,19 @@ export default class <%= modPascal %>DetailComponent {
     if (!id || !langId) return;
 
     try {
+<% if (hasDeleteTranslationTable) { -%>
       await lastValueFrom(this.shell.list.deleteById(id, { 'Content-Language': langId }));
+<% } else { -%>
+      // embedded has no companion row: prune the langId key from every
+      // isI18n field's map and persist via UPDATE — the backend's atomic
+      // includeMap recompute path derives searchText/translatedLocales from
+      // the pruned map (never deleteById, which would remove the WHOLE row).
+<% for (const f of i18nTranslationDeleteFields) { -%>
+      const <%= f.i18nName %> = { ...((this.shell.initial()?.<%= f.i18nName %> ?? {}) as Record<string, <%= f.valueType %>>) };
+      delete <%= f.i18nName %>[langId];
+<% } -%>
+      await this.shell.save({ id, <%= i18nTranslationDeleteFields.map((f) => f.i18nName).join(', ') %> } as unknown as <%= aggregate %>, 'edit');
+<% } -%>
       toast.success(
         `${this.transloco.translate('Deleted.<%= it.genderKey %>')} ${this.transloco.translate('Successfully')}`,
       );
