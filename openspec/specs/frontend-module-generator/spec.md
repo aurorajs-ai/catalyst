@@ -3960,29 +3960,44 @@ El formulario/detalle generado para un módulo i18n SHALL deshabilitar los campo
 - **WHEN** el generador decide qué campos bloquear
 - **THEN** usa `getNotI18nProperties`/`getI18nProperties` de `src/generator/domain/property-filters.ts`, sin definir un helper nuevo equivalente
 
-### Requirement: Botón "Borrar traducción" en el detail shell (table strategy)
+### Requirement: Botón "Borrar traducción" en el detail shell (ambas estrategias)
 
-Para un módulo con `i18nStrategy: 'table'` y al menos un campo `isI18n: true`, cuyo operación `deleteById` no esté excluida (`excludedOperations`), el detail shell generado SHALL emitir un botón destructivo "Borrar traducción" en el toolbar (junto al botón de Guardar/Actualizar) visible únicamente cuando `mode() === 'edit'` y la traducción editada NO es la del idioma base. Al confirmar, SHALL invocar la mutación de borrado con el header `Content-Language` fijado al `:langId` de la ruta, de modo que se elimine SOLO la fila companion de ese idioma, nunca la fila base. Para un módulo `i18nStrategy: 'embedded'` (aunque tenga campos `isI18n`), para un módulo sin campos `isI18n`, o para un módulo `table` que excluye `deleteById`, el botón NO SHALL emitirse.
+Para un módulo con al menos un campo `isI18n: true`, el detail shell generado SHALL emitir un botón destructivo "Borrar traducción" en el toolbar (junto al botón de Guardar/Actualizar), visible únicamente cuando `mode() === 'edit'` y la traducción editada NO es la del idioma base — gate IDÉNTICO para ambas estrategias. Solo el TRANSPORTE de la confirmación difiere, porque el modelo de persistencia es distinto:
 
-#### Scenario: el botón aparece al editar una traducción no base
+- **`i18nStrategy: 'table'`**: gated en que la operación `deleteById` no esté excluida (`excludedOperations`). Al confirmar, SHALL invocar `shell.list.deleteById(id, { 'Content-Language': langId })`, eliminando SOLO la fila companion de ese idioma, nunca la fila base.
+- **`i18nStrategy: 'embedded'`** (default): gated en que la operación `updateById` no esté excluida — NUNCA en `deleteById`, porque el borrado embedded NO pasa por esa mutación. Al confirmar, SHALL, para CADA campo `isI18n` del aggregate, construir una copia del mapa `<field>I18n` leído de `shell.initial()` y borrar la clave `:langId` de esa copia; luego SHALL invocar `shell.save({ id, ...mapasPodados }, 'edit')` — una actualización parcial (id + los mapas podados únicamente) que el handler de update-by-id persiste de forma atómica, recalculando `searchText`/`translatedLocales` a partir del mapa ya podado.
 
-- **WHEN** un módulo `table` con campos `isI18n` está en modo `edit` y la ruta trae un `:langId` distinto del idioma base
+Para un módulo sin campos `isI18n`, o que excluye la operación relevante de su estrategia (`deleteById` en table, `updateById` en embedded), el botón NO SHALL emitirse.
+
+#### Scenario: el botón aparece al editar una traducción no base (ambas estrategias)
+
+- **WHEN** un módulo con campos `isI18n` (cualquier `i18nStrategy`) está en modo `edit` y la ruta trae un `:langId` distinto del idioma base
 - **THEN** el detail shell emite un botón destructivo "Borrar traducción" junto al botón de Guardar
 
-#### Scenario: confirmar el borrado usa el Content-Language del langId destino
+#### Scenario: confirmar el borrado en table usa el Content-Language del langId destino
 
-- **WHEN** el usuario confirma el borrado de la traducción `:langId`
+- **WHEN** el usuario confirma el borrado de la traducción `:langId` en un módulo `table`
 - **THEN** se invoca `shell.list.deleteById(id, { 'Content-Language': langId })`, eliminando solo la companion de ese idioma
+
+#### Scenario: confirmar el borrado en embedded poda el mapa y guarda vía UPDATE
+
+- **WHEN** el usuario confirma el borrado de la traducción `:langId` en un módulo `embedded`
+- **THEN** por cada campo `isI18n` se construye `<field>I18n` como copia de `shell.initial()?.<field>I18n` y se borra la clave `:langId`; se invoca `shell.save({ id, ...mapasPodados }, 'edit')` — nunca `shell.list.deleteById`, nunca un header `Content-Language`
 
 #### Scenario: no aparece en modo new, ni editando el idioma base
 
 - **WHEN** el detail shell está en modo `new`, o está en modo `edit` sin `:langId`, o `:langId` es el idioma base
-- **THEN** el botón "Borrar traducción" no se emite
+- **THEN** el botón "Borrar traducción" no se emite (en ninguna estrategia)
 
-#### Scenario: no aparece bajo embedded, sin i18n, ni con deleteById excluido
+#### Scenario: no aparece sin i18n, ni con la operación de su estrategia excluida
 
-- **WHEN** el módulo es `i18nStrategy: 'embedded'`, o no tiene campos `isI18n`, o excluye la operación `deleteById`
+- **WHEN** el módulo no tiene campos `isI18n`, o es `table` y excluye `deleteById`, o es `embedded` y excluye `updateById`
 - **THEN** el botón "Borrar traducción" no se emite en ningún caso
+
+#### Scenario: embedded ignora la exclusión de deleteById
+
+- **WHEN** un módulo `embedded` con campos `isI18n` excluye la operación `deleteById` (pero NO `updateById`)
+- **THEN** el botón SIGUE emitiéndose — `deleteById` es irrelevante para el transporte embedded
 
 ### Requirement: Semántica de idioma activo en el disparador de la celda de traducciones
 
