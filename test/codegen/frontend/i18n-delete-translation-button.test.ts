@@ -1,21 +1,25 @@
 /**
  * "Delete translation" button on the generated detail shell — frontend item 4
- * of the i18n-translations-ui follow-up.
+ * of the i18n-translations-ui follow-up, extended to embedded strategy in
+ * feat/embedded-delete-translation.
  *
  * Mirrors the legacy `country` UX: while editing an EXISTING NON-base
  * translation (edit mode AND route `:langId` present AND `langId !==
- * environment.lang.base`), the detail shell shows a destructive button that
- * deletes ONLY that language's companion row — i.e. calls the delete mutation
- * with `Content-Language: :langId` (mirroring the SAME header shape the
- * i18n-aware resolvers already use), never the base row.
+ * environment.lang.base`), the detail shell shows a destructive button.
+ * Both strategies share the IDENTICAL visibility gate and confirmation
+ * dialog — only the CONFIRM action's transport differs:
  *
- * Deliberately gated on `i18nStrategy === 'table'` (not just `it.isI18n`):
- * under `embedded` there is no companion row to delete independently — the
- * plain delete-by-id mutation would remove the WHOLE aggregate, which is a
- * correctness/data-loss bug, not a UX nuance. This narrows the mission's
- * literal "gate on it.isI18n" — the surrounding backend items 1-3 are
- * explicitly table-only, and this is the frontend counterpart of the same
- * boundary.
+ * - `table`: deletes ONLY that language's companion row via
+ *   `shell.list.deleteById(id, { 'Content-Language': langId })` (gated on
+ *   `deleteById` not excluded). The plain delete-by-id mutation would remove
+ *   the WHOLE aggregate if there were no companion row, so this is
+ *   table-strategy-only.
+ * - `embedded`: there is no companion row — deleting a translation means
+ *   PRUNING the `langId` key from every `isI18n` field's per-locale map and
+ *   persisting via `shell.save({ id, ...prunedMaps }, 'edit')` (an UPDATE,
+ *   gated on `updateById` not excluded, never `deleteById`). The backend's
+ *   atomic includeMap recompute path (update-by-id handler) derives
+ *   `searchText`/`translatedLocales` from the pruned map.
  *
  * Both render-string AND compile-check per design.md D5 — a render-string
  * assertion of `'Content-Language'` would be a false green if the surrounding
@@ -93,7 +97,7 @@ const TABLE_SCHEMA_DELETE_EXCLUDED: ModuleDefinitionSchema = {
   excludedOperations: ['deleteById'],
 };
 
-/** embedded strategy with an isI18n field — must NOT get the button (no companion row). */
+/** embedded strategy, ONE isI18n field — updateById NOT excluded. */
 const EMBEDDED_SCHEMA: ModuleDefinitionSchema = {
   aggregateName: 'IamLabel',
   aggregateProperties: [
@@ -114,6 +118,36 @@ const EMBEDDED_SCHEMA: ModuleDefinitionSchema = {
   i18nStrategy: 'embedded',
   moduleName: 'label',
   moduleNames: 'labels',
+};
+
+/** embedded strategy, TWO isI18n fields — proves the prune generalizes per field. */
+const EMBEDDED_TWO_FIELDS_SCHEMA: ModuleDefinitionSchema = {
+  aggregateName: 'IamLabel',
+  aggregateProperties: [
+    { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+    { isI18n: true, maxLength: 128, name: 'name', nullable: false, type: 'varchar' },
+    { isI18n: true, maxLength: 512, name: 'description', nullable: true, type: 'text' },
+  ],
+  boundedContextName: 'iam',
+  front: {},
+  hasAuditing: false,
+  hasOAuth: false,
+  hasTenant: false,
+  i18nStrategy: 'embedded',
+  moduleName: 'label',
+  moduleNames: 'labels',
+};
+
+/** embedded strategy, but the module excludes the updateById operation. */
+const EMBEDDED_SCHEMA_UPDATE_EXCLUDED: ModuleDefinitionSchema = {
+  ...EMBEDDED_SCHEMA,
+  excludedOperations: ['updateById'],
+};
+
+/** embedded strategy with deleteById excluded (irrelevant — embedded gates on updateById, not deleteById). */
+const EMBEDDED_SCHEMA_DELETE_EXCLUDED: ModuleDefinitionSchema = {
+  ...EMBEDDED_SCHEMA,
+  excludedOperations: ['deleteById'],
 };
 
 /** no i18n fields at all. */
@@ -144,6 +178,23 @@ function typecheckDetail(schema: ModuleDefinitionSchema, source: string) {
       '/data-access/country.detail-config.ts': DETAIL_CONFIG_STUB,
       '/data-access/country.list-config.ts': LIST_CONFIG_STUB,
       '/features/country-form.component.ts': FORM_STUB,
+    },
+    source,
+  });
+}
+
+const LABEL_FORM_STUB = `export declare class LabelFormComponent {}`;
+const LABEL_DETAIL_CONFIG_STUB = `export const LABEL_DETAIL_CONFIG = { fields: '' as string, objectKey: 'object' as string, queryObject: {} as unknown } as const;`;
+const LABEL_LIST_CONFIG_STUB = `export const LABEL_LIST_CONFIG = { fields: '' as string, paginationKey: 'objects' as string, queryPagination: {} as unknown } as const;`;
+
+function typecheckLabelDetail(schema: ModuleDefinitionSchema, source: string) {
+  return typecheckRenderedFrontend({
+    fileName: '/features/label-detail.component.ts',
+    schema,
+    siblingFiles: {
+      '/data-access/label.detail-config.ts': LABEL_DETAIL_CONFIG_STUB,
+      '/data-access/label.list-config.ts': LABEL_LIST_CONFIG_STUB,
+      '/features/label-form.component.ts': LABEL_FORM_STUB,
     },
     source,
   });
@@ -190,12 +241,81 @@ describe('frontend codegen — delete-translation button (table strategy, item 4
     expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
   });
 
-  it('embedded i18n module: does NOT emit the button (no companion row to delete independently)', () => {
+  it('embedded i18n module: emits the SAME button/dialog gate (edit + non-base langId)', () => {
     const out = render(TEMPLATE_DETAIL, buildTemplateData(EMBEDDED_SCHEMA));
+
+    expect(out).to.match(/mode\(\) === 'edit' && disableNotI18nFields\(\)/);
+    expect(out).to.include('DeleteTranslation');
+    expect(out).to.include('variant="destructive"');
+    expect(out).to.include('HlmAlertDialog');
+    expect(out).to.match(/viewChild\(HlmAlertDialog\)/);
+    expect(out).to.match(
+      /langService\.panel\(\)\.find\(\(lang\) => lang\.iso6392 === .+?\)\?\.name/,
+    );
+    expect(out).to.match(
+      /t\('DeleteConfirmation', \{ name: deleteTranslationLangName\(\) \}\)/,
+    );
+
+    const diagnostics = typecheckLabelDetail(EMBEDDED_SCHEMA, out);
+    expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+  });
+
+  it('embedded i18n module: confirm prunes the langId key from the map and saves via UPDATE (no deleteById, no Content-Language)', () => {
+    const out = render(TEMPLATE_DETAIL, buildTemplateData(EMBEDDED_SCHEMA));
+
+    expect(out).to.include(
+      'const nameI18n = { ...((this.shell.initial()?.nameI18n ?? {}) as Record<string, string>) };',
+    );
+    expect(out).to.include('delete nameI18n[langId];');
+    expect(out).to.include(
+      "await this.shell.save({ id, nameI18n } as unknown as IamLabel, 'edit');",
+    );
+    // Never the table-strategy transport.
+    expect(out).to.not.include('shell.list.deleteById');
+    expect(out).to.not.include("'Content-Language':");
+    expect(out).to.not.include('lastValueFrom');
+
+    const diagnostics = typecheckLabelDetail(EMBEDDED_SCHEMA, out);
+    expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+  });
+
+  it('embedded i18n module, TWO isI18n fields: prunes the langId key from EVERY field’s map', () => {
+    const out = render(TEMPLATE_DETAIL, buildTemplateData(EMBEDDED_TWO_FIELDS_SCHEMA));
+
+    expect(out).to.include(
+      'const nameI18n = { ...((this.shell.initial()?.nameI18n ?? {}) as Record<string, string>) };',
+    );
+    expect(out).to.include('delete nameI18n[langId];');
+    expect(out).to.include(
+      'const descriptionI18n = { ...((this.shell.initial()?.descriptionI18n ?? {}) as Record<string, string>) };',
+    );
+    expect(out).to.include('delete descriptionI18n[langId];');
+    expect(out).to.include(
+      "await this.shell.save({ id, nameI18n, descriptionI18n } as unknown as IamLabel, 'edit');",
+    );
+
+    const diagnostics = typecheckLabelDetail(EMBEDDED_TWO_FIELDS_SCHEMA, out);
+    expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+  });
+
+  it('embedded module with updateById excluded: does NOT emit the button (no transport to delete a translation)', () => {
+    const out = render(TEMPLATE_DETAIL, buildTemplateData(EMBEDDED_SCHEMA_UPDATE_EXCLUDED));
 
     expect(out).to.not.include('DeleteTranslation');
     expect(out).to.not.include('HlmAlertDialog');
     expect(out).to.not.include('deleteTranslationDialog');
+
+    const diagnostics = typecheckLabelDetail(EMBEDDED_SCHEMA_UPDATE_EXCLUDED, out);
+    expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+  });
+
+  it('embedded module with deleteById excluded (irrelevant operation): STILL emits the button — embedded never gates on deleteById', () => {
+    const out = render(TEMPLATE_DETAIL, buildTemplateData(EMBEDDED_SCHEMA_DELETE_EXCLUDED));
+
+    expect(out).to.include('DeleteTranslation');
+    expect(out).to.include(
+      "await this.shell.save({ id, nameI18n } as unknown as IamLabel, 'edit');",
+    );
   });
 
   it('non-i18n module: unaffected (no-regression)', () => {

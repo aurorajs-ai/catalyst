@@ -52,17 +52,20 @@
       isAsync: ASYNC_SEARCH_SELECT_TYPES.has(p.widget?.type),
     }));
 
-  /* Delete-translation button (i18n-translations-ui follow-up, item 4) —
-     see the identical block in view-frame.eta (duplicated toolbar, same
-     parked-refactor note above) for the full rationale. */
-  const ccIsI18nTable = it.isI18n && it.i18nStrategy === 'table';
-  const ccHasDeleteTranslation = ccIsI18nTable && !it.filters.isOperationExcluded(it.schema, 'deleteById');
   // Embedded-only: forwards the detail shell editLang computed to the dumb
   // form leaf (see __module_name__-detail.component.ts.eta and
   // __module_name__-form.component.ts.eta for the full rationale). Centralized
   // in i18n-embedded.ts (it.i18nEmbedded.isEmbeddedI18n) — single source of
   // truth across every template that needs this predicate.
+  const ccIsI18nTable = it.isI18n && it.i18nStrategy === 'table';
   const ccIsEmbeddedI18n = it.i18nEmbedded.isEmbeddedI18n(it.isI18n, it.i18nStrategy);
+  /* Delete-translation button (i18n-translations-ui follow-up, item 4;
+     extended to embedded strategy in feat/embedded-delete-translation) —
+     see the identical block in view-frame.eta (duplicated toolbar, same
+     parked-refactor note above) for the full rationale. */
+  const ccHasDeleteTranslation =
+    (ccIsI18nTable && !it.filters.isOperationExcluded(it.schema, 'deleteById')) ||
+    (ccIsEmbeddedI18n && !it.filters.isOperationExcluded(it.schema, 'updateById'));
 _%>
       <!-- Header -->
       <div class="mb-2 flex items-center justify-between">
