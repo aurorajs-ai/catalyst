@@ -157,12 +157,12 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
               {{ t('Cancel') }}
             </button>
             <button
-              type="button"
+              type="submit"
+              form="app-form"
               [disabled]="
                 form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
               "
               hlmBtn
-              (click)="form.submit()"
             >
               @if (shell.loading()) {
                 <hlm-spinner class="text-sm" />

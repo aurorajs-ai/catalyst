@@ -162,12 +162,12 @@ import { AuthorizationCodeListActionsCell } from './authorization-code-list-acti
               {{ t('Cancel') }}
             </button>
             <button
-              type="button"
+              type="submit"
+              form="authorization-code-form"
               [disabled]="
                 form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
               "
               hlmBtn
-              (click)="form.submit()"
             >
               @if (shell.loading()) {
                 <hlm-spinner class="text-sm" />

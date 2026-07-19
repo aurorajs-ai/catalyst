@@ -119,7 +119,12 @@ interface AccountFormModel {
   providers: [provideTranslocoScope('iam')],
   template: `
     <ng-container *transloco="let t; scope: 'iam'">
-      <form class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
+      <form
+        id="account-form"
+        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
+        novalidate
+        (submit)="$event.preventDefault(); submit()"
+      >
         <!-- #region ACCOUNT block ─────────────────────────────────────────── -->
         <hlm-field class="col-span-12 md:col-span-8">
           <label

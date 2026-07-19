@@ -81,7 +81,8 @@ import { RoleFormComponent } from './role-form.component';
             "
             hlmBtn
             size="sm"
-            (click)="form.submit()"
+            type="submit"
+            form="role-form"
           >
             @if (shell.loading()) {
               <hlm-spinner class="text-sm" />

@@ -162,12 +162,12 @@ import { ClientListActionsCell } from './client-list-actions-cell.component';
               {{ t('Cancel') }}
             </button>
             <button
-              type="button"
+              type="submit"
+              form="client-form"
               [disabled]="
                 form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
               "
               hlmBtn
-              (click)="form.submit()"
             >
               @if (shell.loading()) {
                 <hlm-spinner class="text-sm" />

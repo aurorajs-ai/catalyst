@@ -146,12 +146,12 @@ import { RefreshTokenListActionsCell } from './refresh-token-list-actions-cell.c
               {{ t('Cancel') }}
             </button>
             <button
-              type="button"
+              type="submit"
+              form="refresh-token-form"
               [disabled]="
                 form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
               "
               hlmBtn
-              (click)="form.submit()"
             >
               @if (shell.loading()) {
                 <hlm-spinner class="text-sm" />

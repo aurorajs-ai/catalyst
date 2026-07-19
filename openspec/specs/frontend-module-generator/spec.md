@@ -215,8 +215,9 @@ The generator SHALL provide three Eta partials under
 `src/templates/codegen/partials/form/`:
 
 - `view-frame.eta` — emits the view-mode frame for forms without tabs:
-  a toolbar with Cancel (`router.back()`) and Save (`f.submit()`) buttons
-  above a `<section hlmCard>` containing `<div hlmCardHeader>` +
+  a toolbar with a Cancel (`router.back()`) button and a Save button
+  (`type="submit"`, associated to the form element via the HTML `form`
+  attribute) above a `<section hlmCard>` containing `<div hlmCardHeader>` +
   `<div hlmCardContent><bc-form #f ... /></div>`.
 - `view-frame-tabbed.eta` — emits the view-mode frame for forms with tabs:
   a toolbar with Cancel/Save buttons above a `<hlm-tabs>` wrapper
@@ -228,7 +229,9 @@ The generator SHALL provide three Eta partials under
   visually by tabs but logically remains one FormGroup.
 - `dialog-frame.eta` — emits the dialog-mode frame: `<hlm-dialog-content
   *hlmDialogPortal="let ctx">` wrapping `<hlm-dialog-header>` + `<bc-form #f ... />`
-  + `<hlm-dialog-footer>` with Cancel (`ctx.close()`) and Save (`f.submit()`) buttons.
+  + `<hlm-dialog-footer>` with a Cancel (`ctx.close()`) button and a Save
+  button (`type="submit"`, associated to the form element via the HTML
+  `form` attribute).
   The `<hlm-dialog-content>` element SHALL carry the class
   `max-h-[90vh] <width-class> overflow-y-auto`, where `<width-class>` is the
   definite, viewport-bounded width resolved from `front.dialogWidth` via
@@ -239,10 +242,21 @@ The generator SHALL provide three Eta partials under
   `widget.tab` declarations on fields are still preserved in the schema
   but produce no tabs in dialog markup.
 
-All partials SHALL use a template-reference variable (`#f`) on the form
-element and call `f.submit()` from the Save button. The `<bc-form>` tag in
-all partials SHALL receive `[initial]`, `[mode]`, `(save)`, and `(cancel)`
-bindings from the shell that includes the partial.
+The form component's `<form>` element (emitted by `form-body.eta`) SHALL
+carry `id="<mod>-form"` (embed variant: `id="<mod>-form-embed"`),
+`novalidate`, and `(submit)="$event.preventDefault(); submit()"`, so that
+pressing Enter inside a text control triggers the browser's implicit
+submission. Each partial's Save button SHALL be `type="submit"` with a
+`form` attribute referencing that id — association via the HTML `form`
+attribute is valid across DOM boundaries, and the button's `[disabled]`
+gate (invalid / pristine / loading) remains authoritative for BOTH click
+and Enter. Both sides of the id pairing SHALL be resolved through
+`it.filters.getFormHtmlId` (`src/generator/domain/form-id.ts`) — never a
+hardcoded literal. Partials SHALL keep a template-reference variable
+(`#f`) on the `<bc-form>` tag for the Save button's `[disabled]` binding,
+and the `<bc-form>` tag in all partials SHALL receive `[initial]`,
+`[mode]`, `(save)`, and `(cancel)` bindings from the shell that includes
+the partial.
 
 The view-mode detail shell template SHALL include `view-frame.eta` when
 the module has no tabs, OR `view-frame-tabbed.eta` when the module has
@@ -250,10 +264,10 @@ at least one `widget.tab`. The dialog-mode list shell template SHALL wrap
 `dialog-frame.eta` inside its `<hlm-dialog>` element regardless of tab
 declarations.
 
-#### Scenario: view-frame includes form with template-ref and save button wired to submit()
+#### Scenario: view-frame includes form with template-ref and submit-type save button
 
 - **WHEN** a view-mode detail component template (no tabs) includes `view-frame.eta`
-- **THEN** the rendered output contains `<bc-...-form #f ... />` inside a `<section hlmCard>` and a `<button (click)="f.submit()">` in the toolbar
+- **THEN** the rendered output contains `<bc-...-form #f ... />` inside a `<section hlmCard>` and a Save `<button type="submit" form="<mod>-form">` in the toolbar carrying the `[disabled]` gate
 
 #### Scenario: view-frame-tabbed wraps form in hlm-tabs with N panels
 
@@ -263,7 +277,7 @@ declarations.
 #### Scenario: dialog-frame wraps form in hlm-dialog-content with ctx.close on cancel
 
 - **WHEN** a dialog-mode list component template includes `dialog-frame.eta` inside `<hlm-dialog>`
-- **THEN** the rendered output contains `<hlm-dialog-content *hlmDialogPortal="let ctx">`, `<bc-...-form #f ... />`, and `<hlm-dialog-footer>` with `(click)="ctx.close()"` on Cancel and `(click)="f.submit()"` on Save
+- **THEN** the rendered output contains `<hlm-dialog-content *hlmDialogPortal="let ctx">`, `<bc-...-form #f ... />`, and `<hlm-dialog-footer>` with `(click)="ctx.close()"` on Cancel and `type="submit" form="<mod>-form"` (embed branch: `form="<mod>-form-embed"`) on Save, carrying the `[disabled]` gate
 
 #### Scenario: dialog-frame width class comes from the resolved dialogWidth token
 

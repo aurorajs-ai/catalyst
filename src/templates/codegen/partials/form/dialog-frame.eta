@@ -3,7 +3,10 @@
   // dialog-frame.eta — Dialog-mode detail frame
   //
   // Renders: <hlm-dialog-content> + <hlm-dialog-header> + <au-<mod>-form #f>
-  // + <hlm-dialog-footer> with Cancel (ctx.close()) + Save (f.submit()).
+  // + <hlm-dialog-footer> with Cancel (ctx.close()) + Save. Save is a
+  // type="submit" button associated to the form via the HTML form attribute
+  // (id from it.filters.getFormHtmlId), so Enter inside the form submits and
+  // respects the button [disabled] gate; #f remains for the disabled binding.
   // Called from inside <hlm-dialog> in `*-list.component.ts.eta` when
   // `detailMode: 'dialog'`.
   //
@@ -80,10 +83,10 @@ _%>
               {{ t('Cancel') }}
             </button>
             <button
-              type="button"
-              hlmBtn
+              type="submit"
               [disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"
-              (click)="form.submit()"
+              form="<%= it.filters.getFormHtmlId(it.schema.moduleName, { embed: true }) %>"
+              hlmBtn
             >
               @if (shell.loading()) {
                 <hlm-spinner class="text-sm" />
@@ -122,10 +125,10 @@ _%>
               {{ t('Cancel') }}
             </button>
             <button
-              type="button"
-              hlmBtn
+              type="submit"
               [disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"
-              (click)="form.submit()"
+              form="<%= it.filters.getFormHtmlId(it.schema.moduleName) %>"
+              hlmBtn
             >
               @if (shell.loading()) {
                 <hlm-spinner class="text-sm" />
@@ -165,10 +168,10 @@ _%>
             {{ t('Cancel') }}
           </button>
           <button
-            type="button"
-            hlmBtn
+            type="submit"
             [disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"
-            (click)="form.submit()"
+            form="<%= it.filters.getFormHtmlId(it.schema.moduleName) %>"
+            hlmBtn
           >
             @if (shell.loading()) {
               <hlm-spinner class="text-sm" />

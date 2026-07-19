@@ -11,6 +11,16 @@
   // when no groups are declared.
   // ================================================================
 
+  // Enter-to-submit contract: the <form> carries an id (targeted by the
+  // shell Save button through the HTML form attribute), novalidate
+  // (FormField syncs required/minLength to the native controls; without
+  // novalidate the browser constraint validation swallows the submit event
+  // before Angular sees it), and a (submit) handler that preventDefaults
+  // and delegates to the host component submit(). The id is resolved via
+  // it.filters.getFormHtmlId — the SAME helper the frame partials use for
+  // the Save button form attribute, so both sides stay in lockstep. The
+  // optional it.formIdEmbed flag keeps standalone and embed ids distinct.
+
   // ── Resolve fields and tabs ──────────────────────────────────────
   const formFields = it.filters.getFormDetailFieldsProperties(it.schema.aggregateProperties);
   const isDialog = it.schema.front?.detailMode === 'dialog';
@@ -166,7 +176,11 @@ _%>
   }
 _%>
 <% if (useFormTabs) { -%>
-      <form>
+      <form
+        id="<%= it.filters.getFormHtmlId(it.schema.moduleName, { embed: it.formIdEmbed }) %>"
+        novalidate
+        (submit)="$event.preventDefault(); submit()"
+      >
         <div hlmTabs [tab]="activeTab()" (tabChange)="activeTab.set($event)">
           <hlm-tabs-list class="w-full">
 <% for (const tab of tabsData) { -%>
@@ -208,7 +222,12 @@ _%>
         </div>
       </form>
 <% } else { -%>
-      <form class="<%= FORM_GRID_CLASS %>">
+      <form
+        id="<%= it.filters.getFormHtmlId(it.schema.moduleName, { embed: it.formIdEmbed }) %>"
+        class="<%= FORM_GRID_CLASS %>"
+        novalidate
+        (submit)="$event.preventDefault(); submit()"
+      >
 <% let isFirstGroup = true; -%>
 <% for (const [groupKey, fields] of groupedFields) { -%>
 <% if (hasGroups && groupKey !== NO_GROUP) { -%>

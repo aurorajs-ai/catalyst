@@ -60,7 +60,8 @@ import { BoundedContextFormComponent } from './bounded-context-form.component';
             "
             hlmBtn
             size="sm"
-            (click)="form.submit()"
+            type="submit"
+            form="bounded-context-form"
           >
             @if (shell.loading()) {
               <hlm-spinner class="text-sm" />
