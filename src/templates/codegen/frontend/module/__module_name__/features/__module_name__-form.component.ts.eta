@@ -12,6 +12,16 @@
   const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
   const aggregate = it.schema.aggregateName;
 
+  // Embedded i18n stores the full per-locale map (jsonb) on the row itself —
+  // the GraphQL contract exposes ONLY that map key (e.g. labelI18n), never
+  // the raw scalar, so the form must slice/merge one locale client-side.
+  // The table strategy contract already exposes the scalar directly (resolved
+  // server-side via Content-Language + companion-row LEFT JOIN), so its form
+  // stays exactly as it was before this fix. Centralized in i18n-embedded.ts
+  // (it.i18nEmbedded.isEmbeddedI18n) — single source of truth across every
+  // template that needs this predicate.
+  const isEmbeddedI18n = it.i18nEmbedded.isEmbeddedI18n(it.isI18n, it.i18nStrategy);
+
   // ================================================================
   // Detect which field types are present (for conditional imports).
   // ================================================================
@@ -226,6 +236,12 @@
     { items: aggregateTypeItems, path: '@src/src/app/aurora.types' },
   ];
 
+  /* D3 (embedded): editLang defaults to the base language so a plain edit
+     (no translation context) still resolves to a real locale slice. */
+  if (isEmbeddedI18n) {
+    importsArray.push({ items: ['environment'], path: 'environments/environment' });
+  }
+
   // Conditional Spartan imports — only emit what at least one rendered field uses.
   if (hasAnyRenderedField) {
     importsArray.push({ items: ['HlmFieldImports'], path: '@spartan-ng/helm/field' });
@@ -306,6 +322,13 @@ export class <%= modPascal %>FormComponent {
   // disables every field in getNotI18nProperties (only the isI18n fields stay editable).
   readonly disableNotI18nFields = input<boolean>(false);
 <% } -%>
+<% if (isEmbeddedI18n) { -%>
+  // Embedded stores the full per-locale map on the row and the backend
+  // ignores Content-Language for embedded writes — this form edits ONE
+  // locale slice (defaulting to the base language) and the shell merges it
+  // back into the map client-side on submit.
+  readonly editLang = input<string>(environment.lang.base);
+<% } -%>
 
   // outputs
   readonly save = output<<%= aggregate %>>();
@@ -367,6 +390,24 @@ export class <%= modPascal %>FormComponent {
       };
     });
   const hasAnyValidator = emittedFields.some((f) => f.validators.length > 0);
+
+  // Embedded i18n fields (design.md — this fix): the model keeps the SCALAR
+  // control name (e.g. `label`) as the editable field, but its initial value
+  // and its submit payload are sliced from / merged into the full per-locale
+  // map (`labelI18n`), which is the field the GraphQL contract actually
+  // exposes. `i18nName` is ALWAYS derived via buildI18nEmbeddedColumns — never
+  // raw toCamelCase (that would collide with the scalar/produce the wrong key).
+  const embeddedI18nFields = isEmbeddedI18n
+    ? emittedFields
+        .filter((f) => f.property.isI18n)
+        .map((f) => ({
+          ...f,
+          i18nName: it.i18nEmbedded.buildI18nEmbeddedColumns(f.property.name).i18nName,
+          mapConst: `${f.name}Map`,
+        }))
+    : [];
+  const hasEmbeddedI18nFields = embeddedI18nFields.length > 0;
+  const embeddedI18nByName = new Map(embeddedI18nFields.map((f) => [f.name, f]));
 -%>
 
   // form
@@ -376,9 +417,14 @@ export class <%= modPascal %>FormComponent {
 <% } -%>
   }>(() => {
     const init = this.initial();
+<% for (const f of embeddedI18nFields) { -%>
+    const <%= f.mapConst %> = (init?.<%= f.i18nName %> ?? {}) as Record<string, <%= f.valueType %>>;
+<% } -%>
     return {
 <% for (const f of emittedFields) { -%>
-<% if (f.property.type === it.propertyType.ARRAY && !f.property.relationship && RELATIONAL_TYPES.has(f.property.widget?.type)) { -%>
+<% if (embeddedI18nByName.has(f.name)) { -%>
+      <%= f.name %>: <%= embeddedI18nByName.get(f.name).mapConst %>[this.editLang()] ?? <%= f.default %>,
+<% } else if (f.property.type === it.propertyType.ARRAY && !f.property.relationship && RELATIONAL_TYPES.has(f.property.widget?.type)) { -%>
       <%= f.name %>: (init?.<%= f.name %> ?? []).flatMap((v) => (v != null ? [v] : [])),
 <% } else if (f.property.relationship?.type === 'many-to-many') { -%>
       <%= f.name %>: (init?.<%= it.fmt.toCamelCase(f.property.name) %> ?? []).flatMap((item) => (item?.id ? [item.id] : [])),
@@ -424,7 +470,28 @@ export class <%= modPascal %>FormComponent {
 
   submit(): void {
     submit(this.signalForm, async () => {
+<% if (hasEmbeddedI18nFields) { -%>
+      const { <%= embeddedI18nFields.map((f) => f.name).join(', ') %>, ...rest } = this.model();
+<% for (const f of embeddedI18nFields) { -%>
+      const <%= f.i18nName %> = { ...((this.initial()?.<%= f.i18nName %> ?? {}) as Record<string, <%= f.valueType %>>) };
+<% if (f.valueType === 'string') { -%>
+      if (<%= f.name %>.trim()) {
+        <%= f.i18nName %>[this.editLang()] = <%= f.name %>;
+      } else {
+        delete <%= f.i18nName %>[this.editLang()];
+      }
+<% } else { -%>
+      if (<%= f.name %> !== null && <%= f.name %> !== undefined) {
+        <%= f.i18nName %>[this.editLang()] = <%= f.name %>;
+      } else {
+        delete <%= f.i18nName %>[this.editLang()];
+      }
+<% } -%>
+<% } -%>
+      this.save.emit({ ...rest, <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %> } as unknown as <%= aggregate %>);
+<% } else { -%>
       this.save.emit(this.model() as unknown as <%= aggregate %>);
+<% } -%>
     });
 <% if (useFormTabs) { -%>
     const firstErroredTab = this.findFirstTabWithErrors();

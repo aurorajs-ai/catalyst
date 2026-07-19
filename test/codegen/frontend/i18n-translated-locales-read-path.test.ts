@@ -144,4 +144,44 @@ describe('codegen — translatedLocales read path (judgment-day Fix 1)', () => {
       expect(rendered).to.not.contain('translatedLocales');
     });
   });
+
+  /* Adversarial review finding 1 (CRITICAL, fix/i18n-embedded-form): the
+     fields fragment built the isI18n field's selection off the raw scalar
+     name (toCamelCase(prop.name)) for EVERY strategy — but the embedded
+     GraphQL SDL read type exposes ONLY the derived map key (`labelI18n`),
+     never the scalar (`label`). Selecting a field the SDL doesn't expose
+     fails GraphQL validation at runtime for every list/detail query, and it
+     starved the form's submit-merge base (`this.initial()?.labelI18n`) —
+     which the query never fetched — silently erasing every OTHER locale on
+     save. Table strategy is unaffected: its scalar IS the contract. */
+  describe('embedded vs table field selection (the scalar/map key itself)', () => {
+    it('embedded i18n module: fields selects the map key (labelI18n), NOT the bare scalar (label)', () => {
+      const rendered = render(TEMPLATE_FRONT_GRAPHQL, buildTemplateData(embeddedSchema()));
+      const fieldsBlock = rendered.match(/export const fields = `([\s\S]*?)`;/);
+      expect(fieldsBlock, 'fields const must be present').to.not.be.null;
+
+      const lines = fieldsBlock![1].split('\n').map((line) => line.trim());
+      expect(lines).to.include('labelI18n');
+      expect(lines).to.not.include('label');
+    });
+
+    it('table i18n module: fields still selects the bare scalar (name) — the scalar IS the contract', () => {
+      const rendered = render(TEMPLATE_FRONT_GRAPHQL, buildTemplateData(tableSchema()));
+      const fieldsBlock = rendered.match(/export const fields = `([\s\S]*?)`;/);
+      expect(fieldsBlock, 'fields const must be present').to.not.be.null;
+
+      const lines = fieldsBlock![1].split('\n').map((line) => line.trim());
+      expect(lines).to.include('name');
+      expect(lines).to.not.include('nameI18n');
+    });
+
+    it('non-i18n module: fields is unaffected (no-regression)', () => {
+      const rendered = render(TEMPLATE_FRONT_GRAPHQL, buildTemplateData(plainSchema()));
+      const fieldsBlock = rendered.match(/export const fields = `([\s\S]*?)`;/);
+      expect(fieldsBlock, 'fields const must be present').to.not.be.null;
+
+      const lines = fieldsBlock![1].split('\n').map((line) => line.trim());
+      expect(lines).to.include('name');
+    });
+  });
 });

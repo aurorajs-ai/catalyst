@@ -56,6 +56,12 @@
      `[disableNotI18nFields]` below, rather than threading an extra prop. */
   const ccIsI18nTable = it.isI18n && it.i18nStrategy === 'table';
   const ccHasDeleteTranslation = ccIsI18nTable && !it.filters.isOperationExcluded(it.schema, 'deleteById');
+  // Embedded-only: forwards the detail shell editLang computed to the dumb
+  // form leaf (see __module_name__-detail.component.ts.eta and
+  // __module_name__-form.component.ts.eta for the full rationale). Centralized
+  // in i18n-embedded.ts (it.i18nEmbedded.isEmbeddedI18n) — single source of
+  // truth across every template that needs this predicate.
+  const ccIsEmbeddedI18n = it.i18nEmbedded.isEmbeddedI18n(it.isI18n, it.i18nStrategy);
 _%>
       <!-- Header -->
       <div class="mb-2 flex items-center justify-between">
@@ -124,6 +130,9 @@ _%>
             [mode]="mode()"
 <% if (it.isI18n) { -%>
             [disableNotI18nFields]="disableNotI18nFields()"
+<% } -%>
+<% if (ccIsEmbeddedI18n) { -%>
+            [editLang]="editLang()"
 <% } -%>
 <%_
   // Manager-pattern (grid-multi) widgets render OUTSIDE the form as their

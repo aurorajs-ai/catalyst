@@ -52,6 +52,7 @@ function buildTemplateData(
   return {
     gender: GENDER,
     genderKey: schema.front?.gender === GENDER.FEMININE ? 'F' : 'M',
+    i18nStrategy: schema.i18nStrategy ?? 'embedded',
     isI18n: hasI18nProperties(schema.aggregateProperties),
     propertyType: PROPERTY_TYPE,
     relationshipType: RELATIONSHIP_TYPE,
@@ -80,6 +81,16 @@ const I18N_SCHEMA: ModuleDefinitionSchema = {
   hasTenant: false,
   moduleName: 'label',
   moduleNames: 'labels',
+};
+
+/** Same shape as I18N_SCHEMA, but table strategy (companion-row + Content-Language). */
+const TABLE_SCHEMA: ModuleDefinitionSchema = {
+  ...I18N_SCHEMA,
+  aggregateName: 'CommonCountry',
+  boundedContextName: 'common',
+  i18nStrategy: 'table',
+  moduleName: 'country',
+  moduleNames: 'countries',
 };
 
 const PLAIN_SCHEMA: ModuleDefinitionSchema = {
@@ -157,14 +168,17 @@ describe('frontend codegen — i18n-aware detail shell (increment 2, point 2)', 
   });
 
   describe('i18n-aware save Content-Language header', () => {
-    /* The backend create/update services resolve the WRITE locale solely from
-       the Content-Language header ("The Content-Language header is required to
-       create a <Aggregate> translation" when absent) — verified live against
-       common/country. The generated onSave must therefore always send it for
-       i18n aggregates: base row -> environment.lang.base, translation edit ->
-       the route's :langId. */
-    it('i18n module: onSave forwards Content-Language (base fallback to environment.lang.base)', () => {
-      const out = render(TEMPLATE_DETAIL, buildTemplateData(I18N_SCHEMA));
+    /* The backend TABLE-strategy create/update services resolve the WRITE
+       locale solely from the Content-Language header ("The Content-Language
+       header is required to create a <Aggregate> translation" when absent) —
+       verified live against common/country. The generated onSave must
+       therefore always send it for TABLE i18n aggregates: base row ->
+       environment.lang.base, translation edit -> the route's :langId.
+       EMBEDDED aggregates are a DIFFERENT bug fix (see the nested describe
+       below): the backend ignores Content-Language for embedded writes
+       entirely, so sending it there was itself the bug. */
+    it('table-strategy i18n module: onSave forwards Content-Language (base fallback to environment.lang.base)', () => {
+      const out = render(TEMPLATE_DETAIL, buildTemplateData(TABLE_SCHEMA));
 
       expect(out).to.include(
         'const contentLanguage = this.translationLangIso6392() ?? environment.lang.base;',
@@ -173,6 +187,25 @@ describe('frontend codegen — i18n-aware detail shell (increment 2, point 2)', 
         "await this.shell.save(value, this.mode(), { 'Content-Language': contentLanguage });",
       );
       expect(out).to.not.include('await this.shell.save(value, this.mode());');
+
+      const diagnostics = typecheckRenderedFrontend({
+        fileName: '/features/country-detail.component.ts',
+        schema: TABLE_SCHEMA,
+        siblingFiles: {
+          '/data-access/country.detail-config.ts': DETAIL_CONFIG_STUB.replaceAll(
+            'LABEL',
+            'COUNTRY',
+          ),
+          '/data-access/country.list-config.ts': LIST_CONFIG_STUB.replaceAll(
+            'LABEL',
+            'COUNTRY',
+          ),
+          '/features/country-form.component.ts': `export declare class CountryFormComponent {}`,
+        },
+        source: out,
+      });
+
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
     });
 
     it('non-i18n module: onSave stays header-less (no-regression)', () => {
@@ -180,6 +213,62 @@ describe('frontend codegen — i18n-aware detail shell (increment 2, point 2)', 
 
       expect(out).to.include('await this.shell.save(value, this.mode());');
       expect(out).to.not.include('Content-Language');
+    });
+  });
+
+  describe('embedded i18n module: onSave has NO Content-Language header (this fix)', () => {
+    /* Verified against a real consumer project: the embedded create/update
+       handlers receive the FULL <field>I18n map in the payload and recompute
+       <field>I18nSearchText/translatedLocales from it themselves — they never
+       read Content-Language. Sending it (the pre-fix behavior, identical to
+       the table-strategy branch above) was misleading, not merely harmless. */
+    it('does not send Content-Language and forwards editLang to the form', () => {
+      const out = render(TEMPLATE_DETAIL, buildTemplateData(I18N_SCHEMA));
+
+      // The onSave body never sends the header (the emitted object-literal
+      // key, not just the word — the surrounding comment explains WHY in
+      // prose and legitimately mentions the header by name).
+      expect(out).to.not.include("'Content-Language':");
+      expect(out).to.include(
+        'protected readonly editLang = computed<string>(() => this.translationLangIso6392() ?? environment.lang.base);',
+      );
+      expect(out).to.include('[editLang]="editLang()"');
+    });
+
+    /* new/:id/:langId (create the translation of an EXISTING row) must UPDATE
+       that row — the base row already exists, so a plain create would
+       collide on the id. The TRANSPORT goes through UPDATE (effectiveMode),
+       but the toast VERB must key off mode() (the user's action) — creating
+       the first translation of an existing row is still a "create" from the
+       user's point of view, even though it travels over the wire as an
+       update. Keying the verb off effectiveMode was itself a bug (adversarial
+       review finding 3): it toasted "Saved" instead of "Created" for the
+       very first translation. */
+    it('routes a new-translation-of-an-existing-row save through UPDATE (effectiveMode), but keys the toast verb off mode()', () => {
+      const out = render(TEMPLATE_DETAIL, buildTemplateData(I18N_SCHEMA));
+
+      expect(out).to.include(
+        "const effectiveMode = this.mode() === 'new' && this.translationLangIso6392() !== null ? 'edit' : this.mode();",
+      );
+      expect(out).to.include('await this.shell.save(value, effectiveMode);');
+      // The verb reads this.mode(), NEVER effectiveMode.
+      expect(out).to.include(
+        "const verb = this.mode() === 'new' ? 'Created.M' : 'Saved.M';",
+      );
+      expect(out).to.not.include("effectiveMode === 'new'");
+
+      const diagnostics = typecheckRenderedFrontend({
+        fileName: '/features/label-detail.component.ts',
+        schema: I18N_SCHEMA,
+        siblingFiles: {
+          '/data-access/label.detail-config.ts': DETAIL_CONFIG_STUB,
+          '/data-access/label.list-config.ts': LIST_CONFIG_STUB,
+          '/features/label-form.component.ts': FORM_STUB,
+        },
+        source: out,
+      });
+
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
     });
   });
 });
