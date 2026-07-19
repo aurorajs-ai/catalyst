@@ -144,7 +144,9 @@ describe('frontend codegen — embedded i18n form locale slicing (fix/i18n-embed
       expect(out).to.include(
         "const labelMap = (init?.labelI18n ?? {}) as Record<string, string>;",
       );
-      expect(out).to.include("label: labelMap[this.editLang()] ?? '',");
+      expect(out).to.include(
+        "label: labelMap[this.editLang()] ?? labelMap[environment.lang.base] ?? '',",
+      );
       // The bug this locks against: the model must NEVER read `init?.label`
       // (that key does not exist on the emitted GraphQL contract).
       expect(out).to.not.match(/init\?\.label(?!I18n)/);
@@ -191,8 +193,12 @@ describe('frontend codegen — embedded i18n form locale slicing (fix/i18n-embed
       expect(out).to.include(
         "const descriptionMap = (init?.descriptionI18n ?? {}) as Record<string, string>;",
       );
-      expect(out).to.include("label: labelMap[this.editLang()] ?? '',");
-      expect(out).to.include("description: descriptionMap[this.editLang()] ?? '',");
+      expect(out).to.include(
+        "label: labelMap[this.editLang()] ?? labelMap[environment.lang.base] ?? '',",
+      );
+      expect(out).to.include(
+        "description: descriptionMap[this.editLang()] ?? descriptionMap[environment.lang.base] ?? '',",
+      );
 
       expect(out).to.include(
         'const { label, description, ...rest } = this.model();',
@@ -230,7 +236,9 @@ describe('frontend codegen — embedded i18n form locale slicing (fix/i18n-embed
       expect(out).to.include(
         'const scoreMap = (init?.scoreI18n ?? {}) as Record<string, number | null>;',
       );
-      expect(out).to.include('score: scoreMap[this.editLang()] ?? null,');
+      expect(out).to.include(
+        'score: scoreMap[this.editLang()] ?? scoreMap[environment.lang.base] ?? null,',
+      );
     });
 
     it('merges via the != null branch (NOT .trim()) and deletes the key when null', () => {

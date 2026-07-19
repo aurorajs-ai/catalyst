@@ -17,6 +17,19 @@
   const hasBooleanProperty = (it.schema.aggregateProperties || []).some(p => p.type === it.propertyType.BOOLEAN);
   const hasEnumProperty = (it.schema.aggregateProperties || []).some(p => p.type === it.propertyType.ENUM);
 
+  // Live-bug fix (E2E against a real consumer, custom-field-group): an
+  // embedded `isI18n` property has NO scalar column on the read type — the
+  // GraphQL contract exposes only the per-locale map (e.g. `labelI18n`). The
+  // column instead resolves a display value from the map client-side and
+  // points its `id` at `<base>I18nSearchText`, the derived column the
+  // backend actually search/filter/sorts against (recomputed verbatim from
+  // the map by the update handler). Table strategy is unaffected: its scalar
+  // IS the read-path contract, resolved server-side via Content-Language.
+  const i18nEmbeddedGridProperties = it.filters.getGridFieldsProperties(it.schema.aggregateProperties)
+    .filter(p => it.predicates.isAllowProperty(it.schema.moduleName, p, { allowManyToManyRelationShip: true }))
+    .filter(p => p.isI18n && it.i18nStrategy !== 'table');
+  const hasEmbeddedI18nColumns = i18nEmbeddedGridProperties.length > 0;
+
   const auroraItems = ['type DataTableColumnDef'];
   if (hasBooleanProperty) auroraItems.push('BooleanCell');
   if (hasEnumProperty) auroraItems.push('EnumCell');
@@ -29,12 +42,31 @@
   if (hasBooleanProperty || hasEnumProperty) {
     importsArray.push({ items: ['flexRenderComponent'], path: '@tanstack/angular-table' });
   }
+  if (hasEmbeddedI18nColumns) {
+    importsArray.push({ items: ['environment'], path: 'environments/environment' });
+  }
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 export const get<%= modPascal %>StandaloneColumns = (properties?: {
   translator?: TranslocoService;
 }): DataTableColumnDef<<%= aggregate %>>[] => {
   const { translator = null } = properties ?? {};
+<% if (hasEmbeddedI18nColumns) { -%>
+
+<% for (const property of i18nEmbeddedGridProperties) { -%>
+<%_
+  const i18nResolverCols = it.i18nEmbedded.buildI18nEmbeddedColumns(property.name);
+  const i18nResolverBase = it.i18nEmbedded.getI18nEmbeddedBaseName(property.name);
+  const i18nResolverBasePascal = it.fmt.toPascalCase(i18nResolverBase);
+_%>
+  const resolve<%= i18nResolverBasePascal %> = (row: <%= aggregate %>): string => {
+    const <%= i18nResolverBase %>Map = (row.<%= i18nResolverCols.i18nName %> ?? {}) as Record<string, string>;
+    const activeLang = translator?.getActiveLang() ?? environment.lang.base;
+    const fallbackLocale = row.translatedLocales?.[0];
+    return <%= i18nResolverBase %>Map[activeLang] ?? <%= i18nResolverBase %>Map[environment.lang.base] ?? (fallbackLocale ? <%= i18nResolverBase %>Map[fallbackLocale] : undefined) ?? '';
+  };
+<% } -%>
+<% } -%>
 
   return [
 <% for (const property of it.filters.getGridFieldsProperties(it.schema.aggregateProperties)) { -%>
@@ -51,8 +83,29 @@ export const get<%= modPascal %>StandaloneColumns = (properties?: {
   const isBelongsToOneToOne = property.relationship?.type === 'one-to-one' && Boolean(property.relationship.field);
   const isFkOwnerRelation = property.relationship?.type === 'many-to-one' || isBelongsToOneToOne;
   const isHasOneNav = property.relationship?.type === 'one-to-one' && !property.relationship?.field;
+  const isEmbeddedI18nColumn = Boolean(property.isI18n) && it.i18nStrategy !== 'table';
 _%>
-<% if (isFkOwnerRelation) { -%>
+<% if (isEmbeddedI18nColumn) { -%>
+<%_
+  const i18nColSizing = it.filters.getColumnSizingForProperty(property);
+  const i18nColCols = it.i18nEmbedded.buildI18nEmbeddedColumns(property.name);
+  const i18nColBasePascal = it.fmt.toPascalCase(it.i18nEmbedded.getI18nEmbeddedBaseName(property.name));
+_%>
+    {
+      accessorFn: (row) => resolve<%= i18nColBasePascal %>(row),
+      id: '<%= i18nColCols.searchTextName %>',
+      size: <%= i18nColSizing.size %>,
+<% if (i18nColSizing.minSize !== undefined) { -%>
+      minSize: <%= i18nColSizing.minSize %>,
+<% } -%>
+      label: () => translator?.translate('<%= bcKebab %>.<%= modKebab %>.<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>') ?? '<%= it.fmt.toPascalCase(it.mappers.getPropertyName(property)) %>',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+<% } else if (isFkOwnerRelation) { -%>
 <%_
   const targetCamel = it.fmt.toCamelCase(property.relationship.field);
   const targetMod = it.mappers.getModuleNameFromPropertyRelationship(property.relationship.modulePath) ?? '';

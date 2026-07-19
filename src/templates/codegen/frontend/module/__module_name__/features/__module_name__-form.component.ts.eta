@@ -423,7 +423,7 @@ export class <%= modPascal %>FormComponent {
     return {
 <% for (const f of emittedFields) { -%>
 <% if (embeddedI18nByName.has(f.name)) { -%>
-      <%= f.name %>: <%= embeddedI18nByName.get(f.name).mapConst %>[this.editLang()] ?? <%= f.default %>,
+      <%= f.name %>: <%= embeddedI18nByName.get(f.name).mapConst %>[this.editLang()] ?? <%= embeddedI18nByName.get(f.name).mapConst %>[environment.lang.base] ?? <%= f.default %>,
 <% } else if (f.property.type === it.propertyType.ARRAY && !f.property.relationship && RELATIONAL_TYPES.has(f.property.widget?.type)) { -%>
       <%= f.name %>: (init?.<%= f.name %> ?? []).flatMap((v) => (v != null ? [v] : [])),
 <% } else if (f.property.relationship?.type === 'many-to-many') { -%>
