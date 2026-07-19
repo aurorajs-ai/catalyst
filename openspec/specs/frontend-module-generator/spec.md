@@ -138,9 +138,24 @@ submit(): void;                                          // public; validates an
 
 // Per relational property — one options input
 readonly <relSingularName>Options = input<TargetAggregate[]>([]);
+
+// Embedded-i18n modules only (isI18n fields, i18nStrategy !== 'table') — see below
+readonly editLang = input<string>(environment.lang.base);
 ```
 
-The field markup produced by `form-body.eta` SHALL appear directly inside the `<ng-container *transloco>` of the component template, with no `<!-- #region AURORA:FORM-FIELDS-START -->` / `<!-- #endregion AURORA:FORM-FIELDS-END -->` delimiters. `mode` remains `input.required()` so a shell forgetting to pass it is a compile-time error. The public form-component I/O is otherwise unchanged from the pre-change contract.
+The field markup produced by `form-body.eta` SHALL appear directly inside the `<ng-container *transloco>` of the component template, with no `<!-- #region AURORA:FORM-FIELDS-START -->` / `<!-- #endregion AURORA:FORM-FIELDS-END -->` delimiters. `mode` remains `input.required()` so a shell forgetting to pass it is a compile-time error. The public form-component I/O is otherwise unchanged from the pre-change contract, EXCEPT for embedded-i18n modules (below).
+
+For a module with at least one `isI18n: true` field under `i18nStrategy: 'embedded'` (the default), the form SHALL additionally expose `readonly editLang = input<string>(environment.lang.base)` — the locale slice being edited. Embedded stores the full per-locale map (e.g. `labelI18n`) on the aggregate's own row, and the GraphQL contract exposes ONLY that map key, never the raw scalar; the form edits ONE locale at a time. For each `isI18n` field, the Signal Forms model SHALL keep the SCALAR control name (e.g. `label: string`) as the editable field, but SHALL initialize it by slicing the map at `editLang()` (falling back to the field's normal default when the slice is absent), and `submit()` SHALL merge the edited value back into a COPY of the original map, keyed by `editLang()` — removing the locale key entirely when the value is emptied/`null`, so the server-recomputed `translatedLocales` stays truthful. When the shell does not bind `[editLang]`, it defaults to `environment.lang.base`. `i18nStrategy: 'table'` modules and non-i18n modules do NOT get `editLang` — their form is unaffected by this paragraph.
+
+#### Scenario: Embedded-i18n form exposes editLang and slices/merges the per-locale map
+
+- **WHEN** a module has at least one `isI18n: true` field and `i18nStrategy: 'embedded'` (the default)
+- **THEN** the form emits `readonly editLang = input<string>(environment.lang.base)`; the model initializer slices each `isI18n` field's control from its per-locale map at `editLang()`; and `submit()` merges the edited value back into a copy of the original map, removing the locale key when the value is emptied, never emitting the raw scalar key in the save payload
+
+#### Scenario: Table-strategy and non-i18n forms do not gain editLang
+
+- **WHEN** a module has `i18nStrategy: 'table'`, or has no `isI18n: true` fields at all
+- **THEN** the form is emitted exactly as it was before the embedded-i18n fix — no `editLang` input, no map slicing/merging
 
 #### Scenario: Field body is emitted without preservation-region markers
 
@@ -311,6 +326,21 @@ SHALL NOT declare a `FormGroup`, validators, `signalModel`, or field markup.
 
 - **WHEN** the detail component renders the form
 - **THEN** the template binds `(save)="onSave($event)"` and `(cancel)="onCancel()"`, and the class delegates these to `shell.save(value, mode())` and `router.navigate([listRoute])`
+
+`shell.save(value, mode())` is the PLAIN (non-i18n) call shape. For a module with at least one `isI18n: true` field, `onSave` SHALL branch by `i18nStrategy` — this is a permanent carve-out, NOT a transitional state to "conform" back to the plain shape:
+
+- **`i18nStrategy: 'table'`**: `onSave` SHALL call `shell.save(value, mode(), { 'Content-Language': contentLanguage })`, where `contentLanguage` is `translationLangIso6392() ?? environment.lang.base` — the backend resolves the companion-row write locale SOLELY from this header.
+- **`i18nStrategy: 'embedded'`** (default): `onSave` SHALL NOT send a `Content-Language` header at all — the embedded create/update handlers ignore it entirely; they receive the full `<field>I18n` map in the payload and recompute `<field>I18nSearchText` / `translatedLocales` from it themselves. `onSave` SHALL instead compute an `effectiveMode` that remaps `mode() === 'new'` to `'edit'` whenever the route also carries a target `:langId` (i.e. `new/:id/:langId`, creating the translation of an EXISTING row) — the base row already exists, so a plain create would collide on its id — and SHALL call `shell.save(value, effectiveMode)`. The toast verb SHALL still key off `mode()` (the user's action), never off `effectiveMode` (the transport): creating the FIRST translation of an existing row is a "create" from the user's point of view even though it travels over the wire as an update.
+
+#### Scenario: table-strategy i18n module sends Content-Language on save
+
+- **WHEN** a module has `i18nStrategy: 'table'` and at least one `isI18n: true` field
+- **THEN** `onSave` calls `shell.save(value, mode(), { 'Content-Language': contentLanguage })`, with `contentLanguage` falling back to `environment.lang.base` when no route `:langId` is present
+
+#### Scenario: embedded i18n module never sends Content-Language and remaps new/:id/:langId to an update
+
+- **WHEN** a module has `isI18n: true` fields under the default `i18nStrategy: 'embedded'`
+- **THEN** `onSave` calls `shell.save(value, effectiveMode)` with NO `Content-Language` header; `effectiveMode` is `'edit'` when `mode() === 'new'` and a target `:langId` is present, and equals `mode()` otherwise; the success toast verb is keyed off `mode()`, not `effectiveMode`
 
 ### Requirement: `*-list.component.ts` embeds dialog in dialog mode
 
@@ -3884,10 +3914,19 @@ El `<mod>NewResolver` generado para un módulo i18n SHALL, cuando la ruta trae `
 
 Fundamento: el backend resuelve la traducción de la companion ÚNICAMENTE a partir del header `Content-Language` del fetch (no hay una segunda palanca "lee este idioma pero devuélveme la guía de aquel otro"), así que el idioma que se ve depende del header, y las dos rutas de traducción lo fijan a valores DISTINTOS.
 
+Alcance del "texto base como guía": esta promesa (el usuario VE el texto base mientras traduce) SHALL cumplirse tal cual para `i18nStrategy: 'table'`, donde el header `Content-Language` realmente selecciona qué fila companion devuelve el backend. Para `i18nStrategy: 'embedded'` el backend NO tiene companion — la fila embedded devuelve SIEMPRE el mapa completo (todos los locales) en una sola lectura, así que fijar `Content-Language` al idioma base en el fetch del `NewResolver` no cambia lo que se recibe; el formulario embedded, sin embargo, solo renderiza el slice de `editLang()` (el locale DESTINO), que está vacío al crear una traducción nueva. Mostrar el texto base como guía visual en el formulario embedded queda como MEJORA PENDIENTE (no bloqueante, aceptada por ahora) — hoy el formulario arranca vacío en el locale destino para módulos embedded.
+
 #### Scenario: crear una traducción carga el registro BASE como guía
 
 - **WHEN** se navega a `<mod>/new/:id/:langId` con `:langId = 'en'`
 - **THEN** el `NewResolver` hace `queryFindById` del registro con `Content-Language: <environment.lang.base>` (el idioma base, NO `en`) y muestra el texto base como guía de lo que hay que traducir a `en` (espejo del `countryNewResolver` legacy)
+
+Este scenario aplica a `i18nStrategy: 'table'`. Para `'embedded'` ver el scenario siguiente (mejora pendiente).
+
+#### Scenario: crear una traducción de un módulo embedded arranca el formulario vacío (mejora pendiente)
+
+- **WHEN** se navega a `<mod>/new/:id/:langId` en un módulo con `i18nStrategy: 'embedded'`
+- **THEN** el `NewResolver` sigue fijando `Content-Language: <environment.lang.base>`, pero la lectura embedded devuelve el mapa completo sin importar el header; el formulario renderiza únicamente el slice de `editLang()` (el locale destino), vacío por no existir aún esa traducción — NO se muestra el texto base como guía. Cerrar esta brecha (mostrar el texto base junto al campo destino) queda fuera de alcance de este fix
 
 #### Scenario: editar una traducción carga el locale DESTINO
 

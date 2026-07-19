@@ -14,6 +14,7 @@ import { expect } from 'chai';
 import {
   buildI18nEmbeddedColumns,
   getI18nEmbeddedColumnNames,
+  isEmbeddedI18n,
   TRANSLATED_LOCALES_COLUMN,
 } from '../../../src/generator/domain/i18n-embedded.js';
 
@@ -66,6 +67,26 @@ describe('i18n-embedded naming/column helper', () => {
   describe('TRANSLATED_LOCALES_COLUMN', () => {
     it('is the reserved translated_locales physical column name', () => {
       expect(TRANSLATED_LOCALES_COLUMN).to.equal('translated_locales');
+    });
+  });
+
+  describe('isEmbeddedI18n (fix/i18n-embedded-form — centralized predicate)', () => {
+    it('is true for a module with isI18n fields and no explicit strategy (embedded default)', () => {
+      expect(isEmbeddedI18n(true)).to.be.true;
+    });
+
+    it('is true for a module with isI18n fields and strategy explicitly embedded', () => {
+      expect(isEmbeddedI18n(true, 'embedded')).to.be.true;
+    });
+
+    it('is false for a module with isI18n fields under table strategy', () => {
+      expect(isEmbeddedI18n(true, 'table')).to.be.false;
+    });
+
+    it('is false for a module with no isI18n fields at all, regardless of strategy', () => {
+      expect(isEmbeddedI18n(false)).to.be.false;
+      expect(isEmbeddedI18n(false, 'embedded')).to.be.false;
+      expect(isEmbeddedI18n(false, 'table')).to.be.false;
     });
   });
 });
