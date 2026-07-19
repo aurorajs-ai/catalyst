@@ -3,9 +3,7 @@
 ## Purpose
 
 Defines the cross-cutting naming contract between the logical layer (TypeScript code + YAML schemas, always in camelCase / PascalCase) and the physical database layer (Postgres identifiers, always in snake_case). Postgres applies *case-folding* to unquoted identifiers, so mixed-case names force every consumer of the ecosystem (psql, pg_dump, views, triggers, logical replication, EXPLAIN, FDWs, dashboards) to double-quote identifiers — an irreversible source of friction. This spec freezes how the codegen owns the translation: YAML schemas are the camelCase source of truth, the `.eta` templates and codegen helpers apply `toSnakeCase()` exclusively when emitting physical strings (`tableName`, `@Column({ field: ... })`, `foreignKey:`, `references.key:`, `@Table.indexes` `fields:` / `name:`, denormalized pivot `<singular>_ids`), and the scaffold ships with a global `define: { underscored: true, freezeTableName: true }` safety net via `@aurorajs.dev/core-back`.
-
 ## Requirements
-
 ### Requirement: Logical names stay camelCase, physical DB names emit snake_case
 
 El codegen SHALL preservar los identifiers TypeScript en camelCase (propiedades de modelo) o PascalCase (nombres de clase, tipos, value objects) — el "lado lógico" del código generado. Simultáneamente, SHALL emitir todos los identifiers físicos de base de datos (nombres de tabla, columnas, claves foráneas físicas, columnas de índices, campos pivot denormalizados) en `snake_case`, vía el helper `toSnakeCase()` de `src/generator/utils/string-utils.ts`.
@@ -156,3 +154,18 @@ El atributo `uniqueKey:` del decorador `@BelongsToMany` SHALL permanecer en form
 
 - **WHEN** Sequelize sincroniza el modelo con `uniqueKey: 'Uq01IamRoleAccount'` contra una BD Postgres limpia
 - **THEN** el constraint físico se crea con nombre `iam_role_account_role_id_account_id_key` (convención estándar Postgres `<table>_<col1>_<col2>_key`) — el string `Uq01IamRoleAccount` NO aparece en ningún identifier de la BD
+
+### Requirement: i18n embedded columns emit deliberate physical names
+
+Las columnas i18n embedded SHALL nombrarse componiendo el helper canónico `toSnakeCase()` sobre el nombre BASE del campo más el sufijo literal `_i18n` / `_i18n_search_text` — es decir `` `${toSnakeCase(base)}_i18n` `` y `` `${toSnakeCase(base)}_i18n_search_text` `` — donde `base` es el nombre del campo sin el sufijo `I18n` si lo trae. El generador SHALL NOT derivar estos nombres pasando el nombre completo del campo (p. ej. `labelI18n`) por `toSnakeCase()` directamente, porque `lodash.snakeCase('labelI18n')` produce `label_i_18_n` (trata la frontera dígito↔letra como palabra). Esta es una composición sobre el helper canónico, no una regla de naming paralela: el lado lógico permanece camelCase y el físico snake_case, consistente con el resto de la convención.
+
+#### Scenario: labelI18n no produce label_i_18_n
+
+- **WHEN** un campo se llama `labelI18n` (o `label`) y es `isI18n: true` en un aggregate `embedded`
+- **THEN** las columnas físicas emitidas son `label_i18n` y `label_i18n_search_text`, nunca `label_i_18_n` ni `label_i_18_n_search_text`
+
+#### Scenario: nombre base multi-palabra conserva snake_case
+
+- **WHEN** un campo se llama `shortDescriptionI18n` y es `isI18n: true`
+- **THEN** las columnas físicas son `short_description_i18n` y `short_description_i18n_search_text`
+
