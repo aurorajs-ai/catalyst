@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/common/lang/data-access/index.ts"
     },
     {
-      "integrity": "sha1:715a083f6c1ee82a4001033755444edc0128d2b0",
+      "integrity": "sha1:a0d245d5059b33324509f1fff4f83fc76854ca5d",
       "path": "frontend/src/app/domains/admin/apps/common/lang/features/lang-detail.component.ts"
     },
     {
-      "integrity": "sha1:8a6ef4a6da3856a92a99816b2246aff2acc10b0e",
+      "integrity": "sha1:9d7e9441c7e8a480f259495ee15d2d94819f93aa",
       "path": "frontend/src/app/domains/admin/apps/common/lang/features/lang-form.component.ts"
     },
     {
