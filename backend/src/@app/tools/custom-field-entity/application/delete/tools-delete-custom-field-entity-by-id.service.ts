@@ -1,0 +1,24 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/custom-field-entity.aurora.yaml
+ */
+import { ToolsDrizzleCustomFieldEntityRepository } from '@app/tools/custom-field-entity';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ToolsDeleteCustomFieldEntityByIdService {
+  constructor(private readonly repository: ToolsDrizzleCustomFieldEntityRepository) {}
+
+  async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<void> {
+    const customFieldEntity = await this.repository.findById(id, {
+      constraint,
+      handlerMeta,
+    });
+
+    await this.repository.deleteById(customFieldEntity.id, {
+      deleteOptions: handlerMeta?.repositoryOptions,
+      handlerMeta,
+    });
+  }
+}

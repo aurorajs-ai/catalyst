@@ -24,6 +24,17 @@
     "Type.SELECT": "Select",
     "Type.TEXT": "Text"
   },
+  "custom-field-entity": {
+    "CustomFieldEntity": "Field entity",
+    "CustomFieldEntityDetails": "Field entity details",
+    "CustomFieldEntityDetailsDescription": "Fill in the custom field entity registration information.",
+    "EntityType": "Entity type",
+    "IsActive": "Active",
+    "Label": "Label",
+    "NoCustomFieldEntitiesFound": "No field entities found.",
+    "RowId": "Row ID",
+    "Title": "Field Entities"
+  },
   "custom-field-group": {
     "Code": "Code",
     "CustomFieldGroup": "Custom field group",

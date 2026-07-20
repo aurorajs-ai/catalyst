@@ -1,0 +1,22 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/custom-field-entity.aurora.yaml
+ */
+import { ToolsCreateCustomFieldEntityInput } from '@api/graphql';
+import { ToolsDrizzleCustomFieldEntityRepository } from '@app/tools/custom-field-entity';
+import { HandlerMeta } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ToolsCreateCustomFieldEntitiesService {
+  constructor(private readonly repository: ToolsDrizzleCustomFieldEntityRepository) {}
+
+  async main(
+    payload: ToolsCreateCustomFieldEntityInput[],
+    handlerMeta?: HandlerMeta,
+  ): Promise<void> {
+    await this.repository.insert(payload, {
+      insertOptions: handlerMeta?.repositoryOptions,
+    });
+  }
+}

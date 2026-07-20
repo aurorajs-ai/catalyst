@@ -24,6 +24,17 @@
     "Type.SELECT": "Selección",
     "Type.TEXT": "Texto"
   },
+  "custom-field-entity": {
+    "CustomFieldEntity": "Entidad de campo",
+    "CustomFieldEntityDetails": "Detalle de entidad de campo",
+    "CustomFieldEntityDetailsDescription": "Completa la información de registro de la entidad de campos personalizados.",
+    "EntityType": "Tipo de entidad",
+    "IsActive": "Activo",
+    "Label": "Etiqueta",
+    "NoCustomFieldEntitiesFound": "No se encontraron entidades de campo.",
+    "RowId": "ID de fila",
+    "Title": "Entidades de campos"
+  },
   "custom-field-group": {
     "Code": "Código",
     "CustomFieldGroup": "Grupo de campos personalizados",

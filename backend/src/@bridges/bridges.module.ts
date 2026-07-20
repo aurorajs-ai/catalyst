@@ -37,12 +37,14 @@ import {
   productionPlanningOperatorAccountReaderBridge,
   storageAccountFileManagerBridge,
   storageAccountSignedUrlBridge,
+  toolsCustomFieldEntityRegistrarBridge,
   toolsKeyValueConfigBridge,
   toolsKeyValueSeederBridge,
 } from '@bridges/providers';
 import { SAP_EVENT_PROJECTOR_TOKEN } from '@bridges/sap-integration';
 import { STORAGE_ACCOUNT_FILE_MANAGER } from '@bridges/storage-account/file-manager';
 import { STORAGE_ACCOUNT_SIGNED_URL } from '@bridges/storage-account/signed-url';
+import { TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR } from '@bridges/tools/custom-field-entity';
 import { TOOLS_KEY_VALUE_CONFIG, TOOLS_KEY_VALUE_SEEDER } from '@bridges/tools/key-value';
 import { Global, Module } from '@nestjs/common';
 
@@ -92,6 +94,7 @@ import { Global, Module } from '@nestjs/common';
     productionPlanningOperatorAccountReaderBridge,
     toolsKeyValueConfigBridge,
     toolsKeyValueSeederBridge,
+    toolsCustomFieldEntityRegistrarBridge,
     storageAccountFileManagerBridge,
     storageAccountSignedUrlBridge,
   ],
@@ -111,6 +114,7 @@ import { Global, Module } from '@nestjs/common';
     SAP_EVENT_PROJECTOR_TOKEN,
     TOOLS_KEY_VALUE_CONFIG,
     TOOLS_KEY_VALUE_SEEDER,
+    TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR,
     STORAGE_ACCOUNT_FILE_MANAGER,
     STORAGE_ACCOUNT_SIGNED_URL,
     PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER,

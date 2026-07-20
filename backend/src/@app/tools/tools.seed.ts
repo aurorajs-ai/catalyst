@@ -2,7 +2,6 @@
  * @aurora-catalyst-generated
  * @source cliter/tools
  */
-import { ToolsKeyValueTypeEnum } from '@api/graphql';
 
 export const boundedContexts = [
   {
@@ -278,28 +277,43 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion tools.customFieldOption */
-];
 
-// #region customizations — curated custom-field entity catalog (design.md D5,
-// remodel-custom-field-group-association). Seeded at boot via
-// TOOLS_KEY_VALUE_SEEDER so the frontend `custom-field-group` form's
-// entityTypes multiple-select has options from day one, editable at runtime
-// without a redeploy. `value` is EXCLUDED from the seeder's
-// conflictUpdateFields (see tools.seeder.ts) so an operator's runtime edits
-// survive reboots — only `key`/`type`/`description` are re-synced.
-export const keyValues = [
+  /* #region tools.customFieldEntity */
   {
-    id: 'f4dbf4ed-1860-4051-ab3f-bd99b4e7e93e',
-    key: 'tools.customField.entityCatalog',
-    type: ToolsKeyValueTypeEnum.ARRAY,
-    value: JSON.stringify([{ value: 'IamTag', label: 'Tags' }]),
-    isCached: true,
-    isActive: true,
-    description:
-      'Curated catalog of aggregates enabled for custom-field association. Each entry is ' +
-      '{ value: aggregateName, label: humanName }; the custom-field-group form multiple-select ' +
-      'reads it to populate its entityTypes options. Enable/disable an entity by editing this ' +
-      'value at runtime (tools/key-value admin screen) — no redeploy required.',
+    id: '1c17a2d9-0b93-5b4e-83f7-784c4f2bed7b',
+    name: 'tools.customFieldEntity.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
   },
+  {
+    id: '3fa94a66-7876-517c-8268-5312d78961d1',
+    name: 'tools.customFieldEntity.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '9ce6674b-4c2c-56f3-b237-46145b684e7c',
+    name: 'tools.customFieldEntity.create',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '6dd3ba48-1ac8-5d40-ad83-c4c1b5ddf023',
+    name: 'tools.customFieldEntity.update',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '3bbb41f8-6c23-5ba1-81ba-b8b6fd46e945',
+    name: 'tools.customFieldEntity.upsert',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '10e6a4f9-26fa-5d1f-886d-539123b4f902',
+    name: 'tools.customFieldEntity.delete',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.customFieldEntity */
 ];
-// #endregion

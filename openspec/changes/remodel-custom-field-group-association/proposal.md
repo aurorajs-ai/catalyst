@@ -21,9 +21,16 @@ array on the group, not a pivot table. The pivot overshoots the criterion it sho
 - **Form UX**: the group form (`/tools/custom-field-group/new` and edit) gains a
   multiple-select control to pick the associated entities, fed by a **curated catalog** of
   custom-field-enabled entities (`{ value: aggregateName, label: humanName }`).
-- **Curated catalog in key-value**: the catalog lives in the `tools` BC **key-value**
-  capability (seeded at boot via `TOOLS_KEY_VALUE_SEEDER`), so entities can be enabled/disabled
-  without a redeploy. The frontend reads it to populate the multiple-select options.
+- **Curated catalog as a self-registering `tools/custom-field-entity` table** (AMENDED
+  2026-07-19 — originally a `tools` BC **key-value** entry, superseded because being
+  custom-field-capable is a CODE property, not runtime config): a new standard module,
+  `ToolsCustomFieldEntity` (`entityType`, `label`, `isActive`), with its own admin screen.
+  Consuming BCs self-register through a cross-BC write port
+  (`IToolsCustomFieldEntityRegistrar`) on boot — `iam/tag` is the pilot
+  (`{ entityType: 'IamTag', label: 'Tags' }`). Registration only ensures the row exists and
+  refreshes its label; it never writes `isActive`, so an operator's manual deactivation via the
+  admin screen survives every reboot. The frontend reads the table (filtered `isActive: true`)
+  to populate the multiple-select options.
 - **Read path**: the group-resolution path (backend `@bridges/tools/custom-field`
   reader adapter and frontend `fetchCustomFieldCatalog`) switches from a pivot lookup on
   `custom_field_group_entity.entity_type` to an **array-contains** query on
@@ -82,9 +89,10 @@ _None._ The behavior lives within the existing `custom-fields` capability.
 - **HR-FLOWS-001** (blocking) — COMPLY. No new hand-written flow is added; the read-path change
   stays inside the existing `@bridges/tools/custom-field` reader adapter.
 - **HR-BRIDGES-001** (blocking) — COMPLY. The cross-BC read adapter stays under
-  `@bridges/tools/custom-field/`; the key-value seeder wiring consumes the existing
-  `@bridges/tools/key-value` ports.
-- **HR-BARRELS-002** (blocking) — COMPLY. Consumption of the key-value ports goes through the
+  `@bridges/tools/custom-field/`; the new self-registration write port + adapter
+  (`IToolsCustomFieldEntityRegistrar`) stays under `@bridges/tools/custom-field-entity/`
+  (AMENDED — supersedes the key-value seeder wiring described in the original proposal).
+- **HR-BARRELS-002** (blocking) — COMPLY. Consumption of the registration port goes through the
   module barrel (contracts) / adapter sub-barrel as published.
 - **HR-BARRELS-001** (informational) — COMPLY. Imports resolve via public barrels, not deep paths.
 - **HR-ACL-001** (blocking, content-blocked under `@app`/`@bridges`) — COMPLY. The new backend
@@ -96,15 +104,20 @@ _None._ The behavior lives within the existing `custom-fields` capability.
 ## Impact
 
 - **Schema (source of truth)**: `cliter/tools/custom-field-group.aurora.yaml` (new field);
-  `cliter/tools/custom-field-group-entity.aurora.yaml` + its lock files (deleted).
+  `cliter/tools/custom-field-group-entity.aurora.yaml` + its lock files (deleted);
+  `cliter/tools/custom-field-entity.aurora.yaml` (AMENDED, new standard module).
 - **Backend**: `@bridges/tools/custom-field/adapters/tools-custom-field-definition-reader.adapter.ts`
   (read-path switch), `@app/tools/custom-field-group/application/update` handler (atomic
-  `entityTypes` write), `@app/tools/tools.seed.ts` + `@api/tools/tools.seeder.ts` (catalog
-  key-value seed + seeder wiring), `@app/tools/index.ts`, `@app/tools/tools.relations.ts`,
+  `entityTypes` write), `@app/tools/index.ts`, `@app/tools/tools.relations.ts`,
   `@api/tools/tools.module.ts` (deregister pivot), and the whole
   `@app/tools/custom-field-group-entity` + `@api/tools/custom-field-group-entity` trees (deleted).
-- **Frontend**: `custom-field-group` form + shell (multiple-select wiring), new key-value catalog
-  fetcher under `custom-field-definition/data-access`, `custom-field-catalog.fetcher.ts`
+  AMENDED: `@bridges/tools/custom-field-entity/` (new port + adapter), `@app/iam/tag/infrastructure/
+  services/iam-tag-custom-field-entity.seeder.ts` (new pilot registration), `@api/iam/iam.module.ts`
+  (wiring) — supersedes the original `@app/tools/tools.seed.ts` + `@api/tools/tools.seeder.ts`
+  key-value catalog seed/wiring (reverted).
+- **Frontend**: `custom-field-group` form + shell (multiple-select wiring),
+  `custom-field-entity-catalog.fetcher.ts` under `custom-field-definition/data-access`
+  (AMENDED — now reads `tools/custom-field-entity`, not key-value), `custom-field-catalog.fetcher.ts`
   (read-path switch), `tools.routes.ts` / `tools.navigation.ts` / `i18n/tools/*.json` (pivot
   removal), and the whole `tools/custom-field-group-entity` module tree (deleted).
 - **Database**: drizzle-kit migration to add `entity_types` column + GIN index and later DROP

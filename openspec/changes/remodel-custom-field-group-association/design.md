@@ -42,7 +42,9 @@ Current resolution touchpoints (grounded):
 - Changing permission inheritance for custom-field values.
 - Closing the CLI codegen gaps in this change — they are flagged as a briefing for
   `aurora-catalyst-cli`, not implemented here.
-- Building a reusable frontend key-value read composable (a targeted fetcher suffices).
+- Building a reusable frontend read composable for the entity catalog (a targeted fetcher
+  suffices — D5, amended from an original key-value read to a `tools/custom-field-entity` read,
+  the non-goal itself is unchanged).
 
 ## Decisions
 
@@ -133,12 +135,81 @@ Two codegen gaps remain (flagged, not fixed here):
   control renders empty unless hand-wired.
 
 Consequently, the curated catalog is wired by hand in the group shell/form (an `.origin`-reconciled
-edit under HR-CODEGEN-001): a data-access fetcher reads the key-value catalog and maps it to
-`Option[]`, passed into the form's `entityTypes` input. `grid-select-multiple-elements` is not an
-option — it hard-requires a real target aggregate + pivot (precisely what we remove) and renders
-outside the form.
+edit under HR-CODEGEN-001): a data-access fetcher reads the `tools/custom-field-entity` registry
+(D5 AMENDED) and maps it to `Option[]`, passed into the form's `entityTypes` input.
+`grid-select-multiple-elements` is not an option — it hard-requires a real target aggregate +
+pivot (precisely what we remove) and renders outside the form.
 
-### D5 — Curated catalog in key-value; frontend reads it via a targeted fetcher
+### D5 — Curated catalog as a self-registering `tools/custom-field-entity` table (AMENDED)
+
+> **AMENDMENT (2026-07-19, user-approved).** The original D5 below shipped and worked
+> (`tools.customField.entityCatalog` key-value entry, seeded via `TOOLS_KEY_VALUE_SEEDER`,
+> read by a frontend fetcher). It is superseded by this revision. Kept verbatim underneath
+> for history — do NOT re-implement it.
+
+**Why the key-value model was wrong.** Being custom-field-capable is a **CODE property**, not
+runtime configuration: a consumer only shows up as a valid `entityTypes` choice because its
+values table and its `get-custom-field-values` / `submit-custom-field-values` endpoints were
+generated and wired (see `iam/tag`'s pair of handlers, both hard-coding `entityType: 'IamTag'`).
+Nothing about "is this entity custom-field-capable" changes at runtime without a deploy — so
+key-value's headline benefit ("editable without redeploy") was illusory here. Worse, the catalog
+was a **hand-maintained seed**: a developer wiring a new consumer had to remember to also add an
+entry to `tools.seed.ts`'s `keyValues` array, with nothing enforcing that the two stay in sync —
+exactly the kind of drift the array-vs-relationship doctrine (D1) exists to prevent for the
+group↔entity association itself. The fix applies the same principle one level up: model
+"which entities are custom-field-capable" as a **real aggregate with its own identity**
+(`ToolsCustomFieldEntity`), not a hand-curated config blob.
+
+**New model.** A dedicated, standard, generated module —
+`cliter/tools/custom-field-entity.aurora.yaml` (`id`, `rowId`, `entityType` varchar(128) unique
+not null, `label` varchar(128) nullable, `isActive` boolean default true, timestamps) — replaces
+the key-value entry. It is a full module (back + front) with its own admin table, deliberately:
+the user wants the registry to be inspectable/manageable as a first-class screen, not a hidden
+side effect of a key-value row.
+
+**Self-registration, not hand-maintained seeding.** Instead of a human adding a row to a seed
+array, each consuming BC registers ITSELF at boot through a cross-BC write port —
+`IToolsCustomFieldEntityRegistrar` (`@bridges/tools/custom-field-entity/ports/`, zero-leak
+variant, mirrors `IIamBoundedContextSeeder`/`IIamPermissionSeeder`). `iam/tag` is the pilot
+consumer: `IamTagCustomFieldEntitySeeder` (`@app/iam/tag/infrastructure/services/`,
+`OnApplicationBootstrap`, registered as a provider in `IamModule`) calls
+`registrar.register('IamTag', 'Tags')` on every boot. This makes registration a property of the
+CODE that wires the consumer (the seeder lives next to the handlers that hard-code
+`entityType: 'IamTag'`), not a fact a human has to remember to also declare elsewhere.
+
+**Registration semantics — ENSURE EXISTENCE, NEVER OWN `isActive`.** This is the load-bearing
+rule of the whole amendment:
+
+1. Find the row by `entityType`.
+2. **Missing** → create `{ entityType, label, isActive: true }`.
+3. **Present** → update `label` ONLY if it changed. **Never write `isActive`.**
+
+`isActive` is operator-owned: a human deactivating an entity in the `custom-field-entity` admin
+screen (e.g. to temporarily hide it from the group form's selector without touching code) MUST
+see that choice survive every reboot of the registering BC. If registration blindly upserted the
+full row (including `isActive: true`) on every boot, a manual deactivation would silently
+self-heal back to active on the next restart — the same class of bug the `TOOLS_KEY_VALUE_SEEDER`
+precedent already solved by excluding `value` from `conflictUpdateFields`, just expressed as
+explicit branching logic instead of a DB-level conflict-field exclusion (this port has no bulk
+upsert primitive to hang an exclusion list off of — it is a single find-then-branch call, closer
+to `CommonLangSeeder`'s idempotent find-or-create than to a `seedAll`).
+
+**Frontend read path.** `custom-field-entity-catalog.fetcher.ts` keeps its exported function name
+(`fetchCustomFieldEntityCatalogOptions(): Observable<Option[]>` — the group form/detail consumes
+it unchanged) but now runs the generated `toolsGetCustomFieldEntities` query
+(`CUSTOM_FIELD_ENTITY_LIST_CONFIG`) filtered `isActive: { eq: true }`, mapping
+`{ entityType, label }` rows to `{ value: entityType, label: label ?? entityType }`. Still a
+targeted fetcher, not a new platform abstraction (Non-Goal unchanged).
+
+The backend read path is unaffected by this amendment — it still does **not** consult the
+catalog; it resolves groups purely by array-contains on `entity_types` (D2). The registry is a
+frontend UX affordance (the choices offered in the form); the backend stores whatever
+`aggregateName` strings the form submits, exactly as before.
+
+---
+
+<details>
+<summary>Original D5 (superseded — kept for history, do not re-implement)</summary>
 
 The catalog is one key-value entry in the `tools` BC (e.g. key `tools.customField.entityCatalog`,
 type `ARRAY` or `OBJECT`) holding `[{ value, label }, …]`. It is seeded at boot via
@@ -156,6 +227,8 @@ a targeted read, not a new platform abstraction (Non-Goal).
 The backend read path does **not** consult the catalog — it resolves groups purely by
 array-contains on `entity_types`. The catalog is a frontend UX affordance (the choices offered);
 the backend stores whatever `aggregateName` strings the form submits.
+
+</details>
 
 ### D6 — Migration split: drizzle-kit for DDL, tools-BC migrations for data (do not conflate)
 
@@ -237,18 +310,30 @@ concern); the hand-wired catalog binding is.
 - **[Codegen gap silently hand-coded]** → D4/D5: gaps are documented and briefed to
   `aurora-catalyst-cli`; the hand-wiring is an explicit `.origin`-reconciled edit, not a shadow
   module (HR-CODEGEN-001 / HR-MODULES-001).
-- **[Frontend key-value read has no established pattern]** → D5: a targeted fetcher, not a new
-  abstraction; revisit a shared composable only if a second consumer appears.
-- **[Catalog drift]** → the key-value catalog is curated by operators; a stale entry only affects
-  the choices offered in the UI, never backend resolution (which trusts stored strings).
+- **[Frontend read has no established pattern for a curated catalog]** → D5 (amended): a targeted
+  fetcher, not a new abstraction; revisit a shared composable only if a second consumer appears.
+- **[Registration drift / a consumer forgets to register]** → D5 (amended): registration is
+  code-colocated with the consumer's custom-field handlers (the `iam/tag` seeder sits next to the
+  `entityType: 'IamTag'`-hardcoding handlers), not a separately-remembered seed row. A consumer
+  that never registers simply never appears as a form choice — fail-closed, same posture as the
+  backend's array-contains resolution.
+- **[Boot registration accidentally reactivates an operator-deactivated entity]** → D5 (amended):
+  `IToolsCustomFieldEntityRegistrar.register` NEVER writes `isActive` on an existing row —
+  enforced by the adapter's unit tests (called twice → single row; a deactivated row stays
+  deactivated across repeated boots).
 
 ## Migration Plan
 
 1. Add `entityTypes` to the group YAML; regen with the D8 triage.
 2. drizzle-kit migration: add `entity_types` column + GIN index.
-3. Seed the catalog key-value; wire `TOOLS_KEY_VALUE_SEEDER` in the tools seeder.
+3. ~~Seed the catalog key-value; wire `TOOLS_KEY_VALUE_SEEDER` in the tools seeder.~~ **AMENDED**:
+   generate the `tools/custom-field-entity` module (back + front); add its drizzle table; add the
+   `IToolsCustomFieldEntityRegistrar` cross-BC write port + adapter (zero-leak, registered in
+   `ToolsModule`) + bridge entry in `BridgesModule`; wire `IamTagCustomFieldEntitySeeder` in
+   `IamModule` to register `{ entityType: 'IamTag', label: 'Tags' }` on boot.
 4. Switch backend + frontend read paths to array-contains.
-5. Wire the form multiple-select + catalog fetcher.
+5. Wire the form multiple-select + catalog fetcher (fetcher now reads
+   `tools/custom-field-entity`, not key-value — D5 amended).
 6. tools-BC data migration: backfill arrays from the pivot; activate + run-scripts.
 7. Verify the `iam/tag` pilot end-to-end against the arrays.
 8. Retire the pivot module (code + nav + i18n + permissions + tests).
@@ -259,12 +344,7 @@ point of no return, so it runs only after the pilot verification in step 7 passe
 
 ## Open Questions — resolved during apply
 
-- Catalog key-value **type**: `ARRAY`. Verified in `ToolsKeyValueConfigService.parseValueByType`
-  (`backend/src/@app/tools/key-value/shared/services/tools-key-value-config.service.ts`): both
-  `OBJECT` and `ARRAY` parse identically (`JSON.parse(value)`), so the choice is about intent, not
-  mechanics — `ARRAY` names the shape correctly (a list of catalog entries) and parses directly to
-  `{value,label}[]`, i.e. `Option[]`, with no extra unwrapping on the frontend.
-- Exact catalog **key name**: `tools.customField.entityCatalog`, seeded id
-  `f4dbf4ed-1860-4051-ab3f-bd99b4e7e93e`, initial contents
-  `[{ value: 'IamTag', label: 'Tags' }]` (the current pilot). See
-  `backend/src/@app/tools/tools.seed.ts` (`keyValues` export).
+- Catalog key-value **type**/**key name**: superseded by the D5 amendment — the catalog is no
+  longer a key-value entry. See D5 (amended) above for the `ToolsCustomFieldEntity` shape
+  (`entityType` unique varchar(128), `label` nullable varchar(128), `isActive` boolean
+  default true) and the registration lifecycle semantics.

@@ -4,6 +4,7 @@
  */
 import {
   lucideBraces,
+  lucideDatabase,
   lucideDatabaseBackup,
   lucideDatabaseZap,
   lucideFolderTree,
@@ -15,6 +16,7 @@ import {
 
 export const toolsIcons = {
   lucideBraces,
+  lucideDatabase,
   lucideDatabaseBackup,
   lucideDatabaseZap,
   lucideFolderTree,

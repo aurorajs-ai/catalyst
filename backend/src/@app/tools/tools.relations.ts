@@ -5,6 +5,7 @@
 import { defineRelations } from 'drizzle-orm';
 
 import { toolsCustomFieldDefinitionTable } from '@app/tools/custom-field-definition';
+import { toolsCustomFieldEntityTable } from '@app/tools/custom-field-entity';
 import { toolsCustomFieldGroupTable } from '@app/tools/custom-field-group';
 import { toolsCustomFieldOptionTable } from '@app/tools/custom-field-option';
 import { toolsKeyValueTable } from '@app/tools/key-value';
@@ -18,6 +19,7 @@ export const toolsSchema = {
   toolsCustomFieldGroup: toolsCustomFieldGroupTable,
   toolsCustomFieldDefinition: toolsCustomFieldDefinitionTable,
   toolsCustomFieldOption: toolsCustomFieldOptionTable,
+  toolsCustomFieldEntity: toolsCustomFieldEntityTable,
 };
 
 export const toolsRelations = defineRelations(toolsSchema, (r) => ({
@@ -37,4 +39,5 @@ export const toolsRelations = defineRelations(toolsSchema, (r) => ({
       to: r.toolsCustomFieldDefinition.id,
     }),
   },
+  toolsCustomFieldEntity: {},
 }));
