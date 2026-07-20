@@ -19,12 +19,12 @@ import {
   type ToolsCustomFieldOption,
 } from '@src/src/app/aurora.types';
 import { map, type Observable, of, switchMap } from 'rxjs';
-// Deep leaf imports (not the sibling barrels) — avoids a self-referential
-// import back through THIS module's own `data-access/index.ts` barrel
-// (see reference_barrel_cycle_metatype_crash — the frontend barrel graph
-// carries the same class of hazard as the backend NestJS one).
-import { CUSTOM_FIELD_GROUP_LIST_CONFIG } from '../../custom-field-group/data-access/custom-field-group.list-config';
-import { CUSTOM_FIELD_OPTION_LIST_CONFIG } from '../../custom-field-option/data-access/custom-field-option.list-config';
+// Sibling barrels (HR-BARRELS-001): verified neither custom-field-group's nor
+// custom-field-option's data-access barrel imports back from
+// custom-field-definition (no cycle), so this crosses through their public
+// index rather than reaching into the leaf list-config file.
+import { CUSTOM_FIELD_GROUP_LIST_CONFIG } from '../../custom-field-group/data-access';
+import { CUSTOM_FIELD_OPTION_LIST_CONFIG } from '../../custom-field-option/data-access';
 import { CUSTOM_FIELD_DEFINITION_LIST_CONFIG } from './custom-field-definition.list-config';
 
 const OPTION_ELIGIBLE_TYPES: ReadonlySet<ToolsCustomFieldDefinitionTypeEnum> = new Set([

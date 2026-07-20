@@ -14,7 +14,7 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 @ApiTags('[tools] custom-field-definition')
 @Controller('tools/custom-field-definition/update')
-@Auth('customField.manage') // manually maintained, re-apply after regen (design.md D6 - write ops require customField.manage)
+@Auth('tools.customFieldDefinition.update')
 export class ToolsUpdateCustomFieldDefinitionByIdController {
   constructor(private readonly handler: ToolsUpdateCustomFieldDefinitionByIdHandler) {}
 

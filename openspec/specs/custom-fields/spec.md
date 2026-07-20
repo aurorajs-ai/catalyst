@@ -79,33 +79,33 @@ Una `custom_field_definition` de `type: select` o `type: multiselect` SHALL resp
 - **WHEN** se guarda un valor para una definición `multiselect` seleccionando dos opciones
 - **THEN** `value_option_ids` persiste ambos identificadores como array
 
-### Requirement: El permiso global `customField.manage` gobierna la administración de campos personalizados
+### Requirement: La administración de campos personalizados usa los permisos por-agregado que emite el generador
 
-Toda operación de creación, edición, eliminación o reordenación de `custom_field_group`, `custom_field_definition`, `custom_field_option` o `custom_field_group_entity` SHALL requerir el permiso global `customField.manage`. Este permiso SHALL registrarse en el catálogo de permisos de IAM; su asignación a un rol sigue el flujo manual estándar del panel IAM (sin grant automático).
+Cada agregado de la capacidad (`custom_field_group`, `custom_field_definition`, `custom_field_option`, `custom_field_entity`) SHALL gobernar sus operaciones con los permisos por-agregado que el CLI genera por defecto — `tools.customFieldGroup.<op>`, `tools.customFieldDefinition.<op>`, `tools.customFieldOption.<op>`, `tools.customFieldEntity.<op>` — donde `<op>` es `create` para crear (singular y bulk), `update` para editar, `delete` para eliminar, y `get` para leer (`find`/`find-by-id`/`get`/`paginate`). NO SHALL existir un permiso unificado `customField.manage` (retirado: la administración se gobierna con los permisos que el generador ya emite y siembra, sin override a mano). Su asignación a un rol sigue el flujo manual estándar del panel IAM (sin grant automático).
 
-#### Scenario: Un usuario sin el permiso no puede administrar campos personalizados
+#### Scenario: Un usuario sin el permiso de escritura del agregado no puede administrarlo
 
-- **WHEN** un usuario sin `customField.manage` intenta crear un `custom_field_definition`
+- **WHEN** un usuario sin `tools.customFieldDefinition.create` intenta crear un `custom_field_definition`
 - **THEN** la operación se rechaza por autorización insuficiente
 
-#### Scenario: Un usuario con el permiso administra campos personalizados
+#### Scenario: Los permisos son por-agregado, no transversales
 
-- **WHEN** un usuario con `customField.manage` crea un `custom_field_group`
-- **THEN** la operación se acepta y el grupo se persiste
+- **WHEN** un usuario con `tools.customFieldDefinition.create` intenta crear un `custom_field_option`
+- **THEN** la operación se rechaza: el permiso de un agregado no autoriza otro
 
-### Requirement: La LECTURA de definiciones/grupos/opciones no requiere `customField.manage`
+### Requirement: La lectura de definiciones/grupos/opciones requiere el permiso `get` por-agregado
 
-El permiso `customField.manage` SHALL gobernar únicamente las operaciones de **escritura** (crear/editar/eliminar/reordenar). La **lectura** (`get`/`paginate`) de `custom_field_group`, `custom_field_definition` y `custom_field_option` — necesaria para que cualquier consumidor renderice el formulario y las columnas de sus campos personalizados — SHALL estar disponible para cualquier cuenta autenticada SIN requerir `customField.manage`. Restringir también la lectura a `customField.manage` MUST evitarse: dejaría a los usuarios no-admin sin poder ver sus propios campos personalizados.
+La **lectura** (`find`/`find-by-id`/`get`/`paginate`) de cada agregado de la capacidad SHALL requerir su permiso `get` por-agregado (`tools.customFieldDefinition.get`, `tools.customFieldOption.get`, `tools.customFieldGroup.get`) — el default del generador. La lectura ya NO está abierta a cualquier cuenta autenticada; un consumidor que necesite renderizar formulario o columnas de campos personalizados SHALL tener el permiso `get` del agregado correspondiente.
 
-#### Scenario: Un usuario sin manage puede LEER las definiciones para consumirlas
+#### Scenario: Un usuario sin el permiso get no puede leer las definiciones
 
-- **WHEN** un usuario autenticado sin `customField.manage` lista las definiciones asociadas a una entidad que puede ver
+- **WHEN** un usuario autenticado sin `tools.customFieldDefinition.get` lista las definiciones
+- **THEN** la operación se rechaza por autorización insuficiente
+
+#### Scenario: Un usuario con el permiso get lee las definiciones para consumirlas
+
+- **WHEN** un usuario con `tools.customFieldDefinition.get` lista las definiciones asociadas a una entidad
 - **THEN** obtiene las definiciones (para renderizar formulario/columnas) sin error de autorización
-
-#### Scenario: Un usuario sin manage NO puede escribir definiciones
-
-- **WHEN** ese mismo usuario intenta crear o editar una definición
-- **THEN** la operación se rechaza por falta de `customField.manage`
 
 ### Requirement: Convención de i18n de datos para label_i18n, search_text y translated_locales
 

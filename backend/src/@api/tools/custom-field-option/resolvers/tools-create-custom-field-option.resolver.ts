@@ -9,7 +9,7 @@ import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
-@Auth('customField.manage') // manually maintained, re-apply after regen (design.md D6 - write ops require customField.manage)
+@Auth('tools.customFieldOption.create')
 export class ToolsCreateCustomFieldOptionResolver {
   constructor(private readonly handler: ToolsCreateCustomFieldOptionHandler) {}
 

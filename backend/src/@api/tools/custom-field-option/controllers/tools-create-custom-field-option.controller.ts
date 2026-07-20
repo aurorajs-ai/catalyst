@@ -14,7 +14,7 @@ import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 @ApiTags('[tools] custom-field-option')
 @Controller('tools/custom-field-option/create')
-@Auth('customField.manage') // manually maintained, re-apply after regen (design.md D6 - write ops require customField.manage)
+@Auth('tools.customFieldOption.create')
 export class ToolsCreateCustomFieldOptionController {
   constructor(private readonly handler: ToolsCreateCustomFieldOptionHandler) {}
 

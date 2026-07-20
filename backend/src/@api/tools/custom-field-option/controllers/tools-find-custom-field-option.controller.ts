@@ -11,7 +11,7 @@ import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs
 
 @ApiTags('[tools] custom-field-option')
 @Controller('tools/custom-field-option/find')
-@Auth() // manually maintained, re-apply after regen (design.md D6 - reads stay authenticated-only, no customField.manage)
+@Auth('tools.customFieldOption.get')
 export class ToolsFindCustomFieldOptionController {
   constructor(private readonly handler: ToolsFindCustomFieldOptionHandler) {}
 

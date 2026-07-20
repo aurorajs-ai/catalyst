@@ -11,7 +11,7 @@ import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs
 
 @ApiTags('[tools] custom-field-definition')
 @Controller('tools/custom-field-definitions/delete')
-@Auth('customField.manage') // manually maintained, re-apply after regen (design.md D6 - write ops require customField.manage)
+@Auth('tools.customFieldDefinition.delete')
 export class ToolsDeleteCustomFieldDefinitionsController {
   constructor(private readonly handler: ToolsDeleteCustomFieldDefinitionsHandler) {}
 

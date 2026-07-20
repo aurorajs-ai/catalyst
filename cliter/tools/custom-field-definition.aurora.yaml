@@ -6,6 +6,7 @@ aggregateName: ToolsCustomFieldDefinition
 hasOAuth: true
 hasTenant: false
 hasAuditing: true
+i18nStrategy: embedded
 front:
   gender: feminine
   outlineIcon: lucideListChecks
@@ -47,24 +48,13 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       Foreign key to the custom_field_group this definition belongs to. Required — every definition SHALL belong to exactly one group (spec "Una definición de campo personalizado pertenece a exactamente un grupo"). Creating a definition without groupId MUST be rejected by the generated FieldSchema validation (verified in task 2.4, not hand-written here).
-  - name: labelI18n
-    type: jsonb
+  - name: label
+    isI18n: true
+    type: varchar
+    maxLength: 128
     nullable: true
     description: |
       Human-readable, translatable label of the field, keyed by locale — e.g. { "en": "Preferred contact method", "es": "Método de contacto preferido" }. Display-only; never used to resolve the definition (that is key's job). Locale keys are validated against the active system-language list (coreLangs) by the create/update handler (out of this task's scope).
-  - name: searchText
-    type: text
-    nullable: true
-    description: |
-      Plain-text concatenation of every locale's label present in label_i18n, used for general search (iLike) across all locales through a single column. No _i18n suffix because it is not a per-locale map. Computed/recomputed server-side whenever label_i18n changes (out of this task's scope).
-  - name: translatedLocales
-    type: array
-    arrayOptions:
-      type: varchar
-      maxLength: 8
-    nullable: true
-    description: |
-      Locale codes actually present in label_i18n (e.g. ["en", "es"]). Lets a consumer know which locales have a translation without inspecting the label_i18n map, and lets the label-read path fall back to an available locale when the requested one is missing. Computed/recomputed server-side alongside label_i18n (out of this task's scope).
   - name: type
     type: enum
     enumOptions:
