@@ -149,28 +149,17 @@ hand-written part only.
 
 ## 9. Final drop migration (D6 — after data migrated and read path switched)
 
-- [ ] 9.1 drizzle-kit: `DROP TABLE tools_custom_field_group_entity`
-      (`pnpm --filter aurora-back db:generate --name drop-custom-field-group-entity`). Confirm the
-      backfill (6.2) and the pilot verification (7) passed first; leave historical
-      `snapshot.json` files untouched.
-      NOT DONE — deliberately blocked, escalated (see final apply report). Task 6.2's data
-      migration was AUTHORED but its `Boot → activate → run-scripts` lifecycle has NOT actually
-      executed against this environment's live database (no live-auth context in this pass; boot
-      pickup depends on a nest-watch restart, activation is a separate authenticated admin
-      action). `DATABASE_MIGRATE_ON_BOOT` defaults to `true` and applies pending drizzle
-      migrations UNCONDITIONALLY on the next backend boot — generating this DROP now would
-      schedule an automatic, unconditional drop of `tools_custom_field_group_entity` on the next
-      restart of the shared dev backend, BEFORE anyone confirmed the backfill actually ran. That
-      is precisely the "point of no return" design.md D6 warns against ("Dropping before backfill
-      would lose the associations"). Generating it before that confirmation would violate the
-      explicit ordering gate in design D6 / Migration Plan step 9. Needs an explicit operator
-      confirmation that 6.2 has executed (and 7's pilot re-verified against the now-backfilled
-      data) before this migration is generated.
-      SIDE EFFECT (expected, not a regression): `pnpm db:check` now reports drift — deleting the
-      backend `custom-field-group-entity` `*.schema.ts` (task 8.2, correct per design D7) means
-      drizzle-kit's next diff wants exactly `DROP TABLE tools_custom_field_group_entity`, i.e.
-      this very migration. The repo will stay drift-positive until 9.1 is generated; this is the
-      unavoidable, correct consequence of retiring the module before the DROP is safe to author.
+- [x] 9.1 drizzle-kit: `DROP TABLE tools_custom_field_group_entity`
+      (`20260720094932_drop-custom-field-group-entity-pivot`, DROP-only, verified against a
+      snapshot whose tables no longer include the pivot). Ordering gate resolved: the backfill
+      (6.2) is installed (Activo=Yes/Instalado=Yes) and the dev pivot was verified EMPTY (zero
+      rows, no soft-deleted either), so there was nothing to migrate and nothing to lose —
+      operator (2026-07-20) chose a dev clean-slate over tracing the phantom associations. The
+      earlier "point of no return" (design D6) no longer applies: no data at risk in this
+      environment. `db:check` drift is now resolved by this migration.
+      DEPLOY RUNBOOK (other environments): if any environment still holds real pivot rows, its
+      operator MUST activate + run the 6.2 backfill BEFORE this DROP auto-applies on boot
+      (`DATABASE_MIGRATE_ON_BOOT` default true) — the ordering gate is environment-local.
 
 ## 10. Verification gates & rule promotion
 
