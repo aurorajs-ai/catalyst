@@ -11,7 +11,7 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 @ApiTags('[tools] custom-field-option')
 @Controller('tools/custom-field-option/find')
-@Auth() // manually maintained, re-apply after regen (design.md D6 - reads stay authenticated-only, no customField.manage)
+@Auth('tools.customFieldOption.get')
 export class ToolsFindCustomFieldOptionByIdController {
   constructor(private readonly handler: ToolsFindCustomFieldOptionByIdHandler) {}
 

@@ -9,7 +9,7 @@ import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver()
-@Auth() // manually maintained, re-apply after regen (design.md D6 - reads stay authenticated-only, no customField.manage)
+@Auth('tools.customFieldDefinition.get')
 export class ToolsFindCustomFieldDefinitionResolver {
   constructor(private readonly handler: ToolsFindCustomFieldDefinitionHandler) {}
 

@@ -5,15 +5,14 @@
 // multiple-select — NOT a reusable key-value read composable (design.md
 // Non-Goals: "Building a reusable frontend key-value read composable... a
 // targeted fetcher suffices" — this successor fetcher keeps that same
-// targeted-read posture, just against the new aggregate). Deep leaf import of
-// the OTHER module's list-config (not its barrel) mirrors
-// `custom-field-catalog.fetcher.ts`'s established pattern for cross-module
-// list-config imports.
+// targeted-read posture, just against the new aggregate). Sibling barrel
+// import (HR-BARRELS-001): verified custom-field-entity's data-access barrel
+// does not import back from custom-field-definition (no cycle).
 import { inject, Injector, runInInjectionContext } from '@angular/core';
 import { queryGet, type Option } from '@aurora';
 import { type ToolsCustomFieldEntity } from '@src/src/app/aurora.types';
 import { map, type Observable } from 'rxjs';
-import { CUSTOM_FIELD_ENTITY_LIST_CONFIG } from '../../custom-field-entity/data-access/custom-field-entity.list-config';
+import { CUSTOM_FIELD_ENTITY_LIST_CONFIG } from '../../custom-field-entity/data-access';
 
 /**
  * Resolves the curated custom-field entity catalog as `Option[]`, ready to

@@ -1,19 +1,24 @@
 /**
- * e2e — `customField.manage` permission gate on the three custom-fields metadata resources
+ * e2e — per-aggregate `@Auth` permission gate on the three custom-fields metadata resources
  * (custom-field-group, custom-field-definition, custom-field-option). The pivot
  * `custom-field-group-entity` was retired by remodel-custom-field-group-association (replaced by
  * the group's own `entityTypes` array) — its fixtures/imports were removed from this suite.
  *
- * Verifies task 2.3's hand-wired `@Auth` split: WRITE operations (create/update/delete) require
- * `customField.manage`; READ operations (find/paginate) are reachable by any authenticated
- * account WITHOUT that permission (design.md D6 / spec `custom-fields` — "La LECTURA... no
- * requiere customField.manage").
+ * Product decision (2026-07-20) reverted the hand-maintained `customField.manage` override
+ * (former design.md D6 of the archived add-custom-fields change) back to the CLI-DEFAULT
+ * permission model: each aggregate is gated by its OWN `tools.customField<Aggregate>.<op>`
+ * permission — `.create` / `.update` / `.delete` for writes, `.get` for reads. Reads are NO
+ * LONGER open: `custom-field-group` already used this shape (untouched reference); this suite now
+ * verifies `custom-field-definition` and `custom-field-option` match it, AND that the three
+ * aggregates are properly ISOLATED from one another (an account holding one aggregate's
+ * permissions must NOT unlock a different aggregate's endpoints — the exact bug a shared
+ * `customField.manage` permission used to mask).
  *
  * Minimal module (no database): every handler is mocked — the create/update/delete business
- * logic is already covered by unit tests (tasks 3.1-3.6). This suite only exercises the REAL
- * `@Auth`-decorated controllers behind the REAL auth guards. JWT path: OAUTH_STRATEGY=local-provider
- * with LocalProviderAdapter overridden to a deterministic HS256 secret whose `validate()` resolves
- * to one of two fixed accounts based on the token's `sub`, so a real bearer token flows through
+ * logic is already covered by unit tests. This suite only exercises the REAL `@Auth`-decorated
+ * controllers behind the REAL auth guards. JWT path: OAUTH_STRATEGY=local-provider with
+ * LocalProviderAdapter overridden to a deterministic HS256 secret whose `validate()` resolves to
+ * one of several fixed accounts based on the token's `sub`, so a real bearer token flows through
  * passport-jwt (same pattern as test/acceptance/gap-finder/engine.e2e-spec.ts).
  *
  * GraphQL transport is NOT independently exercised here: wiring up a schema-first GraphQLModule
@@ -101,14 +106,64 @@ import { App } from 'supertest/types';
 
 const TEST_JWT_SECRET = 'custom-field-permissions-e2e-secret';
 
-const accountWithoutManage = {
-  id: 'e2e-account-no-manage',
+const GROUP_PREFIX = 'tools.customFieldGroup';
+const DEFINITION_PREFIX = 'tools.customFieldDefinition';
+const OPTION_PREFIX = 'tools.customFieldOption';
+
+const permsFor = (prefix: string) => [
+  `${prefix}.create`,
+  `${prefix}.update`,
+  `${prefix}.delete`,
+  `${prefix}.get`,
+];
+
+// No custom-field permission at all — every write AND read must reject.
+const accountNone = {
+  id: 'e2e-account-none',
   dPermissions: { all: ['tools.access'] },
 };
-const accountWithManage = {
-  id: 'e2e-account-with-manage',
-  dPermissions: { all: ['tools.access', 'customField.manage'] },
+// Holds ONLY its own aggregate's permissions. Used both as the "accept" account for its own
+// aggregate's tests and as the "foreign" account when asserting cross-aggregate isolation on
+// the other two aggregates' tests.
+const accountGroup = {
+  id: 'e2e-account-group',
+  dPermissions: { all: ['tools.access', ...permsFor(GROUP_PREFIX)] },
 };
+const accountDefinition = {
+  id: 'e2e-account-definition',
+  dPermissions: { all: ['tools.access', ...permsFor(DEFINITION_PREFIX)] },
+};
+const accountOption = {
+  id: 'e2e-account-option',
+  dPermissions: { all: ['tools.access', ...permsFor(OPTION_PREFIX)] },
+};
+// Holds ONLY the aggregate's READ (`.get`) permission. Exercises intra-aggregate
+// op-to-permission mapping: a read-only account MUST be rejected on that same
+// aggregate's write endpoints. Catches a write @Auth regressed to the aggregate's
+// `.get` (which the all-four "own" account above cannot detect, since it also
+// holds `.get`).
+const accountGroupGetOnly = {
+  id: 'e2e-account-group-get-only',
+  dPermissions: { all: ['tools.access', `${GROUP_PREFIX}.get`] },
+};
+const accountDefinitionGetOnly = {
+  id: 'e2e-account-definition-get-only',
+  dPermissions: { all: ['tools.access', `${DEFINITION_PREFIX}.get`] },
+};
+const accountOptionGetOnly = {
+  id: 'e2e-account-option-get-only',
+  dPermissions: { all: ['tools.access', `${OPTION_PREFIX}.get`] },
+};
+
+const accounts = [
+  accountNone,
+  accountGroup,
+  accountDefinition,
+  accountOption,
+  accountGroupGetOnly,
+  accountDefinitionGetOnly,
+  accountOptionGetOnly,
+];
 
 const noopHandler = () => ({ main: jest.fn().mockResolvedValue({ id: 'stub' }) });
 
@@ -158,10 +213,9 @@ const noopHandler = () => ({ main: jest.fn().mockResolvedValue({ id: 'stub' }) }
 })
 class CustomFieldPermissionsTestModule {}
 
-describe('tools custom-fields — customField.manage permission gate (e2e)', () => {
+describe('tools custom-fields — per-aggregate permission gate (e2e)', () => {
   let app: INestApplication<App>;
-  let tokenWithoutManage: string;
-  let tokenWithManage: string;
+  let tokensById: Record<string, string>;
   let tmpKeysDir: string;
 
   beforeAll(async () => {
@@ -183,6 +237,8 @@ describe('tools custom-fields — customField.manage permission gate (e2e)', () 
     writeFileSync(privateKeyPath, privateKey);
     process.env.OAUTH_PRIVATE_KEY_PATH = privateKeyPath;
 
+    const accountsById = new Map(accounts.map((account) => [account.id, account]));
+
     const moduleRef = await Test.createTestingModule({
       imports: [CustomFieldPermissionsTestModule],
     })
@@ -196,9 +252,7 @@ describe('tools custom-fields — customField.manage permission gate (e2e)', () 
           secretOrKey: TEST_JWT_SECRET,
         }),
         validate: (_req: unknown, payload: { sub: string }) =>
-          Promise.resolve(
-            payload.sub === accountWithManage.id ? accountWithManage : accountWithoutManage,
-          ),
+          Promise.resolve(accountsById.get(payload.sub)),
       })
       .compile();
 
@@ -206,8 +260,9 @@ describe('tools custom-fields — customField.manage permission gate (e2e)', () 
     await app.init();
 
     const jwt = new JwtService({ secret: TEST_JWT_SECRET });
-    tokenWithoutManage = jwt.sign({ sub: accountWithoutManage.id });
-    tokenWithManage = jwt.sign({ sub: accountWithManage.id });
+    tokensById = Object.fromEntries(
+      accounts.map((account) => [account.id, jwt.sign({ sub: account.id })]),
+    );
   }, 30_000);
 
   afterAll(async () => {
@@ -217,67 +272,151 @@ describe('tools custom-fields — customField.manage permission gate (e2e)', () 
     await app?.close();
   }, 30_000);
 
-  const authHeader = (token: string) => `Bearer ${token}`;
+  const authHeader = (accountId: string) => `Bearer ${tokensById[accountId]}`;
 
   describe.each([
-    ['custom-field-group', 'tools/custom-field-group'],
-    ['custom-field-definition', 'tools/custom-field-definition'],
-    ['custom-field-option', 'tools/custom-field-option'],
-  ])('%s', (_name, basePath) => {
+    [
+      'custom-field-group',
+      'tools/custom-field-group',
+      accountGroup,
+      accountDefinition,
+      accountGroupGetOnly,
+    ],
+    [
+      'custom-field-definition',
+      'tools/custom-field-definition',
+      accountDefinition,
+      accountOption,
+      accountDefinitionGetOnly,
+    ],
+    [
+      'custom-field-option',
+      'tools/custom-field-option',
+      accountOption,
+      accountGroup,
+      accountOptionGetOnly,
+    ],
+  ] as const)('%s', (_name, basePath, ownAccount, foreignAccount, getOnlyAccount) => {
     // NOTE: no request body is sent on any request. The auth guards run BEFORE the handler
     // reads the body, so the 403 assertions never need one; and the e2e harness's `mime` mock
     // (jest-e2e moduleNameMapper) breaks superagent's JSON body serialization
     // (`.send({...})` throws a byteLength TypeError). Same constraint documented in
     // test/acceptance/gap-finder/engine.e2e-spec.ts. The "accepts" cases hit a mocked handler
     // that ignores the payload, so an empty body still yields the success status.
-    it('rejects CREATE without customField.manage (403)', async () => {
+    it('rejects CREATE without any custom-field permission (403)', async () => {
       const res = await request(app.getHttpServer())
         .post(`/${basePath}/create`)
-        .set('Authorization', authHeader(tokenWithoutManage))
+        .set('Authorization', authHeader(accountNone.id))
         .expect(401);
       expect(res.body.statusCode).toBe(403);
     });
 
-    it('accepts CREATE with customField.manage', async () => {
+    it("rejects CREATE with a DIFFERENT aggregate's permissions (403)", async () => {
+      const res = await request(app.getHttpServer())
+        .post(`/${basePath}/create`)
+        .set('Authorization', authHeader(foreignAccount.id))
+        .expect(401);
+      expect(res.body.statusCode).toBe(403);
+    });
+
+    it('accepts CREATE with the aggregate .create permission', async () => {
       await request(app.getHttpServer())
         .post(`/${basePath}/create`)
-        .set('Authorization', authHeader(tokenWithManage))
+        .set('Authorization', authHeader(ownAccount.id))
         .expect(201);
     });
 
-    it('rejects UPDATE without customField.manage (403)', async () => {
+    it('rejects UPDATE without the aggregate .update permission (403)', async () => {
       const res = await request(app.getHttpServer())
         .put(`/${basePath}/update`)
-        .set('Authorization', authHeader(tokenWithoutManage))
+        .set('Authorization', authHeader(accountNone.id))
         .expect(401);
       expect(res.body.statusCode).toBe(403);
     });
 
-    it('rejects DELETE without customField.manage (403)', async () => {
+    it('accepts UPDATE with the aggregate .update permission', async () => {
+      await request(app.getHttpServer())
+        .put(`/${basePath}/update`)
+        .set('Authorization', authHeader(ownAccount.id))
+        .expect(200);
+    });
+
+    it('rejects DELETE without the aggregate .delete permission (403)', async () => {
       const res = await request(app.getHttpServer())
         .delete(`/${basePath}/delete/e2e-id`)
-        .set('Authorization', authHeader(tokenWithoutManage))
+        .set('Authorization', authHeader(accountNone.id))
         .expect(401);
       expect(res.body.statusCode).toBe(403);
     });
 
-    it('allows FIND-BY-ID WITHOUT customField.manage (read is not manage-gated)', async () => {
+    it('accepts DELETE with the aggregate .delete permission', async () => {
+      await request(app.getHttpServer())
+        .delete(`/${basePath}/delete/e2e-id`)
+        .set('Authorization', authHeader(ownAccount.id))
+        .expect(200);
+    });
+
+    it('rejects FIND-BY-ID without the aggregate .get permission (403) — read is NO LONGER open', async () => {
+      const res = await request(app.getHttpServer())
+        .post(`/${basePath}/find/e2e-id`)
+        .set('Authorization', authHeader(accountNone.id))
+        .expect(401);
+      expect(res.body.statusCode).toBe(403);
+    });
+
+    it('accepts FIND-BY-ID with the aggregate .get permission', async () => {
       await request(app.getHttpServer())
         .post(`/${basePath}/find/e2e-id`)
-        .set('Authorization', authHeader(tokenWithoutManage))
+        .set('Authorization', authHeader(ownAccount.id))
         .expect(200);
+    });
+
+    // Intra-aggregate op-to-permission mapping: an account holding ONLY this
+    // aggregate's read (`.get`) permission must be rejected on its write
+    // endpoints. These are the assertions that fail if a write @Auth is
+    // regressed to `.get` — the "own" account (all four perms) cannot catch it.
+    it('rejects CREATE with ONLY the aggregate .get permission (403) — read perm never grants write', async () => {
+      const res = await request(app.getHttpServer())
+        .post(`/${basePath}/create`)
+        .set('Authorization', authHeader(getOnlyAccount.id))
+        .expect(401);
+      expect(res.body.statusCode).toBe(403);
+    });
+
+    it('rejects UPDATE with ONLY the aggregate .get permission (403)', async () => {
+      const res = await request(app.getHttpServer())
+        .put(`/${basePath}/update`)
+        .set('Authorization', authHeader(getOnlyAccount.id))
+        .expect(401);
+      expect(res.body.statusCode).toBe(403);
+    });
+
+    it('rejects DELETE with ONLY the aggregate .get permission (403)', async () => {
+      const res = await request(app.getHttpServer())
+        .delete(`/${basePath}/delete/e2e-id`)
+        .set('Authorization', authHeader(getOnlyAccount.id))
+        .expect(401);
+      expect(res.body.statusCode).toBe(403);
     });
   });
 
   describe.each([
-    ['custom-field-groups', 'tools/custom-field-groups'],
-    ['custom-field-definitions', 'tools/custom-field-definitions'],
-    ['custom-field-options', 'tools/custom-field-options'],
-  ])('%s', (_name, basePath) => {
-    it('allows PAGINATE WITHOUT customField.manage (read is not manage-gated)', async () => {
+    ['custom-field-groups', 'tools/custom-field-groups', accountGroup],
+    ['custom-field-definitions', 'tools/custom-field-definitions', accountDefinition],
+    ['custom-field-options', 'tools/custom-field-options', accountOption],
+  ] as const)('%s', (_name, basePath, ownAccount) => {
+    it('rejects PAGINATE without the aggregate .get permission (403) — read is NO LONGER open', async () => {
+      const res = await request(app.getHttpServer())
+        .post(`/${basePath}/paginate`)
+        .set('Authorization', authHeader(accountNone.id))
+        .expect(401);
+      expect(res.body.statusCode).toBe(403);
+    });
+
+    it('accepts PAGINATE with the aggregate .get permission', async () => {
       await request(app.getHttpServer())
         .post(`/${basePath}/paginate`)
-        .set('Authorization', authHeader(tokenWithoutManage))
+        .set('Authorization', authHeader(ownAccount.id))
         .expect(200);
     });
   });

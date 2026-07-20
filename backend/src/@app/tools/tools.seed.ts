@@ -21,20 +21,6 @@ export const permissions = [
     roleIds: [],
   },
 
-  // manually maintained, re-apply after regen: single global permission gating WRITE
-  // operations (create/update/delete) across the three custom-fields metadata aggregates
-  // (custom-field-group, custom-field-definition, custom-field-option — the retired
-  // custom-field-group-entity pivot used to be a fourth, see
-  // remodel-custom-field-group-association). Reads (get/paginate) stay on the standard
-  // authenticated guard without this permission (design.md D6). Role assignment stays the
-  // manual IAM-panel flow (roleIds: [] is intentional, not an oversight).
-  {
-    id: '9477283b-0aaf-4e58-9488-c7f1205de316',
-    name: 'customField.manage',
-    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
-    roleIds: [],
-  },
-
   /* #region tools.keyValue */
   {
     id: '8facf991-d03c-5419-87fb-ffbb37af8cc3',
