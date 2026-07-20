@@ -175,16 +175,22 @@ hand-written part only.
       failure — see project memory). `ng test` on every touched spec (`custom-field-group`,
       `custom-field-definition`, `custom-field-option`, `key-value`, `iam/tag`) → 4+1 suites / 58
       tests passed.
-- [ ] 10.2 Final verification in FRESH context (NOT the implementer): `judgment-day` (Complex →
+- [x] 10.2 Final verification in FRESH context (NOT the implementer): `judgment-day` (Complex →
       blind dual review → fix confirmed findings → re-judge). The review MUST judge test QUALITY
       (would each new test fail if the logic broke?), especially 3.1, 4.1, 5.1.
-      NOT RUN — left to the orchestrator per the delegation contract (implementer must not
-      self-review).
-- [ ] 10.3 After `/opsx:archive`, run `/business-rules:promote` to crystallize the declared rule
+      DONE — dual-judge round on the base change (R1: 1 real WARNING + suggestions → fixed → R2
+      CLEAN → APPROVED) plus a second dual-judge round on the D5 amendment (stale comment, uuid
+      convention, idempotency test-depth → fixed inline → APPROVED). Judges confirmed the atomic
+      array/map override tests are non-tautological.
+- [x] 10.3 After `/opsx:archive`, run `/business-rules:promote` to crystallize the declared rule
       actions (the new `tools/custom-field-group` fail-closed array-contains rule; the three
       `mantiene` references), then fill the scaffolded rule body and `pnpm br:generate && pnpm br:validate`.
-      NOT RUN — postcondition is `/opsx:archive`, which has not happened yet; out of scope for
-      this apply pass.
+      DONE (2026-07-20) — the three `mantiene` actions are no-ops. The new rule was added as
+      BR-TOOLS-CUSTOM-FIELD-004 in the existing capability file `cliter/tools/business-rules/
+      custom-field.md` (same `BR-TOOLS-CUSTOM-FIELD-NNN` namespace as 001–003) rather than a new
+      per-aggregate file, since that file already scopes `tools/custom-field-group`; body filled
+      (active, real Implementa/Tests citations), glossary line corrected off the retired pivot,
+      `br:generate && br:validate` green (0 errors).
 
 ## 11. AMENDMENT (2026-07-19) — self-registering `tools/custom-field-entity` registry (D5 revision)
 

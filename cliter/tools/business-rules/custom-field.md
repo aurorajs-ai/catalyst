@@ -5,7 +5,7 @@ aggregates:
   - tools/custom-field-definition
   - tools/custom-field-group
   - tools/custom-field-option
-last_updated: 2026-07-13
+last_updated: 2026-07-20
 keywords:
   - campos personalizados
   - custom fields
@@ -32,7 +32,7 @@ paths:
 
 > **Glosario**:
 >
-> - **`custom_field_group`**: sección visual y unidad de reutilización de campos personalizados; se asocia a N entidades vía el M2M `custom_field_group_entity`.
+> - **`custom_field_group`**: sección visual y unidad de reutilización de campos personalizados; se asocia a N entidades listando su `aggregateName` en el array `entity_types` del propio grupo (resuelto por array-contains; el M2M `custom_field_group_entity` fue retirado).
 > - **`custom_field_definition`**: definición de un campo personalizado (`type`, `scale`, `required`, `searchable`); pertenece a exactamente un `custom_field_group`.
 > - **`custom_field_option`**: catálogo de opciones propio de una definición `select`/`multiselect`.
 > - **campo generado de valores**: la tabla `<entidad>_custom_field_value` que genera el agregado consumidor al activar el flag opt-in (fuera del BC `tools`).
@@ -139,3 +139,39 @@ paths:
 - `backend/test/acceptance/iam/tag-custom-field-values-permissions.e2e-spec.ts:181` — `'accepts an account with iam.tag.get — no separate custom-field permission needed'`
 - `backend/test/acceptance/iam/tag-custom-field-values-permissions.e2e-spec.ts:200` — `'rejects an account with ONLY iam.tag.get (read perm does not grant write)'`
 - `backend/test/acceptance/iam/tag-custom-field-values-permissions.e2e-spec.ts:209` — `'accepts an account with iam.tag.update — no additional permission required to write values'`
+
+## BR-TOOLS-CUSTOM-FIELD-004 — Un grupo aflora sólo a las entidades listadas en `entity_types` (resolución fail-closed)
+
+| Campo      | Valor                                                                          |
+| ---------- | ------------------------------------------------------------------------------ |
+| Estado     | `active`                                                                       |
+| Severidad  | `blocking`                                                                     |
+| Origen     | openspec/changes/archive/2026-07-20-remodel-custom-field-group-association/spec.md |
+| Efecto en  | tools/custom-field-group — campo `entity_types`                                |
+
+### Enunciado
+
+La asociación grupo↔entidad se resuelve por array-contains sobre `custom_field_group.entity_types`: un grupo aflora a una entidad consumidora sólo si el `aggregateName` de esa entidad está contenido en el array. La semántica es **fail-closed**: un grupo con `entity_types` NULL o vacío no aflora a ninguna entidad, y NUNCA se añade una rama `IS NULL OR` (invertiría el sentido, haciendo que un grupo sin asociaciones aflorase en todas partes). Un grupo soft-deleted (`deletedAt`) tampoco aflora, comprobado explícitamente porque la capa de repositorio no filtra `deletedAt` en el criterio.
+
+### Casos exhaustivos
+
+| # | `entity_types` del grupo | `deletedAt` | Consulta de `IamTag`  | Resultado                              |
+| - | ------------------------ | ----------- | --------------------- | -------------------------------------- |
+| 1 | `['IamTag']`             | NULL        | `contains 'IamTag'`   | Aflora                                 |
+| 2 | `['IamAccount']`         | NULL        | `contains 'IamTag'`   | No aflora                              |
+| 3 | `NULL`                   | NULL        | `contains 'IamTag'`   | No aflora (fail-closed)                |
+| 4 | `[]` (vacío)             | NULL        | `contains 'IamTag'`   | No aflora (fail-closed)                |
+| 5 | `['IamTag']`             | con fecha   | `contains 'IamTag'`   | No aflora (guard `deletedAt` explícito) |
+
+### Implementa
+
+- `backend/src/@bridges/tools/custom-field/adapters/tools-custom-field-definition-reader.adapter.ts:82` — `resolveDefinition`: comprueba la asociación con `{ entityTypes: { contains: entityType } }`, sin rama `IS NULL OR`; guard `deletedAt` explícito en la línea 89.
+- `backend/src/@bridges/tools/custom-field/adapters/tools-custom-field-definition-reader.adapter.ts:125` — `listRequiredDefinitions`: mismo `{ entityTypes: { contains: entityType } }`, filtro `deletedAt` explícito en la línea 128.
+
+### Tests
+
+- `backend/src/@bridges/tools/custom-field/adapters/tools-custom-field-definition-reader.adapter.spec.ts:143` — `'checks the association by groupId + entityTypes array-contains via ToolsFindCustomFieldGroupService — plain `contains`, no `IS NULL OR` branch (fail-closed, design.md D2)'` (asevera además que no hay clave `isNull`/`or` hermana en el `where`).
+
+### Reglas relacionadas
+
+- **BR-TOOLS-CUSTOM-FIELD-001** — la definición pertenece a un grupo; este invariante gobierna a qué entidades aflora ese grupo.
