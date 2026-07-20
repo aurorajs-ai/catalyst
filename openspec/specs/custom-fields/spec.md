@@ -6,17 +6,22 @@ TBD - created by archiving change add-custom-fields. Update Purpose after archiv
 
 ### Requirement: El grupo de campos personalizados es una sección visual y una unidad de reutilización
 
-Un `custom_field_group` SHALL representar tanto una sección visual del formulario como la unidad de reutilización de sus campos entre entidades. Un grupo SHALL asociarse a N entidades mediante el M2M `custom_field_group_entity`; una misma definición de campo, al pertenecer a un grupo compartido, queda disponible para todas las entidades asociadas a ese grupo sin duplicar su definición.
+Un `custom_field_group` SHALL representar tanto una sección visual del formulario como la unidad de reutilización de sus campos entre entidades. Un grupo SHALL asociarse a N entidades mediante el array de valores `entity_types` en el propio grupo, donde cada valor es el `aggregateName` de la entidad consumidora (p. ej. `IamTag`); una misma definición de campo, al pertenecer a un grupo compartido, queda disponible para todas las entidades asociadas a ese grupo sin duplicar su definición. La resolución SHALL ser fail-closed: un grupo aflora a una entidad si y sólo si el `aggregateName` de esa entidad está contenido en `entity_types` (array-contains, Postgres `@>`); un `entity_types` NULL o vacío significa "asociado a ninguna entidad". La asociación ya NO SHALL modelarse con la tabla pivote `custom_field_group_entity`.
 
 #### Scenario: Un grupo se asocia a varias entidades
 
-- **WHEN** un administrador asocia un `custom_field_group` a dos entidades distintas vía `custom_field_group_entity`
+- **WHEN** un administrador asigna `entity_types = ['IamTag', 'IamAccount']` a un `custom_field_group`
 - **THEN** las definiciones del grupo quedan disponibles para ambas entidades sin crear una copia de la definición por entidad
 
 #### Scenario: Eliminar la asociación de una entidad no afecta a otras entidades del mismo grupo
 
-- **WHEN** se elimina la asociación `custom_field_group_entity` entre un grupo y una entidad
-- **THEN** las demás entidades asociadas al mismo grupo siguen viendo sus definiciones sin cambios
+- **WHEN** se elimina un `aggregateName` de `entity_types` (p. ej. se pasa de `['IamTag', 'IamAccount']` a `['IamAccount']`)
+- **THEN** las demás entidades cuyo `aggregateName` sigue en el array continúan viendo las definiciones del grupo sin cambios
+
+#### Scenario: Un grupo sin entidades asociadas no aflora a ninguna (fail-closed)
+
+- **WHEN** un `custom_field_group` tiene `entity_types` NULL o vacío
+- **THEN** la resolución por array-contains no devuelve ese grupo para ninguna entidad, y sus definiciones no afloran en ningún formulario consumidor
 
 ### Requirement: Una definición de campo personalizado pertenece a exactamente un grupo y declara un tipo del conjunto soportado
 
@@ -115,3 +120,27 @@ Todo recurso de dato traducible del dominio de campos personalizados (`custom_fi
 
 - **WHEN** una definición tiene `label_i18n` con traducciones en `es` y `en`
 - **THEN** su `search_text` contiene el texto de ambos locales, permitiendo que una búsqueda general en cualquiera de los dos idiomas encuentre el recurso
+
+### Requirement: La asociación grupo↔entidad se administra desde el formulario del grupo con un catálogo curado autorregistrado
+
+El formulario de `custom_field_group` (alta y edición) SHALL exponer un control de selección múltiple para administrar `entity_types`, sin requerir una pantalla CRUD separada. Las opciones del control SHALL alimentarse de un catálogo de entidades habilitadas para campos personalizados modelado como un agregado propio, `ToolsCustomFieldEntity` (`entityType` varchar único, `label` opcional, `isActive` booleano), y no como una entrada key-value. Cada BC consumidor SHALL autorregistrarse en dicho catálogo al arrancar, a través de un puerto cross-BC de escritura (`IToolsCustomFieldEntityRegistrar`), de modo que ningún humano deba mantener sincronizado un seed manual. El registro SHALL ser idempotente (encontrar por `entityType`; crear si falta; si ya existe, actualizar el `label` solo si cambió) y NUNCA SHALL sobrescribir el `isActive` de una fila ya existente, de modo que una desactivación manual del operador sobreviva a los reinicios del BC registrador. La lectura del catálogo desde el formulario SHALL filtrar por `isActive: true`. La escritura del array `entity_types` en el grupo SHALL ser atómica: el valor entrante reemplaza por completo al persistido (no se hace un diff por índice), preservando la semántica de un array GIN.
+
+#### Scenario: El administrador asocia entidades desde el formulario del grupo
+
+- **WHEN** un administrador abre `/tools/custom-field-group/edit/:id`, selecciona `Tags` y `Accounts` en el control de selección múltiple y guarda
+- **THEN** el grupo persiste `entity_types = ['IamTag', 'IamAccount']` en una sola operación, sin pasar por ninguna pantalla de asociaciones
+
+#### Scenario: Un nuevo BC consumidor se autorregistra en el catálogo al arrancar
+
+- **WHEN** un BC implementa su propio seeder de arranque (`OnApplicationBootstrap`) que invoca `IToolsCustomFieldEntityRegistrar.register('BusinessPartnerPortalBusinessPartner', 'Business Partners')`
+- **THEN** la entidad aparece como opción en el control de selección múltiple del formulario del grupo sin que un humano añada una fila de catálogo a mano
+
+#### Scenario: Guardar el array reemplaza el valor completo, no un diff por índice
+
+- **WHEN** un grupo con `entity_types = ['IamTag', 'IamAccount']` se guarda con `entity_types = ['IamAccount']`
+- **THEN** la columna persiste exactamente `['IamAccount']` (el handler trata el array como valor atómico y no deja índices huérfanos del array anterior)
+
+#### Scenario: El registro en el arranque nunca reactiva una entidad desactivada por el operador
+
+- **WHEN** un operador desactiva `IamTag` en la pantalla de administración de `custom-field-entity` y el BC registrador (`iam`) se reinicia
+- **THEN** el registro de arranque encuentra la fila existente, actualiza el `label` si cambió, pero NO sobrescribe `isActive`, de modo que `IamTag` sigue inactivo y fuera del selector del formulario del grupo
