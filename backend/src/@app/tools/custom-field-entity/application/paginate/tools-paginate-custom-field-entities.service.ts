@@ -1,0 +1,27 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/custom-field-entity.aurora.yaml
+ */
+import { ToolsCustomFieldEntity } from '@api/graphql';
+import { ToolsDrizzleCustomFieldEntityRepository } from '@app/tools/custom-field-entity';
+import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ToolsPaginateCustomFieldEntitiesService {
+  constructor(private readonly repository: ToolsDrizzleCustomFieldEntityRepository) {}
+
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<Pagination<ToolsCustomFieldEntity>> {
+    const pagination = await this.repository.paginate({
+      queryStatement,
+      constraint,
+      handlerMeta,
+    });
+
+    return pagination;
+  }
+}

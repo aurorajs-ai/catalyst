@@ -187,10 +187,10 @@ export default class CustomFieldGroupDetailComponent {
     detailConfig: CUSTOM_FIELD_GROUP_DETAIL_CONFIG,
   });
 
-  // #region customizations — curated entity catalog feed (design.md D4/Gap B).
-  // Resolves the key-value catalog once and feeds the form's entityTypes
-  // Option[] input; [] until the fetch resolves, [] forever if the key is
-  // missing/inactive (fetcher never throws).
+  // #region customizations — entity catalog feed (design.md D4/Gap B, D5 amended).
+  // Resolves the custom-field-entity registry once (self-registered rows,
+  // isActive only) and feeds the form's entityTypes Option[] input; [] until
+  // the fetch resolves, [] when no entity is registered.
   protected readonly entityTypeOptions = toSignal(fetchCustomFieldEntityCatalogOptions(), {
     initialValue: [],
   });

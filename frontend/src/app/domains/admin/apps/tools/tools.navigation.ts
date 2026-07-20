@@ -63,6 +63,13 @@ export const toolsNavigation: NavItem[] = [
           },
         ],
       },
+      {
+        title: 'CustomFieldEntities',
+        translation: 'navigation.CustomFieldEntities',
+        url: '/tools/custom-field-entity',
+        icon: 'lucideDatabase',
+        permission: 'tools.customFieldEntity.access',
+      },
     ],
   },
 ];

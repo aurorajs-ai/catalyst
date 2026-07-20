@@ -5187,6 +5187,8 @@ export type Mutation = {
   toolsCheckScriptProcedure: Scalars['Boolean']['output'];
   toolsCreateCustomFieldDefinition?: Maybe<ToolsCustomFieldDefinition>;
   toolsCreateCustomFieldDefinitions: Scalars['Boolean']['output'];
+  toolsCreateCustomFieldEntities: Scalars['Boolean']['output'];
+  toolsCreateCustomFieldEntity?: Maybe<ToolsCustomFieldEntity>;
   toolsCreateCustomFieldGroup?: Maybe<ToolsCustomFieldGroup>;
   toolsCreateCustomFieldGroups: Scalars['Boolean']['output'];
   toolsCreateCustomFieldOption?: Maybe<ToolsCustomFieldOption>;
@@ -5195,6 +5197,8 @@ export type Mutation = {
   toolsCreateKeyValues: Scalars['Boolean']['output'];
   toolsDeleteCustomFieldDefinitionById?: Maybe<ToolsCustomFieldDefinition>;
   toolsDeleteCustomFieldDefinitions: Array<Maybe<ToolsCustomFieldDefinition>>;
+  toolsDeleteCustomFieldEntities: Array<Maybe<ToolsCustomFieldEntity>>;
+  toolsDeleteCustomFieldEntityById?: Maybe<ToolsCustomFieldEntity>;
   toolsDeleteCustomFieldGroupById?: Maybe<ToolsCustomFieldGroup>;
   toolsDeleteCustomFieldGroups: Array<Maybe<ToolsCustomFieldGroup>>;
   toolsDeleteCustomFieldOptionById?: Maybe<ToolsCustomFieldOption>;
@@ -5212,6 +5216,7 @@ export type Mutation = {
   toolsUpScriptMigration: Scalars['Boolean']['output'];
   toolsUpScriptProcedure: Scalars['Boolean']['output'];
   toolsUpdateCustomFieldDefinitionById?: Maybe<ToolsCustomFieldDefinition>;
+  toolsUpdateCustomFieldEntityById?: Maybe<ToolsCustomFieldEntity>;
   toolsUpdateCustomFieldGroupById?: Maybe<ToolsCustomFieldGroup>;
   toolsUpdateCustomFieldOptionById?: Maybe<ToolsCustomFieldOption>;
   toolsUpdateKeyValueById?: Maybe<ToolsKeyValue>;
@@ -7453,6 +7458,16 @@ export type MutationToolsCreateCustomFieldDefinitionsArgs = {
 };
 
 
+export type MutationToolsCreateCustomFieldEntitiesArgs = {
+  payload: Array<InputMaybe<ToolsCreateCustomFieldEntityInput>>;
+};
+
+
+export type MutationToolsCreateCustomFieldEntityArgs = {
+  payload: ToolsCreateCustomFieldEntityInput;
+};
+
+
 export type MutationToolsCreateCustomFieldGroupArgs = {
   payload: ToolsCreateCustomFieldGroupInput;
 };
@@ -7492,6 +7507,18 @@ export type MutationToolsDeleteCustomFieldDefinitionByIdArgs = {
 export type MutationToolsDeleteCustomFieldDefinitionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationToolsDeleteCustomFieldEntitiesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationToolsDeleteCustomFieldEntityByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
 };
 
 
@@ -7594,6 +7621,12 @@ export type MutationToolsUpScriptProcedureArgs = {
 export type MutationToolsUpdateCustomFieldDefinitionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateCustomFieldDefinitionByIdInput;
+};
+
+
+export type MutationToolsUpdateCustomFieldEntityByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsUpdateCustomFieldEntityByIdInput;
 };
 
 
@@ -9171,6 +9204,8 @@ export type Query = {
   storageAccountGetBase64FilesFileManager?: Maybe<Array<Maybe<StorageAccountFileManagerBase64>>>;
   toolsFindCustomFieldDefinition?: Maybe<ToolsCustomFieldDefinition>;
   toolsFindCustomFieldDefinitionById?: Maybe<ToolsCustomFieldDefinition>;
+  toolsFindCustomFieldEntity?: Maybe<ToolsCustomFieldEntity>;
+  toolsFindCustomFieldEntityById?: Maybe<ToolsCustomFieldEntity>;
   toolsFindCustomFieldGroup?: Maybe<ToolsCustomFieldGroup>;
   toolsFindCustomFieldGroupById?: Maybe<ToolsCustomFieldGroup>;
   toolsFindCustomFieldOption?: Maybe<ToolsCustomFieldOption>;
@@ -9182,12 +9217,14 @@ export type Query = {
   toolsFindProcedure?: Maybe<ToolsProcedure>;
   toolsFindProcedureById?: Maybe<ToolsProcedure>;
   toolsGetCustomFieldDefinitions: Array<Maybe<ToolsCustomFieldDefinition>>;
+  toolsGetCustomFieldEntities: Array<Maybe<ToolsCustomFieldEntity>>;
   toolsGetCustomFieldGroups: Array<Maybe<ToolsCustomFieldGroup>>;
   toolsGetCustomFieldOptions: Array<Maybe<ToolsCustomFieldOption>>;
   toolsGetKeyValues: Array<Maybe<ToolsKeyValue>>;
   toolsGetMigrations: Array<Maybe<ToolsMigration>>;
   toolsGetProcedures: Array<Maybe<ToolsProcedure>>;
   toolsPaginateCustomFieldDefinitions: Pagination;
+  toolsPaginateCustomFieldEntities: Pagination;
   toolsPaginateCustomFieldGroups: Pagination;
   toolsPaginateCustomFieldOptions: Pagination;
   toolsPaginateKeyValues: Pagination;
@@ -11193,6 +11230,18 @@ export type QueryToolsFindCustomFieldDefinitionByIdArgs = {
 };
 
 
+export type QueryToolsFindCustomFieldEntityArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryToolsFindCustomFieldEntityByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
 export type QueryToolsFindCustomFieldGroupArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -11259,6 +11308,12 @@ export type QueryToolsGetCustomFieldDefinitionsArgs = {
 };
 
 
+export type QueryToolsGetCustomFieldEntitiesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
 export type QueryToolsGetCustomFieldGroupsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -11290,6 +11345,12 @@ export type QueryToolsGetProceduresArgs = {
 
 
 export type QueryToolsPaginateCustomFieldDefinitionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryToolsPaginateCustomFieldEntitiesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -12266,6 +12327,13 @@ export type ToolsCreateCustomFieldDefinitionInput = {
   type: ToolsCustomFieldDefinitionTypeEnum;
 };
 
+export type ToolsCreateCustomFieldEntityInput = {
+  entityType: Scalars['GraphQLString']['input'];
+  id: Scalars['ID']['input'];
+  isActive: Scalars['GraphQLBoolean']['input'];
+  label?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
 export type ToolsCreateCustomFieldGroupInput = {
   code: Scalars['GraphQLString']['input'];
   entityTypes?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
@@ -12360,6 +12428,26 @@ export enum ToolsCustomFieldDefinitionTypeEnum {
   SELECT = 'SELECT',
   TEXT = 'TEXT'
 }
+
+export type ToolsCustomFieldEntity = {
+  __typename?: 'ToolsCustomFieldEntity';
+  /** Timestamp when the record was created. Automatically set by the system. Part of the audittrail. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft delete timestamp. NULL indicates an active registration. Part of the audit trail. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** The consuming aggregate's aggregateName (BC-prefixed PascalCase, e.g. 'IamTag') — the exactstring a custom_field_group.entityTypes array-contains match resolves against. Globallyunique: one registration row per consuming aggregate. Set once by the registering BC's bootself-registration and never renamed afterwards (renaming would silently break every groupalready associated to the old string). */
+  entityType: Scalars['GraphQLString']['output'];
+  /** Unique identifier for the custom field entity registration. UUID v4 format, generatedautomatically on creation. */
+  id: Scalars['ID']['output'];
+  /** Operator-owned enablement flag for this entity in the custom-field-group form's selector.Defaults to true when a BC first self-registers. Boot registration NEVER writes isActive onan existing row — only a human via this module's admin screen can deactivate or reactivatean entry, and that choice survives every reboot of the registering BC. */
+  isActive: Scalars['GraphQLBoolean']['output'];
+  /** Human-readable display name shown in the custom-field-group form's entityTypes selector(e.g. 'Tags' for entityType 'IamTag'). NULL falls back to the raw entityType string on thefrontend. Refreshed on every boot registration if the registering BC changes it — the oneregistration field that IS re-synced (unlike isActive). */
+  label?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering.Unique across all custom field entity records. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp of the last update. Automatically updated by the system on each modification. Partof the audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
 
 export type ToolsCustomFieldGroup = {
   __typename?: 'ToolsCustomFieldGroup';
@@ -12547,6 +12635,20 @@ export type ToolsUpdateCustomFieldDefinitionsInput = {
   searchable?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   translatedLocales?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
   type?: InputMaybe<ToolsCustomFieldDefinitionTypeEnum>;
+};
+
+export type ToolsUpdateCustomFieldEntitiesInput = {
+  entityType?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  label?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ToolsUpdateCustomFieldEntityByIdInput = {
+  entityType?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  label?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type ToolsUpdateCustomFieldGroupByIdInput = {

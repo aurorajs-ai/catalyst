@@ -9,6 +9,11 @@ import {
   customFieldDefinitionNewResolver,
 } from './custom-field-definition/data-access/custom-field-definition.resolvers';
 import {
+  customFieldEntityDetailResolver,
+  customFieldEntityListResolver,
+  customFieldEntityNewResolver,
+} from './custom-field-entity/data-access/custom-field-entity.resolvers';
+import {
   customFieldGroupDetailResolver,
   customFieldGroupListResolver,
   customFieldGroupNewResolver,
@@ -144,5 +149,25 @@ export const toolsRoutes: Routes = [
       import('./custom-field-group/features/custom-field-group-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: customFieldGroupDetailResolver },
+  },
+  {
+    path: 'custom-field-entity',
+    loadComponent: () =>
+      import('./custom-field-entity/features/custom-field-entity-list.component'),
+    resolve: { pagination: customFieldEntityListResolver },
+  },
+  {
+    path: 'custom-field-entity/new',
+    loadComponent: () =>
+      import('./custom-field-entity/features/custom-field-entity-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: customFieldEntityNewResolver },
+  },
+  {
+    path: 'custom-field-entity/edit/:id',
+    loadComponent: () =>
+      import('./custom-field-entity/features/custom-field-entity-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: customFieldEntityDetailResolver },
   },
 ];

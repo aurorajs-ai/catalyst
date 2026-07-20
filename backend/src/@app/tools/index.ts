@@ -4,6 +4,11 @@ import {
   ToolsDrizzleCustomFieldDefinitionRepository,
 } from './custom-field-definition';
 import {
+  ToolsCustomFieldEntityHandlers,
+  ToolsCustomFieldEntityServices,
+  ToolsDrizzleCustomFieldEntityRepository,
+} from './custom-field-entity';
+import {
   ToolsCustomFieldGroupHandlers,
   ToolsCustomFieldGroupServices,
   ToolsDrizzleCustomFieldGroupRepository,
@@ -40,6 +45,7 @@ export const ToolsHandlers = [
   ...ToolsCustomFieldGroupHandlers,
   ...ToolsCustomFieldDefinitionHandlers,
   ...ToolsCustomFieldOptionHandlers,
+  ...ToolsCustomFieldEntityHandlers,
 ];
 export const ToolsServices = [
   ...ToolsKeyValueServices,
@@ -48,6 +54,7 @@ export const ToolsServices = [
   ...ToolsCustomFieldGroupServices,
   ...ToolsCustomFieldDefinitionServices,
   ...ToolsCustomFieldOptionServices,
+  ...ToolsCustomFieldEntityServices,
 ];
 export const ToolsRepositories = [
   ToolsDrizzleKeyValueRepository,
@@ -56,4 +63,5 @@ export const ToolsRepositories = [
   ToolsDrizzleCustomFieldGroupRepository,
   ToolsDrizzleCustomFieldDefinitionRepository,
   ToolsDrizzleCustomFieldOptionRepository,
+  ToolsDrizzleCustomFieldEntityRepository,
 ];

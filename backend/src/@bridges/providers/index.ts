@@ -14,5 +14,6 @@ export * from './o-auth-application-provisioner.bridge';
 export * from './production-planning-operator-account-reader.bridge';
 export * from './storage-account-file-manager.bridge';
 export * from './storage-account-signed-url.bridge';
+export * from './tools-custom-field-entity-registrar.bridge';
 export * from './tools-key-value-config.bridge';
 export * from './tools-key-value-seeder.bridge';

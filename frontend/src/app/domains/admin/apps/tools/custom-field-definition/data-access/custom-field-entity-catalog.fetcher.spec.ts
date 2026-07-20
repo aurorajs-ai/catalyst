@@ -2,51 +2,7 @@ import '@angular/compiler';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { Apollo } from 'apollo-angular';
 import { of } from 'rxjs';
-import {
-  fetchCustomFieldEntityCatalogOptions,
-  parseEntityCatalogOptions,
-} from './custom-field-entity-catalog.fetcher';
-
-describe('parseEntityCatalogOptions', () => {
-  it('parses a JSON-stringified {value,label}[] into Option[]', () => {
-    const raw = JSON.stringify([
-      { value: 'IamTag', label: 'Tags' },
-      { value: 'IamAccount', label: 'Accounts' },
-    ]);
-
-    expect(parseEntityCatalogOptions(raw)).toEqual([
-      { value: 'IamTag', label: 'Tags' },
-      { value: 'IamAccount', label: 'Accounts' },
-    ]);
-  });
-
-  it('returns an empty array for null/undefined (key missing or inactive)', () => {
-    expect(parseEntityCatalogOptions(null)).toEqual([]);
-    expect(parseEntityCatalogOptions(undefined)).toEqual([]);
-  });
-
-  it('returns an empty array for malformed JSON — never throws', () => {
-    expect(parseEntityCatalogOptions('{not json')).toEqual([]);
-  });
-
-  it('drops entries missing a string value or label — never renders a broken option', () => {
-    const raw = JSON.stringify([
-      { value: 'IamTag', label: 'Tags' },
-      { value: 'IamAccount' },
-      { label: 'No value' },
-      null,
-      'not-an-object',
-    ]);
-
-    expect(parseEntityCatalogOptions(raw)).toEqual([{ value: 'IamTag', label: 'Tags' }]);
-  });
-
-  it('returns an empty array when the parsed JSON is not an array', () => {
-    expect(parseEntityCatalogOptions(JSON.stringify({ value: 'IamTag', label: 'Tags' }))).toEqual(
-      [],
-    );
-  });
-});
+import { fetchCustomFieldEntityCatalogOptions } from './custom-field-entity-catalog.fetcher';
 
 describe('fetchCustomFieldEntityCatalogOptions', () => {
   function makeInjector(response: { data: Record<string, unknown> }) {
@@ -57,14 +13,13 @@ describe('fetchCustomFieldEntityCatalogOptions', () => {
     return { injector, apolloQuerySpy };
   }
 
-  it('queries the catalog key-value entry and maps its value to Option[]', () => {
+  it('queries active custom-field entities and maps them to Option[] (label present)', () => {
     const { injector, apolloQuerySpy } = makeInjector({
       data: {
-        object: {
-          id: 'kv-1',
-          key: 'tools.customField.entityCatalog',
-          value: JSON.stringify([{ value: 'IamTag', label: 'Tags' }]),
-        },
+        objects: [
+          { id: 'e-1', entityType: 'IamTag', label: 'Tags', isActive: true },
+          { id: 'e-2', entityType: 'IamAccount', label: 'Accounts', isActive: true },
+        ],
       },
     });
 
@@ -75,14 +30,30 @@ describe('fetchCustomFieldEntityCatalogOptions', () => {
 
     expect(apolloQuerySpy).toHaveBeenCalledTimes(1);
     const callArgs = apolloQuerySpy.mock.calls[0][0] as { variables: { query: unknown } };
-    expect(callArgs.variables.query).toEqual({
-      where: { key: { eq: 'tools.customField.entityCatalog' } },
-    });
-    expect(result).toEqual([{ value: 'IamTag', label: 'Tags' }]);
+    expect(callArgs.variables.query).toEqual({ where: { isActive: { eq: true } } });
+    expect(result).toEqual([
+      { value: 'IamTag', label: 'Tags' },
+      { value: 'IamAccount', label: 'Accounts' },
+    ]);
   });
 
-  it('resolves to an empty array when the key-value entry does not exist', () => {
-    const { injector } = makeInjector({ data: { object: null } });
+  it('falls back to entityType as the label when label is null (would fail if the fallback were dropped)', () => {
+    const { injector } = makeInjector({
+      data: {
+        objects: [{ id: 'e-1', entityType: 'IamAccount', label: null, isActive: true }],
+      },
+    });
+
+    let result: unknown;
+    runInInjectionContext(injector, () => fetchCustomFieldEntityCatalogOptions()).subscribe(
+      (options) => (result = options),
+    );
+
+    expect(result).toEqual([{ value: 'IamAccount', label: 'IamAccount' }]);
+  });
+
+  it('resolves to an empty array when no active entities are registered', () => {
+    const { injector } = makeInjector({ data: { objects: [] } });
 
     let result: unknown;
     runInInjectionContext(injector, () => fetchCustomFieldEntityCatalogOptions()).subscribe(

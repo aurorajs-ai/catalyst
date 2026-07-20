@@ -1,0 +1,29 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/custom-field-entity.aurora.yaml
+ */
+import { ToolsCustomFieldEntity } from '@api/graphql';
+import { ToolsFindCustomFieldEntityService } from '@app/tools/custom-field-entity';
+import { ToolsCustomFieldEntityFieldSchema } from '@app/tools/custom-field-entity/domain';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+
+@Injectable()
+export class ToolsFindCustomFieldEntityHandler {
+  constructor(private readonly findService: ToolsFindCustomFieldEntityService) {}
+
+  @Format(ToolsCustomFieldEntityFieldSchema)
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<ToolsCustomFieldEntity> {
+    const customFieldEntity = await this.findService.main(queryStatement, constraint, handlerMeta);
+
+    if (!customFieldEntity) {
+      throw new NotFoundException(`ToolsCustomFieldEntity not found`);
+    }
+
+    return customFieldEntity;
+  }
+}

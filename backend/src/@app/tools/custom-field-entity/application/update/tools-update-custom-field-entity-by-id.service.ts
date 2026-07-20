@@ -1,0 +1,25 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/custom-field-entity.aurora.yaml
+ */
+import { ToolsUpdateCustomFieldEntityByIdInput } from '@api/graphql';
+import { ToolsDrizzleCustomFieldEntityRepository } from '@app/tools/custom-field-entity';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ToolsUpdateCustomFieldEntityByIdService {
+  constructor(private readonly repository: ToolsDrizzleCustomFieldEntityRepository) {}
+
+  async main(
+    payload: ToolsUpdateCustomFieldEntityByIdInput,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<void> {
+    await this.repository.updateById(payload, {
+      constraint,
+      handlerMeta,
+      updateByIdOptions: handlerMeta?.repositoryOptions,
+    });
+  }
+}

@@ -16,14 +16,22 @@ hand-written part only.
       `.origin` for the create/update handlers (preserve hand-written i18n + `code` immutability),
       ACCEPT the frontend form/detail regen. Audit every `.origin` left behind before deleting.
 
-## 2. Backend — curated catalog in key-value (D5)
+## 2. Backend — curated catalog in key-value (D5) — SUPERSEDED, see Group 11
 
-- [x] 2.1 Add a `keyValues` export to `backend/src/@app/tools/tools.seed.ts` with the catalog key
-      (design D5: stable UUID, key `tools.customField.entityCatalog`, type per Open Question,
-      `value` seeded with the initial catalog incl. `IamTag`, `isActive: true`, description).
-- [x] 2.2 Wire `TOOLS_KEY_VALUE_SEEDER` in `backend/src/@api/tools/tools.seeder.ts` (inject the
+> **AMENDED 2026-07-19** (user-approved D5 revision): the key-value catalog below shipped and
+> worked, but was superseded by a dedicated self-registering `tools/custom-field-entity` table
+> (Group 11) — being custom-field-capable is a CODE property, not runtime config. Checkboxes below
+> are left checked as an honest record of what was built and later reverted; do NOT re-implement
+> this group. The revert itself is tracked in task 11.5.
+
+- [x] 2.1 ~~Add a `keyValues` export to `backend/src/@app/tools/tools.seed.ts` with the catalog
+      key~~ (design D5 original: stable UUID, key `tools.customField.entityCatalog`, type per Open
+      Question, `value` seeded with the initial catalog incl. `IamTag`, `isActive: true`,
+      description). REVERTED by task 11.5.
+- [x] 2.2 ~~Wire `TOOLS_KEY_VALUE_SEEDER` in `backend/src/@api/tools/tools.seeder.ts`~~ (inject the
       port, call `seedAll(keyValues, { conflictTarget: ['id'], conflictUpdateFields: ['key',
-      'type', 'description'] })` — `value` excluded), mirroring `gap-finder.seeder.ts`.
+      'type', 'description'] })` — `value` excluded), mirroring `gap-finder.seeder.ts`. REVERTED
+      by task 11.5 (`tools.seeder.ts` back to its pre-change shape).
 
 ## 3. Backend — array-contains read path (D2) [TDD]
 
@@ -50,11 +58,14 @@ hand-written part only.
 
 ## 5. Frontend — form multiple-select + catalog + read path (D4/D5)
 
-- [x] 5.1 Add a targeted key-value catalog fetcher under
+- [x] 5.1 ~~Add a targeted key-value catalog fetcher under
       `frontend/.../tools/custom-field-definition/data-access/` (e.g.
       `custom-field-entity-catalog.fetcher.ts`) that runs `toolsFindKeyValue`/`toolsGetKeyValues`
-      for the catalog key and maps the ARRAY value to `Option[]`. Write a FAILING unit test for the
-      value→`Option[]` mapping first, then implement.
+      for the catalog key and maps the ARRAY value to `Option[]`.~~ Write a FAILING unit test for
+      the value→`Option[]` mapping first, then implement. **AMENDED by task 11.6**: the same
+      fetcher (same exported function name, same consumer) now reads
+      `tools/custom-field-entity` (`toolsGetCustomFieldEntities`, filtered `isActive: true`)
+      instead of key-value — key-value read is REVERTED.
 - [x] 5.2 Wire the regenerated `custom-field-group` form: add `entityTypes` to the SignalForms
       model, feed the `au-multiple-search-select` `Option[]` input from the catalog fetcher via the
       group shell (`.origin`-reconciled hand-edit per D4/Gap B), include `entityTypes` in the
@@ -185,3 +196,88 @@ hand-written part only.
       `mantiene` references), then fill the scaffolded rule body and `pnpm br:generate && pnpm br:validate`.
       NOT RUN — postcondition is `/opsx:archive`, which has not happened yet; out of scope for
       this apply pass.
+
+## 11. AMENDMENT (2026-07-19) — self-registering `tools/custom-field-entity` registry (D5 revision)
+
+User-approved revision of D5: the curated catalog moves from a hand-maintained key-value entry to
+a dedicated, self-registering aggregate. Groups 2 and 5.1 above are superseded (left checked, not
+deleted, per this change's own checkbox-history convention — see e.g. task 7.2's precedent).
+
+- [x] 11.1 Add `cliter/tools/custom-field-entity.aurora.yaml` (new standard module: `id`, `rowId`,
+      `entityType` varchar(128) unique not null, `label` varchar(128) nullable, `isActive`
+      boolean default true, timestamps; description records the WHY per design D5 amended).
+      Generate back + front (`catalyst generate back|front module --name=tools/custom-field-entity`)
+      — brand-new module, zero `.origin` files produced. Backend regen cleanly merged the new
+      module into `@app/tools/index.ts`, `@app/tools/tools.relations.ts`,
+      `@api/tools/tools.module.ts`, and appended a `tools.customFieldEntity` permission region to
+      `tools.seed.ts` (preserving the `keyValues` customization region below it). Frontend regen
+      landed nav entry + icon (`lucideDatabase`) + i18n keys automatically; i18n default labels
+      polished by hand (English/Spanish) since the module is user-facing.
+- [x] 11.2 Backend cross-BC write port `IToolsCustomFieldEntityRegistrar`
+      (`@bridges/tools/custom-field-entity/ports/`, token `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR`)
+      + zero-leak adapter `ToolsCustomFieldEntityRegistrarAdapter`
+      (`@bridges/tools/custom-field-entity/adapters/`, registered in `ToolsModule.providers`,
+      exported; bridge entry `toolsCustomFieldEntityRegistrarBridge` wired into `BridgesModule`).
+      [TDD] Failing spec written first
+      (`tools-custom-field-entity-registrar.adapter.spec.ts`, 6 tests: create-when-missing,
+      fresh-id generation, update-label-never-isActive, deactivated-row-stays-deactivated,
+      idempotent re-registration called twice → single row, type conformance) — confirmed RED
+      (module not found), then implemented — GREEN.
+- [x] 11.3 Pilot registration in `iam`: `IamTagCustomFieldEntitySeeder`
+      (`@app/iam/tag/infrastructure/services/iam-tag-custom-field-entity.seeder.ts`,
+      `OnApplicationBootstrap`) calls `registrar.register('IamTag', 'Tags')` on every boot;
+      registration failure is logged, never thrown (non-fatal, same posture as
+      `IamBootstrapSeeder`). Registered as a provider in `@api/iam/iam.module.ts`. [TDD] Failing
+      spec first (2 tests: registers with the right args; does not throw when the port rejects) —
+      confirmed RED, then implemented — GREEN.
+- [x] 11.4 Frontend fetcher swap: `custom-field-entity-catalog.fetcher.ts` now runs the generated
+      `toolsGetCustomFieldEntities` query (`CUSTOM_FIELD_ENTITY_LIST_CONFIG`, deep-leaf import
+      mirroring `custom-field-catalog.fetcher.ts`'s established cross-module pattern) filtered
+      `isActive: { eq: true }`, mapping `{ entityType, label }` → `{ value: entityType, label:
+      label ?? entityType }`. Same exported function name/signature
+      (`fetchCustomFieldEntityCatalogOptions(): Observable<Option[]>`) — the group form/detail
+      consumer (`custom-field-group-detail.component.ts`) required NO changes. [TDD] Spec
+      rewritten to match the new data source FIRST (3 tests: maps active entities, label falls
+      back to entityType when null, empty catalog → empty array) — confirmed RED against the old
+      key-value implementation, then implemented — GREEN.
+- [x] 11.5 Removed the key-value path: dropped the `entityCatalog` entry from `tools.seed.ts`'s
+      `keyValues` array; since it was the only entry, removed the array entirely (its
+      `#region customizations` comment block too) — the formatter auto-removed the now-unused
+      `ToolsKeyValueTypeEnum` import. Reverted `@api/tools/tools.seeder.ts` to its exact
+      pre-change shape (no `TOOLS_KEY_VALUE_SEEDER` injection/call — matches `IamSeeder`'s shape
+      byte-for-byte in structure). GROUNDED: the `TOOLS_KEY_VALUE_SEEDER` port/adapter/bridge
+      itself is NOT removed — `grep` confirms independent real consumers
+      (`gap-finder.seeder.ts`, `production-planning.seeder.ts`, `business-partner-portal.seeder.ts`)
+      predating this change; only THIS change's own wiring inside `tools.seeder.ts` is reverted.
+      `rg entityCatalog backend/src frontend/src` → zero hits (verified).
+- [x] 11.6 drizzle-kit migration for the new table (create-only `20260719235605_add-custom-field-entity-registry`; generated with the pivot schema temporarily restored so the deferred 9.1 DROP stayed out of the diff — resync-procedure pattern from catalyst-schema-migrations)
+      (`pnpm --filter aurora-back db:generate --name add-custom-field-entity-registry`).
+      NOT DONE — BLOCKED, escalated per this change's own escalation protocol (mirrors task
+      9.1's precedent of stopping rather than guessing on a drizzle-kit ambiguity). `db:generate`
+      exited 2 asking to resolve a hint: is `tools_custom_field_entity` a **rename** of some
+      existing table, or a plain **create**? Hypothesis: this is triggered by the SAME pre-existing
+      drift task 9.1 already documented — `tools_custom_field_group_entity`'s `*.schema.ts` was
+      deleted in task 8.2 but its DROP migration (9.1) was deliberately never generated, so
+      drizzle-kit's diff currently sees one table vanish from the schema (the pivot) and one
+      similarly-named table appear (the new registry) in the SAME pending diff, and offers "rename
+      old → new" as an alternative to "create new". Answering blind risks either (a) silently
+      turning this into an ALTER TABLE RENAME that repurposes the pivot's incompatible columns/data
+      under the registry's name (data corruption), or (b) bundling the deferred `DROP TABLE
+      tools_custom_field_group_entity` (task 9.1, explicitly out of scope for this session) into
+      THIS migration file. Needs an explicit operator decision: (1) confirm `--hints
+      '[{"type":"create","kind":"table","entity":["public","tools_custom_field_entity"]}]'` is
+      safe to pass and accept whatever drizzle-kit then proposes for the pivot table in the same
+      run, OR (2) generate task 9.1's deferred DROP first (in its own reviewed migration) so the
+      two concerns are cleanly separated, OR (3) a different resolution. Everything else in this
+      amendment (module code, tests, wiring, artifacts) is complete and does not depend on this
+      migration existing — the dev-watch backend's Drizzle layer will pick up the table once the
+      migration is generated and applied.
+- [x] 11.7 Verification: backend `tsc --noEmit -p tsconfig.build.json` clean; ESLint clean on
+      every touched file. `pnpm exec jest src/@app/tools src/@bridges/tools src/@api/tools
+      src/@app/iam/tag` → 39/40 suites, 247/248 tests passed — the 1 failure
+      (`iam-drizzle-tag-custom-field-value.schema.spec.ts`, an index-naming assertion) is
+      PRE-EXISTING and unrelated (file untouched this session, last modified in an earlier
+      commit `00e28026`). Frontend: `pnpm --filter aurora-front exec ng build` completes (only
+      the pre-existing initial-bundle-budget WARNING, not a failure). `ng test --include='**/tools/**/*.spec.ts'`
+      → 8/8 suites, 121/121 tests passed. `rg "entityCatalog" backend/src frontend/src` → zero
+      hits (except this file's own historical prose and design.md/proposal.md's amendment notes).

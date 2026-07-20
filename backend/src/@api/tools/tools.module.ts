@@ -14,6 +14,7 @@ import {
 } from '@app/tools/procedure/shared/services';
 import { ToolsCustomFieldI18nService } from '@app/tools/shared/services';
 import { SharedModule } from '@aurora/shared.module';
+import { ToolsCustomFieldEntityRegistrarAdapter } from '@bridges/tools/custom-field-entity/adapters';
 import { ToolsCustomFieldDefinitionReaderAdapter } from '@bridges/tools/custom-field/adapters';
 import {
   ToolsKeyValueConfigAdapter,
@@ -24,6 +25,10 @@ import {
   ToolsCustomFieldDefinitionApiControllers,
   ToolsCustomFieldDefinitionApiResolvers,
 } from './custom-field-definition';
+import {
+  ToolsCustomFieldEntityApiControllers,
+  ToolsCustomFieldEntityApiResolvers,
+} from './custom-field-entity';
 import {
   ToolsCustomFieldGroupApiControllers,
   ToolsCustomFieldGroupApiResolvers,
@@ -46,6 +51,7 @@ import { ToolsSeeder } from './tools.seeder';
     ...ToolsCustomFieldGroupApiControllers,
     ...ToolsCustomFieldDefinitionApiControllers,
     ...ToolsCustomFieldOptionApiControllers,
+    ...ToolsCustomFieldEntityApiControllers,
   ],
   providers: [
     ToolsSeeder,
@@ -78,16 +84,27 @@ import { ToolsSeeder } from './tools.seeder';
     // above) without exporting them. Only the adapter is exported; BridgesModule wires the
     // port token via useExisting.
     ToolsCustomFieldDefinitionReaderAdapter,
+    // ToolsCustomFieldEntityRegistrarAdapter implements the cross-BC
+    // IToolsCustomFieldEntityRegistrar port (design.md D5 amendment,
+    // remodel-custom-field-group-association). Zero-leak: registered here so
+    // it can inject ToolsFindCustomFieldEntityService /
+    // ToolsCreateCustomFieldEntityHandler / ToolsUpdateCustomFieldEntityByIdHandler
+    // intra-module (already provided via ...ToolsServices/...ToolsHandlers
+    // above) without exporting them. Only the adapter is exported;
+    // BridgesModule wires the port token via useExisting.
+    ToolsCustomFieldEntityRegistrarAdapter,
     ...ToolsProcedureApiResolvers,
     ...ToolsMigrationApiResolvers,
     ...ToolsCustomFieldGroupApiResolvers,
     ...ToolsCustomFieldDefinitionApiResolvers,
     ...ToolsCustomFieldOptionApiResolvers,
+    ...ToolsCustomFieldEntityApiResolvers,
   ],
   exports: [
     ToolsKeyValueConfigAdapter,
     ToolsKeyValueSeederAdapter,
     ToolsCustomFieldDefinitionReaderAdapter,
+    ToolsCustomFieldEntityRegistrarAdapter,
   ],
 })
 export class ToolsModule {}

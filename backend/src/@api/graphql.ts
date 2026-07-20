@@ -3366,6 +3366,27 @@ export interface ToolsUpdateCustomFieldDefinitionsInput {
     filterable?: Nullable<GraphQLBoolean>;
 }
 
+export interface ToolsCreateCustomFieldEntityInput {
+    id: string;
+    entityType: GraphQLString;
+    label?: Nullable<GraphQLString>;
+    isActive: GraphQLBoolean;
+}
+
+export interface ToolsUpdateCustomFieldEntityByIdInput {
+    id: string;
+    entityType?: Nullable<GraphQLString>;
+    label?: Nullable<GraphQLString>;
+    isActive?: Nullable<GraphQLBoolean>;
+}
+
+export interface ToolsUpdateCustomFieldEntitiesInput {
+    id?: Nullable<string>;
+    entityType?: Nullable<GraphQLString>;
+    label?: Nullable<GraphQLString>;
+    isActive?: Nullable<GraphQLBoolean>;
+}
+
 export interface ToolsCreateCustomFieldGroupInput {
     id: string;
     code: GraphQLString;
@@ -3893,6 +3914,10 @@ export interface IQuery {
     toolsFindCustomFieldDefinitionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
     toolsGetCustomFieldDefinitions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition>[] | Promise<Nullable<ToolsCustomFieldDefinition>[]>;
     toolsPaginateCustomFieldDefinitions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    toolsFindCustomFieldEntity(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldEntity> | Promise<Nullable<ToolsCustomFieldEntity>>;
+    toolsFindCustomFieldEntityById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldEntity> | Promise<Nullable<ToolsCustomFieldEntity>>;
+    toolsGetCustomFieldEntities(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldEntity>[] | Promise<Nullable<ToolsCustomFieldEntity>[]>;
+    toolsPaginateCustomFieldEntities(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     toolsFindCustomFieldGroup(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroup> | Promise<Nullable<ToolsCustomFieldGroup>>;
     toolsFindCustomFieldGroupById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroup> | Promise<Nullable<ToolsCustomFieldGroup>>;
     toolsGetCustomFieldGroups(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroup>[] | Promise<Nullable<ToolsCustomFieldGroup>[]>;
@@ -4310,6 +4335,11 @@ export interface IMutation {
     toolsUpdateCustomFieldDefinitionById(payload: ToolsUpdateCustomFieldDefinitionByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
     toolsDeleteCustomFieldDefinitionById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition> | Promise<Nullable<ToolsCustomFieldDefinition>>;
     toolsDeleteCustomFieldDefinitions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldDefinition>[] | Promise<Nullable<ToolsCustomFieldDefinition>[]>;
+    toolsCreateCustomFieldEntity(payload: ToolsCreateCustomFieldEntityInput): Nullable<ToolsCustomFieldEntity> | Promise<Nullable<ToolsCustomFieldEntity>>;
+    toolsCreateCustomFieldEntities(payload: Nullable<ToolsCreateCustomFieldEntityInput>[]): boolean | Promise<boolean>;
+    toolsUpdateCustomFieldEntityById(payload: ToolsUpdateCustomFieldEntityByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldEntity> | Promise<Nullable<ToolsCustomFieldEntity>>;
+    toolsDeleteCustomFieldEntityById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldEntity> | Promise<Nullable<ToolsCustomFieldEntity>>;
+    toolsDeleteCustomFieldEntities(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldEntity>[] | Promise<Nullable<ToolsCustomFieldEntity>[]>;
     toolsCreateCustomFieldGroup(payload: ToolsCreateCustomFieldGroupInput): Nullable<ToolsCustomFieldGroup> | Promise<Nullable<ToolsCustomFieldGroup>>;
     toolsCreateCustomFieldGroups(payload: Nullable<ToolsCreateCustomFieldGroupInput>[]): boolean | Promise<boolean>;
     toolsUpdateCustomFieldGroupById(payload: ToolsUpdateCustomFieldGroupByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsCustomFieldGroup> | Promise<Nullable<ToolsCustomFieldGroup>>;
@@ -6105,6 +6135,17 @@ export interface ToolsCustomFieldDefinition {
     required: GraphQLBoolean;
     searchable: GraphQLBoolean;
     filterable: GraphQLBoolean;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsCustomFieldEntity {
+    id: string;
+    rowId: GraphQLInt;
+    entityType: GraphQLString;
+    label?: Nullable<GraphQLString>;
+    isActive: GraphQLBoolean;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
