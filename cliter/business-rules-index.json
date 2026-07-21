@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-07-20T16:13:12.115Z",
+  "generatedAt": "2026-07-21T21:35:53.343Z",
   "totalFiles": 39,
   "totalRules": 98,
-  "activeRules": 85,
+  "activeRules": 88,
   "derogatedRules": 10,
-  "proposedRules": 3,
+  "proposedRules": 0,
   "byId": {
     "BR-BPP-001": {
       "id": "BR-BPP-001",
@@ -4363,7 +4363,7 @@
         "ACL por campo",
         "field-level ACL"
       ],
-      "state": "proposed",
+      "state": "active",
       "severity": "blocking",
       "last_updated": "2026-07-20"
     },
@@ -4401,7 +4401,7 @@
         "ACL por campo",
         "field-level ACL"
       ],
-      "state": "proposed",
+      "state": "active",
       "severity": "blocking",
       "last_updated": "2026-07-20"
     },
@@ -4439,7 +4439,7 @@
         "ACL por campo",
         "field-level ACL"
       ],
-      "state": "proposed",
+      "state": "active",
       "severity": "blocking",
       "last_updated": "2026-07-20"
     },

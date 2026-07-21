@@ -43,23 +43,21 @@ paths:
 
 | Campo     | Valor                                                                  |
 | --------- | ---------------------------------------------------------------------- |
-| Estado    | `proposed`                                                             |
+| Estado    | `active`                                                               |
 | Severidad | `blocking`                                                             |
 | Origen    | `openspec/changes/archive/2026-07-13-add-custom-fields/proposal.md`    |
 
-<!-- [VERIFICAR] Confirmar Severidad (`blocking` vs `informational`) con producto/dominio. -->
-
 ### Enunciado
 
-<!-- [VERIFICAR] Redacta una o dos frases en español describiendo la regla. -->
+Una `custom_field_definition` pertenece a exactamente un `custom_field_group` (FK `groupId` no nulo) y su `key` es el identificador máquina, fijado en la creación e **inmutable** durante toda su vida. El update handler rechaza con `BadRequestException` cualquier payload que traiga un `key` distinto al persistido; sólo el resto de atributos (label, flags) son editables. La creación no ofrece vía para reescribir el `key` después.
 
 ### Casos exhaustivos
 
-<!-- [VERIFICAR] Define las columnas y enumera los casos relevantes. -->
-
-| #   | <columna 1> | Resultado |
-| --- | ----------- | --------- |
-| 1   | ...         | ...       |
+| # | `payload.key`            | `key` persistido | Resultado                                      |
+| - | ------------------------ | ---------------- | ---------------------------------------------- |
+| 1 | ausente (`undefined`)    | `color`          | Update procede; `key` intacto                  |
+| 2 | `color` (igual)          | `color`          | Update procede                                 |
+| 3 | `colour` (distinto)      | `color`          | `BadRequestException` — `key` es inmutable     |
 
 ### Implementa
 
@@ -76,23 +74,27 @@ paths:
 
 | Campo     | Valor                                                                  |
 | --------- | ---------------------------------------------------------------------- |
-| Estado    | `proposed`                                                             |
+| Estado    | `active`                                                               |
 | Severidad | `blocking`                                                             |
 | Origen    | `openspec/changes/archive/2026-07-13-add-custom-fields/proposal.md`    |
 
-<!-- [VERIFICAR] Confirmar Severidad (`blocking` vs `informational`) con producto/dominio. -->
-
 ### Enunciado
 
-<!-- [VERIFICAR] Redacta una o dos frases en español describiendo la regla. -->
+El valor enviado para un campo personalizado se enruta puramente por `definition.type` a EXACTAMENTE una columna tipada `value_*` de la fila, dejando el resto en `null`. Para `NUMBER`, el valor se redondea a `definition.scale` (o `0` si es null) con `toFixed` ANTES de persistir, evitando el fallo de precisión del type-handler decimal sobre floats no redondeados (p. ej. `100 / 3`); un valor no numérico se rechaza con `BadRequestException`. Un valor `null`/`undefined` deja todas las columnas vacías.
 
 ### Casos exhaustivos
 
-<!-- [VERIFICAR] Define las columnas y enumera los casos relevantes. -->
-
-| #   | <columna 1> | Resultado |
-| --- | ----------- | --------- |
-| 1   | ...         | ...       |
+| # | `type`        | valor de entrada     | `scale` | Resultado                                      |
+| - | ------------- | -------------------- | ------- | ---------------------------------------------- |
+| 1 | `TEXT`        | `"hola"`             | —       | `valueText = "hola"`                           |
+| 2 | `NUMBER`      | `100 / 3`            | `2`     | `valueNumber = "33.33"` (redondeado)           |
+| 3 | `NUMBER`      | `10.5`               | `2`     | `valueNumber = "10.50"` (pad, no trunca)       |
+| 4 | `NUMBER`      | `5`                  | `null`  | `valueNumber = "5"` (escala 0 por defecto)     |
+| 5 | `NUMBER`      | `"abc"` (NaN)        | —       | `BadRequestException`                          |
+| 6 | `BOOLEAN`     | truthy/falsy         | —       | `valueBoolean`                                 |
+| 7 | `SELECT`      | optionId             | —       | `valueOptionId`                                |
+| 8 | `MULTISELECT` | `[id1, id2]`         | —       | `valueOptionIds` (array)                       |
+| 9 | cualquiera    | `null` / `undefined` | —       | todas las columnas `value_*` vacías            |
 
 ### Implementa
 
@@ -110,23 +112,22 @@ paths:
 
 | Campo     | Valor                                                                  |
 | --------- | ---------------------------------------------------------------------- |
-| Estado    | `proposed`                                                             |
+| Estado    | `active`                                                               |
 | Severidad | `blocking`                                                             |
 | Origen    | `openspec/changes/archive/2026-07-13-add-custom-fields/proposal.md`    |
 
-<!-- [VERIFICAR] Confirmar Severidad (`blocking` vs `informational`) con producto/dominio. -->
-
 ### Enunciado
 
-<!-- [VERIFICAR] Redacta una o dos frases en español describiendo la regla. -->
+Los valores de campo personalizado de una entidad heredan los permisos de la entidad padre, sin ACL por campo ni permiso dedicado: LEER los valores usa la misma guarda que leer la propia entidad (`@Auth('iam.tag.get')`) y ESCRIBIRLOS usa la misma que editarla (`@Auth('iam.tag.update')`). El permiso de lectura no concede escritura ni viceversa (son permisos distintos del propio agregado padre).
 
 ### Casos exhaustivos
 
-<!-- [VERIFICAR] Define las columnas y enumera los casos relevantes. -->
-
-| #   | <columna 1> | Resultado |
-| --- | ----------- | --------- |
-| 1   | ...         | ...       |
+| # | Operación sobre los valores        | Permiso de la cuenta         | Resultado |
+| - | ---------------------------------- | ---------------------------- | --------- |
+| 1 | Leer (`get-custom-field-values`)   | `iam.tag.get`                | Aceptado (misma guarda que leer el tag) |
+| 2 | Escribir (`submit`)                | `iam.tag.update`             | Aceptado (misma guarda que editar el tag) |
+| 3 | Leer                               | sólo `iam.tag.update`        | 403 — escritura no concede lectura |
+| 4 | Escribir                           | sólo `iam.tag.get`           | 403 — lectura no concede escritura |
 
 ### Implementa
 
