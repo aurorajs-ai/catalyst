@@ -102,7 +102,7 @@ export class ToolsCustomFieldDefinitionReaderAdapter implements IIamCustomFieldD
       required: definition.required,
       searchable: definition.searchable,
       filterable: definition.filterable,
-      labelI18N: definition.labelI18N ?? null,
+      labelI18n: definition.labelI18n ?? null,
     };
   }
 
@@ -153,7 +153,7 @@ export class ToolsCustomFieldDefinitionReaderAdapter implements IIamCustomFieldD
         required: definition.required,
         searchable: definition.searchable,
         filterable: definition.filterable,
-        labelI18N: definition.labelI18N ?? null,
+        labelI18n: definition.labelI18n ?? null,
       }));
   }
 

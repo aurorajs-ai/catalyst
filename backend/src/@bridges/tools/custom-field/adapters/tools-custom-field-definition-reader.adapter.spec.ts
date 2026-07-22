@@ -5,7 +5,7 @@
 // resolves via array-contains on `custom_field_group.entity_types` instead of a lookup on the
 // retired `custom_field_group_entity` pivot.
 // - resolveDefinition() maps the tools-internal definition into the consumer-shaped DTO
-//   (id/key/type/scale/required/searchable/filterable/labelI18N) using canonical @api/graphql
+//   (id/key/type/scale/required/searchable/filterable/labelI18n) using canonical @api/graphql
 //   types (no `as unknown as`).
 // - A missing/soft-deleted definition rejects (NotFoundException), same style as
 //   IIamClientReader.findByIdWithApplications (o-auth-client-reader.adapter.ts).
@@ -40,7 +40,7 @@ const rawDefinition = {
   rowId: 1,
   key: 'preferred_contact_method',
   groupId: GROUP_ID,
-  labelI18N: { en: 'Preferred contact method', es: 'Método de contacto preferido' },
+  labelI18n: { en: 'Preferred contact method', es: 'Método de contacto preferido' },
   searchText: 'preferred contact method método de contacto preferido',
   translatedLocales: ['en', 'es'],
   type: ToolsCustomFieldDefinitionTypeEnum.TEXT,
@@ -102,7 +102,7 @@ describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
         required: true,
         searchable: true,
         filterable: false,
-        labelI18N: { en: 'Preferred contact method', es: 'Método de contacto preferido' },
+        labelI18n: { en: 'Preferred contact method', es: 'Método de contacto preferido' },
       });
     });
 
@@ -240,7 +240,7 @@ describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
           required: true,
           searchable: true,
           filterable: false,
-          labelI18N: rawDefinition.labelI18N,
+          labelI18n: rawDefinition.labelI18n,
         },
       ]);
     });

@@ -23,7 +23,7 @@ export interface IamCustomFieldDefinition {
   required: boolean;
   searchable: boolean;
   filterable: boolean;
-  labelI18N: Record<string, string> | null;
+  labelI18n: Record<string, string> | null;
 }
 
 export interface IIamCustomFieldDefinitionReader {
