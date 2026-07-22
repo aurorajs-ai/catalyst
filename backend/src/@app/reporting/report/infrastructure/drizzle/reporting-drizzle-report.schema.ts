@@ -39,10 +39,10 @@ export const reportingReportTable = pgTable(
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
   (table) => [
-    uniqueIndex('row_id_key').on(table.rowId),
-    index('definition_key_idx').on(table.definitionKey),
-    index('category_id_idx').on(table.categoryId),
-    index('account_id_idx').on(table.accountId),
-    index('tenant_id_idx').on(table.tenantId),
+    uniqueIndex('reporting_report_row_id').on(table.rowId),
+    index('reporting_report_definition_key').on(table.definitionKey),
+    index('reporting_report_category_id').on(table.categoryId),
+    index('reporting_report_account_id').on(table.accountId),
+    index('reporting_report_tenant_id').on(table.tenantId),
   ],
 );

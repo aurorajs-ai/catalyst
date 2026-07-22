@@ -38,5 +38,5 @@ export const iamUserTable = pgTable(
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
-  (table) => [uniqueIndex('row_id_key').on(table.rowId)],
+  (table) => [uniqueIndex('iam_user_row_id').on(table.rowId)],
 );

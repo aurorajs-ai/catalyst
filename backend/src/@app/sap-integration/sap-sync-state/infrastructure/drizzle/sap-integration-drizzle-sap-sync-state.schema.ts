@@ -28,8 +28,8 @@ export const sapIntegrationSapSyncStateTable = pgTable(
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
   (table) => [
-    uniqueIndex('row_id_key').on(table.rowId),
-    index('connection_id_idx').on(table.connectionId),
-    index('entity_type_idx').on(table.entityType),
+    uniqueIndex('sap_integration_sap_sync_state_row_id').on(table.rowId),
+    index('sap_integration_sap_sync_state_connection_id').on(table.connectionId),
+    index('sap_integration_sap_sync_state_entity_type').on(table.entityType),
   ],
 );

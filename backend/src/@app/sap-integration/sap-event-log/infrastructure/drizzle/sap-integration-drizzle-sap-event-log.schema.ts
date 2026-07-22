@@ -33,8 +33,8 @@ export const sapIntegrationSapEventLogTable = pgTable(
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
   (table) => [
-    uniqueIndex('row_id_key').on(table.rowId),
-    uniqueIndex('event_id_key').on(table.eventId),
-    index('status_idx').on(table.status),
+    uniqueIndex('sap_integration_sap_event_log_row_id').on(table.rowId),
+    uniqueIndex('sap_integration_sap_event_log_event_id').on(table.eventId),
+    index('sap_integration_sap_event_log_status').on(table.status),
   ],
 );

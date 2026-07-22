@@ -29,7 +29,7 @@ export const dashboardLayoutTable = pgTable(
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
   (table) => [
-    uniqueIndex('row_id_key').on(table.rowId),
+    uniqueIndex('dashboard_layout_row_id').on(table.rowId),
     // MANUALLY MAINTAINED (#6) — partial unique: at most one per-user layout per account.
     // Closes the find-or-create TOCTOU in save-my-layout. Not YAML-expressible (no `where`).
     uniqueIndex('dashboard_layout_account_id_unique')

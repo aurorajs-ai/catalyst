@@ -30,8 +30,8 @@ export const lacremShipmentTable = pgTable(
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
   (table) => [
-    uniqueIndex('row_id_key').on(table.rowId),
-    index('executed_at_idx').on(table.executedAt),
-    index('status_idx').on(table.status),
+    uniqueIndex('lacrem_shipment_row_id').on(table.rowId),
+    index('lacrem_shipment_executed_at').on(table.executedAt),
+    index('lacrem_shipment_status').on(table.status),
   ],
 );

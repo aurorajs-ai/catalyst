@@ -16,8 +16,8 @@ export const iamPermissionTable = pgTable(
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
   (table) => [
-    uniqueIndex('row_id_key').on(table.rowId),
-    uniqueIndex('name_key').on(table.name),
-    index('bounded_context_id_idx').on(table.boundedContextId),
+    uniqueIndex('iam_permission_row_id').on(table.rowId),
+    uniqueIndex('iam_permission_name').on(table.name),
+    index('iam_permission_bounded_context_id').on(table.boundedContextId),
   ],
 );

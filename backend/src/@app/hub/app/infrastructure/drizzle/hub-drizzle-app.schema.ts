@@ -33,8 +33,8 @@ export const hubAppTable = pgTable(
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
   (table) => [
-    uniqueIndex('row_id_key').on(table.rowId),
-    uniqueIndex('code_key').on(table.code),
-    uniqueIndex('application_id_key').on(table.applicationId),
+    uniqueIndex('hub_app_row_id').on(table.rowId),
+    uniqueIndex('hub_app_code').on(table.code),
+    uniqueIndex('hub_app_application_id').on(table.applicationId),
   ],
 );

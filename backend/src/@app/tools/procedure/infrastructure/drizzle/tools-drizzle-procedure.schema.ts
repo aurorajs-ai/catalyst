@@ -37,5 +37,5 @@ export const toolsProcedureTable = pgTable(
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
-  (table) => [uniqueIndex('row_id_key').on(table.rowId), index('version_idx').on(table.version)],
+  (table) => [uniqueIndex('tools_procedure_row_id').on(table.rowId), index('tools_procedure_version').on(table.version)],
 );
