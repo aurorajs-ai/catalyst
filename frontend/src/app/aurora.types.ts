@@ -4333,6 +4333,16 @@ export type IamCreateUserInput = {
   twoFactorAuthenticationSecret?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
+export type IamCustomFieldValueSubmissionInput = {
+  /** The custom_field_definition id this value is for. */
+  definitionId: Scalars['ID']['input'];
+  /**
+   * The raw value, typed per the definition (string/number/boolean/date/option id(s)). null clears
+   * an existing value.
+   */
+  value?: InputMaybe<Scalars['JSON']['input']>;
+};
+
 export type IamPermission = {
   __typename?: 'IamPermission';
   /** Bounded context object relationship to permission */
@@ -4401,10 +4411,17 @@ export type IamRoleAccount = {
   roleId: Scalars['ID']['output'];
 };
 
+export type IamSubmitCustomFieldValuesTagInput = {
+  /** The IamTag id these values belong to. */
+  tagId: Scalars['ID']['input'];
+  values: Array<IamCustomFieldValueSubmissionInput>;
+};
+
 export type IamTag = {
   __typename?: 'IamTag';
   /** Timestamp when the tag was created. Automatically set on record insertion. Part of the audit trail for tracking tag lifecycle and usage patterns. Used for reporting on tag creation and organizational metadata evolution. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  customFieldValues: Array<IamTagCustomFieldValue>;
   /** Soft delete timestamp. NULL indicates an active tag. When set, the tag is excluded from normal queries but preserved for audit trail and historical data integrity. Soft-deleted tags remain referenced in account.tags arrays until those accounts are updated. Used for maintaining data consistency while allowing tag cleanup. Tags can be recovered by setting this to NULL. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the tag. UUID v4 format, generated automatically on creation. Used as primary key and for referencing this tag across the system. */
@@ -4415,6 +4432,22 @@ export type IamTag = {
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp of the last modification to this tag. Automatically updated on any field change (typically name changes). Used for tracking tag evolution and cache invalidation. Helps identify recently modified tags for synchronization and audit purposes. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type IamTagCustomFieldValue = {
+  __typename?: 'IamTagCustomFieldValue';
+  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  definitionId: Scalars['ID']['output'];
+  id: Scalars['ID']['output'];
+  rowId: Scalars['GraphQLInt']['output'];
+  tagId: Scalars['ID']['output'];
+  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  valueBoolean?: Maybe<Scalars['GraphQLBoolean']['output']>;
+  valueDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  valueNumber?: Maybe<Scalars['GraphQLFloat']['output']>;
+  valueOptionId?: Maybe<Scalars['ID']['output']>;
+  valueOptionIds?: Maybe<Array<Scalars['ID']['output']>>;
+  valueText?: Maybe<Scalars['GraphQLString']['output']>;
 };
 
 export type IamTenant = {
@@ -6564,8 +6597,7 @@ export type MutationIamResetPasswordUserArgs = {
 
 
 export type MutationIamSubmitCustomFieldValuesTagArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: IamUpdateTagByIdInput;
+  payload: IamSubmitCustomFieldValuesTagInput;
 };
 
 
