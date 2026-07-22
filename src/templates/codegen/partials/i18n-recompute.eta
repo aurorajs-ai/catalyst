@@ -55,7 +55,7 @@ _%>
     ? `${i18nRecomputeColumns.i18nName}: ${i18nSource}.${i18nRecomputeColumns.i18nName}, `
     : '';
 _%>
-      ...(<%~ i18nSource %>.<%= i18nRecomputeColumns.i18nName %> !== undefined ? { <%~ i18nRecomputeMapOverride %><%= i18nRecomputeColumns.searchTextName %>: Object.values(<%~ i18nSource %>.<%= i18nRecomputeColumns.i18nName %> ?? {}).join(' ').trim() } : {}),
+      ...(<%~ i18nSource %>.<%= i18nRecomputeColumns.i18nName %> !== undefined ? { <%~ i18nRecomputeMapOverride %><%= i18nRecomputeColumns.searchTextName %>: Object.values<string>(<%~ i18nSource %>.<%= i18nRecomputeColumns.i18nName %> ?? {}).join(' ').trim() } : {}),
 <% } -%>
       ...(<%~ i18nRecomputePresenceGuard %> ? { <%= it.fmt.toCamelCase(it.i18nEmbedded.TRANSLATED_LOCALES_COLUMN) %>: [...new Set([
 <% for (const prop of i18nRecomputeProperties) { -%>
@@ -68,7 +68,7 @@ _%>
     const i18nRecompute = {
 <% for (const prop of i18nRecomputeProperties) { -%>
 <%_ const i18nRecomputeColumns = it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name); _%>
-      <%= i18nRecomputeColumns.searchTextName %>: Object.values(<%~ i18nSource %>.<%= i18nRecomputeColumns.i18nName %> ?? {}).join(' ').trim(),
+      <%= i18nRecomputeColumns.searchTextName %>: Object.values<string>(<%~ i18nSource %>.<%= i18nRecomputeColumns.i18nName %> ?? {}).join(' ').trim(),
 <% } -%>
       <%= it.fmt.toCamelCase(it.i18nEmbedded.TRANSLATED_LOCALES_COLUMN) %>: [...new Set([
 <% for (const prop of i18nRecomputeProperties) { -%>
