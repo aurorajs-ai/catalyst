@@ -265,9 +265,18 @@ declare module '@app/${bcKebab}/${modKebab}/domain' {
  * `infrastructure/i18n/core-get-content-language-object.service.ts` (`.get()`),
  * `domain/services/core-get-fallback-lang.service.ts` (`.get<T>()`),
  * `domain/shared/uuid.ts` (`Uuid.generate()`), `domain/types/aurora.types.ts`
- * (`HandlerMeta`, `LiteralObject`).
+ * (`HandlerMeta`, `LiteralObject`), and `domain/services/core-i18n-embedded.service.ts`
+ * (`CoreI18nEmbeddedService` — emit-embedded-i18n-locale-validation change,
+ * briefings/aurora-core-back.md §3, already implemented and published for
+ * this dev loop).
  */
-const CORE_BACK_AMBIENT = `
+/**
+ * Exported (not just module-private) so `i18n-ambient-stub-sync.test.ts` can
+ * parse this exact string and assert its `CoreI18nEmbeddedService` method
+ * names against a hardcoded expected list — see the sync-rule doc-comment
+ * above that class declaration.
+ */
+export const CORE_BACK_AMBIENT = `
 declare module '@aurorajs.dev/core-back' {
   export type LiteralObject = Record<string, any>;
 
@@ -440,6 +449,40 @@ declare module '@aurorajs.dev/core-back' {
       contentLanguage: string,
       options?: { searchKeyLang?: string; defineDefaultLanguage?: boolean },
     ): Promise<QueryStatement>;
+  }
+
+  /**
+   * Framework service for the \`embedded\` i18n strategy
+   * (emit-embedded-i18n-locale-validation change, briefings/aurora-core-back.md
+   * §3) — validates locale keys against the active-language catalog and
+   * recomputes the derived \`search_text\`/\`translated_locales\` columns.
+   *
+   * AUTHORITATIVE SOURCE (fresh-context review finding #5 — sync-drift risk):
+   * this ambient stub is a HAND-MAINTAINED copy of the real class at
+   * \`aurora-core-back/src/domain/services/core-i18n-embedded.service.ts\`
+   * (sibling repo, NOT read at test time — no cross-repo file access from
+   * this harness). There is no automated sync between the two. SYNC RULE:
+   * whenever the real service's public method signatures change (add,
+   * rename, remove, change parameter/return types), update this stub in the
+   * SAME change, and update the hardcoded method-name list asserted by
+   * \`test/codegen/backend/i18n-ambient-stub-sync.test.ts\` — that test
+   * cannot detect real drift (it only compares this stub against itself),
+   * but it forces a conscious edit of both whenever a method name changes.
+   */
+  export declare class CoreI18nEmbeddedService {
+    assertActiveLocales(
+      map: Record<string, string> | null | undefined,
+      fieldName?: string,
+    ): Promise<void>;
+    computeSearchText(map: Record<string, string> | null | undefined): string;
+    computeTranslatedLocales(
+      map: Record<string, string> | null | undefined,
+    ): string[];
+    resolveLabel(
+      map: Record<string, string> | null | undefined,
+      requestedLocale: string,
+      translatedLocales?: string[] | null,
+    ): string;
   }
 
   export declare function ApplySchema(schema: unknown): MethodDecorator;

@@ -1,7 +1,9 @@
 /**
  * Backend codegen — recompute of `<field>_i18n_search_text` and
  * `translated_locales` in the generated create/update-by-id handlers
- * (add-i18n-embedded-codegen change, tasks.md group 4, design.md D4).
+ * (add-i18n-embedded-codegen change, tasks.md group 4, design.md D4;
+ * evolved by emit-embedded-i18n-locale-validation, tasks.md group 2,
+ * design.md D2).
  *
  * For an `i18nStrategy: 'embedded'` aggregate with `isI18n: true` properties,
  * the generated create/update-by-id handlers SHALL recompute, before calling
@@ -9,20 +11,25 @@
  * of its translated-value map) and a single `translatedLocales` (the union
  * of the locale keys across every i18n field of the row).
  *
- * The `<field>I18n` map arrives typed as the GraphQL `JSON` scalar (= `any`)
- * in the consuming backend, so a bare `Object.values(map).join(' ')` trips
- * `@typescript-eslint/no-base-to-string` ("could stringify to [object
- * Object]"). The embedded map is by contract a flat `Record<string, string>`,
- * so the recompute pins the element type with `Object.values<string>(...)` —
- * type-only, identical runtime — to keep the generated code lint-clean.
+ * The pure compute (`Object.values(map).join(' ')` / `Object.keys(map)`) is
+ * delegated to `CoreI18nEmbeddedService.computeSearchText` /
+ * `.computeTranslatedLocales`, a framework service from `@aurorajs.dev/core-back`
+ * injected as `this.i18nService` — converging the emitted handler with the
+ * proven reference shape (`tools-custom-field-i18n.service.ts`) instead of
+ * inlining `Object.values`/`Object.keys` expressions per field. The
+ * orchestration (presence guards, the atomic map override in update-by-id,
+ * the N-field union of `translatedLocales`) stays at template level.
  */
 
 import { expect } from 'chai';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
-
-import { hasI18nProperties } from '../../../src/generator/domain/property-filters.js';
 import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
+import {
+  buildEmbeddedTwoFieldSchema,
+  buildPlainTwoFieldSchema,
+  buildTableTwoFieldSchema,
+  buildI18nHandlerTemplateData as buildTemplateData,
+} from './__fixtures__/i18n-embedded-two-field.fixture.js';
 
 const TEMPLATES_DIR = getTemplatesDir();
 
@@ -32,52 +39,14 @@ const H_CREATE_MANY = `${TEMPLATES_DIR}/backend/@app/__module_name__/application
 const H_UPDATE_MANY = `${TEMPLATES_DIR}/backend/@app/__module_name__/application/update/__bounded_context_name__-update-__module_names__.handler.ts.eta`;
 const H_UPSERT = `${TEMPLATES_DIR}/backend/@app/__module_name__/application/upsert/__bounded_context_name__-upsert-__module_name__.handler.ts.eta`;
 
-function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unknown> {
-  return {
-    i18nStrategy: schema.i18nStrategy ?? 'embedded',
-    isI18n: hasI18nProperties(schema.aggregateProperties),
-    schema,
-  };
-}
-
 /** Two i18n fields (label, description) — embedded strategy. */
-const EMBEDDED_I18N_SCHEMA: ModuleDefinitionSchema = {
-  aggregateName: 'IamI18nRecomputeSample',
-  aggregateProperties: [
-    { maxLength: 36, name: 'id', nullable: false, primaryKey: true, type: 'id' },
-    { isI18n: true, maxLength: 255, name: 'label', nullable: true, type: 'varchar' },
-    { isI18n: true, name: 'description', nullable: true, type: 'text' },
-  ],
-  boundedContextName: 'iam',
-  hasAuditing: false,
-  hasOAuth: false,
-  hasTenant: false,
-  i18nStrategy: 'embedded',
-  moduleName: 'i18n-recompute-sample',
-  moduleNames: 'i18n-recompute-samples',
-};
+const EMBEDDED_I18N_SCHEMA = buildEmbeddedTwoFieldSchema();
 
 /** Same fields, but table strategy — recompute must NOT be emitted (deferred change). */
-const TABLE_I18N_SCHEMA: ModuleDefinitionSchema = {
-  ...EMBEDDED_I18N_SCHEMA,
-  i18nStrategy: 'table',
-};
+const TABLE_I18N_SCHEMA = buildTableTwoFieldSchema();
 
 /** No i18n fields at all — non-regression. */
-const PLAIN_SCHEMA: ModuleDefinitionSchema = {
-  aggregateName: 'IamI18nRecomputePlainSample',
-  aggregateProperties: [
-    { maxLength: 36, name: 'id', nullable: false, primaryKey: true, type: 'id' },
-    { maxLength: 255, name: 'name', nullable: false, type: 'varchar' },
-  ],
-  boundedContextName: 'iam',
-  hasAuditing: false,
-  hasOAuth: false,
-  hasTenant: false,
-  i18nStrategy: 'embedded',
-  moduleName: 'i18n-recompute-plain-sample',
-  moduleNames: 'i18n-recompute-plain-samples',
-};
+const PLAIN_SCHEMA = buildPlainTwoFieldSchema();
 
 describe('backend codegen — i18n embedded recompute in create/update-by-id handlers', () => {
   describe('create handler — embedded strategy with i18n fields', () => {
@@ -89,20 +58,20 @@ describe('backend codegen — i18n embedded recompute in create/update-by-id han
 
     it('computes labelI18nSearchText from the labelI18n map', () => {
       expect(rendered).to.contain(
-        "labelI18nSearchText: Object.values<string>(payload.labelI18n ?? {}).join(' ').trim()",
+        'labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n)',
       );
     });
 
     it('computes descriptionI18nSearchText from the descriptionI18n map', () => {
       expect(rendered).to.contain(
-        "descriptionI18nSearchText: Object.values<string>(payload.descriptionI18n ?? {}).join(' ').trim()",
+        'descriptionI18nSearchText: this.i18nService.computeSearchText(payload.descriptionI18n)',
       );
     });
 
     it('computes translatedLocales as the union of every i18n field\'s locale keys', () => {
       expect(rendered).to.contain('translatedLocales: [...new Set([');
-      expect(rendered).to.contain('Object.keys(payload.labelI18n ?? {})');
-      expect(rendered).to.contain('Object.keys(payload.descriptionI18n ?? {})');
+      expect(rendered).to.contain('this.i18nService.computeTranslatedLocales(payload.labelI18n)');
+      expect(rendered).to.contain('this.i18nService.computeTranslatedLocales(payload.descriptionI18n)');
     });
 
     it('recomputes BEFORE calling createService.main(...)', () => {
@@ -144,10 +113,10 @@ describe('backend codegen — i18n embedded recompute in create/update-by-id han
     // once presence is confirmed.
     it('overrides labelI18n/descriptionI18n with the VERBATIM payload map (never Obj.diff\'s partial), gated on presence', () => {
       expect(rendered).to.contain(
-        "...(payload.labelI18n !== undefined ? { labelI18n: payload.labelI18n, labelI18nSearchText: Object.values<string>(payload.labelI18n ?? {}).join(' ').trim() } : {})",
+        '...(payload.labelI18n !== undefined ? { labelI18n: payload.labelI18n, labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n) } : {})',
       );
       expect(rendered).to.contain(
-        "...(payload.descriptionI18n !== undefined ? { descriptionI18n: payload.descriptionI18n, descriptionI18nSearchText: Object.values<string>(payload.descriptionI18n ?? {}).join(' ').trim() } : {})",
+        '...(payload.descriptionI18n !== undefined ? { descriptionI18n: payload.descriptionI18n, descriptionI18nSearchText: this.i18nService.computeSearchText(payload.descriptionI18n) } : {})',
       );
     });
 
@@ -160,8 +129,8 @@ describe('backend codegen — i18n embedded recompute in create/update-by-id han
       expect(rendered).to.contain(
         'payload.labelI18n !== undefined && payload.descriptionI18n !== undefined ? { translatedLocales: [...new Set([',
       );
-      expect(rendered).to.contain('Object.keys(payload.labelI18n ?? {})');
-      expect(rendered).to.contain('Object.keys(payload.descriptionI18n ?? {})');
+      expect(rendered).to.contain('this.i18nService.computeTranslatedLocales(payload.labelI18n)');
+      expect(rendered).to.contain('this.i18nService.computeTranslatedLocales(payload.descriptionI18n)');
     });
 
     it('recomputes BEFORE calling updateByIdService.main(...)', () => {
@@ -189,14 +158,14 @@ describe('backend codegen — i18n embedded recompute in create/update-by-id han
     it('create reads the BARE payload unconditionally (no prior row to preserve — non-regression)', () => {
       const rendered = render(H_CREATE, buildTemplateData(EMBEDDED_I18N_SCHEMA));
       expect(rendered).to.contain(
-        "labelI18nSearchText: Object.values<string>(payload.labelI18n ?? {}).join(' ').trim()",
+        'labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n)',
       );
     });
 
     it('update-by-id gates on presence AND overrides the map field (create never needs to — no entity to corrupt against)', () => {
       const rendered = render(H_UPDATE_BY_ID, buildTemplateData(EMBEDDED_I18N_SCHEMA));
       expect(rendered).to.contain(
-        "...(payload.labelI18n !== undefined ? { labelI18n: payload.labelI18n, labelI18nSearchText: Object.values<string>(payload.labelI18n ?? {}).join(' ').trim() } : {})",
+        '...(payload.labelI18n !== undefined ? { labelI18n: payload.labelI18n, labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n) } : {})',
       );
     });
   });
@@ -241,17 +210,17 @@ describe('backend codegen — i18n embedded recompute in create/update-by-id han
 
     it('computes labelI18nSearchText and descriptionI18nSearchText from each element (item), not from the outer payload array', () => {
       expect(rendered).to.contain(
-        "labelI18nSearchText: Object.values<string>(item.labelI18n ?? {}).join(' ').trim()",
+        'labelI18nSearchText: this.i18nService.computeSearchText(item.labelI18n)',
       );
       expect(rendered).to.contain(
-        "descriptionI18nSearchText: Object.values<string>(item.descriptionI18n ?? {}).join(' ').trim()",
+        'descriptionI18nSearchText: this.i18nService.computeSearchText(item.descriptionI18n)',
       );
     });
 
     it('computes translatedLocales as the union of the element\'s i18n field locale keys', () => {
       expect(rendered).to.contain('translatedLocales: [...new Set([');
-      expect(rendered).to.contain('Object.keys(item.labelI18n ?? {})');
-      expect(rendered).to.contain('Object.keys(item.descriptionI18n ?? {})');
+      expect(rendered).to.contain('this.i18nService.computeTranslatedLocales(item.labelI18n)');
+      expect(rendered).to.contain('this.i18nService.computeTranslatedLocales(item.descriptionI18n)');
     });
 
     it('returns the augmented element (spread with the recomputed i18n fields)', () => {
@@ -300,19 +269,19 @@ describe('backend codegen — i18n embedded recompute in create/update-by-id han
     // field's derived columns on any row.
     it('guards labelI18nSearchText behind `payload.labelI18n !== undefined` (per-field presence, not bare compute)', () => {
       expect(rendered).to.contain(
-        "...(payload.labelI18n !== undefined ? { labelI18nSearchText: Object.values<string>(payload.labelI18n ?? {}).join(' ').trim() } : {})",
+        '...(payload.labelI18n !== undefined ? { labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n) } : {})',
       );
     });
 
     it('guards descriptionI18nSearchText behind `payload.descriptionI18n !== undefined`', () => {
       expect(rendered).to.contain(
-        "...(payload.descriptionI18n !== undefined ? { descriptionI18nSearchText: Object.values<string>(payload.descriptionI18n ?? {}).join(' ').trim() } : {})",
+        '...(payload.descriptionI18n !== undefined ? { descriptionI18nSearchText: this.i18nService.computeSearchText(payload.descriptionI18n) } : {})',
       );
     });
 
     it('does NOT compute search_text unconditionally from bare payload (that would wipe rows whose update omits the field)', () => {
       expect(rendered).to.not.contain(
-        "      labelI18nSearchText: Object.values<string>(payload.labelI18n ?? {}).join(' ').trim(),\n",
+        '      labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n),\n',
       );
     });
 
@@ -323,8 +292,8 @@ describe('backend codegen — i18n embedded recompute in create/update-by-id han
       // AND, never OR — an OR guard would recompute the shared union from a
       // subset and silently drop locales that only exist in the omitted field.
       expect(rendered).to.not.contain('payload.labelI18n !== undefined || payload.descriptionI18n !== undefined');
-      expect(rendered).to.contain('Object.keys(payload.labelI18n ?? {})');
-      expect(rendered).to.contain('Object.keys(payload.descriptionI18n ?? {})');
+      expect(rendered).to.contain('this.i18nService.computeTranslatedLocales(payload.labelI18n)');
+      expect(rendered).to.contain('this.i18nService.computeTranslatedLocales(payload.descriptionI18n)');
     });
 
     it('recomputes BEFORE calling updateService.main(...)', () => {
@@ -366,17 +335,17 @@ describe('backend codegen — i18n embedded recompute in create/update-by-id han
 
     it('computes labelI18nSearchText and descriptionI18nSearchText from the bare payload (no prior row to fuse — like create)', () => {
       expect(rendered).to.contain(
-        "labelI18nSearchText: Object.values<string>(payload.labelI18n ?? {}).join(' ').trim()",
+        'labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n)',
       );
       expect(rendered).to.contain(
-        "descriptionI18nSearchText: Object.values<string>(payload.descriptionI18n ?? {}).join(' ').trim()",
+        'descriptionI18nSearchText: this.i18nService.computeSearchText(payload.descriptionI18n)',
       );
     });
 
     it('computes translatedLocales as the union of every i18n field\'s locale keys', () => {
       expect(rendered).to.contain('translatedLocales: [...new Set([');
-      expect(rendered).to.contain('Object.keys(payload.labelI18n ?? {})');
-      expect(rendered).to.contain('Object.keys(payload.descriptionI18n ?? {})');
+      expect(rendered).to.contain('this.i18nService.computeTranslatedLocales(payload.labelI18n)');
+      expect(rendered).to.contain('this.i18nService.computeTranslatedLocales(payload.descriptionI18n)');
     });
 
     it('recomputes BEFORE calling upsertService.main(...)', () => {
