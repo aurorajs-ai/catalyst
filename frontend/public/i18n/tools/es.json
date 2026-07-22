@@ -7,6 +7,7 @@
     "Filterable": "Filtrable",
     "GroupId": "Grupo",
     "Key": "Clave",
+    "Label": "Label",
     "LabelI18N": "Etiqueta",
     "NoCustomFieldDefinitionsFound": "No se encontraron definiciones de campos personalizados.",
     "Required": "Obligatorio",

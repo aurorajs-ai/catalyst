@@ -6,7 +6,6 @@ aggregateName: IamTag
 hasOAuth: true
 hasTenant: false
 hasAuditing: true
-hasCustomFields: true
 description: |
   Lightweight tagging system for categorizing and organizing IAM entities (primarily accounts). Tags are simple name-based labels used for filtering, grouping, and metadata management without requiring complex taxonomies. Supports basic CRUD operations with most aggregate operations disabled for simplicity. Tags can be referenced in account filters and queries using array operations. This module provides a flexible categorization mechanism independent of formal organizational structures like tenants or roles. Related modules: iam/account (primary consumer of tags).
 front:

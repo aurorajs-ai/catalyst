@@ -2,15 +2,28 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-definition.aurora.yaml
  */
-import { BooleanCell, type DataTableColumnDef } from '@aurora';
+import { BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ToolsCustomFieldDefinition } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { environment } from 'environments/environment';
 
 export const getCustomFieldDefinitionStandaloneColumns = (properties?: {
   translator?: TranslocoService;
 }): DataTableColumnDef<ToolsCustomFieldDefinition>[] => {
   const { translator = null } = properties ?? {};
+
+  const resolveLabel = (row: ToolsCustomFieldDefinition): string => {
+    const labelMap = (row.labelI18n ?? {}) as Record<string, string>;
+    const activeLang = translator?.getActiveLang() ?? environment.lang.base;
+    const fallbackLocale = row.translatedLocales?.[0];
+    return (
+      labelMap[activeLang] ??
+      labelMap[environment.lang.base] ??
+      (fallbackLocale ? labelMap[fallbackLocale] : undefined) ??
+      ''
+    );
+  };
 
   return [
     {
@@ -51,39 +64,13 @@ export const getCustomFieldDefinitionStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorKey: 'labelI18N',
-      id: 'labelI18N',
-      size: 200,
-      minSize: 120,
-      label: () => translator?.translate('tools.custom-field-definition.LabelI18N') ?? 'LabelI18N',
-      sortable: true,
-      searchable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
-      accessorKey: 'searchText',
-      id: 'searchText',
+      accessorFn: (row) => resolveLabel(row),
+      id: 'labelI18nSearchText',
       size: 300,
       minSize: 160,
-      label: () =>
-        translator?.translate('tools.custom-field-definition.SearchText') ?? 'SearchText',
+      label: () => translator?.translate('tools.custom-field-definition.Label') ?? 'Label',
       sortable: true,
       searchable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
-      accessorKey: 'translatedLocales',
-      id: 'translatedLocales',
-      size: 200,
-      minSize: 120,
-      label: () =>
-        translator?.translate('tools.custom-field-definition.TranslatedLocales') ??
-        'TranslatedLocales',
-      sortable: true,
       filterable: true,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
@@ -96,7 +83,8 @@ export const getCustomFieldDefinitionStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () =>
+        flexRenderComponent(EnumCell, { inputs: { prefix: 'tools.custom-field-definition.Type' } }),
     },
     {
       accessorKey: 'scale',

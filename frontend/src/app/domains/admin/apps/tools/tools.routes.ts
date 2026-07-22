@@ -170,4 +170,18 @@ export const toolsRoutes: Routes = [
     data: { mode: 'edit' },
     resolve: { item: customFieldEntityDetailResolver },
   },
+  {
+    path: 'custom-field-definition/new/:id/:langId',
+    loadComponent: () =>
+      import('./custom-field-definition/features/custom-field-definition-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: customFieldDefinitionNewResolver },
+  },
+  {
+    path: 'custom-field-definition/edit/:id/:langId',
+    loadComponent: () =>
+      import('./custom-field-definition/features/custom-field-definition-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: customFieldDefinitionDetailResolver },
+  },
 ];

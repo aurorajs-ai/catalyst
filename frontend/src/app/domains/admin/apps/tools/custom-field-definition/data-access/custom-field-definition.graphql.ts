@@ -12,15 +12,12 @@ export const fields = `
     id
     rowId
     code
-    labelI18N
-    searchText
-    translatedLocales
+    label
     sort
     icon
+    entityTypes
   }
-  labelI18N
-  searchText
-  translatedLocales
+  labelI18n
   type
   scale
   required
@@ -28,6 +25,7 @@ export const fields = `
   filterable
   createdAt
   updatedAt
+  translatedLocales
 `;
 
 // default methods

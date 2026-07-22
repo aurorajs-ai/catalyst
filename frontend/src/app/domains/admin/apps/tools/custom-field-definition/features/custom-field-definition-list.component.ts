@@ -38,6 +38,7 @@ import { lastValueFrom } from 'rxjs';
 import { getCustomFieldDefinitionStandaloneColumns } from '../custom-field-definition.columns';
 import { CUSTOM_FIELD_DEFINITION_LIST_CONFIG } from '../data-access/custom-field-definition.list-config';
 import { CustomFieldDefinitionListActionsCell } from './custom-field-definition-list-actions-cell.component';
+import { CustomFieldDefinitionListTranslationsCell } from './custom-field-definition-list-translations-cell.component';
 
 @Component({
   imports: [
@@ -188,6 +189,15 @@ export default class CustomFieldDefinitionListComponent {
               this.onDelete(customFieldDefinition),
           },
         }),
+    },
+    {
+      id: 'translations',
+      sticky: 'left',
+      size: 50,
+      enableHiding: false,
+      enableSorting: false,
+      header: '',
+      cell: () => flexRenderComponent(CustomFieldDefinitionListTranslationsCell),
     },
     {
       id: 'select',

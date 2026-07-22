@@ -31,7 +31,6 @@ export class IamUpdateTagByIdHandler {
     }
 
     const dataToUpdate = Obj.diff(payload, tag);
-
     await this.updateByIdService.main(
       {
         ...dataToUpdate,

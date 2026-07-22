@@ -4333,16 +4333,6 @@ export type IamCreateUserInput = {
   twoFactorAuthenticationSecret?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
-export type IamCustomFieldValueSubmissionInput = {
-  /** The custom_field_definition id this value is for. */
-  definitionId: Scalars['ID']['input'];
-  /**
-   * The raw value, typed per the definition (string/number/boolean/date/option id(s)). null clears
-   * an existing value.
-   */
-  value?: InputMaybe<Scalars['JSON']['input']>;
-};
-
 export type IamPermission = {
   __typename?: 'IamPermission';
   /** Bounded context object relationship to permission */
@@ -4411,17 +4401,10 @@ export type IamRoleAccount = {
   roleId: Scalars['ID']['output'];
 };
 
-export type IamSubmitCustomFieldValuesTagInput = {
-  /** The IamTag id these values belong to. */
-  tagId: Scalars['ID']['input'];
-  values: Array<IamCustomFieldValueSubmissionInput>;
-};
-
 export type IamTag = {
   __typename?: 'IamTag';
   /** Timestamp when the tag was created. Automatically set on record insertion. Part of the audit trail for tracking tag lifecycle and usage patterns. Used for reporting on tag creation and organizational metadata evolution. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  customFieldValues: Array<IamTagCustomFieldValue>;
   /** Soft delete timestamp. NULL indicates an active tag. When set, the tag is excluded from normal queries but preserved for audit trail and historical data integrity. Soft-deleted tags remain referenced in account.tags arrays until those accounts are updated. Used for maintaining data consistency while allowing tag cleanup. Tags can be recovered by setting this to NULL. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the tag. UUID v4 format, generated automatically on creation. Used as primary key and for referencing this tag across the system. */
@@ -4432,22 +4415,6 @@ export type IamTag = {
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp of the last modification to this tag. Automatically updated on any field change (typically name changes). Used for tracking tag evolution and cache invalidation. Helps identify recently modified tags for synchronization and audit purposes. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-export type IamTagCustomFieldValue = {
-  __typename?: 'IamTagCustomFieldValue';
-  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
-  definitionId: Scalars['ID']['output'];
-  id: Scalars['ID']['output'];
-  rowId: Scalars['GraphQLInt']['output'];
-  tagId: Scalars['ID']['output'];
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
-  valueBoolean?: Maybe<Scalars['GraphQLBoolean']['output']>;
-  valueDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  valueNumber?: Maybe<Scalars['GraphQLFloat']['output']>;
-  valueOptionId?: Maybe<Scalars['ID']['output']>;
-  valueOptionIds?: Maybe<Array<Scalars['ID']['output']>>;
-  valueText?: Maybe<Scalars['GraphQLString']['output']>;
 };
 
 export type IamTenant = {
@@ -6597,7 +6564,8 @@ export type MutationIamResetPasswordUserArgs = {
 
 
 export type MutationIamSubmitCustomFieldValuesTagArgs = {
-  payload: IamSubmitCustomFieldValuesTagInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: IamUpdateTagByIdInput;
 };
 
 
@@ -12318,12 +12286,10 @@ export type ToolsCreateCustomFieldDefinitionInput = {
   groupId: Scalars['ID']['input'];
   id: Scalars['ID']['input'];
   key: Scalars['GraphQLString']['input'];
-  labelI18N?: InputMaybe<Scalars['JSON']['input']>;
+  labelI18n?: InputMaybe<Scalars['JSON']['input']>;
   required: Scalars['GraphQLBoolean']['input'];
   scale?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  searchText?: InputMaybe<Scalars['GraphQLString']['input']>;
   searchable: Scalars['GraphQLBoolean']['input'];
-  translatedLocales?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
   type: ToolsCustomFieldDefinitionTypeEnum;
 };
 
@@ -12401,18 +12367,15 @@ export type ToolsCustomFieldDefinition = {
   /** Machine identifier for the definition. Stable, globally unique, used to resolve the definition programmatically (e.g. seeds, integration code). MUST be fixed at creation and MUST stay immutable for the definition's whole lifetime — only label_i18n is editable. Immutability is enforced by hand-written validation in the update handler (out of this task's scope; see business rule BR-TOOLS-CUSTOM-FIELD-001). */
   key: Scalars['GraphQLString']['output'];
   /** Human-readable, translatable label of the field, keyed by locale — e.g. { "en": "Preferred contact method", "es": "Método de contacto preferido" }. Display-only; never used to resolve the definition (that is key's job). Locale keys are validated against the active system-language list (coreLangs) by the create/update handler (out of this task's scope). */
-  labelI18N?: Maybe<Scalars['JSON']['output']>;
+  labelI18n?: Maybe<Scalars['JSON']['output']>;
   /** Whether a value for this definition is mandatory. Enforced at the value-submission boundary of the consuming entity (design.md D6) — a submission that leaves a required definition of an associated group without a non-null value is rejected. NOT enforced atomically inside the parent aggregate's generated create handler. Defaults to false (optional). */
   required: Scalars['GraphQLBoolean']['output'];
   /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all custom field definition records. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Number of decimal digits a NUMBER-type value is rounded to before being persisted in value_number (BR-TOOLS-CUSTOM-FIELD-002 — never compare unrounded toString() digits of a native float). Meaningful only when type is NUMBER; NULL for every other type. */
   scale?: Maybe<Scalars['GraphQLInt']['output']>;
-  /** Plain-text concatenation of every locale's label present in label_i18n, used for general search (iLike) across all locales through a single column. No _i18n suffix because it is not a per-locale map. Computed/recomputed server-side whenever label_i18n changes (out of this task's scope). */
-  searchText?: Maybe<Scalars['GraphQLString']['output']>;
   /** Whether this definition's values participate in the consuming entity's general (free-text) search box. Only meaningful for TEXT, SELECT, and MULTISELECT — a NUMBER/DATE/BOOLEAN column would type-mismatch an iLike (design.md D4). Defaults to false; the admin opts a field into general search explicitly. */
   searchable: Scalars['GraphQLBoolean']['output'];
-  /** Locale codes actually present in label_i18n (e.g. ["en", "es"]). Lets a consumer know which locales have a translation without inspecting the label_i18n map, and lets the label-read path fall back to an available locale when the requested one is missing. Computed/recomputed server-side alongside label_i18n (out of this task's scope). */
   translatedLocales?: Maybe<Array<Scalars['GraphQLString']['output']>>;
   /** Data type of the field's values. TEXT: free text (value_text). NUMBER: decimal, rounded to scale before persisting (value_number, BR-TOOLS-CUSTOM-FIELD-002). DATE: date-only (value_date). BOOLEAN: true/false (value_boolean). SELECT: single choice among the definition's custom_field_option catalog (value_option_id). MULTISELECT: multiple choices (value_option_ids array). A type outside this set MUST be rejected by the generated FieldSchema enum validation (verified in task 2.4, not hand-written here). */
   type: ToolsCustomFieldDefinitionTypeEnum;
@@ -12614,12 +12577,10 @@ export type ToolsUpdateCustomFieldDefinitionByIdInput = {
   groupId?: InputMaybe<Scalars['ID']['input']>;
   id: Scalars['ID']['input'];
   key?: InputMaybe<Scalars['GraphQLString']['input']>;
-  labelI18N?: InputMaybe<Scalars['JSON']['input']>;
+  labelI18n?: InputMaybe<Scalars['JSON']['input']>;
   required?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   scale?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  searchText?: InputMaybe<Scalars['GraphQLString']['input']>;
   searchable?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  translatedLocales?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
   type?: InputMaybe<ToolsCustomFieldDefinitionTypeEnum>;
 };
 
@@ -12628,12 +12589,10 @@ export type ToolsUpdateCustomFieldDefinitionsInput = {
   groupId?: InputMaybe<Scalars['ID']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   key?: InputMaybe<Scalars['GraphQLString']['input']>;
-  labelI18N?: InputMaybe<Scalars['JSON']['input']>;
+  labelI18n?: InputMaybe<Scalars['JSON']['input']>;
   required?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   scale?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  searchText?: InputMaybe<Scalars['GraphQLString']['input']>;
   searchable?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  translatedLocales?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
   type?: InputMaybe<ToolsCustomFieldDefinitionTypeEnum>;
 };
 

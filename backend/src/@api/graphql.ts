@@ -2425,16 +2425,6 @@ export interface IamUpdateTagsInput {
     name?: Nullable<GraphQLString>;
 }
 
-export interface IamCustomFieldValueSubmissionInput {
-    definitionId: string;
-    value?: Nullable<JSON>;
-}
-
-export interface IamSubmitCustomFieldValuesTagInput {
-    tagId: string;
-    values: IamCustomFieldValueSubmissionInput[];
-}
-
 export interface IamCreateTenantAccountInput {
     tenantId: string;
     accountId: string;
@@ -3328,9 +3318,7 @@ export interface ToolsCreateCustomFieldDefinitionInput {
     id: string;
     key: GraphQLString;
     groupId: string;
-    labelI18N?: Nullable<JSON>;
-    searchText?: Nullable<GraphQLString>;
-    translatedLocales?: Nullable<GraphQLString[]>;
+    labelI18n?: Nullable<JSON>;
     type: ToolsCustomFieldDefinitionTypeEnum;
     scale?: Nullable<GraphQLInt>;
     required: GraphQLBoolean;
@@ -3342,9 +3330,7 @@ export interface ToolsUpdateCustomFieldDefinitionByIdInput {
     id: string;
     key?: Nullable<GraphQLString>;
     groupId?: Nullable<string>;
-    labelI18N?: Nullable<JSON>;
-    searchText?: Nullable<GraphQLString>;
-    translatedLocales?: Nullable<GraphQLString[]>;
+    labelI18n?: Nullable<JSON>;
     type?: Nullable<ToolsCustomFieldDefinitionTypeEnum>;
     scale?: Nullable<GraphQLInt>;
     required?: Nullable<GraphQLBoolean>;
@@ -3356,9 +3342,7 @@ export interface ToolsUpdateCustomFieldDefinitionsInput {
     id?: Nullable<string>;
     key?: Nullable<GraphQLString>;
     groupId?: Nullable<string>;
-    labelI18N?: Nullable<JSON>;
-    searchText?: Nullable<GraphQLString>;
-    translatedLocales?: Nullable<GraphQLString[]>;
+    labelI18n?: Nullable<JSON>;
     type?: Nullable<ToolsCustomFieldDefinitionTypeEnum>;
     scale?: Nullable<GraphQLInt>;
     required?: Nullable<GraphQLBoolean>;
@@ -4187,7 +4171,7 @@ export interface IMutation {
     iamCreateTag(payload: IamCreateTagInput): Nullable<IamTag> | Promise<Nullable<IamTag>>;
     iamUpdateTagById(payload: IamUpdateTagByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<IamTag> | Promise<Nullable<IamTag>>;
     iamDeleteTagById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<IamTag> | Promise<Nullable<IamTag>>;
-    iamSubmitCustomFieldValuesTag(payload: IamSubmitCustomFieldValuesTagInput): boolean | Promise<boolean>;
+    iamSubmitCustomFieldValuesTag(payload: IamUpdateTagByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     iamCreateTenantAccount(payload: IamCreateTenantAccountInput): Nullable<IamTenantAccount> | Promise<Nullable<IamTenantAccount>>;
     iamCreateTenantsAccounts(payload: Nullable<IamCreateTenantAccountInput>[]): boolean | Promise<boolean>;
     iamUpdateTenantAccountById(payload: IamUpdateTenantAccountByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenantAccount> | Promise<Nullable<IamTenantAccount>>;
@@ -5519,22 +5503,6 @@ export interface IamTag {
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
-    customFieldValues: IamTagCustomFieldValue[];
-}
-
-export interface IamTagCustomFieldValue {
-    id: string;
-    rowId: GraphQLInt;
-    tagId: string;
-    definitionId: string;
-    valueText?: Nullable<GraphQLString>;
-    valueNumber?: Nullable<GraphQLFloat>;
-    valueDate?: Nullable<GraphQLISODateTime>;
-    valueBoolean?: Nullable<GraphQLBoolean>;
-    valueOptionId?: Nullable<string>;
-    valueOptionIds?: Nullable<string[]>;
-    createdAt?: Nullable<GraphQLTimestamp>;
-    updatedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface IamTenantAccount {
@@ -6127,9 +6095,7 @@ export interface ToolsCustomFieldDefinition {
     key: GraphQLString;
     groupId: string;
     group?: Nullable<ToolsCustomFieldGroup>;
-    labelI18N?: Nullable<JSON>;
-    searchText?: Nullable<GraphQLString>;
-    translatedLocales?: Nullable<GraphQLString[]>;
+    labelI18n?: Nullable<JSON>;
     type: ToolsCustomFieldDefinitionTypeEnum;
     scale?: Nullable<GraphQLInt>;
     required: GraphQLBoolean;
@@ -6138,6 +6104,7 @@ export interface ToolsCustomFieldDefinition {
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
+    translatedLocales?: Nullable<GraphQLString[]>;
 }
 
 export interface ToolsCustomFieldEntity {

@@ -30,15 +30,7 @@ type ToolsCustomFieldDefinition {
   """
   Human-readable, translatable label of the field, keyed by locale — e.g. { "en": "Preferred contact method", "es": "Método de contacto preferido" }. Display-only; never used to resolve the definition (that is key's job). Locale keys are validated against the active system-language list (coreLangs) by the create/update handler (out of this task's scope).
   """
-  labelI18N: JSON
-  """
-  Plain-text concatenation of every locale's label present in label_i18n, used for general search (iLike) across all locales through a single column. No _i18n suffix because it is not a per-locale map. Computed/recomputed server-side whenever label_i18n changes (out of this task's scope).
-  """
-  searchText: GraphQLString
-  """
-  Locale codes actually present in label_i18n (e.g. ["en", "es"]). Lets a consumer know which locales have a translation without inspecting the label_i18n map, and lets the label-read path fall back to an available locale when the requested one is missing. Computed/recomputed server-side alongside label_i18n (out of this task's scope).
-  """
-  translatedLocales: [GraphQLString!]
+  labelI18n: JSON
   """
   Data type of the field's values. TEXT: free text (value_text). NUMBER: decimal, rounded to scale before persisting (value_number, BR-TOOLS-CUSTOM-FIELD-002). DATE: date-only (value_date). BOOLEAN: true/false (value_boolean). SELECT: single choice among the definition's custom_field_option catalog (value_option_id). MULTISELECT: multiple choices (value_option_ids array). A type outside this set MUST be rejected by the generated FieldSchema enum validation (verified in task 2.4, not hand-written here).
   """
@@ -71,15 +63,14 @@ type ToolsCustomFieldDefinition {
   Soft delete timestamp. NULL indicates an active definition. Soft-deleting a definition with live values never destroys them (design.md D6): the definition is marked inactive so the reader raises not-found/inactive and consumers stop surfacing it, while its already-persisted values are retained.
   """
   deletedAt: GraphQLISODateTime
+  translatedLocales: [GraphQLString!]
 }
 
 input ToolsCreateCustomFieldDefinitionInput {
   id: ID!
   key: GraphQLString!
   groupId: ID!
-  labelI18N: JSON
-  searchText: GraphQLString
-  translatedLocales: [GraphQLString!]
+  labelI18n: JSON
   type: ToolsCustomFieldDefinitionTypeEnum!
   scale: GraphQLInt
   required: GraphQLBoolean!
@@ -91,9 +82,7 @@ input ToolsUpdateCustomFieldDefinitionByIdInput {
   id: ID!
   key: GraphQLString
   groupId: ID
-  labelI18N: JSON
-  searchText: GraphQLString
-  translatedLocales: [GraphQLString!]
+  labelI18n: JSON
   type: ToolsCustomFieldDefinitionTypeEnum
   scale: GraphQLInt
   required: GraphQLBoolean
@@ -105,9 +94,7 @@ input ToolsUpdateCustomFieldDefinitionsInput {
   id: ID
   key: GraphQLString
   groupId: ID
-  labelI18N: JSON
-  searchText: GraphQLString
-  translatedLocales: [GraphQLString!]
+  labelI18n: JSON
   type: ToolsCustomFieldDefinitionTypeEnum
   scale: GraphQLInt
   required: GraphQLBoolean
