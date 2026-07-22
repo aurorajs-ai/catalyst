@@ -5,6 +5,7 @@
     "downScriptMissing": "No down-script defined for procedure \"{name}\" version {version}",
     "migrationExecutionFailed": "Migration execution failed for \"{name}\"",
     "migrationUpScriptMissing": "No up-script defined for migration \"{name}\"",
-    "migrationDownScriptMissing": "No down-script defined for migration \"{name}\""
+    "migrationDownScriptMissing": "No down-script defined for migration \"{name}\"",
+    "customFieldDefinitionKeyImmutable": "The key \"{key}\" is immutable after creation (attempted to change to \"{attemptedKey}\")"
   }
 }

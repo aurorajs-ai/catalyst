@@ -28,7 +28,7 @@ describe('ToolsUpdateCustomFieldDefinitionByIdHandler', () => {
     id: DEFINITION_ID,
     key: 'preferred_contact_method',
     groupId: '55555555-5555-4555-8555-555555555555',
-    labelI18N: { en: 'Preferred contact method' },
+    labelI18n: { en: 'Preferred contact method' },
     translatedLocales: ['en'],
     type: 'TEXT',
     required: false,
@@ -78,13 +78,15 @@ describe('ToolsUpdateCustomFieldDefinitionByIdHandler', () => {
 
   it('allows updating labelI18n without changing the key', async () => {
     i18nService.computeTranslatedLocales.mockReturnValue(['en', 'es']);
-    i18nService.computeSearchText.mockReturnValue('Preferred contact method Método de contacto preferido');
+    i18nService.computeSearchText.mockReturnValue(
+      'Preferred contact method Método de contacto preferido',
+    );
 
     await handler.main(
       {
         id: DEFINITION_ID,
         key: 'preferred_contact_method',
-        labelI18N: { en: 'Preferred contact method', es: 'Método de contacto preferido' },
+        labelI18n: { en: 'Preferred contact method', es: 'Método de contacto preferido' },
       },
       undefined,
       handlerMeta,
@@ -98,7 +100,7 @@ describe('ToolsUpdateCustomFieldDefinitionByIdHandler', () => {
       expect.objectContaining({
         id: DEFINITION_ID,
         translatedLocales: ['en', 'es'],
-        searchText: 'Preferred contact method Método de contacto preferido',
+        labelI18nSearchText: 'Preferred contact method Método de contacto preferido',
       }),
       undefined,
       handlerMeta,
@@ -106,15 +108,85 @@ describe('ToolsUpdateCustomFieldDefinitionByIdHandler', () => {
     expect(updateByIdService.main.mock.calls[0][0]).not.toHaveProperty('key');
   });
 
-  // judgment-day Round 1, issue 5 — searchText was never recomputed on update.
-  it('recomputes searchText when labelI18n changes', async () => {
-    i18nService.computeSearchText.mockReturnValue('Preferred contact method Método de contacto preferido');
+  // Regression — data-loss bug found live (2026-07-19): Obj.diff key-diffs the jsonb map,
+  // and the partial result REPLACES the whole column on persist, silently dropping every
+  // unchanged locale. The map is an atomic value — mirrors
+  // ToolsUpdateCustomFieldGroupByIdHandler's equivalent spec.
+  it('persists the payload labelI18n map verbatim when a locale is removed', async () => {
+    findByIdService.main.mockResolvedValue({
+      ...existingDefinition,
+      labelI18n: { en: 'Preferred contact method', es: 'Método de contacto preferido' },
+      translatedLocales: ['en', 'es'],
+      labelI18nSearchText: 'Preferred contact method Método de contacto preferido',
+    });
+    i18nService.computeTranslatedLocales.mockReturnValue(['en']);
+    i18nService.computeSearchText.mockReturnValue('Preferred contact method');
 
     await handler.main(
       {
         id: DEFINITION_ID,
         key: 'preferred_contact_method',
-        labelI18N: { en: 'Preferred contact method', es: 'Método de contacto preferido' },
+        labelI18n: { en: 'Preferred contact method' },
+      },
+      undefined,
+      handlerMeta,
+    );
+
+    expect(updateByIdService.main).toHaveBeenCalledWith(
+      expect.objectContaining({
+        labelI18n: { en: 'Preferred contact method' },
+        translatedLocales: ['en'],
+        labelI18nSearchText: 'Preferred contact method',
+      }),
+      undefined,
+      handlerMeta,
+    );
+  });
+
+  // Same root cause, edit direction: changing ONE locale must persist the FULL map, not
+  // only the changed key.
+  it('persists unchanged locales when another locale is edited', async () => {
+    findByIdService.main.mockResolvedValue({
+      ...existingDefinition,
+      labelI18n: { en: 'Preferred contact method', es: 'Método de contacto preferido' },
+      translatedLocales: ['en', 'es'],
+      labelI18nSearchText: 'Preferred contact method Método de contacto preferido',
+    });
+    i18nService.computeTranslatedLocales.mockReturnValue(['en', 'es']);
+    i18nService.computeSearchText.mockReturnValue(
+      'Preferred contact method v2 Método de contacto preferido',
+    );
+
+    await handler.main(
+      {
+        id: DEFINITION_ID,
+        key: 'preferred_contact_method',
+        labelI18n: { en: 'Preferred contact method v2', es: 'Método de contacto preferido' },
+      },
+      undefined,
+      handlerMeta,
+    );
+
+    expect(updateByIdService.main).toHaveBeenCalledWith(
+      expect.objectContaining({
+        labelI18n: { en: 'Preferred contact method v2', es: 'Método de contacto preferido' },
+      }),
+      undefined,
+      handlerMeta,
+    );
+  });
+
+  // judgment-day Round 1, issue 5 — searchText was never recomputed on update.
+  it('recomputes searchText when labelI18n changes', async () => {
+    i18nService.computeSearchText.mockReturnValue(
+      'Preferred contact method Método de contacto preferido',
+    );
+
+    await handler.main(
+      {
+        id: DEFINITION_ID,
+        key: 'preferred_contact_method',
+        labelI18n: { en: 'Preferred contact method', es: 'Método de contacto preferido' },
       },
       undefined,
       handlerMeta,
@@ -134,7 +206,7 @@ describe('ToolsUpdateCustomFieldDefinitionByIdHandler', () => {
         {
           id: DEFINITION_ID,
           key: 'preferred_contact_method',
-          labelI18N: { en: 'Preferred contact method', de: 'Bevorzugte Kontaktmethode' },
+          labelI18n: { en: 'Preferred contact method', de: 'Bevorzugte Kontaktmethode' },
         },
         undefined,
         handlerMeta,
@@ -142,5 +214,42 @@ describe('ToolsUpdateCustomFieldDefinitionByIdHandler', () => {
     ).rejects.toThrow(BadRequestException);
 
     expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
+  it('does not touch translatedLocales/labelI18nSearchText when labelI18n is not part of the payload', async () => {
+    await handler.main(
+      { id: DEFINITION_ID, key: 'preferred_contact_method', required: true },
+      undefined,
+      handlerMeta,
+    );
+
+    expect(i18nService.assertActiveLocales).not.toHaveBeenCalled();
+    expect(i18nService.computeTranslatedLocales).not.toHaveBeenCalled();
+    expect(i18nService.computeSearchText).not.toHaveBeenCalled();
+    expect(updateByIdService.main.mock.calls[0][0]).not.toHaveProperty('translatedLocales');
+    expect(updateByIdService.main.mock.calls[0][0]).not.toHaveProperty('labelI18nSearchText');
+  });
+
+  // Regression guard (fresh-context review): `labelI18n: undefined` (key PRESENT, value
+  // undefined — as a programmatic caller could send) must be treated the same as absent.
+  // The ORM drops the undefined key on persist, so recomputing translatedLocales/
+  // labelI18nSearchText for it would desync the row from the (unchanged) labelI18n column.
+  it('does not touch translatedLocales/labelI18nSearchText when labelI18n is explicitly undefined', async () => {
+    await handler.main(
+      {
+        id: DEFINITION_ID,
+        key: 'preferred_contact_method',
+        labelI18n: undefined,
+        required: true,
+      },
+      undefined,
+      handlerMeta,
+    );
+
+    expect(i18nService.assertActiveLocales).not.toHaveBeenCalled();
+    expect(i18nService.computeTranslatedLocales).not.toHaveBeenCalled();
+    expect(i18nService.computeSearchText).not.toHaveBeenCalled();
+    expect(updateByIdService.main.mock.calls[0][0]).not.toHaveProperty('translatedLocales');
+    expect(updateByIdService.main.mock.calls[0][0]).not.toHaveProperty('labelI18nSearchText');
   });
 });

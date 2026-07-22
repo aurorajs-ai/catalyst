@@ -16,7 +16,7 @@ const GROUP_ID = '55555555-5555-4555-8555-555555555555';
 
 interface DefinitionItemOverrides {
   id?: string;
-  labelI18N?: Record<string, string>;
+  labelI18n?: Record<string, string>;
 }
 
 describe('ToolsCreateCustomFieldDefinitionsHandler', () => {
@@ -44,11 +44,11 @@ describe('ToolsCreateCustomFieldDefinitionsHandler', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
     i18nService.assertActiveLocales.mockResolvedValue(undefined);
-    i18nService.computeTranslatedLocales.mockImplementation((labelI18N?: Record<string, string>) =>
-      labelI18N ? Object.keys(labelI18N) : [],
+    i18nService.computeTranslatedLocales.mockImplementation((labelI18n?: Record<string, string>) =>
+      labelI18n ? Object.keys(labelI18n) : [],
     );
-    i18nService.computeSearchText.mockImplementation((labelI18N?: Record<string, string>) =>
-      labelI18N ? Object.values(labelI18N).join(' ') : '',
+    i18nService.computeSearchText.mockImplementation((labelI18n?: Record<string, string>) =>
+      labelI18n ? Object.values(labelI18n).join(' ') : '',
     );
 
     const moduleRef = await Test.createTestingModule({
@@ -65,25 +65,27 @@ describe('ToolsCreateCustomFieldDefinitionsHandler', () => {
 
   it('validates every item locale and persists computed translatedLocales/searchText per item', async () => {
     const payload = [
-      buildItem({ id: DEFINITION_ID_1, labelI18N: { en: 'Notes', es: 'Notas' } }),
-      buildItem({ id: DEFINITION_ID_2, labelI18N: { en: 'Status' } }),
+      buildItem({ id: DEFINITION_ID_1, labelI18n: { en: 'Notes', es: 'Notas' } }),
+      buildItem({ id: DEFINITION_ID_2, labelI18n: { en: 'Status' } }),
     ];
 
     await handler.main(payload, handlerMeta);
 
-    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith(payload[0].labelI18N);
-    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith(payload[1].labelI18N);
+    // Validated ONCE over the union of every item's labelI18n — not per item — to avoid
+    // re-fetching the active-language list N times.
+    expect(i18nService.assertActiveLocales).toHaveBeenCalledTimes(1);
+    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith({ en: 'Status', es: 'Notas' });
     expect(createService.main).toHaveBeenCalledWith(
       [
         expect.objectContaining({
           id: DEFINITION_ID_1,
           translatedLocales: ['en', 'es'],
-          searchText: 'Notes Notas',
+          labelI18nSearchText: 'Notes Notas',
         }),
         expect.objectContaining({
           id: DEFINITION_ID_2,
           translatedLocales: ['en'],
-          searchText: 'Status',
+          labelI18nSearchText: 'Status',
         }),
       ],
       handlerMeta,
@@ -91,15 +93,13 @@ describe('ToolsCreateCustomFieldDefinitionsHandler', () => {
   });
 
   it('rejects the WHOLE batch when any item has a locale outside the active list — before any write', async () => {
-    i18nService.assertActiveLocales
-      .mockResolvedValueOnce(undefined)
-      .mockRejectedValueOnce(new BadRequestException('inactive locale'));
+    i18nService.assertActiveLocales.mockRejectedValue(new BadRequestException('inactive locale'));
 
     await expect(
       handler.main(
         [
-          buildItem({ id: DEFINITION_ID_1, labelI18N: { en: 'Notes' } }),
-          buildItem({ id: DEFINITION_ID_2, labelI18N: { de: 'Status' } }),
+          buildItem({ id: DEFINITION_ID_1, labelI18n: { en: 'Notes' } }),
+          buildItem({ id: DEFINITION_ID_2, labelI18n: { de: 'Status' } }),
         ],
         handlerMeta,
       ),

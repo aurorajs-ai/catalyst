@@ -27,7 +27,9 @@ describe('ToolsCreateCustomFieldDefinitionHandler', () => {
     jest.clearAllMocks();
     i18nService.assertActiveLocales.mockResolvedValue(undefined);
     i18nService.computeTranslatedLocales.mockReturnValue(['en', 'es']);
-    i18nService.computeSearchText.mockReturnValue('Preferred contact method Método de contacto preferido');
+    i18nService.computeSearchText.mockReturnValue(
+      'Preferred contact method Método de contacto preferido',
+    );
     findByIdService.main.mockResolvedValue({ id: DEFINITION_ID, key: 'preferred_contact_method' });
 
     const moduleRef = await Test.createTestingModule({
@@ -48,7 +50,7 @@ describe('ToolsCreateCustomFieldDefinitionHandler', () => {
       id: DEFINITION_ID,
       key: 'preferred_contact_method',
       groupId: GROUP_ID,
-      labelI18N: { en: 'Preferred contact method', es: 'Método de contacto preferido' },
+      labelI18n: { en: 'Preferred contact method', es: 'Método de contacto preferido' },
       type: ToolsCustomFieldDefinitionTypeEnum.TEXT,
       required: false,
       searchable: false,
@@ -57,7 +59,7 @@ describe('ToolsCreateCustomFieldDefinitionHandler', () => {
 
     await handler.main(payload, handlerMeta);
 
-    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith(payload.labelI18N);
+    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith(payload.labelI18n);
     expect(createService.main).toHaveBeenCalledWith(
       expect.objectContaining({ translatedLocales: ['en', 'es'] }),
       handlerMeta,
@@ -70,7 +72,7 @@ describe('ToolsCreateCustomFieldDefinitionHandler', () => {
       id: DEFINITION_ID,
       key: 'preferred_contact_method',
       groupId: GROUP_ID,
-      labelI18N: { en: 'Preferred contact method', es: 'Método de contacto preferido' },
+      labelI18n: { en: 'Preferred contact method', es: 'Método de contacto preferido' },
       type: ToolsCustomFieldDefinitionTypeEnum.TEXT,
       required: false,
       searchable: false,
@@ -79,10 +81,10 @@ describe('ToolsCreateCustomFieldDefinitionHandler', () => {
 
     await handler.main(payload, handlerMeta);
 
-    expect(i18nService.computeSearchText).toHaveBeenCalledWith(payload.labelI18N);
+    expect(i18nService.computeSearchText).toHaveBeenCalledWith(payload.labelI18n);
     expect(createService.main).toHaveBeenCalledWith(
       expect.objectContaining({
-        searchText: 'Preferred contact method Método de contacto preferido',
+        labelI18nSearchText: 'Preferred contact method Método de contacto preferido',
       }),
       handlerMeta,
     );
@@ -97,7 +99,7 @@ describe('ToolsCreateCustomFieldDefinitionHandler', () => {
           id: DEFINITION_ID,
           key: 'preferred_contact_method',
           groupId: GROUP_ID,
-          labelI18N: { en: 'Preferred contact method', de: 'Bevorzugte Kontaktmethode' },
+          labelI18n: { en: 'Preferred contact method', de: 'Bevorzugte Kontaktmethode' },
           type: ToolsCustomFieldDefinitionTypeEnum.TEXT,
           required: false,
           searchable: false,
