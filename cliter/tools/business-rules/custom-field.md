@@ -5,7 +5,7 @@ aggregates:
   - tools/custom-field-definition
   - tools/custom-field-group
   - tools/custom-field-option
-last_updated: 2026-07-20
+last_updated: 2026-07-22
 keywords:
   - campos personalizados
   - custom fields
@@ -95,16 +95,31 @@ El valor enviado para un campo personalizado se enruta puramente por `definition
 | 7 | `SELECT`      | optionId             | —       | `valueOptionId`                                |
 | 8 | `MULTISELECT` | `[id1, id2]`         | —       | `valueOptionIds` (array)                       |
 | 9 | cualquiera    | `null` / `undefined` | —       | todas las columnas `value_*` vacías            |
+| 10 | `TEXT`       | `{ foo: 1 }` / `[1, 2]` (no primitivo) | — | `BadRequestException` — sólo primitivos; nunca persiste `"[object Object]"` |
+| 11 | `DATE`       | ISO string válido    | —       | `valueDate = String(value)` verbatim (sin normalizar a `Date`/ISO — columna `timestamp` mode `'string'`) |
+| 12 | `DATE`       | `true` / `'not-a-date'` (no parseable) | — | `BadRequestException` — validado con `Date.parse` antes de persistir (400, no cast error 500 de Postgres) |
+| 13 | `MULTISELECT` | `[]` (definición `required`) | — | `BadRequestException` — un array vacío NO satisface un campo requerido (equivale a ausente) |
+| 14 | `MULTISELECT` | `[]` (definición no `required`) | — | `valueOptionIds = []` (vacía la selección; sigue siendo valor presente para el routing) |
+
+> Filas 10-14 añadidas el 2026-07-22 (hardening post-restauración del pilot, TDD): cubren espacio no
+> enumerado sin contradecir los casos 1-9. La detección de `[]`-como-ausente (filas 13-14) vive en el
+> check de requeridos del submit handler, no en el routing.
 
 ### Implementa
 
-- `backend/src/@app/iam/tag/application/submit-custom-field-values/route-custom-field-value-to-column.ts:49` — routing puro por `definition.type`: cada `type` mapea a exactamente una columna `value_*`, el resto queda `null` en la misma fila. El caso `NUMBER` (línea 56) redondea con `numeric.toFixed(definition.scale ?? 0)` antes de devolver el valor, evitando el fallo de precisión del decimal type-handler (`catalyst-field-schema`) sobre floats sin redondear (p. ej. `100 / 3`).
+- `backend/src/@app/iam/tag/application/submit-custom-field-values/route-custom-field-value-to-column.ts:46` — routing puro por `definition.type`: cada `type` mapea a exactamente una columna `value_*`, el resto queda `null` en la misma fila. `TEXT` (línea 50) rechaza no-primitivos; `NUMBER` (línea 58) redondea con `numeric.toFixed(definition.scale ?? 0)` antes de devolver el valor, evitando el fallo de precisión del decimal type-handler (`catalyst-field-schema`) sobre floats sin redondear (p. ej. `100 / 3`); `DATE` (línea 76) valida `Date.parse` y persiste el string verbatim.
+- `backend/src/@app/iam/tag/application/submit-custom-field-values/iam-submit-custom-field-values-tag.handler.ts:112` — el check de definiciones requeridas trata `[]` como ausente (`Array.isArray && length === 0`), sin afectar a `0`/`false`/`''`, que siguen contando como presentes.
 
 ### Tests
 
-- `backend/src/@app/iam/tag/application/submit-custom-field-values/route-custom-field-value-to-column.spec.ts:89` — `'rounds 100/3 to "33.33" for a scale: 2 definition'`
-- `backend/src/@app/iam/tag/application/submit-custom-field-values/route-custom-field-value-to-column.spec.ts:98` — `'leaves 10.5 unchanged as "10.50" for a scale: 2 definition (pad, do not truncate)'`
-- `backend/src/@app/iam/tag/application/submit-custom-field-values/route-custom-field-value-to-column.spec.ts:107` — `'rounds to 0 decimals when scale is null (defaults to integer)'`
+- `backend/src/@app/iam/tag/application/submit-custom-field-values/route-custom-field-value-to-column.spec.ts:154` — `'rounds 100/3 to "33.33" for a scale: 2 definition'`
+- `backend/src/@app/iam/tag/application/submit-custom-field-values/route-custom-field-value-to-column.spec.ts:163` — `'leaves 10.5 unchanged as "10.50" for a scale: 2 definition (pad, do not truncate)'`
+- `backend/src/@app/iam/tag/application/submit-custom-field-values/route-custom-field-value-to-column.spec.ts:172` — `'rounds to 0 decimals when scale is null (defaults to integer)'`
+- `backend/src/@app/iam/tag/application/submit-custom-field-values/route-custom-field-value-to-column.spec.ts:41` — `'rejects a non-primitive (object) value for a TEXT definition'`
+- `backend/src/@app/iam/tag/application/submit-custom-field-values/route-custom-field-value-to-column.spec.ts:105` — `'rejects an unparseable string for a DATE definition'`
+- `backend/src/@app/iam/tag/application/submit-custom-field-values/route-custom-field-value-to-column.spec.ts:123` — `'keeps a valid ISO date string unchanged (String(value), no Date/ISO normalization)'`
+- `backend/src/@app/iam/tag/application/submit-custom-field-values/iam-submit-custom-field-values-tag.handler.spec.ts:199` — `'rejects a submission that sends [] for a required MULTISELECT definition'`
+- `backend/src/@app/iam/tag/application/submit-custom-field-values/iam-submit-custom-field-values-tag.handler.spec.ts:213` — `'accepts a submission that sends [] for a non-required MULTISELECT definition (clears the selection)'`
 
 ---
 

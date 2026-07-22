@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-21T21:35:53.343Z",
+  "generatedAt": "2026-07-22T16:11:22.070Z",
   "totalFiles": 39,
   "totalRules": 98,
   "activeRules": 88,
@@ -4365,7 +4365,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-20"
+      "last_updated": "2026-07-22"
     },
     "BR-TOOLS-CUSTOM-FIELD-002": {
       "id": "BR-TOOLS-CUSTOM-FIELD-002",
@@ -4403,7 +4403,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-20"
+      "last_updated": "2026-07-22"
     },
     "BR-TOOLS-CUSTOM-FIELD-003": {
       "id": "BR-TOOLS-CUSTOM-FIELD-003",
@@ -4441,7 +4441,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-20"
+      "last_updated": "2026-07-22"
     },
     "BR-TOOLS-CUSTOM-FIELD-004": {
       "id": "BR-TOOLS-CUSTOM-FIELD-004",
@@ -4479,7 +4479,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-20"
+      "last_updated": "2026-07-22"
     }
   },
   "byBoundedContext": {
