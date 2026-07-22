@@ -3,9 +3,15 @@
 * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
 */
 <%_
+  const isI18nEmbedded = it.i18nEmbedded.isEmbeddedI18n(it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []), it.i18nStrategy);
   let importsArray = [
     { items: ['Injectable'], path: '@nestjs/common' },
-    { items: ['ApplySchema', 'EmitEvent', 'HandlerMeta', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
+    {
+      items: isI18nEmbedded
+        ? ['ApplySchema', 'CoreI18nEmbeddedService', 'EmitEvent', 'HandlerMeta', 'QueryStatement']
+        : ['ApplySchema', 'EmitEvent', 'HandlerMeta', 'QueryStatement'],
+      path: it.config.AURORA_CORE_BACK,
+    },
     { items: [it.schema.aggregateName, `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleNames)}Input`], path: '@api/graphql' },
     {
       items: [
@@ -35,6 +41,9 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
     private readonly eventEmitter: EventEmitter2,
     private readonly updateService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service,
     private readonly getService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service,
+<% if (isI18nEmbedded) { -%>
+    private readonly i18nService: CoreI18nEmbeddedService,
+<% } -%>
   ) {}
 
   @EmitEvent('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toCamelCase(it.schema.moduleName) %>.updated')
@@ -49,7 +58,8 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
     handlerMeta?: HandlerMeta,
   ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>[]>
   {
-<% if (it.i18nStrategy === 'embedded' && it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+<% if (isI18nEmbedded) { -%>
+<%~ include('/partials/i18n-validate', { ...it, i18nValidateMode: 'guarded', i18nValidateSource: 'payload' }) -%>
 <%~ include('/partials/i18n-recompute', { ...it, i18nRecomputeGuarded: true, i18nRecomputeSource: 'payload' }) -%>
 
     await this.updateService.main(

@@ -1,0 +1,51 @@
+<%_
+  /* Shared i18n embedded locale-validation partial (design.md D3,
+     emit-embedded-i18n-locale-validation change). Emits, for every isI18n
+     property, a call to `this.i18nService.assertActiveLocales(map, fieldName)`
+     BEFORE any persistence — extracted from 5 near-identical inline blocks
+     across the create/create-many/update-by-id/update-many/upsert handler
+     templates (fresh-context review finding #6) into one partial
+     parameterized like `i18n-recompute.eta` (source, guarded). Three modes
+     via `it.i18nValidateMode`:
+     - 'unconditional' (create, upsert): validates `<source>.<field>I18n`
+       once per field, no guard — there is no prior payload state to gate on.
+     - 'union' (create-many): validates ONCE per field over the union of
+       every array element's map, before the per-element recompute loop —
+       avoids re-querying the active-language catalog once per element.
+       `it.i18nValidateSource` names the ARRAY expression (e.g. 'payload'),
+       NOT a single element. Uses `Array.prototype.reduce`, NEVER
+       `Object.assign({}, ...arr.map(...))`: spreading one argument per
+       array element into a function call is capped by the engine's max
+       argument count (a few tens of thousands, engine-dependent) and would
+       throw a RangeError on a large batch BEFORE the locale validation
+       even runs.
+     - 'guarded' (update-by-id, update-many): validates a field ONLY when
+       its map is present in the payload (explicit undefined = absent) —
+       the SAME condition that gates the paired recompute
+       (`i18nRecomputeGuarded`), so a partial update that omits an i18n
+       field neither validates nor recomputes it.
+  */
+  const i18nValidateProperties = it.filters.getI18nProperties(it.schema.aggregateProperties);
+  const i18nValidateSource = it.i18nValidateSource;
+_%>
+<% if (it.i18nValidateMode === 'union') { -%>
+<% for (const prop of i18nValidateProperties) { -%>
+<%_ const i18nValidateColumns = it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name); _%>
+    await this.i18nService.assertActiveLocales(
+      <%~ i18nValidateSource %>.reduce((acc, item) => Object.assign(acc, item.<%= i18nValidateColumns.i18nName %> ?? {}), {}),
+      '<%= i18nValidateColumns.i18nName %>',
+    );
+<% } -%>
+<% } else if (it.i18nValidateMode === 'guarded') { -%>
+<% for (const prop of i18nValidateProperties) { -%>
+<%_ const i18nValidateColumns = it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name); _%>
+    if (<%~ i18nValidateSource %>.<%= i18nValidateColumns.i18nName %> !== undefined) {
+      await this.i18nService.assertActiveLocales(<%~ i18nValidateSource %>.<%= i18nValidateColumns.i18nName %>, '<%= i18nValidateColumns.i18nName %>');
+    }
+<% } -%>
+<% } else { -%>
+<% for (const prop of i18nValidateProperties) { -%>
+<%_ const i18nValidateColumns = it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name); _%>
+    await this.i18nService.assertActiveLocales(<%~ i18nValidateSource %>.<%= i18nValidateColumns.i18nName %>, '<%= i18nValidateColumns.i18nName %>');
+<% } -%>
+<% } -%>

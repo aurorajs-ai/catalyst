@@ -6,6 +6,7 @@ import {
   CoreGetFallbackLangService,
   CoreGetLangsService,
   CoreGetSearchKeyLangService,
+  CoreI18nEmbeddedService,
 } from '@aurorajs.dev/core-back';
 import { CacheModule } from '@nestjs/cache-manager';
 import { Module } from '@nestjs/common';
@@ -26,6 +27,7 @@ import { CoreGetFallbackLangFromJsonService, CoreGetLangsFromJsonService } from 
     CoreAddI18nConstraintService,
     CoreGetContentLanguageObjectService,
     CoreGetSearchKeyLangService,
+    CoreI18nEmbeddedService,
     {
       provide: AuditingRunner,
       useClass: AuditingRunnerDisabledImplementationService,
@@ -45,7 +47,8 @@ import { CoreGetFallbackLangFromJsonService, CoreGetLangsFromJsonService } from 
     CoreGetContentLanguageObjectService,
     CoreGetFallbackLangService,
     CoreGetLangsService,
-    CoreGetSearchKeyLangService
+    CoreGetSearchKeyLangService,
+    CoreI18nEmbeddedService
   ],
 })
 export class SharedModule {}
