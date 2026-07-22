@@ -53,8 +53,10 @@ describe('ToolsCreateCustomFieldGroupsHandler', () => {
 
     await handler.main(payload, handlerMeta);
 
-    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith(payload[0].labelI18n);
-    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith(payload[1].labelI18n);
+    // Validated ONCE over the union of every item's labelI18n — not per item — to avoid
+    // re-fetching the active-language list N times.
+    expect(i18nService.assertActiveLocales).toHaveBeenCalledTimes(1);
+    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith({ en: 'Billing', es: 'Envío' });
     expect(createService.main).toHaveBeenCalledWith(
       [
         expect.objectContaining({
@@ -73,9 +75,7 @@ describe('ToolsCreateCustomFieldGroupsHandler', () => {
   });
 
   it('rejects the WHOLE batch when any item has a locale outside the active list — before any write', async () => {
-    i18nService.assertActiveLocales
-      .mockResolvedValueOnce(undefined)
-      .mockRejectedValueOnce(new BadRequestException('inactive locale'));
+    i18nService.assertActiveLocales.mockRejectedValue(new BadRequestException('inactive locale'));
 
     await expect(
       handler.main(

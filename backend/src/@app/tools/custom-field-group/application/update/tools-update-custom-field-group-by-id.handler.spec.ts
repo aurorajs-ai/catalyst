@@ -192,6 +192,24 @@ describe('ToolsUpdateCustomFieldGroupByIdHandler', () => {
     expect(updateByIdService.main.mock.calls[0][0]).not.toHaveProperty('labelI18nSearchText');
   });
 
+  // Regression guard (fresh-context review): `labelI18n: undefined` (key PRESENT, value
+  // undefined — as a programmatic caller could send) must be treated the same as absent.
+  // The ORM drops the undefined key on persist, so recomputing translatedLocales/
+  // labelI18nSearchText for it would desync the row from the (unchanged) labelI18n column.
+  it('does not touch translatedLocales/labelI18nSearchText when labelI18n is explicitly undefined', async () => {
+    await handler.main(
+      { id: GROUP_ID, code: 'shipping', labelI18n: undefined, sort: 2 },
+      undefined,
+      handlerMeta,
+    );
+
+    expect(i18nService.assertActiveLocales).not.toHaveBeenCalled();
+    expect(i18nService.computeTranslatedLocales).not.toHaveBeenCalled();
+    expect(i18nService.computeSearchText).not.toHaveBeenCalled();
+    expect(updateByIdService.main.mock.calls[0][0]).not.toHaveProperty('translatedLocales');
+    expect(updateByIdService.main.mock.calls[0][0]).not.toHaveProperty('labelI18nSearchText');
+  });
+
   // remodel-custom-field-group-association — design.md D3: `entityTypes` is a GIN varchar[]
   // column. `Obj.diff` diffs arrays BY INDEX (verified against core-back's `Obj.diff`
   // implementation), so it must be pulled out of the diff and persisted VERBATIM, the exact

@@ -251,7 +251,11 @@ export class CustomFieldDefinitionFormComponent {
     maxLength(path.label, 128);
     required(path.type);
     disabled(path.id, { when: () => this.disableNotI18nFields() });
-    disabled(path.key, { when: () => this.disableNotI18nFields() });
+    // #region customizations
+    // @rule BR-TOOLS-CUSTOM-FIELD-001 — key is the machine identifier, fixed at creation:
+    // disabled in EDIT mode (existing record) on top of the translation-mode disable.
+    disabled(path.key, { when: () => this.mode() === 'edit' || this.disableNotI18nFields() });
+    // #endregion
     disabled(path.groupId, { when: () => this.disableNotI18nFields() });
     disabled(path.type, { when: () => this.disableNotI18nFields() });
     disabled(path.scale, { when: () => this.disableNotI18nFields() });
