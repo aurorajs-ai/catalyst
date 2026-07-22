@@ -26,10 +26,11 @@ export class ToolsCreateCustomFieldDefinitionHandler {
     payload: ToolsCreateCustomFieldDefinitionInput,
     handlerMeta?: HandlerMeta,
   ): Promise<ToolsCustomFieldDefinition> {
-    const labelI18n = (payload.labelI18n ?? {}) as Record<string, string>;
     const i18nRecompute = {
-      labelI18nSearchText: Object.values(labelI18n).join(' ').trim(),
-      translatedLocales: Object.keys(labelI18n),
+      labelI18nSearchText: Object.values<string>(payload.labelI18n ?? {})
+        .join(' ')
+        .trim(),
+      translatedLocales: [...new Set([...Object.keys(payload.labelI18n ?? {})])],
     };
 
     await this.createService.main({ ...payload, ...i18nRecompute }, handlerMeta);

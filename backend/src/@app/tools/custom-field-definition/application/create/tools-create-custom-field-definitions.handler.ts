@@ -24,10 +24,11 @@ export class ToolsCreateCustomFieldDefinitionsHandler {
   ): Promise<boolean> {
     await this.createService.main(
       payload.map((item) => {
-        const labelI18n = (item.labelI18n ?? {}) as Record<string, string>;
         const i18nRecompute = {
-          labelI18nSearchText: Object.values(labelI18n).join(' ').trim(),
-          translatedLocales: Object.keys(labelI18n),
+          labelI18nSearchText: Object.values<string>(item.labelI18n ?? {})
+            .join(' ')
+            .trim(),
+          translatedLocales: [...new Set([...Object.keys(item.labelI18n ?? {})])],
         };
 
         return { ...item, ...i18nRecompute };

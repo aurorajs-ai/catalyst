@@ -41,15 +41,18 @@ export class ToolsUpdateCustomFieldDefinitionByIdHandler {
     }
 
     const dataToUpdate = Obj.diff(payload, customFieldDefinition);
-    const labelI18n = (payload.labelI18n ?? {}) as Record<string, string>;
     const i18nRecompute = {
       ...(payload.labelI18n !== undefined
         ? {
             labelI18n: payload.labelI18n,
-            labelI18nSearchText: Object.values(labelI18n).join(' ').trim(),
+            labelI18nSearchText: Object.values<string>(payload.labelI18n ?? {})
+              .join(' ')
+              .trim(),
           }
         : {}),
-      ...(payload.labelI18n !== undefined ? { translatedLocales: Object.keys(labelI18n) } : {}),
+      ...(payload.labelI18n !== undefined
+        ? { translatedLocales: [...new Set([...Object.keys(payload.labelI18n ?? {})])] }
+        : {}),
     };
 
     await this.updateByIdService.main(
