@@ -12,7 +12,7 @@ projects.
 ## Commands
 
 ```bash
-# Build (dual CJS + ESM via tsup)
+# Build (CJS, via tsc: rimraf dist && tsc)
 pnpm run build
 
 # Dev mode with watch
