@@ -28,5 +28,5 @@ export const toolsKeyValueTable = pgTable(
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
-  (table) => [uniqueIndex('row_id_key').on(table.rowId), uniqueIndex('key_key').on(table.key)],
+  (table) => [uniqueIndex('tools_key_value_row_id').on(table.rowId), uniqueIndex('tools_key_value_key').on(table.key)],
 );

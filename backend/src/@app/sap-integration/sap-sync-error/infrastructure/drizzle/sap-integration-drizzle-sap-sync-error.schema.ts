@@ -33,8 +33,8 @@ export const sapIntegrationSapSyncErrorTable = pgTable(
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
   (table) => [
-    uniqueIndex('row_id_key').on(table.rowId),
-    index('source_idx').on(table.source),
-    index('entity_type_idx').on(table.entityType),
+    uniqueIndex('sap_integration_sap_sync_error_row_id').on(table.rowId),
+    index('sap_integration_sap_sync_error_source').on(table.source),
+    index('sap_integration_sap_sync_error_entity_type').on(table.entityType),
   ],
 );

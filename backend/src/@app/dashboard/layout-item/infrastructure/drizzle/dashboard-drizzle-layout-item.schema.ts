@@ -33,7 +33,7 @@ export const dashboardLayoutItemTable = pgTable(
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
   (table) => [
-    uniqueIndex('row_id_key').on(table.rowId),
+    uniqueIndex('dashboard_layout_item_row_id').on(table.rowId),
     index('dashboard_layout_item_layout_id').on(table.layoutId),
   ],
 );

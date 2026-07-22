@@ -15,5 +15,5 @@ export const reportingReportCategoryTable = pgTable(
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
-  (table) => [uniqueIndex('row_id_key').on(table.rowId), uniqueIndex('name_key').on(table.name)],
+  (table) => [uniqueIndex('reporting_report_category_row_id').on(table.rowId), uniqueIndex('reporting_report_category_name').on(table.name)],
 );

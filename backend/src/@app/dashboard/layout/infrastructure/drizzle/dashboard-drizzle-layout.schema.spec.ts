@@ -6,10 +6,10 @@ import { getTableConfig } from 'drizzle-orm/pg-core';
 import { dashboardLayoutTable } from '@app/dashboard/layout/infrastructure/drizzle/dashboard-drizzle-layout.schema';
 
 describe('dashboardLayoutTable — indexes', () => {
-  it('declares row_id_key as a simple unique index', () => {
+  it('declares dashboard_layout_row_id as a simple unique index', () => {
     const { indexes } = getTableConfig(dashboardLayoutTable);
 
-    const rowIdIndex = indexes.find((index) => index.config.name === 'row_id_key');
+    const rowIdIndex = indexes.find((index) => index.config.name === 'dashboard_layout_row_id');
 
     expect(rowIdIndex).toBeDefined();
     expect(rowIdIndex?.config.unique).toBe(true);

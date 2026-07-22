@@ -28,7 +28,7 @@ export const partnerPartnerReplicaTable = pgTable(
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
   (table) => [
-    uniqueIndex('row_id_key').on(table.rowId),
-    uniqueIndex('business_partner_key').on(table.businessPartner),
+    uniqueIndex('partner_partner_replica_row_id').on(table.rowId),
+    uniqueIndex('partner_partner_replica_business_partner').on(table.businessPartner),
   ],
 );
