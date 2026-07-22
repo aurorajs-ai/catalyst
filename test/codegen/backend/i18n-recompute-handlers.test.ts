@@ -8,6 +8,13 @@
  * the service, each i18n field's `<field>I18nSearchText` (the joined values
  * of its translated-value map) and a single `translatedLocales` (the union
  * of the locale keys across every i18n field of the row).
+ *
+ * The `<field>I18n` map arrives typed as the GraphQL `JSON` scalar (= `any`)
+ * in the consuming backend, so a bare `Object.values(map).join(' ')` trips
+ * `@typescript-eslint/no-base-to-string` ("could stringify to [object
+ * Object]"). The embedded map is by contract a flat `Record<string, string>`,
+ * so the recompute pins the element type with `Object.values<string>(...)` —
+ * type-only, identical runtime — to keep the generated code lint-clean.
  */
 
 import { expect } from 'chai';
@@ -82,13 +89,13 @@ describe('backend codegen — i18n embedded recompute in create/update-by-id han
 
     it('computes labelI18nSearchText from the labelI18n map', () => {
       expect(rendered).to.contain(
-        "labelI18nSearchText: Object.values(payload.labelI18n ?? {}).join(' ').trim()",
+        "labelI18nSearchText: Object.values<string>(payload.labelI18n ?? {}).join(' ').trim()",
       );
     });
 
     it('computes descriptionI18nSearchText from the descriptionI18n map', () => {
       expect(rendered).to.contain(
-        "descriptionI18nSearchText: Object.values(payload.descriptionI18n ?? {}).join(' ').trim()",
+        "descriptionI18nSearchText: Object.values<string>(payload.descriptionI18n ?? {}).join(' ').trim()",
       );
     });
 
@@ -137,10 +144,10 @@ describe('backend codegen — i18n embedded recompute in create/update-by-id han
     // once presence is confirmed.
     it('overrides labelI18n/descriptionI18n with the VERBATIM payload map (never Obj.diff\'s partial), gated on presence', () => {
       expect(rendered).to.contain(
-        "...(payload.labelI18n !== undefined ? { labelI18n: payload.labelI18n, labelI18nSearchText: Object.values(payload.labelI18n ?? {}).join(' ').trim() } : {})",
+        "...(payload.labelI18n !== undefined ? { labelI18n: payload.labelI18n, labelI18nSearchText: Object.values<string>(payload.labelI18n ?? {}).join(' ').trim() } : {})",
       );
       expect(rendered).to.contain(
-        "...(payload.descriptionI18n !== undefined ? { descriptionI18n: payload.descriptionI18n, descriptionI18nSearchText: Object.values(payload.descriptionI18n ?? {}).join(' ').trim() } : {})",
+        "...(payload.descriptionI18n !== undefined ? { descriptionI18n: payload.descriptionI18n, descriptionI18nSearchText: Object.values<string>(payload.descriptionI18n ?? {}).join(' ').trim() } : {})",
       );
     });
 
@@ -182,14 +189,14 @@ describe('backend codegen — i18n embedded recompute in create/update-by-id han
     it('create reads the BARE payload unconditionally (no prior row to preserve — non-regression)', () => {
       const rendered = render(H_CREATE, buildTemplateData(EMBEDDED_I18N_SCHEMA));
       expect(rendered).to.contain(
-        "labelI18nSearchText: Object.values(payload.labelI18n ?? {}).join(' ').trim()",
+        "labelI18nSearchText: Object.values<string>(payload.labelI18n ?? {}).join(' ').trim()",
       );
     });
 
     it('update-by-id gates on presence AND overrides the map field (create never needs to — no entity to corrupt against)', () => {
       const rendered = render(H_UPDATE_BY_ID, buildTemplateData(EMBEDDED_I18N_SCHEMA));
       expect(rendered).to.contain(
-        "...(payload.labelI18n !== undefined ? { labelI18n: payload.labelI18n, labelI18nSearchText: Object.values(payload.labelI18n ?? {}).join(' ').trim() } : {})",
+        "...(payload.labelI18n !== undefined ? { labelI18n: payload.labelI18n, labelI18nSearchText: Object.values<string>(payload.labelI18n ?? {}).join(' ').trim() } : {})",
       );
     });
   });
@@ -234,10 +241,10 @@ describe('backend codegen — i18n embedded recompute in create/update-by-id han
 
     it('computes labelI18nSearchText and descriptionI18nSearchText from each element (item), not from the outer payload array', () => {
       expect(rendered).to.contain(
-        "labelI18nSearchText: Object.values(item.labelI18n ?? {}).join(' ').trim()",
+        "labelI18nSearchText: Object.values<string>(item.labelI18n ?? {}).join(' ').trim()",
       );
       expect(rendered).to.contain(
-        "descriptionI18nSearchText: Object.values(item.descriptionI18n ?? {}).join(' ').trim()",
+        "descriptionI18nSearchText: Object.values<string>(item.descriptionI18n ?? {}).join(' ').trim()",
       );
     });
 
@@ -293,19 +300,19 @@ describe('backend codegen — i18n embedded recompute in create/update-by-id han
     // field's derived columns on any row.
     it('guards labelI18nSearchText behind `payload.labelI18n !== undefined` (per-field presence, not bare compute)', () => {
       expect(rendered).to.contain(
-        "...(payload.labelI18n !== undefined ? { labelI18nSearchText: Object.values(payload.labelI18n ?? {}).join(' ').trim() } : {})",
+        "...(payload.labelI18n !== undefined ? { labelI18nSearchText: Object.values<string>(payload.labelI18n ?? {}).join(' ').trim() } : {})",
       );
     });
 
     it('guards descriptionI18nSearchText behind `payload.descriptionI18n !== undefined`', () => {
       expect(rendered).to.contain(
-        "...(payload.descriptionI18n !== undefined ? { descriptionI18nSearchText: Object.values(payload.descriptionI18n ?? {}).join(' ').trim() } : {})",
+        "...(payload.descriptionI18n !== undefined ? { descriptionI18nSearchText: Object.values<string>(payload.descriptionI18n ?? {}).join(' ').trim() } : {})",
       );
     });
 
     it('does NOT compute search_text unconditionally from bare payload (that would wipe rows whose update omits the field)', () => {
       expect(rendered).to.not.contain(
-        "      labelI18nSearchText: Object.values(payload.labelI18n ?? {}).join(' ').trim(),\n",
+        "      labelI18nSearchText: Object.values<string>(payload.labelI18n ?? {}).join(' ').trim(),\n",
       );
     });
 
@@ -359,10 +366,10 @@ describe('backend codegen — i18n embedded recompute in create/update-by-id han
 
     it('computes labelI18nSearchText and descriptionI18nSearchText from the bare payload (no prior row to fuse — like create)', () => {
       expect(rendered).to.contain(
-        "labelI18nSearchText: Object.values(payload.labelI18n ?? {}).join(' ').trim()",
+        "labelI18nSearchText: Object.values<string>(payload.labelI18n ?? {}).join(' ').trim()",
       );
       expect(rendered).to.contain(
-        "descriptionI18nSearchText: Object.values(payload.descriptionI18n ?? {}).join(' ').trim()",
+        "descriptionI18nSearchText: Object.values<string>(payload.descriptionI18n ?? {}).join(' ').trim()",
       );
     });
 
