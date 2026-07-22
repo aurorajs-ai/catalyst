@@ -127,10 +127,7 @@ export const deleteMutation = gql`
 
 // Mutation additionalApis
 export const submitCustomFieldValuesTagMutation = gql`
-  mutation IamSubmitCustomFieldValuesTag(
-    $payload: IamUpdateTagByIdInput!
-    $constraint: QueryStatementInput
-  ) {
-    iamSubmitCustomFieldValuesTag(payload: $payload, constraint: $constraint)
+  mutation IamSubmitCustomFieldValuesTag($payload: IamSubmitCustomFieldValuesTagInput!) {
+    iamSubmitCustomFieldValuesTag(payload: $payload)
   }
 `;
