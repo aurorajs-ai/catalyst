@@ -10,7 +10,7 @@ import { iamPermissionTable } from '@app/iam/permission';
 import { iamPermissionRoleTable } from '@app/iam/permission-role';
 import { iamRoleTable } from '@app/iam/role';
 import { iamRoleAccountTable } from '@app/iam/role-account';
-import { iamTagCustomFieldValueTable, iamTagTable } from '@app/iam/tag';
+import { iamTagTable } from '@app/iam/tag';
 import { iamTenantTable } from '@app/iam/tenant';
 import { iamTenantAccountTable } from '@app/iam/tenant-account';
 import { iamUserTable } from '@app/iam/user';
@@ -26,7 +26,6 @@ export const iamSchema = {
   iamTag: iamTagTable,
   iamTenant: iamTenantTable,
   iamUser: iamUserTable,
-  iamTagCustomFieldValue: iamTagCustomFieldValueTable,
 };
 
 export const iamRelations = defineRelations(iamSchema, (r) => ({
