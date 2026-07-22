@@ -10,6 +10,7 @@ export const iamNavigation: NavItem[] = [
     translation: 'navigation.IAM',
     url: '/iam',
     icon: 'lucideShieldUser',
+    permission: 'iam.access',
     items: [
       {
         title: 'Accounts',
@@ -36,7 +37,13 @@ export const iamNavigation: NavItem[] = [
         url: '/iam/permission',
         icon: 'lucideShield',
       },
-      { title: 'Tags', translation: 'navigation.Tags', url: '/iam/tag', icon: 'lucideTag' },
+      {
+        title: 'Tags',
+        translation: 'navigation.Tags',
+        url: '/iam/tag',
+        icon: 'lucideTag',
+        permission: 'iam.tag.access',
+      },
     ],
   },
 ];

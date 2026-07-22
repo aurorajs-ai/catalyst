@@ -7,6 +7,7 @@
     "Filterable": "Filterable",
     "GroupId": "Group",
     "Key": "Key",
+    "Label": "Label",
     "LabelI18N": "Label",
     "NoCustomFieldDefinitionsFound": "No custom field definitions found.",
     "Required": "Required",

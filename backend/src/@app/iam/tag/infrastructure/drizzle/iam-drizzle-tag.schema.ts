@@ -14,5 +14,8 @@ export const iamTagTable = pgTable(
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
-  (table) => [uniqueIndex('row_id_key').on(table.rowId), uniqueIndex('name_key').on(table.name)],
+  (table) => [
+    uniqueIndex('iam_tag_row_id').on(table.rowId),
+    uniqueIndex('iam_tag_name').on(table.name),
+  ],
 );

@@ -26,23 +26,6 @@ type IamTag {
   Soft delete timestamp. NULL indicates an active tag. When set, the tag is excluded from normal queries but preserved for audit trail and historical data integrity. Soft-deleted tags remain referenced in account.tags arrays until those accounts are updated. Used for maintaining data consistency while allowing tag cleanup. Tags can be recovered by setting this to NULL.
   """
   deletedAt: GraphQLISODateTime
-  customFieldValues: [IamTagCustomFieldValue!]!
-}
-
-# hasCustomFields (design.md D2, point 4): dedicated GraphQL type for the satellite value table.
-type IamTagCustomFieldValue {
-  id: ID!
-  rowId: GraphQLInt!
-  tagId: ID!
-  definitionId: ID!
-  valueText: GraphQLString
-  valueNumber: GraphQLFloat
-  valueDate: GraphQLISODateTime
-  valueBoolean: GraphQLBoolean
-  valueOptionId: ID
-  valueOptionIds: [ID!]
-  createdAt: GraphQLTimestamp
-  updatedAt: GraphQLTimestamp
 }
 
 input IamCreateTagInput {
@@ -59,31 +42,6 @@ input IamUpdateTagsInput {
   id: ID
   name: GraphQLString
 }
-
-# additionalApis (iam/tag/submit-custom-field-values) — MANUALLY REFINED per the
-# `catalyst-handler-composer` additionalApis workflow, Phase 1 option 2: the CLI's default
-# `IamUpdateTagByIdInput` guess has nothing to do with this operation, replaced by a payload
-# shaped for it (mirrors `IamSubmitCustomFieldValuesTagDto` on the REST side).
-input IamCustomFieldValueSubmissionInput {
-  """
-  The custom_field_definition id this value is for.
-  """
-  definitionId: ID!
-  """
-  The raw value, typed per the definition (string/number/boolean/date/option id(s)). null clears
-  an existing value.
-  """
-  value: JSON
-}
-
-input IamSubmitCustomFieldValuesTagInput {
-  """
-  The IamTag id these values belong to.
-  """
-  tagId: ID!
-  values: [IamCustomFieldValueSubmissionInput!]!
-}
-
 type Query {
   iamFindTag(query: QueryStatementInput, constraint: QueryStatementInput): IamTag
 
@@ -102,5 +60,8 @@ type Mutation {
   iamDeleteTagById(id: ID!, constraint: QueryStatementInput): IamTag
 
   # additionalApis
-  iamSubmitCustomFieldValuesTag(payload: IamSubmitCustomFieldValuesTagInput!): Boolean!
+  iamSubmitCustomFieldValuesTag(
+    payload: IamUpdateTagByIdInput!
+    constraint: QueryStatementInput
+  ): Boolean!
 }

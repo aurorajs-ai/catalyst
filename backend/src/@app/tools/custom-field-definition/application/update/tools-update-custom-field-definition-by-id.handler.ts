@@ -11,9 +11,8 @@ import {
   ToolsUpdateCustomFieldDefinitionByIdService,
 } from '@app/tools/custom-field-definition';
 import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-definition/domain';
-import { ToolsCustomFieldI18nService } from '@app/tools/shared/services';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
@@ -22,7 +21,6 @@ export class ToolsUpdateCustomFieldDefinitionByIdHandler {
     private readonly eventEmitter: EventEmitter2,
     private readonly updateByIdService: ToolsUpdateCustomFieldDefinitionByIdService,
     private readonly findByIdService: ToolsFindCustomFieldDefinitionByIdService,
-    private readonly i18nService: ToolsCustomFieldI18nService,
   ) {}
 
   @EmitEvent('tools.customFieldDefinition.updated')
@@ -42,30 +40,22 @@ export class ToolsUpdateCustomFieldDefinitionByIdHandler {
       throw new NotFoundException(`ToolsCustomFieldDefinition with id: ${payload.id}, not found`);
     }
 
-    // @rule BR-TOOLS-CUSTOM-FIELD-001 — key is the machine identifier, fixed at creation.
-    if (payload.key !== undefined && payload.key !== customFieldDefinition.key) {
-      throw new BadRequestException('ToolsCustomFieldDefinition.key is immutable after creation');
-    }
-
-    // design.md D3 — labelI18n locale keys must be active system languages.
-    await this.i18nService.assertActiveLocales(payload.labelI18N);
-
     const dataToUpdate = Obj.diff(payload, customFieldDefinition);
-
-    if (payload.labelI18N !== undefined) {
-      // See ToolsUpdateCustomFieldGroupByIdHandler — Obj.diff key-diffs nested jsonb maps,
-      // which would wipe every other locale on a full-column replace. Persist the full map.
-      dataToUpdate['labelI18N'] = payload.labelI18N;
-      dataToUpdate['translatedLocales'] = this.i18nService.computeTranslatedLocales(
-        payload.labelI18N,
-      );
-      // spec `custom-fields` — search_text recomputed whenever a definition's labels change.
-      dataToUpdate['searchText'] = this.i18nService.computeSearchText(payload.labelI18N);
-    }
+    const labelI18n = (payload.labelI18n ?? {}) as Record<string, string>;
+    const i18nRecompute = {
+      ...(payload.labelI18n !== undefined
+        ? {
+            labelI18n: payload.labelI18n,
+            labelI18nSearchText: Object.values(labelI18n).join(' ').trim(),
+          }
+        : {}),
+      ...(payload.labelI18n !== undefined ? { translatedLocales: Object.keys(labelI18n) } : {}),
+    };
 
     await this.updateByIdService.main(
       {
         ...dataToUpdate,
+        ...i18nRecompute,
         id: payload.id,
       },
       constraint,
