@@ -19,7 +19,7 @@
  * see `openspec/changes/add-i18n-embedded-codegen/specs/db-naming-convention/spec.md`.
  */
 
-import { toSnakeCase } from '../utils/string-utils.js';
+import { toCamelCase, toSnakeCase } from '../utils/string-utils.js';
 
 /** Case-insensitive match of a trailing `I18n` suffix (e.g. `labelI18n`, `labeli18n`). */
 const I18N_SUFFIX = /i18n$/i;
@@ -122,4 +122,29 @@ export function isEmbeddedI18n(
   i18nStrategy?: 'embedded' | 'table',
 ): boolean {
   return hasI18n && i18nStrategy !== 'table';
+}
+
+/**
+ * Single source of truth for "what name does a GraphQL selection use for
+ * THIS field" — the same decision the frontend `.graphql.ts` `fields`
+ * template makes 3 times over (the top-level property loop, the
+ * many-to-one/one-to-one nested navigation block, and the many-to-many
+ * nested block). Extracted so all three sites can never drift from each
+ * other again (the many-to-one/many-to-many blocks previously had NO i18n
+ * awareness at all — see the `tools/custom-field-definition` → `group`
+ * regression, 2026-07).
+ *
+ * `isI18n`/`i18nStrategy` MUST both describe the SAME aggregate that
+ * declares `name` — for a nested relation block that means the RELATED
+ * aggregate's own `isI18n`/`i18nStrategy`, never the host module's (a
+ * relation can cross i18n strategies).
+ */
+export function getI18nSelectionName(
+  name: string,
+  isI18n: boolean,
+  i18nStrategy?: 'embedded' | 'table',
+): string {
+  return isEmbeddedI18n(isI18n, i18nStrategy)
+    ? buildI18nEmbeddedColumns(name).i18nName
+    : toCamelCase(name);
 }
