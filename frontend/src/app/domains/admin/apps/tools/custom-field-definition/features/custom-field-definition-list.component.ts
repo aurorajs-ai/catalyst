@@ -32,7 +32,10 @@ import { lucideListChecks, lucidePlus } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type ToolsCustomFieldDefinition } from '@src/src/app/aurora.types';
+import {
+  type ToolsCustomFieldDefinition,
+  type ToolsCustomFieldGroup,
+} from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getCustomFieldDefinitionStandaloneColumns } from '../custom-field-definition.columns';
@@ -161,6 +164,12 @@ export default class CustomFieldDefinitionListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<ToolsCustomFieldDefinition>;
+        groupOptions: ToolsCustomFieldGroup[];
+      }
+    | undefined;
   readonly customFieldDefinitionToDelete = signal<ToolsCustomFieldDefinition | null>(null);
 
   // columns
@@ -227,10 +236,9 @@ export default class CustomFieldDefinitionListComponent {
   });
 
   constructor() {
-    const seed = this.route.snapshot.data['pagination'] as
-      | DataTableData<ToolsCustomFieldDefinition>
-      | undefined;
-    if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
   }
 
   // ─── methods ────────────────────────────────────────────────

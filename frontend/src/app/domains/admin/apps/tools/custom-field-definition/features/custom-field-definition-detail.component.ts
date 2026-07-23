@@ -13,7 +13,10 @@ import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-di
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { type ToolsCustomFieldDefinition } from '@src/src/app/aurora.types';
+import {
+  type ToolsCustomFieldDefinition,
+  type ToolsCustomFieldGroup,
+} from '@src/src/app/aurora.types';
 import { environment } from 'environments/environment';
 import { CUSTOM_FIELD_DEFINITION_DETAIL_CONFIG } from '../data-access/custom-field-definition.detail-config';
 import { CUSTOM_FIELD_DEFINITION_LIST_CONFIG } from '../data-access/custom-field-definition.list-config';
@@ -101,6 +104,7 @@ import { CustomFieldDefinitionFormComponent } from './custom-field-definition-fo
               [mode]="mode()"
               [disableNotI18nFields]="disableNotI18nFields()"
               [editLang]="editLang()"
+              [groupOptions]="groupOptions()"
               (save)="onSave($event)"
               (cancel)="onCancel()"
             />
@@ -180,6 +184,8 @@ export default class CustomFieldDefinitionDetailComponent {
     detailConfig: CUSTOM_FIELD_DEFINITION_DETAIL_CONFIG,
   });
 
+  readonly groupOptions = signal<ToolsCustomFieldGroup[]>([]);
+
   // breadcrumb
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.CustomFieldDefinitions', link: '/tools/custom-field-definition' },
@@ -187,17 +193,24 @@ export default class CustomFieldDefinitionDetailComponent {
   ]);
 
   constructor() {
-    const item = this.route.snapshot.data['item'] as ToolsCustomFieldDefinition | null | undefined;
-    if (item) {
-      this.shell.setInitial(item);
+    const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as
+      | {
+          item?: ToolsCustomFieldDefinition | null;
+          groupOptions?: ToolsCustomFieldGroup[];
+        }
+      | null
+      | undefined;
+    if (data?.item) {
+      this.shell.setInitial(data.item);
     }
+    this.groupOptions.set(data?.groupOptions ?? []);
     if (this.mode() === 'new' && this.translationLangIso6392() !== null) {
       const guide = this.route.snapshot.data['init'] as
-        | ToolsCustomFieldDefinition
+        | { item?: ToolsCustomFieldDefinition | null }
         | null
         | undefined;
-      if (guide) {
-        this.shell.setInitial(guide);
+      if (guide?.item) {
+        this.shell.setInitial(guide.item);
       }
     }
   }

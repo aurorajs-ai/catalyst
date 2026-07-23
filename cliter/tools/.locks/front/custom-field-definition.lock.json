@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/data-access/custom-field-definition.list-config.ts"
     },
     {
-      "integrity": "sha1:346164e627f9712616741ce8d3196fee3fe10a7c",
+      "integrity": "sha1:0029b7f2a802035246ab47640626ff02ece8e98b",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/data-access/custom-field-definition.resolvers.ts"
     },
     {
@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/data-access/index.ts"
     },
     {
-      "integrity": "sha1:c11d822fecab7310ce773088f380f1e5902524b8",
+      "integrity": "sha1:0160d06b151acdad3d23a116aea0b158327c5c25",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/features/custom-field-definition-detail.component.ts"
     },
     {
-      "integrity": "sha1:a295d5fa356e45bd729f2a47eaad2594aed14a57",
+      "integrity": "sha1:12584c86ee0a9f520b1bb7df7db1274ee6496eb8",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/features/custom-field-definition-form.component.ts"
     },
     {
@@ -45,7 +45,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/features/custom-field-definition-list-translations-cell.component.ts"
     },
     {
-      "integrity": "sha1:e3cc182ecc1e6249db514a8d13794b5fbf8b74b5",
+      "integrity": "sha1:7d969e88f5db4d51fc3203088f1ed3f9f7961b22",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/features/custom-field-definition-list.component.ts"
     },
     {
