@@ -10,8 +10,19 @@ export const fields = `
 <% if (it.predicates.isManyToManyRelationshipProperty(property)) { -%>
   <%= it.fmt.toCamelCase(property.name) %> {
 <% /* we just add id field to get the many-to-many relationship ids */ -%>
-<% for (const relProp of it.filters.getWithoutTimestampsWithoutRelationshipProperties(it.mappers.getPropertiesFromPropertyRelationship(property.relationship.modulePath))) { -%>
-    <%= it.fmt.toCamelCase(relProp.name) %>
+<%_
+  /* The related aggregate may declare its OWN isI18n fields under a
+     DIFFERENT i18n strategy than the host module being rendered --
+     it.i18nStrategy here would be the HOST strategy, the wrong
+     discriminator. Resolve the TARGET aggregate schema ONCE (single load,
+     single source of truth for both its i18nStrategy AND its
+     aggregateProperties below) and fail loudly -- naming the modulePath --
+     instead of letting a null schema reach the for...of below as an opaque
+     "undefined is not iterable" TypeError. */
+  const targetSchemaM2m = it.mappers.requireSchemaFromPropertyRelationship(property.relationship.modulePath);
+_%>
+<% for (const relProp of it.filters.getWithoutTimestampsWithoutRelationshipProperties(targetSchemaM2m.aggregateProperties)) { -%>
+    <%= it.i18nEmbedded.getI18nSelectionName(relProp.name, Boolean(relProp.isI18n), targetSchemaM2m.i18nStrategy) %>
 <% } -%>
   }
 <% if (property.relationship.isDenormalized) { -%>    <%= it.fmt.toCamelCase(property.relationship.singularName) %>Ids<% } -%>
@@ -40,18 +51,29 @@ export const fields = `
   // starves the submit-merge base of the form (fields never fetched the map
   // needed to preserve other locales). Table strategy is unaffected: its
   // scalar IS the contract, resolved server-side via Content-Language.
-  const isEmbeddedI18nProperty = it.i18nEmbedded.isEmbeddedI18n(Boolean(property.isI18n), it.i18nStrategy);
-  const fieldSelectionName = isEmbeddedI18nProperty
-    ? it.i18nEmbedded.buildI18nEmbeddedColumns(property.name).i18nName
-    : it.fmt.toCamelCase(it.mappers.getPropertyName(property));
+  const fieldSelectionName = it.i18nEmbedded.getI18nSelectionName(it.mappers.getPropertyName(property), Boolean(property.isI18n), it.i18nStrategy);
 _%>
 <% if (!it.predicates.isPrimaryKeyProperty(property) && !isOneToOneHasOne) { -%>
   <%= fieldSelectionName %>
 <% } -%>
 <% if (needsSubfieldBlock && navAlias) { -%>
   <%= navAlias %> {
-<% for (const relProp of it.filters.getWithoutTimestampsWithoutRelationshipProperties(it.mappers.getPropertiesFromPropertyRelationship(property.relationship.modulePath))) { -%>
-    <%= it.fmt.toCamelCase(relProp.name) %>
+<%
+  /* Same rationale as the many-to-many block above: the nested navigation
+     fields belong to the RELATED aggregate, so the i18n-embedded rename
+     must be decided by the RELATED aggregate OWN i18nStrategy, not the
+     host one -- resolved via a SINGLE schema load (targetSchema), which
+     also supplies aggregateProperties below (no second load) and fails
+     loudly, naming the modulePath, instead of a masked TypeError. Left-trim
+     is deliberately OMITTED here (plain `<%`, not `<%_`): the preceding
+     line is OUTPUT (`<alias> {`), not a control line, so a left-trim would
+     eat its terminating newline and glue `{` to the first emitted field of
+     the loop below. Right-trim (`-%>`) still avoids a blank line before the
+     for-loop control line that follows. */
+  const targetSchema = it.mappers.requireSchemaFromPropertyRelationship(property.relationship.modulePath);
+-%>
+<% for (const relProp of it.filters.getWithoutTimestampsWithoutRelationshipProperties(targetSchema.aggregateProperties)) { -%>
+    <%= it.i18nEmbedded.getI18nSelectionName(relProp.name, Boolean(relProp.isI18n), targetSchema.i18nStrategy) %>
 <% } -%>
   }
 <% } -%>

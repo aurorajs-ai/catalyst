@@ -315,6 +315,33 @@ export function getSchemaFromPropertyRelationship(modulePath: string): ModuleDef
   return loadRelationshipSchema(modulePath);
 }
 
+/**
+ * Same as {@link getSchemaFromPropertyRelationship}, but THROWS a clear,
+ * actionable error instead of swallowing the load failure into `null`.
+ *
+ * Reserved for call sites where a missing/malformed related schema MUST fail
+ * loudly at render time — e.g. a template that then does
+ * `for (const p of relatedSchema.aggregateProperties)` on the result. Letting
+ * `null`/`undefined` flow into a `for...of` produces an opaque
+ * `TypeError: undefined is not iterable`, which names neither the offending
+ * relationship nor the modulePath that failed to resolve. This wraps
+ * `parseBoundedContextModule`/`loadSchema`'s own error (e.g. "Schema file not
+ * found: <path>") with the raw `modulePath` string (exactly as declared in
+ * the YAML, forward-slash form, OS-independent) so the message is greppable
+ * regardless of which of the two underlying calls failed.
+ */
+export function requireSchemaFromPropertyRelationship(modulePath: string): ModuleDefinitionSchema {
+  try {
+    const { boundedContextName, moduleName } = parseBoundedContextModule(modulePath);
+    return loadSchema(boundedContextName, moduleName);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      `Cannot resolve related aggregate schema for relationship modulePath "${modulePath}": ${reason}`,
+    );
+  }
+}
+
 /** CSS column class for a form group field based on property type/length. */
 export function calculateFormGroupCol(property: Property): string {
   switch (property.type) {

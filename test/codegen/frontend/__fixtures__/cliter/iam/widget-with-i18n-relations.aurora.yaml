@@ -1,0 +1,79 @@
+boundedContextName: iam
+moduleName: widget-with-i18n-relations
+moduleNames: widget-with-i18n-relations
+aggregateName: IamWidgetWithI18nRelations
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+  - name: sectionId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamSection
+      avoidConstraint: false
+      field: section
+      modulePath: iam/section
+    widget:
+      type: search-select
+  - name: sectionTableId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamSectionTable
+      avoidConstraint: false
+      field: sectionTable
+      modulePath: iam/section-table
+    widget:
+      type: search-select
+  - name: sections
+    type: relationship
+    nullable: true
+    widget:
+      type: multiple-select
+    relationship:
+      type: many-to-many
+      singularName: section
+      aggregateName: IamSection
+      modulePath: iam/section
+      avoidConstraint: false
+      pivot:
+        boundedContextName: iam
+        moduleName: section-widget-with-i18n-relations
+        moduleNames: sections-widget-with-i18n-relations
+        aggregateName: IamSectionWidgetWithI18nRelations
+        hasOAuth: false
+        hasAuditing: false
+        aggregateProperties:
+          - name: sectionId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamSection
+              modulePath: iam/section
+              field: section
+              avoidConstraint: true
+          - name: widgetWithI18nRelationsId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamWidgetWithI18nRelations
+              modulePath: iam/widget-with-i18n-relations
+              field: widgetWithI18nRelations
+              avoidConstraint: true

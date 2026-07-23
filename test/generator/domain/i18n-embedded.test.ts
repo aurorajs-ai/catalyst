@@ -14,6 +14,7 @@ import { expect } from 'chai';
 import {
   buildI18nEmbeddedColumns,
   getI18nEmbeddedColumnNames,
+  getI18nSelectionName,
   isEmbeddedI18n,
   TRANSLATED_LOCALES_COLUMN,
 } from '../../../src/generator/domain/i18n-embedded.js';
@@ -87,6 +88,29 @@ describe('i18n-embedded naming/column helper', () => {
       expect(isEmbeddedI18n(false)).to.be.false;
       expect(isEmbeddedI18n(false, 'embedded')).to.be.false;
       expect(isEmbeddedI18n(false, 'table')).to.be.false;
+    });
+  });
+
+  describe('getI18nSelectionName (single source of truth for the 3 __module_name__.graphql.ts.eta call sites)', () => {
+    it('renames an isI18n field to its map key under embedded strategy (default, no explicit strategy)', () => {
+      expect(getI18nSelectionName('label', true)).to.equal('labelI18n');
+    });
+
+    it('renames an isI18n field to its map key under explicit embedded strategy', () => {
+      expect(getI18nSelectionName('label', true, 'embedded')).to.equal('labelI18n');
+    });
+
+    it('keeps the bare scalar for an isI18n field under table strategy', () => {
+      expect(getI18nSelectionName('name', true, 'table')).to.equal('name');
+    });
+
+    it('keeps the bare scalar (camelCased) for a non-isI18n field, regardless of strategy', () => {
+      expect(getI18nSelectionName('id', false)).to.equal('id');
+      expect(getI18nSelectionName('id', false, 'table')).to.equal('id');
+    });
+
+    it('camelCases a non-isI18n field name that is not already camelCase', () => {
+      expect(getI18nSelectionName('permission_id', false)).to.equal('permissionId');
     });
   });
 });
