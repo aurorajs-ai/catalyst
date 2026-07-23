@@ -5,8 +5,12 @@
 import { ToolsCreateCustomFieldGroupInput } from '@api/graphql';
 import { ToolsCreateCustomFieldGroupsService } from '@app/tools/custom-field-group';
 import { ToolsCustomFieldGroupFieldSchema } from '@app/tools/custom-field-group/domain';
-import { ToolsCustomFieldI18nService } from '@app/tools/shared/services';
-import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
+import {
+  ApplySchema,
+  CoreI18nEmbeddedService,
+  EmitEvent,
+  HandlerMeta,
+} from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
@@ -15,7 +19,7 @@ export class ToolsCreateCustomFieldGroupsHandler {
   constructor(
     private readonly eventEmitter: EventEmitter2,
     private readonly createService: ToolsCreateCustomFieldGroupsService,
-    private readonly i18nService: ToolsCustomFieldI18nService,
+    private readonly i18nService: CoreI18nEmbeddedService,
   ) {}
 
   @EmitEvent('tools.customFieldGroup.created', { returnInputPayload: true })
@@ -24,23 +28,19 @@ export class ToolsCreateCustomFieldGroupsHandler {
     payload: ToolsCreateCustomFieldGroupInput[],
     handlerMeta?: HandlerMeta,
   ): Promise<boolean> {
-    // #region customizations — embedded i18n: validate every item's locale keys
-    // against the active system-language list ONCE, over the union of every item's
-    // labelI18n, before any insert — avoids re-fetching the active-language list per item.
-    // Error granularity is unchanged: the thrown message names the invalid locale, not the item.
     await this.i18nService.assertActiveLocales(
-      Object.assign({}, ...payload.map((item) => item.labelI18n ?? {})),
+      payload.reduce((acc, item) => Object.assign(acc, item.labelI18n ?? {}), {}),
+      'labelI18n',
     );
-    // #endregion
 
     await this.createService.main(
       payload.map((item) => {
-        // #region customizations — embedded i18n: derived columns via the shared service
         const i18nRecompute = {
           labelI18nSearchText: this.i18nService.computeSearchText(item.labelI18n),
-          translatedLocales: this.i18nService.computeTranslatedLocales(item.labelI18n),
+          translatedLocales: [
+            ...new Set([...this.i18nService.computeTranslatedLocales(item.labelI18n)]),
+          ],
         };
-        // #endregion
 
         return { ...item, ...i18nRecompute };
       }),
