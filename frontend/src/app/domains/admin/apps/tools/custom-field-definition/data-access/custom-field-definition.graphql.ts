@@ -12,7 +12,7 @@ export const fields = `
     id
     rowId
     code
-    label
+    labelI18n
     sort
     icon
     entityTypes
