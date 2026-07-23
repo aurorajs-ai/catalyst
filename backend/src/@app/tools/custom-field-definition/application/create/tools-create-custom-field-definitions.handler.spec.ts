@@ -1,5 +1,5 @@
 import { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql';
-import { ToolsCustomFieldI18nService } from '@app/tools/shared/services';
+import { CoreI18nEmbeddedService } from '@aurorajs.dev/core-back';
 import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
@@ -56,7 +56,7 @@ describe('ToolsCreateCustomFieldDefinitionsHandler', () => {
         ToolsCreateCustomFieldDefinitionsHandler,
         { provide: EventEmitter2, useValue: eventEmitter },
         { provide: ToolsCreateCustomFieldDefinitionsService, useValue: createService },
-        { provide: ToolsCustomFieldI18nService, useValue: i18nService },
+        { provide: CoreI18nEmbeddedService, useValue: i18nService },
       ],
     }).compile();
 
@@ -74,7 +74,10 @@ describe('ToolsCreateCustomFieldDefinitionsHandler', () => {
     // Validated ONCE over the union of every item's labelI18n — not per item — to avoid
     // re-fetching the active-language list N times.
     expect(i18nService.assertActiveLocales).toHaveBeenCalledTimes(1);
-    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith({ en: 'Status', es: 'Notas' });
+    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith(
+      { en: 'Status', es: 'Notas' },
+      'labelI18n',
+    );
     expect(createService.main).toHaveBeenCalledWith(
       [
         expect.objectContaining({

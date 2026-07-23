@@ -1,6 +1,6 @@
 import { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql';
 import { ToolsFindCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition';
-import { ToolsCustomFieldI18nService } from '@app/tools/shared/services';
+import { CoreI18nEmbeddedService } from '@aurorajs.dev/core-back';
 import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
@@ -38,7 +38,7 @@ describe('ToolsCreateCustomFieldDefinitionHandler', () => {
         { provide: EventEmitter2, useValue: eventEmitter },
         { provide: ToolsCreateCustomFieldDefinitionService, useValue: createService },
         { provide: ToolsFindCustomFieldDefinitionByIdService, useValue: findByIdService },
-        { provide: ToolsCustomFieldI18nService, useValue: i18nService },
+        { provide: CoreI18nEmbeddedService, useValue: i18nService },
       ],
     }).compile();
 
@@ -59,7 +59,7 @@ describe('ToolsCreateCustomFieldDefinitionHandler', () => {
 
     await handler.main(payload, handlerMeta);
 
-    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith(payload.labelI18n);
+    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith(payload.labelI18n, 'labelI18n');
     expect(createService.main).toHaveBeenCalledWith(
       expect.objectContaining({ translatedLocales: ['en', 'es'] }),
       handlerMeta,
