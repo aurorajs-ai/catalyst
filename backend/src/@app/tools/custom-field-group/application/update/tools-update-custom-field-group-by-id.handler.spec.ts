@@ -1,5 +1,5 @@
 import { ToolsFindCustomFieldGroupByIdService } from '@app/tools/custom-field-group';
-import { ToolsCustomFieldI18nService } from '@app/tools/shared/services';
+import { CoreI18nEmbeddedService } from '@aurorajs.dev/core-back';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
@@ -47,7 +47,7 @@ describe('ToolsUpdateCustomFieldGroupByIdHandler', () => {
         { provide: EventEmitter2, useValue: eventEmitter },
         { provide: ToolsUpdateCustomFieldGroupByIdService, useValue: updateByIdService },
         { provide: ToolsFindCustomFieldGroupByIdService, useValue: findByIdService },
-        { provide: ToolsCustomFieldI18nService, useValue: i18nService },
+        { provide: CoreI18nEmbeddedService, useValue: i18nService },
       ],
     }).compile();
 
@@ -85,7 +85,10 @@ describe('ToolsUpdateCustomFieldGroupByIdHandler', () => {
       handlerMeta,
     );
 
-    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith({ en: 'Shipping', es: 'Envío' });
+    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith(
+      { en: 'Shipping', es: 'Envío' },
+      'labelI18n',
+    );
     expect(updateByIdService.main).toHaveBeenCalledWith(
       expect.objectContaining({
         id: GROUP_ID,
