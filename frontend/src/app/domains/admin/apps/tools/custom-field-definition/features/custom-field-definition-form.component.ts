@@ -4,14 +4,17 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { disabled, form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import { ValidationMessagePipe } from '@aurora';
+import { SearchSelect, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
-import { type ToolsCustomFieldDefinition } from '@src/src/app/aurora.types';
+import {
+  type ToolsCustomFieldDefinition,
+  type ToolsCustomFieldGroup,
+} from '@src/src/app/aurora.types';
 import { environment } from 'environments/environment';
 
 @Component({
@@ -25,6 +28,8 @@ import { environment } from 'environments/environment';
     HlmLabelImports,
     HlmSwitchImports,
     HlmSelectImports,
+    SearchSelect,
+    ToOptionsPipe,
   ],
   providers: [provideTranslocoScope('tools')],
   template: `
@@ -60,6 +65,34 @@ import { environment } from 'environments/environment';
             </hlm-field-error>
           }
         </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-4">
+          <label
+            hlmLabel
+            for="groupId"
+          >
+            {{ t('tools.custom-field-definition.GroupId') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
+          </label>
+          <au-search-select
+            aria-required="true"
+            [inputId]="'groupId'"
+            [formField]="signalForm.groupId"
+            [options]="groupOptions() | toOptions: '{code}'"
+            [placeholder]="t('Select')"
+            [emptyMessage]="t('NoResults')"
+          />
+          @for (error of signalForm.groupId().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+
         <hlm-field class="col-span-12 md:col-span-12">
           <label
             hlmLabel
@@ -217,6 +250,7 @@ export class CustomFieldDefinitionFormComponent {
   // outputs
   readonly save = output<ToolsCustomFieldDefinition>();
   readonly cancel = output<void>();
+  readonly groupOptions = input<ToolsCustomFieldGroup[]>([]);
 
   // form
   protected readonly model = linkedSignal<{
@@ -248,14 +282,11 @@ export class CustomFieldDefinitionFormComponent {
   readonly signalForm = form(this.model, (path) => {
     required(path.key);
     maxLength(path.key, 64);
+    required(path.groupId);
     maxLength(path.label, 128);
     required(path.type);
     disabled(path.id, { when: () => this.disableNotI18nFields() });
-    // #region customizations
-    // @rule BR-TOOLS-CUSTOM-FIELD-001 — key is the machine identifier, fixed at creation:
-    // disabled in EDIT mode (existing record) on top of the translation-mode disable.
-    disabled(path.key, { when: () => this.mode() === 'edit' || this.disableNotI18nFields() });
-    // #endregion
+    disabled(path.key, { when: () => this.disableNotI18nFields() });
     disabled(path.groupId, { when: () => this.disableNotI18nFields() });
     disabled(path.type, { when: () => this.disableNotI18nFields() });
     disabled(path.scale, { when: () => this.disableNotI18nFields() });

@@ -48,6 +48,8 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       Foreign key to the custom_field_group this definition belongs to. Required — every definition SHALL belong to exactly one group (spec "Una definición de campo personalizado pertenece a exactamente un grupo"). Creating a definition without groupId MUST be rejected by the generated FieldSchema validation (verified in task 2.4, not hand-written here).
+    widget:
+      type: search-select
   - name: label
     isI18n: true
     type: varchar

@@ -6,6 +6,7 @@ import {
   CoreGetFallbackLangService,
   CoreGetLangsService,
   CoreGetSearchKeyLangService,
+  CoreI18nEmbeddedService,
 } from '@aurorajs.dev/core-back';
 import { langProviderBindings } from '@config/lang';
 import { HttpModule } from '@nestjs/axios';
@@ -28,6 +29,7 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
     CoreAddI18nConstraintService,
     CoreGetContentLanguageObjectService,
     CoreGetSearchKeyLangService,
+    CoreI18nEmbeddedService,
     {
       provide: AuditingRunner,
       useClass: AuditingRunnerDisabledImplementationService,
@@ -46,6 +48,7 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
     CoreGetFallbackLangService,
     CoreGetLangsService,
     CoreGetSearchKeyLangService,
+    CoreI18nEmbeddedService,
     HttpModule,
   ],
 })
