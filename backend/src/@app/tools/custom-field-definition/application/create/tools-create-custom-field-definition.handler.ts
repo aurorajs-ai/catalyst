@@ -8,8 +8,12 @@ import {
   ToolsFindCustomFieldDefinitionByIdService,
 } from '@app/tools/custom-field-definition';
 import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-definition/domain';
-import { ToolsCustomFieldI18nService } from '@app/tools/shared/services';
-import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
+import {
+  ApplySchema,
+  CoreI18nEmbeddedService,
+  EmitEvent,
+  HandlerMeta,
+} from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
@@ -19,7 +23,7 @@ export class ToolsCreateCustomFieldDefinitionHandler {
     private readonly eventEmitter: EventEmitter2,
     private readonly createService: ToolsCreateCustomFieldDefinitionService,
     private readonly findByIdService: ToolsFindCustomFieldDefinitionByIdService,
-    private readonly i18nService: ToolsCustomFieldI18nService,
+    private readonly i18nService: CoreI18nEmbeddedService,
   ) {}
 
   @EmitEvent('tools.customFieldDefinition.created')
@@ -28,14 +32,13 @@ export class ToolsCreateCustomFieldDefinitionHandler {
     payload: ToolsCreateCustomFieldDefinitionInput,
     handlerMeta?: HandlerMeta,
   ): Promise<ToolsCustomFieldDefinition> {
-    // #region customizations — embedded i18n: locale keys must belong to the
-    // active system-language list; derived columns computed by the shared service
-    await this.i18nService.assertActiveLocales(payload.labelI18n);
+    await this.i18nService.assertActiveLocales(payload.labelI18n, 'labelI18n');
     const i18nRecompute = {
       labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n),
-      translatedLocales: this.i18nService.computeTranslatedLocales(payload.labelI18n),
+      translatedLocales: [
+        ...new Set([...this.i18nService.computeTranslatedLocales(payload.labelI18n)]),
+      ],
     };
-    // #endregion
 
     await this.createService.main({ ...payload, ...i18nRecompute }, handlerMeta);
 

@@ -1,5 +1,5 @@
 import { ToolsFindCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition';
-import { ToolsCustomFieldI18nService } from '@app/tools/shared/services';
+import { CoreI18nEmbeddedService } from '@aurorajs.dev/core-back';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
@@ -49,7 +49,7 @@ describe('ToolsUpdateCustomFieldDefinitionByIdHandler', () => {
         { provide: EventEmitter2, useValue: eventEmitter },
         { provide: ToolsUpdateCustomFieldDefinitionByIdService, useValue: updateByIdService },
         { provide: ToolsFindCustomFieldDefinitionByIdService, useValue: findByIdService },
-        { provide: ToolsCustomFieldI18nService, useValue: i18nService },
+        { provide: CoreI18nEmbeddedService, useValue: i18nService },
       ],
     }).compile();
 
@@ -92,10 +92,13 @@ describe('ToolsUpdateCustomFieldDefinitionByIdHandler', () => {
       handlerMeta,
     );
 
-    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith({
-      en: 'Preferred contact method',
-      es: 'Método de contacto preferido',
-    });
+    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith(
+      {
+        en: 'Preferred contact method',
+        es: 'Método de contacto preferido',
+      },
+      'labelI18n',
+    );
     expect(updateByIdService.main).toHaveBeenCalledWith(
       expect.objectContaining({
         id: DEFINITION_ID,
