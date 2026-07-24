@@ -100,28 +100,19 @@ const PLAIN_SCHEMA: ModuleDefinitionSchema = {
 
 describe('frontend codegen — embedded i18n columns (live-bug fix, custom-field-group E2E)', () => {
   describe('embedded, one isI18n field', () => {
-    it('emits an accessorFn resolving the map, id pointed at the search-text column, and the resolver helper', () => {
+    it('emits an accessorFn calling the shared resolveI18nValue helper, id pointed at the search-text column, no per-field closure', () => {
       const out = render(TEMPLATE_COLUMNS, buildTemplateData(EMBEDDED_ONE_FIELD_SCHEMA));
 
-      expect(out).to.include("import { environment } from 'environments/environment';");
-      expect(out).to.include('accessorFn: (row) => resolveLabel(row),');
+      expect(out).to.not.include("from 'environments/environment'");
+      expect(out).to.match(/import \{[^}]*resolveI18nValue[^}]*\} from '@aurora';/);
+      expect(out).to.include(
+        "accessorFn: (row) => resolveI18nValue(row.labelI18n as Record<string, string> | undefined, translator?.getActiveLang(), row.translatedLocales),",
+      );
       expect(out).to.include("id: 'labelI18nSearchText',");
       // The bug this locks against: no dead scalar accessorKey for the i18n field.
       expect(out).to.not.include("accessorKey: 'label'");
-
-      expect(out).to.include(
-        'const resolveLabel = (row: ToolsCustomFieldGroup): string => {',
-      );
-      expect(out).to.include(
-        'const labelMap = (row.labelI18n ?? {}) as Record<string, string>;',
-      );
-      expect(out).to.include(
-        "const activeLang = translator?.getActiveLang() ?? environment.lang.base;",
-      );
-      expect(out).to.include('const fallbackLocale = row.translatedLocales?.[0];');
-      expect(out).to.include(
-        "labelMap[activeLang] ?? labelMap[environment.lang.base] ?? (fallbackLocale ? labelMap[fallbackLocale] : undefined) ?? '';",
-      );
+      // D2 (design.md): a single pattern — no per-field closure survives the refactor.
+      expect(out).to.not.include('const resolveLabel');
     });
 
     it('the plain scalar column (code) and non-i18n int column (sort) are unaffected', () => {
@@ -145,14 +136,18 @@ describe('frontend codegen — embedded i18n columns (live-bug fix, custom-field
   });
 
   describe('embedded, two isI18n fields (label + description)', () => {
-    it('emits an independent resolver + column per field', () => {
+    it('emits an independent resolveI18nValue call + column per field, no closures', () => {
       const out = render(TEMPLATE_COLUMNS, buildTemplateData(EMBEDDED_TWO_FIELDS_SCHEMA));
 
-      expect(out).to.include('const resolveLabel = (row: ToolsCustomFieldGroup): string => {');
-      expect(out).to.include('const resolveDescription = (row: ToolsCustomFieldGroup): string => {');
-      expect(out).to.include('accessorFn: (row) => resolveLabel(row),');
+      expect(out).to.not.include('const resolveLabel');
+      expect(out).to.not.include('const resolveDescription');
+      expect(out).to.include(
+        "accessorFn: (row) => resolveI18nValue(row.labelI18n as Record<string, string> | undefined, translator?.getActiveLang(), row.translatedLocales),",
+      );
       expect(out).to.include("id: 'labelI18nSearchText',");
-      expect(out).to.include('accessorFn: (row) => resolveDescription(row),');
+      expect(out).to.include(
+        "accessorFn: (row) => resolveI18nValue(row.descriptionI18n as Record<string, string> | undefined, translator?.getActiveLang(), row.translatedLocales),",
+      );
       expect(out).to.include("id: 'descriptionI18nSearchText',");
     });
 

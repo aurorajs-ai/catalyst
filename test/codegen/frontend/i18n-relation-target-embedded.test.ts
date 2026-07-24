@@ -119,6 +119,30 @@ describe('frontend codegen — relation target embedded-i18n field rename', () =
       expect(sections).to.include('id');
     });
 
+    it('many-to-one relation to an EMBEDDED i18n target: nested block also exposes translatedLocales (fallback chain third link)', () => {
+      const out = withFixturesCwd(() => render(TEMPLATE_GRAPHQL, buildTemplateData(schema)));
+      const fields = captureFieldsBlock(out);
+      const section = captureSubSelection(fields, 'section').split('\n').map((l) => l.trim());
+
+      expect(section).to.include('translatedLocales');
+    });
+
+    it('many-to-one relation to a TABLE-strategy i18n target: nested block does NOT expose translatedLocales (byte-identical)', () => {
+      const out = withFixturesCwd(() => render(TEMPLATE_GRAPHQL, buildTemplateData(schema)));
+      const fields = captureFieldsBlock(out);
+      const sectionTable = captureSubSelection(fields, 'sectionTable').split('\n').map((l) => l.trim());
+
+      expect(sectionTable).to.not.include('translatedLocales');
+    });
+
+    it('many-to-many relation to an EMBEDDED i18n target: nested block also exposes translatedLocales', () => {
+      const out = withFixturesCwd(() => render(TEMPLATE_GRAPHQL, buildTemplateData(schema)));
+      const fields = captureFieldsBlock(out);
+      const sections = captureSubSelection(fields, 'sections').split('\n').map((l) => l.trim());
+
+      expect(sections).to.include('translatedLocales');
+    });
+
     it('byte-exact: the embedded m2o nested block is properly newlined and indented (no <% vs <%_ trim regression)', () => {
       // Regression pin for the whitespace bug found mid-TDD: a `<%_ ... _%>`
       // (both-sides slurp) placed directly after an OUTPUT line (`section {`)
@@ -129,7 +153,10 @@ describe('frontend codegen — relation target embedded-i18n field rename', () =
       const out = withFixturesCwd(() => render(TEMPLATE_GRAPHQL, buildTemplateData(schema)));
       const fields = captureFieldsBlock(out);
 
-      expect(fields).to.include('  section {\n    id\n    labelI18n\n  }\n');
+      // resolve-i18n-relation-display-columns: the target has embedded-i18n
+      // fields, so `translatedLocales` is now ALSO emitted inside the block —
+      // the third link of the relation column's fallback chain.
+      expect(fields).to.include('  section {\n    id\n    labelI18n\n    translatedLocales\n  }\n');
     });
   });
 

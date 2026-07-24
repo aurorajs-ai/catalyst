@@ -91,9 +91,20 @@ export function buildAuroraTypesAmbient(
   schema: FrontendTypecheckFixtureSchema,
 ): string {
   const i18nStrategy = schema.i18nStrategy ?? 'embedded';
-  const props = schema.aggregateProperties.filter((p) =>
-    isAllowProperty(schema.moduleName, p, { allowOneToManyRelationShip: true }),
-  );
+  const props = schema.aggregateProperties
+    .filter((p) =>
+      isAllowProperty(schema.moduleName, p, { allowOneToManyRelationShip: true }),
+    )
+    // `type: relationship` properties (many-to-many, HasOne/BelongsTo nav) have
+    // no direct scalar DTO type -- `DTO_TYPES` has no 'relationship' entry, so
+    // `getDtoTypeProperty` throws for them. The real graphql-codegen read type
+    // exposes these as a nav-alias field typed after the RELATED aggregate,
+    // which this per-fixture builder cannot derive on its own anyway — callers
+    // whose rendered output references a relation nav field (e.g. `row.section`)
+    // must augment the interface themselves via `extraAmbient` (see
+    // `i18n-relational-coverage.test.ts` / `i18n-relation-columns.test.ts` for
+    // the pattern).
+    .filter((p) => p.type !== 'relationship');
   const hasI18n = schema.aggregateProperties.some((p) => p.isI18n);
   const fields = props.map((p) => fieldDecl(p, i18nStrategy)).join('\n  ');
 
@@ -440,6 +451,12 @@ declare module '@aurora' {
 
   export declare function getSearchableColumnIds(columns: unknown): string[];
   export declare function useAsyncSearchList<T>(config: unknown): unknown;
+
+  export declare function resolveI18nValue(
+    map: Record<string, string> | null | undefined,
+    activeLang: string | undefined,
+    translatedLocales?: string[] | null,
+  ): string;
 }
 `;
 
