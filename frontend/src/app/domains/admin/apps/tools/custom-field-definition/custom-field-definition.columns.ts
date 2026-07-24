@@ -2,28 +2,15 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-definition.aurora.yaml
  */
-import { BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
+import { BooleanCell, EnumCell, resolveI18nValue, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ToolsCustomFieldDefinition } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
-import { environment } from 'environments/environment';
 
 export const getCustomFieldDefinitionStandaloneColumns = (properties?: {
   translator?: TranslocoService;
 }): DataTableColumnDef<ToolsCustomFieldDefinition>[] => {
   const { translator = null } = properties ?? {};
-
-  const resolveLabel = (row: ToolsCustomFieldDefinition): string => {
-    const labelMap = (row.labelI18n ?? {}) as Record<string, string>;
-    const activeLang = translator?.getActiveLang() ?? environment.lang.base;
-    const fallbackLocale = row.translatedLocales?.[0];
-    return (
-      labelMap[activeLang] ??
-      labelMap[environment.lang.base] ??
-      (fallbackLocale ? labelMap[fallbackLocale] : undefined) ??
-      ''
-    );
-  };
 
   return [
     {
@@ -64,7 +51,12 @@ export const getCustomFieldDefinitionStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorFn: (row) => resolveLabel(row),
+      accessorFn: (row) =>
+        resolveI18nValue(
+          row.labelI18n as Record<string, string> | undefined,
+          translator?.getActiveLang(),
+          row.translatedLocales,
+        ),
       id: 'labelI18nSearchText',
       size: 300,
       minSize: 160,

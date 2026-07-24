@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
     {
-      "integrity": "sha1:1d813cc64710e92191b11df0658e5df0d67f6436",
+      "integrity": "sha1:b2f8aea9b4c9eadd52617c7608a75ad4f77523a1",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/custom-field-definition.columns.ts"
     },
     {
@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/data-access/custom-field-definition.detail-config.ts"
     },
     {
-      "integrity": "sha1:336625c382fe3695fcd9ae7dbb19066ee40fd32d",
+      "integrity": "sha1:726dbcf5a2c981854d8a404b8dddf3f1c2de299b",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/data-access/custom-field-definition.graphql.ts"
     },
     {

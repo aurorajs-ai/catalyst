@@ -11,14 +11,13 @@ export const fields = `
     id
     rowId
     key
-    labelI18N
-    searchText
-    translatedLocales
+    labelI18n
     type
     scale
     required
     searchable
     filterable
+    translatedLocales
   }
   code
   labelI18N
