@@ -1,11 +1,29 @@
 import { expect } from 'chai';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import type {
   ModuleDefinitionSchema,
   Property,
 } from '../../../src/generator/domain/model.js';
 
-import { findFkProperty } from '../../../src/generator/domain/cross-schema-resolver.js';
+import {
+  findFkProperty,
+  getTargetDisplayFieldInfo,
+} from '../../../src/generator/domain/cross-schema-resolver.js';
+
+const TEST_DIR = dirname(fileURLToPath(import.meta.url));
+const FIXTURES_DIR = join(TEST_DIR, '..', '..', 'codegen', 'frontend', '__fixtures__');
+
+function withFixturesCwd<T>(fn: () => T): T {
+  const previous = process.cwd();
+  process.chdir(FIXTURES_DIR);
+  try {
+    return fn();
+  } finally {
+    process.chdir(previous);
+  }
+}
 
 function makeSchema(
   bc: string,
@@ -140,6 +158,39 @@ describe('cross-schema-resolver', () => {
       expect(() => findFkProperty(child, 'iam/bounded-context')).to.throw(
         /No many-to-one back-reference found/,
       );
+    });
+  });
+
+  describe('getTargetDisplayFieldInfo', () => {
+    it('target with embedded-i18n displayField reports the derived names', () => {
+      const info = withFixturesCwd(() => getTargetDisplayFieldInfo('iam/section'));
+
+      expect(info).to.deep.equal({
+        i18nName: 'labelI18n',
+        isEmbeddedI18n: true,
+        name: 'label',
+        searchTextName: 'labelI18nSearchText',
+      });
+    });
+
+    it('target with table-strategy i18n displayField is not embedded', () => {
+      const info = withFixturesCwd(() => getTargetDisplayFieldInfo('iam/section-table'));
+
+      expect(info).to.deep.equal({
+        isEmbeddedI18n: false,
+        name: 'label',
+      });
+    });
+
+    it('target with plain scalar displayField is not embedded', () => {
+      const info = withFixturesCwd(() =>
+        getTargetDisplayFieldInfo('iam/widget-with-i18n-relations'),
+      );
+
+      expect(info).to.deep.equal({
+        isEmbeddedI18n: false,
+        name: 'name',
+      });
     });
   });
 });

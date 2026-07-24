@@ -38,6 +38,22 @@ aggregateProperties:
       modulePath: iam/section-table
     widget:
       type: search-select
+  - name: sectionDetail
+    type: relationship
+    relationship:
+      type: one-to-one
+      aggregateName: IamSection
+      avoidConstraint: false
+      field: ''
+      modulePath: iam/section
+  - name: sectionTableDetail
+    type: relationship
+    relationship:
+      type: one-to-one
+      aggregateName: IamSectionTable
+      avoidConstraint: false
+      field: ''
+      modulePath: iam/section-table
   - name: sections
     type: relationship
     nullable: true
