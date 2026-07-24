@@ -16,6 +16,7 @@ export const fields = `
     sort
     icon
     entityTypes
+    translatedLocales
   }
   labelI18n
   type

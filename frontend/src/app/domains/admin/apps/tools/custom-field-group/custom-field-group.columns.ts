@@ -2,27 +2,14 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-group.aurora.yaml
  */
-import { type DataTableColumnDef } from '@aurora';
+import { resolveI18nValue, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ToolsCustomFieldGroup } from '@src/src/app/aurora.types';
-import { environment } from 'environments/environment';
 
 export const getCustomFieldGroupStandaloneColumns = (properties?: {
   translator?: TranslocoService;
 }): DataTableColumnDef<ToolsCustomFieldGroup>[] => {
   const { translator = null } = properties ?? {};
-
-  const resolveLabel = (row: ToolsCustomFieldGroup): string => {
-    const labelMap = (row.labelI18n ?? {}) as Record<string, string>;
-    const activeLang = translator?.getActiveLang() ?? environment.lang.base;
-    const fallbackLocale = row.translatedLocales?.[0];
-    return (
-      labelMap[activeLang] ??
-      labelMap[environment.lang.base] ??
-      (fallbackLocale ? labelMap[fallbackLocale] : undefined) ??
-      ''
-    );
-  };
 
   return [
     {
@@ -48,7 +35,12 @@ export const getCustomFieldGroupStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorFn: (row) => resolveLabel(row),
+      accessorFn: (row) =>
+        resolveI18nValue(
+          row.labelI18n as Record<string, string> | undefined,
+          translator?.getActiveLang(),
+          row.translatedLocales,
+        ),
       id: 'labelI18nSearchText',
       size: 300,
       minSize: 160,
