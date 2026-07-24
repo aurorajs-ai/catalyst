@@ -45,3 +45,6 @@ coverage/
 # Claude Code per-session state (hook caches, etc.)
 .claude/.cache/
 .claude/worktrees/
+
+# Git worktrees (local isolation)
+.worktrees/
