@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
-import { deleteByIdMutation, fields, getQuery, paginationQuery } from './tag.graphql';
+import { deleteByIdMutation, getQuery, paginationQuery } from './tag.graphql';
 
 export const TAG_LIST_CONFIG = {
   queryPagination: paginationQuery,
@@ -10,5 +10,4 @@ export const TAG_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

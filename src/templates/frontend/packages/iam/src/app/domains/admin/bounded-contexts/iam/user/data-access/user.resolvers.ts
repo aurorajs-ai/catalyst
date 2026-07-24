@@ -14,8 +14,8 @@ import { type IamUser } from '@src/src/app/aurora.types';
 import { USER_DETAIL_CONFIG } from './user.detail-config';
 import { USER_LIST_CONFIG } from './user.list-config';
 export const userListResolver: ResolveFn<DataTableData<IamUser>> = () => {
-  const { queryPagination, paginationKey, fields } = USER_LIST_CONFIG;
-  return queryPaginate<IamUser>(queryPagination, paginationKey, fields, {
+  const { queryPagination, paginationKey } = USER_LIST_CONFIG;
+  return queryPaginate<IamUser>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -31,6 +31,6 @@ export const userNewResolver: ResolveFn<boolean> = () => {
 export const userDetailResolver: ResolveFn<IamUser | null> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = USER_DETAIL_CONFIG;
-  return queryFindById<IamUser>(queryObject, objectKey, id, fields);
+  const { queryObject, objectKey } = USER_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id);
 };

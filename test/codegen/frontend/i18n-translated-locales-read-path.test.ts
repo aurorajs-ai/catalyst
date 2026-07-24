@@ -127,15 +127,19 @@ describe('codegen — translatedLocales read path (judgment-day Fix 1)', () => {
   describe('frontend .graphql.ts fields selection', () => {
     it('table i18n module: fields selects translatedLocales', () => {
       const rendered = render(TEMPLATE_FRONT_GRAPHQL, buildTemplateData(tableSchema()));
-      const fieldsBlock = rendered.match(/export const fields = `([\s\S]*?)`;/);
-      expect(fieldsBlock, 'fields const must be present').to.not.be.null;
+      const fieldsBlock = rendered.match(
+        /export const \w+Fields: TypedDocumentNode<\w+, unknown> = gql`([\s\S]*?)`;/,
+      );
+      expect(fieldsBlock, 'fragment const must be present').to.not.be.null;
       expect(fieldsBlock![1]).to.contain('translatedLocales');
     });
 
     it('embedded i18n module: fields selects translatedLocales too', () => {
       const rendered = render(TEMPLATE_FRONT_GRAPHQL, buildTemplateData(embeddedSchema()));
-      const fieldsBlock = rendered.match(/export const fields = `([\s\S]*?)`;/);
-      expect(fieldsBlock, 'fields const must be present').to.not.be.null;
+      const fieldsBlock = rendered.match(
+        /export const \w+Fields: TypedDocumentNode<\w+, unknown> = gql`([\s\S]*?)`;/,
+      );
+      expect(fieldsBlock, 'fragment const must be present').to.not.be.null;
       expect(fieldsBlock![1]).to.contain('translatedLocales');
     });
 
@@ -157,8 +161,10 @@ describe('codegen — translatedLocales read path (judgment-day Fix 1)', () => {
   describe('embedded vs table field selection (the scalar/map key itself)', () => {
     it('embedded i18n module: fields selects the map key (labelI18n), NOT the bare scalar (label)', () => {
       const rendered = render(TEMPLATE_FRONT_GRAPHQL, buildTemplateData(embeddedSchema()));
-      const fieldsBlock = rendered.match(/export const fields = `([\s\S]*?)`;/);
-      expect(fieldsBlock, 'fields const must be present').to.not.be.null;
+      const fieldsBlock = rendered.match(
+        /export const \w+Fields: TypedDocumentNode<\w+, unknown> = gql`([\s\S]*?)`;/,
+      );
+      expect(fieldsBlock, 'fragment const must be present').to.not.be.null;
 
       const lines = fieldsBlock![1].split('\n').map((line) => line.trim());
       expect(lines).to.include('labelI18n');
@@ -167,8 +173,10 @@ describe('codegen — translatedLocales read path (judgment-day Fix 1)', () => {
 
     it('table i18n module: fields still selects the bare scalar (name) — the scalar IS the contract', () => {
       const rendered = render(TEMPLATE_FRONT_GRAPHQL, buildTemplateData(tableSchema()));
-      const fieldsBlock = rendered.match(/export const fields = `([\s\S]*?)`;/);
-      expect(fieldsBlock, 'fields const must be present').to.not.be.null;
+      const fieldsBlock = rendered.match(
+        /export const \w+Fields: TypedDocumentNode<\w+, unknown> = gql`([\s\S]*?)`;/,
+      );
+      expect(fieldsBlock, 'fragment const must be present').to.not.be.null;
 
       const lines = fieldsBlock![1].split('\n').map((line) => line.trim());
       expect(lines).to.include('name');
@@ -177,8 +185,10 @@ describe('codegen — translatedLocales read path (judgment-day Fix 1)', () => {
 
     it('non-i18n module: fields is unaffected (no-regression)', () => {
       const rendered = render(TEMPLATE_FRONT_GRAPHQL, buildTemplateData(plainSchema()));
-      const fieldsBlock = rendered.match(/export const fields = `([\s\S]*?)`;/);
-      expect(fieldsBlock, 'fields const must be present').to.not.be.null;
+      const fieldsBlock = rendered.match(
+        /export const \w+Fields: TypedDocumentNode<\w+, unknown> = gql`([\s\S]*?)`;/,
+      );
+      expect(fieldsBlock, 'fragment const must be present').to.not.be.null;
 
       const lines = fieldsBlock![1].split('\n').map((line) => line.trim());
       expect(lines).to.include('name');

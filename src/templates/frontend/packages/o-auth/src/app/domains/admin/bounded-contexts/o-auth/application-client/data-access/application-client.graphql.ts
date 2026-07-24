@@ -3,35 +3,73 @@
  * @source cliter/o-auth/application-client.aurora.yaml
  */
 import gql from 'graphql-tag';
+import type { TypedDocumentNode } from '@apollo/client/core';
+import type {
+  OAuthApplicationClientFieldsFragment,
+  OAuthCreateApplicationClientMutation,
+  OAuthCreateApplicationClientMutationVariables,
+  OAuthCreateApplicationsClientsMutation,
+  OAuthCreateApplicationsClientsMutationVariables,
+  OAuthDeleteApplicationClientByIdMutation,
+  OAuthDeleteApplicationClientByIdMutationVariables,
+  OAuthDeleteApplicationsClientsMutation,
+  OAuthDeleteApplicationsClientsMutationVariables,
+  OAuthFindApplicationClientByIdQuery,
+  OAuthFindApplicationClientByIdQueryVariables,
+  OAuthFindApplicationClientQuery,
+  OAuthFindApplicationClientQueryVariables,
+  OAuthGetApplicationsClientsQuery,
+  OAuthGetApplicationsClientsQueryVariables,
+  OAuthPaginateApplicationsClientsQuery,
+  OAuthPaginateApplicationsClientsQueryVariables,
+  OAuthUpdateApplicationClientByIdMutation,
+  OAuthUpdateApplicationClientByIdMutationVariables,
+  OAuthUpdateApplicationsClientsMutation,
+  OAuthUpdateApplicationsClientsMutationVariables,
+} from '@src/src/app/aurora.types';
 
-export const fields = `
-  application {
-    id
-    rowId
-    code
-    name
-    secret
-    isMaster
-  }
-  client {
-    id
-    rowId
-    grantType
-    scopeOptions
-    name
-    isMaster
-    authUrl
-    redirect
-    accessTokenLifetimeSeconds
-    refreshTokenLifetimeSeconds
-    isActive
+export const oAuthApplicationClientFields: TypedDocumentNode<
+  OAuthApplicationClientFieldsFragment,
+  unknown
+> = gql`
+  fragment OAuthApplicationClientFields on OAuthApplicationClient {
+    application {
+      id
+      rowId
+      code
+      name
+      secret
+      isMaster
+    }
+    client {
+      id
+      rowId
+      grantType
+      scopeOptions
+      name
+      isMaster
+      authUrl
+      redirect
+      accessTokenLifetimeSeconds
+      refreshTokenLifetimeSeconds
+      isActive
+    }
   }
 `;
 
 // default methods
-export const paginationQuery = gql`
-  query OAuthPaginateApplicationsClients($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    pagination: oAuthPaginateApplicationsClients(query: $query, constraint: $constraint) {
+export const paginationQuery: TypedDocumentNode<
+  OAuthPaginateApplicationsClientsQuery,
+  OAuthPaginateApplicationsClientsQueryVariables
+> = gql`
+  query OAuthPaginateApplicationsClients(
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
+    pagination: oAuthPaginateApplicationsClients(
+      query: $query
+      constraint: $constraint
+    ) {
       total
       rows
       count
@@ -39,17 +77,30 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
-  query OAuthGetApplicationsClients($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    objects: oAuthGetApplicationsClients(query: $query, constraint: $constraint) {
+export const getQuery: TypedDocumentNode<
+  OAuthGetApplicationsClientsQuery,
+  OAuthGetApplicationsClientsQueryVariables
+> = gql`
+  query OAuthGetApplicationsClients(
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
+    objects: oAuthGetApplicationsClients(
+      query: $query
+      constraint: $constraint
+    ) {
       applicationId
       clientId
-      #FIELDS
+      ...OAuthApplicationClientFields
     }
   }
+  ${oAuthApplicationClientFields}
 `;
 
-export const findByIdQuery = gql`
+export const findByIdQuery: TypedDocumentNode<
+  OAuthFindApplicationClientByIdQuery,
+  OAuthFindApplicationClientByIdQueryVariables
+> = gql`
   query OAuthFindApplicationClientById(
     $applicationId: ID
     $clientId: ID
@@ -62,95 +113,123 @@ export const findByIdQuery = gql`
     ) {
       applicationId
       clientId
-      #FIELDS
+      ...OAuthApplicationClientFields
     }
   }
+  ${oAuthApplicationClientFields}
 `;
 
-export const findQuery = gql`
-  query OAuthFindApplicationClient($query: QueryStatementInput, $constraint: QueryStatementInput) {
+export const findQuery: TypedDocumentNode<
+  OAuthFindApplicationClientQuery,
+  OAuthFindApplicationClientQueryVariables
+> = gql`
+  query OAuthFindApplicationClient(
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
     object: oAuthFindApplicationClient(query: $query, constraint: $constraint) {
       applicationId
       clientId
-      #FIELDS
+      ...OAuthApplicationClientFields
     }
   }
+  ${oAuthApplicationClientFields}
 `;
 
-export const createMutation = gql`
-  mutation OAuthCreateApplicationClient (
+export const createMutation: TypedDocumentNode<
+  OAuthCreateApplicationClientMutation,
+  OAuthCreateApplicationClientMutationVariables
+> = gql`
+  mutation OAuthCreateApplicationClient(
     $payload: OAuthCreateApplicationClientInput!
   ) {
-    oAuthCreateApplicationClient (
-      payload: $payload
-    ) {
-      ${fields}
+    oAuthCreateApplicationClient(payload: $payload) {
+      ...OAuthApplicationClientFields
     }
   }
+  ${oAuthApplicationClientFields}
 `;
 
-export const insertMutation = gql`
-  mutation OAuthCreateApplicationsClients($payload: [OAuthCreateApplicationClientInput]!) {
+export const insertMutation: TypedDocumentNode<
+  OAuthCreateApplicationsClientsMutation,
+  OAuthCreateApplicationsClientsMutationVariables
+> = gql`
+  mutation OAuthCreateApplicationsClients(
+    $payload: [OAuthCreateApplicationClientInput]!
+  ) {
     oAuthCreateApplicationsClients(payload: $payload)
   }
 `;
 
-export const updateByIdMutation = gql`
-  mutation OAuthUpdateApplicationClientById (
+export const updateByIdMutation: TypedDocumentNode<
+  OAuthUpdateApplicationClientByIdMutation,
+  OAuthUpdateApplicationClientByIdMutationVariables
+> = gql`
+  mutation OAuthUpdateApplicationClientById(
     $payload: OAuthUpdateApplicationClientByIdInput!
     $constraint: QueryStatementInput
   ) {
-    oAuthUpdateApplicationClientById (
+    oAuthUpdateApplicationClientById(
       payload: $payload
       constraint: $constraint
     ) {
-      ${fields}
+      ...OAuthApplicationClientFields
     }
   }
+  ${oAuthApplicationClientFields}
 `;
 
-export const updateMutation = gql`
-  mutation OAuthUpdateApplicationsClients (
+export const updateMutation: TypedDocumentNode<
+  OAuthUpdateApplicationsClientsMutation,
+  OAuthUpdateApplicationsClientsMutationVariables
+> = gql`
+  mutation OAuthUpdateApplicationsClients(
     $payload: OAuthUpdateApplicationsClientsInput!
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
-    oAuthUpdateApplicationsClients (
+    oAuthUpdateApplicationsClients(
       payload: $payload
       query: $query
       constraint: $constraint
     ) {
-      ${fields}
+      ...OAuthApplicationClientFields
     }
   }
+  ${oAuthApplicationClientFields}
 `;
 
-export const deleteByIdMutation = gql`
-  mutation OAuthDeleteApplicationClientById (
+export const deleteByIdMutation: TypedDocumentNode<
+  OAuthDeleteApplicationClientByIdMutation,
+  OAuthDeleteApplicationClientByIdMutationVariables
+> = gql`
+  mutation OAuthDeleteApplicationClientById(
     $applicationId: ID!
     $clientId: ID!
     $constraint: QueryStatementInput
   ) {
-    oAuthDeleteApplicationClientById (
+    oAuthDeleteApplicationClientById(
       applicationId: $applicationId
       clientId: $clientId
       constraint: $constraint
     ) {
-      ${fields}
+      ...OAuthApplicationClientFields
     }
   }
+  ${oAuthApplicationClientFields}
 `;
 
-export const deleteMutation = gql`
-  mutation OAuthDeleteApplicationsClients (
+export const deleteMutation: TypedDocumentNode<
+  OAuthDeleteApplicationsClientsMutation,
+  OAuthDeleteApplicationsClientsMutationVariables
+> = gql`
+  mutation OAuthDeleteApplicationsClients(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
-    oAuthDeleteApplicationsClients (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
+    oAuthDeleteApplicationsClients(query: $query, constraint: $constraint) {
+      ...OAuthApplicationClientFields
     }
   }
+  ${oAuthApplicationClientFields}
 `;

@@ -13,9 +13,11 @@ import {
 import { type IamBoundedContext } from '@src/src/app/aurora.types';
 import { BOUNDED_CONTEXT_DETAIL_CONFIG } from './bounded-context.detail-config';
 import { BOUNDED_CONTEXT_LIST_CONFIG } from './bounded-context.list-config';
-export const boundedContextListResolver: ResolveFn<DataTableData<IamBoundedContext>> = () => {
-  const { queryPagination, paginationKey, fields } = BOUNDED_CONTEXT_LIST_CONFIG;
-  return queryPaginate<IamBoundedContext>(queryPagination, paginationKey, fields, {
+export const boundedContextListResolver: ResolveFn<
+  DataTableData<IamBoundedContext>
+> = () => {
+  const { queryPagination, paginationKey } = BOUNDED_CONTEXT_LIST_CONFIG;
+  return queryPaginate<IamBoundedContext>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -28,9 +30,11 @@ export const boundedContextNewResolver: ResolveFn<boolean> = () => {
   return true;
 };
 
-export const boundedContextDetailResolver: ResolveFn<IamBoundedContext | null> = (route) => {
+export const boundedContextDetailResolver: ResolveFn<
+  IamBoundedContext | null
+> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = BOUNDED_CONTEXT_DETAIL_CONFIG;
-  return queryFindById<IamBoundedContext>(queryObject, objectKey, id, fields);
+  const { queryObject, objectKey } = BOUNDED_CONTEXT_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id);
 };

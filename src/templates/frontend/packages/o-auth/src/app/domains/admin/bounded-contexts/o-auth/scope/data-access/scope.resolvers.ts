@@ -14,8 +14,8 @@ import { type OAuthScope } from '@src/src/app/aurora.types';
 import { SCOPE_DETAIL_CONFIG } from './scope.detail-config';
 import { SCOPE_LIST_CONFIG } from './scope.list-config';
 export const scopeListResolver: ResolveFn<DataTableData<OAuthScope>> = () => {
-  const { queryPagination, paginationKey, fields } = SCOPE_LIST_CONFIG;
-  return queryPaginate<OAuthScope>(queryPagination, paginationKey, fields, {
+  const { queryPagination, paginationKey } = SCOPE_LIST_CONFIG;
+  return queryPaginate<OAuthScope>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -31,6 +31,6 @@ export const scopeNewResolver: ResolveFn<boolean> = () => {
 export const scopeDetailResolver: ResolveFn<OAuthScope | null> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = SCOPE_DETAIL_CONFIG;
-  return queryFindById<OAuthScope>(queryObject, objectKey, id, fields);
+  const { queryObject, objectKey } = SCOPE_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id);
 };

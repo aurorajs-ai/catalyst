@@ -4,7 +4,6 @@
  */
 import {
   deleteByIdMutation,
-  fields,
   getQuery,
   paginationQuery,
 } from './application-client.graphql';
@@ -15,5 +14,4 @@ export const APPLICATION_CLIENT_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

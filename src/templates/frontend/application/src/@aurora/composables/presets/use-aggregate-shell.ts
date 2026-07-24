@@ -19,8 +19,8 @@ export interface UseAggregateShellConfig<T> {
  * modules. Composes `useGraphqlList` + `useGraphqlDetail` and adds:
  *
  *  - `fetchForEdit(id)` — standardized fetch that returns the full aggregate
- *    (with relational includes from `detailConfig.fields`) for opening a
- *    dialog in edit mode.
+ *    (its relational includes come from the fragment spread baked into
+ *    `detailConfig.queryObject`) for opening a dialog in edit mode.
  *  - `save(value, mode)` — dispatches `create` when `mode === 'new'` and
  *    `update` when `mode === 'edit'`.
  *  - `initial` / `setInitial` — signal mirroring the aggregate currently

@@ -17,7 +17,6 @@ export interface PivotMembershipConfig {
     readonly getKey: string;
     readonly insertMutation: DocumentNode;
     readonly deleteMutation: DocumentNode;
-    readonly fields?: string;
   };
   /** Pivot column referencing the parent aggregate (e.g. `'roleId'`). */
   readonly parentField: string;

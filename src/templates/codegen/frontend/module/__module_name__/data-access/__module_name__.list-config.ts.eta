@@ -7,7 +7,7 @@
   const modUpperSnake = it.fmt.toUpperSnakeCase(it.schema.moduleName);
 
   const importsArray = [
-    { items: ['deleteByIdMutation', 'fields', 'getQuery', 'paginationQuery'], path: './' + modKebab + '.graphql' },
+    { items: ['deleteByIdMutation', 'getQuery', 'paginationQuery'], path: './' + modKebab + '.graphql' },
   ];
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
@@ -17,5 +17,4 @@ export const <%= modUpperSnake %>_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

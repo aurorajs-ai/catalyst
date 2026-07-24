@@ -258,6 +258,38 @@ declare module '@jsverse/transloco' {
 }
 `;
 
+/**
+ * Static ambient for `@apollo/client/core` — the `TypedDocumentNode<TResult,
+ * TVariables>` surface `static-graphql-documents` uses to annotate every
+ * emitted GraphQL document (fragment + operations) and to type the query
+ * fetchers. Structurally a `DocumentNode` with optional phantom fields, so a
+ * plain `gql\`...\`` value is assignable with no cast — mirrored here as a
+ * loose shape (no real `DocumentNode` fields needed by these compile-checks).
+ */
+const APOLLO_CLIENT_CORE_AMBIENT = `
+declare module '@apollo/client/core' {
+  export interface TypedDocumentNode<TResult = unknown, TVariables = unknown> {
+    readonly __apiType?: (variables: TVariables) => TResult;
+  }
+  export interface DefaultContext {
+    [key: string]: unknown;
+  }
+}
+`;
+
+/**
+ * Static ambient for `graphql-tag` — the `gql` template-tag every emitted
+ * `<module>.graphql.ts` document uses. Returns `{}` (structurally assignable
+ * to ANY `TypedDocumentNode<TResult, TVariables>`, since every one of its
+ * properties is optional) — good enough to typecheck the annotation without
+ * modeling a real `DocumentNode`.
+ */
+const GRAPHQL_TAG_AMBIENT = `
+declare module 'graphql-tag' {
+  export default function gql(strings: TemplateStringsArray, ...values: unknown[]): {};
+}
+`;
+
 /** Static ambient for `@tanstack/angular-table` — cell context surface. */
 const TANSTACK_ANGULAR_TABLE_AMBIENT = `
 declare module '@tanstack/angular-table' {
@@ -347,6 +379,7 @@ declare module '@spartan-ng/brain/sonner' {
  */
 const AURORA_AMBIENT = `
 declare module '@aurora' {
+  import type { TypedDocumentNode } from '@apollo/client/core';
   import type { CoreLang } from '@src/src/app/aurora.types';
   import type { Observable } from 'rxjs';
 
@@ -388,20 +421,32 @@ declare module '@aurora' {
     readonly constraint?: unknown;
     readonly headers?: Record<string, string>;
   }
-  export declare function queryFindById<T>(
-    statement: unknown,
-    key: string,
+  /*
+   * static-graphql-documents (D3 clean break): the runtime fields
+   * composition is gone -- the fetchers take the passed document as-is.
+   * queryFindById/queryGet now INFER their result shape from the
+   * TypedDocumentNode's own TData (the fragment-typed selection), keyed by
+   * the literal key argument -- no caller-supplied generic. queryPaginate
+   * keeps an explicit caller-supplied generic for the ROW item type: its
+   * rows field is an untyped JSON scalar (paginationQuery carries no
+   * fragment), so there is nothing to infer the item type FROM.
+   */
+  export declare function queryFindById<TData extends object, TKey extends keyof TData & string = keyof TData & string>(
+    statement: TypedDocumentNode<TData, unknown>,
+    key: TKey,
     id: string,
-    fields?: string,
     variables?: FindByIdVariables,
-  ): Observable<T | null>;
+  ): Observable<TData[TKey] | null>;
   export declare function queryPaginate<T>(
     statement: unknown,
     key: string,
-    fields?: string,
     variables?: FetchVariables,
   ): Observable<{ count: number; total: number; rows: T[] }>;
-  export declare function queryGet<T>(statement: unknown, key: string, fields?: string, variables?: FetchVariables): Observable<T[]>;
+  export declare function queryGet<TData extends object, TKey extends keyof TData & string = keyof TData & string>(
+    statement: TypedDocumentNode<TData, unknown>,
+    key: TKey,
+    variables?: FetchVariables,
+  ): Observable<TData[TKey]>;
   export declare function getRelationsNode(columns: unknown): unknown;
 
   export interface DataTableData<T> {
@@ -507,6 +552,8 @@ export function typecheckRenderedFrontend(
   const ambient = [
     ANGULAR_CORE_AMBIENT,
     ANGULAR_ROUTER_AMBIENT,
+    APOLLO_CLIENT_CORE_AMBIENT,
+    GRAPHQL_TAG_AMBIENT,
     RXJS_AMBIENT,
     SIGNAL_FORMS_AMBIENT,
     TRANSLOCO_AMBIENT,

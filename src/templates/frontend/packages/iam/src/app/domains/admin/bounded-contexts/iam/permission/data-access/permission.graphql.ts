@@ -3,35 +3,70 @@
  * @source cliter/iam/permission.aurora.yaml
  */
 import gql from 'graphql-tag';
+import type { TypedDocumentNode } from '@apollo/client/core';
+import type {
+  IamCreatePermissionMutation,
+  IamCreatePermissionMutationVariables,
+  IamCreatePermissionsMutation,
+  IamCreatePermissionsMutationVariables,
+  IamDeletePermissionByIdMutation,
+  IamDeletePermissionByIdMutationVariables,
+  IamDeletePermissionsMutation,
+  IamDeletePermissionsMutationVariables,
+  IamFindPermissionByIdQuery,
+  IamFindPermissionByIdQueryVariables,
+  IamFindPermissionQuery,
+  IamFindPermissionQueryVariables,
+  IamGetPermissionsQuery,
+  IamGetPermissionsQueryVariables,
+  IamPaginatePermissionsQuery,
+  IamPaginatePermissionsQueryVariables,
+  IamPermissionFieldsFragment,
+  IamUpdatePermissionByIdMutation,
+  IamUpdatePermissionByIdMutationVariables,
+  IamUpdatePermissionsMutation,
+  IamUpdatePermissionsMutationVariables,
+} from '@src/src/app/aurora.types';
 
-export const fields = `
-  rowId
-  name
-  boundedContextId
-  boundedContext {
-    id
+export const iamPermissionFields: TypedDocumentNode<
+  IamPermissionFieldsFragment,
+  unknown
+> = gql`
+  fragment IamPermissionFields on IamPermission {
     rowId
     name
-    root
-    sort
-    isActive
+    boundedContextId
+    boundedContext {
+      id
+      rowId
+      name
+      root
+      sort
+      isActive
+    }
+    roles {
+      id
+      rowId
+      name
+      code
+      defaultRedirection
+      hasHiddenVerticalNavigation
+      isMaster
+    }
+    createdAt
+    updatedAt
   }
-  roles {
-    id
-    rowId
-    name
-    code
-    defaultRedirection
-    hasHiddenVerticalNavigation
-    isMaster
-  }
-  createdAt
-  updatedAt
 `;
 
 // default methods
-export const paginationQuery = gql`
-  query IamPaginatePermissions($query: QueryStatementInput, $constraint: QueryStatementInput) {
+export const paginationQuery: TypedDocumentNode<
+  IamPaginatePermissionsQuery,
+  IamPaginatePermissionsQueryVariables
+> = gql`
+  query IamPaginatePermissions(
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
     pagination: iamPaginatePermissions(query: $query, constraint: $constraint) {
       total
       rows
@@ -40,105 +75,130 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
-  query IamGetPermissions($query: QueryStatementInput, $constraint: QueryStatementInput) {
+export const getQuery: TypedDocumentNode<
+  IamGetPermissionsQuery,
+  IamGetPermissionsQueryVariables
+> = gql`
+  query IamGetPermissions(
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
     objects: iamGetPermissions(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...IamPermissionFields
     }
   }
+  ${iamPermissionFields}
 `;
 
-export const findByIdQuery = gql`
+export const findByIdQuery: TypedDocumentNode<
+  IamFindPermissionByIdQuery,
+  IamFindPermissionByIdQueryVariables
+> = gql`
   query IamFindPermissionById($id: ID, $constraint: QueryStatementInput) {
     object: iamFindPermissionById(id: $id, constraint: $constraint) {
       id
-      #FIELDS
+      ...IamPermissionFields
     }
   }
+  ${iamPermissionFields}
 `;
 
-export const findQuery = gql`
-  query IamFindPermission($query: QueryStatementInput, $constraint: QueryStatementInput) {
+export const findQuery: TypedDocumentNode<
+  IamFindPermissionQuery,
+  IamFindPermissionQueryVariables
+> = gql`
+  query IamFindPermission(
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
     object: iamFindPermission(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...IamPermissionFields
     }
   }
+  ${iamPermissionFields}
 `;
 
-export const createMutation = gql`
-  mutation IamCreatePermission (
-    $payload: IamCreatePermissionInput!
-  ) {
-    iamCreatePermission (
-      payload: $payload
-    ) {
-      ${fields}
+export const createMutation: TypedDocumentNode<
+  IamCreatePermissionMutation,
+  IamCreatePermissionMutationVariables
+> = gql`
+  mutation IamCreatePermission($payload: IamCreatePermissionInput!) {
+    iamCreatePermission(payload: $payload) {
+      ...IamPermissionFields
     }
   }
+  ${iamPermissionFields}
 `;
 
-export const insertMutation = gql`
+export const insertMutation: TypedDocumentNode<
+  IamCreatePermissionsMutation,
+  IamCreatePermissionsMutationVariables
+> = gql`
   mutation IamCreatePermissions($payload: [IamCreatePermissionInput]!) {
     iamCreatePermissions(payload: $payload)
   }
 `;
 
-export const updateByIdMutation = gql`
-  mutation IamUpdatePermissionById (
+export const updateByIdMutation: TypedDocumentNode<
+  IamUpdatePermissionByIdMutation,
+  IamUpdatePermissionByIdMutationVariables
+> = gql`
+  mutation IamUpdatePermissionById(
     $payload: IamUpdatePermissionByIdInput!
     $constraint: QueryStatementInput
   ) {
-    iamUpdatePermissionById (
-      payload: $payload
-      constraint: $constraint
-    ) {
-      ${fields}
+    iamUpdatePermissionById(payload: $payload, constraint: $constraint) {
+      ...IamPermissionFields
     }
   }
+  ${iamPermissionFields}
 `;
 
-export const updateMutation = gql`
-  mutation IamUpdatePermissions (
+export const updateMutation: TypedDocumentNode<
+  IamUpdatePermissionsMutation,
+  IamUpdatePermissionsMutationVariables
+> = gql`
+  mutation IamUpdatePermissions(
     $payload: IamUpdatePermissionsInput!
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
-    iamUpdatePermissions (
+    iamUpdatePermissions(
       payload: $payload
       query: $query
       constraint: $constraint
     ) {
-      ${fields}
+      ...IamPermissionFields
     }
   }
+  ${iamPermissionFields}
 `;
 
-export const deleteByIdMutation = gql`
-  mutation IamDeletePermissionById (
-    $id: ID!
-    $constraint: QueryStatementInput
-  ) {
-    iamDeletePermissionById (
-      id: $id
-      constraint: $constraint
-    ) {
-      ${fields}
+export const deleteByIdMutation: TypedDocumentNode<
+  IamDeletePermissionByIdMutation,
+  IamDeletePermissionByIdMutationVariables
+> = gql`
+  mutation IamDeletePermissionById($id: ID!, $constraint: QueryStatementInput) {
+    iamDeletePermissionById(id: $id, constraint: $constraint) {
+      ...IamPermissionFields
     }
   }
+  ${iamPermissionFields}
 `;
 
-export const deleteMutation = gql`
-  mutation IamDeletePermissions (
+export const deleteMutation: TypedDocumentNode<
+  IamDeletePermissionsMutation,
+  IamDeletePermissionsMutationVariables
+> = gql`
+  mutation IamDeletePermissions(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
-    iamDeletePermissions (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
+    iamDeletePermissions(query: $query, constraint: $constraint) {
+      ...IamPermissionFields
     }
   }
+  ${iamPermissionFields}
 `;
