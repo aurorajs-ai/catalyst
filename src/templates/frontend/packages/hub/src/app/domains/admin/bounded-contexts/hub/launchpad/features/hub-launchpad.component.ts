@@ -189,10 +189,10 @@ export default class HubLaunchpadComponent implements OnInit {
   }
 
   private fetchData(): void {
-    const { queryGet: gqlStatement, getKey, fields } = APP_LIST_CONFIG;
+    const { queryGet: gqlStatement, getKey } = APP_LIST_CONFIG;
 
     runInInjectionContext(this.injector, () => {
-      const apps$ = queryGet<HubApp>(gqlStatement, getKey, fields, {
+      const apps$ = queryGet(gqlStatement, getKey, {
         query: { where: { isActive: { eq: true } } },
       });
 

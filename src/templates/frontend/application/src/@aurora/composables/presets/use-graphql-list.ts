@@ -7,15 +7,10 @@ interface GraphqlListConfig {
   readonly queryPagination: DocumentNode;
   readonly paginationKey: string;
   readonly mutationDeleteObjectById: DocumentNode;
-  readonly fields?: string;
 }
 
 export function useGraphqlList<T>(config: GraphqlListConfig) {
-  const paginateComposable = useGraphqlPaginate<T>(
-    config.queryPagination,
-    config.paginationKey,
-    config.fields,
-  );
+  const paginateComposable = useGraphqlPaginate<T>(config.queryPagination, config.paginationKey);
   const deleteComposable = useGraphqlDeleteById(config.mutationDeleteObjectById);
 
   const loading = computed(() => paginateComposable.loading() || deleteComposable.loading());

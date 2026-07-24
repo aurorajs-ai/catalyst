@@ -9,15 +9,10 @@ interface GraphqlDetailConfig {
   readonly objectKey: string;
   readonly mutationCreateObject: DocumentNode;
   readonly mutationUpdateObject: DocumentNode;
-  readonly fields?: string;
 }
 
 export function useGraphqlDetail<T>(config: GraphqlDetailConfig) {
-  const findByIdComposable = useGraphqlFindById<T>(
-    config.queryObject,
-    config.objectKey,
-    config.fields,
-  );
+  const findByIdComposable = useGraphqlFindById<T>(config.queryObject, config.objectKey);
   const createComposable = useGraphqlCreate(config.mutationCreateObject);
   const updateComposable = useGraphqlUpdate(config.mutationUpdateObject);
 

@@ -3,8 +3,60 @@
 * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
 */
 import gql from 'graphql-tag';
+<%_
+  const aggregate = it.schema.aggregateName;
+  const camelAggregate = it.fmt.toCamelCase(aggregate);
+  const fragmentName = `${aggregate}Fields`;
+  const fragmentType = `${fragmentName}Fragment`;
 
-export const fields = `
+  const bcPascal = it.fmt.toPascalCase(it.schema.boundedContextName);
+  const bcCamel = it.fmt.toCamelCase(it.schema.boundedContextName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const modsPascal = it.fmt.toPascalCase(it.schema.moduleNames);
+
+  /* Operation names -- SAME `<Bc><Op><Module(s)>` PascalCase the `gql` bodies
+     below already spell out literally. Centralized here once so the
+     TypedDocumentNode annotations can never drift from the literal operation
+     name emitted a few lines below (single source of truth). */
+  const opPaginate = `${bcPascal}Paginate${modsPascal}`;
+  const opGet = `${bcPascal}Get${modsPascal}`;
+  const opFindById = `${bcPascal}Find${modPascal}ById`;
+  const opFind = `${bcPascal}Find${modPascal}`;
+  const opCreate = `${bcPascal}Create${modPascal}`;
+  const opInsert = `${bcPascal}Create${modsPascal}`;
+  const opUpdateById = `${bcPascal}Update${modPascal}ById`;
+  const opUpdate = `${bcPascal}Update${modsPascal}`;
+  const opDeleteById = `${bcPascal}Delete${modPascal}ById`;
+  const opDelete = `${bcPascal}Delete${modsPascal}`;
+
+  const additionalApiQueries = it.filters.getAdditionalApiQueries(it.schema.additionalApis);
+  const additionalApiMutations = it.filters.getAdditionalApiMutations(it.schema.additionalApis);
+
+  const typeItems = [];
+  for (const op of [opPaginate, opGet, opFindById, opFind]) {
+    typeItems.push(`type ${op}Query`, `type ${op}QueryVariables`);
+  }
+  for (const op of [opCreate, opInsert, opUpdateById, opUpdate, opDeleteById, opDelete]) {
+    typeItems.push(`type ${op}Mutation`, `type ${op}MutationVariables`);
+  }
+  for (const api of additionalApiQueries) {
+    const opName = it.additionalApi.getClassNameAdditionalApi(api);
+    typeItems.push(`type ${opName}Query`, `type ${opName}QueryVariables`);
+  }
+  for (const api of additionalApiMutations) {
+    const opName = it.additionalApi.getClassNameAdditionalApi(api);
+    typeItems.push(`type ${opName}Mutation`, `type ${opName}MutationVariables`);
+  }
+  typeItems.push(`type ${fragmentType}`);
+
+  const importsArray = [
+    { items: ['type TypedDocumentNode'], path: '@apollo/client/core' },
+    { items: typeItems, path: '@src/src/app/aurora.types' },
+  ];
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+export const <%= camelAggregate %>Fields: TypedDocumentNode<<%= fragmentType %>, unknown> = gql`
+  fragment <%= fragmentName %> on <%= aggregate %> {
 <% for (const property of it.filters.getWithoutDeletedAtProperties(it.schema.aggregateProperties)) { -%>
 <%_ let printProperty = true; _%>
 <% if (it.predicates.isManyToManyRelationshipProperty(property)) { -%>
@@ -93,15 +145,16 @@ _%>
       locales already have a translation. */ -%>
   translatedLocales
 <% } -%>
+  }
 `;
 
 // default methods
-export const paginationQuery = gql`
-  query <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
+export const paginationQuery: TypedDocumentNode<<%= opPaginate %>Query, <%= opPaginate %>QueryVariables> = gql`
+  query <%= bcPascal %>Paginate<%= modsPascal %> (
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
-    pagination: <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
+    pagination: <%= bcCamel %>Paginate<%= modsPascal %> (
       query: $query
       constraint: $constraint
     ) {
@@ -112,31 +165,32 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
-  query <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
+export const getQuery: TypedDocumentNode<<%= opGet %>Query, <%= opGet %>QueryVariables> = gql`
+  query <%= bcPascal %>Get<%= modsPascal %> (
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
-    objects: <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
+    objects: <%= bcCamel %>Get<%= modsPascal %> (
       query: $query
       constraint: $constraint
     ) {
 <% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
       <%= it.fmt.toCamelCase(property.name) %>
 <% } -%>
-      #FIELDS
+      ...<%= fragmentName %>
     }
   }
+  ${<%= camelAggregate %>Fields}
 `;
 
-export const findByIdQuery = gql`
-  query <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (
+export const findByIdQuery: TypedDocumentNode<<%= opFindById %>Query, <%= opFindById %>QueryVariables> = gql`
+  query <%= bcPascal %>Find<%= modPascal %>ById (
 <% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
     $<%= it.fmt.toCamelCase(property.name) %>: ID
 <% } -%>
     $constraint: QueryStatementInput
   ) {
-    object: <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (
+    object: <%= bcCamel %>Find<%= modPascal %>ById (
 <% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
       <%= it.fmt.toCamelCase(property.name) %>: $<%= it.fmt.toCamelCase(property.name) %>
 <% } -%>
@@ -145,119 +199,129 @@ export const findByIdQuery = gql`
 <% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
       <%= it.fmt.toCamelCase(property.name) %>
 <% } -%>
-      #FIELDS
+      ...<%= fragmentName %>
     }
   }
+  ${<%= camelAggregate %>Fields}
 `;
 
-export const findQuery = gql`
-  query <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %> (
+export const findQuery: TypedDocumentNode<<%= opFind %>Query, <%= opFind %>QueryVariables> = gql`
+  query <%= bcPascal %>Find<%= modPascal %> (
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
-    object: <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %> (
+    object: <%= bcCamel %>Find<%= modPascal %> (
       query: $query
       constraint: $constraint
     ) {
 <% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
       <%= it.fmt.toCamelCase(property.name) %>
 <% } -%>
-      #FIELDS
+      ...<%= fragmentName %>
     }
   }
+  ${<%= camelAggregate %>Fields}
 `;
 
-export const createMutation = gql`
-  mutation <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %> (
-    $payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Input!
+export const createMutation: TypedDocumentNode<<%= opCreate %>Mutation, <%= opCreate %>MutationVariables> = gql`
+  mutation <%= bcPascal %>Create<%= modPascal %> (
+    $payload: <%= bcPascal %>Create<%= modPascal %>Input!
   ) {
-    <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %> (
+    <%= bcCamel %>Create<%= modPascal %> (
       payload: $payload
     ) {
-      ${fields}
+      ...<%= fragmentName %>
     }
   }
+  ${<%= camelAggregate %>Fields}
 `;
 
-export const insertMutation = gql`
-  mutation <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
-    $payload: [<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Input]!
+export const insertMutation: TypedDocumentNode<<%= opInsert %>Mutation, <%= opInsert %>MutationVariables> = gql`
+  mutation <%= bcPascal %>Create<%= modsPascal %> (
+    $payload: [<%= bcPascal %>Create<%= modPascal %>Input]!
   ) {
-    <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
+    <%= bcCamel %>Create<%= modsPascal %> (
       payload: $payload
     )
   }
 `;
 
-export const updateByIdMutation = gql`
-  mutation <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (
-    $payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput!
+export const updateByIdMutation: TypedDocumentNode<<%= opUpdateById %>Mutation, <%= opUpdateById %>MutationVariables> = gql`
+  mutation <%= bcPascal %>Update<%= modPascal %>ById (
+    $payload: <%= bcPascal %>Update<%= modPascal %>ByIdInput!
     $constraint: QueryStatementInput
   ) {
-    <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (
+    <%= bcCamel %>Update<%= modPascal %>ById (
       payload: $payload
       constraint: $constraint
     ) {
-      ${fields}
+      ...<%= fragmentName %>
     }
   }
+  ${<%= camelAggregate %>Fields}
 `;
 
-export const updateMutation = gql`
-  mutation <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
-    $payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Input!
+export const updateMutation: TypedDocumentNode<<%= opUpdate %>Mutation, <%= opUpdate %>MutationVariables> = gql`
+  mutation <%= bcPascal %>Update<%= modsPascal %> (
+    $payload: <%= bcPascal %>Update<%= modsPascal %>Input!
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
-    <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
+    <%= bcCamel %>Update<%= modsPascal %> (
       payload: $payload
       query: $query
       constraint: $constraint
     ) {
-      ${fields}
+      ...<%= fragmentName %>
     }
   }
+  ${<%= camelAggregate %>Fields}
 `;
 
-export const deleteByIdMutation = gql`
-  mutation <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (
+export const deleteByIdMutation: TypedDocumentNode<<%= opDeleteById %>Mutation, <%= opDeleteById %>MutationVariables> = gql`
+  mutation <%= bcPascal %>Delete<%= modPascal %>ById (
 <% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
     $<%= it.fmt.toCamelCase(property.name) %>: ID!
 <% } -%>
     $constraint: QueryStatementInput
   ) {
-    <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById (
+    <%= bcCamel %>Delete<%= modPascal %>ById (
 <% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
       <%= it.fmt.toCamelCase(property.name) %>: $<%= it.fmt.toCamelCase(property.name) %>
 <% } -%>
       constraint: $constraint
     ) {
-      ${fields}
+      ...<%= fragmentName %>
     }
   }
+  ${<%= camelAggregate %>Fields}
 `;
 
-export const deleteMutation = gql`
-  mutation <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
+export const deleteMutation: TypedDocumentNode<<%= opDelete %>Mutation, <%= opDelete %>MutationVariables> = gql`
+  mutation <%= bcPascal %>Delete<%= modsPascal %> (
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
-    <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %> (
+    <%= bcCamel %>Delete<%= modsPascal %> (
       query: $query
       constraint: $constraint
     ) {
-      ${fields}
+      ...<%= fragmentName %>
     }
   }
+  ${<%= camelAggregate %>Fields}
 `;
 <% if (it.filters.hasAdditionalApiQueries(it.schema.additionalApis)) { -%>
 <% for (const [index, api] of it.filters.getAdditionalApiQueries(it.schema.additionalApis).entries()) { -%>
+<%_
+  const apiOpName = it.additionalApi.getClassNameAdditionalApi(api);
+_%>
 
 <% if (index === 0) { -%>
 // Queries additionalApis
 <% } -%>
-export const <%= it.additionalApi.getVariableNameAdditionalApi(api) %>Query = gql`
-  query <%= it.additionalApi.getClassNameAdditionalApi(api) %> (
+export const <%= it.additionalApi.getVariableNameAdditionalApi(api) %>Query: TypedDocumentNode<<%= apiOpName %>Query, <%= apiOpName %>QueryVariables> = gql`
+  query <%= apiOpName %> (
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
@@ -265,21 +329,25 @@ export const <%= it.additionalApi.getVariableNameAdditionalApi(api) %>Query = gq
       query: $query
       constraint: $constraint
     ) {
-      ${fields}
+      ...<%= fragmentName %>
     }
   }
+  ${<%= camelAggregate %>Fields}
 `;
 <% } -%>
 <% } -%>
 <% if (it.filters.hasAdditionalApiMutations(it.schema.additionalApis)) { -%>
 <% for (const [index, api] of it.filters.getAdditionalApiMutations(it.schema.additionalApis).entries()) { -%>
+<%_
+  const apiOpName = it.additionalApi.getClassNameAdditionalApi(api);
+_%>
 
 <% if (index === 0) { -%>
 // Mutation additionalApis
 <% } -%>
-export const <%= it.additionalApi.getVariableNameAdditionalApi(api) %>Mutation = gql`
-  mutation <%= it.additionalApi.getClassNameAdditionalApi(api) %> (
-    $payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput!
+export const <%= it.additionalApi.getVariableNameAdditionalApi(api) %>Mutation: TypedDocumentNode<<%= apiOpName %>Mutation, <%= apiOpName %>MutationVariables> = gql`
+  mutation <%= apiOpName %> (
+    $payload: <%= bcPascal %>Update<%= modPascal %>ByIdInput!
     $constraint: QueryStatementInput
   ) {
     <%= it.additionalApi.getResolverNameAdditionalApi(api) %> (

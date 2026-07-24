@@ -68,9 +68,20 @@ function withFixturesCwd<T>(fn: () => T): T {
   }
 }
 
+/**
+ * `static-graphql-documents`: `export const fields = \`...\`` was replaced by a
+ * real GraphQL fragment — `export const <camelAggregate>Fields:
+ * TypedDocumentNode<<Aggregate>FieldsFragment, unknown> = gql\`fragment
+ * <Aggregate>Fields on <Aggregate> { ... }\`;`. The captured body still
+ * includes the `fragment ... on ... {` header and closing `}` (unlike the old
+ * bare string), but every assertion below matches on substrings/lines that
+ * are unaffected by that wrapper.
+ */
 function captureFieldsBlock(rendered: string): string {
-  const match = rendered.match(/export const fields = `([\s\S]*?)`;/);
-  expect(match, 'fields constant must be present').to.not.equal(null);
+  const match = rendered.match(
+    /export const \w+Fields: TypedDocumentNode<\w+, unknown> = gql`([\s\S]*?)`;/,
+  );
+  expect(match, 'fragment constant must be present').to.not.equal(null);
   return match![1];
 }
 

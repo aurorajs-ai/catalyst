@@ -51,9 +51,8 @@ export interface AccountResolverData {
 const optionList$ = <T>(config: {
   queryPagination: unknown;
   paginationKey: string;
-  fields: string;
 }) =>
-  queryPaginate<T>(config.queryPagination as never, config.paginationKey, config.fields, {
+  queryPaginate<T>(config.queryPagination as never, config.paginationKey, {
     query: { offset: 0, limit: 1000, order: buildSortOrder([]) },
   }).pipe(map((data) => data.rows));
 
@@ -71,16 +70,20 @@ export const accountListResolver: ResolveFn<{
   pagination: DataTableData<IamAccount>;
   tenantOptions: IamTenant[];
 }> = () => {
-  const { queryPagination, paginationKey, fields } = ACCOUNT_LIST_CONFIG;
+  const { queryPagination, paginationKey } = ACCOUNT_LIST_CONFIG;
   const relations = getRelationsNode(getAccountStandaloneColumns());
-  const pagination$ = queryPaginate<IamAccount>(queryPagination, paginationKey, fields, {
-    query: {
-      offset: 0,
-      limit: DEFAULT_PAGE_SIZE,
-      order: buildSortOrder([]),
-      relations,
+  const pagination$ = queryPaginate<IamAccount>(
+    queryPagination,
+    paginationKey,
+    {
+      query: {
+        offset: 0,
+        limit: DEFAULT_PAGE_SIZE,
+        order: buildSortOrder([]),
+        relations,
+      },
     },
-  });
+  );
   return forkJoin({
     pagination: pagination$,
     tenantOptions: optionList$<IamTenant>(TENANT_LIST_CONFIG),
@@ -96,11 +99,13 @@ export const accountNewResolver: ResolveFn<AccountResolverData> = () =>
     langOptions: langOptions$(),
   });
 
-export const accountDetailResolver: ResolveFn<AccountResolverData | null> = (route) => {
+export const accountDetailResolver: ResolveFn<AccountResolverData | null> = (
+  route,
+) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = ACCOUNT_DETAIL_CONFIG;
-  const item$ = queryFindById<IamAccount>(queryObject, objectKey, id, fields, {
+  const { queryObject, objectKey } = ACCOUNT_DETAIL_CONFIG;
+  const item$ = queryFindById(queryObject, objectKey, id, {
     constraint: {
       relations: { user: true, tenants: true, roles: true, client: true },
     },

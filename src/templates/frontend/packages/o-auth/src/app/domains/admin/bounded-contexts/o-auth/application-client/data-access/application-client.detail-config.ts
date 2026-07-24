@@ -4,7 +4,6 @@
  */
 import {
   createMutation,
-  fields,
   findByIdQuery,
   updateByIdMutation,
 } from './application-client.graphql';
@@ -14,5 +13,4 @@ export const APPLICATION_CLIENT_DETAIL_CONFIG = {
   objectKey: 'object',
   mutationCreateObject: createMutation,
   mutationUpdateObject: updateByIdMutation,
-  fields,
 } as const;

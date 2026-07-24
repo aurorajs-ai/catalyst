@@ -4,7 +4,6 @@
  */
 import {
   createMutation,
-  fields,
   findByIdQuery,
   updateByIdMutation,
 } from './permission-role.graphql';
@@ -14,5 +13,4 @@ export const PERMISSION_ROLE_DETAIL_CONFIG = {
   objectKey: 'object',
   mutationCreateObject: createMutation,
   mutationUpdateObject: updateByIdMutation,
-  fields,
 } as const;

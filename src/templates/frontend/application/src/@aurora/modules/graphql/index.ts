@@ -1,4 +1,9 @@
 export { provideApollo } from './apollo.provider';
+// static-graphql-documents: the runtime field-composition helper this barrel
+// used to re-export is gone — every document emitted by the codegen carries
+// its selection as a real GraphQL fragment spread + interpolated definition,
+// analyzable at build time. See `fetchers/*` — the query fetchers no longer
+// accept a dynamic selection argument.
 export {
   mutateCreate,
   mutateDelete,

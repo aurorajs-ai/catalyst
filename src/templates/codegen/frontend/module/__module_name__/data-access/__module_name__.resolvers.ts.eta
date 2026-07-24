@@ -164,14 +164,12 @@ _%>
         out += `${indent}const ${meta.relSingular}Options$ = queryPaginate<${meta.targetAggregate}>(\n`;
         out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.queryPagination,\n`;
         out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.paginationKey,\n`;
-        out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.fields,\n`;
         out += `${indent}  { query: { offset: 0, limit: DEFAULT_PAGE_SIZE, order: buildSortOrder([]) } },\n`;
         out += `${indent}).pipe(map((d) => d.rows));\n`;
       } else {
-        out += `${indent}const ${meta.relSingular}Options$ = queryGet<${meta.targetAggregate}>(\n`;
+        out += `${indent}const ${meta.relSingular}Options$ = queryGet(\n`;
         out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.queryGet,\n`;
         out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.getKey,\n`;
-        out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.fields,\n`;
         out += `${indent}  { query: { order: buildSortOrder([]) } },\n`;
         out += `${indent});\n`;
       }
@@ -198,11 +196,11 @@ export const <%= modCamel %>ListResolver: ResolveFn<{
   pagination: DataTableData<<%= aggregate %>>;
 <%= emitOptionsTypeFields() %>
 }> = () => {
-  const { queryPagination, paginationKey, fields } = <%= modUpperSnake %>_LIST_CONFIG;
+  const { queryPagination, paginationKey } = <%= modUpperSnake %>_LIST_CONFIG;
 <% if (hasManyToOneFk) { -%>
   const relations = getRelationsNode(get<%= ownModPascal %>StandaloneColumns());
 <% } -%>
-  const pagination$ = queryPaginate<<%= aggregate %>>(queryPagination, paginationKey, fields, {
+  const pagination$ = queryPaginate<<%= aggregate %>>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -228,8 +226,8 @@ export const <%= modCamel %>NewResolver: ResolveFn<{
   const langId = route.paramMap.get('langId');
 <%~ emitOptionLoaders('  ') -%>
   if (id && langId) {
-    const { queryObject, objectKey, fields } = <%= modUpperSnake %>_DETAIL_CONFIG;
-    const item$ = queryFindById<<%= aggregate %>>(queryObject, objectKey, id, fields, {
+    const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
+    const item$ = queryFindById(queryObject, objectKey, id, {
       headers: { 'Content-Language': environment.lang.base },
     });
     return forkJoin({ item: item$, <%= emitOptionsForkJoinFields() %> });
@@ -257,9 +255,9 @@ export const <%= modCamel %>DetailResolver: ResolveFn<{
       That is NEW's guide behaviour; EDIT must fetch what the user is editing. */ -%>
   const langId = route.paramMap.get('langId');
 <% } -%>
-  const { queryObject, objectKey, fields } = <%= modUpperSnake %>_DETAIL_CONFIG;
+  const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
 <% if (it.isI18n || hasM2mInclude) { -%>
-  const item$ = queryFindById<<%= aggregate %>>(queryObject, objectKey, id, fields, {
+  const item$ = queryFindById(queryObject, objectKey, id, {
 <% if (it.isI18n) { -%>
     headers: langId ? { 'Content-Language': langId } : undefined,
 <% } -%>
@@ -268,18 +266,18 @@ export const <%= modCamel %>DetailResolver: ResolveFn<{
 <% } -%>
   });
 <% } else { -%>
-  const item$ = queryFindById<<%= aggregate %>>(queryObject, objectKey, id, fields);
+  const item$ = queryFindById(queryObject, objectKey, id);
 <% } -%>
 <%~ emitOptionLoaders('  ') -%>
   return forkJoin({ item: item$, <%= emitOptionsForkJoinFields() %> });
 };
 <% } else { -%>
 export const <%= modCamel %>ListResolver: ResolveFn<DataTableData<<%= aggregate %>>> = () => {
-  const { queryPagination, paginationKey, fields } = <%= modUpperSnake %>_LIST_CONFIG;
+  const { queryPagination, paginationKey } = <%= modUpperSnake %>_LIST_CONFIG;
 <% if (hasManyToOneFk) { -%>
   const relations = getRelationsNode(get<%= ownModPascal %>StandaloneColumns());
 <% } -%>
-  return queryPaginate<<%= aggregate %>>(queryPagination, paginationKey, fields, {
+  return queryPaginate<<%= aggregate %>>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -296,8 +294,8 @@ export const <%= modCamel %>NewResolver: ResolveFn<<%= aggregate %> | null | boo
   const id = route.paramMap.get('id');
   const langId = route.paramMap.get('langId');
   if (id && langId) {
-    const { queryObject, objectKey, fields } = <%= modUpperSnake %>_DETAIL_CONFIG;
-    return queryFindById<<%= aggregate %>>(queryObject, objectKey, id, fields, {
+    const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
+    return queryFindById(queryObject, objectKey, id, {
       headers: { 'Content-Language': environment.lang.base },
     });
   }
@@ -316,13 +314,13 @@ export const <%= modCamel %>DetailResolver: ResolveFn<<%= aggregate %> | null> =
 <%_ /* EDIT of a translation (edit/:id/:langId): load the TARGET locale by pinning
       Content-Language to the route :langId (iso6392) — NOT the base language. */ -%>
   const langId = route.paramMap.get('langId');
-  const { queryObject, objectKey, fields } = <%= modUpperSnake %>_DETAIL_CONFIG;
-  return queryFindById<<%= aggregate %>>(queryObject, objectKey, id, fields, {
+  const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id, {
     headers: langId ? { 'Content-Language': langId } : undefined,
   });
 <% } else { -%>
-  const { queryObject, objectKey, fields } = <%= modUpperSnake %>_DETAIL_CONFIG;
-  return queryFindById<<%= aggregate %>>(queryObject, objectKey, id, fields);
+  const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id);
 <% } -%>
 };
 <% } -%>
