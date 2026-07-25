@@ -54,12 +54,6 @@ export const iamNavigation: NavItem[] = [
         icon: 'lucideTag',
         permission: 'iam.tag.access',
       },
-      {
-        title: 'Users',
-        translation: 'navigation.Users',
-        url: '/iam/user',
-        permission: 'iam.user.access',
-      },
     ],
   },
 ];
