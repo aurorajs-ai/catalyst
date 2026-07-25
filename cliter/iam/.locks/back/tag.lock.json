@@ -65,7 +65,7 @@
       "path": "backend/src/@app/iam/tag/domain/index.ts"
     },
     {
-      "integrity": "sha1:f63d6ff5b99e78849c1fef00968175a350799297",
+      "integrity": "sha1:030e0e68027302611b9922d4b49b19c8478f1fa7",
       "path": "backend/src/@app/iam/tag/index.ts"
     },
     {
@@ -129,11 +129,11 @@
       "path": "backend/src/@api/iam/tag/dto/index.ts"
     },
     {
-      "integrity": "sha1:4b3880d19e430f14a240839294fe7fd050e38ccc",
+      "integrity": "sha1:62368fcf1fd7acc88ddfdcbf40f64adb97d94781",
       "path": "backend/src/@api/iam/tag/graphql/iam-tag.graphql"
     },
     {
-      "integrity": "sha1:f937f92dbe6db86128064840f598a0608cde3dfd",
+      "integrity": "sha1:acb8bf6675d179b768a23d73bab011e50dceb629",
       "path": "backend/src/@api/iam/tag/index.ts"
     },
     {
@@ -163,18 +163,6 @@
     {
       "integrity": "sha1:a61ad5b7e807246e4a130a1b75d8294ff9c018e2",
       "path": "backend/src/@api/iam/tag/resolvers/iam-update-tag-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:b8ccb96196cd32557a1936e2e25471e38da352d3",
-      "path": "backend/src/@api/iam/tag/controllers/iam-submit-custom-field-values-tag.controller.ts"
-    },
-    {
-      "integrity": "sha1:5ff3c2e732dd5a8cdfb693ca55048683facdfeed",
-      "path": "backend/src/@api/iam/tag/resolvers/iam-submit-custom-field-values-tag.resolver.ts"
-    },
-    {
-      "integrity": "sha1:15ef76b5631e71b1ff42c4f539485d21cb055205",
-      "path": "backend/src/@app/iam/tag/application/submit-custom-field-values/iam-submit-custom-field-values-tag.handler.ts"
     }
   ],
   "version": "0.2.0"
