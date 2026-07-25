@@ -3,7 +3,6 @@
  * @source cliter/iam
  */
 import { IamHandlers, IamRepositories, IamServices } from '@app/iam';
-import { IamTagCustomFieldEntitySeeder } from '@app/iam/tag/infrastructure/services/iam-tag-custom-field-entity.seeder';
 import { SharedModule } from '@aurora/shared.module';
 import {
   IamAccountLoaderAdapter,
@@ -51,12 +50,6 @@ import { IamUserApiControllers, IamUserApiResolvers } from './user';
   providers: [
     IamSeeder,
     IamBootstrapSeeder,
-    // Manually maintained — pilot self-registration (design.md D5 amendment,
-    // remodel-custom-field-group-association). Registers IamTag in tools'
-    // curated custom-field entity registry through the cross-BC write port
-    // on boot. Lives in @app/iam/tag/infrastructure/services (intra-BC), just
-    // registered here alongside the other boot-time seeders.
-    IamTagCustomFieldEntitySeeder,
     ...IamHandlers,
     ...IamServices,
     ...IamRepositories,
