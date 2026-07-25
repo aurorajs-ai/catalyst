@@ -93,3 +93,47 @@ The runtime GraphQL field-composition mechanism SHALL be removed entirely. The s
 - **WHEN** the scaffolded fetchers/composables and the generated `*.list-config.ts` / `*.detail-config.ts` are produced
 - **THEN** neither `<MOD>_LIST_CONFIG` nor `<MOD>_DETAIL_CONFIG` contains a `fields` field
 - **AND** `useGraphqlList`, `useGraphqlDetail`, `useGraphqlPaginate`, `useGraphqlFindById`, and `GraphQLStatements` contain no `fields` reference
+
+### Requirement: Frontend emission respects `excludedOperations` end-to-end
+
+The frontend codegen SHALL respect the schema's `excludedOperations` array across the FULL emission surface it reaches, not only the raw `<module>.graphql.ts` document — a mutation the backend does not implement (an operation excluded there, or simply absent from the schema) MUST NOT be referenced anywhere in the generated frontend, whether as a document, a config property, a route, or a UI affordance. This closes a gap the change's own validation surfaced: `<module>.graphql.ts` previously emitted `createMutation`/`insertMutation`/`updateByIdMutation`/`updateMutation`/`deleteByIdMutation`/`deleteMutation` unconditionally, regardless of `excludedOperations` — unlike the backend SDL template, which already gates every one of the six via `isAllowPath`/`isOperationExcluded`. Never validated before this change wired `documents` into `graphql-codegen` (its whole purpose).
+
+The gate applies per verb, independently:
+
+- `create` excluded ⇒ `<module>.graphql.ts` MUST NOT emit `createMutation` (nor its `<Op>Mutation`/`<Op>MutationVariables` type imports); `<MOD>_DETAIL_CONFIG` MUST NOT emit `mutationCreateObject`; the route code-writer MUST NOT emit `<mod>/new` (nor its i18n `<mod>/new/:id/:langId` variant); the list-component MUST NOT emit the "New" button, its `onNew()` handler (dialog mode), the `lucidePlus` icon import/registration, or (view mode) the `RouterLink` import, UNLESS something else on the page still needs them.
+- `createBatch` excluded ⇒ no `insertMutation`.
+- `updateById` excluded ⇒ no `updateByIdMutation`, no `mutationUpdateObject`, no `<mod>/edit/:id` route (nor its i18n variant), AND no row-edit UI affordance: the actions-cell MUST NOT emit the `lucidePencil` icon (import + `provideIcons` registration), the Edit button in the dropdown, the `onRequestEdit` input, or the `onEdit()` method; the list-component MUST NOT emit the `onRequestEdit` cell-wiring input, the dialog-mode async `onEdit()` (fetch-for-edit + open dialog in edit mode), or the view-mode `onEdit()` (navigate to the now-absent edit route) — symmetric to the `create` (New button) and `deleteById` (delete workflow) gates.
+- `update` excluded ⇒ no `updateMutation`.
+- `deleteById` excluded ⇒ no `deleteByIdMutation`, no `mutationDeleteObjectById` (this gate already existed for the list/detail/actions-cell UI prior to this change; this requirement extends it to the config layer, which previously still imported the now-absent mutation).
+- `delete` excluded ⇒ no `deleteMutation`.
+
+`useGraphqlList`/`useGraphqlDetail`'s config interfaces (`GraphqlListConfig`/`GraphqlDetailConfig`, both the scaffold and the consumer's live copy, kept in lockstep) SHALL make `mutationCreateObject`, `mutationUpdateObject`, and `mutationDeleteObjectById` optional; the composables SHALL only construct the underlying create/update/delete-by-id atom when the corresponding document is present, exposing `create`/`update`/`deleteById` as `undefined` otherwise. `useAggregateShell.save()` SHALL guard for a missing `detail.create`/`detail.update` and throw a descriptive error naming the excluded operation rather than crashing on a call to `undefined`; generated call sites that ALWAYS lie inside the corresponding gate (e.g. `this.shell.list.deleteById!(id)` inside a `!deleteByIdExcluded` block) MAY use a non-null assertion, since the codegen guarantees the document is present whenever that code path is reachable.
+
+This requirement does NOT cover custom, bespoke-shaped `additionalApis` (declarative `path`/`resolverType` entries whose real backend argument/return shape differs from the generic CRUD pattern) — that is a separate, pre-existing CLI limitation (the additionalApi template always emits a `query`/`constraint` + `Update<Mod>ByIdInput` + full-fragment-return shape) tracked as follow-up work, not fixed by this change.
+
+#### Scenario: create excluded — New button and /new route disappear
+
+- **GIVEN** an aggregate's `excludedOperations` includes `create`
+- **WHEN** the frontend module codegen runs
+- **THEN** `<module>.graphql.ts` does not export `createMutation`
+- **AND** `<MOD>_DETAIL_CONFIG` does not have a `mutationCreateObject` property
+- **AND** the bounded context's `<bc>.routes.ts` does not gain a `<mod>/new` route
+- **AND** `<mod>-list.component.ts` does not render a "New" button
+
+#### Scenario: updateById excluded — Edit route AND Edit UI affordance disappear, New route is untouched
+
+- **GIVEN** an aggregate's `excludedOperations` includes `updateById` but NOT `create`
+- **WHEN** the frontend module codegen runs
+- **THEN** `<module>.graphql.ts` does not export `updateByIdMutation`
+- **AND** `<MOD>_DETAIL_CONFIG` does not have a `mutationUpdateObject` property
+- **AND** the bounded context's routes file does not gain a `<mod>/edit/:id` route
+- **AND** `<mod>-list-actions-cell.component.ts` does not render the Edit button, does not import `lucidePencil`, and does not declare `onRequestEdit`/`onEdit()`
+- **AND** `<mod>-list.component.ts` does not wire `onRequestEdit` into the actions-cell and does not declare an `onEdit()` handler (neither the dialog-mode fetch-and-open-edit variant nor the view-mode navigate-to-edit-route variant)
+- **AND** the `<mod>/new` route and the list-component's "New" button are still emitted
+
+#### Scenario: useAggregateShell.save() fails loudly when the excluded mutation is invoked anyway
+
+- **GIVEN** `<MOD>_DETAIL_CONFIG` has no `mutationCreateObject` (create excluded)
+- **WHEN** a caller invokes `shell.save(value, 'new')` regardless
+- **THEN** the call rejects with a descriptive error naming the create operation as excluded
+- **AND** no GraphQL mutation is attempted

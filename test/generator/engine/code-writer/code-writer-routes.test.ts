@@ -46,6 +46,7 @@ function makeCodeWriter(
   srcDir: string,
   detailMode?: 'dialog' | 'view',
   hasI18n = false,
+  excludedOperations: string[] = [],
 ): CodeWriter {
   return new CodeWriter({
     aggregateName: 'IamUser',
@@ -53,6 +54,7 @@ function makeCodeWriter(
     appDirectory: 'app/@app',
     boundedContextName: 'iam',
     detailMode,
+    excludedOperations,
     hasI18n,
     moduleName: 'user',
     moduleNames: 'users',
@@ -219,6 +221,87 @@ describe('CodeWriter.generateFrontRoutes', () => {
     expect(out).not.to.contain("path: 'user/new'");
     expect(out).not.to.contain("path: 'user/new/:id/:langId'");
     expect(out).not.to.contain("path: 'user/edit/:id/:langId'");
+  });
+
+  // ── excludedOperations gating (static-graphql-documents R1 follow-up) ───
+  // The backend can genuinely lack `create`/`updateById` for an aggregate
+  // (excludedOperations); a `/new` or `/edit/:id` route pointing at a
+  // NewResolver/DetailResolver whose mutation doesn't exist is a dead click.
+  describe('excludedOperations gating', () => {
+    it('create excluded, view mode: omits /new (and the i18n /new/:id/:langId variant), keeps /edit/:id', () => {
+      writeRoutesFile(sandbox.srcDir, 'iam');
+
+      makeCodeWriter(sandbox.srcDir, 'view', true, ['create']).generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).to.contain("path: 'user'");
+      expect(out).not.to.contain("path: 'user/new'");
+      expect(out).not.to.contain("path: 'user/new/:id/:langId'");
+      expect(out).to.contain("path: 'user/edit/:id'");
+      expect(out).to.contain("path: 'user/edit/:id/:langId'");
+      expect(out).not.to.contain('userNewResolver');
+      expect(out).to.contain('userDetailResolver');
+    });
+
+    it('updateById excluded, view mode: omits /edit/:id (and the i18n /edit/:id/:langId variant), keeps /new', () => {
+      writeRoutesFile(sandbox.srcDir, 'iam');
+
+      makeCodeWriter(sandbox.srcDir, 'view', true, ['updateById']).generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).to.contain("path: 'user/new'");
+      expect(out).to.contain("path: 'user/new/:id/:langId'");
+      expect(out).not.to.contain("path: 'user/edit/:id'");
+      expect(out).not.to.contain("path: 'user/edit/:id/:langId'");
+      expect(out).not.to.contain('userDetailResolver');
+      expect(out).to.contain('userNewResolver');
+    });
+
+    it('both create and updateById excluded, view mode: no detail routes at all, only the list route survives', () => {
+      writeRoutesFile(sandbox.srcDir, 'iam');
+
+      makeCodeWriter(sandbox.srcDir, 'view', false, ['create', 'updateById']).generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).to.contain("path: 'user'");
+      expect(out).not.to.contain("path: 'user/new'");
+      expect(out).not.to.contain("path: 'user/edit/:id'");
+      expect(out).not.to.contain('userNewResolver');
+      expect(out).not.to.contain('userDetailResolver');
+      expect(out).to.contain('userListResolver');
+    });
+
+    it('neither excluded: unaffected (baseline, no regression)', () => {
+      writeRoutesFile(sandbox.srcDir, 'iam');
+
+      makeCodeWriter(sandbox.srcDir, 'view', false, []).generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).to.contain("path: 'user/new'");
+      expect(out).to.contain("path: 'user/edit/:id'");
+    });
+
+    it('dialog mode: excludedOperations is a no-op (dialog mode already emits zero detail routes)', () => {
+      writeRoutesFile(sandbox.srcDir, 'iam');
+
+      makeCodeWriter(sandbox.srcDir, 'dialog', false, ['create', 'updateById']).generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).to.contain("path: 'user'");
+      expect(out).not.to.contain("path: 'user/new'");
+      expect(out).not.to.contain("path: 'user/edit/:id'");
+    });
+
+    it('reconciliation: create later excluded on a previously-generated view-mode module removes the stale /new route', () => {
+      writeRoutesFile(sandbox.srcDir, 'iam');
+
+      makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
+      makeCodeWriter(sandbox.srcDir, 'view', false, ['create']).generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).not.to.contain("path: 'user/new'");
+      expect(out).to.contain("path: 'user/edit/:id'");
+    });
   });
 
   // ── Reconciliation on front.detailMode change (regression for NG04002) ──

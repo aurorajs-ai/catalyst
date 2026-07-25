@@ -38,6 +38,7 @@ import {
   getEnumProperties,
   getForeignRelationshipProperties,
   getWithoutTimestampsProperties,
+  isOperationExcluded,
   uuid,
 } from '../../domain/property-filters.js';
 import { getPropertyEnumOptions } from '../../domain/property-mappers.js';
@@ -68,6 +69,14 @@ export interface CodeWriterOptions {
   appDirectory: string;
   boundedContextName: string;
   detailMode?: DetailMode;
+  /**
+   * Schema-level `excludedOperations` (static-graphql-documents R1 follow-up):
+   * `generateFrontRoutes` omits `/new` when `create` is excluded and
+   * `/edit/:id` when `updateById` is excluded — a route pointing at a
+   * NewResolver/DetailResolver whose mutation the backend doesn't implement
+   * is a dead click, not a harmless no-op.
+   */
+  excludedOperations?: string[];
   hasI18n: boolean;
   /** Data-i18n strategy; `table` emits a companion repository that also needs BC-level registration. */
   i18nStrategy?: 'embedded' | 'table';
@@ -82,6 +91,7 @@ export class CodeWriter {
   public readonly appDirectory: string;
   public readonly boundedContextName: string;
   public readonly detailMode?: DetailMode;
+  public readonly excludedOperations: string[];
   public readonly hasI18n: boolean;
   public readonly i18nStrategy?: 'embedded' | 'table';
   public readonly moduleName: string;
@@ -96,6 +106,7 @@ export class CodeWriter {
     this.appDirectory = opts.appDirectory;
     this.boundedContextName = opts.boundedContextName;
     this.detailMode = opts.detailMode;
+    this.excludedOperations = opts.excludedOperations ?? [];
     this.hasI18n = opts.hasI18n;
     this.i18nStrategy = opts.i18nStrategy;
     this.moduleName = opts.moduleName;
@@ -963,12 +974,37 @@ export class CodeWriter {
       `${modKebab}/edit/:id/:langId`,
     ];
 
-    const expectedDetailPaths: string[] =
+    // static-graphql-documents R1 follow-up: a `/new` (or `/edit/:id`) route
+    // pointing at a resolver whose mutation the backend doesn't implement
+    // (excludedOperations: create / updateById) is a dead click, not a
+    // harmless no-op — omit the whole path family, base AND i18n variant.
+    const createExcluded = isOperationExcluded(
+      { excludedOperations: this.excludedOperations },
+      'create',
+    );
+    const updateByIdExcluded = isOperationExcluded(
+      { excludedOperations: this.excludedOperations },
+      'updateById',
+    );
+
+    const expectedDetailPaths: string[] = (
       this.detailMode === DETAIL_MODE.DIALOG
         ? []
         : this.hasI18n
           ? allDetailPaths
-          : [`${modKebab}/new`, `${modKebab}/edit/:id`];
+          : [`${modKebab}/new`, `${modKebab}/edit/:id`]
+    ).filter((path) => {
+      if (createExcluded && (path === `${modKebab}/new` || path === `${modKebab}/new/:id/:langId`)) {
+        return false;
+      }
+      if (
+        updateByIdExcluded &&
+        (path === `${modKebab}/edit/:id` || path === `${modKebab}/edit/:id/:langId`)
+      ) {
+        return false;
+      }
+      return true;
+    });
 
     for (const path of allDetailPaths) {
       if (expectedDetailPaths.includes(path)) continue;
