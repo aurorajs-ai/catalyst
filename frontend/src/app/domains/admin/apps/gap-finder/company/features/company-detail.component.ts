@@ -101,6 +101,7 @@ import { CompanyFormComponent } from './company-form.component';
               <au-ticker-history-list
                 [parentFilter]="{ field: 'companyId', value: parentId() ?? '' }"
                 mode="embed"
+                surface="card"
               />
             </div>
           </section>

@@ -2,22 +2,49 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/key-value.aurora.yaml
  */
+import { type TypedDocumentNode } from '@apollo/client/core';
+import {
+  type ToolsCreateKeyValueMutation,
+  type ToolsCreateKeyValueMutationVariables,
+  type ToolsCreateKeyValuesMutation,
+  type ToolsCreateKeyValuesMutationVariables,
+  type ToolsDeleteKeyValueByIdMutation,
+  type ToolsDeleteKeyValueByIdMutationVariables,
+  type ToolsDeleteKeyValuesMutation,
+  type ToolsDeleteKeyValuesMutationVariables,
+  type ToolsFindKeyValueByIdQuery,
+  type ToolsFindKeyValueByIdQueryVariables,
+  type ToolsFindKeyValueQuery,
+  type ToolsFindKeyValueQueryVariables,
+  type ToolsGetKeyValuesQuery,
+  type ToolsGetKeyValuesQueryVariables,
+  type ToolsKeyValueFieldsFragment,
+  type ToolsPaginateKeyValuesQuery,
+  type ToolsPaginateKeyValuesQueryVariables,
+  type ToolsUpdateKeyValueByIdMutation,
+  type ToolsUpdateKeyValueByIdMutationVariables,
+} from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
-export const fields = `
-  rowId
-  key
-  type
-  value
-  isCached
-  isActive
-  description
-  createdAt
-  updatedAt
+export const toolsKeyValueFields: TypedDocumentNode<ToolsKeyValueFieldsFragment, unknown> = gql`
+  fragment ToolsKeyValueFields on ToolsKeyValue {
+    rowId
+    key
+    type
+    value
+    isCached
+    isActive
+    description
+    createdAt
+    updatedAt
+  }
 `;
 
 // default methods
-export const paginationQuery = gql`
+export const paginationQuery: TypedDocumentNode<
+  ToolsPaginateKeyValuesQuery,
+  ToolsPaginateKeyValuesQueryVariables
+> = gql`
   query ToolsPaginateKeyValues($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: toolsPaginateKeyValues(query: $query, constraint: $constraint) {
       total
@@ -27,105 +54,97 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
-  query ToolsGetKeyValues($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    objects: toolsGetKeyValues(query: $query, constraint: $constraint) {
-      id
-      #FIELDS
+export const getQuery: TypedDocumentNode<ToolsGetKeyValuesQuery, ToolsGetKeyValuesQueryVariables> =
+  gql`
+    query ToolsGetKeyValues($query: QueryStatementInput, $constraint: QueryStatementInput) {
+      objects: toolsGetKeyValues(query: $query, constraint: $constraint) {
+        id
+        ...ToolsKeyValueFields
+      }
     }
-  }
-`;
+    ${toolsKeyValueFields}
+  `;
 
-export const findByIdQuery = gql`
+export const findByIdQuery: TypedDocumentNode<
+  ToolsFindKeyValueByIdQuery,
+  ToolsFindKeyValueByIdQueryVariables
+> = gql`
   query ToolsFindKeyValueById($id: ID, $constraint: QueryStatementInput) {
     object: toolsFindKeyValueById(id: $id, constraint: $constraint) {
       id
-      #FIELDS
+      ...ToolsKeyValueFields
     }
   }
+  ${toolsKeyValueFields}
 `;
 
-export const findQuery = gql`
-  query ToolsFindKeyValue($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    object: toolsFindKeyValue(query: $query, constraint: $constraint) {
-      id
-      #FIELDS
+export const findQuery: TypedDocumentNode<ToolsFindKeyValueQuery, ToolsFindKeyValueQueryVariables> =
+  gql`
+    query ToolsFindKeyValue($query: QueryStatementInput, $constraint: QueryStatementInput) {
+      object: toolsFindKeyValue(query: $query, constraint: $constraint) {
+        id
+        ...ToolsKeyValueFields
+      }
+    }
+    ${toolsKeyValueFields}
+  `;
+
+export const createMutation: TypedDocumentNode<
+  ToolsCreateKeyValueMutation,
+  ToolsCreateKeyValueMutationVariables
+> = gql`
+  mutation ToolsCreateKeyValue($payload: ToolsCreateKeyValueInput!) {
+    toolsCreateKeyValue(payload: $payload) {
+      ...ToolsKeyValueFields
     }
   }
+  ${toolsKeyValueFields}
 `;
 
-export const createMutation = gql`
-  mutation ToolsCreateKeyValue (
-    $payload: ToolsCreateKeyValueInput!
-  ) {
-    toolsCreateKeyValue (
-      payload: $payload
-    ) {
-      ${fields}
-    }
-  }
-`;
-
-export const insertMutation = gql`
+export const insertMutation: TypedDocumentNode<
+  ToolsCreateKeyValuesMutation,
+  ToolsCreateKeyValuesMutationVariables
+> = gql`
   mutation ToolsCreateKeyValues($payload: [ToolsCreateKeyValueInput]!) {
     toolsCreateKeyValues(payload: $payload)
   }
 `;
 
-export const updateByIdMutation = gql`
-  mutation ToolsUpdateKeyValueById (
+export const updateByIdMutation: TypedDocumentNode<
+  ToolsUpdateKeyValueByIdMutation,
+  ToolsUpdateKeyValueByIdMutationVariables
+> = gql`
+  mutation ToolsUpdateKeyValueById(
     $payload: ToolsUpdateKeyValueByIdInput!
     $constraint: QueryStatementInput
   ) {
-    toolsUpdateKeyValueById (
-      payload: $payload
-      constraint: $constraint
-    ) {
-      ${fields}
+    toolsUpdateKeyValueById(payload: $payload, constraint: $constraint) {
+      ...ToolsKeyValueFields
     }
   }
+  ${toolsKeyValueFields}
 `;
 
-export const updateMutation = gql`
-  mutation ToolsUpdateKeyValues (
-    $payload: ToolsUpdateKeyValuesInput!
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    toolsUpdateKeyValues (
-      payload: $payload
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
+export const deleteByIdMutation: TypedDocumentNode<
+  ToolsDeleteKeyValueByIdMutation,
+  ToolsDeleteKeyValueByIdMutationVariables
+> = gql`
+  mutation ToolsDeleteKeyValueById($id: ID!, $constraint: QueryStatementInput) {
+    toolsDeleteKeyValueById(id: $id, constraint: $constraint) {
+      ...ToolsKeyValueFields
     }
   }
+  ${toolsKeyValueFields}
 `;
 
-export const deleteByIdMutation = gql`
-  mutation ToolsDeleteKeyValueById (
-    $id: ID!
-    $constraint: QueryStatementInput
-  ) {
-    toolsDeleteKeyValueById (
-      id: $id
-      constraint: $constraint
-    ) {
-      ${fields}
+export const deleteMutation: TypedDocumentNode<
+  ToolsDeleteKeyValuesMutation,
+  ToolsDeleteKeyValuesMutationVariables
+> = gql`
+  mutation ToolsDeleteKeyValues($query: QueryStatementInput, $constraint: QueryStatementInput) {
+    toolsDeleteKeyValues(query: $query, constraint: $constraint) {
+      ...ToolsKeyValueFields
     }
   }
-`;
-
-export const deleteMutation = gql`
-  mutation ToolsDeleteKeyValues (
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    toolsDeleteKeyValues (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
+  ${toolsKeyValueFields}
 `;

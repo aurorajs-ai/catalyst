@@ -2,24 +2,50 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/equipment-format.aurora.yaml
  */
+import { type TypedDocumentNode } from '@apollo/client/core';
+import {
+  type ProductionPlanningCreateEquipmentFormatMutation,
+  type ProductionPlanningCreateEquipmentFormatMutationVariables,
+  type ProductionPlanningDeleteEquipmentFormatByIdMutation,
+  type ProductionPlanningDeleteEquipmentFormatByIdMutationVariables,
+  type ProductionPlanningEquipmentFormatFieldsFragment,
+  type ProductionPlanningFindEquipmentFormatByIdQuery,
+  type ProductionPlanningFindEquipmentFormatByIdQueryVariables,
+  type ProductionPlanningFindEquipmentFormatQuery,
+  type ProductionPlanningFindEquipmentFormatQueryVariables,
+  type ProductionPlanningGetEquipmentFormatsQuery,
+  type ProductionPlanningGetEquipmentFormatsQueryVariables,
+  type ProductionPlanningPaginateEquipmentFormatsQuery,
+  type ProductionPlanningPaginateEquipmentFormatsQueryVariables,
+  type ProductionPlanningUpdateEquipmentFormatByIdMutation,
+  type ProductionPlanningUpdateEquipmentFormatByIdMutationVariables,
+} from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
-export const fields = `
-  rowId
-  name
-  equipmentId
-  equipment {
-    id
+export const productionPlanningEquipmentFormatFields: TypedDocumentNode<
+  ProductionPlanningEquipmentFormatFieldsFragment,
+  unknown
+> = gql`
+  fragment ProductionPlanningEquipmentFormatFields on ProductionPlanningEquipmentFormat {
     rowId
     name
-    type
+    equipmentId
+    equipment {
+      id
+      rowId
+      name
+      type
+    }
+    createdAt
+    updatedAt
   }
-  createdAt
-  updatedAt
 `;
 
 // default methods
-export const paginationQuery = gql`
+export const paginationQuery: TypedDocumentNode<
+  ProductionPlanningPaginateEquipmentFormatsQuery,
+  ProductionPlanningPaginateEquipmentFormatsQueryVariables
+> = gql`
   query ProductionPlanningPaginateEquipmentFormats(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
@@ -32,113 +58,88 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
+export const getQuery: TypedDocumentNode<
+  ProductionPlanningGetEquipmentFormatsQuery,
+  ProductionPlanningGetEquipmentFormatsQueryVariables
+> = gql`
   query ProductionPlanningGetEquipmentFormats(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
     objects: productionPlanningGetEquipmentFormats(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...ProductionPlanningEquipmentFormatFields
     }
   }
+  ${productionPlanningEquipmentFormatFields}
 `;
 
-export const findByIdQuery = gql`
+export const findByIdQuery: TypedDocumentNode<
+  ProductionPlanningFindEquipmentFormatByIdQuery,
+  ProductionPlanningFindEquipmentFormatByIdQueryVariables
+> = gql`
   query ProductionPlanningFindEquipmentFormatById($id: ID, $constraint: QueryStatementInput) {
     object: productionPlanningFindEquipmentFormatById(id: $id, constraint: $constraint) {
       id
-      #FIELDS
+      ...ProductionPlanningEquipmentFormatFields
     }
   }
+  ${productionPlanningEquipmentFormatFields}
 `;
 
-export const findQuery = gql`
+export const findQuery: TypedDocumentNode<
+  ProductionPlanningFindEquipmentFormatQuery,
+  ProductionPlanningFindEquipmentFormatQueryVariables
+> = gql`
   query ProductionPlanningFindEquipmentFormat(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
     object: productionPlanningFindEquipmentFormat(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...ProductionPlanningEquipmentFormatFields
     }
   }
+  ${productionPlanningEquipmentFormatFields}
 `;
 
-export const createMutation = gql`
-  mutation ProductionPlanningCreateEquipmentFormat (
+export const createMutation: TypedDocumentNode<
+  ProductionPlanningCreateEquipmentFormatMutation,
+  ProductionPlanningCreateEquipmentFormatMutationVariables
+> = gql`
+  mutation ProductionPlanningCreateEquipmentFormat(
     $payload: ProductionPlanningCreateEquipmentFormatInput!
   ) {
-    productionPlanningCreateEquipmentFormat (
-      payload: $payload
-    ) {
-      ${fields}
+    productionPlanningCreateEquipmentFormat(payload: $payload) {
+      ...ProductionPlanningEquipmentFormatFields
     }
   }
+  ${productionPlanningEquipmentFormatFields}
 `;
 
-export const insertMutation = gql`
-  mutation ProductionPlanningCreateEquipmentFormats(
-    $payload: [ProductionPlanningCreateEquipmentFormatInput]!
-  ) {
-    productionPlanningCreateEquipmentFormats(payload: $payload)
-  }
-`;
-
-export const updateByIdMutation = gql`
-  mutation ProductionPlanningUpdateEquipmentFormatById (
+export const updateByIdMutation: TypedDocumentNode<
+  ProductionPlanningUpdateEquipmentFormatByIdMutation,
+  ProductionPlanningUpdateEquipmentFormatByIdMutationVariables
+> = gql`
+  mutation ProductionPlanningUpdateEquipmentFormatById(
     $payload: ProductionPlanningUpdateEquipmentFormatByIdInput!
     $constraint: QueryStatementInput
   ) {
-    productionPlanningUpdateEquipmentFormatById (
-      payload: $payload
-      constraint: $constraint
-    ) {
-      ${fields}
+    productionPlanningUpdateEquipmentFormatById(payload: $payload, constraint: $constraint) {
+      ...ProductionPlanningEquipmentFormatFields
     }
   }
+  ${productionPlanningEquipmentFormatFields}
 `;
 
-export const updateMutation = gql`
-  mutation ProductionPlanningUpdateEquipmentFormats (
-    $payload: ProductionPlanningUpdateEquipmentFormatsInput!
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    productionPlanningUpdateEquipmentFormats (
-      payload: $payload
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
+export const deleteByIdMutation: TypedDocumentNode<
+  ProductionPlanningDeleteEquipmentFormatByIdMutation,
+  ProductionPlanningDeleteEquipmentFormatByIdMutationVariables
+> = gql`
+  mutation ProductionPlanningDeleteEquipmentFormatById($id: ID!, $constraint: QueryStatementInput) {
+    productionPlanningDeleteEquipmentFormatById(id: $id, constraint: $constraint) {
+      ...ProductionPlanningEquipmentFormatFields
     }
   }
-`;
-
-export const deleteByIdMutation = gql`
-  mutation ProductionPlanningDeleteEquipmentFormatById (
-    $id: ID!
-    $constraint: QueryStatementInput
-  ) {
-    productionPlanningDeleteEquipmentFormatById (
-      id: $id
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
-`;
-
-export const deleteMutation = gql`
-  mutation ProductionPlanningDeleteEquipmentFormats (
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    productionPlanningDeleteEquipmentFormats (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
+  ${productionPlanningEquipmentFormatFields}
 `;

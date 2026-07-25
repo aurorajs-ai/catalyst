@@ -9,19 +9,19 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/analyst-estimate/analyst-estimate.columns.ts"
     },
     {
-      "integrity": "sha1:cdec1cbd55b6890c7566bc63f71aaf5359b40f1b",
+      "integrity": "sha1:1468f9f3b9934a8b121a05997f0f39026d0ed30e",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/analyst-estimate/data-access/analyst-estimate.detail-config.ts"
     },
     {
-      "integrity": "sha1:d99292a96e48c5282e60425f5a9ed9c6b0617cc7",
+      "integrity": "sha1:16694caa6edf52e733b951da1a4a8639c944c8ef",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/analyst-estimate/data-access/analyst-estimate.graphql.ts"
     },
     {
-      "integrity": "sha1:ea30b11db0c091d47cd0d47a9000b3297c63f7a0",
+      "integrity": "sha1:e3f9b1326d80908ec2cc801e5b154cef49ab1c04",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/analyst-estimate/data-access/analyst-estimate.list-config.ts"
     },
     {
-      "integrity": "sha1:e9f9be54a6dcee7dfec43d14cc0452cba108c4c7",
+      "integrity": "sha1:dc0734cfd252af16313614ab6873507cdcd47c72",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/analyst-estimate/data-access/analyst-estimate.resolvers.ts"
     },
     {
@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/analyst-estimate/data-access/index.ts"
     },
     {
-      "integrity": "sha1:4f56d883ee27be5ca52ed827ef480864a0f5d74e",
+      "integrity": "sha1:5a7eb970863cf0488f68b912f114947af22608b4",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/analyst-estimate/features/analyst-estimate-detail.component.ts"
     },
     {
-      "integrity": "sha1:4698f8133397ba77ba2d0a356aa88e4489ae9226",
+      "integrity": "sha1:8199f635cbeef4ce24658a04436a8fc564ecb91c",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/analyst-estimate/features/analyst-estimate-form.component.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/analyst-estimate/features/analyst-estimate-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:b81110bde0e398818d8d376847a18acd847a7e7a",
+      "integrity": "sha1:88007433430ca8836e65a2043e7ca130f9dbd714",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/analyst-estimate/features/analyst-estimate-list.component.ts"
     },
     {

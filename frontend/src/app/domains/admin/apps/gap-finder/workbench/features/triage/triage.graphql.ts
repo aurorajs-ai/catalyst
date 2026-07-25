@@ -95,7 +95,6 @@ function fetchCompaniesForTickers(tickers: readonly string[]): Observable<Triage
   return queryPaginate<GapFinderCompany>(
     COMPANY_LIST_CONFIG.queryPagination,
     COMPANY_LIST_CONFIG.paginationKey,
-    COMPANY_LIST_CONFIG.fields,
     { query: { where: { ticker: { in: [...tickers] } }, limit: tickers.length } },
   ).pipe(map((page) => page.rows.map(toCompanyInfo)));
 }
@@ -107,7 +106,6 @@ function fetchLatestStudiesForCompanies(
   return queryPaginate<GapFinderStudy>(
     STUDY_LIST_CONFIG.queryPagination,
     STUDY_LIST_CONFIG.paginationKey,
-    STUDY_LIST_CONFIG.fields,
     {
       query: {
         where: { companyId: { in: [...companyIds] } },
@@ -130,7 +128,7 @@ export function paginateTriageRows(input: {
   query: QueryStatement;
   constraint?: QueryStatement;
 }): Observable<DataTableData<TriageRow>> {
-  const { queryPagination, paginationKey, fields } = INVESTMENT_IDEA_LIST_CONFIG;
+  const { queryPagination, paginationKey } = INVESTMENT_IDEA_LIST_CONFIG;
   // The 2nd/3rd fetches fire inside `switchMap` callbacks — ASYNCHRONOUSLY, after the caller's
   // injection context is gone. `queryPaginate` does `inject(Apollo)` at call time, so those inner
   // calls must be re-wrapped (NG0203 otherwise) — same pattern as `launch.page`'s `runFetcher`.
@@ -138,7 +136,7 @@ export function paginateTriageRows(input: {
   const inContext = <T>(fn: () => Observable<T>): Observable<T> =>
     runInInjectionContext(injector, fn);
 
-  return queryPaginate<GapFinderInvestmentIdea>(queryPagination, paginationKey, fields, {
+  return queryPaginate<GapFinderInvestmentIdea>(queryPagination, paginationKey, {
     query: { ...input.query, order: resolveTriageOrder(input.query.order) },
     constraint: input.constraint,
   }).pipe(

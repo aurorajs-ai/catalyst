@@ -1,6 +1,5 @@
 // #region AI customizations
 import { Component, inject, input, linkedSignal, signal, viewChildren } from '@angular/core';
-import { parseGqlFields } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -281,17 +280,17 @@ export default class ProcedureViewComponent {
   }
 
   /**
-   * Re-fetches the procedure using the same expanded query the detail resolver uses.
-   * parseGqlFields replaces the #FIELDS comment with the real field list, so the
-   * response includes all columns (checkedAt, isUpdated, isExecuted, …), not just id.
-   * Called after each successful mutation to update current() without re-navigating.
+   * Re-fetches the procedure using the same query the detail resolver uses.
+   * `queryObject` already carries the full selection (fragment spread baked into the
+   * static document), so the response includes all columns (checkedAt, isUpdated,
+   * isExecuted, …), not just id. Called after each successful mutation to update
+   * current() without re-navigating.
    */
   private async refresh(id: string): Promise<void> {
-    const { queryObject, objectKey, fields } = PROCEDURE_DETAIL_CONFIG;
-    const expandedQuery = parseGqlFields(queryObject, fields);
+    const { queryObject, objectKey } = PROCEDURE_DETAIL_CONFIG;
     const result = await lastValueFrom(
       this.apollo.query<Record<string, ToolsProcedure>>({
-        query: expandedQuery,
+        query: queryObject,
         variables: { id },
         fetchPolicy: 'network-only',
       }),

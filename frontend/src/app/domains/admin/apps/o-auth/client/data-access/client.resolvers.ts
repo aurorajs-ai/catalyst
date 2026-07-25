@@ -11,32 +11,17 @@ import {
   queryPaginate,
   type DataTableData,
 } from '@aurora';
-import {
-  type OAuthApplication,
-  type OAuthClient,
-  type OAuthScope,
-} from '@src/src/app/aurora.types';
-import { forkJoin } from 'rxjs';
+import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.types';
+import { forkJoin, map } from 'rxjs';
 import { APPLICATION_LIST_CONFIG } from '../../application';
-import { SCOPE_LIST_CONFIG } from '../../scope';
 import { CLIENT_DETAIL_CONFIG } from './client.detail-config';
 import { CLIENT_LIST_CONFIG } from './client.list-config';
-
-const scopeOptions$ = () =>
-  queryGet<OAuthScope>(
-    SCOPE_LIST_CONFIG.queryGet,
-    SCOPE_LIST_CONFIG.getKey,
-    SCOPE_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
-
 export const clientListResolver: ResolveFn<{
   pagination: DataTableData<OAuthClient>;
   applicationOptions: OAuthApplication[];
-  scopeOptions: OAuthScope[];
 }> = () => {
-  const { queryPagination, paginationKey, fields } = CLIENT_LIST_CONFIG;
-  const pagination$ = queryPaginate<OAuthClient>(queryPagination, paginationKey, fields, {
+  const { queryPagination, paginationKey } = CLIENT_LIST_CONFIG;
+  const pagination$ = queryPaginate<OAuthClient>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -44,54 +29,41 @@ export const clientListResolver: ResolveFn<{
     },
     constraint: { relations: { applications: true } },
   });
-  const applicationOptions$ = queryGet<OAuthApplication>(
+  const applicationOptions$ = queryGet(
     APPLICATION_LIST_CONFIG.queryGet,
     APPLICATION_LIST_CONFIG.getKey,
-    APPLICATION_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
-  return forkJoin({
-    pagination: pagination$,
-    applicationOptions: applicationOptions$,
-    scopeOptions: scopeOptions$(),
-  });
+  ).pipe(map((rows) => rows as OAuthApplication[]));
+  return forkJoin({ pagination: pagination$, applicationOptions: applicationOptions$ });
 };
 
 export const clientNewResolver: ResolveFn<{
   applicationOptions: OAuthApplication[];
-  scopeOptions: OAuthScope[];
 }> = () => {
-  const applicationOptions$ = queryGet<OAuthApplication>(
+  const applicationOptions$ = queryGet(
     APPLICATION_LIST_CONFIG.queryGet,
     APPLICATION_LIST_CONFIG.getKey,
-    APPLICATION_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
-  return forkJoin({ applicationOptions: applicationOptions$, scopeOptions: scopeOptions$() });
+  ).pipe(map((rows) => rows as OAuthApplication[]));
+  return forkJoin({ applicationOptions: applicationOptions$ });
 };
 
 export const clientDetailResolver: ResolveFn<
   {
     item: OAuthClient | null;
     applicationOptions: OAuthApplication[];
-    scopeOptions: OAuthScope[];
   } | null
 > = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = CLIENT_DETAIL_CONFIG;
-  const item$ = queryFindById<OAuthClient>(queryObject, objectKey, id, fields, {
+  const { queryObject, objectKey } = CLIENT_DETAIL_CONFIG;
+  const item$ = queryFindById(queryObject, objectKey, id, {
     constraint: { relations: { applications: true } },
-  });
-  const applicationOptions$ = queryGet<OAuthApplication>(
+  }).pipe(map((item) => (item ?? null) as OAuthClient | null));
+  const applicationOptions$ = queryGet(
     APPLICATION_LIST_CONFIG.queryGet,
     APPLICATION_LIST_CONFIG.getKey,
-    APPLICATION_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
-  return forkJoin({
-    item: item$,
-    applicationOptions: applicationOptions$,
-    scopeOptions: scopeOptions$(),
-  });
+  ).pipe(map((rows) => rows as OAuthApplication[]));
+  return forkJoin({ item: item$, applicationOptions: applicationOptions$ });
 };

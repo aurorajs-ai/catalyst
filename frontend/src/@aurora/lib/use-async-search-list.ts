@@ -9,7 +9,6 @@ export interface UseAsyncSearchListConfig<T> {
   listConfig: {
     queryPagination: DocumentNode;
     paginationKey: string;
-    fields?: string;
   };
   /** Searchable column ids — typically `getSearchableColumnIds(targetColumns)`. */
   searchColumns: string[];
@@ -37,11 +36,7 @@ export function useAsyncSearchList<T>(config: UseAsyncSearchListConfig<T>) {
   const pageSize = config.pageSize ?? DEFAULT_PAGE_SIZE;
   const initial = config.initial ?? [];
 
-  const paginate = useGraphqlPaginate<T>(
-    config.listConfig.queryPagination,
-    config.listConfig.paginationKey,
-    config.listConfig.fields,
-  );
+  const paginate = useGraphqlPaginate<T>(config.listConfig.queryPagination, config.listConfig.paginationKey);
 
   const options = signal<T[]>(initial);
   const query = signal<string>('');

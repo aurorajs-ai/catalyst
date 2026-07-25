@@ -2,9 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/sentiment-snapshot.aurora.yaml
  */
-import { type DataTableColumnDef } from '@aurora';
+import { EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getSentimentSnapshotStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -30,7 +31,10 @@ export const getSentimentSnapshotStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () =>
+        flexRenderComponent(EnumCell, {
+          inputs: { prefix: 'gap-finder.sentiment-snapshot.Scope' },
+        }),
     },
     {
       accessorKey: 'scopeKey',

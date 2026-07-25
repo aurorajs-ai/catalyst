@@ -106,14 +106,17 @@ aggregateProperties:
       the Aurora soft-delete pattern for data-lifecycle compliance if needed.
 excludedOperations:
   - count
+  - create
   - createBatch
   - delete
+  - deleteById
   - getRaw
   - max
   - min
   - sum
   - update
   - updateAndIncrement
+  - updateById
   - upsert
 excludedFiles:
   - src/@api/lacrem/shipment/controllers/lacrem-delete-shipment-by-id.controller.ts

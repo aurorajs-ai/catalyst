@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/room.aurora.yaml
  */
-import { deleteByIdMutation, fields, getQuery, paginationQuery } from './room.graphql';
+import { deleteByIdMutation, getQuery, paginationQuery } from './room.graphql';
 
 export const ROOM_LIST_CONFIG = {
   queryPagination: paginationQuery,
@@ -10,5 +10,4 @@ export const ROOM_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

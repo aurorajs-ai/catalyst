@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/position.aurora.yaml
  */
-import { deleteByIdMutation, fields, getQuery, paginationQuery } from './position.graphql';
+import { deleteByIdMutation, getQuery, paginationQuery } from './position.graphql';
 
 export const POSITION_LIST_CONFIG = {
   queryPagination: paginationQuery,
@@ -10,5 +10,4 @@ export const POSITION_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

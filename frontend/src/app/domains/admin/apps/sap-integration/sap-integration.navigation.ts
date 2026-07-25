@@ -17,12 +17,14 @@ export const sapIntegrationNavigation: NavItem[] = [
         translation: 'navigation.SapEventLogs',
         url: '/sap-integration/sap-event-log',
         icon: 'lucideFileText',
+        permission: 'sapIntegration.sapEventLog.access',
       },
       {
         title: 'SapSyncStates',
         translation: 'navigation.SapSyncStates',
         url: '/sap-integration/sap-sync-state',
         icon: 'lucideRefreshCw',
+        permission: 'sapIntegration.sapSyncState.access',
       },
       {
         title: 'SapSyncErrors',

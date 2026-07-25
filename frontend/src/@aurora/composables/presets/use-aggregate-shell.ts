@@ -19,11 +19,10 @@ export interface UseAggregateShellConfig<T> {
  * modules. Composes `useGraphqlList` + `useGraphqlDetail` and adds:
  *
  *  - `fetchForEdit(id)` — standardized fetch that returns the full aggregate
- *    (with relational includes from `detailConfig.fields`) for opening a
- *    dialog in edit mode.
- *  - `save(value, mode, headers?)` — dispatches `create` when `mode === 'new'`
- *    and `update` when `mode === 'edit'`, forwarding the optional `headers`
- *    (e.g. `Content-Language`) to the underlying mutation.
+ *    (its relational includes come from the fragment spread baked into
+ *    `detailConfig.queryObject`) for opening a dialog in edit mode.
+ *  - `save(value, mode)` — dispatches `create` when `mode === 'new'` and
+ *    `update` when `mode === 'edit'`.
  *  - `initial` / `setInitial` — signal mirroring the aggregate currently
  *    hydrated into the form.
  *  - `loading` — composite signal across all underlying ops.
@@ -61,8 +60,23 @@ export function useAggregateShell<T>(config: UseAggregateShellConfig<T>) {
   ): Promise<void> {
     try {
       const payload = value as unknown as Record<string, unknown>;
-      const op =
-        mode === 'new' ? detail.create(payload, headers) : detail.update(payload, headers);
+      // static-graphql-documents (R1 follow-up): `detail.create`/`detail.update`
+      // are `undefined` when the backend doesn't implement create/updateById
+      // (excludedOperations) — the generated New/Edit UI that would call this
+      // never exists in that case, so reaching here is a genuine programming
+      // error (a hand-written caller invoking a mode the aggregate doesn't
+      // support), not a runtime condition to swallow silently.
+      if (mode === 'new' && !detail.create) {
+        throw new Error(
+          'useAggregateShell.save: cannot save in "new" mode — this aggregate excludes the create operation (no mutationCreateObject configured)',
+        );
+      }
+      if (mode === 'edit' && !detail.update) {
+        throw new Error(
+          'useAggregateShell.save: cannot save in "edit" mode — this aggregate excludes the updateById operation (no mutationUpdateObject configured)',
+        );
+      }
+      const op = mode === 'new' ? detail.create!(payload, headers) : detail.update!(payload, headers);
       await firstValueFrom(op);
       errorSignal.set(null);
     } catch (err) {

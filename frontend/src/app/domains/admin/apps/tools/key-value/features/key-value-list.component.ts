@@ -87,7 +87,7 @@ import { KeyValueListActionsCell } from './key-value-list-actions-cell.component
               class="sm:mr-1"
             />
             <span class="hidden sm:inline">
-              {{ t('New.M') }} {{ t('tools.key-value.KeyValue') }}
+              {{ t('New.F') }} {{ t('tools.key-value.KeyValue') }}
             </span>
           </a>
           <au-table-filters
@@ -224,9 +224,9 @@ export default class KeyValueListComponent {
     if (!keyValue) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(keyValue.id));
+      await lastValueFrom(this.list.deleteById!(keyValue.id));
       toast.success(
-        `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
+        `${this.transloco.translate('Deleted.F')} ${this.transloco.translate('Successfully')}`,
       );
       await this.paginated.refetch();
     } catch {

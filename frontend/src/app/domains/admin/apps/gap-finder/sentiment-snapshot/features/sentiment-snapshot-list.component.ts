@@ -234,7 +234,7 @@ export default class SentimentSnapshotListComponent {
     if (!sentimentSnapshot) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(sentimentSnapshot.id));
+      await lastValueFrom(this.list.deleteById!(sentimentSnapshot.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

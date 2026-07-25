@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/business-partner.aurora.yaml
  */
-import { deleteByIdMutation, fields, getQuery, paginationQuery } from './business-partner.graphql';
+import { deleteByIdMutation, getQuery, paginationQuery } from './business-partner.graphql';
 
 export const BUSINESS_PARTNER_LIST_CONFIG = {
   queryPagination: paginationQuery,
@@ -10,5 +10,4 @@ export const BUSINESS_PARTNER_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

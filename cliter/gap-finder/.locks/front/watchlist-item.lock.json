@@ -5,23 +5,23 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/gap-finder.types.ts"
     },
     {
-      "integrity": "sha1:fa901042a1b09376307ad4274fb8dbd0b52d8f64",
+      "integrity": "sha1:0e8d0332c1ecefb24c5c1482eaacbbaf21c155a6",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/watchlist-item/watchlist-item.columns.ts"
     },
     {
-      "integrity": "sha1:e55568a70ec716bc9f6ebc39603b25606cac7b3c",
+      "integrity": "sha1:1dae4ad46f2ec5e5b214b9c7c316dc6cb22b303d",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/watchlist-item/data-access/watchlist-item.detail-config.ts"
     },
     {
-      "integrity": "sha1:59fc4026829eb0078d1326464822f92b130fe526",
+      "integrity": "sha1:683b67b54216a09fd359d2417fb8e602fb23763e",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/watchlist-item/data-access/watchlist-item.graphql.ts"
     },
     {
-      "integrity": "sha1:13ab8d80e70e0bb2e67ed41ec2b06d2d70165fe0",
+      "integrity": "sha1:98e243edae0cef1fbac4624898ee921d6abafa53",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/watchlist-item/data-access/watchlist-item.list-config.ts"
     },
     {
-      "integrity": "sha1:31b6c2f86e64bf7a8e98ab44adf2f5d4008ab414",
+      "integrity": "sha1:298ceecb100a8f46ea493063616d7bd66fcdccb4",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/watchlist-item/data-access/watchlist-item.resolvers.ts"
     },
     {
@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/watchlist-item/data-access/index.ts"
     },
     {
-      "integrity": "sha1:24f0a4e464b5b48994bad9d0f12ae569f592f581",
+      "integrity": "sha1:eacaf8ee9de38ad7232b52211fba023061229948",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/watchlist-item/features/watchlist-item-detail.component.ts"
     },
     {
-      "integrity": "sha1:469a9fc423389aae40567b22fe93174cedacb7a3",
+      "integrity": "sha1:0a6a9dbaebd6c0862f2fd8fcec0ff858c1bd281e",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/watchlist-item/features/watchlist-item-form.component.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/watchlist-item/features/watchlist-item-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:2d5faca4d6843c2f3a692bdedae2ae49d325d3fc",
+      "integrity": "sha1:c73a76a131e4e9f4c57a006ad62abd12ddb1c44b",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/watchlist-item/features/watchlist-item-list.component.ts"
     },
     {

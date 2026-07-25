@@ -5,23 +5,23 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
     },
     {
-      "integrity": "sha1:65648ba4291e026507f1086d4aa79b4f6c16ed85",
+      "integrity": "sha1:e441ee01428ae51b4b785e0e01e6a4541c86d867",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/payment-mode.columns.ts"
     },
     {
-      "integrity": "sha1:94a29013899aedcd9e53e5a746b6cf05ec4032ae",
+      "integrity": "sha1:a4a45196070213632ac6bfcdec9da201ac4b71fe",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/data-access/payment-mode.detail-config.ts"
     },
     {
-      "integrity": "sha1:9396fd5f84a30bdcdf7a59ba8cfcc0ebbfc6ee03",
+      "integrity": "sha1:af4bede5d7abac49ca622ace65f6552da0c9ccac",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/data-access/payment-mode.graphql.ts"
     },
     {
-      "integrity": "sha1:8c150157b65d6bdfe1bc0e0ae691a8b42a2089d7",
+      "integrity": "sha1:70ae88e4845047f1144d5770120b4bf313911c81",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/data-access/payment-mode.list-config.ts"
     },
     {
-      "integrity": "sha1:1d5a1ac5362f8edb74ff460b1f56043f26156e5b",
+      "integrity": "sha1:7d96faf716792cdd19e6a8067170d1de41bbe2d1",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/data-access/payment-mode.resolvers.ts"
     },
     {
@@ -29,19 +29,19 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/data-access/index.ts"
     },
     {
-      "integrity": "sha1:64bcffe898b69107f5dd515ed63cffd39f90ef30",
+      "integrity": "sha1:4db56859714367d11927010c29514ab651bbe970",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/features/payment-mode-detail.component.ts"
     },
     {
-      "integrity": "sha1:b77fe07c7940eccf730a9bd1e2c209c89ad90988",
+      "integrity": "sha1:050f94c81e1b5dad0a7214463e480b949c9c78dd",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/features/payment-mode-form.component.ts"
     },
     {
-      "integrity": "sha1:3367371768b63d0689641364a0cc566dc1bc1ee2",
+      "integrity": "sha1:0e2111b47ee451f9b765544fa77570cb4e2fb322",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/features/payment-mode-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:0409fc6891401cebbc0622e96944d05df749c991",
+      "integrity": "sha1:5e2af636996f81279038e74f26e167ab46d40dd3",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/features/payment-mode-list.component.ts"
     },
     {

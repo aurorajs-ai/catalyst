@@ -9,19 +9,19 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/issue-type.columns.ts"
     },
     {
-      "integrity": "sha1:2ffd229d0da7935b5ab5d0cd8f541ccd3f055e87",
+      "integrity": "sha1:d8688e70571861766f4e1389c49c0aeb2c8f170e",
       "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/data-access/issue-type.detail-config.ts"
     },
     {
-      "integrity": "sha1:913e372eb4e3cf97de963190f055ad54ebcd625f",
+      "integrity": "sha1:f56467363fbb0cf6b83d16f681ec40e091cde5b0",
       "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/data-access/issue-type.graphql.ts"
     },
     {
-      "integrity": "sha1:95019e53557ee80e2a859606307f72184e40280b",
+      "integrity": "sha1:e641e268dcb88529a0f2a25477aa864ce6cf1735",
       "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/data-access/issue-type.list-config.ts"
     },
     {
-      "integrity": "sha1:6cbb55d98e2f1b9c54024b2df3fc35443a1170e0",
+      "integrity": "sha1:829d1049ddd04499e329683cee18956fd6b6ab03",
       "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/data-access/issue-type.resolvers.ts"
     },
     {
@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/data-access/index.ts"
     },
     {
-      "integrity": "sha1:56f7d69d04954d2beafbd6bbb1dc81386b3f8258",
+      "integrity": "sha1:be43d8187f1bc09787a70ba88fe528cf98342cf8",
       "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/features/issue-type-form.component.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/features/issue-type-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:55ac36a84b67ccaa97689b0a816e528911119150",
+      "integrity": "sha1:c6ac4d0f6cf33e93be3185a268951eb9ee5cf6ba",
       "path": "frontend/src/app/domains/admin/apps/production-planning/issue-type/features/issue-type-list.component.ts"
     },
     {

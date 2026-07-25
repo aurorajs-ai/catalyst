@@ -38,22 +38,25 @@ describe('queryPaginate', () => {
     });
   });
 
-  function run(fields?: string, variables?: Record<string, unknown>) {
+  // static-graphql-documents (D3): no `fields?` argument anymore — `<Tag>`
+  // stays explicit (queryPaginate's `rows` is an untyped JSON scalar, so
+  // there is nothing in the document to infer the row type from).
+  function run(variables?: Record<string, unknown>) {
     return runInInjectionContext(injector, () =>
-      queryPaginate<Tag>(MOCK_QUERY, 'pagination', fields, variables as never),
+      queryPaginate<Tag>(MOCK_QUERY, 'pagination', variables as never),
     );
   }
 
   describe('Apollo call', () => {
     it('calls apollo.query with the statement and variables', () => {
-      run(undefined, { query: { offset: 0 } }).subscribe();
+      run({ query: { offset: 0 } }).subscribe();
       expect(apolloQuerySpy).toHaveBeenCalledTimes(1);
       const arg = apolloQuerySpy.mock.calls[0][0];
       expect(arg.variables).toEqual({ query: { offset: 0 } });
     });
 
     it('passes headers into the context', () => {
-      run(undefined, { headers: { 'X-Tenant-Id': 'abc' } }).subscribe();
+      run({ headers: { 'X-Tenant-Id': 'abc' } }).subscribe();
       const arg = apolloQuerySpy.mock.calls[0][0];
       expect(arg.context).toEqual({ headers: { 'X-Tenant-Id': 'abc' } });
     });

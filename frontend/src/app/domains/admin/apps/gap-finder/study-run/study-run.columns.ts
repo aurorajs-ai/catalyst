@@ -2,9 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/study-run.aurora.yaml
  */
-import { type DataTableColumnDef } from '@aurora';
+import { EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type GapFinderStudyRun } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getStudyRunStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -42,7 +43,8 @@ export const getStudyRunStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () =>
+        flexRenderComponent(EnumCell, { inputs: { prefix: 'gap-finder.study-run.Origin' } }),
     },
     {
       accessorKey: 'note',
@@ -64,7 +66,8 @@ export const getStudyRunStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () =>
+        flexRenderComponent(EnumCell, { inputs: { prefix: 'gap-finder.study-run.Status' } }),
     },
     {
       accessorKey: 'currentStep',
@@ -74,7 +77,8 @@ export const getStudyRunStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () =>
+        flexRenderComponent(EnumCell, { inputs: { prefix: 'gap-finder.study-run.CurrentStep' } }),
     },
     {
       accessorFn: (row) => row.study?.studyDate ?? '',

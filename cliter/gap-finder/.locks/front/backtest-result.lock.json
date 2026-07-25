@@ -5,23 +5,23 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/gap-finder.types.ts"
     },
     {
-      "integrity": "sha1:6dbb508671bf54dea1246f2d823e9c1223eb3a9a",
+      "integrity": "sha1:193d1b77b0616e426c1b2a7859df76ca9b73b6bd",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/backtest-result/backtest-result.columns.ts"
     },
     {
-      "integrity": "sha1:e8459e427e8fc60a50eb37ed32b547ac668ed4b4",
+      "integrity": "sha1:8119cf164a805f96ed64b76633ee7d2ef97518e1",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/backtest-result/data-access/backtest-result.detail-config.ts"
     },
     {
-      "integrity": "sha1:94aaab9b884f5012816141249370ef24130fa1eb",
+      "integrity": "sha1:b56986abaccaa596c65860b2682b6f6411d0e66f",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/backtest-result/data-access/backtest-result.graphql.ts"
     },
     {
-      "integrity": "sha1:4c10bcd71c9f3bbebd4c49b85b57cc225a4dc03b",
+      "integrity": "sha1:ed29529ba9495a39fe8a21ac418e8e1a4838edd1",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/backtest-result/data-access/backtest-result.list-config.ts"
     },
     {
-      "integrity": "sha1:c57cd8dd38de1abcd7d5d2cc17247d47c32248cb",
+      "integrity": "sha1:370fc5dda92dd363a8672092b787bbec33cc121c",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/backtest-result/data-access/backtest-result.resolvers.ts"
     },
     {
@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/backtest-result/data-access/index.ts"
     },
     {
-      "integrity": "sha1:4fe2ab7c9aac7d959110a32203d1f48f1cd28ede",
+      "integrity": "sha1:2d9612a11445fe2becfbe73f10a173eea0439015",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/backtest-result/features/backtest-result-form-embed.component.ts"
     },
     {
-      "integrity": "sha1:7351fb32e574ad060dc8f761f12e30d519523c1b",
+      "integrity": "sha1:143cbeeefbc479ebea36d7b6a88d8fbf9f1bf615",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/backtest-result/features/backtest-result-form.component.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/backtest-result/features/backtest-result-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:a649b1a48586809e8074c39e93726650280b2989",
+      "integrity": "sha1:061d5ac99364f2cd30c65cab12f2e8e02ddf1bf2",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/backtest-result/features/backtest-result-list.component.ts"
     },
     {

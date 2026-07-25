@@ -2,9 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/backtest-run.aurora.yaml
  */
-import { type DataTableColumnDef } from '@aurora';
+import { EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type GapFinderBacktestRun } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getBacktestRunStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -87,6 +88,61 @@ export const getBacktestRunStandaloneColumns = (properties?: {
       label: () => translator?.translate('gap-finder.backtest-run.Params') ?? 'Params',
       sortable: true,
       searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'status',
+      id: 'status',
+      size: 120,
+      label: () => translator?.translate('gap-finder.backtest-run.Status') ?? 'Status',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: () =>
+        flexRenderComponent(EnumCell, { inputs: { prefix: 'gap-finder.backtest-run.Status' } }),
+    },
+    {
+      accessorKey: 'currentStep',
+      id: 'currentStep',
+      size: 200,
+      minSize: 120,
+      label: () => translator?.translate('gap-finder.backtest-run.CurrentStep') ?? 'CurrentStep',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'error',
+      id: 'error',
+      size: 300,
+      minSize: 160,
+      label: () => translator?.translate('gap-finder.backtest-run.Error') ?? 'Error',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'startedAt',
+      id: 'startedAt',
+      size: 140,
+      label: () => translator?.translate('gap-finder.backtest-run.StartedAt') ?? 'StartedAt',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'finishedAt',
+      id: 'finishedAt',
+      size: 140,
+      label: () => translator?.translate('gap-finder.backtest-run.FinishedAt') ?? 'FinishedAt',
+      sortable: true,
       filterable: true,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,

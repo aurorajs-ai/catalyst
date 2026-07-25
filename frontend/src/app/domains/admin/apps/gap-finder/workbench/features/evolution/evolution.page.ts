@@ -27,7 +27,7 @@ import {
   type GapFinderHistoricalPrice,
   type GapFinderStudy,
 } from '@src/src/app/aurora.types';
-import { forkJoin } from 'rxjs';
+import { forkJoin, map } from 'rxjs';
 import { COMPANY_DETAIL_CONFIG } from '../../../company';
 import { DECISION_LIST_CONFIG } from '../../../decision';
 import { STUDY_LIST_CONFIG } from '../../../study';
@@ -36,7 +36,7 @@ import {
   mapDecisionMarkers,
   mapStudyMarkers,
 } from '../../data-access/evolution-markers.derive';
-import { paginateHistoricalPricesQuery, PRICE_FIELDS } from '../../data-access/evolution.graphql';
+import { paginateHistoricalPricesQuery } from '../../data-access/evolution.graphql';
 import {
   buildEvolutionDecisionsQueryVariables,
   buildEvolutionPriceQueryVariables,
@@ -272,28 +272,24 @@ export default class EvolutionPage {
     this.isRefetching.set(true);
 
     forkJoin({
-      company: queryFindById<GapFinderCompany>(
+      company: queryFindById(
         COMPANY_DETAIL_CONFIG.queryObject,
         COMPANY_DETAIL_CONFIG.objectKey,
         companyId,
-        COMPANY_DETAIL_CONFIG.fields,
-      ),
+      ).pipe(map((item) => (item ?? null) as GapFinderCompany | null)),
       prices: queryPaginate<GapFinderHistoricalPrice>(
         paginateHistoricalPricesQuery,
         'pagination',
-        PRICE_FIELDS,
         buildEvolutionPriceQueryVariables(companyId),
       ),
       studies: queryPaginate<GapFinderStudy>(
         STUDY_LIST_CONFIG.queryPagination,
         STUDY_LIST_CONFIG.paginationKey,
-        STUDY_LIST_CONFIG.fields,
         buildEvolutionStudiesQueryVariables(companyId),
       ),
       decisions: queryPaginate<GapFinderDecision>(
         DECISION_LIST_CONFIG.queryPagination,
         DECISION_LIST_CONFIG.paginationKey,
-        DECISION_LIST_CONFIG.fields,
         buildEvolutionDecisionsQueryVariables(companyId),
       ),
     }).subscribe({

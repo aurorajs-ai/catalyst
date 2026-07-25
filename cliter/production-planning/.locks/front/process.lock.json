@@ -9,19 +9,19 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/process/process.columns.ts"
     },
     {
-      "integrity": "sha1:a3447328981c56a41f9fd35e2875fca014087d12",
+      "integrity": "sha1:d4fe8bf58fa42beb2001b39c43db8b7860e5179a",
       "path": "frontend/src/app/domains/admin/apps/production-planning/process/data-access/process.detail-config.ts"
     },
     {
-      "integrity": "sha1:1e16a058a17cb1d5445f4d5836f8becc0788b3cf",
+      "integrity": "sha1:b12246d02df0f3bcc5febdcd0e62dc6d43e7b7c8",
       "path": "frontend/src/app/domains/admin/apps/production-planning/process/data-access/process.graphql.ts"
     },
     {
-      "integrity": "sha1:e789bc3d7522bd02aca1b3d99ef059b372e4e5b4",
+      "integrity": "sha1:f77213740313a689909677c4cd82ab87776236fe",
       "path": "frontend/src/app/domains/admin/apps/production-planning/process/data-access/process.list-config.ts"
     },
     {
-      "integrity": "sha1:a3e9d4a97f96788a5e80c8eb43dbcbfc0903b543",
+      "integrity": "sha1:bf753e0b31e39db37ca00a427eda318b61e4ea96",
       "path": "frontend/src/app/domains/admin/apps/production-planning/process/data-access/process.resolvers.ts"
     },
     {
@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/process/data-access/index.ts"
     },
     {
-      "integrity": "sha1:3878e901d949873f74f2f7be83a99a48b6c2574f",
+      "integrity": "sha1:241515fc459695e04c6769aa5ae1bbcd82e5d021",
       "path": "frontend/src/app/domains/admin/apps/production-planning/process/features/process-form.component.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/process/features/process-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:dba355ee6058c303facaf406ead0b8a625fb9fc7",
+      "integrity": "sha1:0cf56a0decd5514161b9c4243b1d394dc7a151cc",
       "path": "frontend/src/app/domains/admin/apps/production-planning/process/features/process-list.component.ts"
     },
     {

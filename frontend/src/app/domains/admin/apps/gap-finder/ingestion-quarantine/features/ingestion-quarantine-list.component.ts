@@ -236,7 +236,7 @@ export default class IngestionQuarantineListComponent {
     if (!ingestionQuarantine) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(ingestionQuarantine.id));
+      await lastValueFrom(this.list.deleteById!(ingestionQuarantine.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

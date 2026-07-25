@@ -11,13 +11,14 @@ import {
   type DataTableData,
 } from '@aurora';
 import { type ProductionPlanningProductionCenter } from '@src/src/app/aurora.types';
+import { map } from 'rxjs';
 import { PRODUCTION_CENTER_DETAIL_CONFIG } from './production-center.detail-config';
 import { PRODUCTION_CENTER_LIST_CONFIG } from './production-center.list-config';
 export const productionCenterListResolver: ResolveFn<
   DataTableData<ProductionPlanningProductionCenter>
 > = () => {
-  const { queryPagination, paginationKey, fields } = PRODUCTION_CENTER_LIST_CONFIG;
-  return queryPaginate<ProductionPlanningProductionCenter>(queryPagination, paginationKey, fields, {
+  const { queryPagination, paginationKey } = PRODUCTION_CENTER_LIST_CONFIG;
+  return queryPaginate<ProductionPlanningProductionCenter>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -35,6 +36,8 @@ export const productionCenterDetailResolver: ResolveFn<
 > = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = PRODUCTION_CENTER_DETAIL_CONFIG;
-  return queryFindById<ProductionPlanningProductionCenter>(queryObject, objectKey, id, fields);
+  const { queryObject, objectKey } = PRODUCTION_CENTER_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as ProductionPlanningProductionCenter | null),
+  );
 };

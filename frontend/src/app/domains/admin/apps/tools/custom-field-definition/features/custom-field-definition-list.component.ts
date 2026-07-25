@@ -257,7 +257,7 @@ export default class CustomFieldDefinitionListComponent {
     if (!customFieldDefinition) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(customFieldDefinition.id));
+      await lastValueFrom(this.list.deleteById!(customFieldDefinition.id));
       toast.success(
         `${this.transloco.translate('Deleted.F')} ${this.transloco.translate('Successfully')}`,
       );

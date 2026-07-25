@@ -9,19 +9,19 @@
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/report-category.columns.ts"
     },
     {
-      "integrity": "sha1:1c649cec973be5ca78f0b3f05cbe2d61eaa288d9",
+      "integrity": "sha1:c584551bda80277781deb752f71a3909e9b578af",
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/data-access/report-category.detail-config.ts"
     },
     {
-      "integrity": "sha1:ccdcbac041897f81eefa2cefae369708c4b970d8",
+      "integrity": "sha1:bbbd929d02d9d291a5e06996b86b295cc1f9cb8d",
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/data-access/report-category.graphql.ts"
     },
     {
-      "integrity": "sha1:12264d8858973e6c26b58a4297c35136c3e05cfa",
+      "integrity": "sha1:2bd66888fcdafc9dfeaf688e2289c3e50460be6d",
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/data-access/report-category.list-config.ts"
     },
     {
-      "integrity": "sha1:1aebf198ab4c7636b63d331ecfed9dfe4f0205f6",
+      "integrity": "sha1:2aaa375cb88bf29ddc13155783f552313aa9b249",
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/data-access/report-category.resolvers.ts"
     },
     {
@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/data-access/index.ts"
     },
     {
-      "integrity": "sha1:8e4493f80ea5a7664ad25b4b4400a07cb54006ba",
+      "integrity": "sha1:9271df2ff39d0a2a83f0f411b1d3fb1f61657daf",
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/features/report-category-form.component.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/features/report-category-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:8729f8e04be00a071555cd67bfd1be5b98e7c00e",
+      "integrity": "sha1:ed71db6b168881c2a9e7474d02aec8f31914ea33",
       "path": "frontend/src/app/domains/admin/apps/reporting/report-category/features/report-category-list.component.ts"
     },
     {

@@ -123,6 +123,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
         [table]="paginated.table"
         [loading]="paginated.loading()"
         [emptyMessage]="t('iam.permission.NoPermissionsFound')"
+        [surface]="surface()"
       />
 
       <!-- Pagination -->
@@ -135,7 +136,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
       >
         <hlm-dialog-content
           *hlmDialogPortal="let ctx"
-          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+          class="max-h-[90vh] w-[min(92vw,42rem)] overflow-y-auto sm:max-w-none"
         >
           <hlm-dialog-header>
             <h3 hlmDialogTitle>
@@ -244,6 +245,7 @@ export default class PermissionListComponent implements OnInit {
   // inputs
   readonly mode = input<'standalone' | 'embed'>('standalone');
   readonly parentFilter = input<{ field: string; value: string } | null>(null);
+  readonly surface = input<'background' | 'card' | 'popover' | 'muted'>('background');
 
   // injections
   private readonly route = inject(ActivatedRoute);
@@ -323,8 +325,8 @@ export default class PermissionListComponent implements OnInit {
     defaultPageSize: DEFAULT_PAGE_SIZE,
     constraint: () => {
       const pf = this.parentFilter();
-      // Bare scalar equality is not valid DSL: the F3 whitelist validator
-      // requires the `{ eq: ... }` leaf.
+      // Bare scalar equality is not valid DSL: the whitelist validator requires
+      // the `{ eq: ... }` leaf.
       return pf ? { [pf.field]: { eq: pf.value } } : null;
     },
     relations: () => this.relations,
@@ -382,7 +384,7 @@ export default class PermissionListComponent implements OnInit {
     if (!permission) return;
 
     try {
-      await lastValueFrom(this.shell.list.deleteById(permission.id));
+      await lastValueFrom(this.shell.list.deleteById!(permission.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

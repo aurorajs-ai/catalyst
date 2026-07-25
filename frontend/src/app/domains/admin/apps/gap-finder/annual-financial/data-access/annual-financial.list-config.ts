@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/annual-financial.aurora.yaml
  */
-import { deleteByIdMutation, fields, getQuery, paginationQuery } from './annual-financial.graphql';
+import { deleteByIdMutation, getQuery, paginationQuery } from './annual-financial.graphql';
 
 export const ANNUAL_FINANCIAL_LIST_CONFIG = {
   queryPagination: paginationQuery,
@@ -10,5 +10,4 @@ export const ANNUAL_FINANCIAL_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

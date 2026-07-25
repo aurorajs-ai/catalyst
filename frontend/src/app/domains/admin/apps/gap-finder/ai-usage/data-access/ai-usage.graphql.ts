@@ -2,38 +2,64 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/ai-usage.aurora.yaml
  */
+import { type TypedDocumentNode } from '@apollo/client/core';
+import {
+  type GapFinderAiUsageFieldsFragment,
+  type GapFinderCreateAiUsageMutation,
+  type GapFinderCreateAiUsageMutationVariables,
+  type GapFinderDeleteAiUsageByIdMutation,
+  type GapFinderDeleteAiUsageByIdMutationVariables,
+  type GapFinderDeleteAiUsagesMutation,
+  type GapFinderDeleteAiUsagesMutationVariables,
+  type GapFinderFindAiUsageByIdQuery,
+  type GapFinderFindAiUsageByIdQueryVariables,
+  type GapFinderFindAiUsageQuery,
+  type GapFinderFindAiUsageQueryVariables,
+  type GapFinderGetAiUsagesQuery,
+  type GapFinderGetAiUsagesQueryVariables,
+  type GapFinderPaginateAiUsagesQuery,
+  type GapFinderPaginateAiUsagesQueryVariables,
+  type GapFinderUpdateAiUsageByIdMutation,
+  type GapFinderUpdateAiUsageByIdMutationVariables,
+} from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
-export const fields = `
-  rowId
-  calledAt
-  provider
-  model
-  task
-  inputTokens
-  outputTokens
-  cachedTokens
-  costUsd
-  studyRunId
-  studyRun {
-    id
-    rowId
-    ticker
-    origin
-    note
-    status
-    currentStep
-    error
-    startedAt
-    finishedAt
-  }
-  promptVersion
-  createdAt
-  updatedAt
-`;
+export const gapFinderAiUsageFields: TypedDocumentNode<GapFinderAiUsageFieldsFragment, unknown> =
+  gql`
+    fragment GapFinderAiUsageFields on GapFinderAiUsage {
+      rowId
+      calledAt
+      provider
+      model
+      task
+      inputTokens
+      outputTokens
+      cachedTokens
+      costUsd
+      studyRunId
+      studyRun {
+        id
+        rowId
+        ticker
+        origin
+        note
+        status
+        currentStep
+        error
+        startedAt
+        finishedAt
+      }
+      promptVersion
+      createdAt
+      updatedAt
+    }
+  `;
 
 // default methods
-export const paginationQuery = gql`
+export const paginationQuery: TypedDocumentNode<
+  GapFinderPaginateAiUsagesQuery,
+  GapFinderPaginateAiUsagesQueryVariables
+> = gql`
   query GapFinderPaginateAiUsages($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: gapFinderPaginateAiUsages(query: $query, constraint: $constraint) {
       total
@@ -43,105 +69,92 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
+export const getQuery: TypedDocumentNode<
+  GapFinderGetAiUsagesQuery,
+  GapFinderGetAiUsagesQueryVariables
+> = gql`
   query GapFinderGetAiUsages($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: gapFinderGetAiUsages(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...GapFinderAiUsageFields
     }
   }
+  ${gapFinderAiUsageFields}
 `;
 
-export const findByIdQuery = gql`
+export const findByIdQuery: TypedDocumentNode<
+  GapFinderFindAiUsageByIdQuery,
+  GapFinderFindAiUsageByIdQueryVariables
+> = gql`
   query GapFinderFindAiUsageById($id: ID, $constraint: QueryStatementInput) {
     object: gapFinderFindAiUsageById(id: $id, constraint: $constraint) {
       id
-      #FIELDS
+      ...GapFinderAiUsageFields
     }
   }
+  ${gapFinderAiUsageFields}
 `;
 
-export const findQuery = gql`
+export const findQuery: TypedDocumentNode<
+  GapFinderFindAiUsageQuery,
+  GapFinderFindAiUsageQueryVariables
+> = gql`
   query GapFinderFindAiUsage($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: gapFinderFindAiUsage(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...GapFinderAiUsageFields
     }
   }
+  ${gapFinderAiUsageFields}
 `;
 
-export const createMutation = gql`
-  mutation GapFinderCreateAiUsage (
-    $payload: GapFinderCreateAiUsageInput!
-  ) {
-    gapFinderCreateAiUsage (
-      payload: $payload
-    ) {
-      ${fields}
+export const createMutation: TypedDocumentNode<
+  GapFinderCreateAiUsageMutation,
+  GapFinderCreateAiUsageMutationVariables
+> = gql`
+  mutation GapFinderCreateAiUsage($payload: GapFinderCreateAiUsageInput!) {
+    gapFinderCreateAiUsage(payload: $payload) {
+      ...GapFinderAiUsageFields
     }
   }
+  ${gapFinderAiUsageFields}
 `;
 
-export const insertMutation = gql`
-  mutation GapFinderCreateAiUsages($payload: [GapFinderCreateAiUsageInput]!) {
-    gapFinderCreateAiUsages(payload: $payload)
-  }
-`;
-
-export const updateByIdMutation = gql`
-  mutation GapFinderUpdateAiUsageById (
+export const updateByIdMutation: TypedDocumentNode<
+  GapFinderUpdateAiUsageByIdMutation,
+  GapFinderUpdateAiUsageByIdMutationVariables
+> = gql`
+  mutation GapFinderUpdateAiUsageById(
     $payload: GapFinderUpdateAiUsageByIdInput!
     $constraint: QueryStatementInput
   ) {
-    gapFinderUpdateAiUsageById (
-      payload: $payload
-      constraint: $constraint
-    ) {
-      ${fields}
+    gapFinderUpdateAiUsageById(payload: $payload, constraint: $constraint) {
+      ...GapFinderAiUsageFields
     }
   }
+  ${gapFinderAiUsageFields}
 `;
 
-export const updateMutation = gql`
-  mutation GapFinderUpdateAiUsages (
-    $payload: GapFinderUpdateAiUsagesInput!
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    gapFinderUpdateAiUsages (
-      payload: $payload
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
+export const deleteByIdMutation: TypedDocumentNode<
+  GapFinderDeleteAiUsageByIdMutation,
+  GapFinderDeleteAiUsageByIdMutationVariables
+> = gql`
+  mutation GapFinderDeleteAiUsageById($id: ID!, $constraint: QueryStatementInput) {
+    gapFinderDeleteAiUsageById(id: $id, constraint: $constraint) {
+      ...GapFinderAiUsageFields
     }
   }
+  ${gapFinderAiUsageFields}
 `;
 
-export const deleteByIdMutation = gql`
-  mutation GapFinderDeleteAiUsageById (
-    $id: ID!
-    $constraint: QueryStatementInput
-  ) {
-    gapFinderDeleteAiUsageById (
-      id: $id
-      constraint: $constraint
-    ) {
-      ${fields}
+export const deleteMutation: TypedDocumentNode<
+  GapFinderDeleteAiUsagesMutation,
+  GapFinderDeleteAiUsagesMutationVariables
+> = gql`
+  mutation GapFinderDeleteAiUsages($query: QueryStatementInput, $constraint: QueryStatementInput) {
+    gapFinderDeleteAiUsages(query: $query, constraint: $constraint) {
+      ...GapFinderAiUsageFields
     }
   }
-`;
-
-export const deleteMutation = gql`
-  mutation GapFinderDeleteAiUsages (
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    gapFinderDeleteAiUsages (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
+  ${gapFinderAiUsageFields}
 `;

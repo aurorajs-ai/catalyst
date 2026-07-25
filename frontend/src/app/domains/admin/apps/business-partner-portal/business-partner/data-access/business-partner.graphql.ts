@@ -2,35 +2,61 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/business-partner.aurora.yaml
  */
+import { type TypedDocumentNode } from '@apollo/client/core';
+import {
+  type BusinessPartnerPortalBusinessPartnerFieldsFragment,
+  type BusinessPartnerPortalCreateBusinessPartnerMutation,
+  type BusinessPartnerPortalCreateBusinessPartnerMutationVariables,
+  type BusinessPartnerPortalDeleteBusinessPartnerByIdMutation,
+  type BusinessPartnerPortalDeleteBusinessPartnerByIdMutationVariables,
+  type BusinessPartnerPortalFindBusinessPartnerByIdQuery,
+  type BusinessPartnerPortalFindBusinessPartnerByIdQueryVariables,
+  type BusinessPartnerPortalFindBusinessPartnerQuery,
+  type BusinessPartnerPortalFindBusinessPartnerQueryVariables,
+  type BusinessPartnerPortalGetBusinessPartnersQuery,
+  type BusinessPartnerPortalGetBusinessPartnersQueryVariables,
+  type BusinessPartnerPortalPaginateBusinessPartnersQuery,
+  type BusinessPartnerPortalPaginateBusinessPartnersQueryVariables,
+  type BusinessPartnerPortalUpdateBusinessPartnerByIdMutation,
+  type BusinessPartnerPortalUpdateBusinessPartnerByIdMutationVariables,
+} from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
-export const fields = `
-  tenantId
-  tenant {
-    id
+export const businessPartnerPortalBusinessPartnerFields: TypedDocumentNode<
+  BusinessPartnerPortalBusinessPartnerFieldsFragment,
+  unknown
+> = gql`
+  fragment BusinessPartnerPortalBusinessPartnerFields on BusinessPartnerPortalBusinessPartner {
+    tenantId
+    tenant {
+      id
+      rowId
+      name
+      code
+      logo
+      isActive
+      meta
+    }
     rowId
-    name
-    code
-    logo
-    isActive
+    externalId
+    type
+    tin
+    email
+    website
+    phone
+    phoneCountryPrefix
+    phoneSanitized
     meta
+    createdAt
+    updatedAt
   }
-  rowId
-  externalId
-  type
-  tin
-  email
-  website
-  phone
-  phoneCountryPrefix
-  phoneSanitized
-  meta
-  createdAt
-  updatedAt
 `;
 
 // default methods
-export const paginationQuery = gql`
+export const paginationQuery: TypedDocumentNode<
+  BusinessPartnerPortalPaginateBusinessPartnersQuery,
+  BusinessPartnerPortalPaginateBusinessPartnersQueryVariables
+> = gql`
   query BusinessPartnerPortalPaginateBusinessPartners(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
@@ -46,113 +72,91 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
+export const getQuery: TypedDocumentNode<
+  BusinessPartnerPortalGetBusinessPartnersQuery,
+  BusinessPartnerPortalGetBusinessPartnersQueryVariables
+> = gql`
   query BusinessPartnerPortalGetBusinessPartners(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
     objects: businessPartnerPortalGetBusinessPartners(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...BusinessPartnerPortalBusinessPartnerFields
     }
   }
+  ${businessPartnerPortalBusinessPartnerFields}
 `;
 
-export const findByIdQuery = gql`
+export const findByIdQuery: TypedDocumentNode<
+  BusinessPartnerPortalFindBusinessPartnerByIdQuery,
+  BusinessPartnerPortalFindBusinessPartnerByIdQueryVariables
+> = gql`
   query BusinessPartnerPortalFindBusinessPartnerById($id: ID, $constraint: QueryStatementInput) {
     object: businessPartnerPortalFindBusinessPartnerById(id: $id, constraint: $constraint) {
       id
-      #FIELDS
+      ...BusinessPartnerPortalBusinessPartnerFields
     }
   }
+  ${businessPartnerPortalBusinessPartnerFields}
 `;
 
-export const findQuery = gql`
+export const findQuery: TypedDocumentNode<
+  BusinessPartnerPortalFindBusinessPartnerQuery,
+  BusinessPartnerPortalFindBusinessPartnerQueryVariables
+> = gql`
   query BusinessPartnerPortalFindBusinessPartner(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
     object: businessPartnerPortalFindBusinessPartner(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...BusinessPartnerPortalBusinessPartnerFields
     }
   }
+  ${businessPartnerPortalBusinessPartnerFields}
 `;
 
-export const createMutation = gql`
-  mutation BusinessPartnerPortalCreateBusinessPartner (
+export const createMutation: TypedDocumentNode<
+  BusinessPartnerPortalCreateBusinessPartnerMutation,
+  BusinessPartnerPortalCreateBusinessPartnerMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalCreateBusinessPartner(
     $payload: BusinessPartnerPortalCreateBusinessPartnerInput!
   ) {
-    businessPartnerPortalCreateBusinessPartner (
-      payload: $payload
-    ) {
-      ${fields}
+    businessPartnerPortalCreateBusinessPartner(payload: $payload) {
+      ...BusinessPartnerPortalBusinessPartnerFields
     }
   }
+  ${businessPartnerPortalBusinessPartnerFields}
 `;
 
-export const insertMutation = gql`
-  mutation BusinessPartnerPortalCreateBusinessPartners(
-    $payload: [BusinessPartnerPortalCreateBusinessPartnerInput]!
-  ) {
-    businessPartnerPortalCreateBusinessPartners(payload: $payload)
-  }
-`;
-
-export const updateByIdMutation = gql`
-  mutation BusinessPartnerPortalUpdateBusinessPartnerById (
+export const updateByIdMutation: TypedDocumentNode<
+  BusinessPartnerPortalUpdateBusinessPartnerByIdMutation,
+  BusinessPartnerPortalUpdateBusinessPartnerByIdMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalUpdateBusinessPartnerById(
     $payload: BusinessPartnerPortalUpdateBusinessPartnerByIdInput!
     $constraint: QueryStatementInput
   ) {
-    businessPartnerPortalUpdateBusinessPartnerById (
-      payload: $payload
-      constraint: $constraint
-    ) {
-      ${fields}
+    businessPartnerPortalUpdateBusinessPartnerById(payload: $payload, constraint: $constraint) {
+      ...BusinessPartnerPortalBusinessPartnerFields
     }
   }
+  ${businessPartnerPortalBusinessPartnerFields}
 `;
 
-export const updateMutation = gql`
-  mutation BusinessPartnerPortalUpdateBusinessPartners (
-    $payload: BusinessPartnerPortalUpdateBusinessPartnersInput!
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalUpdateBusinessPartners (
-      payload: $payload
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
-`;
-
-export const deleteByIdMutation = gql`
-  mutation BusinessPartnerPortalDeleteBusinessPartnerById (
+export const deleteByIdMutation: TypedDocumentNode<
+  BusinessPartnerPortalDeleteBusinessPartnerByIdMutation,
+  BusinessPartnerPortalDeleteBusinessPartnerByIdMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalDeleteBusinessPartnerById(
     $id: ID!
     $constraint: QueryStatementInput
   ) {
-    businessPartnerPortalDeleteBusinessPartnerById (
-      id: $id
-      constraint: $constraint
-    ) {
-      ${fields}
+    businessPartnerPortalDeleteBusinessPartnerById(id: $id, constraint: $constraint) {
+      ...BusinessPartnerPortalBusinessPartnerFields
     }
   }
-`;
-
-export const deleteMutation = gql`
-  mutation BusinessPartnerPortalDeleteBusinessPartners (
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalDeleteBusinessPartners (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
+  ${businessPartnerPortalBusinessPartnerFields}
 `;

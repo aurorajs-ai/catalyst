@@ -68,14 +68,18 @@
   },
   "key-value": {
     "Description": "Descripción",
+    "HideValue": "Ocultar valor",
+    "InvalidJson": "JSON no válido — corrige antes de guardar",
     "IsActive": "Activo",
     "IsCached": "Caché habilitada",
+    "JsonEditorPlaceholder": "Introduce JSON válido…",
     "Key": "Clave",
     "KeyValue": "Clave-valor",
     "KeyValueDetails": "Detalles de clave-valor",
     "KeyValueDetailsDescription": "Completa la información de configuración.",
     "NoKeyValuesFound": "No se encontraron valores de configuración.",
     "RowId": "ID de fila",
+    "ShowValue": "Mostrar valor",
     "Title": "Key Values",
     "Type": "Tipo",
     "Type.ARRAY": "Array (JSON)",
@@ -87,11 +91,7 @@
     "Type.STRING": "Texto",
     "Type.TIME": "Hora",
     "Type.TIMESTAMP": "Fecha y hora",
-    "Value": "Valor",
-    "JsonEditorPlaceholder": "Introduce JSON válido…",
-    "InvalidJson": "JSON no válido — corrige antes de guardar",
-    "ShowValue": "Mostrar valor",
-    "HideValue": "Ocultar valor"
+    "Value": "Valor"
   },
   "migration": {
     "DownScript": "Script de desinstalación",

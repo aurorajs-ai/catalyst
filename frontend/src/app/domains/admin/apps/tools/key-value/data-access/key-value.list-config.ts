@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/key-value.aurora.yaml
  */
-import { deleteByIdMutation, fields, getQuery, paginationQuery } from './key-value.graphql';
+import { deleteByIdMutation, getQuery, paginationQuery } from './key-value.graphql';
 
 export const KEY_VALUE_LIST_CONFIG = {
   queryPagination: paginationQuery,
@@ -10,5 +10,4 @@ export const KEY_VALUE_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

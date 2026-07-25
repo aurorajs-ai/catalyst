@@ -5,23 +5,23 @@
       "path": "frontend/src/app/domains/admin/apps/iam/iam.types.ts"
     },
     {
-      "integrity": "sha1:7cdd8a79edba42f1803072b1bae8f113de01b7b0",
+      "integrity": "sha1:6831001939854732786c314ba0868eac6625a63b",
       "path": "frontend/src/app/domains/admin/apps/iam/tenant/tenant.columns.ts"
     },
     {
-      "integrity": "sha1:49679b883e65546579e360328024469196a0c522",
+      "integrity": "sha1:f4b6a01ebaebca370c94be018590f4ed0dce1b66",
       "path": "frontend/src/app/domains/admin/apps/iam/tenant/data-access/tenant.detail-config.ts"
     },
     {
-      "integrity": "sha1:091335c31c8d40d6b5e78ebd1d586b30b455f6ec",
+      "integrity": "sha1:b092a0e9d732f3629cab7fcf74e7add14b977c75",
       "path": "frontend/src/app/domains/admin/apps/iam/tenant/data-access/tenant.graphql.ts"
     },
     {
-      "integrity": "sha1:8c85ca829bbfe43c0c4a18550d9feb4593b8f37b",
+      "integrity": "sha1:da42efceecc4ce3605e0cef1f6ff896ffd5683e4",
       "path": "frontend/src/app/domains/admin/apps/iam/tenant/data-access/tenant.list-config.ts"
     },
     {
-      "integrity": "sha1:08b9caf23d9c82413b691872029819a019fa9d19",
+      "integrity": "sha1:8b844c5ffebb16530f06ab9ac1fd679c37a3c530",
       "path": "frontend/src/app/domains/admin/apps/iam/tenant/data-access/tenant.resolvers.ts"
     },
     {
@@ -29,15 +29,15 @@
       "path": "frontend/src/app/domains/admin/apps/iam/tenant/data-access/index.ts"
     },
     {
-      "integrity": "sha1:e43f8cd7a0fae0418034db259a129fdd563d74df",
+      "integrity": "sha1:34423e62734ce6d5ace44b9dea22747c6d88acd9",
       "path": "frontend/src/app/domains/admin/apps/iam/tenant/features/tenant-form.component.ts"
     },
     {
-      "integrity": "sha1:f804fbd24fcb6f47ea1dedf40c2d8af956c78450",
+      "integrity": "sha1:3a120ac3df43ed3e5b6d925aa3a5e71cb3b496ca",
       "path": "frontend/src/app/domains/admin/apps/iam/tenant/features/tenant-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:758be12ae2b855f908bdcea0de4cc9d11758654b",
+      "integrity": "sha1:038fd4452fa2c2b83238367af25d2f050c6b53c2",
       "path": "frontend/src/app/domains/admin/apps/iam/tenant/features/tenant-list.component.ts"
     },
     {
@@ -47,22 +47,6 @@
     {
       "integrity": "sha1:706cd258cdbfeb58b6f1fe993cbf423091492f0e",
       "path": "frontend/src/app/domains/admin/apps/iam/tenant/index.ts"
-    },
-    {
-      "integrity": "sha1:a83ce8f0224023ab6a509eb4df4f718e8c979e25",
-      "path": "frontend/src/app/domains/admin/apps/iam/iam.types.ts"
-    },
-    {
-      "integrity": "sha1:7e816e10fd7ed65bfabe35fe3e93505e4646b705",
-      "path": "frontend/src/app/domains/admin/apps/iam/tenant-account/data-access/tenant-account.detail-config.ts"
-    },
-    {
-      "integrity": "sha1:bb33c588247d7dd7b98bb40298e7878527e9ea2b",
-      "path": "frontend/src/app/domains/admin/apps/iam/tenant-account/data-access/tenant-account.graphql.ts"
-    },
-    {
-      "integrity": "sha1:172087636631a71e7689fb603aa221995f1c3ac4",
-      "path": "frontend/src/app/domains/admin/apps/iam/tenant-account/data-access/tenant-account.list-config.ts"
     }
   ],
   "version": "0.2.0"

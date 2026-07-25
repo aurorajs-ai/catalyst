@@ -229,7 +229,7 @@ export default class AiPriceListComponent {
     if (!aiPrice) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(aiPrice.id));
+      await lastValueFrom(this.list.deleteById!(aiPrice.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

@@ -379,12 +379,9 @@ export default class BacktestResultListComponent implements OnInit {
       // embedded form needs options that no resolver provides in embed mode.
       // Same queryGet the standalone resolver uses. CLI briefing pending: the
       // embed branch of the list template never wires non-parent FK options.
-      queryGet<GapFinderCompany>(
-        COMPANY_LIST_CONFIG.queryGet,
-        COMPANY_LIST_CONFIG.getKey,
-        COMPANY_LIST_CONFIG.fields,
-        { query: { order: buildSortOrder([]) } },
-      ).subscribe((options) => this.companyOptions.set(options));
+      queryGet(COMPANY_LIST_CONFIG.queryGet, COMPANY_LIST_CONFIG.getKey, {
+        query: { order: buildSortOrder([]) },
+      }).subscribe((options) => this.companyOptions.set(options as GapFinderCompany[]));
     }
   }
 
@@ -425,7 +422,7 @@ export default class BacktestResultListComponent implements OnInit {
     if (!backtestResult) return;
 
     try {
-      await lastValueFrom(this.shell.list.deleteById(backtestResult.id));
+      await lastValueFrom(this.shell.list.deleteById!(backtestResult.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

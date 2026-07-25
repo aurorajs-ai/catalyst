@@ -2,19 +2,42 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/scope.aurora.yaml
  */
+import { type TypedDocumentNode } from '@apollo/client/core';
+import {
+  type OAuthCreateScopeMutation,
+  type OAuthCreateScopeMutationVariables,
+  type OAuthDeleteScopeByIdMutation,
+  type OAuthDeleteScopeByIdMutationVariables,
+  type OAuthFindScopeByIdQuery,
+  type OAuthFindScopeByIdQueryVariables,
+  type OAuthFindScopeQuery,
+  type OAuthFindScopeQueryVariables,
+  type OAuthGetScopesQuery,
+  type OAuthGetScopesQueryVariables,
+  type OAuthPaginateScopesQuery,
+  type OAuthPaginateScopesQueryVariables,
+  type OAuthScopeFieldsFragment,
+  type OAuthUpdateScopeByIdMutation,
+  type OAuthUpdateScopeByIdMutationVariables,
+} from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
-export const fields = `
-  rowId
-  code
-  name
-  roleIds
-  createdAt
-  updatedAt
+export const oAuthScopeFields: TypedDocumentNode<OAuthScopeFieldsFragment, unknown> = gql`
+  fragment OAuthScopeFields on OAuthScope {
+    rowId
+    code
+    name
+    roleIds
+    createdAt
+    updatedAt
+  }
 `;
 
 // default methods
-export const paginationQuery = gql`
+export const paginationQuery: TypedDocumentNode<
+  OAuthPaginateScopesQuery,
+  OAuthPaginateScopesQueryVariables
+> = gql`
   query OAuthPaginateScopes($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: oAuthPaginateScopes(query: $query, constraint: $constraint) {
       total
@@ -24,105 +47,74 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
+export const getQuery: TypedDocumentNode<OAuthGetScopesQuery, OAuthGetScopesQueryVariables> = gql`
   query OAuthGetScopes($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: oAuthGetScopes(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...OAuthScopeFields
     }
   }
+  ${oAuthScopeFields}
 `;
 
-export const findByIdQuery = gql`
+export const findByIdQuery: TypedDocumentNode<
+  OAuthFindScopeByIdQuery,
+  OAuthFindScopeByIdQueryVariables
+> = gql`
   query OAuthFindScopeById($id: ID, $constraint: QueryStatementInput) {
     object: oAuthFindScopeById(id: $id, constraint: $constraint) {
       id
-      #FIELDS
+      ...OAuthScopeFields
     }
   }
+  ${oAuthScopeFields}
 `;
 
-export const findQuery = gql`
+export const findQuery: TypedDocumentNode<OAuthFindScopeQuery, OAuthFindScopeQueryVariables> = gql`
   query OAuthFindScope($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: oAuthFindScope(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...OAuthScopeFields
     }
   }
+  ${oAuthScopeFields}
 `;
 
-export const createMutation = gql`
-  mutation OAuthCreateScope (
-    $payload: OAuthCreateScopeInput!
-  ) {
-    oAuthCreateScope (
-      payload: $payload
-    ) {
-      ${fields}
+export const createMutation: TypedDocumentNode<
+  OAuthCreateScopeMutation,
+  OAuthCreateScopeMutationVariables
+> = gql`
+  mutation OAuthCreateScope($payload: OAuthCreateScopeInput!) {
+    oAuthCreateScope(payload: $payload) {
+      ...OAuthScopeFields
     }
   }
+  ${oAuthScopeFields}
 `;
 
-export const insertMutation = gql`
-  mutation OAuthCreateScopes($payload: [OAuthCreateScopeInput]!) {
-    oAuthCreateScopes(payload: $payload)
-  }
-`;
-
-export const updateByIdMutation = gql`
-  mutation OAuthUpdateScopeById (
+export const updateByIdMutation: TypedDocumentNode<
+  OAuthUpdateScopeByIdMutation,
+  OAuthUpdateScopeByIdMutationVariables
+> = gql`
+  mutation OAuthUpdateScopeById(
     $payload: OAuthUpdateScopeByIdInput!
     $constraint: QueryStatementInput
   ) {
-    oAuthUpdateScopeById (
-      payload: $payload
-      constraint: $constraint
-    ) {
-      ${fields}
+    oAuthUpdateScopeById(payload: $payload, constraint: $constraint) {
+      ...OAuthScopeFields
     }
   }
+  ${oAuthScopeFields}
 `;
 
-export const updateMutation = gql`
-  mutation OAuthUpdateScopes (
-    $payload: OAuthUpdateScopesInput!
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    oAuthUpdateScopes (
-      payload: $payload
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
+export const deleteByIdMutation: TypedDocumentNode<
+  OAuthDeleteScopeByIdMutation,
+  OAuthDeleteScopeByIdMutationVariables
+> = gql`
+  mutation OAuthDeleteScopeById($id: ID!, $constraint: QueryStatementInput) {
+    oAuthDeleteScopeById(id: $id, constraint: $constraint) {
+      ...OAuthScopeFields
     }
   }
-`;
-
-export const deleteByIdMutation = gql`
-  mutation OAuthDeleteScopeById (
-    $id: ID!
-    $constraint: QueryStatementInput
-  ) {
-    oAuthDeleteScopeById (
-      id: $id
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
-`;
-
-export const deleteMutation = gql`
-  mutation OAuthDeleteScopes (
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    oAuthDeleteScopes (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
+  ${oAuthScopeFields}
 `;

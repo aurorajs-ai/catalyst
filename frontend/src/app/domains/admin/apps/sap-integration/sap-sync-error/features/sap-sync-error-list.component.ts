@@ -215,7 +215,7 @@ export default class SapSyncErrorListComponent {
     if (!sapSyncError) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(sapSyncError.id));
+      await lastValueFrom(this.list.deleteById!(sapSyncError.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

@@ -281,7 +281,6 @@ export default class ReportPage {
   private readonly finder = useGraphqlFindById<GapFinderStudy>(
     STUDY_DETAIL_CONFIG.queryObject,
     STUDY_DETAIL_CONFIG.objectKey,
-    STUDY_DETAIL_CONFIG.fields,
   );
 
   readonly study = signal<GapFinderStudy | null>(

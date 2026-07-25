@@ -184,8 +184,8 @@ export class FinishEventDialog implements OnInit {
     deriveFinishEventDialogVisibility(this.typeStop(), this.selectedIssueTypeId());
 
   ngOnInit(): void {
-    queryGet<IssueTypeOption>(getIssueTypesQuery, 'objects').subscribe((issueTypes) =>
-      this.issueTypes.set(issueTypes),
+    queryGet(getIssueTypesQuery, 'objects').subscribe((issueTypes) =>
+      this.issueTypes.set(issueTypes.filter((issueType) => issueType != null) as IssueTypeOption[]),
     );
   }
 

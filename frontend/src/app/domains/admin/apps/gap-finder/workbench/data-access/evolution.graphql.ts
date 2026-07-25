@@ -15,20 +15,11 @@
  * `rows { id priceDate close }` pseudocode does not match the real schema — confirmed by reading
  * `backend/src/@api/gap-finder/historical-price/graphql/gap-finder-historical-price.graphql`).
  *
- * `PRICE_FIELDS` is still exported and passed to `queryPaginate` for API symmetry with every other
- * resolver in this codebase (e.g. `STUDY_LIST_CONFIG.fields` in `report.resolver.ts`) — `fields` is
- * only actually spliced into a query that carries a `#FIELDS` marker (`parseGqlFields`), which
- * `paginationQuery` does not, so this constant is inert for THIS query but keeps the call site
- * shape identical to every other `queryPaginate<T>(query, key, fields, variables)` call.
+ * static-graphql-documents (D3): `PRICE_FIELDS` was removed — `queryPaginate` no longer accepts a
+ * `fields` argument (every document, generated or hand-written, now carries its own complete
+ * selection), so the constant had nothing left to be inert FOR.
  */
 import gql from 'graphql-tag';
-
-/** Fields present on each `GapFinderHistoricalPrice` row returned inside the JSON `rows` array. */
-export const PRICE_FIELDS = `
-  id
-  priceDate
-  close
-`;
 
 export const paginateHistoricalPricesQuery = gql`
   query GapFinderPaginateHistoricalPrices(

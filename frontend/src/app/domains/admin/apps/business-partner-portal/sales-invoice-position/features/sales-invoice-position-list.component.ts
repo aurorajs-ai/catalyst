@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/sales-invoice-position.aurora.yaml
  */
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   ColumnToggle,
@@ -29,9 +29,12 @@ import {
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideListOrdered, lucidePlus } from '@ng-icons/lucide';
+import { toast } from '@spartan-ng/brain/sonner';
+import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type BusinessPartnerPortalSalesInvoicePosition } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { lastValueFrom } from 'rxjs';
 import { SALES_INVOICE_POSITION_LIST_CONFIG } from '../data-access/sales-invoice-position.list-config';
 import { getSalesInvoicePositionStandaloneColumns } from '../sales-invoice-position.columns';
 import { SalesInvoicePositionListActionsCell } from './sales-invoice-position-list-actions-cell.component';
@@ -47,6 +50,7 @@ import { SalesInvoicePositionListActionsCell } from './sales-invoice-position-li
     TableFilters,
     TablePagination,
     TableSearch,
+    HlmAlertDialogImports,
     HlmButtonImports,
   ],
   providers: [
@@ -118,6 +122,37 @@ import { SalesInvoicePositionListActionsCell } from './sales-invoice-position-li
 
       <!-- Pagination -->
       <au-table-pagination [table]="paginated.table" />
+
+      <!-- Delete confirmation dialog -->
+      <hlm-alert-dialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>
+              {{ t('Delete') }}
+              {{ t('business-partner-portal.sales-invoice-position.SalesInvoicePosition') }}
+            </h2>
+            <p hlmAlertDialogDescription>
+              {{
+                t('DeleteConfirmation', { name: salesInvoicePositionToDelete()?.positionNumber })
+              }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="onConfirmDelete(); ctx.close()"
+            >
+              {{ t('Delete') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
     </div>
   `,
 })
@@ -128,11 +163,15 @@ export default class SalesInvoicePositionListComponent {
   private readonly transloco = inject(TranslocoService);
 
   // widgets
+  private readonly deleteDialog = viewChild(HlmAlertDialog);
 
   // layout
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  readonly salesInvoicePositionToDelete = signal<BusinessPartnerPortalSalesInvoicePosition | null>(
+    null,
+  );
 
   // columns
   private readonly baseColumns = getSalesInvoicePositionStandaloneColumns({
@@ -156,6 +195,8 @@ export default class SalesInvoicePositionListComponent {
           inputs: {
             onRequestEdit: (salesInvoicePosition: BusinessPartnerPortalSalesInvoicePosition) =>
               this.onEdit(salesInvoicePosition),
+            onRequestDelete: (salesInvoicePosition: BusinessPartnerPortalSalesInvoicePosition) =>
+              this.onDelete(salesInvoicePosition),
           },
         }),
     },
@@ -200,5 +241,27 @@ export default class SalesInvoicePositionListComponent {
       '/business-partner-portal/sales-invoice-position/edit',
       salesInvoicePosition.id,
     ]);
+  }
+
+  onDelete(salesInvoicePosition: BusinessPartnerPortalSalesInvoicePosition) {
+    this.salesInvoicePositionToDelete.set(salesInvoicePosition);
+    this.deleteDialog()?.open();
+  }
+
+  async onConfirmDelete() {
+    const salesInvoicePosition = this.salesInvoicePositionToDelete();
+    if (!salesInvoicePosition) return;
+
+    try {
+      await lastValueFrom(this.list.deleteById!(salesInvoicePosition.id));
+      toast.success(
+        `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
+      );
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      this.salesInvoicePositionToDelete.set(null);
+    }
   }
 }

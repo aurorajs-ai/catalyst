@@ -1,24 +1,28 @@
 import { inject } from '@angular/core';
-import type { DefaultContext } from '@apollo/client/core';
+import type { DefaultContext, TypedDocumentNode } from '@apollo/client/core';
 import { Apollo } from 'apollo-angular';
-import type { DocumentNode } from 'graphql';
 import { map, type Observable } from 'rxjs';
 import type { DataTableData } from '../../../components/data-table/types';
-import { parseGqlFields } from '../parse-gql-fields';
 import type { FetchVariables } from './types';
 
+/**
+ * static-graphql-documents (D3 clean break): no `fields?` parameter anymore
+ * — see `query-find.ts` for the rationale. Unlike the other three fetchers,
+ * `queryPaginate` KEEPS an explicit caller-supplied `<T>` for the row item
+ * type: `paginationQuery` carries no fragment (its `rows` field is an
+ * untyped JSON scalar with no subselection, see design.md D1 non-goal), so
+ * there is nothing in the document itself to infer the row type FROM.
+ */
 export function queryPaginate<T>(
-  statement: DocumentNode,
+  statement: TypedDocumentNode<Record<string, unknown>, FetchVariables>,
   key: string,
-  fields?: string,
   variables?: FetchVariables,
 ): Observable<DataTableData<T>> {
   const apollo = inject(Apollo);
-  const query = fields ? parseGqlFields(statement, fields) : statement;
 
   return apollo
     .query<Record<string, DataTableData<T>>>({
-      query,
+      query: statement,
       variables,
       context: { headers: variables?.headers } as DefaultContext,
     })

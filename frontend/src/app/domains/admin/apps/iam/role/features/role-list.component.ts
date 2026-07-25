@@ -222,7 +222,7 @@ export default class RoleListComponent {
     if (!role) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(role.id));
+      await lastValueFrom(this.list.deleteById!(role.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

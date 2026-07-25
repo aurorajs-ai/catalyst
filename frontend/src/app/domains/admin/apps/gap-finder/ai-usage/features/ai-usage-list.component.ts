@@ -234,7 +234,7 @@ export default class AiUsageListComponent {
     if (!aiUsage) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(aiUsage.id));
+      await lastValueFrom(this.list.deleteById!(aiUsage.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

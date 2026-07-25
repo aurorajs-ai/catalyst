@@ -242,7 +242,7 @@ export default class CustomFieldGroupListComponent {
     if (!customFieldGroup) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(customFieldGroup.id));
+      await lastValueFrom(this.list.deleteById!(customFieldGroup.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

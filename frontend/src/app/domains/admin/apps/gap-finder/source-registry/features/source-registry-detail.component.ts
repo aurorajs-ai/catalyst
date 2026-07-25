@@ -70,7 +70,7 @@ import { SourceRegistryFormComponent } from './source-registry-form.component';
 
         <!-- Form card -->
         <section
-          class="max-w-lg"
+          class="max-w-3xl"
           hlmCard
         >
           <div hlmCardHeader>

@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/investment-idea.aurora.yaml
  */
-import { deleteByIdMutation, fields, getQuery, paginationQuery } from './investment-idea.graphql';
+import { deleteByIdMutation, getQuery, paginationQuery } from './investment-idea.graphql';
 
 export const INVESTMENT_IDEA_LIST_CONFIG = {
   queryPagination: paginationQuery,
@@ -10,5 +10,4 @@ export const INVESTMENT_IDEA_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

@@ -365,7 +365,7 @@ export default class AppListComponent {
       if (this.dialogMode() === 'new') {
         // shell.save() discards the result; we need the GraphQL response to show the one-time bundle.
         const result = await firstValueFrom(
-          this.shell.detail.create(value as unknown as Record<string, unknown>),
+          this.shell.detail.create!(value as unknown as Record<string, unknown>),
         );
         const saved = (result?.data?.['hubCreateApp'] as HubApp | null) ?? null;
 
@@ -404,7 +404,7 @@ export default class AppListComponent {
     if (!app) return;
 
     try {
-      await lastValueFrom(this.shell.list.deleteById(app.id));
+      await lastValueFrom(this.shell.list.deleteById!(app.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

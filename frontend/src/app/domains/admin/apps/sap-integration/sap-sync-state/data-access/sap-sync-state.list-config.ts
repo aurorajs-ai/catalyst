@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-sync-state.aurora.yaml
  */
-import { deleteByIdMutation, fields, getQuery, paginationQuery } from './sap-sync-state.graphql';
+import { deleteByIdMutation, getQuery, paginationQuery } from './sap-sync-state.graphql';
 
 export const SAP_SYNC_STATE_LIST_CONFIG = {
   queryPagination: paginationQuery,
@@ -10,5 +10,4 @@ export const SAP_SYNC_STATE_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

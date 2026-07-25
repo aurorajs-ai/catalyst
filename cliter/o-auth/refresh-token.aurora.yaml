@@ -73,6 +73,7 @@ aggregateProperties:
     nullable: true
 excludedOperations:
   - count
+  - create
   - createBatch
   - delete
   - getRaw
@@ -81,6 +82,7 @@ excludedOperations:
   - sum
   - update
   - updateAndIncrement
+  - updateById
   - upsert
 excludedFiles:
   - src/@api/o-auth/refresh-token/controllers/o-auth-create-refresh-token.controller.ts

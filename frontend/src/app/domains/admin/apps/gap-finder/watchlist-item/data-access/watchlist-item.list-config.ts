@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/watchlist-item.aurora.yaml
  */
-import { deleteByIdMutation, fields, getQuery, paginationQuery } from './watchlist-item.graphql';
+import { deleteByIdMutation, getQuery, paginationQuery } from './watchlist-item.graphql';
 
 export const WATCHLIST_ITEM_LIST_CONFIG = {
   queryPagination: paginationQuery,
@@ -10,5 +10,4 @@ export const WATCHLIST_ITEM_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

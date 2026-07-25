@@ -40,12 +40,12 @@ export const businessPartnerPortalNavigation: NavItem[] = [
         icon: 'lucideFileText',
         permission: 'businessPartnerPortal.salesInvoiceHeader.access',
       },
-      /* {
-        title: 'PaymentModes',
-        translation: 'navigation.PaymentModes',
-        url: '/business-partner-portal/payment-mode',
-        icon: 'lucideCreditCard',
-        permission: 'businessPartnerPortal.paymentMode.access',
+      {
+        title: 'PartnerContacts',
+        translation: 'navigation.PartnerContacts',
+        url: '/business-partner-portal/partner-contact',
+        icon: 'lucideContact',
+        permission: 'businessPartnerPortal.partnerContact.access',
       },
       {
         title: 'PaymentCollectionModes',
@@ -53,7 +53,28 @@ export const businessPartnerPortalNavigation: NavItem[] = [
         url: '/business-partner-portal/payment-collection-mode',
         icon: 'lucideLandmark',
         permission: 'businessPartnerPortal.paymentCollectionMode.access',
-      }, */
+      },
+      {
+        title: 'PaymentModes',
+        translation: 'navigation.PaymentModes',
+        url: '/business-partner-portal/payment-mode',
+        icon: 'lucideCreditCard',
+        permission: 'businessPartnerPortal.paymentMode.access',
+      },
+      {
+        title: 'PurchaseInvoicePositions',
+        translation: 'navigation.PurchaseInvoicePositions',
+        url: '/business-partner-portal/purchase-invoice-position',
+        icon: 'lucideList',
+        permission: 'businessPartnerPortal.purchaseInvoicePosition.access',
+      },
+      {
+        title: 'SalesInvoicePositions',
+        translation: 'navigation.SalesInvoicePositions',
+        url: '/business-partner-portal/sales-invoice-position',
+        icon: 'lucideListOrdered',
+        permission: 'businessPartnerPortal.salesInvoicePosition.access',
+      },
     ],
   },
 ];

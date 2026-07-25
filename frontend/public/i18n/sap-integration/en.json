@@ -18,6 +18,9 @@
       "PROCESSED": "Processed",
       "RECEIVED": "Received"
     },
+    "Status.DEAD_LETTERED": "Dead Lettered",
+    "Status.PROCESSED": "Processed",
+    "Status.RECEIVED": "Received",
     "StatusLabel": "Status",
     "Time": "Time",
     "Title": "Event Logs",
@@ -39,11 +42,15 @@
     "SapSyncErrorDetails": "Sync Error details",
     "SapSyncErrorDetailsDescription": "Sync error information from SAP (read-only).",
     "Source": "Source",
+    "Source.EVENT_MESH": "Event Mesh",
+    "Source.POLLING": "Polling",
     "SourceValues": {
       "EVENT_MESH": "Event Mesh",
       "POLLING": "Polling"
     },
     "Stage": "Stage",
+    "Stage.FETCH": "Fetch",
+    "Stage.PROJECT": "Project",
     "StageValues": {
       "FETCH": "Fetch",
       "PROJECT": "Project"

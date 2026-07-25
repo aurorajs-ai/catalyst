@@ -122,7 +122,7 @@ export default class MarketShareDetailComponent {
   ]);
 
   constructor() {
-    const data = this.route.snapshot.data['item'] as
+    const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as
       | {
           item?: GapFinderMarketShare | null;
           companyOptions?: GapFinderCompany[];

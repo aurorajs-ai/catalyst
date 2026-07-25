@@ -93,6 +93,7 @@ aggregateProperties:
     type: dateTime
     nullable: true
 excludedOperations:
+  - create
   - createBatch
   - delete
   - getRaw
@@ -101,6 +102,7 @@ excludedOperations:
   - sum
   - update
   - updateAndIncrement
+  - updateById
   - upsert
 excludedFiles:
   - src/@api/o-auth/access-token/controllers/o-auth-create-access-token.controller.ts

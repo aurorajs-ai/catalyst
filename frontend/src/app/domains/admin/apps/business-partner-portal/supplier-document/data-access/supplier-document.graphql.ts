@@ -2,87 +2,131 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/supplier-document.aurora.yaml
  */
+import { type TypedDocumentNode } from '@apollo/client/core';
+import {
+  type BusinessPartnerPortalCreateSupplierDocumentMutation,
+  type BusinessPartnerPortalCreateSupplierDocumentMutationVariables,
+  type BusinessPartnerPortalCreateSupplierDocumentTenantMutation,
+  type BusinessPartnerPortalCreateSupplierDocumentTenantMutationVariables,
+  type BusinessPartnerPortalDeleteByIdSupplierDocumentTenantMutation,
+  type BusinessPartnerPortalDeleteByIdSupplierDocumentTenantMutationVariables,
+  type BusinessPartnerPortalDeleteSupplierDocumentByIdMutation,
+  type BusinessPartnerPortalDeleteSupplierDocumentByIdMutationVariables,
+  type BusinessPartnerPortalFindByIdSupplierDocumentTenantQuery,
+  type BusinessPartnerPortalFindByIdSupplierDocumentTenantQueryVariables,
+  type BusinessPartnerPortalFindSupplierDocumentByIdQuery,
+  type BusinessPartnerPortalFindSupplierDocumentByIdQueryVariables,
+  type BusinessPartnerPortalFindSupplierDocumentQuery,
+  type BusinessPartnerPortalFindSupplierDocumentQueryVariables,
+  type BusinessPartnerPortalGetSupplierDocumentsQuery,
+  type BusinessPartnerPortalGetSupplierDocumentsQueryVariables,
+  type BusinessPartnerPortalPaginateSupplierDocumentsQuery,
+  type BusinessPartnerPortalPaginateSupplierDocumentsQueryVariables,
+  type BusinessPartnerPortalPaginateSupplierDocumentTenantQuery,
+  type BusinessPartnerPortalPaginateSupplierDocumentTenantQueryVariables,
+  type BusinessPartnerPortalRecoverSupplierDocumentMutation,
+  type BusinessPartnerPortalRecoverSupplierDocumentMutationVariables,
+  type BusinessPartnerPortalRejectSupplierDocumentMutation,
+  type BusinessPartnerPortalRejectSupplierDocumentMutationVariables,
+  type BusinessPartnerPortalSupplierDocumentFieldsFragment,
+  type BusinessPartnerPortalUpdateSupplierDocumentByIdMutation,
+  type BusinessPartnerPortalUpdateSupplierDocumentByIdMutationVariables,
+  type BusinessPartnerPortalUploadFilesSupplierDocumentMutation,
+  type BusinessPartnerPortalUploadFilesSupplierDocumentMutationVariables,
+  type BusinessPartnerPortalUploadFilesSupplierDocumentTenantMutation,
+  type BusinessPartnerPortalUploadFilesSupplierDocumentTenantMutationVariables,
+  type BusinessPartnerPortalValidateSupplierDocumentMutation,
+  type BusinessPartnerPortalValidateSupplierDocumentMutationVariables,
+} from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
-export const fields = `
-  rowId
-  tenantId
-  tenant {
-    id
+export const businessPartnerPortalSupplierDocumentFields: TypedDocumentNode<
+  BusinessPartnerPortalSupplierDocumentFieldsFragment,
+  unknown
+> = gql`
+  fragment BusinessPartnerPortalSupplierDocumentFields on BusinessPartnerPortalSupplierDocument {
     rowId
-    name
-    code
-    logo
-    isActive
-    meta
-  }
-  businessPartnerId
-  businessPartner {
-    id
-    rowId
-    externalId
-    type
-    tin
-    email
-    website
-    phone
-    phoneCountryPrefix
-    phoneSanitized
-    meta
-  }
-  documentNumber
-  documentType
-  status
-  file
-  fileHash
-  supplierInvoiceNumber
-  supplierInvoiceDate
-  supplierInvoiceAmount
-  currencyCode
-  externalDocumentId
-  externalCompanyCode
-  externalProcessingStatus
-  purchaseInvoiceHeaderId
-  purchaseInvoiceHeader {
-    id
-    rowId
-    invoiceNumber
-    supplierInvoiceNumber
-    externalId
-    externalSystemCode
-    invoiceDate
-    receivedDate
-    dueDate
+    tenantId
+    tenant {
+      id
+      rowId
+      name
+      code
+      logo
+      isActive
+      meta
+    }
+    businessPartnerId
+    businessPartner {
+      id
+      rowId
+      externalId
+      type
+      tin
+      email
+      website
+      phone
+      phoneCountryPrefix
+      phoneSanitized
+      meta
+    }
+    documentNumber
+    documentType
     status
-    subtotal
-    taxAmount
-    discountAmount
-    totalAmount
-    paidAmount
+    file
+    fileHash
+    supplierInvoiceNumber
+    supplierInvoiceDate
+    supplierInvoiceAmount
     currencyCode
-    paymentTermDays
+    externalDocumentId
+    externalCompanyCode
+    externalProcessingStatus
+    purchaseInvoiceHeaderId
+    purchaseInvoiceHeader {
+      id
+      rowId
+      invoiceNumber
+      supplierInvoiceNumber
+      externalId
+      externalSystemCode
+      invoiceDate
+      receivedDate
+      dueDate
+      status
+      subtotal
+      taxAmount
+      discountAmount
+      totalAmount
+      paidAmount
+      currencyCode
+      paymentTermDays
+      notes
+      approvalNotes
+    }
+    ocrConfidenceScore
+    ocrData
+    sentForProcessingAt
+    processedAt
+    linkedAt
+    errorCode
+    errorMessage
+    retryCount
+    lastRetryAt
     notes
-    approvalNotes
+    supplierNotes
+    rejectionNotes
+    isArchived
+    createdAt
+    updatedAt
   }
-  ocrConfidenceScore
-  ocrData
-  sentForProcessingAt
-  processedAt
-  linkedAt
-  errorCode
-  errorMessage
-  retryCount
-  lastRetryAt
-  notes
-  supplierNotes
-  rejectionNotes
-  isArchived
-  createdAt
-  updatedAt
 `;
 
 // default methods
-export const paginationQuery = gql`
+export const paginationQuery: TypedDocumentNode<
+  BusinessPartnerPortalPaginateSupplierDocumentsQuery,
+  BusinessPartnerPortalPaginateSupplierDocumentsQueryVariables
+> = gql`
   query BusinessPartnerPortalPaginateSupplierDocuments(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
@@ -98,148 +142,129 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
+export const getQuery: TypedDocumentNode<
+  BusinessPartnerPortalGetSupplierDocumentsQuery,
+  BusinessPartnerPortalGetSupplierDocumentsQueryVariables
+> = gql`
   query BusinessPartnerPortalGetSupplierDocuments(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
     objects: businessPartnerPortalGetSupplierDocuments(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...BusinessPartnerPortalSupplierDocumentFields
     }
   }
+  ${businessPartnerPortalSupplierDocumentFields}
 `;
 
-export const findByIdQuery = gql`
+export const findByIdQuery: TypedDocumentNode<
+  BusinessPartnerPortalFindSupplierDocumentByIdQuery,
+  BusinessPartnerPortalFindSupplierDocumentByIdQueryVariables
+> = gql`
   query BusinessPartnerPortalFindSupplierDocumentById($id: ID, $constraint: QueryStatementInput) {
     object: businessPartnerPortalFindSupplierDocumentById(id: $id, constraint: $constraint) {
       id
-      #FIELDS
+      ...BusinessPartnerPortalSupplierDocumentFields
     }
   }
+  ${businessPartnerPortalSupplierDocumentFields}
 `;
 
-export const findQuery = gql`
+export const findQuery: TypedDocumentNode<
+  BusinessPartnerPortalFindSupplierDocumentQuery,
+  BusinessPartnerPortalFindSupplierDocumentQueryVariables
+> = gql`
   query BusinessPartnerPortalFindSupplierDocument(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
     object: businessPartnerPortalFindSupplierDocument(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...BusinessPartnerPortalSupplierDocumentFields
     }
   }
+  ${businessPartnerPortalSupplierDocumentFields}
 `;
 
-export const createMutation = gql`
-  mutation BusinessPartnerPortalCreateSupplierDocument (
+export const createMutation: TypedDocumentNode<
+  BusinessPartnerPortalCreateSupplierDocumentMutation,
+  BusinessPartnerPortalCreateSupplierDocumentMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalCreateSupplierDocument(
     $payload: BusinessPartnerPortalCreateSupplierDocumentInput!
   ) {
-    businessPartnerPortalCreateSupplierDocument (
-      payload: $payload
-    ) {
-      ${fields}
+    businessPartnerPortalCreateSupplierDocument(payload: $payload) {
+      ...BusinessPartnerPortalSupplierDocumentFields
     }
   }
+  ${businessPartnerPortalSupplierDocumentFields}
 `;
 
-export const insertMutation = gql`
-  mutation BusinessPartnerPortalCreateSupplierDocuments(
-    $payload: [BusinessPartnerPortalCreateSupplierDocumentInput]!
-  ) {
-    businessPartnerPortalCreateSupplierDocuments(payload: $payload)
-  }
-`;
-
-export const updateByIdMutation = gql`
-  mutation BusinessPartnerPortalUpdateSupplierDocumentById (
+export const updateByIdMutation: TypedDocumentNode<
+  BusinessPartnerPortalUpdateSupplierDocumentByIdMutation,
+  BusinessPartnerPortalUpdateSupplierDocumentByIdMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalUpdateSupplierDocumentById(
     $payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput!
     $constraint: QueryStatementInput
   ) {
-    businessPartnerPortalUpdateSupplierDocumentById (
-      payload: $payload
-      constraint: $constraint
-    ) {
-      ${fields}
+    businessPartnerPortalUpdateSupplierDocumentById(payload: $payload, constraint: $constraint) {
+      ...BusinessPartnerPortalSupplierDocumentFields
     }
   }
+  ${businessPartnerPortalSupplierDocumentFields}
 `;
 
-export const updateMutation = gql`
-  mutation BusinessPartnerPortalUpdateSupplierDocuments (
-    $payload: BusinessPartnerPortalUpdateSupplierDocumentsInput!
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalUpdateSupplierDocuments (
-      payload: $payload
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
-`;
-
-export const deleteByIdMutation = gql`
-  mutation BusinessPartnerPortalDeleteSupplierDocumentById (
+export const deleteByIdMutation: TypedDocumentNode<
+  BusinessPartnerPortalDeleteSupplierDocumentByIdMutation,
+  BusinessPartnerPortalDeleteSupplierDocumentByIdMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalDeleteSupplierDocumentById(
     $id: ID!
     $constraint: QueryStatementInput
   ) {
-    businessPartnerPortalDeleteSupplierDocumentById (
-      id: $id
-      constraint: $constraint
-    ) {
-      ${fields}
+    businessPartnerPortalDeleteSupplierDocumentById(id: $id, constraint: $constraint) {
+      ...BusinessPartnerPortalSupplierDocumentFields
     }
   }
-`;
-
-export const deleteMutation = gql`
-  mutation BusinessPartnerPortalDeleteSupplierDocuments (
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalDeleteSupplierDocuments (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
+  ${businessPartnerPortalSupplierDocumentFields}
 `;
 
 // Queries additionalApis
-export const paginateSupplierDocumentTenantQuery = gql`
-  query BusinessPartnerPortalPaginateSupplierDocumentTenant (
+export const paginateSupplierDocumentTenantQuery: TypedDocumentNode<
+  BusinessPartnerPortalPaginateSupplierDocumentTenantQuery,
+  BusinessPartnerPortalPaginateSupplierDocumentTenantQueryVariables
+> = gql`
+  query BusinessPartnerPortalPaginateSupplierDocumentTenant(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
-    businessPartnerPortalPaginateSupplierDocumentTenant (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
+    businessPartnerPortalPaginateSupplierDocumentTenant(query: $query, constraint: $constraint) {
+      ...BusinessPartnerPortalSupplierDocumentFields
     }
   }
+  ${businessPartnerPortalSupplierDocumentFields}
 `;
-
-export const findByIdSupplierDocumentTenantQuery = gql`
-  query BusinessPartnerPortalFindByIdSupplierDocumentTenant (
+export const findByIdSupplierDocumentTenantQuery: TypedDocumentNode<
+  BusinessPartnerPortalFindByIdSupplierDocumentTenantQuery,
+  BusinessPartnerPortalFindByIdSupplierDocumentTenantQueryVariables
+> = gql`
+  query BusinessPartnerPortalFindByIdSupplierDocumentTenant(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
-    businessPartnerPortalFindByIdSupplierDocumentTenant (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
+    businessPartnerPortalFindByIdSupplierDocumentTenant(query: $query, constraint: $constraint) {
+      ...BusinessPartnerPortalSupplierDocumentFields
     }
   }
+  ${businessPartnerPortalSupplierDocumentFields}
 `;
-
 // Mutation additionalApis
-export const createSupplierDocumentTenantMutation = gql`
+export const createSupplierDocumentTenantMutation: TypedDocumentNode<
+  BusinessPartnerPortalCreateSupplierDocumentTenantMutation,
+  BusinessPartnerPortalCreateSupplierDocumentTenantMutationVariables
+> = gql`
   mutation BusinessPartnerPortalCreateSupplierDocumentTenant(
     $payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput!
     $constraint: QueryStatementInput
@@ -247,8 +272,10 @@ export const createSupplierDocumentTenantMutation = gql`
     businessPartnerPortalCreateSupplierDocumentTenant(payload: $payload, constraint: $constraint)
   }
 `;
-
-export const deleteByIdSupplierDocumentTenantMutation = gql`
+export const deleteByIdSupplierDocumentTenantMutation: TypedDocumentNode<
+  BusinessPartnerPortalDeleteByIdSupplierDocumentTenantMutation,
+  BusinessPartnerPortalDeleteByIdSupplierDocumentTenantMutationVariables
+> = gql`
   mutation BusinessPartnerPortalDeleteByIdSupplierDocumentTenant(
     $payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput!
     $constraint: QueryStatementInput
@@ -259,34 +286,45 @@ export const deleteByIdSupplierDocumentTenantMutation = gql`
     )
   }
 `;
-
-// NOTE: hand-fixed (not CLI-regenerated) — the scaffolded variables below used
-// $payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput!, which has no
-// `files` slot and doesn't match the backend's hand-authored upload-files input
-// types (see business-partner-portal-supplier-document.graphql). Both mutations
-// return the full BusinessPartnerPortalSupplierDocument (not a bare boolean), so
-// the client gets the persisted `file` back — select ${fields} accordingly.
-export const uploadFilesSupplierDocumentTenantMutation = gql`
+// static-graphql-documents (R2 additionalApi follow-up): the CLI's generic additionalApi
+// template always emits `payload: <Bc>Update<Mod>ByIdInput!` + a phantom `constraint` arg + no
+// selection on an OBJECT return — wrong on all 3 counts for these 2 endpoints (real signature:
+// `payload: BusinessPartnerPortalUploadFilesSupplierDocument(Tenant)Input!`, no `constraint`,
+// returns `BusinessPartnerPortalSupplierDocument` which needs a subfield selection). No separate
+// hand-written document exists — `supplier-document-actions.fetcher.ts`'s
+// `mutateUploadFilesSupplierDocument` consumes THIS export directly and already sends only
+// `{ payload }` (no constraint), so this is a minimal correction to match both the schema and
+// the existing caller, not a redesign.
+export const uploadFilesSupplierDocumentTenantMutation: TypedDocumentNode<
+  BusinessPartnerPortalUploadFilesSupplierDocumentTenantMutation,
+  BusinessPartnerPortalUploadFilesSupplierDocumentTenantMutationVariables
+> = gql`
   mutation BusinessPartnerPortalUploadFilesSupplierDocumentTenant(
     $payload: BusinessPartnerPortalUploadFilesSupplierDocumentTenantInput!
   ) {
     businessPartnerPortalUploadFilesSupplierDocumentTenant(payload: $payload) {
-      ${fields}
+      ...BusinessPartnerPortalSupplierDocumentFields
     }
   }
+  ${businessPartnerPortalSupplierDocumentFields}
 `;
-
-export const uploadFilesSupplierDocumentMutation = gql`
+export const uploadFilesSupplierDocumentMutation: TypedDocumentNode<
+  BusinessPartnerPortalUploadFilesSupplierDocumentMutation,
+  BusinessPartnerPortalUploadFilesSupplierDocumentMutationVariables
+> = gql`
   mutation BusinessPartnerPortalUploadFilesSupplierDocument(
     $payload: BusinessPartnerPortalUploadFilesSupplierDocumentInput!
   ) {
     businessPartnerPortalUploadFilesSupplierDocument(payload: $payload) {
-      ${fields}
+      ...BusinessPartnerPortalSupplierDocumentFields
     }
   }
+  ${businessPartnerPortalSupplierDocumentFields}
 `;
-
-export const rejectSupplierDocumentMutation = gql`
+export const rejectSupplierDocumentMutation: TypedDocumentNode<
+  BusinessPartnerPortalRejectSupplierDocumentMutation,
+  BusinessPartnerPortalRejectSupplierDocumentMutationVariables
+> = gql`
   mutation BusinessPartnerPortalRejectSupplierDocument(
     $payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput!
     $constraint: QueryStatementInput
@@ -294,8 +332,10 @@ export const rejectSupplierDocumentMutation = gql`
     businessPartnerPortalRejectSupplierDocument(payload: $payload, constraint: $constraint)
   }
 `;
-
-export const validateSupplierDocumentMutation = gql`
+export const validateSupplierDocumentMutation: TypedDocumentNode<
+  BusinessPartnerPortalValidateSupplierDocumentMutation,
+  BusinessPartnerPortalValidateSupplierDocumentMutationVariables
+> = gql`
   mutation BusinessPartnerPortalValidateSupplierDocument(
     $payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput!
     $constraint: QueryStatementInput
@@ -303,8 +343,10 @@ export const validateSupplierDocumentMutation = gql`
     businessPartnerPortalValidateSupplierDocument(payload: $payload, constraint: $constraint)
   }
 `;
-
-export const recoverSupplierDocumentMutation = gql`
+export const recoverSupplierDocumentMutation: TypedDocumentNode<
+  BusinessPartnerPortalRecoverSupplierDocumentMutation,
+  BusinessPartnerPortalRecoverSupplierDocumentMutationVariables
+> = gql`
   mutation BusinessPartnerPortalRecoverSupplierDocument(
     $payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput!
     $constraint: QueryStatementInput

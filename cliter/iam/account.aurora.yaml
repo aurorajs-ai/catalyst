@@ -272,6 +272,7 @@ additionalApis:
     resolverType: query
     httpMethod: post
 excludedOperations:
+  - createBatch
   - getRaw
   - max
   - min

@@ -59,6 +59,19 @@ export const getMarketShareStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
+      accessorKey: 'engineVersion',
+      id: 'engineVersion',
+      size: 200,
+      minSize: 120,
+      label: () =>
+        translator?.translate('gap-finder.market-share.EngineVersion') ?? 'EngineVersion',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
       accessorKey: 'revenueSharePct',
       id: 'revenueSharePct',
       size: 100,

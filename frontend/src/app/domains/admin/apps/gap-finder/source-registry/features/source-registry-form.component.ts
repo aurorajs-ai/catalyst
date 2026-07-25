@@ -95,7 +95,27 @@ import { type GapFinderSourceRegistry } from '@src/src/app/aurora.types';
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-6">
+        <hlm-field class="col-span-12 md:col-span-4">
+          <label
+            hlmLabel
+            for="lastLatencyMs"
+          >
+            {{ t('gap-finder.source-registry.LastLatencyMs') }}
+          </label>
+          <input
+            id="lastLatencyMs"
+            type="number"
+            [formField]="signalForm.lastLatencyMs"
+            step="1"
+            hlmInput
+          />
+          @for (error of signalForm.lastLatencyMs().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-12">
           <label
             hlmLabel
             for="health"
@@ -163,6 +183,7 @@ export class SourceRegistryFormComponent {
     capabilities: string | null;
     isActive: boolean;
     lastHealthcheck: string | null;
+    lastLatencyMs: number | null;
     health: string | null;
   }>(() => {
     const init = this.initial();
@@ -172,6 +193,7 @@ export class SourceRegistryFormComponent {
       capabilities: init?.capabilities ?? null,
       isActive: init?.isActive ?? false,
       lastHealthcheck: init?.lastHealthcheck ?? null,
+      lastLatencyMs: init?.lastLatencyMs ?? null,
       health: init?.health ?? null,
     };
   });

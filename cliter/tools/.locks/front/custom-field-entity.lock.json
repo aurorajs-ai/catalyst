@@ -1,22 +1,6 @@
 {
   "files": [
     {
-      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
-      "path": "frontend/public/i18n/tools/en.json"
-    },
-    {
-      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
-      "path": "frontend/public/i18n/tools/es.json"
-    },
-    {
-      "integrity": "sha1:755000f0278d51170742cbb2c60f45097d106529",
-      "path": "frontend/src/app/domains/admin/apps/tools/tools.navigation.ts"
-    },
-    {
-      "integrity": "sha1:c4eb88ed266a7ba7c9b01c8d768abd156a501773",
-      "path": "frontend/src/app/domains/admin/apps/tools/tools.routes.ts"
-    },
-    {
       "integrity": "sha1:937b96f0b8963f4d4467a32bef70c41a2eaccd2a",
       "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
@@ -25,19 +9,19 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-entity/custom-field-entity.columns.ts"
     },
     {
-      "integrity": "sha1:8df071c2d499c355e84a9becd92a11b82698d85e",
+      "integrity": "sha1:a8dbed124054a32d00fecfebc57de5ca4df0ef77",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-entity/data-access/custom-field-entity.detail-config.ts"
     },
     {
-      "integrity": "sha1:c1a6f938bc09c8a840220941e7f324f8b632864c",
+      "integrity": "sha1:92e740201f979f8ef033580c4855ef3c231046ff",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-entity/data-access/custom-field-entity.graphql.ts"
     },
     {
-      "integrity": "sha1:3f77c52a03cb25f392004728e8db1f9205ca9e64",
+      "integrity": "sha1:c7ca9b31dfdb1b77e6a20671fdaf401cdb7e5c19",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-entity/data-access/custom-field-entity.list-config.ts"
     },
     {
-      "integrity": "sha1:9c8a2f6ad18cd1924ea64708a9696d82674b93a7",
+      "integrity": "sha1:1f81d62b42401b0fc76cbe2878d0c40fe18bfb6e",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-entity/data-access/custom-field-entity.resolvers.ts"
     },
     {
@@ -57,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-entity/features/custom-field-entity-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:1a90f6763d393e42060ae118dedd40bcf8af1631",
+      "integrity": "sha1:81ab1e93d22e1ce7f8ee2970136939877480ecfe",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-entity/features/custom-field-entity-list.component.ts"
     },
     {
@@ -67,10 +51,6 @@
     {
       "integrity": "sha1:90cc48066b6b35190f2939f6282981a9d8c206f9",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-entity/index.ts"
-    },
-    {
-      "integrity": "sha1:7832a627491137eb6d6ec6f226564d1c0b076b7c",
-      "path": "frontend/src/app/domains/admin/apps/tools/index.ts"
     }
   ],
   "version": "0.2.0"

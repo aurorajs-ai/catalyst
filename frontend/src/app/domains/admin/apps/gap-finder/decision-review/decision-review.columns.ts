@@ -129,4 +129,4 @@ export const getDecisionReviewStandaloneColumns = (properties?: {
 export const getDecisionReviewEmbedColumns = (properties?: {
   translator?: TranslocoService;
 }): DataTableColumnDef<GapFinderDecisionReview>[] =>
-  getDecisionReviewStandaloneColumns(properties).filter((c) => c.id !== 'decision.name');
+  getDecisionReviewStandaloneColumns(properties).filter((c) => c.id !== 'decision.outcome');
