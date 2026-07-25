@@ -4181,7 +4181,7 @@ export interface IMutation {
     iamCreateTag(payload: IamCreateTagInput): Nullable<IamTag> | Promise<Nullable<IamTag>>;
     iamUpdateTagById(payload: IamUpdateTagByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<IamTag> | Promise<Nullable<IamTag>>;
     iamDeleteTagById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<IamTag> | Promise<Nullable<IamTag>>;
-    iamSubmitCustomFieldValuesTag(payload: IamSubmitCustomFieldValuesTagInput): boolean | Promise<boolean>;
+    iamSubmitCustomFieldValuesTag(payload: IamUpdateTagByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     iamCreateTenantAccount(payload: IamCreateTenantAccountInput): Nullable<IamTenantAccount> | Promise<Nullable<IamTenantAccount>>;
     iamCreateTenantsAccounts(payload: Nullable<IamCreateTenantAccountInput>[]): boolean | Promise<boolean>;
     iamUpdateTenantAccountById(payload: IamUpdateTenantAccountByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenantAccount> | Promise<Nullable<IamTenantAccount>>;

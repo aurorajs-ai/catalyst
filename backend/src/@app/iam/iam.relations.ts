@@ -94,12 +94,7 @@ export const iamRelations = defineRelations(iamSchema, (r) => ({
       to: r.iamAccount.id.through(r.iamRoleAccount.accountId),
     }),
   },
-  iamTag: {
-    customFieldValues: r.many.iamTagCustomFieldValue({
-      from: r.iamTag.id,
-      to: r.iamTagCustomFieldValue.tagId,
-    }),
-  },
+  iamTag: {},
   iamTenant: {
     parent: r.one.iamTenant({
       from: r.iamTenant.parentId,

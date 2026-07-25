@@ -111,12 +111,3 @@ export const deleteByIdMutation: TypedDocumentNode<
   }
   ${iamTagFields}
 `;
-
-// static-graphql-documents (R2 additionalApi follow-up): `submit-custom-field-values` (generated
-// as `submitCustomFieldValuesTagMutation`) had NO caller anywhere (verified) and used a fictitious
-// `IamUpdateTagByIdInput!` payload + phantom `constraint` arg. The REAL backend schema
-// (`iam-tag.graphql`) already has its OWN comment acknowledging this exact CLI limitation
-// ("the CLI's default `IamUpdateTagByIdInput` guess has nothing to do with this operation") and
-// defines the correct signature: `iamSubmitCustomFieldValuesTag(payload:
-// IamSubmitCustomFieldValuesTagInput!): Boolean!` — no `constraint`. Removed here (no frontend
-// consumer exists yet); flagged as pending additionalApi work, see final report.

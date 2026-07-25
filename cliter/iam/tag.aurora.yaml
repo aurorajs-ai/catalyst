@@ -62,7 +62,3 @@ excludedOperations:
   - update
   - updateAndIncrement
   - upsert
-additionalApis:
-  - path: iam/tag/submit-custom-field-values
-    resolverType: mutation
-    httpMethod: post
