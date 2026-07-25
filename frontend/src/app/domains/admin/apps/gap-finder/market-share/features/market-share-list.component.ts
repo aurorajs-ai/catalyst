@@ -236,7 +236,7 @@ export default class MarketShareListComponent {
     if (!marketShare) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(marketShare.id));
+      await lastValueFrom(this.list.deleteById!(marketShare.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

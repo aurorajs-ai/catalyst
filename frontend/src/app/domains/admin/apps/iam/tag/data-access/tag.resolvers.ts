@@ -11,11 +11,12 @@ import {
   type DataTableData,
 } from '@aurora';
 import { type IamTag } from '@src/src/app/aurora.types';
+import { map } from 'rxjs';
 import { TAG_DETAIL_CONFIG } from './tag.detail-config';
 import { TAG_LIST_CONFIG } from './tag.list-config';
 export const tagListResolver: ResolveFn<DataTableData<IamTag>> = () => {
-  const { queryPagination, paginationKey, fields } = TAG_LIST_CONFIG;
-  return queryPaginate<IamTag>(queryPagination, paginationKey, fields, {
+  const { queryPagination, paginationKey } = TAG_LIST_CONFIG;
+  return queryPaginate<IamTag>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -31,6 +32,8 @@ export const tagNewResolver: ResolveFn<boolean> = () => {
 export const tagDetailResolver: ResolveFn<IamTag | null> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = TAG_DETAIL_CONFIG;
-  return queryFindById<IamTag>(queryObject, objectKey, id, fields);
+  const { queryObject, objectKey } = TAG_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as IamTag | null),
+  );
 };

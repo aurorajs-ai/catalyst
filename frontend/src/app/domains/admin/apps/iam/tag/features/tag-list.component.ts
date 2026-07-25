@@ -304,7 +304,7 @@ export default class TagListComponent {
     if (!tag) return;
 
     try {
-      await lastValueFrom(this.shell.list.deleteById(tag.id));
+      await lastValueFrom(this.shell.list.deleteById!(tag.id));
       toast.success(
         `${this.transloco.translate('Deleted.F')} ${this.transloco.translate('Successfully')}`,
       );

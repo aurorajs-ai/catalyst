@@ -91,6 +91,76 @@ function setup() {
   return { shell, mutations };
 }
 
+describe('useAggregateShell — excludedOperations (static-graphql-documents R1 follow-up)', () => {
+  // `mutationCreateObject`/`mutationUpdateObject`/`mutationDeleteObjectById`
+  // are optional now — the codegen omits them entirely when the backend
+  // doesn't implement `create`/`updateById`/`deleteById` (excludedOperations).
+  // A generated module with `create` excluded literally cannot reach
+  // `save(value, 'new')` (no /new route, no New button) — but the config
+  // TYPE must still compile, and `save`/`deleteById` must fail LOUDLY rather
+  // than crash on `undefined is not a function` if ever called anyway.
+  function setupWithoutCreate() {
+    const { apolloMock, mutations } = makeApolloMock();
+    TestBed.configureTestingModule({ providers: [{ provide: Apollo, useValue: apolloMock }] });
+    const shell = TestBed.runInInjectionContext(() =>
+      useAggregateShell<Country>({
+        detailConfig: {
+          queryObject: FIND_BY_ID_QUERY,
+          objectKey: 'findCountry',
+          mutationUpdateObject: UPDATE_MUTATION,
+        },
+        listConfig: {
+          queryPagination: PAGINATE_QUERY,
+          paginationKey: 'paginateCountry',
+          mutationDeleteObjectById: DELETE_MUTATION,
+        },
+      }),
+    );
+    return { shell, mutations };
+  }
+
+  function setupWithoutDelete() {
+    const { apolloMock, mutations } = makeApolloMock();
+    TestBed.configureTestingModule({ providers: [{ provide: Apollo, useValue: apolloMock }] });
+    const shell = TestBed.runInInjectionContext(() =>
+      useAggregateShell<Country>({
+        detailConfig: {
+          queryObject: FIND_BY_ID_QUERY,
+          objectKey: 'findCountry',
+          mutationCreateObject: CREATE_MUTATION,
+          mutationUpdateObject: UPDATE_MUTATION,
+        },
+        listConfig: {
+          queryPagination: PAGINATE_QUERY,
+          paginationKey: 'paginateCountry',
+        },
+      }),
+    );
+    return { shell, mutations };
+  }
+
+  it('save(value, "new") throws a descriptive error when mutationCreateObject is absent (create excluded)', async () => {
+    const { shell, mutations } = setupWithoutCreate();
+
+    await expect(shell.save({ id: '1', name: 'Spain' }, 'new')).rejects.toThrow(/create/i);
+    expect(mutations).toHaveLength(0);
+  });
+
+  it('save(value, "edit") still works normally when mutationCreateObject is absent (create excluded, edit is not)', async () => {
+    const { shell, mutations } = setupWithoutCreate();
+
+    await shell.save({ id: '1', name: 'España' }, 'edit');
+
+    expect(mutations).toHaveLength(1);
+  });
+
+  it('list.deleteById is undefined when mutationDeleteObjectById is absent (deleteById excluded)', () => {
+    const { shell } = setupWithoutDelete();
+
+    expect(shell.list.deleteById).toBeUndefined();
+  });
+});
+
 describe('useAggregateShell.save() — Content-Language header forwarding', () => {
   it('forwards headers to detail.create on new mode', async () => {
     const { shell, mutations } = setup();

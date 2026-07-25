@@ -240,7 +240,7 @@ export default class AnalystEstimateListComponent {
     if (!analystEstimate) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(analystEstimate.id));
+      await lastValueFrom(this.list.deleteById!(analystEstimate.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

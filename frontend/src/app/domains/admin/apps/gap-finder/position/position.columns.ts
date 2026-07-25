@@ -2,9 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/position.aurora.yaml
  */
-import { type DataTableColumnDef } from '@aurora';
+import { EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type GapFinderPosition } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getPositionStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -56,7 +57,8 @@ export const getPositionStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () =>
+        flexRenderComponent(EnumCell, { inputs: { prefix: 'gap-finder.position.Status' } }),
     },
     {
       accessorKey: 'openedAt',
@@ -86,7 +88,8 @@ export const getPositionStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () =>
+        flexRenderComponent(EnumCell, { inputs: { prefix: 'gap-finder.position.ExitReason' } }),
     },
     {
       accessorKey: 'exitKillCriterion',

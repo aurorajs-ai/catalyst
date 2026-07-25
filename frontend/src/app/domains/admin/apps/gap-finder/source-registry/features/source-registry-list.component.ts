@@ -229,7 +229,7 @@ export default class SourceRegistryListComponent {
     if (!sourceRegistry) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(sourceRegistry.id));
+      await lastValueFrom(this.list.deleteById!(sourceRegistry.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

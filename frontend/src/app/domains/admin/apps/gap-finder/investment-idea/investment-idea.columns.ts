@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/investment-idea.aurora.yaml
  */
-import { BooleanCell, type DataTableColumnDef } from '@aurora';
+import { BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type GapFinderInvestmentIdea } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -67,7 +67,8 @@ export const getInvestmentIdeaStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () =>
+        flexRenderComponent(EnumCell, { inputs: { prefix: 'gap-finder.investment-idea.Action' } }),
     },
     {
       accessorKey: 'capturedAt',
@@ -110,7 +111,10 @@ export const getInvestmentIdeaStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () =>
+        flexRenderComponent(EnumCell, {
+          inputs: { prefix: 'gap-finder.investment-idea.DiscardCategory' },
+        }),
     },
     {
       accessorKey: 'discardComment',

@@ -5,23 +5,23 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/gap-finder.types.ts"
     },
     {
-      "integrity": "sha1:d1c799e1f808a1763441b987b1c477a986f4b463",
+      "integrity": "sha1:e691d457e6d1516cc28161520b4da9223272d883",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/special-situation/special-situation.columns.ts"
     },
     {
-      "integrity": "sha1:0918539363b5d005a81ab2158b097bdfc8ddde1e",
+      "integrity": "sha1:1fc1ddd29d071cf069082385091f1a6bd8c9819e",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/special-situation/data-access/special-situation.detail-config.ts"
     },
     {
-      "integrity": "sha1:443d1fa7a95c026cdfe15aa0afec0fd109689f7a",
+      "integrity": "sha1:43b22b7a2e5c47f927f7a7d2f801cb4d8c884faa",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/special-situation/data-access/special-situation.graphql.ts"
     },
     {
-      "integrity": "sha1:02ef3b8d22556cecd9d98c9af423366750d2e8e3",
+      "integrity": "sha1:db8b9dbd18edcd34f8db71c6e5e1bfd75b0eb960",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/special-situation/data-access/special-situation.list-config.ts"
     },
     {
-      "integrity": "sha1:29954ef53264dc44a0da88f201e140a7112b393e",
+      "integrity": "sha1:a112d1743b858515a799ec41142107da802a7a3d",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/special-situation/data-access/special-situation.resolvers.ts"
     },
     {
@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/special-situation/data-access/index.ts"
     },
     {
-      "integrity": "sha1:f4729ba704b1a0c5df4c5e581bd84a1a0399b202",
+      "integrity": "sha1:2768b9b8fe1dcbedd77569657676670cbb2deaf4",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/special-situation/features/special-situation-detail.component.ts"
     },
     {
-      "integrity": "sha1:9959d7c74d1a26250c1d27565ebc33027c6857de",
+      "integrity": "sha1:d3be7a6ee8e3af1b7248d8a0d53132c7315e6719",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/special-situation/features/special-situation-form.component.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/special-situation/features/special-situation-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:c76ccab1bc9bd77a76b9e91fb56bf1088392913f",
+      "integrity": "sha1:07d46b97c833b4cac35a265eda73b5a2db094b1f",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/special-situation/features/special-situation-list.component.ts"
     },
     {

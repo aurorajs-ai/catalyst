@@ -2,12 +2,12 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/supplier-document.aurora.yaml
  */
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { useAggregateShell, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCloudUpload, lucideDownload } from '@ng-icons/lucide';
+import { lucideCloudUpload } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
@@ -17,7 +17,6 @@ import {
   type BusinessPartnerPortalPurchaseInvoiceHeader,
   type BusinessPartnerPortalSupplierDocument,
 } from '@src/src/app/aurora.types';
-import { environment } from 'environments/environment';
 import { SUPPLIER_DOCUMENT_DETAIL_CONFIG } from '../data-access/supplier-document.detail-config';
 import { SUPPLIER_DOCUMENT_LIST_CONFIG } from '../data-access/supplier-document.list-config';
 import { SupplierDocumentFormComponent } from './supplier-document-form.component';
@@ -32,7 +31,7 @@ import { SupplierDocumentFormComponent } from './supplier-document-form.componen
     SupplierDocumentFormComponent,
   ],
   providers: [
-    provideIcons({ lucideCloudUpload, lucideDownload }),
+    provideIcons({ lucideCloudUpload }),
     provideTranslocoScope('business-partner-portal'),
   ],
   template: `
@@ -48,24 +47,6 @@ import { SupplierDocumentFormComponent } from './supplier-document-form.componen
             {{ mode() === 'new' ? t('Create') : t('Edit') }}
             {{ t('business-partner-portal.supplier-document.SupplierDocument') }}
           </h1>
-          <!-- #region AI customizations: signed download link (task 8.1) -->
-          @if (fileUrl(); as url) {
-            <a
-              [href]="url"
-              hlmBtn
-              variant="outline"
-              size="sm"
-              target="_blank"
-              rel="noopener"
-            >
-              <ng-icon
-                name="lucideDownload"
-                class="text-[1em]"
-              />
-              {{ t('business-partner-portal.supplier-document.DownloadFile') }}
-            </a>
-          }
-          <!-- #endregion -->
         </div>
 
         <!-- Toolbar -->
@@ -139,33 +120,6 @@ export default class SupplierDocumentDetailComponent {
   readonly businessPartnerOptions = signal<BusinessPartnerPortalBusinessPartner[]>([]);
   readonly purchaseInvoiceHeaderOptions = signal<BusinessPartnerPortalPurchaseInvoiceHeader[]>([]);
 
-  // #region AI customizations: signed download link (task 8.1)
-  // `file` is a JSON scalar (typed `any` — see aurora.types.ts). The backend
-  // signs `file.url` on read (find-by-id handler), so it already arrives as a
-  // short-TTL signed URL; no extra fetch needed here.
-  //
-  // The SPA and the API are different origins in split-origin deployments
-  // (`environment.api.rest` has no proxy back to the SPA host). The backend
-  // persists a ROOT-RELATIVE private url
-  // (`/api/storage-account/file-manager/private/...`); rendered verbatim in
-  // `[href]`, the browser would resolve it against the SPA origin → 404.
-  // Prepend the API ORIGIN (not the full rest path, to avoid a double
-  // `/api`) only when the url is root-relative — absolute urls (e.g. Azure)
-  // pass through untouched.
-  readonly fileUrl = computed<string | null>(() => {
-    const file = this.shell.initial()?.file as { url?: string } | null | undefined;
-    const url = file?.url;
-    if (!url) {
-      return null;
-    }
-    if (!url.startsWith('/')) {
-      return url;
-    }
-    const apiOrigin = new URL(environment.api.rest).origin;
-    return apiOrigin + url;
-  });
-  // #endregion
-
   // breadcrumb
   private readonly breadcrumb = useBreadcrumbs([
     {
@@ -176,7 +130,7 @@ export default class SupplierDocumentDetailComponent {
   ]);
 
   constructor() {
-    const data = this.route.snapshot.data['item'] as
+    const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as
       | {
           item?: BusinessPartnerPortalSupplierDocument | null;
           businessPartnerOptions?: BusinessPartnerPortalBusinessPartner[];

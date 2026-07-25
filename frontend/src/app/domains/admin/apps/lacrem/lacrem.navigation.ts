@@ -10,12 +10,14 @@ export const lacremNavigation: NavItem[] = [
     translation: 'navigation.Lacrem',
     url: '/lacrem',
     icon: 'lucidePackage',
+    permission: 'lacrem.access',
     items: [
       {
         title: 'Shipments',
         translation: 'navigation.Shipments',
         url: '/lacrem/shipment',
         icon: 'lucideAlarmCheck',
+        permission: 'lacrem.shipment.access',
       },
     ],
   },

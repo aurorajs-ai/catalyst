@@ -12,27 +12,23 @@ import {
   type DataTableData,
 } from '@aurora';
 import { type BusinessPartnerPortalSalesInvoiceHeader } from '@src/src/app/aurora.types';
+import { map } from 'rxjs';
 import { getSalesInvoiceHeaderStandaloneColumns } from '../sales-invoice-header.columns';
 import { SALES_INVOICE_HEADER_DETAIL_CONFIG } from './sales-invoice-header.detail-config';
 import { SALES_INVOICE_HEADER_LIST_CONFIG } from './sales-invoice-header.list-config';
 export const salesInvoiceHeaderListResolver: ResolveFn<
   DataTableData<BusinessPartnerPortalSalesInvoiceHeader>
 > = () => {
-  const { queryPagination, paginationKey, fields } = SALES_INVOICE_HEADER_LIST_CONFIG;
+  const { queryPagination, paginationKey } = SALES_INVOICE_HEADER_LIST_CONFIG;
   const relations = getRelationsNode(getSalesInvoiceHeaderStandaloneColumns());
-  return queryPaginate<BusinessPartnerPortalSalesInvoiceHeader>(
-    queryPagination,
-    paginationKey,
-    fields,
-    {
-      query: {
-        offset: 0,
-        limit: DEFAULT_PAGE_SIZE,
-        order: buildSortOrder([]),
-        relations,
-      },
+  return queryPaginate<BusinessPartnerPortalSalesInvoiceHeader>(queryPagination, paginationKey, {
+    query: {
+      offset: 0,
+      limit: DEFAULT_PAGE_SIZE,
+      order: buildSortOrder([]),
+      relations,
     },
-  );
+  });
 };
 
 export const salesInvoiceHeaderNewResolver: ResolveFn<boolean> = () => {
@@ -44,6 +40,8 @@ export const salesInvoiceHeaderDetailResolver: ResolveFn<
 > = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = SALES_INVOICE_HEADER_DETAIL_CONFIG;
-  return queryFindById<BusinessPartnerPortalSalesInvoiceHeader>(queryObject, objectKey, id, fields);
+  const { queryObject, objectKey } = SALES_INVOICE_HEADER_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as BusinessPartnerPortalSalesInvoiceHeader | null),
+  );
 };

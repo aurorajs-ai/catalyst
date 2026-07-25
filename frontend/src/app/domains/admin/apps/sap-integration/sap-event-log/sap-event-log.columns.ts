@@ -2,9 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-event-log.aurora.yaml
  */
-import { type DataTableColumnDef } from '@aurora';
+import { EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type SapIntegrationSapEventLog } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getSapEventLogStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -88,7 +89,10 @@ export const getSapEventLogStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () =>
+        flexRenderComponent(EnumCell, {
+          inputs: { prefix: 'sap-integration.sap-event-log.Status' },
+        }),
     },
     {
       accessorKey: 'attempts',

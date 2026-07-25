@@ -9,19 +9,19 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/custom-field-group.columns.ts"
     },
     {
-      "integrity": "sha1:24b9ee900d654cb2c73182c4a03bfda39af8342a",
+      "integrity": "sha1:bb105431c33912d80977e1b4377ef98d0132c891",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/data-access/custom-field-group.detail-config.ts"
     },
     {
-      "integrity": "sha1:cd94a05c6ac56722eb051b00e14eb6825734dafa",
+      "integrity": "sha1:600e34e7988f451f7583794d6a2746a28cda1a20",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/data-access/custom-field-group.graphql.ts"
     },
     {
-      "integrity": "sha1:54fd24ac7a3cd4855d223b2c503045d1c17a9e2b",
+      "integrity": "sha1:be7fc63c39c8f127edb5b77697fb29c0aba8ff3d",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/data-access/custom-field-group.list-config.ts"
     },
     {
-      "integrity": "sha1:8a57b47e700851088c85ef0fef30e2b0f2a4e913",
+      "integrity": "sha1:b460e3088afa8f11545af80a8ee2b076c1ae4b13",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/data-access/custom-field-group.resolvers.ts"
     },
     {
@@ -45,7 +45,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/custom-field-group-list-translations-cell.component.ts"
     },
     {
-      "integrity": "sha1:93a095ddaf5018308a59e06534fde54bedefd22b",
+      "integrity": "sha1:4bd8fb2bae4b29e8e8edcde0cd4eb25515d16809",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/custom-field-group-list.component.ts"
     },
     {

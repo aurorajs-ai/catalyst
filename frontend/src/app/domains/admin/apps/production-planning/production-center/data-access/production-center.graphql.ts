@@ -2,17 +2,43 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-center.aurora.yaml
  */
+import { type TypedDocumentNode } from '@apollo/client/core';
+import {
+  type ProductionPlanningCreateProductionCenterMutation,
+  type ProductionPlanningCreateProductionCenterMutationVariables,
+  type ProductionPlanningDeleteProductionCenterByIdMutation,
+  type ProductionPlanningDeleteProductionCenterByIdMutationVariables,
+  type ProductionPlanningFindProductionCenterByIdQuery,
+  type ProductionPlanningFindProductionCenterByIdQueryVariables,
+  type ProductionPlanningFindProductionCenterQuery,
+  type ProductionPlanningFindProductionCenterQueryVariables,
+  type ProductionPlanningGetProductionCentersQuery,
+  type ProductionPlanningGetProductionCentersQueryVariables,
+  type ProductionPlanningPaginateProductionCentersQuery,
+  type ProductionPlanningPaginateProductionCentersQueryVariables,
+  type ProductionPlanningProductionCenterFieldsFragment,
+  type ProductionPlanningUpdateProductionCenterByIdMutation,
+  type ProductionPlanningUpdateProductionCenterByIdMutationVariables,
+} from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
-export const fields = `
-  rowId
-  name
-  createdAt
-  updatedAt
+export const productionPlanningProductionCenterFields: TypedDocumentNode<
+  ProductionPlanningProductionCenterFieldsFragment,
+  unknown
+> = gql`
+  fragment ProductionPlanningProductionCenterFields on ProductionPlanningProductionCenter {
+    rowId
+    name
+    createdAt
+    updatedAt
+  }
 `;
 
 // default methods
-export const paginationQuery = gql`
+export const paginationQuery: TypedDocumentNode<
+  ProductionPlanningPaginateProductionCentersQuery,
+  ProductionPlanningPaginateProductionCentersQueryVariables
+> = gql`
   query ProductionPlanningPaginateProductionCenters(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
@@ -28,113 +54,91 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
+export const getQuery: TypedDocumentNode<
+  ProductionPlanningGetProductionCentersQuery,
+  ProductionPlanningGetProductionCentersQueryVariables
+> = gql`
   query ProductionPlanningGetProductionCenters(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
     objects: productionPlanningGetProductionCenters(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...ProductionPlanningProductionCenterFields
     }
   }
+  ${productionPlanningProductionCenterFields}
 `;
 
-export const findByIdQuery = gql`
+export const findByIdQuery: TypedDocumentNode<
+  ProductionPlanningFindProductionCenterByIdQuery,
+  ProductionPlanningFindProductionCenterByIdQueryVariables
+> = gql`
   query ProductionPlanningFindProductionCenterById($id: ID, $constraint: QueryStatementInput) {
     object: productionPlanningFindProductionCenterById(id: $id, constraint: $constraint) {
       id
-      #FIELDS
+      ...ProductionPlanningProductionCenterFields
     }
   }
+  ${productionPlanningProductionCenterFields}
 `;
 
-export const findQuery = gql`
+export const findQuery: TypedDocumentNode<
+  ProductionPlanningFindProductionCenterQuery,
+  ProductionPlanningFindProductionCenterQueryVariables
+> = gql`
   query ProductionPlanningFindProductionCenter(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
     object: productionPlanningFindProductionCenter(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...ProductionPlanningProductionCenterFields
     }
   }
+  ${productionPlanningProductionCenterFields}
 `;
 
-export const createMutation = gql`
-  mutation ProductionPlanningCreateProductionCenter (
+export const createMutation: TypedDocumentNode<
+  ProductionPlanningCreateProductionCenterMutation,
+  ProductionPlanningCreateProductionCenterMutationVariables
+> = gql`
+  mutation ProductionPlanningCreateProductionCenter(
     $payload: ProductionPlanningCreateProductionCenterInput!
   ) {
-    productionPlanningCreateProductionCenter (
-      payload: $payload
-    ) {
-      ${fields}
+    productionPlanningCreateProductionCenter(payload: $payload) {
+      ...ProductionPlanningProductionCenterFields
     }
   }
+  ${productionPlanningProductionCenterFields}
 `;
 
-export const insertMutation = gql`
-  mutation ProductionPlanningCreateProductionCenters(
-    $payload: [ProductionPlanningCreateProductionCenterInput]!
-  ) {
-    productionPlanningCreateProductionCenters(payload: $payload)
-  }
-`;
-
-export const updateByIdMutation = gql`
-  mutation ProductionPlanningUpdateProductionCenterById (
+export const updateByIdMutation: TypedDocumentNode<
+  ProductionPlanningUpdateProductionCenterByIdMutation,
+  ProductionPlanningUpdateProductionCenterByIdMutationVariables
+> = gql`
+  mutation ProductionPlanningUpdateProductionCenterById(
     $payload: ProductionPlanningUpdateProductionCenterByIdInput!
     $constraint: QueryStatementInput
   ) {
-    productionPlanningUpdateProductionCenterById (
-      payload: $payload
-      constraint: $constraint
-    ) {
-      ${fields}
+    productionPlanningUpdateProductionCenterById(payload: $payload, constraint: $constraint) {
+      ...ProductionPlanningProductionCenterFields
     }
   }
+  ${productionPlanningProductionCenterFields}
 `;
 
-export const updateMutation = gql`
-  mutation ProductionPlanningUpdateProductionCenters (
-    $payload: ProductionPlanningUpdateProductionCentersInput!
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    productionPlanningUpdateProductionCenters (
-      payload: $payload
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
-`;
-
-export const deleteByIdMutation = gql`
-  mutation ProductionPlanningDeleteProductionCenterById (
+export const deleteByIdMutation: TypedDocumentNode<
+  ProductionPlanningDeleteProductionCenterByIdMutation,
+  ProductionPlanningDeleteProductionCenterByIdMutationVariables
+> = gql`
+  mutation ProductionPlanningDeleteProductionCenterById(
     $id: ID!
     $constraint: QueryStatementInput
   ) {
-    productionPlanningDeleteProductionCenterById (
-      id: $id
-      constraint: $constraint
-    ) {
-      ${fields}
+    productionPlanningDeleteProductionCenterById(id: $id, constraint: $constraint) {
+      ...ProductionPlanningProductionCenterFields
     }
   }
-`;
-
-export const deleteMutation = gql`
-  mutation ProductionPlanningDeleteProductionCenters (
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    productionPlanningDeleteProductionCenters (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
+  ${productionPlanningProductionCenterFields}
 `;

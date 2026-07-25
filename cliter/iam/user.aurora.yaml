@@ -117,6 +117,8 @@ additionalApis:
     resolverType: mutation
     httpMethod: post
 excludedOperations:
+  - create
+  - createBatch
   - getRaw
   - max
   - min

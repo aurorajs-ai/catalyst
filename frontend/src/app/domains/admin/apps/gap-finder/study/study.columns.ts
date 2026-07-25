@@ -2,9 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/study.aurora.yaml
  */
-import { type DataTableColumnDef } from '@aurora';
+import { EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type GapFinderStudy } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getStudyStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -291,7 +292,7 @@ export const getStudyStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () => flexRenderComponent(EnumCell, { inputs: { prefix: 'gap-finder.study.Verdict' } }),
     },
     {
       accessorKey: 'fairValueLow',

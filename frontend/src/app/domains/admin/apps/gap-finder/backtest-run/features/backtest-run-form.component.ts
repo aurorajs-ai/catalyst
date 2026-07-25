@@ -4,11 +4,13 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import { DatePicker, ValidationMessagePipe } from '@aurora';
+import { DatePicker, DateTimePicker, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { type GapFinderBacktestRun } from '@src/src/app/aurora.types';
 
 @Component({
@@ -20,7 +22,10 @@ import { type GapFinderBacktestRun } from '@src/src/app/aurora.types';
     HlmFieldImports,
     HlmInputImports,
     HlmLabelImports,
+    HlmTextareaImports,
+    HlmSelectImports,
     DatePicker,
+    DateTimePicker,
   ],
   providers: [provideTranslocoScope('gap-finder')],
   template: `
@@ -156,6 +161,135 @@ import { type GapFinderBacktestRun } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-3">
+          <label
+            hlmLabel
+            for="status"
+          >
+            {{ t('gap-finder.backtest-run.Status') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
+          </label>
+          <hlm-select [formField]="signalForm.status">
+            <hlm-select-trigger
+              aria-required="true"
+              class="w-full"
+              buttonId="status"
+            >
+              <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
+              <ng-template
+                hlmSelectValueTemplate
+                let-value
+              >
+                {{ t('gap-finder.backtest-run.Status.' + value) }}
+              </ng-template>
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              <hlm-select-item value="QUEUED">
+                {{ t('gap-finder.backtest-run.Status.QUEUED') }}
+              </hlm-select-item>
+              <hlm-select-item value="RUNNING">
+                {{ t('gap-finder.backtest-run.Status.RUNNING') }}
+              </hlm-select-item>
+              <hlm-select-item value="DONE">
+                {{ t('gap-finder.backtest-run.Status.DONE') }}
+              </hlm-select-item>
+              <hlm-select-item value="FAILED">
+                {{ t('gap-finder.backtest-run.Status.FAILED') }}
+              </hlm-select-item>
+            </hlm-select-content>
+          </hlm-select>
+          @for (error of signalForm.status().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-6">
+          <label
+            hlmLabel
+            for="currentStep"
+          >
+            {{ t('gap-finder.backtest-run.CurrentStep') }}
+          </label>
+          <input
+            id="currentStep"
+            [formField]="signalForm.currentStep"
+            hlmInput
+          />
+          @for (error of signalForm.currentStep().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label
+            hlmLabel
+            for="error"
+          >
+            {{ t('gap-finder.backtest-run.Error') }}
+          </label>
+          <textarea
+            id="error"
+            [formField]="signalForm.error"
+            hlmTextarea
+          ></textarea>
+          @for (error of signalForm.error().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-3">
+          <label
+            hlmLabel
+            for="startedAt"
+          >
+            {{ t('gap-finder.backtest-run.StartedAt') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
+          </label>
+          <au-datetime-picker
+            [triggerLabel]="t('SelectDate')"
+            [formField]="signalForm.startedAt"
+            inputId="startedAt"
+          />
+          @for (error of signalForm.startedAt().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-9">
+          <label
+            hlmLabel
+            for="finishedAt"
+          >
+            {{ t('gap-finder.backtest-run.FinishedAt') }}
+          </label>
+          <au-datetime-picker
+            [triggerLabel]="t('SelectDate')"
+            [formField]="signalForm.finishedAt"
+            inputId="finishedAt"
+          />
+          @for (error of signalForm.finishedAt().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
       </form>
     </ng-container>
   `,
@@ -178,6 +312,11 @@ export class BacktestRunFormComponent {
     periodEnd: string | null;
     rebalance: string;
     params: string | null;
+    status: string | null;
+    currentStep: string;
+    error: string;
+    startedAt: string | null;
+    finishedAt: string | null;
   }>(() => {
     const init = this.initial();
     return {
@@ -188,6 +327,11 @@ export class BacktestRunFormComponent {
       periodEnd: init?.periodEnd ?? null,
       rebalance: init?.rebalance ?? '',
       params: init?.params ?? null,
+      status: init?.status ?? null,
+      currentStep: init?.currentStep ?? '',
+      error: init?.error ?? '',
+      startedAt: init?.startedAt ?? null,
+      finishedAt: init?.finishedAt ?? null,
     };
   });
 
@@ -200,6 +344,9 @@ export class BacktestRunFormComponent {
     required(path.periodEnd);
     required(path.rebalance);
     maxLength(path.rebalance, 16);
+    required(path.status);
+    maxLength(path.currentStep, 64);
+    required(path.startedAt);
   });
 
   submit(): void {

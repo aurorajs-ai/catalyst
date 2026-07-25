@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/peer-group.aurora.yaml
  */
-import { BooleanCell, type DataTableColumnDef } from '@aurora';
+import { BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type GapFinderPeerGroup } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -57,7 +57,8 @@ export const getPeerGroupStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () =>
+        flexRenderComponent(EnumCell, { inputs: { prefix: 'gap-finder.peer-group.Source' } }),
     },
     {
       accessorKey: 'isActive',
@@ -68,6 +69,19 @@ export const getPeerGroupStandaloneColumns = (properties?: {
       filterable: true,
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+    },
+    {
+      accessorKey: 'curationReason',
+      id: 'curationReason',
+      size: 300,
+      minSize: 160,
+      label: () =>
+        translator?.translate('gap-finder.peer-group.CurationReason') ?? 'CurationReason',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
   ];
 };

@@ -41,7 +41,6 @@ import {
   DECISION_SERIES_LIMIT,
   EVOLUTION_PRICE_LIMIT,
   paginateHistoricalPricesQuery,
-  PRICE_FIELDS,
   STUDY_SERIES_LIMIT,
 } from './evolution.graphql';
 
@@ -124,11 +123,10 @@ export function buildEvolutionCompaniesQueryVariables(): FetchVariables {
 // ─── Resolvers ──────────────────────────────────────────────────────────────
 
 export const companiesSelectorResolver: ResolveFn<DataTableData<GapFinderCompany>> = () => {
-  const { queryPagination, paginationKey, fields } = COMPANY_LIST_CONFIG;
+  const { queryPagination, paginationKey } = COMPANY_LIST_CONFIG;
   return queryPaginate<GapFinderCompany>(
     queryPagination,
     paginationKey,
-    fields,
     buildEvolutionCompaniesQueryVariables(),
   );
 };
@@ -139,32 +137,28 @@ export const evolutionResolver: ResolveFn<EvolutionResolvedData> = (route) => {
     return of({ company: null, prices: [], studies: [], decisions: [] });
   }
 
-  const company$: Observable<GapFinderCompany | null> = queryFindById<GapFinderCompany>(
+  const company$: Observable<GapFinderCompany | null> = queryFindById(
     COMPANY_DETAIL_CONFIG.queryObject,
     COMPANY_DETAIL_CONFIG.objectKey,
     companyId,
-    COMPANY_DETAIL_CONFIG.fields,
-  );
+  ).pipe(map((item) => (item ?? null) as GapFinderCompany | null));
 
   const prices$: Observable<DataTableData<GapFinderHistoricalPrice>> =
     queryPaginate<GapFinderHistoricalPrice>(
       paginateHistoricalPricesQuery,
       'pagination',
-      PRICE_FIELDS,
       buildEvolutionPriceQueryVariables(companyId),
     );
 
   const studies$: Observable<DataTableData<GapFinderStudy>> = queryPaginate<GapFinderStudy>(
     STUDY_LIST_CONFIG.queryPagination,
     STUDY_LIST_CONFIG.paginationKey,
-    STUDY_LIST_CONFIG.fields,
     buildEvolutionStudiesQueryVariables(companyId),
   );
 
   const decisions$: Observable<DataTableData<GapFinderDecision>> = queryPaginate<GapFinderDecision>(
     DECISION_LIST_CONFIG.queryPagination,
     DECISION_LIST_CONFIG.paginationKey,
-    DECISION_LIST_CONFIG.fields,
     buildEvolutionDecisionsQueryVariables(companyId),
   );
 

@@ -5,23 +5,23 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/o-auth.types.ts"
     },
     {
-      "integrity": "sha1:a978ba810495e44b30baf33da62f2d2ed94c11bf",
+      "integrity": "sha1:b51ca76b3938394b4a6b7a82314d29a5d8a8391b",
       "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/refresh-token.columns.ts"
     },
     {
-      "integrity": "sha1:5c6e5c24c79d581f9a9e6b314fca01bfa9958f03",
+      "integrity": "sha1:77cbe68a44e9e6847e8e3fa63c75ffa4a4880fa0",
       "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/data-access/refresh-token.detail-config.ts"
     },
     {
-      "integrity": "sha1:61e24504038d597394e4b65791089da2a01c3846",
+      "integrity": "sha1:3077b6823e654addda551d2d110a2e6794ec02f3",
       "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/data-access/refresh-token.graphql.ts"
     },
     {
-      "integrity": "sha1:dc5e35c260c5b7425f2f961d4a147dfa3d5a4126",
+      "integrity": "sha1:93f80e5700b877b60044582ae4dc2cc641f0669c",
       "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/data-access/refresh-token.list-config.ts"
     },
     {
-      "integrity": "sha1:546420a9b60794b1b3abfd3119444d8f1b09c684",
+      "integrity": "sha1:a982ee774ef0608b9ed8bcab6340e104b1e921d7",
       "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/data-access/refresh-token.resolvers.ts"
     },
     {
@@ -29,15 +29,15 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/data-access/index.ts"
     },
     {
-      "integrity": "sha1:34e3b36115749f5826640fc05ea5d60ca49c1b17",
+      "integrity": "sha1:5f6a9265cdd6ec713deb17b3032ee086fe321381",
       "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/features/refresh-token-form.component.ts"
     },
     {
-      "integrity": "sha1:61cbea570f12991e081e7acf9d30ab9f056d9aae",
+      "integrity": "sha1:f7d4a3f30bad27f33aa435eeeb3b22853ba9fd16",
       "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/features/refresh-token-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:55efea6b3e17836c4110f86667e46795d42deb82",
+      "integrity": "sha1:225c356823b9689f8b57455aa581ae5f5711ef8e",
       "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/features/refresh-token-list.component.ts"
     },
     {

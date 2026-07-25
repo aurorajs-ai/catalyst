@@ -9,19 +9,19 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-usage/ai-usage.columns.ts"
     },
     {
-      "integrity": "sha1:efabd0ba826b28079f5b8f7aa35c4fcb476b1774",
+      "integrity": "sha1:79bc7f23d45ce7ab656982b97ef295c81b8a02dd",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-usage/data-access/ai-usage.detail-config.ts"
     },
     {
-      "integrity": "sha1:208d1d34608f366566bb804c4f60bad8cfd2ffd6",
+      "integrity": "sha1:85b6c42aade4efab9cf7cb2a2931a60559559223",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-usage/data-access/ai-usage.graphql.ts"
     },
     {
-      "integrity": "sha1:2a53c6a91eda688e3799da47e5f7394920e364ab",
+      "integrity": "sha1:484320b9a1722cc16af57b9d4a5898669590a795",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-usage/data-access/ai-usage.list-config.ts"
     },
     {
-      "integrity": "sha1:314d145ca2a44b1414ae4b770107ac525eb1cc7c",
+      "integrity": "sha1:cdbce3349df7a3956c2cd2e1edede7d37e6341c2",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-usage/data-access/ai-usage.resolvers.ts"
     },
     {
@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-usage/data-access/index.ts"
     },
     {
-      "integrity": "sha1:4d370a0461ee2769cc49e36c482dae702c248d8a",
+      "integrity": "sha1:fe523850a4edb8998d1f37fd2c9989c2da611a82",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-usage/features/ai-usage-detail.component.ts"
     },
     {
-      "integrity": "sha1:3b35e6c070e0ad7700b18f3092c06128ca26c8a8",
+      "integrity": "sha1:fe0196903f4a0b718d88d3e4506c7c288cda1f04",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-usage/features/ai-usage-form.component.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-usage/features/ai-usage-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:14ab66981448049e6ddbef9becde0009fe39b65a",
+      "integrity": "sha1:1ac47572d9d1249669ae5961c267f2bbd4edb8a0",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-usage/features/ai-usage-list.component.ts"
     },
     {

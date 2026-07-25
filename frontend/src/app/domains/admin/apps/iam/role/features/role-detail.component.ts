@@ -32,7 +32,6 @@ import { of } from 'rxjs';
 import { getPermissionStandaloneColumns, PERMISSION_LIST_CONFIG } from '../../permission';
 import {
   deleteMutation as permissionRoleDeleteMutation,
-  fields as permissionRoleFields,
   getQuery as permissionRoleGetQuery,
   insertMutation as permissionRoleInsertMutation,
 } from '../../permission-role/data-access/permission-role.graphql';
@@ -176,7 +175,7 @@ export default class RoleDetailComponent {
   protected readonly permissionCandidatesColumns: DataTableColumnDef<IamPermission>[] =
     getPermissionStandaloneColumns({ translator: this.transloco });
   // Linked + candidates share the same target columns factory, so the FK
-  // include tree and searchable column ids are identical for both tables.
+  // relations node and searchable column ids are identical for both tables.
   // Computed once and reused.
   private readonly permissionRelations = getRelationsNode(this.permissionLinkedColumns);
   private readonly permissionSearchColumns = getSearchableColumnIds(this.permissionLinkedColumns);
@@ -187,7 +186,6 @@ export default class RoleDetailComponent {
       getKey: 'objects',
       insertMutation: permissionRoleInsertMutation,
       deleteMutation: permissionRoleDeleteMutation,
-      fields: permissionRoleFields,
     },
     parentField: 'roleId',
     childField: 'permissionId',

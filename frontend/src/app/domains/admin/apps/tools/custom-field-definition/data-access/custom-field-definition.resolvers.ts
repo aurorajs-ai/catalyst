@@ -17,7 +17,7 @@ import {
   type ToolsCustomFieldGroup,
 } from '@src/src/app/aurora.types';
 import { environment } from 'environments/environment';
-import { forkJoin } from 'rxjs';
+import { forkJoin, map } from 'rxjs';
 import { CUSTOM_FIELD_GROUP_LIST_CONFIG } from '../../custom-field-group';
 import { getCustomFieldDefinitionStandaloneColumns } from '../custom-field-definition.columns';
 import { CUSTOM_FIELD_DEFINITION_DETAIL_CONFIG } from './custom-field-definition.detail-config';
@@ -26,27 +26,21 @@ export const customFieldDefinitionListResolver: ResolveFn<{
   pagination: DataTableData<ToolsCustomFieldDefinition>;
   groupOptions: ToolsCustomFieldGroup[];
 }> = () => {
-  const { queryPagination, paginationKey, fields } = CUSTOM_FIELD_DEFINITION_LIST_CONFIG;
+  const { queryPagination, paginationKey } = CUSTOM_FIELD_DEFINITION_LIST_CONFIG;
   const relations = getRelationsNode(getCustomFieldDefinitionStandaloneColumns());
-  const pagination$ = queryPaginate<ToolsCustomFieldDefinition>(
-    queryPagination,
-    paginationKey,
-    fields,
-    {
-      query: {
-        offset: 0,
-        limit: DEFAULT_PAGE_SIZE,
-        order: buildSortOrder([]),
-        relations,
-      },
+  const pagination$ = queryPaginate<ToolsCustomFieldDefinition>(queryPagination, paginationKey, {
+    query: {
+      offset: 0,
+      limit: DEFAULT_PAGE_SIZE,
+      order: buildSortOrder([]),
+      relations,
     },
-  );
-  const groupOptions$ = queryGet<ToolsCustomFieldGroup>(
+  });
+  const groupOptions$ = queryGet(
     CUSTOM_FIELD_GROUP_LIST_CONFIG.queryGet,
     CUSTOM_FIELD_GROUP_LIST_CONFIG.getKey,
-    CUSTOM_FIELD_GROUP_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
+  ).pipe(map((rows) => rows as ToolsCustomFieldGroup[]));
   return forkJoin({ pagination: pagination$, groupOptions: groupOptions$ });
 };
 
@@ -56,17 +50,16 @@ export const customFieldDefinitionNewResolver: ResolveFn<{
 }> = (route) => {
   const id = route.paramMap.get('id');
   const langId = route.paramMap.get('langId');
-  const groupOptions$ = queryGet<ToolsCustomFieldGroup>(
+  const groupOptions$ = queryGet(
     CUSTOM_FIELD_GROUP_LIST_CONFIG.queryGet,
     CUSTOM_FIELD_GROUP_LIST_CONFIG.getKey,
-    CUSTOM_FIELD_GROUP_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
+  ).pipe(map((rows) => rows as ToolsCustomFieldGroup[]));
   if (id && langId) {
-    const { queryObject, objectKey, fields } = CUSTOM_FIELD_DEFINITION_DETAIL_CONFIG;
-    const item$ = queryFindById<ToolsCustomFieldDefinition>(queryObject, objectKey, id, fields, {
+    const { queryObject, objectKey } = CUSTOM_FIELD_DEFINITION_DETAIL_CONFIG;
+    const item$ = queryFindById(queryObject, objectKey, id, {
       headers: { 'Content-Language': environment.lang.base },
-    });
+    }).pipe(map((item) => (item ?? null) as ToolsCustomFieldDefinition | null));
     return forkJoin({ item: item$, groupOptions: groupOptions$ });
   }
   return forkJoin({ groupOptions: groupOptions$ });
@@ -81,15 +74,14 @@ export const customFieldDefinitionDetailResolver: ResolveFn<
   const id = route.paramMap.get('id');
   if (!id) return null;
   const langId = route.paramMap.get('langId');
-  const { queryObject, objectKey, fields } = CUSTOM_FIELD_DEFINITION_DETAIL_CONFIG;
-  const item$ = queryFindById<ToolsCustomFieldDefinition>(queryObject, objectKey, id, fields, {
+  const { queryObject, objectKey } = CUSTOM_FIELD_DEFINITION_DETAIL_CONFIG;
+  const item$ = queryFindById(queryObject, objectKey, id, {
     headers: langId ? { 'Content-Language': langId } : undefined,
-  });
-  const groupOptions$ = queryGet<ToolsCustomFieldGroup>(
+  }).pipe(map((item) => (item ?? null) as ToolsCustomFieldDefinition | null));
+  const groupOptions$ = queryGet(
     CUSTOM_FIELD_GROUP_LIST_CONFIG.queryGet,
     CUSTOM_FIELD_GROUP_LIST_CONFIG.getKey,
-    CUSTOM_FIELD_GROUP_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
+  ).pipe(map((rows) => rows as ToolsCustomFieldGroup[]));
   return forkJoin({ item: item$, groupOptions: groupOptions$ });
 };

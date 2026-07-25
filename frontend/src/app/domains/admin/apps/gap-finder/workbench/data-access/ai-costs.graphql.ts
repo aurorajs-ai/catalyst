@@ -24,6 +24,7 @@ import type {
 import { Apollo } from 'apollo-angular';
 import gql from 'graphql-tag';
 import { map, type Observable } from 'rxjs';
+import { updateByIdMutation as updateAiTaskConfigMutation } from '../../ai-task-config/data-access/ai-task-config.graphql';
 
 export interface AiCostsBudget {
   monthToDateUsd: number;
@@ -93,16 +94,6 @@ export const aiCostsQuery = gql`
         model
       }
       totalCalls
-    }
-  }
-`;
-
-export const updateAiTaskConfigMutation = gql`
-  mutation GapFinderUpdateAiTaskConfigById($payload: GapFinderUpdateAiTaskConfigByIdInput!) {
-    gapFinderUpdateAiTaskConfigById(payload: $payload) {
-      id
-      provider
-      model
     }
   }
 `;

@@ -27,11 +27,7 @@ import {
   productionOrderPositionEventListResolver,
   productionOrderPositionEventNewResolver,
 } from './production-order-position-event/data-access/production-order-position-event.resolvers';
-import {
-  productionOrderPositionDetailResolver,
-  productionOrderPositionListResolver,
-  productionOrderPositionNewResolver,
-} from './production-order-position/data-access/production-order-position.resolvers';
+import { productionOrderPositionListResolver } from './production-order-position/data-access/production-order-position.resolvers';
 import { roomListResolver } from './room/data-access/room.resolvers';
 
 export const productionPlanningRoutes: Routes = [
@@ -65,20 +61,6 @@ export const productionPlanningRoutes: Routes = [
     loadComponent: () =>
       import('./production-order-position/features/production-order-position-list.component'),
     resolve: { pagination: productionOrderPositionListResolver },
-  },
-  {
-    path: 'production-order-position/new',
-    loadComponent: () =>
-      import('./production-order-position/features/production-order-position-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: productionOrderPositionNewResolver },
-  },
-  {
-    path: 'production-order-position/edit/:id',
-    loadComponent: () =>
-      import('./production-order-position/features/production-order-position-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: productionOrderPositionDetailResolver },
   },
   {
     path: 'production-order-position-event',

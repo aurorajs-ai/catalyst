@@ -17,7 +17,7 @@ import {
   type ProductionPlanningProductionCenter,
   type ProductionPlanningProductionOrderHeader,
 } from '@src/src/app/aurora.types';
-import { forkJoin } from 'rxjs';
+import { forkJoin, map } from 'rxjs';
 import { PRODUCT_LIST_CONFIG } from '../../product';
 import { PRODUCTION_CENTER_LIST_CONFIG } from '../../production-center';
 import { getProductionOrderHeaderStandaloneColumns } from '../production-order-header.columns';
@@ -28,12 +28,11 @@ export const productionOrderHeaderListResolver: ResolveFn<{
   productionCenterOptions: ProductionPlanningProductionCenter[];
   productOptions: ProductionPlanningProduct[];
 }> = () => {
-  const { queryPagination, paginationKey, fields } = PRODUCTION_ORDER_HEADER_LIST_CONFIG;
+  const { queryPagination, paginationKey } = PRODUCTION_ORDER_HEADER_LIST_CONFIG;
   const relations = getRelationsNode(getProductionOrderHeaderStandaloneColumns());
   const pagination$ = queryPaginate<ProductionPlanningProductionOrderHeader>(
     queryPagination,
     paginationKey,
-    fields,
     {
       query: {
         offset: 0,
@@ -43,18 +42,14 @@ export const productionOrderHeaderListResolver: ResolveFn<{
       },
     },
   );
-  const productionCenterOptions$ = queryGet<ProductionPlanningProductionCenter>(
+  const productionCenterOptions$ = queryGet(
     PRODUCTION_CENTER_LIST_CONFIG.queryGet,
     PRODUCTION_CENTER_LIST_CONFIG.getKey,
-    PRODUCTION_CENTER_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
-  const productOptions$ = queryGet<ProductionPlanningProduct>(
-    PRODUCT_LIST_CONFIG.queryGet,
-    PRODUCT_LIST_CONFIG.getKey,
-    PRODUCT_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
+  ).pipe(map((rows) => rows as ProductionPlanningProductionCenter[]));
+  const productOptions$ = queryGet(PRODUCT_LIST_CONFIG.queryGet, PRODUCT_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as ProductionPlanningProduct[]));
   return forkJoin({
     pagination: pagination$,
     productionCenterOptions: productionCenterOptions$,
@@ -66,18 +61,14 @@ export const productionOrderHeaderNewResolver: ResolveFn<{
   productionCenterOptions: ProductionPlanningProductionCenter[];
   productOptions: ProductionPlanningProduct[];
 }> = () => {
-  const productionCenterOptions$ = queryGet<ProductionPlanningProductionCenter>(
+  const productionCenterOptions$ = queryGet(
     PRODUCTION_CENTER_LIST_CONFIG.queryGet,
     PRODUCTION_CENTER_LIST_CONFIG.getKey,
-    PRODUCTION_CENTER_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
-  const productOptions$ = queryGet<ProductionPlanningProduct>(
-    PRODUCT_LIST_CONFIG.queryGet,
-    PRODUCT_LIST_CONFIG.getKey,
-    PRODUCT_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
+  ).pipe(map((rows) => rows as ProductionPlanningProductionCenter[]));
+  const productOptions$ = queryGet(PRODUCT_LIST_CONFIG.queryGet, PRODUCT_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as ProductionPlanningProduct[]));
   return forkJoin({
     productionCenterOptions: productionCenterOptions$,
     productOptions: productOptions$,
@@ -93,25 +84,18 @@ export const productionOrderHeaderDetailResolver: ResolveFn<
 > = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = PRODUCTION_ORDER_HEADER_DETAIL_CONFIG;
-  const item$ = queryFindById<ProductionPlanningProductionOrderHeader>(
-    queryObject,
-    objectKey,
-    id,
-    fields,
+  const { queryObject, objectKey } = PRODUCTION_ORDER_HEADER_DETAIL_CONFIG;
+  const item$ = queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as ProductionPlanningProductionOrderHeader | null),
   );
-  const productionCenterOptions$ = queryGet<ProductionPlanningProductionCenter>(
+  const productionCenterOptions$ = queryGet(
     PRODUCTION_CENTER_LIST_CONFIG.queryGet,
     PRODUCTION_CENTER_LIST_CONFIG.getKey,
-    PRODUCTION_CENTER_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
-  const productOptions$ = queryGet<ProductionPlanningProduct>(
-    PRODUCT_LIST_CONFIG.queryGet,
-    PRODUCT_LIST_CONFIG.getKey,
-    PRODUCT_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
+  ).pipe(map((rows) => rows as ProductionPlanningProductionCenter[]));
+  const productOptions$ = queryGet(PRODUCT_LIST_CONFIG.queryGet, PRODUCT_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as ProductionPlanningProduct[]));
   return forkJoin({
     item: item$,
     productionCenterOptions: productionCenterOptions$,

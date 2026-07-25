@@ -5,23 +5,23 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
     },
     {
-      "integrity": "sha1:7503befb63dfe55eff1e78d0ec83e1389fd7f0a0",
+      "integrity": "sha1:3f950a8dacef5b58c161a68b2bc66bd8dec928c5",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/sales-invoice-header/sales-invoice-header.columns.ts"
     },
     {
-      "integrity": "sha1:d7de9ff90edbf5a5c68c5f03d4fa2eb8501bd7aa",
+      "integrity": "sha1:8787fde48a63cdb7c3145a9292c49720f23b5820",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/sales-invoice-header/data-access/sales-invoice-header.detail-config.ts"
     },
     {
-      "integrity": "sha1:91a3cae67e941e066fc6333b3f638308689a94a6",
+      "integrity": "sha1:c18aca60fc035579850ba4313d7c199ce9d8717a",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/sales-invoice-header/data-access/sales-invoice-header.graphql.ts"
     },
     {
-      "integrity": "sha1:dae470941b932aa61b6718c572f6adb25313c36e",
+      "integrity": "sha1:58cdcbd46ad65f464e9438c091a0557ebd307bd6",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/sales-invoice-header/data-access/sales-invoice-header.list-config.ts"
     },
     {
-      "integrity": "sha1:cf36bdcd13b6488a4e36c8bab520e7e0a759dff8",
+      "integrity": "sha1:1c728cd4723d86bdcc60168d8ac451bb6e198f15",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/sales-invoice-header/data-access/sales-invoice-header.resolvers.ts"
     },
     {
@@ -29,19 +29,19 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/sales-invoice-header/data-access/index.ts"
     },
     {
-      "integrity": "sha1:c0eec1489b8f3d50b3fadcc5e59e0cffe8afeb1c",
+      "integrity": "sha1:ce3c6e5cc78f1592aa1c44fb6015276ccc1f1c2e",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/sales-invoice-header/features/sales-invoice-header-detail.component.ts"
     },
     {
-      "integrity": "sha1:63f2a1dda9841f67beccebc8730cd5e369c8c5e4",
+      "integrity": "sha1:2503f8afceff26caae83ee31289798b3905fa369",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/sales-invoice-header/features/sales-invoice-header-form.component.ts"
     },
     {
-      "integrity": "sha1:89990b88e3d54214dc103e3a67c5134d44db79bc",
+      "integrity": "sha1:3f1bd0dc1bedcf5469695c29d409123e7c178944",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/sales-invoice-header/features/sales-invoice-header-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:799733cdd4c8b72d036b5fc9facd2a8611150410",
+      "integrity": "sha1:0b57da67edc7aab5d769c4c4cc7fd6603079702d",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/sales-invoice-header/features/sales-invoice-header-list.component.ts"
     },
     {

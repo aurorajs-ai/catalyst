@@ -16,7 +16,7 @@ import {
   type ProductionPlanningProductionCenter,
   type ProductionPlanningRoom,
 } from '@src/src/app/aurora.types';
-import { forkJoin } from 'rxjs';
+import { forkJoin, map } from 'rxjs';
 import { PRODUCTION_CENTER_LIST_CONFIG } from '../../production-center';
 import { getRoomStandaloneColumns } from '../room.columns';
 import { ROOM_DETAIL_CONFIG } from './room.detail-config';
@@ -25,39 +25,32 @@ export const roomListResolver: ResolveFn<{
   pagination: DataTableData<ProductionPlanningRoom>;
   productionCenterOptions: ProductionPlanningProductionCenter[];
 }> = () => {
-  const { queryPagination, paginationKey, fields } = ROOM_LIST_CONFIG;
+  const { queryPagination, paginationKey } = ROOM_LIST_CONFIG;
   const relations = getRelationsNode(getRoomStandaloneColumns());
-  const pagination$ = queryPaginate<ProductionPlanningRoom>(
-    queryPagination,
-    paginationKey,
-    fields,
-    {
-      query: {
-        offset: 0,
-        limit: DEFAULT_PAGE_SIZE,
-        order: buildSortOrder([]),
-        relations,
-      },
+  const pagination$ = queryPaginate<ProductionPlanningRoom>(queryPagination, paginationKey, {
+    query: {
+      offset: 0,
+      limit: DEFAULT_PAGE_SIZE,
+      order: buildSortOrder([]),
+      relations,
     },
-  );
-  const productionCenterOptions$ = queryGet<ProductionPlanningProductionCenter>(
+  });
+  const productionCenterOptions$ = queryGet(
     PRODUCTION_CENTER_LIST_CONFIG.queryGet,
     PRODUCTION_CENTER_LIST_CONFIG.getKey,
-    PRODUCTION_CENTER_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
+  ).pipe(map((rows) => rows as ProductionPlanningProductionCenter[]));
   return forkJoin({ pagination: pagination$, productionCenterOptions: productionCenterOptions$ });
 };
 
 export const roomNewResolver: ResolveFn<{
   productionCenterOptions: ProductionPlanningProductionCenter[];
 }> = () => {
-  const productionCenterOptions$ = queryGet<ProductionPlanningProductionCenter>(
+  const productionCenterOptions$ = queryGet(
     PRODUCTION_CENTER_LIST_CONFIG.queryGet,
     PRODUCTION_CENTER_LIST_CONFIG.getKey,
-    PRODUCTION_CENTER_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
+  ).pipe(map((rows) => rows as ProductionPlanningProductionCenter[]));
   return forkJoin({ productionCenterOptions: productionCenterOptions$ });
 };
 
@@ -69,13 +62,14 @@ export const roomDetailResolver: ResolveFn<
 > = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = ROOM_DETAIL_CONFIG;
-  const item$ = queryFindById<ProductionPlanningRoom>(queryObject, objectKey, id, fields);
-  const productionCenterOptions$ = queryGet<ProductionPlanningProductionCenter>(
+  const { queryObject, objectKey } = ROOM_DETAIL_CONFIG;
+  const item$ = queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as ProductionPlanningRoom | null),
+  );
+  const productionCenterOptions$ = queryGet(
     PRODUCTION_CENTER_LIST_CONFIG.queryGet,
     PRODUCTION_CENTER_LIST_CONFIG.getKey,
-    PRODUCTION_CENTER_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
+  ).pipe(map((rows) => rows as ProductionPlanningProductionCenter[]));
   return forkJoin({ item: item$, productionCenterOptions: productionCenterOptions$ });
 };

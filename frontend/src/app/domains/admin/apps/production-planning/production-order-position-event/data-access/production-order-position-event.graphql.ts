@@ -2,89 +2,112 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position-event.aurora.yaml
  */
+import { type TypedDocumentNode } from '@apollo/client/core';
+import {
+  type ProductionPlanningCreateProductionOrderPositionEventMutation,
+  type ProductionPlanningCreateProductionOrderPositionEventMutationVariables,
+  type ProductionPlanningDeleteProductionOrderPositionEventByIdMutation,
+  type ProductionPlanningDeleteProductionOrderPositionEventByIdMutationVariables,
+  type ProductionPlanningFindProductionOrderPositionEventByIdQuery,
+  type ProductionPlanningFindProductionOrderPositionEventByIdQueryVariables,
+  type ProductionPlanningFindProductionOrderPositionEventQuery,
+  type ProductionPlanningFindProductionOrderPositionEventQueryVariables,
+  type ProductionPlanningFinishProductionProductionOrderPositionEventMutation,
+  type ProductionPlanningFinishProductionProductionOrderPositionEventMutationVariables,
+  type ProductionPlanningGetEventsByAccountProductionOrderPositionEventQuery,
+  type ProductionPlanningGetEventsByAccountProductionOrderPositionEventQueryVariables,
+  type ProductionPlanningGetProductionOrderPositionEventsQuery,
+  type ProductionPlanningGetProductionOrderPositionEventsQueryVariables,
+  type ProductionPlanningPaginateProductionOrderPositionEventsQuery,
+  type ProductionPlanningPaginateProductionOrderPositionEventsQueryVariables,
+  type ProductionPlanningProductionOrderPositionEventFieldsFragment,
+  type ProductionPlanningUpdateProductionOrderPositionEventByIdMutation,
+  type ProductionPlanningUpdateProductionOrderPositionEventByIdMutationVariables,
+} from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
-export const fields = `
-  rowId
-  productionOrderPositionId
-  productionOrderPosition {
-    id
+export const productionPlanningProductionOrderPositionEventFields: TypedDocumentNode<
+  ProductionPlanningProductionOrderPositionEventFieldsFragment,
+  unknown
+> = gql`
+  fragment ProductionPlanningProductionOrderPositionEventFields on ProductionPlanningProductionOrderPositionEvent {
     rowId
+    productionOrderPositionId
+    productionOrderPosition {
+      id
+      rowId
+      status
+      code
+      batch
+      roomIds
+      equipments
+      startDate
+      endDate
+      totalEstimatedWeight
+      totalWeight
+      totalKilosProcessed
+      totalDuration
+    }
+    accountId
+    account {
+      id
+      rowId
+      type
+      code
+      email
+      username
+      isActive
+      tags
+      scopes
+      dApplicationCodes
+      dPermissions
+      dTenants
+      meta
+    }
     status
-    code
-    batch
-    roomIds
-    equipments
-    startDate
-    endDate
-    totalEstimatedWeight
-    totalWeight
-    totalKilosProcessed
-    totalDuration
-  }
-  accountId
-  account {
-    id
-    rowId
-    type
-    code
-    email
-    username
-    isActive
-    tags
-    scopes
-    dApplicationCodes
-    dPermissions
-    dTenants
-    meta
-  }
-  status
-  processId
-  process {
-    id
-    rowId
-    name
-    isWeightRequired
-    isEquipmentRequired
-  }
-  roomId
-  room {
-    id
-    rowId
-    name
-  }
-  equipmentId
-  equipment {
-    id
-    rowId
-    name
-    processes {
+    processId
+    process {
       id
       rowId
       name
       isWeightRequired
       isEquipmentRequired
     }
-    type
+    roomId
+    room {
+      id
+      rowId
+      name
+    }
+    equipmentId
+    equipment {
+      id
+      rowId
+      name
+      type
+    }
+    startAt
+    endAt
+    typeStop
+    issueTypeId
+    issueType {
+      id
+      rowId
+      name
+    }
+    totalDuration
+    observations
+    totalWeight
+    createdAt
+    updatedAt
   }
-  startAt
-  endAt
-  typeStop
-  issueTypeId
-  issueType {
-    id
-    rowId
-    name
-  }
-  totalDuration
-  observations
-  totalWeight
-  createdAt
-  updatedAt
 `;
 
 // default methods
-export const paginationQuery = gql`
+export const paginationQuery: TypedDocumentNode<
+  ProductionPlanningPaginateProductionOrderPositionEventsQuery,
+  ProductionPlanningPaginateProductionOrderPositionEventsQueryVariables
+> = gql`
   query ProductionPlanningPaginateProductionOrderPositionEvents(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
@@ -100,7 +123,10 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
+export const getQuery: TypedDocumentNode<
+  ProductionPlanningGetProductionOrderPositionEventsQuery,
+  ProductionPlanningGetProductionOrderPositionEventsQueryVariables
+> = gql`
   query ProductionPlanningGetProductionOrderPositionEvents(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
@@ -110,12 +136,16 @@ export const getQuery = gql`
       constraint: $constraint
     ) {
       id
-      #FIELDS
+      ...ProductionPlanningProductionOrderPositionEventFields
     }
   }
+  ${productionPlanningProductionOrderPositionEventFields}
 `;
 
-export const findByIdQuery = gql`
+export const findByIdQuery: TypedDocumentNode<
+  ProductionPlanningFindProductionOrderPositionEventByIdQuery,
+  ProductionPlanningFindProductionOrderPositionEventByIdQueryVariables
+> = gql`
   query ProductionPlanningFindProductionOrderPositionEventById(
     $id: ID
     $constraint: QueryStatementInput
@@ -125,12 +155,16 @@ export const findByIdQuery = gql`
       constraint: $constraint
     ) {
       id
-      #FIELDS
+      ...ProductionPlanningProductionOrderPositionEventFields
     }
   }
+  ${productionPlanningProductionOrderPositionEventFields}
 `;
 
-export const findQuery = gql`
+export const findQuery: TypedDocumentNode<
+  ProductionPlanningFindProductionOrderPositionEventQuery,
+  ProductionPlanningFindProductionOrderPositionEventQueryVariables
+> = gql`
   query ProductionPlanningFindProductionOrderPositionEvent(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
@@ -140,106 +174,82 @@ export const findQuery = gql`
       constraint: $constraint
     ) {
       id
-      #FIELDS
+      ...ProductionPlanningProductionOrderPositionEventFields
     }
   }
+  ${productionPlanningProductionOrderPositionEventFields}
 `;
 
-export const createMutation = gql`
-  mutation ProductionPlanningCreateProductionOrderPositionEvent (
+export const createMutation: TypedDocumentNode<
+  ProductionPlanningCreateProductionOrderPositionEventMutation,
+  ProductionPlanningCreateProductionOrderPositionEventMutationVariables
+> = gql`
+  mutation ProductionPlanningCreateProductionOrderPositionEvent(
     $payload: ProductionPlanningCreateProductionOrderPositionEventInput!
   ) {
-    productionPlanningCreateProductionOrderPositionEvent (
-      payload: $payload
-    ) {
-      ${fields}
+    productionPlanningCreateProductionOrderPositionEvent(payload: $payload) {
+      ...ProductionPlanningProductionOrderPositionEventFields
     }
   }
+  ${productionPlanningProductionOrderPositionEventFields}
 `;
 
-export const insertMutation = gql`
-  mutation ProductionPlanningCreateProductionOrderPositionEvents(
-    $payload: [ProductionPlanningCreateProductionOrderPositionEventInput]!
-  ) {
-    productionPlanningCreateProductionOrderPositionEvents(payload: $payload)
-  }
-`;
-
-export const updateByIdMutation = gql`
-  mutation ProductionPlanningUpdateProductionOrderPositionEventById (
+export const updateByIdMutation: TypedDocumentNode<
+  ProductionPlanningUpdateProductionOrderPositionEventByIdMutation,
+  ProductionPlanningUpdateProductionOrderPositionEventByIdMutationVariables
+> = gql`
+  mutation ProductionPlanningUpdateProductionOrderPositionEventById(
     $payload: ProductionPlanningUpdateProductionOrderPositionEventByIdInput!
     $constraint: QueryStatementInput
   ) {
-    productionPlanningUpdateProductionOrderPositionEventById (
+    productionPlanningUpdateProductionOrderPositionEventById(
       payload: $payload
       constraint: $constraint
     ) {
-      ${fields}
+      ...ProductionPlanningProductionOrderPositionEventFields
     }
   }
+  ${productionPlanningProductionOrderPositionEventFields}
 `;
 
-export const updateMutation = gql`
-  mutation ProductionPlanningUpdateProductionOrderPositionEvents (
-    $payload: ProductionPlanningUpdateProductionOrderPositionEventsInput!
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    productionPlanningUpdateProductionOrderPositionEvents (
-      payload: $payload
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
-`;
-
-export const deleteByIdMutation = gql`
-  mutation ProductionPlanningDeleteProductionOrderPositionEventById (
+export const deleteByIdMutation: TypedDocumentNode<
+  ProductionPlanningDeleteProductionOrderPositionEventByIdMutation,
+  ProductionPlanningDeleteProductionOrderPositionEventByIdMutationVariables
+> = gql`
+  mutation ProductionPlanningDeleteProductionOrderPositionEventById(
     $id: ID!
     $constraint: QueryStatementInput
   ) {
-    productionPlanningDeleteProductionOrderPositionEventById (
-      id: $id
-      constraint: $constraint
-    ) {
-      ${fields}
+    productionPlanningDeleteProductionOrderPositionEventById(id: $id, constraint: $constraint) {
+      ...ProductionPlanningProductionOrderPositionEventFields
     }
   }
-`;
-
-export const deleteMutation = gql`
-  mutation ProductionPlanningDeleteProductionOrderPositionEvents (
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    productionPlanningDeleteProductionOrderPositionEvents (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
+  ${productionPlanningProductionOrderPositionEventFields}
 `;
 
 // Queries additionalApis
-export const getEventsByAccountProductionOrderPositionEventQuery = gql`
-  query ProductionPlanningGetEventsByAccountProductionOrderPositionEvent (
+export const getEventsByAccountProductionOrderPositionEventQuery: TypedDocumentNode<
+  ProductionPlanningGetEventsByAccountProductionOrderPositionEventQuery,
+  ProductionPlanningGetEventsByAccountProductionOrderPositionEventQueryVariables
+> = gql`
+  query ProductionPlanningGetEventsByAccountProductionOrderPositionEvent(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
-    productionPlanningGetEventsByAccountProductionOrderPositionEvent (
+    productionPlanningGetEventsByAccountProductionOrderPositionEvent(
       query: $query
       constraint: $constraint
     ) {
-      ${fields}
+      ...ProductionPlanningProductionOrderPositionEventFields
     }
   }
+  ${productionPlanningProductionOrderPositionEventFields}
 `;
-
 // Mutation additionalApis
-export const finishProductionProductionOrderPositionEventMutation = gql`
+export const finishProductionProductionOrderPositionEventMutation: TypedDocumentNode<
+  ProductionPlanningFinishProductionProductionOrderPositionEventMutation,
+  ProductionPlanningFinishProductionProductionOrderPositionEventMutationVariables
+> = gql`
   mutation ProductionPlanningFinishProductionProductionOrderPositionEvent(
     $payload: ProductionPlanningUpdateProductionOrderPositionEventByIdInput!
     $constraint: QueryStatementInput

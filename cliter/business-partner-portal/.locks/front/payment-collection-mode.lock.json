@@ -9,19 +9,19 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-collection-mode/payment-collection-mode.columns.ts"
     },
     {
-      "integrity": "sha1:85d9b96b42099ea5c2737cc8b86d0a7852d361aa",
+      "integrity": "sha1:65746b69aa47ddc8a95c4adfefcc91aef2d8b03b",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-collection-mode/data-access/payment-collection-mode.detail-config.ts"
     },
     {
-      "integrity": "sha1:509f805d7f179ec68258e47fe0f763225b387dff",
+      "integrity": "sha1:9cea2d9b90d4ec2d741ea531704fc147a8983b18",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-collection-mode/data-access/payment-collection-mode.graphql.ts"
     },
     {
-      "integrity": "sha1:f01eea5f94cf1f6eaf7b5bf7042b727243161f3f",
+      "integrity": "sha1:0ac668c62096a600fbb598c1cd8367b9714c7724",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-collection-mode/data-access/payment-collection-mode.list-config.ts"
     },
     {
-      "integrity": "sha1:fc05d6ba37def126832694ec4ca7ef1eb377b2f6",
+      "integrity": "sha1:a1785db1d36d6dba773852a93376deba9eff82ed",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-collection-mode/data-access/payment-collection-mode.resolvers.ts"
     },
     {
@@ -29,19 +29,19 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-collection-mode/data-access/index.ts"
     },
     {
-      "integrity": "sha1:ddab58d573b37317f0c2d2ff3a66db3c1bbed071",
+      "integrity": "sha1:567da624b40306bca66a60c8e46f833e8f370b81",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-collection-mode/features/payment-collection-mode-detail.component.ts"
     },
     {
-      "integrity": "sha1:784f86ce213bde40ec560df05381e8d788b80270",
+      "integrity": "sha1:df7d573317771772327bcace7952cb42538fd6e2",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-collection-mode/features/payment-collection-mode-form.component.ts"
     },
     {
-      "integrity": "sha1:ec20762acc7a94559cf431b7527060d27d446323",
+      "integrity": "sha1:063545052b10101b1c830bf0952c3a46db0208a6",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-collection-mode/features/payment-collection-mode-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:096d599c3a25a3706cb629175a3a6f7db018097e",
+      "integrity": "sha1:62e9defcc7b15cc56507d2bb8038a50940d7eedc",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-collection-mode/features/payment-collection-mode-list.component.ts"
     },
     {

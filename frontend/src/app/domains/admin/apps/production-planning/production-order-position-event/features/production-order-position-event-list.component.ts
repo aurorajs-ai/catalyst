@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position-event.aurora.yaml
  */
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   ColumnToggle,
@@ -29,6 +29,8 @@ import {
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideActivity, lucidePlus } from '@ng-icons/lucide';
+import { toast } from '@spartan-ng/brain/sonner';
+import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import {
   type ProductionPlanningEquipment,
@@ -38,6 +40,7 @@ import {
   type ProductionPlanningRoom,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { lastValueFrom } from 'rxjs';
 import { PRODUCTION_ORDER_POSITION_EVENT_LIST_CONFIG } from '../data-access/production-order-position-event.list-config';
 import { getProductionOrderPositionEventStandaloneColumns } from '../production-order-position-event.columns';
 import { ProductionOrderPositionEventListActionsCell } from './production-order-position-event-list-actions-cell.component';
@@ -53,6 +56,7 @@ import { ProductionOrderPositionEventListActionsCell } from './production-order-
     TableFilters,
     TablePagination,
     TableSearch,
+    HlmAlertDialogImports,
     HlmButtonImports,
   ],
   providers: [
@@ -130,6 +134,39 @@ import { ProductionOrderPositionEventListActionsCell } from './production-order-
 
       <!-- Pagination -->
       <au-table-pagination [table]="paginated.table" />
+
+      <!-- Delete confirmation dialog -->
+      <hlm-alert-dialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>
+              {{ t('Delete') }}
+              {{
+                t(
+                  'production-planning.production-order-position-event.ProductionOrderPositionEvent'
+                )
+              }}
+            </h2>
+            <p hlmAlertDialogDescription>
+              {{ t('DeleteConfirmation', { name: productionOrderPositionEventToDelete()?.id }) }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="onConfirmDelete(); ctx.close()"
+            >
+              {{ t('Delete') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
     </div>
   `,
 })
@@ -140,6 +177,7 @@ export default class ProductionOrderPositionEventListComponent {
   private readonly transloco = inject(TranslocoService);
 
   // widgets
+  private readonly deleteDialog = viewChild(HlmAlertDialog);
 
   // layout
   protected readonly containerClass = listContainerClass('standalone');
@@ -154,6 +192,8 @@ export default class ProductionOrderPositionEventListComponent {
         issueTypeOptions: ProductionPlanningIssueType[];
       }
     | undefined;
+  readonly productionOrderPositionEventToDelete =
+    signal<ProductionPlanningProductionOrderPositionEvent | null>(null);
 
   // columns
   private readonly baseColumns = getProductionOrderPositionEventStandaloneColumns({
@@ -179,6 +219,9 @@ export default class ProductionOrderPositionEventListComponent {
               onRequestEdit: (
                 productionOrderPositionEvent: ProductionPlanningProductionOrderPositionEvent,
               ) => this.onEdit(productionOrderPositionEvent),
+              onRequestDelete: (
+                productionOrderPositionEvent: ProductionPlanningProductionOrderPositionEvent,
+              ) => this.onDelete(productionOrderPositionEvent),
             },
           }),
       },
@@ -223,5 +266,27 @@ export default class ProductionOrderPositionEventListComponent {
       '/production-planning/production-order-position-event/edit',
       productionOrderPositionEvent.id,
     ]);
+  }
+
+  onDelete(productionOrderPositionEvent: ProductionPlanningProductionOrderPositionEvent) {
+    this.productionOrderPositionEventToDelete.set(productionOrderPositionEvent);
+    this.deleteDialog()?.open();
+  }
+
+  async onConfirmDelete() {
+    const productionOrderPositionEvent = this.productionOrderPositionEventToDelete();
+    if (!productionOrderPositionEvent) return;
+
+    try {
+      await lastValueFrom(this.list.deleteById!(productionOrderPositionEvent.id));
+      toast.success(
+        `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
+      );
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      this.productionOrderPositionEventToDelete.set(null);
+    }
   }
 }

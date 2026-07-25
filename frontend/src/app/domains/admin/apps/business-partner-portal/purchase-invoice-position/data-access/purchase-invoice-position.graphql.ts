@@ -2,51 +2,77 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-position.aurora.yaml
  */
+import { type TypedDocumentNode } from '@apollo/client/core';
+import {
+  type BusinessPartnerPortalCreatePurchaseInvoicePositionMutation,
+  type BusinessPartnerPortalCreatePurchaseInvoicePositionMutationVariables,
+  type BusinessPartnerPortalDeletePurchaseInvoicePositionByIdMutation,
+  type BusinessPartnerPortalDeletePurchaseInvoicePositionByIdMutationVariables,
+  type BusinessPartnerPortalFindPurchaseInvoicePositionByIdQuery,
+  type BusinessPartnerPortalFindPurchaseInvoicePositionByIdQueryVariables,
+  type BusinessPartnerPortalFindPurchaseInvoicePositionQuery,
+  type BusinessPartnerPortalFindPurchaseInvoicePositionQueryVariables,
+  type BusinessPartnerPortalGetPurchaseInvoicePositionsQuery,
+  type BusinessPartnerPortalGetPurchaseInvoicePositionsQueryVariables,
+  type BusinessPartnerPortalPaginatePurchaseInvoicePositionsQuery,
+  type BusinessPartnerPortalPaginatePurchaseInvoicePositionsQueryVariables,
+  type BusinessPartnerPortalPurchaseInvoicePositionFieldsFragment,
+  type BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdMutation,
+  type BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdMutationVariables,
+} from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
-export const fields = `
-  rowId
-  purchaseInvoiceHeaderId
-  purchaseInvoiceHeader {
-    id
+export const businessPartnerPortalPurchaseInvoicePositionFields: TypedDocumentNode<
+  BusinessPartnerPortalPurchaseInvoicePositionFieldsFragment,
+  unknown
+> = gql`
+  fragment BusinessPartnerPortalPurchaseInvoicePositionFields on BusinessPartnerPortalPurchaseInvoicePosition {
     rowId
-    invoiceNumber
-    supplierInvoiceNumber
-    externalId
-    externalSystemCode
-    invoiceDate
-    receivedDate
-    dueDate
-    status
-    subtotal
-    taxAmount
+    purchaseInvoiceHeaderId
+    purchaseInvoiceHeader {
+      id
+      rowId
+      invoiceNumber
+      supplierInvoiceNumber
+      externalId
+      externalSystemCode
+      invoiceDate
+      receivedDate
+      dueDate
+      status
+      subtotal
+      taxAmount
+      discountAmount
+      totalAmount
+      paidAmount
+      currencyCode
+      paymentTermDays
+      notes
+      approvalNotes
+    }
+    positionNumber
+    description
+    productCode
+    quantity
+    unitPrice
+    discountPercent
     discountAmount
-    totalAmount
-    paidAmount
-    currencyCode
-    paymentTermDays
+    taxPercent
+    taxAmount
+    subtotal
+    positionTotal
+    expenseCategory
     notes
-    approvalNotes
+    createdAt
+    updatedAt
   }
-  positionNumber
-  description
-  productCode
-  quantity
-  unitPrice
-  discountPercent
-  discountAmount
-  taxPercent
-  taxAmount
-  subtotal
-  positionTotal
-  expenseCategory
-  notes
-  createdAt
-  updatedAt
 `;
 
 // default methods
-export const paginationQuery = gql`
+export const paginationQuery: TypedDocumentNode<
+  BusinessPartnerPortalPaginatePurchaseInvoicePositionsQuery,
+  BusinessPartnerPortalPaginatePurchaseInvoicePositionsQueryVariables
+> = gql`
   query BusinessPartnerPortalPaginatePurchaseInvoicePositions(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
@@ -62,7 +88,10 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
+export const getQuery: TypedDocumentNode<
+  BusinessPartnerPortalGetPurchaseInvoicePositionsQuery,
+  BusinessPartnerPortalGetPurchaseInvoicePositionsQueryVariables
+> = gql`
   query BusinessPartnerPortalGetPurchaseInvoicePositions(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
@@ -72,24 +101,32 @@ export const getQuery = gql`
       constraint: $constraint
     ) {
       id
-      #FIELDS
+      ...BusinessPartnerPortalPurchaseInvoicePositionFields
     }
   }
+  ${businessPartnerPortalPurchaseInvoicePositionFields}
 `;
 
-export const findByIdQuery = gql`
+export const findByIdQuery: TypedDocumentNode<
+  BusinessPartnerPortalFindPurchaseInvoicePositionByIdQuery,
+  BusinessPartnerPortalFindPurchaseInvoicePositionByIdQueryVariables
+> = gql`
   query BusinessPartnerPortalFindPurchaseInvoicePositionById(
     $id: ID
     $constraint: QueryStatementInput
   ) {
     object: businessPartnerPortalFindPurchaseInvoicePositionById(id: $id, constraint: $constraint) {
       id
-      #FIELDS
+      ...BusinessPartnerPortalPurchaseInvoicePositionFields
     }
   }
+  ${businessPartnerPortalPurchaseInvoicePositionFields}
 `;
 
-export const findQuery = gql`
+export const findQuery: TypedDocumentNode<
+  BusinessPartnerPortalFindPurchaseInvoicePositionQuery,
+  BusinessPartnerPortalFindPurchaseInvoicePositionQueryVariables
+> = gql`
   query BusinessPartnerPortalFindPurchaseInvoicePosition(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
@@ -99,85 +136,55 @@ export const findQuery = gql`
       constraint: $constraint
     ) {
       id
-      #FIELDS
+      ...BusinessPartnerPortalPurchaseInvoicePositionFields
     }
   }
+  ${businessPartnerPortalPurchaseInvoicePositionFields}
 `;
 
-export const createMutation = gql`
-  mutation BusinessPartnerPortalCreatePurchaseInvoicePosition (
+export const createMutation: TypedDocumentNode<
+  BusinessPartnerPortalCreatePurchaseInvoicePositionMutation,
+  BusinessPartnerPortalCreatePurchaseInvoicePositionMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalCreatePurchaseInvoicePosition(
     $payload: BusinessPartnerPortalCreatePurchaseInvoicePositionInput!
   ) {
-    businessPartnerPortalCreatePurchaseInvoicePosition (
-      payload: $payload
-    ) {
-      ${fields}
+    businessPartnerPortalCreatePurchaseInvoicePosition(payload: $payload) {
+      ...BusinessPartnerPortalPurchaseInvoicePositionFields
     }
   }
+  ${businessPartnerPortalPurchaseInvoicePositionFields}
 `;
 
-export const insertMutation = gql`
-  mutation BusinessPartnerPortalCreatePurchaseInvoicePositions(
-    $payload: [BusinessPartnerPortalCreatePurchaseInvoicePositionInput]!
-  ) {
-    businessPartnerPortalCreatePurchaseInvoicePositions(payload: $payload)
-  }
-`;
-
-export const updateByIdMutation = gql`
-  mutation BusinessPartnerPortalUpdatePurchaseInvoicePositionById (
+export const updateByIdMutation: TypedDocumentNode<
+  BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdMutation,
+  BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalUpdatePurchaseInvoicePositionById(
     $payload: BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdInput!
     $constraint: QueryStatementInput
   ) {
-    businessPartnerPortalUpdatePurchaseInvoicePositionById (
+    businessPartnerPortalUpdatePurchaseInvoicePositionById(
       payload: $payload
       constraint: $constraint
     ) {
-      ${fields}
+      ...BusinessPartnerPortalPurchaseInvoicePositionFields
     }
   }
+  ${businessPartnerPortalPurchaseInvoicePositionFields}
 `;
 
-export const updateMutation = gql`
-  mutation BusinessPartnerPortalUpdatePurchaseInvoicePositions (
-    $payload: BusinessPartnerPortalUpdatePurchaseInvoicePositionsInput!
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalUpdatePurchaseInvoicePositions (
-      payload: $payload
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
-`;
-
-export const deleteByIdMutation = gql`
-  mutation BusinessPartnerPortalDeletePurchaseInvoicePositionById (
+export const deleteByIdMutation: TypedDocumentNode<
+  BusinessPartnerPortalDeletePurchaseInvoicePositionByIdMutation,
+  BusinessPartnerPortalDeletePurchaseInvoicePositionByIdMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalDeletePurchaseInvoicePositionById(
     $id: ID!
     $constraint: QueryStatementInput
   ) {
-    businessPartnerPortalDeletePurchaseInvoicePositionById (
-      id: $id
-      constraint: $constraint
-    ) {
-      ${fields}
+    businessPartnerPortalDeletePurchaseInvoicePositionById(id: $id, constraint: $constraint) {
+      ...BusinessPartnerPortalPurchaseInvoicePositionFields
     }
   }
-`;
-
-export const deleteMutation = gql`
-  mutation BusinessPartnerPortalDeletePurchaseInvoicePositions (
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalDeletePurchaseInvoicePositions (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
+  ${businessPartnerPortalPurchaseInvoicePositionFields}
 `;

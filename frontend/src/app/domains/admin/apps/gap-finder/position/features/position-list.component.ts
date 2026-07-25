@@ -239,7 +239,7 @@ export default class PositionListComponent {
     if (!position) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(position.id));
+      await lastValueFrom(this.list.deleteById!(position.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

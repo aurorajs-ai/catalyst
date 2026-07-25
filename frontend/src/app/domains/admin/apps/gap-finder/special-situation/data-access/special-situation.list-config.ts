@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/special-situation.aurora.yaml
  */
-import { deleteByIdMutation, fields, getQuery, paginationQuery } from './special-situation.graphql';
+import { deleteByIdMutation, getQuery, paginationQuery } from './special-situation.graphql';
 
 export const SPECIAL_SITUATION_LIST_CONFIG = {
   queryPagination: paginationQuery,
@@ -10,5 +10,4 @@ export const SPECIAL_SITUATION_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

@@ -9,19 +9,19 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-option/custom-field-option.columns.ts"
     },
     {
-      "integrity": "sha1:1b86a1984f53fd06e3fe71623e150090120aabb7",
+      "integrity": "sha1:0e83576643b3dce8a24811a50ef562fd7a6a25e1",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-option/data-access/custom-field-option.detail-config.ts"
     },
     {
-      "integrity": "sha1:3fad7c7a58e99904f56023a85a57513692e0e527",
+      "integrity": "sha1:0b0063e4357c057eba68f859005909ee9bb092ae",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-option/data-access/custom-field-option.graphql.ts"
     },
     {
-      "integrity": "sha1:53c7b23d51143f721937a54d6777577b9eb9c43f",
+      "integrity": "sha1:5a55363d2324fc46612b12c652a569e1c3cef3bf",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-option/data-access/custom-field-option.list-config.ts"
     },
     {
-      "integrity": "sha1:0494948d31e6875794b47b5671bc4c85abbc13e8",
+      "integrity": "sha1:d366042ce48598c385a00a2e672d13cd40dc58d9",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-option/data-access/custom-field-option.resolvers.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-option/features/custom-field-option-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:6bfd5f1622a67d159400c6b73aea8729fc6bc0c2",
+      "integrity": "sha1:c354d07fcf0906597befa6c6b9f9c06600da82b6",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-option/features/custom-field-option-list.component.ts"
     },
     {

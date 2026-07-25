@@ -2,39 +2,65 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-header.aurora.yaml
  */
+import { type TypedDocumentNode } from '@apollo/client/core';
+import {
+  type ProductionPlanningCreateProductionOrderHeaderMutation,
+  type ProductionPlanningCreateProductionOrderHeaderMutationVariables,
+  type ProductionPlanningDeleteProductionOrderHeaderByIdMutation,
+  type ProductionPlanningDeleteProductionOrderHeaderByIdMutationVariables,
+  type ProductionPlanningFindProductionOrderHeaderByIdQuery,
+  type ProductionPlanningFindProductionOrderHeaderByIdQueryVariables,
+  type ProductionPlanningFindProductionOrderHeaderQuery,
+  type ProductionPlanningFindProductionOrderHeaderQueryVariables,
+  type ProductionPlanningGetProductionOrderHeadersQuery,
+  type ProductionPlanningGetProductionOrderHeadersQueryVariables,
+  type ProductionPlanningPaginateProductionOrderHeadersQuery,
+  type ProductionPlanningPaginateProductionOrderHeadersQueryVariables,
+  type ProductionPlanningProductionOrderHeaderFieldsFragment,
+  type ProductionPlanningUpdateProductionOrderHeaderByIdMutation,
+  type ProductionPlanningUpdateProductionOrderHeaderByIdMutationVariables,
+} from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
-export const fields = `
-  rowId
-  productionCenterId
-  productionCenter {
-    id
+export const productionPlanningProductionOrderHeaderFields: TypedDocumentNode<
+  ProductionPlanningProductionOrderHeaderFieldsFragment,
+  unknown
+> = gql`
+  fragment ProductionPlanningProductionOrderHeaderFields on ProductionPlanningProductionOrderHeader {
     rowId
-    name
+    productionCenterId
+    productionCenter {
+      id
+      rowId
+      name
+    }
+    code
+    status
+    productId
+    product {
+      id
+      rowId
+      name
+      reference
+    }
+    estimatedStartDate
+    estimatedEndDate
+    startDate
+    endDate
+    totalEstimatedWeight
+    totalWeight
+    totalProcessedWeight
+    totalDuration
+    createdAt
+    updatedAt
   }
-  code
-  status
-  productId
-  product {
-    id
-    rowId
-    name
-    reference
-  }
-  estimatedStartDate
-  estimatedEndDate
-  startDate
-  endDate
-  totalEstimatedWeight
-  totalWeight
-  totalProcessedWeight
-  totalDuration
-  createdAt
-  updatedAt
 `;
 
 // default methods
-export const paginationQuery = gql`
+export const paginationQuery: TypedDocumentNode<
+  ProductionPlanningPaginateProductionOrderHeadersQuery,
+  ProductionPlanningPaginateProductionOrderHeadersQueryVariables
+> = gql`
   query ProductionPlanningPaginateProductionOrderHeaders(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
@@ -50,123 +76,97 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
+export const getQuery: TypedDocumentNode<
+  ProductionPlanningGetProductionOrderHeadersQuery,
+  ProductionPlanningGetProductionOrderHeadersQueryVariables
+> = gql`
   query ProductionPlanningGetProductionOrderHeaders(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
     objects: productionPlanningGetProductionOrderHeaders(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...ProductionPlanningProductionOrderHeaderFields
     }
   }
+  ${productionPlanningProductionOrderHeaderFields}
 `;
 
-export const findByIdQuery = gql`
+export const findByIdQuery: TypedDocumentNode<
+  ProductionPlanningFindProductionOrderHeaderByIdQuery,
+  ProductionPlanningFindProductionOrderHeaderByIdQueryVariables
+> = gql`
   query ProductionPlanningFindProductionOrderHeaderById($id: ID, $constraint: QueryStatementInput) {
     object: productionPlanningFindProductionOrderHeaderById(id: $id, constraint: $constraint) {
       id
-      #FIELDS
+      ...ProductionPlanningProductionOrderHeaderFields
     }
   }
+  ${productionPlanningProductionOrderHeaderFields}
 `;
 
-export const findQuery = gql`
+export const findQuery: TypedDocumentNode<
+  ProductionPlanningFindProductionOrderHeaderQuery,
+  ProductionPlanningFindProductionOrderHeaderQueryVariables
+> = gql`
   query ProductionPlanningFindProductionOrderHeader(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
     object: productionPlanningFindProductionOrderHeader(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...ProductionPlanningProductionOrderHeaderFields
     }
   }
+  ${productionPlanningProductionOrderHeaderFields}
 `;
 
-export const createMutation = gql`
-  mutation ProductionPlanningCreateProductionOrderHeader (
+export const createMutation: TypedDocumentNode<
+  ProductionPlanningCreateProductionOrderHeaderMutation,
+  ProductionPlanningCreateProductionOrderHeaderMutationVariables
+> = gql`
+  mutation ProductionPlanningCreateProductionOrderHeader(
     $payload: ProductionPlanningCreateProductionOrderHeaderInput!
   ) {
-    productionPlanningCreateProductionOrderHeader (
-      payload: $payload
-    ) {
-      ${fields}
+    productionPlanningCreateProductionOrderHeader(payload: $payload) {
+      ...ProductionPlanningProductionOrderHeaderFields
     }
   }
+  ${productionPlanningProductionOrderHeaderFields}
 `;
 
-export const insertMutation = gql`
-  mutation ProductionPlanningCreateProductionOrderHeaders(
-    $payload: [ProductionPlanningCreateProductionOrderHeaderInput]!
-  ) {
-    productionPlanningCreateProductionOrderHeaders(payload: $payload)
-  }
-`;
-
-export const updateByIdMutation = gql`
-  mutation ProductionPlanningUpdateProductionOrderHeaderById (
+export const updateByIdMutation: TypedDocumentNode<
+  ProductionPlanningUpdateProductionOrderHeaderByIdMutation,
+  ProductionPlanningUpdateProductionOrderHeaderByIdMutationVariables
+> = gql`
+  mutation ProductionPlanningUpdateProductionOrderHeaderById(
     $payload: ProductionPlanningUpdateProductionOrderHeaderByIdInput!
     $constraint: QueryStatementInput
   ) {
-    productionPlanningUpdateProductionOrderHeaderById (
-      payload: $payload
-      constraint: $constraint
-    ) {
-      ${fields}
+    productionPlanningUpdateProductionOrderHeaderById(payload: $payload, constraint: $constraint) {
+      ...ProductionPlanningProductionOrderHeaderFields
     }
   }
+  ${productionPlanningProductionOrderHeaderFields}
 `;
 
-export const updateMutation = gql`
-  mutation ProductionPlanningUpdateProductionOrderHeaders (
-    $payload: ProductionPlanningUpdateProductionOrderHeadersInput!
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    productionPlanningUpdateProductionOrderHeaders (
-      payload: $payload
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
-`;
-
-export const deleteByIdMutation = gql`
-  mutation ProductionPlanningDeleteProductionOrderHeaderById (
+export const deleteByIdMutation: TypedDocumentNode<
+  ProductionPlanningDeleteProductionOrderHeaderByIdMutation,
+  ProductionPlanningDeleteProductionOrderHeaderByIdMutationVariables
+> = gql`
+  mutation ProductionPlanningDeleteProductionOrderHeaderById(
     $id: ID!
     $constraint: QueryStatementInput
   ) {
-    productionPlanningDeleteProductionOrderHeaderById (
-      id: $id
-      constraint: $constraint
-    ) {
-      ${fields}
+    productionPlanningDeleteProductionOrderHeaderById(id: $id, constraint: $constraint) {
+      ...ProductionPlanningProductionOrderHeaderFields
     }
   }
+  ${productionPlanningProductionOrderHeaderFields}
 `;
 
-export const deleteMutation = gql`
-  mutation ProductionPlanningDeleteProductionOrderHeaders (
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    productionPlanningDeleteProductionOrderHeaders (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
-`;
-
-// Mutation additionalApis
-export const provisionProductionOrderHeaderMutation = gql`
-  mutation ProductionPlanningProvisionProductionOrderHeader(
-    $payload: ProductionPlanningUpdateProductionOrderHeaderByIdInput!
-    $constraint: QueryStatementInput
-  ) {
-    productionPlanningProvisionProductionOrderHeader(payload: $payload, constraint: $constraint)
-  }
-`;
+// static-graphql-documents (R2 additionalApi follow-up): `provision` (generated as
+// `provisionProductionOrderHeaderMutation`) had NO caller anywhere (verified) and used a
+// fictitious `ProductionPlanningUpdateProductionOrderHeaderByIdInput!` payload + phantom
+// `constraint` arg against a real schema of `(id: ID!): Boolean!` — removed. No replacement
+// exists yet (flagged as pending additionalApi work, see final report).

@@ -3,10 +3,11 @@
  * @source cliter/gap-finder/peer-group.aurora.yaml
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
-import { form, FormField, required, submit } from '@angular/forms/signals';
+import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
 import { GridSelectElement, ValidationMessagePipe, type DataTableColumnDef } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
@@ -19,6 +20,7 @@ import { type GapFinderCompany, type GapFinderPeerGroup } from '@src/src/app/aur
     TranslocoDirective,
     ValidationMessagePipe,
     HlmFieldImports,
+    HlmInputImports,
     HlmLabelImports,
     HlmSwitchImports,
     HlmSelectImports,
@@ -137,7 +139,7 @@ import { type GapFinderCompany, type GapFinderPeerGroup } from '@src/src/app/aur
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 pt-9 md:col-span-9">
+        <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
             class="flex items-center"
             hlmLabel
@@ -150,6 +152,25 @@ import { type GapFinderCompany, type GapFinderPeerGroup } from '@src/src/app/aur
             />
             {{ t('gap-finder.peer-group.IsActive') }}
           </label>
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label
+            hlmLabel
+            for="curationReason"
+          >
+            {{ t('gap-finder.peer-group.CurationReason') }}
+          </label>
+          <input
+            id="curationReason"
+            [formField]="signalForm.curationReason"
+            hlmInput
+          />
+          @for (error of signalForm.curationReason().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
       </form>
     </ng-container>
@@ -175,6 +196,7 @@ export class PeerGroupFormComponent {
     peerCompanyId: string | null;
     source: string | null;
     isActive: boolean;
+    curationReason: string;
   }>(() => {
     const init = this.initial();
     return {
@@ -183,6 +205,7 @@ export class PeerGroupFormComponent {
       peerCompanyId: init?.peerCompanyId ?? null,
       source: init?.source ?? null,
       isActive: init?.isActive ?? false,
+      curationReason: init?.curationReason ?? '',
     };
   });
 
@@ -190,6 +213,7 @@ export class PeerGroupFormComponent {
     required(path.companyId);
     required(path.peerCompanyId);
     required(path.source);
+    maxLength(path.curationReason, 500);
   });
 
   submit(): void {

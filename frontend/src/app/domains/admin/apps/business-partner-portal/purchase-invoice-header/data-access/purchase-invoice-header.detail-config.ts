@@ -4,7 +4,6 @@
  */
 import {
   createMutation,
-  fields,
   findByIdQuery,
   updateByIdMutation,
 } from './purchase-invoice-header.graphql';
@@ -14,5 +13,4 @@ export const PURCHASE_INVOICE_HEADER_DETAIL_CONFIG = {
   objectKey: 'object',
   mutationCreateObject: createMutation,
   mutationUpdateObject: updateByIdMutation,
-  fields,
 } as const;

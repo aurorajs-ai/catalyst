@@ -5,23 +5,23 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
     },
     {
-      "integrity": "sha1:bc7b4c84aa0f1f4e06bcb51aacba96e25507a3bf",
+      "integrity": "sha1:8fe07d1359d8e83167d15e7ac67fb852e2ddfdd4",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/purchase-invoice-header.columns.ts"
     },
     {
-      "integrity": "sha1:68cb3cb4e3e080923c81119e7cddb73d013fdce6",
+      "integrity": "sha1:39d637cac2152933223244d0a009ec82dfe9a93c",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/data-access/purchase-invoice-header.detail-config.ts"
     },
     {
-      "integrity": "sha1:96d9a8db744f121614a643c79ac5882b301e04d1",
+      "integrity": "sha1:f265704358ef8fc113b7e3fe331c47810da137ea",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/data-access/purchase-invoice-header.graphql.ts"
     },
     {
-      "integrity": "sha1:e725632d9885139d604ec0b551bcd6dccdcbd500",
+      "integrity": "sha1:cbb5158ba49f34a504c937a9137c439bb38be42c",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/data-access/purchase-invoice-header.list-config.ts"
     },
     {
-      "integrity": "sha1:a4bfeee593f3be749adac41577aa024f9d9016e5",
+      "integrity": "sha1:4fe826ffea99d61755e668000b40be8c1c37c7da",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/data-access/purchase-invoice-header.resolvers.ts"
     },
     {
@@ -29,19 +29,19 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/data-access/index.ts"
     },
     {
-      "integrity": "sha1:e6f59e87985feb08d7093e78d281a2fe626e44a3",
+      "integrity": "sha1:04cea2b78375a22a095ca599e039345c06b9e97b",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-detail.component.ts"
     },
     {
-      "integrity": "sha1:77657b45690ccda96def8cd6f4e3dbfd4fbb0d21",
+      "integrity": "sha1:1c1d726a3b3302f7d23b8434ef7129f657f575e0",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-form.component.ts"
     },
     {
-      "integrity": "sha1:ccb24de821b6fa2f0c953045500a8bae184e78e3",
+      "integrity": "sha1:63894d7c715e6fe9299b8495a5a150c50740438d",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:a059feab385abd14343cb7f24d9f4ca429446b0d",
+      "integrity": "sha1:c1509d9793f34c25bdb2940ff75efa223260da43",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-list.component.ts"
     },
     {

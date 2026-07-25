@@ -73,4 +73,4 @@ export const getTickerHistoryStandaloneColumns = (properties?: {
 export const getTickerHistoryEmbedColumns = (properties?: {
   translator?: TranslocoService;
 }): DataTableColumnDef<GapFinderTickerHistory>[] =>
-  getTickerHistoryStandaloneColumns(properties).filter((c) => c.id !== 'company.name');
+  getTickerHistoryStandaloneColumns(properties).filter((c) => c.id !== 'company.ticker');

@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/key-value.aurora.yaml
  */
-import { BooleanCell, type DataTableColumnDef } from '@aurora';
+import { BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
-import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.types';
+import { type ToolsKeyValue } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getKeyValueStandaloneColumns = (properties?: {
@@ -43,7 +43,7 @@ export const getKeyValueStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () => flexRenderComponent(EnumCell, { inputs: { prefix: 'tools.key-value.Type' } }),
     },
     {
       accessorKey: 'value',
@@ -51,17 +51,11 @@ export const getKeyValueStandaloneColumns = (properties?: {
       size: 300,
       minSize: 160,
       label: () => translator?.translate('tools.key-value.Value') ?? 'Value',
-      // SECRET rows must not leak ciphertext through sort, search, or export:
-      // any row in the column could be a secret, so per-row exceptions are not
-      // expressible at column level — disable the ops for the whole column.
-      sortable: false,
-      searchable: false,
+      sortable: true,
+      searchable: true,
       filterable: true,
-      exportable: false,
-      cell: (info) =>
-        info.row.original.type === ToolsKeyValueTypeEnum.SECRET
-          ? '••••••••'
-          : `${info.getValue<string>() ?? ''}`,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
       accessorKey: 'isCached',

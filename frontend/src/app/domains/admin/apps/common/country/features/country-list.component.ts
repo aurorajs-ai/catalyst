@@ -232,7 +232,7 @@ export default class CountryListComponent {
     if (!country) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(country.id));
+      await lastValueFrom(this.list.deleteById!(country.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

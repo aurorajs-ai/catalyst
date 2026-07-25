@@ -11,11 +11,12 @@ import {
   type DataTableData,
 } from '@aurora';
 import { type GapFinderAiPrice } from '@src/src/app/aurora.types';
+import { map } from 'rxjs';
 import { AI_PRICE_DETAIL_CONFIG } from './ai-price.detail-config';
 import { AI_PRICE_LIST_CONFIG } from './ai-price.list-config';
 export const aiPriceListResolver: ResolveFn<DataTableData<GapFinderAiPrice>> = () => {
-  const { queryPagination, paginationKey, fields } = AI_PRICE_LIST_CONFIG;
-  return queryPaginate<GapFinderAiPrice>(queryPagination, paginationKey, fields, {
+  const { queryPagination, paginationKey } = AI_PRICE_LIST_CONFIG;
+  return queryPaginate<GapFinderAiPrice>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -31,6 +32,8 @@ export const aiPriceNewResolver: ResolveFn<boolean> = () => {
 export const aiPriceDetailResolver: ResolveFn<GapFinderAiPrice | null> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = AI_PRICE_DETAIL_CONFIG;
-  return queryFindById<GapFinderAiPrice>(queryObject, objectKey, id, fields);
+  const { queryObject, objectKey } = AI_PRICE_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as GapFinderAiPrice | null),
+  );
 };

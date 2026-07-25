@@ -11,11 +11,12 @@ import {
   type DataTableData,
 } from '@aurora';
 import { type GapFinderSourceRegistry } from '@src/src/app/aurora.types';
+import { map } from 'rxjs';
 import { SOURCE_REGISTRY_DETAIL_CONFIG } from './source-registry.detail-config';
 import { SOURCE_REGISTRY_LIST_CONFIG } from './source-registry.list-config';
 export const sourceRegistryListResolver: ResolveFn<DataTableData<GapFinderSourceRegistry>> = () => {
-  const { queryPagination, paginationKey, fields } = SOURCE_REGISTRY_LIST_CONFIG;
-  return queryPaginate<GapFinderSourceRegistry>(queryPagination, paginationKey, fields, {
+  const { queryPagination, paginationKey } = SOURCE_REGISTRY_LIST_CONFIG;
+  return queryPaginate<GapFinderSourceRegistry>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -31,6 +32,8 @@ export const sourceRegistryNewResolver: ResolveFn<boolean> = () => {
 export const sourceRegistryDetailResolver: ResolveFn<GapFinderSourceRegistry | null> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = SOURCE_REGISTRY_DETAIL_CONFIG;
-  return queryFindById<GapFinderSourceRegistry>(queryObject, objectKey, id, fields);
+  const { queryObject, objectKey } = SOURCE_REGISTRY_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as GapFinderSourceRegistry | null),
+  );
 };

@@ -12,7 +12,7 @@
 import { type ResolveFn } from '@angular/router';
 import { queryFindById } from '@aurora';
 import { type GapFinderStudy } from '@src/src/app/aurora.types';
-import { of } from 'rxjs';
+import { map, of } from 'rxjs';
 import { STUDY_DETAIL_CONFIG } from '../../study';
 import { buildStudyReportConstraint } from './report.resolver';
 
@@ -20,8 +20,8 @@ export const decisionsStudyResolver: ResolveFn<GapFinderStudy | null> = (route) 
   const studyId = route.paramMap.get('studyId');
   if (!studyId) return of(null);
 
-  const { queryObject, objectKey, fields } = STUDY_DETAIL_CONFIG;
-  return queryFindById<GapFinderStudy>(queryObject, objectKey, studyId, fields, {
+  const { queryObject, objectKey } = STUDY_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, studyId, {
     constraint: buildStudyReportConstraint(),
-  });
+  }).pipe(map((item) => (item ?? null) as GapFinderStudy | null));
 };

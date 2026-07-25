@@ -9,19 +9,19 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-center/production-center.columns.ts"
     },
     {
-      "integrity": "sha1:96e1be7e25e119555e83f74fe93c2edbe4b23526",
+      "integrity": "sha1:3c23d5f7406233cbfe58c8402acdf8b7f40d7b0b",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-center/data-access/production-center.detail-config.ts"
     },
     {
-      "integrity": "sha1:574df1ef7fc96f72a2a5cc24c2873142e80c2c90",
+      "integrity": "sha1:10b156f2b0e3fc572caca27412d7f399831cd96e",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-center/data-access/production-center.graphql.ts"
     },
     {
-      "integrity": "sha1:66ce53bd180852a44b3093d92b3b790cc4a31fee",
+      "integrity": "sha1:9b77ee4db62a5608c81c9256eeeebc550b4e78c9",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-center/data-access/production-center.list-config.ts"
     },
     {
-      "integrity": "sha1:68b9bb3aaf58ab3141920917aa7d7569471951ef",
+      "integrity": "sha1:1d7a449c45931ffe9e83d453f239bbd8bb62f485",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-center/data-access/production-center.resolvers.ts"
     },
     {
@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-center/data-access/index.ts"
     },
     {
-      "integrity": "sha1:8bd7524449c7e916db1f80f918c02160b30a0a09",
+      "integrity": "sha1:ce0d7f651d254acd9a7fa835815d53aac883ad84",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-center/features/production-center-form.component.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-center/features/production-center-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:389f383c8e580ea400165c8ed77285afabc30314",
+      "integrity": "sha1:fee591a0c6cc188796d7d396124c4204a7b48c64",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-center/features/production-center-list.component.ts"
     },
     {

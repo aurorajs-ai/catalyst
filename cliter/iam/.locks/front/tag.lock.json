@@ -9,19 +9,19 @@
       "path": "frontend/src/app/domains/admin/apps/iam/tag/tag.columns.ts"
     },
     {
-      "integrity": "sha1:c714890ad3f8036d5e89c00539480a8b9c9575b6",
+      "integrity": "sha1:ea561ab7e70923fdaf79ac9656d5bceded432b9c",
       "path": "frontend/src/app/domains/admin/apps/iam/tag/data-access/tag.detail-config.ts"
     },
     {
-      "integrity": "sha1:469531dbb5a3bb7c9a8bc3218794043776db6408",
+      "integrity": "sha1:7a75ee0a07010f136f0ed9ea96a429ee717bb1bb",
       "path": "frontend/src/app/domains/admin/apps/iam/tag/data-access/tag.graphql.ts"
     },
     {
-      "integrity": "sha1:d7ec2d35b1d88f8f3e472712de5c2e5fc1d3e9c0",
+      "integrity": "sha1:48700aa2375d99d2931cbbdd9b0363c83113fbe5",
       "path": "frontend/src/app/domains/admin/apps/iam/tag/data-access/tag.list-config.ts"
     },
     {
-      "integrity": "sha1:ac8df221ec8aefe050a3d031a2f7548e670c5c77",
+      "integrity": "sha1:859e819e46e229641b9bccb822ee4129ddb31aa5",
       "path": "frontend/src/app/domains/admin/apps/iam/tag/data-access/tag.resolvers.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/tag/features/tag-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:af22d8457551cf8cefa269fa6ad72eafcf63fa54",
+      "integrity": "sha1:821fe113f222352e6c3e941e60fd968332e43664",
       "path": "frontend/src/app/domains/admin/apps/iam/tag/features/tag-list.component.ts"
     },
     {

@@ -5,23 +5,23 @@
       "path": "frontend/src/app/domains/admin/apps/lacrem/lacrem.types.ts"
     },
     {
-      "integrity": "sha1:f150afc69cf9b5cc464cd35ea22a683272055a3c",
+      "integrity": "sha1:fc6c7f928bcead98882281efffb881af6b7734ea",
       "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/shipment.columns.ts"
     },
     {
-      "integrity": "sha1:800e0208ecf1999358b746899e68e480055e4ac1",
+      "integrity": "sha1:1d3bbad328a9c607c5d44d6b5d9ddcc150178ea6",
       "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/data-access/shipment.detail-config.ts"
     },
     {
-      "integrity": "sha1:c255ec62acf73703918094f1823c92304141c298",
+      "integrity": "sha1:67641a552ba0ca8cb8e61792925f76516cf73635",
       "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/data-access/shipment.graphql.ts"
     },
     {
-      "integrity": "sha1:b9ceee0d6327652f4412b4c134b3451a658483dd",
+      "integrity": "sha1:36a5021c629423caab9ee5ef151541b151fdedf2",
       "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/data-access/shipment.list-config.ts"
     },
     {
-      "integrity": "sha1:8171e205f817c2f53c709c4fced5edab1e1d6149",
+      "integrity": "sha1:d4cc980aafa30bdec4cc374899c0c06a6a628891",
       "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/data-access/shipment.resolvers.ts"
     },
     {
@@ -29,15 +29,15 @@
       "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/data-access/index.ts"
     },
     {
-      "integrity": "sha1:e8f7b7c5a27e75cec2df56d34781eb8282115b59",
+      "integrity": "sha1:fadf32092819019ad6ebc780a3038d5404f5eac5",
       "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/features/shipment-form.component.ts"
     },
     {
-      "integrity": "sha1:5bcc560f4cd594812a633a16f03701acb1b33c60",
+      "integrity": "sha1:5672037ff888485016dc84013bac1b8812c5aff8",
       "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/features/shipment-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:2e9042d4db329413b9193a5631dbb0827869766e",
+      "integrity": "sha1:fa5d6fcf21ce81b07bae9a971955c3eb4963d611",
       "path": "frontend/src/app/domains/admin/apps/lacrem/shipment/features/shipment-list.component.ts"
     },
     {

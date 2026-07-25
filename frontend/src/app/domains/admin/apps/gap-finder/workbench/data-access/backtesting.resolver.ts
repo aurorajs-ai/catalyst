@@ -2,8 +2,8 @@
  * Pre-loads the backtest-runs the V9 Backtesting view compares (design.md Decision 4 — "Acceso,
  * por capa"). Uses a FETCHER (`queryPaginate`), never a composable — resolvers have no lifecycle
  * for signals (catalyst-data-layer skill, "Resolver pattern"). Reuses the GENERATED
- * `BACKTEST_RUN_LIST_CONFIG` via the `backtest-run` module barrel (HR-BARRELS-001) — its `fields`
- * constant already requests `params`, which is where `report` lives.
+ * `BACKTEST_RUN_LIST_CONFIG` via the `backtest-run` module barrel (HR-BARRELS-001) — its
+ * pagination query already selects `params`, which is where `report` lives.
  */
 import { type ResolveFn } from '@angular/router';
 import { buildSortOrder, queryPaginate, type DataTableData, type FetchVariables } from '@aurora';
@@ -29,11 +29,10 @@ export function buildBacktestRunsQueryVariables(): FetchVariables {
 }
 
 export const backtestingResolver: ResolveFn<DataTableData<GapFinderBacktestRun>> = () => {
-  const { queryPagination, paginationKey, fields } = BACKTEST_RUN_LIST_CONFIG;
+  const { queryPagination, paginationKey } = BACKTEST_RUN_LIST_CONFIG;
   return queryPaginate<GapFinderBacktestRun>(
     queryPagination,
     paginationKey,
-    fields,
     buildBacktestRunsQueryVariables(),
   );
 };

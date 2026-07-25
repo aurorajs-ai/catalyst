@@ -5,23 +5,23 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/gap-finder.types.ts"
     },
     {
-      "integrity": "sha1:a434593ac73dea573bbeb596834adbe317baa82c",
+      "integrity": "sha1:1f213541d5c672985cc6d94f05dd1aed9b1ed146",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ticker-history/ticker-history.columns.ts"
     },
     {
-      "integrity": "sha1:5f7bab9b4293ff155745036f3d8414eb1cc1f3bc",
+      "integrity": "sha1:c1ae14d63e15be2075c395e2d7a1f3ef2e4c6ddd",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ticker-history/data-access/ticker-history.detail-config.ts"
     },
     {
-      "integrity": "sha1:20fba30e85e19be5d861361c917b1d778b0b39c5",
+      "integrity": "sha1:68a0ea9e7d7ac3b38af7132d4ea3b7587c0583e6",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ticker-history/data-access/ticker-history.graphql.ts"
     },
     {
-      "integrity": "sha1:bfbd6819da3dc97461bd1ff9948bab655778b65a",
+      "integrity": "sha1:ba6c8f71a8fa53b8e170c41a998044a433454e85",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ticker-history/data-access/ticker-history.list-config.ts"
     },
     {
-      "integrity": "sha1:746c6ceaec1e99282db8c808898bde0b0dec8b06",
+      "integrity": "sha1:67172fd5999f55a60e13f6e0101a66adbe9827b4",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ticker-history/data-access/ticker-history.resolvers.ts"
     },
     {
@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ticker-history/data-access/index.ts"
     },
     {
-      "integrity": "sha1:008adafc51ecc39aa906d01bfa1606944e64df68",
+      "integrity": "sha1:c52f0be61619fd6761348064e76ae0efaed4801f",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ticker-history/features/ticker-history-form-embed.component.ts"
     },
     {
-      "integrity": "sha1:2f409ff83f8158b178940722526b5b31754edb5c",
+      "integrity": "sha1:05355ee3a6fdd7d2a6eef2a2f29fbda781e60291",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ticker-history/features/ticker-history-form.component.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ticker-history/features/ticker-history-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:c5c72ba0299ad2df325bc9404389e95ff3fb32a1",
+      "integrity": "sha1:eacb6c60e9027aa08b70308cef8fe8abc616a0f0",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ticker-history/features/ticker-history-list.component.ts"
     },
     {

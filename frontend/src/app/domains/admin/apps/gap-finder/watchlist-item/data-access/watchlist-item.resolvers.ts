@@ -17,7 +17,7 @@ import {
   type GapFinderDecision,
   type GapFinderWatchlistItem,
 } from '@src/src/app/aurora.types';
-import { forkJoin } from 'rxjs';
+import { forkJoin, map } from 'rxjs';
 import { COMPANY_LIST_CONFIG } from '../../company';
 import { DECISION_LIST_CONFIG } from '../../decision';
 import { getWatchlistItemStandaloneColumns } from '../watchlist-item.columns';
@@ -28,33 +28,22 @@ export const watchlistItemListResolver: ResolveFn<{
   companyOptions: GapFinderCompany[];
   decisionOptions: GapFinderDecision[];
 }> = () => {
-  const { queryPagination, paginationKey, fields } = WATCHLIST_ITEM_LIST_CONFIG;
+  const { queryPagination, paginationKey } = WATCHLIST_ITEM_LIST_CONFIG;
   const relations = getRelationsNode(getWatchlistItemStandaloneColumns());
-  const pagination$ = queryPaginate<GapFinderWatchlistItem>(
-    queryPagination,
-    paginationKey,
-    fields,
-    {
-      query: {
-        offset: 0,
-        limit: DEFAULT_PAGE_SIZE,
-        order: buildSortOrder([]),
-        relations,
-      },
+  const pagination$ = queryPaginate<GapFinderWatchlistItem>(queryPagination, paginationKey, {
+    query: {
+      offset: 0,
+      limit: DEFAULT_PAGE_SIZE,
+      order: buildSortOrder([]),
+      relations,
     },
-  );
-  const companyOptions$ = queryGet<GapFinderCompany>(
-    COMPANY_LIST_CONFIG.queryGet,
-    COMPANY_LIST_CONFIG.getKey,
-    COMPANY_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
-  const decisionOptions$ = queryGet<GapFinderDecision>(
-    DECISION_LIST_CONFIG.queryGet,
-    DECISION_LIST_CONFIG.getKey,
-    DECISION_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
+  });
+  const companyOptions$ = queryGet(COMPANY_LIST_CONFIG.queryGet, COMPANY_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as GapFinderCompany[]));
+  const decisionOptions$ = queryGet(DECISION_LIST_CONFIG.queryGet, DECISION_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as GapFinderDecision[]));
   return forkJoin({
     pagination: pagination$,
     companyOptions: companyOptions$,
@@ -66,18 +55,12 @@ export const watchlistItemNewResolver: ResolveFn<{
   companyOptions: GapFinderCompany[];
   decisionOptions: GapFinderDecision[];
 }> = () => {
-  const companyOptions$ = queryGet<GapFinderCompany>(
-    COMPANY_LIST_CONFIG.queryGet,
-    COMPANY_LIST_CONFIG.getKey,
-    COMPANY_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
-  const decisionOptions$ = queryGet<GapFinderDecision>(
-    DECISION_LIST_CONFIG.queryGet,
-    DECISION_LIST_CONFIG.getKey,
-    DECISION_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
+  const companyOptions$ = queryGet(COMPANY_LIST_CONFIG.queryGet, COMPANY_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as GapFinderCompany[]));
+  const decisionOptions$ = queryGet(DECISION_LIST_CONFIG.queryGet, DECISION_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as GapFinderDecision[]));
   return forkJoin({ companyOptions: companyOptions$, decisionOptions: decisionOptions$ });
 };
 
@@ -90,20 +73,16 @@ export const watchlistItemDetailResolver: ResolveFn<
 > = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = WATCHLIST_ITEM_DETAIL_CONFIG;
-  const item$ = queryFindById<GapFinderWatchlistItem>(queryObject, objectKey, id, fields);
-  const companyOptions$ = queryGet<GapFinderCompany>(
-    COMPANY_LIST_CONFIG.queryGet,
-    COMPANY_LIST_CONFIG.getKey,
-    COMPANY_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
+  const { queryObject, objectKey } = WATCHLIST_ITEM_DETAIL_CONFIG;
+  const item$ = queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as GapFinderWatchlistItem | null),
   );
-  const decisionOptions$ = queryGet<GapFinderDecision>(
-    DECISION_LIST_CONFIG.queryGet,
-    DECISION_LIST_CONFIG.getKey,
-    DECISION_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
+  const companyOptions$ = queryGet(COMPANY_LIST_CONFIG.queryGet, COMPANY_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as GapFinderCompany[]));
+  const decisionOptions$ = queryGet(DECISION_LIST_CONFIG.queryGet, DECISION_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as GapFinderDecision[]));
   return forkJoin({
     item: item$,
     companyOptions: companyOptions$,

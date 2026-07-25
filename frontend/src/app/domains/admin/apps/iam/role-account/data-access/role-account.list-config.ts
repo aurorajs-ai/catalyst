@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role-account.aurora.yaml
  */
-import { deleteByIdMutation, fields, getQuery, paginationQuery } from './role-account.graphql';
+import { deleteByIdMutation, getQuery, paginationQuery } from './role-account.graphql';
 
 export const ROLE_ACCOUNT_LIST_CONFIG = {
   queryPagination: paginationQuery,
@@ -10,5 +10,4 @@ export const ROLE_ACCOUNT_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

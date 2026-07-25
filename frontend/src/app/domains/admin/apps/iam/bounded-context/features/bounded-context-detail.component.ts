@@ -104,6 +104,7 @@ import { BoundedContextFormComponent } from './bounded-context-form.component';
               <au-permission-list
                 [parentFilter]="{ field: 'boundedContextId', value: parentId() ?? '' }"
                 mode="embed"
+                surface="card"
               />
             </div>
           </section>

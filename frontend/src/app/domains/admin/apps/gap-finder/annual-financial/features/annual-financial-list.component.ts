@@ -240,7 +240,7 @@ export default class AnnualFinancialListComponent {
     if (!annualFinancial) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(annualFinancial.id));
+      await lastValueFrom(this.list.deleteById!(annualFinancial.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

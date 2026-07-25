@@ -226,7 +226,7 @@ export default class CompanyListComponent {
     if (!company) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(company.id));
+      await lastValueFrom(this.list.deleteById!(company.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

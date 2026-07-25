@@ -14,33 +14,13 @@
  *                  ReportingResultMeta  { total: Int, mode: String! }
  *
  * The SDL is now the correct, canonical contract. No id-sentinel workaround needed.
+ *
+ * Note: the V1 document (`ReportingUpdateReportByIdInput` stub, id sentinel + Boolean! return) was
+ * removed — it duplicated the `ReportingExecuteReport` operation name, which corrupts
+ * `typescript-operations` codegen (one type per operation name). It had no consumer left; V2 below
+ * is the only document and keeps the operation name.
  */
 import { gql } from 'graphql-tag';
-
-/**
- * Archived V1 document — used when the backend SDL still had the
- * `ReportingUpdateReportByIdInput` stub (id sentinel + Boolean! return).
- *
- * @deprecated SDL has been updated. Use EXECUTE_REPORT_MUTATION (V2).
- */
-export const EXECUTE_REPORT_MUTATION_V1 = gql`
-  mutation ReportingExecuteReport($payload: ReportingUpdateReportByIdInput!) {
-    reportingExecuteReportReport(payload: $payload) {
-      columns {
-        key
-        label
-        type
-        unit
-      }
-      rows
-      meta {
-        total
-        mode
-      }
-      tooLarge
-    }
-  }
-`;
 
 /**
  * Current document — matches the corrected SDL

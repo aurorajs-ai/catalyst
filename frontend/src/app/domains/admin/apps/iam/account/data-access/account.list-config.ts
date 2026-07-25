@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { deleteByIdMutation, fields, getQuery, paginationQuery } from './account.graphql';
+import { deleteByIdMutation, getQuery, paginationQuery } from './account.graphql';
 
 export const ACCOUNT_LIST_CONFIG = {
   queryPagination: paginationQuery,
@@ -10,5 +10,4 @@ export const ACCOUNT_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

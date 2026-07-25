@@ -2,38 +2,66 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/analyst-estimate.aurora.yaml
  */
+import { type TypedDocumentNode } from '@apollo/client/core';
+import {
+  type GapFinderAnalystEstimateFieldsFragment,
+  type GapFinderCreateAnalystEstimateMutation,
+  type GapFinderCreateAnalystEstimateMutationVariables,
+  type GapFinderDeleteAnalystEstimateByIdMutation,
+  type GapFinderDeleteAnalystEstimateByIdMutationVariables,
+  type GapFinderDeleteAnalystEstimatesMutation,
+  type GapFinderDeleteAnalystEstimatesMutationVariables,
+  type GapFinderFindAnalystEstimateByIdQuery,
+  type GapFinderFindAnalystEstimateByIdQueryVariables,
+  type GapFinderFindAnalystEstimateQuery,
+  type GapFinderFindAnalystEstimateQueryVariables,
+  type GapFinderGetAnalystEstimatesQuery,
+  type GapFinderGetAnalystEstimatesQueryVariables,
+  type GapFinderPaginateAnalystEstimatesQuery,
+  type GapFinderPaginateAnalystEstimatesQueryVariables,
+  type GapFinderUpdateAnalystEstimateByIdMutation,
+  type GapFinderUpdateAnalystEstimateByIdMutationVariables,
+} from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
-export const fields = `
-  rowId
-  companyId
-  company {
-    id
+export const gapFinderAnalystEstimateFields: TypedDocumentNode<
+  GapFinderAnalystEstimateFieldsFragment,
+  unknown
+> = gql`
+  fragment GapFinderAnalystEstimateFields on GapFinderAnalystEstimate {
     rowId
-    ticker
-    name
-    sector
-    industry
-    country
-    cik
-    isin
-    fiscalYearEnd
-    reportingCurrency
+    companyId
+    company {
+      id
+      rowId
+      ticker
+      name
+      sector
+      industry
+      country
+      cik
+      isin
+      fiscalYearEnd
+      reportingCurrency
+    }
+    targetFiscalYear
+    estimateDate
+    revenueEstimate
+    epsEstimate
+    revenueEstimateHigh
+    revenueEstimateLow
+    analystCount
+    source
+    createdAt
+    updatedAt
   }
-  targetFiscalYear
-  estimateDate
-  revenueEstimate
-  epsEstimate
-  revenueEstimateHigh
-  revenueEstimateLow
-  analystCount
-  source
-  createdAt
-  updatedAt
 `;
 
 // default methods
-export const paginationQuery = gql`
+export const paginationQuery: TypedDocumentNode<
+  GapFinderPaginateAnalystEstimatesQuery,
+  GapFinderPaginateAnalystEstimatesQueryVariables
+> = gql`
   query GapFinderPaginateAnalystEstimates(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
@@ -46,111 +74,101 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
+export const getQuery: TypedDocumentNode<
+  GapFinderGetAnalystEstimatesQuery,
+  GapFinderGetAnalystEstimatesQueryVariables
+> = gql`
   query GapFinderGetAnalystEstimates(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
     objects: gapFinderGetAnalystEstimates(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...GapFinderAnalystEstimateFields
     }
   }
+  ${gapFinderAnalystEstimateFields}
 `;
 
-export const findByIdQuery = gql`
+export const findByIdQuery: TypedDocumentNode<
+  GapFinderFindAnalystEstimateByIdQuery,
+  GapFinderFindAnalystEstimateByIdQueryVariables
+> = gql`
   query GapFinderFindAnalystEstimateById($id: ID, $constraint: QueryStatementInput) {
     object: gapFinderFindAnalystEstimateById(id: $id, constraint: $constraint) {
       id
-      #FIELDS
+      ...GapFinderAnalystEstimateFields
     }
   }
+  ${gapFinderAnalystEstimateFields}
 `;
 
-export const findQuery = gql`
+export const findQuery: TypedDocumentNode<
+  GapFinderFindAnalystEstimateQuery,
+  GapFinderFindAnalystEstimateQueryVariables
+> = gql`
   query GapFinderFindAnalystEstimate(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
     object: gapFinderFindAnalystEstimate(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...GapFinderAnalystEstimateFields
     }
   }
+  ${gapFinderAnalystEstimateFields}
 `;
 
-export const createMutation = gql`
-  mutation GapFinderCreateAnalystEstimate (
-    $payload: GapFinderCreateAnalystEstimateInput!
-  ) {
-    gapFinderCreateAnalystEstimate (
-      payload: $payload
-    ) {
-      ${fields}
+export const createMutation: TypedDocumentNode<
+  GapFinderCreateAnalystEstimateMutation,
+  GapFinderCreateAnalystEstimateMutationVariables
+> = gql`
+  mutation GapFinderCreateAnalystEstimate($payload: GapFinderCreateAnalystEstimateInput!) {
+    gapFinderCreateAnalystEstimate(payload: $payload) {
+      ...GapFinderAnalystEstimateFields
     }
   }
+  ${gapFinderAnalystEstimateFields}
 `;
 
-export const insertMutation = gql`
-  mutation GapFinderCreateAnalystEstimates($payload: [GapFinderCreateAnalystEstimateInput]!) {
-    gapFinderCreateAnalystEstimates(payload: $payload)
-  }
-`;
-
-export const updateByIdMutation = gql`
-  mutation GapFinderUpdateAnalystEstimateById (
+export const updateByIdMutation: TypedDocumentNode<
+  GapFinderUpdateAnalystEstimateByIdMutation,
+  GapFinderUpdateAnalystEstimateByIdMutationVariables
+> = gql`
+  mutation GapFinderUpdateAnalystEstimateById(
     $payload: GapFinderUpdateAnalystEstimateByIdInput!
     $constraint: QueryStatementInput
   ) {
-    gapFinderUpdateAnalystEstimateById (
-      payload: $payload
-      constraint: $constraint
-    ) {
-      ${fields}
+    gapFinderUpdateAnalystEstimateById(payload: $payload, constraint: $constraint) {
+      ...GapFinderAnalystEstimateFields
     }
   }
+  ${gapFinderAnalystEstimateFields}
 `;
 
-export const updateMutation = gql`
-  mutation GapFinderUpdateAnalystEstimates (
-    $payload: GapFinderUpdateAnalystEstimatesInput!
+export const deleteByIdMutation: TypedDocumentNode<
+  GapFinderDeleteAnalystEstimateByIdMutation,
+  GapFinderDeleteAnalystEstimateByIdMutationVariables
+> = gql`
+  mutation GapFinderDeleteAnalystEstimateById($id: ID!, $constraint: QueryStatementInput) {
+    gapFinderDeleteAnalystEstimateById(id: $id, constraint: $constraint) {
+      ...GapFinderAnalystEstimateFields
+    }
+  }
+  ${gapFinderAnalystEstimateFields}
+`;
+
+export const deleteMutation: TypedDocumentNode<
+  GapFinderDeleteAnalystEstimatesMutation,
+  GapFinderDeleteAnalystEstimatesMutationVariables
+> = gql`
+  mutation GapFinderDeleteAnalystEstimates(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
-    gapFinderUpdateAnalystEstimates (
-      payload: $payload
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
+    gapFinderDeleteAnalystEstimates(query: $query, constraint: $constraint) {
+      ...GapFinderAnalystEstimateFields
     }
   }
-`;
-
-export const deleteByIdMutation = gql`
-  mutation GapFinderDeleteAnalystEstimateById (
-    $id: ID!
-    $constraint: QueryStatementInput
-  ) {
-    gapFinderDeleteAnalystEstimateById (
-      id: $id
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
-`;
-
-export const deleteMutation = gql`
-  mutation GapFinderDeleteAnalystEstimates (
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    gapFinderDeleteAnalystEstimates (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
+  ${gapFinderAnalystEstimateFields}
 `;

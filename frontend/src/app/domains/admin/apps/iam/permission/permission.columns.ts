@@ -47,6 +47,23 @@ export const getPermissionStandaloneColumns = (properties?: {
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
+    {
+      accessorFn: (row) =>
+        (row.roles ?? [])
+          .map((role) => role?.name)
+          .filter(Boolean)
+          .join(', '),
+      id: 'roles.name',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'roles' },
+      label: () => translator?.translate('iam.permission.Roles') ?? 'Roles',
+      header: () => translator?.translate('iam.permission.Roles') ?? 'Roles',
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
   ];
 };
 

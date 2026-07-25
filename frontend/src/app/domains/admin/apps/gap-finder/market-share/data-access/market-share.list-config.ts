@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/market-share.aurora.yaml
  */
-import { deleteByIdMutation, fields, getQuery, paginationQuery } from './market-share.graphql';
+import { deleteByIdMutation, getQuery, paginationQuery } from './market-share.graphql';
 
 export const MARKET_SHARE_LIST_CONFIG = {
   queryPagination: paginationQuery,
@@ -10,5 +10,4 @@ export const MARKET_SHARE_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

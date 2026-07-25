@@ -2,9 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position-event.aurora.yaml
  */
-import { type DataTableColumnDef } from '@aurora';
+import { EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ProductionPlanningProductionOrderPositionEvent } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -65,7 +66,10 @@ export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () =>
+        flexRenderComponent(EnumCell, {
+          inputs: { prefix: 'production-planning.production-order-position-event.Status' },
+        }),
     },
     {
       accessorFn: (row) => row.process?.name ?? '',
@@ -145,7 +149,10 @@ export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () =>
+        flexRenderComponent(EnumCell, {
+          inputs: { prefix: 'production-planning.production-order-position-event.TypeStop' },
+        }),
     },
     {
       accessorFn: (row) => row.issueType?.name ?? '',

@@ -150,5 +150,22 @@ export const getReportStandaloneColumns = (properties?: {
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
+    {
+      accessorFn: (row) =>
+        (row.favorites ?? [])
+          .map((favorite) => favorite?.email)
+          .filter(Boolean)
+          .join(', '),
+      id: 'favorites.email',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'favorites' },
+      label: () => translator?.translate('reporting.report.Favorites') ?? 'Favorites',
+      header: () => translator?.translate('reporting.report.Favorites') ?? 'Favorites',
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
   ];
 };

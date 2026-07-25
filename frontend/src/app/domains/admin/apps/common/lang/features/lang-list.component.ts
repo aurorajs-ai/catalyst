@@ -222,7 +222,7 @@ export default class LangListComponent {
     if (!lang) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(lang.id));
+      await lastValueFrom(this.list.deleteById!(lang.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );
