@@ -2,7 +2,7 @@ import type { CodegenConfig } from '@graphql-codegen/cli';
 
 const config: CodegenConfig = {
   schema: '../backend/src/**/*.graphql',
-  documents: ['src/**/*.graphql.ts'],
+  documents: ['src/**/*.{graphql,widgets}.ts'],
   generates: {
     './src/app/aurora.types.ts': {
       plugins: ['typescript', 'typescript-operations'],

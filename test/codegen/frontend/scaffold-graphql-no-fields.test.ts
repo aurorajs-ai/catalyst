@@ -129,7 +129,7 @@ describe('frontend scaffold — clean break of runtime `fields` composition (D3)
     it('adds a documents glob and the typescript-operations plugin', () => {
       const src = read(join(APP_ROOT, 'codegen.ts'));
       expect(src).to.match(/documents:\s*\[/);
-      expect(src).to.include("'src/**/*.graphql.ts'");
+      expect(src).to.include("'src/**/*.{graphql,widgets}.ts'");
       expect(src).to.include("plugins: ['typescript', 'typescript-operations']");
     });
   });
