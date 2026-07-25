@@ -16334,6 +16334,22 @@ export type IamResetPasswordUserMutationVariables = Exact<{
 
 export type IamResetPasswordUserMutation = { __typename?: 'Mutation', iamResetPasswordUser: boolean };
 
+export type IamCountAccountsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamCountAccountsQuery = { __typename?: 'Query', count?: number | null };
+
+export type IamGetAccountTypesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamGetAccountTypesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamAccount', id: string, type: IamAccountTypeEnum } | null> };
+
 export type NorthwindShipmentFieldsFragment = { __typename?: 'NorthwindShipment', rowId: number, executedAt: string, status: NorthwindShipmentStatusEnum, attemptNumber: number, payload?: any | null, response?: string | null, createdAt?: string | null, updatedAt?: string | null };
 
 export type NorthwindPaginateShipmentsQueryVariables = Exact<{
@@ -16687,6 +16703,30 @@ export type OAuthDeleteScopeByIdMutationVariables = Exact<{
 
 
 export type OAuthDeleteScopeByIdMutation = { __typename?: 'Mutation', oAuthDeleteScopeById?: { __typename?: 'OAuthScope', rowId: number, code: string, name: string, roleIds?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type OAuthCountAccessTokensQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthCountAccessTokensQuery = { __typename?: 'Query', count?: number | null };
+
+export type OAuthGetClientGrantTypesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthGetClientGrantTypesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthClient', id: string, grantType: OAuthClientGrantTypeEnum } | null> };
+
+export type OAuthGetRecentAccessTokensQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthGetRecentAccessTokensQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthAccessToken', id: string, rowId: number, token: string, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null } | null> };
 
 export type ProductionPlanningEquipmentFormatFieldsFragment = { __typename?: 'ProductionPlanningEquipmentFormat', rowId: number, name: string, equipmentId: string, createdAt?: string | null, updatedAt?: string | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null };
 
