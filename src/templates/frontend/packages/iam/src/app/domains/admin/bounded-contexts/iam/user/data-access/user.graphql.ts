@@ -3,41 +3,78 @@
  * @source cliter/iam/user.aurora.yaml
  */
 import gql from 'graphql-tag';
+import type { TypedDocumentNode } from '@apollo/client/core';
+import type {
+  IamCreateUserMutation,
+  IamCreateUserMutationVariables,
+  IamCreateUsersMutation,
+  IamCreateUsersMutationVariables,
+  IamDeleteUserByIdMutation,
+  IamDeleteUserByIdMutationVariables,
+  IamDeleteUsersMutation,
+  IamDeleteUsersMutationVariables,
+  IamFindUserByIdQuery,
+  IamFindUserByIdQueryVariables,
+  IamFindUserQuery,
+  IamFindUserQueryVariables,
+  IamForgotPasswordUserMutation,
+  IamForgotPasswordUserMutationVariables,
+  IamGetUsersQuery,
+  IamGetUsersQueryVariables,
+  IamPaginateUsersQuery,
+  IamPaginateUsersQueryVariables,
+  IamResetPasswordUserMutation,
+  IamResetPasswordUserMutationVariables,
+  IamUpdateUserByIdMutation,
+  IamUpdateUserByIdMutationVariables,
+  IamUpdateUsersMutation,
+  IamUpdateUsersMutationVariables,
+  IamUserFieldsFragment,
+} from '@src/src/app/aurora.types';
 
-export const fields = `
-  rowId
-  accountId
-  account {
-    id
-    rowId
-    type
-    code
-    email
-    username
-    isActive
-    tags
-    scopes
-    dApplicationCodes
-    dPermissions
-    dTenants
-    meta
-  }
-  name
-  surname
-  avatar
-  mobile
-  langId
-  isTwoFactorAuthenticationEnabled
-  twoFactorAuthenticationSecret
-  rememberToken
-  meta
-  createdAt
-  updatedAt
-`;
+export const iamUserFields: TypedDocumentNode<IamUserFieldsFragment, unknown> =
+  gql`
+    fragment IamUserFields on IamUser {
+      rowId
+      accountId
+      account {
+        id
+        rowId
+        type
+        code
+        email
+        username
+        isActive
+        tags
+        scopes
+        dApplicationCodes
+        dPermissions
+        dTenants
+        meta
+      }
+      name
+      surname
+      avatar
+      mobile
+      langId
+      isTwoFactorAuthenticationEnabled
+      twoFactorAuthenticationSecret
+      rememberToken
+      meta
+      createdAt
+      updatedAt
+    }
+  `;
 
 // default methods
-export const paginationQuery = gql`
-  query IamPaginateUsers($query: QueryStatementInput, $constraint: QueryStatementInput) {
+export const paginationQuery: TypedDocumentNode<
+  IamPaginateUsersQuery,
+  IamPaginateUsersQueryVariables
+> = gql`
+  query IamPaginateUsers(
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
     pagination: iamPaginateUsers(query: $query, constraint: $constraint) {
       total
       rows
@@ -46,118 +83,151 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
-  query IamGetUsers($query: QueryStatementInput, $constraint: QueryStatementInput) {
+export const getQuery: TypedDocumentNode<
+  IamGetUsersQuery,
+  IamGetUsersQueryVariables
+> = gql`
+  query IamGetUsers(
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
     objects: iamGetUsers(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...IamUserFields
     }
   }
+  ${iamUserFields}
 `;
 
-export const findByIdQuery = gql`
+export const findByIdQuery: TypedDocumentNode<
+  IamFindUserByIdQuery,
+  IamFindUserByIdQueryVariables
+> = gql`
   query IamFindUserById($id: ID, $constraint: QueryStatementInput) {
     object: iamFindUserById(id: $id, constraint: $constraint) {
       id
-      #FIELDS
+      ...IamUserFields
     }
   }
+  ${iamUserFields}
 `;
 
-export const findQuery = gql`
-  query IamFindUser($query: QueryStatementInput, $constraint: QueryStatementInput) {
+export const findQuery: TypedDocumentNode<
+  IamFindUserQuery,
+  IamFindUserQueryVariables
+> = gql`
+  query IamFindUser(
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
     object: iamFindUser(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...IamUserFields
     }
   }
+  ${iamUserFields}
 `;
 
-export const createMutation = gql`
-  mutation IamCreateUser (
-    $payload: IamCreateUserInput!
-  ) {
-    iamCreateUser (
-      payload: $payload
-    ) {
-      ${fields}
+export const createMutation: TypedDocumentNode<
+  IamCreateUserMutation,
+  IamCreateUserMutationVariables
+> = gql`
+  mutation IamCreateUser($payload: IamCreateUserInput!) {
+    iamCreateUser(payload: $payload) {
+      ...IamUserFields
     }
   }
+  ${iamUserFields}
 `;
 
-export const insertMutation = gql`
+export const insertMutation: TypedDocumentNode<
+  IamCreateUsersMutation,
+  IamCreateUsersMutationVariables
+> = gql`
   mutation IamCreateUsers($payload: [IamCreateUserInput]!) {
     iamCreateUsers(payload: $payload)
   }
 `;
 
-export const updateByIdMutation = gql`
-  mutation IamUpdateUserById (
+export const updateByIdMutation: TypedDocumentNode<
+  IamUpdateUserByIdMutation,
+  IamUpdateUserByIdMutationVariables
+> = gql`
+  mutation IamUpdateUserById(
     $payload: IamUpdateUserByIdInput!
     $constraint: QueryStatementInput
   ) {
-    iamUpdateUserById (
-      payload: $payload
-      constraint: $constraint
-    ) {
-      ${fields}
+    iamUpdateUserById(payload: $payload, constraint: $constraint) {
+      ...IamUserFields
     }
   }
+  ${iamUserFields}
 `;
 
-export const updateMutation = gql`
-  mutation IamUpdateUsers (
+export const updateMutation: TypedDocumentNode<
+  IamUpdateUsersMutation,
+  IamUpdateUsersMutationVariables
+> = gql`
+  mutation IamUpdateUsers(
     $payload: IamUpdateUsersInput!
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
-    iamUpdateUsers (
-      payload: $payload
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
+    iamUpdateUsers(payload: $payload, query: $query, constraint: $constraint) {
+      ...IamUserFields
     }
   }
+  ${iamUserFields}
 `;
 
-export const deleteByIdMutation = gql`
-  mutation IamDeleteUserById (
-    $id: ID!
-    $constraint: QueryStatementInput
-  ) {
-    iamDeleteUserById (
-      id: $id
-      constraint: $constraint
-    ) {
-      ${fields}
+export const deleteByIdMutation: TypedDocumentNode<
+  IamDeleteUserByIdMutation,
+  IamDeleteUserByIdMutationVariables
+> = gql`
+  mutation IamDeleteUserById($id: ID!, $constraint: QueryStatementInput) {
+    iamDeleteUserById(id: $id, constraint: $constraint) {
+      ...IamUserFields
     }
   }
+  ${iamUserFields}
 `;
 
-export const deleteMutation = gql`
-  mutation IamDeleteUsers (
+export const deleteMutation: TypedDocumentNode<
+  IamDeleteUsersMutation,
+  IamDeleteUsersMutationVariables
+> = gql`
+  mutation IamDeleteUsers(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
-    iamDeleteUsers (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
+    iamDeleteUsers(query: $query, constraint: $constraint) {
+      ...IamUserFields
     }
   }
+  ${iamUserFields}
 `;
 
 // Mutation additionalApis
-export const forgotPasswordUserMutation = gql`
-  mutation IamForgotPasswordUser($payload: IamUpdateUserByIdInput!, $constraint: QueryStatementInput) {
+export const forgotPasswordUserMutation: TypedDocumentNode<
+  IamForgotPasswordUserMutation,
+  IamForgotPasswordUserMutationVariables
+> = gql`
+  mutation IamForgotPasswordUser(
+    $payload: IamUpdateUserByIdInput!
+    $constraint: QueryStatementInput
+  ) {
     iamForgotPasswordUser(payload: $payload, constraint: $constraint)
   }
 `;
 
-export const resetPasswordUserMutation = gql`
-  mutation IamResetPasswordUser($payload: IamUpdateUserByIdInput!, $constraint: QueryStatementInput) {
+export const resetPasswordUserMutation: TypedDocumentNode<
+  IamResetPasswordUserMutation,
+  IamResetPasswordUserMutationVariables
+> = gql`
+  mutation IamResetPasswordUser(
+    $payload: IamUpdateUserByIdInput!
+    $constraint: QueryStatementInput
+  ) {
     iamResetPasswordUser(payload: $payload, constraint: $constraint)
   }
 `;

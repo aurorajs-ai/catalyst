@@ -6,15 +6,31 @@
   const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
   const modUpperSnake = it.fmt.toUpperSnakeCase(it.schema.moduleName);
 
+  // static-graphql-documents (R1 follow-up): the raw graphql.ts.eta document
+  // itself is gated on excludedOperations (create/updateById) since
+  // graphql-fragment-emission.test.ts — this config must mirror the SAME
+  // gate, or it imports/re-exports a mutation the sibling file no longer
+  // exports (createMutation/updateByIdMutation), a TS2305 the schema never
+  // catches at codegen time (only a consumer's `ng build` would).
+  const createExcluded = it.filters.isOperationExcluded(it.schema, 'create');
+  const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById');
+
+  const importItems = ['findByIdQuery'];
+  if (!createExcluded) importItems.push('createMutation');
+  if (!updateByIdExcluded) importItems.push('updateByIdMutation');
+
   const importsArray = [
-    { items: ['createMutation', 'fields', 'findByIdQuery', 'updateByIdMutation'], path: './' + modKebab + '.graphql' },
+    { items: importItems, path: './' + modKebab + '.graphql' },
   ];
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 export const <%= modUpperSnake %>_DETAIL_CONFIG = {
   queryObject: findByIdQuery,
   objectKey: 'object',
+<% if (!createExcluded) { -%>
   mutationCreateObject: createMutation,
+<% } -%>
+<% if (!updateByIdExcluded) { -%>
   mutationUpdateObject: updateByIdMutation,
-  fields,
+<% } -%>
 } as const;

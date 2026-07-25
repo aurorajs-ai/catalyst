@@ -42,7 +42,6 @@ export interface GraphQLAuthHandler {
 }
 
 export interface GraphQLStatements {
-  readonly fields: string;
   readonly relationsFields?: string;
   readonly queryPagination?: DocumentNode;
   readonly queryObjectRelations?: DocumentNode;

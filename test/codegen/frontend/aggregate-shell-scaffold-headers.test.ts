@@ -36,7 +36,12 @@ describe('frontend scaffold — useAggregateShell.save forwards headers (i18n wr
   });
 
   it('forwards headers to both detail.create and detail.update', () => {
-    expect(scaffold).to.include('detail.create(payload, headers)');
-    expect(scaffold).to.include('detail.update(payload, headers)');
+    // static-graphql-documents (R1 follow-up): detail.create/update are now
+    // optional (excludedOperations: create/updateById) — the non-null
+    // assertion is safe here because `save()` guards for their absence just
+    // above this call (throws before reaching it) — see the runtime guard
+    // test in the consumer's use-aggregate-shell.spec.ts.
+    expect(scaffold).to.include('detail.create!(payload, headers)');
+    expect(scaffold).to.include('detail.update!(payload, headers)');
   });
 });

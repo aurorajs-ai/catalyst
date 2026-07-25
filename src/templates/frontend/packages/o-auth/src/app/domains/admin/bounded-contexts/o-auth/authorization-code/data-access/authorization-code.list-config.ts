@@ -4,7 +4,6 @@
  */
 import {
   deleteByIdMutation,
-  fields,
   getQuery,
   paginationQuery,
 } from './authorization-code.graphql';
@@ -15,5 +14,4 @@ export const AUTHORIZATION_CODE_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

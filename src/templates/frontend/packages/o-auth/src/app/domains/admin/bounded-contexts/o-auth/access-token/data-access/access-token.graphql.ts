@@ -3,43 +3,81 @@
  * @source cliter/o-auth/access-token.aurora.yaml
  */
 import gql from 'graphql-tag';
+import type { TypedDocumentNode } from '@apollo/client/core';
+import type {
+  OAuthAccessTokenFieldsFragment,
+  OAuthCreateAccessTokenMutation,
+  OAuthCreateAccessTokenMutationVariables,
+  OAuthCreateAccessTokensMutation,
+  OAuthCreateAccessTokensMutationVariables,
+  OAuthDeleteAccessTokenByIdMutation,
+  OAuthDeleteAccessTokenByIdMutationVariables,
+  OAuthDeleteAccessTokensMutation,
+  OAuthDeleteAccessTokensMutationVariables,
+  OAuthFindAccessTokenByIdQuery,
+  OAuthFindAccessTokenByIdQueryVariables,
+  OAuthFindAccessTokenQuery,
+  OAuthFindAccessTokenQueryVariables,
+  OAuthGetAccessTokensQuery,
+  OAuthGetAccessTokensQueryVariables,
+  OAuthPaginateAccessTokensQuery,
+  OAuthPaginateAccessTokensQueryVariables,
+  OAuthUpdateAccessTokenByIdMutation,
+  OAuthUpdateAccessTokenByIdMutationVariables,
+  OAuthUpdateAccessTokensMutation,
+  OAuthUpdateAccessTokensMutationVariables,
+} from '@src/src/app/aurora.types';
 
-export const fields = `
-  rowId
-  clientId
-  client {
-    id
+export const oAuthAccessTokenFields: TypedDocumentNode<
+  OAuthAccessTokenFieldsFragment,
+  unknown
+> = gql`
+  fragment OAuthAccessTokenFields on OAuthAccessToken {
     rowId
-    grantType
-    scopeOptions
-    name
-    isMaster
-    authUrl
-    redirect
-    accessTokenLifetimeSeconds
-    refreshTokenLifetimeSeconds
-    isActive
-  }
-  accountId
-  token
-  name
-  isRevoked
-  expiresAt
-  refreshToken {
-    id
-    rowId
+    clientId
+    client {
+      id
+      rowId
+      grantType
+      scopeOptions
+      name
+      isMaster
+      authUrl
+      redirect
+      accessTokenLifetimeSeconds
+      refreshTokenLifetimeSeconds
+      isActive
+    }
+    accountId
     token
+    name
     isRevoked
     expiresAt
+    refreshToken {
+      id
+      rowId
+      token
+      isRevoked
+      expiresAt
+    }
+    createdAt
+    updatedAt
   }
-  createdAt
-  updatedAt
 `;
 
 // default methods
-export const paginationQuery = gql`
-  query OAuthPaginateAccessTokens($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    pagination: oAuthPaginateAccessTokens(query: $query, constraint: $constraint) {
+export const paginationQuery: TypedDocumentNode<
+  OAuthPaginateAccessTokensQuery,
+  OAuthPaginateAccessTokensQueryVariables
+> = gql`
+  query OAuthPaginateAccessTokens(
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
+    pagination: oAuthPaginateAccessTokens(
+      query: $query
+      constraint: $constraint
+    ) {
       total
       rows
       count
@@ -47,105 +85,133 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
-  query OAuthGetAccessTokens($query: QueryStatementInput, $constraint: QueryStatementInput) {
+export const getQuery: TypedDocumentNode<
+  OAuthGetAccessTokensQuery,
+  OAuthGetAccessTokensQueryVariables
+> = gql`
+  query OAuthGetAccessTokens(
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
     objects: oAuthGetAccessTokens(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...OAuthAccessTokenFields
     }
   }
+  ${oAuthAccessTokenFields}
 `;
 
-export const findByIdQuery = gql`
+export const findByIdQuery: TypedDocumentNode<
+  OAuthFindAccessTokenByIdQuery,
+  OAuthFindAccessTokenByIdQueryVariables
+> = gql`
   query OAuthFindAccessTokenById($id: ID, $constraint: QueryStatementInput) {
     object: oAuthFindAccessTokenById(id: $id, constraint: $constraint) {
       id
-      #FIELDS
+      ...OAuthAccessTokenFields
     }
   }
+  ${oAuthAccessTokenFields}
 `;
 
-export const findQuery = gql`
-  query OAuthFindAccessToken($query: QueryStatementInput, $constraint: QueryStatementInput) {
+export const findQuery: TypedDocumentNode<
+  OAuthFindAccessTokenQuery,
+  OAuthFindAccessTokenQueryVariables
+> = gql`
+  query OAuthFindAccessToken(
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
     object: oAuthFindAccessToken(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...OAuthAccessTokenFields
     }
   }
+  ${oAuthAccessTokenFields}
 `;
 
-export const createMutation = gql`
-  mutation OAuthCreateAccessToken (
-    $payload: OAuthCreateAccessTokenInput!
-  ) {
-    oAuthCreateAccessToken (
-      payload: $payload
-    ) {
-      ${fields}
+export const createMutation: TypedDocumentNode<
+  OAuthCreateAccessTokenMutation,
+  OAuthCreateAccessTokenMutationVariables
+> = gql`
+  mutation OAuthCreateAccessToken($payload: OAuthCreateAccessTokenInput!) {
+    oAuthCreateAccessToken(payload: $payload) {
+      ...OAuthAccessTokenFields
     }
   }
+  ${oAuthAccessTokenFields}
 `;
 
-export const insertMutation = gql`
+export const insertMutation: TypedDocumentNode<
+  OAuthCreateAccessTokensMutation,
+  OAuthCreateAccessTokensMutationVariables
+> = gql`
   mutation OAuthCreateAccessTokens($payload: [OAuthCreateAccessTokenInput]!) {
     oAuthCreateAccessTokens(payload: $payload)
   }
 `;
 
-export const updateByIdMutation = gql`
-  mutation OAuthUpdateAccessTokenById (
+export const updateByIdMutation: TypedDocumentNode<
+  OAuthUpdateAccessTokenByIdMutation,
+  OAuthUpdateAccessTokenByIdMutationVariables
+> = gql`
+  mutation OAuthUpdateAccessTokenById(
     $payload: OAuthUpdateAccessTokenByIdInput!
     $constraint: QueryStatementInput
   ) {
-    oAuthUpdateAccessTokenById (
-      payload: $payload
-      constraint: $constraint
-    ) {
-      ${fields}
+    oAuthUpdateAccessTokenById(payload: $payload, constraint: $constraint) {
+      ...OAuthAccessTokenFields
     }
   }
+  ${oAuthAccessTokenFields}
 `;
 
-export const updateMutation = gql`
-  mutation OAuthUpdateAccessTokens (
+export const updateMutation: TypedDocumentNode<
+  OAuthUpdateAccessTokensMutation,
+  OAuthUpdateAccessTokensMutationVariables
+> = gql`
+  mutation OAuthUpdateAccessTokens(
     $payload: OAuthUpdateAccessTokensInput!
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
-    oAuthUpdateAccessTokens (
+    oAuthUpdateAccessTokens(
       payload: $payload
       query: $query
       constraint: $constraint
     ) {
-      ${fields}
+      ...OAuthAccessTokenFields
     }
   }
+  ${oAuthAccessTokenFields}
 `;
 
-export const deleteByIdMutation = gql`
-  mutation OAuthDeleteAccessTokenById (
+export const deleteByIdMutation: TypedDocumentNode<
+  OAuthDeleteAccessTokenByIdMutation,
+  OAuthDeleteAccessTokenByIdMutationVariables
+> = gql`
+  mutation OAuthDeleteAccessTokenById(
     $id: ID!
     $constraint: QueryStatementInput
   ) {
-    oAuthDeleteAccessTokenById (
-      id: $id
-      constraint: $constraint
-    ) {
-      ${fields}
+    oAuthDeleteAccessTokenById(id: $id, constraint: $constraint) {
+      ...OAuthAccessTokenFields
     }
   }
+  ${oAuthAccessTokenFields}
 `;
 
-export const deleteMutation = gql`
-  mutation OAuthDeleteAccessTokens (
+export const deleteMutation: TypedDocumentNode<
+  OAuthDeleteAccessTokensMutation,
+  OAuthDeleteAccessTokensMutationVariables
+> = gql`
+  mutation OAuthDeleteAccessTokens(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
-    oAuthDeleteAccessTokens (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
+    oAuthDeleteAccessTokens(query: $query, constraint: $constraint) {
+      ...OAuthAccessTokenFields
     }
   }
+  ${oAuthAccessTokenFields}
 `;

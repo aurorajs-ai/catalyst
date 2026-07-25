@@ -15,10 +15,12 @@ import { type OAuthAccessToken } from '@src/src/app/aurora.types';
 import { getAccessTokenStandaloneColumns } from '../access-token.columns';
 import { ACCESS_TOKEN_DETAIL_CONFIG } from './access-token.detail-config';
 import { ACCESS_TOKEN_LIST_CONFIG } from './access-token.list-config';
-export const accessTokenListResolver: ResolveFn<DataTableData<OAuthAccessToken>> = () => {
-  const { queryPagination, paginationKey, fields } = ACCESS_TOKEN_LIST_CONFIG;
+export const accessTokenListResolver: ResolveFn<
+  DataTableData<OAuthAccessToken>
+> = () => {
+  const { queryPagination, paginationKey } = ACCESS_TOKEN_LIST_CONFIG;
   const relations = getRelationsNode(getAccessTokenStandaloneColumns());
-  return queryPaginate<OAuthAccessToken>(queryPagination, paginationKey, fields, {
+  return queryPaginate<OAuthAccessToken>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -32,9 +34,11 @@ export const accessTokenNewResolver: ResolveFn<boolean> = () => {
   return true;
 };
 
-export const accessTokenDetailResolver: ResolveFn<OAuthAccessToken | null> = (route) => {
+export const accessTokenDetailResolver: ResolveFn<OAuthAccessToken | null> = (
+  route,
+) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = ACCESS_TOKEN_DETAIL_CONFIG;
-  return queryFindById<OAuthAccessToken>(queryObject, objectKey, id, fields);
+  const { queryObject, objectKey } = ACCESS_TOKEN_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id);
 };

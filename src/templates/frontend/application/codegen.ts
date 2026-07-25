@@ -2,9 +2,10 @@ import type { CodegenConfig } from '@graphql-codegen/cli';
 
 const config: CodegenConfig = {
   schema: '../backend/src/**/*.graphql',
+  documents: ['src/**/*.graphql.ts'],
   generates: {
     './src/app/aurora.types.ts': {
-      plugins: ['typescript'],
+      plugins: ['typescript', 'typescript-operations'],
       config: {
         useTypeImports: true,
         enumsAsTypes: false,

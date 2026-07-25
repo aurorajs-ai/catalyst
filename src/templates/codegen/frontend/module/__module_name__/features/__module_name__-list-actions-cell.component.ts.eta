@@ -11,12 +11,24 @@
   // Gate for excludedOperations: 'delete' — when true, the delete button and its
   // related input/method are omitted so the component compiles without unused symbols.
   const deleteByIdExcluded = it.filters.isOperationExcluded(it.schema, 'deleteById');
+  // judgment-day follow-up (static-graphql-documents dual review): same rationale
+  // for `updateById` — the Edit button/lápiz and its input/method are omitted
+  // when the aggregate excludes the update operation. Independent from
+  // deleteByIdExcluded above.
+  const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById');
 
-  const lucideIcons = ['lucideMoreHorizontal', 'lucidePencil'];
+  const lucideIcons = ['lucideMoreHorizontal'];
+  if (!updateByIdExcluded) lucideIcons.push('lucidePencil');
   if (!deleteByIdExcluded) lucideIcons.push('lucideTrash2');
 
+  // `input` is only used by onRequestEdit/onRequestDelete — omit it when BOTH
+  // are excluded (an aggregate with neither update nor delete exposed to the
+  // admin UI) so the component compiles clean under Angular strict mode.
+  const angularCoreItems = ['Component'];
+  if (!updateByIdExcluded || !deleteByIdExcluded) angularCoreItems.push('input');
+
   const importsArray = [
-    { items: ['Component', 'input'], path: '@angular/core' },
+    { items: angularCoreItems, path: '@angular/core' },
     { items: ['TranslocoDirective'], path: '@jsverse/transloco' },
     { items: ['NgIcon', 'provideIcons'], path: '@ng-icons/core' },
     { items: lucideIcons, path: '@ng-icons/lucide' },
@@ -30,7 +42,7 @@ _%>
 @Component({
   selector: 'au-<%= modKebab %>-list-actions-cell',
   imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmDropdownMenuImports],
-  providers: [provideIcons({ lucideMoreHorizontal, lucidePencil<% if (!deleteByIdExcluded) { %>, lucideTrash2<% } %> })],
+  providers: [provideIcons({ lucideMoreHorizontal<% if (!updateByIdExcluded) { %>, lucidePencil<% } %><% if (!deleteByIdExcluded) { %>, lucideTrash2<% } %> })],
   template: `
     <ng-container *transloco="let t">
       <div class="flex">
@@ -48,6 +60,7 @@ _%>
         </button>
         <ng-template #menu>
           <hlm-dropdown-menu class="w-40">
+<% if (!updateByIdExcluded) { -%>
             <button
               hlmDropdownMenuItem
               (click)="onEdit()"
@@ -58,6 +71,7 @@ _%>
               />
               {{ t('Edit') }}
             </button>
+<% } -%>
 <% if (!deleteByIdExcluded) { -%>
             <button
               class="text-destructive"
@@ -82,15 +96,19 @@ export class <%= modPascal %>ListActionsCell {
   private readonly context = injectFlexRenderContext<CellContext<<%= it.schema.aggregateName %>, unknown>>();
 
   // inputs
+<% if (!updateByIdExcluded) { -%>
   readonly onRequestEdit = input.required<(<%= modCamel %>: <%= it.schema.aggregateName %>) => void>();
+<% } -%>
 <% if (!deleteByIdExcluded) { -%>
   readonly onRequestDelete = input.required<(<%= modCamel %>: <%= it.schema.aggregateName %>) => void>();
 <% } -%>
 
+<% if (!updateByIdExcluded) { -%>
   onEdit() {
     this.onRequestEdit()(this.context.row.original);
   }
 
+<% } -%>
 <% if (!deleteByIdExcluded) { -%>
   onDelete() {
     this.onRequestDelete()(this.context.row.original);

@@ -117,6 +117,26 @@
     { items: [modUpperSnake + '_LIST_CONFIG'], path: './' + modKebab + '.list-config' },
   ];
 
+  // static-graphql-documents (R2 follow-up, risk (a) from design.md): `queryFindById`'s inferred
+  // TData[TKey] carries `| undefined` (graphql-codegen's `typescript-operations` emits nullable
+  // query fields as optional properties by default), but `ResolveFn<T | null>` doesn't accept
+  // `undefined`. Every DetailResolver/NewResolver call site pipes the result through
+  // `map((item) => item ?? null)` to collapse `undefined` to `null` — a real runtime coalesce, not
+  // a type-only cast. `map` is needed unconditionally now (previously only pulled in for
+  // `hasAsyncOptionRel`); merged into the `hasRelational` rxjs import below when relational,
+  // imported standalone otherwise.
+  //
+  // A SECOND, separate mismatch surfaces on the SAME pipe when the aggregate has a many-to-one
+  // relation: `queryFindById`'s TData is inferred from the DetailConfig's fragment, which
+  // (by FK column auto-include design — CLAUDE.md) selects only the DISPLAY subset of each
+  // relation's fields, not the relation's full entity shape. `ResolveFn<${aggregate} | null>`
+  // requires the FULL entity, so the coalesced value additionally needs `as ${aggregate} | null`
+  // — a type-only narrowing cast (the resolved object is real, just structurally narrower than
+  // the canonical type used for component typing; consumers only ever read the selected subset).
+  if (!hasRelational) {
+    importsArray.push({ items: ['map'], path: 'rxjs' });
+  }
+
   /* D2: the NewResolver guide fetch (below) pins Content-Language to the
      BASE language, never the target :langId — the backend i18n join resolves
      the companion translation solely from Content-Language, so reading the
@@ -130,8 +150,7 @@
   }
 
   if (hasRelational) {
-    const rxjsItems = ['forkJoin'];
-    if (hasAsyncOptionRel) rxjsItems.push('map');
+    const rxjsItems = ['forkJoin', 'map'];
     importsArray.push({ items: rxjsItems, path: 'rxjs' });
     // Dedup target list-config imports — group symbols by barrel path so that
     // two FKs targeting the same module produce ONE import with two symbols
@@ -161,19 +180,28 @@ _%>
     let out = '';
     for (const meta of relMeta) {
       if (meta.isAsync) {
+        // queryPaginate<T> takes an EXPLICIT caller generic (documented exception to
+        // TypedDocumentNode inference — see D4/design.md), so `d.rows` is already typed
+        // `${meta.targetAggregate}[]` regardless of the actual document's selection. No cast needed.
         out += `${indent}const ${meta.relSingular}Options$ = queryPaginate<${meta.targetAggregate}>(\n`;
         out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.queryPagination,\n`;
         out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.paginationKey,\n`;
-        out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.fields,\n`;
         out += `${indent}  { query: { offset: 0, limit: DEFAULT_PAGE_SIZE, order: buildSortOrder([]) } },\n`;
         out += `${indent}).pipe(map((d) => d.rows));\n`;
       } else {
-        out += `${indent}const ${meta.relSingular}Options$ = queryGet<${meta.targetAggregate}>(\n`;
+        // static-graphql-documents follow-up: queryGet<TData, TKey> infers TData from the
+        // TARGET module's `getQuery` TypedDocumentNode — the fragment selected there is
+        // whatever that module's list view needs (often narrower than the full entity type,
+        // e.g. relation sub-fields omitted). The option loader's declared TS shape is the full
+        // `${meta.targetAggregate}[]` (used only for display — id/label lookups in the
+        // consuming select widget), so the runtime value is always safe to use even though it
+        // does not structurally satisfy every required field of the full type. Real coalesce
+        // already happened server-side; this is a type-only narrowing cast, not a logic change.
+        out += `${indent}const ${meta.relSingular}Options$ = queryGet(\n`;
         out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.queryGet,\n`;
         out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.getKey,\n`;
-        out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.fields,\n`;
         out += `${indent}  { query: { order: buildSortOrder([]) } },\n`;
-        out += `${indent});\n`;
+        out += `${indent}).pipe(map((rows) => rows as ${meta.targetAggregate}[]));\n`;
       }
     }
     return out;
@@ -198,11 +226,11 @@ export const <%= modCamel %>ListResolver: ResolveFn<{
   pagination: DataTableData<<%= aggregate %>>;
 <%= emitOptionsTypeFields() %>
 }> = () => {
-  const { queryPagination, paginationKey, fields } = <%= modUpperSnake %>_LIST_CONFIG;
+  const { queryPagination, paginationKey } = <%= modUpperSnake %>_LIST_CONFIG;
 <% if (hasManyToOneFk) { -%>
   const relations = getRelationsNode(get<%= ownModPascal %>StandaloneColumns());
 <% } -%>
-  const pagination$ = queryPaginate<<%= aggregate %>>(queryPagination, paginationKey, fields, {
+  const pagination$ = queryPaginate<<%= aggregate %>>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -228,10 +256,10 @@ export const <%= modCamel %>NewResolver: ResolveFn<{
   const langId = route.paramMap.get('langId');
 <%~ emitOptionLoaders('  ') -%>
   if (id && langId) {
-    const { queryObject, objectKey, fields } = <%= modUpperSnake %>_DETAIL_CONFIG;
-    const item$ = queryFindById<<%= aggregate %>>(queryObject, objectKey, id, fields, {
+    const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
+    const item$ = queryFindById(queryObject, objectKey, id, {
       headers: { 'Content-Language': environment.lang.base },
-    });
+    }).pipe(map((item) => (item ?? null) as <%= aggregate %> | null));
     return forkJoin({ item: item$, <%= emitOptionsForkJoinFields() %> });
   }
   return forkJoin({ <%= emitOptionsForkJoinFields() %> });
@@ -257,29 +285,31 @@ export const <%= modCamel %>DetailResolver: ResolveFn<{
       That is NEW's guide behaviour; EDIT must fetch what the user is editing. */ -%>
   const langId = route.paramMap.get('langId');
 <% } -%>
-  const { queryObject, objectKey, fields } = <%= modUpperSnake %>_DETAIL_CONFIG;
+  const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
 <% if (it.isI18n || hasM2mInclude) { -%>
-  const item$ = queryFindById<<%= aggregate %>>(queryObject, objectKey, id, fields, {
+  const item$ = queryFindById(queryObject, objectKey, id, {
 <% if (it.isI18n) { -%>
     headers: langId ? { 'Content-Language': langId } : undefined,
 <% } -%>
 <% if (hasM2mInclude) { -%>
     constraint: { relations: <%= m2mRelationsLiteral %> },
 <% } -%>
-  });
+  }).pipe(map((item) => (item ?? null) as <%= aggregate %> | null));
 <% } else { -%>
-  const item$ = queryFindById<<%= aggregate %>>(queryObject, objectKey, id, fields);
+  const item$ = queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as <%= aggregate %> | null),
+  );
 <% } -%>
 <%~ emitOptionLoaders('  ') -%>
   return forkJoin({ item: item$, <%= emitOptionsForkJoinFields() %> });
 };
 <% } else { -%>
 export const <%= modCamel %>ListResolver: ResolveFn<DataTableData<<%= aggregate %>>> = () => {
-  const { queryPagination, paginationKey, fields } = <%= modUpperSnake %>_LIST_CONFIG;
+  const { queryPagination, paginationKey } = <%= modUpperSnake %>_LIST_CONFIG;
 <% if (hasManyToOneFk) { -%>
   const relations = getRelationsNode(get<%= ownModPascal %>StandaloneColumns());
 <% } -%>
-  return queryPaginate<<%= aggregate %>>(queryPagination, paginationKey, fields, {
+  return queryPaginate<<%= aggregate %>>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -296,10 +326,10 @@ export const <%= modCamel %>NewResolver: ResolveFn<<%= aggregate %> | null | boo
   const id = route.paramMap.get('id');
   const langId = route.paramMap.get('langId');
   if (id && langId) {
-    const { queryObject, objectKey, fields } = <%= modUpperSnake %>_DETAIL_CONFIG;
-    return queryFindById<<%= aggregate %>>(queryObject, objectKey, id, fields, {
+    const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
+    return queryFindById(queryObject, objectKey, id, {
       headers: { 'Content-Language': environment.lang.base },
-    });
+    }).pipe(map((item) => (item ?? null) as <%= aggregate %> | null));
   }
   return true;
 };
@@ -316,13 +346,15 @@ export const <%= modCamel %>DetailResolver: ResolveFn<<%= aggregate %> | null> =
 <%_ /* EDIT of a translation (edit/:id/:langId): load the TARGET locale by pinning
       Content-Language to the route :langId (iso6392) — NOT the base language. */ -%>
   const langId = route.paramMap.get('langId');
-  const { queryObject, objectKey, fields } = <%= modUpperSnake %>_DETAIL_CONFIG;
-  return queryFindById<<%= aggregate %>>(queryObject, objectKey, id, fields, {
+  const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id, {
     headers: langId ? { 'Content-Language': langId } : undefined,
-  });
+  }).pipe(map((item) => (item ?? null) as <%= aggregate %> | null));
 <% } else { -%>
-  const { queryObject, objectKey, fields } = <%= modUpperSnake %>_DETAIL_CONFIG;
-  return queryFindById<<%= aggregate %>>(queryObject, objectKey, id, fields);
+  const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as <%= aggregate %> | null),
+  );
 <% } -%>
 };
 <% } -%>

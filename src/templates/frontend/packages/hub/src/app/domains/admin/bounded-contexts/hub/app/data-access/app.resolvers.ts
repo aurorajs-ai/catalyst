@@ -16,9 +16,9 @@ import { getAppStandaloneColumns } from '../app.columns';
 import { APP_DETAIL_CONFIG } from './app.detail-config';
 import { APP_LIST_CONFIG } from './app.list-config';
 export const appListResolver: ResolveFn<DataTableData<HubApp>> = () => {
-  const { queryPagination, paginationKey, fields } = APP_LIST_CONFIG;
+  const { queryPagination, paginationKey } = APP_LIST_CONFIG;
   const relations = getRelationsNode(getAppStandaloneColumns());
-  return queryPaginate<HubApp>(queryPagination, paginationKey, fields, {
+  return queryPaginate<HubApp>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -35,6 +35,6 @@ export const appNewResolver: ResolveFn<boolean> = () => {
 export const appDetailResolver: ResolveFn<HubApp | null> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = APP_DETAIL_CONFIG;
-  return queryFindById<HubApp>(queryObject, objectKey, id, fields);
+  const { queryObject, objectKey } = APP_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id);
 };

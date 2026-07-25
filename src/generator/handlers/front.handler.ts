@@ -42,7 +42,7 @@ import {
   getBaseTemplatesDir,
   getTemplatesDir,
 } from '../engine/template-engine.js';
-import { toKebabCase } from '../utils/string-utils.js';
+import { toKebabCase, toPascalCase } from '../utils/string-utils.js';
 import {
   buildOptions,
   copyDirRecursive,
@@ -60,6 +60,10 @@ export async function generateFrontModule(
   // ahead of every emission step so "aborts BEFORE any file is written" is
   // literal — validateGridMultiNotInDialog no-ops when detailMode !== 'dialog'.
   validateGridMultiNotInDialog(schema);
+
+  // 0b. static-graphql-documents: opCreate/opInsert operation-name collision
+  // fail-fast — same hoisting rationale as above.
+  validateOperationNameCollision(schema);
 
   // 1. Generate translation files
   await generateTranslationFiles(ctx, result);
@@ -482,6 +486,7 @@ async function addReferences(ctx: GenerationContext): Promise<void> {
     appDirectory: join(APP_CONTAINER),
     boundedContextName: schema.boundedContextName.toLowerCase(),
     detailMode: schema.front?.detailMode,
+    excludedOperations: schema.excludedOperations,
     hasI18n: hasI18nProperties(schema.aggregateProperties),
     moduleName: schema.moduleName.toLowerCase(),
     moduleNames: schema.moduleNames.toLowerCase(),
@@ -618,5 +623,32 @@ export function validateGridMultiNotInDialog(
 
   throw new Error(
     `[grid-select-multiple-elements ERROR] ${schema.boundedContextName}/${schema.moduleName}.${offender.name} declares widget.type: 'grid-select-multiple-elements' but uses front.detailMode: 'dialog'. This widget requires front.detailMode: 'view' — it renders as a manager section in the detail shell, which dialog mode does not emit. Use one of the many-to-many form widgets ('multiple-select', 'multiple-search-select', 'async-multiple-search-select') for this relation, or change front.detailMode to 'view'.`,
+  );
+}
+
+/**
+ * static-graphql-documents (D4 prerequisite): `__module_name__.graphql.ts.eta`
+ * derives `opCreate = <Bc>Create<ModPascal>` (create-one mutation) and
+ * `opInsert = <Bc>Create<ModsPascal>` (create-many `insertMutation`) from
+ * `moduleName`/`moduleNames` PascalCase. When both PascalCase forms are
+ * IDENTICAL — an invariant/irregular plural, or a copy-paste mistake in the
+ * YAML — the two mutations emit the SAME literal GraphQL operation name.
+ * `typescript-operations` keeps a GLOBAL registry of operation names: two
+ * operations sharing one name redefine/corrupt each other's generated
+ * `<Op>Mutation`/`<Op>MutationVariables` types. This is a generation error
+ * (fail fast, schema-first) — aborts BEFORE any file is written, naming the
+ * offending `<bc>/<module>` and the remedy (declare a `moduleNames` whose
+ * PascalCase differs from `moduleName`). Mirrors the `validateGridMultiNotInDialog`
+ * fail-fast precedent above.
+ */
+export function validateOperationNameCollision(
+  schema: import('../domain/model.js').ModuleDefinitionSchema,
+): void {
+  const modPascal = toPascalCase(schema.moduleName);
+  const modsPascal = toPascalCase(schema.moduleNames);
+  if (modPascal !== modsPascal) return;
+
+  throw new Error(
+    `[operation-name-collision ERROR] ${schema.boundedContextName}/${schema.moduleName}: moduleName ('${schema.moduleName}') and moduleNames ('${schema.moduleNames}') produce the SAME PascalCase ('${modPascal}'), so the create-one mutation (${toPascalCase(schema.boundedContextName)}Create${modPascal}) and the create-many mutation (${toPascalCase(schema.boundedContextName)}Create${modsPascal}) share one GraphQL operation name — typescript-operations corrupts the generated types for both. Declare a moduleNames that differs in PascalCase from moduleName (e.g. a proper plural) in the aggregate's *.aurora.yaml and regenerate.`,
   );
 }
