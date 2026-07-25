@@ -216,24 +216,10 @@ export const deleteMutation: TypedDocumentNode<
   }
   ${iamAccountFields}
 `;
-// Queries additionalApis
-// static-graphql-documents (R2 additionalApi follow-up): the CLI's generic additionalApi template
-// always emits `query`/`constraint` args — wrong for these 3 endpoints (real signatures below);
-// `checkPasswordMeAccountQuery` right below IS the generic query/constraint shape and is genuinely
-// correct (schema: `iamCheckPasswordMeAccount(query, constraint): [IamAccount]!`), left untouched.
-// No separate hand-written documents exist — `current-account.adapter.ts` (login/session load),
-// `unique-username.validator.ts` and `unique-email.validator.ts` (form async validators) consume
-// THESE exports directly and already send exactly the corrected variable shape below (verified
-// against each caller) — a minimal correction to match both the schema and the existing callers,
-// not a redesign. Real signatures: `iamMeAccount: IamAccount!` (no args),
-// `iamCheckUniqueUsernameAccount(username: String!, avoidUsernames: [String!]): Boolean!`,
-// `iamCheckUniqueEmailAccount(email: String!, avoidEmails: [String!]): Boolean!`.
+
 export const meAccountQuery: TypedDocumentNode<IamMeAccountQuery, IamMeAccountQueryVariables> = gql`
   query IamMeAccount {
     iamMeAccount {
-      # RUNTIME CONTRACT: curated selection on purpose — do NOT replace with ...IamAccountFields
-      # on origin-accept. The backend resolver returns the session principal (JWT shape), not a DB
-      # row: schema-valid fields like rowId come back null and blow up the non-nullable contract.
       email
       username
       dPermissions
