@@ -997,12 +997,14 @@ export class CodeWriter {
       if (createExcluded && (path === `${modKebab}/new` || path === `${modKebab}/new/:id/:langId`)) {
         return false;
       }
+
       if (
         updateByIdExcluded &&
         (path === `${modKebab}/edit/:id` || path === `${modKebab}/edit/:id/:langId`)
       ) {
         return false;
       }
+
       return true;
     });
 
