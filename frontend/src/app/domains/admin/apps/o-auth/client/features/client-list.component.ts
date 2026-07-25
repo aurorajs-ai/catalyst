@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/client.aurora.yaml
  */
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggle,
@@ -24,7 +24,6 @@ import {
   usePaginatedDataTable,
   type DataTableColumnDef,
   type DataTableData,
-  type Option,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -34,7 +33,7 @@ import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-di
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { OAuthScope, type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.types';
+import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getClientStandaloneColumns } from '../client.columns';
@@ -131,7 +130,7 @@ import { ClientListActionsCell } from './client-list-actions-cell.component';
       >
         <hlm-dialog-content
           *hlmDialogPortal="let ctx"
-          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+          class="max-h-[90vh] w-[min(92vw,42rem)] overflow-y-auto sm:max-w-none"
         >
           <hlm-dialog-header>
             <h3 hlmDialogTitle>
@@ -144,7 +143,6 @@ import { ClientListActionsCell } from './client-list-actions-cell.component';
             [initial]="dialogInitial()"
             [mode]="dialogMode()"
             [applicationOptions]="applicationOptions()"
-            [scopeOptions]="scopeOptions()"
             (save)="onDialogSave($event)"
             (cancel)="ctx.close()"
           />
@@ -218,7 +216,6 @@ export default class ClientListComponent {
     | {
         pagination: DataTableData<OAuthClient>;
         applicationOptions: OAuthApplication[];
-        scopeOptions: OAuthScope[];
       }
     | undefined;
   readonly clientToDelete = signal<OAuthClient | null>(null);
@@ -227,13 +224,6 @@ export default class ClientListComponent {
   readonly dialogInitial = signal<OAuthClient | null>(null);
   readonly applicationOptions = signal<OAuthApplication[]>(
     this.dataResolved?.applicationOptions ?? [],
-  );
-  private readonly scopeCatalog = signal<OAuthScope[]>(this.dataResolved?.scopeOptions ?? []);
-  readonly scopeOptions = computed<Option[]>(() =>
-    this.scopeCatalog().map((scope) => ({
-      value: scope.code,
-      label: `[${scope.code}] ${scope.name}`,
-    })),
   );
 
   // columns
@@ -331,7 +321,7 @@ export default class ClientListComponent {
     if (!client) return;
 
     try {
-      await lastValueFrom(this.shell.list.deleteById(client.id));
+      await lastValueFrom(this.shell.list.deleteById!(client.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

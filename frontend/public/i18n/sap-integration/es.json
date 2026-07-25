@@ -18,6 +18,9 @@
       "PROCESSED": "Procesado",
       "RECEIVED": "Recibido"
     },
+    "Status.DEAD_LETTERED": "Dead Lettered",
+    "Status.PROCESSED": "Processed",
+    "Status.RECEIVED": "Received",
     "StatusLabel": "Estado",
     "Time": "Hora",
     "Title": "Eventos SAP",
@@ -39,11 +42,15 @@
     "SapSyncErrorDetails": "Detalles del error de sincronización",
     "SapSyncErrorDetailsDescription": "Información del error de sincronización recibida desde SAP (solo lectura).",
     "Source": "Origen",
+    "Source.EVENT_MESH": "Event Mesh",
+    "Source.POLLING": "Polling",
     "SourceValues": {
       "EVENT_MESH": "Event Mesh",
       "POLLING": "Polling"
     },
     "Stage": "Fase",
+    "Stage.FETCH": "Fetch",
+    "Stage.PROJECT": "Project",
     "StageValues": {
       "FETCH": "Fetch",
       "PROJECT": "Project"

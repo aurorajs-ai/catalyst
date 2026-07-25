@@ -29,7 +29,7 @@ export const getTenantStandaloneColumns = (properties?: {
       size: 220,
       minSize: 140,
       relation: { association: 'parent' },
-      label: () => translator?.translate('iam.tenant.ParentId') ?? 'Tenant',
+      label: () => translator?.translate('iam.tenant.Tenant') ?? 'Tenant',
       sortable: true,
       searchable: true,
       filterable: true,
@@ -81,6 +81,23 @@ export const getTenantStandaloneColumns = (properties?: {
       filterable: true,
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+    },
+    {
+      accessorFn: (row) =>
+        (row.accounts ?? [])
+          .map((account) => account?.email)
+          .filter(Boolean)
+          .join(', '),
+      id: 'accounts.email',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'accounts' },
+      label: () => translator?.translate('iam.tenant.Accounts') ?? 'Accounts',
+      header: () => translator?.translate('iam.tenant.Accounts') ?? 'Accounts',
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
   ];
 };

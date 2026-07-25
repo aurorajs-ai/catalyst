@@ -2,57 +2,87 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position.aurora.yaml
  */
+import { type TypedDocumentNode } from '@apollo/client/core';
+import {
+  type ProductionPlanningCreateProductionOrderPositionMutation,
+  type ProductionPlanningCreateProductionOrderPositionMutationVariables,
+  type ProductionPlanningCreateProductionOrderPositionsMutation,
+  type ProductionPlanningCreateProductionOrderPositionsMutationVariables,
+  type ProductionPlanningDeleteProductionOrderPositionByIdMutation,
+  type ProductionPlanningDeleteProductionOrderPositionByIdMutationVariables,
+  type ProductionPlanningFindProductionOrderPositionByIdQuery,
+  type ProductionPlanningFindProductionOrderPositionByIdQueryVariables,
+  type ProductionPlanningFindProductionOrderPositionQuery,
+  type ProductionPlanningFindProductionOrderPositionQueryVariables,
+  type ProductionPlanningGetProcessesProductionOrderPositionQuery,
+  type ProductionPlanningGetProcessesProductionOrderPositionQueryVariables,
+  type ProductionPlanningGetProductionOrderPositionsQuery,
+  type ProductionPlanningGetProductionOrderPositionsQueryVariables,
+  type ProductionPlanningPaginateProductionOrderPositionsQuery,
+  type ProductionPlanningPaginateProductionOrderPositionsQueryVariables,
+  type ProductionPlanningProductionOrderPositionFieldsFragment,
+  type ProductionPlanningUpdateProductionOrderPositionByIdMutation,
+  type ProductionPlanningUpdateProductionOrderPositionByIdMutationVariables,
+} from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
-export const fields = `
-  rowId
-  productionOrderHeaderId
-  productionOrderHeader {
-    id
+export const productionPlanningProductionOrderPositionFields: TypedDocumentNode<
+  ProductionPlanningProductionOrderPositionFieldsFragment,
+  unknown
+> = gql`
+  fragment ProductionPlanningProductionOrderPositionFields on ProductionPlanningProductionOrderPosition {
     rowId
-    code
+    productionOrderHeaderId
+    productionOrderHeader {
+      id
+      rowId
+      code
+      status
+      estimatedStartDate
+      estimatedEndDate
+      startDate
+      endDate
+      totalEstimatedWeight
+      totalWeight
+      totalProcessedWeight
+      totalDuration
+    }
     status
-    estimatedStartDate
-    estimatedEndDate
+    code
+    batch
+    roomIds
+    equipments
     startDate
     endDate
     totalEstimatedWeight
     totalWeight
-    totalProcessedWeight
+    totalKilosProcessed
     totalDuration
+    accounts {
+      id
+      rowId
+      type
+      code
+      email
+      username
+      isActive
+      tags
+      scopes
+      dApplicationCodes
+      dPermissions
+      dTenants
+      meta
+    }
+    createdAt
+    updatedAt
   }
-  status
-  code
-  batch
-  roomIds
-  equipments
-  startDate
-  endDate
-  totalEstimatedWeight
-  totalWeight
-  totalKilosProcessed
-  totalDuration
-  accounts {
-    id
-    rowId
-    type
-    code
-    email
-    username
-    isActive
-    tags
-    scopes
-    dApplicationCodes
-    dPermissions
-    dTenants
-    meta
-  }
-  createdAt
-  updatedAt
 `;
 
 // default methods
-export const paginationQuery = gql`
+export const paginationQuery: TypedDocumentNode<
+  ProductionPlanningPaginateProductionOrderPositionsQuery,
+  ProductionPlanningPaginateProductionOrderPositionsQueryVariables
+> = gql`
   query ProductionPlanningPaginateProductionOrderPositions(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
@@ -68,55 +98,72 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
+export const getQuery: TypedDocumentNode<
+  ProductionPlanningGetProductionOrderPositionsQuery,
+  ProductionPlanningGetProductionOrderPositionsQueryVariables
+> = gql`
   query ProductionPlanningGetProductionOrderPositions(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
     objects: productionPlanningGetProductionOrderPositions(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...ProductionPlanningProductionOrderPositionFields
     }
   }
+  ${productionPlanningProductionOrderPositionFields}
 `;
 
-export const findByIdQuery = gql`
+export const findByIdQuery: TypedDocumentNode<
+  ProductionPlanningFindProductionOrderPositionByIdQuery,
+  ProductionPlanningFindProductionOrderPositionByIdQueryVariables
+> = gql`
   query ProductionPlanningFindProductionOrderPositionById(
     $id: ID
     $constraint: QueryStatementInput
   ) {
     object: productionPlanningFindProductionOrderPositionById(id: $id, constraint: $constraint) {
       id
-      #FIELDS
+      ...ProductionPlanningProductionOrderPositionFields
     }
   }
+  ${productionPlanningProductionOrderPositionFields}
 `;
 
-export const findQuery = gql`
+export const findQuery: TypedDocumentNode<
+  ProductionPlanningFindProductionOrderPositionQuery,
+  ProductionPlanningFindProductionOrderPositionQueryVariables
+> = gql`
   query ProductionPlanningFindProductionOrderPosition(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
     object: productionPlanningFindProductionOrderPosition(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...ProductionPlanningProductionOrderPositionFields
     }
   }
+  ${productionPlanningProductionOrderPositionFields}
 `;
 
-export const createMutation = gql`
-  mutation ProductionPlanningCreateProductionOrderPosition (
+export const createMutation: TypedDocumentNode<
+  ProductionPlanningCreateProductionOrderPositionMutation,
+  ProductionPlanningCreateProductionOrderPositionMutationVariables
+> = gql`
+  mutation ProductionPlanningCreateProductionOrderPosition(
     $payload: ProductionPlanningCreateProductionOrderPositionInput!
   ) {
-    productionPlanningCreateProductionOrderPosition (
-      payload: $payload
-    ) {
-      ${fields}
+    productionPlanningCreateProductionOrderPosition(payload: $payload) {
+      ...ProductionPlanningProductionOrderPositionFields
     }
   }
+  ${productionPlanningProductionOrderPositionFields}
 `;
 
-export const insertMutation = gql`
+export const insertMutation: TypedDocumentNode<
+  ProductionPlanningCreateProductionOrderPositionsMutation,
+  ProductionPlanningCreateProductionOrderPositionsMutationVariables
+> = gql`
   mutation ProductionPlanningCreateProductionOrderPositions(
     $payload: [ProductionPlanningCreateProductionOrderPositionInput]!
   ) {
@@ -124,107 +171,69 @@ export const insertMutation = gql`
   }
 `;
 
-export const updateByIdMutation = gql`
-  mutation ProductionPlanningUpdateProductionOrderPositionById (
+export const updateByIdMutation: TypedDocumentNode<
+  ProductionPlanningUpdateProductionOrderPositionByIdMutation,
+  ProductionPlanningUpdateProductionOrderPositionByIdMutationVariables
+> = gql`
+  mutation ProductionPlanningUpdateProductionOrderPositionById(
     $payload: ProductionPlanningUpdateProductionOrderPositionByIdInput!
     $constraint: QueryStatementInput
   ) {
-    productionPlanningUpdateProductionOrderPositionById (
+    productionPlanningUpdateProductionOrderPositionById(
       payload: $payload
       constraint: $constraint
     ) {
-      ${fields}
+      ...ProductionPlanningProductionOrderPositionFields
     }
   }
+  ${productionPlanningProductionOrderPositionFields}
 `;
 
-export const updateMutation = gql`
-  mutation ProductionPlanningUpdateProductionOrderPositions (
-    $payload: ProductionPlanningUpdateProductionOrderPositionsInput!
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    productionPlanningUpdateProductionOrderPositions (
-      payload: $payload
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
-`;
-
-export const deleteByIdMutation = gql`
-  mutation ProductionPlanningDeleteProductionOrderPositionById (
+export const deleteByIdMutation: TypedDocumentNode<
+  ProductionPlanningDeleteProductionOrderPositionByIdMutation,
+  ProductionPlanningDeleteProductionOrderPositionByIdMutationVariables
+> = gql`
+  mutation ProductionPlanningDeleteProductionOrderPositionById(
     $id: ID!
     $constraint: QueryStatementInput
   ) {
-    productionPlanningDeleteProductionOrderPositionById (
-      id: $id
-      constraint: $constraint
-    ) {
-      ${fields}
+    productionPlanningDeleteProductionOrderPositionById(id: $id, constraint: $constraint) {
+      ...ProductionPlanningProductionOrderPositionFields
     }
   }
-`;
-
-export const deleteMutation = gql`
-  mutation ProductionPlanningDeleteProductionOrderPositions (
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    productionPlanningDeleteProductionOrderPositions (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
+  ${productionPlanningProductionOrderPositionFields}
 `;
 
 // Queries additionalApis
-// #region AI customizations
-// The CLI scaffold blindly reused the aggregate's own \`fields\`/args shape for
-// these two queries, but their real backend contracts differ (see
-// ProductionPlanningGetOperatorAccountsProductionOrderPositionResolver /
-// ProductionPlanningGetProcessesProductionOrderPositionResolver): no args +
-// ProductionPlanningOperatorAccount[] for the first, a single
-// productionOrderPositionId arg + ProductionPlanningProcess[] for the second.
-// Corrected by hand — do not regenerate this block from the aggregate fields.
-export const getOperatorAccountsProductionOrderPositionQuery = gql`
-  query ProductionPlanningGetOperatorAccountsProductionOrderPosition {
-    productionPlanningGetOperatorAccountsProductionOrderPosition {
-      id
-      username
-      email
-      name
-      surname
-    }
-  }
-`;
-
-export const getProcessesProductionOrderPositionQuery = gql`
+// static-graphql-documents (R2 additionalApi follow-up):
+// - `get-operator-accounts` (generated as `getOperatorAccountsProductionOrderPositionQuery`) had
+//   NO caller anywhere (verified) and the real schema field takes NO arguments at all
+//   (`productionPlanningGetOperatorAccountsProductionOrderPosition: [ProductionPlanningOperatorAccount]!`)
+//   — removed. `production-planning/planner/data-access/planner.graphql.ts`'s hand-written
+//   `getOperatorAccountsQuery` already covers this need for the one real consumer (the planner
+//   board), with the correct (argument-less) shape.
+// - `close` (generated as `closeProductionOrderPositionMutation`) had NO caller anywhere and used
+//   a fictitious `ProductionPlanningUpdateProductionOrderPositionByIdInput!` payload + phantom
+//   `constraint` arg against a real schema of `(id: ID!): Boolean!` — removed, no replacement
+//   exists yet (flagged as pending additionalApi work, see final report).
+// - `get-processes` IS actively consumed by `production-dashboard.service.ts`'s
+//   `getProcessesForPosition`, which already sends only `{ productionOrderPositionId }` (matching
+//   the real schema exactly) and reads back `DashboardProcess` (`Pick<ProductionPlanningProcess,
+//   'id'|'name'|'isWeightRequired'|'isEquipmentRequired'>`) — corrected below to that exact
+//   argument + a matching inline selection (a fragment import from `process/data-access` would
+//   pull unrelated fields the dashboard never uses).
+export const getProcessesProductionOrderPositionQuery: TypedDocumentNode<
+  ProductionPlanningGetProcessesProductionOrderPositionQuery,
+  ProductionPlanningGetProcessesProductionOrderPositionQueryVariables
+> = gql`
   query ProductionPlanningGetProcessesProductionOrderPosition($productionOrderPositionId: ID!) {
     productionPlanningGetProcessesProductionOrderPosition(
       productionOrderPositionId: $productionOrderPositionId
     ) {
       id
-      rowId
       name
       isWeightRequired
       isEquipmentRequired
     }
   }
 `;
-// #endregion
-
-// Mutation additionalApis
-// #region AI customizations
-// Same scaffold mismatch: ProductionPlanningCloseProductionOrderPositionResolver
-// takes a single `id` arg and returns a boolean (no payload/constraint/selection).
-export const closeProductionOrderPositionMutation = gql`
-  mutation ProductionPlanningCloseProductionOrderPosition($id: ID!) {
-    productionPlanningCloseProductionOrderPosition(id: $id)
-  }
-`;
-// #endregion

@@ -228,7 +228,7 @@ export default class BoundedContextListComponent {
     if (!boundedContext) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(boundedContext.id));
+      await lastValueFrom(this.list.deleteById!(boundedContext.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

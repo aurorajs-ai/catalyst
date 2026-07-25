@@ -17,7 +17,7 @@ import {
   type GapFinderDecision,
   type GapFinderStudy,
 } from '@src/src/app/aurora.types';
-import { forkJoin } from 'rxjs';
+import { forkJoin, map } from 'rxjs';
 import { COMPANY_LIST_CONFIG } from '../../company';
 import { STUDY_LIST_CONFIG } from '../../study';
 import { getDecisionStandaloneColumns } from '../decision.columns';
@@ -28,9 +28,9 @@ export const decisionListResolver: ResolveFn<{
   studyOptions: GapFinderStudy[];
   companyOptions: GapFinderCompany[];
 }> = () => {
-  const { queryPagination, paginationKey, fields } = DECISION_LIST_CONFIG;
+  const { queryPagination, paginationKey } = DECISION_LIST_CONFIG;
   const relations = getRelationsNode(getDecisionStandaloneColumns());
-  const pagination$ = queryPaginate<GapFinderDecision>(queryPagination, paginationKey, fields, {
+  const pagination$ = queryPaginate<GapFinderDecision>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -38,18 +38,12 @@ export const decisionListResolver: ResolveFn<{
       relations,
     },
   });
-  const studyOptions$ = queryGet<GapFinderStudy>(
-    STUDY_LIST_CONFIG.queryGet,
-    STUDY_LIST_CONFIG.getKey,
-    STUDY_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
-  const companyOptions$ = queryGet<GapFinderCompany>(
-    COMPANY_LIST_CONFIG.queryGet,
-    COMPANY_LIST_CONFIG.getKey,
-    COMPANY_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
+  const studyOptions$ = queryGet(STUDY_LIST_CONFIG.queryGet, STUDY_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as GapFinderStudy[]));
+  const companyOptions$ = queryGet(COMPANY_LIST_CONFIG.queryGet, COMPANY_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as GapFinderCompany[]));
   return forkJoin({
     pagination: pagination$,
     studyOptions: studyOptions$,
@@ -61,18 +55,12 @@ export const decisionNewResolver: ResolveFn<{
   studyOptions: GapFinderStudy[];
   companyOptions: GapFinderCompany[];
 }> = () => {
-  const studyOptions$ = queryGet<GapFinderStudy>(
-    STUDY_LIST_CONFIG.queryGet,
-    STUDY_LIST_CONFIG.getKey,
-    STUDY_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
-  const companyOptions$ = queryGet<GapFinderCompany>(
-    COMPANY_LIST_CONFIG.queryGet,
-    COMPANY_LIST_CONFIG.getKey,
-    COMPANY_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
+  const studyOptions$ = queryGet(STUDY_LIST_CONFIG.queryGet, STUDY_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as GapFinderStudy[]));
+  const companyOptions$ = queryGet(COMPANY_LIST_CONFIG.queryGet, COMPANY_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as GapFinderCompany[]));
   return forkJoin({ studyOptions: studyOptions$, companyOptions: companyOptions$ });
 };
 
@@ -85,19 +73,15 @@ export const decisionDetailResolver: ResolveFn<
 > = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = DECISION_DETAIL_CONFIG;
-  const item$ = queryFindById<GapFinderDecision>(queryObject, objectKey, id, fields);
-  const studyOptions$ = queryGet<GapFinderStudy>(
-    STUDY_LIST_CONFIG.queryGet,
-    STUDY_LIST_CONFIG.getKey,
-    STUDY_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
+  const { queryObject, objectKey } = DECISION_DETAIL_CONFIG;
+  const item$ = queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as GapFinderDecision | null),
   );
-  const companyOptions$ = queryGet<GapFinderCompany>(
-    COMPANY_LIST_CONFIG.queryGet,
-    COMPANY_LIST_CONFIG.getKey,
-    COMPANY_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
+  const studyOptions$ = queryGet(STUDY_LIST_CONFIG.queryGet, STUDY_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as GapFinderStudy[]));
+  const companyOptions$ = queryGet(COMPANY_LIST_CONFIG.queryGet, COMPANY_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as GapFinderCompany[]));
   return forkJoin({ item: item$, studyOptions: studyOptions$, companyOptions: companyOptions$ });
 };

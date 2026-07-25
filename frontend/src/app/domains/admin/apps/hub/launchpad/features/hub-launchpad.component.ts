@@ -313,10 +313,10 @@ export default class HubLaunchpadComponent implements OnInit {
    * @rule BR-HUB-APP-016
    */
   private fetchData(): void {
-    const { queryGet: gqlStatement, getKey, fields } = APP_LIST_CONFIG;
+    const { queryGet: gqlStatement, getKey } = APP_LIST_CONFIG;
 
     runInInjectionContext(this.injector, () => {
-      const apps$ = queryGet<HubApp>(gqlStatement, getKey, fields, {
+      const apps$ = queryGet(gqlStatement, getKey, {
         query: { where: { isActive: { eq: true } } },
       });
 
@@ -330,7 +330,7 @@ export default class HubLaunchpadComponent implements OnInit {
         .pipe(finalize(() => this.loading.set(false)))
         .subscribe({
           next: ({ apps, prefs }) => {
-            this.apps.set(apps ?? []);
+            this.apps.set((apps ?? []).filter((app): app is HubApp => app != null));
             const rows =
               (prefs as { data?: { objects: HubAppPreference[] } }).data?.objects ??
               (prefs as unknown as HubAppPreference[]) ??

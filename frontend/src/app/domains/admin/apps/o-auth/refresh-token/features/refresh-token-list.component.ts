@@ -27,7 +27,7 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideHash, lucidePlus } from '@ng-icons/lucide';
+import { lucideHash } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -58,7 +58,7 @@ import { RefreshTokenListActionsCell } from './refresh-token-list-actions-cell.c
     HlmSpinnerImports,
     RefreshTokenFormComponent,
   ],
-  providers: [provideIcons({ lucidePlus, lucideHash }), provideTranslocoScope('o-auth')],
+  providers: [provideIcons({ lucideHash }), provideTranslocoScope('o-auth')],
   host: { class: 'block' },
   template: `
     <div
@@ -116,7 +116,7 @@ import { RefreshTokenListActionsCell } from './refresh-token-list-actions-cell.c
       >
         <hlm-dialog-content
           *hlmDialogPortal="let ctx"
-          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+          class="max-h-[90vh] w-[min(92vw,42rem)] overflow-y-auto sm:max-w-none"
         >
           <hlm-dialog-header>
             <h3 hlmDialogTitle>
@@ -224,7 +224,6 @@ export default class RefreshTokenListComponent {
       cell: () =>
         flexRenderComponent(RefreshTokenListActionsCell, {
           inputs: {
-            onRequestEdit: (refreshToken: OAuthRefreshToken) => this.onEdit(refreshToken),
             onRequestDelete: (refreshToken: OAuthRefreshToken) => this.onDelete(refreshToken),
           },
         }),
@@ -263,19 +262,6 @@ export default class RefreshTokenListComponent {
 
   // ─── methods ────────────────────────────────────────────────
 
-  onNew() {
-    this.dialogMode.set('new');
-    this.dialogInitial.set(null);
-    this.dialogOpen.set(true);
-  }
-
-  async onEdit(refreshToken: OAuthRefreshToken) {
-    const obj = await this.shell.fetchForEdit(refreshToken.id);
-    this.dialogInitial.set(obj);
-    this.dialogMode.set('edit');
-    this.dialogOpen.set(true);
-  }
-
   async onDialogSave(value: OAuthRefreshToken) {
     try {
       await this.shell.save(value, this.dialogMode());
@@ -300,7 +286,7 @@ export default class RefreshTokenListComponent {
     if (!refreshToken) return;
 
     try {
-      await lastValueFrom(this.shell.list.deleteById(refreshToken.id));
+      await lastValueFrom(this.shell.list.deleteById!(refreshToken.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

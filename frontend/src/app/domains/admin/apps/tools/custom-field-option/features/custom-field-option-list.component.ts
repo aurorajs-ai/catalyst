@@ -235,7 +235,7 @@ export default class CustomFieldOptionListComponent {
     if (!customFieldOption) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(customFieldOption.id));
+      await lastValueFrom(this.list.deleteById!(customFieldOption.id));
       toast.success(
         `${this.transloco.translate('Deleted.F')} ${this.transloco.translate('Successfully')}`,
       );

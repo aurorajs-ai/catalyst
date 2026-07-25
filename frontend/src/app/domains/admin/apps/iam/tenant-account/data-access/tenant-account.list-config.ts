@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant-account.aurora.yaml
  */
-import { deleteByIdMutation, fields, getQuery, paginationQuery } from './tenant-account.graphql';
+import { deleteByIdMutation, getQuery, paginationQuery } from './tenant-account.graphql';
 
 export const TENANT_ACCOUNT_LIST_CONFIG = {
   queryPagination: paginationQuery,
@@ -10,5 +10,4 @@ export const TENANT_ACCOUNT_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

@@ -4,7 +4,6 @@
  */
 import {
   createMutation,
-  fields,
   findByIdQuery,
   updateByIdMutation,
 } from './payment-collection-mode.graphql';
@@ -14,5 +13,4 @@ export const PAYMENT_COLLECTION_MODE_DETAIL_CONFIG = {
   objectKey: 'object',
   mutationCreateObject: createMutation,
   mutationUpdateObject: updateByIdMutation,
-  fields,
 } as const;

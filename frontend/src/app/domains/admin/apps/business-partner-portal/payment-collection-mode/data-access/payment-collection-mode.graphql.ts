@@ -2,59 +2,85 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/payment-collection-mode.aurora.yaml
  */
+import { type TypedDocumentNode } from '@apollo/client/core';
+import {
+  type BusinessPartnerPortalCreatePaymentCollectionModeMutation,
+  type BusinessPartnerPortalCreatePaymentCollectionModeMutationVariables,
+  type BusinessPartnerPortalDeletePaymentCollectionModeByIdMutation,
+  type BusinessPartnerPortalDeletePaymentCollectionModeByIdMutationVariables,
+  type BusinessPartnerPortalFindPaymentCollectionModeByIdQuery,
+  type BusinessPartnerPortalFindPaymentCollectionModeByIdQueryVariables,
+  type BusinessPartnerPortalFindPaymentCollectionModeQuery,
+  type BusinessPartnerPortalFindPaymentCollectionModeQueryVariables,
+  type BusinessPartnerPortalGetPaymentCollectionModesQuery,
+  type BusinessPartnerPortalGetPaymentCollectionModesQueryVariables,
+  type BusinessPartnerPortalPaginatePaymentCollectionModesQuery,
+  type BusinessPartnerPortalPaginatePaymentCollectionModesQueryVariables,
+  type BusinessPartnerPortalPaymentCollectionModeFieldsFragment,
+  type BusinessPartnerPortalUpdatePaymentCollectionModeByIdMutation,
+  type BusinessPartnerPortalUpdatePaymentCollectionModeByIdMutationVariables,
+} from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
-export const fields = `
-  rowId
-  businessPartnerId
-  businessPartner {
-    id
+export const businessPartnerPortalPaymentCollectionModeFields: TypedDocumentNode<
+  BusinessPartnerPortalPaymentCollectionModeFieldsFragment,
+  unknown
+> = gql`
+  fragment BusinessPartnerPortalPaymentCollectionModeFields on BusinessPartnerPortalPaymentCollectionMode {
     rowId
-    externalId
-    type
-    tin
-    email
-    website
-    phone
-    phoneCountryPrefix
-    phoneSanitized
-    meta
-  }
-  paymentModeId
-  paymentMode {
-    id
-    rowId
-    externalId
-    code
-    name
-    description
-    type
-    isAccountNumberRequired
-    isRoutingInfoRequired
-    isRecurringSupported
-    sort
+    businessPartnerId
+    businessPartner {
+      id
+      rowId
+      externalId
+      type
+      tin
+      email
+      website
+      phone
+      phoneCountryPrefix
+      phoneSanitized
+      meta
+    }
+    paymentModeId
+    paymentMode {
+      id
+      rowId
+      externalId
+      code
+      name
+      description
+      type
+      isAccountNumberRequired
+      isRoutingInfoRequired
+      isRecurringSupported
+      sort
+      isActive
+      meta
+    }
+    label
+    accountNumber
+    accountHolderName
+    bankName
+    routingNumber
+    iban
+    swiftCode
+    currencyCode
+    expirationDate
+    isPrimary
     isActive
-    meta
+    notes
+    lastUsedAt
+    createdAt
+    updatedAt
   }
-  label
-  accountNumber
-  accountHolderName
-  bankName
-  routingNumber
-  iban
-  swiftCode
-  currencyCode
-  expirationDate
-  isPrimary
-  isActive
-  notes
-  lastUsedAt
-  createdAt
-  updatedAt
 `;
 
 // default methods
-export const paginationQuery = gql`
+export const paginationQuery: TypedDocumentNode<
+  BusinessPartnerPortalPaginatePaymentCollectionModesQuery,
+  BusinessPartnerPortalPaginatePaymentCollectionModesQueryVariables
+> = gql`
   query BusinessPartnerPortalPaginatePaymentCollectionModes(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
@@ -70,7 +96,10 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
+export const getQuery: TypedDocumentNode<
+  BusinessPartnerPortalGetPaymentCollectionModesQuery,
+  BusinessPartnerPortalGetPaymentCollectionModesQueryVariables
+> = gql`
   query BusinessPartnerPortalGetPaymentCollectionModes(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
@@ -80,109 +109,87 @@ export const getQuery = gql`
       constraint: $constraint
     ) {
       id
-      #FIELDS
+      ...BusinessPartnerPortalPaymentCollectionModeFields
     }
   }
+  ${businessPartnerPortalPaymentCollectionModeFields}
 `;
 
-export const findByIdQuery = gql`
+export const findByIdQuery: TypedDocumentNode<
+  BusinessPartnerPortalFindPaymentCollectionModeByIdQuery,
+  BusinessPartnerPortalFindPaymentCollectionModeByIdQueryVariables
+> = gql`
   query BusinessPartnerPortalFindPaymentCollectionModeById(
     $id: ID
     $constraint: QueryStatementInput
   ) {
     object: businessPartnerPortalFindPaymentCollectionModeById(id: $id, constraint: $constraint) {
       id
-      #FIELDS
+      ...BusinessPartnerPortalPaymentCollectionModeFields
     }
   }
+  ${businessPartnerPortalPaymentCollectionModeFields}
 `;
 
-export const findQuery = gql`
+export const findQuery: TypedDocumentNode<
+  BusinessPartnerPortalFindPaymentCollectionModeQuery,
+  BusinessPartnerPortalFindPaymentCollectionModeQueryVariables
+> = gql`
   query BusinessPartnerPortalFindPaymentCollectionMode(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
     object: businessPartnerPortalFindPaymentCollectionMode(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...BusinessPartnerPortalPaymentCollectionModeFields
     }
   }
+  ${businessPartnerPortalPaymentCollectionModeFields}
 `;
 
-export const createMutation = gql`
-  mutation BusinessPartnerPortalCreatePaymentCollectionMode (
+export const createMutation: TypedDocumentNode<
+  BusinessPartnerPortalCreatePaymentCollectionModeMutation,
+  BusinessPartnerPortalCreatePaymentCollectionModeMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalCreatePaymentCollectionMode(
     $payload: BusinessPartnerPortalCreatePaymentCollectionModeInput!
   ) {
-    businessPartnerPortalCreatePaymentCollectionMode (
-      payload: $payload
-    ) {
-      ${fields}
+    businessPartnerPortalCreatePaymentCollectionMode(payload: $payload) {
+      ...BusinessPartnerPortalPaymentCollectionModeFields
     }
   }
+  ${businessPartnerPortalPaymentCollectionModeFields}
 `;
 
-export const insertMutation = gql`
-  mutation BusinessPartnerPortalCreatePaymentCollectionModes(
-    $payload: [BusinessPartnerPortalCreatePaymentCollectionModeInput]!
-  ) {
-    businessPartnerPortalCreatePaymentCollectionModes(payload: $payload)
-  }
-`;
-
-export const updateByIdMutation = gql`
-  mutation BusinessPartnerPortalUpdatePaymentCollectionModeById (
+export const updateByIdMutation: TypedDocumentNode<
+  BusinessPartnerPortalUpdatePaymentCollectionModeByIdMutation,
+  BusinessPartnerPortalUpdatePaymentCollectionModeByIdMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalUpdatePaymentCollectionModeById(
     $payload: BusinessPartnerPortalUpdatePaymentCollectionModeByIdInput!
     $constraint: QueryStatementInput
   ) {
-    businessPartnerPortalUpdatePaymentCollectionModeById (
+    businessPartnerPortalUpdatePaymentCollectionModeById(
       payload: $payload
       constraint: $constraint
     ) {
-      ${fields}
+      ...BusinessPartnerPortalPaymentCollectionModeFields
     }
   }
+  ${businessPartnerPortalPaymentCollectionModeFields}
 `;
 
-export const updateMutation = gql`
-  mutation BusinessPartnerPortalUpdatePaymentCollectionModes (
-    $payload: BusinessPartnerPortalUpdatePaymentCollectionModesInput!
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalUpdatePaymentCollectionModes (
-      payload: $payload
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
-`;
-
-export const deleteByIdMutation = gql`
-  mutation BusinessPartnerPortalDeletePaymentCollectionModeById (
+export const deleteByIdMutation: TypedDocumentNode<
+  BusinessPartnerPortalDeletePaymentCollectionModeByIdMutation,
+  BusinessPartnerPortalDeletePaymentCollectionModeByIdMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalDeletePaymentCollectionModeById(
     $id: ID!
     $constraint: QueryStatementInput
   ) {
-    businessPartnerPortalDeletePaymentCollectionModeById (
-      id: $id
-      constraint: $constraint
-    ) {
-      ${fields}
+    businessPartnerPortalDeletePaymentCollectionModeById(id: $id, constraint: $constraint) {
+      ...BusinessPartnerPortalPaymentCollectionModeFields
     }
   }
-`;
-
-export const deleteMutation = gql`
-  mutation BusinessPartnerPortalDeletePaymentCollectionModes (
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalDeletePaymentCollectionModes (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
+  ${businessPartnerPortalPaymentCollectionModeFields}
 `;

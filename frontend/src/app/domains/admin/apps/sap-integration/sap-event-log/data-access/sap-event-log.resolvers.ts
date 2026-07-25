@@ -11,11 +11,12 @@ import {
   type DataTableData,
 } from '@aurora';
 import { type SapIntegrationSapEventLog } from '@src/src/app/aurora.types';
+import { map } from 'rxjs';
 import { SAP_EVENT_LOG_DETAIL_CONFIG } from './sap-event-log.detail-config';
 import { SAP_EVENT_LOG_LIST_CONFIG } from './sap-event-log.list-config';
 export const sapEventLogListResolver: ResolveFn<DataTableData<SapIntegrationSapEventLog>> = () => {
-  const { queryPagination, paginationKey, fields } = SAP_EVENT_LOG_LIST_CONFIG;
-  return queryPaginate<SapIntegrationSapEventLog>(queryPagination, paginationKey, fields, {
+  const { queryPagination, paginationKey } = SAP_EVENT_LOG_LIST_CONFIG;
+  return queryPaginate<SapIntegrationSapEventLog>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -24,9 +25,15 @@ export const sapEventLogListResolver: ResolveFn<DataTableData<SapIntegrationSapE
   });
 };
 
+export const sapEventLogNewResolver: ResolveFn<boolean> = () => {
+  return true;
+};
+
 export const sapEventLogDetailResolver: ResolveFn<SapIntegrationSapEventLog | null> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = SAP_EVENT_LOG_DETAIL_CONFIG;
-  return queryFindById<SapIntegrationSapEventLog>(queryObject, objectKey, id, fields);
+  const { queryObject, objectKey } = SAP_EVENT_LOG_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as SapIntegrationSapEventLog | null),
+  );
 };

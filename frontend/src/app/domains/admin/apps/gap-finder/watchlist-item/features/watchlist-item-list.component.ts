@@ -242,7 +242,7 @@ export default class WatchlistItemListComponent {
     if (!watchlistItem) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(watchlistItem.id));
+      await lastValueFrom(this.list.deleteById!(watchlistItem.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

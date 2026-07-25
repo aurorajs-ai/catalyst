@@ -2,12 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/sales-invoice-header.aurora.yaml
  */
-import {
-  deleteByIdMutation,
-  fields,
-  getQuery,
-  paginationQuery,
-} from './sales-invoice-header.graphql';
+import { deleteByIdMutation, getQuery, paginationQuery } from './sales-invoice-header.graphql';
 
 export const SALES_INVOICE_HEADER_LIST_CONFIG = {
   queryPagination: paginationQuery,
@@ -15,5 +10,4 @@ export const SALES_INVOICE_HEADER_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

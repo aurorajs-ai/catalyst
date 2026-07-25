@@ -9,19 +9,19 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/partner-contact.columns.ts"
     },
     {
-      "integrity": "sha1:3288b82f2d8a0d52683f05d518b949be28c5eced",
+      "integrity": "sha1:284e9ff8d740ba588ef50cd1fb61fdac8d0c416f",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/data-access/partner-contact.detail-config.ts"
     },
     {
-      "integrity": "sha1:1299320a08ec7be6a66a5544d1315da4bf3c20b6",
+      "integrity": "sha1:c24a6eac8362f6826b56f3f3d6e4b93aaba64528",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/data-access/partner-contact.graphql.ts"
     },
     {
-      "integrity": "sha1:9b4f1086f61483515726760d6c395dacc66f5b5e",
+      "integrity": "sha1:511607b64c5e2383f6dfc572a2f0c822f3da4aea",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/data-access/partner-contact.list-config.ts"
     },
     {
-      "integrity": "sha1:2f2807ef93ff5c82297ba35d4170bc741e1bcaa4",
+      "integrity": "sha1:76a33fd91b2fae0413e18fe6471b4e71c03958de",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/data-access/partner-contact.resolvers.ts"
     },
     {
@@ -29,19 +29,19 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/data-access/index.ts"
     },
     {
-      "integrity": "sha1:3d0b84e12a0ad67cb06735edb764837997f81fff",
+      "integrity": "sha1:6489b06d75e0af6de49be902f543f9a6fcf91bbd",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/features/partner-contact-form-embed.component.ts"
     },
     {
-      "integrity": "sha1:d1775174364f7c106b0e4f55fc5323f74f9f187e",
+      "integrity": "sha1:828910c0d2ad199ce65cf8ae2449ba155e4e4a7c",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/features/partner-contact-form.component.ts"
     },
     {
-      "integrity": "sha1:dc8846f426d893f451d74c950fe46ebc4d84235a",
+      "integrity": "sha1:f6090e3ed21a76a0e7906b6bb0658a8374047b4a",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/features/partner-contact-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:39d1fe43a6c893f362d05918797804f98b548588",
+      "integrity": "sha1:a7d4318e9c73a1ca0abc99d3db96c3581313dce9",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/features/partner-contact-list.component.ts"
     },
     {

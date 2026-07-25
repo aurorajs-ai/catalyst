@@ -108,6 +108,7 @@ import { PositionFormComponent } from './position-form.component';
               <au-position-event-list
                 [parentFilter]="{ field: 'positionId', value: parentId() ?? '' }"
                 mode="embed"
+                surface="card"
               />
             </div>
           </section>
@@ -147,7 +148,7 @@ export default class PositionDetailComponent {
   ]);
 
   constructor() {
-    const data = this.route.snapshot.data['item'] as
+    const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as
       | {
           item?: GapFinderPosition | null;
           companyOptions?: GapFinderCompany[];

@@ -113,6 +113,7 @@ import { ProductionOrderHeaderFormComponent } from './production-order-header-fo
               <au-production-order-position-list
                 [parentFilter]="{ field: 'productionOrderHeaderId', value: parentId() ?? '' }"
                 mode="embed"
+                surface="card"
               />
             </div>
           </section>
@@ -149,7 +150,7 @@ export default class ProductionOrderHeaderDetailComponent {
   ]);
 
   constructor() {
-    const data = this.route.snapshot.data['item'] as
+    const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as
       | {
           item?: ProductionPlanningProductionOrderHeader | null;
           productionCenterOptions?: ProductionPlanningProductionCenter[];

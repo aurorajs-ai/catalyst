@@ -120,7 +120,7 @@ export default class StudyRunDetailComponent {
   ]);
 
   constructor() {
-    const data = this.route.snapshot.data['item'] as
+    const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as
       | {
           item?: GapFinderStudyRun | null;
           studyOptions?: GapFinderStudy[];

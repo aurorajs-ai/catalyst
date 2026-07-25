@@ -10,7 +10,6 @@
 // does not import back from custom-field-definition (no cycle).
 import { inject, Injector, runInInjectionContext } from '@angular/core';
 import { queryGet, type Option } from '@aurora';
-import { type ToolsCustomFieldEntity } from '@src/src/app/aurora.types';
 import { map, type Observable } from 'rxjs';
 import { CUSTOM_FIELD_ENTITY_LIST_CONFIG } from '../../custom-field-entity/data-access';
 
@@ -28,18 +27,19 @@ export function fetchCustomFieldEntityCatalogOptions(): Observable<Option[]> {
   const injector = inject(Injector);
 
   return runInInjectionContext(injector, () =>
-    queryGet<ToolsCustomFieldEntity>(
+    queryGet(
       CUSTOM_FIELD_ENTITY_LIST_CONFIG.queryGet,
       CUSTOM_FIELD_ENTITY_LIST_CONFIG.getKey,
-      CUSTOM_FIELD_ENTITY_LIST_CONFIG.fields,
       { query: { where: { isActive: { eq: true } } } },
     ),
   ).pipe(
     map((entities) =>
-      entities.map((entity) => ({
-        value: entity.entityType,
-        label: entity.label ?? entity.entityType,
-      })),
+      entities
+        .filter((entity): entity is NonNullable<typeof entity> => entity != null)
+        .map((entity) => ({
+          value: entity.entityType,
+          label: entity.label ?? entity.entityType,
+        })),
     ),
   );
 }

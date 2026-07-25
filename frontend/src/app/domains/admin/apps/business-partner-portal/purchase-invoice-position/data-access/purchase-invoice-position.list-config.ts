@@ -2,12 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-position.aurora.yaml
  */
-import {
-  deleteByIdMutation,
-  fields,
-  getQuery,
-  paginationQuery,
-} from './purchase-invoice-position.graphql';
+import { deleteByIdMutation, getQuery, paginationQuery } from './purchase-invoice-position.graphql';
 
 export const PURCHASE_INVOICE_POSITION_LIST_CONFIG = {
   queryPagination: paginationQuery,
@@ -15,5 +10,4 @@ export const PURCHASE_INVOICE_POSITION_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

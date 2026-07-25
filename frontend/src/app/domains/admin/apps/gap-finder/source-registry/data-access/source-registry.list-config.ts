@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/source-registry.aurora.yaml
  */
-import { deleteByIdMutation, fields, getQuery, paginationQuery } from './source-registry.graphql';
+import { deleteByIdMutation, getQuery, paginationQuery } from './source-registry.graphql';
 
 export const SOURCE_REGISTRY_LIST_CONFIG = {
   queryPagination: paginationQuery,
@@ -10,5 +10,4 @@ export const SOURCE_REGISTRY_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

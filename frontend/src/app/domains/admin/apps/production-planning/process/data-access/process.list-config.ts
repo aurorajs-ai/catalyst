@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/process.aurora.yaml
  */
-import { deleteByIdMutation, fields, getQuery, paginationQuery } from './process.graphql';
+import { deleteByIdMutation, getQuery, paginationQuery } from './process.graphql';
 
 export const PROCESS_LIST_CONFIG = {
   queryPagination: paginationQuery,
@@ -10,5 +10,4 @@ export const PROCESS_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

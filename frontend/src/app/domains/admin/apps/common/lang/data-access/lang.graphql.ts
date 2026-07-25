@@ -2,25 +2,50 @@
  * @aurora-catalyst-generated
  * @source cliter/common/lang.aurora.yaml
  */
+import { type TypedDocumentNode } from '@apollo/client/core';
+import {
+  type CommonCreateLangMutation,
+  type CommonCreateLangMutationVariables,
+  type CommonCreateLangsMutation,
+  type CommonCreateLangsMutationVariables,
+  type CommonDeleteLangByIdMutation,
+  type CommonDeleteLangByIdMutationVariables,
+  type CommonFindLangByIdQuery,
+  type CommonFindLangByIdQueryVariables,
+  type CommonFindLangQuery,
+  type CommonFindLangQueryVariables,
+  type CommonGetLangsQuery,
+  type CommonGetLangsQueryVariables,
+  type CommonLangFieldsFragment,
+  type CommonPaginateLangsQuery,
+  type CommonPaginateLangsQueryVariables,
+  type CommonUpdateLangByIdMutation,
+  type CommonUpdateLangByIdMutationVariables,
+} from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
-export const fields = `
-  rowId
-  name
-  image
-  iso6392
-  iso6393
-  ietf
-  customCode
-  dir
-  sort
-  isActive
-  createdAt
-  updatedAt
+export const commonLangFields: TypedDocumentNode<CommonLangFieldsFragment, unknown> = gql`
+  fragment CommonLangFields on CommonLang {
+    rowId
+    name
+    image
+    iso6392
+    iso6393
+    ietf
+    customCode
+    dir
+    sort
+    isActive
+    createdAt
+    updatedAt
+  }
 `;
 
 // default methods
-export const paginationQuery = gql`
+export const paginationQuery: TypedDocumentNode<
+  CommonPaginateLangsQuery,
+  CommonPaginateLangsQueryVariables
+> = gql`
   query CommonPaginateLangs($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: commonPaginateLangs(query: $query, constraint: $constraint) {
       total
@@ -30,105 +55,83 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
+export const getQuery: TypedDocumentNode<CommonGetLangsQuery, CommonGetLangsQueryVariables> = gql`
   query CommonGetLangs($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: commonGetLangs(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...CommonLangFields
     }
   }
+  ${commonLangFields}
 `;
 
-export const findByIdQuery = gql`
+export const findByIdQuery: TypedDocumentNode<
+  CommonFindLangByIdQuery,
+  CommonFindLangByIdQueryVariables
+> = gql`
   query CommonFindLangById($id: ID, $constraint: QueryStatementInput) {
     object: commonFindLangById(id: $id, constraint: $constraint) {
       id
-      #FIELDS
+      ...CommonLangFields
     }
   }
+  ${commonLangFields}
 `;
 
-export const findQuery = gql`
+export const findQuery: TypedDocumentNode<CommonFindLangQuery, CommonFindLangQueryVariables> = gql`
   query CommonFindLang($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: commonFindLang(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...CommonLangFields
     }
   }
+  ${commonLangFields}
 `;
 
-export const createMutation = gql`
-  mutation CommonCreateLang (
-    $payload: CommonCreateLangInput!
-  ) {
-    commonCreateLang (
-      payload: $payload
-    ) {
-      ${fields}
+export const createMutation: TypedDocumentNode<
+  CommonCreateLangMutation,
+  CommonCreateLangMutationVariables
+> = gql`
+  mutation CommonCreateLang($payload: CommonCreateLangInput!) {
+    commonCreateLang(payload: $payload) {
+      ...CommonLangFields
     }
   }
+  ${commonLangFields}
 `;
 
-export const insertMutation = gql`
+export const insertMutation: TypedDocumentNode<
+  CommonCreateLangsMutation,
+  CommonCreateLangsMutationVariables
+> = gql`
   mutation CommonCreateLangs($payload: [CommonCreateLangInput]!) {
     commonCreateLangs(payload: $payload)
   }
 `;
 
-export const updateByIdMutation = gql`
-  mutation CommonUpdateLangById (
+export const updateByIdMutation: TypedDocumentNode<
+  CommonUpdateLangByIdMutation,
+  CommonUpdateLangByIdMutationVariables
+> = gql`
+  mutation CommonUpdateLangById(
     $payload: CommonUpdateLangByIdInput!
     $constraint: QueryStatementInput
   ) {
-    commonUpdateLangById (
-      payload: $payload
-      constraint: $constraint
-    ) {
-      ${fields}
+    commonUpdateLangById(payload: $payload, constraint: $constraint) {
+      ...CommonLangFields
     }
   }
+  ${commonLangFields}
 `;
 
-export const updateMutation = gql`
-  mutation CommonUpdateLangs (
-    $payload: CommonUpdateLangsInput!
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    commonUpdateLangs (
-      payload: $payload
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
+export const deleteByIdMutation: TypedDocumentNode<
+  CommonDeleteLangByIdMutation,
+  CommonDeleteLangByIdMutationVariables
+> = gql`
+  mutation CommonDeleteLangById($id: ID!, $constraint: QueryStatementInput) {
+    commonDeleteLangById(id: $id, constraint: $constraint) {
+      ...CommonLangFields
     }
   }
-`;
-
-export const deleteByIdMutation = gql`
-  mutation CommonDeleteLangById (
-    $id: ID!
-    $constraint: QueryStatementInput
-  ) {
-    commonDeleteLangById (
-      id: $id
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
-`;
-
-export const deleteMutation = gql`
-  mutation CommonDeleteLangs (
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    commonDeleteLangs (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
+  ${commonLangFields}
 `;

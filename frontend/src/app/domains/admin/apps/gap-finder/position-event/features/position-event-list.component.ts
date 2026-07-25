@@ -130,6 +130,7 @@ import { PositionEventListActionsCell } from './position-event-list-actions-cell
         [table]="paginated.table"
         [loading]="paginated.loading()"
         [emptyMessage]="t('gap-finder.position-event.NoPositionEventsFound')"
+        [surface]="surface()"
       />
 
       <!-- Pagination -->
@@ -142,7 +143,7 @@ import { PositionEventListActionsCell } from './position-event-list-actions-cell
       >
         <hlm-dialog-content
           *hlmDialogPortal="let ctx"
-          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+          class="max-h-[90vh] w-[min(92vw,42rem)] overflow-y-auto sm:max-w-none"
         >
           <hlm-dialog-header>
             <h3 hlmDialogTitle>
@@ -256,6 +257,7 @@ export default class PositionEventListComponent implements OnInit {
   // inputs
   readonly mode = input<'standalone' | 'embed'>('standalone');
   readonly parentFilter = input<{ field: string; value: string } | null>(null);
+  readonly surface = input<'background' | 'card' | 'popover' | 'muted'>('background');
 
   // injections
   private readonly route = inject(ActivatedRoute);
@@ -396,7 +398,7 @@ export default class PositionEventListComponent implements OnInit {
     if (!positionEvent) return;
 
     try {
-      await lastValueFrom(this.shell.list.deleteById(positionEvent.id));
+      await lastValueFrom(this.shell.list.deleteById!(positionEvent.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

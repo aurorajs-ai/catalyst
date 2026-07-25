@@ -11,11 +11,12 @@ import {
   type DataTableData,
 } from '@aurora';
 import { type ToolsProcedure } from '@src/src/app/aurora.types';
+import { map } from 'rxjs';
 import { PROCEDURE_DETAIL_CONFIG } from './procedure.detail-config';
 import { PROCEDURE_LIST_CONFIG } from './procedure.list-config';
 export const procedureListResolver: ResolveFn<DataTableData<ToolsProcedure>> = () => {
-  const { queryPagination, paginationKey, fields } = PROCEDURE_LIST_CONFIG;
-  return queryPaginate<ToolsProcedure>(queryPagination, paginationKey, fields, {
+  const { queryPagination, paginationKey } = PROCEDURE_LIST_CONFIG;
+  return queryPaginate<ToolsProcedure>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -24,9 +25,15 @@ export const procedureListResolver: ResolveFn<DataTableData<ToolsProcedure>> = (
   });
 };
 
+export const procedureNewResolver: ResolveFn<boolean> = () => {
+  return true;
+};
+
 export const procedureDetailResolver: ResolveFn<ToolsProcedure | null> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = PROCEDURE_DETAIL_CONFIG;
-  return queryFindById<ToolsProcedure>(queryObject, objectKey, id, fields);
+  const { queryObject, objectKey } = PROCEDURE_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as ToolsProcedure | null),
+  );
 };

@@ -2,26 +2,59 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-sync-error.aurora.yaml
  */
+import { type TypedDocumentNode } from '@apollo/client/core';
+import {
+  type SapIntegrationCreateSapSyncErrorMutation,
+  type SapIntegrationCreateSapSyncErrorMutationVariables,
+  type SapIntegrationDeleteSapSyncErrorByIdMutation,
+  type SapIntegrationDeleteSapSyncErrorByIdMutationVariables,
+  type SapIntegrationDeleteSapSyncErrorsMutation,
+  type SapIntegrationDeleteSapSyncErrorsMutationVariables,
+  type SapIntegrationFindSapSyncErrorByIdQuery,
+  type SapIntegrationFindSapSyncErrorByIdQueryVariables,
+  type SapIntegrationFindSapSyncErrorQuery,
+  type SapIntegrationFindSapSyncErrorQueryVariables,
+  type SapIntegrationGetSapSyncErrorsQuery,
+  type SapIntegrationGetSapSyncErrorsQueryVariables,
+  type SapIntegrationPaginateSapSyncErrorsQuery,
+  type SapIntegrationPaginateSapSyncErrorsQueryVariables,
+  type SapIntegrationSapSyncErrorFieldsFragment,
+  type SapIntegrationUpdateSapSyncErrorByIdMutation,
+  type SapIntegrationUpdateSapSyncErrorByIdMutationVariables,
+  type SapIntegrationUpdateSapSyncErrorsMutation,
+  type SapIntegrationUpdateSapSyncErrorsMutationVariables,
+} from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
-export const fields = `
-  rowId
-  source
-  entityType
-  entityKey
-  stage
-  errorMessage
-  payload
-  eventId
-  connectionId
-  occurredAt
-  createdAt
-  updatedAt
+export const sapIntegrationSapSyncErrorFields: TypedDocumentNode<
+  SapIntegrationSapSyncErrorFieldsFragment,
+  unknown
+> = gql`
+  fragment SapIntegrationSapSyncErrorFields on SapIntegrationSapSyncError {
+    rowId
+    source
+    entityType
+    entityKey
+    stage
+    errorMessage
+    payload
+    eventId
+    connectionId
+    occurredAt
+    createdAt
+    updatedAt
+  }
 `;
 
 // default methods
-export const paginationQuery = gql`
-  query SapIntegrationPaginateSapSyncErrors($query: QueryStatementInput, $constraint: QueryStatementInput) {
+export const paginationQuery: TypedDocumentNode<
+  SapIntegrationPaginateSapSyncErrorsQuery,
+  SapIntegrationPaginateSapSyncErrorsQueryVariables
+> = gql`
+  query SapIntegrationPaginateSapSyncErrors(
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
     pagination: sapIntegrationPaginateSapSyncErrors(query: $query, constraint: $constraint) {
       total
       rows
@@ -30,105 +63,117 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
-  query SapIntegrationGetSapSyncErrors($query: QueryStatementInput, $constraint: QueryStatementInput) {
+export const getQuery: TypedDocumentNode<
+  SapIntegrationGetSapSyncErrorsQuery,
+  SapIntegrationGetSapSyncErrorsQueryVariables
+> = gql`
+  query SapIntegrationGetSapSyncErrors(
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
     objects: sapIntegrationGetSapSyncErrors(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...SapIntegrationSapSyncErrorFields
     }
   }
+  ${sapIntegrationSapSyncErrorFields}
 `;
 
-export const findByIdQuery = gql`
+export const findByIdQuery: TypedDocumentNode<
+  SapIntegrationFindSapSyncErrorByIdQuery,
+  SapIntegrationFindSapSyncErrorByIdQueryVariables
+> = gql`
   query SapIntegrationFindSapSyncErrorById($id: ID, $constraint: QueryStatementInput) {
     object: sapIntegrationFindSapSyncErrorById(id: $id, constraint: $constraint) {
       id
-      #FIELDS
+      ...SapIntegrationSapSyncErrorFields
     }
   }
+  ${sapIntegrationSapSyncErrorFields}
 `;
 
-export const findQuery = gql`
-  query SapIntegrationFindSapSyncError($query: QueryStatementInput, $constraint: QueryStatementInput) {
+export const findQuery: TypedDocumentNode<
+  SapIntegrationFindSapSyncErrorQuery,
+  SapIntegrationFindSapSyncErrorQueryVariables
+> = gql`
+  query SapIntegrationFindSapSyncError(
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
     object: sapIntegrationFindSapSyncError(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...SapIntegrationSapSyncErrorFields
     }
   }
+  ${sapIntegrationSapSyncErrorFields}
 `;
 
-export const createMutation = gql`
-  mutation SapIntegrationCreateSapSyncError (
-    $payload: SapIntegrationCreateSapSyncErrorInput!
-  ) {
-    sapIntegrationCreateSapSyncError (
-      payload: $payload
-    ) {
-      ${fields}
+export const createMutation: TypedDocumentNode<
+  SapIntegrationCreateSapSyncErrorMutation,
+  SapIntegrationCreateSapSyncErrorMutationVariables
+> = gql`
+  mutation SapIntegrationCreateSapSyncError($payload: SapIntegrationCreateSapSyncErrorInput!) {
+    sapIntegrationCreateSapSyncError(payload: $payload) {
+      ...SapIntegrationSapSyncErrorFields
     }
   }
+  ${sapIntegrationSapSyncErrorFields}
 `;
 
-export const insertMutation = gql`
-  mutation SapIntegrationCreateSapSyncErrors($payload: [SapIntegrationCreateSapSyncErrorInput]!) {
-    sapIntegrationCreateSapSyncErrors(payload: $payload)
-  }
-`;
-
-export const updateByIdMutation = gql`
-  mutation SapIntegrationUpdateSapSyncErrorById (
+export const updateByIdMutation: TypedDocumentNode<
+  SapIntegrationUpdateSapSyncErrorByIdMutation,
+  SapIntegrationUpdateSapSyncErrorByIdMutationVariables
+> = gql`
+  mutation SapIntegrationUpdateSapSyncErrorById(
     $payload: SapIntegrationUpdateSapSyncErrorByIdInput!
     $constraint: QueryStatementInput
   ) {
-    sapIntegrationUpdateSapSyncErrorById (
-      payload: $payload
-      constraint: $constraint
-    ) {
-      ${fields}
+    sapIntegrationUpdateSapSyncErrorById(payload: $payload, constraint: $constraint) {
+      ...SapIntegrationSapSyncErrorFields
     }
   }
+  ${sapIntegrationSapSyncErrorFields}
 `;
 
-export const updateMutation = gql`
-  mutation SapIntegrationUpdateSapSyncErrors (
+export const updateMutation: TypedDocumentNode<
+  SapIntegrationUpdateSapSyncErrorsMutation,
+  SapIntegrationUpdateSapSyncErrorsMutationVariables
+> = gql`
+  mutation SapIntegrationUpdateSapSyncErrors(
     $payload: SapIntegrationUpdateSapSyncErrorsInput!
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
-    sapIntegrationUpdateSapSyncErrors (
-      payload: $payload
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
+    sapIntegrationUpdateSapSyncErrors(payload: $payload, query: $query, constraint: $constraint) {
+      ...SapIntegrationSapSyncErrorFields
     }
   }
+  ${sapIntegrationSapSyncErrorFields}
 `;
 
-export const deleteByIdMutation = gql`
-  mutation SapIntegrationDeleteSapSyncErrorById (
-    $id: ID!
-    $constraint: QueryStatementInput
-  ) {
-    sapIntegrationDeleteSapSyncErrorById (
-      id: $id
-      constraint: $constraint
-    ) {
-      ${fields}
+export const deleteByIdMutation: TypedDocumentNode<
+  SapIntegrationDeleteSapSyncErrorByIdMutation,
+  SapIntegrationDeleteSapSyncErrorByIdMutationVariables
+> = gql`
+  mutation SapIntegrationDeleteSapSyncErrorById($id: ID!, $constraint: QueryStatementInput) {
+    sapIntegrationDeleteSapSyncErrorById(id: $id, constraint: $constraint) {
+      ...SapIntegrationSapSyncErrorFields
     }
   }
+  ${sapIntegrationSapSyncErrorFields}
 `;
 
-export const deleteMutation = gql`
-  mutation SapIntegrationDeleteSapSyncErrors (
+export const deleteMutation: TypedDocumentNode<
+  SapIntegrationDeleteSapSyncErrorsMutation,
+  SapIntegrationDeleteSapSyncErrorsMutationVariables
+> = gql`
+  mutation SapIntegrationDeleteSapSyncErrors(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
-    sapIntegrationDeleteSapSyncErrors (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
+    sapIntegrationDeleteSapSyncErrors(query: $query, constraint: $constraint) {
+      ...SapIntegrationSapSyncErrorFields
     }
   }
+  ${sapIntegrationSapSyncErrorFields}
 `;

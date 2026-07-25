@@ -127,6 +127,7 @@ import { DecisionReviewListActionsCell } from './decision-review-list-actions-ce
         [table]="paginated.table"
         [loading]="paginated.loading()"
         [emptyMessage]="t('gap-finder.decision-review.NoDecisionReviewsFound')"
+        [surface]="surface()"
       />
 
       <!-- Pagination -->
@@ -139,7 +140,7 @@ import { DecisionReviewListActionsCell } from './decision-review-list-actions-ce
       >
         <hlm-dialog-content
           *hlmDialogPortal="let ctx"
-          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+          class="max-h-[90vh] w-[min(92vw,42rem)] overflow-y-auto sm:max-w-none"
         >
           <hlm-dialog-header>
             <h3 hlmDialogTitle>
@@ -253,6 +254,7 @@ export default class DecisionReviewListComponent implements OnInit {
   // inputs
   readonly mode = input<'standalone' | 'embed'>('standalone');
   readonly parentFilter = input<{ field: string; value: string } | null>(null);
+  readonly surface = input<'background' | 'card' | 'popover' | 'muted'>('background');
 
   // injections
   private readonly route = inject(ActivatedRoute);
@@ -393,7 +395,7 @@ export default class DecisionReviewListComponent implements OnInit {
     if (!decisionReview) return;
 
     try {
-      await lastValueFrom(this.shell.list.deleteById(decisionReview.id));
+      await lastValueFrom(this.shell.list.deleteById!(decisionReview.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

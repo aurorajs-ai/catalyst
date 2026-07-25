@@ -414,6 +414,43 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
 
+        <hlm-field class="col-span-12 md:col-span-3">
+          <label
+            hlmLabel
+            for="fiscalPeriodEnd"
+          >
+            {{ t('gap-finder.annual-financial.FiscalPeriodEnd') }}
+          </label>
+          <au-date-picker
+            [triggerLabel]="t('SelectDate')"
+            [formField]="signalForm.fiscalPeriodEnd"
+            inputId="fiscalPeriodEnd"
+          />
+          @for (error of signalForm.fiscalPeriodEnd().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-4">
+          <label
+            hlmLabel
+            for="reportedCurrency"
+          >
+            {{ t('gap-finder.annual-financial.ReportedCurrency') }}
+          </label>
+          <input
+            id="reportedCurrency"
+            [formField]="signalForm.reportedCurrency"
+            hlmInput
+          />
+          @for (error of signalForm.reportedCurrency().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
           <label
             hlmLabel
@@ -432,7 +469,7 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-6">
+        <hlm-field class="col-span-12 md:col-span-12">
           <label
             hlmLabel
             for="ingestedAt"
@@ -492,6 +529,8 @@ export class AnnualFinancialFormComponent {
     roic: number | null;
     roe: number | null;
     filingDate: string | null;
+    fiscalPeriodEnd: string | null;
+    reportedCurrency: string;
     source: string;
     ingestedAt: string | null;
   }>(() => {
@@ -516,6 +555,8 @@ export class AnnualFinancialFormComponent {
       roic: init?.roic ?? null,
       roe: init?.roe ?? null,
       filingDate: init?.filingDate ?? null,
+      fiscalPeriodEnd: init?.fiscalPeriodEnd ?? null,
+      reportedCurrency: init?.reportedCurrency ?? '',
       source: init?.source ?? '',
       ingestedAt: init?.ingestedAt ?? null,
     };
@@ -524,6 +565,7 @@ export class AnnualFinancialFormComponent {
   readonly signalForm = form(this.model, (path) => {
     required(path.companyId);
     required(path.fiscalYear);
+    maxLength(path.reportedCurrency, 8);
     maxLength(path.source, 64);
     required(path.ingestedAt);
   });

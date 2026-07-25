@@ -234,7 +234,7 @@ export default class StudyRunListComponent {
     if (!studyRun) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(studyRun.id));
+      await lastValueFrom(this.list.deleteById!(studyRun.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

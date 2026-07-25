@@ -252,7 +252,7 @@ export default class SapSyncStateListComponent {
     if (!sapSyncState) return;
 
     try {
-      await lastValueFrom(this.shell.list.deleteById(sapSyncState.id));
+      await lastValueFrom(this.shell.list.deleteById!(sapSyncState.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

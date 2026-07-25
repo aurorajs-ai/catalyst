@@ -81,5 +81,39 @@ export const getRoleStandaloneColumns = (properties?: {
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
+    {
+      accessorFn: (row) =>
+        (row.permissions ?? [])
+          .map((permission) => permission?.name)
+          .filter(Boolean)
+          .join(', '),
+      id: 'permissions.name',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'permissions' },
+      label: () => translator?.translate('iam.role.Permissions') ?? 'Permissions',
+      header: () => translator?.translate('iam.role.Permissions') ?? 'Permissions',
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorFn: (row) =>
+        (row.accounts ?? [])
+          .map((account) => account?.email)
+          .filter(Boolean)
+          .join(', '),
+      id: 'accounts.email',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'accounts' },
+      label: () => translator?.translate('iam.role.Accounts') ?? 'Accounts',
+      header: () => translator?.translate('iam.role.Accounts') ?? 'Accounts',
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
   ];
 };

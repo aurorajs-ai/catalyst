@@ -129,7 +129,7 @@ import { ReportCategoryListActionsCell } from './report-category-list-actions-ce
       >
         <hlm-dialog-content
           *hlmDialogPortal="let ctx"
-          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+          class="max-h-[90vh] w-[min(92vw,42rem)] overflow-y-auto sm:max-w-none"
         >
           <hlm-dialog-header>
             <h3 hlmDialogTitle>
@@ -314,7 +314,7 @@ export default class ReportCategoryListComponent {
     if (!reportCategory) return;
 
     try {
-      await lastValueFrom(this.shell.list.deleteById(reportCategory.id));
+      await lastValueFrom(this.shell.list.deleteById!(reportCategory.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

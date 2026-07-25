@@ -239,7 +239,7 @@ export default class DecisionListComponent {
     if (!decision) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(decision.id));
+      await lastValueFrom(this.list.deleteById!(decision.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

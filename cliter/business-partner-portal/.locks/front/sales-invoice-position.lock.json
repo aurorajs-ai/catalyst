@@ -9,19 +9,19 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/sales-invoice-position/sales-invoice-position.columns.ts"
     },
     {
-      "integrity": "sha1:b0c51adb9076afc8fe1475c71992f63d766222b5",
+      "integrity": "sha1:ebf92367dc5cf9069c67afccb5ed75b5bed0fdba",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/sales-invoice-position/data-access/sales-invoice-position.detail-config.ts"
     },
     {
-      "integrity": "sha1:67641bf03090319f12ed101d5e6f9e16f8c74d9d",
+      "integrity": "sha1:4093e0aa5ff462dce6e2d4a3257a55e79a2380e0",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/sales-invoice-position/data-access/sales-invoice-position.graphql.ts"
     },
     {
-      "integrity": "sha1:957e5b16003e976c385b8fd324f8b6bbbf3096d2",
+      "integrity": "sha1:0a0d44d65d1d4ccee52e92771c47bccfc88ffc50",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/sales-invoice-position/data-access/sales-invoice-position.list-config.ts"
     },
     {
-      "integrity": "sha1:bca5f7918d5ec52314d2f9f59c20fab877d8de62",
+      "integrity": "sha1:87e6b013fea27aeedf10f1a0c5c334f65f1ce641",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/sales-invoice-position/data-access/sales-invoice-position.resolvers.ts"
     },
     {
@@ -29,19 +29,19 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/sales-invoice-position/data-access/index.ts"
     },
     {
-      "integrity": "sha1:70e1737d023d91b8f257ded7bdd6f38b4e7828ab",
+      "integrity": "sha1:67024a6a4c9d73acc7c6c5c16ffe891d7a49b3dc",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/sales-invoice-position/features/sales-invoice-position-detail.component.ts"
     },
     {
-      "integrity": "sha1:f489a749ee69a5f1bff8ce1f4d31e3f2dc07a3d3",
+      "integrity": "sha1:64210ecb31abe50658c5ef389bdaceaf1432eee3",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/sales-invoice-position/features/sales-invoice-position-form.component.ts"
     },
     {
-      "integrity": "sha1:3d907c79a94635859d5082d3a621115eadb4db7f",
+      "integrity": "sha1:669cf97c5c630451a285134ea9864a6e065dcc5e",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/sales-invoice-position/features/sales-invoice-position-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:4b996336be43d684c2deef21f9f3b08608a5d998",
+      "integrity": "sha1:644dd60418f24c98da6fe6f838eab3143da0786c",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/sales-invoice-position/features/sales-invoice-position-list.component.ts"
     },
     {

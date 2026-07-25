@@ -2,36 +2,64 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/position-event.aurora.yaml
  */
+import { type TypedDocumentNode } from '@apollo/client/core';
+import {
+  type GapFinderCreatePositionEventMutation,
+  type GapFinderCreatePositionEventMutationVariables,
+  type GapFinderDeletePositionEventByIdMutation,
+  type GapFinderDeletePositionEventByIdMutationVariables,
+  type GapFinderDeletePositionEventsMutation,
+  type GapFinderDeletePositionEventsMutationVariables,
+  type GapFinderFindPositionEventByIdQuery,
+  type GapFinderFindPositionEventByIdQueryVariables,
+  type GapFinderFindPositionEventQuery,
+  type GapFinderFindPositionEventQueryVariables,
+  type GapFinderGetPositionEventsQuery,
+  type GapFinderGetPositionEventsQueryVariables,
+  type GapFinderPaginatePositionEventsQuery,
+  type GapFinderPaginatePositionEventsQueryVariables,
+  type GapFinderPositionEventFieldsFragment,
+  type GapFinderUpdatePositionEventByIdMutation,
+  type GapFinderUpdatePositionEventByIdMutationVariables,
+} from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
-export const fields = `
-  rowId
-  positionId
-  position {
-    id
+export const gapFinderPositionEventFields: TypedDocumentNode<
+  GapFinderPositionEventFieldsFragment,
+  unknown
+> = gql`
+  fragment GapFinderPositionEventFields on GapFinderPositionEvent {
     rowId
-    status
-    openedAt
-    closedAt
-    exitReason
-    exitKillCriterion
-    realizedPnl
-    realizedPnlPct
-    benchmarkSectorReturnPct
-    benchmarkMarketReturnPct
-    alphaVsSectorPct
-    alphaVsMarketPct
+    positionId
+    position {
+      id
+      rowId
+      status
+      openedAt
+      closedAt
+      exitReason
+      exitKillCriterion
+      realizedPnl
+      realizedPnlPct
+      benchmarkSectorReturnPct
+      benchmarkMarketReturnPct
+      alphaVsSectorPct
+      alphaVsMarketPct
+    }
+    kind
+    eventDate
+    price
+    quantity
+    createdAt
+    updatedAt
   }
-  kind
-  eventDate
-  price
-  quantity
-  createdAt
-  updatedAt
 `;
 
 // default methods
-export const paginationQuery = gql`
+export const paginationQuery: TypedDocumentNode<
+  GapFinderPaginatePositionEventsQuery,
+  GapFinderPaginatePositionEventsQueryVariables
+> = gql`
   query GapFinderPaginatePositionEvents(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
@@ -44,105 +72,95 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
+export const getQuery: TypedDocumentNode<
+  GapFinderGetPositionEventsQuery,
+  GapFinderGetPositionEventsQueryVariables
+> = gql`
   query GapFinderGetPositionEvents($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: gapFinderGetPositionEvents(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...GapFinderPositionEventFields
     }
   }
+  ${gapFinderPositionEventFields}
 `;
 
-export const findByIdQuery = gql`
+export const findByIdQuery: TypedDocumentNode<
+  GapFinderFindPositionEventByIdQuery,
+  GapFinderFindPositionEventByIdQueryVariables
+> = gql`
   query GapFinderFindPositionEventById($id: ID, $constraint: QueryStatementInput) {
     object: gapFinderFindPositionEventById(id: $id, constraint: $constraint) {
       id
-      #FIELDS
+      ...GapFinderPositionEventFields
     }
   }
+  ${gapFinderPositionEventFields}
 `;
 
-export const findQuery = gql`
+export const findQuery: TypedDocumentNode<
+  GapFinderFindPositionEventQuery,
+  GapFinderFindPositionEventQueryVariables
+> = gql`
   query GapFinderFindPositionEvent($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: gapFinderFindPositionEvent(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...GapFinderPositionEventFields
     }
   }
+  ${gapFinderPositionEventFields}
 `;
 
-export const createMutation = gql`
-  mutation GapFinderCreatePositionEvent (
-    $payload: GapFinderCreatePositionEventInput!
-  ) {
-    gapFinderCreatePositionEvent (
-      payload: $payload
-    ) {
-      ${fields}
+export const createMutation: TypedDocumentNode<
+  GapFinderCreatePositionEventMutation,
+  GapFinderCreatePositionEventMutationVariables
+> = gql`
+  mutation GapFinderCreatePositionEvent($payload: GapFinderCreatePositionEventInput!) {
+    gapFinderCreatePositionEvent(payload: $payload) {
+      ...GapFinderPositionEventFields
     }
   }
+  ${gapFinderPositionEventFields}
 `;
 
-export const insertMutation = gql`
-  mutation GapFinderCreatePositionEvents($payload: [GapFinderCreatePositionEventInput]!) {
-    gapFinderCreatePositionEvents(payload: $payload)
-  }
-`;
-
-export const updateByIdMutation = gql`
-  mutation GapFinderUpdatePositionEventById (
+export const updateByIdMutation: TypedDocumentNode<
+  GapFinderUpdatePositionEventByIdMutation,
+  GapFinderUpdatePositionEventByIdMutationVariables
+> = gql`
+  mutation GapFinderUpdatePositionEventById(
     $payload: GapFinderUpdatePositionEventByIdInput!
     $constraint: QueryStatementInput
   ) {
-    gapFinderUpdatePositionEventById (
-      payload: $payload
-      constraint: $constraint
-    ) {
-      ${fields}
+    gapFinderUpdatePositionEventById(payload: $payload, constraint: $constraint) {
+      ...GapFinderPositionEventFields
     }
   }
+  ${gapFinderPositionEventFields}
 `;
 
-export const updateMutation = gql`
-  mutation GapFinderUpdatePositionEvents (
-    $payload: GapFinderUpdatePositionEventsInput!
+export const deleteByIdMutation: TypedDocumentNode<
+  GapFinderDeletePositionEventByIdMutation,
+  GapFinderDeletePositionEventByIdMutationVariables
+> = gql`
+  mutation GapFinderDeletePositionEventById($id: ID!, $constraint: QueryStatementInput) {
+    gapFinderDeletePositionEventById(id: $id, constraint: $constraint) {
+      ...GapFinderPositionEventFields
+    }
+  }
+  ${gapFinderPositionEventFields}
+`;
+
+export const deleteMutation: TypedDocumentNode<
+  GapFinderDeletePositionEventsMutation,
+  GapFinderDeletePositionEventsMutationVariables
+> = gql`
+  mutation GapFinderDeletePositionEvents(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
-    gapFinderUpdatePositionEvents (
-      payload: $payload
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
+    gapFinderDeletePositionEvents(query: $query, constraint: $constraint) {
+      ...GapFinderPositionEventFields
     }
   }
-`;
-
-export const deleteByIdMutation = gql`
-  mutation GapFinderDeletePositionEventById (
-    $id: ID!
-    $constraint: QueryStatementInput
-  ) {
-    gapFinderDeletePositionEventById (
-      id: $id
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
-`;
-
-export const deleteMutation = gql`
-  mutation GapFinderDeletePositionEvents (
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    gapFinderDeletePositionEvents (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
+  ${gapFinderPositionEventFields}
 `;

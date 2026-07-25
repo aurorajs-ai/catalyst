@@ -2,76 +2,102 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
  */
+import { type TypedDocumentNode } from '@apollo/client/core';
+import {
+  type BusinessPartnerPortalCreatePurchaseInvoiceHeaderMutation,
+  type BusinessPartnerPortalCreatePurchaseInvoiceHeaderMutationVariables,
+  type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation,
+  type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutationVariables,
+  type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery,
+  type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQueryVariables,
+  type BusinessPartnerPortalFindPurchaseInvoiceHeaderQuery,
+  type BusinessPartnerPortalFindPurchaseInvoiceHeaderQueryVariables,
+  type BusinessPartnerPortalGetPurchaseInvoiceHeadersQuery,
+  type BusinessPartnerPortalGetPurchaseInvoiceHeadersQueryVariables,
+  type BusinessPartnerPortalPaginatePurchaseInvoiceHeadersQuery,
+  type BusinessPartnerPortalPaginatePurchaseInvoiceHeadersQueryVariables,
+  type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment,
+  type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutation,
+  type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutationVariables,
+} from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
-export const fields = `
-  rowId
-  invoiceNumber
-  supplierInvoiceNumber
-  externalId
-  externalSystemCode
-  businessPartnerId
-  businessPartner {
-    id
+export const businessPartnerPortalPurchaseInvoiceHeaderFields: TypedDocumentNode<
+  BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment,
+  unknown
+> = gql`
+  fragment BusinessPartnerPortalPurchaseInvoiceHeaderFields on BusinessPartnerPortalPurchaseInvoiceHeader {
     rowId
-    externalId
-    type
-    tin
-    email
-    website
-    phone
-    phoneCountryPrefix
-    phoneSanitized
-    meta
-  }
-  invoiceDate
-  receivedDate
-  dueDate
-  status
-  subtotal
-  taxAmount
-  discountAmount
-  totalAmount
-  paidAmount
-  currencyCode
-  paymentTermDays
-  notes
-  approvalNotes
-  supplierDocument {
-    id
-    rowId
-    documentNumber
-    documentType
-    status
-    file
-    fileHash
+    invoiceNumber
     supplierInvoiceNumber
-    supplierInvoiceDate
-    supplierInvoiceAmount
+    externalId
+    externalSystemCode
+    businessPartnerId
+    businessPartner {
+      id
+      rowId
+      externalId
+      type
+      tin
+      email
+      website
+      phone
+      phoneCountryPrefix
+      phoneSanitized
+      meta
+    }
+    invoiceDate
+    receivedDate
+    dueDate
+    status
+    subtotal
+    taxAmount
+    discountAmount
+    totalAmount
+    paidAmount
     currencyCode
-    externalDocumentId
-    externalCompanyCode
-    externalProcessingStatus
-    ocrConfidenceScore
-    ocrData
-    sentForProcessingAt
-    processedAt
-    linkedAt
-    errorCode
-    errorMessage
-    retryCount
-    lastRetryAt
+    paymentTermDays
     notes
-    supplierNotes
-    rejectionNotes
-    isArchived
+    approvalNotes
+    supplierDocument {
+      id
+      rowId
+      documentNumber
+      documentType
+      status
+      file
+      fileHash
+      supplierInvoiceNumber
+      supplierInvoiceDate
+      supplierInvoiceAmount
+      currencyCode
+      externalDocumentId
+      externalCompanyCode
+      externalProcessingStatus
+      ocrConfidenceScore
+      ocrData
+      sentForProcessingAt
+      processedAt
+      linkedAt
+      errorCode
+      errorMessage
+      retryCount
+      lastRetryAt
+      notes
+      supplierNotes
+      rejectionNotes
+      isArchived
+    }
+    createdAt
+    updatedAt
   }
-  createdAt
-  updatedAt
 `;
 
 // default methods
-export const paginationQuery = gql`
+export const paginationQuery: TypedDocumentNode<
+  BusinessPartnerPortalPaginatePurchaseInvoiceHeadersQuery,
+  BusinessPartnerPortalPaginatePurchaseInvoiceHeadersQueryVariables
+> = gql`
   query BusinessPartnerPortalPaginatePurchaseInvoiceHeaders(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
@@ -87,7 +113,10 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
+export const getQuery: TypedDocumentNode<
+  BusinessPartnerPortalGetPurchaseInvoiceHeadersQuery,
+  BusinessPartnerPortalGetPurchaseInvoiceHeadersQueryVariables
+> = gql`
   query BusinessPartnerPortalGetPurchaseInvoiceHeaders(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
@@ -97,109 +126,87 @@ export const getQuery = gql`
       constraint: $constraint
     ) {
       id
-      #FIELDS
+      ...BusinessPartnerPortalPurchaseInvoiceHeaderFields
     }
   }
+  ${businessPartnerPortalPurchaseInvoiceHeaderFields}
 `;
 
-export const findByIdQuery = gql`
+export const findByIdQuery: TypedDocumentNode<
+  BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery,
+  BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQueryVariables
+> = gql`
   query BusinessPartnerPortalFindPurchaseInvoiceHeaderById(
     $id: ID
     $constraint: QueryStatementInput
   ) {
     object: businessPartnerPortalFindPurchaseInvoiceHeaderById(id: $id, constraint: $constraint) {
       id
-      #FIELDS
+      ...BusinessPartnerPortalPurchaseInvoiceHeaderFields
     }
   }
+  ${businessPartnerPortalPurchaseInvoiceHeaderFields}
 `;
 
-export const findQuery = gql`
+export const findQuery: TypedDocumentNode<
+  BusinessPartnerPortalFindPurchaseInvoiceHeaderQuery,
+  BusinessPartnerPortalFindPurchaseInvoiceHeaderQueryVariables
+> = gql`
   query BusinessPartnerPortalFindPurchaseInvoiceHeader(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
     object: businessPartnerPortalFindPurchaseInvoiceHeader(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...BusinessPartnerPortalPurchaseInvoiceHeaderFields
     }
   }
+  ${businessPartnerPortalPurchaseInvoiceHeaderFields}
 `;
 
-export const createMutation = gql`
-  mutation BusinessPartnerPortalCreatePurchaseInvoiceHeader (
+export const createMutation: TypedDocumentNode<
+  BusinessPartnerPortalCreatePurchaseInvoiceHeaderMutation,
+  BusinessPartnerPortalCreatePurchaseInvoiceHeaderMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalCreatePurchaseInvoiceHeader(
     $payload: BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput!
   ) {
-    businessPartnerPortalCreatePurchaseInvoiceHeader (
-      payload: $payload
-    ) {
-      ${fields}
+    businessPartnerPortalCreatePurchaseInvoiceHeader(payload: $payload) {
+      ...BusinessPartnerPortalPurchaseInvoiceHeaderFields
     }
   }
+  ${businessPartnerPortalPurchaseInvoiceHeaderFields}
 `;
 
-export const insertMutation = gql`
-  mutation BusinessPartnerPortalCreatePurchaseInvoiceHeaders(
-    $payload: [BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput]!
-  ) {
-    businessPartnerPortalCreatePurchaseInvoiceHeaders(payload: $payload)
-  }
-`;
-
-export const updateByIdMutation = gql`
-  mutation BusinessPartnerPortalUpdatePurchaseInvoiceHeaderById (
+export const updateByIdMutation: TypedDocumentNode<
+  BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutation,
+  BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalUpdatePurchaseInvoiceHeaderById(
     $payload: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput!
     $constraint: QueryStatementInput
   ) {
-    businessPartnerPortalUpdatePurchaseInvoiceHeaderById (
+    businessPartnerPortalUpdatePurchaseInvoiceHeaderById(
       payload: $payload
       constraint: $constraint
     ) {
-      ${fields}
+      ...BusinessPartnerPortalPurchaseInvoiceHeaderFields
     }
   }
+  ${businessPartnerPortalPurchaseInvoiceHeaderFields}
 `;
 
-export const updateMutation = gql`
-  mutation BusinessPartnerPortalUpdatePurchaseInvoiceHeaders (
-    $payload: BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput!
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalUpdatePurchaseInvoiceHeaders (
-      payload: $payload
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
-`;
-
-export const deleteByIdMutation = gql`
-  mutation BusinessPartnerPortalDeletePurchaseInvoiceHeaderById (
+export const deleteByIdMutation: TypedDocumentNode<
+  BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation,
+  BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalDeletePurchaseInvoiceHeaderById(
     $id: ID!
     $constraint: QueryStatementInput
   ) {
-    businessPartnerPortalDeletePurchaseInvoiceHeaderById (
-      id: $id
-      constraint: $constraint
-    ) {
-      ${fields}
+    businessPartnerPortalDeletePurchaseInvoiceHeaderById(id: $id, constraint: $constraint) {
+      ...BusinessPartnerPortalPurchaseInvoiceHeaderFields
     }
   }
-`;
-
-export const deleteMutation = gql`
-  mutation BusinessPartnerPortalDeletePurchaseInvoiceHeaders (
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalDeletePurchaseInvoiceHeaders (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
+  ${businessPartnerPortalPurchaseInvoiceHeaderFields}
 `;

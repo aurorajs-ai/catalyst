@@ -19,7 +19,7 @@ import {
   type ProductionPlanningProductionOrderPositionEvent,
   type ProductionPlanningRoom,
 } from '@src/src/app/aurora.types';
-import { forkJoin } from 'rxjs';
+import { forkJoin, map } from 'rxjs';
 import { EQUIPMENT_LIST_CONFIG } from '../../equipment';
 import { ISSUE_TYPE_LIST_CONFIG } from '../../issue-type';
 import { PROCESS_LIST_CONFIG } from '../../process';
@@ -34,12 +34,11 @@ export const productionOrderPositionEventListResolver: ResolveFn<{
   equipmentOptions: ProductionPlanningEquipment[];
   issueTypeOptions: ProductionPlanningIssueType[];
 }> = () => {
-  const { queryPagination, paginationKey, fields } = PRODUCTION_ORDER_POSITION_EVENT_LIST_CONFIG;
+  const { queryPagination, paginationKey } = PRODUCTION_ORDER_POSITION_EVENT_LIST_CONFIG;
   const relations = getRelationsNode(getProductionOrderPositionEventStandaloneColumns());
   const pagination$ = queryPaginate<ProductionPlanningProductionOrderPositionEvent>(
     queryPagination,
     paginationKey,
-    fields,
     {
       query: {
         offset: 0,
@@ -49,30 +48,20 @@ export const productionOrderPositionEventListResolver: ResolveFn<{
       },
     },
   );
-  const processOptions$ = queryGet<ProductionPlanningProcess>(
-    PROCESS_LIST_CONFIG.queryGet,
-    PROCESS_LIST_CONFIG.getKey,
-    PROCESS_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
-  const roomOptions$ = queryGet<ProductionPlanningRoom>(
-    ROOM_LIST_CONFIG.queryGet,
-    ROOM_LIST_CONFIG.getKey,
-    ROOM_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
-  const equipmentOptions$ = queryGet<ProductionPlanningEquipment>(
-    EQUIPMENT_LIST_CONFIG.queryGet,
-    EQUIPMENT_LIST_CONFIG.getKey,
-    EQUIPMENT_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
-  const issueTypeOptions$ = queryGet<ProductionPlanningIssueType>(
+  const processOptions$ = queryGet(PROCESS_LIST_CONFIG.queryGet, PROCESS_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as ProductionPlanningProcess[]));
+  const roomOptions$ = queryGet(ROOM_LIST_CONFIG.queryGet, ROOM_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as ProductionPlanningRoom[]));
+  const equipmentOptions$ = queryGet(EQUIPMENT_LIST_CONFIG.queryGet, EQUIPMENT_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as ProductionPlanningEquipment[]));
+  const issueTypeOptions$ = queryGet(
     ISSUE_TYPE_LIST_CONFIG.queryGet,
     ISSUE_TYPE_LIST_CONFIG.getKey,
-    ISSUE_TYPE_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
+  ).pipe(map((rows) => rows as ProductionPlanningIssueType[]));
   return forkJoin({
     pagination: pagination$,
     processOptions: processOptions$,
@@ -88,30 +77,20 @@ export const productionOrderPositionEventNewResolver: ResolveFn<{
   equipmentOptions: ProductionPlanningEquipment[];
   issueTypeOptions: ProductionPlanningIssueType[];
 }> = () => {
-  const processOptions$ = queryGet<ProductionPlanningProcess>(
-    PROCESS_LIST_CONFIG.queryGet,
-    PROCESS_LIST_CONFIG.getKey,
-    PROCESS_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
-  const roomOptions$ = queryGet<ProductionPlanningRoom>(
-    ROOM_LIST_CONFIG.queryGet,
-    ROOM_LIST_CONFIG.getKey,
-    ROOM_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
-  const equipmentOptions$ = queryGet<ProductionPlanningEquipment>(
-    EQUIPMENT_LIST_CONFIG.queryGet,
-    EQUIPMENT_LIST_CONFIG.getKey,
-    EQUIPMENT_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
-  const issueTypeOptions$ = queryGet<ProductionPlanningIssueType>(
+  const processOptions$ = queryGet(PROCESS_LIST_CONFIG.queryGet, PROCESS_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as ProductionPlanningProcess[]));
+  const roomOptions$ = queryGet(ROOM_LIST_CONFIG.queryGet, ROOM_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as ProductionPlanningRoom[]));
+  const equipmentOptions$ = queryGet(EQUIPMENT_LIST_CONFIG.queryGet, EQUIPMENT_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as ProductionPlanningEquipment[]));
+  const issueTypeOptions$ = queryGet(
     ISSUE_TYPE_LIST_CONFIG.queryGet,
     ISSUE_TYPE_LIST_CONFIG.getKey,
-    ISSUE_TYPE_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
+  ).pipe(map((rows) => rows as ProductionPlanningIssueType[]));
   return forkJoin({
     processOptions: processOptions$,
     roomOptions: roomOptions$,
@@ -131,37 +110,24 @@ export const productionOrderPositionEventDetailResolver: ResolveFn<
 > = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = PRODUCTION_ORDER_POSITION_EVENT_DETAIL_CONFIG;
-  const item$ = queryFindById<ProductionPlanningProductionOrderPositionEvent>(
-    queryObject,
-    objectKey,
-    id,
-    fields,
+  const { queryObject, objectKey } = PRODUCTION_ORDER_POSITION_EVENT_DETAIL_CONFIG;
+  const item$ = queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as ProductionPlanningProductionOrderPositionEvent | null),
   );
-  const processOptions$ = queryGet<ProductionPlanningProcess>(
-    PROCESS_LIST_CONFIG.queryGet,
-    PROCESS_LIST_CONFIG.getKey,
-    PROCESS_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
-  const roomOptions$ = queryGet<ProductionPlanningRoom>(
-    ROOM_LIST_CONFIG.queryGet,
-    ROOM_LIST_CONFIG.getKey,
-    ROOM_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
-  const equipmentOptions$ = queryGet<ProductionPlanningEquipment>(
-    EQUIPMENT_LIST_CONFIG.queryGet,
-    EQUIPMENT_LIST_CONFIG.getKey,
-    EQUIPMENT_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
-  const issueTypeOptions$ = queryGet<ProductionPlanningIssueType>(
+  const processOptions$ = queryGet(PROCESS_LIST_CONFIG.queryGet, PROCESS_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as ProductionPlanningProcess[]));
+  const roomOptions$ = queryGet(ROOM_LIST_CONFIG.queryGet, ROOM_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as ProductionPlanningRoom[]));
+  const equipmentOptions$ = queryGet(EQUIPMENT_LIST_CONFIG.queryGet, EQUIPMENT_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as ProductionPlanningEquipment[]));
+  const issueTypeOptions$ = queryGet(
     ISSUE_TYPE_LIST_CONFIG.queryGet,
     ISSUE_TYPE_LIST_CONFIG.getKey,
-    ISSUE_TYPE_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
+  ).pipe(map((rows) => rows as ProductionPlanningIssueType[]));
   return forkJoin({
     item: item$,
     processOptions: processOptions$,

@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/payment-collection-mode.aurora.yaml
  */
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   ColumnToggle,
@@ -29,6 +29,8 @@ import {
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLandmark, lucidePlus } from '@ng-icons/lucide';
+import { toast } from '@spartan-ng/brain/sonner';
+import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import {
   type BusinessPartnerPortalBusinessPartner,
@@ -36,6 +38,7 @@ import {
   type BusinessPartnerPortalPaymentMode,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { lastValueFrom } from 'rxjs';
 import { PAYMENT_COLLECTION_MODE_LIST_CONFIG } from '../data-access/payment-collection-mode.list-config';
 import { getPaymentCollectionModeStandaloneColumns } from '../payment-collection-mode.columns';
 import { PaymentCollectionModeListActionsCell } from './payment-collection-mode-list-actions-cell.component';
@@ -51,6 +54,7 @@ import { PaymentCollectionModeListActionsCell } from './payment-collection-mode-
     TableFilters,
     TablePagination,
     TableSearch,
+    HlmAlertDialogImports,
     HlmButtonImports,
   ],
   providers: [
@@ -122,6 +126,35 @@ import { PaymentCollectionModeListActionsCell } from './payment-collection-mode-
 
       <!-- Pagination -->
       <au-table-pagination [table]="paginated.table" />
+
+      <!-- Delete confirmation dialog -->
+      <hlm-alert-dialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>
+              {{ t('Delete') }}
+              {{ t('business-partner-portal.payment-collection-mode.PaymentCollectionMode') }}
+            </h2>
+            <p hlmAlertDialogDescription>
+              {{ t('DeleteConfirmation', { name: paymentCollectionModeToDelete()?.label }) }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="onConfirmDelete(); ctx.close()"
+            >
+              {{ t('Delete') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
     </div>
   `,
 })
@@ -132,6 +165,7 @@ export default class PaymentCollectionModeListComponent {
   private readonly transloco = inject(TranslocoService);
 
   // widgets
+  private readonly deleteDialog = viewChild(HlmAlertDialog);
 
   // layout
   protected readonly containerClass = listContainerClass('standalone');
@@ -144,6 +178,8 @@ export default class PaymentCollectionModeListComponent {
         paymentModeOptions: BusinessPartnerPortalPaymentMode[];
       }
     | undefined;
+  readonly paymentCollectionModeToDelete =
+    signal<BusinessPartnerPortalPaymentCollectionMode | null>(null);
 
   // columns
   private readonly baseColumns = getPaymentCollectionModeStandaloneColumns({
@@ -167,6 +203,8 @@ export default class PaymentCollectionModeListComponent {
           inputs: {
             onRequestEdit: (paymentCollectionMode: BusinessPartnerPortalPaymentCollectionMode) =>
               this.onEdit(paymentCollectionMode),
+            onRequestDelete: (paymentCollectionMode: BusinessPartnerPortalPaymentCollectionMode) =>
+              this.onDelete(paymentCollectionMode),
           },
         }),
     },
@@ -210,5 +248,27 @@ export default class PaymentCollectionModeListComponent {
       '/business-partner-portal/payment-collection-mode/edit',
       paymentCollectionMode.id,
     ]);
+  }
+
+  onDelete(paymentCollectionMode: BusinessPartnerPortalPaymentCollectionMode) {
+    this.paymentCollectionModeToDelete.set(paymentCollectionMode);
+    this.deleteDialog()?.open();
+  }
+
+  async onConfirmDelete() {
+    const paymentCollectionMode = this.paymentCollectionModeToDelete();
+    if (!paymentCollectionMode) return;
+
+    try {
+      await lastValueFrom(this.list.deleteById!(paymentCollectionMode.id));
+      toast.success(
+        `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
+      );
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      this.paymentCollectionModeToDelete.set(null);
+    }
   }
 }

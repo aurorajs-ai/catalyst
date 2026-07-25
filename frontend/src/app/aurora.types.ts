@@ -12743,3 +12743,5599 @@ export type ToolsUpdateProceduresInput = {
   type?: InputMaybe<ToolsProcedureTypeEnum>;
   version?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
+
+export type OAuthCreateTokenMutationVariables = Exact<{
+  payload: OAuthCreateTokenInput;
+}>;
+
+
+export type OAuthCreateTokenMutation = { __typename?: 'Mutation', oAuthCreateToken: { __typename?: 'OAuthTokens', accessToken: string, refreshToken: string } };
+
+export type OAuthRevokeTokenMutationVariables = Exact<{
+  payload: OAuthRevokeTokenInput;
+}>;
+
+
+export type OAuthRevokeTokenMutation = { __typename?: 'Mutation', oAuthRevokeToken: boolean };
+
+export type CoreGetLangsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type CoreGetLangsQuery = { __typename?: 'Query', coreGetLangs: Array<{ __typename?: 'CoreLang', id: string, name: string, image?: string | null, iso6392: string, iso6393: string, ietf: string, customCode?: string | null, dir: CoreLangDir, sort?: number | null, isActive: boolean } | null> };
+
+export type BusinessPartnerPortalBusinessPartnerFieldsFragment = { __typename?: 'BusinessPartnerPortalBusinessPartner', tenantId: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null };
+
+export type BusinessPartnerPortalPaginateBusinessPartnersQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalPaginateBusinessPartnersQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type BusinessPartnerPortalGetBusinessPartnersQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalGetBusinessPartnersQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, tenantId: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null } | null> };
+
+export type BusinessPartnerPortalFindBusinessPartnerByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindBusinessPartnerByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, tenantId: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalFindBusinessPartnerQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindBusinessPartnerQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, tenantId: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalCreateBusinessPartnerMutationVariables = Exact<{
+  payload: BusinessPartnerPortalCreateBusinessPartnerInput;
+}>;
+
+
+export type BusinessPartnerPortalCreateBusinessPartnerMutation = { __typename?: 'Mutation', businessPartnerPortalCreateBusinessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', tenantId: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalUpdateBusinessPartnerByIdMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdateBusinessPartnerByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalUpdateBusinessPartnerByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdateBusinessPartnerById?: { __typename?: 'BusinessPartnerPortalBusinessPartner', tenantId: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalDeleteBusinessPartnerByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalDeleteBusinessPartnerByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeleteBusinessPartnerById?: { __typename?: 'BusinessPartnerPortalBusinessPartner', tenantId: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalPartnerContactFieldsFragment = { __typename?: 'BusinessPartnerPortalPartnerContact', rowId: number, tenantId: string, businessPartnerId: string, firstName: string, lastName: string, position?: string | null, department?: string | null, email: string, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, mobile?: string | null, mobileCountryPrefix?: string | null, mobileSanitized?: string | null, isPrincipal: boolean, isActive: boolean, isUser: boolean, accountId?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null };
+
+export type BusinessPartnerPortalPaginatePartnerContactsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalPaginatePartnerContactsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type BusinessPartnerPortalGetPartnerContactsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalGetPartnerContactsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalPartnerContact', id: string, rowId: number, tenantId: string, businessPartnerId: string, firstName: string, lastName: string, position?: string | null, department?: string | null, email: string, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, mobile?: string | null, mobileCountryPrefix?: string | null, mobileSanitized?: string | null, isPrincipal: boolean, isActive: boolean, isUser: boolean, accountId?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+
+export type BusinessPartnerPortalFindPartnerContactByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindPartnerContactByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPartnerContact', id: string, rowId: number, tenantId: string, businessPartnerId: string, firstName: string, lastName: string, position?: string | null, department?: string | null, email: string, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, mobile?: string | null, mobileCountryPrefix?: string | null, mobileSanitized?: string | null, isPrincipal: boolean, isActive: boolean, isUser: boolean, accountId?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalFindPartnerContactQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindPartnerContactQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPartnerContact', id: string, rowId: number, tenantId: string, businessPartnerId: string, firstName: string, lastName: string, position?: string | null, department?: string | null, email: string, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, mobile?: string | null, mobileCountryPrefix?: string | null, mobileSanitized?: string | null, isPrincipal: boolean, isActive: boolean, isUser: boolean, accountId?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalCreatePartnerContactMutationVariables = Exact<{
+  payload: BusinessPartnerPortalCreatePartnerContactInput;
+}>;
+
+
+export type BusinessPartnerPortalCreatePartnerContactMutation = { __typename?: 'Mutation', businessPartnerPortalCreatePartnerContact?: { __typename?: 'BusinessPartnerPortalPartnerContact', rowId: number, tenantId: string, businessPartnerId: string, firstName: string, lastName: string, position?: string | null, department?: string | null, email: string, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, mobile?: string | null, mobileCountryPrefix?: string | null, mobileSanitized?: string | null, isPrincipal: boolean, isActive: boolean, isUser: boolean, accountId?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalUpdatePartnerContactByIdMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalUpdatePartnerContactByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdatePartnerContactById?: { __typename?: 'BusinessPartnerPortalPartnerContact', rowId: number, tenantId: string, businessPartnerId: string, firstName: string, lastName: string, position?: string | null, department?: string | null, email: string, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, mobile?: string | null, mobileCountryPrefix?: string | null, mobileSanitized?: string | null, isPrincipal: boolean, isActive: boolean, isUser: boolean, accountId?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalUpdatePartnerContactsMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdatePartnerContactsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalUpdatePartnerContactsMutation = { __typename?: 'Mutation', businessPartnerPortalUpdatePartnerContacts: Array<{ __typename?: 'BusinessPartnerPortalPartnerContact', rowId: number, tenantId: string, businessPartnerId: string, firstName: string, lastName: string, position?: string | null, department?: string | null, email: string, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, mobile?: string | null, mobileCountryPrefix?: string | null, mobileSanitized?: string | null, isPrincipal: boolean, isActive: boolean, isUser: boolean, accountId?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+
+export type BusinessPartnerPortalDeletePartnerContactByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalDeletePartnerContactByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeletePartnerContactById?: { __typename?: 'BusinessPartnerPortalPartnerContact', rowId: number, tenantId: string, businessPartnerId: string, firstName: string, lastName: string, position?: string | null, department?: string | null, email: string, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, mobile?: string | null, mobileCountryPrefix?: string | null, mobileSanitized?: string | null, isPrincipal: boolean, isActive: boolean, isUser: boolean, accountId?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalPaginatePartnerContactTenantQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalPaginatePartnerContactTenantQuery = { __typename?: 'Query', businessPartnerPortalPaginatePartnerContactTenant: Array<{ __typename?: 'BusinessPartnerPortalPartnerContact', rowId: number, tenantId: string, businessPartnerId: string, firstName: string, lastName: string, position?: string | null, department?: string | null, email: string, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, mobile?: string | null, mobileCountryPrefix?: string | null, mobileSanitized?: string | null, isPrincipal: boolean, isActive: boolean, isUser: boolean, accountId?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+
+export type BusinessPartnerPortalFindByIdPartnerContactTenantQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindByIdPartnerContactTenantQuery = { __typename?: 'Query', businessPartnerPortalFindByIdPartnerContactTenant: Array<{ __typename?: 'BusinessPartnerPortalPartnerContact', rowId: number, tenantId: string, businessPartnerId: string, firstName: string, lastName: string, position?: string | null, department?: string | null, email: string, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, mobile?: string | null, mobileCountryPrefix?: string | null, mobileSanitized?: string | null, isPrincipal: boolean, isActive: boolean, isUser: boolean, accountId?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+
+export type BusinessPartnerPortalCreatePartnerContactTenantMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalCreatePartnerContactTenantMutation = { __typename?: 'Mutation', businessPartnerPortalCreatePartnerContactTenant: boolean };
+
+export type BusinessPartnerPortalUpdateByIdPartnerContactTenantMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalUpdateByIdPartnerContactTenantMutation = { __typename?: 'Mutation', businessPartnerPortalUpdateByIdPartnerContactTenant: boolean };
+
+export type BusinessPartnerPortalDeleteByIdPartnerContactTenantMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalDeleteByIdPartnerContactTenantMutation = { __typename?: 'Mutation', businessPartnerPortalDeleteByIdPartnerContactTenant: boolean };
+
+export type BusinessPartnerPortalPaymentCollectionModeFieldsFragment = { __typename?: 'BusinessPartnerPortalPaymentCollectionMode', rowId: number, businessPartnerId: string, paymentModeId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMode?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null };
+
+export type BusinessPartnerPortalPaginatePaymentCollectionModesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalPaginatePaymentCollectionModesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type BusinessPartnerPortalGetPaymentCollectionModesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalGetPaymentCollectionModesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalPaymentCollectionMode', id: string, rowId: number, businessPartnerId: string, paymentModeId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMode?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null } | null> };
+
+export type BusinessPartnerPortalFindPaymentCollectionModeByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindPaymentCollectionModeByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPaymentCollectionMode', id: string, rowId: number, businessPartnerId: string, paymentModeId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMode?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalFindPaymentCollectionModeQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindPaymentCollectionModeQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPaymentCollectionMode', id: string, rowId: number, businessPartnerId: string, paymentModeId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMode?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalCreatePaymentCollectionModeMutationVariables = Exact<{
+  payload: BusinessPartnerPortalCreatePaymentCollectionModeInput;
+}>;
+
+
+export type BusinessPartnerPortalCreatePaymentCollectionModeMutation = { __typename?: 'Mutation', businessPartnerPortalCreatePaymentCollectionMode?: { __typename?: 'BusinessPartnerPortalPaymentCollectionMode', rowId: number, businessPartnerId: string, paymentModeId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMode?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalUpdatePaymentCollectionModeByIdMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdatePaymentCollectionModeByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalUpdatePaymentCollectionModeByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdatePaymentCollectionModeById?: { __typename?: 'BusinessPartnerPortalPaymentCollectionMode', rowId: number, businessPartnerId: string, paymentModeId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMode?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalDeletePaymentCollectionModeByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalDeletePaymentCollectionModeByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeletePaymentCollectionModeById?: { __typename?: 'BusinessPartnerPortalPaymentCollectionMode', rowId: number, businessPartnerId: string, paymentModeId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMode?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalPaymentModeFieldsFragment = { __typename?: 'BusinessPartnerPortalPaymentMode', rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null };
+
+export type BusinessPartnerPortalPaginatePaymentModesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalPaginatePaymentModesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type BusinessPartnerPortalGetPaymentModesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalGetPaymentModesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type BusinessPartnerPortalFindPaymentModeByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindPaymentModeByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type BusinessPartnerPortalFindPaymentModeQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindPaymentModeQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type BusinessPartnerPortalCreatePaymentModeMutationVariables = Exact<{
+  payload: BusinessPartnerPortalCreatePaymentModeInput;
+}>;
+
+
+export type BusinessPartnerPortalCreatePaymentModeMutation = { __typename?: 'Mutation', businessPartnerPortalCreatePaymentMode?: { __typename?: 'BusinessPartnerPortalPaymentMode', rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type BusinessPartnerPortalUpdatePaymentModeByIdMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdatePaymentModeByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalUpdatePaymentModeByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdatePaymentModeById?: { __typename?: 'BusinessPartnerPortalPaymentMode', rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type BusinessPartnerPortalDeletePaymentModeByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalDeletePaymentModeByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeletePaymentModeById?: { __typename?: 'BusinessPartnerPortalPaymentMode', rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment = { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, supplierDocument?: { __typename?: 'BusinessPartnerPortalSupplierDocument', id: string, rowId: number, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean } | null };
+
+export type BusinessPartnerPortalPaginatePurchaseInvoiceHeadersQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalPaginatePurchaseInvoiceHeadersQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type BusinessPartnerPortalGetPurchaseInvoiceHeadersQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalGetPurchaseInvoiceHeadersQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, supplierDocument?: { __typename?: 'BusinessPartnerPortalSupplierDocument', id: string, rowId: number, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean } | null } | null> };
+
+export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, supplierDocument?: { __typename?: 'BusinessPartnerPortalSupplierDocument', id: string, rowId: number, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean } | null } | null };
+
+export type BusinessPartnerPortalFindPurchaseInvoiceHeaderQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindPurchaseInvoiceHeaderQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, supplierDocument?: { __typename?: 'BusinessPartnerPortalSupplierDocument', id: string, rowId: number, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean } | null } | null };
+
+export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderMutationVariables = Exact<{
+  payload: BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput;
+}>;
+
+
+export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderMutation = { __typename?: 'Mutation', businessPartnerPortalCreatePurchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, supplierDocument?: { __typename?: 'BusinessPartnerPortalSupplierDocument', id: string, rowId: number, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean } | null } | null };
+
+export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdatePurchaseInvoiceHeaderById?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, supplierDocument?: { __typename?: 'BusinessPartnerPortalSupplierDocument', id: string, rowId: number, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean } | null } | null };
+
+export type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeletePurchaseInvoiceHeaderById?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, supplierDocument?: { __typename?: 'BusinessPartnerPortalSupplierDocument', id: string, rowId: number, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean } | null } | null };
+
+export type BusinessPartnerPortalPurchaseInvoicePositionFieldsFragment = { __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition', rowId: number, purchaseInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, expenseCategory?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null };
+
+export type BusinessPartnerPortalPaginatePurchaseInvoicePositionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalPaginatePurchaseInvoicePositionsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type BusinessPartnerPortalGetPurchaseInvoicePositionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalGetPurchaseInvoicePositionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition', id: string, rowId: number, purchaseInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, expenseCategory?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null> };
+
+export type BusinessPartnerPortalFindPurchaseInvoicePositionByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindPurchaseInvoicePositionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition', id: string, rowId: number, purchaseInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, expenseCategory?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null };
+
+export type BusinessPartnerPortalFindPurchaseInvoicePositionQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindPurchaseInvoicePositionQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition', id: string, rowId: number, purchaseInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, expenseCategory?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null };
+
+export type BusinessPartnerPortalCreatePurchaseInvoicePositionMutationVariables = Exact<{
+  payload: BusinessPartnerPortalCreatePurchaseInvoicePositionInput;
+}>;
+
+
+export type BusinessPartnerPortalCreatePurchaseInvoicePositionMutation = { __typename?: 'Mutation', businessPartnerPortalCreatePurchaseInvoicePosition?: { __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition', rowId: number, purchaseInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, expenseCategory?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null };
+
+export type BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdatePurchaseInvoicePositionById?: { __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition', rowId: number, purchaseInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, expenseCategory?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null };
+
+export type BusinessPartnerPortalDeletePurchaseInvoicePositionByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalDeletePurchaseInvoicePositionByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeletePurchaseInvoicePositionById?: { __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition', rowId: number, purchaseInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, expenseCategory?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null };
+
+export type BusinessPartnerPortalSalesInvoiceHeaderFieldsFragment = { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null };
+
+export type BusinessPartnerPortalPaginateSalesInvoiceHeadersQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalPaginateSalesInvoiceHeadersQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type BusinessPartnerPortalGetSalesInvoiceHeadersQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalGetSalesInvoiceHeadersQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', id: string, rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null } | null> };
+
+export type BusinessPartnerPortalFindSalesInvoiceHeaderByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindSalesInvoiceHeaderByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', id: string, rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalFindSalesInvoiceHeaderQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindSalesInvoiceHeaderQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', id: string, rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalCreateSalesInvoiceHeaderMutationVariables = Exact<{
+  payload: BusinessPartnerPortalCreateSalesInvoiceHeaderInput;
+}>;
+
+
+export type BusinessPartnerPortalCreateSalesInvoiceHeaderMutation = { __typename?: 'Mutation', businessPartnerPortalCreateSalesInvoiceHeader?: { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalUpdateSalesInvoiceHeaderByIdMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdateSalesInvoiceHeaderByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalUpdateSalesInvoiceHeaderByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdateSalesInvoiceHeaderById?: { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalDeleteSalesInvoiceHeaderByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalDeleteSalesInvoiceHeaderByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeleteSalesInvoiceHeaderById?: { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalSalesInvoicePositionFieldsFragment = { __typename?: 'BusinessPartnerPortalSalesInvoicePosition', rowId: number, salesInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, salesInvoiceHeader?: { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', id: string, rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null } | null };
+
+export type BusinessPartnerPortalPaginateSalesInvoicePositionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalPaginateSalesInvoicePositionsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type BusinessPartnerPortalGetSalesInvoicePositionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalGetSalesInvoicePositionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalSalesInvoicePosition', id: string, rowId: number, salesInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, salesInvoiceHeader?: { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', id: string, rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null } | null } | null> };
+
+export type BusinessPartnerPortalFindSalesInvoicePositionByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindSalesInvoicePositionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalSalesInvoicePosition', id: string, rowId: number, salesInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, salesInvoiceHeader?: { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', id: string, rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null } | null } | null };
+
+export type BusinessPartnerPortalFindSalesInvoicePositionQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindSalesInvoicePositionQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalSalesInvoicePosition', id: string, rowId: number, salesInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, salesInvoiceHeader?: { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', id: string, rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null } | null } | null };
+
+export type BusinessPartnerPortalCreateSalesInvoicePositionMutationVariables = Exact<{
+  payload: BusinessPartnerPortalCreateSalesInvoicePositionInput;
+}>;
+
+
+export type BusinessPartnerPortalCreateSalesInvoicePositionMutation = { __typename?: 'Mutation', businessPartnerPortalCreateSalesInvoicePosition?: { __typename?: 'BusinessPartnerPortalSalesInvoicePosition', rowId: number, salesInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, salesInvoiceHeader?: { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', id: string, rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null } | null } | null };
+
+export type BusinessPartnerPortalUpdateSalesInvoicePositionByIdMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdateSalesInvoicePositionByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalUpdateSalesInvoicePositionByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdateSalesInvoicePositionById?: { __typename?: 'BusinessPartnerPortalSalesInvoicePosition', rowId: number, salesInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, salesInvoiceHeader?: { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', id: string, rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null } | null } | null };
+
+export type BusinessPartnerPortalDeleteSalesInvoicePositionByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalDeleteSalesInvoicePositionByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeleteSalesInvoicePositionById?: { __typename?: 'BusinessPartnerPortalSalesInvoicePosition', rowId: number, salesInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, salesInvoiceHeader?: { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', id: string, rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null } | null } | null };
+
+export type BusinessPartnerPortalSupplierDocumentFieldsFragment = { __typename?: 'BusinessPartnerPortalSupplierDocument', rowId: number, tenantId: string, businessPartnerId: string, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, purchaseInvoiceHeaderId?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null };
+
+export type BusinessPartnerPortalPaginateSupplierDocumentsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalPaginateSupplierDocumentsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type BusinessPartnerPortalGetSupplierDocumentsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalGetSupplierDocumentsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalSupplierDocument', id: string, rowId: number, tenantId: string, businessPartnerId: string, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, purchaseInvoiceHeaderId?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null> };
+
+export type BusinessPartnerPortalFindSupplierDocumentByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindSupplierDocumentByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalSupplierDocument', id: string, rowId: number, tenantId: string, businessPartnerId: string, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, purchaseInvoiceHeaderId?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null };
+
+export type BusinessPartnerPortalFindSupplierDocumentQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindSupplierDocumentQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalSupplierDocument', id: string, rowId: number, tenantId: string, businessPartnerId: string, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, purchaseInvoiceHeaderId?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null };
+
+export type BusinessPartnerPortalCreateSupplierDocumentMutationVariables = Exact<{
+  payload: BusinessPartnerPortalCreateSupplierDocumentInput;
+}>;
+
+
+export type BusinessPartnerPortalCreateSupplierDocumentMutation = { __typename?: 'Mutation', businessPartnerPortalCreateSupplierDocument?: { __typename?: 'BusinessPartnerPortalSupplierDocument', rowId: number, tenantId: string, businessPartnerId: string, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, purchaseInvoiceHeaderId?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null };
+
+export type BusinessPartnerPortalUpdateSupplierDocumentByIdMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalUpdateSupplierDocumentByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdateSupplierDocumentById?: { __typename?: 'BusinessPartnerPortalSupplierDocument', rowId: number, tenantId: string, businessPartnerId: string, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, purchaseInvoiceHeaderId?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null };
+
+export type BusinessPartnerPortalDeleteSupplierDocumentByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalDeleteSupplierDocumentByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeleteSupplierDocumentById?: { __typename?: 'BusinessPartnerPortalSupplierDocument', rowId: number, tenantId: string, businessPartnerId: string, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, purchaseInvoiceHeaderId?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null };
+
+export type BusinessPartnerPortalPaginateSupplierDocumentTenantQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalPaginateSupplierDocumentTenantQuery = { __typename?: 'Query', businessPartnerPortalPaginateSupplierDocumentTenant: Array<{ __typename?: 'BusinessPartnerPortalSupplierDocument', rowId: number, tenantId: string, businessPartnerId: string, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, purchaseInvoiceHeaderId?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null> };
+
+export type BusinessPartnerPortalFindByIdSupplierDocumentTenantQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindByIdSupplierDocumentTenantQuery = { __typename?: 'Query', businessPartnerPortalFindByIdSupplierDocumentTenant: Array<{ __typename?: 'BusinessPartnerPortalSupplierDocument', rowId: number, tenantId: string, businessPartnerId: string, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, purchaseInvoiceHeaderId?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null> };
+
+export type BusinessPartnerPortalCreateSupplierDocumentTenantMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalCreateSupplierDocumentTenantMutation = { __typename?: 'Mutation', businessPartnerPortalCreateSupplierDocumentTenant: boolean };
+
+export type BusinessPartnerPortalDeleteByIdSupplierDocumentTenantMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalDeleteByIdSupplierDocumentTenantMutation = { __typename?: 'Mutation', businessPartnerPortalDeleteByIdSupplierDocumentTenant: boolean };
+
+export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUploadFilesSupplierDocumentTenantInput;
+}>;
+
+
+export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantMutation = { __typename?: 'Mutation', businessPartnerPortalUploadFilesSupplierDocumentTenant?: { __typename?: 'BusinessPartnerPortalSupplierDocument', rowId: number, tenantId: string, businessPartnerId: string, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, purchaseInvoiceHeaderId?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null };
+
+export type BusinessPartnerPortalUploadFilesSupplierDocumentMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUploadFilesSupplierDocumentInput;
+}>;
+
+
+export type BusinessPartnerPortalUploadFilesSupplierDocumentMutation = { __typename?: 'Mutation', businessPartnerPortalUploadFilesSupplierDocument?: { __typename?: 'BusinessPartnerPortalSupplierDocument', rowId: number, tenantId: string, businessPartnerId: string, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, purchaseInvoiceHeaderId?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null };
+
+export type BusinessPartnerPortalRejectSupplierDocumentMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalRejectSupplierDocumentMutation = { __typename?: 'Mutation', businessPartnerPortalRejectSupplierDocument: boolean };
+
+export type BusinessPartnerPortalValidateSupplierDocumentMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalValidateSupplierDocumentMutation = { __typename?: 'Mutation', businessPartnerPortalValidateSupplierDocument: boolean };
+
+export type BusinessPartnerPortalRecoverSupplierDocumentMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalRecoverSupplierDocumentMutation = { __typename?: 'Mutation', businessPartnerPortalRecoverSupplierDocument: boolean };
+
+export type CommonCountryFieldsFragment = { __typename?: 'CommonCountry', rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null, translatedLocales?: Array<string> | null };
+
+export type CommonPaginateCountriesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonPaginateCountriesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type CommonGetCountriesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonGetCountriesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null, translatedLocales?: Array<string> | null } | null> };
+
+export type CommonFindCountryByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonFindCountryByIdQuery = { __typename?: 'Query', object?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null, translatedLocales?: Array<string> | null } | null };
+
+export type CommonFindCountryQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonFindCountryQuery = { __typename?: 'Query', object?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null, translatedLocales?: Array<string> | null } | null };
+
+export type CommonCreateCountryMutationVariables = Exact<{
+  payload: CommonCreateCountryInput;
+}>;
+
+
+export type CommonCreateCountryMutation = { __typename?: 'Mutation', commonCreateCountry?: { __typename?: 'CommonCountry', rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null, translatedLocales?: Array<string> | null } | null };
+
+export type CommonCreateCountriesMutationVariables = Exact<{
+  payload: Array<InputMaybe<CommonCreateCountryInput>> | InputMaybe<CommonCreateCountryInput>;
+}>;
+
+
+export type CommonCreateCountriesMutation = { __typename?: 'Mutation', commonCreateCountries: boolean };
+
+export type CommonUpdateCountryByIdMutationVariables = Exact<{
+  payload: CommonUpdateCountryByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonUpdateCountryByIdMutation = { __typename?: 'Mutation', commonUpdateCountryById?: { __typename?: 'CommonCountry', rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null, translatedLocales?: Array<string> | null } | null };
+
+export type CommonUpdateCountriesMutationVariables = Exact<{
+  payload: CommonUpdateCountriesInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonUpdateCountriesMutation = { __typename?: 'Mutation', commonUpdateCountries: Array<{ __typename?: 'CommonCountry', rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null, translatedLocales?: Array<string> | null } | null> };
+
+export type CommonDeleteCountryByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonDeleteCountryByIdMutation = { __typename?: 'Mutation', commonDeleteCountryById?: { __typename?: 'CommonCountry', rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null, translatedLocales?: Array<string> | null } | null };
+
+export type CommonDeleteCountriesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonDeleteCountriesMutation = { __typename?: 'Mutation', commonDeleteCountries: Array<{ __typename?: 'CommonCountry', rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null, translatedLocales?: Array<string> | null } | null> };
+
+export type CommonAdministrativeAreasCountryQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonAdministrativeAreasCountryQuery = { __typename?: 'Query', commonAdministrativeAreasCountry: Array<{ __typename?: 'CommonCountry', rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null, translatedLocales?: Array<string> | null } | null> };
+
+export type CommonLangFieldsFragment = { __typename?: 'CommonLang', rowId: number, name: string, image?: string | null, iso6392: string, iso6393: string, ietf: string, customCode?: string | null, dir: CommonLangDirEnum, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null };
+
+export type CommonPaginateLangsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonPaginateLangsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type CommonGetLangsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonGetLangsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'CommonLang', id: string, rowId: number, name: string, image?: string | null, iso6392: string, iso6393: string, ietf: string, customCode?: string | null, dir: CommonLangDirEnum, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type CommonFindLangByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonFindLangByIdQuery = { __typename?: 'Query', object?: { __typename?: 'CommonLang', id: string, rowId: number, name: string, image?: string | null, iso6392: string, iso6393: string, ietf: string, customCode?: string | null, dir: CommonLangDirEnum, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type CommonFindLangQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonFindLangQuery = { __typename?: 'Query', object?: { __typename?: 'CommonLang', id: string, rowId: number, name: string, image?: string | null, iso6392: string, iso6393: string, ietf: string, customCode?: string | null, dir: CommonLangDirEnum, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type CommonCreateLangMutationVariables = Exact<{
+  payload: CommonCreateLangInput;
+}>;
+
+
+export type CommonCreateLangMutation = { __typename?: 'Mutation', commonCreateLang?: { __typename?: 'CommonLang', rowId: number, name: string, image?: string | null, iso6392: string, iso6393: string, ietf: string, customCode?: string | null, dir: CommonLangDirEnum, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type CommonCreateLangsMutationVariables = Exact<{
+  payload: Array<InputMaybe<CommonCreateLangInput>> | InputMaybe<CommonCreateLangInput>;
+}>;
+
+
+export type CommonCreateLangsMutation = { __typename?: 'Mutation', commonCreateLangs: boolean };
+
+export type CommonUpdateLangByIdMutationVariables = Exact<{
+  payload: CommonUpdateLangByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonUpdateLangByIdMutation = { __typename?: 'Mutation', commonUpdateLangById?: { __typename?: 'CommonLang', rowId: number, name: string, image?: string | null, iso6392: string, iso6393: string, ietf: string, customCode?: string | null, dir: CommonLangDirEnum, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type CommonDeleteLangByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonDeleteLangByIdMutation = { __typename?: 'Mutation', commonDeleteLangById?: { __typename?: 'CommonLang', rowId: number, name: string, image?: string | null, iso6392: string, iso6393: string, ietf: string, customCode?: string | null, dir: CommonLangDirEnum, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type DashboardMyLayoutQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type DashboardMyLayoutQuery = { __typename?: 'Query', object?: { __typename?: 'DashboardLayout', id: string, accountId?: string | null, roleId?: string | null, name?: string | null, items?: Array<{ __typename?: 'DashboardLayoutItem', id: string, layoutId: string, widgetId: string, x: number, y: number, cols: number, rows: number, sort?: number | null } | null> | null } | null };
+
+export type DashboardSaveMyLayoutMutationVariables = Exact<{
+  payload: DashboardSaveMyLayoutInput;
+}>;
+
+
+export type DashboardSaveMyLayoutMutation = { __typename?: 'Mutation', saved: boolean };
+
+export type GapFinderAiPriceFieldsFragment = { __typename?: 'GapFinderAiPrice', rowId: number, provider: string, model: string, inputPerMtok?: number | null, outputPerMtok?: number | null, cachedPerMtok?: number | null, validFrom: string, createdAt?: string | null, updatedAt?: string | null };
+
+export type GapFinderPaginateAiPricesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderPaginateAiPricesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type GapFinderGetAiPricesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderGetAiPricesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'GapFinderAiPrice', id: string, rowId: number, provider: string, model: string, inputPerMtok?: number | null, outputPerMtok?: number | null, cachedPerMtok?: number | null, validFrom: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type GapFinderFindAiPriceByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindAiPriceByIdQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderAiPrice', id: string, rowId: number, provider: string, model: string, inputPerMtok?: number | null, outputPerMtok?: number | null, cachedPerMtok?: number | null, validFrom: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderFindAiPriceQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindAiPriceQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderAiPrice', id: string, rowId: number, provider: string, model: string, inputPerMtok?: number | null, outputPerMtok?: number | null, cachedPerMtok?: number | null, validFrom: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderCreateAiPriceMutationVariables = Exact<{
+  payload: GapFinderCreateAiPriceInput;
+}>;
+
+
+export type GapFinderCreateAiPriceMutation = { __typename?: 'Mutation', gapFinderCreateAiPrice?: { __typename?: 'GapFinderAiPrice', rowId: number, provider: string, model: string, inputPerMtok?: number | null, outputPerMtok?: number | null, cachedPerMtok?: number | null, validFrom: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderCreateAiPricesMutationVariables = Exact<{
+  payload: Array<InputMaybe<GapFinderCreateAiPriceInput>> | InputMaybe<GapFinderCreateAiPriceInput>;
+}>;
+
+
+export type GapFinderCreateAiPricesMutation = { __typename?: 'Mutation', gapFinderCreateAiPrices: boolean };
+
+export type GapFinderUpdateAiPriceByIdMutationVariables = Exact<{
+  payload: GapFinderUpdateAiPriceByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateAiPriceByIdMutation = { __typename?: 'Mutation', gapFinderUpdateAiPriceById?: { __typename?: 'GapFinderAiPrice', rowId: number, provider: string, model: string, inputPerMtok?: number | null, outputPerMtok?: number | null, cachedPerMtok?: number | null, validFrom: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderUpdateAiPricesMutationVariables = Exact<{
+  payload: GapFinderUpdateAiPricesInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateAiPricesMutation = { __typename?: 'Mutation', gapFinderUpdateAiPrices: Array<{ __typename?: 'GapFinderAiPrice', rowId: number, provider: string, model: string, inputPerMtok?: number | null, outputPerMtok?: number | null, cachedPerMtok?: number | null, validFrom: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type GapFinderDeleteAiPriceByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteAiPriceByIdMutation = { __typename?: 'Mutation', gapFinderDeleteAiPriceById?: { __typename?: 'GapFinderAiPrice', rowId: number, provider: string, model: string, inputPerMtok?: number | null, outputPerMtok?: number | null, cachedPerMtok?: number | null, validFrom: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderDeleteAiPricesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteAiPricesMutation = { __typename?: 'Mutation', gapFinderDeleteAiPrices: Array<{ __typename?: 'GapFinderAiPrice', rowId: number, provider: string, model: string, inputPerMtok?: number | null, outputPerMtok?: number | null, cachedPerMtok?: number | null, validFrom: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type GapFinderAiTaskConfigFieldsFragment = { __typename?: 'GapFinderAiTaskConfig', rowId: number, task: string, provider: string, model: string, params?: any | null, fallback?: any | null, createdAt?: string | null, updatedAt?: string | null };
+
+export type GapFinderPaginateAiTaskConfigsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderPaginateAiTaskConfigsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type GapFinderGetAiTaskConfigsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderGetAiTaskConfigsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'GapFinderAiTaskConfig', id: string, rowId: number, task: string, provider: string, model: string, params?: any | null, fallback?: any | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type GapFinderFindAiTaskConfigByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindAiTaskConfigByIdQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderAiTaskConfig', id: string, rowId: number, task: string, provider: string, model: string, params?: any | null, fallback?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderFindAiTaskConfigQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindAiTaskConfigQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderAiTaskConfig', id: string, rowId: number, task: string, provider: string, model: string, params?: any | null, fallback?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderCreateAiTaskConfigMutationVariables = Exact<{
+  payload: GapFinderCreateAiTaskConfigInput;
+}>;
+
+
+export type GapFinderCreateAiTaskConfigMutation = { __typename?: 'Mutation', gapFinderCreateAiTaskConfig?: { __typename?: 'GapFinderAiTaskConfig', rowId: number, task: string, provider: string, model: string, params?: any | null, fallback?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderCreateAiTaskConfigsMutationVariables = Exact<{
+  payload: Array<InputMaybe<GapFinderCreateAiTaskConfigInput>> | InputMaybe<GapFinderCreateAiTaskConfigInput>;
+}>;
+
+
+export type GapFinderCreateAiTaskConfigsMutation = { __typename?: 'Mutation', gapFinderCreateAiTaskConfigs: boolean };
+
+export type GapFinderUpdateAiTaskConfigByIdMutationVariables = Exact<{
+  payload: GapFinderUpdateAiTaskConfigByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateAiTaskConfigByIdMutation = { __typename?: 'Mutation', gapFinderUpdateAiTaskConfigById?: { __typename?: 'GapFinderAiTaskConfig', rowId: number, task: string, provider: string, model: string, params?: any | null, fallback?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderUpdateAiTaskConfigsMutationVariables = Exact<{
+  payload: GapFinderUpdateAiTaskConfigsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateAiTaskConfigsMutation = { __typename?: 'Mutation', gapFinderUpdateAiTaskConfigs: Array<{ __typename?: 'GapFinderAiTaskConfig', rowId: number, task: string, provider: string, model: string, params?: any | null, fallback?: any | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type GapFinderDeleteAiTaskConfigByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteAiTaskConfigByIdMutation = { __typename?: 'Mutation', gapFinderDeleteAiTaskConfigById?: { __typename?: 'GapFinderAiTaskConfig', rowId: number, task: string, provider: string, model: string, params?: any | null, fallback?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderDeleteAiTaskConfigsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteAiTaskConfigsMutation = { __typename?: 'Mutation', gapFinderDeleteAiTaskConfigs: Array<{ __typename?: 'GapFinderAiTaskConfig', rowId: number, task: string, provider: string, model: string, params?: any | null, fallback?: any | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type GapFinderAiUsageFieldsFragment = { __typename?: 'GapFinderAiUsage', rowId: number, calledAt: string, provider: string, model: string, task: string, inputTokens?: number | null, outputTokens?: number | null, cachedTokens?: number | null, costUsd?: number | null, studyRunId?: string | null, promptVersion?: string | null, createdAt?: string | null, updatedAt?: string | null, studyRun?: { __typename?: 'GapFinderStudyRun', id: string, rowId: number, ticker: string, origin: GapFinderStudyRunOriginEnum, note?: string | null, status: GapFinderStudyRunStatusEnum, currentStep?: GapFinderStudyRunCurrentStepEnum | null, error?: string | null, startedAt: string, finishedAt?: string | null } | null };
+
+export type GapFinderPaginateAiUsagesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderPaginateAiUsagesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type GapFinderGetAiUsagesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderGetAiUsagesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'GapFinderAiUsage', id: string, rowId: number, calledAt: string, provider: string, model: string, task: string, inputTokens?: number | null, outputTokens?: number | null, cachedTokens?: number | null, costUsd?: number | null, studyRunId?: string | null, promptVersion?: string | null, createdAt?: string | null, updatedAt?: string | null, studyRun?: { __typename?: 'GapFinderStudyRun', id: string, rowId: number, ticker: string, origin: GapFinderStudyRunOriginEnum, note?: string | null, status: GapFinderStudyRunStatusEnum, currentStep?: GapFinderStudyRunCurrentStepEnum | null, error?: string | null, startedAt: string, finishedAt?: string | null } | null } | null> };
+
+export type GapFinderFindAiUsageByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindAiUsageByIdQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderAiUsage', id: string, rowId: number, calledAt: string, provider: string, model: string, task: string, inputTokens?: number | null, outputTokens?: number | null, cachedTokens?: number | null, costUsd?: number | null, studyRunId?: string | null, promptVersion?: string | null, createdAt?: string | null, updatedAt?: string | null, studyRun?: { __typename?: 'GapFinderStudyRun', id: string, rowId: number, ticker: string, origin: GapFinderStudyRunOriginEnum, note?: string | null, status: GapFinderStudyRunStatusEnum, currentStep?: GapFinderStudyRunCurrentStepEnum | null, error?: string | null, startedAt: string, finishedAt?: string | null } | null } | null };
+
+export type GapFinderFindAiUsageQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindAiUsageQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderAiUsage', id: string, rowId: number, calledAt: string, provider: string, model: string, task: string, inputTokens?: number | null, outputTokens?: number | null, cachedTokens?: number | null, costUsd?: number | null, studyRunId?: string | null, promptVersion?: string | null, createdAt?: string | null, updatedAt?: string | null, studyRun?: { __typename?: 'GapFinderStudyRun', id: string, rowId: number, ticker: string, origin: GapFinderStudyRunOriginEnum, note?: string | null, status: GapFinderStudyRunStatusEnum, currentStep?: GapFinderStudyRunCurrentStepEnum | null, error?: string | null, startedAt: string, finishedAt?: string | null } | null } | null };
+
+export type GapFinderCreateAiUsageMutationVariables = Exact<{
+  payload: GapFinderCreateAiUsageInput;
+}>;
+
+
+export type GapFinderCreateAiUsageMutation = { __typename?: 'Mutation', gapFinderCreateAiUsage?: { __typename?: 'GapFinderAiUsage', rowId: number, calledAt: string, provider: string, model: string, task: string, inputTokens?: number | null, outputTokens?: number | null, cachedTokens?: number | null, costUsd?: number | null, studyRunId?: string | null, promptVersion?: string | null, createdAt?: string | null, updatedAt?: string | null, studyRun?: { __typename?: 'GapFinderStudyRun', id: string, rowId: number, ticker: string, origin: GapFinderStudyRunOriginEnum, note?: string | null, status: GapFinderStudyRunStatusEnum, currentStep?: GapFinderStudyRunCurrentStepEnum | null, error?: string | null, startedAt: string, finishedAt?: string | null } | null } | null };
+
+export type GapFinderUpdateAiUsageByIdMutationVariables = Exact<{
+  payload: GapFinderUpdateAiUsageByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateAiUsageByIdMutation = { __typename?: 'Mutation', gapFinderUpdateAiUsageById?: { __typename?: 'GapFinderAiUsage', rowId: number, calledAt: string, provider: string, model: string, task: string, inputTokens?: number | null, outputTokens?: number | null, cachedTokens?: number | null, costUsd?: number | null, studyRunId?: string | null, promptVersion?: string | null, createdAt?: string | null, updatedAt?: string | null, studyRun?: { __typename?: 'GapFinderStudyRun', id: string, rowId: number, ticker: string, origin: GapFinderStudyRunOriginEnum, note?: string | null, status: GapFinderStudyRunStatusEnum, currentStep?: GapFinderStudyRunCurrentStepEnum | null, error?: string | null, startedAt: string, finishedAt?: string | null } | null } | null };
+
+export type GapFinderDeleteAiUsageByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteAiUsageByIdMutation = { __typename?: 'Mutation', gapFinderDeleteAiUsageById?: { __typename?: 'GapFinderAiUsage', rowId: number, calledAt: string, provider: string, model: string, task: string, inputTokens?: number | null, outputTokens?: number | null, cachedTokens?: number | null, costUsd?: number | null, studyRunId?: string | null, promptVersion?: string | null, createdAt?: string | null, updatedAt?: string | null, studyRun?: { __typename?: 'GapFinderStudyRun', id: string, rowId: number, ticker: string, origin: GapFinderStudyRunOriginEnum, note?: string | null, status: GapFinderStudyRunStatusEnum, currentStep?: GapFinderStudyRunCurrentStepEnum | null, error?: string | null, startedAt: string, finishedAt?: string | null } | null } | null };
+
+export type GapFinderDeleteAiUsagesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteAiUsagesMutation = { __typename?: 'Mutation', gapFinderDeleteAiUsages: Array<{ __typename?: 'GapFinderAiUsage', rowId: number, calledAt: string, provider: string, model: string, task: string, inputTokens?: number | null, outputTokens?: number | null, cachedTokens?: number | null, costUsd?: number | null, studyRunId?: string | null, promptVersion?: string | null, createdAt?: string | null, updatedAt?: string | null, studyRun?: { __typename?: 'GapFinderStudyRun', id: string, rowId: number, ticker: string, origin: GapFinderStudyRunOriginEnum, note?: string | null, status: GapFinderStudyRunStatusEnum, currentStep?: GapFinderStudyRunCurrentStepEnum | null, error?: string | null, startedAt: string, finishedAt?: string | null } | null } | null> };
+
+export type GapFinderAnalystEstimateFieldsFragment = { __typename?: 'GapFinderAnalystEstimate', rowId: number, companyId: string, targetFiscalYear: number, estimateDate: string, revenueEstimate?: number | null, epsEstimate?: number | null, revenueEstimateHigh?: number | null, revenueEstimateLow?: number | null, analystCount?: number | null, source?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null };
+
+export type GapFinderPaginateAnalystEstimatesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderPaginateAnalystEstimatesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type GapFinderGetAnalystEstimatesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderGetAnalystEstimatesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'GapFinderAnalystEstimate', id: string, rowId: number, companyId: string, targetFiscalYear: number, estimateDate: string, revenueEstimate?: number | null, epsEstimate?: number | null, revenueEstimateHigh?: number | null, revenueEstimateLow?: number | null, analystCount?: number | null, source?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderFindAnalystEstimateByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindAnalystEstimateByIdQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderAnalystEstimate', id: string, rowId: number, companyId: string, targetFiscalYear: number, estimateDate: string, revenueEstimate?: number | null, epsEstimate?: number | null, revenueEstimateHigh?: number | null, revenueEstimateLow?: number | null, analystCount?: number | null, source?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderFindAnalystEstimateQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindAnalystEstimateQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderAnalystEstimate', id: string, rowId: number, companyId: string, targetFiscalYear: number, estimateDate: string, revenueEstimate?: number | null, epsEstimate?: number | null, revenueEstimateHigh?: number | null, revenueEstimateLow?: number | null, analystCount?: number | null, source?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderCreateAnalystEstimateMutationVariables = Exact<{
+  payload: GapFinderCreateAnalystEstimateInput;
+}>;
+
+
+export type GapFinderCreateAnalystEstimateMutation = { __typename?: 'Mutation', gapFinderCreateAnalystEstimate?: { __typename?: 'GapFinderAnalystEstimate', rowId: number, companyId: string, targetFiscalYear: number, estimateDate: string, revenueEstimate?: number | null, epsEstimate?: number | null, revenueEstimateHigh?: number | null, revenueEstimateLow?: number | null, analystCount?: number | null, source?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderUpdateAnalystEstimateByIdMutationVariables = Exact<{
+  payload: GapFinderUpdateAnalystEstimateByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateAnalystEstimateByIdMutation = { __typename?: 'Mutation', gapFinderUpdateAnalystEstimateById?: { __typename?: 'GapFinderAnalystEstimate', rowId: number, companyId: string, targetFiscalYear: number, estimateDate: string, revenueEstimate?: number | null, epsEstimate?: number | null, revenueEstimateHigh?: number | null, revenueEstimateLow?: number | null, analystCount?: number | null, source?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderDeleteAnalystEstimateByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteAnalystEstimateByIdMutation = { __typename?: 'Mutation', gapFinderDeleteAnalystEstimateById?: { __typename?: 'GapFinderAnalystEstimate', rowId: number, companyId: string, targetFiscalYear: number, estimateDate: string, revenueEstimate?: number | null, epsEstimate?: number | null, revenueEstimateHigh?: number | null, revenueEstimateLow?: number | null, analystCount?: number | null, source?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderDeleteAnalystEstimatesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteAnalystEstimatesMutation = { __typename?: 'Mutation', gapFinderDeleteAnalystEstimates: Array<{ __typename?: 'GapFinderAnalystEstimate', rowId: number, companyId: string, targetFiscalYear: number, estimateDate: string, revenueEstimate?: number | null, epsEstimate?: number | null, revenueEstimateHigh?: number | null, revenueEstimateLow?: number | null, analystCount?: number | null, source?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderAnnualFinancialFieldsFragment = { __typename?: 'GapFinderAnnualFinancial', rowId: number, companyId: string, fiscalYear: number, revenue?: number | null, ebitda?: number | null, ebit?: number | null, netIncome?: number | null, fcf?: number | null, totalDebt?: number | null, netDebt?: number | null, cash?: number | null, equity?: number | null, sharesOutstanding?: number | null, grossMargin?: number | null, ebitdaMargin?: number | null, netMargin?: number | null, roic?: number | null, roe?: number | null, filingDate?: string | null, fiscalPeriodEnd?: string | null, reportedCurrency?: string | null, source?: string | null, ingestedAt: string, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null };
+
+export type GapFinderPaginateAnnualFinancialsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderPaginateAnnualFinancialsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type GapFinderGetAnnualFinancialsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderGetAnnualFinancialsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'GapFinderAnnualFinancial', id: string, rowId: number, companyId: string, fiscalYear: number, revenue?: number | null, ebitda?: number | null, ebit?: number | null, netIncome?: number | null, fcf?: number | null, totalDebt?: number | null, netDebt?: number | null, cash?: number | null, equity?: number | null, sharesOutstanding?: number | null, grossMargin?: number | null, ebitdaMargin?: number | null, netMargin?: number | null, roic?: number | null, roe?: number | null, filingDate?: string | null, fiscalPeriodEnd?: string | null, reportedCurrency?: string | null, source?: string | null, ingestedAt: string, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderFindAnnualFinancialByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindAnnualFinancialByIdQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderAnnualFinancial', id: string, rowId: number, companyId: string, fiscalYear: number, revenue?: number | null, ebitda?: number | null, ebit?: number | null, netIncome?: number | null, fcf?: number | null, totalDebt?: number | null, netDebt?: number | null, cash?: number | null, equity?: number | null, sharesOutstanding?: number | null, grossMargin?: number | null, ebitdaMargin?: number | null, netMargin?: number | null, roic?: number | null, roe?: number | null, filingDate?: string | null, fiscalPeriodEnd?: string | null, reportedCurrency?: string | null, source?: string | null, ingestedAt: string, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderFindAnnualFinancialQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindAnnualFinancialQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderAnnualFinancial', id: string, rowId: number, companyId: string, fiscalYear: number, revenue?: number | null, ebitda?: number | null, ebit?: number | null, netIncome?: number | null, fcf?: number | null, totalDebt?: number | null, netDebt?: number | null, cash?: number | null, equity?: number | null, sharesOutstanding?: number | null, grossMargin?: number | null, ebitdaMargin?: number | null, netMargin?: number | null, roic?: number | null, roe?: number | null, filingDate?: string | null, fiscalPeriodEnd?: string | null, reportedCurrency?: string | null, source?: string | null, ingestedAt: string, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderCreateAnnualFinancialMutationVariables = Exact<{
+  payload: GapFinderCreateAnnualFinancialInput;
+}>;
+
+
+export type GapFinderCreateAnnualFinancialMutation = { __typename?: 'Mutation', gapFinderCreateAnnualFinancial?: { __typename?: 'GapFinderAnnualFinancial', rowId: number, companyId: string, fiscalYear: number, revenue?: number | null, ebitda?: number | null, ebit?: number | null, netIncome?: number | null, fcf?: number | null, totalDebt?: number | null, netDebt?: number | null, cash?: number | null, equity?: number | null, sharesOutstanding?: number | null, grossMargin?: number | null, ebitdaMargin?: number | null, netMargin?: number | null, roic?: number | null, roe?: number | null, filingDate?: string | null, fiscalPeriodEnd?: string | null, reportedCurrency?: string | null, source?: string | null, ingestedAt: string, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderCreateAnnualFinancialsMutationVariables = Exact<{
+  payload: Array<InputMaybe<GapFinderCreateAnnualFinancialInput>> | InputMaybe<GapFinderCreateAnnualFinancialInput>;
+}>;
+
+
+export type GapFinderCreateAnnualFinancialsMutation = { __typename?: 'Mutation', gapFinderCreateAnnualFinancials: boolean };
+
+export type GapFinderUpdateAnnualFinancialByIdMutationVariables = Exact<{
+  payload: GapFinderUpdateAnnualFinancialByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateAnnualFinancialByIdMutation = { __typename?: 'Mutation', gapFinderUpdateAnnualFinancialById?: { __typename?: 'GapFinderAnnualFinancial', rowId: number, companyId: string, fiscalYear: number, revenue?: number | null, ebitda?: number | null, ebit?: number | null, netIncome?: number | null, fcf?: number | null, totalDebt?: number | null, netDebt?: number | null, cash?: number | null, equity?: number | null, sharesOutstanding?: number | null, grossMargin?: number | null, ebitdaMargin?: number | null, netMargin?: number | null, roic?: number | null, roe?: number | null, filingDate?: string | null, fiscalPeriodEnd?: string | null, reportedCurrency?: string | null, source?: string | null, ingestedAt: string, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderUpdateAnnualFinancialsMutationVariables = Exact<{
+  payload: GapFinderUpdateAnnualFinancialsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateAnnualFinancialsMutation = { __typename?: 'Mutation', gapFinderUpdateAnnualFinancials: Array<{ __typename?: 'GapFinderAnnualFinancial', rowId: number, companyId: string, fiscalYear: number, revenue?: number | null, ebitda?: number | null, ebit?: number | null, netIncome?: number | null, fcf?: number | null, totalDebt?: number | null, netDebt?: number | null, cash?: number | null, equity?: number | null, sharesOutstanding?: number | null, grossMargin?: number | null, ebitdaMargin?: number | null, netMargin?: number | null, roic?: number | null, roe?: number | null, filingDate?: string | null, fiscalPeriodEnd?: string | null, reportedCurrency?: string | null, source?: string | null, ingestedAt: string, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderDeleteAnnualFinancialByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteAnnualFinancialByIdMutation = { __typename?: 'Mutation', gapFinderDeleteAnnualFinancialById?: { __typename?: 'GapFinderAnnualFinancial', rowId: number, companyId: string, fiscalYear: number, revenue?: number | null, ebitda?: number | null, ebit?: number | null, netIncome?: number | null, fcf?: number | null, totalDebt?: number | null, netDebt?: number | null, cash?: number | null, equity?: number | null, sharesOutstanding?: number | null, grossMargin?: number | null, ebitdaMargin?: number | null, netMargin?: number | null, roic?: number | null, roe?: number | null, filingDate?: string | null, fiscalPeriodEnd?: string | null, reportedCurrency?: string | null, source?: string | null, ingestedAt: string, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderDeleteAnnualFinancialsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteAnnualFinancialsMutation = { __typename?: 'Mutation', gapFinderDeleteAnnualFinancials: Array<{ __typename?: 'GapFinderAnnualFinancial', rowId: number, companyId: string, fiscalYear: number, revenue?: number | null, ebitda?: number | null, ebit?: number | null, netIncome?: number | null, fcf?: number | null, totalDebt?: number | null, netDebt?: number | null, cash?: number | null, equity?: number | null, sharesOutstanding?: number | null, grossMargin?: number | null, ebitdaMargin?: number | null, netMargin?: number | null, roic?: number | null, roe?: number | null, filingDate?: string | null, fiscalPeriodEnd?: string | null, reportedCurrency?: string | null, source?: string | null, ingestedAt: string, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderBacktestResultFieldsFragment = { __typename?: 'GapFinderBacktestResult', rowId: number, backtestRunId: string, asOf: string, companyId: string, verdict: GapFinderBacktestResultVerdictEnum, compositeScore: number, fwdReturn6M?: number | null, fwdReturn12M?: number | null, fwdReturn24M?: number | null, sectorReturn12M?: number | null, marketReturn12M?: number | null, createdAt?: string | null, updatedAt?: string | null, backtestRun?: { __typename?: 'GapFinderBacktestRun', id: string, rowId: number, engineVersion: string, universe: string, periodStart: string, periodEnd: string, rebalance: string, params?: any | null, status: GapFinderBacktestRunStatusEnum, currentStep?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null } | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null };
+
+export type GapFinderPaginateBacktestResultsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderPaginateBacktestResultsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type GapFinderGetBacktestResultsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderGetBacktestResultsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'GapFinderBacktestResult', id: string, rowId: number, backtestRunId: string, asOf: string, companyId: string, verdict: GapFinderBacktestResultVerdictEnum, compositeScore: number, fwdReturn6M?: number | null, fwdReturn12M?: number | null, fwdReturn24M?: number | null, sectorReturn12M?: number | null, marketReturn12M?: number | null, createdAt?: string | null, updatedAt?: string | null, backtestRun?: { __typename?: 'GapFinderBacktestRun', id: string, rowId: number, engineVersion: string, universe: string, periodStart: string, periodEnd: string, rebalance: string, params?: any | null, status: GapFinderBacktestRunStatusEnum, currentStep?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null } | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderFindBacktestResultByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindBacktestResultByIdQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderBacktestResult', id: string, rowId: number, backtestRunId: string, asOf: string, companyId: string, verdict: GapFinderBacktestResultVerdictEnum, compositeScore: number, fwdReturn6M?: number | null, fwdReturn12M?: number | null, fwdReturn24M?: number | null, sectorReturn12M?: number | null, marketReturn12M?: number | null, createdAt?: string | null, updatedAt?: string | null, backtestRun?: { __typename?: 'GapFinderBacktestRun', id: string, rowId: number, engineVersion: string, universe: string, periodStart: string, periodEnd: string, rebalance: string, params?: any | null, status: GapFinderBacktestRunStatusEnum, currentStep?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null } | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderFindBacktestResultQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindBacktestResultQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderBacktestResult', id: string, rowId: number, backtestRunId: string, asOf: string, companyId: string, verdict: GapFinderBacktestResultVerdictEnum, compositeScore: number, fwdReturn6M?: number | null, fwdReturn12M?: number | null, fwdReturn24M?: number | null, sectorReturn12M?: number | null, marketReturn12M?: number | null, createdAt?: string | null, updatedAt?: string | null, backtestRun?: { __typename?: 'GapFinderBacktestRun', id: string, rowId: number, engineVersion: string, universe: string, periodStart: string, periodEnd: string, rebalance: string, params?: any | null, status: GapFinderBacktestRunStatusEnum, currentStep?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null } | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderCreateBacktestResultMutationVariables = Exact<{
+  payload: GapFinderCreateBacktestResultInput;
+}>;
+
+
+export type GapFinderCreateBacktestResultMutation = { __typename?: 'Mutation', gapFinderCreateBacktestResult?: { __typename?: 'GapFinderBacktestResult', rowId: number, backtestRunId: string, asOf: string, companyId: string, verdict: GapFinderBacktestResultVerdictEnum, compositeScore: number, fwdReturn6M?: number | null, fwdReturn12M?: number | null, fwdReturn24M?: number | null, sectorReturn12M?: number | null, marketReturn12M?: number | null, createdAt?: string | null, updatedAt?: string | null, backtestRun?: { __typename?: 'GapFinderBacktestRun', id: string, rowId: number, engineVersion: string, universe: string, periodStart: string, periodEnd: string, rebalance: string, params?: any | null, status: GapFinderBacktestRunStatusEnum, currentStep?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null } | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderUpdateBacktestResultByIdMutationVariables = Exact<{
+  payload: GapFinderUpdateBacktestResultByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateBacktestResultByIdMutation = { __typename?: 'Mutation', gapFinderUpdateBacktestResultById?: { __typename?: 'GapFinderBacktestResult', rowId: number, backtestRunId: string, asOf: string, companyId: string, verdict: GapFinderBacktestResultVerdictEnum, compositeScore: number, fwdReturn6M?: number | null, fwdReturn12M?: number | null, fwdReturn24M?: number | null, sectorReturn12M?: number | null, marketReturn12M?: number | null, createdAt?: string | null, updatedAt?: string | null, backtestRun?: { __typename?: 'GapFinderBacktestRun', id: string, rowId: number, engineVersion: string, universe: string, periodStart: string, periodEnd: string, rebalance: string, params?: any | null, status: GapFinderBacktestRunStatusEnum, currentStep?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null } | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderDeleteBacktestResultByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteBacktestResultByIdMutation = { __typename?: 'Mutation', gapFinderDeleteBacktestResultById?: { __typename?: 'GapFinderBacktestResult', rowId: number, backtestRunId: string, asOf: string, companyId: string, verdict: GapFinderBacktestResultVerdictEnum, compositeScore: number, fwdReturn6M?: number | null, fwdReturn12M?: number | null, fwdReturn24M?: number | null, sectorReturn12M?: number | null, marketReturn12M?: number | null, createdAt?: string | null, updatedAt?: string | null, backtestRun?: { __typename?: 'GapFinderBacktestRun', id: string, rowId: number, engineVersion: string, universe: string, periodStart: string, periodEnd: string, rebalance: string, params?: any | null, status: GapFinderBacktestRunStatusEnum, currentStep?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null } | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderDeleteBacktestResultsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteBacktestResultsMutation = { __typename?: 'Mutation', gapFinderDeleteBacktestResults: Array<{ __typename?: 'GapFinderBacktestResult', rowId: number, backtestRunId: string, asOf: string, companyId: string, verdict: GapFinderBacktestResultVerdictEnum, compositeScore: number, fwdReturn6M?: number | null, fwdReturn12M?: number | null, fwdReturn24M?: number | null, sectorReturn12M?: number | null, marketReturn12M?: number | null, createdAt?: string | null, updatedAt?: string | null, backtestRun?: { __typename?: 'GapFinderBacktestRun', id: string, rowId: number, engineVersion: string, universe: string, periodStart: string, periodEnd: string, rebalance: string, params?: any | null, status: GapFinderBacktestRunStatusEnum, currentStep?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null } | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderBacktestRunFieldsFragment = { __typename?: 'GapFinderBacktestRun', rowId: number, engineVersion: string, universe: string, periodStart: string, periodEnd: string, rebalance: string, params?: any | null, status: GapFinderBacktestRunStatusEnum, currentStep?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null };
+
+export type GapFinderPaginateBacktestRunsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderPaginateBacktestRunsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type GapFinderGetBacktestRunsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderGetBacktestRunsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'GapFinderBacktestRun', id: string, rowId: number, engineVersion: string, universe: string, periodStart: string, periodEnd: string, rebalance: string, params?: any | null, status: GapFinderBacktestRunStatusEnum, currentStep?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type GapFinderFindBacktestRunByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindBacktestRunByIdQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderBacktestRun', id: string, rowId: number, engineVersion: string, universe: string, periodStart: string, periodEnd: string, rebalance: string, params?: any | null, status: GapFinderBacktestRunStatusEnum, currentStep?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderFindBacktestRunQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindBacktestRunQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderBacktestRun', id: string, rowId: number, engineVersion: string, universe: string, periodStart: string, periodEnd: string, rebalance: string, params?: any | null, status: GapFinderBacktestRunStatusEnum, currentStep?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderCreateBacktestRunMutationVariables = Exact<{
+  payload: GapFinderCreateBacktestRunInput;
+}>;
+
+
+export type GapFinderCreateBacktestRunMutation = { __typename?: 'Mutation', gapFinderCreateBacktestRun?: { __typename?: 'GapFinderBacktestRun', rowId: number, engineVersion: string, universe: string, periodStart: string, periodEnd: string, rebalance: string, params?: any | null, status: GapFinderBacktestRunStatusEnum, currentStep?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderCreateBacktestRunsMutationVariables = Exact<{
+  payload: Array<InputMaybe<GapFinderCreateBacktestRunInput>> | InputMaybe<GapFinderCreateBacktestRunInput>;
+}>;
+
+
+export type GapFinderCreateBacktestRunsMutation = { __typename?: 'Mutation', gapFinderCreateBacktestRuns: boolean };
+
+export type GapFinderUpdateBacktestRunByIdMutationVariables = Exact<{
+  payload: GapFinderUpdateBacktestRunByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateBacktestRunByIdMutation = { __typename?: 'Mutation', gapFinderUpdateBacktestRunById?: { __typename?: 'GapFinderBacktestRun', rowId: number, engineVersion: string, universe: string, periodStart: string, periodEnd: string, rebalance: string, params?: any | null, status: GapFinderBacktestRunStatusEnum, currentStep?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderUpdateBacktestRunsMutationVariables = Exact<{
+  payload: GapFinderUpdateBacktestRunsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateBacktestRunsMutation = { __typename?: 'Mutation', gapFinderUpdateBacktestRuns: Array<{ __typename?: 'GapFinderBacktestRun', rowId: number, engineVersion: string, universe: string, periodStart: string, periodEnd: string, rebalance: string, params?: any | null, status: GapFinderBacktestRunStatusEnum, currentStep?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type GapFinderDeleteBacktestRunByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteBacktestRunByIdMutation = { __typename?: 'Mutation', gapFinderDeleteBacktestRunById?: { __typename?: 'GapFinderBacktestRun', rowId: number, engineVersion: string, universe: string, periodStart: string, periodEnd: string, rebalance: string, params?: any | null, status: GapFinderBacktestRunStatusEnum, currentStep?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderDeleteBacktestRunsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteBacktestRunsMutation = { __typename?: 'Mutation', gapFinderDeleteBacktestRuns: Array<{ __typename?: 'GapFinderBacktestRun', rowId: number, engineVersion: string, universe: string, periodStart: string, periodEnd: string, rebalance: string, params?: any | null, status: GapFinderBacktestRunStatusEnum, currentStep?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type GapFinderCompanyFieldsFragment = { __typename?: 'GapFinderCompany', rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null, createdAt?: string | null, updatedAt?: string | null };
+
+export type GapFinderPaginateCompaniesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderPaginateCompaniesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type GapFinderGetCompaniesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderGetCompaniesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type GapFinderFindCompanyByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindCompanyByIdQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderFindCompanyQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindCompanyQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderCreateCompanyMutationVariables = Exact<{
+  payload: GapFinderCreateCompanyInput;
+}>;
+
+
+export type GapFinderCreateCompanyMutation = { __typename?: 'Mutation', gapFinderCreateCompany?: { __typename?: 'GapFinderCompany', rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderCreateCompaniesMutationVariables = Exact<{
+  payload: Array<InputMaybe<GapFinderCreateCompanyInput>> | InputMaybe<GapFinderCreateCompanyInput>;
+}>;
+
+
+export type GapFinderCreateCompaniesMutation = { __typename?: 'Mutation', gapFinderCreateCompanies: boolean };
+
+export type GapFinderUpdateCompanyByIdMutationVariables = Exact<{
+  payload: GapFinderUpdateCompanyByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateCompanyByIdMutation = { __typename?: 'Mutation', gapFinderUpdateCompanyById?: { __typename?: 'GapFinderCompany', rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderUpdateCompaniesMutationVariables = Exact<{
+  payload: GapFinderUpdateCompaniesInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateCompaniesMutation = { __typename?: 'Mutation', gapFinderUpdateCompanies: Array<{ __typename?: 'GapFinderCompany', rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type GapFinderDeleteCompanyByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteCompanyByIdMutation = { __typename?: 'Mutation', gapFinderDeleteCompanyById?: { __typename?: 'GapFinderCompany', rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderDeleteCompaniesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteCompaniesMutation = { __typename?: 'Mutation', gapFinderDeleteCompanies: Array<{ __typename?: 'GapFinderCompany', rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type GapFinderDecisionReviewFieldsFragment = { __typename?: 'GapFinderDecisionReview', rowId: number, decisionId: string, horizonMonths: number, assetReturnPct?: number | null, sectorReturnPct?: number | null, marketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null, rangeReached?: boolean | null, computedAt: string, createdAt?: string | null, updatedAt?: string | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null };
+
+export type GapFinderPaginateDecisionReviewsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderPaginateDecisionReviewsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type GapFinderGetDecisionReviewsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderGetDecisionReviewsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'GapFinderDecisionReview', id: string, rowId: number, decisionId: string, horizonMonths: number, assetReturnPct?: number | null, sectorReturnPct?: number | null, marketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null, rangeReached?: boolean | null, computedAt: string, createdAt?: string | null, updatedAt?: string | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null } | null> };
+
+export type GapFinderFindDecisionReviewByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindDecisionReviewByIdQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderDecisionReview', id: string, rowId: number, decisionId: string, horizonMonths: number, assetReturnPct?: number | null, sectorReturnPct?: number | null, marketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null, rangeReached?: boolean | null, computedAt: string, createdAt?: string | null, updatedAt?: string | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null } | null };
+
+export type GapFinderFindDecisionReviewQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindDecisionReviewQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderDecisionReview', id: string, rowId: number, decisionId: string, horizonMonths: number, assetReturnPct?: number | null, sectorReturnPct?: number | null, marketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null, rangeReached?: boolean | null, computedAt: string, createdAt?: string | null, updatedAt?: string | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null } | null };
+
+export type GapFinderCreateDecisionReviewMutationVariables = Exact<{
+  payload: GapFinderCreateDecisionReviewInput;
+}>;
+
+
+export type GapFinderCreateDecisionReviewMutation = { __typename?: 'Mutation', gapFinderCreateDecisionReview?: { __typename?: 'GapFinderDecisionReview', rowId: number, decisionId: string, horizonMonths: number, assetReturnPct?: number | null, sectorReturnPct?: number | null, marketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null, rangeReached?: boolean | null, computedAt: string, createdAt?: string | null, updatedAt?: string | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null } | null };
+
+export type GapFinderUpdateDecisionReviewByIdMutationVariables = Exact<{
+  payload: GapFinderUpdateDecisionReviewByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateDecisionReviewByIdMutation = { __typename?: 'Mutation', gapFinderUpdateDecisionReviewById?: { __typename?: 'GapFinderDecisionReview', rowId: number, decisionId: string, horizonMonths: number, assetReturnPct?: number | null, sectorReturnPct?: number | null, marketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null, rangeReached?: boolean | null, computedAt: string, createdAt?: string | null, updatedAt?: string | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null } | null };
+
+export type GapFinderDeleteDecisionReviewByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteDecisionReviewByIdMutation = { __typename?: 'Mutation', gapFinderDeleteDecisionReviewById?: { __typename?: 'GapFinderDecisionReview', rowId: number, decisionId: string, horizonMonths: number, assetReturnPct?: number | null, sectorReturnPct?: number | null, marketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null, rangeReached?: boolean | null, computedAt: string, createdAt?: string | null, updatedAt?: string | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null } | null };
+
+export type GapFinderDeleteDecisionReviewsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteDecisionReviewsMutation = { __typename?: 'Mutation', gapFinderDeleteDecisionReviews: Array<{ __typename?: 'GapFinderDecisionReview', rowId: number, decisionId: string, horizonMonths: number, assetReturnPct?: number | null, sectorReturnPct?: number | null, marketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null, rangeReached?: boolean | null, computedAt: string, createdAt?: string | null, updatedAt?: string | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null } | null> };
+
+export type GapFinderDecisionFieldsFragment = { __typename?: 'GapFinderDecision', rowId: number, studyId: string, companyId: string, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null, createdAt?: string | null, updatedAt?: string | null, study?: { __typename?: 'GapFinderStudy', id: string, rowId: number, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null } | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null };
+
+export type GapFinderPaginateDecisionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderPaginateDecisionsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type GapFinderGetDecisionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderGetDecisionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'GapFinderDecision', id: string, rowId: number, studyId: string, companyId: string, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null, createdAt?: string | null, updatedAt?: string | null, study?: { __typename?: 'GapFinderStudy', id: string, rowId: number, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null } | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderFindDecisionByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindDecisionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderDecision', id: string, rowId: number, studyId: string, companyId: string, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null, createdAt?: string | null, updatedAt?: string | null, study?: { __typename?: 'GapFinderStudy', id: string, rowId: number, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null } | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderFindDecisionQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindDecisionQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderDecision', id: string, rowId: number, studyId: string, companyId: string, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null, createdAt?: string | null, updatedAt?: string | null, study?: { __typename?: 'GapFinderStudy', id: string, rowId: number, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null } | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderCreateDecisionMutationVariables = Exact<{
+  payload: GapFinderCreateDecisionInput;
+}>;
+
+
+export type GapFinderCreateDecisionMutation = { __typename?: 'Mutation', gapFinderCreateDecision?: { __typename?: 'GapFinderDecision', rowId: number, studyId: string, companyId: string, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null, createdAt?: string | null, updatedAt?: string | null, study?: { __typename?: 'GapFinderStudy', id: string, rowId: number, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null } | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderCreateDecisionsMutationVariables = Exact<{
+  payload: Array<InputMaybe<GapFinderCreateDecisionInput>> | InputMaybe<GapFinderCreateDecisionInput>;
+}>;
+
+
+export type GapFinderCreateDecisionsMutation = { __typename?: 'Mutation', gapFinderCreateDecisions: boolean };
+
+export type GapFinderUpdateDecisionByIdMutationVariables = Exact<{
+  payload: GapFinderUpdateDecisionByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateDecisionByIdMutation = { __typename?: 'Mutation', gapFinderUpdateDecisionById?: { __typename?: 'GapFinderDecision', rowId: number, studyId: string, companyId: string, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null, createdAt?: string | null, updatedAt?: string | null, study?: { __typename?: 'GapFinderStudy', id: string, rowId: number, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null } | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderUpdateDecisionsMutationVariables = Exact<{
+  payload: GapFinderUpdateDecisionsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateDecisionsMutation = { __typename?: 'Mutation', gapFinderUpdateDecisions: Array<{ __typename?: 'GapFinderDecision', rowId: number, studyId: string, companyId: string, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null, createdAt?: string | null, updatedAt?: string | null, study?: { __typename?: 'GapFinderStudy', id: string, rowId: number, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null } | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderDeleteDecisionByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteDecisionByIdMutation = { __typename?: 'Mutation', gapFinderDeleteDecisionById?: { __typename?: 'GapFinderDecision', rowId: number, studyId: string, companyId: string, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null, createdAt?: string | null, updatedAt?: string | null, study?: { __typename?: 'GapFinderStudy', id: string, rowId: number, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null } | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderDeleteDecisionsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteDecisionsMutation = { __typename?: 'Mutation', gapFinderDeleteDecisions: Array<{ __typename?: 'GapFinderDecision', rowId: number, studyId: string, companyId: string, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null, createdAt?: string | null, updatedAt?: string | null, study?: { __typename?: 'GapFinderStudy', id: string, rowId: number, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null } | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderIngestionQuarantineFieldsFragment = { __typename?: 'GapFinderIngestionQuarantine', rowId: number, source: string, payload: any, ruleViolated: string, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null };
+
+export type GapFinderPaginateIngestionQuarantinesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderPaginateIngestionQuarantinesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type GapFinderGetIngestionQuarantinesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderGetIngestionQuarantinesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'GapFinderIngestionQuarantine', id: string, rowId: number, source: string, payload: any, ruleViolated: string, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type GapFinderFindIngestionQuarantineByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindIngestionQuarantineByIdQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderIngestionQuarantine', id: string, rowId: number, source: string, payload: any, ruleViolated: string, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderFindIngestionQuarantineQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindIngestionQuarantineQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderIngestionQuarantine', id: string, rowId: number, source: string, payload: any, ruleViolated: string, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderCreateIngestionQuarantineMutationVariables = Exact<{
+  payload: GapFinderCreateIngestionQuarantineInput;
+}>;
+
+
+export type GapFinderCreateIngestionQuarantineMutation = { __typename?: 'Mutation', gapFinderCreateIngestionQuarantine?: { __typename?: 'GapFinderIngestionQuarantine', rowId: number, source: string, payload: any, ruleViolated: string, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderCreateIngestionQuarantinesMutationVariables = Exact<{
+  payload: Array<InputMaybe<GapFinderCreateIngestionQuarantineInput>> | InputMaybe<GapFinderCreateIngestionQuarantineInput>;
+}>;
+
+
+export type GapFinderCreateIngestionQuarantinesMutation = { __typename?: 'Mutation', gapFinderCreateIngestionQuarantines: boolean };
+
+export type GapFinderUpdateIngestionQuarantineByIdMutationVariables = Exact<{
+  payload: GapFinderUpdateIngestionQuarantineByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateIngestionQuarantineByIdMutation = { __typename?: 'Mutation', gapFinderUpdateIngestionQuarantineById?: { __typename?: 'GapFinderIngestionQuarantine', rowId: number, source: string, payload: any, ruleViolated: string, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderUpdateIngestionQuarantinesMutationVariables = Exact<{
+  payload: GapFinderUpdateIngestionQuarantinesInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateIngestionQuarantinesMutation = { __typename?: 'Mutation', gapFinderUpdateIngestionQuarantines: Array<{ __typename?: 'GapFinderIngestionQuarantine', rowId: number, source: string, payload: any, ruleViolated: string, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type GapFinderDeleteIngestionQuarantineByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteIngestionQuarantineByIdMutation = { __typename?: 'Mutation', gapFinderDeleteIngestionQuarantineById?: { __typename?: 'GapFinderIngestionQuarantine', rowId: number, source: string, payload: any, ruleViolated: string, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderDeleteIngestionQuarantinesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteIngestionQuarantinesMutation = { __typename?: 'Mutation', gapFinderDeleteIngestionQuarantines: Array<{ __typename?: 'GapFinderIngestionQuarantine', rowId: number, source: string, payload: any, ruleViolated: string, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type GapFinderInvestmentIdeaFieldsFragment = { __typename?: 'GapFinderInvestmentIdea', rowId: number, ticker: string, source: string, investor?: string | null, action: GapFinderInvestmentIdeaActionEnum, capturedAt: string, raw?: any | null, isStudied: boolean, discardCategory?: GapFinderInvestmentIdeaDiscardCategoryEnum | null, discardComment?: string | null, discardedAt?: string | null, createdAt?: string | null, updatedAt?: string | null };
+
+export type GapFinderPaginateInvestmentIdeasQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderPaginateInvestmentIdeasQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type GapFinderGetInvestmentIdeasQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderGetInvestmentIdeasQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'GapFinderInvestmentIdea', id: string, rowId: number, ticker: string, source: string, investor?: string | null, action: GapFinderInvestmentIdeaActionEnum, capturedAt: string, raw?: any | null, isStudied: boolean, discardCategory?: GapFinderInvestmentIdeaDiscardCategoryEnum | null, discardComment?: string | null, discardedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type GapFinderFindInvestmentIdeaByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindInvestmentIdeaByIdQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderInvestmentIdea', id: string, rowId: number, ticker: string, source: string, investor?: string | null, action: GapFinderInvestmentIdeaActionEnum, capturedAt: string, raw?: any | null, isStudied: boolean, discardCategory?: GapFinderInvestmentIdeaDiscardCategoryEnum | null, discardComment?: string | null, discardedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderFindInvestmentIdeaQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindInvestmentIdeaQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderInvestmentIdea', id: string, rowId: number, ticker: string, source: string, investor?: string | null, action: GapFinderInvestmentIdeaActionEnum, capturedAt: string, raw?: any | null, isStudied: boolean, discardCategory?: GapFinderInvestmentIdeaDiscardCategoryEnum | null, discardComment?: string | null, discardedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderCreateInvestmentIdeaMutationVariables = Exact<{
+  payload: GapFinderCreateInvestmentIdeaInput;
+}>;
+
+
+export type GapFinderCreateInvestmentIdeaMutation = { __typename?: 'Mutation', gapFinderCreateInvestmentIdea?: { __typename?: 'GapFinderInvestmentIdea', rowId: number, ticker: string, source: string, investor?: string | null, action: GapFinderInvestmentIdeaActionEnum, capturedAt: string, raw?: any | null, isStudied: boolean, discardCategory?: GapFinderInvestmentIdeaDiscardCategoryEnum | null, discardComment?: string | null, discardedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderCreateInvestmentIdeasMutationVariables = Exact<{
+  payload: Array<InputMaybe<GapFinderCreateInvestmentIdeaInput>> | InputMaybe<GapFinderCreateInvestmentIdeaInput>;
+}>;
+
+
+export type GapFinderCreateInvestmentIdeasMutation = { __typename?: 'Mutation', gapFinderCreateInvestmentIdeas: boolean };
+
+export type GapFinderUpdateInvestmentIdeaByIdMutationVariables = Exact<{
+  payload: GapFinderUpdateInvestmentIdeaByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateInvestmentIdeaByIdMutation = { __typename?: 'Mutation', gapFinderUpdateInvestmentIdeaById?: { __typename?: 'GapFinderInvestmentIdea', rowId: number, ticker: string, source: string, investor?: string | null, action: GapFinderInvestmentIdeaActionEnum, capturedAt: string, raw?: any | null, isStudied: boolean, discardCategory?: GapFinderInvestmentIdeaDiscardCategoryEnum | null, discardComment?: string | null, discardedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderUpdateInvestmentIdeasMutationVariables = Exact<{
+  payload: GapFinderUpdateInvestmentIdeasInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateInvestmentIdeasMutation = { __typename?: 'Mutation', gapFinderUpdateInvestmentIdeas: Array<{ __typename?: 'GapFinderInvestmentIdea', rowId: number, ticker: string, source: string, investor?: string | null, action: GapFinderInvestmentIdeaActionEnum, capturedAt: string, raw?: any | null, isStudied: boolean, discardCategory?: GapFinderInvestmentIdeaDiscardCategoryEnum | null, discardComment?: string | null, discardedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type GapFinderDeleteInvestmentIdeaByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteInvestmentIdeaByIdMutation = { __typename?: 'Mutation', gapFinderDeleteInvestmentIdeaById?: { __typename?: 'GapFinderInvestmentIdea', rowId: number, ticker: string, source: string, investor?: string | null, action: GapFinderInvestmentIdeaActionEnum, capturedAt: string, raw?: any | null, isStudied: boolean, discardCategory?: GapFinderInvestmentIdeaDiscardCategoryEnum | null, discardComment?: string | null, discardedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderDeleteInvestmentIdeasMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteInvestmentIdeasMutation = { __typename?: 'Mutation', gapFinderDeleteInvestmentIdeas: Array<{ __typename?: 'GapFinderInvestmentIdea', rowId: number, ticker: string, source: string, investor?: string | null, action: GapFinderInvestmentIdeaActionEnum, capturedAt: string, raw?: any | null, isStudied: boolean, discardCategory?: GapFinderInvestmentIdeaDiscardCategoryEnum | null, discardComment?: string | null, discardedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type GapFinderMarketShareFieldsFragment = { __typename?: 'GapFinderMarketShare', rowId: number, companyId: string, peerGroupHash: string, fiscalYear: number, engineVersion: string, revenueSharePct?: number | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null };
+
+export type GapFinderPaginateMarketSharesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderPaginateMarketSharesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type GapFinderGetMarketSharesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderGetMarketSharesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'GapFinderMarketShare', id: string, rowId: number, companyId: string, peerGroupHash: string, fiscalYear: number, engineVersion: string, revenueSharePct?: number | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderFindMarketShareByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindMarketShareByIdQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderMarketShare', id: string, rowId: number, companyId: string, peerGroupHash: string, fiscalYear: number, engineVersion: string, revenueSharePct?: number | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderFindMarketShareQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindMarketShareQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderMarketShare', id: string, rowId: number, companyId: string, peerGroupHash: string, fiscalYear: number, engineVersion: string, revenueSharePct?: number | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderCreateMarketShareMutationVariables = Exact<{
+  payload: GapFinderCreateMarketShareInput;
+}>;
+
+
+export type GapFinderCreateMarketShareMutation = { __typename?: 'Mutation', gapFinderCreateMarketShare?: { __typename?: 'GapFinderMarketShare', rowId: number, companyId: string, peerGroupHash: string, fiscalYear: number, engineVersion: string, revenueSharePct?: number | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderCreateMarketSharesMutationVariables = Exact<{
+  payload: Array<InputMaybe<GapFinderCreateMarketShareInput>> | InputMaybe<GapFinderCreateMarketShareInput>;
+}>;
+
+
+export type GapFinderCreateMarketSharesMutation = { __typename?: 'Mutation', gapFinderCreateMarketShares: boolean };
+
+export type GapFinderUpdateMarketShareByIdMutationVariables = Exact<{
+  payload: GapFinderUpdateMarketShareByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateMarketShareByIdMutation = { __typename?: 'Mutation', gapFinderUpdateMarketShareById?: { __typename?: 'GapFinderMarketShare', rowId: number, companyId: string, peerGroupHash: string, fiscalYear: number, engineVersion: string, revenueSharePct?: number | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderUpdateMarketSharesMutationVariables = Exact<{
+  payload: GapFinderUpdateMarketSharesInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateMarketSharesMutation = { __typename?: 'Mutation', gapFinderUpdateMarketShares: Array<{ __typename?: 'GapFinderMarketShare', rowId: number, companyId: string, peerGroupHash: string, fiscalYear: number, engineVersion: string, revenueSharePct?: number | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderDeleteMarketShareByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteMarketShareByIdMutation = { __typename?: 'Mutation', gapFinderDeleteMarketShareById?: { __typename?: 'GapFinderMarketShare', rowId: number, companyId: string, peerGroupHash: string, fiscalYear: number, engineVersion: string, revenueSharePct?: number | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderDeleteMarketSharesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteMarketSharesMutation = { __typename?: 'Mutation', gapFinderDeleteMarketShares: Array<{ __typename?: 'GapFinderMarketShare', rowId: number, companyId: string, peerGroupHash: string, fiscalYear: number, engineVersion: string, revenueSharePct?: number | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderPeerGroupFieldsFragment = { __typename?: 'GapFinderPeerGroup', rowId: number, companyId: string, peerCompanyId: string, source: GapFinderPeerGroupSourceEnum, isActive: boolean, curationReason?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, peerCompany?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null };
+
+export type GapFinderPaginatePeerGroupsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderPaginatePeerGroupsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type GapFinderGetPeerGroupsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderGetPeerGroupsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'GapFinderPeerGroup', id: string, rowId: number, companyId: string, peerCompanyId: string, source: GapFinderPeerGroupSourceEnum, isActive: boolean, curationReason?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, peerCompany?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderFindPeerGroupByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindPeerGroupByIdQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderPeerGroup', id: string, rowId: number, companyId: string, peerCompanyId: string, source: GapFinderPeerGroupSourceEnum, isActive: boolean, curationReason?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, peerCompany?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderFindPeerGroupQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindPeerGroupQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderPeerGroup', id: string, rowId: number, companyId: string, peerCompanyId: string, source: GapFinderPeerGroupSourceEnum, isActive: boolean, curationReason?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, peerCompany?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderCreatePeerGroupMutationVariables = Exact<{
+  payload: GapFinderCreatePeerGroupInput;
+}>;
+
+
+export type GapFinderCreatePeerGroupMutation = { __typename?: 'Mutation', gapFinderCreatePeerGroup?: { __typename?: 'GapFinderPeerGroup', rowId: number, companyId: string, peerCompanyId: string, source: GapFinderPeerGroupSourceEnum, isActive: boolean, curationReason?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, peerCompany?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderCreatePeerGroupsMutationVariables = Exact<{
+  payload: Array<InputMaybe<GapFinderCreatePeerGroupInput>> | InputMaybe<GapFinderCreatePeerGroupInput>;
+}>;
+
+
+export type GapFinderCreatePeerGroupsMutation = { __typename?: 'Mutation', gapFinderCreatePeerGroups: boolean };
+
+export type GapFinderUpdatePeerGroupByIdMutationVariables = Exact<{
+  payload: GapFinderUpdatePeerGroupByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdatePeerGroupByIdMutation = { __typename?: 'Mutation', gapFinderUpdatePeerGroupById?: { __typename?: 'GapFinderPeerGroup', rowId: number, companyId: string, peerCompanyId: string, source: GapFinderPeerGroupSourceEnum, isActive: boolean, curationReason?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, peerCompany?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderUpdatePeerGroupsMutationVariables = Exact<{
+  payload: GapFinderUpdatePeerGroupsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdatePeerGroupsMutation = { __typename?: 'Mutation', gapFinderUpdatePeerGroups: Array<{ __typename?: 'GapFinderPeerGroup', rowId: number, companyId: string, peerCompanyId: string, source: GapFinderPeerGroupSourceEnum, isActive: boolean, curationReason?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, peerCompany?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderDeletePeerGroupByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeletePeerGroupByIdMutation = { __typename?: 'Mutation', gapFinderDeletePeerGroupById?: { __typename?: 'GapFinderPeerGroup', rowId: number, companyId: string, peerCompanyId: string, source: GapFinderPeerGroupSourceEnum, isActive: boolean, curationReason?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, peerCompany?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderDeletePeerGroupsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeletePeerGroupsMutation = { __typename?: 'Mutation', gapFinderDeletePeerGroups: Array<{ __typename?: 'GapFinderPeerGroup', rowId: number, companyId: string, peerCompanyId: string, source: GapFinderPeerGroupSourceEnum, isActive: boolean, curationReason?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, peerCompany?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderPositionEventFieldsFragment = { __typename?: 'GapFinderPositionEvent', rowId: number, positionId: string, kind: GapFinderPositionEventKindEnum, eventDate: string, price: number, quantity: number, createdAt?: string | null, updatedAt?: string | null, position?: { __typename?: 'GapFinderPosition', id: string, rowId: number, status: GapFinderPositionStatusEnum, openedAt?: string | null, closedAt?: string | null, exitReason?: GapFinderPositionExitReasonEnum | null, exitKillCriterion?: string | null, realizedPnl?: number | null, realizedPnlPct?: number | null, benchmarkSectorReturnPct?: number | null, benchmarkMarketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null } | null };
+
+export type GapFinderPaginatePositionEventsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderPaginatePositionEventsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type GapFinderGetPositionEventsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderGetPositionEventsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'GapFinderPositionEvent', id: string, rowId: number, positionId: string, kind: GapFinderPositionEventKindEnum, eventDate: string, price: number, quantity: number, createdAt?: string | null, updatedAt?: string | null, position?: { __typename?: 'GapFinderPosition', id: string, rowId: number, status: GapFinderPositionStatusEnum, openedAt?: string | null, closedAt?: string | null, exitReason?: GapFinderPositionExitReasonEnum | null, exitKillCriterion?: string | null, realizedPnl?: number | null, realizedPnlPct?: number | null, benchmarkSectorReturnPct?: number | null, benchmarkMarketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null } | null } | null> };
+
+export type GapFinderFindPositionEventByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindPositionEventByIdQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderPositionEvent', id: string, rowId: number, positionId: string, kind: GapFinderPositionEventKindEnum, eventDate: string, price: number, quantity: number, createdAt?: string | null, updatedAt?: string | null, position?: { __typename?: 'GapFinderPosition', id: string, rowId: number, status: GapFinderPositionStatusEnum, openedAt?: string | null, closedAt?: string | null, exitReason?: GapFinderPositionExitReasonEnum | null, exitKillCriterion?: string | null, realizedPnl?: number | null, realizedPnlPct?: number | null, benchmarkSectorReturnPct?: number | null, benchmarkMarketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null } | null } | null };
+
+export type GapFinderFindPositionEventQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindPositionEventQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderPositionEvent', id: string, rowId: number, positionId: string, kind: GapFinderPositionEventKindEnum, eventDate: string, price: number, quantity: number, createdAt?: string | null, updatedAt?: string | null, position?: { __typename?: 'GapFinderPosition', id: string, rowId: number, status: GapFinderPositionStatusEnum, openedAt?: string | null, closedAt?: string | null, exitReason?: GapFinderPositionExitReasonEnum | null, exitKillCriterion?: string | null, realizedPnl?: number | null, realizedPnlPct?: number | null, benchmarkSectorReturnPct?: number | null, benchmarkMarketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null } | null } | null };
+
+export type GapFinderCreatePositionEventMutationVariables = Exact<{
+  payload: GapFinderCreatePositionEventInput;
+}>;
+
+
+export type GapFinderCreatePositionEventMutation = { __typename?: 'Mutation', gapFinderCreatePositionEvent?: { __typename?: 'GapFinderPositionEvent', rowId: number, positionId: string, kind: GapFinderPositionEventKindEnum, eventDate: string, price: number, quantity: number, createdAt?: string | null, updatedAt?: string | null, position?: { __typename?: 'GapFinderPosition', id: string, rowId: number, status: GapFinderPositionStatusEnum, openedAt?: string | null, closedAt?: string | null, exitReason?: GapFinderPositionExitReasonEnum | null, exitKillCriterion?: string | null, realizedPnl?: number | null, realizedPnlPct?: number | null, benchmarkSectorReturnPct?: number | null, benchmarkMarketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null } | null } | null };
+
+export type GapFinderUpdatePositionEventByIdMutationVariables = Exact<{
+  payload: GapFinderUpdatePositionEventByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdatePositionEventByIdMutation = { __typename?: 'Mutation', gapFinderUpdatePositionEventById?: { __typename?: 'GapFinderPositionEvent', rowId: number, positionId: string, kind: GapFinderPositionEventKindEnum, eventDate: string, price: number, quantity: number, createdAt?: string | null, updatedAt?: string | null, position?: { __typename?: 'GapFinderPosition', id: string, rowId: number, status: GapFinderPositionStatusEnum, openedAt?: string | null, closedAt?: string | null, exitReason?: GapFinderPositionExitReasonEnum | null, exitKillCriterion?: string | null, realizedPnl?: number | null, realizedPnlPct?: number | null, benchmarkSectorReturnPct?: number | null, benchmarkMarketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null } | null } | null };
+
+export type GapFinderDeletePositionEventByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeletePositionEventByIdMutation = { __typename?: 'Mutation', gapFinderDeletePositionEventById?: { __typename?: 'GapFinderPositionEvent', rowId: number, positionId: string, kind: GapFinderPositionEventKindEnum, eventDate: string, price: number, quantity: number, createdAt?: string | null, updatedAt?: string | null, position?: { __typename?: 'GapFinderPosition', id: string, rowId: number, status: GapFinderPositionStatusEnum, openedAt?: string | null, closedAt?: string | null, exitReason?: GapFinderPositionExitReasonEnum | null, exitKillCriterion?: string | null, realizedPnl?: number | null, realizedPnlPct?: number | null, benchmarkSectorReturnPct?: number | null, benchmarkMarketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null } | null } | null };
+
+export type GapFinderDeletePositionEventsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeletePositionEventsMutation = { __typename?: 'Mutation', gapFinderDeletePositionEvents: Array<{ __typename?: 'GapFinderPositionEvent', rowId: number, positionId: string, kind: GapFinderPositionEventKindEnum, eventDate: string, price: number, quantity: number, createdAt?: string | null, updatedAt?: string | null, position?: { __typename?: 'GapFinderPosition', id: string, rowId: number, status: GapFinderPositionStatusEnum, openedAt?: string | null, closedAt?: string | null, exitReason?: GapFinderPositionExitReasonEnum | null, exitKillCriterion?: string | null, realizedPnl?: number | null, realizedPnlPct?: number | null, benchmarkSectorReturnPct?: number | null, benchmarkMarketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null } | null } | null> };
+
+export type GapFinderPositionFieldsFragment = { __typename?: 'GapFinderPosition', rowId: number, companyId: string, decisionId: string, status: GapFinderPositionStatusEnum, openedAt?: string | null, closedAt?: string | null, exitReason?: GapFinderPositionExitReasonEnum | null, exitKillCriterion?: string | null, realizedPnl?: number | null, realizedPnlPct?: number | null, benchmarkSectorReturnPct?: number | null, benchmarkMarketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null };
+
+export type GapFinderPaginatePositionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderPaginatePositionsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type GapFinderGetPositionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderGetPositionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'GapFinderPosition', id: string, rowId: number, companyId: string, decisionId: string, status: GapFinderPositionStatusEnum, openedAt?: string | null, closedAt?: string | null, exitReason?: GapFinderPositionExitReasonEnum | null, exitKillCriterion?: string | null, realizedPnl?: number | null, realizedPnlPct?: number | null, benchmarkSectorReturnPct?: number | null, benchmarkMarketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null } | null> };
+
+export type GapFinderFindPositionByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindPositionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderPosition', id: string, rowId: number, companyId: string, decisionId: string, status: GapFinderPositionStatusEnum, openedAt?: string | null, closedAt?: string | null, exitReason?: GapFinderPositionExitReasonEnum | null, exitKillCriterion?: string | null, realizedPnl?: number | null, realizedPnlPct?: number | null, benchmarkSectorReturnPct?: number | null, benchmarkMarketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null } | null };
+
+export type GapFinderFindPositionQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindPositionQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderPosition', id: string, rowId: number, companyId: string, decisionId: string, status: GapFinderPositionStatusEnum, openedAt?: string | null, closedAt?: string | null, exitReason?: GapFinderPositionExitReasonEnum | null, exitKillCriterion?: string | null, realizedPnl?: number | null, realizedPnlPct?: number | null, benchmarkSectorReturnPct?: number | null, benchmarkMarketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null } | null };
+
+export type GapFinderCreatePositionMutationVariables = Exact<{
+  payload: GapFinderCreatePositionInput;
+}>;
+
+
+export type GapFinderCreatePositionMutation = { __typename?: 'Mutation', gapFinderCreatePosition?: { __typename?: 'GapFinderPosition', rowId: number, companyId: string, decisionId: string, status: GapFinderPositionStatusEnum, openedAt?: string | null, closedAt?: string | null, exitReason?: GapFinderPositionExitReasonEnum | null, exitKillCriterion?: string | null, realizedPnl?: number | null, realizedPnlPct?: number | null, benchmarkSectorReturnPct?: number | null, benchmarkMarketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null } | null };
+
+export type GapFinderCreatePositionsMutationVariables = Exact<{
+  payload: Array<InputMaybe<GapFinderCreatePositionInput>> | InputMaybe<GapFinderCreatePositionInput>;
+}>;
+
+
+export type GapFinderCreatePositionsMutation = { __typename?: 'Mutation', gapFinderCreatePositions: boolean };
+
+export type GapFinderUpdatePositionByIdMutationVariables = Exact<{
+  payload: GapFinderUpdatePositionByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdatePositionByIdMutation = { __typename?: 'Mutation', gapFinderUpdatePositionById?: { __typename?: 'GapFinderPosition', rowId: number, companyId: string, decisionId: string, status: GapFinderPositionStatusEnum, openedAt?: string | null, closedAt?: string | null, exitReason?: GapFinderPositionExitReasonEnum | null, exitKillCriterion?: string | null, realizedPnl?: number | null, realizedPnlPct?: number | null, benchmarkSectorReturnPct?: number | null, benchmarkMarketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null } | null };
+
+export type GapFinderUpdatePositionsMutationVariables = Exact<{
+  payload: GapFinderUpdatePositionsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdatePositionsMutation = { __typename?: 'Mutation', gapFinderUpdatePositions: Array<{ __typename?: 'GapFinderPosition', rowId: number, companyId: string, decisionId: string, status: GapFinderPositionStatusEnum, openedAt?: string | null, closedAt?: string | null, exitReason?: GapFinderPositionExitReasonEnum | null, exitKillCriterion?: string | null, realizedPnl?: number | null, realizedPnlPct?: number | null, benchmarkSectorReturnPct?: number | null, benchmarkMarketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null } | null> };
+
+export type GapFinderDeletePositionByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeletePositionByIdMutation = { __typename?: 'Mutation', gapFinderDeletePositionById?: { __typename?: 'GapFinderPosition', rowId: number, companyId: string, decisionId: string, status: GapFinderPositionStatusEnum, openedAt?: string | null, closedAt?: string | null, exitReason?: GapFinderPositionExitReasonEnum | null, exitKillCriterion?: string | null, realizedPnl?: number | null, realizedPnlPct?: number | null, benchmarkSectorReturnPct?: number | null, benchmarkMarketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null } | null };
+
+export type GapFinderDeletePositionsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeletePositionsMutation = { __typename?: 'Mutation', gapFinderDeletePositions: Array<{ __typename?: 'GapFinderPosition', rowId: number, companyId: string, decisionId: string, status: GapFinderPositionStatusEnum, openedAt?: string | null, closedAt?: string | null, exitReason?: GapFinderPositionExitReasonEnum | null, exitKillCriterion?: string | null, realizedPnl?: number | null, realizedPnlPct?: number | null, benchmarkSectorReturnPct?: number | null, benchmarkMarketReturnPct?: number | null, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null } | null> };
+
+export type GapFinderSentimentSnapshotFieldsFragment = { __typename?: 'GapFinderSentimentSnapshot', rowId: number, scope: GapFinderSentimentSnapshotScopeEnum, scopeKey: string, snapshotDate: string, vix?: number | null, vixTermRatio?: number | null, putCall?: number | null, aaiiSpread?: number | null, hySpread?: number | null, breadthPctAbove200Ma?: number | null, relStrength3M?: number | null, etfFlows1M?: number | null, newsSentiment?: number | null, socialBullRatio?: number | null, mentionVolume?: number | null, shortInterestPct?: number | null, daysToCover?: number | null, ivRank?: number | null, revisionRatio?: number | null, insiderNetBuys?: number | null, compositeScore?: number | null, percentile1Y?: number | null, raw?: any | null, createdAt?: string | null, updatedAt?: string | null };
+
+export type GapFinderPaginateSentimentSnapshotsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderPaginateSentimentSnapshotsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type GapFinderGetSentimentSnapshotsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderGetSentimentSnapshotsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'GapFinderSentimentSnapshot', id: string, rowId: number, scope: GapFinderSentimentSnapshotScopeEnum, scopeKey: string, snapshotDate: string, vix?: number | null, vixTermRatio?: number | null, putCall?: number | null, aaiiSpread?: number | null, hySpread?: number | null, breadthPctAbove200Ma?: number | null, relStrength3M?: number | null, etfFlows1M?: number | null, newsSentiment?: number | null, socialBullRatio?: number | null, mentionVolume?: number | null, shortInterestPct?: number | null, daysToCover?: number | null, ivRank?: number | null, revisionRatio?: number | null, insiderNetBuys?: number | null, compositeScore?: number | null, percentile1Y?: number | null, raw?: any | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type GapFinderFindSentimentSnapshotByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindSentimentSnapshotByIdQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderSentimentSnapshot', id: string, rowId: number, scope: GapFinderSentimentSnapshotScopeEnum, scopeKey: string, snapshotDate: string, vix?: number | null, vixTermRatio?: number | null, putCall?: number | null, aaiiSpread?: number | null, hySpread?: number | null, breadthPctAbove200Ma?: number | null, relStrength3M?: number | null, etfFlows1M?: number | null, newsSentiment?: number | null, socialBullRatio?: number | null, mentionVolume?: number | null, shortInterestPct?: number | null, daysToCover?: number | null, ivRank?: number | null, revisionRatio?: number | null, insiderNetBuys?: number | null, compositeScore?: number | null, percentile1Y?: number | null, raw?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderFindSentimentSnapshotQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindSentimentSnapshotQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderSentimentSnapshot', id: string, rowId: number, scope: GapFinderSentimentSnapshotScopeEnum, scopeKey: string, snapshotDate: string, vix?: number | null, vixTermRatio?: number | null, putCall?: number | null, aaiiSpread?: number | null, hySpread?: number | null, breadthPctAbove200Ma?: number | null, relStrength3M?: number | null, etfFlows1M?: number | null, newsSentiment?: number | null, socialBullRatio?: number | null, mentionVolume?: number | null, shortInterestPct?: number | null, daysToCover?: number | null, ivRank?: number | null, revisionRatio?: number | null, insiderNetBuys?: number | null, compositeScore?: number | null, percentile1Y?: number | null, raw?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderCreateSentimentSnapshotMutationVariables = Exact<{
+  payload: GapFinderCreateSentimentSnapshotInput;
+}>;
+
+
+export type GapFinderCreateSentimentSnapshotMutation = { __typename?: 'Mutation', gapFinderCreateSentimentSnapshot?: { __typename?: 'GapFinderSentimentSnapshot', rowId: number, scope: GapFinderSentimentSnapshotScopeEnum, scopeKey: string, snapshotDate: string, vix?: number | null, vixTermRatio?: number | null, putCall?: number | null, aaiiSpread?: number | null, hySpread?: number | null, breadthPctAbove200Ma?: number | null, relStrength3M?: number | null, etfFlows1M?: number | null, newsSentiment?: number | null, socialBullRatio?: number | null, mentionVolume?: number | null, shortInterestPct?: number | null, daysToCover?: number | null, ivRank?: number | null, revisionRatio?: number | null, insiderNetBuys?: number | null, compositeScore?: number | null, percentile1Y?: number | null, raw?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderUpdateSentimentSnapshotByIdMutationVariables = Exact<{
+  payload: GapFinderUpdateSentimentSnapshotByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateSentimentSnapshotByIdMutation = { __typename?: 'Mutation', gapFinderUpdateSentimentSnapshotById?: { __typename?: 'GapFinderSentimentSnapshot', rowId: number, scope: GapFinderSentimentSnapshotScopeEnum, scopeKey: string, snapshotDate: string, vix?: number | null, vixTermRatio?: number | null, putCall?: number | null, aaiiSpread?: number | null, hySpread?: number | null, breadthPctAbove200Ma?: number | null, relStrength3M?: number | null, etfFlows1M?: number | null, newsSentiment?: number | null, socialBullRatio?: number | null, mentionVolume?: number | null, shortInterestPct?: number | null, daysToCover?: number | null, ivRank?: number | null, revisionRatio?: number | null, insiderNetBuys?: number | null, compositeScore?: number | null, percentile1Y?: number | null, raw?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderDeleteSentimentSnapshotByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteSentimentSnapshotByIdMutation = { __typename?: 'Mutation', gapFinderDeleteSentimentSnapshotById?: { __typename?: 'GapFinderSentimentSnapshot', rowId: number, scope: GapFinderSentimentSnapshotScopeEnum, scopeKey: string, snapshotDate: string, vix?: number | null, vixTermRatio?: number | null, putCall?: number | null, aaiiSpread?: number | null, hySpread?: number | null, breadthPctAbove200Ma?: number | null, relStrength3M?: number | null, etfFlows1M?: number | null, newsSentiment?: number | null, socialBullRatio?: number | null, mentionVolume?: number | null, shortInterestPct?: number | null, daysToCover?: number | null, ivRank?: number | null, revisionRatio?: number | null, insiderNetBuys?: number | null, compositeScore?: number | null, percentile1Y?: number | null, raw?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderDeleteSentimentSnapshotsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteSentimentSnapshotsMutation = { __typename?: 'Mutation', gapFinderDeleteSentimentSnapshots: Array<{ __typename?: 'GapFinderSentimentSnapshot', rowId: number, scope: GapFinderSentimentSnapshotScopeEnum, scopeKey: string, snapshotDate: string, vix?: number | null, vixTermRatio?: number | null, putCall?: number | null, aaiiSpread?: number | null, hySpread?: number | null, breadthPctAbove200Ma?: number | null, relStrength3M?: number | null, etfFlows1M?: number | null, newsSentiment?: number | null, socialBullRatio?: number | null, mentionVolume?: number | null, shortInterestPct?: number | null, daysToCover?: number | null, ivRank?: number | null, revisionRatio?: number | null, insiderNetBuys?: number | null, compositeScore?: number | null, percentile1Y?: number | null, raw?: any | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type GapFinderSourceRegistryFieldsFragment = { __typename?: 'GapFinderSourceRegistry', rowId: number, code: string, capabilities: any, isActive: boolean, lastHealthcheck?: string | null, lastLatencyMs?: number | null, health: GapFinderSourceRegistryHealthEnum, createdAt?: string | null, updatedAt?: string | null };
+
+export type GapFinderPaginateSourceRegistriesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderPaginateSourceRegistriesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type GapFinderGetSourceRegistriesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderGetSourceRegistriesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'GapFinderSourceRegistry', id: string, rowId: number, code: string, capabilities: any, isActive: boolean, lastHealthcheck?: string | null, lastLatencyMs?: number | null, health: GapFinderSourceRegistryHealthEnum, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type GapFinderFindSourceRegistryByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindSourceRegistryByIdQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderSourceRegistry', id: string, rowId: number, code: string, capabilities: any, isActive: boolean, lastHealthcheck?: string | null, lastLatencyMs?: number | null, health: GapFinderSourceRegistryHealthEnum, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderFindSourceRegistryQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindSourceRegistryQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderSourceRegistry', id: string, rowId: number, code: string, capabilities: any, isActive: boolean, lastHealthcheck?: string | null, lastLatencyMs?: number | null, health: GapFinderSourceRegistryHealthEnum, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderCreateSourceRegistryMutationVariables = Exact<{
+  payload: GapFinderCreateSourceRegistryInput;
+}>;
+
+
+export type GapFinderCreateSourceRegistryMutation = { __typename?: 'Mutation', gapFinderCreateSourceRegistry?: { __typename?: 'GapFinderSourceRegistry', rowId: number, code: string, capabilities: any, isActive: boolean, lastHealthcheck?: string | null, lastLatencyMs?: number | null, health: GapFinderSourceRegistryHealthEnum, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderCreateSourceRegistriesMutationVariables = Exact<{
+  payload: Array<InputMaybe<GapFinderCreateSourceRegistryInput>> | InputMaybe<GapFinderCreateSourceRegistryInput>;
+}>;
+
+
+export type GapFinderCreateSourceRegistriesMutation = { __typename?: 'Mutation', gapFinderCreateSourceRegistries: boolean };
+
+export type GapFinderUpdateSourceRegistryByIdMutationVariables = Exact<{
+  payload: GapFinderUpdateSourceRegistryByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateSourceRegistryByIdMutation = { __typename?: 'Mutation', gapFinderUpdateSourceRegistryById?: { __typename?: 'GapFinderSourceRegistry', rowId: number, code: string, capabilities: any, isActive: boolean, lastHealthcheck?: string | null, lastLatencyMs?: number | null, health: GapFinderSourceRegistryHealthEnum, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderUpdateSourceRegistriesMutationVariables = Exact<{
+  payload: GapFinderUpdateSourceRegistriesInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateSourceRegistriesMutation = { __typename?: 'Mutation', gapFinderUpdateSourceRegistries: Array<{ __typename?: 'GapFinderSourceRegistry', rowId: number, code: string, capabilities: any, isActive: boolean, lastHealthcheck?: string | null, lastLatencyMs?: number | null, health: GapFinderSourceRegistryHealthEnum, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type GapFinderDeleteSourceRegistryByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteSourceRegistryByIdMutation = { __typename?: 'Mutation', gapFinderDeleteSourceRegistryById?: { __typename?: 'GapFinderSourceRegistry', rowId: number, code: string, capabilities: any, isActive: boolean, lastHealthcheck?: string | null, lastLatencyMs?: number | null, health: GapFinderSourceRegistryHealthEnum, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type GapFinderDeleteSourceRegistriesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteSourceRegistriesMutation = { __typename?: 'Mutation', gapFinderDeleteSourceRegistries: Array<{ __typename?: 'GapFinderSourceRegistry', rowId: number, code: string, capabilities: any, isActive: boolean, lastHealthcheck?: string | null, lastLatencyMs?: number | null, health: GapFinderSourceRegistryHealthEnum, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type GapFinderSpecialSituationFieldsFragment = { __typename?: 'GapFinderSpecialSituation', rowId: number, companyId: string, type: GapFinderSpecialSituationTypeEnum, detectedDate: string, eventDate?: string | null, sourceUrl?: string | null, summary?: string | null, status?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null };
+
+export type GapFinderPaginateSpecialSituationsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderPaginateSpecialSituationsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type GapFinderGetSpecialSituationsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderGetSpecialSituationsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'GapFinderSpecialSituation', id: string, rowId: number, companyId: string, type: GapFinderSpecialSituationTypeEnum, detectedDate: string, eventDate?: string | null, sourceUrl?: string | null, summary?: string | null, status?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderFindSpecialSituationByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindSpecialSituationByIdQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderSpecialSituation', id: string, rowId: number, companyId: string, type: GapFinderSpecialSituationTypeEnum, detectedDate: string, eventDate?: string | null, sourceUrl?: string | null, summary?: string | null, status?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderFindSpecialSituationQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindSpecialSituationQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderSpecialSituation', id: string, rowId: number, companyId: string, type: GapFinderSpecialSituationTypeEnum, detectedDate: string, eventDate?: string | null, sourceUrl?: string | null, summary?: string | null, status?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderCreateSpecialSituationMutationVariables = Exact<{
+  payload: GapFinderCreateSpecialSituationInput;
+}>;
+
+
+export type GapFinderCreateSpecialSituationMutation = { __typename?: 'Mutation', gapFinderCreateSpecialSituation?: { __typename?: 'GapFinderSpecialSituation', rowId: number, companyId: string, type: GapFinderSpecialSituationTypeEnum, detectedDate: string, eventDate?: string | null, sourceUrl?: string | null, summary?: string | null, status?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderCreateSpecialSituationsMutationVariables = Exact<{
+  payload: Array<InputMaybe<GapFinderCreateSpecialSituationInput>> | InputMaybe<GapFinderCreateSpecialSituationInput>;
+}>;
+
+
+export type GapFinderCreateSpecialSituationsMutation = { __typename?: 'Mutation', gapFinderCreateSpecialSituations: boolean };
+
+export type GapFinderUpdateSpecialSituationByIdMutationVariables = Exact<{
+  payload: GapFinderUpdateSpecialSituationByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateSpecialSituationByIdMutation = { __typename?: 'Mutation', gapFinderUpdateSpecialSituationById?: { __typename?: 'GapFinderSpecialSituation', rowId: number, companyId: string, type: GapFinderSpecialSituationTypeEnum, detectedDate: string, eventDate?: string | null, sourceUrl?: string | null, summary?: string | null, status?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderUpdateSpecialSituationsMutationVariables = Exact<{
+  payload: GapFinderUpdateSpecialSituationsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateSpecialSituationsMutation = { __typename?: 'Mutation', gapFinderUpdateSpecialSituations: Array<{ __typename?: 'GapFinderSpecialSituation', rowId: number, companyId: string, type: GapFinderSpecialSituationTypeEnum, detectedDate: string, eventDate?: string | null, sourceUrl?: string | null, summary?: string | null, status?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderDeleteSpecialSituationByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteSpecialSituationByIdMutation = { __typename?: 'Mutation', gapFinderDeleteSpecialSituationById?: { __typename?: 'GapFinderSpecialSituation', rowId: number, companyId: string, type: GapFinderSpecialSituationTypeEnum, detectedDate: string, eventDate?: string | null, sourceUrl?: string | null, summary?: string | null, status?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderDeleteSpecialSituationsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteSpecialSituationsMutation = { __typename?: 'Mutation', gapFinderDeleteSpecialSituations: Array<{ __typename?: 'GapFinderSpecialSituation', rowId: number, companyId: string, type: GapFinderSpecialSituationTypeEnum, detectedDate: string, eventDate?: string | null, sourceUrl?: string | null, summary?: string | null, status?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderStudyRunFieldsFragment = { __typename?: 'GapFinderStudyRun', rowId: number, ticker: string, origin: GapFinderStudyRunOriginEnum, note?: string | null, status: GapFinderStudyRunStatusEnum, currentStep?: GapFinderStudyRunCurrentStepEnum | null, studyId?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, study?: { __typename?: 'GapFinderStudy', id: string, rowId: number, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null } | null };
+
+export type GapFinderPaginateStudyRunsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderPaginateStudyRunsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type GapFinderGetStudyRunsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderGetStudyRunsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'GapFinderStudyRun', id: string, rowId: number, ticker: string, origin: GapFinderStudyRunOriginEnum, note?: string | null, status: GapFinderStudyRunStatusEnum, currentStep?: GapFinderStudyRunCurrentStepEnum | null, studyId?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, study?: { __typename?: 'GapFinderStudy', id: string, rowId: number, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null } | null } | null> };
+
+export type GapFinderFindStudyRunByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindStudyRunByIdQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderStudyRun', id: string, rowId: number, ticker: string, origin: GapFinderStudyRunOriginEnum, note?: string | null, status: GapFinderStudyRunStatusEnum, currentStep?: GapFinderStudyRunCurrentStepEnum | null, studyId?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, study?: { __typename?: 'GapFinderStudy', id: string, rowId: number, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null } | null } | null };
+
+export type GapFinderFindStudyRunQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindStudyRunQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderStudyRun', id: string, rowId: number, ticker: string, origin: GapFinderStudyRunOriginEnum, note?: string | null, status: GapFinderStudyRunStatusEnum, currentStep?: GapFinderStudyRunCurrentStepEnum | null, studyId?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, study?: { __typename?: 'GapFinderStudy', id: string, rowId: number, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null } | null } | null };
+
+export type GapFinderCreateStudyRunMutationVariables = Exact<{
+  payload: GapFinderCreateStudyRunInput;
+}>;
+
+
+export type GapFinderCreateStudyRunMutation = { __typename?: 'Mutation', gapFinderCreateStudyRun?: { __typename?: 'GapFinderStudyRun', rowId: number, ticker: string, origin: GapFinderStudyRunOriginEnum, note?: string | null, status: GapFinderStudyRunStatusEnum, currentStep?: GapFinderStudyRunCurrentStepEnum | null, studyId?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, study?: { __typename?: 'GapFinderStudy', id: string, rowId: number, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null } | null } | null };
+
+export type GapFinderCreateStudyRunsMutationVariables = Exact<{
+  payload: Array<InputMaybe<GapFinderCreateStudyRunInput>> | InputMaybe<GapFinderCreateStudyRunInput>;
+}>;
+
+
+export type GapFinderCreateStudyRunsMutation = { __typename?: 'Mutation', gapFinderCreateStudyRuns: boolean };
+
+export type GapFinderUpdateStudyRunByIdMutationVariables = Exact<{
+  payload: GapFinderUpdateStudyRunByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateStudyRunByIdMutation = { __typename?: 'Mutation', gapFinderUpdateStudyRunById?: { __typename?: 'GapFinderStudyRun', rowId: number, ticker: string, origin: GapFinderStudyRunOriginEnum, note?: string | null, status: GapFinderStudyRunStatusEnum, currentStep?: GapFinderStudyRunCurrentStepEnum | null, studyId?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, study?: { __typename?: 'GapFinderStudy', id: string, rowId: number, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null } | null } | null };
+
+export type GapFinderUpdateStudyRunsMutationVariables = Exact<{
+  payload: GapFinderUpdateStudyRunsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateStudyRunsMutation = { __typename?: 'Mutation', gapFinderUpdateStudyRuns: Array<{ __typename?: 'GapFinderStudyRun', rowId: number, ticker: string, origin: GapFinderStudyRunOriginEnum, note?: string | null, status: GapFinderStudyRunStatusEnum, currentStep?: GapFinderStudyRunCurrentStepEnum | null, studyId?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, study?: { __typename?: 'GapFinderStudy', id: string, rowId: number, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null } | null } | null> };
+
+export type GapFinderDeleteStudyRunByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteStudyRunByIdMutation = { __typename?: 'Mutation', gapFinderDeleteStudyRunById?: { __typename?: 'GapFinderStudyRun', rowId: number, ticker: string, origin: GapFinderStudyRunOriginEnum, note?: string | null, status: GapFinderStudyRunStatusEnum, currentStep?: GapFinderStudyRunCurrentStepEnum | null, studyId?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, study?: { __typename?: 'GapFinderStudy', id: string, rowId: number, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null } | null } | null };
+
+export type GapFinderDeleteStudyRunsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteStudyRunsMutation = { __typename?: 'Mutation', gapFinderDeleteStudyRuns: Array<{ __typename?: 'GapFinderStudyRun', rowId: number, ticker: string, origin: GapFinderStudyRunOriginEnum, note?: string | null, status: GapFinderStudyRunStatusEnum, currentStep?: GapFinderStudyRunCurrentStepEnum | null, studyId?: string | null, error?: string | null, startedAt: string, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, study?: { __typename?: 'GapFinderStudy', id: string, rowId: number, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null } | null } | null> };
+
+export type GapFinderStudyFieldsFragment = { __typename?: 'GapFinderStudy', rowId: number, companyId: string, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null };
+
+export type GapFinderPaginateStudiesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderPaginateStudiesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type GapFinderGetStudiesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderGetStudiesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'GapFinderStudy', id: string, rowId: number, companyId: string, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderFindStudyByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindStudyByIdQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderStudy', id: string, rowId: number, companyId: string, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderFindStudyQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindStudyQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderStudy', id: string, rowId: number, companyId: string, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderCreateStudyMutationVariables = Exact<{
+  payload: GapFinderCreateStudyInput;
+}>;
+
+
+export type GapFinderCreateStudyMutation = { __typename?: 'Mutation', gapFinderCreateStudy?: { __typename?: 'GapFinderStudy', rowId: number, companyId: string, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderCreateStudiesMutationVariables = Exact<{
+  payload: Array<InputMaybe<GapFinderCreateStudyInput>> | InputMaybe<GapFinderCreateStudyInput>;
+}>;
+
+
+export type GapFinderCreateStudiesMutation = { __typename?: 'Mutation', gapFinderCreateStudies: boolean };
+
+export type GapFinderUpdateStudyByIdMutationVariables = Exact<{
+  payload: GapFinderUpdateStudyByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateStudyByIdMutation = { __typename?: 'Mutation', gapFinderUpdateStudyById?: { __typename?: 'GapFinderStudy', rowId: number, companyId: string, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderUpdateStudiesMutationVariables = Exact<{
+  payload: GapFinderUpdateStudiesInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateStudiesMutation = { __typename?: 'Mutation', gapFinderUpdateStudies: Array<{ __typename?: 'GapFinderStudy', rowId: number, companyId: string, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderDeleteStudyByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteStudyByIdMutation = { __typename?: 'Mutation', gapFinderDeleteStudyById?: { __typename?: 'GapFinderStudy', rowId: number, companyId: string, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderDeleteStudiesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteStudiesMutation = { __typename?: 'Mutation', gapFinderDeleteStudies: Array<{ __typename?: 'GapFinderStudy', rowId: number, companyId: string, studyDate: string, price: number, marketCap?: number | null, enterpriseValue?: number | null, peTtm?: number | null, peFwd?: number | null, evEbitda?: number | null, evSales?: number | null, pFcf?: number | null, peg?: number | null, fcfYield?: number | null, netDebtEbitda?: number | null, debtEquity?: number | null, interestCoverage?: number | null, peerMedianPeFwd?: number | null, peerMedianEvEbitda?: number | null, peerMedianNetDebtEbitda?: number | null, sectorAvgPe?: number | null, marketAvgPe?: number | null, marketSentimentPct?: number | null, sectorSentimentPct?: number | null, assetSentimentPct?: number | null, sentimentContext?: string | null, compositeScore: number, verdict: GapFinderStudyVerdictEnum, fairValueLow?: number | null, fairValueBase?: number | null, fairValueHigh?: number | null, upsideBasePct?: number | null, thesisSummary?: string | null, sectorOutlook?: string | null, fullReport?: any | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderTickerHistoryFieldsFragment = { __typename?: 'GapFinderTickerHistory', rowId: number, companyId: string, ticker: string, validFrom: string, validTo?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null };
+
+export type GapFinderPaginateTickerHistoriesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderPaginateTickerHistoriesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type GapFinderGetTickerHistoriesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderGetTickerHistoriesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'GapFinderTickerHistory', id: string, rowId: number, companyId: string, ticker: string, validFrom: string, validTo?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderFindTickerHistoryByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindTickerHistoryByIdQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderTickerHistory', id: string, rowId: number, companyId: string, ticker: string, validFrom: string, validTo?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderFindTickerHistoryQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindTickerHistoryQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderTickerHistory', id: string, rowId: number, companyId: string, ticker: string, validFrom: string, validTo?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderCreateTickerHistoryMutationVariables = Exact<{
+  payload: GapFinderCreateTickerHistoryInput;
+}>;
+
+
+export type GapFinderCreateTickerHistoryMutation = { __typename?: 'Mutation', gapFinderCreateTickerHistory?: { __typename?: 'GapFinderTickerHistory', rowId: number, companyId: string, ticker: string, validFrom: string, validTo?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderCreateTickerHistoriesMutationVariables = Exact<{
+  payload: Array<InputMaybe<GapFinderCreateTickerHistoryInput>> | InputMaybe<GapFinderCreateTickerHistoryInput>;
+}>;
+
+
+export type GapFinderCreateTickerHistoriesMutation = { __typename?: 'Mutation', gapFinderCreateTickerHistories: boolean };
+
+export type GapFinderUpdateTickerHistoryByIdMutationVariables = Exact<{
+  payload: GapFinderUpdateTickerHistoryByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateTickerHistoryByIdMutation = { __typename?: 'Mutation', gapFinderUpdateTickerHistoryById?: { __typename?: 'GapFinderTickerHistory', rowId: number, companyId: string, ticker: string, validFrom: string, validTo?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderUpdateTickerHistoriesMutationVariables = Exact<{
+  payload: GapFinderUpdateTickerHistoriesInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateTickerHistoriesMutation = { __typename?: 'Mutation', gapFinderUpdateTickerHistories: Array<{ __typename?: 'GapFinderTickerHistory', rowId: number, companyId: string, ticker: string, validFrom: string, validTo?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderDeleteTickerHistoryByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteTickerHistoryByIdMutation = { __typename?: 'Mutation', gapFinderDeleteTickerHistoryById?: { __typename?: 'GapFinderTickerHistory', rowId: number, companyId: string, ticker: string, validFrom: string, validTo?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null };
+
+export type GapFinderDeleteTickerHistoriesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteTickerHistoriesMutation = { __typename?: 'Mutation', gapFinderDeleteTickerHistories: Array<{ __typename?: 'GapFinderTickerHistory', rowId: number, companyId: string, ticker: string, validFrom: string, validTo?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null } | null> };
+
+export type GapFinderWatchlistItemFieldsFragment = { __typename?: 'GapFinderWatchlistItem', rowId: number, companyId: string, decisionId: string, status: GapFinderWatchlistItemStatusEnum, nextEarnings?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null };
+
+export type GapFinderPaginateWatchlistItemsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderPaginateWatchlistItemsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type GapFinderGetWatchlistItemsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderGetWatchlistItemsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'GapFinderWatchlistItem', id: string, rowId: number, companyId: string, decisionId: string, status: GapFinderWatchlistItemStatusEnum, nextEarnings?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null } | null> };
+
+export type GapFinderFindWatchlistItemByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindWatchlistItemByIdQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderWatchlistItem', id: string, rowId: number, companyId: string, decisionId: string, status: GapFinderWatchlistItemStatusEnum, nextEarnings?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null } | null };
+
+export type GapFinderFindWatchlistItemQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderFindWatchlistItemQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderWatchlistItem', id: string, rowId: number, companyId: string, decisionId: string, status: GapFinderWatchlistItemStatusEnum, nextEarnings?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null } | null };
+
+export type GapFinderCreateWatchlistItemMutationVariables = Exact<{
+  payload: GapFinderCreateWatchlistItemInput;
+}>;
+
+
+export type GapFinderCreateWatchlistItemMutation = { __typename?: 'Mutation', gapFinderCreateWatchlistItem?: { __typename?: 'GapFinderWatchlistItem', rowId: number, companyId: string, decisionId: string, status: GapFinderWatchlistItemStatusEnum, nextEarnings?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null } | null };
+
+export type GapFinderCreateWatchlistItemsMutationVariables = Exact<{
+  payload: Array<InputMaybe<GapFinderCreateWatchlistItemInput>> | InputMaybe<GapFinderCreateWatchlistItemInput>;
+}>;
+
+
+export type GapFinderCreateWatchlistItemsMutation = { __typename?: 'Mutation', gapFinderCreateWatchlistItems: boolean };
+
+export type GapFinderUpdateWatchlistItemByIdMutationVariables = Exact<{
+  payload: GapFinderUpdateWatchlistItemByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateWatchlistItemByIdMutation = { __typename?: 'Mutation', gapFinderUpdateWatchlistItemById?: { __typename?: 'GapFinderWatchlistItem', rowId: number, companyId: string, decisionId: string, status: GapFinderWatchlistItemStatusEnum, nextEarnings?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null } | null };
+
+export type GapFinderUpdateWatchlistItemsMutationVariables = Exact<{
+  payload: GapFinderUpdateWatchlistItemsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderUpdateWatchlistItemsMutation = { __typename?: 'Mutation', gapFinderUpdateWatchlistItems: Array<{ __typename?: 'GapFinderWatchlistItem', rowId: number, companyId: string, decisionId: string, status: GapFinderWatchlistItemStatusEnum, nextEarnings?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null } | null> };
+
+export type GapFinderDeleteWatchlistItemByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteWatchlistItemByIdMutation = { __typename?: 'Mutation', gapFinderDeleteWatchlistItemById?: { __typename?: 'GapFinderWatchlistItem', rowId: number, companyId: string, decisionId: string, status: GapFinderWatchlistItemStatusEnum, nextEarnings?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null } | null };
+
+export type GapFinderDeleteWatchlistItemsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderDeleteWatchlistItemsMutation = { __typename?: 'Mutation', gapFinderDeleteWatchlistItems: Array<{ __typename?: 'GapFinderWatchlistItem', rowId: number, companyId: string, decisionId: string, status: GapFinderWatchlistItemStatusEnum, nextEarnings?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, company?: { __typename?: 'GapFinderCompany', id: string, rowId: number, ticker: string, name?: string | null, sector?: string | null, industry?: string | null, country?: string | null, cik?: string | null, isin?: string | null, fiscalYearEnd?: string | null, reportingCurrency?: string | null } | null, decision?: { __typename?: 'GapFinderDecision', id: string, rowId: number, outcome: GapFinderDecisionOutcomeEnum, comment: string, discardCategory?: GapFinderDecisionDiscardCategoryEnum | null, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, killCriteria?: any | null, priceAtDecision: number, benchmarkSector?: string | null, benchmarkMarket?: string | null } | null } | null> };
+
+export type GapFinderAiCostsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GapFinderAiCostsQuery = { __typename?: 'Query', gapFinderAiCosts: { __typename?: 'GapFinderAiCosts', meanCostPerStudyUsd?: number | null, meanCostPerStudyDeltaUsd?: number | null, totalCalls: number, budget: { __typename?: 'GapFinderAiCostsBudget', monthToDateUsd: number, budgetUsd?: number | null, unpricedCalls: number }, monthlyProviderCosts: Array<{ __typename?: 'GapFinderAiCostsMonthlyProvider', month: string, provider: string, costUsd: number, unpricedCalls: number }>, tasks: Array<{ __typename?: 'GapFinderAiCostsTask', id: string, task: string, provider: string, model: string, monthCostUsd: number, unitCostUsd?: number | null, unpricedCalls: number }>, availableModels: Array<{ __typename?: 'GapFinderAiCostsModelOption', provider: string, model: string }> } };
+
+export type GapFinderSurveillanceSnapshotQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GapFinderSurveillanceSnapshotQuery = { __typename?: 'Query', gapFinderSurveillanceSnapshot: { __typename?: 'GapFinderSurveillanceSnapshot', watchlist: Array<{ __typename?: 'GapFinderSurveillanceWatchlistRow', watchlistItemId: string, status: GapFinderWatchlistItemStatusEnum, createdAt?: string | null, nextEarnings?: string | null, notes?: string | null, quote?: number | null, degraded: boolean, earningsNear: boolean, company: { __typename?: 'GapFinderSurveillanceCompanySummary', id: string, ticker: string, name?: string | null }, decision: { __typename?: 'GapFinderSurveillanceDecisionSummary', id: string, outcome: GapFinderDecisionOutcomeEnum, comment: string, waitKind?: GapFinderDecisionWaitKindEnum | null, interestPriceLow?: number | null, interestPriceHigh?: number | null, ownThesis?: string | null, priceAtDecision: number }, range?: { __typename?: 'GapFinderSurveillancePriceRange', inRange: boolean, distancePct: number } | null, killCriteria: Array<{ __typename?: 'GapFinderKillCriterionEvaluation', criterion: string, auto: boolean, status: string, metric?: string | null, threshold?: number | null, direction?: string | null, triggeredAt?: string | null }> }>, positions: Array<{ __typename?: 'GapFinderSurveillancePositionRow', positionId: string, entryPrice: number, quantity: number, quote?: number | null, degraded: boolean, company: { __typename?: 'GapFinderSurveillanceCompanySummary', id: string, ticker: string, name?: string | null }, decision: { __typename?: 'GapFinderSurveillanceDecisionSummary', id: string, outcome: GapFinderDecisionOutcomeEnum, comment: string, priceAtDecision: number }, latentPnl?: { __typename?: 'GapFinderSurveillanceLatentPnl', latentPnl: number, latentPnlPct: number } | null, killCriteria: Array<{ __typename?: 'GapFinderKillCriterionEvaluation', criterion: string, auto: boolean, status: string, metric?: string | null, threshold?: number | null, direction?: string | null, triggeredAt?: string | null }> }> } };
+
+export type GapFinderRecordDecisionMutationVariables = Exact<{
+  payload: GapFinderRecordDecisionInput;
+}>;
+
+
+export type GapFinderRecordDecisionMutation = { __typename?: 'Mutation', gapFinderRecordDecision: { __typename?: 'GapFinderRecordDecisionResponse', decisionId: string, outcome: GapFinderDecisionOutcomeEnum, watchlistItemId?: string | null, positionId?: string | null, positionEventId?: string | null } };
+
+export type GapFinderClosePositionMutationVariables = Exact<{
+  payload: GapFinderClosePositionInput;
+}>;
+
+
+export type GapFinderClosePositionMutation = { __typename?: 'Mutation', gapFinderClosePosition: { __typename?: 'GapFinderClosePositionResponse', positionId: string, status: GapFinderPositionStatusEnum, realizedPnl: number, realizedPnlPct: number } };
+
+export type GapFinderPaginateHistoricalPricesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type GapFinderPaginateHistoricalPricesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type GapFinderLaunchStudyMutationVariables = Exact<{
+  payload: GapFinderLaunchStudyInput;
+}>;
+
+
+export type GapFinderLaunchStudyMutation = { __typename?: 'Mutation', gapFinderLaunchStudy: { __typename?: 'GapFinderLaunchStudyResponse', runId?: string | null, status: GapFinderLaunchStudyStatusEnum, existingRecentStudy?: { __typename?: 'GapFinderExistingRecentStudy', studyId: string, studyDate: string, verdict: GapFinderStudyVerdictEnum } | null } };
+
+export type GapFinderValidateTickerQueryVariables = Exact<{
+  ticker: Scalars['GraphQLString']['input'];
+}>;
+
+
+export type GapFinderValidateTickerQuery = { __typename?: 'Query', gapFinderValidateTicker: { __typename?: 'GapFinderValidateTickerResult', valid: boolean, name?: string | null, exchange?: string | null, currency?: string | null } };
+
+export type GapFinderPeersPreviewQueryVariables = Exact<{
+  ticker: Scalars['GraphQLString']['input'];
+}>;
+
+
+export type GapFinderPeersPreviewQuery = { __typename?: 'Query', gapFinderPeersPreview: { __typename?: 'GapFinderPeersPreviewResult', peers: Array<{ __typename?: 'GapFinderPeersPreviewPeer', ticker: string }> } };
+
+export type GapFinderPollStudyRunQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+}>;
+
+
+export type GapFinderPollStudyRunQuery = { __typename?: 'Query', object?: { __typename?: 'GapFinderStudyRun', status: GapFinderStudyRunStatusEnum, currentStep?: GapFinderStudyRunCurrentStepEnum | null, studyId?: string | null, error?: string | null } | null };
+
+export type GapFinderPostMortemQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GapFinderPostMortemQuery = { __typename?: 'Query', gapFinderPostMortem: { __typename?: 'GapFinderPostMortem', omissionCostByCategory: Array<{ __typename?: 'GapFinderOmissionCostBucket', discardCategory: GapFinderDecisionDiscardCategoryEnum, meanReturnPct?: number | null, n: number }>, waitEfficacy: { __typename?: 'GapFinderWaitEfficacy', reachedExecuted: number, reachedNotExecuted: number, notReached: number }, positionsPnl: { __typename?: 'GapFinderPositionsPnl', overall: { __typename?: 'GapFinderPositionsPnlOverall', meanRealizedPnlPct?: number | null, n: number, alphaVsSectorPct?: number | null, alphaVsMarketPct?: number | null }, byExitReason: Array<{ __typename?: 'GapFinderPositionsPnlBucket', exitReason: GapFinderPositionExitReasonEnum, meanRealizedPnlPct?: number | null, n: number }> }, postSaleReturn: { __typename?: 'GapFinderPostSaleReturn', meanDeltaPct?: number | null, n: number }, hitRateByVerdict: Array<{ __typename?: 'GapFinderHitRateBucket', verdict: GapFinderStudyVerdictEnum, rate?: number | null, n: number }> } };
+
+export type GapFinderSystemHealthQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GapFinderSystemHealthQuery = { __typename?: 'Query', gapFinderSystemHealth: { __typename?: 'GapFinderSystemHealth', sources: Array<{ __typename?: 'GapFinderSourceHealth', code: string, isActive: boolean, health: GapFinderSourceRegistryHealthEnum, lastHealthcheck?: string | null, lastLatencyMs?: number | null, capabilities: Array<string> }>, crons: Array<{ __typename?: 'GapFinderCronHealth', job: string, cronExpression: string, enabled: boolean, lastRunAt?: string | null, lastResult?: string | null, lastStatus: string }>, pipeline: { __typename?: 'GapFinderPipelineHealth', stuckRuns: Array<{ __typename?: 'GapFinderStuckStudyRun', id: string, ticker: string, status: GapFinderStudyRunStatusEnum, currentStep?: GapFinderStudyRunCurrentStepEnum | null, updatedAt: string }>, recentFailures: { __typename?: 'GapFinderRecentFailures', count: number, lastError?: string | null }, quarantine: { __typename?: 'GapFinderQuarantineHealth', total: number, groups: Array<{ __typename?: 'GapFinderQuarantineGroup', ruleViolated: string, source: string, count: number }> }, fxFreshness: Array<{ __typename?: 'GapFinderFxFreshness', pair: string, rateDate: string, ingestedAt: string }> } } };
+
+export type GapFinderRefreshSourceHealthMutationVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GapFinderRefreshSourceHealthMutation = { __typename?: 'Mutation', gapFinderRefreshSourceHealth: Array<{ __typename?: 'GapFinderSourceHealth', code: string, isActive: boolean, health: GapFinderSourceRegistryHealthEnum, lastHealthcheck?: string | null, lastLatencyMs?: number | null, capabilities: Array<string> }> };
+
+export type HubAppFieldsFragment = { __typename?: 'HubApp', rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, application?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null };
+
+export type HubPaginateAppsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type HubPaginateAppsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type HubGetAppsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type HubGetAppsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'HubApp', id: string, rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, application?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null } | null> };
+
+export type HubFindAppByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type HubFindAppByIdQuery = { __typename?: 'Query', object?: { __typename?: 'HubApp', id: string, rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, application?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null } | null };
+
+export type HubFindAppQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type HubFindAppQuery = { __typename?: 'Query', object?: { __typename?: 'HubApp', id: string, rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, application?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null } | null };
+
+export type HubCreateAppMutationVariables = Exact<{
+  payload: HubCreateAppInput;
+}>;
+
+
+export type HubCreateAppMutation = { __typename?: 'Mutation', hubCreateApp?: { __typename?: 'HubApp', rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, application?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null } | null };
+
+export type HubUpdateAppByIdMutationVariables = Exact<{
+  payload: HubUpdateAppByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type HubUpdateAppByIdMutation = { __typename?: 'Mutation', hubUpdateAppById?: { __typename?: 'HubApp', rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, application?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null } | null };
+
+export type HubDeleteAppByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type HubDeleteAppByIdMutation = { __typename?: 'Mutation', hubDeleteAppById?: { __typename?: 'HubApp', rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, application?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null } | null };
+
+export type HubMyPreferencesAppQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type HubMyPreferencesAppQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'HubAppPreference', appId: string, isFavorite: boolean, x?: number | null, y?: number | null }> };
+
+export type HubToggleFavoriteAppMutationVariables = Exact<{
+  payload: HubToggleFavoriteAppInput;
+}>;
+
+
+export type HubToggleFavoriteAppMutation = { __typename?: 'Mutation', hubToggleFavoriteApp: { __typename?: 'HubToggleFavoriteResult', appId: string, isFavorite: boolean } };
+
+export type HubSaveMyLaunchpadLayoutAppMutationVariables = Exact<{
+  payload: HubSaveMyLaunchpadLayoutInput;
+}>;
+
+
+export type HubSaveMyLaunchpadLayoutAppMutation = { __typename?: 'Mutation', hubSaveMyLaunchpadLayoutApp: boolean };
+
+export type IamAccountFieldsFragment = { __typename?: 'IamAccount', rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, clientId: string, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null, tenants?: Array<{ __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null> | null, user?: { __typename?: 'IamUser', id: string, rowId: number, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null } | null };
+
+export type IamPaginateAccountsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamPaginateAccountsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type IamGetAccountsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamGetAccountsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, clientId: string, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null, tenants?: Array<{ __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null> | null, user?: { __typename?: 'IamUser', id: string, rowId: number, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null } | null } | null> };
+
+export type IamFindAccountByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamFindAccountByIdQuery = { __typename?: 'Query', object?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, clientId: string, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null, tenants?: Array<{ __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null> | null, user?: { __typename?: 'IamUser', id: string, rowId: number, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null } | null } | null };
+
+export type IamFindAccountQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamFindAccountQuery = { __typename?: 'Query', object?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, clientId: string, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null, tenants?: Array<{ __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null> | null, user?: { __typename?: 'IamUser', id: string, rowId: number, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null } | null } | null };
+
+export type IamCreateAccountMutationVariables = Exact<{
+  payload: IamCreateAccountInput;
+}>;
+
+
+export type IamCreateAccountMutation = { __typename?: 'Mutation', iamCreateAccount?: { __typename?: 'IamAccount', rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, clientId: string, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null, tenants?: Array<{ __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null> | null, user?: { __typename?: 'IamUser', id: string, rowId: number, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null } | null } | null };
+
+export type IamUpdateAccountByIdMutationVariables = Exact<{
+  payload: IamUpdateAccountByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamUpdateAccountByIdMutation = { __typename?: 'Mutation', iamUpdateAccountById?: { __typename?: 'IamAccount', rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, clientId: string, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null, tenants?: Array<{ __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null> | null, user?: { __typename?: 'IamUser', id: string, rowId: number, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null } | null } | null };
+
+export type IamUpdateAccountsMutationVariables = Exact<{
+  payload: IamUpdateAccountsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamUpdateAccountsMutation = { __typename?: 'Mutation', iamUpdateAccounts: Array<{ __typename?: 'IamAccount', rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, clientId: string, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null, tenants?: Array<{ __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null> | null, user?: { __typename?: 'IamUser', id: string, rowId: number, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null } | null } | null> };
+
+export type IamDeleteAccountByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamDeleteAccountByIdMutation = { __typename?: 'Mutation', iamDeleteAccountById?: { __typename?: 'IamAccount', rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, clientId: string, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null, tenants?: Array<{ __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null> | null, user?: { __typename?: 'IamUser', id: string, rowId: number, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null } | null } | null };
+
+export type IamDeleteAccountsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamDeleteAccountsMutation = { __typename?: 'Mutation', iamDeleteAccounts: Array<{ __typename?: 'IamAccount', rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, clientId: string, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null, tenants?: Array<{ __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null> | null, user?: { __typename?: 'IamUser', id: string, rowId: number, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null } | null } | null> };
+
+export type IamMeAccountQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type IamMeAccountQuery = { __typename?: 'Query', iamMeAccount: { __typename?: 'IamAccount', rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, clientId: string, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null, tenants?: Array<{ __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null> | null, user?: { __typename?: 'IamUser', id: string, rowId: number, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null } | null } };
+
+export type IamCheckPasswordMeAccountQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamCheckPasswordMeAccountQuery = { __typename?: 'Query', iamCheckPasswordMeAccount: Array<{ __typename?: 'IamAccount', rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, clientId: string, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null, tenants?: Array<{ __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null> | null, user?: { __typename?: 'IamUser', id: string, rowId: number, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null } | null } | null> };
+
+export type IamCheckUniqueUsernameAccountQueryVariables = Exact<{
+  username: Scalars['String']['input'];
+  avoidUsernames?: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
+}>;
+
+
+export type IamCheckUniqueUsernameAccountQuery = { __typename?: 'Query', iamCheckUniqueUsernameAccount: boolean };
+
+export type IamCheckUniqueEmailAccountQueryVariables = Exact<{
+  email: Scalars['String']['input'];
+  avoidEmails?: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
+}>;
+
+
+export type IamCheckUniqueEmailAccountQuery = { __typename?: 'Query', iamCheckUniqueEmailAccount: boolean };
+
+export type IamPaginateWithTenantConstraintAccountsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamPaginateWithTenantConstraintAccountsQuery = { __typename?: 'Query', iamPaginateWithTenantConstraintAccounts: Array<{ __typename?: 'IamAccount', rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, clientId: string, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null, tenants?: Array<{ __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null> | null, user?: { __typename?: 'IamUser', id: string, rowId: number, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null } | null } | null> };
+
+export type IamUpdateMeAccountMutationVariables = Exact<{
+  payload: IamUpdateAccountByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamUpdateMeAccountMutation = { __typename?: 'Mutation', iamUpdateMeAccount: boolean };
+
+export type IamBoundedContextFieldsFragment = { __typename?: 'IamBoundedContext', rowId: number, name: string, root: string, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null };
+
+export type IamPaginateBoundedContextsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamPaginateBoundedContextsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type IamGetBoundedContextsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamGetBoundedContextsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamBoundedContext', id: string, rowId: number, name: string, root: string, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type IamFindBoundedContextByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamFindBoundedContextByIdQuery = { __typename?: 'Query', object?: { __typename?: 'IamBoundedContext', id: string, rowId: number, name: string, root: string, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type IamFindBoundedContextQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamFindBoundedContextQuery = { __typename?: 'Query', object?: { __typename?: 'IamBoundedContext', id: string, rowId: number, name: string, root: string, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type IamCreateBoundedContextMutationVariables = Exact<{
+  payload: IamCreateBoundedContextInput;
+}>;
+
+
+export type IamCreateBoundedContextMutation = { __typename?: 'Mutation', iamCreateBoundedContext?: { __typename?: 'IamBoundedContext', rowId: number, name: string, root: string, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type IamCreateBoundedContextsMutationVariables = Exact<{
+  payload: Array<InputMaybe<IamCreateBoundedContextInput>> | InputMaybe<IamCreateBoundedContextInput>;
+}>;
+
+
+export type IamCreateBoundedContextsMutation = { __typename?: 'Mutation', iamCreateBoundedContexts: boolean };
+
+export type IamUpdateBoundedContextByIdMutationVariables = Exact<{
+  payload: IamUpdateBoundedContextByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamUpdateBoundedContextByIdMutation = { __typename?: 'Mutation', iamUpdateBoundedContextById?: { __typename?: 'IamBoundedContext', rowId: number, name: string, root: string, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type IamUpdateBoundedContextsMutationVariables = Exact<{
+  payload: IamUpdateBoundedContextsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamUpdateBoundedContextsMutation = { __typename?: 'Mutation', iamUpdateBoundedContexts: Array<{ __typename?: 'IamBoundedContext', rowId: number, name: string, root: string, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type IamDeleteBoundedContextByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamDeleteBoundedContextByIdMutation = { __typename?: 'Mutation', iamDeleteBoundedContextById?: { __typename?: 'IamBoundedContext', rowId: number, name: string, root: string, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type IamDeleteBoundedContextsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamDeleteBoundedContextsMutation = { __typename?: 'Mutation', iamDeleteBoundedContexts: Array<{ __typename?: 'IamBoundedContext', rowId: number, name: string, root: string, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type IamPermissionRoleFieldsFragment = { __typename?: 'IamPermissionRole', permission?: { __typename?: 'IamPermission', id: string, rowId: number, name: string } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null };
+
+export type IamPaginatePermissionsRolesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamPaginatePermissionsRolesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type IamGetPermissionsRolesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamGetPermissionsRolesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamPermissionRole', permissionId: string, roleId: string, permission?: { __typename?: 'IamPermission', id: string, rowId: number, name: string } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null> };
+
+export type IamFindPermissionRoleByIdQueryVariables = Exact<{
+  permissionId?: InputMaybe<Scalars['ID']['input']>;
+  roleId?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamFindPermissionRoleByIdQuery = { __typename?: 'Query', object?: { __typename?: 'IamPermissionRole', permissionId: string, roleId: string, permission?: { __typename?: 'IamPermission', id: string, rowId: number, name: string } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null };
+
+export type IamFindPermissionRoleQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamFindPermissionRoleQuery = { __typename?: 'Query', object?: { __typename?: 'IamPermissionRole', permissionId: string, roleId: string, permission?: { __typename?: 'IamPermission', id: string, rowId: number, name: string } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null };
+
+export type IamCreatePermissionRoleMutationVariables = Exact<{
+  payload: IamCreatePermissionRoleInput;
+}>;
+
+
+export type IamCreatePermissionRoleMutation = { __typename?: 'Mutation', iamCreatePermissionRole?: { __typename?: 'IamPermissionRole', permission?: { __typename?: 'IamPermission', id: string, rowId: number, name: string } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null };
+
+export type IamCreatePermissionsRolesMutationVariables = Exact<{
+  payload: Array<InputMaybe<IamCreatePermissionRoleInput>> | InputMaybe<IamCreatePermissionRoleInput>;
+}>;
+
+
+export type IamCreatePermissionsRolesMutation = { __typename?: 'Mutation', iamCreatePermissionsRoles: boolean };
+
+export type IamUpdatePermissionRoleByIdMutationVariables = Exact<{
+  payload: IamUpdatePermissionRoleByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamUpdatePermissionRoleByIdMutation = { __typename?: 'Mutation', iamUpdatePermissionRoleById?: { __typename?: 'IamPermissionRole', permission?: { __typename?: 'IamPermission', id: string, rowId: number, name: string } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null };
+
+export type IamUpdatePermissionsRolesMutationVariables = Exact<{
+  payload: IamUpdatePermissionsRolesInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamUpdatePermissionsRolesMutation = { __typename?: 'Mutation', iamUpdatePermissionsRoles: Array<{ __typename?: 'IamPermissionRole', permission?: { __typename?: 'IamPermission', id: string, rowId: number, name: string } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null> };
+
+export type IamDeletePermissionRoleByIdMutationVariables = Exact<{
+  permissionId: Scalars['ID']['input'];
+  roleId: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamDeletePermissionRoleByIdMutation = { __typename?: 'Mutation', iamDeletePermissionRoleById?: { __typename?: 'IamPermissionRole', permission?: { __typename?: 'IamPermission', id: string, rowId: number, name: string } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null };
+
+export type IamDeletePermissionsRolesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamDeletePermissionsRolesMutation = { __typename?: 'Mutation', iamDeletePermissionsRoles: Array<{ __typename?: 'IamPermissionRole', permission?: { __typename?: 'IamPermission', id: string, rowId: number, name: string } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null> };
+
+export type IamPermissionFieldsFragment = { __typename?: 'IamPermission', rowId: number, name: string, boundedContextId: string, createdAt?: string | null, updatedAt?: string | null, boundedContext?: { __typename?: 'IamBoundedContext', id: string, rowId: number, name: string, root: string, sort?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null };
+
+export type IamPaginatePermissionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamPaginatePermissionsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type IamGetPermissionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamGetPermissionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamPermission', id: string, rowId: number, name: string, boundedContextId: string, createdAt?: string | null, updatedAt?: string | null, boundedContext?: { __typename?: 'IamBoundedContext', id: string, rowId: number, name: string, root: string, sort?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null> };
+
+export type IamFindPermissionByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamFindPermissionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'IamPermission', id: string, rowId: number, name: string, boundedContextId: string, createdAt?: string | null, updatedAt?: string | null, boundedContext?: { __typename?: 'IamBoundedContext', id: string, rowId: number, name: string, root: string, sort?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null };
+
+export type IamFindPermissionQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamFindPermissionQuery = { __typename?: 'Query', object?: { __typename?: 'IamPermission', id: string, rowId: number, name: string, boundedContextId: string, createdAt?: string | null, updatedAt?: string | null, boundedContext?: { __typename?: 'IamBoundedContext', id: string, rowId: number, name: string, root: string, sort?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null };
+
+export type IamCreatePermissionMutationVariables = Exact<{
+  payload: IamCreatePermissionInput;
+}>;
+
+
+export type IamCreatePermissionMutation = { __typename?: 'Mutation', iamCreatePermission?: { __typename?: 'IamPermission', rowId: number, name: string, boundedContextId: string, createdAt?: string | null, updatedAt?: string | null, boundedContext?: { __typename?: 'IamBoundedContext', id: string, rowId: number, name: string, root: string, sort?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null };
+
+export type IamCreatePermissionsMutationVariables = Exact<{
+  payload: Array<InputMaybe<IamCreatePermissionInput>> | InputMaybe<IamCreatePermissionInput>;
+}>;
+
+
+export type IamCreatePermissionsMutation = { __typename?: 'Mutation', iamCreatePermissions: boolean };
+
+export type IamUpdatePermissionByIdMutationVariables = Exact<{
+  payload: IamUpdatePermissionByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamUpdatePermissionByIdMutation = { __typename?: 'Mutation', iamUpdatePermissionById?: { __typename?: 'IamPermission', rowId: number, name: string, boundedContextId: string, createdAt?: string | null, updatedAt?: string | null, boundedContext?: { __typename?: 'IamBoundedContext', id: string, rowId: number, name: string, root: string, sort?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null };
+
+export type IamUpdatePermissionsMutationVariables = Exact<{
+  payload: IamUpdatePermissionsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamUpdatePermissionsMutation = { __typename?: 'Mutation', iamUpdatePermissions: Array<{ __typename?: 'IamPermission', rowId: number, name: string, boundedContextId: string, createdAt?: string | null, updatedAt?: string | null, boundedContext?: { __typename?: 'IamBoundedContext', id: string, rowId: number, name: string, root: string, sort?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null> };
+
+export type IamDeletePermissionByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamDeletePermissionByIdMutation = { __typename?: 'Mutation', iamDeletePermissionById?: { __typename?: 'IamPermission', rowId: number, name: string, boundedContextId: string, createdAt?: string | null, updatedAt?: string | null, boundedContext?: { __typename?: 'IamBoundedContext', id: string, rowId: number, name: string, root: string, sort?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null };
+
+export type IamDeletePermissionsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamDeletePermissionsMutation = { __typename?: 'Mutation', iamDeletePermissions: Array<{ __typename?: 'IamPermission', rowId: number, name: string, boundedContextId: string, createdAt?: string | null, updatedAt?: string | null, boundedContext?: { __typename?: 'IamBoundedContext', id: string, rowId: number, name: string, root: string, sort?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null> };
+
+export type IamRoleAccountFieldsFragment = { __typename?: 'IamRoleAccount', role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null };
+
+export type IamPaginateRolesAccountsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamPaginateRolesAccountsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type IamGetRolesAccountsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamGetRolesAccountsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamRoleAccount', roleId: string, accountId: string, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+
+export type IamFindRoleAccountByIdQueryVariables = Exact<{
+  roleId?: InputMaybe<Scalars['ID']['input']>;
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamFindRoleAccountByIdQuery = { __typename?: 'Query', object?: { __typename?: 'IamRoleAccount', roleId: string, accountId: string, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+
+export type IamFindRoleAccountQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamFindRoleAccountQuery = { __typename?: 'Query', object?: { __typename?: 'IamRoleAccount', roleId: string, accountId: string, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+
+export type IamCreateRoleAccountMutationVariables = Exact<{
+  payload: IamCreateRoleAccountInput;
+}>;
+
+
+export type IamCreateRoleAccountMutation = { __typename?: 'Mutation', iamCreateRoleAccount?: { __typename?: 'IamRoleAccount', role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+
+export type IamCreateRolesAccountsMutationVariables = Exact<{
+  payload: Array<InputMaybe<IamCreateRoleAccountInput>> | InputMaybe<IamCreateRoleAccountInput>;
+}>;
+
+
+export type IamCreateRolesAccountsMutation = { __typename?: 'Mutation', iamCreateRolesAccounts: boolean };
+
+export type IamUpdateRoleAccountByIdMutationVariables = Exact<{
+  payload: IamUpdateRoleAccountByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamUpdateRoleAccountByIdMutation = { __typename?: 'Mutation', iamUpdateRoleAccountById?: { __typename?: 'IamRoleAccount', role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+
+export type IamUpdateRolesAccountsMutationVariables = Exact<{
+  payload: IamUpdateRolesAccountsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamUpdateRolesAccountsMutation = { __typename?: 'Mutation', iamUpdateRolesAccounts: Array<{ __typename?: 'IamRoleAccount', role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+
+export type IamDeleteRoleAccountByIdMutationVariables = Exact<{
+  roleId: Scalars['ID']['input'];
+  accountId: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamDeleteRoleAccountByIdMutation = { __typename?: 'Mutation', iamDeleteRoleAccountById?: { __typename?: 'IamRoleAccount', role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+
+export type IamDeleteRolesAccountsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamDeleteRolesAccountsMutation = { __typename?: 'Mutation', iamDeleteRolesAccounts: Array<{ __typename?: 'IamRoleAccount', role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+
+export type IamRoleFieldsFragment = { __typename?: 'IamRole', rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, permissions?: Array<{ __typename?: 'IamPermission', id: string, rowId: number, name: string } | null> | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null };
+
+export type IamPaginateRolesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamPaginateRolesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type IamGetRolesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamGetRolesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, permissions?: Array<{ __typename?: 'IamPermission', id: string, rowId: number, name: string } | null> | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null> };
+
+export type IamFindRoleByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamFindRoleByIdQuery = { __typename?: 'Query', object?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, permissions?: Array<{ __typename?: 'IamPermission', id: string, rowId: number, name: string } | null> | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null };
+
+export type IamFindRoleQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamFindRoleQuery = { __typename?: 'Query', object?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, permissions?: Array<{ __typename?: 'IamPermission', id: string, rowId: number, name: string } | null> | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null };
+
+export type IamCreateRoleMutationVariables = Exact<{
+  payload: IamCreateRoleInput;
+}>;
+
+
+export type IamCreateRoleMutation = { __typename?: 'Mutation', iamCreateRole?: { __typename?: 'IamRole', rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, permissions?: Array<{ __typename?: 'IamPermission', id: string, rowId: number, name: string } | null> | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null };
+
+export type IamCreateRolesMutationVariables = Exact<{
+  payload: Array<InputMaybe<IamCreateRoleInput>> | InputMaybe<IamCreateRoleInput>;
+}>;
+
+
+export type IamCreateRolesMutation = { __typename?: 'Mutation', iamCreateRoles: boolean };
+
+export type IamUpdateRoleByIdMutationVariables = Exact<{
+  payload: IamUpdateRoleByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamUpdateRoleByIdMutation = { __typename?: 'Mutation', iamUpdateRoleById?: { __typename?: 'IamRole', rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, permissions?: Array<{ __typename?: 'IamPermission', id: string, rowId: number, name: string } | null> | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null };
+
+export type IamUpdateRolesMutationVariables = Exact<{
+  payload: IamUpdateRolesInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamUpdateRolesMutation = { __typename?: 'Mutation', iamUpdateRoles: Array<{ __typename?: 'IamRole', rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, permissions?: Array<{ __typename?: 'IamPermission', id: string, rowId: number, name: string } | null> | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null> };
+
+export type IamDeleteRoleByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamDeleteRoleByIdMutation = { __typename?: 'Mutation', iamDeleteRoleById?: { __typename?: 'IamRole', rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, permissions?: Array<{ __typename?: 'IamPermission', id: string, rowId: number, name: string } | null> | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null };
+
+export type IamDeleteRolesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamDeleteRolesMutation = { __typename?: 'Mutation', iamDeleteRoles: Array<{ __typename?: 'IamRole', rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, permissions?: Array<{ __typename?: 'IamPermission', id: string, rowId: number, name: string } | null> | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null> };
+
+export type IamInheritPermissionsRoleRoleMutationVariables = Exact<{
+  payload: IamUpdateRoleByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamInheritPermissionsRoleRoleMutation = { __typename?: 'Mutation', iamInheritPermissionsRoleRole: boolean };
+
+export type IamTagFieldsFragment = { __typename?: 'IamTag', rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null };
+
+export type IamPaginateTagsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamPaginateTagsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type IamGetTagsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamGetTagsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamTag', id: string, rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type IamFindTagByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamFindTagByIdQuery = { __typename?: 'Query', object?: { __typename?: 'IamTag', id: string, rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type IamFindTagQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamFindTagQuery = { __typename?: 'Query', object?: { __typename?: 'IamTag', id: string, rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type IamCreateTagMutationVariables = Exact<{
+  payload: IamCreateTagInput;
+}>;
+
+
+export type IamCreateTagMutation = { __typename?: 'Mutation', iamCreateTag?: { __typename?: 'IamTag', rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type IamUpdateTagByIdMutationVariables = Exact<{
+  payload: IamUpdateTagByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamUpdateTagByIdMutation = { __typename?: 'Mutation', iamUpdateTagById?: { __typename?: 'IamTag', rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type IamDeleteTagByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamDeleteTagByIdMutation = { __typename?: 'Mutation', iamDeleteTagById?: { __typename?: 'IamTag', rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type IamTenantAccountFieldsFragment = { __typename?: 'IamTenantAccount', tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null };
+
+export type IamPaginateTenantsAccountsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamPaginateTenantsAccountsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type IamGetTenantsAccountsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamGetTenantsAccountsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamTenantAccount', tenantId: string, accountId: string, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+
+export type IamFindTenantAccountByIdQueryVariables = Exact<{
+  tenantId?: InputMaybe<Scalars['ID']['input']>;
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamFindTenantAccountByIdQuery = { __typename?: 'Query', object?: { __typename?: 'IamTenantAccount', tenantId: string, accountId: string, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+
+export type IamFindTenantAccountQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamFindTenantAccountQuery = { __typename?: 'Query', object?: { __typename?: 'IamTenantAccount', tenantId: string, accountId: string, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+
+export type IamCreateTenantAccountMutationVariables = Exact<{
+  payload: IamCreateTenantAccountInput;
+}>;
+
+
+export type IamCreateTenantAccountMutation = { __typename?: 'Mutation', iamCreateTenantAccount?: { __typename?: 'IamTenantAccount', tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+
+export type IamCreateTenantsAccountsMutationVariables = Exact<{
+  payload: Array<InputMaybe<IamCreateTenantAccountInput>> | InputMaybe<IamCreateTenantAccountInput>;
+}>;
+
+
+export type IamCreateTenantsAccountsMutation = { __typename?: 'Mutation', iamCreateTenantsAccounts: boolean };
+
+export type IamUpdateTenantAccountByIdMutationVariables = Exact<{
+  payload: IamUpdateTenantAccountByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamUpdateTenantAccountByIdMutation = { __typename?: 'Mutation', iamUpdateTenantAccountById?: { __typename?: 'IamTenantAccount', tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+
+export type IamUpdateTenantsAccountsMutationVariables = Exact<{
+  payload: IamUpdateTenantsAccountsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamUpdateTenantsAccountsMutation = { __typename?: 'Mutation', iamUpdateTenantsAccounts: Array<{ __typename?: 'IamTenantAccount', tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+
+export type IamDeleteTenantAccountByIdMutationVariables = Exact<{
+  tenantId: Scalars['ID']['input'];
+  accountId: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamDeleteTenantAccountByIdMutation = { __typename?: 'Mutation', iamDeleteTenantAccountById?: { __typename?: 'IamTenantAccount', tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+
+export type IamDeleteTenantsAccountsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamDeleteTenantsAccountsMutation = { __typename?: 'Mutation', iamDeleteTenantsAccounts: Array<{ __typename?: 'IamTenantAccount', tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+
+export type IamTenantFieldsFragment = { __typename?: 'IamTenant', rowId: number, parentId?: string | null, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null };
+
+export type IamPaginateTenantsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamPaginateTenantsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type IamGetTenantsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamGetTenantsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamTenant', id: string, rowId: number, parentId?: string | null, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null> };
+
+export type IamFindTenantByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamFindTenantByIdQuery = { __typename?: 'Query', object?: { __typename?: 'IamTenant', id: string, rowId: number, parentId?: string | null, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null };
+
+export type IamFindTenantQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamFindTenantQuery = { __typename?: 'Query', object?: { __typename?: 'IamTenant', id: string, rowId: number, parentId?: string | null, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null };
+
+export type IamCreateTenantMutationVariables = Exact<{
+  payload: IamCreateTenantInput;
+}>;
+
+
+export type IamCreateTenantMutation = { __typename?: 'Mutation', iamCreateTenant?: { __typename?: 'IamTenant', rowId: number, parentId?: string | null, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null };
+
+export type IamCreateTenantsMutationVariables = Exact<{
+  payload: Array<InputMaybe<IamCreateTenantInput>> | InputMaybe<IamCreateTenantInput>;
+}>;
+
+
+export type IamCreateTenantsMutation = { __typename?: 'Mutation', iamCreateTenants: boolean };
+
+export type IamUpdateTenantByIdMutationVariables = Exact<{
+  payload: IamUpdateTenantByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamUpdateTenantByIdMutation = { __typename?: 'Mutation', iamUpdateTenantById?: { __typename?: 'IamTenant', rowId: number, parentId?: string | null, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null };
+
+export type IamUpdateTenantsMutationVariables = Exact<{
+  payload: IamUpdateTenantsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamUpdateTenantsMutation = { __typename?: 'Mutation', iamUpdateTenants: Array<{ __typename?: 'IamTenant', rowId: number, parentId?: string | null, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null> };
+
+export type IamDeleteTenantByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamDeleteTenantByIdMutation = { __typename?: 'Mutation', iamDeleteTenantById?: { __typename?: 'IamTenant', rowId: number, parentId?: string | null, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null };
+
+export type IamDeleteTenantsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamDeleteTenantsMutation = { __typename?: 'Mutation', iamDeleteTenants: Array<{ __typename?: 'IamTenant', rowId: number, parentId?: string | null, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null> };
+
+export type IamGetWithTenantConstraintTenantsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamGetWithTenantConstraintTenantsQuery = { __typename?: 'Query', iamGetWithTenantConstraintTenants: Array<{ __typename?: 'IamTenant', rowId: number, parentId?: string | null, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null> };
+
+export type IamPaginateWithTenantConstraintTenantsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamPaginateWithTenantConstraintTenantsQuery = { __typename?: 'Query', iamPaginateWithTenantConstraintTenants: Array<{ __typename?: 'IamTenant', rowId: number, parentId?: string | null, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null> };
+
+export type IamUserFieldsFragment = { __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, twoFactorAuthenticationSecret?: string | null, rememberToken?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null };
+
+export type IamPaginateUsersQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamPaginateUsersQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type IamGetUsersQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamGetUsersQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamUser', id: string, rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, twoFactorAuthenticationSecret?: string | null, rememberToken?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+
+export type IamFindUserByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamFindUserByIdQuery = { __typename?: 'Query', object?: { __typename?: 'IamUser', id: string, rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, twoFactorAuthenticationSecret?: string | null, rememberToken?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+
+export type IamFindUserQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamFindUserQuery = { __typename?: 'Query', object?: { __typename?: 'IamUser', id: string, rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, twoFactorAuthenticationSecret?: string | null, rememberToken?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+
+export type IamUpdateUserByIdMutationVariables = Exact<{
+  payload: IamUpdateUserByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamUpdateUserByIdMutation = { __typename?: 'Mutation', iamUpdateUserById?: { __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, twoFactorAuthenticationSecret?: string | null, rememberToken?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+
+export type IamUpdateUsersMutationVariables = Exact<{
+  payload: IamUpdateUsersInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamUpdateUsersMutation = { __typename?: 'Mutation', iamUpdateUsers: Array<{ __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, twoFactorAuthenticationSecret?: string | null, rememberToken?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+
+export type IamDeleteUserByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamDeleteUserByIdMutation = { __typename?: 'Mutation', iamDeleteUserById?: { __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, twoFactorAuthenticationSecret?: string | null, rememberToken?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+
+export type IamDeleteUsersMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamDeleteUsersMutation = { __typename?: 'Mutation', iamDeleteUsers: Array<{ __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, twoFactorAuthenticationSecret?: string | null, rememberToken?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+
+export type IamForgotPasswordUserMutationVariables = Exact<{
+  payload: IamUpdateUserByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamForgotPasswordUserMutation = { __typename?: 'Mutation', iamForgotPasswordUser: boolean };
+
+export type IamResetPasswordUserMutationVariables = Exact<{
+  payload: IamUpdateUserByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type IamResetPasswordUserMutation = { __typename?: 'Mutation', iamResetPasswordUser: boolean };
+
+export type NorthwindShipmentFieldsFragment = { __typename?: 'NorthwindShipment', rowId: number, executedAt: string, status: NorthwindShipmentStatusEnum, attemptNumber: number, payload?: any | null, response?: string | null, createdAt?: string | null, updatedAt?: string | null };
+
+export type NorthwindPaginateShipmentsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type NorthwindPaginateShipmentsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type NorthwindGetShipmentsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type NorthwindGetShipmentsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'NorthwindShipment', id: string, rowId: number, executedAt: string, status: NorthwindShipmentStatusEnum, attemptNumber: number, payload?: any | null, response?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type NorthwindFindShipmentByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type NorthwindFindShipmentByIdQuery = { __typename?: 'Query', object?: { __typename?: 'NorthwindShipment', id: string, rowId: number, executedAt: string, status: NorthwindShipmentStatusEnum, attemptNumber: number, payload?: any | null, response?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type NorthwindFindShipmentQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type NorthwindFindShipmentQuery = { __typename?: 'Query', object?: { __typename?: 'NorthwindShipment', id: string, rowId: number, executedAt: string, status: NorthwindShipmentStatusEnum, attemptNumber: number, payload?: any | null, response?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type OAuthAccessTokenFieldsFragment = { __typename?: 'OAuthAccessToken', rowId: number, clientId: string, accountId?: string | null, token: string, name?: string | null, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, refreshToken?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, token: string, isRevoked: boolean, expiresAt?: string | null } | null };
+
+export type OAuthPaginateAccessTokensQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthPaginateAccessTokensQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type OAuthGetAccessTokensQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthGetAccessTokensQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthAccessToken', id: string, rowId: number, clientId: string, accountId?: string | null, token: string, name?: string | null, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, refreshToken?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, token: string, isRevoked: boolean, expiresAt?: string | null } | null } | null> };
+
+export type OAuthFindAccessTokenByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthFindAccessTokenByIdQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, clientId: string, accountId?: string | null, token: string, name?: string | null, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, refreshToken?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, token: string, isRevoked: boolean, expiresAt?: string | null } | null } | null };
+
+export type OAuthFindAccessTokenQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthFindAccessTokenQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, clientId: string, accountId?: string | null, token: string, name?: string | null, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, refreshToken?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, token: string, isRevoked: boolean, expiresAt?: string | null } | null } | null };
+
+export type OAuthDeleteAccessTokenByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthDeleteAccessTokenByIdMutation = { __typename?: 'Mutation', oAuthDeleteAccessTokenById?: { __typename?: 'OAuthAccessToken', rowId: number, clientId: string, accountId?: string | null, token: string, name?: string | null, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, refreshToken?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, token: string, isRevoked: boolean, expiresAt?: string | null } | null } | null };
+
+export type OAuthApplicationFieldsFragment = { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null };
+
+export type OAuthPaginateApplicationsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthPaginateApplicationsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type OAuthGetApplicationsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthGetApplicationsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null> };
+
+export type OAuthFindApplicationByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthFindApplicationByIdQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
+
+export type OAuthFindApplicationQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthFindApplicationQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
+
+export type OAuthCreateApplicationMutationVariables = Exact<{
+  payload: OAuthCreateApplicationInput;
+}>;
+
+
+export type OAuthCreateApplicationMutation = { __typename?: 'Mutation', oAuthCreateApplication?: { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
+
+export type OAuthUpdateApplicationByIdMutationVariables = Exact<{
+  payload: OAuthUpdateApplicationByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthUpdateApplicationByIdMutation = { __typename?: 'Mutation', oAuthUpdateApplicationById?: { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
+
+export type OAuthDeleteApplicationByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthDeleteApplicationByIdMutation = { __typename?: 'Mutation', oAuthDeleteApplicationById?: { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
+
+export type OAuthAuthorizationCodeFieldsFragment = { __typename?: 'OAuthAuthorizationCode', rowId: number, code: string, clientId: string, accountId: string, redirectUri: string, scopes?: any | null, codeChallenge?: string | null, codeChallengeMethod?: string | null, expiresAt: string, isUsed: boolean, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null };
+
+export type OAuthPaginateAuthorizationCodesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthPaginateAuthorizationCodesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type OAuthGetAuthorizationCodesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthGetAuthorizationCodesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthAuthorizationCode', id: string, rowId: number, code: string, clientId: string, accountId: string, redirectUri: string, scopes?: any | null, codeChallenge?: string | null, codeChallengeMethod?: string | null, expiresAt: string, isUsed: boolean, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null } | null> };
+
+export type OAuthFindAuthorizationCodeByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthFindAuthorizationCodeByIdQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthAuthorizationCode', id: string, rowId: number, code: string, clientId: string, accountId: string, redirectUri: string, scopes?: any | null, codeChallenge?: string | null, codeChallengeMethod?: string | null, expiresAt: string, isUsed: boolean, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null } | null };
+
+export type OAuthFindAuthorizationCodeQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthFindAuthorizationCodeQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthAuthorizationCode', id: string, rowId: number, code: string, clientId: string, accountId: string, redirectUri: string, scopes?: any | null, codeChallenge?: string | null, codeChallengeMethod?: string | null, expiresAt: string, isUsed: boolean, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null } | null };
+
+export type OAuthCreateAuthorizationCodeMutationVariables = Exact<{
+  payload: OAuthCreateAuthorizationCodeInput;
+}>;
+
+
+export type OAuthCreateAuthorizationCodeMutation = { __typename?: 'Mutation', oAuthCreateAuthorizationCode?: { __typename?: 'OAuthAuthorizationCode', rowId: number, code: string, clientId: string, accountId: string, redirectUri: string, scopes?: any | null, codeChallenge?: string | null, codeChallengeMethod?: string | null, expiresAt: string, isUsed: boolean, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null } | null };
+
+export type OAuthUpdateAuthorizationCodeByIdMutationVariables = Exact<{
+  payload: OAuthUpdateAuthorizationCodeByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthUpdateAuthorizationCodeByIdMutation = { __typename?: 'Mutation', oAuthUpdateAuthorizationCodeById?: { __typename?: 'OAuthAuthorizationCode', rowId: number, code: string, clientId: string, accountId: string, redirectUri: string, scopes?: any | null, codeChallenge?: string | null, codeChallengeMethod?: string | null, expiresAt: string, isUsed: boolean, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null } | null };
+
+export type OAuthDeleteAuthorizationCodeByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthDeleteAuthorizationCodeByIdMutation = { __typename?: 'Mutation', oAuthDeleteAuthorizationCodeById?: { __typename?: 'OAuthAuthorizationCode', rowId: number, code: string, clientId: string, accountId: string, redirectUri: string, scopes?: any | null, codeChallenge?: string | null, codeChallengeMethod?: string | null, expiresAt: string, isUsed: boolean, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null } | null };
+
+export type OAuthDeleteAuthorizationCodesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthDeleteAuthorizationCodesMutation = { __typename?: 'Mutation', oAuthDeleteAuthorizationCodes: Array<{ __typename?: 'OAuthAuthorizationCode', rowId: number, code: string, clientId: string, accountId: string, redirectUri: string, scopes?: any | null, codeChallenge?: string | null, codeChallengeMethod?: string | null, expiresAt: string, isUsed: boolean, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null } | null> };
+
+export type OAuthClientFieldsFragment = { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null> | null };
+
+export type OAuthPaginateClientsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthPaginateClientsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type OAuthGetClientsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthGetClientsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null> | null } | null> };
+
+export type OAuthFindClientByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthFindClientByIdQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null> | null } | null };
+
+export type OAuthFindClientQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthFindClientQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null> | null } | null };
+
+export type OAuthCreateClientMutationVariables = Exact<{
+  payload: OAuthCreateClientInput;
+}>;
+
+
+export type OAuthCreateClientMutation = { __typename?: 'Mutation', oAuthCreateClient?: { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null> | null } | null };
+
+export type OAuthUpdateClientByIdMutationVariables = Exact<{
+  payload: OAuthUpdateClientByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthUpdateClientByIdMutation = { __typename?: 'Mutation', oAuthUpdateClientById?: { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null> | null } | null };
+
+export type OAuthDeleteClientByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthDeleteClientByIdMutation = { __typename?: 'Mutation', oAuthDeleteClientById?: { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null> | null } | null };
+
+export type OAuthRefreshTokenFieldsFragment = { __typename?: 'OAuthRefreshToken', rowId: number, accessTokenId: string, token: string, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, accessToken?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null } | null };
+
+export type OAuthPaginateRefreshTokensQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthPaginateRefreshTokensQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type OAuthGetRefreshTokensQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthGetRefreshTokensQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthRefreshToken', id: string, rowId: number, accessTokenId: string, token: string, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, accessToken?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null } | null } | null> };
+
+export type OAuthFindRefreshTokenByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthFindRefreshTokenByIdQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, accessTokenId: string, token: string, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, accessToken?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null } | null } | null };
+
+export type OAuthFindRefreshTokenQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthFindRefreshTokenQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, accessTokenId: string, token: string, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, accessToken?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null } | null } | null };
+
+export type OAuthDeleteRefreshTokenByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthDeleteRefreshTokenByIdMutation = { __typename?: 'Mutation', oAuthDeleteRefreshTokenById?: { __typename?: 'OAuthRefreshToken', rowId: number, accessTokenId: string, token: string, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, accessToken?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null } | null } | null };
+
+export type OAuthScopeFieldsFragment = { __typename?: 'OAuthScope', rowId: number, code: string, name: string, roleIds?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null };
+
+export type OAuthPaginateScopesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthPaginateScopesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type OAuthGetScopesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthGetScopesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthScope', id: string, rowId: number, code: string, name: string, roleIds?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type OAuthFindScopeByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthFindScopeByIdQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthScope', id: string, rowId: number, code: string, name: string, roleIds?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type OAuthFindScopeQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthFindScopeQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthScope', id: string, rowId: number, code: string, name: string, roleIds?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type OAuthCreateScopeMutationVariables = Exact<{
+  payload: OAuthCreateScopeInput;
+}>;
+
+
+export type OAuthCreateScopeMutation = { __typename?: 'Mutation', oAuthCreateScope?: { __typename?: 'OAuthScope', rowId: number, code: string, name: string, roleIds?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type OAuthUpdateScopeByIdMutationVariables = Exact<{
+  payload: OAuthUpdateScopeByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthUpdateScopeByIdMutation = { __typename?: 'Mutation', oAuthUpdateScopeById?: { __typename?: 'OAuthScope', rowId: number, code: string, name: string, roleIds?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type OAuthDeleteScopeByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type OAuthDeleteScopeByIdMutation = { __typename?: 'Mutation', oAuthDeleteScopeById?: { __typename?: 'OAuthScope', rowId: number, code: string, name: string, roleIds?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ProductionPlanningEquipmentFormatFieldsFragment = { __typename?: 'ProductionPlanningEquipmentFormat', rowId: number, name: string, equipmentId: string, createdAt?: string | null, updatedAt?: string | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null };
+
+export type ProductionPlanningPaginateEquipmentFormatsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningPaginateEquipmentFormatsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type ProductionPlanningGetEquipmentFormatsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningGetEquipmentFormatsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningEquipmentFormat', id: string, rowId: number, name: string, equipmentId: string, createdAt?: string | null, updatedAt?: string | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null } | null> };
+
+export type ProductionPlanningFindEquipmentFormatByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningFindEquipmentFormatByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningEquipmentFormat', id: string, rowId: number, name: string, equipmentId: string, createdAt?: string | null, updatedAt?: string | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null } | null };
+
+export type ProductionPlanningFindEquipmentFormatQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningFindEquipmentFormatQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningEquipmentFormat', id: string, rowId: number, name: string, equipmentId: string, createdAt?: string | null, updatedAt?: string | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null } | null };
+
+export type ProductionPlanningCreateEquipmentFormatMutationVariables = Exact<{
+  payload: ProductionPlanningCreateEquipmentFormatInput;
+}>;
+
+
+export type ProductionPlanningCreateEquipmentFormatMutation = { __typename?: 'Mutation', productionPlanningCreateEquipmentFormat?: { __typename?: 'ProductionPlanningEquipmentFormat', rowId: number, name: string, equipmentId: string, createdAt?: string | null, updatedAt?: string | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null } | null };
+
+export type ProductionPlanningUpdateEquipmentFormatByIdMutationVariables = Exact<{
+  payload: ProductionPlanningUpdateEquipmentFormatByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningUpdateEquipmentFormatByIdMutation = { __typename?: 'Mutation', productionPlanningUpdateEquipmentFormatById?: { __typename?: 'ProductionPlanningEquipmentFormat', rowId: number, name: string, equipmentId: string, createdAt?: string | null, updatedAt?: string | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null } | null };
+
+export type ProductionPlanningDeleteEquipmentFormatByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningDeleteEquipmentFormatByIdMutation = { __typename?: 'Mutation', productionPlanningDeleteEquipmentFormatById?: { __typename?: 'ProductionPlanningEquipmentFormat', rowId: number, name: string, equipmentId: string, createdAt?: string | null, updatedAt?: string | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null } | null };
+
+export type ProductionPlanningEquipmentProcessFieldsFragment = { __typename?: 'ProductionPlanningEquipmentProcess', equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null };
+
+export type ProductionPlanningPaginateEquipmentsProcessesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningPaginateEquipmentsProcessesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type ProductionPlanningGetEquipmentsProcessesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningGetEquipmentsProcessesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningEquipmentProcess', equipmentId: string, processId: string, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null } | null> };
+
+export type ProductionPlanningFindEquipmentProcessByIdQueryVariables = Exact<{
+  equipmentId?: InputMaybe<Scalars['ID']['input']>;
+  processId?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningFindEquipmentProcessByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningEquipmentProcess', equipmentId: string, processId: string, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null } | null };
+
+export type ProductionPlanningFindEquipmentProcessQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningFindEquipmentProcessQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningEquipmentProcess', equipmentId: string, processId: string, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null } | null };
+
+export type ProductionPlanningCreateEquipmentProcessMutationVariables = Exact<{
+  payload: ProductionPlanningCreateEquipmentProcessInput;
+}>;
+
+
+export type ProductionPlanningCreateEquipmentProcessMutation = { __typename?: 'Mutation', productionPlanningCreateEquipmentProcess?: { __typename?: 'ProductionPlanningEquipmentProcess', equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null } | null };
+
+export type ProductionPlanningCreateEquipmentsProcessesMutationVariables = Exact<{
+  payload: Array<InputMaybe<ProductionPlanningCreateEquipmentProcessInput>> | InputMaybe<ProductionPlanningCreateEquipmentProcessInput>;
+}>;
+
+
+export type ProductionPlanningCreateEquipmentsProcessesMutation = { __typename?: 'Mutation', productionPlanningCreateEquipmentsProcesses: boolean };
+
+export type ProductionPlanningUpdateEquipmentProcessByIdMutationVariables = Exact<{
+  payload: ProductionPlanningUpdateEquipmentProcessByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningUpdateEquipmentProcessByIdMutation = { __typename?: 'Mutation', productionPlanningUpdateEquipmentProcessById?: { __typename?: 'ProductionPlanningEquipmentProcess', equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null } | null };
+
+export type ProductionPlanningDeleteEquipmentProcessByIdMutationVariables = Exact<{
+  equipmentId: Scalars['ID']['input'];
+  processId: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningDeleteEquipmentProcessByIdMutation = { __typename?: 'Mutation', productionPlanningDeleteEquipmentProcessById?: { __typename?: 'ProductionPlanningEquipmentProcess', equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null } | null };
+
+export type ProductionPlanningDeleteEquipmentsProcessesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningDeleteEquipmentsProcessesMutation = { __typename?: 'Mutation', productionPlanningDeleteEquipmentsProcesses: Array<{ __typename?: 'ProductionPlanningEquipmentProcess', equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null } | null> };
+
+export type ProductionPlanningEquipmentFieldsFragment = { __typename?: 'ProductionPlanningEquipment', rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum, productionCenterId: string, roomId?: string | null, createdAt?: string | null, updatedAt?: string | null, processes?: Array<{ __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null> | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null };
+
+export type ProductionPlanningPaginateEquipmentsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningPaginateEquipmentsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type ProductionPlanningGetEquipmentsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningGetEquipmentsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum, productionCenterId: string, roomId?: string | null, createdAt?: string | null, updatedAt?: string | null, processes?: Array<{ __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null> | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null } | null> };
+
+export type ProductionPlanningFindEquipmentByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningFindEquipmentByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum, productionCenterId: string, roomId?: string | null, createdAt?: string | null, updatedAt?: string | null, processes?: Array<{ __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null> | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null } | null };
+
+export type ProductionPlanningFindEquipmentQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningFindEquipmentQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum, productionCenterId: string, roomId?: string | null, createdAt?: string | null, updatedAt?: string | null, processes?: Array<{ __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null> | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null } | null };
+
+export type ProductionPlanningCreateEquipmentMutationVariables = Exact<{
+  payload: ProductionPlanningCreateEquipmentInput;
+}>;
+
+
+export type ProductionPlanningCreateEquipmentMutation = { __typename?: 'Mutation', productionPlanningCreateEquipment?: { __typename?: 'ProductionPlanningEquipment', rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum, productionCenterId: string, roomId?: string | null, createdAt?: string | null, updatedAt?: string | null, processes?: Array<{ __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null> | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null } | null };
+
+export type ProductionPlanningUpdateEquipmentByIdMutationVariables = Exact<{
+  payload: ProductionPlanningUpdateEquipmentByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningUpdateEquipmentByIdMutation = { __typename?: 'Mutation', productionPlanningUpdateEquipmentById?: { __typename?: 'ProductionPlanningEquipment', rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum, productionCenterId: string, roomId?: string | null, createdAt?: string | null, updatedAt?: string | null, processes?: Array<{ __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null> | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null } | null };
+
+export type ProductionPlanningDeleteEquipmentByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningDeleteEquipmentByIdMutation = { __typename?: 'Mutation', productionPlanningDeleteEquipmentById?: { __typename?: 'ProductionPlanningEquipment', rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum, productionCenterId: string, roomId?: string | null, createdAt?: string | null, updatedAt?: string | null, processes?: Array<{ __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null> | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null } | null };
+
+export type ProductionPlanningIssueTypeFieldsFragment = { __typename?: 'ProductionPlanningIssueType', rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null };
+
+export type ProductionPlanningPaginateIssueTypesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningPaginateIssueTypesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type ProductionPlanningGetIssueTypesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningGetIssueTypesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningIssueType', id: string, rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type ProductionPlanningFindIssueTypeByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningFindIssueTypeByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningIssueType', id: string, rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ProductionPlanningFindIssueTypeQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningFindIssueTypeQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningIssueType', id: string, rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ProductionPlanningCreateIssueTypeMutationVariables = Exact<{
+  payload: ProductionPlanningCreateIssueTypeInput;
+}>;
+
+
+export type ProductionPlanningCreateIssueTypeMutation = { __typename?: 'Mutation', productionPlanningCreateIssueType?: { __typename?: 'ProductionPlanningIssueType', rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ProductionPlanningUpdateIssueTypeByIdMutationVariables = Exact<{
+  payload: ProductionPlanningUpdateIssueTypeByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningUpdateIssueTypeByIdMutation = { __typename?: 'Mutation', productionPlanningUpdateIssueTypeById?: { __typename?: 'ProductionPlanningIssueType', rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ProductionPlanningDeleteIssueTypeByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningDeleteIssueTypeByIdMutation = { __typename?: 'Mutation', productionPlanningDeleteIssueTypeById?: { __typename?: 'ProductionPlanningIssueType', rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ProductionPlanningGetPositionsForPlannerQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningGetPositionsForPlannerQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningProductionOrderPosition', id: string, code?: string | null, status: ProductionPlanningProductionOrderPositionStatusEnum, batch?: string | null, totalWeight?: number | null, totalKilosProcessed?: number | null, productionOrderHeaderId: string, accounts?: Array<{ __typename?: 'IamAccount', id: string, username: string, email?: string | null } | null> | null, productionOrderHeader?: { __typename?: 'ProductionPlanningProductionOrderHeader', id: string, productionCenterId: string, totalEstimatedWeight?: number | null, totalProcessedWeight?: number | null, estimatedEndDate?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, name: string } | null, product?: { __typename?: 'ProductionPlanningProduct', id: string, name: string, reference: string } | null } | null } | null> };
+
+export type ProductionPlanningGetOperatorAccountsForPlannerQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type ProductionPlanningGetOperatorAccountsForPlannerQuery = { __typename?: 'Query', productionPlanningGetOperatorAccountsProductionOrderPosition: Array<{ __typename?: 'ProductionPlanningOperatorAccount', id: string, username: string, email?: string | null, name?: string | null, surname?: string | null } | null> };
+
+export type ProductionPlanningProcessFieldsFragment = { __typename?: 'ProductionPlanningProcess', rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean, createdAt?: string | null, updatedAt?: string | null };
+
+export type ProductionPlanningPaginateProcessesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningPaginateProcessesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type ProductionPlanningGetProcessesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningGetProcessesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type ProductionPlanningFindProcessByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningFindProcessByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ProductionPlanningFindProcessQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningFindProcessQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ProductionPlanningCreateProcessMutationVariables = Exact<{
+  payload: ProductionPlanningCreateProcessInput;
+}>;
+
+
+export type ProductionPlanningCreateProcessMutation = { __typename?: 'Mutation', productionPlanningCreateProcess?: { __typename?: 'ProductionPlanningProcess', rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ProductionPlanningCreateProcessesMutationVariables = Exact<{
+  payload: Array<InputMaybe<ProductionPlanningCreateProcessInput>> | InputMaybe<ProductionPlanningCreateProcessInput>;
+}>;
+
+
+export type ProductionPlanningCreateProcessesMutation = { __typename?: 'Mutation', productionPlanningCreateProcesses: boolean };
+
+export type ProductionPlanningUpdateProcessByIdMutationVariables = Exact<{
+  payload: ProductionPlanningUpdateProcessByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningUpdateProcessByIdMutation = { __typename?: 'Mutation', productionPlanningUpdateProcessById?: { __typename?: 'ProductionPlanningProcess', rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ProductionPlanningDeleteProcessByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningDeleteProcessByIdMutation = { __typename?: 'Mutation', productionPlanningDeleteProcessById?: { __typename?: 'ProductionPlanningProcess', rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ProductionPlanningProductFieldsFragment = { __typename?: 'ProductionPlanningProduct', rowId: number, name: string, reference: string, createdAt?: string | null, updatedAt?: string | null };
+
+export type ProductionPlanningPaginateProductsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningPaginateProductsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type ProductionPlanningGetProductsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningGetProductsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningProduct', id: string, rowId: number, name: string, reference: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type ProductionPlanningFindProductByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningFindProductByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningProduct', id: string, rowId: number, name: string, reference: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ProductionPlanningFindProductQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningFindProductQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningProduct', id: string, rowId: number, name: string, reference: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ProductionPlanningCreateProductMutationVariables = Exact<{
+  payload: ProductionPlanningCreateProductInput;
+}>;
+
+
+export type ProductionPlanningCreateProductMutation = { __typename?: 'Mutation', productionPlanningCreateProduct?: { __typename?: 'ProductionPlanningProduct', rowId: number, name: string, reference: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ProductionPlanningUpdateProductByIdMutationVariables = Exact<{
+  payload: ProductionPlanningUpdateProductByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningUpdateProductByIdMutation = { __typename?: 'Mutation', productionPlanningUpdateProductById?: { __typename?: 'ProductionPlanningProduct', rowId: number, name: string, reference: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ProductionPlanningDeleteProductByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningDeleteProductByIdMutation = { __typename?: 'Mutation', productionPlanningDeleteProductById?: { __typename?: 'ProductionPlanningProduct', rowId: number, name: string, reference: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ProductionPlanningProductionCenterFieldsFragment = { __typename?: 'ProductionPlanningProductionCenter', rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null };
+
+export type ProductionPlanningPaginateProductionCentersQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningPaginateProductionCentersQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type ProductionPlanningGetProductionCentersQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningGetProductionCentersQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type ProductionPlanningFindProductionCenterByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningFindProductionCenterByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ProductionPlanningFindProductionCenterQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningFindProductionCenterQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ProductionPlanningCreateProductionCenterMutationVariables = Exact<{
+  payload: ProductionPlanningCreateProductionCenterInput;
+}>;
+
+
+export type ProductionPlanningCreateProductionCenterMutation = { __typename?: 'Mutation', productionPlanningCreateProductionCenter?: { __typename?: 'ProductionPlanningProductionCenter', rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ProductionPlanningUpdateProductionCenterByIdMutationVariables = Exact<{
+  payload: ProductionPlanningUpdateProductionCenterByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningUpdateProductionCenterByIdMutation = { __typename?: 'Mutation', productionPlanningUpdateProductionCenterById?: { __typename?: 'ProductionPlanningProductionCenter', rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ProductionPlanningDeleteProductionCenterByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningDeleteProductionCenterByIdMutation = { __typename?: 'Mutation', productionPlanningDeleteProductionCenterById?: { __typename?: 'ProductionPlanningProductionCenter', rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ProductionPlanningProductionOrderHeaderFieldsFragment = { __typename?: 'ProductionPlanningProductionOrderHeader', rowId: number, productionCenterId: string, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, productId: string, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, product?: { __typename?: 'ProductionPlanningProduct', id: string, rowId: number, name: string, reference: string } | null };
+
+export type ProductionPlanningPaginateProductionOrderHeadersQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningPaginateProductionOrderHeadersQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type ProductionPlanningGetProductionOrderHeadersQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningGetProductionOrderHeadersQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningProductionOrderHeader', id: string, rowId: number, productionCenterId: string, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, productId: string, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, product?: { __typename?: 'ProductionPlanningProduct', id: string, rowId: number, name: string, reference: string } | null } | null> };
+
+export type ProductionPlanningFindProductionOrderHeaderByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningFindProductionOrderHeaderByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningProductionOrderHeader', id: string, rowId: number, productionCenterId: string, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, productId: string, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, product?: { __typename?: 'ProductionPlanningProduct', id: string, rowId: number, name: string, reference: string } | null } | null };
+
+export type ProductionPlanningFindProductionOrderHeaderQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningFindProductionOrderHeaderQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningProductionOrderHeader', id: string, rowId: number, productionCenterId: string, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, productId: string, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, product?: { __typename?: 'ProductionPlanningProduct', id: string, rowId: number, name: string, reference: string } | null } | null };
+
+export type ProductionPlanningCreateProductionOrderHeaderMutationVariables = Exact<{
+  payload: ProductionPlanningCreateProductionOrderHeaderInput;
+}>;
+
+
+export type ProductionPlanningCreateProductionOrderHeaderMutation = { __typename?: 'Mutation', productionPlanningCreateProductionOrderHeader?: { __typename?: 'ProductionPlanningProductionOrderHeader', rowId: number, productionCenterId: string, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, productId: string, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, product?: { __typename?: 'ProductionPlanningProduct', id: string, rowId: number, name: string, reference: string } | null } | null };
+
+export type ProductionPlanningUpdateProductionOrderHeaderByIdMutationVariables = Exact<{
+  payload: ProductionPlanningUpdateProductionOrderHeaderByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningUpdateProductionOrderHeaderByIdMutation = { __typename?: 'Mutation', productionPlanningUpdateProductionOrderHeaderById?: { __typename?: 'ProductionPlanningProductionOrderHeader', rowId: number, productionCenterId: string, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, productId: string, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, product?: { __typename?: 'ProductionPlanningProduct', id: string, rowId: number, name: string, reference: string } | null } | null };
+
+export type ProductionPlanningDeleteProductionOrderHeaderByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningDeleteProductionOrderHeaderByIdMutation = { __typename?: 'Mutation', productionPlanningDeleteProductionOrderHeaderById?: { __typename?: 'ProductionPlanningProductionOrderHeader', rowId: number, productionCenterId: string, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, productId: string, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, product?: { __typename?: 'ProductionPlanningProduct', id: string, rowId: number, name: string, reference: string } | null } | null };
+
+export type ProductionPlanningProductionOrderPositionEventFieldsFragment = { __typename?: 'ProductionPlanningProductionOrderPositionEvent', rowId: number, productionOrderPositionId: string, accountId?: string | null, status: ProductionPlanningProductionOrderPositionEventStatusEnum, processId: string, roomId?: string | null, equipmentId?: string | null, startAt?: string | null, endAt?: string | null, typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum, issueTypeId?: string | null, totalDuration?: number | null, observations?: string | null, totalWeight?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderPosition?: { __typename?: 'ProductionPlanningProductionOrderPosition', id: string, rowId: number, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalKilosProcessed?: number | null, totalDuration?: number | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, issueType?: { __typename?: 'ProductionPlanningIssueType', id: string, rowId: number, name: string } | null };
+
+export type ProductionPlanningPaginateProductionOrderPositionEventsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningPaginateProductionOrderPositionEventsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type ProductionPlanningGetProductionOrderPositionEventsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningGetProductionOrderPositionEventsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningProductionOrderPositionEvent', id: string, rowId: number, productionOrderPositionId: string, accountId?: string | null, status: ProductionPlanningProductionOrderPositionEventStatusEnum, processId: string, roomId?: string | null, equipmentId?: string | null, startAt?: string | null, endAt?: string | null, typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum, issueTypeId?: string | null, totalDuration?: number | null, observations?: string | null, totalWeight?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderPosition?: { __typename?: 'ProductionPlanningProductionOrderPosition', id: string, rowId: number, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalKilosProcessed?: number | null, totalDuration?: number | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, issueType?: { __typename?: 'ProductionPlanningIssueType', id: string, rowId: number, name: string } | null } | null> };
+
+export type ProductionPlanningFindProductionOrderPositionEventByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningFindProductionOrderPositionEventByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningProductionOrderPositionEvent', id: string, rowId: number, productionOrderPositionId: string, accountId?: string | null, status: ProductionPlanningProductionOrderPositionEventStatusEnum, processId: string, roomId?: string | null, equipmentId?: string | null, startAt?: string | null, endAt?: string | null, typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum, issueTypeId?: string | null, totalDuration?: number | null, observations?: string | null, totalWeight?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderPosition?: { __typename?: 'ProductionPlanningProductionOrderPosition', id: string, rowId: number, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalKilosProcessed?: number | null, totalDuration?: number | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, issueType?: { __typename?: 'ProductionPlanningIssueType', id: string, rowId: number, name: string } | null } | null };
+
+export type ProductionPlanningFindProductionOrderPositionEventQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningFindProductionOrderPositionEventQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningProductionOrderPositionEvent', id: string, rowId: number, productionOrderPositionId: string, accountId?: string | null, status: ProductionPlanningProductionOrderPositionEventStatusEnum, processId: string, roomId?: string | null, equipmentId?: string | null, startAt?: string | null, endAt?: string | null, typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum, issueTypeId?: string | null, totalDuration?: number | null, observations?: string | null, totalWeight?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderPosition?: { __typename?: 'ProductionPlanningProductionOrderPosition', id: string, rowId: number, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalKilosProcessed?: number | null, totalDuration?: number | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, issueType?: { __typename?: 'ProductionPlanningIssueType', id: string, rowId: number, name: string } | null } | null };
+
+export type ProductionPlanningCreateProductionOrderPositionEventMutationVariables = Exact<{
+  payload: ProductionPlanningCreateProductionOrderPositionEventInput;
+}>;
+
+
+export type ProductionPlanningCreateProductionOrderPositionEventMutation = { __typename?: 'Mutation', productionPlanningCreateProductionOrderPositionEvent?: { __typename?: 'ProductionPlanningProductionOrderPositionEvent', rowId: number, productionOrderPositionId: string, accountId?: string | null, status: ProductionPlanningProductionOrderPositionEventStatusEnum, processId: string, roomId?: string | null, equipmentId?: string | null, startAt?: string | null, endAt?: string | null, typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum, issueTypeId?: string | null, totalDuration?: number | null, observations?: string | null, totalWeight?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderPosition?: { __typename?: 'ProductionPlanningProductionOrderPosition', id: string, rowId: number, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalKilosProcessed?: number | null, totalDuration?: number | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, issueType?: { __typename?: 'ProductionPlanningIssueType', id: string, rowId: number, name: string } | null } | null };
+
+export type ProductionPlanningUpdateProductionOrderPositionEventByIdMutationVariables = Exact<{
+  payload: ProductionPlanningUpdateProductionOrderPositionEventByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningUpdateProductionOrderPositionEventByIdMutation = { __typename?: 'Mutation', productionPlanningUpdateProductionOrderPositionEventById?: { __typename?: 'ProductionPlanningProductionOrderPositionEvent', rowId: number, productionOrderPositionId: string, accountId?: string | null, status: ProductionPlanningProductionOrderPositionEventStatusEnum, processId: string, roomId?: string | null, equipmentId?: string | null, startAt?: string | null, endAt?: string | null, typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum, issueTypeId?: string | null, totalDuration?: number | null, observations?: string | null, totalWeight?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderPosition?: { __typename?: 'ProductionPlanningProductionOrderPosition', id: string, rowId: number, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalKilosProcessed?: number | null, totalDuration?: number | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, issueType?: { __typename?: 'ProductionPlanningIssueType', id: string, rowId: number, name: string } | null } | null };
+
+export type ProductionPlanningDeleteProductionOrderPositionEventByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningDeleteProductionOrderPositionEventByIdMutation = { __typename?: 'Mutation', productionPlanningDeleteProductionOrderPositionEventById?: { __typename?: 'ProductionPlanningProductionOrderPositionEvent', rowId: number, productionOrderPositionId: string, accountId?: string | null, status: ProductionPlanningProductionOrderPositionEventStatusEnum, processId: string, roomId?: string | null, equipmentId?: string | null, startAt?: string | null, endAt?: string | null, typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum, issueTypeId?: string | null, totalDuration?: number | null, observations?: string | null, totalWeight?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderPosition?: { __typename?: 'ProductionPlanningProductionOrderPosition', id: string, rowId: number, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalKilosProcessed?: number | null, totalDuration?: number | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, issueType?: { __typename?: 'ProductionPlanningIssueType', id: string, rowId: number, name: string } | null } | null };
+
+export type ProductionPlanningGetEventsByAccountProductionOrderPositionEventQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningGetEventsByAccountProductionOrderPositionEventQuery = { __typename?: 'Query', productionPlanningGetEventsByAccountProductionOrderPositionEvent: Array<{ __typename?: 'ProductionPlanningProductionOrderPositionEvent', rowId: number, productionOrderPositionId: string, accountId?: string | null, status: ProductionPlanningProductionOrderPositionEventStatusEnum, processId: string, roomId?: string | null, equipmentId?: string | null, startAt?: string | null, endAt?: string | null, typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum, issueTypeId?: string | null, totalDuration?: number | null, observations?: string | null, totalWeight?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderPosition?: { __typename?: 'ProductionPlanningProductionOrderPosition', id: string, rowId: number, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalKilosProcessed?: number | null, totalDuration?: number | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, issueType?: { __typename?: 'ProductionPlanningIssueType', id: string, rowId: number, name: string } | null } | null> };
+
+export type ProductionPlanningFinishProductionProductionOrderPositionEventMutationVariables = Exact<{
+  payload: ProductionPlanningUpdateProductionOrderPositionEventByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningFinishProductionProductionOrderPositionEventMutation = { __typename?: 'Mutation', productionPlanningFinishProductionProductionOrderPositionEvent: boolean };
+
+export type ProductionPlanningProductionOrderPositionFieldsFragment = { __typename?: 'ProductionPlanningProductionOrderPosition', rowId: number, productionOrderHeaderId: string, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalKilosProcessed?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderHeader?: { __typename?: 'ProductionPlanningProductionOrderHeader', id: string, rowId: number, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null };
+
+export type ProductionPlanningPaginateProductionOrderPositionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningPaginateProductionOrderPositionsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type ProductionPlanningGetProductionOrderPositionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningGetProductionOrderPositionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningProductionOrderPosition', id: string, rowId: number, productionOrderHeaderId: string, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalKilosProcessed?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderHeader?: { __typename?: 'ProductionPlanningProductionOrderHeader', id: string, rowId: number, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null> };
+
+export type ProductionPlanningFindProductionOrderPositionByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningFindProductionOrderPositionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningProductionOrderPosition', id: string, rowId: number, productionOrderHeaderId: string, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalKilosProcessed?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderHeader?: { __typename?: 'ProductionPlanningProductionOrderHeader', id: string, rowId: number, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null };
+
+export type ProductionPlanningFindProductionOrderPositionQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningFindProductionOrderPositionQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningProductionOrderPosition', id: string, rowId: number, productionOrderHeaderId: string, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalKilosProcessed?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderHeader?: { __typename?: 'ProductionPlanningProductionOrderHeader', id: string, rowId: number, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null };
+
+export type ProductionPlanningCreateProductionOrderPositionMutationVariables = Exact<{
+  payload: ProductionPlanningCreateProductionOrderPositionInput;
+}>;
+
+
+export type ProductionPlanningCreateProductionOrderPositionMutation = { __typename?: 'Mutation', productionPlanningCreateProductionOrderPosition?: { __typename?: 'ProductionPlanningProductionOrderPosition', rowId: number, productionOrderHeaderId: string, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalKilosProcessed?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderHeader?: { __typename?: 'ProductionPlanningProductionOrderHeader', id: string, rowId: number, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null };
+
+export type ProductionPlanningCreateProductionOrderPositionsMutationVariables = Exact<{
+  payload: Array<InputMaybe<ProductionPlanningCreateProductionOrderPositionInput>> | InputMaybe<ProductionPlanningCreateProductionOrderPositionInput>;
+}>;
+
+
+export type ProductionPlanningCreateProductionOrderPositionsMutation = { __typename?: 'Mutation', productionPlanningCreateProductionOrderPositions: boolean };
+
+export type ProductionPlanningUpdateProductionOrderPositionByIdMutationVariables = Exact<{
+  payload: ProductionPlanningUpdateProductionOrderPositionByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningUpdateProductionOrderPositionByIdMutation = { __typename?: 'Mutation', productionPlanningUpdateProductionOrderPositionById?: { __typename?: 'ProductionPlanningProductionOrderPosition', rowId: number, productionOrderHeaderId: string, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalKilosProcessed?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderHeader?: { __typename?: 'ProductionPlanningProductionOrderHeader', id: string, rowId: number, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null };
+
+export type ProductionPlanningDeleteProductionOrderPositionByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningDeleteProductionOrderPositionByIdMutation = { __typename?: 'Mutation', productionPlanningDeleteProductionOrderPositionById?: { __typename?: 'ProductionPlanningProductionOrderPosition', rowId: number, productionOrderHeaderId: string, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalKilosProcessed?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderHeader?: { __typename?: 'ProductionPlanningProductionOrderHeader', id: string, rowId: number, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null };
+
+export type ProductionPlanningGetProcessesProductionOrderPositionQueryVariables = Exact<{
+  productionOrderPositionId: Scalars['ID']['input'];
+}>;
+
+
+export type ProductionPlanningGetProcessesProductionOrderPositionQuery = { __typename?: 'Query', productionPlanningGetProcessesProductionOrderPosition: Array<{ __typename?: 'ProductionPlanningProcess', id: string, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null> };
+
+export type ProductionPlanningRoomFieldsFragment = { __typename?: 'ProductionPlanningRoom', rowId: number, name: string, productionCenterId: string, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null };
+
+export type ProductionPlanningPaginateRoomsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningPaginateRoomsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type ProductionPlanningGetRoomsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningGetRoomsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string, productionCenterId: string, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null } | null> };
+
+export type ProductionPlanningFindRoomByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningFindRoomByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string, productionCenterId: string, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null } | null };
+
+export type ProductionPlanningFindRoomQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningFindRoomQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string, productionCenterId: string, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null } | null };
+
+export type ProductionPlanningCreateRoomMutationVariables = Exact<{
+  payload: ProductionPlanningCreateRoomInput;
+}>;
+
+
+export type ProductionPlanningCreateRoomMutation = { __typename?: 'Mutation', productionPlanningCreateRoom?: { __typename?: 'ProductionPlanningRoom', rowId: number, name: string, productionCenterId: string, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null } | null };
+
+export type ProductionPlanningUpdateRoomByIdMutationVariables = Exact<{
+  payload: ProductionPlanningUpdateRoomByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningUpdateRoomByIdMutation = { __typename?: 'Mutation', productionPlanningUpdateRoomById?: { __typename?: 'ProductionPlanningRoom', rowId: number, name: string, productionCenterId: string, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null } | null };
+
+export type ProductionPlanningDeleteRoomByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ProductionPlanningDeleteRoomByIdMutation = { __typename?: 'Mutation', productionPlanningDeleteRoomById?: { __typename?: 'ProductionPlanningRoom', rowId: number, name: string, productionCenterId: string, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null } | null };
+
+export type ReportingExecuteReportMutationVariables = Exact<{
+  payload: ReportingExecuteReportInput;
+}>;
+
+
+export type ReportingExecuteReportMutation = { __typename?: 'Mutation', reportingExecuteReportReport: { __typename?: 'ReportingReportResult', rows: any, tooLarge?: boolean | null, columns: Array<{ __typename?: 'ReportingColumnMeta', key: string, type: string, label?: string | null, unit?: string | null, display?: any | null }>, meta: { __typename?: 'ReportingResultMeta', total?: number | null, mode: string } } };
+
+export type ReportingGetCatalogQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ReportingGetCatalogQuery = { __typename?: 'Query', reportingGetReportingCatalogReport: Array<{ __typename?: 'ReportingReport', id: string, definitionKey: string, name: string, description?: string | null, owner?: string | null, updateFrequency?: string | null, selection: any, lastRunAt?: string | null, lastRowCount?: number | null, isSystem: boolean, visibility: string, category?: { __typename?: 'ReportingReportCategory', id: string, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string } | null> | null } | null> };
+
+export type ReportingToggleReportFavoriteMutationVariables = Exact<{
+  payload: ReportingUpdateReportByIdInput;
+}>;
+
+
+export type ReportingToggleReportFavoriteMutation = { __typename?: 'Mutation', reportingToggleReportFavoriteReport: boolean };
+
+export type ReportingReportCategoryFieldsFragment = { __typename?: 'ReportingReportCategory', rowId: number, name: string, color: string, createdAt?: string | null, updatedAt?: string | null };
+
+export type ReportingPaginateReportCategoriesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ReportingPaginateReportCategoriesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type ReportingGetReportCategoriesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ReportingGetReportCategoriesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type ReportingFindReportCategoryByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ReportingFindReportCategoryByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ReportingFindReportCategoryQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ReportingFindReportCategoryQuery = { __typename?: 'Query', object?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ReportingCreateReportCategoryMutationVariables = Exact<{
+  payload: ReportingCreateReportCategoryInput;
+}>;
+
+
+export type ReportingCreateReportCategoryMutation = { __typename?: 'Mutation', reportingCreateReportCategory?: { __typename?: 'ReportingReportCategory', rowId: number, name: string, color: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ReportingUpdateReportCategoryByIdMutationVariables = Exact<{
+  payload: ReportingUpdateReportCategoryByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ReportingUpdateReportCategoryByIdMutation = { __typename?: 'Mutation', reportingUpdateReportCategoryById?: { __typename?: 'ReportingReportCategory', rowId: number, name: string, color: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ReportingUpdateReportCategoriesMutationVariables = Exact<{
+  payload: ReportingUpdateReportCategoriesInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ReportingUpdateReportCategoriesMutation = { __typename?: 'Mutation', reportingUpdateReportCategories: Array<{ __typename?: 'ReportingReportCategory', rowId: number, name: string, color: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type ReportingDeleteReportCategoryByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ReportingDeleteReportCategoryByIdMutation = { __typename?: 'Mutation', reportingDeleteReportCategoryById?: { __typename?: 'ReportingReportCategory', rowId: number, name: string, color: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ReportingDeleteReportCategoriesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ReportingDeleteReportCategoriesMutation = { __typename?: 'Mutation', reportingDeleteReportCategories: Array<{ __typename?: 'ReportingReportCategory', rowId: number, name: string, color: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type ReportingReportFieldsFragment = { __typename?: 'ReportingReport', rowId: number, definitionKey: string, name: string, description?: string | null, categoryId: string, owner?: string | null, updateFrequency?: string | null, selection: any, isSystem: boolean, accountId?: string | null, visibility: string, tenantId?: string | null, lastRunAt?: string | null, lastRowCount?: number | null, createdAt?: string | null, updatedAt?: string | null, category?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null };
+
+export type ReportingPaginateReportsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ReportingPaginateReportsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type ReportingGetReportsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ReportingGetReportsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ReportingReport', id: string, rowId: number, definitionKey: string, name: string, description?: string | null, categoryId: string, owner?: string | null, updateFrequency?: string | null, selection: any, isSystem: boolean, accountId?: string | null, visibility: string, tenantId?: string | null, lastRunAt?: string | null, lastRowCount?: number | null, createdAt?: string | null, updatedAt?: string | null, category?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null> };
+
+export type ReportingFindReportByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ReportingFindReportByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ReportingReport', id: string, rowId: number, definitionKey: string, name: string, description?: string | null, categoryId: string, owner?: string | null, updateFrequency?: string | null, selection: any, isSystem: boolean, accountId?: string | null, visibility: string, tenantId?: string | null, lastRunAt?: string | null, lastRowCount?: number | null, createdAt?: string | null, updatedAt?: string | null, category?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null };
+
+export type ReportingFindReportQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ReportingFindReportQuery = { __typename?: 'Query', object?: { __typename?: 'ReportingReport', id: string, rowId: number, definitionKey: string, name: string, description?: string | null, categoryId: string, owner?: string | null, updateFrequency?: string | null, selection: any, isSystem: boolean, accountId?: string | null, visibility: string, tenantId?: string | null, lastRunAt?: string | null, lastRowCount?: number | null, createdAt?: string | null, updatedAt?: string | null, category?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null };
+
+export type ReportingCreateReportMutationVariables = Exact<{
+  payload: ReportingCreateReportInput;
+}>;
+
+
+export type ReportingCreateReportMutation = { __typename?: 'Mutation', reportingCreateReport?: { __typename?: 'ReportingReport', rowId: number, definitionKey: string, name: string, description?: string | null, categoryId: string, owner?: string | null, updateFrequency?: string | null, selection: any, isSystem: boolean, accountId?: string | null, visibility: string, tenantId?: string | null, lastRunAt?: string | null, lastRowCount?: number | null, createdAt?: string | null, updatedAt?: string | null, category?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null };
+
+export type ReportingUpdateReportByIdMutationVariables = Exact<{
+  payload: ReportingUpdateReportByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ReportingUpdateReportByIdMutation = { __typename?: 'Mutation', reportingUpdateReportById?: { __typename?: 'ReportingReport', rowId: number, definitionKey: string, name: string, description?: string | null, categoryId: string, owner?: string | null, updateFrequency?: string | null, selection: any, isSystem: boolean, accountId?: string | null, visibility: string, tenantId?: string | null, lastRunAt?: string | null, lastRowCount?: number | null, createdAt?: string | null, updatedAt?: string | null, category?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null };
+
+export type ReportingUpdateReportsMutationVariables = Exact<{
+  payload: ReportingUpdateReportsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ReportingUpdateReportsMutation = { __typename?: 'Mutation', reportingUpdateReports: Array<{ __typename?: 'ReportingReport', rowId: number, definitionKey: string, name: string, description?: string | null, categoryId: string, owner?: string | null, updateFrequency?: string | null, selection: any, isSystem: boolean, accountId?: string | null, visibility: string, tenantId?: string | null, lastRunAt?: string | null, lastRowCount?: number | null, createdAt?: string | null, updatedAt?: string | null, category?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null> };
+
+export type ReportingDeleteReportByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ReportingDeleteReportByIdMutation = { __typename?: 'Mutation', reportingDeleteReportById?: { __typename?: 'ReportingReport', rowId: number, definitionKey: string, name: string, description?: string | null, categoryId: string, owner?: string | null, updateFrequency?: string | null, selection: any, isSystem: boolean, accountId?: string | null, visibility: string, tenantId?: string | null, lastRunAt?: string | null, lastRowCount?: number | null, createdAt?: string | null, updatedAt?: string | null, category?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null };
+
+export type ReportingDeleteReportsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ReportingDeleteReportsMutation = { __typename?: 'Mutation', reportingDeleteReports: Array<{ __typename?: 'ReportingReport', rowId: number, definitionKey: string, name: string, description?: string | null, categoryId: string, owner?: string | null, updateFrequency?: string | null, selection: any, isSystem: boolean, accountId?: string | null, visibility: string, tenantId?: string | null, lastRunAt?: string | null, lastRowCount?: number | null, createdAt?: string | null, updatedAt?: string | null, category?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null> };
+
+export type ReportingGetReportingCatalogReportQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ReportingGetReportingCatalogReportQuery = { __typename?: 'Query', reportingGetReportingCatalogReport: Array<{ __typename?: 'ReportingReport', rowId: number, definitionKey: string, name: string, description?: string | null, categoryId: string, owner?: string | null, updateFrequency?: string | null, selection: any, isSystem: boolean, accountId?: string | null, visibility: string, tenantId?: string | null, lastRunAt?: string | null, lastRowCount?: number | null, createdAt?: string | null, updatedAt?: string | null, category?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null> };
+
+export type ReportingToggleReportFavoriteReportMutationVariables = Exact<{
+  payload: ReportingUpdateReportByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ReportingToggleReportFavoriteReportMutation = { __typename?: 'Mutation', reportingToggleReportFavoriteReport: boolean };
+
+export type SapIntegrationSapEventLogFieldsFragment = { __typename?: 'SapIntegrationSapEventLog', rowId: number, eventId: string, type: string, time: string, source: string, payload?: any | null, status: SapIntegrationSapEventLogStatusEnum, attempts: number, lastAttemptAt?: string | null, connectionId?: string | null, createdAt?: string | null, updatedAt?: string | null };
+
+export type SapIntegrationPaginateSapEventLogsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type SapIntegrationPaginateSapEventLogsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type SapIntegrationGetSapEventLogsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type SapIntegrationGetSapEventLogsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'SapIntegrationSapEventLog', id: string, rowId: number, eventId: string, type: string, time: string, source: string, payload?: any | null, status: SapIntegrationSapEventLogStatusEnum, attempts: number, lastAttemptAt?: string | null, connectionId?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type SapIntegrationFindSapEventLogByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type SapIntegrationFindSapEventLogByIdQuery = { __typename?: 'Query', object?: { __typename?: 'SapIntegrationSapEventLog', id: string, rowId: number, eventId: string, type: string, time: string, source: string, payload?: any | null, status: SapIntegrationSapEventLogStatusEnum, attempts: number, lastAttemptAt?: string | null, connectionId?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type SapIntegrationFindSapEventLogQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type SapIntegrationFindSapEventLogQuery = { __typename?: 'Query', object?: { __typename?: 'SapIntegrationSapEventLog', id: string, rowId: number, eventId: string, type: string, time: string, source: string, payload?: any | null, status: SapIntegrationSapEventLogStatusEnum, attempts: number, lastAttemptAt?: string | null, connectionId?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type SapIntegrationCreateSapEventLogMutationVariables = Exact<{
+  payload: SapIntegrationCreateSapEventLogInput;
+}>;
+
+
+export type SapIntegrationCreateSapEventLogMutation = { __typename?: 'Mutation', sapIntegrationCreateSapEventLog?: { __typename?: 'SapIntegrationSapEventLog', rowId: number, eventId: string, type: string, time: string, source: string, payload?: any | null, status: SapIntegrationSapEventLogStatusEnum, attempts: number, lastAttemptAt?: string | null, connectionId?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type SapIntegrationUpdateSapEventLogByIdMutationVariables = Exact<{
+  payload: SapIntegrationUpdateSapEventLogByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type SapIntegrationUpdateSapEventLogByIdMutation = { __typename?: 'Mutation', sapIntegrationUpdateSapEventLogById?: { __typename?: 'SapIntegrationSapEventLog', rowId: number, eventId: string, type: string, time: string, source: string, payload?: any | null, status: SapIntegrationSapEventLogStatusEnum, attempts: number, lastAttemptAt?: string | null, connectionId?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type SapIntegrationUpdateSapEventLogsMutationVariables = Exact<{
+  payload: SapIntegrationUpdateSapEventLogsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type SapIntegrationUpdateSapEventLogsMutation = { __typename?: 'Mutation', sapIntegrationUpdateSapEventLogs: Array<{ __typename?: 'SapIntegrationSapEventLog', rowId: number, eventId: string, type: string, time: string, source: string, payload?: any | null, status: SapIntegrationSapEventLogStatusEnum, attempts: number, lastAttemptAt?: string | null, connectionId?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type SapIntegrationDeleteSapEventLogByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type SapIntegrationDeleteSapEventLogByIdMutation = { __typename?: 'Mutation', sapIntegrationDeleteSapEventLogById?: { __typename?: 'SapIntegrationSapEventLog', rowId: number, eventId: string, type: string, time: string, source: string, payload?: any | null, status: SapIntegrationSapEventLogStatusEnum, attempts: number, lastAttemptAt?: string | null, connectionId?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type SapIntegrationDeleteSapEventLogsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type SapIntegrationDeleteSapEventLogsMutation = { __typename?: 'Mutation', sapIntegrationDeleteSapEventLogs: Array<{ __typename?: 'SapIntegrationSapEventLog', rowId: number, eventId: string, type: string, time: string, source: string, payload?: any | null, status: SapIntegrationSapEventLogStatusEnum, attempts: number, lastAttemptAt?: string | null, connectionId?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type SapIntegrationSapSyncErrorFieldsFragment = { __typename?: 'SapIntegrationSapSyncError', rowId: number, source: SapIntegrationSapSyncErrorSourceEnum, entityType: string, entityKey?: string | null, stage: SapIntegrationSapSyncErrorStageEnum, errorMessage: string, payload?: any | null, eventId?: string | null, connectionId?: string | null, occurredAt: string, createdAt?: string | null, updatedAt?: string | null };
+
+export type SapIntegrationPaginateSapSyncErrorsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type SapIntegrationPaginateSapSyncErrorsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type SapIntegrationGetSapSyncErrorsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type SapIntegrationGetSapSyncErrorsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'SapIntegrationSapSyncError', id: string, rowId: number, source: SapIntegrationSapSyncErrorSourceEnum, entityType: string, entityKey?: string | null, stage: SapIntegrationSapSyncErrorStageEnum, errorMessage: string, payload?: any | null, eventId?: string | null, connectionId?: string | null, occurredAt: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type SapIntegrationFindSapSyncErrorByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type SapIntegrationFindSapSyncErrorByIdQuery = { __typename?: 'Query', object?: { __typename?: 'SapIntegrationSapSyncError', id: string, rowId: number, source: SapIntegrationSapSyncErrorSourceEnum, entityType: string, entityKey?: string | null, stage: SapIntegrationSapSyncErrorStageEnum, errorMessage: string, payload?: any | null, eventId?: string | null, connectionId?: string | null, occurredAt: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type SapIntegrationFindSapSyncErrorQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type SapIntegrationFindSapSyncErrorQuery = { __typename?: 'Query', object?: { __typename?: 'SapIntegrationSapSyncError', id: string, rowId: number, source: SapIntegrationSapSyncErrorSourceEnum, entityType: string, entityKey?: string | null, stage: SapIntegrationSapSyncErrorStageEnum, errorMessage: string, payload?: any | null, eventId?: string | null, connectionId?: string | null, occurredAt: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type SapIntegrationCreateSapSyncErrorMutationVariables = Exact<{
+  payload: SapIntegrationCreateSapSyncErrorInput;
+}>;
+
+
+export type SapIntegrationCreateSapSyncErrorMutation = { __typename?: 'Mutation', sapIntegrationCreateSapSyncError?: { __typename?: 'SapIntegrationSapSyncError', rowId: number, source: SapIntegrationSapSyncErrorSourceEnum, entityType: string, entityKey?: string | null, stage: SapIntegrationSapSyncErrorStageEnum, errorMessage: string, payload?: any | null, eventId?: string | null, connectionId?: string | null, occurredAt: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type SapIntegrationUpdateSapSyncErrorByIdMutationVariables = Exact<{
+  payload: SapIntegrationUpdateSapSyncErrorByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type SapIntegrationUpdateSapSyncErrorByIdMutation = { __typename?: 'Mutation', sapIntegrationUpdateSapSyncErrorById?: { __typename?: 'SapIntegrationSapSyncError', rowId: number, source: SapIntegrationSapSyncErrorSourceEnum, entityType: string, entityKey?: string | null, stage: SapIntegrationSapSyncErrorStageEnum, errorMessage: string, payload?: any | null, eventId?: string | null, connectionId?: string | null, occurredAt: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type SapIntegrationUpdateSapSyncErrorsMutationVariables = Exact<{
+  payload: SapIntegrationUpdateSapSyncErrorsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type SapIntegrationUpdateSapSyncErrorsMutation = { __typename?: 'Mutation', sapIntegrationUpdateSapSyncErrors: Array<{ __typename?: 'SapIntegrationSapSyncError', rowId: number, source: SapIntegrationSapSyncErrorSourceEnum, entityType: string, entityKey?: string | null, stage: SapIntegrationSapSyncErrorStageEnum, errorMessage: string, payload?: any | null, eventId?: string | null, connectionId?: string | null, occurredAt: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type SapIntegrationDeleteSapSyncErrorByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type SapIntegrationDeleteSapSyncErrorByIdMutation = { __typename?: 'Mutation', sapIntegrationDeleteSapSyncErrorById?: { __typename?: 'SapIntegrationSapSyncError', rowId: number, source: SapIntegrationSapSyncErrorSourceEnum, entityType: string, entityKey?: string | null, stage: SapIntegrationSapSyncErrorStageEnum, errorMessage: string, payload?: any | null, eventId?: string | null, connectionId?: string | null, occurredAt: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type SapIntegrationDeleteSapSyncErrorsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type SapIntegrationDeleteSapSyncErrorsMutation = { __typename?: 'Mutation', sapIntegrationDeleteSapSyncErrors: Array<{ __typename?: 'SapIntegrationSapSyncError', rowId: number, source: SapIntegrationSapSyncErrorSourceEnum, entityType: string, entityKey?: string | null, stage: SapIntegrationSapSyncErrorStageEnum, errorMessage: string, payload?: any | null, eventId?: string | null, connectionId?: string | null, occurredAt: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type SapIntegrationSapSyncStateFieldsFragment = { __typename?: 'SapIntegrationSapSyncState', rowId: number, connectionId?: string | null, entityType: string, lastSyncAt?: string | null, processedCount: number, failedCount: number, createdAt?: string | null, updatedAt?: string | null };
+
+export type SapIntegrationPaginateSapSyncStatesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type SapIntegrationPaginateSapSyncStatesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type SapIntegrationGetSapSyncStatesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type SapIntegrationGetSapSyncStatesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'SapIntegrationSapSyncState', id: string, rowId: number, connectionId?: string | null, entityType: string, lastSyncAt?: string | null, processedCount: number, failedCount: number, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type SapIntegrationFindSapSyncStateByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type SapIntegrationFindSapSyncStateByIdQuery = { __typename?: 'Query', object?: { __typename?: 'SapIntegrationSapSyncState', id: string, rowId: number, connectionId?: string | null, entityType: string, lastSyncAt?: string | null, processedCount: number, failedCount: number, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type SapIntegrationFindSapSyncStateQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type SapIntegrationFindSapSyncStateQuery = { __typename?: 'Query', object?: { __typename?: 'SapIntegrationSapSyncState', id: string, rowId: number, connectionId?: string | null, entityType: string, lastSyncAt?: string | null, processedCount: number, failedCount: number, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type SapIntegrationCreateSapSyncStateMutationVariables = Exact<{
+  payload: SapIntegrationCreateSapSyncStateInput;
+}>;
+
+
+export type SapIntegrationCreateSapSyncStateMutation = { __typename?: 'Mutation', sapIntegrationCreateSapSyncState?: { __typename?: 'SapIntegrationSapSyncState', rowId: number, connectionId?: string | null, entityType: string, lastSyncAt?: string | null, processedCount: number, failedCount: number, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type SapIntegrationUpdateSapSyncStateByIdMutationVariables = Exact<{
+  payload: SapIntegrationUpdateSapSyncStateByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type SapIntegrationUpdateSapSyncStateByIdMutation = { __typename?: 'Mutation', sapIntegrationUpdateSapSyncStateById?: { __typename?: 'SapIntegrationSapSyncState', rowId: number, connectionId?: string | null, entityType: string, lastSyncAt?: string | null, processedCount: number, failedCount: number, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type SapIntegrationUpdateSapSyncStatesMutationVariables = Exact<{
+  payload: SapIntegrationUpdateSapSyncStatesInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type SapIntegrationUpdateSapSyncStatesMutation = { __typename?: 'Mutation', sapIntegrationUpdateSapSyncStates: Array<{ __typename?: 'SapIntegrationSapSyncState', rowId: number, connectionId?: string | null, entityType: string, lastSyncAt?: string | null, processedCount: number, failedCount: number, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type SapIntegrationDeleteSapSyncStateByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type SapIntegrationDeleteSapSyncStateByIdMutation = { __typename?: 'Mutation', sapIntegrationDeleteSapSyncStateById?: { __typename?: 'SapIntegrationSapSyncState', rowId: number, connectionId?: string | null, entityType: string, lastSyncAt?: string | null, processedCount: number, failedCount: number, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type SapIntegrationDeleteSapSyncStatesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type SapIntegrationDeleteSapSyncStatesMutation = { __typename?: 'Mutation', sapIntegrationDeleteSapSyncStates: Array<{ __typename?: 'SapIntegrationSapSyncState', rowId: number, connectionId?: string | null, entityType: string, lastSyncAt?: string | null, processedCount: number, failedCount: number, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type ToolsCustomFieldDefinitionFieldsFragment = { __typename?: 'ToolsCustomFieldDefinition', rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null };
+
+export type ToolsPaginateCustomFieldDefinitionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsPaginateCustomFieldDefinitionsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type ToolsGetCustomFieldDefinitionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsGetCustomFieldDefinitionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null> };
+
+export type ToolsFindCustomFieldDefinitionByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsFindCustomFieldDefinitionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null };
+
+export type ToolsFindCustomFieldDefinitionQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsFindCustomFieldDefinitionQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null };
+
+export type ToolsCreateCustomFieldDefinitionMutationVariables = Exact<{
+  payload: ToolsCreateCustomFieldDefinitionInput;
+}>;
+
+
+export type ToolsCreateCustomFieldDefinitionMutation = { __typename?: 'Mutation', toolsCreateCustomFieldDefinition?: { __typename?: 'ToolsCustomFieldDefinition', rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null };
+
+export type ToolsCreateCustomFieldDefinitionsMutationVariables = Exact<{
+  payload: Array<InputMaybe<ToolsCreateCustomFieldDefinitionInput>> | InputMaybe<ToolsCreateCustomFieldDefinitionInput>;
+}>;
+
+
+export type ToolsCreateCustomFieldDefinitionsMutation = { __typename?: 'Mutation', toolsCreateCustomFieldDefinitions: boolean };
+
+export type ToolsUpdateCustomFieldDefinitionByIdMutationVariables = Exact<{
+  payload: ToolsUpdateCustomFieldDefinitionByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsUpdateCustomFieldDefinitionByIdMutation = { __typename?: 'Mutation', toolsUpdateCustomFieldDefinitionById?: { __typename?: 'ToolsCustomFieldDefinition', rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null };
+
+export type ToolsDeleteCustomFieldDefinitionByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsDeleteCustomFieldDefinitionByIdMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldDefinitionById?: { __typename?: 'ToolsCustomFieldDefinition', rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null };
+
+export type ToolsDeleteCustomFieldDefinitionsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsDeleteCustomFieldDefinitionsMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldDefinitions: Array<{ __typename?: 'ToolsCustomFieldDefinition', rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null> };
+
+export type ToolsCustomFieldEntityFieldsFragment = { __typename?: 'ToolsCustomFieldEntity', rowId: number, entityType: string, label?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null };
+
+export type ToolsPaginateCustomFieldEntitiesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsPaginateCustomFieldEntitiesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type ToolsGetCustomFieldEntitiesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsGetCustomFieldEntitiesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsCustomFieldEntity', id: string, rowId: number, entityType: string, label?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type ToolsFindCustomFieldEntityByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsFindCustomFieldEntityByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldEntity', id: string, rowId: number, entityType: string, label?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ToolsFindCustomFieldEntityQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsFindCustomFieldEntityQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldEntity', id: string, rowId: number, entityType: string, label?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ToolsCreateCustomFieldEntityMutationVariables = Exact<{
+  payload: ToolsCreateCustomFieldEntityInput;
+}>;
+
+
+export type ToolsCreateCustomFieldEntityMutation = { __typename?: 'Mutation', toolsCreateCustomFieldEntity?: { __typename?: 'ToolsCustomFieldEntity', rowId: number, entityType: string, label?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ToolsCreateCustomFieldEntitiesMutationVariables = Exact<{
+  payload: Array<InputMaybe<ToolsCreateCustomFieldEntityInput>> | InputMaybe<ToolsCreateCustomFieldEntityInput>;
+}>;
+
+
+export type ToolsCreateCustomFieldEntitiesMutation = { __typename?: 'Mutation', toolsCreateCustomFieldEntities: boolean };
+
+export type ToolsUpdateCustomFieldEntityByIdMutationVariables = Exact<{
+  payload: ToolsUpdateCustomFieldEntityByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsUpdateCustomFieldEntityByIdMutation = { __typename?: 'Mutation', toolsUpdateCustomFieldEntityById?: { __typename?: 'ToolsCustomFieldEntity', rowId: number, entityType: string, label?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ToolsDeleteCustomFieldEntityByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsDeleteCustomFieldEntityByIdMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldEntityById?: { __typename?: 'ToolsCustomFieldEntity', rowId: number, entityType: string, label?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ToolsDeleteCustomFieldEntitiesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsDeleteCustomFieldEntitiesMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldEntities: Array<{ __typename?: 'ToolsCustomFieldEntity', rowId: number, entityType: string, label?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type ToolsCustomFieldGroupFieldsFragment = { __typename?: 'ToolsCustomFieldGroup', rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null };
+
+export type ToolsPaginateCustomFieldGroupsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsPaginateCustomFieldGroupsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type ToolsGetCustomFieldGroupsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsGetCustomFieldGroupsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null> };
+
+export type ToolsFindCustomFieldGroupByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsFindCustomFieldGroupByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null };
+
+export type ToolsFindCustomFieldGroupQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsFindCustomFieldGroupQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null };
+
+export type ToolsCreateCustomFieldGroupMutationVariables = Exact<{
+  payload: ToolsCreateCustomFieldGroupInput;
+}>;
+
+
+export type ToolsCreateCustomFieldGroupMutation = { __typename?: 'Mutation', toolsCreateCustomFieldGroup?: { __typename?: 'ToolsCustomFieldGroup', rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null };
+
+export type ToolsCreateCustomFieldGroupsMutationVariables = Exact<{
+  payload: Array<InputMaybe<ToolsCreateCustomFieldGroupInput>> | InputMaybe<ToolsCreateCustomFieldGroupInput>;
+}>;
+
+
+export type ToolsCreateCustomFieldGroupsMutation = { __typename?: 'Mutation', toolsCreateCustomFieldGroups: boolean };
+
+export type ToolsUpdateCustomFieldGroupByIdMutationVariables = Exact<{
+  payload: ToolsUpdateCustomFieldGroupByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsUpdateCustomFieldGroupByIdMutation = { __typename?: 'Mutation', toolsUpdateCustomFieldGroupById?: { __typename?: 'ToolsCustomFieldGroup', rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null };
+
+export type ToolsDeleteCustomFieldGroupByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsDeleteCustomFieldGroupByIdMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldGroupById?: { __typename?: 'ToolsCustomFieldGroup', rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null };
+
+export type ToolsDeleteCustomFieldGroupsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsDeleteCustomFieldGroupsMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldGroups: Array<{ __typename?: 'ToolsCustomFieldGroup', rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null> };
+
+export type ToolsCustomFieldOptionFieldsFragment = { __typename?: 'ToolsCustomFieldOption', rowId: number, definitionId: string, code: string, labelI18N?: any | null, searchText?: string | null, translatedLocales?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null };
+
+export type ToolsPaginateCustomFieldOptionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsPaginateCustomFieldOptionsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type ToolsGetCustomFieldOptionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsGetCustomFieldOptionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsCustomFieldOption', id: string, rowId: number, definitionId: string, code: string, labelI18N?: any | null, searchText?: string | null, translatedLocales?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null> };
+
+export type ToolsFindCustomFieldOptionByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsFindCustomFieldOptionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldOption', id: string, rowId: number, definitionId: string, code: string, labelI18N?: any | null, searchText?: string | null, translatedLocales?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null };
+
+export type ToolsFindCustomFieldOptionQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsFindCustomFieldOptionQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldOption', id: string, rowId: number, definitionId: string, code: string, labelI18N?: any | null, searchText?: string | null, translatedLocales?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null };
+
+export type ToolsCreateCustomFieldOptionMutationVariables = Exact<{
+  payload: ToolsCreateCustomFieldOptionInput;
+}>;
+
+
+export type ToolsCreateCustomFieldOptionMutation = { __typename?: 'Mutation', toolsCreateCustomFieldOption?: { __typename?: 'ToolsCustomFieldOption', rowId: number, definitionId: string, code: string, labelI18N?: any | null, searchText?: string | null, translatedLocales?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null };
+
+export type ToolsCreateCustomFieldOptionsMutationVariables = Exact<{
+  payload: Array<InputMaybe<ToolsCreateCustomFieldOptionInput>> | InputMaybe<ToolsCreateCustomFieldOptionInput>;
+}>;
+
+
+export type ToolsCreateCustomFieldOptionsMutation = { __typename?: 'Mutation', toolsCreateCustomFieldOptions: boolean };
+
+export type ToolsUpdateCustomFieldOptionByIdMutationVariables = Exact<{
+  payload: ToolsUpdateCustomFieldOptionByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsUpdateCustomFieldOptionByIdMutation = { __typename?: 'Mutation', toolsUpdateCustomFieldOptionById?: { __typename?: 'ToolsCustomFieldOption', rowId: number, definitionId: string, code: string, labelI18N?: any | null, searchText?: string | null, translatedLocales?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null };
+
+export type ToolsDeleteCustomFieldOptionByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsDeleteCustomFieldOptionByIdMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldOptionById?: { __typename?: 'ToolsCustomFieldOption', rowId: number, definitionId: string, code: string, labelI18N?: any | null, searchText?: string | null, translatedLocales?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null };
+
+export type ToolsDeleteCustomFieldOptionsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsDeleteCustomFieldOptionsMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldOptions: Array<{ __typename?: 'ToolsCustomFieldOption', rowId: number, definitionId: string, code: string, labelI18N?: any | null, searchText?: string | null, translatedLocales?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null> };
+
+export type ToolsKeyValueFieldsFragment = { __typename?: 'ToolsKeyValue', rowId: number, key: string, type: ToolsKeyValueTypeEnum, value?: string | null, isCached: boolean, isActive: boolean, description?: string | null, createdAt?: string | null, updatedAt?: string | null };
+
+export type ToolsPaginateKeyValuesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsPaginateKeyValuesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type ToolsGetKeyValuesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsGetKeyValuesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsKeyValue', id: string, rowId: number, key: string, type: ToolsKeyValueTypeEnum, value?: string | null, isCached: boolean, isActive: boolean, description?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type ToolsFindKeyValueByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsFindKeyValueByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsKeyValue', id: string, rowId: number, key: string, type: ToolsKeyValueTypeEnum, value?: string | null, isCached: boolean, isActive: boolean, description?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ToolsFindKeyValueQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsFindKeyValueQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsKeyValue', id: string, rowId: number, key: string, type: ToolsKeyValueTypeEnum, value?: string | null, isCached: boolean, isActive: boolean, description?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ToolsCreateKeyValueMutationVariables = Exact<{
+  payload: ToolsCreateKeyValueInput;
+}>;
+
+
+export type ToolsCreateKeyValueMutation = { __typename?: 'Mutation', toolsCreateKeyValue?: { __typename?: 'ToolsKeyValue', rowId: number, key: string, type: ToolsKeyValueTypeEnum, value?: string | null, isCached: boolean, isActive: boolean, description?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ToolsCreateKeyValuesMutationVariables = Exact<{
+  payload: Array<InputMaybe<ToolsCreateKeyValueInput>> | InputMaybe<ToolsCreateKeyValueInput>;
+}>;
+
+
+export type ToolsCreateKeyValuesMutation = { __typename?: 'Mutation', toolsCreateKeyValues: boolean };
+
+export type ToolsUpdateKeyValueByIdMutationVariables = Exact<{
+  payload: ToolsUpdateKeyValueByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsUpdateKeyValueByIdMutation = { __typename?: 'Mutation', toolsUpdateKeyValueById?: { __typename?: 'ToolsKeyValue', rowId: number, key: string, type: ToolsKeyValueTypeEnum, value?: string | null, isCached: boolean, isActive: boolean, description?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ToolsDeleteKeyValueByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsDeleteKeyValueByIdMutation = { __typename?: 'Mutation', toolsDeleteKeyValueById?: { __typename?: 'ToolsKeyValue', rowId: number, key: string, type: ToolsKeyValueTypeEnum, value?: string | null, isCached: boolean, isActive: boolean, description?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ToolsDeleteKeyValuesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsDeleteKeyValuesMutation = { __typename?: 'Mutation', toolsDeleteKeyValues: Array<{ __typename?: 'ToolsKeyValue', rowId: number, key: string, type: ToolsKeyValueTypeEnum, value?: string | null, isCached: boolean, isActive: boolean, description?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type ToolsMigrationFieldsFragment = { __typename?: 'ToolsMigration', rowId: number, name: string, isActive: boolean, isExecuted: boolean, upScript?: string | null, downScript?: string | null, executionOrder?: number | null, executedAt?: string | null, createdAt?: string | null, updatedAt?: string | null };
+
+export type ToolsPaginateMigrationsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsPaginateMigrationsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type ToolsGetMigrationsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsGetMigrationsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsMigration', id: string, rowId: number, name: string, isActive: boolean, isExecuted: boolean, upScript?: string | null, downScript?: string | null, executionOrder?: number | null, executedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type ToolsFindMigrationByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsFindMigrationByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsMigration', id: string, rowId: number, name: string, isActive: boolean, isExecuted: boolean, upScript?: string | null, downScript?: string | null, executionOrder?: number | null, executedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ToolsFindMigrationQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsFindMigrationQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsMigration', id: string, rowId: number, name: string, isActive: boolean, isExecuted: boolean, upScript?: string | null, downScript?: string | null, executionOrder?: number | null, executedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ToolsUpdateMigrationByIdMutationVariables = Exact<{
+  payload: ToolsUpdateMigrationByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsUpdateMigrationByIdMutation = { __typename?: 'Mutation', toolsUpdateMigrationById?: { __typename?: 'ToolsMigration', rowId: number, name: string, isActive: boolean, isExecuted: boolean, upScript?: string | null, downScript?: string | null, executionOrder?: number | null, executedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ToolsUpdateMigrationsMutationVariables = Exact<{
+  payload: ToolsUpdateMigrationsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsUpdateMigrationsMutation = { __typename?: 'Mutation', toolsUpdateMigrations: Array<{ __typename?: 'ToolsMigration', rowId: number, name: string, isActive: boolean, isExecuted: boolean, upScript?: string | null, downScript?: string | null, executionOrder?: number | null, executedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type ToolsDeleteMigrationByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsDeleteMigrationByIdMutation = { __typename?: 'Mutation', toolsDeleteMigrationById?: { __typename?: 'ToolsMigration', rowId: number, name: string, isActive: boolean, isExecuted: boolean, upScript?: string | null, downScript?: string | null, executionOrder?: number | null, executedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ToolsDeleteMigrationsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsDeleteMigrationsMutation = { __typename?: 'Mutation', toolsDeleteMigrations: Array<{ __typename?: 'ToolsMigration', rowId: number, name: string, isActive: boolean, isExecuted: boolean, upScript?: string | null, downScript?: string | null, executionOrder?: number | null, executedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type ToolsUpScriptMigrationMutationVariables = Exact<{
+  payload: ToolsUpdateMigrationByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsUpScriptMigrationMutation = { __typename?: 'Mutation', toolsUpScriptMigration: boolean };
+
+export type ToolsDownScriptMigrationMutationVariables = Exact<{
+  payload: ToolsUpdateMigrationByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsDownScriptMigrationMutation = { __typename?: 'Mutation', toolsDownScriptMigration: boolean };
+
+export type ToolsRunScriptsMigrationMutationVariables = Exact<{
+  payload: ToolsUpdateMigrationByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsRunScriptsMigrationMutation = { __typename?: 'Mutation', toolsRunScriptsMigration: boolean };
+
+export type ToolsProcedureFieldsFragment = { __typename?: 'ToolsProcedure', rowId: number, name: string, type: ToolsProcedureTypeEnum, version: number, isActive: boolean, isExecuted: boolean, isUpdated: boolean, upScript?: string | null, downScript?: string | null, sort?: number | null, hash?: string | null, executedAt?: string | null, checkedAt?: string | null, createdAt?: string | null, updatedAt?: string | null };
+
+export type ToolsPaginateProceduresQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsPaginateProceduresQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type ToolsGetProceduresQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsGetProceduresQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsProcedure', id: string, rowId: number, name: string, type: ToolsProcedureTypeEnum, version: number, isActive: boolean, isExecuted: boolean, isUpdated: boolean, upScript?: string | null, downScript?: string | null, sort?: number | null, hash?: string | null, executedAt?: string | null, checkedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type ToolsFindProcedureByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsFindProcedureByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsProcedure', id: string, rowId: number, name: string, type: ToolsProcedureTypeEnum, version: number, isActive: boolean, isExecuted: boolean, isUpdated: boolean, upScript?: string | null, downScript?: string | null, sort?: number | null, hash?: string | null, executedAt?: string | null, checkedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ToolsFindProcedureQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsFindProcedureQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsProcedure', id: string, rowId: number, name: string, type: ToolsProcedureTypeEnum, version: number, isActive: boolean, isExecuted: boolean, isUpdated: boolean, upScript?: string | null, downScript?: string | null, sort?: number | null, hash?: string | null, executedAt?: string | null, checkedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ToolsUpdateProcedureByIdMutationVariables = Exact<{
+  payload: ToolsUpdateProcedureByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsUpdateProcedureByIdMutation = { __typename?: 'Mutation', toolsUpdateProcedureById?: { __typename?: 'ToolsProcedure', rowId: number, name: string, type: ToolsProcedureTypeEnum, version: number, isActive: boolean, isExecuted: boolean, isUpdated: boolean, upScript?: string | null, downScript?: string | null, sort?: number | null, hash?: string | null, executedAt?: string | null, checkedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ToolsUpdateProceduresMutationVariables = Exact<{
+  payload: ToolsUpdateProceduresInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsUpdateProceduresMutation = { __typename?: 'Mutation', toolsUpdateProcedures: Array<{ __typename?: 'ToolsProcedure', rowId: number, name: string, type: ToolsProcedureTypeEnum, version: number, isActive: boolean, isExecuted: boolean, isUpdated: boolean, upScript?: string | null, downScript?: string | null, sort?: number | null, hash?: string | null, executedAt?: string | null, checkedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type ToolsDeleteProcedureByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsDeleteProcedureByIdMutation = { __typename?: 'Mutation', toolsDeleteProcedureById?: { __typename?: 'ToolsProcedure', rowId: number, name: string, type: ToolsProcedureTypeEnum, version: number, isActive: boolean, isExecuted: boolean, isUpdated: boolean, upScript?: string | null, downScript?: string | null, sort?: number | null, hash?: string | null, executedAt?: string | null, checkedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type ToolsDeleteProceduresMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsDeleteProceduresMutation = { __typename?: 'Mutation', toolsDeleteProcedures: Array<{ __typename?: 'ToolsProcedure', rowId: number, name: string, type: ToolsProcedureTypeEnum, version: number, isActive: boolean, isExecuted: boolean, isUpdated: boolean, upScript?: string | null, downScript?: string | null, sort?: number | null, hash?: string | null, executedAt?: string | null, checkedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type ToolsUpScriptProcedureMutationVariables = Exact<{
+  payload: ToolsUpdateProcedureByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsUpScriptProcedureMutation = { __typename?: 'Mutation', toolsUpScriptProcedure: boolean };
+
+export type ToolsDownScriptProcedureMutationVariables = Exact<{
+  payload: ToolsUpdateProcedureByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsDownScriptProcedureMutation = { __typename?: 'Mutation', toolsDownScriptProcedure: boolean };
+
+export type ToolsCheckScriptProcedureMutationVariables = Exact<{
+  payload: ToolsUpdateProcedureByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsCheckScriptProcedureMutation = { __typename?: 'Mutation', toolsCheckScriptProcedure: boolean };
+
+export type ToolsRunScriptsProcedureMutationVariables = Exact<{
+  payload: ToolsUpdateProcedureByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type ToolsRunScriptsProcedureMutation = { __typename?: 'Mutation', toolsRunScriptsProcedure: boolean };

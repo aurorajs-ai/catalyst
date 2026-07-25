@@ -231,7 +231,7 @@ export default class BacktestRunListComponent {
     if (!backtestRun) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(backtestRun.id));
+      await lastValueFrom(this.list.deleteById!(backtestRun.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

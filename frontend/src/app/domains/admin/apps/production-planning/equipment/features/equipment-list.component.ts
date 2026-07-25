@@ -246,7 +246,7 @@ export default class EquipmentListComponent {
     if (!equipment) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(equipment.id));
+      await lastValueFrom(this.list.deleteById!(equipment.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

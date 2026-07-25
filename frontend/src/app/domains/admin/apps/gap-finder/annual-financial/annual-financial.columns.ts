@@ -210,6 +210,30 @@ export const getAnnualFinancialStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
+      accessorKey: 'fiscalPeriodEnd',
+      id: 'fiscalPeriodEnd',
+      size: 140,
+      label: () =>
+        translator?.translate('gap-finder.annual-financial.FiscalPeriodEnd') ?? 'FiscalPeriodEnd',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'reportedCurrency',
+      id: 'reportedCurrency',
+      size: 200,
+      minSize: 120,
+      label: () =>
+        translator?.translate('gap-finder.annual-financial.ReportedCurrency') ?? 'ReportedCurrency',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
       accessorKey: 'source',
       id: 'source',
       size: 200,

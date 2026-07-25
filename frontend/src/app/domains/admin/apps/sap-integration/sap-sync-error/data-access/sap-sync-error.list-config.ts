@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-sync-error.aurora.yaml
  */
-import { deleteByIdMutation, fields, getQuery, paginationQuery } from './sap-sync-error.graphql';
+import { deleteByIdMutation, getQuery, paginationQuery } from './sap-sync-error.graphql';
 
 export const SAP_SYNC_ERROR_LIST_CONFIG = {
   queryPagination: paginationQuery,
@@ -10,5 +10,4 @@ export const SAP_SYNC_ERROR_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

@@ -11,11 +11,12 @@ import {
   type DataTableData,
 } from '@aurora';
 import { type ProductionPlanningProduct } from '@src/src/app/aurora.types';
+import { map } from 'rxjs';
 import { PRODUCT_DETAIL_CONFIG } from './product.detail-config';
 import { PRODUCT_LIST_CONFIG } from './product.list-config';
 export const productListResolver: ResolveFn<DataTableData<ProductionPlanningProduct>> = () => {
-  const { queryPagination, paginationKey, fields } = PRODUCT_LIST_CONFIG;
-  return queryPaginate<ProductionPlanningProduct>(queryPagination, paginationKey, fields, {
+  const { queryPagination, paginationKey } = PRODUCT_LIST_CONFIG;
+  return queryPaginate<ProductionPlanningProduct>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -31,6 +32,8 @@ export const productNewResolver: ResolveFn<boolean> = () => {
 export const productDetailResolver: ResolveFn<ProductionPlanningProduct | null> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = PRODUCT_DETAIL_CONFIG;
-  return queryFindById<ProductionPlanningProduct>(queryObject, objectKey, id, fields);
+  const { queryObject, objectKey } = PRODUCT_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as ProductionPlanningProduct | null),
+  );
 };

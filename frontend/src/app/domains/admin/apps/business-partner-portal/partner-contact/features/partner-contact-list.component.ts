@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/partner-contact.aurora.yaml
  */
-import { Component, computed, inject, input, signal, type OnInit } from '@angular/core';
+import { Component, computed, inject, input, signal, viewChild, type OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggle,
@@ -30,11 +30,13 @@ import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@js
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideContact, lucidePlus } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
+import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type BusinessPartnerPortalPartnerContact } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { lastValueFrom } from 'rxjs';
 import { PARTNER_CONTACT_DETAIL_CONFIG } from '../data-access/partner-contact.detail-config';
 import { PARTNER_CONTACT_LIST_CONFIG } from '../data-access/partner-contact.list-config';
 import {
@@ -56,6 +58,7 @@ import { PartnerContactListActionsCell } from './partner-contact-list-actions-ce
     TableFilters,
     TablePagination,
     TableSearch,
+    HlmAlertDialogImports,
     HlmButtonImports,
     HlmDialogImports,
     HlmSpinnerImports,
@@ -126,6 +129,7 @@ import { PartnerContactListActionsCell } from './partner-contact-list-actions-ce
         [table]="paginated.table"
         [loading]="paginated.loading()"
         [emptyMessage]="t('business-partner-portal.partner-contact.NoPartnerContactsFound')"
+        [surface]="surface()"
       />
 
       <!-- Pagination -->
@@ -138,7 +142,7 @@ import { PartnerContactListActionsCell } from './partner-contact-list-actions-ce
       >
         <hlm-dialog-content
           *hlmDialogPortal="let ctx"
-          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+          class="max-h-[90vh] w-[min(92vw,42rem)] overflow-y-auto sm:max-w-none"
         >
           <hlm-dialog-header>
             <h3 hlmDialogTitle>
@@ -216,6 +220,34 @@ import { PartnerContactListActionsCell } from './partner-contact-list-actions-ce
           }
         </hlm-dialog-content>
       </hlm-dialog>
+
+      <!-- Delete confirmation dialog -->
+      <hlm-alert-dialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>
+              {{ t('Delete') }} {{ t('business-partner-portal.partner-contact.PartnerContact') }}
+            </h2>
+            <p hlmAlertDialogDescription>
+              {{ t('DeleteConfirmation', { name: partnerContactToDelete()?.firstName }) }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="onConfirmDelete(); ctx.close()"
+            >
+              {{ t('Delete') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
     </div>
   `,
 })
@@ -223,20 +255,26 @@ export default class PartnerContactListComponent implements OnInit {
   // inputs
   readonly mode = input<'standalone' | 'embed'>('standalone');
   readonly parentFilter = input<{ field: string; value: string } | null>(null);
-  // #region AI customizations — parent partner tenantId for embed-provisioned contacts (D5/D6)
+  readonly surface = input<'background' | 'card' | 'popover' | 'muted'>('background');
+  // #region customizations — thread parent tenantId to the embed form (D5/D6)
+  // BusinessPartner's own tenantId — required by partner-contact-form-embed's
+  // isUser/tenantId provisioning logic (see that component's header). Forwarded
+  // by business-partner-detail.component.ts.
   readonly parentTenantId = input<string>('');
-  // #endregion AI customizations
+  // #endregion
 
   // injections
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
 
   // widgets
+  private readonly deleteDialog = viewChild(HlmAlertDialog);
 
   // layout
   protected readonly containerClass = computed(() => listContainerClass(this.mode()));
 
   // state
+  readonly partnerContactToDelete = signal<BusinessPartnerPortalPartnerContact | null>(null);
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<BusinessPartnerPortalPartnerContact | null>(null);
@@ -265,6 +303,8 @@ export default class PartnerContactListComponent implements OnInit {
           inputs: {
             onRequestEdit: (partnerContact: BusinessPartnerPortalPartnerContact) =>
               this.onEdit(partnerContact),
+            onRequestDelete: (partnerContact: BusinessPartnerPortalPartnerContact) =>
+              this.onDelete(partnerContact),
           },
         }),
     },
@@ -342,6 +382,28 @@ export default class PartnerContactListComponent implements OnInit {
       await this.paginated.refetch();
     } catch {
       // error displayed by GRAPHQL_ERROR_HANDLER
+    }
+  }
+
+  onDelete(partnerContact: BusinessPartnerPortalPartnerContact) {
+    this.partnerContactToDelete.set(partnerContact);
+    this.deleteDialog()?.open();
+  }
+
+  async onConfirmDelete() {
+    const partnerContact = this.partnerContactToDelete();
+    if (!partnerContact) return;
+
+    try {
+      await lastValueFrom(this.shell.list.deleteById!(partnerContact.id));
+      toast.success(
+        `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
+      );
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      this.partnerContactToDelete.set(null);
     }
   }
 }

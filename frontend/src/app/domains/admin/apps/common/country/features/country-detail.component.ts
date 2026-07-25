@@ -216,7 +216,7 @@ export default class CountryDetailComponent {
     if (!id || !langId) return;
 
     try {
-      await lastValueFrom(this.shell.list.deleteById(id, { 'Content-Language': langId }));
+      await lastValueFrom(this.shell.list.deleteById!(id, { 'Content-Language': langId }));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

@@ -17,7 +17,7 @@ import {
   type BusinessPartnerPortalPaymentCollectionMode,
   type BusinessPartnerPortalPaymentMode,
 } from '@src/src/app/aurora.types';
-import { forkJoin } from 'rxjs';
+import { forkJoin, map } from 'rxjs';
 import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner';
 import { PAYMENT_MODE_LIST_CONFIG } from '../../payment-mode';
 import { getPaymentCollectionModeStandaloneColumns } from '../payment-collection-mode.columns';
@@ -28,12 +28,11 @@ export const paymentCollectionModeListResolver: ResolveFn<{
   businessPartnerOptions: BusinessPartnerPortalBusinessPartner[];
   paymentModeOptions: BusinessPartnerPortalPaymentMode[];
 }> = () => {
-  const { queryPagination, paginationKey, fields } = PAYMENT_COLLECTION_MODE_LIST_CONFIG;
+  const { queryPagination, paginationKey } = PAYMENT_COLLECTION_MODE_LIST_CONFIG;
   const relations = getRelationsNode(getPaymentCollectionModeStandaloneColumns());
   const pagination$ = queryPaginate<BusinessPartnerPortalPaymentCollectionMode>(
     queryPagination,
     paginationKey,
-    fields,
     {
       query: {
         offset: 0,
@@ -43,18 +42,16 @@ export const paymentCollectionModeListResolver: ResolveFn<{
       },
     },
   );
-  const businessPartnerOptions$ = queryGet<BusinessPartnerPortalBusinessPartner>(
+  const businessPartnerOptions$ = queryGet(
     BUSINESS_PARTNER_LIST_CONFIG.queryGet,
     BUSINESS_PARTNER_LIST_CONFIG.getKey,
-    BUSINESS_PARTNER_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
-  const paymentModeOptions$ = queryGet<BusinessPartnerPortalPaymentMode>(
+  ).pipe(map((rows) => rows as BusinessPartnerPortalBusinessPartner[]));
+  const paymentModeOptions$ = queryGet(
     PAYMENT_MODE_LIST_CONFIG.queryGet,
     PAYMENT_MODE_LIST_CONFIG.getKey,
-    PAYMENT_MODE_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
+  ).pipe(map((rows) => rows as BusinessPartnerPortalPaymentMode[]));
   return forkJoin({
     pagination: pagination$,
     businessPartnerOptions: businessPartnerOptions$,
@@ -66,18 +63,16 @@ export const paymentCollectionModeNewResolver: ResolveFn<{
   businessPartnerOptions: BusinessPartnerPortalBusinessPartner[];
   paymentModeOptions: BusinessPartnerPortalPaymentMode[];
 }> = () => {
-  const businessPartnerOptions$ = queryGet<BusinessPartnerPortalBusinessPartner>(
+  const businessPartnerOptions$ = queryGet(
     BUSINESS_PARTNER_LIST_CONFIG.queryGet,
     BUSINESS_PARTNER_LIST_CONFIG.getKey,
-    BUSINESS_PARTNER_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
-  const paymentModeOptions$ = queryGet<BusinessPartnerPortalPaymentMode>(
+  ).pipe(map((rows) => rows as BusinessPartnerPortalBusinessPartner[]));
+  const paymentModeOptions$ = queryGet(
     PAYMENT_MODE_LIST_CONFIG.queryGet,
     PAYMENT_MODE_LIST_CONFIG.getKey,
-    PAYMENT_MODE_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
+  ).pipe(map((rows) => rows as BusinessPartnerPortalPaymentMode[]));
   return forkJoin({
     businessPartnerOptions: businessPartnerOptions$,
     paymentModeOptions: paymentModeOptions$,
@@ -93,25 +88,20 @@ export const paymentCollectionModeDetailResolver: ResolveFn<
 > = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = PAYMENT_COLLECTION_MODE_DETAIL_CONFIG;
-  const item$ = queryFindById<BusinessPartnerPortalPaymentCollectionMode>(
-    queryObject,
-    objectKey,
-    id,
-    fields,
+  const { queryObject, objectKey } = PAYMENT_COLLECTION_MODE_DETAIL_CONFIG;
+  const item$ = queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as BusinessPartnerPortalPaymentCollectionMode | null),
   );
-  const businessPartnerOptions$ = queryGet<BusinessPartnerPortalBusinessPartner>(
+  const businessPartnerOptions$ = queryGet(
     BUSINESS_PARTNER_LIST_CONFIG.queryGet,
     BUSINESS_PARTNER_LIST_CONFIG.getKey,
-    BUSINESS_PARTNER_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
-  const paymentModeOptions$ = queryGet<BusinessPartnerPortalPaymentMode>(
+  ).pipe(map((rows) => rows as BusinessPartnerPortalBusinessPartner[]));
+  const paymentModeOptions$ = queryGet(
     PAYMENT_MODE_LIST_CONFIG.queryGet,
     PAYMENT_MODE_LIST_CONFIG.getKey,
-    PAYMENT_MODE_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
+  ).pipe(map((rows) => rows as BusinessPartnerPortalPaymentMode[]));
   return forkJoin({
     item: item$,
     businessPartnerOptions: businessPartnerOptions$,

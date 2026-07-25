@@ -2,12 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/authorization-code.aurora.yaml
  */
-import {
-  deleteByIdMutation,
-  fields,
-  getQuery,
-  paginationQuery,
-} from './authorization-code.graphql';
+import { deleteByIdMutation, getQuery, paginationQuery } from './authorization-code.graphql';
 
 export const AUTHORIZATION_CODE_LIST_CONFIG = {
   queryPagination: paginationQuery,
@@ -15,5 +10,4 @@ export const AUTHORIZATION_CODE_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

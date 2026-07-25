@@ -5,7 +5,7 @@
 import { Component, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideMoreHorizontal, lucidePencil, lucideTrash2 } from '@ng-icons/lucide';
+import { lucideMoreHorizontal, lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { type OAuthAccessToken } from '@src/src/app/aurora.types';
@@ -14,7 +14,7 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
 @Component({
   selector: 'au-access-token-list-actions-cell',
   imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmDropdownMenuImports],
-  providers: [provideIcons({ lucideMoreHorizontal, lucidePencil, lucideTrash2 })],
+  providers: [provideIcons({ lucideMoreHorizontal, lucideTrash2 })],
   template: `
     <ng-container *transloco="let t">
       <div class="flex">
@@ -30,16 +30,6 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
         </button>
         <ng-template #menu>
           <hlm-dropdown-menu class="w-40">
-            <button
-              hlmDropdownMenuItem
-              (click)="onEdit()"
-            >
-              <ng-icon
-                name="lucidePencil"
-                class="mr-2"
-              />
-              {{ t('Edit') }}
-            </button>
             <button
               class="text-destructive"
               hlmDropdownMenuItem
@@ -62,12 +52,7 @@ export class AccessTokenListActionsCell {
   private readonly context = injectFlexRenderContext<CellContext<OAuthAccessToken, unknown>>();
 
   // inputs
-  readonly onRequestEdit = input.required<(accessToken: OAuthAccessToken) => void>();
   readonly onRequestDelete = input.required<(accessToken: OAuthAccessToken) => void>();
-
-  onEdit() {
-    this.onRequestEdit()(this.context.row.original);
-  }
 
   onDelete() {
     this.onRequestDelete()(this.context.row.original);

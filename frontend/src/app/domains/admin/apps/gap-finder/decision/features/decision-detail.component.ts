@@ -108,6 +108,7 @@ import { DecisionFormComponent } from './decision-form.component';
               <au-decision-review-list
                 [parentFilter]="{ field: 'decisionId', value: parentId() ?? '' }"
                 mode="embed"
+                surface="card"
               />
             </div>
           </section>
@@ -147,7 +148,7 @@ export default class DecisionDetailComponent {
   ]);
 
   constructor() {
-    const data = this.route.snapshot.data['item'] as
+    const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as
       | {
           item?: GapFinderDecision | null;
           studyOptions?: GapFinderStudy[];

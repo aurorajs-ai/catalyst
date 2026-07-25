@@ -13,7 +13,7 @@ import {
   type DataTableData,
 } from '@aurora';
 import { type GapFinderStudy, type GapFinderStudyRun } from '@src/src/app/aurora.types';
-import { forkJoin } from 'rxjs';
+import { forkJoin, map } from 'rxjs';
 import { STUDY_LIST_CONFIG } from '../../study';
 import { getStudyRunStandaloneColumns } from '../study-run.columns';
 import { STUDY_RUN_DETAIL_CONFIG } from './study-run.detail-config';
@@ -22,9 +22,9 @@ export const studyRunListResolver: ResolveFn<{
   pagination: DataTableData<GapFinderStudyRun>;
   studyOptions: GapFinderStudy[];
 }> = () => {
-  const { queryPagination, paginationKey, fields } = STUDY_RUN_LIST_CONFIG;
+  const { queryPagination, paginationKey } = STUDY_RUN_LIST_CONFIG;
   const relations = getRelationsNode(getStudyRunStandaloneColumns());
-  const pagination$ = queryPaginate<GapFinderStudyRun>(queryPagination, paginationKey, fields, {
+  const pagination$ = queryPaginate<GapFinderStudyRun>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -32,24 +32,18 @@ export const studyRunListResolver: ResolveFn<{
       relations,
     },
   });
-  const studyOptions$ = queryGet<GapFinderStudy>(
-    STUDY_LIST_CONFIG.queryGet,
-    STUDY_LIST_CONFIG.getKey,
-    STUDY_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
+  const studyOptions$ = queryGet(STUDY_LIST_CONFIG.queryGet, STUDY_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as GapFinderStudy[]));
   return forkJoin({ pagination: pagination$, studyOptions: studyOptions$ });
 };
 
 export const studyRunNewResolver: ResolveFn<{
   studyOptions: GapFinderStudy[];
 }> = () => {
-  const studyOptions$ = queryGet<GapFinderStudy>(
-    STUDY_LIST_CONFIG.queryGet,
-    STUDY_LIST_CONFIG.getKey,
-    STUDY_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
+  const studyOptions$ = queryGet(STUDY_LIST_CONFIG.queryGet, STUDY_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as GapFinderStudy[]));
   return forkJoin({ studyOptions: studyOptions$ });
 };
 
@@ -61,13 +55,12 @@ export const studyRunDetailResolver: ResolveFn<
 > = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = STUDY_RUN_DETAIL_CONFIG;
-  const item$ = queryFindById<GapFinderStudyRun>(queryObject, objectKey, id, fields);
-  const studyOptions$ = queryGet<GapFinderStudy>(
-    STUDY_LIST_CONFIG.queryGet,
-    STUDY_LIST_CONFIG.getKey,
-    STUDY_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
+  const { queryObject, objectKey } = STUDY_RUN_DETAIL_CONFIG;
+  const item$ = queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as GapFinderStudyRun | null),
   );
+  const studyOptions$ = queryGet(STUDY_LIST_CONFIG.queryGet, STUDY_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as GapFinderStudy[]));
   return forkJoin({ item: item$, studyOptions: studyOptions$ });
 };

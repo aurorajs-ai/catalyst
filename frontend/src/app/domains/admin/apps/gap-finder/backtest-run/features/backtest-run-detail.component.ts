@@ -71,10 +71,7 @@ import { BacktestRunFormComponent } from './backtest-run-form.component';
         </div>
 
         <!-- Form card -->
-        <section
-          class="max-w-3xl"
-          hlmCard
-        >
+        <section hlmCard>
           <div hlmCardHeader>
             <h3 hlmCardTitle>{{ t('gap-finder.backtest-run.BacktestRunDetails') }}</h3>
             <p hlmCardDescription>
@@ -104,6 +101,7 @@ import { BacktestRunFormComponent } from './backtest-run-form.component';
               <au-backtest-result-list
                 [parentFilter]="{ field: 'backtestRunId', value: parentId() ?? '' }"
                 mode="embed"
+                surface="card"
               />
             </div>
           </section>

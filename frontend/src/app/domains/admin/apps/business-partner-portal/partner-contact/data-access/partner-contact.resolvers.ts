@@ -12,27 +12,23 @@ import {
   type DataTableData,
 } from '@aurora';
 import { type BusinessPartnerPortalPartnerContact } from '@src/src/app/aurora.types';
+import { map } from 'rxjs';
 import { getPartnerContactStandaloneColumns } from '../partner-contact.columns';
 import { PARTNER_CONTACT_DETAIL_CONFIG } from './partner-contact.detail-config';
 import { PARTNER_CONTACT_LIST_CONFIG } from './partner-contact.list-config';
 export const partnerContactListResolver: ResolveFn<
   DataTableData<BusinessPartnerPortalPartnerContact>
 > = () => {
-  const { queryPagination, paginationKey, fields } = PARTNER_CONTACT_LIST_CONFIG;
+  const { queryPagination, paginationKey } = PARTNER_CONTACT_LIST_CONFIG;
   const relations = getRelationsNode(getPartnerContactStandaloneColumns());
-  return queryPaginate<BusinessPartnerPortalPartnerContact>(
-    queryPagination,
-    paginationKey,
-    fields,
-    {
-      query: {
-        offset: 0,
-        limit: DEFAULT_PAGE_SIZE,
-        order: buildSortOrder([]),
-        relations,
-      },
+  return queryPaginate<BusinessPartnerPortalPartnerContact>(queryPagination, paginationKey, {
+    query: {
+      offset: 0,
+      limit: DEFAULT_PAGE_SIZE,
+      order: buildSortOrder([]),
+      relations,
     },
-  );
+  });
 };
 
 export const partnerContactNewResolver: ResolveFn<boolean> = () => {
@@ -44,6 +40,8 @@ export const partnerContactDetailResolver: ResolveFn<BusinessPartnerPortalPartne
 ) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = PARTNER_CONTACT_DETAIL_CONFIG;
-  return queryFindById<BusinessPartnerPortalPartnerContact>(queryObject, objectKey, id, fields);
+  const { queryObject, objectKey } = PARTNER_CONTACT_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as BusinessPartnerPortalPartnerContact | null),
+  );
 };

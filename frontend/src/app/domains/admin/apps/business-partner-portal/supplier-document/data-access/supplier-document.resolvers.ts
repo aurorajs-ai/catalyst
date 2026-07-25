@@ -17,7 +17,7 @@ import {
   type BusinessPartnerPortalPurchaseInvoiceHeader,
   type BusinessPartnerPortalSupplierDocument,
 } from '@src/src/app/aurora.types';
-import { forkJoin } from 'rxjs';
+import { forkJoin, map } from 'rxjs';
 import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner';
 import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from '../../purchase-invoice-header';
 import { getSupplierDocumentStandaloneColumns } from '../supplier-document.columns';
@@ -28,12 +28,11 @@ export const supplierDocumentListResolver: ResolveFn<{
   businessPartnerOptions: BusinessPartnerPortalBusinessPartner[];
   purchaseInvoiceHeaderOptions: BusinessPartnerPortalPurchaseInvoiceHeader[];
 }> = () => {
-  const { queryPagination, paginationKey, fields } = SUPPLIER_DOCUMENT_LIST_CONFIG;
+  const { queryPagination, paginationKey } = SUPPLIER_DOCUMENT_LIST_CONFIG;
   const relations = getRelationsNode(getSupplierDocumentStandaloneColumns());
   const pagination$ = queryPaginate<BusinessPartnerPortalSupplierDocument>(
     queryPagination,
     paginationKey,
-    fields,
     {
       query: {
         offset: 0,
@@ -43,18 +42,16 @@ export const supplierDocumentListResolver: ResolveFn<{
       },
     },
   );
-  const businessPartnerOptions$ = queryGet<BusinessPartnerPortalBusinessPartner>(
+  const businessPartnerOptions$ = queryGet(
     BUSINESS_PARTNER_LIST_CONFIG.queryGet,
     BUSINESS_PARTNER_LIST_CONFIG.getKey,
-    BUSINESS_PARTNER_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
-  const purchaseInvoiceHeaderOptions$ = queryGet<BusinessPartnerPortalPurchaseInvoiceHeader>(
+  ).pipe(map((rows) => rows as BusinessPartnerPortalBusinessPartner[]));
+  const purchaseInvoiceHeaderOptions$ = queryGet(
     PURCHASE_INVOICE_HEADER_LIST_CONFIG.queryGet,
     PURCHASE_INVOICE_HEADER_LIST_CONFIG.getKey,
-    PURCHASE_INVOICE_HEADER_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
+  ).pipe(map((rows) => rows as BusinessPartnerPortalPurchaseInvoiceHeader[]));
   return forkJoin({
     pagination: pagination$,
     businessPartnerOptions: businessPartnerOptions$,
@@ -66,18 +63,16 @@ export const supplierDocumentNewResolver: ResolveFn<{
   businessPartnerOptions: BusinessPartnerPortalBusinessPartner[];
   purchaseInvoiceHeaderOptions: BusinessPartnerPortalPurchaseInvoiceHeader[];
 }> = () => {
-  const businessPartnerOptions$ = queryGet<BusinessPartnerPortalBusinessPartner>(
+  const businessPartnerOptions$ = queryGet(
     BUSINESS_PARTNER_LIST_CONFIG.queryGet,
     BUSINESS_PARTNER_LIST_CONFIG.getKey,
-    BUSINESS_PARTNER_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
-  const purchaseInvoiceHeaderOptions$ = queryGet<BusinessPartnerPortalPurchaseInvoiceHeader>(
+  ).pipe(map((rows) => rows as BusinessPartnerPortalBusinessPartner[]));
+  const purchaseInvoiceHeaderOptions$ = queryGet(
     PURCHASE_INVOICE_HEADER_LIST_CONFIG.queryGet,
     PURCHASE_INVOICE_HEADER_LIST_CONFIG.getKey,
-    PURCHASE_INVOICE_HEADER_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
+  ).pipe(map((rows) => rows as BusinessPartnerPortalPurchaseInvoiceHeader[]));
   return forkJoin({
     businessPartnerOptions: businessPartnerOptions$,
     purchaseInvoiceHeaderOptions: purchaseInvoiceHeaderOptions$,
@@ -93,25 +88,20 @@ export const supplierDocumentDetailResolver: ResolveFn<
 > = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = SUPPLIER_DOCUMENT_DETAIL_CONFIG;
-  const item$ = queryFindById<BusinessPartnerPortalSupplierDocument>(
-    queryObject,
-    objectKey,
-    id,
-    fields,
+  const { queryObject, objectKey } = SUPPLIER_DOCUMENT_DETAIL_CONFIG;
+  const item$ = queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as BusinessPartnerPortalSupplierDocument | null),
   );
-  const businessPartnerOptions$ = queryGet<BusinessPartnerPortalBusinessPartner>(
+  const businessPartnerOptions$ = queryGet(
     BUSINESS_PARTNER_LIST_CONFIG.queryGet,
     BUSINESS_PARTNER_LIST_CONFIG.getKey,
-    BUSINESS_PARTNER_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
-  const purchaseInvoiceHeaderOptions$ = queryGet<BusinessPartnerPortalPurchaseInvoiceHeader>(
+  ).pipe(map((rows) => rows as BusinessPartnerPortalBusinessPartner[]));
+  const purchaseInvoiceHeaderOptions$ = queryGet(
     PURCHASE_INVOICE_HEADER_LIST_CONFIG.queryGet,
     PURCHASE_INVOICE_HEADER_LIST_CONFIG.getKey,
-    PURCHASE_INVOICE_HEADER_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
-  );
+  ).pipe(map((rows) => rows as BusinessPartnerPortalPurchaseInvoiceHeader[]));
   return forkJoin({
     item: item$,
     businessPartnerOptions: businessPartnerOptions$,

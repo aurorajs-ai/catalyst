@@ -48,3 +48,6 @@ coverage/
 
 # Git worktrees (local isolation)
 .worktrees/
+
+# match also the worktree-link node_modules symlink (120000)
+node_modules
