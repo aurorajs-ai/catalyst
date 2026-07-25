@@ -79,7 +79,7 @@ importers:
         version: 13.4.0(@apollo/server@5.5.1(graphql@16.14.0))(@as-integrations/express5@1.1.2(@apollo/server@5.5.1(graphql@16.14.0))(express@5.2.1))(@nestjs/common@11.1.19(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.19)(@nestjs/graphql@13.4.0(@nestjs/common@11.1.19(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.19)(graphql@16.14.0)(reflect-metadata@0.2.2)(ts-morph@28.0.0))(graphql@16.14.0)
       '@nestjs/axios':
         specifier: ^4.0.1
-        version: 4.0.1(@nestjs/common@11.1.19(reflect-metadata@0.2.2)(rxjs@7.8.2))(axios@1.17.0(debug@4.4.3))(rxjs@7.8.2)
+        version: 4.0.1(@nestjs/common@11.1.19(reflect-metadata@0.2.2)(rxjs@7.8.2))(axios@1.17.0)(rxjs@7.8.2)
       '@nestjs/bullmq':
         specifier: ^11.0.4
         version: 11.0.4(@nestjs/common@11.1.19(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.19)(bullmq@5.79.0)
@@ -130,7 +130,7 @@ importers:
         version: 11.1.28(@nestjs/common@11.1.19(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.19)(@nestjs/platform-socket.io@11.1.28)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       axios:
         specifier: ^1.17.0
-        version: 1.17.0(debug@4.4.3)
+        version: 1.17.0
       bcrypt:
         specifier: ^6.0.0
         version: 6.0.0
@@ -326,7 +326,7 @@ importers:
         version: 22.0.5(@angular/common@22.0.5(@angular/core@22.0.5(@angular/compiler@22.0.5)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.5(@angular/compiler@22.0.5)(rxjs@7.8.2))(@angular/platform-browser@22.0.5(@angular/common@22.0.5(@angular/core@22.0.5(@angular/compiler@22.0.5)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.0.5(@angular/compiler@22.0.5)(rxjs@7.8.2)))(rxjs@7.8.2)
       '@apollo/client':
         specifier: ^4.2.0
-        version: 4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))
+        version: 4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))
       '@aurorajs.dev/core-front':
         specifier: link:../../aurora-core-front/dist
         version: link:../../aurora-core-front/dist
@@ -353,10 +353,10 @@ importers:
         version: 8.21.4(@angular/core@22.0.5(@angular/compiler@22.0.5)(rxjs@7.8.2))
       apollo-angular:
         specifier: ^14.1.0
-        version: 14.1.0(@angular/core@22.0.5(@angular/compiler@22.0.5)(rxjs@7.8.2))(@apollo/client@4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0)))(graphql@16.14.0)(rxjs@7.8.2)
+        version: 14.1.0(@angular/core@22.0.5(@angular/compiler@22.0.5)(rxjs@7.8.2))(@apollo/client@4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0)))(graphql@16.14.0)(rxjs@7.8.2)
       apollo-upload-client:
         specifier: ^19.0.0
-        version: 19.0.0(@apollo/client@4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0)))(graphql@16.14.0)(rxjs@7.8.2)
+        version: 19.0.0(@apollo/client@4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0)))(graphql@16.14.0)(rxjs@7.8.2)
       class-variance-authority:
         specifier: ^0.7.0
         version: 0.7.1
@@ -412,9 +412,12 @@ importers:
       '@graphql-codegen/typescript':
         specifier: ^5.0.9
         version: 5.0.10(graphql@16.14.0)
+      '@graphql-codegen/typescript-operations':
+        specifier: ^5.0.9
+        version: 5.1.0(graphql@16.14.0)
       '@spartan-ng/cli':
         specifier: 1.1.0
-        version: 1.1.0(ce23cec67c180bd70784452fb0e62357)
+        version: 1.1.0(0b4d91c04433149ea14263d29687e0a8)
       '@tailwindcss/postcss':
         specifier: ^4.3.0
         version: 4.3.0
@@ -12152,7 +12155,7 @@ snapshots:
     dependencies:
       graphql: 16.14.0
 
-  '@apollo/client@4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))':
+  '@apollo/client@4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))':
     dependencies:
       '@graphql-typed-document-node/core': 3.2.0(graphql@16.14.0)
       '@wry/caches': 1.0.1
@@ -12164,7 +12167,7 @@ snapshots:
       rxjs: 7.8.2
       tslib: 2.8.1
     optionalDependencies:
-      graphql-ws: 6.0.8(graphql@16.14.0)(ws@8.20.0)
+      graphql-ws: 6.0.8(graphql@16.14.0)(ws@8.18.0)
       subscriptions-transport-ws: 0.11.0(graphql@16.14.0)
 
   '@apollo/protobufjs@1.2.8':
@@ -15574,10 +15577,10 @@ snapshots:
     optionalDependencies:
       '@as-integrations/express5': 1.1.2(@apollo/server@5.5.1(graphql@16.14.0))(express@5.2.1)
 
-  '@nestjs/axios@4.0.1(@nestjs/common@11.1.19(reflect-metadata@0.2.2)(rxjs@7.8.2))(axios@1.17.0(debug@4.4.3))(rxjs@7.8.2)':
+  '@nestjs/axios@4.0.1(@nestjs/common@11.1.19(reflect-metadata@0.2.2)(rxjs@7.8.2))(axios@1.17.0)(rxjs@7.8.2)':
     dependencies:
       '@nestjs/common': 11.1.19(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      axios: 1.17.0(debug@4.4.3)
+      axios: 1.17.0
       rxjs: 7.8.2
 
   '@nestjs/bull-shared@11.0.4(@nestjs/common@11.1.19(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.19)':
@@ -15895,17 +15898,17 @@ snapshots:
     dependencies:
       consola: 3.4.2
 
-  '@nx/angular@22.7.1(c329f9735fc2412bc548911420e6886f)':
+  '@nx/angular@22.7.1(1f27ee7b7d7b336302175d714e7b33ee)':
     dependencies:
       '@angular-devkit/core': 21.2.14(chokidar@5.0.0)
       '@angular-devkit/schematics': 21.2.14(chokidar@5.0.0)
-      '@nx/devkit': 22.7.1(nx@22.7.1(debug@4.4.3))
-      '@nx/eslint': 22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1(debug@4.4.3))
-      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1(debug@4.4.3))
-      '@nx/module-federation': 22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1(debug@4.4.3)))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1(debug@4.4.3))(typescript@6.0.3))(lightningcss@1.32.0)(node-fetch@2.7.0(encoding@0.1.13))(nx@22.7.1(debug@4.4.3))(postcss@8.5.15)(typescript@6.0.3)
-      '@nx/rspack': 22.7.1(@babel/traverse@7.29.7)(@module-federation/enhanced@2.4.0(@rspack/core@1.6.8)(node-fetch@2.7.0(encoding@0.1.13))(typescript@6.0.3)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15)))(@module-federation/node@2.7.42(@rspack/core@1.6.8)(typescript@6.0.3)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15)))(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1(debug@4.4.3)))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1(debug@4.4.3))(typescript@6.0.3))(less@4.5.1)(lightningcss@1.32.0)(node-fetch@2.7.0(encoding@0.1.13))(nx@22.7.1(debug@4.4.3))(react-refresh@0.18.0)(typescript@6.0.3)
-      '@nx/web': 22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1(debug@4.4.3)))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1(debug@4.4.3))(typescript@6.0.3))(nx@22.7.1(debug@4.4.3))
-      '@nx/webpack': 22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1(debug@4.4.3))(typescript@6.0.3)
+      '@nx/devkit': 22.7.1(nx@22.7.1)
+      '@nx/eslint': 22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1)
+      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1)
+      '@nx/module-federation': 22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1)(typescript@6.0.3))(lightningcss@1.32.0)(node-fetch@2.7.0(encoding@0.1.13))(nx@22.7.1)(postcss@8.5.15)(typescript@6.0.3)
+      '@nx/rspack': 22.7.1(@babel/traverse@7.29.7)(@module-federation/enhanced@2.4.0(@rspack/core@1.6.8)(node-fetch@2.7.0(encoding@0.1.13))(typescript@6.0.3)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15)))(@module-federation/node@2.7.42(@rspack/core@1.6.8)(typescript@6.0.3)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15)))(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1)(typescript@6.0.3))(less@4.5.1)(lightningcss@1.32.0)(node-fetch@2.7.0(encoding@0.1.13))(nx@22.7.1)(react-refresh@0.18.0)(typescript@6.0.3)
+      '@nx/web': 22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1)(typescript@6.0.3))(nx@22.7.1)
+      '@nx/webpack': 22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1)(typescript@6.0.3)
       '@nx/workspace': 22.7.1
       '@phenomnomnominal/tsquery': 6.1.4(typescript@6.0.3)
       '@schematics/angular': 21.2.14(chokidar@5.0.0)
@@ -15962,21 +15965,21 @@ snapshots:
       - webpack-cli
       - webpack-hot-middleware
 
-  '@nx/devkit@22.7.1(nx@22.7.1(debug@4.4.3))':
+  '@nx/devkit@22.7.1(nx@22.7.1)':
     dependencies:
       '@zkochan/js-yaml': 0.0.7
       ejs: 5.0.1
       enquirer: 2.3.6
       minimatch: 10.2.4
-      nx: 22.7.1(debug@4.4.3)
+      nx: 22.7.1
       semver: 7.8.5
       tslib: 2.8.1
       yargs-parser: 21.1.1
 
-  '@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1(debug@4.4.3))':
+  '@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1)':
     dependencies:
-      '@nx/devkit': 22.7.1(nx@22.7.1(debug@4.4.3))
-      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1(debug@4.4.3))
+      '@nx/devkit': 22.7.1(nx@22.7.1)
+      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1)
       eslint: 9.39.4(jiti@2.7.0)
       semver: 7.8.5
       tslib: 2.8.1
@@ -15992,7 +15995,7 @@ snapshots:
       - supports-color
       - verdaccio
 
-  '@nx/js@22.7.1(@babel/traverse@7.29.7)(nx@22.7.1(debug@4.4.3))':
+  '@nx/js@22.7.1(@babel/traverse@7.29.7)(nx@22.7.1)':
     dependencies:
       '@babel/core': 7.29.7
       '@babel/plugin-proposal-decorators': 7.29.0(@babel/core@7.29.7)
@@ -16001,7 +16004,7 @@ snapshots:
       '@babel/preset-env': 7.29.5(@babel/core@7.29.7)
       '@babel/preset-typescript': 7.28.5(@babel/core@7.29.7)
       '@babel/runtime': 7.29.7
-      '@nx/devkit': 22.7.1(nx@22.7.1(debug@4.4.3))
+      '@nx/devkit': 22.7.1(nx@22.7.1)
       '@nx/workspace': 22.7.1
       '@zkochan/js-yaml': 0.0.7
       babel-plugin-const-enum: 1.2.0(@babel/core@7.29.7)
@@ -16028,14 +16031,14 @@ snapshots:
       - nx
       - supports-color
 
-  '@nx/module-federation@22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1(debug@4.4.3)))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1(debug@4.4.3))(typescript@6.0.3))(lightningcss@1.32.0)(node-fetch@2.7.0(encoding@0.1.13))(nx@22.7.1(debug@4.4.3))(postcss@8.5.15)(typescript@6.0.3)':
+  '@nx/module-federation@22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1)(typescript@6.0.3))(lightningcss@1.32.0)(node-fetch@2.7.0(encoding@0.1.13))(nx@22.7.1)(postcss@8.5.15)(typescript@6.0.3)':
     dependencies:
       '@module-federation/enhanced': 2.4.0(@rspack/core@1.6.8)(node-fetch@2.7.0(encoding@0.1.13))(typescript@6.0.3)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15))
       '@module-federation/node': 2.7.42(@rspack/core@1.6.8)(typescript@6.0.3)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15))
       '@module-federation/sdk': 2.4.0(node-fetch@2.7.0(encoding@0.1.13))
-      '@nx/devkit': 22.7.1(nx@22.7.1(debug@4.4.3))
-      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1(debug@4.4.3))
-      '@nx/web': 22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1(debug@4.4.3)))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1(debug@4.4.3))(typescript@6.0.3))(nx@22.7.1(debug@4.4.3))
+      '@nx/devkit': 22.7.1(nx@22.7.1)
+      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1)
+      '@nx/web': 22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1)(typescript@6.0.3))(nx@22.7.1)
       '@rspack/core': 1.6.8
       express: 4.22.1
       http-proxy-middleware: 3.0.5
@@ -16105,14 +16108,14 @@ snapshots:
   '@nx/nx-win32-x64-msvc@22.7.1':
     optional: true
 
-  '@nx/rspack@22.7.1(@babel/traverse@7.29.7)(@module-federation/enhanced@2.4.0(@rspack/core@1.6.8)(node-fetch@2.7.0(encoding@0.1.13))(typescript@6.0.3)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15)))(@module-federation/node@2.7.42(@rspack/core@1.6.8)(typescript@6.0.3)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15)))(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1(debug@4.4.3)))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1(debug@4.4.3))(typescript@6.0.3))(less@4.5.1)(lightningcss@1.32.0)(node-fetch@2.7.0(encoding@0.1.13))(nx@22.7.1(debug@4.4.3))(react-refresh@0.18.0)(typescript@6.0.3)':
+  '@nx/rspack@22.7.1(@babel/traverse@7.29.7)(@module-federation/enhanced@2.4.0(@rspack/core@1.6.8)(node-fetch@2.7.0(encoding@0.1.13))(typescript@6.0.3)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15)))(@module-federation/node@2.7.42(@rspack/core@1.6.8)(typescript@6.0.3)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15)))(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1)(typescript@6.0.3))(less@4.5.1)(lightningcss@1.32.0)(node-fetch@2.7.0(encoding@0.1.13))(nx@22.7.1)(react-refresh@0.18.0)(typescript@6.0.3)':
     dependencies:
       '@module-federation/enhanced': 2.4.0(@rspack/core@1.6.8)(node-fetch@2.7.0(encoding@0.1.13))(typescript@6.0.3)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15))
       '@module-federation/node': 2.7.42(@rspack/core@1.6.8)(typescript@6.0.3)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15))
-      '@nx/devkit': 22.7.1(nx@22.7.1(debug@4.4.3))
-      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1(debug@4.4.3))
-      '@nx/module-federation': 22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1(debug@4.4.3)))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1(debug@4.4.3))(typescript@6.0.3))(lightningcss@1.32.0)(node-fetch@2.7.0(encoding@0.1.13))(nx@22.7.1(debug@4.4.3))(postcss@8.5.15)(typescript@6.0.3)
-      '@nx/web': 22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1(debug@4.4.3)))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1(debug@4.4.3))(typescript@6.0.3))(nx@22.7.1(debug@4.4.3))
+      '@nx/devkit': 22.7.1(nx@22.7.1)
+      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1)
+      '@nx/module-federation': 22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1)(typescript@6.0.3))(lightningcss@1.32.0)(node-fetch@2.7.0(encoding@0.1.13))(nx@22.7.1)(postcss@8.5.15)(typescript@6.0.3)
+      '@nx/web': 22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1)(typescript@6.0.3))(nx@22.7.1)
       '@phenomnomnominal/tsquery': 6.1.4(typescript@6.0.3)
       '@rspack/core': 1.6.8
       '@rspack/dev-server': 1.2.1(@rspack/core@1.6.8)(tslib@2.8.1)(webpack@5.106.2(lightningcss@1.32.0)(postcss@8.5.15))
@@ -16176,17 +16179,17 @@ snapshots:
       - webpack-cli
       - webpack-hot-middleware
 
-  '@nx/web@22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1(debug@4.4.3)))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1(debug@4.4.3))(typescript@6.0.3))(nx@22.7.1(debug@4.4.3))':
+  '@nx/web@22.7.1(@babel/traverse@7.29.7)(@nx/eslint@22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1))(@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1)(typescript@6.0.3))(nx@22.7.1)':
     dependencies:
-      '@nx/devkit': 22.7.1(nx@22.7.1(debug@4.4.3))
-      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1(debug@4.4.3))
+      '@nx/devkit': 22.7.1(nx@22.7.1)
+      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1)
       detect-port: 1.6.1
       http-server: 14.1.1
       picocolors: 1.1.1
       tslib: 2.8.1
     optionalDependencies:
-      '@nx/eslint': 22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1(debug@4.4.3))
-      '@nx/webpack': 22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1(debug@4.4.3))(typescript@6.0.3)
+      '@nx/eslint': 22.7.1(@babel/traverse@7.29.7)(@zkochan/js-yaml@0.0.7)(eslint@9.39.4(jiti@2.7.0))(nx@22.7.1)
+      '@nx/webpack': 22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1)(typescript@6.0.3)
     transitivePeerDependencies:
       - '@babel/traverse'
       - '@swc-node/register'
@@ -16196,11 +16199,11 @@ snapshots:
       - supports-color
       - verdaccio
 
-  '@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1(debug@4.4.3))(typescript@6.0.3)':
+  '@nx/webpack@22.7.1(@babel/traverse@7.29.7)(@rspack/core@1.6.8)(lightningcss@1.32.0)(nx@22.7.1)(typescript@6.0.3)':
     dependencies:
       '@babel/core': 7.29.7
-      '@nx/devkit': 22.7.1(nx@22.7.1(debug@4.4.3))
-      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1(debug@4.4.3))
+      '@nx/devkit': 22.7.1(nx@22.7.1)
+      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1)
       '@phenomnomnominal/tsquery': 6.1.4(typescript@6.0.3)
       ajv: 8.20.0
       autoprefixer: 10.5.0(postcss@8.5.15)
@@ -16263,11 +16266,11 @@ snapshots:
 
   '@nx/workspace@22.7.1':
     dependencies:
-      '@nx/devkit': 22.7.1(nx@22.7.1(debug@4.4.3))
+      '@nx/devkit': 22.7.1(nx@22.7.1)
       '@zkochan/js-yaml': 0.0.7
       chalk: 4.1.2
       enquirer: 2.3.6
-      nx: 22.7.1(debug@4.4.3)
+      nx: 22.7.1
       picomatch: 4.0.4
       semver: 7.8.5
       tslib: 2.8.1
@@ -16822,19 +16825,19 @@ snapshots:
     optionalDependencies:
       luxon: 3.7.2
 
-  '@spartan-ng/cli@1.1.0(ce23cec67c180bd70784452fb0e62357)':
+  '@spartan-ng/cli@1.1.0(0b4d91c04433149ea14263d29687e0a8)':
     dependencies:
       '@angular/core': 22.0.5(@angular/compiler@22.0.5)(rxjs@7.8.2)
-      '@nx/angular': 22.7.1(c329f9735fc2412bc548911420e6886f)
-      '@nx/devkit': 22.7.1(nx@22.7.1(debug@4.4.3))
-      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1(debug@4.4.3))
+      '@nx/angular': 22.7.1(1f27ee7b7d7b336302175d714e7b33ee)
+      '@nx/devkit': 22.7.1(nx@22.7.1)
+      '@nx/js': 22.7.1(@babel/traverse@7.29.7)(nx@22.7.1)
       '@nx/workspace': 22.7.1
       '@phenomnomnominal/tsquery': 6.2.0(typescript@6.0.3)
       '@schematics/angular': 21.2.14(chokidar@5.0.0)
       enquirer: 2.3.6
       jsonc-eslint-parser: 2.4.2
       node-html-parser: 7.1.0
-      nx: 22.7.1(debug@4.4.3)
+      nx: 22.7.1
       picocolors: 1.1.1
       postcss: 8.5.15
       postcss-selector-parser: 7.1.1
@@ -17830,17 +17833,17 @@ snapshots:
 
   anynum@1.0.1: {}
 
-  apollo-angular@14.1.0(@angular/core@22.0.5(@angular/compiler@22.0.5)(rxjs@7.8.2))(@apollo/client@4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0)))(graphql@16.14.0)(rxjs@7.8.2):
+  apollo-angular@14.1.0(@angular/core@22.0.5(@angular/compiler@22.0.5)(rxjs@7.8.2))(@apollo/client@4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0)))(graphql@16.14.0)(rxjs@7.8.2):
     dependencies:
       '@angular/core': 22.0.5(@angular/compiler@22.0.5)(rxjs@7.8.2)
-      '@apollo/client': 4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))
+      '@apollo/client': 4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))
       graphql: 16.14.0
       rxjs: 7.8.2
       tslib: 2.8.1
 
-  apollo-upload-client@19.0.0(@apollo/client@4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0)))(graphql@16.14.0)(rxjs@7.8.2):
+  apollo-upload-client@19.0.0(@apollo/client@4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0)))(graphql@16.14.0)(rxjs@7.8.2):
     dependencies:
-      '@apollo/client': 4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))
+      '@apollo/client': 4.2.0(graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))
       extract-files: 13.0.0
       graphql: 16.14.0
       rxjs: 7.8.2
@@ -17907,7 +17910,7 @@ snapshots:
     dependencies:
       possible-typed-array-names: 1.1.0
 
-  axios@1.15.0(debug@4.4.3):
+  axios@1.15.0:
     dependencies:
       follow-redirects: 1.16.0(debug@4.4.3)
       form-data: 4.0.5
@@ -17915,7 +17918,7 @@ snapshots:
     transitivePeerDependencies:
       - debug
 
-  axios@1.17.0(debug@4.4.3):
+  axios@1.17.0:
     dependencies:
       follow-redirects: 1.16.0(debug@4.4.3)
       form-data: 4.0.5
@@ -20096,6 +20099,13 @@ snapshots:
       object-path: 0.11.8
     optionalDependencies:
       '@types/express': 5.0.6
+
+  graphql-ws@6.0.8(graphql@16.14.0)(ws@8.18.0):
+    dependencies:
+      graphql: 16.14.0
+    optionalDependencies:
+      ws: 8.18.0
+    optional: true
 
   graphql-ws@6.0.8(graphql@16.14.0)(ws@8.20.0):
     dependencies:
@@ -22360,7 +22370,7 @@ snapshots:
       chokidar: 4.0.3
     optional: true
 
-  nx@22.7.1(debug@4.4.3):
+  nx@22.7.1:
     dependencies:
       '@emnapi/core': 1.4.5
       '@emnapi/runtime': 1.4.5
@@ -22375,7 +22385,7 @@ snapshots:
       ansi-styles: 4.3.0
       argparse: 2.0.1
       asynckit: 0.4.0
-      axios: 1.15.0(debug@4.4.3)
+      axios: 1.15.0
       balanced-match: 4.0.3
       base64-js: 1.5.1
       bl: 4.1.0
