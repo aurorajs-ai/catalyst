@@ -15,10 +15,12 @@ import { type IamTenantAccount } from '@src/src/app/aurora.types';
 import { getTenantAccountStandaloneColumns } from '../tenant-account.columns';
 import { TENANT_ACCOUNT_DETAIL_CONFIG } from './tenant-account.detail-config';
 import { TENANT_ACCOUNT_LIST_CONFIG } from './tenant-account.list-config';
-export const tenantAccountListResolver: ResolveFn<DataTableData<IamTenantAccount>> = () => {
-  const { queryPagination, paginationKey, fields } = TENANT_ACCOUNT_LIST_CONFIG;
+export const tenantAccountListResolver: ResolveFn<
+  DataTableData<IamTenantAccount>
+> = () => {
+  const { queryPagination, paginationKey } = TENANT_ACCOUNT_LIST_CONFIG;
   const relations = getRelationsNode(getTenantAccountStandaloneColumns());
-  return queryPaginate<IamTenantAccount>(queryPagination, paginationKey, fields, {
+  return queryPaginate<IamTenantAccount>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -32,9 +34,11 @@ export const tenantAccountNewResolver: ResolveFn<boolean> = () => {
   return true;
 };
 
-export const tenantAccountDetailResolver: ResolveFn<IamTenantAccount | null> = (route) => {
+export const tenantAccountDetailResolver: ResolveFn<IamTenantAccount | null> = (
+  route,
+) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = TENANT_ACCOUNT_DETAIL_CONFIG;
-  return queryFindById<IamTenantAccount>(queryObject, objectKey, id, fields);
+  const { queryObject, objectKey } = TENANT_ACCOUNT_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id);
 };

@@ -6,8 +6,16 @@
   const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
   const modUpperSnake = it.fmt.toUpperSnakeCase(it.schema.moduleName);
 
+  // static-graphql-documents (R1 follow-up): mirrors the deleteById gate the
+  // sibling graphql.ts.eta already applies to deleteByIdMutation — see
+  // detail-config.ts.eta for the create/updateById counterpart.
+  const deleteByIdExcluded = it.filters.isOperationExcluded(it.schema, 'deleteById');
+
+  const importItems = ['getQuery', 'paginationQuery'];
+  if (!deleteByIdExcluded) importItems.push('deleteByIdMutation');
+
   const importsArray = [
-    { items: ['deleteByIdMutation', 'fields', 'getQuery', 'paginationQuery'], path: './' + modKebab + '.graphql' },
+    { items: importItems, path: './' + modKebab + '.graphql' },
   ];
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
@@ -16,6 +24,7 @@ export const <%= modUpperSnake %>_LIST_CONFIG = {
   paginationKey: 'pagination',
   queryGet: getQuery,
   getKey: 'objects',
+<% if (!deleteByIdExcluded) { -%>
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
+<% } -%>
 } as const;

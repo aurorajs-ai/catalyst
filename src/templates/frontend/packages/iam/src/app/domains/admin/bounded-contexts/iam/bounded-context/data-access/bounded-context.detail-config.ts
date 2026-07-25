@@ -4,7 +4,6 @@
  */
 import {
   createMutation,
-  fields,
   findByIdQuery,
   updateByIdMutation,
 } from './bounded-context.graphql';
@@ -14,5 +13,4 @@ export const BOUNDED_CONTEXT_DETAIL_CONFIG = {
   objectKey: 'object',
   mutationCreateObject: createMutation,
   mutationUpdateObject: updateByIdMutation,
-  fields,
 } as const;

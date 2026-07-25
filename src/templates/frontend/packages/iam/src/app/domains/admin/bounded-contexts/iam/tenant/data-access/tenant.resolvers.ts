@@ -21,9 +21,9 @@ export const tenantListResolver: ResolveFn<{
   pagination: DataTableData<IamTenant>;
   parentOptions: IamTenant[];
 }> = () => {
-  const { queryPagination, paginationKey, fields } = TENANT_LIST_CONFIG;
+  const { queryPagination, paginationKey } = TENANT_LIST_CONFIG;
   const relations = getRelationsNode(getTenantStandaloneColumns());
-  const pagination$ = queryPaginate<IamTenant>(queryPagination, paginationKey, fields, {
+  const pagination$ = queryPaginate<IamTenant>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -31,11 +31,12 @@ export const tenantListResolver: ResolveFn<{
       relations,
     },
   });
-  const parentOptions$ = queryGet<IamTenant>(
+  const parentOptions$ = queryGet(
     TENANT_LIST_CONFIG.queryGet,
     TENANT_LIST_CONFIG.getKey,
-    TENANT_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
+    {
+      query: { order: buildSortOrder([]) },
+    },
   );
   return forkJoin({ pagination: pagination$, parentOptions: parentOptions$ });
 };
@@ -43,11 +44,12 @@ export const tenantListResolver: ResolveFn<{
 export const tenantNewResolver: ResolveFn<{
   parentOptions: IamTenant[];
 }> = () => {
-  const parentOptions$ = queryGet<IamTenant>(
+  const parentOptions$ = queryGet(
     TENANT_LIST_CONFIG.queryGet,
     TENANT_LIST_CONFIG.getKey,
-    TENANT_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
+    {
+      query: { order: buildSortOrder([]) },
+    },
   );
   return forkJoin({ parentOptions: parentOptions$ });
 };
@@ -60,13 +62,14 @@ export const tenantDetailResolver: ResolveFn<
 > = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = TENANT_DETAIL_CONFIG;
-  const item$ = queryFindById<IamTenant>(queryObject, objectKey, id, fields);
-  const parentOptions$ = queryGet<IamTenant>(
+  const { queryObject, objectKey } = TENANT_DETAIL_CONFIG;
+  const item$ = queryFindById(queryObject, objectKey, id);
+  const parentOptions$ = queryGet(
     TENANT_LIST_CONFIG.queryGet,
     TENANT_LIST_CONFIG.getKey,
-    TENANT_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
+    {
+      query: { order: buildSortOrder([]) },
+    },
   );
   return forkJoin({ item: item$, parentOptions: parentOptions$ });
 };

@@ -70,26 +70,26 @@ declare module '@src/src/app/aurora.types' {
 
 const LIST_CONFIG_STUB = `
 export const LABEL_WITH_RELATION_LIST_CONFIG = {
-  fields: '' as string,
-  paginationKey: 'objects' as string,
+  paginationKey: 'objects' as const,
   queryPagination: {} as unknown,
-  getKey: 'objects' as string,
+  getKey: 'objects' as const,
   queryGet: {} as unknown,
 } as const;
 `;
 const DETAIL_CONFIG_STUB = `
+import type { TypedDocumentNode } from '@apollo/client/core';
 import type { IamLabelWithRelation } from '@src/src/app/aurora.types';
 export const LABEL_WITH_RELATION_DETAIL_CONFIG = {
-  fields: '' as string,
-  objectKey: 'object' as string,
-  queryObject: {} as unknown,
+  objectKey: 'object' as const,
+  queryObject: {} as unknown as TypedDocumentNode<{ object: IamLabelWithRelation | null }, unknown>,
 } as const;
 `;
 const PERMISSION_BARREL_STUB = `
+import type { TypedDocumentNode } from '@apollo/client/core';
+import type { IamPermission } from '@src/src/app/aurora.types';
 export const PERMISSION_LIST_CONFIG = {
-  fields: '' as string,
-  getKey: 'objects' as string,
-  queryGet: {} as unknown,
+  getKey: 'objects' as const,
+  queryGet: {} as unknown as TypedDocumentNode<{ objects: IamPermission[] }, unknown>,
 } as const;
 `;
 const COLUMNS_STUB = `export function getLabelWithRelationStandaloneColumns(): unknown[] { return []; }`;
@@ -104,6 +104,16 @@ describe('frontend codegen — relational i18n coverage (judgment-day Fix 3)', (
     expect(out).to.include('return forkJoin({ item: item$, permissionOptions: permissionOptions$ });');
     // Composite DetailResolver still pins Content-Language to the target langId.
     expect(out).to.include("headers: langId ? { 'Content-Language': langId } : undefined,");
+
+    // static-graphql-documents (D3 clean break): `fields` no longer exists on
+    // LIST_CONFIG/DETAIL_CONFIG — the resolver must not destructure or forward
+    // it, and the query fetchers infer their type from the TypedDocumentNode
+    // document itself rather than a caller-supplied `<T>` for queryFindById/
+    // queryGet (queryPaginate keeps its explicit `<T>` — its `rows` field is an
+    // untyped JSON scalar with no fragment to infer from).
+    expect(out).to.not.match(/\bfields\b/);
+    expect(out).to.include('queryFindById(queryObject, objectKey, id,');
+    expect(out).to.include('queryGet(\n');
 
     const diagnostics = typecheckRenderedFrontend({
       extraAmbient: PERMISSION_TYPE_AMBIENT,

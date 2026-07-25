@@ -78,7 +78,7 @@ describe('frontend codegen — Aurora Query DSL emission', () => {
         const out = render(TEMPLATE_GRAPHQL, buildTemplateData(schema));
 
         const paginationMatch = out.match(
-          /export const paginationQuery = gql`([\s\S]*?)`;/,
+          /export const paginationQuery: TypedDocumentNode<\w+, \w+> = gql`([\s\S]*?)`;/,
         );
         expect(paginationMatch, 'paginationQuery must be present').to.not.equal(null);
         const paginationQuery = paginationMatch![1];
@@ -96,8 +96,8 @@ describe('frontend codegen — Aurora Query DSL emission', () => {
         const schema = loadSchema('iam', 'tag');
         const out = render(TEMPLATE_GRAPHQL, buildTemplateData(schema));
 
-        const getMatch = out.match(/export const getQuery = gql`([\s\S]*?)`;/);
-        const findMatch = out.match(/export const findQuery = gql`([\s\S]*?)`;/);
+        const getMatch = out.match(/export const getQuery: TypedDocumentNode<\w+, \w+> = gql`([\s\S]*?)`;/);
+        const findMatch = out.match(/export const findQuery: TypedDocumentNode<\w+, \w+> = gql`([\s\S]*?)`;/);
         expect(getMatch, 'getQuery must be present').to.not.equal(null);
         expect(findMatch, 'findQuery must be present').to.not.equal(null);
 

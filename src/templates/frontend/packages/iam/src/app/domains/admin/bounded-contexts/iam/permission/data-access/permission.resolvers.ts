@@ -12,7 +12,10 @@ import {
   queryPaginate,
   type DataTableData,
 } from '@aurora';
-import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.types';
+import {
+  type IamBoundedContext,
+  type IamPermission,
+} from '@src/src/app/aurora.types';
 import { forkJoin } from 'rxjs';
 import { BOUNDED_CONTEXT_LIST_CONFIG } from '../../bounded-context';
 import { getPermissionStandaloneColumns } from '../permission.columns';
@@ -22,32 +25,37 @@ export const permissionListResolver: ResolveFn<{
   pagination: DataTableData<IamPermission>;
   boundedContextOptions: IamBoundedContext[];
 }> = () => {
-  const { queryPagination, paginationKey, fields } = PERMISSION_LIST_CONFIG;
+  const { queryPagination, paginationKey } = PERMISSION_LIST_CONFIG;
   const relations = getRelationsNode(getPermissionStandaloneColumns());
-  const pagination$ = queryPaginate<IamPermission>(queryPagination, paginationKey, fields, {
-    query: {
-      offset: 0,
-      limit: DEFAULT_PAGE_SIZE,
-      order: buildSortOrder([]),
-      relations,
+  const pagination$ = queryPaginate<IamPermission>(
+    queryPagination,
+    paginationKey,
+    {
+      query: {
+        offset: 0,
+        limit: DEFAULT_PAGE_SIZE,
+        order: buildSortOrder([]),
+        relations,
+      },
     },
-  });
-  const boundedContextOptions$ = queryGet<IamBoundedContext>(
+  );
+  const boundedContextOptions$ = queryGet(
     BOUNDED_CONTEXT_LIST_CONFIG.queryGet,
     BOUNDED_CONTEXT_LIST_CONFIG.getKey,
-    BOUNDED_CONTEXT_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
   );
-  return forkJoin({ pagination: pagination$, boundedContextOptions: boundedContextOptions$ });
+  return forkJoin({
+    pagination: pagination$,
+    boundedContextOptions: boundedContextOptions$,
+  });
 };
 
 export const permissionNewResolver: ResolveFn<{
   boundedContextOptions: IamBoundedContext[];
 }> = () => {
-  const boundedContextOptions$ = queryGet<IamBoundedContext>(
+  const boundedContextOptions$ = queryGet(
     BOUNDED_CONTEXT_LIST_CONFIG.queryGet,
     BOUNDED_CONTEXT_LIST_CONFIG.getKey,
-    BOUNDED_CONTEXT_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
   );
   return forkJoin({ boundedContextOptions: boundedContextOptions$ });
@@ -61,13 +69,15 @@ export const permissionDetailResolver: ResolveFn<
 > = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = PERMISSION_DETAIL_CONFIG;
-  const item$ = queryFindById<IamPermission>(queryObject, objectKey, id, fields);
-  const boundedContextOptions$ = queryGet<IamBoundedContext>(
+  const { queryObject, objectKey } = PERMISSION_DETAIL_CONFIG;
+  const item$ = queryFindById(queryObject, objectKey, id);
+  const boundedContextOptions$ = queryGet(
     BOUNDED_CONTEXT_LIST_CONFIG.queryGet,
     BOUNDED_CONTEXT_LIST_CONFIG.getKey,
-    BOUNDED_CONTEXT_LIST_CONFIG.fields,
     { query: { order: buildSortOrder([]) } },
   );
-  return forkJoin({ item: item$, boundedContextOptions: boundedContextOptions$ });
+  return forkJoin({
+    item: item$,
+    boundedContextOptions: boundedContextOptions$,
+  });
 };

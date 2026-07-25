@@ -92,11 +92,15 @@ describe('frontend codegen — i18n-aware NewResolver (increment 2, point 2)', (
       schema: I18N_SCHEMA,
       siblingFiles: {
         '/data-access/label.detail-config.ts': `
+          import type { TypedDocumentNode } from '@apollo/client/core';
           import type { IamLabel } from '@src/src/app/aurora.types';
-          export const LABEL_DETAIL_CONFIG = { fields: '' as string, objectKey: 'object' as string, queryObject: {} as unknown } as const;
+          export const LABEL_DETAIL_CONFIG = {
+            objectKey: 'object' as const,
+            queryObject: {} as unknown as TypedDocumentNode<{ object: IamLabel | null }, unknown>,
+          } as const;
         `,
         '/data-access/label.list-config.ts': `
-          export const LABEL_LIST_CONFIG = { fields: '' as string, paginationKey: 'objects' as string, queryPagination: {} as unknown } as const;
+          export const LABEL_LIST_CONFIG = { paginationKey: 'objects' as const, queryPagination: {} as unknown } as const;
         `,
       },
       source: out,
@@ -123,11 +127,15 @@ describe('frontend codegen — i18n-aware NewResolver (increment 2, point 2)', (
       schema: I18N_SCHEMA,
       siblingFiles: {
         '/data-access/label.detail-config.ts': `
+          import type { TypedDocumentNode } from '@apollo/client/core';
           import type { IamLabel } from '@src/src/app/aurora.types';
-          export const LABEL_DETAIL_CONFIG = { fields: '' as string, objectKey: 'object' as string, queryObject: {} as unknown } as const;
+          export const LABEL_DETAIL_CONFIG = {
+            objectKey: 'object' as const,
+            queryObject: {} as unknown as TypedDocumentNode<{ object: IamLabel | null }, unknown>,
+          } as const;
         `,
         '/data-access/label.list-config.ts': `
-          export const LABEL_LIST_CONFIG = { fields: '' as string, paginationKey: 'objects' as string, queryPagination: {} as unknown } as const;
+          export const LABEL_LIST_CONFIG = { paginationKey: 'objects' as const, queryPagination: {} as unknown } as const;
         `,
       },
       source: out,

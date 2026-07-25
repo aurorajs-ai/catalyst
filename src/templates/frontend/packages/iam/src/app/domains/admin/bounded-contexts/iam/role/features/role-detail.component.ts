@@ -32,7 +32,6 @@ import { of } from 'rxjs';
 import { getPermissionStandaloneColumns, PERMISSION_LIST_CONFIG } from '../../permission';
 import {
   deleteMutation as permissionRoleDeleteMutation,
-  fields as permissionRoleFields,
   getQuery as permissionRoleGetQuery,
   insertMutation as permissionRoleInsertMutation,
 } from '../../permission-role/data-access/permission-role.graphql';
@@ -187,7 +186,6 @@ export default class RoleDetailComponent {
       getKey: 'objects',
       insertMutation: permissionRoleInsertMutation,
       deleteMutation: permissionRoleDeleteMutation,
-      fields: permissionRoleFields,
     },
     parentField: 'roleId',
     childField: 'permissionId',

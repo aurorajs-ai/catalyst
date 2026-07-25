@@ -5,7 +5,14 @@ import type { DataTableData } from '../../../components/data-table/types';
 import { queryPaginate } from '../../../modules/graphql/fetchers/query-paginate';
 import type { FetchVariables } from '../../../modules/graphql/fetchers/types';
 
-export function useGraphqlPaginate<T>(statement: DocumentNode, key: string, fields?: string) {
+/**
+ * static-graphql-documents (D3 clean break): no `fields?` parameter anymore
+ * — `statement` already carries its full selection. `<T>` stays
+ * caller-supplied (unlike the other 3 atoms): `paginationQuery` carries no
+ * fragment (its `rows` is an untyped JSON scalar), so there is nothing to
+ * infer the row type FROM.
+ */
+export function useGraphqlPaginate<T>(statement: DocumentNode, key: string) {
   const injector = inject(Injector);
   const pagination = signal<DataTableData<T> | null>(null);
   const loading = signal(false);
@@ -13,7 +20,7 @@ export function useGraphqlPaginate<T>(statement: DocumentNode, key: string, fiel
   function paginate(variables?: FetchVariables) {
     loading.set(true);
     return runInInjectionContext(injector, () =>
-      queryPaginate<T>(statement, key, fields, variables),
+      queryPaginate<T>(statement, key, variables),
     ).pipe(
       tap((data) => pagination.set(data)),
       finalize(() => loading.set(false)),

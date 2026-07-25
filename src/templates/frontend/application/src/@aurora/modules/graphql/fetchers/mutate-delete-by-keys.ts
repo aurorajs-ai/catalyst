@@ -1,16 +1,24 @@
 import { inject } from '@angular/core';
-import type { ApolloLink, DefaultContext } from '@apollo/client/core';
+import type { ApolloLink, DefaultContext, TypedDocumentNode } from '@apollo/client/core';
 import { Apollo } from 'apollo-angular';
-import type { DocumentNode } from 'graphql';
 import type { Observable } from 'rxjs';
 
-export function mutateDeleteByKeys(
-  mutation: DocumentNode,
-  keys: Record<string, unknown>,
+/**
+ * static-graphql-documents (D3): typed from the passed `TypedDocumentNode` —
+ * see `mutate-create.ts` for the generic-defaults rationale. `keys` IS the
+ * whole variables object (no wrapper key), matching the where-based
+ * composite-key delete mutation shape.
+ */
+export function mutateDeleteByKeys<
+  TData extends object = Record<string, unknown>,
+  TVariables extends Record<string, unknown> = Record<string, unknown>,
+>(
+  mutation: TypedDocumentNode<TData, TVariables>,
+  keys: TVariables,
   headers?: Record<string, string>,
-): Observable<ApolloLink.Result<Record<string, unknown>>> {
+): Observable<ApolloLink.Result<TData>> {
   const apollo = inject(Apollo);
-  return apollo.mutate<Record<string, unknown>>({
+  return apollo.mutate<TData, TVariables>({
     mutation,
     variables: keys,
     context: { headers } as DefaultContext,

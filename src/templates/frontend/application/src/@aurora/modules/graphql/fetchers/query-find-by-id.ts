@@ -1,24 +1,25 @@
 import { inject } from '@angular/core';
-import type { DefaultContext } from '@apollo/client/core';
+import type { DefaultContext, TypedDocumentNode } from '@apollo/client/core';
 import { Apollo } from 'apollo-angular';
-import type { DocumentNode } from 'graphql';
 import { map, type Observable } from 'rxjs';
-import { parseGqlFields } from '../parse-gql-fields';
 import type { FindByIdVariables } from './types';
 
-export function queryFindById<T>(
-  statement: DocumentNode,
-  key: string,
+/**
+ * static-graphql-documents (D3 clean break): no `fields?` parameter anymore —
+ * see `query-find.ts` for the rationale. `TData`/`TKey` are inferred from the
+ * passed `TypedDocumentNode` and the literal `key` string.
+ */
+export function queryFindById<TData extends object, TKey extends keyof TData & string = keyof TData & string>(
+  statement: TypedDocumentNode<TData, FindByIdVariables>,
+  key: TKey,
   id: string,
-  fields?: string,
   variables?: FindByIdVariables,
-): Observable<T | null> {
+): Observable<TData[TKey] | null> {
   const apollo = inject(Apollo);
-  const query = fields ? parseGqlFields(statement, fields) : statement;
 
   return apollo
-    .query<Record<string, T>>({
-      query,
+    .query<TData>({
+      query: statement,
       variables: { id, ...variables },
       context: { headers: variables?.headers } as DefaultContext,
     })

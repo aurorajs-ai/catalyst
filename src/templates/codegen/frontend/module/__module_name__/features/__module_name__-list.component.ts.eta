@@ -25,6 +25,18 @@
   // (confirmation dialog, viewChild, signal, handlers, and their imports) is
   // suppressed so the component compiles cleanly under Angular strict mode.
   const deleteByIdExcluded = it.filters.isOperationExcluded(it.schema, 'deleteById');
+  // static-graphql-documents (R1 follow-up): mirrors the SAME rationale for
+  // `create` — a "New <Aggregate>" affordance pointing at a route the
+  // code-writer no longer emits (create excluded) or a mutation the backend
+  // never implements is a dead click, not a harmless no-op. Gates ONLY the
+  // New button + (dialog mode) its onNew() handler.
+  const createExcluded = it.filters.isOperationExcluded(it.schema, 'create');
+  // judgment-day follow-up (static-graphql-documents dual review): the SAME
+  // rationale applies to `updateById` — the lápiz/Edit affordance (cell
+  // wiring, dialog-mode fetch-and-open-edit, view-mode navigate-to-edit-route)
+  // is gated independently. `deleteById` has its OWN independent gate
+  // (deleteByIdExcluded, below) — the three gates are orthogonal.
+  const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById');
 
   // Relational widget metadata — only consumed when isDialog (the form
   // is embedded; the list shell forwards options/columns from route data).
@@ -130,11 +142,18 @@
 
   const importsArray = [
     { items: angularCoreItems, path: '@angular/core' },
-    { items: ['ActivatedRoute'].concat(isDialog ? [] : ['Router', 'RouterLink']), path: '@angular/router' },
+    {
+      items: ['ActivatedRoute'].concat(
+        isDialog ? [] : ['Router'].concat(createExcluded ? [] : ['RouterLink']),
+      ),
+      path: '@angular/router',
+    },
     { items: auroraItems, path: '@aurora' },
     { items: ['provideTranslocoScope', 'TranslocoDirective', 'TranslocoService'], path: '@jsverse/transloco' },
     { items: ['NgIcon', 'provideIcons'], path: '@ng-icons/core' },
-    { items: ['lucidePlus'], path: '@ng-icons/lucide' },
+    // lucidePlus is only used by the "New" button — dropped entirely when
+    // create is excluded (no New affordance to render).
+    ...(!createExcluded ? [{ items: ['lucidePlus'], path: '@ng-icons/lucide' }] : []),
     // toast: needed for onDialogSave (dialog mode) and onConfirmDelete (delete).
     // Remove it only when both are absent (delete excluded AND not dialog mode).
     ...(!deleteByIdExcluded || isDialog ? [{ items: ['toast'], path: '@spartan-ng/brain/sonner' }] : []),
@@ -252,9 +271,13 @@
     if (supportsEmbed) {
       componentImports.push(modPascal + 'FormEmbedComponent');
     }
-  } else {
+  } else if (!createExcluded) {
     componentImports.unshift('RouterLink');
   }
+
+  const provideIconsList = [];
+  if (!createExcluded) provideIconsList.push('lucidePlus');
+  if (moduleIcon) provideIconsList.push(moduleIcon);
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Component({
@@ -266,7 +289,7 @@ _%>
     <%= imp %>,
 <% } -%>
   ],
-  providers: [provideIcons({ lucidePlus<% if (moduleIcon) { %>, <%= moduleIcon %><% } %> }), provideTranslocoScope('<%= bcKebab %>')],
+  providers: [provideIcons({ <%~ provideIconsList.join(', ') %> }), provideTranslocoScope('<%= bcKebab %>')],
   host: { class: 'block' },
   template: `
     <div
@@ -309,6 +332,7 @@ _%>
           (search)="paginated.setSearch($event)"
         />
         <div class="flex items-center gap-2">
+<% if (!createExcluded) { -%>
 <% if (isDialog) { -%>
           <button
             hlmBtn
@@ -333,6 +357,7 @@ _%>
             />
             <span class="hidden sm:inline">{{ t('New.<%= it.genderKey %>') }} {{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>') }}</span>
           </a>
+<% } -%>
 <% } -%>
           <au-table-filters
             [columns]="filterableColumns()"
@@ -505,7 +530,9 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
       cell: () =>
         flexRenderComponent(<%= modPascal %>ListActionsCell, {
           inputs: {
+<% if (!updateByIdExcluded) { -%>
             onRequestEdit: (<%= modCamel %>: <%= aggregate %>) => this.onEdit(<%= modCamel %>),
+<% } -%>
 <% if (!deleteByIdExcluded) { -%>
             onRequestDelete: (<%= modCamel %>: <%= aggregate %>) => this.onDelete(<%= modCamel %>),
 <% } -%>
@@ -595,12 +622,15 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% } -%>
 
 <% if (isDialog) { -%>
+<% if (!createExcluded) { -%>
   onNew() {
     this.dialogMode.set('new');
     this.dialogInitial.set(null);
     this.dialogOpen.set(true);
   }
 
+<% } -%>
+<% if (!updateByIdExcluded) { -%>
   async onEdit(<%= modCamel %>: <%= aggregate %>) {
 <% if (hasM2mInclude) { -%>
     const obj = await this.shell.fetchForEdit(<%= modCamel %>.id, {
@@ -614,6 +644,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
     this.dialogOpen.set(true);
   }
 
+<% } -%>
   async onDialogSave(value: <%= aggregate %>) {
     try {
       await this.shell.save(value, this.dialogMode());
@@ -627,7 +658,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
       // error displayed by GRAPHQL_ERROR_HANDLER
     }
   }
-<% } else { -%>
+<% } else if (!updateByIdExcluded) { -%>
   onEdit(<%= modCamel %>: <%= aggregate %>) {
     this.router.navigate(['/<%= bcKebab %>/<%= modKebab %>/edit', <%= modCamel %>.id]);
   }
@@ -644,7 +675,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
     if (!<%= modCamel %>) return;
 
     try {
-      await lastValueFrom(<% if (isDialog) { %>this.shell.list<% } else { %>this.list<% } %>.deleteById(<%= modCamel %>.id));
+      await lastValueFrom(<% if (isDialog) { %>this.shell.list<% } else { %>this.list<% } %>.deleteById!(<%= modCamel %>.id));
       toast.success(
         `${this.transloco.translate('Deleted.<%= it.genderKey %>')} ${this.transloco.translate('Successfully')}`,
       );

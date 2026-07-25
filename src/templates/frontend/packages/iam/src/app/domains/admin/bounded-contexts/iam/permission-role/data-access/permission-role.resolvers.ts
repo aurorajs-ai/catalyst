@@ -15,10 +15,12 @@ import { type IamPermissionRole } from '@src/src/app/aurora.types';
 import { getPermissionRoleStandaloneColumns } from '../permission-role.columns';
 import { PERMISSION_ROLE_DETAIL_CONFIG } from './permission-role.detail-config';
 import { PERMISSION_ROLE_LIST_CONFIG } from './permission-role.list-config';
-export const permissionRoleListResolver: ResolveFn<DataTableData<IamPermissionRole>> = () => {
-  const { queryPagination, paginationKey, fields } = PERMISSION_ROLE_LIST_CONFIG;
+export const permissionRoleListResolver: ResolveFn<
+  DataTableData<IamPermissionRole>
+> = () => {
+  const { queryPagination, paginationKey } = PERMISSION_ROLE_LIST_CONFIG;
   const relations = getRelationsNode(getPermissionRoleStandaloneColumns());
-  return queryPaginate<IamPermissionRole>(queryPagination, paginationKey, fields, {
+  return queryPaginate<IamPermissionRole>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -32,9 +34,11 @@ export const permissionRoleNewResolver: ResolveFn<boolean> = () => {
   return true;
 };
 
-export const permissionRoleDetailResolver: ResolveFn<IamPermissionRole | null> = (route) => {
+export const permissionRoleDetailResolver: ResolveFn<
+  IamPermissionRole | null
+> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = PERMISSION_ROLE_DETAIL_CONFIG;
-  return queryFindById<IamPermissionRole>(queryObject, objectKey, id, fields);
+  const { queryObject, objectKey } = PERMISSION_ROLE_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id);
 };

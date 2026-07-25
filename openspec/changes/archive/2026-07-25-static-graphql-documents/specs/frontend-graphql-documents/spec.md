@@ -1,0 +1,139 @@
+# frontend-graphql-documents
+
+## ADDED Requirements
+
+### Requirement: Per-aggregate GraphQL fragment replaces the `fields` string
+
+The `<module>.graphql.ts` template SHALL emit exactly one named GraphQL fragment per aggregate — `fragment <AggregateName>Fields on <AggregateName>` — carrying the exact field selection that the removed `export const fields` string carried (own scalars, relation subselection blocks, embedded-i18n `<field>I18n` renaming, and `translatedLocales`), and SHALL NOT emit an `export const fields` string. The fragment MUST be exported as a `DocumentNode` const named `<camelCaseAggregateName>Fields` (e.g. `iamUserFields`). The fragment name MUST be `<AggregateName>Fields` (PascalCase of `aggregateName`), which is globally unique because `aggregateName` is globally unique — a requirement of the operation plugin's global fragment registry.
+
+The selection contract is byte-equivalent to the pre-change `fields` string: no field is added or removed by this change, only its container (a runtime-composable string → a real GraphQL fragment).
+
+#### Scenario: Aggregate emits a single named fragment
+
+- **WHEN** the codegen emits `<module>.graphql.ts` for an aggregate `IamUser`
+- **THEN** the file contains `export const iamUserFields = gql\`fragment IamUserFields on IamUser { ... }\``
+- **AND** the file does NOT contain `export const fields = \`...\``
+
+#### Scenario: Fragment selection mirrors the former fields string
+
+- **WHEN** the codegen emits the fragment for an aggregate whose former `fields` string selected `id`, an embedded-i18n `labelI18n`, a many-to-one `section { ... }` block, and `translatedLocales`
+- **THEN** the fragment body selects exactly those same fields (byte-equivalent selection), differing only by being wrapped in `fragment IamUserFields on IamUser { ... }`
+
+### Requirement: Object-body operations spread the fragment and attach its definition
+
+Every emitted operation whose selection has an object body SHALL spread the aggregate fragment (`...<AggregateName>Fields`) inside its selection AND attach the fragment definition to the operation document by interpolating the fragment const (`${<camelCaseAggregateName>Fields}`) into the `gql` template, so the operation is both statically analyzable at build (graphql-codegen resolves the spread via its global fragment registry) and complete at runtime (Apollo ships the fragment definition over the wire). The operations that spread the fragment are: `getQuery`, `findByIdQuery`, `findQuery`, `createMutation`, `updateByIdMutation`, `updateMutation`, `deleteByIdMutation`, `deleteMutation`, and every additionalApi QUERY.
+
+The following operations MUST NOT spread the fragment because they have no object body: `paginationQuery` (its `rows` is a JSON scalar with no subselection), `insertMutation` (returns `Boolean`), and every additionalApi MUTATION (returns `Boolean`). The `#FIELDS` placeholder and the `${fields}` string interpolation MUST NOT appear in any emitted operation.
+
+#### Scenario: A query spreads the fragment and interpolates its definition
+
+- **WHEN** the codegen emits `getQuery` for aggregate `IamUser`
+- **THEN** the operation selection contains `...IamUserFields`
+- **AND** the `gql` template interpolates `${iamUserFields}` so the fragment definition travels with the operation
+- **AND** the operation contains no `#FIELDS` placeholder
+
+#### Scenario: paginationQuery carries no fragment
+
+- **WHEN** the codegen emits `paginationQuery`
+- **THEN** the operation selects `total`, `rows`, `count` with no object subselection and no fragment spread
+
+#### Scenario: insertMutation and additionalApi mutation carry no fragment
+
+- **WHEN** the codegen emits `insertMutation` or an additionalApi mutation (both return a scalar)
+- **THEN** neither spreads a fragment nor interpolates a fragment definition
+
+### Requirement: Every emitted document is typed as a TypedDocumentNode
+
+Each emitted operation const and the fragment const SHALL be annotated with `TypedDocumentNode<TResult, TVariables>`, so that consumers infer the operation's result and variables types from the document itself. The generator MUST import `TypedDocumentNode` from `@apollo/client/core` (which re-exports it from `@graphql-typed-document-node/core`, already in the dependency tree via Apollo Client v4 — no new runtime dependency) and MUST import the per-operation `<Operation>Query`/`<Operation>QueryVariables` and `<Operation>Mutation`/`<Operation>MutationVariables` types from the generated types module (`src/app/aurora.types.ts`). Because `TypedDocumentNode<R, V>` adds only optional phantom fields over `DocumentNode`, a `gql\`...\`` value is assignable to the annotated const with no cast.
+
+The operation type names the generator imports MUST match the operation names it emits (deterministic: `<Bc><Op><Module(s)>` PascalCase + `Query`/`QueryVariables`/`Mutation`/`MutationVariables` suffix), so the annotation resolves against the `typescript-operations` output.
+
+#### Scenario: A query const is annotated with its inferred document type
+
+- **WHEN** the codegen emits `getQuery` for aggregate `IamUser` whose GraphQL operation is named `IamGetUsers`
+- **THEN** the const is annotated `export const getQuery: TypedDocumentNode<IamGetUsersQuery, IamGetUsersQueryVariables> = gql\`...\``
+- **AND** `TypedDocumentNode` is imported from `@apollo/client/core`
+- **AND** `IamGetUsersQuery` / `IamGetUsersQueryVariables` are imported from the generated `aurora.types.ts`
+
+#### Scenario: A mutation const gains a document type for the first time
+
+- **WHEN** the codegen emits `createMutation` for an aggregate whose GraphQL mutation is named `IamCreateUser`
+- **THEN** the const is annotated `TypedDocumentNode<IamCreateUserMutation, IamCreateUserMutationVariables>`
+
+### Requirement: The consumer codegen config validates every document at build
+
+The scaffolded `codegen.ts` SHALL configure a `documents` glob over the frontend's `*.graphql.ts` files and add the `@graphql-codegen/typescript-operations` plugin to the generated types output, alongside the existing `@graphql-codegen/typescript` plugin, so that every emitted operation is validated against the backend schema at build time and its per-operation result/variables types are generated. The existing `typescript`-only schema-types generation MUST be preserved (same scalars, `useTypeImports`, `strictScalars`, naming). The validation MUST hook into the existing `graphql:types` step (already wired to the frontend `prebuild`/`prestart` scripts) — no CI change is required.
+
+A document referencing a field the schema does not expose MUST fail the build (this is the primary purpose of the change). Operation names across all documents in the glob MUST be globally unique — two operations sharing a name corrupt `typescript-operations` output; the generator's `<Bc><Op><Module(s)>` naming guarantees uniqueness for generated modules, and hand-written documents are the consumer's responsibility to keep unique.
+
+#### Scenario: codegen runs both plugins with a documents glob
+
+- **WHEN** the scaffolded `codegen.ts` is generated
+- **THEN** the output generating `aurora.types.ts` lists both `typescript` and `typescript-operations` in its `plugins`
+- **AND** a `documents` glob targeting the frontend `*.graphql.ts` files is configured
+
+#### Scenario: A document with an invalid field fails the build
+
+- **WHEN** an emitted or hand-written document selects a field the backend schema does not expose
+- **THEN** running `graphql:types` (graphql-codegen) fails, and because it is a `prebuild`/`prestart` hook, the build fails before runtime
+
+### Requirement: Runtime field composition is removed (clean break)
+
+The runtime GraphQL field-composition mechanism SHALL be removed entirely. The scaffold MUST NOT ship `parse-gql-fields.ts` nor re-export `parseGqlFields` from the `@aurora/modules/graphql` barrel. The four query fetchers (`queryFind`, `queryGet`, `queryFindById`, `queryPaginate`) MUST NOT accept a `fields?: string` parameter and MUST use the passed document as-is (no `parseGqlFields` call). The list-config/detail-config objects MUST NOT carry a `fields` field, and the `useGraphqlList`/`useGraphqlDetail`/`useAggregateShell` composables, the `useGraphqlPaginate`/`useGraphqlFindById` atoms, and the `GraphQLStatements` type MUST NOT reference `fields`. The query fetchers SHALL infer their result and variables types from the passed `TypedDocumentNode` rather than from a caller-supplied `<T>` — except `queryPaginate`, which SHALL retain an explicit caller-supplied `<T>` for the row-item type: `paginationQuery` carries no fragment (its `rows` field is a JSON scalar with no subselection), so nothing in the document can infer it (mirrors design.md D3 and briefing §4). The mutation fetchers SHALL be typed from the document instead of `Record<string, unknown>`.
+
+#### Scenario: Query fetcher has no fields parameter and no parseGqlFields
+
+- **WHEN** the scaffolded `queryGet` fetcher is generated
+- **THEN** its signature has no `fields?: string` parameter
+- **AND** it does not call `parseGqlFields`
+- **AND** `parse-gql-fields.ts` is not present in the scaffold and is not re-exported by the `@aurora/modules/graphql` barrel
+
+#### Scenario: Config objects and composables drop the fields field
+
+- **WHEN** the scaffolded fetchers/composables and the generated `*.list-config.ts` / `*.detail-config.ts` are produced
+- **THEN** neither `<MOD>_LIST_CONFIG` nor `<MOD>_DETAIL_CONFIG` contains a `fields` field
+- **AND** `useGraphqlList`, `useGraphqlDetail`, `useGraphqlPaginate`, `useGraphqlFindById`, and `GraphQLStatements` contain no `fields` reference
+
+### Requirement: Frontend emission respects `excludedOperations` end-to-end
+
+The frontend codegen SHALL respect the schema's `excludedOperations` array across the FULL emission surface it reaches, not only the raw `<module>.graphql.ts` document — a mutation the backend does not implement (an operation excluded there, or simply absent from the schema) MUST NOT be referenced anywhere in the generated frontend, whether as a document, a config property, a route, or a UI affordance. This closes a gap the change's own validation surfaced: `<module>.graphql.ts` previously emitted `createMutation`/`insertMutation`/`updateByIdMutation`/`updateMutation`/`deleteByIdMutation`/`deleteMutation` unconditionally, regardless of `excludedOperations` — unlike the backend SDL template, which already gates every one of the six via `isAllowPath`/`isOperationExcluded`. Never validated before this change wired `documents` into `graphql-codegen` (its whole purpose).
+
+The gate applies per verb, independently:
+
+- `create` excluded ⇒ `<module>.graphql.ts` MUST NOT emit `createMutation` (nor its `<Op>Mutation`/`<Op>MutationVariables` type imports); `<MOD>_DETAIL_CONFIG` MUST NOT emit `mutationCreateObject`; the route code-writer MUST NOT emit `<mod>/new` (nor its i18n `<mod>/new/:id/:langId` variant); the list-component MUST NOT emit the "New" button, its `onNew()` handler (dialog mode), the `lucidePlus` icon import/registration, or (view mode) the `RouterLink` import, UNLESS something else on the page still needs them.
+- `createBatch` excluded ⇒ no `insertMutation`.
+- `updateById` excluded ⇒ no `updateByIdMutation`, no `mutationUpdateObject`, no `<mod>/edit/:id` route (nor its i18n variant), AND no row-edit UI affordance: the actions-cell MUST NOT emit the `lucidePencil` icon (import + `provideIcons` registration), the Edit button in the dropdown, the `onRequestEdit` input, or the `onEdit()` method; the list-component MUST NOT emit the `onRequestEdit` cell-wiring input, the dialog-mode async `onEdit()` (fetch-for-edit + open dialog in edit mode), or the view-mode `onEdit()` (navigate to the now-absent edit route) — symmetric to the `create` (New button) and `deleteById` (delete workflow) gates.
+- `update` excluded ⇒ no `updateMutation`.
+- `deleteById` excluded ⇒ no `deleteByIdMutation`, no `mutationDeleteObjectById` (this gate already existed for the list/detail/actions-cell UI prior to this change; this requirement extends it to the config layer, which previously still imported the now-absent mutation).
+- `delete` excluded ⇒ no `deleteMutation`.
+
+`useGraphqlList`/`useGraphqlDetail`'s config interfaces (`GraphqlListConfig`/`GraphqlDetailConfig`, both the scaffold and the consumer's live copy, kept in lockstep) SHALL make `mutationCreateObject`, `mutationUpdateObject`, and `mutationDeleteObjectById` optional; the composables SHALL only construct the underlying create/update/delete-by-id atom when the corresponding document is present, exposing `create`/`update`/`deleteById` as `undefined` otherwise. `useAggregateShell.save()` SHALL guard for a missing `detail.create`/`detail.update` and throw a descriptive error naming the excluded operation rather than crashing on a call to `undefined`; generated call sites that ALWAYS lie inside the corresponding gate (e.g. `this.shell.list.deleteById!(id)` inside a `!deleteByIdExcluded` block) MAY use a non-null assertion, since the codegen guarantees the document is present whenever that code path is reachable.
+
+This requirement does NOT cover custom, bespoke-shaped `additionalApis` (declarative `path`/`resolverType` entries whose real backend argument/return shape differs from the generic CRUD pattern) — that is a separate, pre-existing CLI limitation (the additionalApi template always emits a `query`/`constraint` + `Update<Mod>ByIdInput` + full-fragment-return shape) tracked as follow-up work, not fixed by this change.
+
+#### Scenario: create excluded — New button and /new route disappear
+
+- **GIVEN** an aggregate's `excludedOperations` includes `create`
+- **WHEN** the frontend module codegen runs
+- **THEN** `<module>.graphql.ts` does not export `createMutation`
+- **AND** `<MOD>_DETAIL_CONFIG` does not have a `mutationCreateObject` property
+- **AND** the bounded context's `<bc>.routes.ts` does not gain a `<mod>/new` route
+- **AND** `<mod>-list.component.ts` does not render a "New" button
+
+#### Scenario: updateById excluded — Edit route AND Edit UI affordance disappear, New route is untouched
+
+- **GIVEN** an aggregate's `excludedOperations` includes `updateById` but NOT `create`
+- **WHEN** the frontend module codegen runs
+- **THEN** `<module>.graphql.ts` does not export `updateByIdMutation`
+- **AND** `<MOD>_DETAIL_CONFIG` does not have a `mutationUpdateObject` property
+- **AND** the bounded context's routes file does not gain a `<mod>/edit/:id` route
+- **AND** `<mod>-list-actions-cell.component.ts` does not render the Edit button, does not import `lucidePencil`, and does not declare `onRequestEdit`/`onEdit()`
+- **AND** `<mod>-list.component.ts` does not wire `onRequestEdit` into the actions-cell and does not declare an `onEdit()` handler (neither the dialog-mode fetch-and-open-edit variant nor the view-mode navigate-to-edit-route variant)
+- **AND** the `<mod>/new` route and the list-component's "New" button are still emitted
+
+#### Scenario: useAggregateShell.save() fails loudly when the excluded mutation is invoked anyway
+
+- **GIVEN** `<MOD>_DETAIL_CONFIG` has no `mutationCreateObject` (create excluded)
+- **WHEN** a caller invokes `shell.save(value, 'new')` regardless
+- **THEN** the call rejects with a descriptive error naming the create operation as excluded
+- **AND** no GraphQL mutation is attempted
