@@ -1,7 +1,7 @@
 ## 0. Preludio
 
 - [x] 0.1 TDD ACTIVO para todo este change (tier COMPLEX): rojo → verde → refactor. Escribir SIEMPRE el test que falla ANTES de tocar template/scaffold, verlo fallar, y solo entonces implementar. Runner acotado por fichero (CLI): `pnpm exec mocha --forbid-only "test/<ruta-del-fichero>.test.ts"`; suite completa: `pnpm exec mocha "test/**/*.test.ts"`.
-- [ ] 0.2 Recordatorio operativo (afecta solo a la verificación en el consumidor, no al TDD del CLI): el catalyst linkado en `aurora-catalyst` corre desde `dist/`. Toda prueba de emisión REAL en el consumidor exige `pnpm build` del CLI ANTES (los tests de este repo renderizan desde `src/templates/**` vía el helper de test, sin build).
+- [x] 0.2 Recordatorio operativo (afecta solo a la verificación en el consumidor, no al TDD del CLI): el catalyst linkado en `aurora-catalyst` corre desde `dist/`. Toda prueba de emisión REAL en el consumidor exige `pnpm build` del CLI ANTES (los tests de este repo renderizan desde `src/templates/**` vía el helper de test, sin build).
 
 ## 1. CLI — Fragment + spread en `graphql.ts.eta` (corazón del change)
 
@@ -120,10 +120,11 @@ Tras R1+R2, `ng build` seguía en rojo (132 errores) por una SEGUNDA causa, dist
 
 ## 11. Gates de calidad (COMPLEX)
 
-- [ ] 11.1 Gate de verificación: `judgment-day` (dual review) en contexto fresco sobre el diff completo (CLI + consumidor). Juzgar CALIDAD de los tests nuevos (¿fallaría cada test si rompo el fragment/anotación?). Corregir hallazgos confirmados y re-juzgar.
+- [x] 11.1 Gate de verificación: `judgment-day` (dual review) en contexto fresco sobre el diff completo (CLI + consumidor). Juzgar CALIDAD de los tests nuevos (¿fallaría cada test si rompo el fragment/anotación?). Corregir hallazgos confirmados y re-juzgar. RESULTADO: APPROVED tras dual review final + re-juicio (2 hallazgos confirmados en la primera pasada, ambos fixeados; re-juicio limpio).
 - [x] 11.2 Gate de seguridad: la superficie tocada NO es de seguridad (documentos GraphQL de lectura/escritura ya existentes, sin auth/secrets/endpoints nuevos) → el gate `/security-review` NO se dispara. Confirmarlo explícitamente al cerrar.
 
 ## 12. Cierre
 
 - [x] 12.1 `openspec validate static-graphql-documents --strict` en verde.
-- [ ] 12.2 Documentar en el archive-memo (al archivar): la dependencia de orden (sanear colisiones → activar `documents` → regen), el gotcha del catalyst que resuelve el worktree, y la naturaleza del change (validación en build + tipado por operación, clean break del dinamismo vestigial). PR a `main` en ambos repos (CLI y consumidor).
+- [x] 12.2 Documentado en el archive-memo (al archivar): la dependencia de orden (sanear colisiones → activar `documents` → regen), el gotcha del catalyst que resuelve el worktree, y la naturaleza del change (validación en build + tipado por operación, clean break del dinamismo vestigial). Ver `archive-memo.md` en `openspec/changes/archive/`.
+- [ ] 12.3 PR a `main` en ambos repos (CLI y consumidor).
