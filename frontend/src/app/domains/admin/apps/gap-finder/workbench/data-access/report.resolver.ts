@@ -6,7 +6,7 @@
  * not duplicate).
  *
  * GOTCHA (memory `graphql_fields_vs_sequelize_include`, design.md technical check 1): the `company`
- * sub-selection already present in `STUDY_*_CONFIG.fields` does NOT by itself eager-load the
+ * sub-selection already present in the study's query fragment does NOT by itself eager-load the
  * relation — the backend resolver needs a `constraint`/`query.relations` node naming it explicitly,
  * or `study.company` comes back `null`. Both fetchers below pass `getRelationsNode(...)` built from
  * the study module's OWN standalone columns (the `company.ticker` column already declares
@@ -25,7 +25,7 @@ import {
   type QueryStatement,
 } from '@aurora';
 import { type GapFinderStudy } from '@src/src/app/aurora.types';
-import { of } from 'rxjs';
+import { map, of } from 'rxjs';
 import { getStudyStandaloneColumns, STUDY_DETAIL_CONFIG, STUDY_LIST_CONFIG } from '../../study';
 
 const STUDY_RELATIONS = getRelationsNode(getStudyStandaloneColumns());
@@ -58,11 +58,10 @@ export function buildRecentStudiesQueryVariables(): FetchVariables {
 }
 
 export const recentStudiesResolver: ResolveFn<DataTableData<GapFinderStudy>> = () => {
-  const { queryPagination, paginationKey, fields } = STUDY_LIST_CONFIG;
+  const { queryPagination, paginationKey } = STUDY_LIST_CONFIG;
   return queryPaginate<GapFinderStudy>(
     queryPagination,
     paginationKey,
-    fields,
     buildRecentStudiesQueryVariables(),
   );
 };
@@ -71,8 +70,8 @@ export const studyReportResolver: ResolveFn<GapFinderStudy | null> = (route) => 
   const id = route.paramMap.get('id');
   if (!id) return of(null);
 
-  const { queryObject, objectKey, fields } = STUDY_DETAIL_CONFIG;
-  return queryFindById<GapFinderStudy>(queryObject, objectKey, id, fields, {
+  const { queryObject, objectKey } = STUDY_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id, {
     constraint: buildStudyReportConstraint(),
-  });
+  }).pipe(map((item) => (item ?? null) as GapFinderStudy | null));
 };

@@ -11,11 +11,12 @@ import {
   type DataTableData,
 } from '@aurora';
 import { type CommonLang } from '@src/src/app/aurora.types';
+import { map } from 'rxjs';
 import { LANG_DETAIL_CONFIG } from './lang.detail-config';
 import { LANG_LIST_CONFIG } from './lang.list-config';
 export const langListResolver: ResolveFn<DataTableData<CommonLang>> = () => {
-  const { queryPagination, paginationKey, fields } = LANG_LIST_CONFIG;
-  return queryPaginate<CommonLang>(queryPagination, paginationKey, fields, {
+  const { queryPagination, paginationKey } = LANG_LIST_CONFIG;
+  return queryPaginate<CommonLang>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -31,6 +32,8 @@ export const langNewResolver: ResolveFn<boolean> = () => {
 export const langDetailResolver: ResolveFn<CommonLang | null> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = LANG_DETAIL_CONFIG;
-  return queryFindById<CommonLang>(queryObject, objectKey, id, fields);
+  const { queryObject, objectKey } = LANG_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as CommonLang | null),
+  );
 };

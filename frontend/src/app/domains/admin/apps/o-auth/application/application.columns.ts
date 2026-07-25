@@ -68,5 +68,22 @@ export const getApplicationStandaloneColumns = (properties?: {
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
+    {
+      accessorFn: (row) =>
+        (row.clients ?? [])
+          .map((client) => client?.name)
+          .filter(Boolean)
+          .join(', '),
+      id: 'clients.name',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'clients' },
+      label: () => translator?.translate('o-auth.application.Clients') ?? 'Clients',
+      header: () => translator?.translate('o-auth.application.Clients') ?? 'Clients',
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
   ];
 };

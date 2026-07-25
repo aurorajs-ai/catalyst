@@ -141,7 +141,7 @@ export default class ProductionOrderPositionEventDetailComponent {
   ]);
 
   constructor() {
-    const data = this.route.snapshot.data['item'] as
+    const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as
       | {
           item?: ProductionPlanningProductionOrderPositionEvent | null;
           processOptions?: ProductionPlanningProcess[];

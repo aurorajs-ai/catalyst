@@ -45,3 +45,9 @@ coverage/
 # Claude Code per-session state (hook caches, etc.)
 .claude/.cache/
 .claude/worktrees/
+
+# Git worktrees (local isolation)
+.worktrees/
+
+# match also the worktree-link node_modules symlink (120000)
+node_modules

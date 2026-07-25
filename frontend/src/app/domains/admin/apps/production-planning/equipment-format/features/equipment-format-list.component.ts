@@ -388,7 +388,7 @@ export default class EquipmentFormatListComponent implements OnInit {
     if (!equipmentFormat) return;
 
     try {
-      await lastValueFrom(this.shell.list.deleteById(equipmentFormat.id));
+      await lastValueFrom(this.shell.list.deleteById!(equipmentFormat.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

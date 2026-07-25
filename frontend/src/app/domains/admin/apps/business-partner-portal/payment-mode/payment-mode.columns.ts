@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/payment-mode.aurora.yaml
  */
-import { BooleanCell, type DataTableColumnDef } from '@aurora';
+import { BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type BusinessPartnerPortalPaymentMode } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -81,7 +81,10 @@ export const getPaymentModeStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () =>
+        flexRenderComponent(EnumCell, {
+          inputs: { prefix: 'business-partner-portal.payment-mode.Type' },
+        }),
     },
     {
       accessorKey: 'isAccountNumberRequired',

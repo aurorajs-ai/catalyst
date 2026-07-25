@@ -13,7 +13,7 @@ import {
   type DataTableData,
 } from '@aurora';
 import { type GapFinderCompany, type GapFinderTickerHistory } from '@src/src/app/aurora.types';
-import { forkJoin } from 'rxjs';
+import { forkJoin, map } from 'rxjs';
 import { COMPANY_LIST_CONFIG } from '../../company';
 import { getTickerHistoryStandaloneColumns } from '../ticker-history.columns';
 import { TICKER_HISTORY_DETAIL_CONFIG } from './ticker-history.detail-config';
@@ -22,39 +22,28 @@ export const tickerHistoryListResolver: ResolveFn<{
   pagination: DataTableData<GapFinderTickerHistory>;
   companyOptions: GapFinderCompany[];
 }> = () => {
-  const { queryPagination, paginationKey, fields } = TICKER_HISTORY_LIST_CONFIG;
+  const { queryPagination, paginationKey } = TICKER_HISTORY_LIST_CONFIG;
   const relations = getRelationsNode(getTickerHistoryStandaloneColumns());
-  const pagination$ = queryPaginate<GapFinderTickerHistory>(
-    queryPagination,
-    paginationKey,
-    fields,
-    {
-      query: {
-        offset: 0,
-        limit: DEFAULT_PAGE_SIZE,
-        order: buildSortOrder([]),
-        relations,
-      },
+  const pagination$ = queryPaginate<GapFinderTickerHistory>(queryPagination, paginationKey, {
+    query: {
+      offset: 0,
+      limit: DEFAULT_PAGE_SIZE,
+      order: buildSortOrder([]),
+      relations,
     },
-  );
-  const companyOptions$ = queryGet<GapFinderCompany>(
-    COMPANY_LIST_CONFIG.queryGet,
-    COMPANY_LIST_CONFIG.getKey,
-    COMPANY_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
+  });
+  const companyOptions$ = queryGet(COMPANY_LIST_CONFIG.queryGet, COMPANY_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as GapFinderCompany[]));
   return forkJoin({ pagination: pagination$, companyOptions: companyOptions$ });
 };
 
 export const tickerHistoryNewResolver: ResolveFn<{
   companyOptions: GapFinderCompany[];
 }> = () => {
-  const companyOptions$ = queryGet<GapFinderCompany>(
-    COMPANY_LIST_CONFIG.queryGet,
-    COMPANY_LIST_CONFIG.getKey,
-    COMPANY_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
+  const companyOptions$ = queryGet(COMPANY_LIST_CONFIG.queryGet, COMPANY_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as GapFinderCompany[]));
   return forkJoin({ companyOptions: companyOptions$ });
 };
 
@@ -66,13 +55,12 @@ export const tickerHistoryDetailResolver: ResolveFn<
 > = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = TICKER_HISTORY_DETAIL_CONFIG;
-  const item$ = queryFindById<GapFinderTickerHistory>(queryObject, objectKey, id, fields);
-  const companyOptions$ = queryGet<GapFinderCompany>(
-    COMPANY_LIST_CONFIG.queryGet,
-    COMPANY_LIST_CONFIG.getKey,
-    COMPANY_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
+  const { queryObject, objectKey } = TICKER_HISTORY_DETAIL_CONFIG;
+  const item$ = queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as GapFinderTickerHistory | null),
   );
+  const companyOptions$ = queryGet(COMPANY_LIST_CONFIG.queryGet, COMPANY_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as GapFinderCompany[]));
   return forkJoin({ item: item$, companyOptions: companyOptions$ });
 };

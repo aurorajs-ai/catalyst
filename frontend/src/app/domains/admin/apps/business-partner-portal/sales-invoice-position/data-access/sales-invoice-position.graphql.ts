@@ -2,48 +2,74 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/sales-invoice-position.aurora.yaml
  */
+import { type TypedDocumentNode } from '@apollo/client/core';
+import {
+  type BusinessPartnerPortalCreateSalesInvoicePositionMutation,
+  type BusinessPartnerPortalCreateSalesInvoicePositionMutationVariables,
+  type BusinessPartnerPortalDeleteSalesInvoicePositionByIdMutation,
+  type BusinessPartnerPortalDeleteSalesInvoicePositionByIdMutationVariables,
+  type BusinessPartnerPortalFindSalesInvoicePositionByIdQuery,
+  type BusinessPartnerPortalFindSalesInvoicePositionByIdQueryVariables,
+  type BusinessPartnerPortalFindSalesInvoicePositionQuery,
+  type BusinessPartnerPortalFindSalesInvoicePositionQueryVariables,
+  type BusinessPartnerPortalGetSalesInvoicePositionsQuery,
+  type BusinessPartnerPortalGetSalesInvoicePositionsQueryVariables,
+  type BusinessPartnerPortalPaginateSalesInvoicePositionsQuery,
+  type BusinessPartnerPortalPaginateSalesInvoicePositionsQueryVariables,
+  type BusinessPartnerPortalSalesInvoicePositionFieldsFragment,
+  type BusinessPartnerPortalUpdateSalesInvoicePositionByIdMutation,
+  type BusinessPartnerPortalUpdateSalesInvoicePositionByIdMutationVariables,
+} from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
-export const fields = `
-  rowId
-  salesInvoiceHeaderId
-  salesInvoiceHeader {
-    id
+export const businessPartnerPortalSalesInvoicePositionFields: TypedDocumentNode<
+  BusinessPartnerPortalSalesInvoicePositionFieldsFragment,
+  unknown
+> = gql`
+  fragment BusinessPartnerPortalSalesInvoicePositionFields on BusinessPartnerPortalSalesInvoicePosition {
     rowId
-    invoiceNumber
-    externalId
-    externalSystemCode
-    invoiceDate
-    dueDate
-    status
-    subtotal
-    taxAmount
+    salesInvoiceHeaderId
+    salesInvoiceHeader {
+      id
+      rowId
+      invoiceNumber
+      externalId
+      externalSystemCode
+      invoiceDate
+      dueDate
+      status
+      subtotal
+      taxAmount
+      discountAmount
+      totalAmount
+      paidAmount
+      currencyCode
+      paymentTermDays
+      notes
+      customerNotes
+    }
+    positionNumber
+    description
+    productCode
+    quantity
+    unitPrice
+    discountPercent
     discountAmount
-    totalAmount
-    paidAmount
-    currencyCode
-    paymentTermDays
+    taxPercent
+    taxAmount
+    subtotal
+    positionTotal
     notes
-    customerNotes
+    createdAt
+    updatedAt
   }
-  positionNumber
-  description
-  productCode
-  quantity
-  unitPrice
-  discountPercent
-  discountAmount
-  taxPercent
-  taxAmount
-  subtotal
-  positionTotal
-  notes
-  createdAt
-  updatedAt
 `;
 
 // default methods
-export const paginationQuery = gql`
+export const paginationQuery: TypedDocumentNode<
+  BusinessPartnerPortalPaginateSalesInvoicePositionsQuery,
+  BusinessPartnerPortalPaginateSalesInvoicePositionsQueryVariables
+> = gql`
   query BusinessPartnerPortalPaginateSalesInvoicePositions(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
@@ -59,116 +85,97 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
+export const getQuery: TypedDocumentNode<
+  BusinessPartnerPortalGetSalesInvoicePositionsQuery,
+  BusinessPartnerPortalGetSalesInvoicePositionsQueryVariables
+> = gql`
   query BusinessPartnerPortalGetSalesInvoicePositions(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
     objects: businessPartnerPortalGetSalesInvoicePositions(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...BusinessPartnerPortalSalesInvoicePositionFields
     }
   }
+  ${businessPartnerPortalSalesInvoicePositionFields}
 `;
 
-export const findByIdQuery = gql`
+export const findByIdQuery: TypedDocumentNode<
+  BusinessPartnerPortalFindSalesInvoicePositionByIdQuery,
+  BusinessPartnerPortalFindSalesInvoicePositionByIdQueryVariables
+> = gql`
   query BusinessPartnerPortalFindSalesInvoicePositionById(
     $id: ID
     $constraint: QueryStatementInput
   ) {
     object: businessPartnerPortalFindSalesInvoicePositionById(id: $id, constraint: $constraint) {
       id
-      #FIELDS
+      ...BusinessPartnerPortalSalesInvoicePositionFields
     }
   }
+  ${businessPartnerPortalSalesInvoicePositionFields}
 `;
 
-export const findQuery = gql`
+export const findQuery: TypedDocumentNode<
+  BusinessPartnerPortalFindSalesInvoicePositionQuery,
+  BusinessPartnerPortalFindSalesInvoicePositionQueryVariables
+> = gql`
   query BusinessPartnerPortalFindSalesInvoicePosition(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
     object: businessPartnerPortalFindSalesInvoicePosition(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...BusinessPartnerPortalSalesInvoicePositionFields
     }
   }
+  ${businessPartnerPortalSalesInvoicePositionFields}
 `;
 
-export const createMutation = gql`
-  mutation BusinessPartnerPortalCreateSalesInvoicePosition (
+export const createMutation: TypedDocumentNode<
+  BusinessPartnerPortalCreateSalesInvoicePositionMutation,
+  BusinessPartnerPortalCreateSalesInvoicePositionMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalCreateSalesInvoicePosition(
     $payload: BusinessPartnerPortalCreateSalesInvoicePositionInput!
   ) {
-    businessPartnerPortalCreateSalesInvoicePosition (
-      payload: $payload
-    ) {
-      ${fields}
+    businessPartnerPortalCreateSalesInvoicePosition(payload: $payload) {
+      ...BusinessPartnerPortalSalesInvoicePositionFields
     }
   }
+  ${businessPartnerPortalSalesInvoicePositionFields}
 `;
 
-export const insertMutation = gql`
-  mutation BusinessPartnerPortalCreateSalesInvoicePositions(
-    $payload: [BusinessPartnerPortalCreateSalesInvoicePositionInput]!
-  ) {
-    businessPartnerPortalCreateSalesInvoicePositions(payload: $payload)
-  }
-`;
-
-export const updateByIdMutation = gql`
-  mutation BusinessPartnerPortalUpdateSalesInvoicePositionById (
+export const updateByIdMutation: TypedDocumentNode<
+  BusinessPartnerPortalUpdateSalesInvoicePositionByIdMutation,
+  BusinessPartnerPortalUpdateSalesInvoicePositionByIdMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalUpdateSalesInvoicePositionById(
     $payload: BusinessPartnerPortalUpdateSalesInvoicePositionByIdInput!
     $constraint: QueryStatementInput
   ) {
-    businessPartnerPortalUpdateSalesInvoicePositionById (
+    businessPartnerPortalUpdateSalesInvoicePositionById(
       payload: $payload
       constraint: $constraint
     ) {
-      ${fields}
+      ...BusinessPartnerPortalSalesInvoicePositionFields
     }
   }
+  ${businessPartnerPortalSalesInvoicePositionFields}
 `;
 
-export const updateMutation = gql`
-  mutation BusinessPartnerPortalUpdateSalesInvoicePositions (
-    $payload: BusinessPartnerPortalUpdateSalesInvoicePositionsInput!
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalUpdateSalesInvoicePositions (
-      payload: $payload
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
-`;
-
-export const deleteByIdMutation = gql`
-  mutation BusinessPartnerPortalDeleteSalesInvoicePositionById (
+export const deleteByIdMutation: TypedDocumentNode<
+  BusinessPartnerPortalDeleteSalesInvoicePositionByIdMutation,
+  BusinessPartnerPortalDeleteSalesInvoicePositionByIdMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalDeleteSalesInvoicePositionById(
     $id: ID!
     $constraint: QueryStatementInput
   ) {
-    businessPartnerPortalDeleteSalesInvoicePositionById (
-      id: $id
-      constraint: $constraint
-    ) {
-      ${fields}
+    businessPartnerPortalDeleteSalesInvoicePositionById(id: $id, constraint: $constraint) {
+      ...BusinessPartnerPortalSalesInvoicePositionFields
     }
   }
-`;
-
-export const deleteMutation = gql`
-  mutation BusinessPartnerPortalDeleteSalesInvoicePositions (
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalDeleteSalesInvoicePositions (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
+  ${businessPartnerPortalSalesInvoicePositionFields}
 `;

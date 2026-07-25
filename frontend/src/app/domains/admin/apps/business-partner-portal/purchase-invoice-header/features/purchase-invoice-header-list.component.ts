@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
  */
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   ColumnToggle,
@@ -29,9 +29,12 @@ import {
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus, lucideReceipt } from '@ng-icons/lucide';
+import { toast } from '@spartan-ng/brain/sonner';
+import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { lastValueFrom } from 'rxjs';
 import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from '../data-access/purchase-invoice-header.list-config';
 import { getPurchaseInvoiceHeaderStandaloneColumns } from '../purchase-invoice-header.columns';
 import { PurchaseInvoiceHeaderListActionsCell } from './purchase-invoice-header-list-actions-cell.component';
@@ -47,6 +50,7 @@ import { PurchaseInvoiceHeaderListActionsCell } from './purchase-invoice-header-
     TableFilters,
     TablePagination,
     TableSearch,
+    HlmAlertDialogImports,
     HlmButtonImports,
   ],
   providers: [
@@ -118,6 +122,37 @@ import { PurchaseInvoiceHeaderListActionsCell } from './purchase-invoice-header-
 
       <!-- Pagination -->
       <au-table-pagination [table]="paginated.table" />
+
+      <!-- Delete confirmation dialog -->
+      <hlm-alert-dialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>
+              {{ t('Delete') }}
+              {{ t('business-partner-portal.purchase-invoice-header.PurchaseInvoiceHeader') }}
+            </h2>
+            <p hlmAlertDialogDescription>
+              {{
+                t('DeleteConfirmation', { name: purchaseInvoiceHeaderToDelete()?.invoiceNumber })
+              }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="onConfirmDelete(); ctx.close()"
+            >
+              {{ t('Delete') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
     </div>
   `,
 })
@@ -128,11 +163,14 @@ export default class PurchaseInvoiceHeaderListComponent {
   private readonly transloco = inject(TranslocoService);
 
   // widgets
+  private readonly deleteDialog = viewChild(HlmAlertDialog);
 
   // layout
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  readonly purchaseInvoiceHeaderToDelete =
+    signal<BusinessPartnerPortalPurchaseInvoiceHeader | null>(null);
 
   // columns
   private readonly baseColumns = getPurchaseInvoiceHeaderStandaloneColumns({
@@ -156,6 +194,8 @@ export default class PurchaseInvoiceHeaderListComponent {
           inputs: {
             onRequestEdit: (purchaseInvoiceHeader: BusinessPartnerPortalPurchaseInvoiceHeader) =>
               this.onEdit(purchaseInvoiceHeader),
+            onRequestDelete: (purchaseInvoiceHeader: BusinessPartnerPortalPurchaseInvoiceHeader) =>
+              this.onDelete(purchaseInvoiceHeader),
           },
         }),
     },
@@ -200,5 +240,27 @@ export default class PurchaseInvoiceHeaderListComponent {
       '/business-partner-portal/purchase-invoice-header/edit',
       purchaseInvoiceHeader.id,
     ]);
+  }
+
+  onDelete(purchaseInvoiceHeader: BusinessPartnerPortalPurchaseInvoiceHeader) {
+    this.purchaseInvoiceHeaderToDelete.set(purchaseInvoiceHeader);
+    this.deleteDialog()?.open();
+  }
+
+  async onConfirmDelete() {
+    const purchaseInvoiceHeader = this.purchaseInvoiceHeaderToDelete();
+    if (!purchaseInvoiceHeader) return;
+
+    try {
+      await lastValueFrom(this.list.deleteById!(purchaseInvoiceHeader.id));
+      toast.success(
+        `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
+      );
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      this.purchaseInvoiceHeaderToDelete.set(null);
+    }
   }
 }

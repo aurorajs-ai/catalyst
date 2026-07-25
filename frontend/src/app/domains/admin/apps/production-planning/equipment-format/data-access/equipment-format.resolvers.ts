@@ -12,15 +12,16 @@ import {
   type DataTableData,
 } from '@aurora';
 import { type ProductionPlanningEquipmentFormat } from '@src/src/app/aurora.types';
+import { map } from 'rxjs';
 import { getEquipmentFormatStandaloneColumns } from '../equipment-format.columns';
 import { EQUIPMENT_FORMAT_DETAIL_CONFIG } from './equipment-format.detail-config';
 import { EQUIPMENT_FORMAT_LIST_CONFIG } from './equipment-format.list-config';
 export const equipmentFormatListResolver: ResolveFn<
   DataTableData<ProductionPlanningEquipmentFormat>
 > = () => {
-  const { queryPagination, paginationKey, fields } = EQUIPMENT_FORMAT_LIST_CONFIG;
+  const { queryPagination, paginationKey } = EQUIPMENT_FORMAT_LIST_CONFIG;
   const relations = getRelationsNode(getEquipmentFormatStandaloneColumns());
-  return queryPaginate<ProductionPlanningEquipmentFormat>(queryPagination, paginationKey, fields, {
+  return queryPaginate<ProductionPlanningEquipmentFormat>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -39,6 +40,8 @@ export const equipmentFormatDetailResolver: ResolveFn<ProductionPlanningEquipmen
 ) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = EQUIPMENT_FORMAT_DETAIL_CONFIG;
-  return queryFindById<ProductionPlanningEquipmentFormat>(queryObject, objectKey, id, fields);
+  const { queryObject, objectKey } = EQUIPMENT_FORMAT_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as ProductionPlanningEquipmentFormat | null),
+  );
 };

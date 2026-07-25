@@ -112,7 +112,32 @@ import { type GapFinderCompany, type GapFinderMarketShare } from '@src/src/app/a
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12">
+        <hlm-field class="col-span-12 md:col-span-4">
+          <label
+            hlmLabel
+            for="engineVersion"
+          >
+            {{ t('gap-finder.market-share.EngineVersion') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
+          </label>
+          <input
+            id="engineVersion"
+            aria-required="true"
+            [formField]="signalForm.engineVersion"
+            hlmInput
+          />
+          @for (error of signalForm.engineVersion().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-8">
           <label
             hlmLabel
             for="revenueSharePct"
@@ -153,6 +178,7 @@ export class MarketShareFormComponent {
     companyId: string | null;
     peerGroupHash: string;
     fiscalYear: number | null;
+    engineVersion: string;
     revenueSharePct: number | null;
   }>(() => {
     const init = this.initial();
@@ -161,6 +187,7 @@ export class MarketShareFormComponent {
       companyId: init?.companyId ?? null,
       peerGroupHash: init?.peerGroupHash ?? '',
       fiscalYear: init?.fiscalYear ?? null,
+      engineVersion: init?.engineVersion ?? '',
       revenueSharePct: init?.revenueSharePct ?? null,
     };
   });
@@ -170,6 +197,8 @@ export class MarketShareFormComponent {
     required(path.peerGroupHash);
     maxLength(path.peerGroupHash, 64);
     required(path.fiscalYear);
+    required(path.engineVersion);
+    maxLength(path.engineVersion, 16);
   });
 
   submit(): void {

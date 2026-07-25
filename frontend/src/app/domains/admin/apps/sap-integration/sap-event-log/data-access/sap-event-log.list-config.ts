@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-event-log.aurora.yaml
  */
-import { deleteByIdMutation, fields, getQuery, paginationQuery } from './sap-event-log.graphql';
+import { deleteByIdMutation, getQuery, paginationQuery } from './sap-event-log.graphql';
 
 export const SAP_EVENT_LOG_LIST_CONFIG = {
   queryPagination: paginationQuery,
@@ -10,5 +10,4 @@ export const SAP_EVENT_LOG_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

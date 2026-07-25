@@ -15,7 +15,6 @@ import { queryGet } from '@aurora';
 import {
   type ToolsCustomFieldDefinition,
   ToolsCustomFieldDefinitionTypeEnum,
-  type ToolsCustomFieldGroup,
   type ToolsCustomFieldOption,
 } from '@src/src/app/aurora.types';
 import { map, type Observable, of, switchMap } from 'rxjs';
@@ -68,24 +67,28 @@ export function fetchCustomFieldCatalog(entityType: string): Observable<CustomFi
     runInInjectionContext(injector, factory);
 
   return run(() =>
-    queryGet<ToolsCustomFieldGroup>(
+    queryGet(
       CUSTOM_FIELD_GROUP_LIST_CONFIG.queryGet,
       CUSTOM_FIELD_GROUP_LIST_CONFIG.getKey,
-      CUSTOM_FIELD_GROUP_LIST_CONFIG.fields,
       { query: { where: { entityTypes: { contains: entityType } } } },
     ),
   ).pipe(
-    switchMap((groups) => {
+    switchMap((rawGroups) => {
+      // static-graphql-documents follow-up: typescript-operations types nullable array
+      // elements as `T | null` — filter narrows back to the non-null element type, same
+      // real-world guarantee the old loosely-typed fetcher already assumed.
+      const groups = rawGroups.filter(
+        (group): group is NonNullable<typeof group> => group != null,
+      );
       const groupIds = groups.map((group) => group.id);
       if (groupIds.length === 0) return of<CustomFieldCatalog>({ groupIds, entries: [] });
 
       return run(() =>
-        queryGet<ToolsCustomFieldDefinition>(
+        queryGet(
           CUSTOM_FIELD_DEFINITION_LIST_CONFIG.queryGet,
           CUSTOM_FIELD_DEFINITION_LIST_CONFIG.getKey,
-          CUSTOM_FIELD_DEFINITION_LIST_CONFIG.fields,
-          // `constraint.relations.group` (fix for code-review finding #7) — the GraphQL field
-          // selection in `fields` (`group { ... }`) does NOT by itself trigger eager-loading
+          // `constraint.relations.group` (fix for code-review finding #7) — the GraphQL
+          // fragment's `group { ... }` sub-selection does NOT by itself trigger eager-loading
           // (project gotcha: GraphQL field selection ≠ Sequelize/Drizzle `include`); without this,
           // `definition.group` resolves to `null` and the capture form's section header falls
           // back to the raw `groupId` UUID instead of the group's translated label.
@@ -95,7 +98,10 @@ export function fetchCustomFieldCatalog(entityType: string): Observable<CustomFi
           },
         ),
       ).pipe(
-        switchMap((definitions) => {
+        switchMap((rawDefinitions) => {
+          const definitions = rawDefinitions.filter(
+            (definition): definition is ToolsCustomFieldDefinition => definition != null,
+          );
           const optionEligibleIds = definitions
             .filter((definition) => OPTION_ELIGIBLE_TYPES.has(definition.type))
             .map((definition) => definition.id);
@@ -108,14 +114,16 @@ export function fetchCustomFieldCatalog(entityType: string): Observable<CustomFi
           }
 
           return run(() =>
-            queryGet<ToolsCustomFieldOption>(
+            queryGet(
               CUSTOM_FIELD_OPTION_LIST_CONFIG.queryGet,
               CUSTOM_FIELD_OPTION_LIST_CONFIG.getKey,
-              CUSTOM_FIELD_OPTION_LIST_CONFIG.fields,
               { query: { where: { definitionId: { in: optionEligibleIds } } } },
             ),
           ).pipe(
-            map((options) => {
+            map((rawOptions) => {
+              const options = rawOptions.filter(
+                (option): option is ToolsCustomFieldOption => option != null,
+              );
               const optionsByDefinition = new Map<string, ToolsCustomFieldOption[]>();
               for (const option of options) {
                 const list = optionsByDefinition.get(option.definitionId) ?? [];

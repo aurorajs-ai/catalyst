@@ -11,13 +11,14 @@ import {
   type DataTableData,
 } from '@aurora';
 import { type ToolsCustomFieldEntity } from '@src/src/app/aurora.types';
+import { map } from 'rxjs';
 import { CUSTOM_FIELD_ENTITY_DETAIL_CONFIG } from './custom-field-entity.detail-config';
 import { CUSTOM_FIELD_ENTITY_LIST_CONFIG } from './custom-field-entity.list-config';
 export const customFieldEntityListResolver: ResolveFn<
   DataTableData<ToolsCustomFieldEntity>
 > = () => {
-  const { queryPagination, paginationKey, fields } = CUSTOM_FIELD_ENTITY_LIST_CONFIG;
-  return queryPaginate<ToolsCustomFieldEntity>(queryPagination, paginationKey, fields, {
+  const { queryPagination, paginationKey } = CUSTOM_FIELD_ENTITY_LIST_CONFIG;
+  return queryPaginate<ToolsCustomFieldEntity>(queryPagination, paginationKey, {
     query: {
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
@@ -35,6 +36,8 @@ export const customFieldEntityDetailResolver: ResolveFn<ToolsCustomFieldEntity |
 ) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = CUSTOM_FIELD_ENTITY_DETAIL_CONFIG;
-  return queryFindById<ToolsCustomFieldEntity>(queryObject, objectKey, id, fields);
+  const { queryObject, objectKey } = CUSTOM_FIELD_ENTITY_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as ToolsCustomFieldEntity | null),
+  );
 };

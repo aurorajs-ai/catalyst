@@ -232,7 +232,7 @@ export default class CustomFieldEntityListComponent {
     if (!customFieldEntity) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(customFieldEntity.id));
+      await lastValueFrom(this.list.deleteById!(customFieldEntity.id));
       toast.success(
         `${this.transloco.translate('Deleted.F')} ${this.transloco.translate('Successfully')}`,
       );

@@ -9,19 +9,19 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-task-config/ai-task-config.columns.ts"
     },
     {
-      "integrity": "sha1:da7e70a14ef7d4f9596b2565e8a951dbab22a0a2",
+      "integrity": "sha1:952537ea3bf7b60dea6e8b477810825f4ae8f917",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-task-config/data-access/ai-task-config.detail-config.ts"
     },
     {
-      "integrity": "sha1:44601fb0179b872af3c7dd5f95983705852b2a2d",
+      "integrity": "sha1:234ff8233f3a90ddc44ccbddbf2127e59baea353",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-task-config/data-access/ai-task-config.graphql.ts"
     },
     {
-      "integrity": "sha1:cfb702350030d7c729173cec9867da62c702f785",
+      "integrity": "sha1:8651cdef074970364a09a45157851b69fbd3105b",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-task-config/data-access/ai-task-config.list-config.ts"
     },
     {
-      "integrity": "sha1:eccdb6e9004cf056e7eb59601d9bc57aba7b1951",
+      "integrity": "sha1:fd1475680a713b519369c7481e0075436a215129",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-task-config/data-access/ai-task-config.resolvers.ts"
     },
     {
@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-task-config/data-access/index.ts"
     },
     {
-      "integrity": "sha1:bc99f3dc25869af61f246dd0e91b6e4b1758bf5d",
+      "integrity": "sha1:9b101acce3e97b4b8967b2ad98f0567146d64ff9",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-task-config/features/ai-task-config-detail.component.ts"
     },
     {
-      "integrity": "sha1:eb137de1f669b679a57da59a16537d8d44b8ea12",
+      "integrity": "sha1:2e89363604e74defadff6809b834b5c403f4e249",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-task-config/features/ai-task-config-form.component.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-task-config/features/ai-task-config-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:a50819a1a32b370f4d3fc9c63c8e35a0993d55f8",
+      "integrity": "sha1:ada1f9c17f057e7e5d04c6ba2b42dc7be23d79e2",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-task-config/features/ai-task-config-list.component.ts"
     },
     {

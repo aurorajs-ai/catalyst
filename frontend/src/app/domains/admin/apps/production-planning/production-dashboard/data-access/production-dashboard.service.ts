@@ -7,7 +7,6 @@ import { getProcessesProductionOrderPositionQuery } from '../../production-order
 import {
   createMutation,
   deleteByIdMutation,
-  fields as eventFields,
   getQuery as getEventsQuery,
 } from '../../production-order-position-event/data-access/production-order-position-event.graphql';
 import { buildDashboardEventsConstraint } from './production-dashboard.derive';
@@ -28,9 +27,9 @@ export class ProductionDashboardService {
   /** Live events + events terminated in the last 72h, for one batch. */
   getEventsForPosition(productionOrderPositionId: string): Observable<DashboardPositionEvent[]> {
     return runInInjectionContext(this.injector, () =>
-      queryGet<DashboardPositionEvent>(getEventsQuery, 'objects', eventFields, {
+      queryGet(getEventsQuery, 'objects', {
         constraint: buildDashboardEventsConstraint(productionOrderPositionId),
-      }),
+      }).pipe(map((rows) => rows as DashboardPositionEvent[])),
     );
   }
 

@@ -13,7 +13,7 @@ import {
   type DataTableData,
 } from '@aurora';
 import { type GapFinderCompany, type GapFinderSpecialSituation } from '@src/src/app/aurora.types';
-import { forkJoin } from 'rxjs';
+import { forkJoin, map } from 'rxjs';
 import { COMPANY_LIST_CONFIG } from '../../company';
 import { getSpecialSituationStandaloneColumns } from '../special-situation.columns';
 import { SPECIAL_SITUATION_DETAIL_CONFIG } from './special-situation.detail-config';
@@ -22,39 +22,28 @@ export const specialSituationListResolver: ResolveFn<{
   pagination: DataTableData<GapFinderSpecialSituation>;
   companyOptions: GapFinderCompany[];
 }> = () => {
-  const { queryPagination, paginationKey, fields } = SPECIAL_SITUATION_LIST_CONFIG;
+  const { queryPagination, paginationKey } = SPECIAL_SITUATION_LIST_CONFIG;
   const relations = getRelationsNode(getSpecialSituationStandaloneColumns());
-  const pagination$ = queryPaginate<GapFinderSpecialSituation>(
-    queryPagination,
-    paginationKey,
-    fields,
-    {
-      query: {
-        offset: 0,
-        limit: DEFAULT_PAGE_SIZE,
-        order: buildSortOrder([]),
-        relations,
-      },
+  const pagination$ = queryPaginate<GapFinderSpecialSituation>(queryPagination, paginationKey, {
+    query: {
+      offset: 0,
+      limit: DEFAULT_PAGE_SIZE,
+      order: buildSortOrder([]),
+      relations,
     },
-  );
-  const companyOptions$ = queryGet<GapFinderCompany>(
-    COMPANY_LIST_CONFIG.queryGet,
-    COMPANY_LIST_CONFIG.getKey,
-    COMPANY_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
+  });
+  const companyOptions$ = queryGet(COMPANY_LIST_CONFIG.queryGet, COMPANY_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as GapFinderCompany[]));
   return forkJoin({ pagination: pagination$, companyOptions: companyOptions$ });
 };
 
 export const specialSituationNewResolver: ResolveFn<{
   companyOptions: GapFinderCompany[];
 }> = () => {
-  const companyOptions$ = queryGet<GapFinderCompany>(
-    COMPANY_LIST_CONFIG.queryGet,
-    COMPANY_LIST_CONFIG.getKey,
-    COMPANY_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
-  );
+  const companyOptions$ = queryGet(COMPANY_LIST_CONFIG.queryGet, COMPANY_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as GapFinderCompany[]));
   return forkJoin({ companyOptions: companyOptions$ });
 };
 
@@ -66,13 +55,12 @@ export const specialSituationDetailResolver: ResolveFn<
 > = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = SPECIAL_SITUATION_DETAIL_CONFIG;
-  const item$ = queryFindById<GapFinderSpecialSituation>(queryObject, objectKey, id, fields);
-  const companyOptions$ = queryGet<GapFinderCompany>(
-    COMPANY_LIST_CONFIG.queryGet,
-    COMPANY_LIST_CONFIG.getKey,
-    COMPANY_LIST_CONFIG.fields,
-    { query: { order: buildSortOrder([]) } },
+  const { queryObject, objectKey } = SPECIAL_SITUATION_DETAIL_CONFIG;
+  const item$ = queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as GapFinderSpecialSituation | null),
   );
+  const companyOptions$ = queryGet(COMPANY_LIST_CONFIG.queryGet, COMPANY_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as GapFinderCompany[]));
   return forkJoin({ item: item$, companyOptions: companyOptions$ });
 };

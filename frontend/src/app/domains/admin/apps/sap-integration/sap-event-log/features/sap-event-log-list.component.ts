@@ -215,7 +215,7 @@ export default class SapEventLogListComponent {
     if (!sapEventLog) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(sapEventLog.id));
+      await lastValueFrom(this.list.deleteById!(sapEventLog.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

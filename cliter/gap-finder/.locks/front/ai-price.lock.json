@@ -1,22 +1,6 @@
 {
   "files": [
     {
-      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
-      "path": "frontend/public/i18n/gap-finder/en.json"
-    },
-    {
-      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
-      "path": "frontend/public/i18n/gap-finder/es.json"
-    },
-    {
-      "integrity": "sha1:48558ffb0edfe21878bd0ebb62d8af813682ac75",
-      "path": "frontend/src/app/domains/admin/apps/gap-finder/gap-finder.navigation.ts"
-    },
-    {
-      "integrity": "sha1:c5d040ba28bb6edd77acdb9a2d0be0dbf0de4bd4",
-      "path": "frontend/src/app/domains/admin/apps/gap-finder/gap-finder.routes.ts"
-    },
-    {
       "integrity": "sha1:6c17ffe2b2c355c404478290711864667fb3085d",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/gap-finder.types.ts"
     },
@@ -25,19 +9,19 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-price/ai-price.columns.ts"
     },
     {
-      "integrity": "sha1:02a4723964fe097737bfd9553b9ce639a416cd7d",
+      "integrity": "sha1:5685681c04e508d50558ccb5f608b3b27fd6f6a4",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-price/data-access/ai-price.detail-config.ts"
     },
     {
-      "integrity": "sha1:d19d06f1c5419286988843b97e7ceaf87d51b21a",
+      "integrity": "sha1:9e9a3f3332bcf902b742a7de0ccb4cc85e400ae4",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-price/data-access/ai-price.graphql.ts"
     },
     {
-      "integrity": "sha1:303a820176f30e9dfd7be1bab5fd3914f59b3eb4",
+      "integrity": "sha1:5d0c88f05df38cb45566333062c93ad2535fc69d",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-price/data-access/ai-price.list-config.ts"
     },
     {
-      "integrity": "sha1:432373b03129ff5c57d7dfa2c04082975a9dcb0c",
+      "integrity": "sha1:8fb25bcd5b3b96c8cff626f556009a03bf3e4a78",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-price/data-access/ai-price.resolvers.ts"
     },
     {
@@ -45,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-price/data-access/index.ts"
     },
     {
-      "integrity": "sha1:33533c8772f4ae7ff23f44e4297a5b2b65387b65",
+      "integrity": "sha1:f851211bbe3bd58e62cb76109ebfcabf64f23e98",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-price/features/ai-price-detail.component.ts"
     },
     {
-      "integrity": "sha1:4dfca046c6cabfdf0ce15656ffca72f48960dd05",
+      "integrity": "sha1:2769018307e877b1fcf566bf6a0299fed762b964",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-price/features/ai-price-form.component.ts"
     },
     {
@@ -57,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-price/features/ai-price-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:b0f2e4ad4da5b358bd7689b83ce2931510a99a8d",
+      "integrity": "sha1:163153b6f796450721a7b8ffea2099d407eee923",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-price/features/ai-price-list.component.ts"
     },
     {
@@ -67,10 +51,6 @@
     {
       "integrity": "sha1:a6bd5612ab3a5d3d262ff6ed531a01357cd57433",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/ai-price/index.ts"
-    },
-    {
-      "integrity": "sha1:4565c7cbc1f2e6eb0bc47db29d0b807b1118e680",
-      "path": "frontend/src/app/domains/admin/apps/gap-finder/index.ts"
     }
   ],
   "version": "0.2.0"

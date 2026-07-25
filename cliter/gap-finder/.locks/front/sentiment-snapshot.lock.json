@@ -5,23 +5,23 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/gap-finder.types.ts"
     },
     {
-      "integrity": "sha1:c3deef0abbeaaa3104489a8efb59fe15eeb74c06",
+      "integrity": "sha1:ad1a7b9fbc34c2c8aac3f37bea3ff18acca79517",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/sentiment-snapshot/sentiment-snapshot.columns.ts"
     },
     {
-      "integrity": "sha1:d4900105dfd311fa915efe6ddf4c22b4c0fbf892",
+      "integrity": "sha1:7831315af29af148b8dea87b65987900c29b9d30",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/sentiment-snapshot/data-access/sentiment-snapshot.detail-config.ts"
     },
     {
-      "integrity": "sha1:663653510bec64e259b16099ebcdeeab67114a16",
+      "integrity": "sha1:8bb5b6044090b2b80e764cb32ec806b5bbc1f0f5",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/sentiment-snapshot/data-access/sentiment-snapshot.graphql.ts"
     },
     {
-      "integrity": "sha1:749a1b736966bc98ffe3a5812623cb5d20af738d",
+      "integrity": "sha1:8a204865f79ebc783e981e6eb5306daf2b254936",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/sentiment-snapshot/data-access/sentiment-snapshot.list-config.ts"
     },
     {
-      "integrity": "sha1:55467629738651961b0c95c91a40f2ed8d4ee09a",
+      "integrity": "sha1:27e63c32a6aadfc1df7e07b00e043a105e7097dd",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/sentiment-snapshot/data-access/sentiment-snapshot.resolvers.ts"
     },
     {
@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/sentiment-snapshot/data-access/index.ts"
     },
     {
-      "integrity": "sha1:f55f6f8acfc62322444c620356cedd71b2452fa2",
+      "integrity": "sha1:34dcfbd84458be565e76276025d37b55515477f8",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/sentiment-snapshot/features/sentiment-snapshot-detail.component.ts"
     },
     {
-      "integrity": "sha1:19275f75e4e756af8f07151736d7d8d383a0af1c",
+      "integrity": "sha1:9115a88cadeb7fefb7ab5b6efdeda7dc229e733c",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/sentiment-snapshot/features/sentiment-snapshot-form.component.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/sentiment-snapshot/features/sentiment-snapshot-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:2ab7016005d1cbd6b8af3f0400edc33980c7192c",
+      "integrity": "sha1:6a41f3a70660f582c836309626ce1bf5d47ab383",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/sentiment-snapshot/features/sentiment-snapshot-list.component.ts"
     },
     {

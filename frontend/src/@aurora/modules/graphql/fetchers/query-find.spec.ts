@@ -31,9 +31,11 @@ describe('queryFind', () => {
     });
   });
 
-  function run(fields?: string, variables?: Record<string, unknown>) {
+  // static-graphql-documents (D3): no `fields?` argument anymore — the
+  // document's own fragment spread already carries the full selection.
+  function run(variables?: Record<string, unknown>) {
     return runInInjectionContext(injector, () =>
-      queryFind<Tag>(MOCK_QUERY, 'object', fields, variables as never),
+      queryFind<{ object: Tag }>(MOCK_QUERY, 'object', variables as never),
     );
   }
 
@@ -51,13 +53,13 @@ describe('queryFind', () => {
   });
 
   it('forwards query + constraint variables to apollo.query', () => {
-    run(undefined, { query: { where: { name: 'A' } } }).subscribe();
+    run({ query: { where: { name: 'A' } } }).subscribe();
     const arg = apolloQuerySpy.mock.calls[0][0];
     expect(arg.variables).toEqual({ query: { where: { name: 'A' } } });
   });
 
   it('passes headers into the context', () => {
-    run(undefined, { headers: { 'X-Tenant-Id': 'abc' } }).subscribe();
+    run({ headers: { 'X-Tenant-Id': 'abc' } }).subscribe();
     const arg = apolloQuerySpy.mock.calls[0][0];
     expect(arg.context).toEqual({ headers: { 'X-Tenant-Id': 'abc' } });
   });

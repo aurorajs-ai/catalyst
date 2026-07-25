@@ -2,9 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/backtest-result.aurora.yaml
  */
-import { type DataTableColumnDef } from '@aurora';
+import { EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type GapFinderBacktestResult } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getBacktestResultStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -66,7 +67,8 @@ export const getBacktestResultStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () =>
+        flexRenderComponent(EnumCell, { inputs: { prefix: 'gap-finder.backtest-result.Verdict' } }),
     },
     {
       accessorKey: 'compositeScore',
@@ -139,4 +141,6 @@ export const getBacktestResultStandaloneColumns = (properties?: {
 export const getBacktestResultEmbedColumns = (properties?: {
   translator?: TranslocoService;
 }): DataTableColumnDef<GapFinderBacktestResult>[] =>
-  getBacktestResultStandaloneColumns(properties).filter((c) => c.id !== 'backtestRun.name');
+  getBacktestResultStandaloneColumns(properties).filter(
+    (c) => c.id !== 'backtestRun.engineVersion',
+  );

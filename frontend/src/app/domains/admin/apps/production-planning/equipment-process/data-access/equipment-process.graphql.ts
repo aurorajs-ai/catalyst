@@ -2,26 +2,56 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/equipment-process.aurora.yaml
  */
+import { type TypedDocumentNode } from '@apollo/client/core';
+import {
+  type ProductionPlanningCreateEquipmentProcessMutation,
+  type ProductionPlanningCreateEquipmentProcessMutationVariables,
+  type ProductionPlanningCreateEquipmentsProcessesMutation,
+  type ProductionPlanningCreateEquipmentsProcessesMutationVariables,
+  type ProductionPlanningDeleteEquipmentProcessByIdMutation,
+  type ProductionPlanningDeleteEquipmentProcessByIdMutationVariables,
+  type ProductionPlanningDeleteEquipmentsProcessesMutation,
+  type ProductionPlanningDeleteEquipmentsProcessesMutationVariables,
+  type ProductionPlanningEquipmentProcessFieldsFragment,
+  type ProductionPlanningFindEquipmentProcessByIdQuery,
+  type ProductionPlanningFindEquipmentProcessByIdQueryVariables,
+  type ProductionPlanningFindEquipmentProcessQuery,
+  type ProductionPlanningFindEquipmentProcessQueryVariables,
+  type ProductionPlanningGetEquipmentsProcessesQuery,
+  type ProductionPlanningGetEquipmentsProcessesQueryVariables,
+  type ProductionPlanningPaginateEquipmentsProcessesQuery,
+  type ProductionPlanningPaginateEquipmentsProcessesQueryVariables,
+  type ProductionPlanningUpdateEquipmentProcessByIdMutation,
+  type ProductionPlanningUpdateEquipmentProcessByIdMutationVariables,
+} from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
-export const fields = `
-  equipment {
-    id
-    rowId
-    name
-    type
-  }
-  process {
-    id
-    rowId
-    name
-    isWeightRequired
-    isEquipmentRequired
+export const productionPlanningEquipmentProcessFields: TypedDocumentNode<
+  ProductionPlanningEquipmentProcessFieldsFragment,
+  unknown
+> = gql`
+  fragment ProductionPlanningEquipmentProcessFields on ProductionPlanningEquipmentProcess {
+    equipment {
+      id
+      rowId
+      name
+      type
+    }
+    process {
+      id
+      rowId
+      name
+      isWeightRequired
+      isEquipmentRequired
+    }
   }
 `;
 
 // default methods
-export const paginationQuery = gql`
+export const paginationQuery: TypedDocumentNode<
+  ProductionPlanningPaginateEquipmentsProcessesQuery,
+  ProductionPlanningPaginateEquipmentsProcessesQueryVariables
+> = gql`
   query ProductionPlanningPaginateEquipmentsProcesses(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
@@ -37,7 +67,10 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
+export const getQuery: TypedDocumentNode<
+  ProductionPlanningGetEquipmentsProcessesQuery,
+  ProductionPlanningGetEquipmentsProcessesQueryVariables
+> = gql`
   query ProductionPlanningGetEquipmentsProcesses(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
@@ -45,12 +78,16 @@ export const getQuery = gql`
     objects: productionPlanningGetEquipmentsProcesses(query: $query, constraint: $constraint) {
       equipmentId
       processId
-      #FIELDS
+      ...ProductionPlanningEquipmentProcessFields
     }
   }
+  ${productionPlanningEquipmentProcessFields}
 `;
 
-export const findByIdQuery = gql`
+export const findByIdQuery: TypedDocumentNode<
+  ProductionPlanningFindEquipmentProcessByIdQuery,
+  ProductionPlanningFindEquipmentProcessByIdQueryVariables
+> = gql`
   query ProductionPlanningFindEquipmentProcessById(
     $equipmentId: ID
     $processId: ID
@@ -63,12 +100,16 @@ export const findByIdQuery = gql`
     ) {
       equipmentId
       processId
-      #FIELDS
+      ...ProductionPlanningEquipmentProcessFields
     }
   }
+  ${productionPlanningEquipmentProcessFields}
 `;
 
-export const findQuery = gql`
+export const findQuery: TypedDocumentNode<
+  ProductionPlanningFindEquipmentProcessQuery,
+  ProductionPlanningFindEquipmentProcessQueryVariables
+> = gql`
   query ProductionPlanningFindEquipmentProcess(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
@@ -76,24 +117,30 @@ export const findQuery = gql`
     object: productionPlanningFindEquipmentProcess(query: $query, constraint: $constraint) {
       equipmentId
       processId
-      #FIELDS
+      ...ProductionPlanningEquipmentProcessFields
     }
   }
+  ${productionPlanningEquipmentProcessFields}
 `;
 
-export const createMutation = gql`
-  mutation ProductionPlanningCreateEquipmentProcess (
+export const createMutation: TypedDocumentNode<
+  ProductionPlanningCreateEquipmentProcessMutation,
+  ProductionPlanningCreateEquipmentProcessMutationVariables
+> = gql`
+  mutation ProductionPlanningCreateEquipmentProcess(
     $payload: ProductionPlanningCreateEquipmentProcessInput!
   ) {
-    productionPlanningCreateEquipmentProcess (
-      payload: $payload
-    ) {
-      ${fields}
+    productionPlanningCreateEquipmentProcess(payload: $payload) {
+      ...ProductionPlanningEquipmentProcessFields
     }
   }
+  ${productionPlanningEquipmentProcessFields}
 `;
 
-export const insertMutation = gql`
+export const insertMutation: TypedDocumentNode<
+  ProductionPlanningCreateEquipmentsProcessesMutation,
+  ProductionPlanningCreateEquipmentsProcessesMutationVariables
+> = gql`
   mutation ProductionPlanningCreateEquipmentsProcesses(
     $payload: [ProductionPlanningCreateEquipmentProcessInput]!
   ) {
@@ -101,62 +148,52 @@ export const insertMutation = gql`
   }
 `;
 
-export const updateByIdMutation = gql`
-  mutation ProductionPlanningUpdateEquipmentProcessById (
+export const updateByIdMutation: TypedDocumentNode<
+  ProductionPlanningUpdateEquipmentProcessByIdMutation,
+  ProductionPlanningUpdateEquipmentProcessByIdMutationVariables
+> = gql`
+  mutation ProductionPlanningUpdateEquipmentProcessById(
     $payload: ProductionPlanningUpdateEquipmentProcessByIdInput!
     $constraint: QueryStatementInput
   ) {
-    productionPlanningUpdateEquipmentProcessById (
-      payload: $payload
-      constraint: $constraint
-    ) {
-      ${fields}
+    productionPlanningUpdateEquipmentProcessById(payload: $payload, constraint: $constraint) {
+      ...ProductionPlanningEquipmentProcessFields
     }
   }
+  ${productionPlanningEquipmentProcessFields}
 `;
 
-export const updateMutation = gql`
-  mutation ProductionPlanningUpdateEquipmentsProcesses (
-    $payload: ProductionPlanningUpdateEquipmentsProcessesInput!
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    productionPlanningUpdateEquipmentsProcesses (
-      payload: $payload
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
-`;
-
-export const deleteByIdMutation = gql`
-  mutation ProductionPlanningDeleteEquipmentProcessById (
+export const deleteByIdMutation: TypedDocumentNode<
+  ProductionPlanningDeleteEquipmentProcessByIdMutation,
+  ProductionPlanningDeleteEquipmentProcessByIdMutationVariables
+> = gql`
+  mutation ProductionPlanningDeleteEquipmentProcessById(
     $equipmentId: ID!
     $processId: ID!
     $constraint: QueryStatementInput
   ) {
-    productionPlanningDeleteEquipmentProcessById (
+    productionPlanningDeleteEquipmentProcessById(
       equipmentId: $equipmentId
       processId: $processId
       constraint: $constraint
     ) {
-      ${fields}
+      ...ProductionPlanningEquipmentProcessFields
     }
   }
+  ${productionPlanningEquipmentProcessFields}
 `;
 
-export const deleteMutation = gql`
-  mutation ProductionPlanningDeleteEquipmentsProcesses (
+export const deleteMutation: TypedDocumentNode<
+  ProductionPlanningDeleteEquipmentsProcessesMutation,
+  ProductionPlanningDeleteEquipmentsProcessesMutationVariables
+> = gql`
+  mutation ProductionPlanningDeleteEquipmentsProcesses(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
-    productionPlanningDeleteEquipmentsProcesses (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
+    productionPlanningDeleteEquipmentsProcesses(query: $query, constraint: $constraint) {
+      ...ProductionPlanningEquipmentProcessFields
     }
   }
+  ${productionPlanningEquipmentProcessFields}
 `;

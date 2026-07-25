@@ -237,7 +237,7 @@ export default class PeerGroupListComponent {
     if (!peerGroup) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(peerGroup.id));
+      await lastValueFrom(this.list.deleteById!(peerGroup.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

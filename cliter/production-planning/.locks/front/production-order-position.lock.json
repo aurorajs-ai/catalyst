@@ -5,23 +5,23 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-planning.types.ts"
     },
     {
-      "integrity": "sha1:22bae360fbee0a7d79bf9673071f7e12f74c2552",
+      "integrity": "sha1:ab63083ca17a851fa35c35eb42df1a9df5e8a468",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/production-order-position.columns.ts"
     },
     {
-      "integrity": "sha1:d32ca71e988c5add75f84e752614a3d2acc2cda5",
+      "integrity": "sha1:d38e0cb4188dadd523a0d071a2ed8f4be3151d4d",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.detail-config.ts"
     },
     {
-      "integrity": "sha1:7b49e714805e7a1b10658f298ff60e48a4e17f0a",
+      "integrity": "sha1:d695a6ed449280b5ace6330fb416d5486656aac7",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.graphql.ts"
     },
     {
-      "integrity": "sha1:2245a72ac4a0ebad9081f94fee124dd85c9966e7",
+      "integrity": "sha1:0d71335d69f8763a035ca185ea3472f7e63e3f6d",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.list-config.ts"
     },
     {
-      "integrity": "sha1:8ba5fdc633d1051c15eaec0d98546f2058eb9e7b",
+      "integrity": "sha1:dafc75998764d486e84a9ba4ec8c1807bb02122e",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.resolvers.ts"
     },
     {
@@ -29,19 +29,19 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/index.ts"
     },
     {
-      "integrity": "sha1:08d21d68fa6f16f173c45fb43e3a4e1cd3253945",
+      "integrity": "sha1:55578b75852844d559c10ce88e5f145d2df750fa",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/features/production-order-position-form-embed.component.ts"
     },
     {
-      "integrity": "sha1:662a4614a20448dceef6b883bb3e0dad251951dd",
+      "integrity": "sha1:2e4bbba9ec7a075ee0c899a7d5f954f6efefa96a",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/features/production-order-position-form.component.ts"
     },
     {
-      "integrity": "sha1:00032056e83b03fa507ad557a9d02008aa67ff30",
+      "integrity": "sha1:cf27625665264218479a34852a7ed9a3759e49c7",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/features/production-order-position-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:cf0ac354268a9583279153aa01e011b8e6405b1a",
+      "integrity": "sha1:ef3eb4c0180ad01868da01c59b66793a4b4d5276",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/features/production-order-position-list.component.ts"
     },
     {
@@ -51,22 +51,6 @@
     {
       "integrity": "sha1:2dcb1c839b9b67fa95c25c38153cba85074330df",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/index.ts"
-    },
-    {
-      "integrity": "sha1:66e886f3b83b5e89d138d758e4aed2eedbf5eead",
-      "path": "frontend/src/app/domains/admin/apps/production-planning/production-planning.types.ts"
-    },
-    {
-      "integrity": "sha1:6912b14c59ca5cdea02a1303374ecc34fd946c63",
-      "path": "frontend/src/app/domains/admin/apps/production-planning/account-production-order-position/data-access/account-production-order-position.detail-config.ts"
-    },
-    {
-      "integrity": "sha1:37d206b498738d79c6a4b07e2b001536b43fce56",
-      "path": "frontend/src/app/domains/admin/apps/production-planning/account-production-order-position/data-access/account-production-order-position.graphql.ts"
-    },
-    {
-      "integrity": "sha1:97b495ceca0b4a7ba7fa229025cc0b3dce7562ca",
-      "path": "frontend/src/app/domains/admin/apps/production-planning/account-production-order-position/data-access/account-production-order-position.list-config.ts"
     }
   ],
   "version": "0.2.0"

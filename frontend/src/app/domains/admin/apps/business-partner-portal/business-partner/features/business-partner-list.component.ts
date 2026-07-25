@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/business-partner.aurora.yaml
  */
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   ColumnToggle,
@@ -28,9 +28,12 @@ import {
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBuilding2, lucidePlus } from '@ng-icons/lucide';
+import { toast } from '@spartan-ng/brain/sonner';
+import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type BusinessPartnerPortalBusinessPartner } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { lastValueFrom } from 'rxjs';
 import { getBusinessPartnerStandaloneColumns } from '../business-partner.columns';
 import { BUSINESS_PARTNER_LIST_CONFIG } from '../data-access/business-partner.list-config';
 import { BusinessPartnerListActionsCell } from './business-partner-list-actions-cell.component';
@@ -46,6 +49,7 @@ import { BusinessPartnerListActionsCell } from './business-partner-list-actions-
     TableFilters,
     TablePagination,
     TableSearch,
+    HlmAlertDialogImports,
     HlmButtonImports,
   ],
   providers: [
@@ -114,6 +118,34 @@ import { BusinessPartnerListActionsCell } from './business-partner-list-actions-
 
       <!-- Pagination -->
       <au-table-pagination [table]="paginated.table" />
+
+      <!-- Delete confirmation dialog -->
+      <hlm-alert-dialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>
+              {{ t('Delete') }} {{ t('business-partner-portal.business-partner.BusinessPartner') }}
+            </h2>
+            <p hlmAlertDialogDescription>
+              {{ t('DeleteConfirmation', { name: businessPartnerToDelete()?.tin }) }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="onConfirmDelete(); ctx.close()"
+            >
+              {{ t('Delete') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
     </div>
   `,
 })
@@ -124,11 +156,13 @@ export default class BusinessPartnerListComponent {
   private readonly transloco = inject(TranslocoService);
 
   // widgets
+  private readonly deleteDialog = viewChild(HlmAlertDialog);
 
   // layout
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  readonly businessPartnerToDelete = signal<BusinessPartnerPortalBusinessPartner | null>(null);
 
   // columns
   private readonly baseColumns = getBusinessPartnerStandaloneColumns({
@@ -151,6 +185,8 @@ export default class BusinessPartnerListComponent {
           inputs: {
             onRequestEdit: (businessPartner: BusinessPartnerPortalBusinessPartner) =>
               this.onEdit(businessPartner),
+            onRequestDelete: (businessPartner: BusinessPartnerPortalBusinessPartner) =>
+              this.onDelete(businessPartner),
           },
         }),
     },
@@ -189,5 +225,27 @@ export default class BusinessPartnerListComponent {
 
   onEdit(businessPartner: BusinessPartnerPortalBusinessPartner) {
     this.router.navigate(['/business-partner-portal/business-partner/edit', businessPartner.id]);
+  }
+
+  onDelete(businessPartner: BusinessPartnerPortalBusinessPartner) {
+    this.businessPartnerToDelete.set(businessPartner);
+    this.deleteDialog()?.open();
+  }
+
+  async onConfirmDelete() {
+    const businessPartner = this.businessPartnerToDelete();
+    if (!businessPartner) return;
+
+    try {
+      await lastValueFrom(this.list.deleteById!(businessPartner.id));
+      toast.success(
+        `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
+      );
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      this.businessPartnerToDelete.set(null);
+    }
   }
 }

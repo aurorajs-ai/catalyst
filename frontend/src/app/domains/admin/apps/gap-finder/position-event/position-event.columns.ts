@@ -2,9 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/position-event.aurora.yaml
  */
-import { type DataTableColumnDef } from '@aurora';
+import { EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type GapFinderPositionEvent } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getPositionEventStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -43,7 +44,8 @@ export const getPositionEventStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () =>
+        flexRenderComponent(EnumCell, { inputs: { prefix: 'gap-finder.position-event.Kind' } }),
     },
     {
       accessorKey: 'eventDate',
@@ -81,4 +83,4 @@ export const getPositionEventStandaloneColumns = (properties?: {
 export const getPositionEventEmbedColumns = (properties?: {
   translator?: TranslocoService;
 }): DataTableColumnDef<GapFinderPositionEvent>[] =>
-  getPositionEventStandaloneColumns(properties).filter((c) => c.id !== 'position.name');
+  getPositionEventStandaloneColumns(properties).filter((c) => c.id !== 'position.status');

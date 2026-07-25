@@ -57,6 +57,7 @@
     "@angular/compiler-cli": "^22.0.5",
     "@graphql-codegen/cli": "^6.2.1",
     "@graphql-codegen/typescript": "^5.0.9",
+    "@graphql-codegen/typescript-operations": "^5.0.9",
     "@spartan-ng/cli": "1.1.0",
     "@tailwindcss/postcss": "^4.3.0",
     "@vitest/coverage-v8": "^4.1.3",

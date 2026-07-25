@@ -132,7 +132,7 @@ import { ProcessListActionsCell } from './process-list-actions-cell.component';
       >
         <hlm-dialog-content
           *hlmDialogPortal="let ctx"
-          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+          class="max-h-[90vh] w-[min(92vw,42rem)] overflow-y-auto sm:max-w-none"
         >
           <hlm-dialog-header>
             <h3 hlmDialogTitle>
@@ -316,7 +316,7 @@ export default class ProcessListComponent {
     if (!process) return;
 
     try {
-      await lastValueFrom(this.shell.list.deleteById(process.id));
+      await lastValueFrom(this.shell.list.deleteById!(process.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

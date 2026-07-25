@@ -130,7 +130,7 @@ import { AuthorizationCodeListActionsCell } from './authorization-code-list-acti
       >
         <hlm-dialog-content
           *hlmDialogPortal="let ctx"
-          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+          class="max-h-[90vh] w-[min(92vw,42rem)] overflow-y-auto sm:max-w-none"
         >
           <hlm-dialog-header>
             <h3 hlmDialogTitle>
@@ -320,7 +320,7 @@ export default class AuthorizationCodeListComponent {
     if (!authorizationCode) return;
 
     try {
-      await lastValueFrom(this.shell.list.deleteById(authorizationCode.id));
+      await lastValueFrom(this.shell.list.deleteById!(authorizationCode.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

@@ -28,7 +28,7 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideHash, lucidePlus } from '@ng-icons/lucide';
+import { lucideHash } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -59,7 +59,7 @@ import { AccessTokenListActionsCell } from './access-token-list-actions-cell.com
     HlmSpinnerImports,
     AccessTokenFormComponent,
   ],
-  providers: [provideIcons({ lucidePlus, lucideHash }), provideTranslocoScope('o-auth')],
+  providers: [provideIcons({ lucideHash }), provideTranslocoScope('o-auth')],
   host: { class: 'block' },
   template: `
     <div
@@ -117,7 +117,7 @@ import { AccessTokenListActionsCell } from './access-token-list-actions-cell.com
       >
         <hlm-dialog-content
           *hlmDialogPortal="let ctx"
-          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+          class="max-h-[90vh] w-[min(92vw,42rem)] overflow-y-auto sm:max-w-none"
         >
           <hlm-dialog-header>
             <h3 hlmDialogTitle>
@@ -224,7 +224,6 @@ export default class AccessTokenListComponent {
       cell: () =>
         flexRenderComponent(AccessTokenListActionsCell, {
           inputs: {
-            onRequestEdit: (accessToken: OAuthAccessToken) => this.onEdit(accessToken),
             onRequestDelete: (accessToken: OAuthAccessToken) => this.onDelete(accessToken),
           },
         }),
@@ -264,19 +263,6 @@ export default class AccessTokenListComponent {
 
   // ─── methods ────────────────────────────────────────────────
 
-  onNew() {
-    this.dialogMode.set('new');
-    this.dialogInitial.set(null);
-    this.dialogOpen.set(true);
-  }
-
-  async onEdit(accessToken: OAuthAccessToken) {
-    const obj = await this.shell.fetchForEdit(accessToken.id);
-    this.dialogInitial.set(obj);
-    this.dialogMode.set('edit');
-    this.dialogOpen.set(true);
-  }
-
   async onDialogSave(value: OAuthAccessToken) {
     try {
       await this.shell.save(value, this.dialogMode());
@@ -301,7 +287,7 @@ export default class AccessTokenListComponent {
     if (!accessToken) return;
 
     try {
-      await lastValueFrom(this.shell.list.deleteById(accessToken.id));
+      await lastValueFrom(this.shell.list.deleteById!(accessToken.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

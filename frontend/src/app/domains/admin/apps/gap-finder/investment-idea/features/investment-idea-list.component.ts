@@ -229,7 +229,7 @@ export default class InvestmentIdeaListComponent {
     if (!investmentIdea) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(investmentIdea.id));
+      await lastValueFrom(this.list.deleteById!(investmentIdea.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

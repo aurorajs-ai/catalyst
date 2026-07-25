@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position.aurora.yaml
  */
-import { Component, computed, inject, input, signal, type OnInit } from '@angular/core';
+import { Component, computed, inject, input, signal, viewChild, type OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggle,
@@ -30,11 +30,13 @@ import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@js
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus, lucideReceiptText } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
+import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type ProductionPlanningProductionOrderPosition } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { lastValueFrom } from 'rxjs';
 import { PRODUCTION_ORDER_POSITION_DETAIL_CONFIG } from '../data-access/production-order-position.detail-config';
 import { PRODUCTION_ORDER_POSITION_LIST_CONFIG } from '../data-access/production-order-position.list-config';
 import {
@@ -56,6 +58,7 @@ import { ProductionOrderPositionListActionsCell } from './production-order-posit
     TableFilters,
     TablePagination,
     TableSearch,
+    HlmAlertDialogImports,
     HlmButtonImports,
     HlmDialogImports,
     HlmSpinnerImports,
@@ -129,6 +132,7 @@ import { ProductionOrderPositionListActionsCell } from './production-order-posit
         [emptyMessage]="
           t('production-planning.production-order-position.NoProductionOrderPositionsFound')
         "
+        [surface]="surface()"
       />
 
       <!-- Pagination -->
@@ -141,7 +145,7 @@ import { ProductionOrderPositionListActionsCell } from './production-order-posit
       >
         <hlm-dialog-content
           *hlmDialogPortal="let ctx"
-          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+          class="max-h-[90vh] w-[min(92vw,42rem)] overflow-y-auto sm:max-w-none"
         >
           <hlm-dialog-header>
             <h3 hlmDialogTitle>
@@ -222,6 +226,35 @@ import { ProductionOrderPositionListActionsCell } from './production-order-posit
           }
         </hlm-dialog-content>
       </hlm-dialog>
+
+      <!-- Delete confirmation dialog -->
+      <hlm-alert-dialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>
+              {{ t('Delete') }}
+              {{ t('production-planning.production-order-position.ProductionOrderPosition') }}
+            </h2>
+            <p hlmAlertDialogDescription>
+              {{ t('DeleteConfirmation', { name: productionOrderPositionToDelete()?.code }) }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="onConfirmDelete(); ctx.close()"
+            >
+              {{ t('Delete') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
     </div>
   `,
 })
@@ -229,17 +262,21 @@ export default class ProductionOrderPositionListComponent implements OnInit {
   // inputs
   readonly mode = input<'standalone' | 'embed'>('standalone');
   readonly parentFilter = input<{ field: string; value: string } | null>(null);
+  readonly surface = input<'background' | 'card' | 'popover' | 'muted'>('background');
 
   // injections
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
 
   // widgets
+  private readonly deleteDialog = viewChild(HlmAlertDialog);
 
   // layout
   protected readonly containerClass = computed(() => listContainerClass(this.mode()));
 
   // state
+  readonly productionOrderPositionToDelete =
+    signal<ProductionPlanningProductionOrderPosition | null>(null);
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<ProductionPlanningProductionOrderPosition | null>(null);
@@ -268,6 +305,8 @@ export default class ProductionOrderPositionListComponent implements OnInit {
           inputs: {
             onRequestEdit: (productionOrderPosition: ProductionPlanningProductionOrderPosition) =>
               this.onEdit(productionOrderPosition),
+            onRequestDelete: (productionOrderPosition: ProductionPlanningProductionOrderPosition) =>
+              this.onDelete(productionOrderPosition),
           },
         }),
     },
@@ -347,6 +386,28 @@ export default class ProductionOrderPositionListComponent implements OnInit {
       await this.paginated.refetch();
     } catch {
       // error displayed by GRAPHQL_ERROR_HANDLER
+    }
+  }
+
+  onDelete(productionOrderPosition: ProductionPlanningProductionOrderPosition) {
+    this.productionOrderPositionToDelete.set(productionOrderPosition);
+    this.deleteDialog()?.open();
+  }
+
+  async onConfirmDelete() {
+    const productionOrderPosition = this.productionOrderPositionToDelete();
+    if (!productionOrderPosition) return;
+
+    try {
+      await lastValueFrom(this.shell.list.deleteById!(productionOrderPosition.id));
+      toast.success(
+        `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
+      );
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      this.productionOrderPositionToDelete.set(null);
     }
   }
 }

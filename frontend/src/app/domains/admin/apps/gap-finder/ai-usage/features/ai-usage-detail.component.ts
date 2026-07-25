@@ -119,7 +119,7 @@ export default class AiUsageDetailComponent {
   ]);
 
   constructor() {
-    const data = this.route.snapshot.data['item'] as
+    const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as
       | {
           item?: GapFinderAiUsage | null;
           studyRunOptions?: GapFinderStudyRun[];

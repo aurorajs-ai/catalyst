@@ -2,17 +2,40 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
+import { type TypedDocumentNode } from '@apollo/client/core';
+import {
+  type IamCreateTagMutation,
+  type IamCreateTagMutationVariables,
+  type IamDeleteTagByIdMutation,
+  type IamDeleteTagByIdMutationVariables,
+  type IamFindTagByIdQuery,
+  type IamFindTagByIdQueryVariables,
+  type IamFindTagQuery,
+  type IamFindTagQueryVariables,
+  type IamGetTagsQuery,
+  type IamGetTagsQueryVariables,
+  type IamPaginateTagsQuery,
+  type IamPaginateTagsQueryVariables,
+  type IamTagFieldsFragment,
+  type IamUpdateTagByIdMutation,
+  type IamUpdateTagByIdMutationVariables,
+} from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
-export const fields = `
-  rowId
-  name
-  createdAt
-  updatedAt
+export const iamTagFields: TypedDocumentNode<IamTagFieldsFragment, unknown> = gql`
+  fragment IamTagFields on IamTag {
+    rowId
+    name
+    createdAt
+    updatedAt
+  }
 `;
 
 // default methods
-export const paginationQuery = gql`
+export const paginationQuery: TypedDocumentNode<
+  IamPaginateTagsQuery,
+  IamPaginateTagsQueryVariables
+> = gql`
   query IamPaginateTags($query: QueryStatementInput, $constraint: QueryStatementInput) {
     pagination: iamPaginateTags(query: $query, constraint: $constraint) {
       total
@@ -22,112 +45,78 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
+export const getQuery: TypedDocumentNode<IamGetTagsQuery, IamGetTagsQueryVariables> = gql`
   query IamGetTags($query: QueryStatementInput, $constraint: QueryStatementInput) {
     objects: iamGetTags(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...IamTagFields
     }
   }
+  ${iamTagFields}
 `;
 
-export const findByIdQuery = gql`
-  query IamFindTagById($id: ID, $constraint: QueryStatementInput) {
-    object: iamFindTagById(id: $id, constraint: $constraint) {
-      id
-      #FIELDS
+export const findByIdQuery: TypedDocumentNode<IamFindTagByIdQuery, IamFindTagByIdQueryVariables> =
+  gql`
+    query IamFindTagById($id: ID, $constraint: QueryStatementInput) {
+      object: iamFindTagById(id: $id, constraint: $constraint) {
+        id
+        ...IamTagFields
+      }
     }
-  }
-`;
+    ${iamTagFields}
+  `;
 
-export const findQuery = gql`
+export const findQuery: TypedDocumentNode<IamFindTagQuery, IamFindTagQueryVariables> = gql`
   query IamFindTag($query: QueryStatementInput, $constraint: QueryStatementInput) {
     object: iamFindTag(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...IamTagFields
     }
   }
+  ${iamTagFields}
 `;
 
-export const createMutation = gql`
-  mutation IamCreateTag (
-    $payload: IamCreateTagInput!
-  ) {
-    iamCreateTag (
-      payload: $payload
-    ) {
-      ${fields}
+export const createMutation: TypedDocumentNode<
+  IamCreateTagMutation,
+  IamCreateTagMutationVariables
+> = gql`
+  mutation IamCreateTag($payload: IamCreateTagInput!) {
+    iamCreateTag(payload: $payload) {
+      ...IamTagFields
     }
   }
+  ${iamTagFields}
 `;
 
-export const insertMutation = gql`
-  mutation IamCreateTags($payload: [IamCreateTagInput]!) {
-    iamCreateTags(payload: $payload)
-  }
-`;
-
-export const updateByIdMutation = gql`
-  mutation IamUpdateTagById (
-    $payload: IamUpdateTagByIdInput!
-    $constraint: QueryStatementInput
-  ) {
-    iamUpdateTagById (
-      payload: $payload
-      constraint: $constraint
-    ) {
-      ${fields}
+export const updateByIdMutation: TypedDocumentNode<
+  IamUpdateTagByIdMutation,
+  IamUpdateTagByIdMutationVariables
+> = gql`
+  mutation IamUpdateTagById($payload: IamUpdateTagByIdInput!, $constraint: QueryStatementInput) {
+    iamUpdateTagById(payload: $payload, constraint: $constraint) {
+      ...IamTagFields
     }
   }
+  ${iamTagFields}
 `;
 
-export const updateMutation = gql`
-  mutation IamUpdateTags (
-    $payload: IamUpdateTagsInput!
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    iamUpdateTags (
-      payload: $payload
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
+export const deleteByIdMutation: TypedDocumentNode<
+  IamDeleteTagByIdMutation,
+  IamDeleteTagByIdMutationVariables
+> = gql`
+  mutation IamDeleteTagById($id: ID!, $constraint: QueryStatementInput) {
+    iamDeleteTagById(id: $id, constraint: $constraint) {
+      ...IamTagFields
     }
   }
+  ${iamTagFields}
 `;
 
-export const deleteByIdMutation = gql`
-  mutation IamDeleteTagById (
-    $id: ID!
-    $constraint: QueryStatementInput
-  ) {
-    iamDeleteTagById (
-      id: $id
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
-`;
-
-export const deleteMutation = gql`
-  mutation IamDeleteTags (
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    iamDeleteTags (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
-`;
-
-// Mutation additionalApis
-export const submitCustomFieldValuesTagMutation = gql`
-  mutation IamSubmitCustomFieldValuesTag($payload: IamSubmitCustomFieldValuesTagInput!) {
-    iamSubmitCustomFieldValuesTag(payload: $payload)
-  }
-`;
+// static-graphql-documents (R2 additionalApi follow-up): `submit-custom-field-values` (generated
+// as `submitCustomFieldValuesTagMutation`) had NO caller anywhere (verified) and used a fictitious
+// `IamUpdateTagByIdInput!` payload + phantom `constraint` arg. The REAL backend schema
+// (`iam-tag.graphql`) already has its OWN comment acknowledging this exact CLI limitation
+// ("the CLI's default `IamUpdateTagByIdInput` guess has nothing to do with this operation") and
+// defines the correct signature: `iamSubmitCustomFieldValuesTag(payload:
+// IamSubmitCustomFieldValuesTagInput!): Boolean!` — no `constraint`. Removed here (no frontend
+// consumer exists yet); flagged as pending additionalApi work, see final report.

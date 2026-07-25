@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/gap-finder/analyst-estimate.aurora.yaml
  */
-import { deleteByIdMutation, fields, getQuery, paginationQuery } from './analyst-estimate.graphql';
+import { deleteByIdMutation, getQuery, paginationQuery } from './analyst-estimate.graphql';
 
 export const ANALYST_ESTIMATE_LIST_CONFIG = {
   queryPagination: paginationQuery,
@@ -10,5 +10,4 @@ export const ANALYST_ESTIMATE_LIST_CONFIG = {
   queryGet: getQuery,
   getKey: 'objects',
   mutationDeleteObjectById: deleteByIdMutation,
-  fields,
 } as const;

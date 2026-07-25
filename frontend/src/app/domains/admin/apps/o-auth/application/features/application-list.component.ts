@@ -129,7 +129,7 @@ import { ApplicationListActionsCell } from './application-list-actions-cell.comp
       >
         <hlm-dialog-content
           *hlmDialogPortal="let ctx"
-          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+          class="max-h-[90vh] w-[min(92vw,42rem)] overflow-y-auto sm:max-w-none"
         >
           <hlm-dialog-header>
             <h3 hlmDialogTitle>
@@ -309,7 +309,7 @@ export default class ApplicationListComponent {
     if (!application) return;
 
     try {
-      await lastValueFrom(this.shell.list.deleteById(application.id));
+      await lastValueFrom(this.shell.list.deleteById!(application.id));
       toast.success(
         `${this.transloco.translate('Deleted.F')} ${this.transloco.translate('Successfully')}`,
       );

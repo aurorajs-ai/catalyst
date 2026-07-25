@@ -2,18 +2,44 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/product.aurora.yaml
  */
+import { type TypedDocumentNode } from '@apollo/client/core';
+import {
+  type ProductionPlanningCreateProductMutation,
+  type ProductionPlanningCreateProductMutationVariables,
+  type ProductionPlanningDeleteProductByIdMutation,
+  type ProductionPlanningDeleteProductByIdMutationVariables,
+  type ProductionPlanningFindProductByIdQuery,
+  type ProductionPlanningFindProductByIdQueryVariables,
+  type ProductionPlanningFindProductQuery,
+  type ProductionPlanningFindProductQueryVariables,
+  type ProductionPlanningGetProductsQuery,
+  type ProductionPlanningGetProductsQueryVariables,
+  type ProductionPlanningPaginateProductsQuery,
+  type ProductionPlanningPaginateProductsQueryVariables,
+  type ProductionPlanningProductFieldsFragment,
+  type ProductionPlanningUpdateProductByIdMutation,
+  type ProductionPlanningUpdateProductByIdMutationVariables,
+} from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
-export const fields = `
-  rowId
-  name
-  reference
-  createdAt
-  updatedAt
+export const productionPlanningProductFields: TypedDocumentNode<
+  ProductionPlanningProductFieldsFragment,
+  unknown
+> = gql`
+  fragment ProductionPlanningProductFields on ProductionPlanningProduct {
+    rowId
+    name
+    reference
+    createdAt
+    updatedAt
+  }
 `;
 
 // default methods
-export const paginationQuery = gql`
+export const paginationQuery: TypedDocumentNode<
+  ProductionPlanningPaginateProductsQuery,
+  ProductionPlanningPaginateProductsQueryVariables
+> = gql`
   query ProductionPlanningPaginateProducts(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
@@ -26,111 +52,86 @@ export const paginationQuery = gql`
   }
 `;
 
-export const getQuery = gql`
+export const getQuery: TypedDocumentNode<
+  ProductionPlanningGetProductsQuery,
+  ProductionPlanningGetProductsQueryVariables
+> = gql`
   query ProductionPlanningGetProducts(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
     objects: productionPlanningGetProducts(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...ProductionPlanningProductFields
     }
   }
+  ${productionPlanningProductFields}
 `;
 
-export const findByIdQuery = gql`
+export const findByIdQuery: TypedDocumentNode<
+  ProductionPlanningFindProductByIdQuery,
+  ProductionPlanningFindProductByIdQueryVariables
+> = gql`
   query ProductionPlanningFindProductById($id: ID, $constraint: QueryStatementInput) {
     object: productionPlanningFindProductById(id: $id, constraint: $constraint) {
       id
-      #FIELDS
+      ...ProductionPlanningProductFields
     }
   }
+  ${productionPlanningProductFields}
 `;
 
-export const findQuery = gql`
+export const findQuery: TypedDocumentNode<
+  ProductionPlanningFindProductQuery,
+  ProductionPlanningFindProductQueryVariables
+> = gql`
   query ProductionPlanningFindProduct(
     $query: QueryStatementInput
     $constraint: QueryStatementInput
   ) {
     object: productionPlanningFindProduct(query: $query, constraint: $constraint) {
       id
-      #FIELDS
+      ...ProductionPlanningProductFields
     }
   }
+  ${productionPlanningProductFields}
 `;
 
-export const createMutation = gql`
-  mutation ProductionPlanningCreateProduct (
-    $payload: ProductionPlanningCreateProductInput!
-  ) {
-    productionPlanningCreateProduct (
-      payload: $payload
-    ) {
-      ${fields}
+export const createMutation: TypedDocumentNode<
+  ProductionPlanningCreateProductMutation,
+  ProductionPlanningCreateProductMutationVariables
+> = gql`
+  mutation ProductionPlanningCreateProduct($payload: ProductionPlanningCreateProductInput!) {
+    productionPlanningCreateProduct(payload: $payload) {
+      ...ProductionPlanningProductFields
     }
   }
+  ${productionPlanningProductFields}
 `;
 
-export const insertMutation = gql`
-  mutation ProductionPlanningCreateProducts($payload: [ProductionPlanningCreateProductInput]!) {
-    productionPlanningCreateProducts(payload: $payload)
-  }
-`;
-
-export const updateByIdMutation = gql`
-  mutation ProductionPlanningUpdateProductById (
+export const updateByIdMutation: TypedDocumentNode<
+  ProductionPlanningUpdateProductByIdMutation,
+  ProductionPlanningUpdateProductByIdMutationVariables
+> = gql`
+  mutation ProductionPlanningUpdateProductById(
     $payload: ProductionPlanningUpdateProductByIdInput!
     $constraint: QueryStatementInput
   ) {
-    productionPlanningUpdateProductById (
-      payload: $payload
-      constraint: $constraint
-    ) {
-      ${fields}
+    productionPlanningUpdateProductById(payload: $payload, constraint: $constraint) {
+      ...ProductionPlanningProductFields
     }
   }
+  ${productionPlanningProductFields}
 `;
 
-export const updateMutation = gql`
-  mutation ProductionPlanningUpdateProducts (
-    $payload: ProductionPlanningUpdateProductsInput!
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    productionPlanningUpdateProducts (
-      payload: $payload
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
+export const deleteByIdMutation: TypedDocumentNode<
+  ProductionPlanningDeleteProductByIdMutation,
+  ProductionPlanningDeleteProductByIdMutationVariables
+> = gql`
+  mutation ProductionPlanningDeleteProductById($id: ID!, $constraint: QueryStatementInput) {
+    productionPlanningDeleteProductById(id: $id, constraint: $constraint) {
+      ...ProductionPlanningProductFields
     }
   }
-`;
-
-export const deleteByIdMutation = gql`
-  mutation ProductionPlanningDeleteProductById (
-    $id: ID!
-    $constraint: QueryStatementInput
-  ) {
-    productionPlanningDeleteProductById (
-      id: $id
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
-`;
-
-export const deleteMutation = gql`
-  mutation ProductionPlanningDeleteProducts (
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    productionPlanningDeleteProducts (
-      query: $query
-      constraint: $constraint
-    ) {
-      ${fields}
-    }
-  }
+  ${productionPlanningProductFields}
 `;

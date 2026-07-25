@@ -9,19 +9,19 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/company/company.columns.ts"
     },
     {
-      "integrity": "sha1:af71808b7553b27ad25dd0195dbedec5e6c1cbd4",
+      "integrity": "sha1:3e900b98f590f87fe7d02559859c0df2e444d740",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/company/data-access/company.detail-config.ts"
     },
     {
-      "integrity": "sha1:756933986e8b852af5f31161dc059605736d2667",
+      "integrity": "sha1:8dda9fbb22178ae27fd22fb689e6dc7025e9e63f",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/company/data-access/company.graphql.ts"
     },
     {
-      "integrity": "sha1:8ba89d96fc1051929c843bd0a89522b8ece58ba2",
+      "integrity": "sha1:65449d72f6950df9f023f1079d78a41465a1c20b",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/company/data-access/company.list-config.ts"
     },
     {
-      "integrity": "sha1:88692c14a810e5babcde43f83247fa46c5426357",
+      "integrity": "sha1:b9b5d4299c0dd4ddaacb1f1913c14daced1cf1d9",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/company/data-access/company.resolvers.ts"
     },
     {
@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/company/data-access/index.ts"
     },
     {
-      "integrity": "sha1:10da5944a37c4427661d694b35522209fab79096",
+      "integrity": "sha1:3ba3303458af24633df2e9c77ec36b04829ad04d",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/company/features/company-detail.component.ts"
     },
     {
-      "integrity": "sha1:ce4f0dd535c2556b19f95320e1a7b2ed5fde88c8",
+      "integrity": "sha1:18021922d6aca4392321b4c2511e3ea592151065",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/company/features/company-form.component.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/gap-finder/company/features/company-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:9011f953b87ac58c6a0cc9648c5cd57feb30cc5e",
+      "integrity": "sha1:41a0893ac24cb61ae242f55193c89ba38bdedc33",
       "path": "frontend/src/app/domains/admin/apps/gap-finder/company/features/company-list.component.ts"
     },
     {

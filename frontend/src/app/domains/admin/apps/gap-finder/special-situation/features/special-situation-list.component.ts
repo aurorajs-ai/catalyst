@@ -243,7 +243,7 @@ export default class SpecialSituationListComponent {
     if (!specialSituation) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(specialSituation.id));
+      await lastValueFrom(this.list.deleteById!(specialSituation.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

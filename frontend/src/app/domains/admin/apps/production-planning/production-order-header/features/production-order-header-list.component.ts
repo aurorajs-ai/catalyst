@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-header.aurora.yaml
  */
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   ColumnToggle,
@@ -29,6 +29,8 @@ import {
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus, lucideReceipt } from '@ng-icons/lucide';
+import { toast } from '@spartan-ng/brain/sonner';
+import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import {
   type ProductionPlanningProduct,
@@ -36,6 +38,7 @@ import {
   type ProductionPlanningProductionOrderHeader,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { lastValueFrom } from 'rxjs';
 import { PRODUCTION_ORDER_HEADER_LIST_CONFIG } from '../data-access/production-order-header.list-config';
 import { getProductionOrderHeaderStandaloneColumns } from '../production-order-header.columns';
 import { ProductionOrderHeaderListActionsCell } from './production-order-header-list-actions-cell.component';
@@ -51,6 +54,7 @@ import { ProductionOrderHeaderListActionsCell } from './production-order-header-
     TableFilters,
     TablePagination,
     TableSearch,
+    HlmAlertDialogImports,
     HlmButtonImports,
   ],
   providers: [
@@ -122,6 +126,35 @@ import { ProductionOrderHeaderListActionsCell } from './production-order-header-
 
       <!-- Pagination -->
       <au-table-pagination [table]="paginated.table" />
+
+      <!-- Delete confirmation dialog -->
+      <hlm-alert-dialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>
+              {{ t('Delete') }}
+              {{ t('production-planning.production-order-header.ProductionOrderHeader') }}
+            </h2>
+            <p hlmAlertDialogDescription>
+              {{ t('DeleteConfirmation', { name: productionOrderHeaderToDelete()?.code }) }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="onConfirmDelete(); ctx.close()"
+            >
+              {{ t('Delete') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
     </div>
   `,
 })
@@ -132,6 +165,7 @@ export default class ProductionOrderHeaderListComponent {
   private readonly transloco = inject(TranslocoService);
 
   // widgets
+  private readonly deleteDialog = viewChild(HlmAlertDialog);
 
   // layout
   protected readonly containerClass = listContainerClass('standalone');
@@ -144,6 +178,9 @@ export default class ProductionOrderHeaderListComponent {
         productOptions: ProductionPlanningProduct[];
       }
     | undefined;
+  readonly productionOrderHeaderToDelete = signal<ProductionPlanningProductionOrderHeader | null>(
+    null,
+  );
 
   // columns
   private readonly baseColumns = getProductionOrderHeaderStandaloneColumns({
@@ -167,6 +204,8 @@ export default class ProductionOrderHeaderListComponent {
           inputs: {
             onRequestEdit: (productionOrderHeader: ProductionPlanningProductionOrderHeader) =>
               this.onEdit(productionOrderHeader),
+            onRequestDelete: (productionOrderHeader: ProductionPlanningProductionOrderHeader) =>
+              this.onDelete(productionOrderHeader),
           },
         }),
     },
@@ -210,5 +249,27 @@ export default class ProductionOrderHeaderListComponent {
       '/production-planning/production-order-header/edit',
       productionOrderHeader.id,
     ]);
+  }
+
+  onDelete(productionOrderHeader: ProductionPlanningProductionOrderHeader) {
+    this.productionOrderHeaderToDelete.set(productionOrderHeader);
+    this.deleteDialog()?.open();
+  }
+
+  async onConfirmDelete() {
+    const productionOrderHeader = this.productionOrderHeaderToDelete();
+    if (!productionOrderHeader) return;
+
+    try {
+      await lastValueFrom(this.list.deleteById!(productionOrderHeader.id));
+      toast.success(
+        `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
+      );
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      this.productionOrderHeaderToDelete.set(null);
+    }
   }
 }

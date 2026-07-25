@@ -228,7 +228,7 @@ export default class AiTaskConfigListComponent {
     if (!aiTaskConfig) return;
 
     try {
-      await lastValueFrom(this.list.deleteById(aiTaskConfig.id));
+      await lastValueFrom(this.list.deleteById!(aiTaskConfig.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

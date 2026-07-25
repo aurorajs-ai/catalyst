@@ -105,6 +105,7 @@ import { BusinessPartnerFormComponent } from './business-partner-form.component'
                 [parentFilter]="{ field: 'businessPartnerId', value: parentId() ?? '' }"
                 [parentTenantId]="shell.initial()?.tenantId ?? ''"
                 mode="embed"
+                surface="card"
               />
               <!-- #endregion AI customizations -->
             </div>

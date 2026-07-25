@@ -2,9 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-header.aurora.yaml
  */
-import { type DataTableColumnDef } from '@aurora';
+import { EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ProductionPlanningProductionOrderHeader } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getProductionOrderHeaderStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -60,7 +61,10 @@ export const getProductionOrderHeaderStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () =>
+        flexRenderComponent(EnumCell, {
+          inputs: { prefix: 'production-planning.production-order-header.Status' },
+        }),
     },
     {
       accessorFn: (row) => row.product?.name ?? '',

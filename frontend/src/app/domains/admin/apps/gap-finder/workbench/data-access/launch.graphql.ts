@@ -10,8 +10,8 @@
  * The run-progress poll calls the EXISTING generated `gapFinderFindStudyRunById` query (design D2
  * — no new backend read is added for it) but with a NARROW, hand-picked field selection
  * (`status currentStep studyId error`) instead of `study-run.detail-config.ts`'s generated
- * `STUDY_RUN_DETAIL_CONFIG.fields`, which pulls the ENTIRE nested `study {...}` report — wasteful
- * to re-fetch every `POLL_INTERVAL_MS` while the run is in flight (same "workbench-local narrow
+ * `findByIdQuery` fragment, which pulls the ENTIRE nested `study {...}` report — wasteful to
+ * re-fetch every `POLL_INTERVAL_MS` while the run is in flight (same "workbench-local narrow
  * query" rationale `evolution.graphql.ts` documents for `paginateHistoricalPricesQuery`).
  */
 import { inject } from '@angular/core';

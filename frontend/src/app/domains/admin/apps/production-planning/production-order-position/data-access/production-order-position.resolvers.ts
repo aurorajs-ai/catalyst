@@ -12,27 +12,23 @@ import {
   type DataTableData,
 } from '@aurora';
 import { type ProductionPlanningProductionOrderPosition } from '@src/src/app/aurora.types';
+import { map } from 'rxjs';
 import { getProductionOrderPositionStandaloneColumns } from '../production-order-position.columns';
 import { PRODUCTION_ORDER_POSITION_DETAIL_CONFIG } from './production-order-position.detail-config';
 import { PRODUCTION_ORDER_POSITION_LIST_CONFIG } from './production-order-position.list-config';
 export const productionOrderPositionListResolver: ResolveFn<
   DataTableData<ProductionPlanningProductionOrderPosition>
 > = () => {
-  const { queryPagination, paginationKey, fields } = PRODUCTION_ORDER_POSITION_LIST_CONFIG;
+  const { queryPagination, paginationKey } = PRODUCTION_ORDER_POSITION_LIST_CONFIG;
   const relations = getRelationsNode(getProductionOrderPositionStandaloneColumns());
-  return queryPaginate<ProductionPlanningProductionOrderPosition>(
-    queryPagination,
-    paginationKey,
-    fields,
-    {
-      query: {
-        offset: 0,
-        limit: DEFAULT_PAGE_SIZE,
-        order: buildSortOrder([]),
-        relations,
-      },
+  return queryPaginate<ProductionPlanningProductionOrderPosition>(queryPagination, paginationKey, {
+    query: {
+      offset: 0,
+      limit: DEFAULT_PAGE_SIZE,
+      order: buildSortOrder([]),
+      relations,
     },
-  );
+  });
 };
 
 export const productionOrderPositionNewResolver: ResolveFn<boolean> = () => {
@@ -44,11 +40,8 @@ export const productionOrderPositionDetailResolver: ResolveFn<
 > = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = PRODUCTION_ORDER_POSITION_DETAIL_CONFIG;
-  return queryFindById<ProductionPlanningProductionOrderPosition>(
-    queryObject,
-    objectKey,
-    id,
-    fields,
+  const { queryObject, objectKey } = PRODUCTION_ORDER_POSITION_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as ProductionPlanningProductionOrderPosition | null),
   );
 };

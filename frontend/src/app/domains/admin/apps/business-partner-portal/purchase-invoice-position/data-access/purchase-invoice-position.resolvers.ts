@@ -12,18 +12,18 @@ import {
   type DataTableData,
 } from '@aurora';
 import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/aurora.types';
+import { map } from 'rxjs';
 import { getPurchaseInvoicePositionStandaloneColumns } from '../purchase-invoice-position.columns';
 import { PURCHASE_INVOICE_POSITION_DETAIL_CONFIG } from './purchase-invoice-position.detail-config';
 import { PURCHASE_INVOICE_POSITION_LIST_CONFIG } from './purchase-invoice-position.list-config';
 export const purchaseInvoicePositionListResolver: ResolveFn<
   DataTableData<BusinessPartnerPortalPurchaseInvoicePosition>
 > = () => {
-  const { queryPagination, paginationKey, fields } = PURCHASE_INVOICE_POSITION_LIST_CONFIG;
+  const { queryPagination, paginationKey } = PURCHASE_INVOICE_POSITION_LIST_CONFIG;
   const relations = getRelationsNode(getPurchaseInvoicePositionStandaloneColumns());
   return queryPaginate<BusinessPartnerPortalPurchaseInvoicePosition>(
     queryPagination,
     paginationKey,
-    fields,
     {
       query: {
         offset: 0,
@@ -44,11 +44,8 @@ export const purchaseInvoicePositionDetailResolver: ResolveFn<
 > = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
-  const { queryObject, objectKey, fields } = PURCHASE_INVOICE_POSITION_DETAIL_CONFIG;
-  return queryFindById<BusinessPartnerPortalPurchaseInvoicePosition>(
-    queryObject,
-    objectKey,
-    id,
-    fields,
+  const { queryObject, objectKey } = PURCHASE_INVOICE_POSITION_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as BusinessPartnerPortalPurchaseInvoicePosition | null),
   );
 };
