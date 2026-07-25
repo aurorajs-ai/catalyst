@@ -231,10 +231,18 @@ export const deleteMutation: TypedDocumentNode<
 export const meAccountQuery: TypedDocumentNode<IamMeAccountQuery, IamMeAccountQueryVariables> = gql`
   query IamMeAccount {
     iamMeAccount {
-      ...IamAccountFields
+      # RUNTIME CONTRACT: curated selection on purpose — do NOT replace with ...IamAccountFields
+      # on origin-accept. The backend resolver returns the session principal (JWT shape), not a DB
+      # row: schema-valid fields like rowId come back null and blow up the non-nullable contract.
+      email
+      username
+      dPermissions
+      user {
+        name
+        surname
+      }
     }
   }
-  ${iamAccountFields}
 `;
 export const checkPasswordMeAccountQuery: TypedDocumentNode<
   IamCheckPasswordMeAccountQuery,
