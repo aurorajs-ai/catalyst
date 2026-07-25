@@ -32,11 +32,34 @@ import gql from 'graphql-tag';
   const additionalApiQueries = it.filters.getAdditionalApiQueries(it.schema.additionalApis);
   const additionalApiMutations = it.filters.getAdditionalApiMutations(it.schema.additionalApis);
 
+  /* static-graphql-documents follow-up: `excludedOperations` disables the corresponding
+     controller/resolver on the BACKEND (the SDL template gates every one of these 6 mutations via
+     `it.filters.isAllowPath`/`isOperationExcluded`), but this template used to emit all 6
+     unconditionally regardless of exclusions -- a reference to a Mutation field that does not
+     exist on the schema. Never validated before `documents` wired `graphql-codegen` up to the real
+     schema (this change's whole point); surfaced across ~11 modules on the first real `--force`
+     regen. Mirror the backend template's gate here so a module that excludes e.g. `deleteById`
+     does not get a frontend document calling a mutation the backend never emitted. */
+  const allowCreate = !it.filters.isOperationExcluded(it.schema, 'create');
+  const allowInsert = !it.filters.isOperationExcluded(it.schema, 'createBatch');
+  const allowUpdateById = !it.filters.isOperationExcluded(it.schema, 'updateById');
+  const allowUpdate = !it.filters.isOperationExcluded(it.schema, 'update');
+  const allowDeleteById = !it.filters.isOperationExcluded(it.schema, 'deleteById');
+  const allowDelete = !it.filters.isOperationExcluded(it.schema, 'delete');
+
   const typeItems = [];
   for (const op of [opPaginate, opGet, opFindById, opFind]) {
     typeItems.push(`type ${op}Query`, `type ${op}QueryVariables`);
   }
-  for (const op of [opCreate, opInsert, opUpdateById, opUpdate, opDeleteById, opDelete]) {
+  for (const [op, allowed] of [
+    [opCreate, allowCreate],
+    [opInsert, allowInsert],
+    [opUpdateById, allowUpdateById],
+    [opUpdate, allowUpdate],
+    [opDeleteById, allowDeleteById],
+    [opDelete, allowDelete],
+  ]) {
+    if (!allowed) continue;
     typeItems.push(`type ${op}Mutation`, `type ${op}MutationVariables`);
   }
   for (const api of additionalApiQueries) {
@@ -223,6 +246,7 @@ export const findQuery: TypedDocumentNode<<%= opFind %>Query, <%= opFind %>Query
   ${<%= camelAggregate %>Fields}
 `;
 
+<% if (allowCreate) { -%>
 export const createMutation: TypedDocumentNode<<%= opCreate %>Mutation, <%= opCreate %>MutationVariables> = gql`
   mutation <%= bcPascal %>Create<%= modPascal %> (
     $payload: <%= bcPascal %>Create<%= modPascal %>Input!
@@ -235,7 +259,9 @@ export const createMutation: TypedDocumentNode<<%= opCreate %>Mutation, <%= opCr
   }
   ${<%= camelAggregate %>Fields}
 `;
+<% } -%>
 
+<% if (allowInsert) { -%>
 export const insertMutation: TypedDocumentNode<<%= opInsert %>Mutation, <%= opInsert %>MutationVariables> = gql`
   mutation <%= bcPascal %>Create<%= modsPascal %> (
     $payload: [<%= bcPascal %>Create<%= modPascal %>Input]!
@@ -245,7 +271,9 @@ export const insertMutation: TypedDocumentNode<<%= opInsert %>Mutation, <%= opIn
     )
   }
 `;
+<% } -%>
 
+<% if (allowUpdateById) { -%>
 export const updateByIdMutation: TypedDocumentNode<<%= opUpdateById %>Mutation, <%= opUpdateById %>MutationVariables> = gql`
   mutation <%= bcPascal %>Update<%= modPascal %>ById (
     $payload: <%= bcPascal %>Update<%= modPascal %>ByIdInput!
@@ -260,7 +288,9 @@ export const updateByIdMutation: TypedDocumentNode<<%= opUpdateById %>Mutation, 
   }
   ${<%= camelAggregate %>Fields}
 `;
+<% } -%>
 
+<% if (allowUpdate) { -%>
 export const updateMutation: TypedDocumentNode<<%= opUpdate %>Mutation, <%= opUpdate %>MutationVariables> = gql`
   mutation <%= bcPascal %>Update<%= modsPascal %> (
     $payload: <%= bcPascal %>Update<%= modsPascal %>Input!
@@ -277,7 +307,9 @@ export const updateMutation: TypedDocumentNode<<%= opUpdate %>Mutation, <%= opUp
   }
   ${<%= camelAggregate %>Fields}
 `;
+<% } -%>
 
+<% if (allowDeleteById) { -%>
 export const deleteByIdMutation: TypedDocumentNode<<%= opDeleteById %>Mutation, <%= opDeleteById %>MutationVariables> = gql`
   mutation <%= bcPascal %>Delete<%= modPascal %>ById (
 <% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
@@ -296,7 +328,9 @@ export const deleteByIdMutation: TypedDocumentNode<<%= opDeleteById %>Mutation, 
   }
   ${<%= camelAggregate %>Fields}
 `;
+<% } -%>
 
+<% if (allowDelete) { -%>
 export const deleteMutation: TypedDocumentNode<<%= opDelete %>Mutation, <%= opDelete %>MutationVariables> = gql`
   mutation <%= bcPascal %>Delete<%= modsPascal %> (
     $query: QueryStatementInput
@@ -311,6 +345,7 @@ export const deleteMutation: TypedDocumentNode<<%= opDelete %>Mutation, <%= opDe
   }
   ${<%= camelAggregate %>Fields}
 `;
+<% } -%>
 <% if (it.filters.hasAdditionalApiQueries(it.schema.additionalApis)) { -%>
 <% for (const [index, api] of it.filters.getAdditionalApiQueries(it.schema.additionalApis).entries()) { -%>
 <%_

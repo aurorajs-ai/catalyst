@@ -211,8 +211,11 @@ describe('frontend codegen — delete-translation button (table strategy, item 4
     expect(out).to.include('HlmAlertDialog');
     expect(out).to.match(/viewChild\(HlmAlertDialog\)/);
     // mirrors the resolver's header shape exactly: 'Content-Language' -> iso6392
+    // (non-null assertion: static-graphql-documents R1 — deleteById is
+    // optional now, safe here because this whole block is itself gated on
+    // `deleteById` not excluded, see hasDeleteTranslationTable above)
     expect(out).to.match(
-      /this\.shell\.list\.deleteById\(\s*id,\s*\{\s*'Content-Language':\s*langId\s*\}\s*\)/s,
+      /this\.shell\.list\.deleteById!\(\s*id,\s*\{\s*'Content-Language':\s*langId\s*\}\s*\)/s,
     );
 
     // the confirmation dialog shows the human-readable language NAME, resolved

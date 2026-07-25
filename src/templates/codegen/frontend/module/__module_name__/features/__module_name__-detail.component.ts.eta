@@ -350,7 +350,6 @@
             `getQuery as ${meta.pivotCamel}GetQuery`,
             `insertMutation as ${meta.pivotCamel}InsertMutation`,
             `deleteMutation as ${meta.pivotCamel}DeleteMutation`,
-            `fields as ${meta.pivotCamel}Fields`,
           ],
           path: pivotGqlPath,
         });
@@ -569,7 +568,6 @@ export default class <%= modPascal %>DetailComponent {
       getKey: 'objects',
       insertMutation: <%= meta.pivotCamel %>InsertMutation,
       deleteMutation: <%= meta.pivotCamel %>DeleteMutation,
-      fields: <%= meta.pivotCamel %>Fields,
     },
     parentField: '<%= meta.parentField %>',
     childField: '<%= meta.childField %>',
@@ -769,7 +767,7 @@ export default class <%= modPascal %>DetailComponent {
 
     try {
 <% if (hasDeleteTranslationTable) { -%>
-      await lastValueFrom(this.shell.list.deleteById(id, { 'Content-Language': langId }));
+      await lastValueFrom(this.shell.list.deleteById!(id, { 'Content-Language': langId }));
 <% } else { -%>
       // embedded has no companion row: prune the langId key from every
       // isI18n field's map and persist via UPDATE — the backend's atomic
