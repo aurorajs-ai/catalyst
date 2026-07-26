@@ -38,7 +38,6 @@ export const hubAppFields: TypedDocumentNode<HubAppFieldsFragment, unknown> = gq
       rowId
       code
       name
-      secret
       isMaster
     }
     isActive

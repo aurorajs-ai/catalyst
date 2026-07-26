@@ -28,7 +28,6 @@ export const oAuthApplicationFields: TypedDocumentNode<OAuthApplicationFieldsFra
       rowId
       code
       name
-      secret
       isMaster
       clients {
         id

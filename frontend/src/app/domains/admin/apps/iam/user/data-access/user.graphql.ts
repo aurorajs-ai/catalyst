@@ -53,10 +53,6 @@ export const iamUserFields: TypedDocumentNode<IamUserFieldsFragment, unknown> = 
     mobile
     langId
     isTwoFactorAuthenticationEnabled
-    twoFactorAuthenticationSecret
-    rememberToken
-    # SECURITY: password omitido a propósito (hash bcrypt, sensible) — NO re-añadir al
-    # aceptar el .origin; el template lo re-propone en cada regen.
     meta
     createdAt
     updatedAt

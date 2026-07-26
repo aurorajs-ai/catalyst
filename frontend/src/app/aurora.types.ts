@@ -15363,7 +15363,7 @@ export type GapFinderRefreshSourceHealthMutationVariables = Exact<{ [key: string
 
 export type GapFinderRefreshSourceHealthMutation = { __typename?: 'Mutation', gapFinderRefreshSourceHealth: Array<{ __typename?: 'GapFinderSourceHealth', code: string, isActive: boolean, health: GapFinderSourceRegistryHealthEnum, lastHealthcheck?: string | null, lastLatencyMs?: number | null, capabilities: Array<string> }> };
 
-export type HubAppFieldsFragment = { __typename?: 'HubApp', rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, application?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null };
+export type HubAppFieldsFragment = { __typename?: 'HubApp', rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, application?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null };
 
 export type HubPaginateAppsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -15379,7 +15379,7 @@ export type HubGetAppsQueryVariables = Exact<{
 }>;
 
 
-export type HubGetAppsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'HubApp', id: string, rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, application?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null } | null> };
+export type HubGetAppsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'HubApp', id: string, rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, application?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null } | null> };
 
 export type HubFindAppByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -15387,7 +15387,7 @@ export type HubFindAppByIdQueryVariables = Exact<{
 }>;
 
 
-export type HubFindAppByIdQuery = { __typename?: 'Query', object?: { __typename?: 'HubApp', id: string, rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, application?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null } | null };
+export type HubFindAppByIdQuery = { __typename?: 'Query', object?: { __typename?: 'HubApp', id: string, rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, application?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null } | null };
 
 export type HubFindAppQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -15395,14 +15395,14 @@ export type HubFindAppQueryVariables = Exact<{
 }>;
 
 
-export type HubFindAppQuery = { __typename?: 'Query', object?: { __typename?: 'HubApp', id: string, rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, application?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null } | null };
+export type HubFindAppQuery = { __typename?: 'Query', object?: { __typename?: 'HubApp', id: string, rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, application?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null } | null };
 
 export type HubCreateAppMutationVariables = Exact<{
   payload: HubCreateAppInput;
 }>;
 
 
-export type HubCreateAppMutation = { __typename?: 'Mutation', hubCreateApp?: { __typename?: 'HubApp', rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, application?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null } | null };
+export type HubCreateAppMutation = { __typename?: 'Mutation', hubCreateApp?: { __typename?: 'HubApp', rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, application?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null } | null };
 
 export type HubUpdateAppByIdMutationVariables = Exact<{
   payload: HubUpdateAppByIdInput;
@@ -15410,7 +15410,7 @@ export type HubUpdateAppByIdMutationVariables = Exact<{
 }>;
 
 
-export type HubUpdateAppByIdMutation = { __typename?: 'Mutation', hubUpdateAppById?: { __typename?: 'HubApp', rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, application?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null } | null };
+export type HubUpdateAppByIdMutation = { __typename?: 'Mutation', hubUpdateAppById?: { __typename?: 'HubApp', rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, application?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null } | null };
 
 export type HubDeleteAppByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -15418,7 +15418,7 @@ export type HubDeleteAppByIdMutationVariables = Exact<{
 }>;
 
 
-export type HubDeleteAppByIdMutation = { __typename?: 'Mutation', hubDeleteAppById?: { __typename?: 'HubApp', rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, application?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null } | null };
+export type HubDeleteAppByIdMutation = { __typename?: 'Mutation', hubDeleteAppById?: { __typename?: 'HubApp', rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, application?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null } | null };
 
 export type HubMyPreferencesAppQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -16212,7 +16212,7 @@ export type IamPaginateWithTenantConstraintTenantsQueryVariables = Exact<{
 
 export type IamPaginateWithTenantConstraintTenantsQuery = { __typename?: 'Query', iamPaginateWithTenantConstraintTenants: Array<{ __typename?: 'IamTenant', rowId: number, parentId?: string | null, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null> | null } | null> };
 
-export type IamUserFieldsFragment = { __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, twoFactorAuthenticationSecret?: string | null, rememberToken?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null };
+export type IamUserFieldsFragment = { __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null };
 
 export type IamPaginateUsersQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -16228,7 +16228,7 @@ export type IamGetUsersQueryVariables = Exact<{
 }>;
 
 
-export type IamGetUsersQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamUser', id: string, rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, twoFactorAuthenticationSecret?: string | null, rememberToken?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+export type IamGetUsersQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamUser', id: string, rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
 
 export type IamFindUserByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -16236,7 +16236,7 @@ export type IamFindUserByIdQueryVariables = Exact<{
 }>;
 
 
-export type IamFindUserByIdQuery = { __typename?: 'Query', object?: { __typename?: 'IamUser', id: string, rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, twoFactorAuthenticationSecret?: string | null, rememberToken?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+export type IamFindUserByIdQuery = { __typename?: 'Query', object?: { __typename?: 'IamUser', id: string, rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
 
 export type IamFindUserQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -16244,7 +16244,7 @@ export type IamFindUserQueryVariables = Exact<{
 }>;
 
 
-export type IamFindUserQuery = { __typename?: 'Query', object?: { __typename?: 'IamUser', id: string, rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, twoFactorAuthenticationSecret?: string | null, rememberToken?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+export type IamFindUserQuery = { __typename?: 'Query', object?: { __typename?: 'IamUser', id: string, rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
 
 export type IamUpdateUserByIdMutationVariables = Exact<{
   payload: IamUpdateUserByIdInput;
@@ -16252,7 +16252,7 @@ export type IamUpdateUserByIdMutationVariables = Exact<{
 }>;
 
 
-export type IamUpdateUserByIdMutation = { __typename?: 'Mutation', iamUpdateUserById?: { __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, twoFactorAuthenticationSecret?: string | null, rememberToken?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+export type IamUpdateUserByIdMutation = { __typename?: 'Mutation', iamUpdateUserById?: { __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
 
 export type IamUpdateUsersMutationVariables = Exact<{
   payload: IamUpdateUsersInput;
@@ -16261,7 +16261,7 @@ export type IamUpdateUsersMutationVariables = Exact<{
 }>;
 
 
-export type IamUpdateUsersMutation = { __typename?: 'Mutation', iamUpdateUsers: Array<{ __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, twoFactorAuthenticationSecret?: string | null, rememberToken?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+export type IamUpdateUsersMutation = { __typename?: 'Mutation', iamUpdateUsers: Array<{ __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
 
 export type IamDeleteUserByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -16269,7 +16269,7 @@ export type IamDeleteUserByIdMutationVariables = Exact<{
 }>;
 
 
-export type IamDeleteUserByIdMutation = { __typename?: 'Mutation', iamDeleteUserById?: { __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, twoFactorAuthenticationSecret?: string | null, rememberToken?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+export type IamDeleteUserByIdMutation = { __typename?: 'Mutation', iamDeleteUserById?: { __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
 
 export type IamDeleteUsersMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -16277,7 +16277,7 @@ export type IamDeleteUsersMutationVariables = Exact<{
 }>;
 
 
-export type IamDeleteUsersMutation = { __typename?: 'Mutation', iamDeleteUsers: Array<{ __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, twoFactorAuthenticationSecret?: string | null, rememberToken?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+export type IamDeleteUsersMutation = { __typename?: 'Mutation', iamDeleteUsers: Array<{ __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
 
 export type IamForgotPasswordUserMutationVariables = Exact<{
   payload: IamUpdateUserByIdInput;
@@ -16387,7 +16387,7 @@ export type OAuthDeleteAccessTokenByIdMutationVariables = Exact<{
 
 export type OAuthDeleteAccessTokenByIdMutation = { __typename?: 'Mutation', oAuthDeleteAccessTokenById?: { __typename?: 'OAuthAccessToken', rowId: number, clientId: string, accountId?: string | null, token: string, name?: string | null, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, refreshToken?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, token: string, isRevoked: boolean, expiresAt?: string | null } | null } | null };
 
-export type OAuthApplicationFieldsFragment = { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null };
+export type OAuthApplicationFieldsFragment = { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null };
 
 export type OAuthPaginateApplicationsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -16403,7 +16403,7 @@ export type OAuthGetApplicationsQueryVariables = Exact<{
 }>;
 
 
-export type OAuthGetApplicationsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null> };
+export type OAuthGetApplicationsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null> };
 
 export type OAuthFindApplicationByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -16411,7 +16411,7 @@ export type OAuthFindApplicationByIdQueryVariables = Exact<{
 }>;
 
 
-export type OAuthFindApplicationByIdQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
+export type OAuthFindApplicationByIdQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
 
 export type OAuthFindApplicationQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -16419,14 +16419,14 @@ export type OAuthFindApplicationQueryVariables = Exact<{
 }>;
 
 
-export type OAuthFindApplicationQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
+export type OAuthFindApplicationQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
 
 export type OAuthCreateApplicationMutationVariables = Exact<{
   payload: OAuthCreateApplicationInput;
 }>;
 
 
-export type OAuthCreateApplicationMutation = { __typename?: 'Mutation', oAuthCreateApplication?: { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
+export type OAuthCreateApplicationMutation = { __typename?: 'Mutation', oAuthCreateApplication?: { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
 
 export type OAuthUpdateApplicationByIdMutationVariables = Exact<{
   payload: OAuthUpdateApplicationByIdInput;
@@ -16434,7 +16434,7 @@ export type OAuthUpdateApplicationByIdMutationVariables = Exact<{
 }>;
 
 
-export type OAuthUpdateApplicationByIdMutation = { __typename?: 'Mutation', oAuthUpdateApplicationById?: { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
+export type OAuthUpdateApplicationByIdMutation = { __typename?: 'Mutation', oAuthUpdateApplicationById?: { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
 
 export type OAuthDeleteApplicationByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -16442,7 +16442,7 @@ export type OAuthDeleteApplicationByIdMutationVariables = Exact<{
 }>;
 
 
-export type OAuthDeleteApplicationByIdMutation = { __typename?: 'Mutation', oAuthDeleteApplicationById?: { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
+export type OAuthDeleteApplicationByIdMutation = { __typename?: 'Mutation', oAuthDeleteApplicationById?: { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
 
 export type OAuthAuthorizationCodeFieldsFragment = { __typename?: 'OAuthAuthorizationCode', rowId: number, code: string, clientId: string, accountId: string, redirectUri: string, scopes?: any | null, codeChallenge?: string | null, codeChallengeMethod?: string | null, expiresAt: string, isUsed: boolean, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null };
 
@@ -16509,7 +16509,7 @@ export type OAuthDeleteAuthorizationCodesMutationVariables = Exact<{
 
 export type OAuthDeleteAuthorizationCodesMutation = { __typename?: 'Mutation', oAuthDeleteAuthorizationCodes: Array<{ __typename?: 'OAuthAuthorizationCode', rowId: number, code: string, clientId: string, accountId: string, redirectUri: string, scopes?: any | null, codeChallenge?: string | null, codeChallengeMethod?: string | null, expiresAt: string, isUsed: boolean, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null } | null> };
 
-export type OAuthClientFieldsFragment = { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null> | null };
+export type OAuthClientFieldsFragment = { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null> | null };
 
 export type OAuthPaginateClientsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -16525,7 +16525,7 @@ export type OAuthGetClientsQueryVariables = Exact<{
 }>;
 
 
-export type OAuthGetClientsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null> | null } | null> };
+export type OAuthGetClientsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null> | null } | null> };
 
 export type OAuthFindClientByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -16533,7 +16533,7 @@ export type OAuthFindClientByIdQueryVariables = Exact<{
 }>;
 
 
-export type OAuthFindClientByIdQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null> | null } | null };
+export type OAuthFindClientByIdQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null> | null } | null };
 
 export type OAuthFindClientQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -16541,14 +16541,14 @@ export type OAuthFindClientQueryVariables = Exact<{
 }>;
 
 
-export type OAuthFindClientQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null> | null } | null };
+export type OAuthFindClientQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null> | null } | null };
 
 export type OAuthCreateClientMutationVariables = Exact<{
   payload: OAuthCreateClientInput;
 }>;
 
 
-export type OAuthCreateClientMutation = { __typename?: 'Mutation', oAuthCreateClient?: { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null> | null } | null };
+export type OAuthCreateClientMutation = { __typename?: 'Mutation', oAuthCreateClient?: { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null> | null } | null };
 
 export type OAuthUpdateClientByIdMutationVariables = Exact<{
   payload: OAuthUpdateClientByIdInput;
@@ -16556,7 +16556,7 @@ export type OAuthUpdateClientByIdMutationVariables = Exact<{
 }>;
 
 
-export type OAuthUpdateClientByIdMutation = { __typename?: 'Mutation', oAuthUpdateClientById?: { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null> | null } | null };
+export type OAuthUpdateClientByIdMutation = { __typename?: 'Mutation', oAuthUpdateClientById?: { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null> | null } | null };
 
 export type OAuthDeleteClientByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -16564,7 +16564,7 @@ export type OAuthDeleteClientByIdMutationVariables = Exact<{
 }>;
 
 
-export type OAuthDeleteClientByIdMutation = { __typename?: 'Mutation', oAuthDeleteClientById?: { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, secret?: string | null, isMaster: boolean } | null> | null } | null };
+export type OAuthDeleteClientByIdMutation = { __typename?: 'Mutation', oAuthDeleteClientById?: { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null> | null } | null };
 
 export type OAuthRefreshTokenFieldsFragment = { __typename?: 'OAuthRefreshToken', rowId: number, accessTokenId: string, token: string, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, accessToken?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null } | null };
 

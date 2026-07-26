@@ -10,7 +10,6 @@ export const fields = `
     rowId
     code
     name
-    secret
     isMaster
   }
   client {
@@ -30,7 +29,10 @@ export const fields = `
 
 // default methods
 export const paginationQuery = gql`
-  query OAuthPaginateApplicationsClients($query: QueryStatementInput, $constraint: QueryStatementInput) {
+  query OAuthPaginateApplicationsClients(
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
     pagination: oAuthPaginateApplicationsClients(query: $query, constraint: $constraint) {
       total
       rows

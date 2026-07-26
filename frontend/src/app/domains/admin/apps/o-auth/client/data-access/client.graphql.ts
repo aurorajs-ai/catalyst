@@ -31,7 +31,6 @@ export const oAuthClientFields: TypedDocumentNode<OAuthClientFieldsFragment, unk
       rowId
       code
       name
-      secret
       isMaster
     }
     scopeOptions
