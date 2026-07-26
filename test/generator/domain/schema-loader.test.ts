@@ -364,6 +364,145 @@ describe('schema-loader', () => {
     });
   });
 
+  describe('property type validation (fail-fast guard — retire-encrypted-type-and-fail-fast-unknown-types)', () => {
+    let tempDir: string;
+
+    beforeEach(() => {
+      tempDir = join(tmpdir(), `aurora-schema-type-guard-${Date.now()}`);
+      mkdirSync(tempDir, { recursive: true });
+    });
+
+    afterEach(() => {
+      rmSync(tempDir, { force: true, recursive: true });
+    });
+
+    function writeAndLoad(properties: unknown[]): ModuleDefinitionSchema {
+      const schemaDir = join(tempDir, 'cliter', 'iam');
+      mkdirSync(schemaDir, { recursive: true });
+      writeFileSync(
+        join(schemaDir, 'user.aurora.yaml'),
+        YAML.stringify({
+          ...validSchema,
+          aggregateProperties: properties,
+        }),
+        'utf8',
+      );
+      return loadSchema('iam', 'user', tempDir);
+    }
+
+    it('rejects an invented property type with an actionable error naming bc/module/property, the type, and the valid-type list', () => {
+      expect(() =>
+        writeAndLoad([{ name: 'weirdField', type: 'bogus-type' }]),
+      ).to.throw(/iam\/user\.weirdField.*bogus-type.*varchar/s);
+    });
+
+    it('does NOT throw an inactionable TypeError (e.g. "is not a function") — the message is our own actionable one', () => {
+      try {
+        writeAndLoad([{ name: 'weirdField', type: 'bogus-type' }]);
+        expect.fail('expected loadSchema to throw');
+      } catch (error) {
+        expect((error as Error).message).to.not.include('is not a function');
+        expect((error as Error).message).to.include('YAML schema error');
+      }
+    });
+
+    it('rejects the specifically-retired "encrypted" type with a remedy pointing to varchar/secret', () => {
+      expect(() =>
+        writeAndLoad([{ name: 'secretField', type: 'encrypted' }]),
+      ).to.throw(/encrypted.*retired.*varchar.*secret/is);
+    });
+
+    it('rejects an unknown type nested inside a many-to-many pivot aggregateProperties', () => {
+      expect(() =>
+        writeAndLoad([
+          {
+            name: 'tags',
+            relationship: {
+              aggregateName: 'Tag',
+              avoidConstraint: false,
+              field: 'id',
+              modulePath: 'common/tag',
+              pivot: {
+                aggregateName: 'IamUserTag',
+                aggregateProperties: [
+                  { name: 'id', type: 'id' },
+                  { name: 'note', type: 'bogus-pivot-type' },
+                ],
+                boundedContextName: 'iam',
+                moduleName: 'userTag',
+                moduleNames: 'usersTag',
+              },
+              type: 'many-to-many',
+            },
+            type: 'relationship',
+          },
+        ]),
+      ).to.throw(/userTag\.note.*bogus-pivot-type/s);
+    });
+
+    it('rejects an unknown array element type (arrayOptions.type)', () => {
+      expect(() =>
+        writeAndLoad([
+          {
+            arrayOptions: { type: 'bogus-element-type' },
+            name: 'tagsArray',
+            type: 'array',
+          },
+        ]),
+      ).to.throw(/tagsArray.*bogus-element-type/s);
+    });
+
+    it('accepts every currently-valid scalar and relationship type without throwing', () => {
+      const validTypes = [
+        'array',
+        'bigint',
+        'blob',
+        'blob.long',
+        'blob.medium',
+        'blob.tiny',
+        'boolean',
+        'char',
+        'date',
+        'dateTime',
+        'decimal',
+        'enum',
+        'float',
+        'id',
+        'int',
+        'json',
+        'jsonb',
+        'password',
+        'secret',
+        'smallint',
+        'text',
+        'timestamp',
+        'varchar',
+      ];
+
+      for (const type of validTypes) {
+        expect(() =>
+          writeAndLoad([{ name: 'field', type }]),
+        ).to.not.throw();
+      }
+
+      expect(() =>
+        writeAndLoad([
+          {
+            name: 'owner',
+            relationship: {
+              aggregateName: 'IamUser',
+              avoidConstraint: false,
+              field: 'id',
+              modulePath: 'iam/user',
+              type: 'many-to-one',
+            },
+            type: 'relationship',
+          },
+        ]),
+      ).to.not.throw();
+    });
+  });
+
   describe('front.gender defaults', () => {
     let tempDir: string;
 

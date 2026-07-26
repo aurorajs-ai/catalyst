@@ -83,6 +83,35 @@ describe('mocker', () => {
       });
       expect(result).to.equal('{ "foo" : "bar" }');
     });
+
+    // mockFixed is missing the mirror of mockRandom's `float` and `blob*`
+    // cases (code-review finding). A legal PropertyType must never fall
+    // through to mockFixed's throwing `default` branch.
+    it('returns a number for float type (mirrors mockRandom, does not throw)', () => {
+      const result = mocker({
+        property: makeProperty({ maxLength: 6, type: 'float' }),
+        type: 'fixedData',
+      });
+      expect(result).to.be.a('number');
+    });
+
+    it('returns base64 for blob type (mirrors mockRandom, does not throw)', () => {
+      const result = mocker({
+        property: makeProperty({ type: 'blob' }),
+        type: 'fixedData',
+      });
+      expect(result).to.equal('data:image/png;base64,iVBORw0KGgo=');
+    });
+
+    it('returns base64 for blob.long / blob.medium / blob.tiny (does not throw)', () => {
+      for (const type of ['blob.long', 'blob.medium', 'blob.tiny'] as const) {
+        const result = mocker({
+          property: makeProperty({ type }),
+          type: 'fixedData',
+        });
+        expect(result).to.equal('data:image/png;base64,iVBORw0KGgo=');
+      }
+    });
   });
 
   describe('seed (default type)', () => {
