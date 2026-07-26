@@ -1,4 +1,6 @@
-import { FieldSchema } from '../shared/type-handler.types';
+import { InternalServerErrorException } from '@nestjs/common';
+import { typeHandlers } from '../shared/type-handler.mapper';
+import { FieldSchema, TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types';
 import { formatRecord } from './format-record.functions';
 
 describe('formatRecord', () => {
@@ -200,6 +202,142 @@ describe('formatRecord', () => {
       expect(user.id).toBe('u1');
       expect(user.rememberToken).toBeUndefined();
     });
+  });
+
+  describe('unregistered type — fail-fast as a server config error (retire-encrypted-type-and-fail-fast-unknown-types)', () => {
+    it('throws InternalServerErrorException when a scalar field declares a type with no registered handler', () => {
+      const schema: FieldSchema[] = [{ name: 'secretValue', type: 'encrypted' }];
+
+      expect(() => formatRecord({ secretValue: 'plain-text' }, schema)).toThrow(
+        InternalServerErrorException,
+      );
+      expect(() => formatRecord({ secretValue: 'plain-text' }, schema)).toThrow(/secretValue/);
+      expect(() => formatRecord({ secretValue: 'plain-text' }, schema)).toThrow(/encrypted/);
+    });
+
+    it('lists the registered type keys in the error message', () => {
+      const schema: FieldSchema[] = [{ name: 'x', type: 'encrypted' }];
+
+      expect(() => formatRecord({ x: 'v' }, schema)).toThrow(/varchar/);
+    });
+
+    it('throws even when the drifted field is ABSENT from the record — the guard is not gated by presence', () => {
+      const schema: FieldSchema[] = [
+        { name: 'id', type: 'id' },
+        { name: 'secretValue', type: 'encrypted' },
+      ];
+
+      expect(() => formatRecord({ id: 'u1' }, schema)).toThrow(InternalServerErrorException);
+    });
+
+    it('does not throw for a handler that exists but defines no `format` (e.g. varchar) — legitimate skip', () => {
+      const schema: FieldSchema[] = [{ name: 'name', type: 'varchar' }];
+
+      const result = formatRecord({ name: 'Alice' }, schema);
+
+      expect(result.name).toBe('Alice');
+    });
+
+    it('does not throw for a relation entry, even though "relation" is not a key in typeHandlers', () => {
+      const childSchema: FieldSchema[] = [{ name: 'name', type: 'varchar' }];
+      const schema: FieldSchema[] = [
+        { name: 'child', type: 'relation', cardinality: 'one', target: () => childSchema },
+      ];
+
+      expect(() => formatRecord({ child: { name: 'ok' } }, schema)).not.toThrow();
+    });
+
+    it('names the field with its dot-path when the unregistered type is nested inside a relation', () => {
+      const childSchema: FieldSchema[] = [{ name: 'weird', type: 'nonsense' }];
+      const parentSchema: FieldSchema[] = [
+        { name: 'child', type: 'relation', cardinality: 'one', target: () => childSchema },
+      ];
+
+      expect(() => formatRecord({ child: { weird: 'x' } }, parentSchema)).toThrow(
+        /^child\.weird: /,
+      );
+    });
+
+    // NOTE: a many-cardinality relation's unregistered-type error is reported
+    // WITHOUT an array index (e.g. "roles.weird", not "roles[0].weird"). The
+    // coverage guard (assertSchemaCoverage) walks the SCHEMA DECLARATION, not
+    // any runtime record — there is no "index" until an actual array exists,
+    // and the guard runs once per distinct target schema regardless of how
+    // many items a given record would eventually carry. See the fieldName
+    // propagation block below for the array-index behaviour that DOES depend
+    // on the runtime record (options.fieldName passed to a REGISTERED
+    // handler's `format()`).
+  });
+
+  describe('fieldName dot-path propagation into handler.format() (retire-encrypted-type-and-fail-fast-unknown-types, finding: dot-path in format)', () => {
+    const FIELD_NAME_PROBE_KEY = '__test_field_name_probe__';
+    let capturedFieldNames: (string | undefined)[];
+    const probe: TypeHandler = {
+      format(value: unknown, options?: TypeHandlerOptions) {
+        capturedFieldNames.push(options?.fieldName);
+        return value;
+      },
+    };
+
+    beforeEach(() => {
+      capturedFieldNames = [];
+      typeHandlers[FIELD_NAME_PROBE_KEY] = probe;
+    });
+
+    afterEach(() => {
+      delete typeHandlers[FIELD_NAME_PROBE_KEY];
+    });
+
+    it('passes the plain field name at the root (no prefix)', () => {
+      const schema: FieldSchema[] = [{ name: 'ts', type: FIELD_NAME_PROBE_KEY }];
+
+      formatRecord({ ts: 'raw' }, schema);
+
+      expect(capturedFieldNames).toEqual(['ts']);
+    });
+
+    it('passes the dot-path (no index) through a one-cardinality relation', () => {
+      const childSchema: FieldSchema[] = [{ name: 'ts', type: FIELD_NAME_PROBE_KEY }];
+      const parentSchema: FieldSchema[] = [
+        { name: 'child', type: 'relation', cardinality: 'one', target: () => childSchema },
+      ];
+
+      formatRecord({ child: { ts: 'raw' } }, parentSchema);
+
+      expect(capturedFieldNames).toEqual(['child.ts']);
+    });
+
+    it('includes the array index in the dot-path through a many-cardinality relation', () => {
+      const roleSchema: FieldSchema[] = [{ name: 'ts', type: FIELD_NAME_PROBE_KEY }];
+      const schema: FieldSchema[] = [
+        { name: 'roles', type: 'relation', cardinality: 'many', target: () => roleSchema },
+      ];
+
+      formatRecord({ roles: [{ ts: 'a' }, { ts: 'b' }] }, schema);
+
+      expect(capturedFieldNames).toEqual(['roles[0].ts', 'roles[1].ts']);
+    });
+  });
+
+  describe('newly registered pass-through types (float, blob*) — vocabulary completeness', () => {
+    it('formats a float field verbatim (no format transform)', () => {
+      const schema: FieldSchema[] = [{ name: 'ratio', type: 'float' }];
+
+      const result = formatRecord({ ratio: 3.14 }, schema);
+
+      expect(result.ratio).toBe(3.14);
+    });
+
+    it.each(['blob', 'blob.tiny', 'blob.medium', 'blob.long'])(
+      'formats a "%s" field verbatim (no format transform)',
+      (type) => {
+        const schema: FieldSchema[] = [{ name: 'payload', type }];
+
+        const result = formatRecord({ payload: 'raw-bytes-as-string' }, schema);
+
+        expect(result.payload).toBe('raw-bytes-as-string');
+      },
+    );
   });
 
   describe('root-level array and pagination inputs (simulated via @Format)', () => {

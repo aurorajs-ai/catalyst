@@ -106,3 +106,18 @@ export function isStructuredHandlerError(error: unknown): error is StructuredHan
     typeof (error as Record<string, unknown>).translation === 'string'
   );
 }
+
+/**
+ * Builds the fail-fast message for a field whose declared `type` has no entry in
+ * `typeHandlers` (retire-encrypted-type-and-fail-fast-unknown-types). Shared by
+ * `sanitizeRecord` and `formatRecordInPlace` so the wording never drifts between
+ * the two call sites. Mirrors the `${fieldName}: ...` shape every handler already
+ * uses for its own validation errors.
+ */
+export function buildUnregisteredTypeErrorMessage(
+  fieldName: string,
+  type: string,
+  registeredTypes: string[],
+): string {
+  return `${fieldName}: no type handler registered for type "${type}". Registered types: ${registeredTypes.join(', ')}.`;
+}
