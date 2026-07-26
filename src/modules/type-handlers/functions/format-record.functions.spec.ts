@@ -165,6 +165,43 @@ describe('formatRecord', () => {
     });
   });
 
+  describe('secret type — masked on read, verbatim on write (contrast with sanitizeRecord)', () => {
+    it('masks a flat secret field, mirroring password', () => {
+      const schema: FieldSchema[] = [
+        { name: 'id', type: 'id' },
+        { name: 'twoFactorAuthenticationSecret', type: 'secret' },
+      ];
+
+      const result = formatRecord(
+        { id: 'u1', twoFactorAuthenticationSecret: 'JBSWY3DPEHPK3PXP' },
+        schema,
+      );
+
+      expect(result.id).toBe('u1');
+      expect(result.twoFactorAuthenticationSecret).toBeUndefined();
+    });
+
+    it('masks a nested secret via relation recursion (e.g. account.user)', () => {
+      const userSchema: FieldSchema[] = [
+        { name: 'id', type: 'id' },
+        { name: 'rememberToken', type: 'secret' },
+      ];
+      const accountSchema: FieldSchema[] = [
+        { name: 'id', type: 'id' },
+        { name: 'user', type: 'relation', cardinality: 'one', target: () => userSchema },
+      ];
+
+      const result = formatRecord(
+        { id: 'a1', user: { id: 'u1', rememberToken: 'RAW-TOKEN-VALUE' } },
+        accountSchema,
+      );
+
+      const user = result.user as Record<string, unknown>;
+      expect(user.id).toBe('u1');
+      expect(user.rememberToken).toBeUndefined();
+    });
+  });
+
   describe('root-level array and pagination inputs (simulated via @Format)', () => {
     // The @Format decorator dispatches to formatRecord per element for arrays and
     // pagination rows. The recursion is inside formatRecord, so validating per-record

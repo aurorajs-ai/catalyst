@@ -30,6 +30,7 @@ export { IdTypeHandler } from './handlers/id.type-handler';
 export { IntTypeHandler } from './handlers/int.type-handler';
 export { JsonTypeHandler, JsonbTypeHandler } from './handlers/json.type-handler';
 export { PasswordTypeHandler } from './handlers/password.type-handler';
+export { SecretTypeHandler } from './handlers/secret.type-handler';
 export { SmallintTypeHandler } from './handlers/smallint.type-handler';
 export { TextTypeHandler } from './handlers/text.type-handler';
 export { TimestampTypeHandler } from './handlers/timestamp.type-handler';

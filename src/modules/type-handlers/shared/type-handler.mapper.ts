@@ -10,6 +10,7 @@ import { IdTypeHandler } from '../handlers/id.type-handler';
 import { IntTypeHandler } from '../handlers/int.type-handler';
 import { JsonTypeHandler, JsonbTypeHandler } from '../handlers/json.type-handler';
 import { PasswordTypeHandler } from '../handlers/password.type-handler';
+import { SecretTypeHandler } from '../handlers/secret.type-handler';
 import { SmallintTypeHandler } from '../handlers/smallint.type-handler';
 import { TextTypeHandler } from '../handlers/text.type-handler';
 import { TimestampTypeHandler } from '../handlers/timestamp.type-handler';
@@ -26,6 +27,7 @@ export const typeHandlers: Record<string, TypeHandler> = {
   text: TextTypeHandler,
   char: CharTypeHandler,
   password: PasswordTypeHandler,
+  secret: SecretTypeHandler,
   int: IntTypeHandler,
   smallint: SmallintTypeHandler,
   bigint: BigintTypeHandler,

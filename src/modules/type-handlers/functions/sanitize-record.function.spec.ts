@@ -286,6 +286,53 @@ describe('sanitizeRecord', () => {
     });
   });
 
+  describe('secret type — verbatim persistence (no sanitize transform)', () => {
+    it('persists a secret value unchanged, unlike password which hashes it', () => {
+      const schema: FieldSchema[] = [
+        { name: 'twoFactorAuthenticationSecret', type: 'secret', maxLength: 255 },
+        { name: 'password', type: 'password' },
+      ];
+
+      const result = sanitizeRecord(
+        {
+          twoFactorAuthenticationSecret: '  JBSWY3DPEHPK3PXP  ',
+          password: 'super-secret',
+        },
+        schema,
+      );
+
+      // verbatim: the secret is byte-identical to the input
+      expect(result.twoFactorAuthenticationSecret).toBe('  JBSWY3DPEHPK3PXP  ');
+      // contrast: password IS transformed (bcrypt hash)
+      expect(result.password).not.toBe('super-secret');
+    });
+
+    it('sanitizes a secret verbatim inside a nested relation too', () => {
+      const userSchema: FieldSchema[] = [
+        { name: 'rememberToken', type: 'secret', maxLength: 255 },
+      ];
+      const accountSchema: FieldSchema[] = [
+        { name: 'user', type: 'relation', cardinality: 'one', target: () => userSchema },
+      ];
+
+      const result = sanitizeRecord(
+        { user: { rememberToken: 'RAW-TOKEN-VALUE' } },
+        accountSchema,
+      );
+
+      const user = result.user as Record<string, unknown>;
+      expect(user.rememberToken).toBe('RAW-TOKEN-VALUE');
+    });
+
+    it('still validates a secret (maxLength) even without a sanitize transform', () => {
+      const schema: FieldSchema[] = [{ name: 'secret', type: 'secret', maxLength: 4 }];
+
+      expect(() => sanitizeRecord({ secret: 'too-long-value' }, schema)).toThrow(
+        BadRequestException,
+      );
+    });
+  });
+
   describe('timezone propagation to nested levels', () => {
     const TIMEZONE_PROBE_KEY = '__test_timezone_probe__';
     const probe: TypeHandler = {
