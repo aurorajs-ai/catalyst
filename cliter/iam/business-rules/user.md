@@ -110,6 +110,10 @@ Flujo interno (verificación TOTP / remember-me, cuando se implemente):
 
 ### Tests
 
+- `backend/test/acceptance/iam/user-sensitive-fields-masking.e2e-spec.ts` — e2e contra el pipeline
+  real: persistencia verbatim (espacios incluidos, con `password` bcrypt como contraste),
+  enmascarado en `find`/`paginate` REST, enmascarado recursivo en `account.user{}`, y guardas
+  401/403.
 - `backend/src/@app/iam/user/domain/iam-user.field-schema.spec.ts` — guard de regresión: asierta
   `type: 'secret'` en ambos campos y `type: 'password'` en `password`.
 - `aurora-core-back/src/modules/type-handlers/handlers/secret.type-handler.spec.ts` — contrato del
