@@ -141,3 +141,32 @@ This requirement does NOT cover custom, bespoke-shaped `additionalApis` (declara
 - **WHEN** a caller invokes `shell.save(value, 'new')` regardless
 - **THEN** the call rejects with a descriptive error naming the create operation as excluded
 - **AND** no GraphQL mutation is attempted
+
+### Requirement: masked-on-read scalars (`secret` and `password`) are excluded from the aggregate fragment
+
+The `<Aggregate>Fields` GraphQL fragment MUST NOT select any `secret`-typed or `password`-typed scalar, whether the property belongs directly to the fragment's aggregate or to a related aggregate reached through a nested relation sub-selection (many-to-many, many-to-one, or one-to-one nav block). Both types are masked to `undefined` on every read (`secret` by design, `password` by `BR-OAUTH-APPLICATION-001`'s hash-and-mask), so selecting either would either fail GraphQL validation or fetch a field that is guaranteed null; both are dropped from the selection entirely. The exclusion is a dedicated masked-read guard (`isMaskedReadProperty`: `secret` OR `password`) applied at the fragment's per-property emission point, independent of the existing `isAllowProperty` gate so that backend write inputs are unaffected. This requirement's `password` coverage is a scope extension approved by the user during implementation (design.md D10) — it broadens the fragment omission introduced for `secret` to the pre-existing `password` type, which shares the same read-side guarantee.
+
+#### Scenario: own secret scalar not selected
+
+- **WHEN** the fragment is emitted for an aggregate that declares a `secret` property
+- **THEN** the emitted `fragment <Aggregate>Fields` SHALL NOT contain a selection for that field
+
+#### Scenario: own password scalar not selected
+
+- **WHEN** the fragment is emitted for an aggregate that declares a `password` property
+- **THEN** the emitted `fragment <Aggregate>Fields` SHALL NOT contain a selection for that field
+
+#### Scenario: related aggregate's secret not selected in nested block
+
+- **WHEN** the fragment eager-selects a related aggregate that declares a `secret` property
+- **THEN** the nested relation sub-selection SHALL NOT contain a selection for that related `secret` field
+
+#### Scenario: related aggregate's password not selected in nested block
+
+- **WHEN** the fragment eager-selects a related aggregate that declares a `password` property
+- **THEN** the nested relation sub-selection SHALL NOT contain a selection for that related `password` field
+
+#### Scenario: no read document requests a secret or password field
+
+- **WHEN** any object-body read operation (`getQuery`, `findByIdQuery`, `findQuery`, and additionalApi queries) spreads `...<Aggregate>Fields`
+- **THEN** none of those documents SHALL request a `secret`-typed or `password`-typed field, since the fragment they spread never selects either
