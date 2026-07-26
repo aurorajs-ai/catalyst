@@ -293,12 +293,6 @@ describe('property-mappers', () => {
       );
     });
 
-    it('maps encrypted to a text column (encryption stays in the Aurora type, not the column)', () => {
-      expect(getDrizzleColumn(makeProperty({ name: 'secret', type: 'encrypted' }))).to.equal(
-        "text('secret')",
-      );
-    });
-
     it('maps password to a varchar column (bcrypt hashing stays in the Aurora type)', () => {
       const prop = makeProperty({ length: 255, name: 'password', type: 'password' });
       expect(getDrizzleColumn(prop)).to.equal("varchar('password', { length: 255 })");

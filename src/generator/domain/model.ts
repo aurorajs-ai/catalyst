@@ -20,7 +20,6 @@ export type PropertyType =
   | 'date'
   | 'dateTime'
   | 'decimal'
-  | 'encrypted'
   | 'enum'
   | 'float'
   | 'id'

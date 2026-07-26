@@ -78,7 +78,6 @@ describe('property-pick-model', () => {
       'blob.long',
       'blob.medium',
       'blob.tiny',
-      'encrypted',
       'json',
       'jsonb',
       'relationship',

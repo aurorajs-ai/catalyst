@@ -9,9 +9,25 @@ import type { ModuleDefinitionSchema, Property } from './model.js';
 import {
   DETAIL_MODE,
   DIALOG_WIDTH,
+  DRIZZLE_COLUMNS,
   GENDER,
   SCHEMA_DEFINITION_EXTENSION,
 } from './config.js';
+
+/**
+ * Canonical runtime vocabulary of `PropertyType`. Derived from
+ * `DRIZZLE_COLUMNS` (which carries exactly the scalar/array types — no
+ * `relation`-owning, vestigial `manyToMany`-style keys some OTHER type-keyed
+ * maps still carry for historical reasons) plus `'relationship'`, the one
+ * `PropertyType` member that never gets a Drizzle column (it IS the relation).
+ * `PropertyType` itself is a compile-time-only union — it has no runtime
+ * representation — so this Set is the load-bearing single source of truth a
+ * loaded YAML's `type` string is checked against.
+ */
+const VALID_PROPERTY_TYPES: ReadonlySet<string> = new Set([
+  'relationship',
+  ...Object.keys(DRIZZLE_COLUMNS),
+]);
 
 /**
  * Load a module definition schema from a YAML file.
@@ -98,6 +114,77 @@ function validateSchema(obj: Record<string, unknown>): void {
   }
 
   validateFrontBlock(obj);
+  validatePropertyTypes(
+    obj.aggregateProperties,
+    obj.boundedContextName as string,
+    obj.moduleName as string,
+  );
+}
+
+/** Actionable, load-time rejection of an unrecognized `type` value — see `VALID_PROPERTY_TYPES`. */
+function throwUnknownPropertyType(propertyPath: string, type: unknown): never {
+  const validTypesList = [...VALID_PROPERTY_TYPES].sort().join(', ');
+  const remedy =
+    type === 'encrypted'
+      ? '"encrypted" was retired — no runtime handler ever existed for it (it was silently stored as plaintext). Use "varchar" (plaintext, same storage) or "secret" (masked-on-read), depending on intent.'
+      : 'use one of the valid types listed above.';
+
+  throw new TypeError(
+    `YAML schema error in "${propertyPath}": unknown property type "${String(type)}". Valid types: ${validTypesList}. Remedy: ${remedy}`,
+  );
+}
+
+/**
+ * Fail-fast guard: every declared `property.type` (including array element
+ * types and types nested inside a many-to-many pivot's own
+ * `aggregateProperties`) MUST be a member of `VALID_PROPERTY_TYPES`.
+ *
+ * Without this guard an unrecognized type (e.g. the retired `encrypted`, or
+ * any typo) sails through `loadSchema` untouched and only surfaces DURING
+ * codegen — as either an inactionable `TypeError` (`DRIZZLE_COLUMNS[type] is
+ * not a function`) or, worse, a silent `undefined` written into a generated
+ * file (`JAVASCRIPT_TYPES[type]` returns `undefined` for an unknown key).
+ * Rejecting at load time, before any file is written, names the exact
+ * offending field and gives a remedy instead.
+ */
+function validatePropertyTypes(
+  properties: unknown,
+  boundedContextName: string,
+  moduleName: string,
+): void {
+  if (!Array.isArray(properties)) return;
+
+  for (const raw of properties as Record<string, unknown>[]) {
+    const { type } = raw;
+    const propertyPath = `${boundedContextName}/${moduleName}.${String(raw.name)}`;
+
+    if (!VALID_PROPERTY_TYPES.has(type as string)) {
+      throwUnknownPropertyType(propertyPath, type);
+    }
+
+    if (type === 'array') {
+      const arrayOptions = raw.arrayOptions as Record<string, unknown> | undefined;
+      const elementType = arrayOptions?.type;
+      if (
+        elementType !== undefined &&
+        !VALID_PROPERTY_TYPES.has(elementType as string)
+      ) {
+        throwUnknownPropertyType(`${propertyPath}[]`, elementType);
+      }
+    }
+
+    if (type === 'relationship') {
+      const relationship = raw.relationship as Record<string, unknown> | undefined;
+      const pivot = relationship?.pivot as Record<string, unknown> | undefined;
+      if (Array.isArray(pivot?.aggregateProperties)) {
+        validatePropertyTypes(
+          pivot.aggregateProperties,
+          String(pivot.boundedContextName ?? boundedContextName),
+          String(pivot.moduleName ?? moduleName),
+        );
+      }
+    }
+  }
 }
 
 function validateFrontBlock(obj: Record<string, unknown>): void {

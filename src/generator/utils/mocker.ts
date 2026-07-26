@@ -159,10 +159,6 @@ function mockRandom(
         : randomDecimalDigits(5, 2);
     }
 
-    case 'encrypted': {
-      return faker.string.alphanumeric(50);
-    }
-
     case 'float': {
       return maxLength ? randomNumber(maxLength) : faker.number.float();
     }
@@ -264,6 +260,13 @@ function mockFixed(
       return Number.parseInt('1'.repeat(maxLength ?? 20), 10);
     }
 
+    case 'blob':
+    case 'blob.long':
+    case 'blob.medium':
+    case 'blob.tiny': {
+      return 'data:image/png;base64,iVBORw0KGgo=';
+    }
+
     case 'boolean': {
       return faker.datatype.boolean();
     }
@@ -296,8 +299,9 @@ function mockFixed(
         : Number.parseFloat('11111.11');
     }
 
-    case 'encrypted': {
-      return '*'.repeat(50);
+    case 'float':
+    case 'random.float': {
+      return maxLength ? randomNumber(maxLength) : faker.number.float();
     }
 
     case 'int':
@@ -329,10 +333,6 @@ function mockFixed(
     case 'secret':
     case 'varchar': {
       return '*'.repeat(maxLength ?? 1);
-    }
-
-    case 'random.float': {
-      return maxLength ? randomNumber(maxLength) : faker.number.float();
     }
 
     case 'relationship': {
