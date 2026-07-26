@@ -83,5 +83,7 @@
       `aurora-catalyst-cli` change `retire-encrypted-type-and-fail-fast-unknown-types` is released —
       same open item already tracked for prior core-back changes. `link:` makes the guard visible
       to the backend for local verification without publishing. Do not block on it.
-- [ ] 5.2 Archive this change once the CLI's counterpart change is also applied (per the CLI's
-      `tasks.md` ordering) — NOT part of this change's scope.
+- [x] 5.2 Archive this change once the CLI's counterpart change is also applied (per the CLI's
+      `tasks.md` ordering) — NOT part of this change's scope. Done 2026-07-26: archived alongside
+      the sibling CLI change `retire-encrypted-type-and-fail-fast-unknown-types`, applied in
+      parallel in `aurora-catalyst-cli`.
