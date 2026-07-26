@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-07-22T16:11:22.070Z",
-  "totalFiles": 39,
-  "totalRules": 98,
-  "activeRules": 88,
+  "generatedAt": "2026-07-26T10:54:18.937Z",
+  "totalFiles": 40,
+  "totalRules": 99,
+  "activeRules": 89,
   "derogatedRules": 10,
   "proposedRules": 0,
   "byId": {
@@ -3100,6 +3100,43 @@
       "severity": "blocking",
       "last_updated": "2026-06-11"
     },
+    "BR-IAM-USER-001": {
+      "id": "BR-IAM-USER-001",
+      "title": "Los campos sensibles del usuario se enmascaran en toda lectura y solo se leen crudos server-side vía repositorio",
+      "filePath": "cliter/iam/business-rules/user.md",
+      "bounded_contexts": [
+        "iam"
+      ],
+      "aggregates": [
+        "iam/user"
+      ],
+      "paths": [
+        "cliter/iam/user.aurora.yaml",
+        "backend/src/@app/iam/user/domain/iam-user.field-schema.ts",
+        "backend/src/@app/iam/user/application/find/**",
+        "backend/src/@app/iam/user/application/get/**",
+        "backend/src/@app/iam/user/application/paginate/**",
+        "backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts"
+      ],
+      "keywords": [
+        "campos sensibles",
+        "sensitive fields",
+        "enmascarado",
+        "masked read",
+        "tipo secret",
+        "secret type",
+        "twoFactorAuthenticationSecret",
+        "rememberToken",
+        "secreto TOTP",
+        "TOTP secret",
+        "lectura cruda por repositorio",
+        "raw repository read",
+        "IamUser"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-26"
+    },
     "BR-NORTHWIND-SHIPMENT-001": {
       "id": "BR-NORTHWIND-SHIPMENT-001",
       "title": "La sincronización agrupa los registros de SAP por centro+material y suma las cantidades",
@@ -4573,7 +4610,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-IAM-ACCOUNT-001"
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-USER-001"
     ],
     "o-auth": [
       "BR-HUB-APP-001",
@@ -4861,6 +4899,9 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017"
     ],
+    "iam/user": [
+      "BR-IAM-USER-001"
+    ],
     "northwind/shipment": [
       "BR-NORTHWIND-SHIPMENT-001",
       "BR-NORTHWIND-SHIPMENT-002",
@@ -5084,7 +5125,8 @@
     ],
     "iamuser": [
       "BR-BPP-003",
-      "BR-BPP-004"
+      "BR-BPP-004",
+      "BR-IAM-USER-001"
     ],
     "account lifecycle": [
       "BR-BPP-003",
@@ -7056,6 +7098,43 @@
     "clave huérfana": [
       "BR-IAM-ACCOUNT-001"
     ],
+    "campos sensibles": [
+      "BR-IAM-USER-001"
+    ],
+    "sensitive fields": [
+      "BR-IAM-USER-001"
+    ],
+    "enmascarado": [
+      "BR-IAM-USER-001",
+      "BR-OAUTH-APPLICATION-001"
+    ],
+    "masked read": [
+      "BR-IAM-USER-001"
+    ],
+    "tipo secret": [
+      "BR-IAM-USER-001"
+    ],
+    "secret type": [
+      "BR-IAM-USER-001"
+    ],
+    "twofactorauthenticationsecret": [
+      "BR-IAM-USER-001"
+    ],
+    "remembertoken": [
+      "BR-IAM-USER-001"
+    ],
+    "secreto totp": [
+      "BR-IAM-USER-001"
+    ],
+    "totp secret": [
+      "BR-IAM-USER-001"
+    ],
+    "lectura cruda por repositorio": [
+      "BR-IAM-USER-001"
+    ],
+    "raw repository read": [
+      "BR-IAM-USER-001"
+    ],
     "sincronización de stock": [
       "BR-NORTHWIND-SHIPMENT-001",
       "BR-NORTHWIND-SHIPMENT-002",
@@ -7140,9 +7219,6 @@
       "BR-OAUTH-APPLICATION-001"
     ],
     "bcrypt hash": [
-      "BR-OAUTH-APPLICATION-001"
-    ],
-    "enmascarado": [
       "BR-OAUTH-APPLICATION-001"
     ],
     "masked secret": [
@@ -8721,6 +8797,42 @@
       "pattern": "cliter/iam/account.aurora.yaml",
       "ruleIds": [
         "BR-IAM-ACCOUNT-001"
+      ]
+    },
+    {
+      "pattern": "cliter/iam/user.aurora.yaml",
+      "ruleIds": [
+        "BR-IAM-USER-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/user/domain/iam-user.field-schema.ts",
+      "ruleIds": [
+        "BR-IAM-USER-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/user/application/find/**",
+      "ruleIds": [
+        "BR-IAM-USER-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/user/application/get/**",
+      "ruleIds": [
+        "BR-IAM-USER-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/user/application/paginate/**",
+      "ruleIds": [
+        "BR-IAM-USER-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts",
+      "ruleIds": [
+        "BR-IAM-USER-001"
       ]
     },
     {
