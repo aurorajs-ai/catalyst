@@ -1,4 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
+import { assertSchemaCoverage } from '../shared/assert-schema-coverage.function';
 import { typeHandlers } from '../shared/type-handler.mapper';
 import {
   FieldSchema,
@@ -21,6 +22,14 @@ import {
  * design.md D3 — currently only `ArrayTypeHandler`'s `rules.minLength` violation).
  * Additive/backward-compatible: existing consumers that only ever saw strings
  * still see strings from every handler except the new one.
+ *
+ * `assertSchemaCoverage` runs first and independently of `payload`: a field
+ * whose declared `type` has no entry in `typeHandlers` is a SERVER
+ * CONFIGURATION error (schema/registry drift, e.g. the retired `encrypted`),
+ * never the caller's fault — so it throws `InternalServerErrorException`
+ * (500) immediately, outside `errorSink`, rather than accumulating alongside
+ * per-record `BadRequestException` (400) validation failures below
+ * (retire-encrypted-type-and-fail-fast-unknown-types).
  */
 export function sanitizeRecord(
   payload: Record<string, unknown>,
@@ -29,6 +38,8 @@ export function sanitizeRecord(
   pathPrefix: string = '',
   errorSink: (string | StructuredHandlerError)[] = [],
 ): Record<string, unknown> {
+  assertSchemaCoverage(schema, pathPrefix);
+
   const result = { ...payload };
 
   for (const field of schema) {
@@ -66,6 +77,10 @@ export function sanitizeRecord(
     }
 
     const handler = typeHandlers[field.type];
+    // Unreachable in practice: assertSchemaCoverage (above) already threw for
+    // this exact schema if any entry's type had no handler. Kept as a
+    // defensive type-narrowing guard (typeHandlers is Record<string,
+    // TypeHandler | undefined> from TS's point of view).
     if (!handler) continue;
 
     const options: TypeHandlerOptions = {

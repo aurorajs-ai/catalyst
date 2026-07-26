@@ -197,6 +197,7 @@ The decorators automatically read `timezone` from the last argument and pass it 
 | `smallint`  | integer + range      | -                     | -                   |
 | `bigint`    | number/string        | -                     | -                   |
 | `decimal`   | precision + scale    | -                     | -                   |
+| `float`     | number               | -                     | -                   |
 | `boolean`   | boolean              | -                     | -                   |
 | `date`      | valid date           | -                     | -                   |
 | `timestamp` | valid date           | normalize to UTC ISO  | apply timezone      |
@@ -204,11 +205,62 @@ The decorators automatically read `timezone` from the last argument and pass it 
 | `json`      | -                    | -                     | -                   |
 | `jsonb`     | -                    | -                     | -                   |
 | `array`     | is array             | -                     | -                   |
+| `blob` / `blob.tiny` / `blob.medium` / `blob.long` | string or Buffer (deliberate pass-through) | - | - |
 | `relation`  | — (control-flow)     | — (control-flow)      | — (control-flow)    |
 
 > `relation` is not looked up in the `typeHandlers` registry — it is a control-flow trigger
 > that causes the pipeline to recurse over a nested schema. See "Nested schemas via relation entries"
 > below.
+
+> `blob`, `blob.tiny`, `blob.medium`, and `blob.long` all share ONE handler instance
+> (`BlobTypeHandler`) — the size variants only affect the Postgres column width the generator emits
+> (a codegen/DDL concern), not this pipeline's runtime contract, which is identical for all four:
+> validate a minimal shape (string or Buffer), never sanitize or format — the payload persists and
+> reads back byte-for-byte untouched.
+
+> `manyToMany` and `relationship` (both valid `type` values in aurora-2.0.json's YAML enum) never
+> appear as a `FieldSchema` entry's literal `type` — `aurora-catalyst-cli` always resolves them at
+> generation time into a `{ type: 'relation', cardinality, target }` entry instead (see
+> `property-mappers.ts::makeScalarEntry` in the CLI repo). They are therefore intentionally ABSENT
+> from `typeHandlers`, not a gap: `isFieldSchemaRelation` intercepts `type: 'relation'` before the
+> registry is ever consulted, for both of their originating YAML type names.
+
+### Unregistered `type` is a fail-fast SERVER error, not a silent skip
+
+If a `FieldSchema` entry declares a `type` that has no entry in `typeHandlers` (a typo, a half-wired
+type, or a type retired from the generator's vocabulary — e.g. the former `encrypted`), the pipeline
+**fails loud** instead of silently doing nothing with the value. This is a **server configuration
+error** — the schema itself is wrong, not the caller's request — so both directions throw the SAME
+`InternalServerErrorException` (500), never a `BadRequestException` (400, which would wrongly imply
+the client can fix it by resending different data):
+
+- **`sanitizeRecord`** and **`formatRecordInPlace`** both throw `InternalServerErrorException` with
+  an identical message shape (built by the shared `buildUnregisteredTypeErrorMessage` helper):
+  `"<fieldPath>: no type handler registered for type \"<type>\". Registered types: <list>."`.
+  `sanitizeRecord` no longer accumulates this into `errorSink` — that channel stays reserved for
+  per-record client validation failures (`BadRequestException`), a different failure class entirely.
+- The guard is **NOT gated by whether the payload/record actually contains the field.** Before this
+  change, a field the caller never sent would skip the handler lookup entirely (`if (!(field.name in
+  result)) continue;` runs first) — so a type drift on a rarely-populated field could go unnoticed
+  indefinitely. `assertSchemaCoverage` (`shared/assert-schema-coverage.function.ts`) walks the FULL
+  schema declaration up front — including every relation's target schema, recursively — independent
+  of any actual record, and is memoized by schema array reference (`WeakSet`) so the full walk runs
+  once per distinct `FieldSchema`, not once per request.
+- `formatRecordInPlace` threads a `pathPrefix` exactly like `sanitizeRecord` already does, so a
+  nested unregistered type is named by its full dot-path (`user.rememberToken`, `roles[1].name`),
+  not just its bare local field name. Whether a `handler.format()` call for a REGISTERED type
+  receives the array-indexed dot-path as `options.fieldName` is a record-level fact and is covered
+  there; the schema-coverage guard's own error path names fields structurally (no array index,
+  since it walks the schema declaration, not a runtime array).
+
+This is distinct from the case where the handler **exists** but simply doesn't define a `format`
+method (e.g. `varchar`, `int`, …) — that remains a **legitimate skip**, not an error: a write-only or
+validate-only handler is a valid shape, not registry drift. Only a **fully absent** handler triggers
+the fail-fast.
+
+`relation` entries never reach this guard: both functions (and `assertSchemaCoverage` itself)
+special-case `isFieldSchemaRelation(field)` and recurse (or skip) **before** the
+`typeHandlers[...]` lookup.
 
 ## Usage in handlers
 

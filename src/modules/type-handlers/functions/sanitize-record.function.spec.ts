@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import { typeHandlers } from '../shared/type-handler.mapper';
 import { FieldSchema, TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types';
 import { sanitizeRecord } from './sanitize-record.function';
@@ -219,6 +219,91 @@ describe('sanitizeRecord', () => {
         expect(response.message.some((m) => m.startsWith('user.password: '))).toBe(true);
       }
     });
+  });
+
+  describe('unregistered type — fail-fast as a server config error, not a client 400 (retire-encrypted-type-and-fail-fast-unknown-types)', () => {
+    it('throws InternalServerErrorException (not BadRequestException) when a scalar field declares a type with no registered handler', () => {
+      const schema: FieldSchema[] = [{ name: 'secretValue', type: 'encrypted' }];
+
+      expect.assertions(4);
+      try {
+        sanitizeRecord({ secretValue: 'plain-text' }, schema);
+      } catch (error) {
+        expect(error).toBeInstanceOf(InternalServerErrorException);
+        expect(error).not.toBeInstanceOf(BadRequestException);
+        expect((error as InternalServerErrorException).message).toContain('secretValue');
+        expect((error as InternalServerErrorException).message).toContain('encrypted');
+      }
+    });
+
+    it('lists the registered type keys in the error message', () => {
+      const schema: FieldSchema[] = [{ name: 'x', type: 'encrypted' }];
+
+      expect.assertions(1);
+      try {
+        sanitizeRecord({ x: 'v' }, schema);
+      } catch (error) {
+        expect((error as InternalServerErrorException).message).toContain('varchar');
+      }
+    });
+
+    it('uses the dot-path as field name when the unregistered type is nested inside a relation', () => {
+      const childSchema: FieldSchema[] = [{ name: 'weird', type: 'nonsense' }];
+      const parentSchema: FieldSchema[] = [
+        { name: 'child', type: 'relation', cardinality: 'one', target: () => childSchema },
+      ];
+
+      expect.assertions(1);
+      try {
+        sanitizeRecord({ child: { weird: 'x' } }, parentSchema);
+      } catch (error) {
+        expect((error as InternalServerErrorException).message).toMatch(/^child\.weird: /);
+      }
+    });
+
+    it('throws even when the drifted field is ABSENT from the payload — the guard is not gated by presence', () => {
+      // Before this fix, `if (!(field.name in result)) continue;` ran BEFORE the
+      // handler lookup, so a field the caller never sends would never surface
+      // its own type drift — the exact way `encrypted` went unnoticed for reads
+      // that simply omitted it. The schema-coverage guard runs independently of
+      // the payload, at the entry of sanitizeRecord.
+      const schema: FieldSchema[] = [
+        { name: 'name', type: 'varchar' },
+        { name: 'secretValue', type: 'encrypted' },
+      ];
+
+      expect(() => sanitizeRecord({ name: 'Alice' }, schema)).toThrow(InternalServerErrorException);
+    });
+
+    it('does not throw for a relation entry, even though "relation" is not a key in typeHandlers', () => {
+      const childSchema: FieldSchema[] = [{ name: 'name', type: 'varchar' }];
+      const schema: FieldSchema[] = [
+        { name: 'child', type: 'relation', cardinality: 'one', target: () => childSchema },
+      ];
+
+      expect(() => sanitizeRecord({ child: { name: 'ok' } }, schema)).not.toThrow();
+    });
+  });
+
+  describe('newly registered pass-through types (float, blob*) — vocabulary completeness', () => {
+    it('validates and persists a float field verbatim (no sanitize transform)', () => {
+      const schema: FieldSchema[] = [{ name: 'ratio', type: 'float' }];
+
+      const result = sanitizeRecord({ ratio: 3.14 }, schema);
+
+      expect(result.ratio).toBe(3.14);
+    });
+
+    it.each(['blob', 'blob.tiny', 'blob.medium', 'blob.long'])(
+      'validates and persists a "%s" field verbatim (no sanitize transform)',
+      (type) => {
+        const schema: FieldSchema[] = [{ name: 'payload', type }];
+
+        const result = sanitizeRecord({ payload: 'raw-bytes-as-string' }, schema);
+
+        expect(result.payload).toBe('raw-bytes-as-string');
+      },
+    );
   });
 
   describe('structured errors (enforce-required-many-to-many-relationships, design.md D3)', () => {
