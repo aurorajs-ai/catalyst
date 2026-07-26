@@ -193,6 +193,7 @@ function mockRandom(
 
     case 'password':
     case 'random.alphaNumeric':
+    case 'secret':
     case 'varchar': {
       return faker.string.alphanumeric(maxLength);
     }
@@ -325,6 +326,7 @@ function mockFixed(
 
     case 'password':
     case 'random.alphaNumeric':
+    case 'secret':
     case 'varchar': {
       return '*'.repeat(maxLength ?? 1);
     }

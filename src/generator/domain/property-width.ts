@@ -53,6 +53,7 @@ export function getDefaultSpan(property: Property): number {
     }
 
     case 'char':
+    case 'secret':
     case 'varchar': {
       const maxLen = property.maxLength ?? property.length;
       if (maxLen === undefined || maxLen > 80) return 12;

@@ -13,6 +13,7 @@ import {
   isI18n,
   isManyToMany,
   isManyToOne,
+  isMaskedReadProperty,
   isNullable,
   isOneToMany,
   isOneToOne,
@@ -181,6 +182,28 @@ describe('property-predicates', () => {
 
     it('returns false for varchar', () => {
       expect(isBinary(makeProperty({ type: 'varchar' }))).to.be.false;
+    });
+  });
+
+  describe('isMaskedReadProperty', () => {
+    /**
+     * Scope-extension (add-secret-property-type, design.md D10): `secret` AND
+     * `password` are both masked-on-read (core-back's `format()` returns
+     * `undefined` for both — password since BR-OAUTH-APPLICATION-001,
+     * secret since D1). This predicate is the FRAGMENT/COLUMNS guard — it
+     * covers both types. Forms keep using the narrower `isSecretProperty`
+     * (password stays editable in forms; only secret is excluded there).
+     */
+    it('returns true for a secret-typed property', () => {
+      expect(isMaskedReadProperty(makeProperty({ type: 'secret' }))).to.be.true;
+    });
+
+    it('returns true for a password-typed property', () => {
+      expect(isMaskedReadProperty(makeProperty({ type: 'password' }))).to.be.true;
+    });
+
+    it('returns false for a varchar-typed property', () => {
+      expect(isMaskedReadProperty(makeProperty({ type: 'varchar' }))).to.be.false;
     });
   });
 

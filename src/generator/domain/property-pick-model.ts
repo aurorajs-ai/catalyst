@@ -40,6 +40,7 @@ export function getPickModelDefault(property: Property): string {
 
     case 'char':
     case 'password':
+    case 'secret':
     case 'text':
     case 'varchar': {
       return "''";
@@ -90,6 +91,7 @@ export function getControlValueType(property: Property): string {
 
     case 'char':
     case 'password':
+    case 'secret':
     case 'text':
     case 'varchar': {
       return 'string';
