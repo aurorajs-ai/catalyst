@@ -48,17 +48,6 @@ export const getApplicationStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorKey: 'secret',
-      id: 'secret',
-      size: 200,
-      minSize: 120,
-      label: () => translator?.translate('o-auth.application.Secret') ?? 'Secret',
-      sortable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
       accessorKey: 'isMaster',
       id: 'isMaster',
       size: 100,

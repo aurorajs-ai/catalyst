@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/hub/app/data-access/app.detail-config.ts"
     },
     {
-      "integrity": "sha1:5e4381a3e5d949824d08b8b08190f72f10d6a9ca",
+      "integrity": "sha1:85f11434ac98cb5df180a86fec5a2795a4c9206f",
       "path": "frontend/src/app/domains/admin/apps/hub/app/data-access/app.graphql.ts"
     },
     {

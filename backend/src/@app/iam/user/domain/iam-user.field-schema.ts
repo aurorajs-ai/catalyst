@@ -72,13 +72,13 @@ export const IamUserFieldSchema: FieldSchema[] = [
   },
   {
     name: 'twoFactorAuthenticationSecret',
-    type: 'varchar',
+    type: 'secret',
     nullable: true,
     maxLength: 32,
   },
   {
     name: 'rememberToken',
-    type: 'varchar',
+    type: 'secret',
     nullable: true,
     maxLength: 255,
   },

@@ -93,9 +93,6 @@ export const iamAccountFields: TypedDocumentNode<IamAccountFieldsFragment, unkno
       mobile
       langId
       isTwoFactorAuthenticationEnabled
-      # SECURITY: password / twoFactorAuthenticationSecret / rememberToken omitidos a
-      # propósito (sensibles) — NO re-añadir al aceptar el .origin; el template los
-      # re-propone en cada regen.
       meta
     }
     createdAt
