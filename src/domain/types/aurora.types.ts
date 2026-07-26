@@ -56,7 +56,6 @@ export interface DataValueObject {
   addTimezone?: string;
   currentDate?: boolean;
   currentTimestamp?: boolean;
-  haveToDecrypt?: boolean;
   haveToEncrypt?: boolean;
   applyTimezone?: string;
 }
