@@ -192,6 +192,7 @@ The decorators automatically read `timezone` from the last argument and pass it 
 | `text`      | string               | trim                  | -                   |
 | `char`      | string + maxLength   | trim                  | -                   |
 | `password`  | string + minLength   | bcrypt hash           | returns `undefined` |
+| `secret`    | string + maxLength   | - (verbatim, no transform) | returns `undefined` |
 | `int`       | integer              | -                     | -                   |
 | `smallint`  | integer + range      | -                     | -                   |
 | `bigint`    | number/string        | -                     | -                   |
