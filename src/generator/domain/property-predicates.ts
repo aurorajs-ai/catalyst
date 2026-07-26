@@ -40,6 +40,31 @@ export const isPivot = (p: Property): boolean =>
 export const isBinary = (p: Property): boolean =>
   p.type === 'blob' || p.type === 'blob.medium' || p.type === 'blob.long';
 
+/**
+ * `secret` is masked on read (design.md D1/D3, `add-secret-property-type`) —
+ * a DEDICATED predicate, deliberately NOT folded into `isAllowProperty`
+ * (which also gates write-side inclusion; the write side stays unchanged for
+ * a `secret` field, D5). Applied at exactly three frontend read surfaces: the
+ * `<Aggregate>Fields` GraphQL fragment (own property + nested relation
+ * sub-selections), list columns, and detail/create form fields.
+ */
+export const isSecretProperty = (p: Property): boolean => p.type === 'secret';
+
+/**
+ * `secret` OR `password` — both masked on read (`format()` returns
+ * `undefined` server-side for both: `secret` since design.md D1,
+ * `password` since BR-OAUTH-APPLICATION-001). Scope extension (design.md
+ * D10, approved by the user in scope review): selecting either in a
+ * fragment/column is dead weight — the value is guaranteed absent — and is
+ * the exact cause of the manual `// SECURITY password` fragment trims
+ * catalogued in the consumer. Applied ONLY at the fragment and list-columns
+ * surfaces; forms deliberately use the narrower `isSecretProperty` — a
+ * `password` control still needs to be writable on create/edit, so it stays
+ * in the form.
+ */
+export const isMaskedReadProperty = (p: Property): boolean =>
+  p.type === 'secret' || p.type === 'password';
+
 export const isTimezone = (p: Property): boolean => {
   if (p.applyTimezone === false) return false;
   return p.type === 'dateTime';

@@ -76,6 +76,7 @@ export const JAVASCRIPT_TYPES: Record<string, string> = {
   jsonb: 'any',
   manyToMany: 'string[]',
   password: 'string',
+  secret: 'string',
   smallint: 'number',
   text: 'string',
   timestamp: 'number',
@@ -104,6 +105,7 @@ export const JAVASCRIPT_MODEL_TYPES: Record<string, string> = {
   jsonb: 'any',
   manyToMany: 'string[]',
   password: 'string',
+  secret: 'string',
   smallint: 'number',
   text: 'string',
   timestamp: 'number',
@@ -132,6 +134,7 @@ export const SWAGGER_TYPES: Record<string, string> = {
   jsonb: 'Object',
   manyToMany: '[String]',
   password: 'String',
+  secret: 'String',
   smallint: 'Number',
   text: 'String',
   timestamp: 'Number',
@@ -159,6 +162,7 @@ export const GRAPHQL_TYPES: Record<string, string> = {
   jsonb: 'JSON',
   manyToMany: '[ID]',
   password: 'GraphQLString',
+  secret: 'GraphQLString',
   smallint: 'GraphQLInt',
   text: 'GraphQLString',
   timestamp: 'GraphQLTimestamp',
@@ -187,6 +191,7 @@ export const DASHBOARD_COLUMN_TYPES: Record<string, string> = {
   jsonb: 'JSONB',
   manyToMany: '',
   password: 'STRING',
+  secret: 'STRING',
   smallint: 'NUMBER',
   text: 'STRING',
   timestamp: 'TIMESTAMP',
@@ -215,6 +220,9 @@ export const UNACCENT_MAP: Record<string, boolean> = {
   jsonb: true,
   manyToMany: false,
   password: false,
+  // secret is omitted from the read/search surface entirely (design.md D3) —
+  // unaccent search would be dead code for a field the frontend never queries.
+  secret: false,
   smallint: false,
   text: true,
   timestamp: false,
@@ -241,6 +249,7 @@ export const QUOTATION_TYPES: Record<string, boolean> = {
   json: false,
   jsonb: false,
   password: true,
+  secret: true,
   smallint: false,
   text: true,
   timestamp: false,
@@ -254,6 +263,7 @@ export const DEFAULT_TYPE_LENGTH: Partial<Record<PropertyType, number>> = {
   id: 36,
   int: 10,
   password: 255,
+  secret: 255,
   smallint: 6,
   varchar: 255,
 };
@@ -337,6 +347,10 @@ export const DRIZZLE_COLUMNS: Record<string, DrizzleColumnBuilder> = {
     const length = property.length ?? DEFAULT_TYPE_LENGTH.password;
     return `varchar('${field}', { length: ${length} })`;
   },
+  // secret is a varchar clone with a masked read (design.md D1/D2) — reuses
+  // the varchar builder verbatim, never password's (byte-identical Drizzle
+  // column to a varchar of the same maxLength; no DB migration, D8).
+  secret: (property) => DRIZZLE_COLUMNS.varchar(property),
   smallint: (property) => `smallint('${toSnakeCase(property.name)}')`,
   text: (property) => `text('${toSnakeCase(property.name)}')`,
   timestamp: (property) =>
@@ -373,6 +387,7 @@ export const DTO_TYPES: Record<string, DtoTypeBuilder> = {
   jsonb: () => 'any',
   manyToMany: () => 'string[]',
   password: () => 'string',
+  secret: () => 'string',
   smallint: () => 'number',
   text: () => 'string',
   timestamp: () => 'number',
@@ -435,6 +450,7 @@ export const PROPERTY_TYPE = {
   JSONB: 'jsonb' as const,
   PASSWORD: 'password' as const,
   RELATIONSHIP: 'relationship' as const,
+  SECRET: 'secret' as const,
   SMALLINT: 'smallint' as const,
   TEXT: 'text' as const,
   TIMESTAMP: 'timestamp' as const,

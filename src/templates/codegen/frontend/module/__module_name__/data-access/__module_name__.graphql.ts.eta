@@ -97,7 +97,9 @@ export const <%= camelAggregate %>Fields: TypedDocumentNode<<%= fragmentType %>,
   const targetSchemaM2m = it.mappers.requireSchemaFromPropertyRelationship(property.relationship.modulePath);
 _%>
 <% for (const relProp of it.filters.getWithoutTimestampsWithoutRelationshipProperties(targetSchemaM2m.aggregateProperties)) { -%>
+<% if (!it.predicates.isMaskedReadProperty(relProp)) { -%>
     <%= it.i18nEmbedded.getI18nSelectionName(relProp.name, Boolean(relProp.isI18n), targetSchemaM2m.i18nStrategy) %>
+<% } -%>
 <% } -%>
 <% if (it.i18nEmbedded.isEmbeddedI18n(it.filters.hasI18nProperties(targetSchemaM2m.aggregateProperties), targetSchemaM2m.i18nStrategy)) { -%>
 <%_ /* resolve-i18n-relation-display-columns: exposes the TARGET's own translatedLocales -- the third link of the relation column's display fallback chain (activeLang -> base lang -> translatedLocales[0] of the target). */ -%>
@@ -107,7 +109,7 @@ _%>
 <% if (property.relationship.isDenormalized) { -%>    <%= it.fmt.toCamelCase(property.relationship.singularName) %>Ids<% } -%>
 <%_ printProperty = false; _%>
 <% } -%>
-<% if (printProperty && it.predicates.isAllowProperty(it.schema.moduleName, property)) { -%>
+<% if (printProperty && it.predicates.isAllowProperty(it.schema.moduleName, property) && !it.predicates.isMaskedReadProperty(property)) { -%>
 <%_
   // One-to-one relations split into two YAML shapes:
   //   - HasOne navigation: type: relationship + one-to-one + NO `field`
@@ -152,7 +154,9 @@ _%>
   const targetSchema = it.mappers.requireSchemaFromPropertyRelationship(property.relationship.modulePath);
 -%>
 <% for (const relProp of it.filters.getWithoutTimestampsWithoutRelationshipProperties(targetSchema.aggregateProperties)) { -%>
+<% if (!it.predicates.isMaskedReadProperty(relProp)) { -%>
     <%= it.i18nEmbedded.getI18nSelectionName(relProp.name, Boolean(relProp.isI18n), targetSchema.i18nStrategy) %>
+<% } -%>
 <% } -%>
 <% if (it.i18nEmbedded.isEmbeddedI18n(it.filters.hasI18nProperties(targetSchema.aggregateProperties), targetSchema.i18nStrategy)) { -%>
 <%_ /* resolve-i18n-relation-display-columns: same rationale as the many-to-many block above -- exposes the TARGET's own translatedLocales, the third link of the relation column's display fallback chain. */ -%>

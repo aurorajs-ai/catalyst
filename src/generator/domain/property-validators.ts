@@ -10,7 +10,7 @@ import type { Property } from './model.js';
  * (has a `.length`): string-backed scalars and arrays. Length validators
  * (`minLength`/`maxLength`) are only emitted for these.
  */
-const LENGTH_BEARING_TYPES = new Set(['array', 'char', 'password', 'text', 'varchar']);
+const LENGTH_BEARING_TYPES = new Set(['array', 'char', 'password', 'secret', 'text', 'varchar']);
 
 /**
  * Build the list of Angular `Validators.*` expressions for the generated form control.

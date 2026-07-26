@@ -29,6 +29,7 @@ export type PropertyType =
   | 'jsonb'
   | 'password'
   | 'relationship'
+  | 'secret'
   | 'smallint'
   | 'text'
   | 'timestamp'
