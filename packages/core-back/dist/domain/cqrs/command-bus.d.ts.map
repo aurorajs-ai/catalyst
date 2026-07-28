@@ -1,0 +1,1 @@
+{"version":3,"file":"command-bus.d.ts","sourceRoot":"","sources":["../../../src/domain/cqrs/command-bus.ts"],"names":[],"mappings":"AAEA,8BACsB,WAAW;IAC/B,QAAQ,CAAC,QAAQ,CAAC,CAAC,EAAE,CAAC,GAAG,GAAG,EAAE,OAAO,EAAE,CAAC,GAAG,OAAO,CAAC,CAAC,CAAC;CACtD"}

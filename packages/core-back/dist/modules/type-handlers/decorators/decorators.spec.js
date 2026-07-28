@@ -1,0 +1,127 @@
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const common_1 = require("@nestjs/common");
+const apply_schema_decorator_1 = require("./apply-schema.decorator");
+const format_decorator_1 = require("./format.decorator");
+const sanitize_decorator_1 = require("./sanitize.decorator");
+describe('decorators with nested schemas (integration)', () => {
+    describe('@Format with a relation entry', () => {
+        const userSchema = [
+            { name: 'id', type: 'id' },
+            { name: 'password', type: 'password' },
+        ];
+        const accountSchema = [
+            { name: 'id', type: 'id' },
+            { name: 'user', type: 'relation', cardinality: 'one', target: () => userSchema },
+        ];
+        class AccountHandler {
+            main() {
+                return {
+                    id: 'a1',
+                    user: { id: 'u1', password: '$2b$10$hash' },
+                };
+            }
+        }
+        __decorate([
+            (0, format_decorator_1.Format)(accountSchema),
+            __metadata("design:type", Function),
+            __metadata("design:paramtypes", []),
+            __metadata("design:returntype", Object)
+        ], AccountHandler.prototype, "main", null);
+        it('masks the nested password in the return value', async () => {
+            const handler = new AccountHandler();
+            const result = await handler.main();
+            const user = result.user;
+            expect(user.id).toBe('u1');
+            expect(user.password).toBeUndefined();
+        });
+    });
+    describe('@ApplySchema with nested payload', () => {
+        const userSchema = [
+            { name: 'name', type: 'varchar' },
+            { name: 'password', type: 'password' },
+        ];
+        const accountSchema = [
+            { name: 'email', type: 'varchar' },
+            { name: 'user', type: 'relation', cardinality: 'one', target: () => userSchema },
+        ];
+        class AccountHandler {
+            main(payload) {
+                this.received = payload;
+                return {
+                    email: payload.email,
+                    user: payload.user,
+                };
+            }
+        }
+        __decorate([
+            (0, apply_schema_decorator_1.ApplySchema)(accountSchema),
+            __metadata("design:type", Function),
+            __metadata("design:paramtypes", [Object]),
+            __metadata("design:returntype", Object)
+        ], AccountHandler.prototype, "main", null);
+        it('sanitizes both levels on the way in and formats both levels on the way out', async () => {
+            const handler = new AccountHandler();
+            const result = await handler.main({
+                email: '  root@example.com  ',
+                user: { name: '  Bob  ', password: 'super-secret' },
+            });
+            // in-bound: varchar trimmed at both levels, password hashed at nested level
+            const captured = handler.received;
+            expect(captured.email).toBe('root@example.com');
+            const capturedUser = captured.user;
+            expect(capturedUser.name).toBe('Bob');
+            expect(typeof capturedUser.password).toBe('string');
+            expect(capturedUser.password.startsWith('$2')).toBe(true);
+            // out-bound: password masked on the response
+            const responseUser = result.user;
+            expect(responseUser.password).toBeUndefined();
+        });
+    });
+    describe('@Sanitize with a nested validation error', () => {
+        const userSchema = [
+            { name: 'password', type: 'password', rules: { minLength: 8 } },
+        ];
+        const accountSchema = [
+            { name: 'email', type: 'varchar' },
+            { name: 'user', type: 'relation', cardinality: 'one', target: () => userSchema },
+        ];
+        class AccountHandler {
+            main(payload) {
+                return payload;
+            }
+        }
+        __decorate([
+            (0, sanitize_decorator_1.Sanitize)(accountSchema),
+            __metadata("design:type", Function),
+            __metadata("design:paramtypes", [Object]),
+            __metadata("design:returntype", Object)
+        ], AccountHandler.prototype, "main", null);
+        it('throws a BadRequestException from the decorator with a dot-path message', async () => {
+            const handler = new AccountHandler();
+            expect.assertions(3);
+            try {
+                await handler.main({
+                    email: 'x@y.z',
+                    user: { password: 'short' },
+                });
+            }
+            catch (error) {
+                expect(error).toBeInstanceOf(common_1.BadRequestException);
+                const response = error.getResponse();
+                expect(response.message).toHaveLength(1);
+                expect(response.message[0]).toMatch(/^user\.password: /);
+            }
+        });
+    });
+});
+//# sourceMappingURL=decorators.spec.js.map

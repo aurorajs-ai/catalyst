@@ -1,0 +1,1 @@
+{"version":3,"file":"uuid.d.ts","sourceRoot":"","sources":["../../../src/domain/shared/uuid.ts"],"names":[],"mappings":"AAGA;;GAEG;AACH,qBAAa,IAAI;IACf;;;;;OAKG;IACH,MAAM,CAAC,QAAQ,CAAC,IAAI,EAAE,MAAM,GAAG,OAAO;IAItC;;;;;;;;;OASG;IACH,MAAM,CAAC,QAAQ,CAAC,IAAI,CAAC,EAAE,MAAM,GAAG,MAAM;CAGvC"}
