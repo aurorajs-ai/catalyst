@@ -71,14 +71,16 @@ describe('the package.json the packager emits into the CLI template', () => {
     );
   });
 
-  it('carries no reference to the core-front workspace package either', async () => {
+  it('drops the core-front release entry points, unlike core-back there is no bare package-name string to check', async () => {
+    // Unlike core-back, the root package.json never contains the literal string
+    // "@aurorajs.dev/core-front" (only "core-back" is named there, via core:dev/core:test/
+    // core:build) — a `doesNotMatch(..., /@aurorajs\.dev\/core-front/)` assertion here would pass
+    // whether or not `editPackageJson` does anything for core-front. Assert instead on the script
+    // names that DO reference it and DO need stripping, mirroring core-back's equivalent scripts.
     const { packageJson } = await emitTemplate();
 
-    assert.doesNotMatch(
-      JSON.stringify(packageJson, null, 2),
-      /@aurorajs\.dev\/core-front/,
-      'same reason as core-back: a scaffolded app has no packages/core-front to filter over',
-    );
+    assert.equal(packageJson.scripts['release:core-front'], undefined);
+    assert.equal(packageJson.scripts['test:release-helpers'], undefined);
   });
 
   it('drops both release entry points and the shared release-helpers test', async () => {
