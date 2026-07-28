@@ -2,8 +2,12 @@
  * release-package.ts — publica un paquete del workspace en npm.
  *
  * Usage:
- *   pnpm release:package                 # por defecto core-back, pregunta el tipo de bump
- *   pnpm release:package core-front      # otro paquete de packages/
+ *   pnpm release:core-back               # pregunta el tipo de bump y publica
+ *
+ * El script es genérico: toma el slug del paquete bajo `packages/` como argumento. Cada paquete
+ * publicable declara su propio script en la raíz (`release:core-back`, y `release:core-front`
+ * cuando llegue la fase 2), para que el nombre diga qué se publica en vez de esconderlo en un
+ * argumento que hay que recordar.
  *
  * Sustituye a `make publish` (`packages/core-back/scripts/deployments/publish.sh`), que se escribió
  * cuando core-back era un repo propio y en un workspace hace daño: opera sobre el git del MONOREPO
