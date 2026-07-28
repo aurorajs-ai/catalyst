@@ -1,16 +1,12 @@
-import {
-  LOGICAL_OPERATOR,
-  ORDER_DIRECTION,
-  WHERE_OPERATOR,
-} from '.';
 import type { QueryStatement } from '.';
+import { LOGICAL_OPERATOR, ORDER_DIRECTION, WHERE_OPERATOR } from '.';
 
 /**
  * Contract spec for the frontend-local Aurora Query DSL vocabulary and types
  * (design D1: local in `@aurora`, no `@aurorajs.dev/core-front` release).
  *
  * The vocabulary and grammar MUST mirror the server-side source of truth
- * (`aurora-core-back/src/domain/persistence/query-dsl/`): bare operator
+ * (`packages/core-back/src/domain/persistence/query-dsl/`): bare operator
  * keys, `and`/`or`/`not` connectors, `order: [{ field, dir }]` with dot-paths,
  * and the recursive `relations` node. The type-level assertions below are the
  * anti-theater anchor: they fail the (type-checked) test build if the types

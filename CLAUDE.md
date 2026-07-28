@@ -48,6 +48,21 @@ or this project's conventions. Calibrate every explanation to that level.
 - AI executes; the human directs and leads.
 - Solid foundations first: design patterns, architecture, bundlers before frameworks.
 - No shortcuts. Real learning takes effort and time.
+- Declarative before indirection: if the intent fits an existing declarative
+  construct (a constant, a config list, a function that already does this job),
+  extend it instead of adding a new function or layer around it. A new
+  abstraction must earn its place; declarative code states WHAT, and that is
+  easier to read than one more hop.
+- Existing code is context, not law: never adopt the current shape of the code
+  as the pattern to follow just because it is already there. If it is not the
+  architecturally correct approach, say so and propose the correct design —
+  no complacency, no quick fix that entrenches the wrong shape. Correctness
+  decides, not inertia. (These two rules resolve together: extend what exists
+  when it is correct; challenge it when it is not.)
+- Comments must earn their place: concise and genuinely useful to the next
+  developer — a WHY, a non-obvious constraint, a gotcha. Never narrate what the
+  code already shows; that verbosity is noise and it rots into lies when the
+  code changes.
 
 ## Workflow output
 
@@ -84,8 +99,9 @@ Classify every request BEFORE delegating or touching code; re-run the triage if 
 For **Medium** and **Complex** tasks — on ANY execution path (superpowers, OpenSpec `/opsx:*`, or direct) — BEFORE the first code change, propose isolating the work in a git worktree with its own branch, closing the cycle with a PR when done. **Optional but highly recommended**: offer it in one line ("¿Trabajamos en un worktree con rama propia y PR al final? Muy recomendado para este cambio."), respect the answer, never create it silently, never insist after a "no".
 
 - If accepted: create the isolated workspace via `superpowers:using-git-worktrees` (native worktree tooling first, `git worktree` fallback), branch named by conventional-commit scope (`feat/...`, `fix/...`, `refactor/...`).
-- **After creating the worktree (MANDATORY, before installing or running anything):** run `bash scripts/worktree-link.sh` from the worktree root. This monorepo consumes `aurora-core-back`/`aurora-core-front` via `link:../../aurora-core-*`, and core-back exposes `@nestjs/*` as `peerDependencies` bound to a single `.pnpm` store — a per-worktree `pnpm install` diverges that store and breaks NestJS DI at boot (`ConfigService is not available in SharedModule`). The script shares the main checkout's `node_modules`, links the local gitignored artifacts (`backend/.keys`, `.env`), and disables pnpm's deps-check *for that worktree only*. Do NOT run `pnpm install` in the worktree; do NOT re-add per-package `link:` symlink bridges. Requires the worktree's deps to match `main` (the script guards this and aborts otherwise).
-- **Running the app in a worktree:** use `pnpm dev:wt` (never `pnpm dev` before the setup script has run — the deps-check aborts any `pnpm <script>` until `worktree-link.sh` disables it). `pnpm dev:wt` re-ensures the links idempotently, then starts back+front.
+- **After creating the worktree:** run `bash scripts/worktree-link.sh` from the worktree root, then `pnpm install`. The script only links the gitignored artifacts a worktree does not inherit (`backend/.keys`, `backend/.env`) — without them the backend cannot boot. The worktree installs its OWN dependencies: `core-back` is a workspace package (`packages/core-back`), so a per-worktree install produces a tree that is consistent with itself. *(Until the consolidation, the script also shared the main checkout's `node_modules`, because `core-back` was an external physical directory whose `@nestjs/*` peers were anchored to a single store — a separate install broke NestJS DI at boot with `ConfigService is not available in SharedModule`. That cannot happen any more, and with it went the `verifyDepsBeforeRun: false` workaround.)*
+- **Worktree location:** free for backend work. Note that `frontend/` still consumes `core-front` via `link:../../aurora-core-front/dist` until phase 2 of the consolidation, so if you need the frontend running, place the worktree as a sibling of `aurora-core-front` (i.e. under `~/Projects/aurora/`) for that relative path to resolve. Verified for the backend path only.
+- **Running the app in a worktree:** `pnpm dev:wt` runs the link script, `pnpm install` and `pnpm dev` in sequence, so it is safe as the single entry point.
 - On completion: finish with a PR to `main` (follow `superpowers:finishing-a-development-branch`); the verification/security gates below run BEFORE that PR as usual.
 - **Minor** tasks (localized change, 1–2 files) do NOT trigger this proposal — never offer a worktree for them.
 

@@ -10,10 +10,17 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { computeVersion, validateArg, writeVersions } from './bump-version.js';
+import {
+  assertProductPackagesOnly,
+  computeVersion,
+  productPackagePaths,
+  validateArg,
+  writeVersions,
+} from './bump-version.js';
 
 // ── computeVersion ────────────────────────────────────────────────────────────
 
@@ -227,5 +234,186 @@ describe('writeVersions', () => {
     });
     assert.doesNotThrow(() => writeVersions(paths, '0.1.0'));
     assert.equal(read('root.json').version, '0.1.0');
+  });
+});
+
+// ── assertProductPackagesOnly ─────────────────────────────────────────────────
+
+/**
+ * The monorepo carries TWO independent version lines and they must never merge:
+ *
+ *   product  — root + backend + frontend, bumped in lockstep, tagged vX.Y.Z, NEVER published
+ *   library  — packages/core-back, its own semver, published to npm
+ *
+ * `bump-version.ts` hardcodes the three product paths, so a publishable package is excluded
+ * today by OMISSION. Omission is not a contract: the day someone adds `packages/*` to that list
+ * — a one-line, entirely reasonable-looking edit — core-back would be published carrying the
+ * product's version and its semver line would break silently. This guard makes that edit fail
+ * loudly instead.
+ *
+ * Discriminator: every product package declares `"private": true`; a publishable one does not.
+ */
+describe('assertProductPackagesOnly', () => {
+  /** Writes fixture package.json files to a temp dir and returns their paths. */
+  const writeFixtures = (fixtures: Record<string, unknown>): { paths: string[] } => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bump-guard-test-'));
+    const paths = Object.entries(fixtures).map(([name, content]) => {
+      const filePath = path.join(dir, name);
+      fs.writeFileSync(filePath, JSON.stringify(content, null, 2) + '\n', 'utf8');
+
+      return filePath;
+    });
+
+    return { paths };
+  };
+
+  it('accepts a list of private product packages', () => {
+    const { paths } = writeFixtures({
+      'root.json': { name: 'root', version: '1.0.0', private: true },
+      'backend.json': { name: 'aurora-back', version: '1.0.0', private: true },
+    });
+
+    assert.doesNotThrow(() => assertProductPackagesOnly(paths));
+  });
+
+  it('rejects a publishable package (no private flag)', () => {
+    const { paths } = writeFixtures({
+      'root.json': { name: 'root', version: '1.0.0', private: true },
+      'core-back.json': {
+        name: '@aurorajs.dev/core-back',
+        version: '2.1.2',
+        publishConfig: { access: 'public' },
+      },
+    });
+
+    assert.throws(
+      () => assertProductPackagesOnly(paths),
+      /@aurorajs\.dev\/core-back/,
+      'the error must name the offending package',
+    );
+  });
+
+  it('explains WHY, so whoever trips it understands the two version lines', () => {
+    const { paths } = writeFixtures({
+      'core-back.json': { name: '@aurorajs.dev/core-back', version: '2.1.2' },
+    });
+
+    assert.throws(() => assertProductPackagesOnly(paths), /version line|publish/i);
+  });
+
+  it('guards the REAL list the script bumps — this is the regression that matters', () => {
+    const repoRoot = path.resolve(import.meta.dirname, '..');
+
+    assert.doesNotThrow(
+      () => assertProductPackagesOnly(productPackagePaths(repoRoot)),
+      'bump-version.ts is about to rewrite a publishable package.json',
+    );
+  });
+});
+
+// ── The entry point actually calls the guard ──────────────────────────────────
+
+/**
+ * Every test above drives `assertProductPackagesOnly` directly, so all of them stay green if the
+ * ONE call to it inside `main()` is deleted — and a guard nobody calls is decoration.
+ *
+ * These two drive the real script end to end. The script derives its repo root from its own
+ * location (`import.meta.dirname/..`), so the fixture is a miniature repository with a copy of the
+ * script inside its `scripts/` directory: the copy is made at test time, so it can never drift
+ * from the file under test.
+ */
+describe('the entry point (`pnpm release`)', () => {
+  const repoRoot = path.resolve(import.meta.dirname, '..');
+
+  interface FixtureRepo {
+    root: string;
+    scriptPath: string;
+  }
+
+  /** Builds a miniature repo — root/frontend/backend + a verbatim copy of the script. */
+  const buildFixtureRepo = (packageJsons: Record<string, unknown>): FixtureRepo => {
+    // realpath: on macOS os.tmpdir() is the /var symlink to /private/var. The script's entry-point
+    // guard compares `import.meta.url` (already canonical) against `process.argv[1]`, so an
+    // uncanonicalised path makes main() silently never run and every assertion below vacuous.
+    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'bump-entry-test-')));
+
+    fs.mkdirSync(path.join(root, 'scripts'));
+    fs.mkdirSync(path.join(root, 'frontend'));
+    fs.mkdirSync(path.join(root, 'backend'));
+
+    for (const [relativePath, content] of Object.entries(packageJsons)) {
+      fs.writeFileSync(
+        path.join(root, relativePath),
+        JSON.stringify(content, null, 2) + '\n',
+        'utf8',
+      );
+    }
+
+    const scriptPath = path.join(root, 'scripts', 'bump-version.ts');
+    fs.copyFileSync(path.join(import.meta.dirname, 'bump-version.ts'), scriptPath);
+
+    return { root, scriptPath };
+  };
+
+  /** Runs the copied script the way `pnpm release` does. cwd is the real repo so tsx resolves. */
+  const runScript = (
+    scriptPath: string,
+    args: string[],
+  ): { status: number | null; stdout: string; stderr: string } => {
+    const result = spawnSync(process.execPath, ['--import', 'tsx', scriptPath, ...args], {
+      cwd: repoRoot,
+      encoding: 'utf8',
+    });
+
+    return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '' };
+  };
+
+  it('exits non-zero and writes nothing when a path in the bump list is publishable', () => {
+    const { root, scriptPath } = buildFixtureRepo({
+      'package.json': { name: 'root', version: '1.0.0', private: true },
+      'frontend/package.json': { name: 'frontend', version: '1.0.0', private: true },
+      'backend/package.json': {
+        name: '@fixture/publishable-library',
+        version: '2.1.2',
+        publishConfig: { access: 'public' },
+      },
+    });
+
+    const { status, stderr } = runScript(scriptPath, ['patch', '--no-git']);
+
+    assert.notEqual(
+      status,
+      0,
+      'main() must run the guard before writing: a publishable package in the bump list has to ' +
+        'abort the release, not just fail a unit test nobody runs at release time',
+    );
+    assert.match(stderr, /@fixture\/publishable-library/);
+
+    const untouched = JSON.parse(
+      fs.readFileSync(path.join(root, 'package.json'), 'utf8'),
+    ) as Record<string, unknown>;
+
+    assert.equal(untouched.version, '1.0.0', 'the guard must fire BEFORE any file is rewritten');
+  });
+
+  it('bumps a product-only tree, so the failure above is the guard and not the harness', () => {
+    const { root, scriptPath } = buildFixtureRepo({
+      'package.json': { name: 'root', version: '1.0.0', private: true },
+      'frontend/package.json': { name: 'frontend', version: '1.0.0', private: true },
+      'backend/package.json': { name: 'backend', version: '1.0.0', private: true },
+    });
+
+    const { status, stderr } = runScript(scriptPath, ['patch', '--no-git']);
+
+    assert.equal(status, 0, `the script failed on an all-private tree:\n${stderr}`);
+
+    for (const relativePath of ['package.json', 'frontend/package.json', 'backend/package.json']) {
+      const bumped = JSON.parse(fs.readFileSync(path.join(root, relativePath), 'utf8')) as Record<
+        string,
+        unknown
+      >;
+
+      assert.equal(bumped.version, '1.0.1', `${relativePath} was not bumped`);
+    }
   });
 });

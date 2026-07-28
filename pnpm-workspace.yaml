@@ -1,8 +1,19 @@
 packages:
   - "backend"
   - "frontend"
+  - "packages/*"
 overrides:
   rxjs: "7.8.2"
+  # --- Peer singleton: nothing pinned here on purpose (scripts/check-peer-singleton.ts) --------
+  # Both peer forks the consolidation found were closed WITHOUT an override. `pg` was closed at the
+  # source, by raising backend/package.json's declared range to the ^8.22.0 core-back already asks
+  # for; an exact repo-wide pin would make that range lie about what runs and block every future
+  # patch, security releases included.
+  # A repo-wide `chokidar` pin was CONSIDERED AND REJECTED: `@nestjs-modules/mailer` measures
+  # SHARED without it, and core-back references that package only in TYPE position (`TransportType`
+  # annotates the return of domain/mailer/mailer-transport.service.ts), so there is no runtime
+  # identity to protect — not worth pinning the file watcher of the Angular CLI, the Nest CLI and
+  # vite across the whole repository.
 allowBuilds:
   "@apollo/protobufjs": true
   "@nestjs/core": true
