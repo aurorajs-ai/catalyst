@@ -221,8 +221,8 @@ export async function releasePackage(options: ReleasePackageOptions): Promise<vo
   // --no-git-checks: this sequence commits and tags LOCALLY, then publishes, then pushes — so
   // pnpm's "no unpushed commits" check can never be satisfied by construction, and this repo
   // releases from feature branches (not only main/master), so pnpm's branch check would also
-  // reject a normal release. assertCleanWorkingTree() above is the check that actually matters
-  // here (no uncommitted changes); this flag only turns off pnpm's own, incompatible checks.
+  // reject a normal release. Of pnpm's own checks, only the clean-tree one overlaps with
+  // assertCleanWorkingTree() above (redundant); the other two are incompatible with this flow.
   console.log(`\n→ Publicando con pnpm (respeta publishConfig.directory; te pedirá el OTP)…`);
   runCommand('pnpm', ['publish', '--no-git-checks'], packageDir);
 

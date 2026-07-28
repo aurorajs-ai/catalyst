@@ -221,10 +221,11 @@ describe('releasePackage', () => {
     const publishCalls = calls.filter((call) => call.args.includes('publish'));
     assert.ok(
       publishCalls[0]?.args.includes('--no-git-checks'),
-      'publish must pass --no-git-checks — this sequence publishes BEFORE pushing, so pnpm\'s ' +
+      "publish must pass --no-git-checks — this sequence publishes BEFORE pushing, so pnpm's " +
         '"no unpushed commits" check can never be satisfied by construction, and this repo ' +
-        'releases from feature branches, so pnpm\'s branch check would also reject a normal ' +
-        'release; assertCleanWorkingTree() above is the guard that actually matters here',
+        "releases from feature branches, so pnpm's branch check would also reject a normal " +
+        'release; assertCleanWorkingTree() above already covers the one check (clean tree) that ' +
+        'is redundant rather than incompatible',
     );
   });
 

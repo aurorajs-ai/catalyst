@@ -3,12 +3,16 @@
 `frontend/` consume `@aurorajs.dev/core-front` vía `link:../../aurora-core-front/dist`, un repo
 hermano fuera del workspace pnpm. Esto produce dos copias físicas distintas de las dependencias
 compartidas (`@angular/core` resuelto desde `frontend/` no es el mismo módulo que resuelve
-`core-front`), y — hallazgo verificado durante el explore con `npm pack --dry-run` real — el
-paquete que hoy se publica en npm no contiene `dist/` (gitignored, sin `.npmignore` ni `files`
-que lo rescate) pero sí contiene el repo de desarrollo casi completo: `CLAUDE.md`, todo `.claude/`
-(settings y skills), `Makefile`, `commitlint.config.js`, `pnpm-workspace.yaml`. Cualquier proyecto
-en modo solution que instale la librería hoy recibe herramienta de desarrollo interna y le falta
-el artefacto compilado real.
+`core-front`) — el problema central que motiva este change.
+
+Además, el flujo de publish real dependía de un script bash a medida
+(`scripts/deployments/publish.sh`, que este change elimina) que acertaba la forma del paquete
+publicado por construcción manual (`npm publish dist/`), no por ningún mecanismo declarativo: un
+`npm publish` ingenuo desde la raíz del repo (verificado con `npm pack --dry-run` durante el
+explore, y corregido tras un hallazgo de Judgment Day que mostró que el script real nunca se
+comportaba así) sí habría publicado el repo de desarrollo casi completo — `CLAUDE.md`, `.claude/`,
+`Makefile`, `src/` — en vez del artefacto compilado. Ese riesgo era latente en la estructura del
+repo standalone, no un defecto ya materializado en el paquete publicado.
 
 Julio 2026 ya resolvió el mismo problema para `aurora-core-back`
 (`openspec/changes/archive/2026-07-28-consolidate-core-back-into-monorepo/`), declarando
