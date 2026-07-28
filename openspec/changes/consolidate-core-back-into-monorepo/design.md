@@ -1,0 +1,136 @@
+## Context
+
+`@aurorajs.dev/core-back` is a library published to npm with its own semver, developed in a separate repository and consumed here through `link:../../aurora-core-back`. It is edited in the same sessions as this repo — the two move together — but every shared change has to be landed, published and ordered by hand across repositories.
+
+The current state, measured rather than assumed:
+
+```
+aurora-catalyst/                          aurora-core-back/
+├── node_modules/.pnpm/                   ├── node_modules/.pnpm/
+│   └── @nestjs+common@11.1.19  ◄─┐       │   └── @nestjs+common@11.1.23 ◄─┐
+├── backend/  ────────────────────┘       └── dist/  ─────────────────────┘
+└── frontend/
+        2 installs · 2 lockfiles · 15 duplicated peers · 2 ConfigService classes
+```
+
+pnpm keys its store by *resolved peers*, so two independent installs cannot share a copy even when versions match — 9 of the 15 duplicated peers are already at identical versions and still duplicated. Aligning versions is therefore not a fix; unifying the install is.
+
+Constraints that shape the design:
+
+- The npm artifact and its version line must not change. Other projects consume core-back from the registry and are not part of this migration.
+- The backend deploys by shipping `backend/dist` plus `package.json` and the workspace files, then running `pnpm install --prod --filter aurora-back` on the server. No `package.json` rewriting happens at packaging time.
+- The product version line (root + backend + frontend, tagged `vX.Y.Z`, never published) is distinct from core-back's library version line (published, currently `2.1.2`).
+- `.npmrc` sets `auto-install-peers=true`, which is why the five peers the consumer never declares resolve at all today.
+
+## Goals / Non-Goals
+
+**Goals:**
+
+- One install, one lockfile, one physical copy of every dependency core-back declares as a peer.
+- Remove the cross-repository release train for changes that span the backend and the framework library.
+- Convert the framework/solution boundary from a physical separation into a lint-enforced one, before the physical one disappears.
+- Keep the published npm artifact, its shape and its version line exactly as they are.
+- Leave live development at least as ergonomic as today, ideally better.
+
+**Non-Goals:**
+
+- `core-front` (phase 2), `aurora-catalyst-cli` and `aurora-json-schema` (deferred, no commitment), `aurora-core-common` (verified unused).
+- Consuming core-back's sources instead of its build. Considered and rejected below; it stays available as a later ergonomic change.
+- Reclassifying the five peers that are really plain dependencies (`sharp`, `lodash`, `uuid`, `uuid-validate`, `exif-reader`). Recorded as a follow-up.
+- Fixing the exception-status defect by any means other than unification. If the acceptance test comes back red, unification is the fix; no filter or shim is introduced.
+
+## Decisions
+
+### D1 — Consume the built `dist` through `workspace:*`
+
+`backend/package.json` moves from `link:../../aurora-core-back` to `workspace:*`; `pnpm-workspace.yaml` gains `packages/*`. Everything about how core-back is built and published stays as it is: `main`, `types`, `exports` and `files: ["dist"]` are untouched.
+
+*Alternative considered — consume sources via tsconfig `paths`.* It removes the build step from the inner loop and makes cross-boundary refactors instant. Rejected for this change: core-back's code would be compiled by the backend's tsconfig, and NestJS dependency injection depends on the package's own `emitDecoratorMetadata` and target settings. It would also require a Jest `moduleNameMapper` in the backend and a separate `tsc` for publishing anyway. It changes the runtime shape to buy ergonomics, which is the wrong trade in a migration whose whole point is that the runtime becomes *more* predictable.
+
+*Alternative considered — `yalc` or a local registry.* Resolves peers correctly by simulating a real install, but reintroduces a publish step into the inner loop for two packages developed in lockstep.
+
+*Alternative considered — pnpm `injected` dependencies.* Designed for the inverse problem (isolating a package's peers). Unnecessary once both live in one workspace.
+
+### D2 — The package lives at `packages/core-back/`
+
+Explicit about what is publishable versus what is product, and leaves the obvious slot for `packages/core-front/` in phase 2. A root-level `core-back/` would be flatter but would blur that distinction with `backend/` and `frontend/`.
+
+### D3 — History moves with `git subtree add`
+
+Old commits are cited constantly when diagnosing (`c6f1dca`, `2293e06d`, `00e28026` were all consulted this week). A copy-paste import would lose that. Submodules were not considered: they reproduce the two-install problem this change exists to remove.
+
+### D4 — The boundary rule lives in the backend's ESLint config
+
+A new `eslint-plugin-boundaries` block declares two elements — the framework package and the solution tree — and forbids the framework-to-solution direction. It goes in `backend/eslint.config.mjs` rather than in a package-local config because the rule describes a relation *between* the two; a config scoped to the package alone would only see one side of the pair. The existing cross-BC block stays untouched: it is scoped to `src/@app/**` with `boundaries/root-path` pointing at the backend directory, and the new block needs its own root and element definitions.
+
+This is the same dependency direction `HR-PORTS-001` establishes for `@aurora ↔ app`, applied one level up at the package boundary. No Harness Rule is derogated or violated: the catalog's path patterns do not cover any file this change touches, because the import specifier `@aurorajs.dev/core-back` is identical before and after and no source file under a governed path changes.
+
+### D5 — The two version lines stay separate, with an explicit guard
+
+`scripts/bump-version.ts` hardcodes the three product `package.json` paths, so core-back is excluded by omission today. Omission is not a contract: a guard is added to `scripts/bump-version.test.ts` asserting that the bump list contains no publishable package. The failure message states why, so whoever trips it understands that publishing core-back with the product version would silently break its semver line.
+
+### D6 — CI follows the existing path-filtered pattern
+
+core-back ships no workflows of its own, so nothing is migrated — a job is added. It is filtered with `on: pull_request: paths:` exactly like `schema-drift-check.yml`, so unrelated pull requests do not run it.
+
+### D7 — The deploy artifact must carry the package
+
+This is the decision with real deployment risk. Today the artifact ships `backend/dist`, `backend/package.json` and the workspace files, and the server runs `pnpm install --prod --filter aurora-back`. After the migration, `workspace:*` cannot be resolved from the registry: the referenced package must be present on disk.
+
+The chosen approach is `pnpm deploy --filter aurora-back --prod`, which produces a self-contained directory with workspace dependencies injected, replacing the "copy `dist` + `package.json` + workspace files" assembly. The fallback, if `pnpm deploy` does not fit the Passenger layout, is to add `packages/core-back/package.json` and its built `dist` to the artifact so the workspace resolves locally.
+
+Rewriting `workspace:*` to a published version at packaging time was rejected: it would couple every deploy to an npm publish, which is precisely the release train this change removes.
+
+### D8 — The acceptance test targets update and delete, not `findById`
+
+The initial plan was a `findById` against a nonexistent id. Reading the source corrected it: core-back throws `NotFoundException` at `drizzle.repository.ts:396` and `:599`, both in the **update-by-id** and **delete-by-id** paths, where the repository loads the previous state for auditing. A `findById` would not reach those throws and the test would have passed for the wrong reason.
+
+The test exercises both transports. The REST mechanism is verified — `BaseExceptionFilter` does `exception instanceof HttpException`, and its `isHttpError` fallback reads `err.statusCode`, which `HttpException` does not expose — so a core-back exception is routed to `handleUnknownError` and answered as 500. The GraphQL path goes through the Apollo driver and has **not** been executed; it may well tolerate the duplication. A green test is a legitimate, informative outcome and must be recorded as such, not "fixed" until it goes red.
+
+### D9 — Test strategy and runners
+
+The change is verified test-first: the acceptance test lands and runs *before* any migration step, so its result is observed against the current topology.
+
+| What | Runner |
+|---|---|
+| Acceptance test, both transports | `pnpm --filter aurora-back test:e2e` |
+| core-back suite (732 tests) from inside the monorepo | `pnpm --filter @aurorajs.dev/core-back test` |
+| Version-line guard | `pnpm test:bump-version` |
+| Boundary rule | `pnpm back:lint` |
+| Resolution singleton | `require.resolve` from both sides, compared — the method used to diagnose the problem |
+| Backend typecheck | `npx tsc --noEmit -p tsconfig.json` inside `backend/`, expected to go from 1 error to 0 |
+
+### D10 — Two mechanical corrections that a workspace forces
+
+`packages/core-back/package.json` currently declares `"prepare": "husky && pnpm run build"`. In a workspace, a subpackage's `prepare` runs on every install and would try to initialise husky from a subdirectory while the root already runs it. It is reduced to the build.
+
+`scripts/worktree-link.sh` exists, per its own header, because "core-back declares `@nestjs/*` as peerDependencies and anchors that peer to the store of a single consumer". That reason disappears with a single install, so the script is reduced to linking the gitignored local artifacts (`.keys`, `.env`).
+
+## Risks / Trade-offs
+
+- **The deploy breaks because `workspace:*` cannot be resolved on the server** → D7. Verify against a non-production environment *before* archiving the old repository, so a rollback still has somewhere to go.
+- **How the current `link:` survives on the server is unknown** → The deployed `backend/package.json` ships verbatim with a path that resolves outside `httpdocs`. Either the server holds a sibling checkout or the current install produces a dangling link. Recorded as an open question with a concrete inspection step; the answer changes nothing about D7's direction but may surface a pre-existing defect.
+- **Peer versions converge and something depended on the higher one** → core-back resolved `@nestjs/common@11.1.23`, the backend `11.1.19`; one install picks one. Mitigation: run core-back's 732 tests from inside the monorepo before merging, and boot the backend.
+- **`prepare` building on install slows or reorders CI** → Verify a clean clone plus `pnpm install --frozen-lockfile` reaches a runnable state, which is what the deploy pipeline does.
+- **The old repository is archived too early and a hotfix has nowhere to land** → Archive only after the pull request is merged *and* one release has been published from the monorepo.
+- **The acceptance test comes back green and the change looks unjustified** → It does not: the release train and the two configuration instances stand on their own. Record the result either way; a green test narrows the blast radius, which is knowledge worth having.
+- **Trade-off accepted**: keeping `dist` consumption means cross-boundary refactors still require a rebuild. Bought deliberately in exchange for an unchanged runtime shape.
+
+## Migration Plan
+
+1. Land the acceptance test on the current topology and record its result (red or green).
+2. `git subtree add` core-back into `packages/core-back/`, preserving history.
+3. Wire the workspace: `pnpm-workspace.yaml`, `backend/package.json` to `workspace:*`, single `pnpm install`, regenerate the lockfile.
+4. Apply the mechanical corrections (D10) and add the watcher to `pnpm dev`.
+5. Verify: resolution singleton, backend typecheck at 0, core-back suite green, backend boots, acceptance test re-run.
+6. Add the boundary rule and the version-line guard.
+7. Add the CI job; adapt the deploy per D7 and verify it on a non-production environment.
+8. Merge. Publish one release from the monorepo. Only then archive `aurora-core-back` on GitHub.
+
+**Rollback:** until step 8, reverting the branch restores the previous topology completely — the old repository is still live and its history is intact in both places. After step 8, rollback means unarchiving the repository, which is reversible but manual.
+
+## Open Questions
+
+- How does the current deploy resolve `link:../../aurora-core-back` on the server? Needs an inspection of the `$VHOST` layout. May surface a pre-existing defect independent of this change.
+- Does `pnpm deploy` fit the Passenger application-root layout, or is the fallback in D7 required?
+- Should `sharp`, `lodash`, `uuid`, `uuid-validate` and `exif-reader` be reclassified from `peerDependencies` to `dependencies`? They have no singleton requirement and the consumer never declares them; `auto-install-peers=true` is currently hiding it. Out of scope here, worth its own change.
