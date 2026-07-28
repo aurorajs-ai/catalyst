@@ -42,7 +42,7 @@
     "test:peer-singleton": "node --import tsx --test \"scripts/check-peer-singleton.test.ts\"",
     "theme:adapt": "tsx scripts/theme/adapt-tweakcn.ts",
     "release": "tsx scripts/bump-version.ts",
-    "release:package": "tsx scripts/release-package.ts",
+    "release:core-back": "tsx scripts/release-package.ts core-back",
     "test:release-package": "node --import tsx --test \"scripts/release-package.test.ts\""
   },
   "devDependencies": {
