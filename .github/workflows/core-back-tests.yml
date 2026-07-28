@@ -9,16 +9,25 @@
 # can break the package without touching a single file inside it — which is precisely the class of
 # failure that motivated bringing it in.
 #
-# Deliberately NOT running lint here. `pnpm --filter @aurorajs.dev/core-back lint` currently reports
-# 4 pre-existing errors and `pnpm back:lint` 264, none related to the consolidation and none ever
-# gated by a workflow. Adding lint to CI is worth doing, but as its own change that also fixes the
-# backlog — a job that is red from the first run teaches everyone to ignore it.
+# The three consolidation guards run here too. They need no database and take about a second each,
+# and without a workflow they were opt-in scripts nobody would remember: the property this whole
+# change is named after would regress silently on the next `pnpm add` in `backend/`. That is why
+# `backend/package.json` is in the path filter — its `pg` range is exactly what forked `pg` and
+# `drizzle-orm` into two physical copies once already.
+#
+# Deliberately NOT running a full lint here. `pnpm --filter @aurorajs.dev/core-back lint` currently
+# reports 4 pre-existing errors and `pnpm back:lint` 264, none related to the consolidation and none
+# ever gated by a workflow. Adding lint to CI is worth doing, but as its own change that also fixes
+# the backlog — a job that is red from the first run teaches everyone to ignore it. `test:boundary`
+# is not that: it spawns ESLint over a single generated fixture to assert one rule fires, so the
+# pre-existing backlog cannot make it red.
 name: core-back tests
 
 on:
   pull_request:
     paths:
       - 'packages/core-back/**'
+      - 'backend/package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
       - '.github/workflows/core-back-tests.yml'
@@ -47,3 +56,16 @@ jobs:
 
       - name: Run the package suite
         run: pnpm --filter @aurorajs.dev/core-back test
+
+      # Every dependency core-back declares as a peer AND the backend can resolve must be ONE
+      # physical file. A range skew in backend/package.json silently forks it into two.
+      - name: Guard the peer singleton
+        run: pnpm test:peer-singleton
+
+      # The framework package must not import solution code from backend/src/@app/.
+      - name: Guard the framework/solution boundary
+        run: pnpm test:boundary
+
+      # A product version bump must never sweep in core-back's published library version line.
+      - name: Guard the two version lines
+        run: pnpm test:bump-version

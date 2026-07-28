@@ -12,6 +12,7 @@
  */
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { describe, it } from 'node:test';
 import {
   checkPeerSingleton,
@@ -227,5 +228,65 @@ describe('the real dependency tree', () => {
     const { consumerDir, packageDir } = resolutionSides(repoRoot);
 
     assert.equal(resolveFrom('@nestjs/common', consumerDir), resolveFrom('@nestjs/common', packageDir));
+  });
+});
+
+// ── Launcher invariance — the check must measure the tree, not how it was started ─────────────
+
+/**
+ * `npx tsx` exports `NODE_PATH=<repo>/node_modules/.pnpm/node_modules`, pnpm's global last-resort
+ * fallback, in which every package in the store is reachable from anywhere. The first
+ * implementation resolved with `createRequire().resolve`, which honours NODE_PATH, so the same
+ * tree measured `20 SHARED · 0 NOT-RESOLVABLE` under `npx tsx` and `15 · 5` under
+ * `node --import tsx`. The wrong one was the number written into this change's defining
+ * requirement.
+ *
+ * The classification must therefore be identical whether NODE_PATH is set or not. Spawning a real
+ * child process is the only honest way to assert it: NODE_PATH is read once at interpreter
+ * startup, so mutating `process.env` inside this test would prove nothing.
+ */
+describe('launcher invariance', () => {
+  const peerAndStatus = (results: PeerResolution[]): string[] =>
+    results.map((result) => `${result.peer} ${result.status}`);
+
+  /** Parses the report's `  [STATUS] peer` rows back into `peer STATUS` strings. */
+  const parseReport = (report: string): string[] =>
+    [...report.matchAll(/^ {2}\[([A-Z-]+)] (\S+)$/gm)].map((match) => `${match[2]} ${match[1]}`);
+
+  it('classifies every peer identically with NODE_PATH pointing at the pnpm virtual store', () => {
+    // This process was started by `node --import tsx --test`, which sets no NODE_PATH.
+    const withoutNodePath = peerAndStatus(checkPeerSingleton(repoRoot));
+
+    let report: string;
+
+    try {
+      report = execFileSync(
+        process.execPath,
+        ['--import', 'tsx', path.join(repoRoot, 'scripts', 'check-peer-singleton.ts')],
+        {
+          cwd: repoRoot,
+          encoding: 'utf8',
+          env: {
+            ...process.env,
+            NODE_PATH: path.join(repoRoot, 'node_modules', '.pnpm', 'node_modules'),
+          },
+        },
+      );
+    } catch (error) {
+      // A DUPLICATED peer exits the script non-zero; its report is still on stdout, and comparing
+      // it is exactly what this test is for.
+      report = String((error as { stdout?: Buffer | string }).stdout ?? '');
+    }
+
+    const withNodePath = parseReport(report);
+
+    assert.ok(withNodePath.length > 0, `the child produced no parsable report:\n${report}`);
+    assert.deepEqual(
+      withNodePath,
+      withoutNodePath,
+      'NODE_PATH changed the classification. Resolution must walk node_modules by hand — the ' +
+        'moment it consults NODE_PATH, the check measures the launcher instead of the tree, and ' +
+        'reports peers as SHARED that the backend cannot actually resolve.',
+    );
   });
 });

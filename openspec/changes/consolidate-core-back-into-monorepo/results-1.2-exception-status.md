@@ -96,9 +96,14 @@ instance of the backend's `HttpException` and A1/A2 fail. Group B would stay gre
 because its exceptions never crossed the boundary in the first place. The earlier claim that "these
 four cases fail" if a second `HttpException` appears was false as written.
 
-Group A's assertions were verified non-tautological by mutation: forcing the expected message to a
-wrong value turns A1/A2 red with `Received: "IamTag not found"`, proving the real core-back error
-object reaches the assertion.
+One mutation was run on group A, and it is worth stating exactly what it showed and what it did
+not. Forcing the EXPECTED message to a wrong value turns A1/A2 red with
+`Received: "IamTag not found"`. That mutates the test, not the code: it proves the assertion is
+reached and that the object carrying it is a real core-back error rather than a stub or an
+undefined that silently satisfies a loose matcher. It says nothing about the `instanceof` guard
+this section calls load-bearing — only a second physical `@nestjs/common` in the tree can exercise
+that, which is precisely the state the consolidation removes and cannot be reproduced without
+undoing it.
 
 The static half of the same property — that every resolvable peer is one physical file — is
 guarded separately and cheaply by `scripts/check-peer-singleton.ts` (`pnpm test:peer-singleton`),

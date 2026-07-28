@@ -63,9 +63,12 @@ pnpm run lint
 
 **`infrastructure/`** — Framework-specific implementations:
 
-- `persistence/` — `SequelizeRepository` and `SequelizeCatalystRepository` implementing
-  `IRepository`, criteria query building, auditing runner, `setSequelizeFunctions()` for SQL
-  function composition (`::unaccent`, `::cast`, `::timestamp` syntax)
+- `persistence/` — `drizzle/` and `mock/`. `drizzle/` holds `DrizzleRepository` and
+  `DrizzleCatalystRepository` (both over the shared `DrizzleRepositoryBase`) implementing
+  `IRepository`, `DrizzleCriteria` for query building, `DrizzleAuditingAgent`, and
+  `DrizzleConfigModule` wiring a `pg.Pool` from `ConfigService`. `mock/` holds `MockRepository` and
+  `MockSeeder` for tests. Sequelize was removed in `c6f1dca`; it survives only in comments naming
+  the behaviour the Drizzle successor had to match.
 - `@api/` — REST controllers, GraphQL resolvers, and CQRS handlers for common operations
 - `cqrs/` — `NestCommandBus` / `NestQueryBus` adapting NestJS CQRS module
 - `guards/` — Authorization and permission guards
@@ -79,8 +82,10 @@ pnpm run lint
   undefinable, maxLength, minLength, length, decimals, unsigned, enumOptions, default).
 - **CQMetadata**: Carries timezone, content language, and auditing context through the CQRS
   pipeline.
-- **Sequelize function syntax**: Query keys like `'name::unaccent'` or `'age::cast::INTEGER'` are
-  transformed into Sequelize.where/fn/cast calls.
+- **Query DSL translation**: `DrizzleCriteria` translates an Aurora `QueryStatement` (`where`,
+  `relations`, `order`, `aggregation`, `limit`, `offset`) into Drizzle's RQB v2 `where` and `with`
+  shapes. `setDrizzleIncrementFunction` rewrites numeric payload values into `"column" + value` SQL
+  expressions, so `updateAndIncrement` adds to the current value instead of overwriting it.
 
 ## TypeScript
 
@@ -101,7 +106,3 @@ Conventional Commits enforced via commitlint + husky. Allowed types: `feat`, `fi
 - `*.controller.ts` / `*.resolver.ts` / `*.handler.ts` — API layer
 - `*.service.ts` — Services
 - `*.spec.ts` — Tests (colocated)
-
-<!-- SKILLS-INDEX-START -->
-[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/commit:{SKILL.md}|skills/commit-pr:{SKILL.md}|skills/conventional-commits:{SKILL.md}|skills/openspec-apply-change:{SKILL.md}|skills/openspec-archive-change:{SKILL.md}|skills/openspec-explore:{SKILL.md}|skills/openspec-propose:{SKILL.md}|skills/prettier:{SKILL.md}|skills/skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|commands:{apply.md,archive.md,explore.md,propose.md}
-<!-- SKILLS-INDEX-END -->

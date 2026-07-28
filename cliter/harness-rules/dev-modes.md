@@ -58,7 +58,7 @@ if ('scopeOptions' in dataToUpdate) {
 ```
 
 El fix genérico ("todos los arrays escalares por si acaso") habría sido trabajo de Framework mode:
-arreglar `Obj.diff` upstream en `aurora-core-back`.
+arreglar `Obj.diff` en el paquete framework, `packages/core-back`.
 
 ### Casos exhaustivos
 

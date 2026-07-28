@@ -22,8 +22,8 @@ inside a handler or service; you are deciding what to pass as `queryStatement` v
 you hit an opaque relation-loading crash; or you are reasoning about when a query silently routes
 through Drizzle's core select builder instead of the Relational Query Builder (RQB v2).
 
-Normative source: `aurora-core-back/src/domain/persistence/query-dsl/{query-statement,operator,query-dsl-validator}.ts`,
-`aurora-core-back/src/infrastructure/persistence/drizzle/drizzle.criteria.ts`, and
+Normative source: `packages/core-back/src/domain/persistence/query-dsl/{query-statement,operator,query-dsl-validator}.ts`,
+`packages/core-back/src/infrastructure/persistence/drizzle/drizzle.criteria.ts`, and
 `openspec/specs/aurora-query-dsl/spec.md`.
 
 ## `queryStatement` vs `constraint` — same type, different role
@@ -254,9 +254,9 @@ const existingAccounts = await this.getAccountsService.main({
   for the frontend builders (`buildSearchWhere`, `buildFilterWhere`, `buildSortOrder`) that
   produce this exact DSL shape.
 - **Normative spec**: `openspec/specs/aurora-query-dsl/spec.md`.
-- **Translation seam**: `aurora-core-back/src/infrastructure/persistence/drizzle/drizzle.criteria.ts`
+- **Translation seam**: `packages/core-back/src/infrastructure/persistence/drizzle/drizzle.criteria.ts`
   (`DrizzleCriteria`) — the ONLY place that knows about RQB v2 vs core-builder fallback; read it
   if you need to understand exactly when a query routes to the fallback.
-- **Validator**: `aurora-core-back/src/domain/persistence/query-dsl/query-dsl-validator.ts` — the
+- **Validator**: `packages/core-back/src/domain/persistence/query-dsl/query-dsl-validator.ts` — the
   default-deny whitelist walker; read it if you hit an unexpected validation rejection and need to
   see exactly which shape is accepted.
