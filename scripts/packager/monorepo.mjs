@@ -61,15 +61,18 @@ export async function editPackageJson(publishDir = PUBLISH) {
   delete pkg.devDependencies['fast-glob'];
   delete pkg.devDependencies['ts-morph'];
 
-  // A scaffolded app is backend + frontend. It has no `packages/core-back` workspace package and
-  // none of this repository's guard scripts, and the failure would be SILENT: `pnpm --filter` over
-  // a package that does not exist prints "No projects matched the filters" and exits 0, so
+  // A scaffolded app is backend + frontend. It has no `packages/*` workspace packages and none of
+  // this repository's guard or release scripts, and the failure would be SILENT: `pnpm --filter`
+  // over a package that does not exist prints "No projects matched the filters" and exits 0, so
   // `pnpm core:test` would report success having run nothing.
   delete pkg.scripts['core:dev'];
   delete pkg.scripts['core:test'];
   delete pkg.scripts['core:build'];
   delete pkg.scripts['test:boundary'];
   delete pkg.scripts['test:peer-singleton'];
+  delete pkg.scripts['release:core-back'];
+  delete pkg.scripts['release:core-front'];
+  delete pkg.scripts['test:release-helpers'];
 
   // …and `pnpm dev` loses the pane that started the framework watcher.
   pkg.scripts.dev = pkg.scripts.dev

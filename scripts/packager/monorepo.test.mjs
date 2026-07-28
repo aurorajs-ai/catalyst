@@ -33,6 +33,9 @@ const MONOREPO_ONLY_SCRIPTS = [
   'core:build',
   'test:boundary',
   'test:peer-singleton',
+  'release:core-back',
+  'release:core-front',
+  'test:release-helpers',
 ];
 
 /** Copies the real root files into a temp publish dir and runs the packager's edits over them. */
@@ -66,6 +69,24 @@ describe('the package.json the packager emits into the CLI template', () => {
       'a scaffolded app has no core-back workspace package; `pnpm --filter` over it exits 0 ' +
         'having run nothing, so the failure would be silent',
     );
+  });
+
+  it('carries no reference to the core-front workspace package either', async () => {
+    const { packageJson } = await emitTemplate();
+
+    assert.doesNotMatch(
+      JSON.stringify(packageJson, null, 2),
+      /@aurorajs\.dev\/core-front/,
+      'same reason as core-back: a scaffolded app has no packages/core-front to filter over',
+    );
+  });
+
+  it('drops both release entry points and the shared release-helpers test', async () => {
+    const { packageJson } = await emitTemplate();
+
+    assert.equal(packageJson.scripts['release:core-back'], undefined);
+    assert.equal(packageJson.scripts['release:core-front'], undefined);
+    assert.equal(packageJson.scripts['test:release-helpers'], undefined);
   });
 
   it('drops every monorepo-only script', async () => {
