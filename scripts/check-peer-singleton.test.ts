@@ -253,26 +253,17 @@ describe('launcher invariance', () => {
   const parseReport = (report: string): string[] =>
     [...report.matchAll(/^ {2}\[([A-Z-]+)] (\S+)$/gm)].map((match) => `${match[2]} ${match[1]}`);
 
-  it('runs in a parent process that has no NODE_PATH, or the comparison is vacuous', () => {
-    // The test below compares THIS process (expected: no NODE_PATH) against a child that has one.
-    // Under a launcher that exports NODE_PATH both sides are poisoned identically, the comparison
-    // passes while measuring nothing, and the regression it exists to catch walks straight through.
-    // So the premise is asserted rather than assumed.
-    assert.equal(
-      process.env.NODE_PATH,
-      undefined,
-      `NODE_PATH is set in the parent process ("${process.env.NODE_PATH ?? ''}"). The launcher ` +
-        `invariance test compares a NODE_PATH-free measurement against a NODE_PATH-poisoned one; ` +
-        `with both poisoned it would pass vacuously. Run this suite with ` +
-        `\`node --import tsx --test\` (pnpm test:peer-singleton), never \`npx tsx\`.`,
-    );
-  });
-
-  it('classifies every peer identically with NODE_PATH pointing at the pnpm virtual store', () => {
-    // This process was started by `node --import tsx --test`, which sets no NODE_PATH — asserted
-    // by the test above, so this measurement is the genuine NODE_PATH-free baseline.
-    const withoutNodePath = peerAndStatus(checkPeerSingleton(repoRoot));
-
+  /**
+   * Runs the real check in a CHILD process whose `NODE_PATH` we control exactly.
+   *
+   * Both sides of the comparison are spawned rather than measured in-process, because this
+   * process's environment is not ours to trust: `pnpm run` exports `NODE_PATH` on GitHub Actions
+   * (its pnpm setup puts the store on it). An in-process baseline would then be poisoned exactly
+   * like the comparison, `deepEqual` would pass, and the regression this test exists to catch —
+   * resolution going back to something that honours `NODE_PATH` — would walk straight through.
+   */
+  const classifyInChild = (nodePath: string | undefined): string[] => {
+    const { NODE_PATH: _inherited, ...cleanEnv } = process.env;
     let report: string;
 
     try {
@@ -282,10 +273,7 @@ describe('launcher invariance', () => {
         {
           cwd: repoRoot,
           encoding: 'utf8',
-          env: {
-            ...process.env,
-            NODE_PATH: path.join(repoRoot, 'node_modules', '.pnpm', 'node_modules'),
-          },
+          env: nodePath === undefined ? cleanEnv : { ...cleanEnv, NODE_PATH: nodePath },
         },
       );
     } catch (error) {
@@ -294,9 +282,18 @@ describe('launcher invariance', () => {
       report = String((error as { stdout?: Buffer | string }).stdout ?? '');
     }
 
-    const withNodePath = parseReport(report);
+    const parsed = parseReport(report);
+    assert.ok(parsed.length > 0, `the child produced no parsable report:\n${report}`);
 
-    assert.ok(withNodePath.length > 0, `the child produced no parsable report:\n${report}`);
+    return parsed;
+  };
+
+  it('classifies every peer identically whether or not NODE_PATH points at the pnpm store', () => {
+    const withoutNodePath = classifyInChild(undefined);
+    const withNodePath = classifyInChild(
+      path.join(repoRoot, 'node_modules', '.pnpm', 'node_modules'),
+    );
+
     assert.deepEqual(
       withNodePath,
       withoutNodePath,
@@ -304,5 +301,16 @@ describe('launcher invariance', () => {
         'moment it consults NODE_PATH, the check measures the launcher instead of the tree, and ' +
         'reports peers as SHARED that the backend cannot actually resolve.',
     );
+  });
+
+  it('agrees with the in-process measurement when this process has no NODE_PATH', () => {
+    // Not a duplicate of the test above: that one proves the child is launcher-independent, this
+    // one ties the exported function to the same answer. Skipped rather than failed when the
+    // launcher poisoned us, since in that case the in-process side is not a valid baseline.
+    if (process.env.NODE_PATH !== undefined) {
+      return;
+    }
+
+    assert.deepEqual(classifyInChild(undefined), peerAndStatus(checkPeerSingleton(repoRoot)));
   });
 });
