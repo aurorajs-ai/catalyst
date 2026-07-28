@@ -53,9 +53,8 @@ pnpm --filter @aurorajs.dev/core-front lint
 
 ### Build
 
-- `ng-packagr` (Angular Package Format), NOT `tsup` — this package used to build with `tsup`, but
-  that has not been true since it moved to the Angular toolchain; `ng-package.json` is the real
-  build config (`entryFile: src/index.ts`, `dest: dist`).
+- `ng-packagr` (Angular Package Format) builds this package; `ng-package.json` is the build config
+  (`entryFile: src/index.ts`, `dest: dist`).
 - The published artifact is symlinked from `packages/core-front/dist` via `publishConfig.directory`
   in `package.json` — never hand-mirror `main`/`module`/`exports` at the package root; `ng-packagr`
   already generates a correct `dist/package.json`.
