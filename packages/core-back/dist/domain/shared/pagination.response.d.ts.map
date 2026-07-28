@@ -1,0 +1,1 @@
+{"version":3,"file":"pagination.response.d.ts","sourceRoot":"","sources":["../../../src/domain/shared/pagination.response.ts"],"names":[],"mappings":"AAAA,qBAAa,kBAAkB;aAEX,KAAK,EAAE,MAAM;aACb,KAAK,EAAE,MAAM;aACb,IAAI,EAAE,GAAG,EAAE;gBAFX,KAAK,EAAE,MAAM,EACb,KAAK,EAAE,MAAM,EACb,IAAI,EAAE,GAAG,EAAE;CAE9B"}
