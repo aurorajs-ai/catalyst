@@ -125,6 +125,13 @@ con lo que `frontend/package.json` ya satisface.
 
 ## Risks / Trade-offs
 
+- **`core-front` está en `2.0.0` localmente pero nunca se ha publicado por encima de `1.1.0`**
+  (descubierto en Judgment Day, no en el diseño original) → la plantilla del CLI apunta a
+  `^1.0.9`/resuelve `1.1.0`, que no exporta el Query DSL que un consumo real del paquete
+  necesitaría; la plantilla hoy usa un shim local y no importa `core-front` de verdad, así que el
+  desalineamiento es inerte, no una regresión de este change. Mitigación: documentado como límite
+  conocido en `tasks.md` (6.2) — resolverlo de verdad requiere publicar una `2.x` real desde el
+  monorepo, fuera de alcance aquí (ningún publish real está autorizado en este change).
 - **`publishConfig.directory` + `pnpm publish` no se ha probado en un publish real** → Mitigación:
   tarea explícita de `pnpm publish --dry-run` desde `packages/core-front/` tras montar el subtree,
   antes de dar el mecanismo por bueno en `tasks.md`.

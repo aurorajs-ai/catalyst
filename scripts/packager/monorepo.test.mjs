@@ -71,19 +71,12 @@ describe('the package.json the packager emits into the CLI template', () => {
     );
   });
 
-  it('drops the core-front release entry points, unlike core-back there is no bare package-name string to check', async () => {
+  it('drops both release entry points and the shared release-helpers test', async () => {
     // Unlike core-back, the root package.json never contains the literal string
     // "@aurorajs.dev/core-front" (only "core-back" is named there, via core:dev/core:test/
-    // core:build) — a `doesNotMatch(..., /@aurorajs\.dev\/core-front/)` assertion here would pass
+    // core:build) — a `doesNotMatch(..., /@aurorajs\.dev\/core-front/)` assertion would pass
     // whether or not `editPackageJson` does anything for core-front. Assert instead on the script
-    // names that DO reference it and DO need stripping, mirroring core-back's equivalent scripts.
-    const { packageJson } = await emitTemplate();
-
-    assert.equal(packageJson.scripts['release:core-front'], undefined);
-    assert.equal(packageJson.scripts['test:release-helpers'], undefined);
-  });
-
-  it('drops both release entry points and the shared release-helpers test', async () => {
+    // names that DO reference either package and DO need stripping.
     const { packageJson } = await emitTemplate();
 
     assert.equal(packageJson.scripts['release:core-back'], undefined);
