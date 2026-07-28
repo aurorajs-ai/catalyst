@@ -55,10 +55,13 @@ what the build tool actually emits.
 
 The npm package published for `@aurorajs.dev/core-front` MUST contain only the `ng-packagr`
 build output, and MUST NOT contain source files, `CLAUDE.md`, `.claude/`, or any other
-development-only tooling from the monorepo package directory. Before this change, publishing from
-the standalone repository root (no `files` field, `.npmignore` absent, falling back to
-`.gitignore`) shipped the development repository almost in full while omitting the compiled `dist`
-output entirely — verified with `npm pack --dry-run` against the pre-migration repository.
+development-only tooling from the monorepo package directory. The standalone repository's real
+publish flow (a bespoke `publish.sh` script, since deleted) already achieved this by construction
+(`npm publish dist/`); a naive `npm publish`/`npm pack` from the repository root would NOT have
+(no `files` field, `.npmignore` absent, falling back to `.gitignore` — verified with
+`npm pack --dry-run` against the pre-migration repository), which is the risk this requirement
+closes by making the guarantee declarative (`publishConfig.directory`) instead of dependent on a
+hand-maintained script always being used correctly.
 
 #### Scenario: The published tarball contains only the built package
 
