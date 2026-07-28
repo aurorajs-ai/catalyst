@@ -40,9 +40,9 @@
 
 ## 7. Retire the tooling the migration makes obsolete
 
-- [ ] 7.1 Slim `scripts/worktree-link.sh` to linking the gitignored local artifacts (`.keys`, `.env`), removing the node_modules-sharing logic and updating its header — its stated reason (anchoring core-back's peers to a single store) no longer exists (D10).
-- [ ] 7.2 Verify the worktree flow still works end-to-end: create a worktree, run the script, run `pnpm dev:wt`.
-- [ ] 7.3 Update every reference to the old topology in project documentation and skills — `CLAUDE.md` (the worktree gate section describes `link:../../aurora-core-*` and the deps-check workaround), plus any skill referencing the sibling-repo path.
+- [x] 7.1 Slim `scripts/worktree-link.sh` to linking the gitignored local artifacts (`.keys`, `.env`), removing the node_modules-sharing logic and updating its header — its stated reason (anchoring core-back's peers to a single store) no longer exists (D10).
+- [x] 7.2 Verify the worktree flow still works end-to-end: create a worktree, run the script, run `pnpm dev:wt`.
+- [x] 7.3 Update every reference to the old topology in project documentation and skills — `CLAUDE.md` (the worktree gate section describes `link:../../aurora-core-*` and the deps-check workaround), plus any skill referencing the sibling-repo path.
 
 ## 8. Quality gates (FRESH context — NOT the implementer)
 
