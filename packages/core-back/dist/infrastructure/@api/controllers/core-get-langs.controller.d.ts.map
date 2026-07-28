@@ -1,0 +1,1 @@
+{"version":3,"file":"core-get-langs.controller.d.ts","sourceRoot":"","sources":["../../../../src/infrastructure/@api/controllers/core-get-langs.controller.ts"],"names":[],"mappings":"AAEA,OAAO,EAAE,mBAAmB,EAAE,MAAM,aAAa,CAAC;AAElD,qBAEa,sBAAsB;IACrB,OAAO,CAAC,QAAQ,CAAC,OAAO;gBAAP,OAAO,EAAE,mBAAmB;IAOnD,IAAI;CAGX"}
