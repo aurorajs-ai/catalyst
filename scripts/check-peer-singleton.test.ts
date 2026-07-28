@@ -4,22 +4,29 @@
  * Runner: `node --import tsx --test scripts/check-peer-singleton.test.ts`
  * (executed from the repo root; tsx is a root devDependency)
  *
- * Two layers:
+ * Three layers:
  *
  *   1. The pure classification/reporting core, exercised on fabricated inputs.
- *   2. The REAL tree — the assertion that actually guards the change. If a future dependency edit
- *      reintroduces a second physical copy of a peer core-back declares, this file goes red.
+ *   2. Package discovery (`publishablePackages`) — the mechanism that lets the check iterate every
+ *      publishable workspace package instead of a single hardcoded one (design.md D5).
+ *   3. The REAL tree, once per publishable package — the assertion that actually guards the
+ *      change. If a future dependency edit reintroduces a second physical copy of a peer either
+ *      package declares, this file goes red.
  */
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { describe, it } from 'node:test';
 import {
   checkPeerSingleton,
+  checkPeerSingletonForPackage,
   classifyResolution,
   declaredPeers,
   duplicatedPeers,
   formatReport,
+  publishablePackages,
   resolutionSides,
   resolveFrom,
   unresolvablePeers,
@@ -152,19 +159,59 @@ describe('formatReport', () => {
   });
 });
 
+// ── publishablePackages — the discovery generalized from a single hardcoded package ───────────
+
+describe('publishablePackages', () => {
+  it('discovers both core-back and core-front from packages/*/package.json', () => {
+    const slugs = publishablePackages(repoRoot).map((pkg) => pkg.slug);
+
+    assert.ok(slugs.includes('core-back'));
+    assert.ok(slugs.includes('core-front'));
+  });
+
+  it('returns the list sorted, so iteration order is stable across runs', () => {
+    const slugs = publishablePackages(repoRoot).map((pkg) => pkg.slug);
+
+    assert.deepEqual(slugs, [...slugs].sort());
+  });
+
+  it('excludes a private package sitting under packages/', () => {
+    const fakeRepoRoot = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'fake-repo-'));
+    const privateDir = path.join(fakeRepoRoot, 'packages', 'internal-tool');
+    fs.mkdirSync(privateDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(privateDir, 'package.json'),
+      JSON.stringify({ name: 'internal-tool', version: '0.0.0', private: true }),
+    );
+
+    const slugs = publishablePackages(fakeRepoRoot).map((pkg) => pkg.slug);
+
+    assert.deepEqual(slugs, []);
+  });
+});
+
 // ── declaredPeers / resolveFrom (filesystem-backed, real tree) ────────────────
 
 describe('declaredPeers', () => {
   it('reads the peer list from packages/core-back/package.json', () => {
-    const peers = declaredPeers(repoRoot);
+    const peers = declaredPeers(repoRoot, 'core-back');
 
     assert.ok(peers.length > 0, 'core-back must declare at least one peer');
     assert.ok(peers.includes('@nestjs/common'), '@nestjs/common is the canonical shared peer');
     assert.ok(peers.includes('drizzle-orm'), 'drizzle-orm is the peer whose identity matters most');
   });
 
+  it('reads @angular/core among core-front peers — declared and checked, not silently skipped', () => {
+    // Before this change core-front used @angular/core (enum-order.pipe.ts) but never declared it
+    // as a peer, so the singleton check had nothing to resolve it against.
+    const peers = declaredPeers(repoRoot, 'core-front');
+
+    assert.ok(peers.includes('@angular/core'));
+    assert.ok(peers.includes('@angular/common'));
+  });
+
   it('returns the list sorted, so the report is stable across runs', () => {
-    const peers = declaredPeers(repoRoot);
+    const peers = declaredPeers(repoRoot, 'core-back');
 
     assert.deepEqual(peers, [...peers].sort());
   });
@@ -172,13 +219,13 @@ describe('declaredPeers', () => {
 
 describe('resolveFrom', () => {
   it('returns null for a specifier that does not exist', () => {
-    const { consumerDir } = resolutionSides(repoRoot);
+    const { consumerDir } = resolutionSides(repoRoot, 'core-back');
 
     assert.equal(resolveFrom('this-package-does-not-exist-xyz', consumerDir), null);
   });
 
   it('returns an absolute realpath for a specifier that does exist', () => {
-    const { consumerDir } = resolutionSides(repoRoot);
+    const { consumerDir } = resolutionSides(repoRoot, 'core-back');
     const resolved = resolveFrom('@nestjs/common', consumerDir);
 
     assert.ok(resolved !== null, '@nestjs/common must resolve from backend/src');
@@ -186,20 +233,19 @@ describe('resolveFrom', () => {
   });
 });
 
-// ── The real-tree guard — this is the regression that matters ─────────────────
+// ── The real-tree guard, per package — this is the regression that matters ────────────────────
 
 /**
- * The defining property of the change `consolidate-core-back-into-monorepo`: every dependency
- * core-back declares as a peer AND the backend can resolve must be ONE physical file.
+ * The defining property of the consolidation, generalized: every dependency a publishable
+ * workspace package declares as a peer AND its consumer can resolve must be ONE physical file.
  *
  * Two copies is not cosmetic — it produces two runtime CLASSES. That is what broke `nest start`
  * (`TS2345` on `ConfigService`'s private `internalConfig`) and NestJS DI in e2e before the
- * consolidation, and what a `pg` range skew silently reintroduced for `pg`, `drizzle-orm` and
- * `@nestjs-modules/mailer` after it.
+ * core-back consolidation, and what a `pg` range skew silently reintroduced afterwards.
  */
-describe('the real dependency tree', () => {
+describe('the real dependency tree — core-back', () => {
   it('resolves every resolvable core-back peer to exactly one physical file', () => {
-    const results = checkPeerSingleton(repoRoot);
+    const results = checkPeerSingletonForPackage(repoRoot, 'core-back');
     const duplicated = duplicatedPeers(results);
 
     assert.deepEqual(
@@ -212,7 +258,7 @@ describe('the real dependency tree', () => {
   it('still reports the five undeclared peers as a known gap rather than failing on them', () => {
     // Guards the CLASSIFICATION, not the gap: if someone later declares them in the backend this
     // list shrinks, which is fine — what must not happen is them silently becoming DUPLICATED.
-    const results = checkPeerSingleton(repoRoot);
+    const results = checkPeerSingletonForPackage(repoRoot, 'core-back');
     const unresolvable = unresolvablePeers(results).map((result) => result.peer);
 
     for (const peer of unresolvable) {
@@ -225,9 +271,51 @@ describe('the real dependency tree', () => {
   });
 
   it('resolves @nestjs/common — the peer whose duplication broke DI — from both sides identically', () => {
-    const { consumerDir, packageDir } = resolutionSides(repoRoot);
+    const { consumerDir, packageDir } = resolutionSides(repoRoot, 'core-back');
 
     assert.equal(resolveFrom('@nestjs/common', consumerDir), resolveFrom('@nestjs/common', packageDir));
+  });
+});
+
+describe('the real dependency tree — core-front', () => {
+  it('resolves every declared core-front peer to exactly one physical file, including @angular/core', () => {
+    const results = checkPeerSingletonForPackage(repoRoot, 'core-front');
+    const duplicated = duplicatedPeers(results);
+
+    assert.deepEqual(
+      duplicated.map((result) => result.peer),
+      [],
+      `Peers resolving to two physical copies:\n${formatReport(results, repoRoot)}`,
+    );
+
+    const angularCore = results.find((result) => result.peer === '@angular/core');
+    assert.ok(angularCore, '@angular/core must be among the checked peers, not silently skipped');
+    assert.equal(angularCore.status, 'SHARED');
+  });
+
+  it('has no unresolvable peer — frontend declares @angular/common, @angular/compiler and @angular/core outright', () => {
+    const results = checkPeerSingletonForPackage(repoRoot, 'core-front');
+
+    assert.deepEqual(unresolvablePeers(results), []);
+  });
+});
+
+// ── checkPeerSingleton — aggregates every publishable package ─────────────────────────────────
+
+describe('checkPeerSingleton — aggregated across every publishable package', () => {
+  it('reports one entry per publishable package, keyed by slug', () => {
+    const reports = checkPeerSingleton(repoRoot);
+    const slugs = reports.map((report) => report.slug);
+
+    assert.ok(slugs.includes('core-back'));
+    assert.ok(slugs.includes('core-front'));
+  });
+
+  it('fails on a DUPLICATED peer in ANY package, not only the first one checked', () => {
+    const reports = checkPeerSingleton(repoRoot);
+    const anyDuplicated = reports.flatMap((report) => duplicatedPeers(report.results));
+
+    assert.deepEqual(anyDuplicated, []);
   });
 });
 
@@ -311,6 +399,7 @@ describe('launcher invariance', () => {
       return;
     }
 
-    assert.deepEqual(classifyInChild(undefined), peerAndStatus(checkPeerSingleton(repoRoot)));
+    const allResults = checkPeerSingleton(repoRoot).flatMap((report) => report.results);
+    assert.deepEqual(classifyInChild(undefined), peerAndStatus(allResults));
   });
 });
