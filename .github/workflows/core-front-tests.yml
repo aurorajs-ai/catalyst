@@ -1,0 +1,73 @@
+# Runs the framework package's own suite when it changes.
+#
+# `aurora-core-front` shipped no CI of its own — it was only ever tested by hand. Now that it lives
+# here as `packages/core-front/`, a regression in the framework reaches the frontend on the next
+# install, so the suite becomes a gate. Analogous to `core-back-tests.yml` (phase 1 of this
+# consolidation); see that file's header for the reasoning this one repeats.
+#
+# Path-filtered on purpose, following `core-back-tests.yml`: a backend-only pull request has no
+# reason to run it. `pnpm-lock.yaml` and the workspace file are included because a resolution
+# change can break the package without touching a single file inside it — the exact class of
+# failure `check-peer-singleton.ts` exists to catch. `frontend/package.json` is in the filter for
+# the same reason `backend/package.json` is in `core-back-tests.yml`'s: its `@angular/*` ranges are
+# exactly what could fork a peer into two physical copies.
+#
+# The two consolidation guards that apply to this package run here too, generalized in this same
+# change to iterate every publishable `packages/*` package instead of only `core-back`:
+# `test:peer-singleton` and `test:boundary`. They need no browser and take about a second each.
+#
+# Deliberately NOT running a full lint here, same reasoning as `core-back-tests.yml`: this package's
+# `lint` script carries `--fix`, so what it reports is what SURVIVES a rewrite of the sources, not
+# what the tree contains. `test:boundary` is not that — it spawns ESLint over a single generated
+# fixture to assert one rule fires, so a pre-existing lint backlog cannot make it red.
+name: core-front tests
+
+on:
+  pull_request:
+    paths:
+      - 'packages/core-front/**'
+      - 'frontend/package.json'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.npmrc'
+      - 'scripts/**'
+      - '.github/workflows/core-front-tests.yml'
+
+env:
+  NODE_VERSION: 24
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run the package suite
+        run: pnpm --filter @aurorajs.dev/core-front test
+
+      # Every dependency core-front declares as a peer AND the frontend can resolve must be ONE
+      # physical file. A range skew in frontend/package.json silently forks it into two.
+      - name: Guard the peer singleton
+        run: pnpm test:peer-singleton
+
+      # The framework package must not import solution code from frontend/src/app/.
+      - name: Guard the framework/solution boundary
+        run: pnpm test:boundary
+
+      # A product version bump must never sweep in core-front's published library version line.
+      - name: Guard the two version lines
+        run: pnpm test:bump-version
