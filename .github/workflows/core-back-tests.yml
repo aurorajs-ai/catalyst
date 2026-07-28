@@ -1,0 +1,49 @@
+# Runs the framework package's own suite when it changes.
+#
+# `aurora-core-back` shipped no CI of its own — its 725 tests were only ever run by hand. Now that
+# it lives here as `packages/core-back/`, a regression in the framework reaches the backend on the
+# next install, so the suite becomes a gate.
+#
+# Path-filtered on purpose, following `schema-drift-check.yml`: a frontend-only pull request has no
+# reason to run it. `pnpm-lock.yaml` and the workspace file are included because a resolution change
+# can break the package without touching a single file inside it — which is precisely the class of
+# failure that motivated bringing it in.
+#
+# Deliberately NOT running lint here. `pnpm --filter @aurorajs.dev/core-back lint` currently reports
+# 4 pre-existing errors and `pnpm back:lint` 264, none related to the consolidation and none ever
+# gated by a workflow. Adding lint to CI is worth doing, but as its own change that also fixes the
+# backlog — a job that is red from the first run teaches everyone to ignore it.
+name: core-back tests
+
+on:
+  pull_request:
+    paths:
+      - 'packages/core-back/**'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/core-back-tests.yml'
+
+env:
+  NODE_VERSION: 24
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run the package suite
+        run: pnpm --filter @aurorajs.dev/core-back test

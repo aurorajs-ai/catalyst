@@ -15,7 +15,7 @@ The duplication is not theoretical. Measured on the current tree:
 - Consumption stays on the **built `dist`** (`main`/`types`/`exports`/`files` unchanged), so the npm artifact is byte-for-byte the same shape. Consuming sources via tsconfig paths was considered and rejected: it would recompile core-back with the backend's tsconfig, and NestJS DI depends on its own `emitDecoratorMetadata` settings.
 - `pnpm dev` gains core-back's `tsc --watch` via the existing `concurrently` setup. Today that watcher has to be started by hand in the other repo, so live development gets **better**, not worse.
 - `packages/core-back/package.json` drops `husky` from its `prepare` script (the root already runs it; in a workspace a subpackage `prepare` runs on every install and would try to initialise husky from a subdirectory).
-- A new `eslint-plugin-boundaries` block forbids `packages/core-back/**` from importing `backend/src/@app/**`, converting the framework/solution boundary from a physical separation into a lint-enforced one before the physical one disappears.
+- A `no-restricted-imports` rule in the package's own ESLint config forbids `packages/core-back/**` from importing `backend/src/@app/**`, converting the framework/solution boundary from a physical separation into a lint-enforced one before the physical one disappears.
 - `scripts/worktree-link.sh` is slimmed down: its stated reason for existing ("core-back declares `@nestjs/*` as peerDependencies and anchors that peer to a single consumer's store") no longer applies. It keeps only the `.keys` / `.env` linking.
 - An explicit guard is added to `scripts/bump-version.test.ts`: the product version line (root + backend + frontend, tagged `vX.Y.Z`, never published) must never sweep in a publishable package. core-back keeps its own library semver.
 - A CI job runs core-back's suite, path-filtered, following the existing `schema-drift-check.yml` pattern.
@@ -48,7 +48,7 @@ None. No active Harness Rule's `byPath` pattern matches the paths this change to
 
 ## Impact
 
-**Repositories.** `aurora-core-back` stops being a development target and is archived; its history moves into `packages/core-back/` via subtree. Anyone installing `@aurorajs.dev/core-back` from npm is unaffected — the published artifact and its version line are unchanged.
+**Repositories.** `aurora-core-back` stops being a development target and is archived; its history moves into `packages/core-back/` via subtree. Anyone installing `@aurorajs.dev/core-back` from npm is unaffected — the published artifact and its version line are unchanged. That covers every real consumer: this repository is never deployed, and CLI-scaffolded apps declare registry ranges rather than a workspace protocol.
 
 **Dependency tree.** One install replaces two. Every one of the 20 declared peers collapses to a single physical copy. The 5 peers the consumer never declared (`sharp`, `lodash`, `uuid`, `uuid-validate`, `exif-reader`) resolve from the single tree; whether they should be `dependencies` rather than `peerDependencies` is noted but out of scope here.
 

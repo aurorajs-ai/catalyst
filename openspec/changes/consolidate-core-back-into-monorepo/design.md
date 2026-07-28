@@ -18,7 +18,7 @@ pnpm keys its store by *resolved peers*, so two independent installs cannot shar
 Constraints that shape the design:
 
 - The npm artifact and its version line must not change. Other projects consume core-back from the registry and are not part of this migration.
-- The backend deploys by shipping `backend/dist` plus `package.json` and the workspace files, then running `pnpm install --prod --filter aurora-back` on the server. No `package.json` rewriting happens at packaging time.
+- This repository is never deployed. It is the framework's development environment; real projects are scaffolded by the CLI as an app monorepo of `backend/` + `frontend/` that consumes core-back from npm. See D7.
 - The product version line (root + backend + frontend, tagged `vX.Y.Z`, never published) is distinct from core-back's library version line (published, currently `2.1.2`).
 - `.npmrc` sets `auto-install-peers=true`, which is why the five peers the consumer never declares resolve at all today.
 
@@ -79,13 +79,15 @@ This is the same dependency direction `HR-PORTS-001` establishes for `@aurora �
 
 core-back ships no workflows of its own, so nothing is migrated — a job is added. It is filtered with `on: pull_request: paths:` exactly like `schema-drift-check.yml`, so unrelated pull requests do not run it.
 
-### D7 — The deploy artifact must carry the package
+### D7 — There is no deploy to adapt
 
-This is the decision with real deployment risk. Today the artifact ships `backend/dist`, `backend/package.json` and the workspace files, and the server runs `pnpm install --prod --filter aurora-back`. After the migration, `workspace:*` cannot be resolved from the registry: the referenced package must be present on disk.
+> **Corrected during apply.** This decision originally treated the deploy as the change's biggest risk, on the assumption that `workspace:*` would break the server-side `pnpm install --prod --filter aurora-back`. The premise was wrong.
 
-The chosen approach is `pnpm deploy --filter aurora-back --prod`, which produces a self-contained directory with workspace dependencies injected, replacing the "copy `dist` + `package.json` + workspace files" assembly. The fallback, if `pnpm deploy` does not fit the Passenger layout, is to add `packages/core-back/package.json` and its built `dist` to the artifact so the workspace resolves locally.
+**This repository is never deployed.** It is the development environment for the framework and its standard modules. Real projects are scaffolded by the CLI as an app monorepo containing only `backend/` and `frontend/`, and those are what ship. Corroborated in the tree: `deploy-unified.yml` triggers only on `push` to `environments/**`, and `gh run list` reports it has never executed — an inherited template, not a live pipeline. It is left untouched.
 
-Rewriting `workspace:*` to a published version at packaging time was rejected: it would couple every deploy to an npm publish, which is precisely the release train this change removes.
+The `link:../../aurora-core-back` specifier was therefore a local development convenience, not a deployment mechanism, which also settles the question of how the server resolved it: it never had to.
+
+Scaffolded apps are unaffected, and this is the property that actually matters for the migration. The CLI templates declare registry ranges — `@aurorajs.dev/core-back: ^2.0.0` in `templates/backend/application/package.json`, `@aurorajs.dev/core-front: ^1.0.9` in the frontend one — so those projects install from npm and never encounter a workspace protocol. What they depend on is the published artifact, which this change leaves byte-identical in shape.
 
 ### D8 — The acceptance test targets update and delete, not `findById`
 
@@ -114,8 +116,8 @@ The change is verified test-first: the acceptance test lands and runs *before* a
 
 ## Risks / Trade-offs
 
-- **The deploy breaks because `workspace:*` cannot be resolved on the server** → D7. Verify against a non-production environment *before* archiving the old repository, so a rollback still has somewhere to go.
-- **How the current `link:` survives on the server is unknown** → The deployed `backend/package.json` ships verbatim with a path that resolves outside `httpdocs`. Either the server holds a sibling checkout or the current install produces a dangling link. Recorded as an open question with a concrete inspection step; the answer changes nothing about D7's direction but may surface a pre-existing defect.
+- ~~The deploy breaks~~ → **retired**. See D7: this repository is never deployed.
+- ~~How the current `link:` survives on the server is unknown~~ → **answered**: it never had to. The specifier was a local development convenience; nothing deploys this repository.
 - **Peer versions converge and something depended on the higher one** → core-back resolved `@nestjs/common@11.1.23`, the backend `11.1.19`; one install picks one. Mitigation: run core-back's 732 tests from inside the monorepo before merging, and boot the backend.
 - **`prepare` building on install slows or reorders CI** → Verify a clean clone plus `pnpm install --frozen-lockfile` reaches a runnable state, which is what the deploy pipeline does.
 - **The old repository is archived too early and a hotfix has nowhere to land** → Archive only after the pull request is merged *and* one release has been published from the monorepo.
@@ -130,13 +132,11 @@ The change is verified test-first: the acceptance test lands and runs *before* a
 4. Apply the mechanical corrections (D10) and add the watcher to `pnpm dev`.
 5. Verify: resolution singleton, backend typecheck at 0, core-back suite green, backend boots, acceptance test re-run.
 6. Add the boundary rule and the version-line guard.
-7. Add the CI job; adapt the deploy per D7 and verify it on a non-production environment.
+7. Add the CI job. No deploy adaptation is required (D7).
 8. Merge. Publish one release from the monorepo. Only then archive `aurora-core-back` on GitHub.
 
 **Rollback:** until step 8, reverting the branch restores the previous topology completely — the old repository is still live and its history is intact in both places. After step 8, rollback means unarchiving the repository, which is reversible but manual.
 
 ## Open Questions
 
-- How does the current deploy resolve `link:../../aurora-core-back` on the server? Needs an inspection of the `$VHOST` layout. May surface a pre-existing defect independent of this change.
-- Does `pnpm deploy` fit the Passenger application-root layout, or is the fallback in D7 required?
 - Should `sharp`, `lodash`, `uuid`, `uuid-validate` and `exif-reader` be reclassified from `peerDependencies` to `dependencies`? They have no singleton requirement and the consumer never declares them; `auto-install-peers=true` is currently hiding it. Out of scope here, worth its own change.
