@@ -196,6 +196,12 @@ describe('releasePackage', () => {
       !calls.some((call) => call.command === 'npm'),
       `no step of the release may shell out to npm, got: ${JSON.stringify(calls)}`,
     );
+    assert.ok(
+      publishCalls[0]?.args.includes('--no-git-checks'),
+      'publish must pass --no-git-checks — pnpm enforces its own branch/history checks on top ' +
+        'of the assertCleanWorkingTree() guard this script already runs, and this repo releases ' +
+        'from feature branches',
+    );
   });
 
   it('runs the publish step from the package directory, so publishConfig.directory redirects it', async () => {
