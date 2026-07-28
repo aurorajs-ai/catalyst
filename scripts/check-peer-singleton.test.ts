@@ -26,10 +26,12 @@ import {
   declaredPeers,
   duplicatedPeers,
   formatReport,
+  hasAnyDuplicatedPeer,
   publishablePackages,
   resolutionSides,
   resolveFrom,
   unresolvablePeers,
+  type PackagePeerReport,
   type PeerResolution,
 } from './check-peer-singleton.js';
 
@@ -311,11 +313,48 @@ describe('checkPeerSingleton — aggregated across every publishable package', (
     assert.ok(slugs.includes('core-front'));
   });
 
-  it('fails on a DUPLICATED peer in ANY package, not only the first one checked', () => {
+  it('the real tree has no duplicated peer in any publishable package', () => {
     const reports = checkPeerSingleton(repoRoot);
     const anyDuplicated = reports.flatMap((report) => duplicatedPeers(report.results));
 
     assert.deepEqual(anyDuplicated, []);
+  });
+});
+
+// ── hasAnyDuplicatedPeer — the aggregation the CLI's exit code is decided from ────────────────
+
+describe('hasAnyDuplicatedPeer — fabricated multi-package reports, not the real tree', () => {
+  it('is false when every package is clean', () => {
+    const reports: PackagePeerReport[] = [
+      { slug: 'core-back', results: [row('pg', '/store/pg/i.js', '/store/pg/i.js')] },
+      { slug: 'core-front', results: [row('@angular/core', '/store/ng/i.js', '/store/ng/i.js')] },
+    ];
+
+    assert.equal(hasAnyDuplicatedPeer(reports), false);
+  });
+
+  it('is true when the DUPLICATED peer sits in the FIRST package checked', () => {
+    const reports: PackagePeerReport[] = [
+      { slug: 'core-back', results: [row('pg', '/store/a/i.js', '/store/b/i.js')] },
+      { slug: 'core-front', results: [row('@angular/core', '/store/ng/i.js', '/store/ng/i.js')] },
+    ];
+
+    assert.equal(hasAnyDuplicatedPeer(reports), true);
+  });
+
+  it('is true when the DUPLICATED peer sits in a LATER package, not only the first one checked', () => {
+    // This is the case a check that short-circuits on `reports[0]` (or only reports the first
+    // package's verdict) would miss — the real bug this test would have caught.
+    const reports: PackagePeerReport[] = [
+      { slug: 'core-back', results: [row('pg', '/store/pg/i.js', '/store/pg/i.js')] },
+      {
+        slug: 'core-front',
+        results: [row('@angular/core', '/store/a/i.js', '/store/b/i.js')],
+      },
+      { slug: 'zzz-later-package', results: [row('lodash', null, '/store/lodash/i.js')] },
+    ];
+
+    assert.equal(hasAnyDuplicatedPeer(reports), true);
   });
 });
 

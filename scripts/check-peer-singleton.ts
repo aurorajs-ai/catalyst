@@ -316,25 +316,29 @@ export function checkPeerSingleton(repoRoot: string): PackagePeerReport[] {
   }));
 }
 
+/**
+ * The overall verdict across every package: true the moment ANY package reports a DUPLICATED
+ * peer, not just the first one checked. Extracted as its own pure function (rather than inlined
+ * in `main`'s loop) so the multi-package aggregation is unit-testable against a fabricated
+ * report array, without needing a real duplicated dependency in this repo's tree.
+ */
+export function hasAnyDuplicatedPeer(reports: PackagePeerReport[]): boolean {
+  return reports.some((report) => duplicatedPeers(report.results).length > 0);
+}
+
 // ── Entry point ───────────────────────────────────────────────────────────────
 
 function main(): void {
   const repoRoot = path.resolve(import.meta.dirname, '..');
   const reports = checkPeerSingleton(repoRoot);
 
-  let anyDuplicated = false;
-
   for (const { slug, results } of reports) {
     console.log(`── packages/${slug} ${'─'.repeat(Math.max(0, 60 - slug.length))}`);
     console.log(formatReport(results, repoRoot));
     console.log('');
-
-    if (duplicatedPeers(results).length > 0) {
-      anyDuplicated = true;
-    }
   }
 
-  if (anyDuplicated) {
+  if (hasAnyDuplicatedPeer(reports)) {
     process.exit(1);
   }
 }
