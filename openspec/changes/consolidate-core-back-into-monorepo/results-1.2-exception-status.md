@@ -43,14 +43,44 @@ during this session in order to publish. `CoreAddI18nConstraintService` began in
 carried the dependency. Not provable after the fact — the previous `dist` was removed by
 `rimraf` — and not load-bearing for the change either way.
 
-## After migrating — 4/4 green
+## After migrating — 6/6 green
 
-| # | Transport | Operation | Status |
-|---|---|---|---|
-| 1 | REST | `PUT /iam/tag/update`, missing id | 404 |
-| 2 | REST | `DELETE /iam/tag/delete/:id`, missing id | 404 |
-| 3 | GraphQL | `iamUpdateTagById`, missing id | 404 |
-| 4 | GraphQL | `iamDeleteTagById`, missing id | 404 |
+The spec was restructured during review into two groups, because the original four cases did not
+reach the code they claimed to guard (see "What the four transport cases actually prove" below).
+
+**Group A — the package boundary.** Calls core-back's `DrizzleCatalystRepository` directly, through
+the container-resolved `IamDrizzleTagRepository`.
+
+| # | Call | Assertion |
+|---|---|---|
+| A1 | `updateById({ id: <missing> })` | rejects with `instanceof` the BACKEND's `HttpException`; `getStatus()` 404; message `IamTag not found` |
+| A2 | `deleteById(<missing>)` | same three |
+
+**Group B — transport mapping.** Unchanged operations, now asserting the response message as well
+as the status.
+
+| # | Transport | Operation | Status | Message |
+|---|---|---|---|---|
+| B1 | REST | `PUT /iam/tag/update`, missing id | 404 | `IamTag with id: <uuid>, not found` |
+| B2 | REST | `DELETE /iam/tag/delete/:id`, missing id | 404 | same |
+| B3 | GraphQL | `iamUpdateTagById`, missing id | 404 | same |
+| B4 | GraphQL | `iamDeleteTagById`, missing id | 404 | same |
+
+## What the four transport cases actually prove
+
+Not what the original file claimed. `IamUpdateTagByIdHandler` and `IamDeleteTagByIdHandler`
+PRE-CHECK with `findByIdService` and throw their OWN `NotFoundException`, imported from the
+consumer's `@nestjs/common` — the copy that was never duplicated:
+
+```ts
+const tag = await this.findByIdService.main(payload.id, constraint, handlerMeta);
+if (!tag) throw new NotFoundException(`IamTag with id: ${payload.id}, not found`);
+```
+
+core-back's throw sites are therefore **unreachable** through those endpoints. The four cases
+exercise the handler's not-found path and each transport's mapping of it — worth guarding, but
+silent about the package boundary. They were also status-only, so a plain routing 404 would have
+satisfied them; they now assert the message too.
 
 ## Honest reading of this result
 
@@ -60,9 +90,19 @@ have produced it. The prediction remains mechanically sound — `instanceof` fai
 `HttpException` exposes no `statusCode`, both verified directly — but it is unproven end-to-end,
 and should not be described as measured.
 
-What this test now guarantees going forward: if the package boundary ever reintroduces a second
-`HttpException`, these four cases fail. That is the regression value, and it is real regardless of
-which failure mode came first.
+What this test guarantees going forward is **group A only**: if the package boundary ever
+reintroduces a second physical `@nestjs/common`, the exception core-back constructs stops being an
+instance of the backend's `HttpException` and A1/A2 fail. Group B would stay green throughout,
+because its exceptions never crossed the boundary in the first place. The earlier claim that "these
+four cases fail" if a second `HttpException` appears was false as written.
+
+Group A's assertions were verified non-tautological by mutation: forcing the expected message to a
+wrong value turns A1/A2 red with `Received: "IamTag not found"`, proving the real core-back error
+object reaches the assertion.
+
+The static half of the same property — that every resolvable peer is one physical file — is
+guarded separately and cheaply by `scripts/check-peer-singleton.ts` (`pnpm test:peer-singleton`),
+which does not need a database or an application boot.
 
 ## Incidental fix, not a product finding
 

@@ -54,4 +54,4 @@ None. No active Harness Rule's `byPath` pattern matches the paths this change to
 
 **Developer workflow.** `pnpm install` at the root now builds core-back (its `prepare`). `pnpm dev` starts its watcher alongside back and front. Worktrees keep working with a much smaller `worktree-link.sh`.
 
-**Verification surface.** Backend typecheck must reach 0 errors (from 1). core-back's 732 tests must stay green from inside the monorepo. Success is measured with the same method used in the investigation: `require.resolve` from both sides must resolve every peer to the same file.
+**Verification surface.** Backend typecheck must reach 0 errors (from 1). core-back's 725 tests (51 suites) must stay green from inside the monorepo. Success is measured with the same method used in the investigation: `require.resolve` from both sides must resolve every peer to the same file.

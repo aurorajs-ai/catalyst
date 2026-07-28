@@ -22,6 +22,15 @@
 #   pnpm-workspace.yaml, que solo existían para que pnpm no viera como desincronizado un
 #   node_modules que era un symlink al main.
 #
+# Limpieza de estado heredado (idempotente):
+#   Un worktree creado ANTES de este cambio arrastra tres artefactos del script viejo:
+#   los node_modules como symlinks al main, el `verifyDepsBeforeRun: false` añadido al final de
+#   pnpm-workspace.yaml, y el `--skip-worktree` sobre ese fichero. Los tres son TRAMPAS con el
+#   flujo nuevo: si se ejecuta `pnpm install` con el node_modules aún enlazado, la instalación
+#   escribe A TRAVÉS del symlink sobre el node_modules del checkout principal — exactamente la
+#   corrupción que el script viejo existía para evitar. Por eso este script los deshace ANTES de
+#   devolver el control, y lo anuncia.
+#
 # Uso:
 #   bash scripts/worktree-link.sh    # desde la raíz del worktree
 #   pnpm install                     # el worktree instala lo suyo
@@ -39,6 +48,40 @@ fi
 
 echo "[worktree-link] worktree: $W"
 echo "[worktree-link] main:     $MAIN"
+
+# --- Estado heredado del script antiguo (idempotente) -------------------------
+# Solo se toca lo que sea DEMOSTRABLEMENTE un artefacto del script viejo: un node_modules que es
+# un symlink. Un directorio real es una instalación legítima del worktree y NO se borra nunca.
+CLEANED=0
+
+for REL in "node_modules" "backend/node_modules" "frontend/node_modules"; do
+  TARGET="$W/$REL"
+  if [ -L "$TARGET" ]; then
+    rm -f "$TARGET"
+    echo "[worktree-link] 🧹 $REL era un symlink al main; eliminado (un 'pnpm install' habría escrito a través de él)."
+    CLEANED=1
+  fi
+done
+
+WS="$W/pnpm-workspace.yaml"
+
+# El `--skip-worktree` se limpia ANTES de editar el fichero, para que git vea la edición.
+if [ -e "$WS" ] && git ls-files -v -- "$WS" | grep -q '^S'; then
+  git update-index --no-skip-worktree -- "$WS"
+  echo "[worktree-link] 🧹 pnpm-workspace.yaml: --skip-worktree eliminado."
+  CLEANED=1
+fi
+
+if [ -e "$WS" ] && grep -qE '^[[:space:]]*verifyDepsBeforeRun:[[:space:]]*false[[:space:]]*$' "$WS"; then
+  grep -vE '^[[:space:]]*verifyDepsBeforeRun:[[:space:]]*false[[:space:]]*$' "$WS" > "$WS.tmp"
+  mv "$WS.tmp" "$WS"
+  echo "[worktree-link] 🧹 pnpm-workspace.yaml: 'verifyDepsBeforeRun: false' eliminado."
+  CLEANED=1
+fi
+
+if [ "$CLEANED" -eq 1 ]; then
+  echo "[worktree-link] Estado heredado del script antiguo limpiado; este worktree ya usa el flujo nuevo."
+fi
 
 # --- Artefactos locales gitignored ---
 if [ -e "$MAIN/backend/.keys" ]; then

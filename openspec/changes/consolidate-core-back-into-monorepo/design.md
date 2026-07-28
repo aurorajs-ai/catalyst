@@ -91,7 +91,9 @@ Scaffolded apps are unaffected, and this is the property that actually matters f
 
 ### D8 — The acceptance test targets update and delete, not `findById`
 
-The initial plan was a `findById` against a nonexistent id. Reading the source corrected it: core-back throws `NotFoundException` at `drizzle.repository.ts:396` and `:599`, both in the **update-by-id** and **delete-by-id** paths, where the repository loads the previous state for auditing. A `findById` would not reach those throws and the test would have passed for the wrong reason.
+> **Corrected during review.** Choosing update/delete was necessary but not sufficient: reaching them **through the transports** still does not reach core-back's throws. The generated `IamUpdateTagByIdHandler` / `IamDeleteTagByIdHandler` pre-check with `findByIdService` and throw their OWN `NotFoundException`, imported from the consumer's `@nestjs/common` — the copy that was never duplicated. The spec was therefore split: a **group A** that calls the container-resolved `IamDrizzleTagRepository.updateById`/`.deleteById` DIRECTLY and asserts the rejected error is `instanceof` the backend's `HttpException` (the only assertion a second physical copy can break), and a **group B** that keeps the four transport cases for what they really cover — the handler's not-found path and its mapping per transport. For the aggregate repositories the throw sites live in `drizzle-catalyst.repository.ts` (`DrizzleCatalystRepository`), not `drizzle.repository.ts`.
+
+The initial plan was a `findById` against a nonexistent id. Reading the source corrected it: core-back throws `NotFoundException` in the **update-by-id** and **delete-by-id** paths, where the repository loads the previous state for auditing. A `findById` would not reach those throws and the test would have passed for the wrong reason.
 
 The test exercises both transports. The REST mechanism is verified — `BaseExceptionFilter` does `exception instanceof HttpException`, and its `isHttpError` fallback reads `err.statusCode`, which `HttpException` does not expose — so a core-back exception is routed to `handleUnknownError` and answered as 500. The GraphQL path goes through the Apollo driver and has **not** been executed; it may well tolerate the duplication. A green test is a legitimate, informative outcome and must be recorded as such, not "fixed" until it goes red.
 
@@ -102,9 +104,9 @@ The change is verified test-first: the acceptance test lands and runs *before* a
 | What | Runner |
 |---|---|
 | Acceptance test, both transports | `pnpm --filter aurora-back test:e2e` |
-| core-back suite (732 tests) from inside the monorepo | `pnpm --filter @aurorajs.dev/core-back test` |
+| core-back suite (725 tests, 51 suites) from inside the monorepo | `pnpm --filter @aurorajs.dev/core-back test` |
 | Version-line guard | `pnpm test:bump-version` |
-| Boundary rule | `pnpm back:lint` |
+| Boundary rule | `pnpm test:boundary` |
 | Resolution singleton | `require.resolve` from both sides, compared — the method used to diagnose the problem |
 | Backend typecheck | `npx tsc --noEmit -p tsconfig.json` inside `backend/`, expected to go from 1 error to 0 |
 
@@ -118,7 +120,7 @@ The change is verified test-first: the acceptance test lands and runs *before* a
 
 - ~~The deploy breaks~~ → **retired**. See D7: this repository is never deployed.
 - ~~How the current `link:` survives on the server is unknown~~ → **answered**: it never had to. The specifier was a local development convenience; nothing deploys this repository.
-- **Peer versions converge and something depended on the higher one** → core-back resolved `@nestjs/common@11.1.23`, the backend `11.1.19`; one install picks one. Mitigation: run core-back's 732 tests from inside the monorepo before merging, and boot the backend.
+- **Peer versions converge and something depended on the higher one** → core-back resolved `@nestjs/common@11.1.23`, the backend `11.1.19`; one install picks one. Mitigation: run core-back's 725 tests from inside the monorepo before merging, and boot the backend.
 - **`prepare` building on install slows or reorders CI** → Verify a clean clone plus `pnpm install --frozen-lockfile` reaches a runnable state, which is what the deploy pipeline does.
 - **The old repository is archived too early and a hotfix has nowhere to land** → Archive only after the pull request is merged *and* one release has been published from the monorepo.
 - **The acceptance test comes back green and the change looks unjustified** → It does not: the release train and the two configuration instances stand on their own. Record the result either way; a green test narrows the blast radius, which is knowledge worth having.

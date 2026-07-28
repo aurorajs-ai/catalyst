@@ -128,7 +128,7 @@
     "testEnvironment": "node",
     "transformIgnorePatterns": [
       "/node_modules/",
-      "aurora-core-back/dist"
+      "packages/core-back/dist"
     ],
     "moduleNameMapper": {
       "^uuid$": "<rootDir>/../test/mocks/uuid.mock.ts",
