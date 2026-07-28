@@ -144,6 +144,11 @@ describe('core-back exceptions — declared status survives the package boundary
     const res = await request(app.getHttpServer())
       .put('/iam/tag/update')
       .set('Authorization', authHeader())
+      // Explicit Content-Type: the e2e harness's `mime` mock (jest-e2e moduleNameMapper) makes
+      // superagent's implicit `.type('json')` shorthand resolve to `null`, which breaks its JSON
+      // body serialization (`.send({...})` throws a byteLength TypeError). Same documented
+      // constraint as `user-sensitive-fields-masking.e2e-spec.ts`.
+      .set('Content-Type', 'application/json')
       .send({ id: missingTagId, name: 'does-not-matter' });
 
     expect(res.status).toBe(404);
@@ -161,6 +166,7 @@ describe('core-back exceptions — declared status survives the package boundary
     const res = await request(app.getHttpServer())
       .post('/graphql')
       .set('Authorization', authHeader())
+      .set('Content-Type', 'application/json') // see case 1 — `mime` mock breaks the shorthand
       .send({
         query: `mutation ($payload: IamUpdateTagByIdInput!) {
           iamUpdateTagById(payload: $payload) { id name }
@@ -178,6 +184,7 @@ describe('core-back exceptions — declared status survives the package boundary
     const res = await request(app.getHttpServer())
       .post('/graphql')
       .set('Authorization', authHeader())
+      .set('Content-Type', 'application/json') // see case 1 — `mime` mock breaks the shorthand
       .send({
         query: `mutation ($id: ID!) {
           iamDeleteTagById(id: $id) { id name }
