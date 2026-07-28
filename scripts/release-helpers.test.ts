@@ -196,11 +196,35 @@ describe('releasePackage', () => {
       !calls.some((call) => call.command === 'npm'),
       `no step of the release may shell out to npm, got: ${JSON.stringify(calls)}`,
     );
+  });
+
+  it('passes --no-git-checks, because this sequence commits+tags before publishing and pushes after', async () => {
+    const { repoRoot, packageDir } = makeCleanRepoWithPackage({
+      name: '@aurorajs.dev/core-front',
+      version: '2.0.0',
+      publishConfig: { access: 'public', directory: 'dist' },
+    });
+
+    const calls: Array<{ command: string; args: string[]; cwd: string }> = [];
+    const run = (command: string, args: string[], cwd: string): void => {
+      calls.push({ command, args, cwd });
+    };
+
+    await releasePackage({
+      repoRoot,
+      slug: 'core-front',
+      packageDir,
+      run,
+      askBumpType: async () => 'patch',
+    });
+
+    const publishCalls = calls.filter((call) => call.args.includes('publish'));
     assert.ok(
       publishCalls[0]?.args.includes('--no-git-checks'),
-      'publish must pass --no-git-checks — pnpm enforces its own branch/history checks on top ' +
-        'of the assertCleanWorkingTree() guard this script already runs, and this repo releases ' +
-        'from feature branches',
+      'publish must pass --no-git-checks — this sequence publishes BEFORE pushing, so pnpm\'s ' +
+        '"no unpushed commits" check can never be satisfied by construction, and this repo ' +
+        'releases from feature branches, so pnpm\'s branch check would also reject a normal ' +
+        'release; assertCleanWorkingTree() above is the guard that actually matters here',
     );
   });
 

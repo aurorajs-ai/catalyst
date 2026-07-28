@@ -68,9 +68,9 @@ pnpm --filter @aurorajs.dev/core-front lint
 
 ## Commit Conventions
 
-Conventional Commits, enforced from the MONOREPO ROOT: this package no longer carries its own
-`commitlint.config.js` or `.husky/commit-msg` — the root `commitlint.config.js` and the root husky
-hook govern every commit in the repository, including those touching this package. Allowed types:
+Conventional Commits, enforced from the MONOREPO ROOT: the root `commitlint.config.js` and the root
+husky hook govern every commit in the repository, including those touching this package. Allowed
+types:
 `feat`, `fix`, `refactor`, `docs`, `style`, `test`, `chore`, `perf`, `ci`, `build`, `revert`.
 
 ## File Naming
