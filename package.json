@@ -43,7 +43,8 @@
     "theme:adapt": "tsx scripts/theme/adapt-tweakcn.ts",
     "release": "tsx scripts/bump-version.ts",
     "release:core-back": "tsx scripts/release-core-back.ts",
-    "test:release-core-back": "node --import tsx --test \"scripts/release-core-back.test.ts\""
+    "release:core-front": "tsx scripts/release-core-front.ts",
+    "test:release-helpers": "node --import tsx --test \"scripts/release-helpers.test.ts\""
   },
   "devDependencies": {
     "@commitlint/cli": "^21.0.2",
