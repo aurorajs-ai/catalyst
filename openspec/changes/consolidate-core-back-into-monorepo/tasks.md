@@ -1,24 +1,24 @@
 ## 1. Regression test on the CURRENT topology (before any migration step)
 
 - [x] 1.1 Write the acceptance test at `backend/test/acceptance/iam/core-back-exception-status.e2e-spec.ts`, following `catalyst-backend-testing` conventions (including the `dPermissions.all` seed pattern required by `@Auth`-protected endpoints). It must exercise **update-by-id** and **delete-by-id** against a nonexistent UUID — the paths where core-back throws (`drizzle.repository.ts:396` and `:599`), NOT `findById`, which never reaches those throws — over **both** REST and GraphQL.
-- [ ] 1.2 Run it against the unmigrated tree (`pnpm --filter aurora-back test:e2e`) and record the observed status codes verbatim in the change folder. **Red and green are both valid outcomes** (D8): red confirms the defect and the test becomes the regression guard; green proves the GraphQL/Apollo path tolerates the duplication and narrows the blast radius. Do NOT adjust the test to force a red.
+- [x] 1.2 Run it against the unmigrated tree (`pnpm --filter aurora-back test:e2e`) and record the observed status codes verbatim in the change folder. **Red and green are both valid outcomes** (D8): red confirms the defect and the test becomes the regression guard; green proves the GraphQL/Apollo path tolerates the duplication and narrows the blast radius. Do NOT adjust the test to force a red.
 
 ## 2. Bring the package into the workspace
 
-- [ ] 2.1 `git subtree add` `aurora-core-back` into `packages/core-back/`, preserving history; verify old commits are reachable (`git log -- packages/core-back` shows pre-migration commits).
-- [ ] 2.2 Add `packages/*` to `pnpm-workspace.yaml`.
-- [ ] 2.3 Change `backend/package.json` from `"@aurorajs.dev/core-back": "link:../../aurora-core-back"` to `"workspace:*"`.
-- [ ] 2.4 Single `pnpm install` at the root; regenerate `pnpm-lock.yaml`. Remove the now-obsolete second lockfile that came in with the subtree.
-- [ ] 2.5 Reduce `packages/core-back/package.json`'s `prepare` to the build only, dropping `husky` (the root already runs it; a subpackage `prepare` runs on every install — D10).
-- [ ] 2.6 Add core-back's `tsc --watch` to `pnpm dev` via the existing `concurrently` setup, so live development needs no manually started watcher.
+- [x] 2.1 `git subtree add` `aurora-core-back` into `packages/core-back/`, preserving history; verify old commits are reachable (`git log -- packages/core-back` shows pre-migration commits).
+- [x] 2.2 Add `packages/*` to `pnpm-workspace.yaml`.
+- [x] 2.3 Change `backend/package.json` from `"@aurorajs.dev/core-back": "link:../../aurora-core-back"` to `"workspace:*"`.
+- [x] 2.4 Single `pnpm install` at the root; regenerate `pnpm-lock.yaml`. Remove the now-obsolete second lockfile that came in with the subtree.
+- [x] 2.5 Reduce `packages/core-back/package.json`'s `prepare` to the build only, dropping `husky` (the root already runs it; a subpackage `prepare` runs on every install — D10).
+- [x] 2.6 Add core-back's `tsc --watch` to `pnpm dev` via the existing `concurrently` setup, so live development needs no manually started watcher.
 
 ## 3. Verify the unification actually happened
 
-- [ ] 3.1 Verify the resolution singleton: `require.resolve` every peer declared by `packages/core-back`, once from `backend/src` and once from `packages/core-back/dist`, and assert both return the same absolute path. Keep it as a committed check script so the property stays verifiable, not a one-off.
-- [ ] 3.2 Backend typecheck at zero errors: `npx tsc --noEmit -p tsconfig.json` inside `backend/` (expected 1 → 0; the TS2345 at `main.ts:85` must be gone).
-- [ ] 3.3 core-back's 732 tests green from inside the monorepo: `pnpm --filter @aurorajs.dev/core-back test`.
+- [x] 3.1 Verify the resolution singleton: `require.resolve` every peer declared by `packages/core-back`, once from `backend/src` and once from `packages/core-back/dist`, and assert both return the same absolute path. Keep it as a committed check script so the property stays verifiable, not a one-off.
+- [x] 3.2 Backend typecheck at zero errors: `npx tsc --noEmit -p tsconfig.json` inside `backend/` (expected 1 → 0; the TS2345 at `main.ts:85` must be gone).
+- [x] 3.3 core-back's 732 tests green from inside the monorepo: `pnpm --filter @aurorajs.dev/core-back test`.
 - [ ] 3.4 Backend boots against a real database (guards against the peer-convergence risk: core-back resolved `@nestjs/common@11.1.23`, the backend `11.1.19`, and one install now picks one).
-- [ ] 3.5 Re-run the acceptance test from 1.1. If 1.2 was red it must now be green; if 1.2 was green it must stay green. Record the comparison.
+- [x] 3.5 Re-run the acceptance test from 1.1. If 1.2 was red it must now be green; if 1.2 was green it must stay green. Record the comparison.
 
 ## 4. Framework/solution boundary as a lint rule (test-first)
 
