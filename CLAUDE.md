@@ -59,6 +59,10 @@ or this project's conventions. Calibrate every explanation to that level.
   no complacency, no quick fix that entrenches the wrong shape. Correctness
   decides, not inertia. (These two rules resolve together: extend what exists
   when it is correct; challenge it when it is not.)
+- Comments must earn their place: concise and genuinely useful to the next
+  developer — a WHY, a non-obvious constraint, a gotcha. Never narrate what the
+  code already shows; that verbosity is noise and it rots into lies when the
+  code changes.
 
 ## Workflow output
 
