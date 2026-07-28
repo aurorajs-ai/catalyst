@@ -107,7 +107,7 @@ The change is verified test-first: the acceptance test lands and runs *before* a
 | core-back suite (725 tests, 51 suites) from inside the monorepo | `pnpm --filter @aurorajs.dev/core-back test` |
 | Version-line guard | `pnpm test:bump-version` |
 | Boundary rule | `pnpm test:boundary` |
-| Resolution singleton | `require.resolve` from both sides, compared — the method used to diagnose the problem |
+| Resolution singleton | `pnpm test:peer-singleton` — the diagnosis method (resolve from both sides, compare) committed as a script plus its tests |
 | Backend typecheck | `npx tsc --noEmit -p tsconfig.json` inside `backend/`, expected to go from 1 error to 0 |
 
 ### D10 — Two mechanical corrections that a workspace forces

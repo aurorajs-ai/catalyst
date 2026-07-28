@@ -96,7 +96,7 @@ Flujo interno (verificación TOTP / remember-me, cuando se implemente):
 
 ### Implementa
 
-- `aurora-core-back/src/modules/type-handlers/handlers/secret.type-handler.ts` — handler `secret`:
+- `packages/core-back/src/modules/type-handlers/handlers/secret.type-handler.ts` — handler `secret`:
   `validate` espejo de varchar (sin floor de longitud), sin `sanitize`, `format()` → `undefined`
   incondicional; registrado en `shared/type-handler.mapper.ts` (18.º handler).
 - `backend/src/@app/iam/user/domain/iam-user.field-schema.ts:74-84` — los dos campos con
@@ -116,7 +116,7 @@ Flujo interno (verificación TOTP / remember-me, cuando se implemente):
   401/403.
 - `backend/src/@app/iam/user/domain/iam-user.field-schema.spec.ts` — guard de regresión: asierta
   `type: 'secret'` en ambos campos y `type: 'password'` en `password`.
-- `aurora-core-back/src/modules/type-handlers/handlers/secret.type-handler.spec.ts` — contrato del
+- `packages/core-back/src/modules/type-handlers/handlers/secret.type-handler.spec.ts` — contrato del
   handler (11 casos), más los escenarios contrastivos en `functions/sanitize-record.function.spec.ts`
   (secret verbatim con whitespace preservado mientras `password` se hashea) y
   `functions/format-record.functions.spec.ts` (enmascarado plano y por recursión de relación).

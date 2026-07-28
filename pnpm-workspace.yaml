@@ -4,26 +4,16 @@ packages:
   - "packages/*"
 overrides:
   rxjs: "7.8.2"
-  # --- Peer-singleton overrides (see scripts/check-peer-singleton.ts) ---------
-  # `packages/core-back` declares its shared dependencies as peers; each one must resolve to a
-  # SINGLE physical copy from both the backend and the package, or NestJS sees two classes.
-  # pnpm keys its store by RESOLVED PEERS, so a version skew — even a compatible one — forks a
-  # package into two peer-hashed copies. These pins remove the two skews that did exactly that.
-  #
-  # pg: backend declared ^8.18.0 (→ 8.20.0) and core-back ^8.22.0. Besides duplicating `pg`
-  # itself, the skew forked `drizzle-orm` (whose peer hash embeds pg) into two copies — which
-  # matters most: backend files declare `pgTable` schemas with one copy that core-back's
-  # repository then consumes from another.
-  pg: "8.22.0"
-  # chokidar: `nunjucks` declares it as an OPTIONAL peer (`^3.3.0`) for its file-watching template
-  # loader. Nobody here declares chokidar, so `.npmrc`'s `auto-install-peers=true` invented one —
-  # and picked a DIFFERENT version per importer (4.0.3 reached from the backend, 3.6.0 from
-  # core-back). That forked `nunjucks` and, through it, `@nestjs-modules/mailer`, which core-back
-  # declares as a peer. 3.6.0 is the direction that resolves rather than creates violations: it is
-  # what `nunjucks` (^3.3.0) and `nestjs-i18n` (^3.6.0) actually ask for, and the v3 API is a
-  # superset of v4's, so the ^4 consumers (Nest CLI, Angular devkit, mjml-cli — dev tooling only)
-  # keep working. `peerDependencyRules.ignoreMissing` was tried first and does NOT suppress an
-  # auto-installed peer; only the override collapses the fork.
+  # --- Peer singleton: nothing pinned here on purpose (scripts/check-peer-singleton.ts) --------
+  # Both peer forks the consolidation found were closed WITHOUT an override. `pg` was closed at the
+  # source, by raising backend/package.json's declared range to the ^8.22.0 core-back already asks
+  # for; an exact repo-wide pin would make that range lie about what runs and block every future
+  # patch, security releases included.
+  # A repo-wide `chokidar` pin was CONSIDERED AND REJECTED: `@nestjs-modules/mailer` measures
+  # SHARED without it, and core-back references that package only in TYPE position (`TransportType`
+  # annotates the return of domain/mailer/mailer-transport.service.ts), so there is no runtime
+  # identity to protect — not worth pinning the file watcher of the Angular CLI, the Nest CLI and
+  # vite across the whole repository.
 allowBuilds:
   "@apollo/protobufjs": true
   "@nestjs/core": true

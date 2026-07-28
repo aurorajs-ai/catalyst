@@ -6,7 +6,6 @@ settings:
 
 overrides:
   rxjs: 7.8.2
-  pg: 8.22.0
 
 importers:
 
@@ -181,7 +180,7 @@ importers:
         specifier: ^4.0.1
         version: 4.0.1
       pg:
-        specifier: 8.22.0
+        specifier: ^8.22.0
         version: 8.22.0
       reflect-metadata:
         specifier: ^0.2.2
@@ -556,7 +555,7 @@ importers:
         specifier: ^4.17.23
         version: 4.18.1
       pg:
-        specifier: 8.22.0
+        specifier: ^8.22.0
         version: 8.22.0
       prettier:
         specifier: ^3.8.1
@@ -6927,7 +6926,7 @@ packages:
       expo-sqlite: '>=14.0.0'
       mssql: ^11.0.1
       mysql2: '>=2'
-      pg: 8.22.0
+      pg: '>=8'
       postgres: '>=3'
       sql.js: '>=1'
       sqlite3: '>=5'
@@ -9845,7 +9844,7 @@ packages:
   pg-pool@3.14.0:
     resolution: {integrity: sha512-gKtPkFdQPU3DksooVLi9LsjZxrsBUZIpa+7aVx+LV5pNh0KzP4Zleud2po+ConrxbuXGBJ6Hfer6hdgpIBpBaw==}
     peerDependencies:
-      pg: 8.22.0
+      pg: '>=8.0'
 
   pg-protocol@1.15.0:
     resolution: {integrity: sha512-cq9sECI5s0+uPUXjbz8ioyPJni6RzsRib0US67i5IoTZKw8fNeYlVE7u8F4dG7vEJJtc5wdD1K189lCCUwqWTQ==}

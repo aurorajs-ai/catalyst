@@ -2,9 +2,9 @@
 
 ### Requirement: Shared dependencies resolve to a single copy
 
-Every dependency declared as a peer by `packages/core-back` MUST resolve to exactly one physical file, whether resolution starts from the backend or from the package itself. All 20 satisfy this: `pnpm test:peer-singleton` reports 20 SHARED, 0 DUPLICATED.
+Every dependency declared as a peer by `packages/core-back` MUST resolve to exactly one physical file whenever both the backend and the package can resolve it. Of the 20 declared peers, 15 satisfy this and 5 are not resolvable from the consumer at all: `pnpm test:peer-singleton` reports 15 SHARED, 0 DUPLICATED, 5 NOT-RESOLVABLE-FROM-CONSUMER.
 
-Five of them — `exif-reader`, `lodash`, `sharp`, `uuid`, `uuid-validate` — are never declared by the backend and resolve only because the root `.npmrc` sets `shamefully-hoist=true`. They satisfy the requirement today, but on a hoisting change they would stop resolving from the consumer rather than fork; the check therefore classifies that outcome as reported-not-failed, since nothing is duplicated when nothing resolves. Reclassifying those five from `peerDependencies` to `dependencies` is a stated non-goal of this change.
+Those five — `exif-reader`, `lodash`, `sharp`, `uuid`, `uuid-validate` — are never declared by the backend and do not resolve from it: the only copies in the tree live inside `packages/core-back/node_modules`, where `.npmrc`'s `auto-install-peers=true` installed them. They are plain dependencies wearing a peer label and carry no singleton requirement, so the check classifies them as reported-not-failed — nothing is duplicated when nothing resolves. Reclassifying those five from `peerDependencies` to `dependencies` is a stated non-goal of this change.
 
 Two independent installs can never satisfy this property for any peer, because pnpm keys its store by resolved peers. One install satisfies it only while the declared version ranges agree: a skew forks the peer hash and splits a package in two even at an identical version. The property is therefore guarded by a committed check, not established once.
 

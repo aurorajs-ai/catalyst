@@ -19,11 +19,18 @@ Code under `packages/core-back/` MUST NOT import from `backend/src/@app/`. The d
 - **WHEN** a file under `backend/src/` imports `@aurorajs.dev/core-back`
 - **THEN** linting passes, because the constraint applies only in the framework-to-solution direction
 
-### Requirement: The boundary is checked by the existing lint invocation
+### Requirement: The boundary is enforced by an automated gate
 
-The boundary rule MUST be evaluated by the lint command the project already runs, not by a separate opt-in step, so that a violation is caught by the same gate that already enforces the cross-bounded-context rules.
+The boundary rule MUST be exercised by an automated check that no one has to opt into, and continuous integration MUST run that check on every pull request touching the package or the files that determine how it resolves.
 
-#### Scenario: A violation is caught without extra commands
+Neither existing lint invocation can serve as that gate. `pnpm back:lint` globs `{src,apps,libs,test}/**` relative to `backend/`, so it never visits `packages/core-back/**` and would evaluate the rule against nothing. The package's own lint does visit those files, but reports 4 pre-existing errors unrelated to this boundary, so a violation would land inside a command that is already red and teaches everyone to ignore it. The gate is therefore a dedicated check — `pnpm test:boundary` — that lints one generated fixture and asserts this one rule fires.
 
-- **WHEN** the project's standard lint command runs over a tree containing a violating import
-- **THEN** it exits non-zero and reports the boundary violation
+#### Scenario: The rule is exercised rather than assumed
+
+- **WHEN** `pnpm test:boundary` runs
+- **THEN** it writes a file under `packages/core-back/src/` that imports solution code, spawns ESLint over it from the package directory, and fails unless the boundary rule reports an error naming that import
+
+#### Scenario: Continuous integration runs the guard unattended
+
+- **WHEN** a pull request modifies files under `packages/core-back/`, `backend/package.json`, or the workspace's resolution files
+- **THEN** the workflow running the package's suite also runs the boundary guard, and a violation fails the pull request

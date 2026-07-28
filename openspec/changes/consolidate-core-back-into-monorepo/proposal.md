@@ -6,7 +6,7 @@ The duplication is not theoretical. Measured on the current tree:
 
 - Two distinct `ConfigService` classes at runtime (`A === B` → `false`). DI survives only because `DrizzleConfigModule` imports its own `ConfigModule`, which leaves **two configuration instances**: core-back's has an empty `internalConfig` and works purely by falling through to `process.env`. Any future `load: [registerAs(...)]` or coercing `validationSchema` would be invisible to core-back.
 - `backend/src/main.ts:85` does not typecheck (TS2345, *"Types have separate declarations of a private property `internalConfig`"*) — the last remaining typecheck error in the backend.
-- An exception constructed inside core-back is **not** `instanceof` the consumer's `HttpException`, and exposes no `statusCode`, so the installed `BaseExceptionFilter` would route it through `handleUnknownError` and degrade it to a generic 500. core-back throws 49 Nest exceptions; `drizzle.repository.ts:396` and `:599` throw `NotFoundException` on the **update** and **delete** by-id paths.
+- An exception constructed inside core-back is **not** `instanceof` the consumer's `HttpException`, and exposes no `statusCode`, so the installed `BaseExceptionFilter` would route it through `handleUnknownError` and degrade it to a generic 500. core-back throws 49 Nest exceptions; for the aggregate repositories the throw sites are `drizzle-catalyst.repository.ts:396` and `:603`, on the **update** and **delete** by-id paths.
 
 ## What Changes
 
@@ -50,8 +50,8 @@ None. No active Harness Rule's `byPath` pattern matches the paths this change to
 
 **Repositories.** `aurora-core-back` stops being a development target and is archived; its history moves into `packages/core-back/` via subtree. Anyone installing `@aurorajs.dev/core-back` from npm is unaffected — the published artifact and its version line are unchanged. That covers every real consumer: this repository is never deployed, and CLI-scaffolded apps declare registry ranges rather than a workspace protocol.
 
-**Dependency tree.** One install replaces two. Every one of the 20 declared peers collapses to a single physical copy. The 5 peers the consumer never declared (`sharp`, `lodash`, `uuid`, `uuid-validate`, `exif-reader`) resolve from the single tree; whether they should be `dependencies` rather than `peerDependencies` is noted but out of scope here.
+**Dependency tree.** One install replaces two. Every one of the 15 declared peers the backend can resolve collapses to a single physical copy — `pnpm test:peer-singleton` reports 15 SHARED, 0 DUPLICATED. The 5 peers the consumer never declared (`sharp`, `lodash`, `uuid`, `uuid-validate`, `exif-reader`) do not resolve from the backend at all: their only copies sit inside `packages/core-back/node_modules`, installed there by `auto-install-peers=true`. Whether they should be `dependencies` rather than `peerDependencies` is noted but out of scope here.
 
 **Developer workflow.** `pnpm install` at the root now builds core-back (its `prepare`). `pnpm dev` starts its watcher alongside back and front. Worktrees keep working with a much smaller `worktree-link.sh`.
 
-**Verification surface.** Backend typecheck must reach 0 errors (from 1). core-back's 725 tests (51 suites) must stay green from inside the monorepo. Success is measured with the same method used in the investigation: `require.resolve` from both sides must resolve every peer to the same file.
+**Verification surface.** Backend typecheck must reach 0 errors (from 1). core-back's 725 tests (51 suites) must stay green from inside the monorepo. Success is measured with the same method used in the investigation, now committed as `pnpm test:peer-singleton`: every peer both sides can resolve must resolve to the same file.

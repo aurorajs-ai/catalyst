@@ -14,6 +14,9 @@
  *   pnpm test:peer-singleton      # runs the unit tests, which include the real-tree assertion
  *   node --import tsx scripts/check-peer-singleton.ts    # human-readable report
  *
+ * The verdict does NOT depend on how the check is launched — see `resolveFrom` for why that had
+ * to be engineered rather than assumed.
+ *
  * Classification:
  *   SHARED                       both sides resolve to the same absolute path — the goal
  *   DUPLICATED                   both sides resolve, to DIFFERENT files — FAILS the check
@@ -29,7 +32,6 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -163,26 +165,44 @@ export function declaredPeers(repoRoot: string): string[] {
 }
 
 /**
- * Resolves `specifier` starting from `fromDir`, returning the absolute realpath or null.
+ * Resolves `specifier` starting from `fromDir`, returning the absolute realpath of the package
+ * DIRECTORY, or null when the walk never finds it.
  *
- * Falls back to `<specifier>/package.json` because a few packages expose no default entry point
- * that Node can resolve (types-only or `exports`-restricted). Resolving the manifest still proves
- * WHICH physical copy the specifier binds to, which is the only thing this check measures.
+ * Deliberately NOT `createRequire(...).resolve(...)`. That honours `NODE_PATH`, and several
+ * launchers set it: `npx tsx` exports `<repo>/node_modules/.pnpm/node_modules`, pnpm's global
+ * last-resort fallback in which EVERY package in the store is reachable from anywhere. Measured
+ * under it, the five peers the backend genuinely cannot resolve came back SHARED and the check
+ * reported `20 SHARED · 0 DUPLICATED · 0 NOT-RESOLVABLE` instead of the true `15 · 0 · 5`. A check
+ * whose verdict changes with the launcher measures the launcher, not the tree.
+ *
+ * So the lookup is performed by hand: the same upward `node_modules` walk Node does, minus
+ * `NODE_PATH` and minus the global folders. That is exactly what `nest start` sees at runtime.
+ *
+ * The package directory identifies the physical copy just as well as an entry file does — under
+ * pnpm one directory is one copy — and it sidesteps packages that expose no resolvable default
+ * entry point (types-only, or restricted by `exports`), which is why the old implementation needed
+ * a `<specifier>/package.json` fallback.
  */
 export function resolveFrom(specifier: string, fromDir: string): string | null {
-  // `createRequire` needs a FILE path; the file need not exist.
-  const requireFrom = createRequire(path.join(fromDir, '__peer-singleton-probe__.js'));
+  let currentDir = path.resolve(fromDir);
 
-  try {
-    return fs.realpathSync(requireFrom.resolve(specifier));
-  } catch {
-    // Fall through to the manifest probe.
-  }
+  for (;;) {
+    // Node never uses a `node_modules` directory itself as the base of the next lookup.
+    if (path.basename(currentDir) !== 'node_modules') {
+      const candidateDir = path.join(currentDir, 'node_modules', specifier);
 
-  try {
-    return fs.realpathSync(requireFrom.resolve(`${specifier}/package.json`));
-  } catch {
-    return null;
+      if (fs.existsSync(path.join(candidateDir, 'package.json'))) {
+        return fs.realpathSync(candidateDir);
+      }
+    }
+
+    const parentDir = path.dirname(currentDir);
+
+    if (parentDir === currentDir) {
+      return null;
+    }
+
+    currentDir = parentDir;
   }
 }
 
