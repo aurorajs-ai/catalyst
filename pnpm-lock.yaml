@@ -470,6 +470,9 @@ importers:
       '@commitlint/config-conventional':
         specifier: ^20.4.1
         version: 20.5.3
+      '@eslint/js':
+        specifier: ^9.18.0
+        version: 9.39.4
       '@nestjs-modules/mailer':
         specifier: '*'
         version: 2.3.4(@nestjs/common@11.1.19(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.19)(@nestjs/event-emitter@3.1.0(@nestjs/common@11.1.19(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.19))(bullmq@5.79.0)(chokidar@3.6.0)(nodemailer@9.0.1)(svgo@4.0.1)(terser@5.48.0)(typescript@5.9.3)
@@ -533,6 +536,9 @@ importers:
       exif-reader:
         specifier: ^2.0.3
         version: 2.0.3
+      globals:
+        specifier: ^16.0.0
+        version: 16.5.0
       graphql:
         specifier: ^16.14.0
         version: 16.14.0
@@ -17764,7 +17770,7 @@ snapshots:
   '@types/pg@8.20.0':
     dependencies:
       '@types/node': 25.9.1
-      pg-protocol: 1.13.0
+      pg-protocol: 1.15.0
       pg-types: 2.2.0
 
   '@types/pug@2.0.10':

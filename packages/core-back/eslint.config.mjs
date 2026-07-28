@@ -47,6 +47,33 @@ export default defineConfig(
         },
       ],
       'prettier/prettier': ['error', { endOfLine: 'auto', tabWidth: 2 }],
+      // ─────────────────────────────────────────────────────────────────────
+      // Framework/solution boundary.
+      //
+      // This package is the FRAMEWORK; `backend/` is the SOLUTION that consumes
+      // it. The dependency runs one way only. While the two lived in separate
+      // repositories that was guaranteed physically; sharing a repository
+      // removes the guarantee, so it is enforced here instead.
+      //
+      // The rule lives in THIS config, not the backend's: the backend lints
+      // `{src,apps,libs,test}/**` relative to its own directory and never
+      // visits this package, so a rule declared there would evaluate nothing.
+      //
+      // Same dependency direction HR-PORTS-001 establishes for `@aurora ↔ app`,
+      // applied one level up at the package boundary.
+      // ─────────────────────────────────────────────────────────────────────
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/backend/src/**', '@app/*', '@api/*', '@bridges/*', '@config/*'],
+              message:
+                'The framework package cannot import solution code. Invert the dependency: declare a port here and let the solution supply the adapter.',
+            },
+          ],
+        },
+      ],
     },
   },
   {

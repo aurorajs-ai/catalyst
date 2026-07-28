@@ -59,9 +59,15 @@ Explicit about what is publishable versus what is product, and leaves the obviou
 
 Old commits are cited constantly when diagnosing (`c6f1dca`, `2293e06d`, `00e28026` were all consulted this week). A copy-paste import would lose that. Submodules were not considered: they reproduce the two-install problem this change exists to remove.
 
-### D4 — The boundary rule lives in the backend's ESLint config
+### D4 — The boundary rule lives in the PACKAGE's ESLint config
 
-A new `eslint-plugin-boundaries` block declares two elements — the framework package and the solution tree — and forbids the framework-to-solution direction. It goes in `backend/eslint.config.mjs` rather than in a package-local config because the rule describes a relation *between* the two; a config scoped to the package alone would only see one side of the pair. The existing cross-BC block stays untouched: it is scoped to `src/@app/**` with `boundaries/root-path` pointing at the backend directory, and the new block needs its own root and element definitions.
+> **Corrected during apply.** This decision originally placed the rule in `backend/eslint.config.mjs`, reasoning that it describes a relation *between* backend and package. That was wrong on a mechanical detail: the backend's lint script globs `{src,apps,libs,test}/**/*.ts` **relative to `backend/`**, so it never visits `packages/core-back/**`. A rule declared there would evaluate nothing — it would have shipped as decoration. The rule must live where the constrained files are actually linted.
+
+The rule is a `no-restricted-imports` block in `packages/core-back/eslint.config.mjs`, forbidding `**/backend/src/**` plus the solution's path aliases (`@app/*`, `@api/*`, `@bridges/*`, `@config/*`), with a message that names the constraint and points at the fix (declare a port, let the solution supply the adapter).
+
+`eslint-plugin-boundaries` is *not* used here, for two reasons: it is not a dependency of the package (it is the backend's), and it would add nothing — the package declares no path aliases, so the only way to reach solution code is a relative path escaping the package, which a pattern expresses directly. The backend's existing cross-BC `boundaries` block stays untouched.
+
+Verified by `scripts/framework-boundary.test.ts` (`pnpm test:boundary`), which writes a fixture into the package's `src/` and spawns ESLint from the package directory. It spawns rather than using the Node API deliberately: the config chain ends in `eslint-plugin-prettier`, and Prettier resolves *its* plugins relative to `process.cwd()`, so an in-process API run from the repo root fails on a plugin unrelated to the rule under test.
 
 This is the same dependency direction `HR-PORTS-001` establishes for `@aurora ↔ app`, applied one level up at the package boundary. No Harness Rule is derogated or violated: the catalog's path patterns do not cover any file this change touches, because the import specifier `@aurorajs.dev/core-back` is identical before and after and no source file under a governed path changes.
 
