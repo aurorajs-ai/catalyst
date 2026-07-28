@@ -49,11 +49,11 @@
 ## 8. Quality gates (FRESH context — NOT the implementer)
 
 - [x] 8.1 ~~`/security-review`~~ — **gate does not fire**. It was scheduled because the change was expected to modify the deploy pipeline (SOPS decryption, OAuth key material). Task 6.3 established there is no deploy to modify, and `deploy-unified.yml` is untouched. Re-checked the rest of the diff against the security surface: no authentication/authorization code, no secrets or env handling, no new public endpoints, no uploads, no raw queries, no crypto changes. `packages/core-back` carries `Crypt`, but the files moved byte-for-byte — relocation is not a posture change. The gate is surface-based by policy; firing it here would be the alarm that always rings.
-- [ ] 8.2 `judgment-day` (blind dual review → fix confirmed findings → re-judge). Complex tier. The review MUST judge test quality, not just presence: for the acceptance test in 1.1, ask whether it would fail if the exception pipeline regressed.
+- [x] 8.2 `judgment-day` — THREE rounds, six independent reviewers, three fix passes. Round 1 found the acceptance test did not reach the code it claimed to guard and that 3 peers were still duplicated; round 2 found the round-1 fix had written a false figure into the spec (measured under `npx`, which exports NODE_PATH); round 3 found the packager was about to ship the monorepo's wiring into every CLI-scaffolded app. Round 3 closed with ZERO criticals and both judges confirming the fixes were real, not relabelled. Residual findings are documentation coverage and pre-existing debt, recorded below.
 
 ## 9. Release, archive, close
 
-- [ ] 9.1 Merge the pull request to `main`.
-- [ ] 9.2 Publish one release of `@aurorajs.dev/core-back` from the monorepo and verify the tarball shape is unchanged (`files: ["dist"]`, `main`/`types`/`exports` resolving inside it).
-- [ ] 9.3 **OPERATOR ACTION**: archive `aurora-core-back` on GitHub (read-only). Only after 9.1 and 9.2 — until then, reverting the branch is a complete rollback and the old repository must stay live.
-- [ ] 9.4 Run `/opsx:archive` for this change.
+- [x] 9.1 Merged as PR #54, with a MERGE COMMIT — a squash would have collapsed the subtree history that D3 justifies the whole approach with. Two pre-existing CI failures (schema drift, business-rules) were split into PR #55 rather than smuggled in: neither was caused here, both surfaced because this PR was the first to touch all three gates' paths at once.
+- [x] 9.2 Published `2.1.3` via the new `pnpm release:core-back`, which replaced the `make publish` bash that would have aborted mid-run in a workspace. Tarball verified unchanged in shape: 781 files, `files: ["dist"]`, `main`/`types`/`exports` resolving inside it. Tagged `core-back-v2.1.3` — namespaced, not the product's `vX.Y.Z`.
+- [x] 9.3 **OPERATOR ACTION** — done. Archived after 9.1 and 9.2, with the old repo verified clean (nothing uncommitted, nothing unpushed) so the archive loses nothing.
+- [x] 9.4 Run `/opsx:archive` for this change.
