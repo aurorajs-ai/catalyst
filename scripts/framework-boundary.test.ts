@@ -4,16 +4,24 @@
  * Runner: `node --import tsx --test scripts/framework-boundary.test.ts`
  * (executed from the repo root; tsx is a root devDependency)
  *
- * While `aurora-core-back` lived in its own repository, "the framework cannot import solution
- * code" was guaranteed physically — there was no path from one to the other. Sharing a repository
- * removes that guarantee, so the constraint becomes a lint rule. This spec proves the rule is
- * actually wired into the package's own ESLint config, not merely written down somewhere.
+ * While `aurora-core-back` and `aurora-core-front` lived in their own repositories, "the framework
+ * cannot import solution code" was guaranteed physically — there was no path from one to the
+ * other. Sharing a repository removes that guarantee, so the constraint becomes a lint rule. This
+ * spec proves the rule is actually wired into EACH package's own ESLint config, not merely written
+ * down somewhere — one section per framework package, same mechanism, different solution consumer:
  *
- * WHY THE PACKAGE'S CONFIG AND NOT THE BACKEND'S: the backend's lint script globs
- * `{src,apps,libs,test}/**` relative to `backend/`, so it never visits `packages/core-back/**`.
- * A rule declared there would evaluate nothing. See design.md D4 (corrected during apply).
+ *   packages/core-back  → backend/src/@app/**   (+ its path aliases: @app/*, @api/*, ...)
+ *   packages/core-front → frontend/src/app/**   (frontend has no equivalent alias to a solution
+ *                                                 tree, so only the relative-path escape applies)
  *
- * The fixture is written to a real file inside the package's `src/` because the config enables
+ * WHY EACH PACKAGE'S OWN CONFIG AND NOT THE CONSUMER'S: the backend's lint script globs
+ * `{src,apps,libs,test}` relative to `backend/`, and the frontend runs no ESLint at all in this
+ * repository — neither one ever visits files under the `packages` directory. A rule declared on
+ * the consumer side would evaluate nothing. See design.md D4 (corrected during apply, for
+ * core-back) — the same reasoning applies to core-front, which had no `eslint.config.mjs` at all
+ * before this change.
+ *
+ * The fixture is written to a real file inside each package's `src/` because both configs enable
  * `recommendedTypeChecked`: type-aware rules need the file to be part of the tsconfig project, so
  * a virtual `lintText` path would fail for reasons unrelated to the boundary. It is removed in a
  * `finally`.
@@ -27,14 +35,6 @@ import { fileURLToPath } from 'node:url';
 import { after, describe, it } from 'node:test';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const packageRoot = path.join(repoRoot, 'packages', 'core-back');
-
-// ESLint is invoked as a CHILD PROCESS from the package directory, not through its Node API.
-// The config chain ends in eslint-plugin-prettier, and Prettier resolves ITS plugins relative to
-// `process.cwd()` — running the API in-process from the repo root makes that resolution fail on a
-// plugin the root config declares. Spawning reproduces exactly what `pnpm --filter … lint` does.
-const requireFromPackage = createRequire(path.join(packageRoot, 'package.json'));
-const eslintBin = path.join(path.dirname(requireFromPackage.resolve('eslint/package.json')), 'bin', 'eslint.js');
 
 interface LintMessage {
   ruleId: string | null;
@@ -42,35 +42,54 @@ interface LintMessage {
   message: string;
 }
 
-const FIXTURE_PATH = path.join(packageRoot, 'src', '__framework-boundary-fixture__.ts');
+/** Builds a lint runner scoped to one package: resolves its own ESLint binary and manages its own
+ * throwaway fixture file. Each package resolves ESLint independently under pnpm, and — per the
+ * file header — ESLint is invoked as a CHILD PROCESS from the package directory, not through its
+ * Node API: the config chain ends in eslint-plugin-prettier, and Prettier resolves ITS plugins
+ * relative to `process.cwd()`, which fails when run in-process from the repo root. */
+function makePackageLinter(packageRoot: string) {
+  const requireFromPackage = createRequire(path.join(packageRoot, 'package.json'));
+  const eslintBin = path.join(
+    path.dirname(requireFromPackage.resolve('eslint/package.json')),
+    'bin',
+    'eslint.js',
+  );
+  const fixturePath = path.join(packageRoot, 'src', '__framework-boundary-fixture__.ts');
 
-/** Lints `source` as a real file inside the package and returns every message it produced. */
-const lintInPackage = (source: string): LintMessage[] => {
-  fs.writeFileSync(FIXTURE_PATH, source);
-  try {
-    // eslint exits non-zero when it reports errors, which is the expected path here.
-    const stdout = execFileSync(
-      process.execPath,
-      [eslintBin, '--no-fix', '--format', 'json', FIXTURE_PATH],
-      { cwd: packageRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
-    );
+  const lint = (source: string): LintMessage[] => {
+    fs.writeFileSync(fixturePath, source);
+    try {
+      // eslint exits non-zero when it reports errors, which is the expected path here.
+      const stdout = execFileSync(
+        process.execPath,
+        [eslintBin, '--no-fix', '--format', 'json', fixturePath],
+        { cwd: packageRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+      );
 
-    return (JSON.parse(stdout)[0]?.messages ?? []) as LintMessage[];
-  } catch (error) {
-    const stdout = (error as { stdout?: string }).stdout ?? '';
-    assert.ok(stdout.startsWith('['), `eslint produced no JSON report: ${String(error)}`);
+      return (JSON.parse(stdout)[0]?.messages ?? []) as LintMessage[];
+    } catch (error) {
+      const stdout = (error as { stdout?: string }).stdout ?? '';
+      assert.ok(stdout.startsWith('['), `eslint produced no JSON report: ${String(error)}`);
 
-    return (JSON.parse(stdout)[0]?.messages ?? []) as LintMessage[];
-  } finally {
-    fs.rmSync(FIXTURE_PATH, { force: true });
-  }
-};
+      return (JSON.parse(stdout)[0]?.messages ?? []) as LintMessage[];
+    } finally {
+      fs.rmSync(fixturePath, { force: true });
+    }
+  };
 
-after(() => {
-  fs.rmSync(FIXTURE_PATH, { force: true });
-});
+  const cleanup = (): void => fs.rmSync(fixturePath, { force: true });
 
-describe('framework/solution import boundary', () => {
+  return { lint, cleanup };
+}
+
+// ── packages/core-back → backend/src/@app/** ──────────────────────────────────
+
+describe('framework/solution import boundary — core-back', () => {
+  const packageRoot = path.join(repoRoot, 'packages', 'core-back');
+  const { lint: lintInPackage, cleanup } = makePackageLinter(packageRoot);
+
+  after(cleanup);
+
   it('rejects an import that reaches into the solution tree', () => {
     const messages = lintInPackage(
       `import { permissions } from '../../../backend/src/@app/iam/iam.seed';\n` +
@@ -78,13 +97,13 @@ describe('framework/solution import boundary', () => {
     );
 
     const boundaryErrors = messages.filter(
-      m => m.severity === 2 && m.ruleId === 'no-restricted-imports',
+      (m) => m.severity === 2 && m.ruleId === 'no-restricted-imports',
     );
 
     assert.ok(
       boundaryErrors.length > 0,
       `expected the package's ESLint config to reject an import of backend/src/@app, ` +
-        `got: ${JSON.stringify(messages.map(m => ({ ruleId: m.ruleId, message: m.message })))}`,
+        `got: ${JSON.stringify(messages.map((m) => ({ ruleId: m.ruleId, message: m.message })))}`,
     );
   });
 
@@ -94,7 +113,7 @@ describe('framework/solution import boundary', () => {
         `export const usedSoTheImportIsNotElided = permissions;\n`,
     );
 
-    const boundaryError = messages.find(m => m.ruleId === 'no-restricted-imports');
+    const boundaryError = messages.find((m) => m.ruleId === 'no-restricted-imports');
 
     assert.ok(boundaryError, 'expected a no-restricted-imports error');
     assert.match(
@@ -115,13 +134,13 @@ describe('framework/solution import boundary', () => {
     );
 
     const boundaryErrors = messages.filter(
-      m => m.severity === 2 && m.ruleId === 'no-restricted-imports',
+      (m) => m.severity === 2 && m.ruleId === 'no-restricted-imports',
     );
 
     assert.ok(
       boundaryErrors.length > 0,
       `expected the package's ESLint config to reject the solution alias '@app/*', ` +
-        `got: ${JSON.stringify(messages.map(m => ({ ruleId: m.ruleId, message: m.message })))}`,
+        `got: ${JSON.stringify(messages.map((m) => ({ ruleId: m.ruleId, message: m.message })))}`,
     );
   });
 
@@ -131,13 +150,13 @@ describe('framework/solution import boundary', () => {
         `export const usedSoTheImportIsNotElided = Crypt;\n`,
     );
 
-    const boundaryErrors = messages.filter(m => m.ruleId === 'no-restricted-imports');
+    const boundaryErrors = messages.filter((m) => m.ruleId === 'no-restricted-imports');
 
     assert.equal(
       boundaryErrors.length,
       0,
       `an intra-package import must not be flagged, got: ${JSON.stringify(
-        boundaryErrors.map(m => m.message),
+        boundaryErrors.map((m) => m.message),
       )}`,
     );
   });
@@ -148,7 +167,77 @@ describe('framework/solution import boundary', () => {
         `export const usedSoTheImportIsNotElided = Injectable;\n`,
     );
 
-    const boundaryErrors = messages.filter(m => m.ruleId === 'no-restricted-imports');
+    const boundaryErrors = messages.filter((m) => m.ruleId === 'no-restricted-imports');
+
+    assert.equal(boundaryErrors.length, 0, 'a dependency import must not be flagged');
+  });
+});
+
+// ── packages/core-front → frontend/src/app/** ─────────────────────────────────
+
+describe('framework/solution import boundary — core-front', () => {
+  const packageRoot = path.join(repoRoot, 'packages', 'core-front');
+  const { lint: lintInPackage, cleanup } = makePackageLinter(packageRoot);
+
+  after(cleanup);
+
+  it('rejects an import that reaches into the solution tree', () => {
+    const messages = lintInPackage(
+      `import { routes } from '../../../frontend/src/app/app.routes';\n` +
+        `export const usedSoTheImportIsNotElided = routes;\n`,
+    );
+
+    const boundaryErrors = messages.filter(
+      (m) => m.severity === 2 && m.ruleId === 'no-restricted-imports',
+    );
+
+    assert.ok(
+      boundaryErrors.length > 0,
+      `expected core-front's ESLint config to reject an import of frontend/src/app, ` +
+        `got: ${JSON.stringify(messages.map((m) => ({ ruleId: m.ruleId, message: m.message })))}`,
+    );
+  });
+
+  it('explains what to do instead, so the error is actionable', () => {
+    const messages = lintInPackage(
+      `import { routes } from '../../../frontend/src/app/app.routes';\n` +
+        `export const usedSoTheImportIsNotElided = routes;\n`,
+    );
+
+    const boundaryError = messages.find((m) => m.ruleId === 'no-restricted-imports');
+
+    assert.ok(boundaryError, 'expected a no-restricted-imports error');
+    assert.match(
+      boundaryError.message,
+      /framework|port|solution/i,
+      'the message must name the constraint, not just say "restricted"',
+    );
+  });
+
+  it('leaves imports internal to the package alone', () => {
+    const messages = lintInPackage(
+      `import { Operator } from './domain/persistence/query-dsl/operator';\n` +
+        `export const usedSoTheImportIsNotElided = Operator;\n`,
+    );
+
+    const boundaryErrors = messages.filter((m) => m.ruleId === 'no-restricted-imports');
+
+    assert.equal(
+      boundaryErrors.length,
+      0,
+      `an intra-package import must not be flagged, got: ${JSON.stringify(
+        boundaryErrors.map((m) => m.message),
+      )}`,
+    );
+  });
+
+  it('leaves third-party imports alone', () => {
+    const messages = lintInPackage(
+      `import { Pipe } from '@angular/core';\n` +
+        `export const usedSoTheImportIsNotElided = Pipe;\n`,
+    );
+
+    const boundaryErrors = messages.filter((m) => m.ruleId === 'no-restricted-imports');
 
     assert.equal(boundaryErrors.length, 0, 'a dependency import must not be flagged');
   });
