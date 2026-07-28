@@ -92,6 +92,52 @@ export function computeVersion(current: string, bump: BumpArg): string {
 }
 
 /**
+ * The three package.json files that carry the PRODUCT version line.
+ *
+ * Kept as a function rather than a constant so the guard below can assert against the exact list
+ * the script will rewrite, instead of a copy that could drift from it.
+ */
+export function productPackagePaths(repoRoot: string): string[] {
+  return [
+    path.join(repoRoot, 'package.json'),
+    path.join(repoRoot, 'frontend', 'package.json'),
+    path.join(repoRoot, 'backend', 'package.json'),
+  ];
+}
+
+/**
+ * Refuses to bump anything publishable.
+ *
+ * This monorepo carries two independent version lines:
+ *
+ *   product  — root + backend + frontend, bumped in lockstep, tagged `vX.Y.Z`, NEVER published
+ *   library  — `packages/core-back`, its own semver, published to npm
+ *
+ * They must never merge. Since `aurora-core-back` became a workspace package, adding `packages/*`
+ * to the bump list is a one-line edit that looks entirely reasonable and would silently publish
+ * the library carrying the product's version, breaking its semver line for every consumer.
+ *
+ * Discriminator: every product package declares `"private": true`; a publishable one does not.
+ */
+export function assertProductPackagesOnly(pkgPaths: string[]): void {
+  for (const filePath of pkgPaths) {
+    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8')) as PackageJson & {
+      private?: boolean;
+      name?: string;
+    };
+
+    if (parsed.private !== true) {
+      throw new Error(
+        `Refusing to bump "${parsed.name ?? filePath}": it is a publishable package.\n` +
+          `The product version line (root + backend + frontend, tagged vX.Y.Z, never published) ` +
+          `must stay separate from a library's own semver line, which is published to npm.\n` +
+          `Release that package from its own directory instead.`,
+      );
+    }
+  }
+}
+
+/**
  * Reads each package.json at the given paths, updates the `version` field to
  * `newVersion`, and writes the file back with its existing indentation and a
  * trailing newline.
@@ -199,11 +245,10 @@ function main(): void {
 
   const repoRoot = path.resolve(import.meta.dirname, '..');
 
-  const pkgPaths = [
-    path.join(repoRoot, 'package.json'),
-    path.join(repoRoot, 'frontend', 'package.json'),
-    path.join(repoRoot, 'backend', 'package.json'),
-  ];
+  const pkgPaths = productPackagePaths(repoRoot);
+
+  // Fail before touching anything if the list ever grows a publishable package.
+  assertProductPackagesOnly(pkgPaths);
 
   // Read current version from root package.json (used when bump is a keyword)
   const rootPkg = JSON.parse(fs.readFileSync(pkgPaths[0], 'utf8')) as PackageJson;

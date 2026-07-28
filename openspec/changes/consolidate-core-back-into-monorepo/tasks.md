@@ -28,8 +28,8 @@
 
 ## 5. Version-line guard (test-first)
 
-- [ ] 5.1 Add a failing test to `scripts/bump-version.test.ts` asserting that the list of `package.json` files the bump script rewrites contains no publishable package.
-- [ ] 5.2 Implement the guard so the test passes, with a failure message explaining that the product line and core-back's library line must stay separate (D5). Run `pnpm test:bump-version`.
+- [x] 5.1 Add a failing test to `scripts/bump-version.test.ts` asserting that the list of `package.json` files the bump script rewrites contains no publishable package.
+- [x] 5.2 Implement the guard so the test passes, with a failure message explaining that the product line and core-back's library line must stay separate (D5). Run `pnpm test:bump-version`.
 
 ## 6. CI and deployment
 

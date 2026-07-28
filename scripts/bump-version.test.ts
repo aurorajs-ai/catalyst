@@ -13,7 +13,13 @@ import { describe, it } from 'node:test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { computeVersion, validateArg, writeVersions } from './bump-version.js';
+import {
+  assertProductPackagesOnly,
+  computeVersion,
+  productPackagePaths,
+  validateArg,
+  writeVersions,
+} from './bump-version.js';
 
 // ── computeVersion ────────────────────────────────────────────────────────────
 
@@ -227,5 +233,79 @@ describe('writeVersions', () => {
     });
     assert.doesNotThrow(() => writeVersions(paths, '0.1.0'));
     assert.equal(read('root.json').version, '0.1.0');
+  });
+});
+
+// ── assertProductPackagesOnly ─────────────────────────────────────────────────
+
+/**
+ * The monorepo carries TWO independent version lines and they must never merge:
+ *
+ *   product  — root + backend + frontend, bumped in lockstep, tagged vX.Y.Z, NEVER published
+ *   library  — packages/core-back, its own semver, published to npm
+ *
+ * `bump-version.ts` hardcodes the three product paths, so a publishable package is excluded
+ * today by OMISSION. Omission is not a contract: the day someone adds `packages/*` to that list
+ * — a one-line, entirely reasonable-looking edit — core-back would be published carrying the
+ * product's version and its semver line would break silently. This guard makes that edit fail
+ * loudly instead.
+ *
+ * Discriminator: every product package declares `"private": true`; a publishable one does not.
+ */
+describe('assertProductPackagesOnly', () => {
+  /** Writes fixture package.json files to a temp dir and returns their paths. */
+  const writeFixtures = (fixtures: Record<string, unknown>): { paths: string[] } => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bump-guard-test-'));
+    const paths = Object.entries(fixtures).map(([name, content]) => {
+      const filePath = path.join(dir, name);
+      fs.writeFileSync(filePath, JSON.stringify(content, null, 2) + '\n', 'utf8');
+
+      return filePath;
+    });
+
+    return { paths };
+  };
+
+  it('accepts a list of private product packages', () => {
+    const { paths } = writeFixtures({
+      'root.json': { name: 'root', version: '1.0.0', private: true },
+      'backend.json': { name: 'aurora-back', version: '1.0.0', private: true },
+    });
+
+    assert.doesNotThrow(() => assertProductPackagesOnly(paths));
+  });
+
+  it('rejects a publishable package (no private flag)', () => {
+    const { paths } = writeFixtures({
+      'root.json': { name: 'root', version: '1.0.0', private: true },
+      'core-back.json': {
+        name: '@aurorajs.dev/core-back',
+        version: '2.1.2',
+        publishConfig: { access: 'public' },
+      },
+    });
+
+    assert.throws(
+      () => assertProductPackagesOnly(paths),
+      /@aurorajs\.dev\/core-back/,
+      'the error must name the offending package',
+    );
+  });
+
+  it('explains WHY, so whoever trips it understands the two version lines', () => {
+    const { paths } = writeFixtures({
+      'core-back.json': { name: '@aurorajs.dev/core-back', version: '2.1.2' },
+    });
+
+    assert.throws(() => assertProductPackagesOnly(paths), /version line|publish/i);
+  });
+
+  it('guards the REAL list the script bumps — this is the regression that matters', () => {
+    const repoRoot = path.resolve(import.meta.dirname, '..');
+
+    assert.doesNotThrow(
+      () => assertProductPackagesOnly(productPackagePaths(repoRoot)),
+      'bump-version.ts is about to rewrite a publishable package.json',
+    );
   });
 });
