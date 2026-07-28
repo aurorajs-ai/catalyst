@@ -253,8 +253,24 @@ describe('launcher invariance', () => {
   const parseReport = (report: string): string[] =>
     [...report.matchAll(/^ {2}\[([A-Z-]+)] (\S+)$/gm)].map((match) => `${match[2]} ${match[1]}`);
 
+  it('runs in a parent process that has no NODE_PATH, or the comparison is vacuous', () => {
+    // The test below compares THIS process (expected: no NODE_PATH) against a child that has one.
+    // Under a launcher that exports NODE_PATH both sides are poisoned identically, the comparison
+    // passes while measuring nothing, and the regression it exists to catch walks straight through.
+    // So the premise is asserted rather than assumed.
+    assert.equal(
+      process.env.NODE_PATH,
+      undefined,
+      `NODE_PATH is set in the parent process ("${process.env.NODE_PATH ?? ''}"). The launcher ` +
+        `invariance test compares a NODE_PATH-free measurement against a NODE_PATH-poisoned one; ` +
+        `with both poisoned it would pass vacuously. Run this suite with ` +
+        `\`node --import tsx --test\` (pnpm test:peer-singleton), never \`npx tsx\`.`,
+    );
+  });
+
   it('classifies every peer identically with NODE_PATH pointing at the pnpm virtual store', () => {
-    // This process was started by `node --import tsx --test`, which sets no NODE_PATH.
+    // This process was started by `node --import tsx --test`, which sets no NODE_PATH — asserted
+    // by the test above, so this measurement is the genuine NODE_PATH-free baseline.
     const withoutNodePath = peerAndStatus(checkPeerSingleton(repoRoot));
 
     let report: string;

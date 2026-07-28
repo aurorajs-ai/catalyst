@@ -23,7 +23,7 @@ Code under `packages/core-back/` MUST NOT import from `backend/src/@app/`. The d
 
 The boundary rule MUST be exercised by an automated check that no one has to opt into, and continuous integration MUST run that check on every pull request touching the package or the files that determine how it resolves.
 
-Neither existing lint invocation can serve as that gate. `pnpm back:lint` globs `{src,apps,libs,test}/**` relative to `backend/`, so it never visits `packages/core-back/**` and would evaluate the rule against nothing. The package's own lint does visit those files, but reports 4 pre-existing errors unrelated to this boundary, so a violation would land inside a command that is already red and teaches everyone to ignore it. The gate is therefore a dedicated check — `pnpm test:boundary` — that lints one generated fixture and asserts this one rule fires.
+Neither existing lint invocation can serve as that gate. `pnpm back:lint` globs `{src,apps,libs,test}/**` relative to `backend/`, so it never visits `packages/core-back/**` and would evaluate the rule against nothing. The package's own lint does visit those files, but is already red for unrelated reasons: measured non-destructively (`eslint --no-fix "src/**/*.ts"` from the package) it reports 132 errors, 128 of them auto-fixable. The package's `lint` script carries `--fix`, so the 4 errors it prints are what survives a rewrite of the sources, not what the tree contains. Either way a boundary violation would land inside a command that is already red and teaches everyone to ignore it. The gate is therefore a dedicated check — `pnpm test:boundary` — that lints one generated fixture and asserts this one rule fires.
 
 #### Scenario: The rule is exercised rather than assumed
 

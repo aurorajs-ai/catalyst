@@ -20,7 +20,7 @@ Constraints that shape the design:
 - The npm artifact and its version line must not change. Other projects consume core-back from the registry and are not part of this migration.
 - This repository is never deployed. It is the framework's development environment; real projects are scaffolded by the CLI as an app monorepo of `backend/` + `frontend/` that consumes core-back from npm. See D7.
 - The product version line (root + backend + frontend, tagged `vX.Y.Z`, never published) is distinct from core-back's library version line (published, currently `2.1.2`).
-- `.npmrc` sets `auto-install-peers=true`, which is why the five peers the consumer never declares resolve at all today.
+- Of the five peers the consumer never declares, three (`exif-reader`, `lodash`, `sharp`) resolve inside the package because it also declares them as `devDependencies`; only `uuid` and `uuid-validate` are there because `.npmrc` sets `auto-install-peers=true`.
 
 ## Goals / Non-Goals
 
@@ -110,11 +110,13 @@ The change is verified test-first: the acceptance test lands and runs *before* a
 | Resolution singleton | `pnpm test:peer-singleton` — the diagnosis method (resolve from both sides, compare) committed as a script plus its tests |
 | Backend typecheck | `npx tsc --noEmit -p tsconfig.json` inside `backend/`, expected to go from 1 error to 0 |
 
-### D10 — Two mechanical corrections that a workspace forces
+### D10 — Three mechanical corrections that a workspace forces
 
 `packages/core-back/package.json` currently declares `"prepare": "husky && pnpm run build"`. In a workspace, a subpackage's `prepare` runs on every install and would try to initialise husky from a subdirectory while the root already runs it. It is reduced to the build.
 
 `scripts/worktree-link.sh` exists, per its own header, because "core-back declares `@nestjs/*` as peerDependencies and anchors that peer to the store of a single consumer". That reason disappears with a single install, so the script is reduced to linking the gitignored local artifacts (`.keys`, `.env`).
+
+The root `format` script was `pnpm -r run format`. With `packages/*` in the workspace that now sweeps the framework package too, rewriting 22 files that fail `prettier --check` today. It is scoped to the product workspaces instead — `pnpm --filter aurora-back --filter aurora-front run format` — rather than normalising the package once, for two reasons. The package's Prettier config loads `prettier-plugin-organize-imports`, which reorders and drops imports: in a package compiled with `emitDecoratorMetadata`, that is not a whitespace-only rewrite and would need its 725 tests re-argued, not just re-run. And it would break the byte-for-byte property of the subtree that D7 and the security-gate assessment (task 8.1) both rest on. The package keeps its own `pnpm --filter @aurorajs.dev/core-back format`, and its Prettier drift is part of the same backlog as its lint drift — worth its own change. An inclusion filter is used rather than an exclusion one (`!./packages/*`) because pnpm prints "No projects matched the filters" for a negated selector that matches nothing, which is exactly what a CLI-scaffolded app — backend plus frontend, no `packages/` — would see on every run.
 
 ## Risks / Trade-offs
 
@@ -141,4 +143,4 @@ The change is verified test-first: the acceptance test lands and runs *before* a
 
 ## Open Questions
 
-- Should `sharp`, `lodash`, `uuid`, `uuid-validate` and `exif-reader` be reclassified from `peerDependencies` to `dependencies`? They have no singleton requirement and the consumer never declares them; `auto-install-peers=true` is currently hiding it. Out of scope here, worth its own change.
+- Should `sharp`, `lodash`, `uuid`, `uuid-validate` and `exif-reader` be reclassified from `peerDependencies` to `dependencies`? They have no singleton requirement and the consumer never declares them. The follow-up is not one problem but two: `sharp`, `lodash` and `exif-reader` are ALSO declared as `devDependencies` of the package, so they are double-declared and a consumer installing from npm gets neither declaration honoured as a runtime dependency; `uuid` and `uuid-validate` resolve today only because `.npmrc` sets `auto-install-peers=true`, and would vanish from the tree if that flag were dropped. Out of scope here, worth its own change.

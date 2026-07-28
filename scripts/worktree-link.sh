@@ -24,8 +24,9 @@
 #
 # Limpieza de estado heredado (idempotente):
 #   Un worktree creado ANTES de este cambio arrastra tres artefactos del script viejo:
-#   los node_modules como symlinks al main, el `verifyDepsBeforeRun: false` añadido al final de
-#   pnpm-workspace.yaml, y el `--skip-worktree` sobre ese fichero. Los tres son TRAMPAS con el
+#   los node_modules como symlinks al main, el bloque añadido al final de pnpm-workspace.yaml
+#   (línea en blanco + comentario `# worktree-local:` + `verifyDepsBeforeRun: false`), y el
+#   `--skip-worktree` sobre ese fichero. Los tres son TRAMPAS con el
 #   flujo nuevo: si se ejecuta `pnpm install` con el node_modules aún enlazado, la instalación
 #   escribe A TRAVÉS del symlink sobre el node_modules del checkout principal — exactamente la
 #   corrupción que el script viejo existía para evitar. Por eso este script los deshace ANTES de
@@ -41,7 +42,11 @@ set -euo pipefail
 W="$(git rev-parse --show-toplevel)"
 MAIN="$(cd "$(git rev-parse --git-common-dir)/.." && pwd -P)"
 
-if [ "$W" = "$MAIN" ]; then
+# -ef compara dispositivo+inodo, no cadenas: `--show-toplevel` devuelve la ruta tal y como la
+# escribió el usuario y `--git-common-dir`+`pwd -P` la normaliza, así que en un sistema de ficheros
+# insensible a mayúsculas (/Users/carlos/Projects vs /Users/carlos/projects) la comparación textual
+# falla y el script se cree en un worktree estando en el principal — enlazando .keys sobre sí mismo.
+if [ "$W" -ef "$MAIN" ]; then
   echo "[worktree-link] En el repo principal ($MAIN); nada que enlazar."
   exit 0
 fi
@@ -72,10 +77,16 @@ if [ -e "$WS" ] && git ls-files -v -- "$WS" | grep -q '^S'; then
   CLEANED=1
 fi
 
-if [ -e "$WS" ] && grep -qE '^[[:space:]]*verifyDepsBeforeRun:[[:space:]]*false[[:space:]]*$' "$WS"; then
-  grep -vE '^[[:space:]]*verifyDepsBeforeRun:[[:space:]]*false[[:space:]]*$' "$WS" > "$WS.tmp"
+# El script viejo añadía TRES líneas al final del fichero: una línea en blanco, el comentario
+# `# worktree-local: ...` y el flag. Se quitan las tres. Quitar solo el flag dejaba un comentario
+# huérfano y una línea en blanco en un fichero TRACKED, mientras el script anunciaba que había
+# limpiado el estado heredado: el fichero seguía apareciendo modificado en `git status`.
+if [ -e "$WS" ] && grep -qE '^[[:space:]]*(verifyDepsBeforeRun:[[:space:]]*false[[:space:]]*|# worktree-local:.*)$' "$WS"; then
+  grep -vE '^[[:space:]]*(verifyDepsBeforeRun:[[:space:]]*false[[:space:]]*|# worktree-local:.*)$' "$WS" \
+    | awk 'NF { last = NR } { line[NR] = $0 } END { for (i = 1; i <= last; i++) print line[i] }' \
+    > "$WS.tmp"
   mv "$WS.tmp" "$WS"
-  echo "[worktree-link] 🧹 pnpm-workspace.yaml: 'verifyDepsBeforeRun: false' eliminado."
+  echo "[worktree-link] 🧹 pnpm-workspace.yaml: bloque heredado eliminado ('verifyDepsBeforeRun: false', su comentario y la línea en blanco)."
   CLEANED=1
 fi
 

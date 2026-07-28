@@ -6,6 +6,8 @@
 import fg from 'fast-glob';
 import fse from 'fs-extra';
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { cleanPublish, cleanSourceDirectory, copyToCLI } from './lib/index.mjs';
 
 const PUBLISH = 'publish';
@@ -52,24 +54,62 @@ function createDirectories() {
   console.log('✓ Created cliter placeholder directory');
 }
 
-async function editPackageJson() {
-  const pkg = await fse.readJson(`${PUBLISH}/package.json`);
+export async function editPackageJson(publishDir = PUBLISH) {
+  const pkg = await fse.readJson(`${publishDir}/package.json`);
 
   delete pkg.devDependencies['fs-extra'];
   delete pkg.devDependencies['fast-glob'];
   delete pkg.devDependencies['ts-morph'];
 
-  await fse.writeJson(`${PUBLISH}/package.json`, pkg, { spaces: 2 });
+  // A scaffolded app is backend + frontend. It has no `packages/core-back` workspace package and
+  // none of this repository's guard scripts, and the failure would be SILENT: `pnpm --filter` over
+  // a package that does not exist prints "No projects matched the filters" and exits 0, so
+  // `pnpm core:test` would report success having run nothing.
+  delete pkg.scripts['core:dev'];
+  delete pkg.scripts['core:test'];
+  delete pkg.scripts['core:build'];
+  delete pkg.scripts['test:boundary'];
+  delete pkg.scripts['test:peer-singleton'];
+
+  // …and `pnpm dev` loses the pane that started the framework watcher.
+  pkg.scripts.dev = pkg.scripts.dev
+    .replace('-n core,back,front', '-n back,front')
+    .replace('-c magenta,blue,green', '-c blue,green')
+    .replace('"pnpm core:dev" ', '');
+
+  await fse.writeJson(`${publishDir}/package.json`, pkg, { spaces: 2 });
   console.log('✓ Edited package.json');
+}
+
+export async function editPnpmWorkspace(publishDir = PUBLISH) {
+  const workspacePath = `${publishDir}/pnpm-workspace.yaml`;
+  const workspace = await fse.readFile(workspacePath, 'utf8');
+
+  // Same reason: no `packages/` directory to glob, and no `scripts/check-peer-singleton.ts` for
+  // the comment block to point at.
+  const edited = workspace
+    .replace(/^[ \t]*-[ \t]*"packages\/\*"[ \t]*\n/m, '')
+    .replace(/^[ \t]*# --- Peer singleton:.*\n(?:[ \t]*#.*\n)*/m, '');
+
+  await fse.writeFile(workspacePath, edited, 'utf8');
+  console.log('✓ Edited pnpm-workspace.yaml');
 }
 
 // ── Execute pipeline ────────────────────────────────────────
 
-cleanSourceDirectory();
-await copyMonorepo();
-createDirectories();
-await editPackageJson();
-await copyToCLI(PUBLISH, CLI_DEST);
-cleanPublish(PUBLISH);
+// Only when invoked directly: importing this file (the spec next to it does) must not publish.
+const invokedDirectly =
+  process.argv[1] !== undefined &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
-console.log('\n🏁 Monorepo template published successfully');
+if (invokedDirectly) {
+  cleanSourceDirectory();
+  await copyMonorepo();
+  createDirectories();
+  await editPackageJson();
+  await editPnpmWorkspace();
+  await copyToCLI(PUBLISH, CLI_DEST);
+  cleanPublish(PUBLISH);
+
+  console.log('\n🏁 Monorepo template published successfully');
+}

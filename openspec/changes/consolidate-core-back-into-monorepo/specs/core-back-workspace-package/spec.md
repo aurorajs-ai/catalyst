@@ -4,14 +4,16 @@
 
 Every dependency declared as a peer by `packages/core-back` MUST resolve to exactly one physical file whenever both the backend and the package can resolve it. Of the 20 declared peers, 15 satisfy this and 5 are not resolvable from the consumer at all: `pnpm test:peer-singleton` reports 15 SHARED, 0 DUPLICATED, 5 NOT-RESOLVABLE-FROM-CONSUMER.
 
-Those five — `exif-reader`, `lodash`, `sharp`, `uuid`, `uuid-validate` — are never declared by the backend and do not resolve from it: the only copies in the tree live inside `packages/core-back/node_modules`, where `.npmrc`'s `auto-install-peers=true` installed them. They are plain dependencies wearing a peer label and carry no singleton requirement, so the check classifies them as reported-not-failed — nothing is duplicated when nothing resolves. Reclassifying those five from `peerDependencies` to `dependencies` is a stated non-goal of this change.
+Those five — `exif-reader`, `lodash`, `sharp`, `uuid`, `uuid-validate` — are never declared by the backend and do not resolve from it: the only copies in the tree live inside `packages/core-back/node_modules`. Three of them (`exif-reader`, `lodash`, `sharp`) are there because the package also declares them as `devDependencies`; only `uuid` and `uuid-validate` are installed solely by `.npmrc`'s `auto-install-peers=true`. All five are plain dependencies wearing a peer label and carry no singleton requirement, so the check classifies them as reported-not-failed — nothing is duplicated when nothing resolves. Reclassifying those five from `peerDependencies` to `dependencies` is a stated non-goal of this change.
 
 Two independent installs can never satisfy this property for any peer, because pnpm keys its store by resolved peers. One install satisfies it only while the declared version ranges agree: a skew forks the peer hash and splits a package in two even at an identical version. The property is therefore guarded by a committed check, not established once.
 
 #### Scenario: Both sides resolve a peer to the same file
 
-- **WHEN** `require.resolve` is called for a peer declared by `packages/core-back` that the backend can resolve, once from `backend/src` and once from `packages/core-back/dist`
-- **THEN** both calls return the same absolute path
+- **WHEN** a peer declared by `packages/core-back` that the backend can resolve is looked up by walking `node_modules` upward — the lookup Node performs at runtime, minus `NODE_PATH` and the global folders — once from `backend/src` and once from `packages/core-back/dist`
+- **THEN** both walks return the same absolute path
+
+> **Not `require.resolve`.** `createRequire().resolve` honours `NODE_PATH`, and several launchers export pnpm's global last-resort fallback in it, where every package in the store is reachable from anywhere. Measured through it, the same tree reported `20 SHARED · 0 NOT-RESOLVABLE` instead of the true `15 · 0 · 5`. A check whose verdict changes with the launcher measures the launcher, not the tree, so the lookup is performed by hand.
 
 #### Scenario: A version-range skew that forks a peer fails the check
 

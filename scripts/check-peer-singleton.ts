@@ -23,11 +23,19 @@
  *   NOT-RESOLVABLE-FROM-CONSUMER the backend cannot resolve it at all — REPORTED, does not fail
  *
  * Why the third class does not fail: five peers (`exif-reader`, `lodash`, `sharp`, `uuid`,
- * `uuid-validate`) are declared as peers by core-back but never declared by the backend, and
- * `.npmrc`'s `auto-install-peers=true` installs them inside the package. They have no singleton
- * requirement — they are plain dependencies wearing a peer label. Reclassifying them is an
- * explicit non-goal of the consolidation change and is tracked separately (design.md, Open
- * Questions). Failing on them here would make the check red for a reason it is not measuring.
+ * `uuid-validate`) are declared as peers by core-back but never declared by the backend, so the
+ * only copies in the tree sit inside `packages/core-back/node_modules`. They get there by two
+ * different routes, and the distinction matters for whoever picks up the follow-up:
+ *
+ *   - `exif-reader`, `lodash` and `sharp` are ALSO declared as `devDependencies` of the package,
+ *     so they are installed because the package asks for them outright.
+ *   - only `uuid` and `uuid-validate` are there purely because `.npmrc` sets
+ *     `auto-install-peers=true`; drop that flag and they disappear.
+ *
+ * Either way they carry no singleton requirement — they are plain dependencies wearing a peer
+ * label. Reclassifying them is an explicit non-goal of the consolidation change and is tracked
+ * separately (design.md, Open Questions). Failing on them here would make the check red for a
+ * reason it is not measuring.
  */
 
 import fs from 'node:fs';
@@ -206,11 +214,29 @@ export function resolveFrom(specifier: string, fromDir: string): string | null {
   }
 }
 
-/** Default resolution sides for this repository. */
+/**
+ * Default resolution sides for this repository.
+ *
+ * Throws when `packages/core-back/dist` is missing instead of resolving from a path that does not
+ * exist: the upward walk would simply start one level higher, at the package root, and the check
+ * would report a confident green over a package that was never built — measuring a directory it
+ * does not name. `dist` is what the backend actually consumes (`main`/`exports` point inside it),
+ * so it is the only honest starting point.
+ */
 export function resolutionSides(repoRoot: string): ResolutionSides {
+  const packageDir = path.join(repoRoot, 'packages', 'core-back', 'dist');
+
+  if (!fs.existsSync(packageDir)) {
+    throw new Error(
+      `packages/core-back/dist does not exist, so there is nothing to measure the package side ` +
+        `from. Without it the upward walk would silently start at the package root and this check ` +
+        `would report green over an unbuilt package. Build it first: pnpm core:build.`,
+    );
+  }
+
   return {
     consumerDir: path.join(repoRoot, 'backend', 'src'),
-    packageDir: path.join(repoRoot, 'packages', 'core-back', 'dist'),
+    packageDir,
   };
 }
 

@@ -49,9 +49,10 @@ pnpm run lint
 
 **`domain/`** — Pure domain logic, no framework dependencies beyond NestJS decorators:
 
-- `value-objects/` — 19+ value object types (Id, UUID, String, Int, Decimal, Boolean, Date,
-  Timestamp, Encrypted, Password, JSON, Enum, Blob, Coordinate, etc.). All extend `ValueObject<T>`
-  base class with validation rules in setters.
+- `value-objects/` — 18 value object types (Id, UUID, String, Int, Decimal, Boolean, Date,
+  Timestamp, Password, JSON, Enum, Blob, Coordinate, etc.). All extend `ValueObject<T>` base class
+  with validation rules in setters. `Encrypted` was retired in `e16c0d1`; the secret handling it
+  covered lives in the `secret` type handler.
 - `persistence/` — `IRepository<T>` interface (paginate, find, get, create, update, delete, etc.)
 - `cqrs/` — Abstract `ICommandBus` / `IQueryBus` interfaces
 - `types/` — Core types: `ValidationRules`, `DataValueObject`, `CQMetadata`, `AuditingMeta`,
@@ -91,14 +92,17 @@ pnpm run lint
 
 - `strict: true` in tsconfig. Value objects use `!` definite assignment assertions for properties
   set via setters.
-- Build targets ESNext modules (`module: "ESNext"`, `moduleResolution: "bundler"`).
+- Build targets CommonJS (`module: "commonjs"`, `moduleResolution: "node"`, `target: "ES2021"`) —
+  which is what `main`/`exports` point at inside `dist`.
 - Use default imports for CJS packages (`import dayjs from 'dayjs'`, not `import * as dayjs`).
 
 ## Commit Conventions
 
-Conventional Commits enforced via commitlint + husky. Allowed types: `feat`, `fix`, `refactor`,
-`docs`, `style`, `test`, `chore`, `perf`, `ci`, `build`, `revert`. Subject max 72 chars, header max
-100 chars.
+Conventional Commits, enforced from the MONOREPO ROOT: this package no longer carries its own
+`commitlint.config.js` or `.husky/commit-msg` — the root `commitlint.config.js` and the root husky
+hook govern every commit in the repository, including those touching this package. Allowed types:
+`feat`, `fix`, `refactor`, `docs`, `style`, `test`, `chore`, `perf`, `ci`, `build`, `revert`. Header
+max 100 chars; no subject length limit is configured.
 
 ## File Naming
 
