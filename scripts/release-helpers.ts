@@ -218,8 +218,11 @@ export async function releasePackage(options: ReleasePackageOptions): Promise<vo
 
   // pnpm, no npm (design.md D2): npm ignores publishConfig.directory silently and publishes from
   // the package root, reproducing the bug this change fixes.
+  // --no-git-checks: pnpm publish enforces its own branch/clean-history checks (main/master,
+  // no unpushed commits) on top of npm's. assertCleanWorkingTree() above already guards the tree;
+  // this flag removes the redundant, differently-shaped check instead of a real safety net.
   console.log(`\n→ Publicando con pnpm (respeta publishConfig.directory; te pedirá el OTP)…`);
-  runCommand('pnpm', ['publish'], packageDir);
+  runCommand('pnpm', ['publish', '--no-git-checks'], packageDir);
 
   // El push va al final: hasta aquí todo es local y reversible con un reset.
   console.log(`\n→ Empujando rama y tag ${tag}…`);
