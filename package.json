@@ -38,6 +38,7 @@
     "test:theme": "node --import tsx --test \"scripts/theme/**/*.test.ts\"",
     "test:catalog": "node --import tsx --test \"scripts/_catalog-runtime/**/*.test.ts\"",
     "test:bump-version": "node --import tsx --test \"scripts/bump-version.test.ts\"",
+    "test:boundary": "node --import tsx --test \"scripts/framework-boundary.test.ts\"",
     "theme:adapt": "tsx scripts/theme/adapt-tweakcn.ts",
     "release": "tsx scripts/bump-version.ts"
   },

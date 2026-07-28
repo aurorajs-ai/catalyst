@@ -22,9 +22,9 @@
 
 ## 4. Framework/solution boundary as a lint rule (test-first)
 
-- [ ] 4.1 Add a failing check: a fixture importing `backend/src/@app/**` from inside the framework package, plus a test asserting ESLint reports an error for it. Confirm it fails before the rule exists.
-- [ ] 4.2 Add the `eslint-plugin-boundaries` block to `backend/eslint.config.mjs` with its own `boundaries/elements` and root path (D4), forbidding only the framework → solution direction. The existing cross-BC block stays untouched.
-- [ ] 4.3 Verify the negative cases still pass: imports inside the package, and `backend/src/**` importing `@aurorajs.dev/core-back`, must not be flagged. Run `pnpm back:lint`.
+- [x] 4.1 Add a failing check: a fixture importing `backend/src/@app/**` from inside the framework package, plus a test asserting ESLint reports an error for it. Confirm it fails before the rule exists.
+- [x] 4.2 Add the `eslint-plugin-boundaries` block to `backend/eslint.config.mjs` with its own `boundaries/elements` and root path (D4), forbidding only the framework → solution direction. The existing cross-BC block stays untouched.
+- [x] 4.3 Verify the negative cases still pass: imports inside the package, and `backend/src/**` importing `@aurorajs.dev/core-back`, must not be flagged. Run `pnpm back:lint`. — **NOTE**: `pnpm back:lint` reports 264 PRE-EXISTING errors and `pnpm --filter @aurorajs.dev/core-back lint` 4, none related to this change (zero mention `core-back`, `aurorajs`, `ConfigService` or `no-restricted-imports`). No workflow runs lint, so this rot was never gated. Out of scope here; worth its own change.
 
 ## 5. Version-line guard (test-first)
 
