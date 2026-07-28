@@ -131,7 +131,7 @@ persistir cambios + reconciliar pivote con processIds
 - `backend/src/@app/production-planning/equipment/domain/production-planning-equipment.field-schema.ts`
   — entry generada `{ name: 'processIds', type: 'array', nullable: false, rules: { minLength: 1, translationKey: 'production-planning.error.equipmentProcessesRequired' } }`;
   `@ApplySchema` la aplica en los handlers de create y update.
-- `aurora-core-back/src/modules/type-handlers/handlers/array.type-handler.ts` — valida
+- `packages/core-back/src/modules/type-handlers/handlers/array.type-handler.ts` — valida
   `rules.minLength` y lanza el error estructurado con la `translation` (runtime compartido).
 - `backend/src/@api/production-planning/equipment/graphql/production-planning-equipment.graphql`
   — `processIds: [ID!]!` en el input de create (presencia obligatoria a nivel de contrato GraphQL)

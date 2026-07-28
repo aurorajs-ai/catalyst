@@ -28,7 +28,7 @@
     "@anthropic-ai/sdk": "^0.111.0",
     "@apollo/server": "^5.4.0",
     "@as-integrations/express5": "^1.1.2",
-    "@aurorajs.dev/core-back": "link:../../aurora-core-back",
+    "@aurorajs.dev/core-back": "workspace:*",
     "@azure/storage-blob": "^12.27.0",
     "@bull-board/api": "^8.0.1",
     "@nestjs-modules/mailer": "^2.3.4",
@@ -67,7 +67,7 @@
     "openai": "^6.46.0",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
-    "pg": "^8.18.0",
+    "pg": "^8.22.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "7.8.2",
     "ts-morph": "^28.0.0",
@@ -128,7 +128,7 @@
     "testEnvironment": "node",
     "transformIgnorePatterns": [
       "/node_modules/",
-      "aurora-core-back/dist"
+      "packages/core-back/dist"
     ],
     "moduleNameMapper": {
       "^uuid$": "<rootDir>/../test/mocks/uuid.mock.ts",
