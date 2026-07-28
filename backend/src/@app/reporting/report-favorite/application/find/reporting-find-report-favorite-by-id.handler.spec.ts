@@ -114,9 +114,9 @@ describe('ReportingFindReportFavoriteByIdHandler', () => {
   // What this test does NOT prove: that `DrizzleCatalystRepository.findById()`
   // combining `constraint.where` with the positional `findArguments` under
   // AND (never OR, never replace) actually holds. That merge behavior lives in
-  // `DrizzleCriteria.mergeQueryConstraintStatement` (aurora-core-back) and is
+  // `DrizzleCriteria.mergeQueryConstraintStatement` (@aurorajs.dev/core-back) and is
   // covered once, centrally, by
-  // `aurora-core-back/src/infrastructure/persistence/drizzle/drizzle.criteria.spec.ts`
+  // `packages/core-back/src/infrastructure/persistence/drizzle/drizzle.criteria.spec.ts`
   // ("mergeQueryConstraintStatement ANDs query + constraint") — re-asserting
   // AND-only-merge here, against a MOCKED `findByIdService`, would be a
   // tautology (the mock has no merge logic to break).

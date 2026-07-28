@@ -9,18 +9,27 @@
 # can break the package without touching a single file inside it — which is precisely the class of
 # failure that motivated bringing it in.
 #
+# `scripts/**`, the root `package.json` and `.npmrc` are in the filter for the same reason applied
+# to the guards themselves: they are the guards' own sources, the scripts they invoke, and the pnpm
+# flags the peer-singleton verdict rests on. Adding `packages/core-back/package.json` to
+# `productPackagePaths()` in `scripts/bump-version.ts` is the exact scenario
+# `specs/core-back-workspace-package/spec.md` declares MUST fail the guard — without these entries
+# it would trigger no job at all.
+#
 # The three consolidation guards run here too. They need no database and take about a second each,
 # and without a workflow they were opt-in scripts nobody would remember: the property this whole
 # change is named after would regress silently on the next `pnpm add` in `backend/`. That is why
 # `backend/package.json` is in the path filter — its `pg` range is exactly what forked `pg` and
 # `drizzle-orm` into two physical copies once already.
 #
-# Deliberately NOT running a full lint here. `pnpm --filter @aurorajs.dev/core-back lint` currently
-# reports 4 pre-existing errors and `pnpm back:lint` 264, none related to the consolidation and none
-# ever gated by a workflow. Adding lint to CI is worth doing, but as its own change that also fixes
-# the backlog — a job that is red from the first run teaches everyone to ignore it. `test:boundary`
-# is not that: it spawns ESLint over a single generated fixture to assert one rule fires, so the
-# pre-existing backlog cannot make it red.
+# Deliberately NOT running a full lint here. The package's `lint` script carries `--fix`, so what
+# it reports is what SURVIVES a rewrite of the sources, not what the tree contains. Measured
+# non-destructively — `eslint --no-fix "src/**/*.ts"` from inside the package — it is 132 errors,
+# 128 of them auto-fixable; `pnpm back:lint` reports 264. None are related to the consolidation and
+# none were ever gated by a workflow. Adding lint to CI is worth doing, but as its own change that
+# also fixes the backlog — a job that is red from the first run teaches everyone to ignore it.
+# `test:boundary` is not that: it spawns ESLint over a single generated fixture to assert one rule
+# fires, so the pre-existing backlog cannot make it red.
 name: core-back tests
 
 on:
@@ -28,8 +37,11 @@ on:
     paths:
       - 'packages/core-back/**'
       - 'backend/package.json'
+      - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
+      - '.npmrc'
+      - 'scripts/**'
       - '.github/workflows/core-back-tests.yml'
 
 env:

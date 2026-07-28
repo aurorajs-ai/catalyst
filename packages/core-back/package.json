@@ -50,8 +50,6 @@
     "uuid-validate": "*"
   },
   "devDependencies": {
-    "@commitlint/cli": "^20.4.1",
-    "@commitlint/config-conventional": "^20.4.1",
     "@nestjs-modules/mailer": "*",
     "@nestjs/cache-manager": "^3.1.0",
     "@nestjs/common": "^11.1.13",
@@ -77,7 +75,6 @@
     "globals": "^16.0.0",
     "graphql": "^16.14.0",
     "graphql-upload": "*",
-    "husky": "^9.1.7",
     "jest": "^30.0.0",
     "lodash": "^4.17.23",
     "pg": "^8.22.0",

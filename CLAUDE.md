@@ -48,6 +48,17 @@ or this project's conventions. Calibrate every explanation to that level.
 - AI executes; the human directs and leads.
 - Solid foundations first: design patterns, architecture, bundlers before frameworks.
 - No shortcuts. Real learning takes effort and time.
+- Declarative before indirection: if the intent fits an existing declarative
+  construct (a constant, a config list, a function that already does this job),
+  extend it instead of adding a new function or layer around it. A new
+  abstraction must earn its place; declarative code states WHAT, and that is
+  easier to read than one more hop.
+- Existing code is context, not law: never adopt the current shape of the code
+  as the pattern to follow just because it is already there. If it is not the
+  architecturally correct approach, say so and propose the correct design —
+  no complacency, no quick fix that entrenches the wrong shape. Correctness
+  decides, not inertia. (These two rules resolve together: extend what exists
+  when it is correct; challenge it when it is not.)
 
 ## Workflow output
 

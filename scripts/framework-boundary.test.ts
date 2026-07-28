@@ -104,6 +104,27 @@ describe('framework/solution import boundary', () => {
     );
   });
 
+  // The rule blocks the solution's PATH ALIASES too (`@app/*`, `@api/*`, `@bridges/*`,
+  // `@config/*`), not only the relative `**/backend/src/**` escape. Without a case for them,
+  // deleting all four alias patterns from the config would leave this file entirely green — and
+  // an alias is the more likely way someone reaches solution code, since it is what every file in
+  // `backend/src` already types.
+  it('rejects an import that reaches into the solution tree through a path alias', () => {
+    const messages = lintInPackage(
+      `import { IamTag } from '@app/iam/tag';\n` + `export type UsedSoTheImportIsNotElided = IamTag;\n`,
+    );
+
+    const boundaryErrors = messages.filter(
+      m => m.severity === 2 && m.ruleId === 'no-restricted-imports',
+    );
+
+    assert.ok(
+      boundaryErrors.length > 0,
+      `expected the package's ESLint config to reject the solution alias '@app/*', ` +
+        `got: ${JSON.stringify(messages.map(m => ({ ruleId: m.ruleId, message: m.message })))}`,
+    );
+  });
+
   it('leaves imports internal to the package alone', () => {
     const messages = lintInPackage(
       `import { Crypt } from './domain/shared';\n` +
