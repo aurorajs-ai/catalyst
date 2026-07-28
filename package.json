@@ -42,8 +42,8 @@
     "test:peer-singleton": "node --import tsx --test \"scripts/check-peer-singleton.test.ts\"",
     "theme:adapt": "tsx scripts/theme/adapt-tweakcn.ts",
     "release": "tsx scripts/bump-version.ts",
-    "release:core-back": "tsx scripts/release-package.ts core-back",
-    "test:release-package": "node --import tsx --test \"scripts/release-package.test.ts\""
+    "release:core-back": "tsx scripts/release-core-back.ts",
+    "test:release-core-back": "node --import tsx --test \"scripts/release-core-back.test.ts\""
   },
   "devDependencies": {
     "@commitlint/cli": "^21.0.2",
