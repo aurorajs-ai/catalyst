@@ -1,13 +1,11 @@
 /**
- * release-package.ts — publica un paquete del workspace en npm.
+ * release-core-back.ts — publica `@aurorajs.dev/core-back` en npm.
  *
  * Usage:
  *   pnpm release:core-back               # pregunta el tipo de bump y publica
  *
- * El script es genérico: toma el slug del paquete bajo `packages/` como argumento. Cada paquete
- * publicable declara su propio script en la raíz (`release:core-back`, y `release:core-front`
- * cuando llegue la fase 2), para que el nombre diga qué se publica en vez de esconderlo en un
- * argumento que hay que recordar.
+ * Un fichero por paquete publicable, para que el nombre diga qué publica. Cuando llegue core-front
+ * (fase 2), lo que se comparta se extrae entonces — hoy no hay segundo caso que generalizar.
  *
  * Sustituye a `make publish` (`packages/core-back/scripts/deployments/publish.sh`), que se escribió
  * cuando core-back era un repo propio y en un workspace hace daño: opera sobre el git del MONOREPO
@@ -165,7 +163,7 @@ async function askBumpType(currentVersion: string): Promise<BumpSelection> {
 
 async function main(): Promise<void> {
   const repoRoot = path.resolve(import.meta.dirname, '..');
-  const slug = process.argv[2] ?? 'core-back';
+  const slug = 'core-back';
   const packageDir = path.join(repoRoot, 'packages', slug);
   const packageJsonPath = path.join(packageDir, 'package.json');
 

@@ -1,7 +1,7 @@
 /**
- * TDD spec for `scripts/release-package.ts`.
+ * TDD spec for `scripts/release-core-back.ts`.
  *
- * Runner: `node --import tsx --test scripts/release-package.test.ts`
+ * Runner: `node --import tsx --test scripts/release-core-back.test.ts`
  * (executed from the repo root; tsx is a root devDependency)
  *
  * Covers the pure core only. The orchestration — git, pnpm, npm publish — is not exercised here:
@@ -13,11 +13,11 @@ import { describe, it } from 'node:test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { assertPublishablePackage, parseBumpSelection, tagNameFor } from './release-package.js';
+import { assertPublishablePackage, parseBumpSelection, tagNameFor } from './release-core-back.js';
 
 /** Writes a package.json fixture to a temp dir and returns its path. */
 const writePackageJson = (content: Record<string, unknown>): string => {
-  const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'release-package-test-'));
+  const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'release-core-back-test-'));
   const filePath = path.join(dir, 'package.json');
   fs.writeFileSync(filePath, JSON.stringify(content, null, 2) + '\n', 'utf8');
 
