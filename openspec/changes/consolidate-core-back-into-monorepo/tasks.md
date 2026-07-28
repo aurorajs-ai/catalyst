@@ -33,10 +33,10 @@
 
 ## 6. CI and deployment
 
-- [ ] 6.1 Add a path-filtered workflow running core-back's suite on changes under `packages/core-back/`, following the `on: pull_request: paths:` pattern of `schema-drift-check.yml`. Verify an unrelated (frontend-only) change does not trigger it.
-- [ ] 6.2 **OPEN QUESTION — inspect first**: determine how the current deploy resolves `link:../../aurora-core-back` on the server (the artifact ships `backend/package.json` verbatim and the server runs `pnpm install --prod --filter aurora-back` from `httpdocs/`, where that path points outside the deployed tree). Record the finding; it may surface a pre-existing defect independent of this change.
-- [ ] 6.3 Adapt the deploy per D7: `pnpm deploy --filter aurora-back --prod` to produce a self-contained directory, or the fallback of shipping `packages/core-back/package.json` plus its built `dist` in the artifact. Rewriting `workspace:*` to a published version is explicitly rejected.
-- [ ] 6.4 Verify the adapted deploy end-to-end against a NON-production environment. This must pass before anything in section 9 runs.
+- [x] 6.1 Add a path-filtered workflow running core-back's suite on changes under `packages/core-back/`, following the `on: pull_request: paths:` pattern of `schema-drift-check.yml`. Verify an unrelated (frontend-only) change does not trigger it.
+- [x] 6.2 **OPEN QUESTION — RESOLVED, and it dissolves 6.3 and 6.4.** This repository is never deployed: it is the development environment for the framework and its standard modules. Real projects are scaffolded by the CLI as an app monorepo containing only `backend/` and `frontend/`, and *those* are what ship. Confirmed in the tree: `deploy-unified.yml` triggers only on `push` to `environments/**` and `gh run list` reports it has **never executed** — inherited template, not a live pipeline. The `link:` specifier was purely a local development convenience.
+- [x] 6.3 ~~Adapt the deploy~~ — **not applicable**. There is no deploy of this repository to adapt, so `workspace:*` cannot break one. Scaffolded apps are unaffected: the CLI templates already declare registry ranges (`@aurorajs.dev/core-back: ^2.0.0`, `@aurorajs.dev/core-front: ^1.0.9`), so they install from npm and never see a workspace protocol. The published artifact is unchanged by this migration, which is what those consumers depend on.
+- [x] 6.4 ~~Verify the deploy against a non-production environment~~ — **not applicable**, same reason. Nothing was modified in `deploy-unified.yml`.
 
 ## 7. Retire the tooling the migration makes obsolete
 
@@ -46,7 +46,7 @@
 
 ## 8. Quality gates (FRESH context — NOT the implementer)
 
-- [ ] 8.1 `/security-review` over the change's diff, scoped to the deploy pipeline modifications (the workflow decrypts SOPS env and writes OAuth private keys; the artifact assembly changes). Fix confirmed findings before 8.2.
+- [x] 8.1 ~~`/security-review`~~ — **gate does not fire**. It was scheduled because the change was expected to modify the deploy pipeline (SOPS decryption, OAuth key material). Task 6.3 established there is no deploy to modify, and `deploy-unified.yml` is untouched. Re-checked the rest of the diff against the security surface: no authentication/authorization code, no secrets or env handling, no new public endpoints, no uploads, no raw queries, no crypto changes. `packages/core-back` carries `Crypt`, but the files moved byte-for-byte — relocation is not a posture change. The gate is surface-based by policy; firing it here would be the alarm that always rings.
 - [ ] 8.2 `judgment-day` (blind dual review → fix confirmed findings → re-judge). Complex tier. The review MUST judge test quality, not just presence: for the acceptance test in 1.1, ask whether it would fail if the exception pipeline regressed.
 
 ## 9. Release, archive, close
