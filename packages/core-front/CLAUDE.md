@@ -1,62 +1,81 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with
-code in this repository.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this
+repository.
 
 ## Project Overview
 
-`@aurorajs.dev/core-front` is a shared TypeScript library (npm package) for
-Aurora frontend projects. It is built with **tsup** (dual CJS/ESM output). The
-single entry point is `src/index.ts`.
+`@aurorajs.dev/core-front` is an NPM library package providing shared Angular infrastructure
+(pipes, decorators, the Query DSL vocabulary) for Aurora frontend projects. It is not a standalone
+application — it is consumed by Aurora-based frontend projects as `@aurorajs.dev/core-front`.
+
+These instructions govern working INSIDE this package while developing it in the monorepo
+(framework mode). They never reach a downstream consumer: a published install only ever sees
+`dist/`, which does not contain this file.
 
 ## Commands
 
 ```bash
-# Build (clean + tsup)
-npm run build
+# Build (Angular Package Format, via ng-packagr)
+pnpm --filter @aurorajs.dev/core-front build
 
-# Dev mode with watch
-npm run start:dev
+# Run all tests
+pnpm --filter @aurorajs.dev/core-front test
 
-# Tests
-npm test                    # Run all tests
-npm test -- --testPathPattern=<pattern>  # Run specific test(s)
-npm run test:watch          # Watch mode
-npm run test:cov            # Coverage report
+# Run a single test file
+pnpm --filter @aurorajs.dev/core-front exec jest --testPathPatterns="path/to/file.spec.ts" --no-coverage
 
-# Formatting & Linting
-npm run format              # Prettier (write)
-npm run format -- <file>    # Format specific file
-npm run lint                # ESLint with auto-fix
+# Run tests with coverage
+pnpm --filter @aurorajs.dev/core-front test:cov
 
-# Publish (interactive version bump + tag + npm publish)
-make publish
+# Format
+pnpm --filter @aurorajs.dev/core-front format
+
+# Lint with autofix
+pnpm --filter @aurorajs.dev/core-front lint
 ```
+
+## Testing
+
+- Jest 30 with ts-jest. Test files use `*.spec.ts` suffix, colocated with source files.
+- `rootDir: "src"` — Jest only looks inside `src/`.
 
 ## Architecture
 
-- **Entry point**: `src/index.ts` - single barrel export consumed by tsup
-- **Build**: tsup produces `dist/index.js` (ESM), `dist/index.cjs` (CJS), and
-  type declarations
-- **Target**: ES2021 with decorators enabled (`emitDecoratorMetadata`,
-  `experimentalDecorators`)
-- **Tests**: Jest + ts-jest, test files use `*.spec.ts` pattern, root dir is
-  `src/`
+### `src/` layout
 
-## Conventions
+- `domain/pipes/` — Angular pipes (`EnumOrderPipe` — imports `Pipe`/`PipeTransform` from
+  `@angular/core`).
+- `domain/decorators/` — Angular decorators (`@BlurActiveElement`).
+- `domain/persistence/query-dsl/` — the Query DSL vocabulary (`Operator`, `QueryStatement`) shared
+  with `@aurorajs.dev/core-back`'s query-building layer.
+- Barrel exports throughout: every directory has `index.ts`; the public surface is `src/index.ts`.
 
-- **Commits**: Conventional Commits enforced via commitlint + husky
-  (`type(scope): subject`). Never add Co-Authored-By or AI attribution.
-- **Formatting**: Prettier with single quotes, trailing commas, 2-space indent,
-  80 char width. Format files immediately after editing with
-  `npm run format -- <file>`.
-- **Prettier plugins**: `organize-imports`, `organize-attributes` (Angular
-  attribute ordering), `tailwindcss`.
+### Build
 
-<!-- SKILLS-INDEX-START -->
+- `ng-packagr` (Angular Package Format), NOT `tsup` — this package used to build with `tsup`, but
+  that has not been true since it moved to the Angular toolchain; `ng-package.json` is the real
+  build config (`entryFile: src/index.ts`, `dest: dist`).
+- The published artifact is symlinked from `packages/core-front/dist` via `publishConfig.directory`
+  in `package.json` — never hand-mirror `main`/`module`/`exports` at the package root; `ng-packagr`
+  already generates a correct `dist/package.json`.
 
-[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning
-over pre-training.Read SKILL.md first,then related
-files.|skills/commit:{SKILL.md}|skills/commit-pr:{SKILL.md}|skills/conventional-commits:{SKILL.md}|skills/prettier:{SKILL.md}|skills/skill-creator:{SKILL.md,SKILL-TEMPLATE.md}
+## TypeScript
 
-<!-- SKILLS-INDEX-END -->
+- `strict: true` in `tsconfig.json`. Decorators enabled (`emitDecoratorMetadata`,
+  `experimentalDecorators`) for Angular's DI metadata.
+- `tsconfig.lib.json` extends the base with `angularCompilerOptions.compilationMode: "partial"` —
+  ng-packagr's Ivy partial compilation for a publishable library.
+
+## Commit Conventions
+
+Conventional Commits, enforced from the MONOREPO ROOT: this package no longer carries its own
+`commitlint.config.js` or `.husky/commit-msg` — the root `commitlint.config.js` and the root husky
+hook govern every commit in the repository, including those touching this package. Allowed types:
+`feat`, `fix`, `refactor`, `docs`, `style`, `test`, `chore`, `perf`, `ci`, `build`, `revert`.
+
+## File Naming
+
+- `*.pipe.ts` — Angular pipes
+- `*.decorator.ts` — Angular decorators
+- `*.spec.ts` — Tests (colocated)
