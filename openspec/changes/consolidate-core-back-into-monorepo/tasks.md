@@ -17,7 +17,7 @@
 - [x] 3.1 Verify the resolution singleton: `require.resolve` every peer declared by `packages/core-back`, once from `backend/src` and once from `packages/core-back/dist`, and assert both return the same absolute path. Keep it as a committed check script so the property stays verifiable, not a one-off.
 - [x] 3.2 Backend typecheck at zero errors: `npx tsc --noEmit -p tsconfig.json` inside `backend/` (expected 1 → 0; the TS2345 at `main.ts:85` must be gone).
 - [x] 3.3 core-back's 732 tests green from inside the monorepo: `pnpm --filter @aurorajs.dev/core-back test`.
-- [ ] 3.4 Backend boots against a real database (guards against the peer-convergence risk: core-back resolved `@nestjs/common@11.1.23`, the backend `11.1.19`, and one install now picks one).
+- [x] 3.4 Backend boots against a real database (guards against the peer-convergence risk: core-back resolved `@nestjs/common@11.1.23`, the backend `11.1.19`, and one install now picks one).
 - [x] 3.5 Re-run the acceptance test from 1.1. If 1.2 was red it must now be green; if 1.2 was green it must stay green. Record the comparison.
 
 ## 4. Framework/solution boundary as a lint rule (test-first)
