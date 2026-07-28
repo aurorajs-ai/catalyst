@@ -9,10 +9,19 @@ propio `package.json` (Angular Package Format: `module`, `exports`, `typings`). 
 la razón de que `workspace:*` tal cual (como se usó para `core-back`) no sea trasladable sin más:
 el `package.json` de un hipotético `packages/core-front/` no resolvería ningún entrypoint.
 
-Verificado con `npm pack --dry-run` real durante el explore: el paquete publicado HOY en npm no
-incluye `dist/` (gitignored, sin `.npmignore` ni `files` que lo rescate) pero sí incluye el repo de
-desarrollo casi completo (`CLAUDE.md`, `.claude/`, `Makefile`, `src/`). Cualquier fix estructural
-de este change debe eliminar esa fuga como consecuencia del diseño, no como parche aparte.
+Verificado con `npm pack --dry-run` real durante el explore (corregido en Judgment Day Ronda 3, ver
+nota más abajo): un `npm publish`/`npm pack` ingenuo desde la raíz del repo standalone no incluye
+`dist/` (gitignored, sin `.npmignore` ni `files` que lo rescate) pero sí incluye el repo de
+desarrollo casi completo (`CLAUDE.md`, `.claude/`, `Makefile`, `src/`). **Esto NO es lo que el
+flujo de publish real hacía**: el `scripts/deployments/publish.sh` que este change elimina corría
+`npm publish dist/` — publicaba de verdad desde el subdirectorio ya construido, y el tarball
+publicado en npm (verificado extrayendo `@aurorajs.dev/core-front@1.1.0` real) es limpio: 5
+ficheros, sin `src/` ni `.claude/`. La fuga nunca ocurrió en producción; era un riesgo latente en
+la raíz del repo (cualquiera que corriera `npm publish` a mano sin el script se lo habría
+encontrado), no un defecto ya materializado. El valor real de este change en este punto es
+reemplazar un script bash a medida —que acertaba por construcción manual, no por diseño— por
+`publishConfig.directory`, un mecanismo declarativo que además habilita el symlink en desarrollo
+que el script nunca ofreció.
 
 ## Goals / Non-Goals
 
@@ -126,12 +135,15 @@ con lo que `frontend/package.json` ya satisface.
 ## Risks / Trade-offs
 
 - **`core-front` está en `2.0.0` localmente pero nunca se ha publicado por encima de `1.1.0`**
-  (descubierto en Judgment Day, no en el diseño original) → la plantilla del CLI apunta a
-  `^1.0.9`/resuelve `1.1.0`, que no exporta el Query DSL que un consumo real del paquete
-  necesitaría; la plantilla hoy usa un shim local y no importa `core-front` de verdad, así que el
-  desalineamiento es inerte, no una regresión de este change. Mitigación: documentado como límite
-  conocido en `tasks.md` (6.2) — resolverlo de verdad requiere publicar una `2.x` real desde el
-  monorepo, fuera de alcance aquí (ningún publish real está autorizado en este change).
+  (descubierto en Judgment Day, no en el diseño original; corregido dos veces durante la revisión —
+  ver `tasks.md` 6.2 para la versión final verificada) → `frontend/src/@aurora/query-dsl/index.ts`
+  reexporta de verdad el Query DSL desde `@aurorajs.dev/core-front`, y el packager de la plantilla
+  del CLI lo copia verbatim mientras fija la dependencia a un rango que resuelve `1.1.0` — versión
+  publicada que no exporta esos símbolos. Esta combinación ya existía exactamente así ANTES de este
+  change (no es una regresión), así que no es una fuga inerte sino un bug preexistente en
+  `aurora-catalyst-cli` que este change no causa ni resuelve. Mitigación: documentado en `tasks.md`
+  (6.2) como trabajo pendiente explícito contra ese repo — requiere publicar una `2.x` real o que
+  el packager excluya/sustituya ese fichero, ninguna de las dos autorizada en este change.
 - **`publishConfig.directory` + `pnpm publish` no se ha probado en un publish real** → Mitigación:
   tarea explícita de `pnpm publish --dry-run` desde `packages/core-front/` tras montar el subtree,
   antes de dar el mecanismo por bueno en `tasks.md`.
