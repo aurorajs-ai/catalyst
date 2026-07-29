@@ -3,6 +3,13 @@ packages:
   - "frontend"
   - "packages/core-back"
   - "packages/core-front"
+  # --- packages/cli is deliberately NOT listed here (D8) -------------------------------------
+  # Bringing packages/cli into this same pnpm install forked 4 of core-back's declared peers
+  # (@nestjs/cache-manager, @nestjs/graphql, @nestjs/swagger, @nestjs/testing) into two physical
+  # copies each — measured: pnpm test:peer-singleton went from 32/32 SHARED to 27/32. It installs
+  # on its own (packages/cli/pnpm-workspace.yaml + packages/cli/pnpm-lock.yaml; see pnpm cli:test /
+  # pnpm cli:build). Full rationale:
+  # openspec/changes/consolidate-cli-into-monorepo/design.md D8.
 overrides:
   rxjs: "7.8.2"
   # --- Peer singleton: nothing pinned here on purpose (scripts/check-peer-singleton.ts) --------

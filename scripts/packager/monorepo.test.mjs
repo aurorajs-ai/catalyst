@@ -141,12 +141,16 @@ describe('the pnpm-workspace.yaml the packager emits into the CLI template', () 
   it('declares no packages/ workspace entry, glob or explicit path', async () => {
     // Asserts on the INTENT (no workspace entry may point under `packages/`), not on the literal
     // string `packages/*`: the root once listed that glob, then switched to explicit paths
-    // (`packages/core-back`, `packages/core-front`) for an unrelated reason, and a string-literal
-    // assertion missed those — they leaked into the scaffolded template because it does not have a
-    // `packages/` directory at all.
+    // (`packages/core-back`, `packages/core-front`) for D8 (`packages/cli` is deliberately kept
+    // OUT of workspace membership — see `openspec/changes/consolidate-cli-into-monorepo/design.md`
+    // D8), and a string-literal assertion missed those — they leaked into the scaffolded template
+    // because it does not have a `packages/` directory at all. Quote-agnostic on purpose: matches
+    // an entry regardless of double quotes, single quotes, or no quotes at all.
     const { workspaceYaml } = await emitTemplate();
 
-    const entries = [...workspaceYaml.matchAll(/^[ \t]*-[ \t]*"([^"]+)"/gm)].map((match) => match[1]);
+    const entries = [...workspaceYaml.matchAll(/^[ \t]*-[ \t]*(.+?)[ \t]*$/gm)].map((match) =>
+      match[1].replace(/^["']|["']$/g, ''),
+    );
     assert.ok(entries.length > 0, 'expected at least one workspace entry to inspect');
 
     for (const entry of entries) {
@@ -163,6 +167,15 @@ describe('the pnpm-workspace.yaml the packager emits into the CLI template', () 
     assert.doesNotMatch(workspaceYaml, /check-peer-singleton/);
   });
 
+  it('carries no reference to the D8 packages/cli exclusion rationale comment', async () => {
+    // A scaffolded app has no packages/cli directory and no
+    // openspec/changes/consolidate-cli-into-monorepo to point at.
+    const { workspaceYaml } = await emitTemplate();
+
+    assert.doesNotMatch(workspaceYaml, /packages\/cli/);
+    assert.doesNotMatch(workspaceYaml, /consolidate-cli-into-monorepo/);
+  });
+
   it('keeps the workspace entries a scaffolded app does need', async () => {
     const { workspaceYaml } = await emitTemplate();
 
@@ -170,5 +183,34 @@ describe('the pnpm-workspace.yaml the packager emits into the CLI template', () 
     assert.match(workspaceYaml, /- "frontend"/);
     assert.match(workspaceYaml, /^overrides:/m);
     assert.match(workspaceYaml, /rxjs: "7\.8\.2"/);
+  });
+
+  it('strips a packages/ entry regardless of its quoting style', async () => {
+    // Fabricated fixture, not the real root file: the real pnpm-workspace.yaml only ever used
+    // double quotes, which is exactly why a double-quote-only regex went undetected for as long as
+    // it did — proven live: adding `- packages/cli-plugin` (bare) and `- 'packages/other'` (single
+    // quotes) to the real root file leaked both into the emitted template while every existing test
+    // stayed green. This fixture pins all three quoting styles in one file so the fix can be tested
+    // without depending on the real root ever using them.
+    const publishDir = fs.mkdtempSync(path.join(os.tmpdir(), 'packager-workspace-quoting-test-'));
+    const fixture = [
+      'packages:',
+      '  - "backend"',
+      '  - packages/cli-plugin',
+      "  - 'packages/other'",
+      '  - "packages/core-back"',
+      'overrides:',
+      '  rxjs: "7.8.2"',
+      '',
+    ].join('\n');
+    fs.writeFileSync(path.join(publishDir, 'pnpm-workspace.yaml'), fixture, 'utf8');
+
+    await editPnpmWorkspace(publishDir);
+
+    const edited = fs.readFileSync(path.join(publishDir, 'pnpm-workspace.yaml'), 'utf8');
+    assert.doesNotMatch(edited, /packages\/cli-plugin/, 'bare (unquoted) entry must be stripped');
+    assert.doesNotMatch(edited, /packages\/other/, 'single-quoted entry must be stripped');
+    assert.doesNotMatch(edited, /packages\/core-back/, 'double-quoted entry must be stripped');
+    assert.match(edited, /- "backend"/, 'a non-packages/ entry must survive untouched');
   });
 });
