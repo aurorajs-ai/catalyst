@@ -8,7 +8,7 @@ The `aurora-catalyst-cli`'s init-only scaffold packages under `src/templates/bac
 
 ### Requirement: Port de los paquetes scaffold init-only de la CLI a Drizzle
 
-La CLI SHALL portar sus paquetes scaffold init-only bajo `aurora-catalyst-cli/src/templates/backend/packages/{iam,o-auth,hub,authorization-code,queue-manager}` de las semánticas Sequelize a las de Drizzle, como espejo mecánico del port del consumidor. Estos ficheros son `.ts`/`.graphql` planos (scaffold, no `.eta` de codegen): se editan directamente y MUST NO seguir scaffoldeando persistencia Sequelize.
+La CLI SHALL portar sus paquetes scaffold init-only bajo `packages/cli/src/templates/backend/packages/{iam,o-auth,hub,authorization-code,queue-manager}` de las semánticas Sequelize a las de Drizzle, como espejo mecánico del port del consumidor. Estos ficheros son `.ts`/`.graphql` planos (scaffold, no `.eta` de codegen): se editan directamente y MUST NO seguir scaffoldeando persistencia Sequelize.
 
 #### Scenario: Un scaffold portado no referencia Sequelize
 

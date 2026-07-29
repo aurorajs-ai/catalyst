@@ -221,7 +221,7 @@ The decorators automatically read `timezone` from the last argument and pass it 
 > `manyToMany` and `relationship` (both valid `type` values in aurora-2.0.json's YAML enum) never
 > appear as a `FieldSchema` entry's literal `type` — `aurora-catalyst-cli` always resolves them at
 > generation time into a `{ type: 'relation', cardinality, target }` entry instead (see
-> `property-mappers.ts::makeScalarEntry` in the CLI repo). They are therefore intentionally ABSENT
+> `property-mappers.ts::makeScalarEntry` under `packages/cli/src/`). They are therefore intentionally ABSENT
 > from `typeHandlers`, not a gap: `isFieldSchemaRelation` intercepts `type: 'relation'` before the
 > registry is ever consulted, for both of their originating YAML type names.
 

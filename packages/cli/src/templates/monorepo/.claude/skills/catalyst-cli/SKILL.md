@@ -207,7 +207,7 @@ catalyst pipeline                          # Generate a deploy workflow
 catalyst ai setup                          # Sync AI provider config (CLAUDE.md/AGENTS.md)
 ```
 
-The full per-command surface is in `aurora-catalyst-cli/docs/<command>.md` (or `catalyst <command> --help`).
+The full per-command surface is in `packages/cli/docs/<command>.md` (or `catalyst <command> --help`).
 
 ---
 
@@ -314,7 +314,7 @@ This is the **three-way reconciliation** mentioned above. Read [`references/orig
 
 ## Resources
 
-- **Templates**: this skill has no `assets/`. The CLI itself owns its emission templates (`aurora-catalyst-cli/src/templates/`).
+- **Templates**: this skill has no `assets/`. The CLI itself owns its emission templates (`packages/cli/src/templates/`).
 - **Documentation**: see [references/](references/) for the conciliation algorithm and schema versioning details.
-- **CLI source of truth**: `aurora-catalyst-cli/` (the published `@aurorajs.dev/catalyst-cli` package).
+- **CLI source of truth**: `packages/cli/` (the source of the published `@aurorajs.dev/catalyst-cli` package). It lives inside this repo but is deliberately **not** a pnpm workspace member — it installs and tests itself independently (`pnpm cli:test` / `pnpm cli:build` from the root, or `cd packages/cli && pnpm test`; `pnpm --filter` does NOT reach it). See `openspec/specs/cli-workspace-package/spec.md` for why.
 - **Schema source of truth**: SchemaStore catalog → `aurora-1.3.json` (or latest) — see `references/schema-versioning.md`.
