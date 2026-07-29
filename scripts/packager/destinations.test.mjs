@@ -11,9 +11,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import fg from 'fast-glob';
 
-const PACKAGER_DIR = path.dirname(new URL(import.meta.url).pathname);
+// fileURLToPath, not `new URL(...).pathname`: the latter percent-encodes (a space in the checkout
+// path becomes `%20`), which would silently break every path resolution below.
+const PACKAGER_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(PACKAGER_DIR, '..', '..');
 const TEMPLATES_ROOT = path.join(REPO_ROOT, 'packages', 'cli', 'src', 'templates');
 

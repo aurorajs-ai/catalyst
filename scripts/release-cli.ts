@@ -1,6 +1,16 @@
 /**
  * release-cli.ts — publica `@aurorajs.dev/catalyst-cli` en npm.
  *
+ * ⚠️  NO PUBLICAR TODAVÍA. El espejo del backend que este paquete distribuye
+ * (`src/templates/backend/application/src/app.module.ts` y `src/@bridges/bridges.module.ts`)
+ * emite imports a 6 + 5 módulos que una app scaffoldeada no tiene — no compilaría. Causa: los
+ * clean-steps de `scripts/packager/backend/application.mjs` enumeran BCs por nombre y no se
+ * actualizaron desde antes del 2026-07-14 (ver
+ * `openspec/changes/consolidate-cli-into-monorepo/design.md` D9 y `tasks.md` grupo 10 — limitación
+ * conocida, dejada sin corregir a propósito, es trabajo aparte que exige validar generando y
+ * construyendo una app real). Publicar antes de resolver D9 envía un tarball con un scaffold que no
+ * compila.
+ *
  * Usage:
  *   pnpm release:cli               # pregunta el tipo de bump y publica
  *
@@ -23,6 +33,7 @@
  */
 
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { releasePackage, run, askBumpType } from './release-helpers.js';
 
 async function main(): Promise<void> {
@@ -34,7 +45,11 @@ async function main(): Promise<void> {
 }
 
 // Guarda de entry-point: el fichero se importa desde su spec, que no debe publicar nada.
-if (process.argv[1] === new URL(import.meta.url).pathname) {
+// fileURLToPath, no `new URL(...).pathname` — el `.pathname` de una URL percent-codifica
+// caracteres como el espacio (`%20`), así que en un checkout con espacio en la ruta la comparación
+// nunca sería igual y `main()` no correría nunca (fallo silencioso: `pnpm release:cli` saldría 0
+// sin publicar). `fileURLToPath` decodifica, igual que ya hace `scripts/packager/publish.mjs`.
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
   main().catch((error: unknown) => {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

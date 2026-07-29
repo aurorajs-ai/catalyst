@@ -12,6 +12,7 @@
  */
 
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { releasePackage, run, askBumpType } from './release-helpers.js';
 
 async function main(): Promise<void> {
@@ -23,7 +24,10 @@ async function main(): Promise<void> {
 }
 
 // Guarda de entry-point: el fichero se importa desde su spec, que no debe publicar nada.
-if (process.argv[1] === new URL(import.meta.url).pathname) {
+// fileURLToPath, no `new URL(...).pathname`: el `.pathname` percent-codifica (p.ej. un espacio en
+// la ruta del checkout se vuelve `%20`), así que la comparación nunca sería igual y `main()` no
+// correría nunca — fallo silencioso, `pnpm release:core-back` saldría 0 sin publicar.
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
   main().catch((error: unknown) => {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

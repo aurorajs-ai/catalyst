@@ -35,6 +35,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -358,7 +359,9 @@ function main(): void {
 }
 
 // Entry point guard: only run when invoked directly, not when imported by the test runner.
-const scriptPath = new URL(import.meta.url).pathname;
+// fileURLToPath, no `new URL(...).pathname`: the latter percent-encodes (a space in the checkout
+// path becomes `%20`), so the comparison would never match and `main()` would silently never run.
+const scriptPath = fileURLToPath(import.meta.url);
 const callerPath = process.argv[1] ? path.resolve(process.argv[1]) : '';
 if (callerPath === path.resolve(scriptPath)) {
   main();
