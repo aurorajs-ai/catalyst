@@ -406,12 +406,10 @@ describe('removeBcEntriesFromNavObject (real helper)', () => {
 
 // ── removeAppsImports / removeAppsReferencingElements ────────────────────────
 //
-// `cleanAppRoutes` and `cleanAdminNavigation` used to derive the identifiers/paths to strip from
-// the BC's directory NAME (`routePathsInNamespaces`, `${camelName}Navigation`, …). A nested BC
-// (`gap-finder/workbench`) broke that convention: its route path and its navigation spread name
-// don't match the parent BC's name, so the name-derived removal left them behind, and the
-// packager's own `FORBIDDEN_SUBSTRING = 'apps'` guard then aborted every run — which is why the
-// CLI template mirror could not be regenerated after 2026-07-14.
+// Deriving what to strip from a BC's directory name is not safe: a nested BC
+// (`gap-finder/workbench`) owns a route path and a navigation spread name that do NOT match its
+// parent BC's name, so a name-derived removal leaves them behind and the packager's own
+// `FORBIDDEN_SUBSTRING = 'apps'` guard aborts the run.
 //
 // These two helpers key off the SAME signal the guard checks — a reference to an `apps/` path —
 // instead of guessing identifiers from a name. That makes every clean-step correct for ANY BC
