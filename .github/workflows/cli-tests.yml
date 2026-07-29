@@ -7,11 +7,19 @@
 # reasoning this one repeats.
 #
 # Path-filtered on purpose, following the same pattern: an unrelated pull request has no reason to
-# run 2153 mocha tests. `pnpm-lock.yaml` and the workspace file are included because a resolution
-# change can break the package without touching a single file inside it — the exact class of
-# failure `check-peer-singleton.ts` exists to catch, and the one that motivated adding the
-# `TYPE-ONLY` classification in this same change: the CLI's own dependency tree (oclif -> debug ->
-# supports-color) forks pnpm's peer hash for peers `core-back` declares.
+# run 2153 mocha tests.
+#
+# `packages/cli` is DELIBERATELY NOT a pnpm workspace member (excluded from the root
+# `pnpm-workspace.yaml`'s `packages:` list): bringing its dependency graph (oclif -> debug ->
+# supports-color) into the shared peer resolution forked four `core-back` peers
+# (`@nestjs/cache-manager`, `@nestjs/graphql`, `@nestjs/swagger`, `@nestjs/testing`) into two
+# physical copies each — the exact class of failure `check-peer-singleton.ts` exists to catch.
+# Isolating the CLI's install closed that at the source, so it needs its OWN `pnpm install` step
+# against its OWN lockfile (`packages/cli/pnpm-lock.yaml`), and `--filter` cannot reach it from the
+# root — hence `pnpm --dir packages/cli`, which the root's `cli:test`/`cli:build` scripts also use.
+#
+# `pnpm-lock.yaml` and the root workspace file are still in the path filter: a resolution change in
+# EITHER lockfile can break something without touching a single file inside `packages/cli/`.
 #
 # `test:boundary` is deliberately NOT run here: it guards the framework/solution import boundary,
 # a concept `core-back` and `core-front` have and the CLI does not — nothing in this workspace
@@ -48,15 +56,22 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
 
-      - name: Install dependencies
+      - name: Install workspace dependencies (root — needed for the guard scripts below)
         run: pnpm install --frozen-lockfile
 
-      - name: Run the package suite
-        run: pnpm --filter @aurorajs.dev/catalyst-cli test
+      # packages/cli is not a workspace member, so it is not installed by the step above: it has
+      # its own pnpm-workspace.yaml and its own lockfile, isolated from the root's peer resolution
+      # on purpose (see the header comment).
+      - name: Install the CLI's own dependencies
+        run: pnpm --dir packages/cli install --frozen-lockfile
 
-      # A dependency the CLI adds can fork a peer another publishable package declares (this is
-      # exactly how @nestjs-modules/mailer and four @nestjs/* peers of core-back forked when the
-      # CLI arrived as a workspace member).
+      - name: Run the package suite
+        run: pnpm cli:test
+
+      # A dependency the CLI adds could still fork a peer another publishable package declares if
+      # its install were ever folded back into the workspace — this is exactly how
+      # @nestjs-modules/mailer and four @nestjs/* peers of core-back forked when the CLI was
+      # briefly a workspace member during this change's development.
       - name: Guard the peer singleton
         run: pnpm test:peer-singleton
 

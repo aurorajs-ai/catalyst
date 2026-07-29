@@ -291,6 +291,50 @@ describe('releasePackage', () => {
     assert.equal(publishCall?.cwd, packageDir);
   });
 
+  it('runs build and test from the package directory, not via `pnpm --filter` from the repo root', async () => {
+    // `--filter <name>` run from `repoRoot` requires the package to be a pnpm workspace member.
+    // `packages/cli` deliberately is not one (design.md — its dependency graph must stay isolated
+    // from core-back/core-front's peer resolution), so `--filter` over it prints "No projects
+    // matched the filters" and exits 0 having built and tested NOTHING — a silent no-op that would
+    // let `release:cli` "succeed" without ever running the CLI's own suite. Running the script
+    // directly from `packageDir` works identically for a workspace member (pnpm only needs the
+    // cwd to find the right `package.json`) and also works for a package outside the workspace.
+    const { repoRoot, packageDir } = makeCleanRepoWithPackage({
+      name: '@aurorajs.dev/core-front',
+      version: '2.0.0',
+      publishConfig: { access: 'public', directory: 'dist' },
+    });
+
+    const calls: Array<{ command: string; args: string[]; cwd: string }> = [];
+    const run = (command: string, args: string[], cwd: string): void => {
+      calls.push({ command, args, cwd });
+    };
+
+    await releasePackage({
+      repoRoot,
+      slug: 'core-front',
+      packageDir,
+      run,
+      askBumpType: async () => 'patch',
+    });
+
+    const buildCall = calls.find((call) => call.args.includes('build'));
+    const testCall = calls.find((call) => call.args.includes('test'));
+
+    assert.ok(buildCall, 'expected a build invocation');
+    assert.ok(testCall, 'expected a test invocation');
+    assert.equal(buildCall?.cwd, packageDir, 'build must run from the package directory');
+    assert.equal(testCall?.cwd, packageDir, 'test must run from the package directory');
+    assert.ok(
+      !buildCall?.args.includes('--filter'),
+      `build must not use --filter, got: ${JSON.stringify(buildCall?.args)}`,
+    );
+    assert.ok(
+      !testCall?.args.includes('--filter'),
+      `test must not use --filter, got: ${JSON.stringify(testCall?.args)}`,
+    );
+  });
+
   it('cancelling the bump prompt runs nothing at all — no build, no publish, no git write', async () => {
     const { repoRoot, packageDir } = makeCleanRepoWithPackage({
       name: '@aurorajs.dev/core-front',
