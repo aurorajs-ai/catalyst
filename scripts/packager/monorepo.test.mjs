@@ -31,6 +31,8 @@ const MONOREPO_ONLY_SCRIPTS = [
   'core:dev',
   'core:test',
   'core:build',
+  'cli:build',
+  'cli:test',
   'test:boundary',
   'test:peer-singleton',
   'release:core-back',
@@ -136,14 +138,23 @@ describe('the package.json the packager emits into the CLI template', () => {
 // ── The emitted pnpm-workspace.yaml ───────────────────────────────────────────
 
 describe('the pnpm-workspace.yaml the packager emits into the CLI template', () => {
-  it('declares no packages/* workspace entry', async () => {
+  it('declares no packages/ workspace entry, glob or explicit path', async () => {
+    // Asserts on the INTENT (no workspace entry may point under `packages/`), not on the literal
+    // string `packages/*`: the root once listed that glob, then switched to explicit paths
+    // (`packages/core-back`, `packages/core-front`) for an unrelated reason, and a string-literal
+    // assertion missed those — they leaked into the scaffolded template because it does not have a
+    // `packages/` directory at all.
     const { workspaceYaml } = await emitTemplate();
 
-    assert.doesNotMatch(
-      workspaceYaml,
-      /packages\/\*/,
-      'a scaffolded app has no packages/ directory; the glob would match nothing',
-    );
+    const entries = [...workspaceYaml.matchAll(/^[ \t]*-[ \t]*"([^"]+)"/gm)].map((match) => match[1]);
+    assert.ok(entries.length > 0, 'expected at least one workspace entry to inspect');
+
+    for (const entry of entries) {
+      assert.ok(
+        !entry.startsWith('packages/'),
+        `a scaffolded app has no packages/ directory; "${entry}" would match nothing`,
+      );
+    }
   });
 
   it('carries no reference to a guard script the packager does not copy', async () => {

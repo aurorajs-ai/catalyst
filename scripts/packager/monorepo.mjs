@@ -68,6 +68,8 @@ export async function editPackageJson(publishDir = PUBLISH) {
   delete pkg.scripts['core:dev'];
   delete pkg.scripts['core:test'];
   delete pkg.scripts['core:build'];
+  delete pkg.scripts['cli:build'];
+  delete pkg.scripts['cli:test'];
   delete pkg.scripts['test:boundary'];
   delete pkg.scripts['test:peer-singleton'];
   delete pkg.scripts['release:core-back'];
@@ -107,9 +109,12 @@ export async function editPnpmWorkspace(publishDir = PUBLISH) {
   const workspace = await fse.readFile(workspacePath, 'utf8');
 
   // Same reason: no `packages/` directory to glob, and no `scripts/check-peer-singleton.ts` for
-  // the comment block to point at.
+  // the comment block to point at. Strip EVERY workspace entry under `packages/`, glob or
+  // explicit path — the root moved from the glob to explicit per-package paths for an unrelated
+  // reason (see `pnpm-workspace.yaml`'s history), and a literal-string filter here would silently
+  // stop matching the moment the root's shape changes again.
   const edited = workspace
-    .replace(/^[ \t]*-[ \t]*"packages\/\*"[ \t]*\n/m, '')
+    .replace(/^[ \t]*-[ \t]*"packages\/[^"]*"[ \t]*\n/gm, '')
     .replace(/^[ \t]*# --- Peer singleton:.*\n(?:[ \t]*#.*\n)*/m, '');
 
   await fse.writeFile(workspacePath, edited, 'utf8');
