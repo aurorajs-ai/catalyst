@@ -1,0 +1,54 @@
+# Fails the PR if the committed CLI scaffold mirror no longer matches what the packager would
+# emit from the current `backend/`, `frontend/` and workspace root.
+#
+# Modeled on `schema-drift-check.yml`: run the generator, fail if the tree differs. The mirror was
+# last regenerated on 2026-07-14 and silently drifted across two consolidations before this change
+# — see `openspec/changes/consolidate-cli-into-monorepo/design.md` D1. The packager is verified
+# deterministic (two clean runs produce byte-identical trees), so this check cannot fail spuriously.
+#
+# CRITICAL: the diff is scoped to exactly the three directories the packager writes —
+# `packages/cli/src/templates/{backend,frontend,monorepo}` — and MUST NOT include
+# `packages/cli/src/templates/codegen/`. That directory is 944 KB of hand-written `.eta` templates,
+# the CLI's own source, not packager output (design.md D1 / cli-workspace-package spec, "Hand-written
+# codegen templates remain committed source"). A hand-edited `.eta` must never register as drift.
+name: CLI template drift check
+
+on:
+  pull_request:
+    paths:
+      - 'backend/**'
+      - 'frontend/**'
+      - 'package.json'
+      - 'pnpm-workspace.yaml'
+      - 'scripts/packager/**'
+      - '.github/workflows/cli-template-drift-check.yml'
+
+env:
+  NODE_VERSION: 24
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Regenerate the CLI scaffold mirror
+        run: node scripts/packager/publish.mjs
+
+      # Scoped to the three generated directories ONLY. packages/cli/src/templates/codegen/** is
+      # hand-written source and must never be part of this comparison.
+      - name: Check mirror <-> source drift
+        run: git diff --exit-code packages/cli/src/templates/{backend,frontend,monorepo}

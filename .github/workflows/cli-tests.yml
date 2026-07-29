@@ -1,0 +1,65 @@
+# Runs the CLI's own suite when it changes.
+#
+# `aurora-catalyst-cli` shipped its own CI (`packages/cli/.github/workflows/test.yml`), inert since
+# the subtree merge — GitHub Actions only discovers workflows under `<repo-root>/.github/workflows/`,
+# never in a subdirectory. This is the replacement, analogous to `core-back-tests.yml` /
+# `core-front-tests.yml` (phases 1 and 2 of this consolidation); see those files' headers for the
+# reasoning this one repeats.
+#
+# Path-filtered on purpose, following the same pattern: an unrelated pull request has no reason to
+# run 2153 mocha tests. `pnpm-lock.yaml` and the workspace file are included because a resolution
+# change can break the package without touching a single file inside it — the exact class of
+# failure `check-peer-singleton.ts` exists to catch, and the one that motivated adding the
+# `TYPE-ONLY` classification in this same change: the CLI's own dependency tree (oclif -> debug ->
+# supports-color) forks pnpm's peer hash for peers `core-back` declares.
+#
+# `test:boundary` is deliberately NOT run here: it guards the framework/solution import boundary,
+# a concept `core-back` and `core-front` have and the CLI does not — nothing in this workspace
+# imports the CLI as a framework (proposal.md, "Non-Goals").
+name: cli tests
+
+on:
+  pull_request:
+    paths:
+      - 'packages/cli/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.npmrc'
+      - 'scripts/**'
+      - '.github/workflows/cli-tests.yml'
+
+env:
+  NODE_VERSION: 24
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run the package suite
+        run: pnpm --filter @aurorajs.dev/catalyst-cli test
+
+      # A dependency the CLI adds can fork a peer another publishable package declares (this is
+      # exactly how @nestjs-modules/mailer and four @nestjs/* peers of core-back forked when the
+      # CLI arrived as a workspace member).
+      - name: Guard the peer singleton
+        run: pnpm test:peer-singleton
+
+      # A product version bump must never sweep in the CLI's own published package version line.
+      - name: Guard the two version lines
+        run: pnpm test:bump-version
