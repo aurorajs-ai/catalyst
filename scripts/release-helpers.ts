@@ -219,7 +219,27 @@ export async function releasePackage(options: ReleasePackageOptions): Promise<vo
   console.log(`\n→ Versión: ${currentVersion} → ${newVersion}`);
   writeVersions([packageJsonPath], newVersion);
 
-  runCommand('git', ['add', packageJsonPath], repoRoot);
+  // Run the package's own `prepack` lifecycle explicitly HERE, if it declares one, BEFORE staging
+  // and committing — not left for `pnpm publish` to trigger further down. `prepack` runs
+  // automatically on every `npm pack`/`pnpm publish`, and `packages/cli`'s regenerates tracked
+  // files (`README.md`, `docs/*.md`, via `oclif readme --multi`) from the package.json version just
+  // written above. Left to fire only during the publish step below, that rewrite would land AFTER
+  // this commit is already tagged — dirtying the working tree post-tag and aborting the NEXT
+  // release's `assertCleanWorkingTree()` (this happened for real: `pnpm pack --dry-run` during this
+  // change's own verification left README.md/docs/* modified, reverted by hand because it was
+  // untracked drift at the time). Running it here, before the commit, means the regenerated files
+  // are part of the SAME commit that gets tagged; `pnpm publish`'s own automatic `prepack` still
+  // runs afterward, but against an unchanged package.json version, so it reproduces the exact same
+  // content and leaves nothing to dirty the tree. `core-back`/`core-front` declare no `prepack`
+  // script, so this is a no-op for them.
+  if (pkg.scripts?.prepack !== undefined) {
+    console.log(`→ Ejecutando prepack de ${packageName}…`);
+    runCommand('pnpm', ['run', 'prepack'], packageDir);
+  }
+
+  // Stage the whole package directory, not just package.json: prepack above may have modified
+  // other tracked files (README.md, docs/*) that also belong in this release commit.
+  runCommand('git', ['add', packageDir], repoRoot);
   runCommand('git', ['commit', '-m', `chore(${slug}): release v${newVersion}`], repoRoot);
   runCommand('git', ['tag', tag], repoRoot);
 

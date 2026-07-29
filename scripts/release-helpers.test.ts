@@ -335,6 +335,93 @@ describe('releasePackage', () => {
     );
   });
 
+  it('runs the package prepack script (if declared) before staging and committing, so its regenerated files land in the same commit', async () => {
+    // packages/cli's prepack (`oclif readme --multi`) rewrites tracked README.md/docs/*. Run only
+    // AFTER the tag exists (left to pnpm publish's automatic lifecycle), the rewrite would dirty
+    // the tree post-tag and abort the NEXT release's assertCleanWorkingTree(). Simulated here with
+    // a fixture `prepack` script — the spy never actually runs a shell, only records the call.
+    const { repoRoot, packageDir } = makeCleanRepoWithPackage({
+      name: '@aurorajs.dev/catalyst-cli',
+      version: '1.1.0',
+      publishConfig: { access: 'public' },
+      scripts: { build: 'true', test: 'true', prepack: 'true' },
+    });
+
+    const calls: Array<{ command: string; args: string[]; cwd: string }> = [];
+    const run = (command: string, args: string[], cwd: string): void => {
+      calls.push({ command, args, cwd });
+    };
+
+    await releasePackage({
+      repoRoot,
+      slug: 'cli',
+      packageDir,
+      run,
+      askBumpType: async () => 'patch',
+    });
+
+    const prepackIndex = calls.findIndex(
+      (call) => call.command === 'pnpm' && call.args.includes('prepack'),
+    );
+    const commitIndex = calls.findIndex((call) => call.args.includes('commit'));
+
+    assert.ok(prepackIndex !== -1, 'expected a prepack invocation');
+    assert.equal(calls[prepackIndex]?.cwd, packageDir, 'prepack must run from the package directory');
+    assert.ok(
+      prepackIndex < commitIndex,
+      'prepack must run BEFORE the commit, so any file it regenerates is part of that same commit',
+    );
+  });
+
+  it('stages the whole package directory, not just package.json, ahead of the commit', async () => {
+    // prepack may modify tracked files other than package.json (README.md, docs/*) — `git add
+    // packageJsonPath` alone would leave those unstaged and out of the release commit.
+    const { repoRoot, packageDir } = makeCleanRepoWithPackage({
+      name: '@aurorajs.dev/core-front',
+      version: '2.0.0',
+      publishConfig: { access: 'public', directory: 'dist' },
+    });
+
+    const calls: Array<{ command: string; args: string[]; cwd: string }> = [];
+    const run = (command: string, args: string[], cwd: string): void => {
+      calls.push({ command, args, cwd });
+    };
+
+    await releasePackage({
+      repoRoot,
+      slug: 'core-front',
+      packageDir,
+      run,
+      askBumpType: async () => 'patch',
+    });
+
+    const addCall = calls.find((call) => call.command === 'git' && call.args.includes('add'));
+    assert.deepEqual(addCall?.args, ['add', packageDir]);
+  });
+
+  it('does not run prepack for a package that declares none (core-back/core-front)', async () => {
+    const { repoRoot, packageDir } = makeCleanRepoWithPackage({
+      name: '@aurorajs.dev/core-front',
+      version: '2.0.0',
+      publishConfig: { access: 'public', directory: 'dist' },
+    });
+
+    const calls: Array<{ command: string; args: string[]; cwd: string }> = [];
+    const run = (command: string, args: string[], cwd: string): void => {
+      calls.push({ command, args, cwd });
+    };
+
+    await releasePackage({
+      repoRoot,
+      slug: 'core-front',
+      packageDir,
+      run,
+      askBumpType: async () => 'patch',
+    });
+
+    assert.ok(!calls.some((call) => call.args.includes('prepack')), 'expected no prepack invocation');
+  });
+
   it('cancelling the bump prompt runs nothing at all — no build, no publish, no git write', async () => {
     const { repoRoot, packageDir } = makeCleanRepoWithPackage({
       name: '@aurorajs.dev/core-front',
