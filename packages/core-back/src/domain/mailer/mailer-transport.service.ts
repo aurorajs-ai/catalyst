@@ -1,5 +1,5 @@
-import { TransportType } from '@nestjs-modules/mailer/dist/interfaces/mailer-options.interface';
+import { MailerOptions } from '@nestjs-modules/mailer';
 
 export abstract class MailerTransportService {
-  abstract getTransport(): TransportType;
+  abstract getTransport(): NonNullable<MailerOptions['transport']>;
 }
