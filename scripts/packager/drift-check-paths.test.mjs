@@ -1,0 +1,63 @@
+/**
+ * Guards `.github/workflows/cli-template-drift-check.yml`'s `paths:` filter against silently
+ * narrowing again.
+ *
+ * The drift check only RUNS when its `paths:` filter matches the pull request's changed files —
+ * `copyMonorepo()` (`scripts/packager/monorepo.mjs`) mirrors far more of the repository root than
+ * `backend/**`/`frontend/**`/`package.json`/`pnpm-workspace.yaml`/`scripts/packager/**` (the set the
+ * workflow listed before this test existed): `.claude/**`, `.husky/**`, `docs/**`,
+ * `cliter/business-rules-index.json`, `CLAUDE.md`, etc. A PR that only edits a skill under
+ * `.claude/skills/` desynchronizes the mirror and the gate never even triggers. This test resolves
+ * every glob `copyMonorepo()` copies against the workflow's `paths:` list and fails if one is
+ * missing, so the two cannot drift apart the way they did before.
+ *
+ * Runner: `pnpm test:packager` (`node --test "scripts/packager/**\/*.test.mjs"`).
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, it } from 'node:test';
+
+const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
+const MONOREPO_PACKAGER_PATH = path.join(REPO_ROOT, 'scripts', 'packager', 'monorepo.mjs');
+const WORKFLOW_PATH = path.join(REPO_ROOT, '.github', 'workflows', 'cli-template-drift-check.yml');
+
+/** Extracts the glob string literals passed to `fg([...])` inside `copyMonorepo()`. */
+function extractCopyMonorepoGlobs() {
+  const source = fs.readFileSync(MONOREPO_PACKAGER_PATH, 'utf8');
+
+  const functionMatch = source.match(/async function copyMonorepo\(\)[\s\S]*?\n}/);
+  assert.ok(functionMatch, 'expected to find copyMonorepo() in monorepo.mjs');
+
+  const arrayMatch = functionMatch[0].match(/await fg\(\s*\[([\s\S]*?)\]/);
+  assert.ok(arrayMatch, 'expected to find the fg([...]) glob array inside copyMonorepo()');
+
+  return [...arrayMatch[1].matchAll(/'([^']+)'/g)].map((match) => match[1]);
+}
+
+/** Extracts the `paths:` list under the `pull_request:` trigger of the drift-check workflow. */
+function extractWorkflowPaths() {
+  const yaml = fs.readFileSync(WORKFLOW_PATH, 'utf8');
+
+  const pathsMatch = yaml.match(/paths:\n((?:[ \t]*-[ \t]*'[^']*'\n?)+)/);
+  assert.ok(pathsMatch, 'expected to find a paths: list in the drift-check workflow');
+
+  return [...pathsMatch[1].matchAll(/'([^']+)'/g)].map((match) => match[1]);
+}
+
+describe('the drift-check workflow paths: filter stays in lockstep with copyMonorepo()', () => {
+  it('lists every glob copyMonorepo() copies from the repository root', () => {
+    const copyMonorepoGlobs = extractCopyMonorepoGlobs();
+    const workflowPaths = extractWorkflowPaths();
+
+    assert.ok(copyMonorepoGlobs.length > 0, 'expected at least one glob in copyMonorepo()');
+
+    const missing = copyMonorepoGlobs.filter((glob) => !workflowPaths.includes(glob));
+    assert.deepEqual(
+      missing,
+      [],
+      `copyMonorepo() copies these globs, but the drift-check workflow's paths: filter does not ` +
+        `list them, so a PR touching only them never triggers the drift check: ${missing.join(', ')}`,
+    );
+  });
+});
