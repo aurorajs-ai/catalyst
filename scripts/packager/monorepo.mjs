@@ -74,6 +74,23 @@ export async function editPackageJson(publishDir = PUBLISH) {
   delete pkg.scripts['release:core-front'];
   delete pkg.scripts['test:release-helpers'];
 
+  // Scripts pointing at `scripts/` subtrees `copyMonorepo()` does not copy (only
+  // `scripts/business-rules/**` survives the allow-list below). Found by
+  // `monorepo-script-paths.test.mjs`, which resolves every emitted script's referenced path
+  // against the template tree instead of relying on this list staying in sync by hand — keep
+  // that test as the source of truth; this list only needs to satisfy it.
+  delete pkg.scripts['dev:wt'];
+  delete pkg.scripts['hr:check'];
+  delete pkg.scripts['hr:generate'];
+  delete pkg.scripts['hr:lint-barrels'];
+  delete pkg.scripts['hr:validate'];
+  delete pkg.scripts['release'];
+  delete pkg.scripts['test:bump-version'];
+  delete pkg.scripts['test:catalog'];
+  delete pkg.scripts['test:packager'];
+  delete pkg.scripts['test:theme'];
+  delete pkg.scripts['theme:adapt'];
+
   // …and `pnpm dev` loses the pane that started the framework watcher.
   pkg.scripts.dev = pkg.scripts.dev
     .replace('-n core,back,front', '-n back,front')
