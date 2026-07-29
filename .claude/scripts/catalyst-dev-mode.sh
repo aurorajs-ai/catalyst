@@ -40,7 +40,7 @@ Rules for this mode:
 - Follow the patterns documented in skills — don't invent new ones.
 
 Hard prohibitions in Solution mode (do NOT relax these unless the user switches to Framework):
-- Do NOT propose changes to `packages/cli/` (the generator) or to the generation contract, even though it lives in this same repo now — the boundary is mode separation of responsibilities, not repo boundary. A request in Solution mode is by definition a customization; assume the CLI does not cover it.
+- Do NOT propose changes to `packages/cli/` (the generator) or to the generation contract — the boundary is mode separation of responsibilities, not a repo boundary. A request in Solution mode is by definition a customization; assume the CLI does not cover it.
 - Do NOT treat `@aurora-catalyst-generated` headers as a blocker. Edit those files directly. Regeneration policy is the user's concern, not yours.
 - If you think "this should live in the CLI" → keep it to yourself. Suggesting it here just delays the user's task.
 
