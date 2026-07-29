@@ -1,17 +1,14 @@
 /**
- * Behavior contract test for `addDecoratorPropertyItem` — runs against the REAL helper
- * exported from `./code-writer.mjs` (no re-implementation), so a regression in the helper
- * makes this test fail.
+ * Behavior contract tests for the AST helpers exported from `./code-writer.mjs` — every test runs
+ * against the REAL helper (no re-implementation), so a regression in a helper makes its test fail.
  *
  * Runner: Node's built-in test runner (`node --test`) — ESM-native, so it can import the
  * `.mjs` helper directly, which the backend Jest runner (rootDir `src`, CJS) cannot.
  * Invoke via `pnpm test:packager`.
  *
- * Covers what `cleanAuthenticationModule()` in `../backend/application.mjs` relies on when it
- * injects the anonymous ACCOUNT_LOADER wiring into the published scaffold:
- *   - appends an identifier item to a `@Module` decorator array property
- *   - appends an object-literal string item (`{ provide: TOKEN, useExisting: Bar }`)
- *   - is idempotent (re-adding the same item is a no-op)
+ * Helpers covered: `addDecoratorPropertyItem`, `removeSpreadAssignmentsFromObjectLiteral`,
+ * `removeProviderFromArray`, `removeObjectItemsByPropertyValue`, `removeBcEntriesFromNavObject`,
+ * `removeAppsImports`, `removeAppsReferencingElements`.
  */
 
 import assert from 'node:assert/strict';
@@ -356,7 +353,6 @@ describe('removeObjectItemsByPropertyValue (defensive: mixed array with spreads)
   });
 });
 
-
 // ── Tests for removeBcEntriesFromNavObject ───────────────────────────────────
 
 /**
@@ -411,9 +407,9 @@ describe('removeBcEntriesFromNavObject (real helper)', () => {
 // parent BC's name, so a name-derived removal leaves them behind and the packager's own
 // `FORBIDDEN_SUBSTRING = 'apps'` guard aborts the run.
 //
-// These two helpers key off the SAME signal the guard checks — a reference to an `apps/` path —
-// instead of guessing identifiers from a name. That makes every clean-step correct for ANY BC
-// shape, nested or not, with no per-BC enumeration required.
+// These two helpers key off an `apps/` path reference instead of guessing identifiers from a
+// name. That makes every clean-step correct for ANY BC shape, nested or not, with no per-BC
+// enumeration required.
 
 describe('removeAppsImports (real helper)', () => {
   it('removes import declarations whose specifier references an apps/ path, returning their named imports', () => {
@@ -460,6 +456,65 @@ describe('removeAppsImports (real helper)', () => {
 
     assert.doesNotThrow(() => removeAppsImports(sf));
     assert.equal(sf.getImportDeclarations().length, 1);
+  });
+
+  it('returns the LOCAL alias, not the imported name, for an aliased named import', () => {
+    // Regression: `namedImport.getName()` returns the imported name ('iamNavigation'), but the
+    // binding usages elsewhere in the file (spreads, array items) reference the LOCAL alias
+    // ('iamNav'). Returning the wrong name leaves an orphaned `...iamNav` reference behind.
+    const code = "import { iamNavigation as iamNav } from './apps/iam';\n";
+    const sf = createInMemorySourceFile(code);
+
+    const removedNames = removeAppsImports(sf);
+
+    assert.deepEqual(removedNames, ['iamNav']);
+  });
+
+  it('returns the local binding for a default import', () => {
+    const code = "import iamNav from './apps/iam';\n";
+    const sf = createInMemorySourceFile(code);
+
+    const removedNames = removeAppsImports(sf);
+
+    assert.deepEqual(removedNames, ['iamNav']);
+    assert.equal(sf.getImportDeclarations().length, 0);
+  });
+
+  it('returns the local binding for a namespace import', () => {
+    const code = "import * as iamNs from './apps/iam';\n";
+    const sf = createInMemorySourceFile(code);
+
+    const removedNames = removeAppsImports(sf);
+
+    assert.deepEqual(removedNames, ['iamNs']);
+    assert.equal(sf.getImportDeclarations().length, 0);
+  });
+
+  it('matches a bare barrel specifier with no trailing segment (./apps)', () => {
+    const code = "import { iamNavigation } from './apps';\n";
+    const sf = createInMemorySourceFile(code);
+
+    const removedNames = removeAppsImports(sf);
+
+    assert.deepEqual(removedNames, ['iamNavigation']);
+    assert.equal(sf.getImportDeclarations().length, 0);
+  });
+
+  it('removes a re-export declaration referencing apps/, aliased and namespaced', () => {
+    const code =
+      "export { iamNavigation, gapFinderNavigation as gfNav } from './apps/iam';\n" +
+      "export * as iamNs from './apps/iam/ns';\n" +
+      "export type { NavItem } from './layout/sidebar/types';\n";
+    const sf = createInMemorySourceFile(code);
+
+    const removedNames = removeAppsImports(sf);
+
+    assert.deepEqual(
+      removedNames.sort(),
+      ['gfNav', 'iamNavigation', 'iamNs'].sort(),
+    );
+    assert.equal(sf.getExportDeclarations().length, 1, 'only the unrelated re-export survives');
+    assert.ok(sf.getFullText().includes('NavItem'), 'non-apps re-export must be untouched');
   });
 });
 
@@ -510,5 +565,64 @@ describe('removeAppsReferencingElements (real helper)', () => {
     removeAppsReferencingElements(arr);
 
     assert.equal(arr.getElements().length, 2);
+  });
+
+  it('only prunes the BC child, keeping a non-BC container and its non-BC siblings', () => {
+    // Regression: a container element (`path: 'admin'`) whose OWN loadComponent does not
+    // reference apps/ must survive even though one of its `children` does. The old
+    // implementation scanned the whole subtree (getDescendantsOfKind on the element itself),
+    // so finding the BC import anywhere inside `children` deleted the entire container —
+    // taking its non-BC siblings (`profile`) down with it.
+    const code =
+      'const routes = [\n' +
+      "  { path: 'settings', loadComponent: () => import('./settings/settings.component') },\n" +
+      "  {\n" +
+      "    path: 'admin',\n" +
+      "    loadComponent: () => import('./admin/shell.component'),\n" +
+      "    children: [\n" +
+      "      { path: 'iam', loadChildren: () => import('./apps/iam/iam.routes').then((m) => m.iamRoutes) },\n" +
+      "      { path: 'profile', loadComponent: () => import('./admin/profile.component') },\n" +
+      "    ],\n" +
+      "  },\n" +
+      '];\n';
+    const sf = createInMemorySourceFile(code);
+    const decl = sf.getVariableDeclarationOrThrow('routes');
+    const arr = decl.getInitializerIfKindOrThrow(SyntaxKind.ArrayLiteralExpression);
+
+    removeAppsReferencingElements(arr);
+
+    assert.equal(arr.getElements().length, 2, 'settings and admin containers must both survive');
+    const text = arr.getText();
+    assert.ok(text.includes("path: 'settings'"), 'settings sibling must remain');
+    assert.ok(text.includes("path: 'admin'"), 'admin container must remain');
+    assert.ok(text.includes("path: 'profile'"), 'profile non-BC child must remain');
+    assert.ok(!text.includes('./apps/iam'), 'the BC child itself must be pruned');
+
+    const adminElement = arr.getElements().find((e) => e.getText().includes("path: 'admin'"));
+    const childrenArray = adminElement
+      .asKindOrThrow(SyntaxKind.ObjectLiteralExpression)
+      .getPropertyOrThrow('children')
+      .getInitializerIfKindOrThrow(SyntaxKind.ArrayLiteralExpression);
+    assert.equal(childrenArray.getElements().length, 1, 'only the profile child remains');
+  });
+
+  it('detects an apps/ reference in a non-import call argument (kills the ImportKeyword-guard mutant)', () => {
+    // Deleting the `call.getExpression().getKind() !== SyntaxKind.ImportKeyword` guard does not
+    // fail any pre-existing test: the fixtures above only ever pair a `data:`/`loadChildren:`
+    // string with a real dynamic `import(...)`, so removing the guard changes nothing there. A
+    // call whose first argument is an apps/ string but is NOT `import(...)` is required to prove
+    // the guard actually does something (only import() calls are inspected — not, say, a
+    // `resolve('./apps/iam/icon.svg')` helper call that shares the same string shape).
+    const code =
+      'const routes = [\n' +
+      "  { path: 'home', data: { icon: resolve('./apps/iam/icon.svg') } },\n" +
+      '];\n';
+    const sf = createInMemorySourceFile(code);
+    const decl = sf.getVariableDeclarationOrThrow('routes');
+    const arr = decl.getInitializerIfKindOrThrow(SyntaxKind.ArrayLiteralExpression);
+
+    removeAppsReferencingElements(arr);
+
+    assert.equal(arr.getElements().length, 1, 'a non-import call referencing apps/ must survive');
   });
 });
