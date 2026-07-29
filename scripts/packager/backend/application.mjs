@@ -1,5 +1,5 @@
 /**
- * Publish backend application template to aurora-catalyst-cli.
+ * Publish backend application template to packages/cli.
  *
  * Standalone ESM script — run with: node scripts/packager/backend/application.mjs
  */
@@ -11,7 +11,7 @@ import { ImportDriver } from '../lib/import-driver.mjs';
 import { cleanPublish, cleanSourceDirectory, copyToCLI } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
-const CLI_DEST = '../aurora-catalyst-cli/src/templates/backend/application';
+const CLI_DEST = 'packages/cli/src/templates/backend/application';
 
 // ── Reusable functions ──────────────────────────────────────
 async function copyApplication() {

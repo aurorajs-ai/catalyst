@@ -1,5 +1,5 @@
 /**
- * Publish backend queue-manager package to aurora-catalyst-cli.
+ * Publish backend queue-manager package to packages/cli.
  *
  * Standalone ESM script — run with: node scripts/packager/backend/queue-manager.mjs
  *
@@ -24,7 +24,7 @@ import fse from 'fs-extra';
 import { cleanPublish, cleanSourceDirectory, copyIfExists, copyToCLI } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
-const CLI_DEST = '../aurora-catalyst-cli/src/templates/backend/packages/queue-manager';
+const CLI_DEST = 'packages/cli/src/templates/backend/packages/queue-manager';
 
 // `@app/queue-manager/queue-registry.providers.ts`, neutralized: SAP-free, empty
 // registry. queue-manager owns the inspectable-queue registry but stays agnostic

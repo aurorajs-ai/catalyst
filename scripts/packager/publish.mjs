@@ -1,5 +1,5 @@
 /**
- * Publish EVERY packager template to aurora-catalyst-cli, in sequence.
+ * Publish EVERY packager template to packages/cli, in sequence.
  *
  * Discovers and runs, in deterministic order, the monorepo root template, then
  * every backend/* publisher, then every frontend/* publisher. Each script is
