@@ -1,0 +1,186 @@
+## Context
+
+`aurora-catalyst-cli` (`@aurorajs.dev/catalyst-cli@1.1.0`, oclif, ESM, 2.153 tests en mocha) publica
+un paquete cuyo `dist/` contiene las plantillas con las que scaffoldea proyectos. La cadena real,
+verificada:
+
+```
+build     shx rm -rf dist && tsc -b && shx cp -r src/templates dist/   ← el cp mete las plantillas
+prepack   oclif manifest && oclif readme --multi                        ← NO construye
+files     ["./bin", "./dist", "./oclif.manifest.json"]                  ← se publica dist/
+runtime   template-engine.ts resuelve dist/templates/codegen            ← lee de dist, no de src
+```
+
+`src/templates/` son **dos cosas distintas**, y confundirlas lleva a decisiones equivocadas:
+
+| Directorio | Tamaño | Ficheros | Naturaleza |
+| --- | --- | --- | --- |
+| `codegen/` | 944 KB | 146 | Plantillas `.eta` **escritas a mano**: código fuente del CLI. Regeneran en cada `catalyst generate` |
+| `backend/` `frontend/` `monorepo/` | 12,2 MB | 2.327 | **Espejo generado por el packager** de este monorepo. Scaffold init-only, copiado una vez en `catalyst new` |
+
+El espejo `monorepo/` contiene copias de `.claude/`, `openspec/`, `CLAUDE.md`, `cliter/`, `scripts/`
+de la raíz. Consolidar implica, por tanto, que el repo contenga una copia filtrada de sí mismo. No es
+un ciclo roto —es un artefacto generado, como un `dist/`— pero es la razón de que la decisión D1 no
+sea aplazable.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Que el packager deje de escribir a través de una frontera de repos.
+- Que un cambio de convención en `backend/`/`frontend/` y el cambio en la plantilla `.eta` que la
+  emite quepan en un solo PR revisable.
+- Que la deriva del espejo no pueda volver a pasar desapercibida dos semanas.
+- Que ninguna vía de publicación pueda publicar un `dist/` sin construir.
+
+**Non-Goals:**
+- Resolver un problema de dependencias duplicadas: **no existe**, el CLI no es dependencia de nadie
+  aquí. Si el único argumento fuera "tenerlo todo junto", este change no se haría.
+- Migrar el espejo a generación-en-build (opción B del explore). Ver D1: se descarta AHORA,
+  conscientemente y de forma reversible.
+- Unificar el modelo de publicación de los tres paquetes publicables hacia CI. Ver D3.
+- Tocar el contenido de las plantillas `.eta` ni el comportamiento del codegen.
+
+## Decisions
+
+### D1 — El espejo sigue commiteado, con check de deriva en CI (no generado en build)
+
+Las dos vías evaluadas en el explore resuelven la deriva por mecanismos opuestos: commitear + vigilar,
+o generar en build (imposible que esté stale). Se elige **commitear + vigilar**.
+
+Razón decisiva, aportada por el usuario durante el explore: generar en build **acopla la publicación
+del CLI al estado del árbol de trabajo**. Si hace falta publicar el CLI por una corrección menor
+mientras `backend/` está a mitad de un desarrollo que rompe el monorepo, con generación-en-build no
+se puede publicar sin que ese estado a medias entre en el paquete; obligaría a una disciplina de
+ramas estricta como precondición operativa. Con el espejo commiteado, "publicar el CLI" y "el estado
+de `main`" siguen siendo dos decisiones independientes.
+
+Contraargumento sopesado y descartado: el ruido de diff. Se creyó inicialmente que un cambio pequeño
+en `backend/` arrastraría cientos de ficheros de espejo; es falso salvo la **primera** regeneración
+(que sí será grande, por la deriva acumulada desde el 14-jul). En régimen estacionario el espejo es
+proporcional al cambio.
+
+El check de deriva se modela sobre `schema-drift-check.yml`, que ya implementa exactamente este
+patrón para los esquemas: ejecutar el generador y fallar si el árbol difiere. No se inventa mecanismo.
+
+**Reversibilidad**: pasar a la opción B más adelante es gitignorar tres directorios y anteponer el
+packager al `build`. Se deja anotado explícitamente porque se decidió con esa condición.
+
+### D2 — El build cuelga de `prepack` (corrige un bug latente ya existente)
+
+`scripts/deployments/publish.sh` (la vía `make publish`) hace bump → commit → tag → `pnpm publish`
+**sin construir en ningún momento**, y `prepack` solo genera manifiesto y README. Hoy eso ya permite
+publicar un `dist/` viejo sin enterarse; solo se salva porque las plantillas están commiteadas y
+basta reconstruir.
+
+`prepack` lo ejecutan npm y pnpm en **cualquier** `pack`/`publish`, así que mover el build ahí cierra
+todas las vías a la vez. Esta decisión es independiente de D1 y se aplicaría igual con la opción B
+(donde además sería crítica: sin build, `dist/templates/` saldría sin el espejo y el CLI publicado no
+podría scaffoldear nada).
+
+### D3 — El CLI adopta `release-helpers.ts`; se retiran el Makefile y los workflows de release
+
+El CLI tiene hoy **dos** vías de publicación: manual (`make publish` → `publish.sh`) y CI
+(`onPushToMain.yml` crea Release automática si la versión cambió → `onRelease.yml` construye y publica
+con `JS-DevTools/npm-publish`). El monorepo ya tiene una tercera: `scripts/release-helpers.ts`,
+compartida por `core-back` y `core-front` desde la fase 2.
+
+Se elige **adoptar `release-helpers.ts`** (un `release-cli.ts` como tercer entry point fino) por:
+
+- Tres paquetes publicables con tres mecanismos distintos en un repo es peor que con uno.
+- `publish.sh` taggea `v$VERSION`, que es el namespace de la línea del PRODUCTO
+  (`bump-version.ts`). Es el mismo choque que ya se corrigió para `core-back` en la fase 1;
+  `tagNameFor()` de `release-helpers` lo resuelve sin código nuevo.
+- Mover `onPushToMain.yml`/`onRelease.yml` al monorepo exige reescribirlos con filtros de ruta
+  (hoy disparan con cualquier push a `main` y leen el `package.json` de la raíz del repo) — más
+  trabajo que adoptar el script que ya existe y ya está testeado.
+- `assertPublishablePackage` y `assertCleanWorkingTree` ya cubren las dos guardas que este flujo
+  necesita.
+
+**Coste honesto y explícito**: se pierde la publicación automática por CI y se vuelve a un humano
+ejecutando `pnpm release:cli` con OTP. El enfoque de CI del propio CLI (publicar con token, sin
+prompt interactivo) es **discutiblemente mejor ingeniería que el patrón local de los otros dos**, y
+la dirección correcta a largo plazo sería generalizarlo a los tres paquetes — no degradar el CLI para
+igualarlo. Eso es un change propio; aquí se prioriza no dejar tres mecanismos vivos.
+
+### D4 — Un solo planning home: el `openspec/` del CLI se fusiona
+
+0 changes activos, 59 archivados, 13 specs, y **cero colisiones de nombre** con las 161 specs de la
+raíz (verificado con `comm -12` sobre ambas listas). La fusión es una copia sin reconciliación.
+Mantener dos `openspec/` anidados obligaría a decidir en cada change futuro cuál es el planning home,
+sin ganar nada.
+
+### D5 — No se añade `prepare`
+
+`core-back` y `core-front` declaran `"prepare": "pnpm run build"`, y eso hace que su build corra en
+**cada** `pnpm install` del monorepo — deuda conocida y aceptada en las fases 1 y 2. El CLI **no tiene
+`prepare` hoy**, así que no sufre ese problema. Se documenta como decisión explícita para que nadie lo
+añada después "por consistencia" con sus dos paquetes hermanos.
+
+### D6 — Limpieza mecánica y asunciones de repo externo
+
+Se elimina: `.claude/` (mismo criterio que fases 1 y 2 — 8 skills, 4 `openspec-*` duplicadas por
+nombre con las de la raíz, y un `settings.json` con hook `SessionStart` y permisos sin auditar),
+`Makefile`, `.mcp.json` (declara servidores Angular/Spartan sin sentido para este paquete),
+`pnpm-workspace.yaml`, `pnpm-lock.yaml`. Se deja de trackear `tsconfig.tsbuildinfo`. Se verifica que
+el `packageManager` del paquete (`pnpm@11.15.1`, distinto del `11.14.0` de la raíz) no rompa el
+install — en la fase 1 un `packageManager` fijado en un subpaquete lo rompió.
+
+Aparte de mover ficheros, hay que **reescribir la asunción de repo externo** en las 340+ referencias
+detectadas: la skill `catalyst-cli` declara *"CLI source of truth: `aurora-catalyst-cli/`"*,
+`catalyst-langs` dice *"that's `aurora-catalyst-cli`'s job"*, y `CLAUDE.md` instruye en modo Solución
+**no proponer cambios al CLI** por ser externo — esa regla pierde su fundamento cuando el CLI vive
+aquí, y hay que decidir qué la sustituye (probablemente: el modo Solución sigue sin tocar el
+generador, pero por separación de responsabilidades, no por estar en otro repo).
+
+### D7 — Estrategia de test y runners
+
+mocha entra como tercer runner, junto a jest (`backend`/`frontend`/`core-*`) y `node --test`
+(`scripts/`, `.claude/hooks/`). No se unifica: cada suite se queda con el runner con el que está
+escrita. Runners por área de este change:
+
+| Qué se toca | Comando |
+| --- | --- |
+| Destinos del packager | `pnpm test:packager` |
+| Entry point de release | `pnpm test:release-helpers` |
+| Suite propia del CLI | `pnpm --filter @aurorajs.dev/catalyst-cli test` (mocha, ~32 s) |
+| Determinismo del check de deriva | test nuevo, `node --test` (patrón de `scripts/**`) |
+
+El check de deriva depende de que el packager sea **determinista** (misma entrada → misma salida byte
+a byte). No está verificado: si emite timestamps u ordenaciones inestables, el check fallaría en
+falso. Es la primera cosa a comprobar, antes de construir el workflow encima.
+
+## Risks / Trade-offs
+
+- **El packager podría no ser determinista** → el check de deriva de D1 daría falsos positivos.
+  Mitigación: tarea explícita de ejecutarlo dos veces sobre el mismo árbol y comparar, ANTES de
+  escribir el workflow.
+- **La primera regeneración será enorme** (deriva acumulada desde el 14-jul, más las dos
+  consolidaciones). Mitigación: hacerla en su propio commit, aislada, para que el resto del change sea
+  revisable.
+- **Adoptar `release-helpers.ts` pierde la publicación automática** (D3). Mitigación: documentado como
+  regresión consciente; el camino de vuelta (generalizar el enfoque CI a los tres paquetes) queda
+  anotado como mejora futura.
+- **+20 MB trackeados y un tercer runner** — coste asumido, sin mitigación: es el precio de la
+  atomicidad que justifica el change.
+- **Publicar desde `main` con el backend a medias** sigue siendo posible con D1 (el espejo commiteado
+  es un snapshot coherente del commit, no del árbol sucio), que es justamente lo que D1 preserva.
+
+## Migration Plan
+
+1. `git subtree add --prefix=packages/cli <ruta> main` (sin `--squash`); verificar alcanzabilidad de
+   la historia con `git merge-base --is-ancestor`.
+2. Limpieza de D6 + comprobación del `packageManager`.
+3. Verificar determinismo del packager (dos ejecuciones, diff vacío).
+4. Repuntar los 12 destinos del packager y regenerar el espejo **en un commit aislado**.
+5. `prepack` (D2) + `release-cli.ts` sobre `release-helpers.ts` (D3); retirar Makefile, `publish.sh` y
+   los workflows de release del CLI.
+6. Fusionar `openspec/` (D4).
+7. Workflow de tests del CLI + workflow de check de deriva.
+8. Reescribir skills y `CLAUDE.md` (D6).
+9. Verificación: suite del CLI, `test:packager`, `test:release-helpers`, y que `backend`/`frontend`
+   siguen intactos.
+
+## Open Questions
+
+- Ninguna bloqueante. La generalización del modelo de publicación por CI a los tres paquetes (D3) y
+  el paso a espejo generado (D1, opción B) quedan anotados como changes futuros independientes.
