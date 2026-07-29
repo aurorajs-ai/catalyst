@@ -35,6 +35,7 @@ const MONOREPO_ONLY_SCRIPTS = [
   'test:peer-singleton',
   'release:core-back',
   'release:core-front',
+  'release:cli',
   'test:release-helpers',
   // Point at scripts/ subtrees copyMonorepo() does not copy — see
   // monorepo-script-paths.test.mjs, which is what actually caught these.

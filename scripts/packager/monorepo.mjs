@@ -72,6 +72,7 @@ export async function editPackageJson(publishDir = PUBLISH) {
   delete pkg.scripts['test:peer-singleton'];
   delete pkg.scripts['release:core-back'];
   delete pkg.scripts['release:core-front'];
+  delete pkg.scripts['release:cli'];
   delete pkg.scripts['test:release-helpers'];
 
   // Scripts pointing at `scripts/` subtrees `copyMonorepo()` does not copy (only
