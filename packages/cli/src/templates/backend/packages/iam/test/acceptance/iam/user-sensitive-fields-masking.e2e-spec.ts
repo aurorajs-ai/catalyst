@@ -2,7 +2,7 @@
  * E2E acceptance test — IamUser sensitive-fields masking (BR-IAM-USER-001).
  *
  * Closes follow-up 7.6 of the archived change
- * `aurora-catalyst-cli/openspec/changes/archive/2026-07-26-add-secret-property-type` and its
+ * `openspec/changes/archive/2026-07-26-add-secret-property-type` and its
  * archive-memo's pending manual verification: `twoFactorAuthenticationSecret` and
  * `rememberToken` are declared `type: 'secret'` (masked to `undefined` on EVERY read via
  * `@Format`, persisted VERBATIM — no sanitize transform, whitespace included); `password` is

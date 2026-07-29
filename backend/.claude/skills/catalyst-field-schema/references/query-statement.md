@@ -136,8 +136,8 @@ fields in eager-loaded relations (e.g., `account.user.password`) leaked raw bcry
 client. The canonical workaround was a direct `formatRecord()` call on the related record inside
 the handler. That workaround is no longer needed — if you find one in the codebase, delete it and
 verify the generated `*.field-schema.ts` now declares the corresponding `relation` entry. See
-`packages/cli/openspec/changes/archive/2026-04-24-emit-relation-field-schema-entries/` for the
-closure of SPEC-07.
+`openspec/changes/archive/2026-04-24-emit-relation-field-schema-entries/` for the closure of
+SPEC-07.
 
 ## Real backend usage examples
 

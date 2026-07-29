@@ -49,8 +49,12 @@ aplica. El valor de esta fase es la atomicidad y el fin de la escritura entre re
 - **BREAKING (namespace de tags)**: el `publish.sh` del CLI taggea `v$VERSION`, que es el namespace
   de la línea de versión del PRODUCTO en este monorepo (`bump-version.ts`). Mismo choque que ya
   ocurrió con `core-back` en la fase 1. Pasa a `catalyst-cli-vX.Y.Z`.
-- Fusionar el `openspec/` del CLI en el de la raíz: 0 changes activos, 59 archivados, 13 specs, y
-  **cero colisiones de nombre** con las 161 specs de aquí (verificado con `comm -12`). Un solo
+- Fusionar el `openspec/` del CLI en el de la raíz: 0 changes activos, 59 archivados, 13 specs.
+  **Cero colisiones de nombre entre las 13 specs y las 161 de la raíz** (verificado con `comm -12`).
+  Entre los 59 changes archivados y los de la raíz hubo **una** colisión de nombre
+  (`2026-06-15-canonicalize-validation-message-pipe`, un par de changes companion cross-repo, no un
+  duplicado), resuelta renombrando ambas mitades simétricamente — ver D4 en `design.md` para el
+  detalle y la corrección de esta afirmación respecto a la versión original del explore. Un solo
   planning home.
 - Eliminar del paquete: `.claude/` (8 skills, 4 `openspec-*` duplicadas por nombre, y un
   `settings.json` con hook `SessionStart` y permisos sin auditar), `Makefile`, `.mcp.json` (declara

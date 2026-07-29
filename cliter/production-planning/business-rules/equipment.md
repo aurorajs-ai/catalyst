@@ -60,8 +60,8 @@ Un `equipment` debe tener siempre al menos un `process` asignado:
 **[SUPERSEDIDA 2026-07-17]** La versión inicial de esta regla se implementó **a mano** (guardas
 explícitas en los handlers de create y update) como **plan interino**, porque el CLI no soportaba
 declarar una relación `many-to-many` como obligatoria. Ese soporte llegó con el change
-`enforce-required-many-to-many-relationships` de `aurora-catalyst-cli` (+ `ArrayTypeHandler` con
-`rules.minLength` en `aurora-core-back`), y el módulo se regeneró con él: las guardas manuales se
+`openspec/changes/archive/2026-07-17-enforce-required-many-to-many-relationships` (+ `ArrayTypeHandler`
+con `rules.minLength` en `aurora-core-back`), y el módulo se regeneró con él: las guardas manuales se
 retiraron y hoy el invariante es **100% declarativo**:
 
 - El YAML declara `nullable: false` en la relación `processes`.

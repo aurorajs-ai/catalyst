@@ -77,8 +77,8 @@ flag `isActive` del catálogo de idiomas. `environment.lang.langs` es el univers
 activados por el proyecto; `environment.lang.fallback` es el idioma por defecto del frontend
 (arranque, claves faltantes, pre-auth); `environment.lang.base` es el idioma principal de DATOS
 (no interviene en el panel). El flag `isActive` del catálogo queda como interruptor server-side
-de locales de datos, cuyo rol final es una open question documentada en el briefing a
-`aurora-catalyst-cli`.
+de locales de datos, cuyo rol final es una open question documentada en el briefing
+`openspec/changes/archive/2026-07-17-centralize-langs/briefings/aurora-catalyst-cli.md`.
 
 ### Casos exhaustivos
 
