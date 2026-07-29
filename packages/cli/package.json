@@ -20,7 +20,7 @@
     "diff": "^9.0.0",
     "dotenv": "^17.2.4",
     "eta": "^4.6.0",
-    "google-auth-library": "^10.5.0",
+    "google-auth-library": "10.5.0",
     "googleapis": "^171.4.0",
     "js-yaml": "^4.1.1",
     "lodash-es": "^4.17.23",
@@ -65,7 +65,6 @@
   ],
   "license": "MIT",
   "main": "dist/index.js",
-  "packageManager": "pnpm@11.15.1+sha512.81350b07e53c9538a02f1f2303b4290fa2d7be04e56e2a970c4cc4b417dc761de196edabd49d55c7dc9580db81007c44143e4e3d7e462b3000d23c255122d065",
   "type": "module",
   "oclif": {
     "bin": "catalyst",
@@ -109,7 +108,7 @@
     "postpublish": "shx rm -f oclif.manifest.json",
     "posttest": "pnpm lint",
     "prepack": "oclif manifest && oclif readme --multi",
-    "test": "mocha --forbid-only \"test/**/*.test.ts\"",
+    "test": "OCLIF_TEST_ROOT=\"$(pwd)\" mocha --forbid-only \"test/**/*.test.ts\"",
     "version": "oclif readme && git add README.md"
   },
   "prettier": {

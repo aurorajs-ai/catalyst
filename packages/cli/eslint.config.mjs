@@ -53,9 +53,17 @@ export default [
     // only in the DOWNSTREAM repo — several imported paths are not even part
     // of this template tree — so no resolver configuration can make them
     // resolvable from this repo.
+    // `n/no-extraneous-import` needs the same override, and only since the
+    // `consolidate-cli-into-monorepo` subtree move: this package's own
+    // `package.json` never declared `fast-glob` (correctly — it belongs to
+    // the scaffolded app, not to the CLI), but pnpm's workspace-wide hoisting
+    // now makes it resolvable from here via the ROOT's devDependency, so the
+    // rule starts treating it as "installed but undeclared" instead of
+    // leaving it to `import/no-unresolved` (already off, above).
     files: ['src/templates/monorepo/**/*.{ts,js,mjs}'],
     rules: {
       'import/no-unresolved': 'off',
+      'n/no-extraneous-import': 'off',
     },
   },
   {
