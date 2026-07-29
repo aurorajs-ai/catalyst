@@ -102,6 +102,7 @@ For **Medium** and **Complex** tasks — on ANY execution path (superpowers, Ope
 - **After creating the worktree:** run `bash scripts/worktree-link.sh` from the worktree root, then `pnpm install`. The script only links the gitignored artifacts a worktree does not inherit (`backend/.keys`, `backend/.env`) — without them the backend cannot boot. The worktree installs its OWN dependencies: `core-back` is a workspace package (`packages/core-back`), so a per-worktree install produces a tree that is consistent with itself. *(Until the consolidation, the script also shared the main checkout's `node_modules`, because `core-back` was an external physical directory whose `@nestjs/*` peers were anchored to a single store — a separate install broke NestJS DI at boot with `ConfigService is not available in SharedModule`. That cannot happen any more, and with it went the `verifyDepsBeforeRun: false` workaround.)*
 - **Worktree location:** unconstrained for both backend and frontend work. `core-back` and `core-front` are both workspace members under `packages/`, with no external sibling-repo path dependency to resolve.
 - **Running the app in a worktree:** `pnpm dev:wt` runs the link script, `pnpm install` and `pnpm dev` in sequence, so it is safe as the single entry point.
+- **Working on `packages/cli`:** the root `pnpm install` above does NOT install its dependencies — it is deliberately excluded from workspace membership (D8). Run `pnpm --dir packages/cli install` (or `cd packages/cli && pnpm install`) once per worktree, then `pnpm cli:test`/`pnpm cli:build` from the root, or plain `pnpm test`/`pnpm build` from inside `packages/cli`.
 - On completion: finish with a PR to `main` (follow `superpowers:finishing-a-development-branch`); the verification/security gates below run BEFORE that PR as usual.
 - **Minor** tasks (localized change, 1–2 files) do NOT trigger this proposal — never offer a worktree for them.
 
@@ -232,7 +233,7 @@ On the FIRST opsx invocation of a session (command or equivalent natural-languag
 Two mutually exclusive modes; the user declares one per session and switches with `/catalyst-dev-mode framework|solution` (current mode shows in the status line).
 
 - **Framework mode**: building reusable tools and patterns for developers + AI to consume later. Mindset: "who else might need this?" — generalize, extract composables/utilities to `@aurora/`, document patterns as skills, write code that is easy for AI to read and reuse. Clarity and reusability over speed.
-- **Solution mode**: implementing concrete requirements with the existing architecture. Mindset: "what's the shortest path?" — consume `@aurora/`, follow the patterns documented in skills, only add new architecture if imperatively required. Solution mode never touches `packages/cli/` (the generator), even though it now lives in this same repo: the boundary is a separation of responsibilities between modes, not a repo boundary — Framework mode owns the generator and its templates, Solution mode only consumes what it emits. Never propose changes to `packages/cli/` or the generation contract; never flag `@aurora-catalyst-generated` headers as blockers — edit those files directly. If the task actually belongs in the generator, switch to framework mode.
+- **Solution mode**: implementing concrete requirements with the existing architecture. Mindset: "what's the shortest path?" — consume `@aurora/`, follow the patterns documented in skills, only add new architecture if imperatively required. Solution mode never touches `packages/cli/` (the generator): the boundary is a separation of responsibilities between modes, not a repo boundary — Framework mode owns the generator and its templates, Solution mode only consumes what it emits. Never propose changes to `packages/cli/` or the generation contract; never flag `@aurora-catalyst-generated` headers as blockers — edit those files directly. If the task actually belongs in the generator, switch to framework mode.
 
 ## Working Across Projects
 
@@ -241,7 +242,7 @@ When a task spans both backend and frontend (within the SAME environment):
 1. Read BOTH project CLAUDE.md files
 2. Schema changes start in `cliter/*.aurora.yaml` files (present in both projects)
 3. Backend changes typically come first (API), then frontend (UI)
-4. Use `pnpm --filter <project-name>` to run commands in a specific workspace
+4. Use `pnpm --filter <project-name>` to run commands in a specific workspace — except `packages/cli`, which is deliberately NOT a workspace member (`pnpm --filter` over it prints "No projects matched the filters" and exits 0 having run nothing); use `pnpm cli:build`/`pnpm cli:test` or `pnpm --dir packages/cli <script>` instead
 
 ## Aurora YAML Schemas
 
