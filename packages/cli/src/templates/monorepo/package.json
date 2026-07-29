@@ -5,7 +5,6 @@
   "packageManager": "pnpm@11.14.0+sha512.66c1ac4c7d4762d6d7dde44c7f3e5a73591ed0a0806e751d4ed32d4f004f25b2285a906b1fd8a9e3e621df3b4e2858bf88e50e0cf626bedbe977fe434a5caf85",
   "scripts": {
     "dev": "concurrently -n back,front -c blue,green \"pnpm back:dev\" \"pnpm front:dev\"",
-    "dev:wt": "bash scripts/worktree-link.sh && pnpm install && pnpm dev",
     "back:dev": "pnpm --filter aurora-back start:dev",
     "back:add": "pnpm --filter aurora-back add",
     "back:test": "pnpm --filter aurora-back test",
@@ -26,17 +25,7 @@
     "br:validate": "tsx scripts/business-rules/validate-catalog.ts",
     "br:validate:citations": "tsx scripts/business-rules/validate-citations.ts",
     "br:check": "tsx scripts/business-rules/check.ts",
-    "hr:generate": "tsx scripts/harness-rules/generate-index.ts",
-    "hr:validate": "tsx scripts/harness-rules/validate-catalog.ts",
-    "hr:check": "tsx scripts/harness-rules/check.ts",
-    "hr:lint-barrels": "tsx scripts/harness-rules/lint-barrels.ts",
-    "test:packager": "node --test \"scripts/packager/**/*.test.mjs\"",
-    "test:hooks": "tsx --test \".claude/hooks/**/*.test.ts\"",
-    "test:theme": "node --import tsx --test \"scripts/theme/**/*.test.ts\"",
-    "test:catalog": "node --import tsx --test \"scripts/_catalog-runtime/**/*.test.ts\"",
-    "test:bump-version": "node --import tsx --test \"scripts/bump-version.test.ts\"",
-    "theme:adapt": "tsx scripts/theme/adapt-tweakcn.ts",
-    "release": "tsx scripts/bump-version.ts"
+    "test:hooks": "tsx --test \".claude/hooks/**/*.test.ts\""
   },
   "devDependencies": {
     "@commitlint/cli": "^21.0.2",

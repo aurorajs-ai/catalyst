@@ -36,6 +36,19 @@ const MONOREPO_ONLY_SCRIPTS = [
   'release:core-back',
   'release:core-front',
   'test:release-helpers',
+  // Point at scripts/ subtrees copyMonorepo() does not copy — see
+  // monorepo-script-paths.test.mjs, which is what actually caught these.
+  'dev:wt',
+  'hr:check',
+  'hr:generate',
+  'hr:lint-barrels',
+  'hr:validate',
+  'release',
+  'test:bump-version',
+  'test:catalog',
+  'test:packager',
+  'test:theme',
+  'theme:adapt',
 ];
 
 /** Copies the real root files into a temp publish dir and runs the packager's edits over them. */
