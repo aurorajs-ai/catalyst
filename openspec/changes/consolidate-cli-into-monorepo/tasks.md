@@ -98,6 +98,6 @@ dependencias del CLI (oclif → `debug` → `supports-color`) bifurcaron el hash
 
 ## 9. Verificación final
 
-- [ ] 9.1 En verde simultáneamente: `pnpm --filter @aurorajs.dev/catalyst-cli test`, `pnpm test:packager`, `pnpm test:release-helpers`, `pnpm test:peer-singleton`, `pnpm test:boundary`, `pnpm test:bump-version`.
-- [ ] 9.2 `pnpm --filter aurora-front build` y `pnpm --filter aurora-back test` para confirmar que las fases 1 y 2 no regresan (los 2 fallos preexistentes de `tools-update-custom-field-*` son conocidos y ajenos).
+- [x] 9.1 En verde simultáneamente. — **Nota**: el enunciado original decía `pnpm --filter @aurorajs.dev/catalyst-cli test`, comando que dejó de funcionar con el pivote de D8 (el CLI ya no es miembro del workspace). El comando correcto es `pnpm cli:test`. Resultado: `cli:test` 2153 passing · `test:packager` 49/49 · `test:release-helpers` 26/26 · `test:peer-singleton` 34/34 (0 todo) · `test:boundary` 9/9 · `test:bump-version` 36/36. Todos con 0 fallos y 0 `todo`.
+- [x] 9.2 `pnpm --filter aurora-front build` y `pnpm --filter aurora-back test` para confirmar que las fases 1 y 2 no regresan. — Build del frontend en verde (exit 0). Backend 2453/2455: los 2 fallos son los preexistentes de `tools-update-custom-field-{group,definition}-by-id`, idénticos a los medidos en `main` antes de este change.
 - [ ] 9.3 Revisión final en contexto fresco vía `judgment-day` (dual review adversarial) — change Complex, no lo audita quien implementó. Corregir hallazgos confirmados antes de archivar.
