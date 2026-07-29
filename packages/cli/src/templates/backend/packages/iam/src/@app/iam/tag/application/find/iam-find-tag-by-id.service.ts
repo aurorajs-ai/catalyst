@@ -12,9 +12,11 @@ export class IamFindTagByIdService {
   constructor(private readonly repository: IamDrizzleTagRepository) {}
 
   async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<IamTag> {
-    return await this.repository.findById(id, {
+    const tag = await this.repository.findById(id, {
       constraint,
       handlerMeta,
     });
+
+    return tag;
   }
 }

@@ -9,29 +9,7 @@ export * from './domain';
 export { OAuthDrizzleScopeRepository } from './infrastructure/drizzle/o-auth-drizzle-scope.repository';
 export { oAuthScopeTable } from './infrastructure/drizzle/o-auth-drizzle-scope.schema';
 
-// 3 - export services
-export {
-  OAuthCreateScopeService,
-  OAuthDeleteScopeByIdService,
-  OAuthFindScopeByIdService,
-  OAuthFindScopeService,
-  OAuthGetScopesService,
-  OAuthPaginateScopesService,
-  OAuthUpdateScopeByIdService,
-};
-
-// 4 - export handlers
-export {
-  OAuthCreateScopeHandler,
-  OAuthDeleteScopeByIdHandler,
-  OAuthFindScopeByIdHandler,
-  OAuthFindScopeHandler,
-  OAuthGetScopesHandler,
-  OAuthPaginateScopesHandler,
-  OAuthUpdateScopeByIdHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { OAuthCreateScopeService } from './application/create/o-auth-create-scope.service';
 import { OAuthDeleteScopeByIdService } from './application/delete/o-auth-delete-scope-by-id.service';
 import { OAuthFindScopeByIdService } from './application/find/o-auth-find-scope-by-id.service';
@@ -40,7 +18,7 @@ import { OAuthGetScopesService } from './application/get/o-auth-get-scopes.servi
 import { OAuthPaginateScopesService } from './application/paginate/o-auth-paginate-scopes.service';
 import { OAuthUpdateScopeByIdService } from './application/update/o-auth-update-scope-by-id.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { OAuthCreateScopeHandler } from './application/create/o-auth-create-scope.handler';
 import { OAuthDeleteScopeByIdHandler } from './application/delete/o-auth-delete-scope-by-id.handler';
 import { OAuthFindScopeByIdHandler } from './application/find/o-auth-find-scope-by-id.handler';
@@ -68,3 +46,25 @@ export const OAuthScopeServices = [
   OAuthUpdateScopeByIdService,
   OAuthDeleteScopeByIdService,
 ];
+// 5 - export services
+export {
+  OAuthCreateScopeService,
+  OAuthDeleteScopeByIdService,
+  OAuthFindScopeByIdService,
+  OAuthFindScopeService,
+  OAuthGetScopesService,
+  OAuthPaginateScopesService,
+  OAuthUpdateScopeByIdService,
+};
+
+// 6 - export handlers
+export {
+  OAuthCreateScopeHandler,
+  OAuthDeleteScopeByIdHandler,
+  OAuthFindScopeByIdHandler,
+  OAuthFindScopeHandler,
+  OAuthGetScopesHandler,
+  OAuthPaginateScopesHandler,
+  OAuthUpdateScopeByIdHandler,
+};
+

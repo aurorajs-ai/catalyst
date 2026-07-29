@@ -10,6 +10,7 @@ export { IamUserDto } from './dto/iam-user.dto';
 
 // 2 - export controllers
 export {
+  IamCountUserController,
   IamDeleteUserByIdController,
   IamDeleteUsersController,
   IamFindUserByIdController,
@@ -24,6 +25,7 @@ export {
 
 // 3 - export resolvers
 export {
+  IamCountUserResolver,
   IamDeleteUserByIdResolver,
   IamDeleteUsersResolver,
   IamFindUserByIdResolver,
@@ -37,6 +39,7 @@ export {
 };
 
 // 4 - import controllers
+import { IamCountUserController } from './controllers/iam-count-user.controller';
 import { IamDeleteUserByIdController } from './controllers/iam-delete-user-by-id.controller';
 import { IamDeleteUsersController } from './controllers/iam-delete-users.controller';
 import { IamFindUserByIdController } from './controllers/iam-find-user-by-id.controller';
@@ -49,6 +52,7 @@ import { IamUpdateUserByIdController } from './controllers/iam-update-user-by-id
 import { IamUpdateUsersController } from './controllers/iam-update-users.controller';
 
 // 5 - import resolvers
+import { IamCountUserResolver } from './resolvers/iam-count-user.resolver';
 import { IamDeleteUserByIdResolver } from './resolvers/iam-delete-user-by-id.resolver';
 import { IamDeleteUsersResolver } from './resolvers/iam-delete-users.resolver';
 import { IamFindUserByIdResolver } from './resolvers/iam-find-user-by-id.resolver';
@@ -69,6 +73,7 @@ export const IamUserApiControllers = [
   IamUpdateUsersController,
   IamDeleteUserByIdController,
   IamDeleteUsersController,
+  IamCountUserController,
   IamForgotPasswordUserController,
   IamResetPasswordUserController,
 ];
@@ -82,6 +87,7 @@ export const IamUserApiResolvers = [
   IamUpdateUsersResolver,
   IamDeleteUserByIdResolver,
   IamDeleteUsersResolver,
+  IamCountUserResolver,
   IamForgotPasswordUserResolver,
   IamResetPasswordUserResolver,
 ];

@@ -2,7 +2,7 @@
 
 > **Prerequisite**: the `*.field-schema.ts` file you need to read or reason about already exists on
 > disk — the CLI generated it from the module's YAML. If the file does not exist or you need a field
-> that is not in it, return to Step 0 of `SKILL.md` and use the YAML + `catalyst load` path.
+> that is not in it, return to Step 0 of `SKILL.md` and use the YAML + `catalyst generate` path.
 > Hand-editing a field-schema bypasses the generator and breaks on the next regeneration.
 
 ## When it applies
@@ -11,8 +11,8 @@ You are wiring `@Sanitize`, `@Format`, or `@ApplySchema` on a handler's `main()`
 a `*.field-schema.ts` file and need to understand what a given field type means at runtime; or you
 are computing a delta between an incoming payload and the persisted record via `Obj.diff`.
 
-For querying (QueryStatement, the DSL operator constants, relations), use
-[`query-statement.md`](query-statement.md) instead.
+For querying (the Aurora Query DSL: `QueryStatement`, `where`/`relations`/`order`/`aggregation`
+operators), use [`query-statement.md`](query-statement.md) instead.
 
 ## The `FieldSchema` interface
 
@@ -171,7 +171,7 @@ This is what makes FieldSchema the **validation + modification layer that replac
 domain-specific behavior (bcrypt, masking) is declarative via `type: 'password'`, not imperative via
 a `Password` VO you construct in the handler.
 
-Note — this protection extends to relations loaded via `include` since
+Note — this protection extends to relations loaded via the DSL's `relations` block since
 `@aurorajs.dev/core-back@1.1.0`: the pipeline recurses through `relation` entries in the generated
 schema and applies `PasswordTypeHandler.format()` to every nested password field. See the "Relation
 formatting" section in [`query-statement.md`](query-statement.md) for the contract and requirements.
@@ -297,8 +297,8 @@ for the full update-handler flow.
 ## Archetype-specific anti-patterns
 
 - **Hand-editing `*.field-schema.ts`.** The file is CLI-generated. Edit the YAML + run
-  `catalyst load back module --name=<bc>/<module> --force`. The lockfile + integrity-hash mechanism
-  will flag a hand-edit on the next regeneration and emit a `.origin` conflict.
+  `catalyst generate back module --name=<bc>/<module> --force`. The lockfile + integrity-hash
+  mechanism will flag a hand-edit on the next regeneration and emit a `.origin` conflict.
 - **Duplicating validation inside `main()`.** `@ApplySchema` already enforces `maxLength`,
   `nullable`, `enumOptions`, and declared `rules`. Adding `if (payload.name.length > 128) throw …`
   inside `main()` is dead code; remove it and let the decorator run. Keep only business validation

@@ -2,3 +2,4 @@ Tip del día: Recuerda el flujo de desarrollo, PRD.md -> /opsx:explore -> /opsx:
 Tip del día: /review-module analiza el árbol completo de componentes, servicios y alineación con las skills del proyecto.
 Tip del día: Hoy es buen día para ejecutar /review-module sobre el último módulo que cerraste y validar que sigue alineado.
 Tip del día: si hoy vas a cerrar un módulo, /review-module antes del commit ahorra revisiones posteriores.
+Tip del día: No pagues tasa de orquestación, no abras TUIs a lo loco, perderás el foco de lo que haces.

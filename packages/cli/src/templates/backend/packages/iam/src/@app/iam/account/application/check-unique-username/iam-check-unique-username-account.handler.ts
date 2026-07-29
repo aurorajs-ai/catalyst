@@ -17,8 +17,11 @@ export class IamCheckUniqueUsernameAccountHandler {
   ): Promise<boolean> {
     const normalized = username.toLowerCase();
     const avoid = new Set(avoidUsernames.map((value) => value.toLowerCase()));
+    // Aurora Query DSL leaf form is REQUIRED — a bare `{ username: normalized }` shorthand
+    // (Sequelize-style) is rejected by QueryDslValidator's default-deny whitelist
+    // (F3 Drizzle cutover).
     const matches = await this.getService.main(
-      { where: { username: normalized } },
+      { where: { username: { eq: normalized } } },
       undefined,
       handlerMeta,
     );

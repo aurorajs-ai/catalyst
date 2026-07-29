@@ -10,19 +10,17 @@
  *
  * Invoked via `pnpm br:generate`.
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-
-import type { ReadFieldsResult } from '../_catalog-runtime';
-import type { FileFrontmatter } from './types';
-
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { parseCatalog, findRepoRoot } from './parse-catalog';
 import {
-  buildHumanIndex,
   buildIndex,
+  buildHumanIndex,
   runCatalogMain,
   TOTAL_FILES_MODE,
 } from '../_catalog-runtime';
-import { findRepoRoot, parseCatalog } from './parse-catalog';
+import type { ReadFieldsResult } from '../_catalog-runtime';
+import type { FileFrontmatter } from './types';
 
 /**
  * Reads the BR index fields from the already-typed `FileFrontmatter`. BR
@@ -32,23 +30,20 @@ import { findRepoRoot, parseCatalog } from './parse-catalog';
  */
 function brReadFields(frontmatter: FileFrontmatter): ReadFieldsResult {
   if (!frontmatter || !Array.isArray(frontmatter.bounded_contexts)) {
-    return { field: 'bounded_contexts', ok: false };
+    return { ok: false, field: 'bounded_contexts' };
   }
-
   if (!Array.isArray(frontmatter.aggregates)) {
-    return { field: 'aggregates', ok: false };
+    return { ok: false, field: 'aggregates' };
   }
-
   return {
-    fields: {
-      aggregates: frontmatter.aggregates,
-      // Quoted: snake_case is the frontmatter/index JSON contract
-      'bounded_contexts': frontmatter.bounded_contexts,
-      keywords: frontmatter.keywords,
-      'last_updated': frontmatter.last_updated,
-      paths: frontmatter.paths,
-    },
     ok: true,
+    fields: {
+      bounded_contexts: frontmatter.bounded_contexts,
+      aggregates: frontmatter.aggregates,
+      paths: frontmatter.paths,
+      keywords: frontmatter.keywords,
+      last_updated: frontmatter.last_updated,
+    },
   };
 }
 
@@ -60,23 +55,23 @@ async function main(): Promise<void> {
   const repoRoot = findRepoRoot();
   const parsed = await parseCatalog({ repoRoot });
   const index = buildIndex<FileFrontmatter>({
-    // BR has no scope-based portability filter: every parsed file participates.
-    isFileInstalled: () => true,
     parsed,
     readFields: brReadFields,
+    // BR has no scope-based portability filter: every parsed file participates.
+    isFileInstalled: () => true,
     totalFilesMode: TOTAL_FILES_MODE.ALL_PARSED,
   });
 
   const indexJsonPath = resolve(repoRoot, 'cliter/business-rules-index.json');
   ensureDir(indexJsonPath);
-  writeFileSync(indexJsonPath, JSON.stringify(index, null, 2) + '\n', 'utf8');
+  writeFileSync(indexJsonPath, JSON.stringify(index, null, 2) + '\n', 'utf-8');
 
   const indexMdPath = resolve(repoRoot, 'docs/business-rules/INDEX.md');
   ensureDir(indexMdPath);
   writeFileSync(
     indexMdPath,
-    buildHumanIndex(index, { generateCmd: 'br:generate', title: 'Business Rules — Index' }),
-    'utf8',
+    buildHumanIndex(index, { title: 'Business Rules — Index', generateCmd: 'br:generate' }),
+    'utf-8',
   );
 
   console.log(

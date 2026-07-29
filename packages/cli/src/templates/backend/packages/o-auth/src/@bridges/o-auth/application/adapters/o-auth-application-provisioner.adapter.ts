@@ -70,6 +70,12 @@ export class OAuthApplicationProvisionerAdapter implements IOAuthApplicationProv
     input: OAuthProvisionInput,
     options: RepositoryOptions,
   ): Promise<OAuthProvisionResult> {
+    // D6 contract — fail fast if called outside a transaction. Mirrors deprovision()'s guard:
+    // this method is only safe inside the caller's transaction (callback-scoped Drizzle `tx`).
+    if (!options.transaction) {
+      throw new InternalServerErrorException('provision requires an active transaction');
+    }
+
     const handlerMeta = {
       timezone: process.env.TZ,
       repositoryOptions: { ...options },
@@ -168,9 +174,15 @@ export class OAuthApplicationProvisionerAdapter implements IOAuthApplicationProv
       throw new InternalServerErrorException('deprovision requires an active transaction');
     }
 
+    // Reads must thread the SAME transaction as the writes below: they run inside the
+    // caller's transaction boundary, so they must see any writes already made within it
+    // (read-your-own-writes) and hold the same row-level locks as the deletes that follow.
+    const handlerMeta = { repositoryOptions: { transaction } };
+
     // ── Step 1: resolve client IDs from pivot ─────────────────────────────────
     const pivotRows = await this.pivotRepo.get({
       queryStatement: { where: { applicationId: { eq: applicationId } } },
+      handlerMeta,
     });
     const allClientIds = this.extractClientIds(pivotRows);
 
@@ -178,13 +190,14 @@ export class OAuthApplicationProvisionerAdapter implements IOAuthApplicationProv
     // Filter to only clients NOT referenced by any OTHER application's pivot row.
     // Shared clients survive; the link (pivot row) is removed but the client entity
     // and its tokens are left intact.
-    const ownedClientIds = await this.filterOwnedClients(allClientIds, applicationId);
+    const ownedClientIds = await this.filterOwnedClients(allClientIds, applicationId, transaction);
 
     // ── Step 3: resolve access token IDs for exclusively-owned clients ────────
     let accessTokenIds: string[] = [];
     if (ownedClientIds.length > 0) {
       const accessTokenRows = await this.accessTokenRepo.get({
         queryStatement: { where: { clientId: { in: ownedClientIds } } },
+        handlerMeta,
       });
       accessTokenIds = this.extractIds(accessTokenRows);
     }
@@ -227,7 +240,11 @@ export class OAuthApplicationProvisionerAdapter implements IOAuthApplicationProv
    * Shared clients are left out — the link dies when pivot rows are removed in
    * Step 5, but the client entity and its tokens survive.
    */
-  private async filterOwnedClients(clientIds: string[], applicationId: string): Promise<string[]> {
+  private async filterOwnedClients(
+    clientIds: string[],
+    applicationId: string,
+    transaction: RepositoryOptions['transaction'],
+  ): Promise<string[]> {
     if (clientIds.length === 0) {
       return [];
     }
@@ -240,6 +257,7 @@ export class OAuthApplicationProvisionerAdapter implements IOAuthApplicationProv
           applicationId: { notIn: [applicationId] },
         },
       },
+      handlerMeta: { repositoryOptions: { transaction } },
     });
     const sharedClientIds = new Set(this.extractClientIds(sharedRows));
 

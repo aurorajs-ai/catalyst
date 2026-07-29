@@ -30,6 +30,13 @@ export function resolveLabel(label: string | (() => string)): string {
 /**
  * Adds default SortButton headers to columns with `sortable: true`, a `label`, and no
  * explicit `header`. Called internally by `useDataTable`.
+ *
+ * Alignment note — two coexisting paths for header alignment:
+ * - String/non-sortable headers: the `isHeaderRightAligned` predicate adds `text-right`
+ *   to the inner `<div>` wrapping the rendered string inside `*flexRender`.
+ * - Sortable headers: `SortButton` receives `align` here and applies `!justify-end` on
+ *   its own `<button>`. The inner `<div>` path is bypassed because `flexRenderComponent`
+ *   replaces the string slot entirely. Both paths are driven by `colDef.align`.
  */
 export function applySortHeaders<T>(columns: DataTableColumnDef<T>[]): DataTableColumnDef<T>[] {
   return columns.map((col) => {
@@ -38,7 +45,7 @@ export function applySortHeaders<T>(columns: DataTableColumnDef<T>[]): DataTable
     return Object.assign({}, col, {
       header: () =>
         flexRenderComponent(SortButton, {
-          inputs: { label: labelFn() },
+          inputs: { label: labelFn(), align: col.align },
         }),
     });
   });

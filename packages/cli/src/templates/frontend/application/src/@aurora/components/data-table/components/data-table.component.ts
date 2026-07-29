@@ -97,7 +97,10 @@ import { isElasticColumn, isRigidColumn, type DataTableColumnDef } from '../type
                         let headerText
                       "
                     >
-                      <div [innerHTML]="headerText"></div>
+                      <div
+                        [class.text-right]="isHeaderRightAligned(header)"
+                        [innerHTML]="headerText"
+                      ></div>
                     </ng-container>
                   }
                 </th>
@@ -134,6 +137,7 @@ import { isElasticColumn, isRigidColumn, type DataTableColumnDef } from '../type
                   >
                     <div
                       [class.truncate]="isCellTruncatable(cell)"
+                      [class.text-right]="isCellRightAligned(cell)"
                       [innerHTML]="cellText"
                     ></div>
                   </ng-container>
@@ -262,6 +266,17 @@ export class DataTable<T> {
     const colDef = cell.column.columnDef as DataTableColumnDef<T>;
     const meta = colDef.meta as { overflow?: string } | undefined;
     return meta?.overflow === 'visible';
+  }
+
+  protected isHeaderRightAligned(header: Header<T, unknown>): boolean {
+    const colDef = header.column.columnDef as DataTableColumnDef<T>;
+    const meta = colDef.meta as { headerAlign?: string } | undefined;
+    return colDef.align === 'right' || meta?.headerAlign === 'right';
+  }
+
+  protected isCellRightAligned(cell: Cell<T, unknown>): boolean {
+    const colDef = cell.column.columnDef as DataTableColumnDef<T>;
+    return colDef.align === 'right';
   }
 
   protected cellTooltipFor(cell: Cell<T, unknown>): string | null {

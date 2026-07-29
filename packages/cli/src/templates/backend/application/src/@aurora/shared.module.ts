@@ -8,6 +8,7 @@ import {
   CoreGetSearchKeyLangService,
   CoreI18nEmbeddedService,
 } from '@aurorajs.dev/core-back';
+import { langProviderBindings } from '@config/lang';
 import { CacheModule } from '@nestjs/cache-manager';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
@@ -32,14 +33,12 @@ import { CoreGetFallbackLangFromJsonService, CoreGetLangsFromJsonService } from 
       provide: AuditingRunner,
       useClass: AuditingRunnerDisabledImplementationService,
     },
-    {
-      provide: CoreGetFallbackLangService,
-      useClass: CoreGetFallbackLangFromJsonService,
-    },
-    {
-      provide: CoreGetLangsService,
-      useClass: CoreGetLangsFromJsonService,
-    },
+    // Provider selector (D1): the composition point at `@config/lang` hand-wires
+    // each abstract contract (CoreGetLangsService, CoreGetFallbackLangService)
+    // to a concrete adapter — this repo's JSON implementation. Provider choice
+    // is a per-project code decision made in that file, not an env var. This
+    // module owns NO concrete-adapter knowledge — only the binding array.
+    ...langProviderBindings,
   ],
   exports: [
     AuditingRunner,

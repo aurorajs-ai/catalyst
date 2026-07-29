@@ -26,8 +26,17 @@
 // pulls in mime (an ESM-only package) that ts-jest cannot transform.
 // We mock the whole chain to prevent the ESM parse error.
 jest.mock('@api/graphql', () => ({}));
-jest.mock('@app/hub/app', () => ({
+// The handler deep-imports its service (cycle-proofing — see the handler's
+// import comment), so the DEEP path carries the canonical stub class; the
+// barrel mock ALIASES it (same class identity) because the spec's DI provider
+// references the class via the barrel — two distinct classes would break
+// Nest's paramtype-token matching ("can't resolve dependencies").
+jest.mock('@app/hub/app/application/get/hub-get-apps.service', () => ({
   HubGetAppsService: class HubGetAppsService {},
+}));
+jest.mock('@app/hub/app', () => ({
+  HubGetAppsService: jest.requireMock('@app/hub/app/application/get/hub-get-apps.service')
+    .HubGetAppsService,
 }));
 jest.mock('@app/hub/app/domain', () => ({
   hubAppAccessPermissionName: (code: string) => `hub.app.${code}.access`,
@@ -70,14 +79,14 @@ describe('HubGetAppsHandler — include-stripping security fix', () => {
   // ── Security: include must be stripped ───────────────────────────────────
 
   it('(sec-1) strips `include` from constraint before calling the service', async () => {
-    await handler.main(undefined, { include: [{ association: 'application' }] }, handlerMeta);
+    await handler.main(undefined, { include: [{ association: 'application' }] } as never, handlerMeta);
 
     const [, receivedConstraint] = getService.main.mock.calls[0];
     expect(receivedConstraint).not.toHaveProperty('include');
   });
 
   it('(sec-2) strips `include` from queryStatement before calling the service', async () => {
-    await handler.main({ include: [{ association: 'application' }] }, undefined, handlerMeta);
+    await handler.main({ include: [{ association: 'application' }] } as never, undefined, handlerMeta);
 
     const [receivedQuery] = getService.main.mock.calls[0];
     expect(receivedQuery).not.toHaveProperty('include');
@@ -85,8 +94,8 @@ describe('HubGetAppsHandler — include-stripping security fix', () => {
 
   it('(sec-3) strips `include` from BOTH queryStatement and constraint simultaneously', async () => {
     await handler.main(
-      { include: [{ association: 'someRelation' }] },
-      { include: [{ association: 'application' }] },
+      { include: [{ association: 'someRelation' }] } as never,
+      { include: [{ association: 'application' }] } as never,
       handlerMeta,
     );
 
@@ -134,7 +143,7 @@ describe('HubGetAppsHandler — include-stripping security fix', () => {
     const constraint = {
       where: { isActive: { eq: true } },
       include: [{ association: 'application' }],
-    };
+    } as never;
 
     await handler.main(undefined, constraint, handlerMeta);
 
@@ -146,7 +155,7 @@ describe('HubGetAppsHandler — include-stripping security fix', () => {
     const queryStatement = {
       where: { name: { like: '%portal%' } },
       include: [{ association: 'someOther' }],
-    };
+    } as never;
 
     await handler.main(queryStatement, undefined, handlerMeta);
 
@@ -159,7 +168,7 @@ describe('HubGetAppsHandler — include-stripping security fix', () => {
       limit: 10,
       offset: 20,
       include: [{ association: 'other' }],
-    };
+    } as never;
 
     await handler.main(queryStatement, undefined, handlerMeta);
 

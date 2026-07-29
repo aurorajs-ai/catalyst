@@ -48,17 +48,21 @@ export class LangService {
 
   /**
    * Panel languages: `environment.lang.langs` resolved against the catalog
-   * by `iso6392` — the SINGLE point of intersection. The environment
-   * ACTIVATES a language (the universe of the installation); the catalog
-   * only DESCRIBES it (name, flag, UUID) — there is NO `isActive` gate here,
-   * so a catalog entry that is inactive server-side still appears if
-   * `environment.lang.langs` lists it.
+   * by `iso6392` — the SINGLE point of intersection (design D3). The
+   * environment ACTIVATES a language (the universe of the installation);
+   * the catalog only DESCRIBES it (name, flag, UUID) — there is NO
+   * `isActive` gate here, so a catalog entry that is inactive server-side
+   * still appears if `environment.lang.langs` lists it.
    *
    * The ORDER is the POSITION in `environment.lang.langs`, not the
    * catalog's `sort` — whoever activates a language also decides where it
    * appears, without touching the database. A language listed in the
    * environment with no matching catalog entry is omitted: there are no
    * metadata (name/flag) to render it with.
+   *
+   * Both the toolbar switcher (`site-header.ts`) and the Account form
+   * selector (`account.resolvers.ts`) consume this computed — the
+   * resolution is never reimplemented downstream.
    */
   readonly panel = computed<CoreLang[]>(() => {
     const catalog = this._langs();

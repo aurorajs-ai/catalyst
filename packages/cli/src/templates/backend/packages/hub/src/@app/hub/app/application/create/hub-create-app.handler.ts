@@ -3,20 +3,21 @@
  * @source cliter/hub/app.aurora.yaml
  */
 import { HubApp, HubAppCredentials, HubCreateAppInput } from '@api/graphql';
-// From @app/iam/shared (leaf constants), NOT @api/iam/iam-bootstrap.seeder: that
-// reverse-layer import (@app → @api) closed a module-load cycle under Jest's
-// ordering — NestJS surfaced it as "A circular dependency has been detected
-// inside HubModule" (an undefined entry in HubModule's providers array).
-import { BOOTSTRAP_ADMIN_ROLE_ID } from '@app/iam/shared';
-import { HubCreateAppService, HubFindAppByIdService } from '@app/hub/app';
+// Deep service imports (NOT the '@app/hub/app' barrel): this handler is
+// deep-imported FIRST by the hub e2e specs; a self-barrel import makes the
+// barrel evaluate mid-handler-initialization and freeze `undefined` into
+// HubAppHandlers — NestJS then throws the misleading "circular dependency
+// detected inside HubModule" at TestingModule.compile().
+import { HubCreateAppService } from '@app/hub/app/application/create/hub-create-app.service';
+import { HubFindAppByIdService } from '@app/hub/app/application/find/hub-find-app-by-id.service';
 import { HubAppFieldSchema, hubAppAccessPermissionName } from '@app/hub/app/domain';
 import { hubValidateRedirectUri } from '@app/hub/app/shared';
 import {
   ApplySchema,
-  QueryStatement,
   DRIZZLE_CONNECTION,
   EmitEvent,
   HandlerMeta,
+  QueryStatement,
 } from '@aurorajs.dev/core-back';
 import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context';
 import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
@@ -125,18 +126,21 @@ export class HubCreateAppHandler {
       // ──────────────────────────────────────────────────────────────────────
       // MANUALLY MAINTAINED: namespace-collision guard + IAM writes (H2.5, D-collision + D3)
       //
-      // Guard (two reads, both COMMITTED-snapshot reads):
-      //   Read operations do not thread repositoryOptions.transaction (platform
-      //   limitation carried over from the Sequelize incumbent — reads run on the
-      //   pool connection, not the tx). These guards therefore see COMMITTED rows
-      //   only, not uncommitted same-TX rows.
-      //   Concurrent same-code registrations are serialized by the UNIQUE index on
+      // Guard (two reads, INSIDE the transaction):
+      //   Both guard reads receive txRepoOptions, and the Drizzle engine threads
+      //   repositoryOptions.transaction through READS exactly like writes
+      //   (DrizzleRepositoryBase.getConnection() resolves the tx handle for
+      //   executeFindFirst/executeFindMany). The Sequelize-era "reads run on the
+      //   pool connection" limitation is gone: these guards run on the TX
+      //   connection and see committed rows PLUS this TX's own prior writes.
+      //   They still cannot see OTHER transactions' uncommitted rows, so
+      //   concurrent same-code registrations are serialized by the UNIQUE index on
       //   o_auth_application.code: a race winner's INSERT succeeds; the loser's INSERT
       //   violates the unique index, aborting its entire TX and rolling back all 7 writes.
       //   A DB-level unique constraint on iam_bounded_context.name / iam_permission.name
       //   would provide an additional hard guarantee but remains a noted non-goal (Q4).
       //
-      //   If code or hub.app.<code>.access already exists as a committed BC/permission name → throw
+      //   If code or hub.app.<code>.access already exists as a BC/permission name → throw
       //   ConflictException. The throw rolls back the entire TX: no HubApp, no OAuthApp,
       //   no BC, no permission.
       //
@@ -187,18 +191,17 @@ export class HubCreateAppHandler {
       // this new permission in their dPermissions snapshot immediately. dPermissions is a
       // snapshot embedded in the JWT at token issuance time; the admin will see the new app
       // in their launchpad only after their next token issuance (login or token refresh).
-      await this.permissionWriter.attachToRole(
-        permissionId,
-        BOOTSTRAP_ADMIN_ROLE_ID,
-        txRepoOptions,
-      );
+      await this.permissionWriter.attachToBootstrapAdminRole(permissionId, txRepoOptions);
     });
 
     // 3. Fetch the committed HubApp post-transaction with the application relation
-    //    loaded so the create response is complete. The read runs post-commit because
-    //    reads do not thread repositoryOptions.transaction (see guard note above).
-    //    Post-commit, both hub_app and o_auth_application are visible to any
-    //    connection so the relation load succeeds.
+    //    loaded so the create response is complete. The read runs post-commit BY
+    //    DESIGN, not because of any threading limitation (the engine does thread
+    //    repositoryOptions.transaction through reads — see guard note above): it
+    //    sits outside the tx callback, where the tx handle is already out of scope,
+    //    and deliberately reads the COMMITTED state for the response. Post-commit,
+    //    both hub_app and o_auth_application are visible to any connection so the
+    //    relation load succeeds.
     const app = await this.findByIdService.main(
       payload.id,
       { relations: { application: true } } satisfies QueryStatement,

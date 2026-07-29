@@ -105,14 +105,20 @@ type Query {
     constraint: QueryStatementInput
   ): OAuthAuthorizationCode
 
-  oAuthFindAuthorizationCodeById(id: ID, constraint: QueryStatementInput): OAuthAuthorizationCode
+  oAuthFindAuthorizationCodeById(
+    id: ID
+    constraint: QueryStatementInput
+  ): OAuthAuthorizationCode
 
   oAuthGetAuthorizationCodes(
     query: QueryStatementInput
     constraint: QueryStatementInput
   ): [OAuthAuthorizationCode]!
 
-  oAuthPaginateAuthorizationCodes(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+  oAuthPaginateAuthorizationCodes(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
 }
 
 type Mutation {
@@ -123,7 +129,10 @@ type Mutation {
     constraint: QueryStatementInput
   ): OAuthAuthorizationCode
 
-  oAuthDeleteAuthorizationCodeById(id: ID!, constraint: QueryStatementInput): OAuthAuthorizationCode
+  oAuthDeleteAuthorizationCodeById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): OAuthAuthorizationCode
 
   oAuthDeleteAuthorizationCodes(
     query: QueryStatementInput

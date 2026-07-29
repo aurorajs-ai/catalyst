@@ -185,7 +185,15 @@ describe('IamCreateAccountHandler', () => {
     await handler.main(buildPayload({ code: null }), buildCurrentAccount());
 
     const callArgs = getAccountsService.main.mock.calls[0][0];
-    expect(callArgs.where['[or]']).not.toHaveProperty('code');
+    // Aurora Query DSL: `or` is an ARRAY of where clauses, each field wrapped in
+    // an operator object (`{ eq: value }`) — not the legacy Sequelize `'[or]'`
+    // bracket-string key mapped to a flat field:value bag.
+    expect(callArgs.where.or).toEqual(
+      expect.arrayContaining([{ username: { eq: expect.any(String) } }]),
+    );
+    expect(callArgs.where.or.some((clause: Record<string, unknown>) => 'code' in clause)).toBe(
+      false,
+    );
   });
 
   it('overrides dApplicationCodes and dPermissions with computed values', async () => {

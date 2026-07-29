@@ -6,9 +6,10 @@ description: >
   encrypted secrets), procedures (lifecycle of Postgres FUNCTIONs / PROCEDUREs / TRIGGERs), and
   migrations (DDL/DML schema evolution with activation + rollback). Trigger: whenever a design needs
   to STORE OR READ configuration at runtime, persist a feature flag, keep an encrypted credential,
-  INSTALL OR VERSION a stored procedure / function / trigger, or EVOLVE THE DATABASE SCHEMA / run a
-  one-shot data migration — EVEN IF the user does not name the `tools` BC. Also fires when you see
-  `TOOLS_KEY_VALUE_CONFIG`, `IToolsKeyValueConfig`, files under `database/migrations/` or
+  SEED a BC's configuration keys at bootstrap, INSTALL OR VERSION a stored procedure / function /
+  trigger, or EVOLVE THE DATABASE SCHEMA / run a one-shot data migration — EVEN IF the user does not
+  name the `tools` BC. Also fires when you see `TOOLS_KEY_VALUE_CONFIG`, `IToolsKeyValueConfig`,
+  `TOOLS_KEY_VALUE_SEEDER`, `IToolsKeyValueSeeder`, files under `database/migrations/` or
   `database/procedures/`, or `run-scripts` endpoints. Does NOT cover the webhook module (not yet
   implemented) and does NOT replace `catalyst-cross-bounded-context-ports` for the wiring mechanics —
   it points there.
@@ -96,6 +97,45 @@ Port surface:
 getKeyValue(key: string): Promise<unknown>;
 setKeyValue(key: string, value: unknown, type: ToolsKeyValueTypeEnum): Promise<void>;
 ```
+
+### Bootstrap seeding: `TOOLS_KEY_VALUE_SEEDER` (write port, boot-time)
+
+When a BC needs its configuration keys to **exist from boot** (seeded with `value: null` and a
+`description`, so operators can fill them via the admin UI), do NOT loop `setKeyValue` in the
+seeder — use the dedicated seeder port, the exact same pattern as the IAM seeder ports
+(`IAM_BOUNDED_CONTEXT_SEEDER` / `IAM_PERMISSION_SEEDER`):
+
+```ts
+// In a BC seeder (OnApplicationBootstrap) — e.g. business-partner-portal.seeder.ts
+import {
+  type IToolsKeyValueSeeder,
+  TOOLS_KEY_VALUE_SEEDER,
+} from '@bridges/tools/key-value/ports';
+
+constructor(
+  @Inject(TOOLS_KEY_VALUE_SEEDER)
+  private readonly keyValueSeeder: IToolsKeyValueSeeder,
+) {}
+
+async onApplicationBootstrap(): Promise<void> {
+  // keyValues: ToolsCreateKeyValueInput[] exported from <bc>.seed.ts —
+  // fixed UUIDs, value: null, isCached, isActive, description.
+  void this.keyValueSeeder.seedAll(keyValues, {
+    conflictTarget: ['id'],
+    conflictUpdateFields: ['key', 'type', 'description'], // NEVER 'value': preserves operator-set values
+  });
+}
+```
+
+Port surface: `seedAll(items: ToolsCreateKeyValueInput[], options: RepositoryOptions): Promise<void>`
+(DTO reused verbatim from `@api/graphql`). Idempotent upsert; excluding `value` from
+`conflictUpdateFields` is what makes re-boots safe after an operator sets real values. Adapter:
+`@bridges/tools/key-value/adapters/tools-key-value-seeder.adapter.ts` (wraps
+`ToolsCreateKeyValuesHandler`); wiring: `@bridges/providers/tools-key-value-seeder.bridge.ts`.
+Reference consumer: `backend/src/@api/business-partner-portal/business-partner-portal.seeder.ts`.
+
+Rule of thumb: **runtime read/write → `TOOLS_KEY_VALUE_CONFIG`; declaring a BC's config keys at
+boot → `TOOLS_KEY_VALUE_SEEDER`.**
 
 **Types.** `ARRAY | BOOLEAN | DATE | NUMBER | OBJECT | SECRET | STRING | TIME | TIMESTAMP`. Values are
 always stored as text; `type` drives parse/serialize. `SECRET` is transparently encrypted/decrypted.
@@ -194,7 +234,8 @@ ALTER TABLE "users" DROP COLUMN "phone";
 - **Order is by numeric prefix**, not date/semver; equal prefixes have undefined relative order.
 - **DDL is transactional in Postgres, but `CREATE INDEX CONCURRENTLY` / `VACUUM` are NOT** — they
   break the `run-scripts` transaction. Keep those out of a batched migration.
-- **NOT multi-tenant**, **Postgres-only** (Sequelize `QueryTypes.RAW`).
+- **NOT multi-tenant**, **Postgres-only** — executed via Drizzle's `sql` tag (`sql.raw(ddl)` inside
+  `tx.execute(...)`, wrapped in a `db.transaction(...)`), not a Sequelize raw query.
 
 ---
 

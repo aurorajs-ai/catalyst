@@ -36,8 +36,6 @@ import { listVariants } from './hlm-tabs-list';
       tabindex="-1"
       aria-hidden="true"
       type="button"
-      [class.flex]="showPaginationControls()"
-      [class.hidden]="!showPaginationControls()"
       [class]="_paginationButtonClass()"
       [disabled]="disableScrollBefore || null"
       data-pagination="previous"
@@ -73,8 +71,6 @@ import { listVariants } from './hlm-tabs-list';
       tabindex="-1"
       aria-hidden="true"
       type="button"
-      [class.flex]="showPaginationControls()"
-      [class.hidden]="!showPaginationControls()"
       [class]="_paginationButtonClass()"
       [disabled]="disableScrollAfter || null"
       data-pagination="next"
@@ -115,6 +111,7 @@ export class HlmTabsPaginatedList extends BrnTabsPaginatedList {
       'relative z-[2] select-none disabled:cursor-default',
       buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
       this.paginationButtonClass(),
+      this.showPaginationControls() ? 'inline-flex' : 'hidden',
     ),
   );
 

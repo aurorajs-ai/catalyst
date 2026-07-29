@@ -1,0 +1,155 @@
+# Cube authoring walkthrough (Path B)
+
+Read this when the triage landed on L3-extend or L4-new-cube. The canonical productive
+example is `backend/src/@app/reporting/report/infrastructure/cubes/accounts-by-role.cube.ts`
+— open it side by side with this guide; every rule below is visible there.
+
+## 1. Naming and placement
+
+- **Key**: `<bc>.<context>.<name>` — e.g. `reporting.iam.accounts-by-role`. The first
+  segment is the BC that OWNS the cube definition (usually `reporting`), the second names
+  the domain context the data comes from.
+- **File**: `backend/src/@app/<bc>/<module>/infrastructure/cubes/<name>.cube.ts`, exporting
+  a single `const <name>Cube: ReportCube`.
+- Import the type from `@aurora/modules` (see the example's import) — the cube is plain
+  data, no NestJS decorators, no DI.
+
+## 2. Header comment (documentation contract)
+
+The example cube opens with a header documenting: key, dimensions, measures, join
+cardinalities, result mode, and the D1-bis note. Reproduce that structure. Two clauses
+matter especially:
+
+- **D1-bis**: a cube may SQL-join tables owned by another BC. That is a deliberate,
+  documented relaxation for read-only aggregation — it does NOT violate HR-BRIDGES-001,
+  which governs TypeScript imports, not SQL. State it in the header when the cube crosses
+  BC tables, and keep HR-PORTS-001 compliance (no cross-`@app` TS imports).
+- **Soft-delete note**: Aurora IAM uses hard deletes (no `paranoid` models); `deleted_at`
+  is vestigial. If your fact table follows the same pattern, say so; if it does NOT,
+  a `baseFilter` excluding soft-deleted rows is your responsibility.
+
+## 3. Fact table and grain
+
+`primaryTableAlias` + `primaryTableSql` define the FROM clause (`'iam_account acc'`).
+Before writing anything, answer: **what does one row of the fact table represent?** That
+grain decides which measures make sense and whether an existing cube could be extended
+instead (same grain = extendable).
+
+## 4. Dimensions and measures
+
+- `CubeDimension`: `key` (what selections reference), `expression` (SQL, alias-qualified),
+  `tableAlias`, optional `display`.
+- `CubeMeasure`: adds `aggregateFunction: 'COUNT' | 'SUM' | 'AVG' | 'MIN' | 'MAX'` and
+  optional `unit`.
+- `display` (`ColumnDisplay`) is **serializable only**: `label`, `columnType`, `size`,
+  `minSize`, `sortable`, `filterable`, `align`, `cellRenderer`… `cellRenderer` is a string
+  key resolved by the frontend registry (`report-cell-renderer.registry.ts`) with a
+  graceful fallback — never a function. Labels are plain strings (Spanish, like the rest
+  of the seed content); there is no per-cube i18n today.
+- `timeGrains` on dimensions is typed but has no productive example yet — if the need
+  requires time bucketing, prototype and verify before promising it.
+
+## 5. Joins and cardinality (data-security decision)
+
+Each join declares the complete SQL fragment plus `cardinality` relative to the fact
+table:
+
+- `one` — does not multiply fact rows (FK lookup, 1:1).
+- `many` — multiplies fact rows (pivot tables, 1:N).
+
+Get this right by reading the owning BC's models/constraints, not by intuition. The
+cardinality guard uses it to reject fan-out-unsafe aggregations:
+
+- A `many` join makes `SUM`/`AVG` on "one"-side columns (including the fact table) unsafe.
+- With **two or more** `many` joins, `SUM`/`AVG` even on the `many` side becomes unsafe
+  (cross fan-out). `COUNT` is always safe.
+
+Write a one-line comment on each join justifying the cardinality (see the example). If you
+cannot justify it from the schema, stop and ask the user — golden rule of the skill.
+
+## 6. tenantColumns (every alias, no exceptions)
+
+BR-REPORT-001: the engine appends a tenant predicate for **every** table the cube
+references. `tenantColumns` must have one entry per alias — fact table AND every join —
+or registration throws at boot.
+
+| Declaration | Generated predicate |
+| ----------- | ------------------- |
+| `isArray: false` | `col = ANY($tenants)` |
+| `isArray: true` (uuid[], GIN index) | `col && $tenants` |
+| `nullable: true` (either) | wrapped in `(col IS NULL OR …)` — global rows stay visible |
+
+Pivots and lookups usually have **no tenant column of their own**: point them
+**transitively** to the fact table's column (in the example, `ra` and `r` both declare
+`acc.d_tenants`). The expression is interpolated literally into the WHERE clause, so it
+must be alias-qualified. Verify the real column name and array-ness in the owning BC's
+model — never guess (`d_tenants` is `uuid[]` on IAM tables, but other BCs may differ).
+
+## 7. requiredPermissions
+
+Declare the read permissions of every BC whose tables the cube touches, e.g.
+`['iam.account.get', 'iam.role.get']` — a user who cannot read accounts directly must not
+see aggregated account data either. Use **only permissions already seeded** by the owning
+BC's generated seed (`<bc>.seed.ts`): the CLI seeds the CRUD set
+(`get/create/update/delete/upsert/access`); a custom permission string is never seeded, so
+everyone would get 403 until a manual insert. Remember permission→role assignment is
+manual via the IAM panel — tell the user which permissions the new cube requires.
+
+## 8. baseFilter and resultMode
+
+- `baseFilter?: string[]` — fixed, developer-trusted WHERE fragments (no binds). Use for
+  structural exclusions (status flags, soft-delete guards), not for anything derived from
+  user input.
+- `resultMode`: `client` ships all rows up to `REPORT_CLIENT_ROW_CAP` (default 50 000;
+  beyond it → `tooLarge` sentinel, no partial data) — right for aggregated outputs with a
+  bounded group count. `server` paginates — right for fine-grained rows. Default `client`.
+
+## 9. Category
+
+`category` is a NAME resolved to a `categoryId` FK by the seed, falling back to `System`.
+Existing palette (in the `reportCategories` array of `@app/reporting/reporting.seed.ts`):
+Ventas, Finanzas, RRHH, Operaciones, Marketing, System, IAM. A new category needs a
+`reportCategories` entry with a fixed id (uuidv5 of `reporting.reportCategory.<name>`,
+same determinism convention as `boundedContexts`/`permissions`) and a color — ask the user
+for the name, propose a color. Seeding is INSERT-ONLY: it never overwrites an operator's
+color edit on reboot.
+
+## 10. systemReports (the curated instances, MANDATORY)
+
+`systemReports` is **REQUIRED** — every registered cube MUST declare at least one entry.
+`validateCubeRegistration` throws at boot for a cube with zero declared instances
+(BR-REPORT: system-report-required); there is no runtime fallback to a fabricated minimal
+instance. For a brand-new cube with no explicit instance requested yet, emit the same
+useful default as before — now visible in the file at authoring time — using the first
+declared dimension and measure:
+
+```ts
+systemReports: [
+  { name: '<Display name>', selection: { dimensions: ['<firstDimensionKey>'], measures: ['<firstMeasureKey>'] } },
+],
+```
+
+See Path A in SKILL.md for the full shape and the seed semantics (find-or-create by
+`definitionKey + name`, orphan cleanup on rename/removal — renaming an entry deletes the
+old row and its favorites, so treat `name` as identity).
+
+## 11. Registration
+
+In the BC's generated `@api` module (e.g. `backend/src/@api/reporting/reporting.module.ts`),
+inside `imports`:
+
+```ts
+ReportEngineModule.forFeature([accountsByRoleCube, yourNewCube]),
+```
+
+The cube import and the `forFeature` line live in the header's "MANUALLY MAINTAINED —
+re-apply after regen" section: edit the generated file directly; `.origin` reconciliation
+preserves your change across regenerations.
+
+## 12. Verify
+
+Boot the backend (`pnpm --filter aurora-back start:dev`): registration validates
+`tenantColumns` and every `systemReports` selection fail-fast, then the seed logs the
+created instances. Run the reporting suites
+(`pnpm --filter aurora-back test -- src/@aurora/modules/report-engine/ src/@app/reporting/`)
+and execute the report from `/reporting` to smoke the real SQL against real data.

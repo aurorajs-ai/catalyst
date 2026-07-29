@@ -48,6 +48,21 @@ or this project's conventions. Calibrate every explanation to that level.
 - AI executes; the human directs and leads.
 - Solid foundations first: design patterns, architecture, bundlers before frameworks.
 - No shortcuts. Real learning takes effort and time.
+- Declarative before indirection: if the intent fits an existing declarative
+  construct (a constant, a config list, a function that already does this job),
+  extend it instead of adding a new function or layer around it. A new
+  abstraction must earn its place; declarative code states WHAT, and that is
+  easier to read than one more hop.
+- Existing code is context, not law: never adopt the current shape of the code
+  as the pattern to follow just because it is already there. If it is not the
+  architecturally correct approach, say so and propose the correct design —
+  no complacency, no quick fix that entrenches the wrong shape. Correctness
+  decides, not inertia. (These two rules resolve together: extend what exists
+  when it is correct; challenge it when it is not.)
+- Comments must earn their place: concise and genuinely useful to the next
+  developer — a WHY, a non-obvious constraint, a gotcha. Never narrate what the
+  code already shows; that verbosity is noise and it rots into lies when the
+  code changes.
 
 ## Workflow output
 
@@ -78,6 +93,17 @@ Classify every request BEFORE delegating or touching code; re-run the triage if 
 | **Minor**   | Localized fix (single field, i18n/copy tweak, isolated bug); 1–2 files; NO catalyst CLI run; NO new custom code; stays inside an existing module                         | Execute directly, NO SDD. Inline only the mechanical actions the Delegation Rules allow; delegate any real work.                  |
 | **Medium**  | Catalyst CLI run (`catalyst generate`) AND/OR custom code on top of the standard module shape (list + detail); several files within the established architecture          | RECOMMEND SDD via `/opsx:explore` and let the user choose. Never silently skip the recommendation; never force it.                |
 | **Complex** | Large volume of custom code; OR outside the standard module shape — new flows/transports, cross-BC wiring, new aggregates with non-trivial logic, architectural changes | SDD MANDATORY via `/opsx:explore`. Bypass only if the user explicitly orders it AFTER the warning — never assume the override.    |
+
+### Worktree Gate (THIRD gate — after triage, before touching code)
+
+For **Medium** and **Complex** tasks — on ANY execution path (superpowers, OpenSpec `/opsx:*`, or direct) — BEFORE the first code change, propose isolating the work in a git worktree with its own branch, closing the cycle with a PR when done. **Optional but highly recommended**: offer it in one line ("¿Trabajamos en un worktree con rama propia y PR al final? Muy recomendado para este cambio."), respect the answer, never create it silently, never insist after a "no".
+
+- If accepted: create the isolated workspace via `superpowers:using-git-worktrees` (native worktree tooling first, `git worktree` fallback), branch named by conventional-commit scope (`feat/...`, `fix/...`, `refactor/...`).
+- **After creating the worktree:** run `bash scripts/worktree-link.sh` from the worktree root, then `pnpm install`. The script only links the gitignored artifacts a worktree does not inherit (`backend/.keys`, `backend/.env`) — without them the backend cannot boot. The worktree installs its OWN dependencies: `core-back` is a workspace package (`packages/core-back`), so a per-worktree install produces a tree that is consistent with itself. *(Until the consolidation, the script also shared the main checkout's `node_modules`, because `core-back` was an external physical directory whose `@nestjs/*` peers were anchored to a single store — a separate install broke NestJS DI at boot with `ConfigService is not available in SharedModule`. That cannot happen any more, and with it went the `verifyDepsBeforeRun: false` workaround.)*
+- **Worktree location:** unconstrained for both backend and frontend work. `core-back` and `core-front` are both workspace members under `packages/`, with no external sibling-repo path dependency to resolve.
+- **Running the app in a worktree:** `pnpm dev:wt` runs the link script, `pnpm install` and `pnpm dev` in sequence, so it is safe as the single entry point.
+- On completion: finish with a PR to `main` (follow `superpowers:finishing-a-development-branch`); the verification/security gates below run BEFORE that PR as usual.
+- **Minor** tasks (localized change, 1–2 files) do NOT trigger this proposal — never offer a worktree for them.
 
 ### Quality Gates by Task Weight
 
@@ -161,6 +187,20 @@ Hard rules (valid even before reading the skill):
 Per-BC catalog at `cliter/<bounded-context>/business-rules/<aggregate>.md` — complementary memory, NOT a precondition for code changes (code is the executable truth). Consult it to answer "why does the system behave this way" and to detect contradictions during `/opsx:propose`. Manage it with the `business-rules-guard` skill and the `/business-rules:*` commands; after `/opsx:archive` of a change that declared rule actions in its proposal, run `/business-rules:promote`. Code MAY cite rules with `@rule BR-<BC>-<AGGREGATE>-<NNN>` in JSDoc (encouraged, not enforced). Rule content is **Spanish**; identifiers, keys, and citations are **English** — the mix is intentional, do NOT "harmonize" it. Index: `cliter/business-rules-index.json`; conventions: `docs/business-rules/README.md`.
 <!-- /catalyst-ai:business-rules -->
 
+<!-- catalyst-ai:platform-tools -->
+## Platform tools (`tools` BC)
+
+The `tools` bounded context ships three reusable capabilities. **When shaping any feature, evaluate whether one of them applies before hand-rolling infrastructure** — this is a design-time checklist, not a precondition:
+
+| Need at design time | Tool | Nature |
+| --- | --- | --- |
+| Config modifiable without redeploy, feature flag, encrypted secret | **key-value** | runtime (inject port `TOOLS_KEY_VALUE_CONFIG`); seed a BC's config keys at boot (inject port `TOOLS_KEY_VALUE_SEEDER`) |
+| Install / version a Postgres FUNCTION, PROCEDURE or TRIGGER | **procedures** | declarative `.sql` at boot + `run-scripts` API |
+| Schema change (column/table) or one-shot data migration | **migrations** | declarative `.sql` at boot + `run-scripts` API |
+
+Detail (API, firmas, workflow, gotchas) lives in the backend skill `catalyst-tools` (`backend/.claude/skills/catalyst-tools/SKILL.md`) — load it when actually wiring one. The **webhook** module is declared but not yet implemented; do not assume it works.
+<!-- /catalyst-ai:platform-tools -->
+
 <!-- catalyst-ai:model-assignments -->
 ## Model Assignments
 
@@ -181,7 +221,7 @@ On the FIRST opsx invocation of a session (command or equivalent natural-languag
 
 | Layer    | Stack                                                              |
 | -------- | ------------------------------------------------------------------ |
-| Backend  | NestJS 11, Sequelize, PostgreSQL, GraphQL + REST, Jest, Supertest  |
+| Backend  | NestJS 11, Drizzle, PostgreSQL, GraphQL + REST, Jest, Supertest    |
 | Frontend | Angular 22, Spartan UI, Tailwind 4, Apollo GraphQL.                |
 | Shared   | TypeScript, Prettier, Conventional Commits                         |
 | Tooling  | pnpm workspaces, Husky, Commitlint                                 |
@@ -221,5 +261,5 @@ it encapsulates the full regeneration procedure for `REGISTRY.md` (scan, classif
 duplicates, format).
 
 <!-- catalyst-ai:skills-index -->
-[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/business-rules-guard:{SKILL.md,audit.md,format.md,workflow.md}|skills/catalyst-cli:{SKILL.md,origin-conciliation.md,schema-versioning.md}|skills/catalyst-delegation:{SKILL.md}|skills/catalyst-schema:{SKILL.md,patterns-workflow.md,types-reference.md}|skills/catalyst-skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/catalyst-update-skill-registry:{SKILL.md}|skills/harness-rules-guard:{SKILL.md,enforcement.md,format.md}|skills/judgment-day:{SKILL.md,prompts-and-formats.md}|skills/openspec-apply-change:{SKILL.md}|skills/openspec-archive-change:{SKILL.md}|skills/openspec-explore:{SKILL.md}|skills/openspec-propose:{SKILL.md}|skills/typescript:{SKILL.md}|commands:{apply.md,archive.md,audit.md,catalyst-dev-mode.md,check.md,create-schema.md,document.md,explore.md,load-skill.md,promote.md,propose.md,review-module.md}|agents:{catalyst-schema-manager.md}|skills:{REGISTRY.md}
+[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/business-rules-guard:{SKILL.md,audit.md,format.md,workflow.md}|skills/catalyst-cli:{SKILL.md,origin-conciliation.md,schema-versioning.md}|skills/catalyst-delegation:{SKILL.md}|skills/catalyst-langs:{SKILL.md}|skills/catalyst-query-dsl:{SKILL.md,query-language.md}|skills/catalyst-report-creator:{SKILL.md,cube-authoring.md}|skills/catalyst-schema:{SKILL.md,patterns-workflow.md,types-reference.md}|skills/catalyst-skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/catalyst-update-skill-registry:{SKILL.md}|skills/harness-rules-guard:{SKILL.md,enforcement.md,format.md}|skills/judgment-day:{SKILL.md,prompts-and-formats.md}|skills/openspec-apply-change:{SKILL.md}|skills/openspec-archive-change:{SKILL.md}|skills/openspec-explore:{SKILL.md}|skills/openspec-propose:{SKILL.md}|skills/typescript:{SKILL.md}|commands:{apply.md,archive.md,audit.md,catalyst-dev-mode.md,check.md,create-schema.md,document.md,explore.md,load-skill.md,promote.md,propose.md,review-module.md}|agents:{catalyst-schema-manager.md}|skills:{REGISTRY.md}
 <!-- /catalyst-ai:skills-index -->

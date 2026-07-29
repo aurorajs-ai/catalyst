@@ -6,6 +6,7 @@ export * from './breadcrumb';
 //   import { AuroraChart } from '@aurora/components/chart';
 // (mirrors the dashboard module's components sub-barrel exclusion — keeps the initial bundle clean.)
 export * from './color-picker';
+export * from './custom-field-capture-form';
 export * from './data-table';
 export * from './date-picker';
 export * from './datetime-picker';
@@ -16,5 +17,6 @@ export * from './hlm-badge-icon-cell';
 export * from './hlm-password-strength';
 export * from './multiple-search-select';
 export * from './password-input';
+export * from './progress-uploader';
 export * from './search-select';
 export * from './types';

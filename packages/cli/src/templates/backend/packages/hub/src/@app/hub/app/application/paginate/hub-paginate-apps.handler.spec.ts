@@ -1,0 +1,116 @@
+/**
+ * TDD spec — HubPaginateAppsHandler: include/relations-stripping security fix (ITEM 2).
+ *
+ * Security context (F3 security review, S2 LOW — defense in depth):
+ *   HubGetAppsHandler already strips `include` (legacy Sequelize) and `relations`
+ *   (Aurora Query DSL) via the shared hubSanitizeEagerLoads() helper so a client
+ *   can never eager-load OAuthApplication through the launchpad list read.
+ *   HubPaginateAppsHandler is another hub/app read path and must apply the SAME
+ *   strip uniformly.
+ *
+ * ESM cascade workaround — same jest.mock pattern as hub-get-apps.handler.spec.ts.
+ */
+
+jest.mock('@api/graphql', () => ({}));
+jest.mock('@app/hub/app', () => ({
+  HubPaginateAppsService: class HubPaginateAppsService {},
+}));
+jest.mock('@app/hub/app/domain', () => ({}));
+jest.mock('@app/hub/app/shared', () => ({
+  hubSanitizeEagerLoads: jest.requireActual(
+    '@app/hub/app/shared/functions/hub-sanitize-eager-loads.function',
+  ).hubSanitizeEagerLoads,
+}));
+jest.mock('@aurorajs.dev/core-back', () => ({
+  Format: () => (_t: unknown, _k: unknown, d: unknown) => d,
+  HandlerMeta: class {},
+  QueryStatement: class QueryStatement {},
+}));
+
+import { HubPaginateAppsService } from '@app/hub/app';
+import { Test, TestingModule } from '@nestjs/testing';
+import { HubPaginateAppsHandler } from './hub-paginate-apps.handler';
+
+const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+const fakePagination = { items: [], total: 0, page: 1, pageSize: 10 };
+
+describe('HubPaginateAppsHandler — include/relations-stripping security fix (ITEM 2)', () => {
+  let handler: HubPaginateAppsHandler;
+  const paginateService = { main: jest.fn() };
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    paginateService.main.mockResolvedValue(fakePagination);
+
+    const moduleRef: TestingModule = await Test.createTestingModule({
+      providers: [
+        HubPaginateAppsHandler,
+        { provide: HubPaginateAppsService, useValue: paginateService },
+      ],
+    }).compile();
+
+    handler = moduleRef.get(HubPaginateAppsHandler);
+  });
+
+  it('(sec-1) strips `include` from constraint before calling the service', async () => {
+    await handler.main(undefined, { include: [{ association: 'application' }] } as never, handlerMeta);
+
+    const [, receivedConstraint] = paginateService.main.mock.calls[0];
+    expect(receivedConstraint).not.toHaveProperty('include');
+  });
+
+  it('(sec-2) strips `include` from queryStatement before calling the service', async () => {
+    await handler.main({ include: [{ association: 'application' }] } as never, undefined, handlerMeta);
+
+    const [receivedQuery] = paginateService.main.mock.calls[0];
+    expect(receivedQuery).not.toHaveProperty('include');
+  });
+
+  it('(sec-3) strips DSL `relations` from constraint before calling the service', async () => {
+    await handler.main(undefined, { relations: { application: true } } as never, handlerMeta);
+
+    const [, receivedConstraint] = paginateService.main.mock.calls[0];
+    expect(receivedConstraint).not.toHaveProperty('relations');
+  });
+
+  it('(sec-4) strips DSL `relations` from queryStatement before calling the service', async () => {
+    await handler.main({ relations: { application: true } } as never, undefined, handlerMeta);
+
+    const [receivedQuery] = paginateService.main.mock.calls[0];
+    expect(receivedQuery).not.toHaveProperty('relations');
+  });
+
+  it('(pres-1) preserves `where` / `limit` / `offset` after stripping include', async () => {
+    await handler.main(
+      {
+        where: { isActive: { eq: true } },
+        limit: 10,
+        offset: 20,
+        include: [{ association: 'application' }],
+      } as never,
+      undefined,
+      handlerMeta,
+    );
+
+    const [receivedQuery] = paginateService.main.mock.calls[0];
+    expect(receivedQuery).toMatchObject({
+      where: { isActive: { eq: true } },
+      limit: 10,
+      offset: 20,
+    });
+    expect(receivedQuery).not.toHaveProperty('include');
+  });
+
+  it('(pres-2) passes undefined through unmodified when no statements are provided', async () => {
+    await handler.main(undefined, undefined, handlerMeta);
+
+    const [receivedQuery, receivedConstraint] = paginateService.main.mock.calls[0];
+    expect(receivedQuery).toBeUndefined();
+    expect(receivedConstraint).toBeUndefined();
+  });
+
+  it('returns the pagination result from the service', async () => {
+    const result = await handler.main(undefined, undefined, handlerMeta);
+    expect(result).toEqual(fakePagination);
+  });
+});

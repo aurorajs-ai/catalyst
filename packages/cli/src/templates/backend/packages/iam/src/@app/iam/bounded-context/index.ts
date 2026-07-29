@@ -9,35 +9,7 @@ export * from './domain';
 export { IamDrizzleBoundedContextRepository } from './infrastructure/drizzle/iam-drizzle-bounded-context.repository';
 export { iamBoundedContextTable } from './infrastructure/drizzle/iam-drizzle-bounded-context.schema';
 
-// 3 - export services
-export {
-  IamCreateBoundedContextService,
-  IamCreateBoundedContextsService,
-  IamDeleteBoundedContextByIdService,
-  IamDeleteBoundedContextsService,
-  IamFindBoundedContextByIdService,
-  IamFindBoundedContextService,
-  IamGetBoundedContextsService,
-  IamPaginateBoundedContextsService,
-  IamUpdateBoundedContextByIdService,
-  IamUpdateBoundedContextsService,
-};
-
-// 4 - export handlers
-export {
-  IamCreateBoundedContextHandler,
-  IamCreateBoundedContextsHandler,
-  IamDeleteBoundedContextByIdHandler,
-  IamDeleteBoundedContextsHandler,
-  IamFindBoundedContextByIdHandler,
-  IamFindBoundedContextHandler,
-  IamGetBoundedContextsHandler,
-  IamPaginateBoundedContextsHandler,
-  IamUpdateBoundedContextByIdHandler,
-  IamUpdateBoundedContextsHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { IamCreateBoundedContextService } from './application/create/iam-create-bounded-context.service';
 import { IamCreateBoundedContextsService } from './application/create/iam-create-bounded-contexts.service';
 import { IamDeleteBoundedContextByIdService } from './application/delete/iam-delete-bounded-context-by-id.service';
@@ -49,7 +21,7 @@ import { IamPaginateBoundedContextsService } from './application/paginate/iam-pa
 import { IamUpdateBoundedContextByIdService } from './application/update/iam-update-bounded-context-by-id.service';
 import { IamUpdateBoundedContextsService } from './application/update/iam-update-bounded-contexts.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { IamCreateBoundedContextHandler } from './application/create/iam-create-bounded-context.handler';
 import { IamCreateBoundedContextsHandler } from './application/create/iam-create-bounded-contexts.handler';
 import { IamDeleteBoundedContextByIdHandler } from './application/delete/iam-delete-bounded-context-by-id.handler';
@@ -86,3 +58,31 @@ export const IamBoundedContextServices = [
   IamDeleteBoundedContextByIdService,
   IamDeleteBoundedContextsService,
 ];
+// 5 - export services
+export {
+  IamCreateBoundedContextService,
+  IamCreateBoundedContextsService,
+  IamDeleteBoundedContextByIdService,
+  IamDeleteBoundedContextsService,
+  IamFindBoundedContextByIdService,
+  IamFindBoundedContextService,
+  IamGetBoundedContextsService,
+  IamPaginateBoundedContextsService,
+  IamUpdateBoundedContextByIdService,
+  IamUpdateBoundedContextsService,
+};
+
+// 6 - export handlers
+export {
+  IamCreateBoundedContextHandler,
+  IamCreateBoundedContextsHandler,
+  IamDeleteBoundedContextByIdHandler,
+  IamDeleteBoundedContextsHandler,
+  IamFindBoundedContextByIdHandler,
+  IamFindBoundedContextHandler,
+  IamGetBoundedContextsHandler,
+  IamPaginateBoundedContextsHandler,
+  IamUpdateBoundedContextByIdHandler,
+  IamUpdateBoundedContextsHandler,
+};
+

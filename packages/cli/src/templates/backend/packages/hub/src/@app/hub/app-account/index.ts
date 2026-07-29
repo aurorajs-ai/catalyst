@@ -9,33 +9,7 @@ export * from './domain';
 export { HubDrizzleAppAccountRepository } from './infrastructure/drizzle/hub-drizzle-app-account.repository';
 export { hubAppAccountTable } from './infrastructure/drizzle/hub-drizzle-app-account.schema';
 
-// 3 - export services
-export {
-  HubCreateAppAccountService,
-  HubCreateAppsAccountsService,
-  HubDeleteAppAccountByIdService,
-  HubDeleteAppsAccountsService,
-  HubFindAppAccountByIdService,
-  HubFindAppAccountService,
-  HubGetAppsAccountsService,
-  HubPaginateAppsAccountsService,
-  HubUpdateAppAccountByIdService,
-};
-
-// 4 - export handlers
-export {
-  HubCreateAppAccountHandler,
-  HubCreateAppsAccountsHandler,
-  HubDeleteAppAccountByIdHandler,
-  HubDeleteAppsAccountsHandler,
-  HubFindAppAccountByIdHandler,
-  HubFindAppAccountHandler,
-  HubGetAppsAccountsHandler,
-  HubPaginateAppsAccountsHandler,
-  HubUpdateAppAccountByIdHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { HubCreateAppAccountService } from './application/create/hub-create-app-account.service';
 import { HubCreateAppsAccountsService } from './application/create/hub-create-apps-accounts.service';
 import { HubDeleteAppAccountByIdService } from './application/delete/hub-delete-app-account-by-id.service';
@@ -46,7 +20,7 @@ import { HubGetAppsAccountsService } from './application/get/hub-get-apps-accoun
 import { HubPaginateAppsAccountsService } from './application/paginate/hub-paginate-apps-accounts.service';
 import { HubUpdateAppAccountByIdService } from './application/update/hub-update-app-account-by-id.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { HubCreateAppAccountHandler } from './application/create/hub-create-app-account.handler';
 import { HubCreateAppsAccountsHandler } from './application/create/hub-create-apps-accounts.handler';
 import { HubDeleteAppAccountByIdHandler } from './application/delete/hub-delete-app-account-by-id.handler';
@@ -80,3 +54,29 @@ export const HubAppAccountServices = [
   HubDeleteAppAccountByIdService,
   HubDeleteAppsAccountsService,
 ];
+// 5 - export services
+export {
+  HubCreateAppAccountService,
+  HubCreateAppsAccountsService,
+  HubDeleteAppAccountByIdService,
+  HubDeleteAppsAccountsService,
+  HubFindAppAccountByIdService,
+  HubFindAppAccountService,
+  HubGetAppsAccountsService,
+  HubPaginateAppsAccountsService,
+  HubUpdateAppAccountByIdService,
+};
+
+// 6 - export handlers
+export {
+  HubCreateAppAccountHandler,
+  HubCreateAppsAccountsHandler,
+  HubDeleteAppAccountByIdHandler,
+  HubDeleteAppsAccountsHandler,
+  HubFindAppAccountByIdHandler,
+  HubFindAppAccountHandler,
+  HubGetAppsAccountsHandler,
+  HubPaginateAppsAccountsHandler,
+  HubUpdateAppAccountByIdHandler,
+};
+

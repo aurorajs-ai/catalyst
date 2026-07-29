@@ -14,23 +14,14 @@
     "noImplicitAny": false,
     "outDir": "./dist",
     "paths": {
-      "@api/*": [
-        "./src/@api/*"
-      ],
-      "@app/*": [
-        "./src/@app/*"
-      ],
-      "@aurora/*": [
-        "./src/@aurora/*"
-      ],
-      "@bridges/*": [
-        "./src/@bridges/*"
-      ],
-      "@config/*": [
-        "./src/@config/*"
-      ]
+      "@api/*": ["./src/@api/*"],
+      "@app/*": ["./src/@app/*"],
+      "@aurora/*": ["./src/@aurora/*"],
+      "@bridges/*": ["./src/@bridges/*"],
+      "@config/*": ["./src/@config/*"]
     },
     "removeComments": false,
+    "resolveJsonModule": true,
     "resolvePackageJsonExports": true,
     "skipLibCheck": true,
     "sourceMap": true,

@@ -9,33 +9,7 @@ export * from './domain';
 export { OAuthDrizzleApplicationClientRepository } from './infrastructure/drizzle/o-auth-drizzle-application-client.repository';
 export { oAuthApplicationClientTable } from './infrastructure/drizzle/o-auth-drizzle-application-client.schema';
 
-// 3 - export services
-export {
-  OAuthCreateApplicationClientService,
-  OAuthCreateApplicationsClientsService,
-  OAuthDeleteApplicationClientByIdService,
-  OAuthDeleteApplicationsClientsService,
-  OAuthFindApplicationClientByIdService,
-  OAuthFindApplicationClientService,
-  OAuthGetApplicationsClientsService,
-  OAuthPaginateApplicationsClientsService,
-  OAuthUpdateApplicationClientByIdService,
-};
-
-// 4 - export handlers
-export {
-  OAuthCreateApplicationClientHandler,
-  OAuthCreateApplicationsClientsHandler,
-  OAuthDeleteApplicationClientByIdHandler,
-  OAuthDeleteApplicationsClientsHandler,
-  OAuthFindApplicationClientByIdHandler,
-  OAuthFindApplicationClientHandler,
-  OAuthGetApplicationsClientsHandler,
-  OAuthPaginateApplicationsClientsHandler,
-  OAuthUpdateApplicationClientByIdHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { OAuthCreateApplicationClientService } from './application/create/o-auth-create-application-client.service';
 import { OAuthCreateApplicationsClientsService } from './application/create/o-auth-create-applications-clients.service';
 import { OAuthDeleteApplicationClientByIdService } from './application/delete/o-auth-delete-application-client-by-id.service';
@@ -46,7 +20,7 @@ import { OAuthGetApplicationsClientsService } from './application/get/o-auth-get
 import { OAuthPaginateApplicationsClientsService } from './application/paginate/o-auth-paginate-applications-clients.service';
 import { OAuthUpdateApplicationClientByIdService } from './application/update/o-auth-update-application-client-by-id.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { OAuthCreateApplicationClientHandler } from './application/create/o-auth-create-application-client.handler';
 import { OAuthCreateApplicationsClientsHandler } from './application/create/o-auth-create-applications-clients.handler';
 import { OAuthDeleteApplicationClientByIdHandler } from './application/delete/o-auth-delete-application-client-by-id.handler';
@@ -80,3 +54,29 @@ export const OAuthApplicationClientServices = [
   OAuthDeleteApplicationClientByIdService,
   OAuthDeleteApplicationsClientsService,
 ];
+// 5 - export services
+export {
+  OAuthCreateApplicationClientService,
+  OAuthCreateApplicationsClientsService,
+  OAuthDeleteApplicationClientByIdService,
+  OAuthDeleteApplicationsClientsService,
+  OAuthFindApplicationClientByIdService,
+  OAuthFindApplicationClientService,
+  OAuthGetApplicationsClientsService,
+  OAuthPaginateApplicationsClientsService,
+  OAuthUpdateApplicationClientByIdService,
+};
+
+// 6 - export handlers
+export {
+  OAuthCreateApplicationClientHandler,
+  OAuthCreateApplicationsClientsHandler,
+  OAuthDeleteApplicationClientByIdHandler,
+  OAuthDeleteApplicationsClientsHandler,
+  OAuthFindApplicationClientByIdHandler,
+  OAuthFindApplicationClientHandler,
+  OAuthGetApplicationsClientsHandler,
+  OAuthPaginateApplicationsClientsHandler,
+  OAuthUpdateApplicationClientByIdHandler,
+};
+

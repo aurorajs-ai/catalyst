@@ -22,15 +22,13 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-
-import type { IndexedRule } from '../../scripts/_catalog-runtime/types.ts';
-
 import { loadCatalogIndex } from '../../scripts/_catalog-runtime/index.ts';
 import { findRepoRoot } from '../../scripts/_catalog-runtime/repo-root.ts';
+import type { IndexedRule } from '../../scripts/_catalog-runtime/types.ts';
 
 interface HookInput {
-  cwd?: string;
   prompt?: string;
+  cwd?: string;
 }
 
 const BR_INDEX_FILE = 'cliter/business-rules-index.json';
@@ -45,7 +43,7 @@ const MAX_HR_RULES_INJECTED = 3;
 
 function readStdinSync(): string {
   try {
-    return readFileSync(0, 'utf8');
+    return readFileSync(0, 'utf-8');
   } catch {
     return '';
   }
@@ -58,28 +56,25 @@ function scoreRule(rule: IndexedRule, promptLower: string): number {
     const aggName = agg.split('/').pop() ?? agg;
     if (promptLower.includes(aggName.toLowerCase())) score += 10;
   }
-
   // Bounded context name match (medium signal)
   for (const bc of rule.bounded_contexts) {
     if (promptLower.includes(bc.toLowerCase())) score += 5;
   }
-
   // Keyword match (weakest signal — keywords can be common words)
   for (const kw of rule.keywords) {
     const kwLower = kw.toLowerCase();
     if (kwLower.length < 4) continue; // skip noise
     if (promptLower.includes(kwLower)) score += 3;
   }
-
   // Rule ID explicit mention
   if (promptLower.includes(rule.id.toLowerCase())) score += 50;
   return score;
 }
 
-function loadRuleBody(repoRoot: string, filePath: string, ruleId: string): null | string {
+function loadRuleBody(repoRoot: string, filePath: string, ruleId: string): string | null {
   try {
     const abs = resolve(repoRoot, filePath);
-    const content = readFileSync(abs, 'utf8');
+    const content = readFileSync(abs, 'utf-8');
     // Locate the section starting at "## <ruleId> —" until the next "## " or EOF
     const headingPattern = new RegExp(`^##\\s+${ruleId}\\s+—`, 'm');
     const match = content.match(headingPattern);
@@ -92,7 +87,6 @@ function loadRuleBody(repoRoot: string, filePath: string, ruleId: string): null 
     if (section.length > MAX_BODY_CHARS_PER_RULE) {
       section = section.slice(0, MAX_BODY_CHARS_PER_RULE) + '\n\n... (truncated)';
     }
-
     return section;
   } catch {
     return null;
@@ -120,7 +114,6 @@ function runInjection(): void {
   } catch {
     return;
   }
-
   const prompt = input.prompt ?? '';
   if (!prompt.trim()) return;
 
@@ -177,7 +170,7 @@ function runInjection(): void {
  * `JSON.parse(...) as CatalogIndex` lacked, which crashed on
  * `Object.values(undefined)` when an index parsed but had no `byId`.
  */
-function buildBusinessRulesBlock(repoRoot: string, promptLower: string): null | string {
+function buildBusinessRulesBlock(repoRoot: string, promptLower: string): string | null {
   const index = loadCatalogIndex(repoRoot, BR_INDEX_FILE);
   if (index === null) return null;
 
@@ -187,28 +180,34 @@ function buildBusinessRulesBlock(repoRoot: string, promptLower: string): null | 
     const score = scoreRule(rule, promptLower);
     if (score > 0) scored.push({ rule, score });
   }
-
   if (scored.length === 0) return null;
 
   scored.sort((a, b) => b.score - a.score);
   const top = scored.slice(0, MAX_RULES_INJECTED);
 
   const lines: string[] = [];
-  lines.push('---', '# Business rules potencialmente relevantes para este prompt', '', 
-    `Detectadas ${scored.length} reglas activas/propuestas con relación al prompt; mostrando las ${top.length} más relevantes. El catálogo completo vive en \`cliter/<bc>/business-rules/<aggregate>.md\`.`, ''
+  lines.push('---');
+  lines.push('# Business rules potencialmente relevantes para este prompt');
+  lines.push('');
+  lines.push(
+    `Detectadas ${scored.length} reglas activas/propuestas con relación al prompt; mostrando las ${top.length} más relevantes. El catálogo completo vive en \`cliter/<bc>/business-rules/<aggregate>.md\`.`,
   );
+  lines.push('');
   for (const { rule } of top) {
     const body = loadRuleBody(repoRoot, rule.filePath, rule.id);
     if (body) {
-      lines.push(body, '');
+      lines.push(body);
+      lines.push('');
     } else {
-      lines.push(`## ${rule.id} — ${rule.title}`, 
-        `(state: ${rule.state}, severity: ${rule.severity}, file: ${rule.filePath})`, ''
+      lines.push(`## ${rule.id} — ${rule.title}`);
+      lines.push(
+        `(state: ${rule.state}, severity: ${rule.severity}, file: ${rule.filePath})`,
       );
+      lines.push('');
     }
   }
-
-  lines.push('---', 
+  lines.push('---');
+  lines.push(
     'Recordatorio: las reglas anteriores son **memoria + detector**, no enforcement. El código sigue siendo la verdad ejecutable. Si el cambio toca alguna de estas reglas, declara las acciones en `proposal.md` (sección "Business rules affected") y ejecuta `/business-rules:promote` tras `/opsx:archive`.',
   );
 
@@ -223,7 +222,7 @@ function buildBusinessRulesBlock(repoRoot: string, promptLower: string): null | 
  * `null` (nothing emitted) when the HR index is absent/corrupt/malformed or no
  * rule scores > 0 — preserving the BR-only baseline.
  */
-function buildHarnessRulesBlock(repoRoot: string, promptLower: string): null | string {
+function buildHarnessRulesBlock(repoRoot: string, promptLower: string): string | null {
   const index = loadCatalogIndex(repoRoot, HR_INDEX_FILE);
   if (index === null) return null;
 
@@ -233,30 +232,34 @@ function buildHarnessRulesBlock(repoRoot: string, promptLower: string): null | s
     const score = scoreRule(rule, promptLower);
     if (score > 0) scored.push({ rule, score });
   }
-
   if (scored.length === 0) return null;
 
   scored.sort((a, b) => b.score - a.score);
   const top = scored.slice(0, MAX_HR_RULES_INJECTED);
 
   const lines: string[] = [];
-  lines.push('---', '# Harness rules que gobiernan este trabajo — constraints arquitectónicos, no solo memoria', '', 
-    `Detectadas ${scored.length} harness rules activas relacionadas con el prompt; mostrando las ${top.length} más relevantes. Estas NO son memoria opcional: son CONSTRAINTS arquitectónicos que gobiernan lo que vas a tocar. El catálogo vive en \`cliter/harness-rules/<topic>.md\` (índice: \`cliter/harness-rules-index.json\`).`, ''
+  lines.push('---');
+  lines.push('# Harness rules que gobiernan este trabajo — constraints arquitectónicos, no solo memoria');
+  lines.push('');
+  lines.push(
+    `Detectadas ${scored.length} harness rules activas relacionadas con el prompt; mostrando las ${top.length} más relevantes. Estas NO son memoria opcional: son CONSTRAINTS arquitectónicos que gobiernan lo que vas a tocar. El catálogo vive en \`cliter/harness-rules/<topic>.md\` (índice: \`cliter/harness-rules-index.json\`).`,
   );
+  lines.push('');
   for (const { rule } of top) {
     const body = loadRuleBody(repoRoot, rule.filePath, rule.id);
     if (body) {
-      lines.push(body, '');
+      lines.push(body);
+      lines.push('');
     } else {
+      lines.push(`## ${rule.id} — ${rule.title}`);
       lines.push(
-        `## ${rule.id} — ${rule.title}`,
         `(state: ${rule.state}, severity: ${rule.severity}, paths: ${rule.paths.join(', ')}, file: ${rule.filePath})`,
-        '',
       );
+      lines.push('');
     }
   }
-
-  lines.push('---', 
+  lines.push('---');
+  lines.push(
     'Antes de tocar código gobernado por estas reglas: COMPLY por defecto. Si tu approach VIOLA una HR `blocking`, PARA — la opción es derogar la regla (decisión arquitectónica deliberada en su propio change), crear una excepción justificada, o demostrar que no hay conflicto. Las harness rules no se cristalizan por-change como las business rules: son constraints estables.',
   );
 

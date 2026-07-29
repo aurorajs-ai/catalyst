@@ -33,14 +33,18 @@
   "launchpad": {
     "Title": "Launchpad",
     "Subtitle": "Selecciona una aplicación para acceder a ella",
-    "Loading": "Cargando aplicaciones...",
     "NoApps": "No hay aplicaciones registradas",
     "NoAppsDescription": "Registra aplicaciones satélite desde el panel de administración de HUB.",
-    "Open": "Abrir",
     "Favorites": "Favoritos",
     "AllApps": "Todas las aplicaciones",
     "Favorite": "Añadir a favoritos",
     "Unfavorite": "Quitar de favoritos",
-    "DragHandle": "Arrastrar para reordenar"
+    "DragHandle": "Arrastrar para reordenar",
+    "GrabAnnouncement": "capturado. Usa las flechas para mover, Enter para confirmar, Escape para cancelar.",
+    "MoveAnnouncement": "movido a columna {{col}}, fila {{row}} en {{group}}.",
+    "CommitAnnouncement": "colocado en columna {{col}}, fila {{row}} en {{group}}.",
+    "CancelAnnouncement": "movimiento cancelado. Vuelto a la posición original.",
+    "GroupFavorites": "Favoritos",
+    "GroupAllApps": "Todas las aplicaciones"
   }
 }

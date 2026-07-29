@@ -1,10 +1,16 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/hub/app.aurora.yaml
+ *
+ * SECURITY DIVERGENCE — do NOT remove this block on regeneration.
+ * hubFindApp is a hub/app read path, same as hubGetApps — it must uniformly apply
+ * hubSanitizeEagerLoads() (shared at @app/hub/app/shared) so a client cannot
+ * eager-load OAuthApplication through this path either (F3 security review, ITEM 2).
  */
 import { HubApp } from '@api/graphql';
 import { HubFindAppService } from '@app/hub/app';
 import { HubAppFieldSchema } from '@app/hub/app/domain';
+import { hubSanitizeEagerLoads } from '@app/hub/app/shared';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
@@ -18,7 +24,11 @@ export class HubFindAppHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<HubApp> {
-    const app = await this.findService.main(queryStatement, constraint, handlerMeta);
+    const app = await this.findService.main(
+      hubSanitizeEagerLoads(queryStatement),
+      hubSanitizeEagerLoads(constraint),
+      handlerMeta,
+    );
 
     if (!app) {
       throw new NotFoundException(`HubApp not found`);

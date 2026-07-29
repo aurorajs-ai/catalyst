@@ -1,10 +1,17 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/hub/app.aurora.yaml
+ *
+ * SECURITY DIVERGENCE — do NOT remove this block on regeneration.
+ * hubPaginateApps is a hub/app read path, same as hubGetApps — it must uniformly
+ * apply hubSanitizeEagerLoads() (shared at @app/hub/app/shared) so a client
+ * cannot eager-load OAuthApplication through this path either
+ * (F3 security review, ITEM 2).
  */
 import { Pagination } from '@api/graphql';
 import { HubPaginateAppsService } from '@app/hub/app';
 import { HubAppFieldSchema } from '@app/hub/app/domain';
+import { hubSanitizeEagerLoads } from '@app/hub/app/shared';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
@@ -18,6 +25,10 @@ export class HubPaginateAppsHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<Pagination> {
-    return await this.paginateService.main(queryStatement, constraint, handlerMeta);
+    return await this.paginateService.main(
+      hubSanitizeEagerLoads(queryStatement),
+      hubSanitizeEagerLoads(constraint),
+      handlerMeta,
+    );
   }
 }

@@ -1,5 +1,5 @@
 import * as fs from 'node:fs';
-import path from 'node:path';
+import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -7,18 +7,18 @@ const __dirname = path.dirname(__filename);
 
 // ─── Interfaces ───────────────────────────────────────────────
 interface SkillGroup {
-  /** .md files found in this group */
-  files: string[];
   /** Relative path from .claude/ (e.g. "skills/aurora-cqrs") */
   relativePath: string;
+  /** .md files found in this group */
+  files: string[];
 }
 
 interface IndexResult {
   groups: SkillGroup[];
-  totalAgents: number;
-  totalCommands: number;
-  totalFiles: number;
   totalSkills: number;
+  totalCommands: number;
+  totalAgents: number;
+  totalFiles: number;
 }
 
 interface ProjectResult {
@@ -31,8 +31,8 @@ interface ProjectResult {
 }
 
 interface ValidationWarning {
-  message: string;
   path: string;
+  message: string;
 }
 
 // ─── Constants ────────────────────────────────────────────────
@@ -94,18 +94,10 @@ function scanMdFiles(dir: string, baseDir: string): string[] {
       results.push(rel);
     }
   }
-
   return results;
 }
 
 /** Group files by category and subfolder */
-function catOrder(k: string): number {
-  if (k.startsWith('skills/')) return 0;
-  if (k === 'commands') return 1;
-  if (k.startsWith('agents')) return 2;
-  return 3;
-}
-
 function groupFiles(files: string[]): SkillGroup[] {
   const groupMap = new Map<string, string[]>();
 
@@ -130,13 +122,19 @@ function groupFiles(files: string[]): SkillGroup[] {
     }
 
     if (!groupMap.has(groupKey)) groupMap.set(groupKey, []);
-    groupMap.get(groupKey)!.push(parts.at(-1));
+    groupMap.get(groupKey)!.push(parts[parts.length - 1]);
   }
 
   // Sort groups: skills/* first, then the rest
   const sortedKeys = [...groupMap.keys()].sort((a, b) => {
+    const catOrder = (k: string) => {
+      if (k.startsWith('skills/')) return 0;
+      if (k === 'commands') return 1;
+      if (k.startsWith('agents')) return 2;
+      return 3;
+    };
     const diff = catOrder(a) - catOrder(b);
-    return diff === 0 ? a.localeCompare(b) : diff;
+    return diff !== 0 ? diff : a.localeCompare(b);
   });
 
   return sortedKeys.map((key) => {
@@ -149,7 +147,7 @@ function groupFiles(files: string[]): SkillGroup[] {
     });
     // Remove duplicates
     const unique = [...new Set(sorted)];
-    return { files: unique, relativePath: key };
+    return { relativePath: key, files: unique };
   });
 }
 
@@ -175,28 +173,35 @@ function computeStats(groups: SkillGroup[]): IndexResult {
     else if (g.relativePath.startsWith('agents')) totalAgents++;
   }
 
-  return { groups, totalAgents, totalCommands, totalFiles, totalSkills };
+  return { groups, totalSkills, totalCommands, totalAgents, totalFiles };
 }
 
 // ─── CLAUDE.md injection ──────────────────────────────────────
 
 function injectIndex(claudeMdPath: string, index: string): void {
-  let content = fs.existsSync(claudeMdPath)
-    ? fs.readFileSync(claudeMdPath, 'utf8')
-    : '';
+  let content: string;
+
+  if (fs.existsSync(claudeMdPath)) {
+    content = fs.readFileSync(claudeMdPath, 'utf-8');
+  } else {
+    content = '';
+  }
 
   const startIdx = content.indexOf(MARKER_START);
   const endIdx = content.indexOf(MARKER_END);
 
-  // Replace between markers when both are present; append at end otherwise.
-  content =
-    startIdx !== -1 && endIdx !== -1
-      ? content.slice(0, Math.max(0, startIdx)) +
-        index +
-        content.slice(Math.max(0, endIdx + MARKER_END.length))
-      : content.trimEnd() + '\n\n' + index + '\n';
+  if (startIdx !== -1 && endIdx !== -1) {
+    // Replace between markers
+    content =
+      content.substring(0, startIdx) +
+      index +
+      content.substring(endIdx + MARKER_END.length);
+  } else {
+    // Append at end
+    content = content.trimEnd() + '\n\n' + index + '\n';
+  }
 
-  fs.writeFileSync(claudeMdPath, content, 'utf8');
+  fs.writeFileSync(claudeMdPath, content, 'utf-8');
 }
 
 // ─── Validation ───────────────────────────────────────────────
@@ -209,13 +214,13 @@ function validate(groups: SkillGroup[]): ValidationWarning[] {
 
     if (!g.files.includes('SKILL.md')) {
       warnings.push({
-        message: 'SKILL.md not found',
         path: g.relativePath,
+        message: 'SKILL.md not found',
       });
     } else if (g.files.length === 1) {
       warnings.push({
-        message: 'only contains SKILL.md (consider adding more docs)',
         path: g.relativePath,
+        message: 'only contains SKILL.md (consider adding more docs)',
       });
     }
   }
@@ -239,7 +244,6 @@ function watchMode(verbose: boolean): void {
       if (filename) {
         console.log(`[${timestamp}] Change detected: ${filename}`);
       }
-
       const results = runAll(false, false, verbose);
       for (const r of results) {
         console.log(
@@ -349,7 +353,6 @@ function runAll(
         `✓ ${r.name}: ${r.stats.totalSkills} skills, ${r.stats.totalCommands} commands, ${r.stats.totalAgents} agents`,
       );
     }
-
     console.log(`✓ ${results.length} CLAUDE.md files updated`);
   }
 
@@ -359,9 +362,9 @@ function runAll(
 // ─── CLI ──────────────────────────────────────────────────────
 
 function main(): void {
-  const args = new Set(process.argv.slice(2));
+  const args = process.argv.slice(2);
 
-  if (args.has('--help')) {
+  if (args.includes('--help')) {
     console.log(`
 Usage: npx tsx .claude/scripts/generate-skills-index.ts [options]
 
@@ -383,10 +386,10 @@ Examples:
     return;
   }
 
-  const dryRun = args.has('--dry-run');
-  const validateFlag = args.has('--validate');
-  const verbose = args.has('--verbose');
-  const watch = args.has('--watch');
+  const dryRun = args.includes('--dry-run');
+  const validateFlag = args.includes('--validate');
+  const verbose = args.includes('--verbose');
+  const watch = args.includes('--watch');
 
   // Initial run
   runAll(dryRun, validateFlag, verbose);

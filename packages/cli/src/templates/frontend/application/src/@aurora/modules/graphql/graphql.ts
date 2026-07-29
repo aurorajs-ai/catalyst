@@ -4,15 +4,37 @@ import { CombinedGraphQLErrors } from '@apollo/client/errors';
 
 import type { GraphQLOriginalError, GraphQLTranslationError } from './graphql.types';
 
-const normalizeErrorMessage = (message: unknown): string => {
+type ErrorTranslator = (translationKey: string, params?: Record<string, unknown>) => string;
+
+/**
+ * `message` may be a plain string, an array (NestJS `BadRequestException(errorSink)`
+ * bodies — see aurora-core-back's `sanitizeRecord`), or a bare object. Array entries
+ * are themselves either plain strings (every handler except one) OR structured
+ * `{ message, translation, params }` objects (aurora-core-back's `ArrayTypeHandler`,
+ * enforce-required-many-to-many-relationships design.md D3). A structured entry's
+ * `translation` key is resolved via `translator` when one is supplied; plain-string
+ * entries and objects without a `translation` key are untouched (today's behavior).
+ */
+const normalizeErrorMessage = (message: unknown, translator?: ErrorTranslator): string => {
   if (typeof message === 'string') return message;
-  if (Array.isArray(message)) return message.map(normalizeErrorMessage).join(', ');
+  if (Array.isArray(message)) {
+    return message.map((entry) => normalizeErrorMessage(entry, translator)).join(', ');
+  }
   if (message && typeof message === 'object') {
+    const obj = message as Record<string, unknown>;
+    const translationKey = obj['translation'];
+    if (translator && typeof translationKey === 'string' && translationKey.length > 0) {
+      const params = obj['params'] as Record<string, unknown> | undefined;
+      const translated = translator(translationKey, params);
+      // Transloco returns the key itself when no catalog entry exists — treat that
+      // as "untranslatable" and fall through to the plain message instead.
+      if (translated && translated !== translationKey) return translated;
+    }
     // Standard NestJS message objects carry a 'message' key. If the key is absent
     // (e.g. RFC 6749 OAuth bodies), JSON.stringify is the last-resort fallback.
     // This path is NOT normally reached for OAuth errors because they are filtered out
     // via skipCodes BEFORE translation; it exists only for non-OAuth callers.
-    return ((message as Record<string, unknown>)['message'] as string) ?? JSON.stringify(message);
+    return (obj['message'] as string) ?? JSON.stringify(message);
   }
   return String(message);
 };
@@ -69,7 +91,7 @@ export const isGraphqlErrorWithCode = (err: unknown, code: string): boolean => {
  */
 export const extractGraphqlErrorTranslations = (
   graphqlErrors: ReadonlyArray<GraphQLFormattedError>,
-  translator: (translationKey: string, params?: Record<string, unknown>) => string,
+  translator: ErrorTranslator,
   skipCodes?: readonly string[],
 ): GraphQLTranslationError[] => {
   return graphqlErrors
@@ -88,7 +110,7 @@ export const extractGraphqlErrorTranslations = (
         translation: originalError.translation,
         message: originalError.translation
           ? translator(originalError.translation, originalError.params)
-          : normalizeErrorMessage(originalError.message),
+          : normalizeErrorMessage(originalError.message, translator),
       };
     });
 };

@@ -39,7 +39,10 @@ type Query {
     constraint: QueryStatementInput
   ): [OAuthApplicationClient]!
 
-  oAuthPaginateApplicationsClients(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+  oAuthPaginateApplicationsClients(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
 }
 
 type Mutation {

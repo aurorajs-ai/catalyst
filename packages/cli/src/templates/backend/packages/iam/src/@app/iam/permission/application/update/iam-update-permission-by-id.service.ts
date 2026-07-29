@@ -16,7 +16,6 @@ export class IamUpdatePermissionByIdService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<void> {
-    // update by id
     await this.repository.updateById(payload, {
       constraint,
       handlerMeta,

@@ -62,15 +62,13 @@ import {
 } from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-
-import type { IndexedRule, RuleDetect } from '../../scripts/_catalog-runtime/types.ts';
-
 import {
   loadCatalogIndex,
   rulesByPath,
   toRepoRelative,
 } from '../../scripts/_catalog-runtime/index.ts';
 import { findRepoRoot } from '../../scripts/_catalog-runtime/repo-root.ts';
+import type { IndexedRule, RuleDetect } from '../../scripts/_catalog-runtime/types.ts';
 
 const HR_INDEX_FILE = 'cliter/harness-rules-index.json';
 
@@ -80,17 +78,17 @@ interface ContentViolation {
 }
 
 interface HookInput {
-  cwd?: string;
-  tool_input?: {
-    content?: string;
-    file_path?: string;
-  };
   tool_name?: string;
+  tool_input?: {
+    file_path?: string;
+    content?: string;
+  };
+  cwd?: string;
 }
 
 type PathClassification =
-  | { aggregate: string; bc: string; kind: 'aggregate'; }
-  | { bc: string; flow: string; kind: 'hand-written-flow'; layer: 'api' | 'app' }
+  | { kind: 'aggregate'; bc: string; aggregate: string }
+  | { kind: 'hand-written-flow'; bc: string; flow: string; layer: 'api' | 'app' }
   | { kind: 'cross-bc' }
   | { kind: 'framework' }
   | { kind: 'misplaced-e2e' }
@@ -162,7 +160,7 @@ function isInvokedDirectly(): boolean {
 function main(): void {
   let raw = '';
   try {
-    raw = readFileSync(0, 'utf8');
+    raw = readFileSync(0, 'utf-8');
   } catch {
     process.exit(0);
   }
@@ -222,7 +220,7 @@ function main(): void {
   // NO verification signal between attempts — the cache only guarantees the nudge
   // fires at most once per path; a retry to the same path simply proceeds.
   if (existsSync(stateFile)) {
-    const nudgedPaths = readFileSync(stateFile, 'utf8').split('\n').filter(Boolean);
+    const nudgedPaths = readFileSync(stateFile, 'utf-8').split('\n').filter(Boolean);
     if (nudgedPaths.includes(filePath)) process.exit(0);
   }
 
@@ -230,7 +228,7 @@ function main(): void {
   // nudge fires once per path per session).
   try {
     mkdirSync(dirname(stateFile), { recursive: true });
-    const existing = existsSync(stateFile) ? readFileSync(stateFile, 'utf8') : '';
+    const existing = existsSync(stateFile) ? readFileSync(stateFile, 'utf-8') : '';
     writeFileSync(stateFile, existing + filePath + '\n');
   } catch {
     // Non-fatal — proceed to block message anyway.
@@ -317,7 +315,6 @@ function resolveContentViolations(filePath: string, content: string): ContentVio
         violations.push({ id: rule.id, message: detect.message });
       }
     }
-
     return violations.sort((a, b) => a.id.localeCompare(b.id));
   } catch {
     return [];
@@ -331,9 +328,9 @@ function resolveContentViolations(filePath: string, content: string): ContentVio
  * rules carry a mechanical content check. The index is genuinely external JSON,
  * so the shape is narrowed at runtime here (honest boundary narrowing).
  */
-function activeDetect(rule: IndexedRule): null | RuleDetect {
+function activeDetect(rule: IndexedRule): RuleDetect | null {
   if (rule.state !== 'active') return null;
-  const {detect} = rule;
+  const detect = rule.detect;
   if (detect === undefined) return null;
   if (typeof detect.pattern !== 'string' || detect.pattern.length === 0) return null;
   if (typeof detect.message !== 'string' || detect.message.length === 0) return null;
@@ -346,18 +343,17 @@ function classifyPath(filePath: string, projectDir: string): PathClassification 
     const [, layer, bc, folder] = apiAppMatch;
     const aggregateYaml = resolve(projectDir, 'cliter', bc, `${folder}.aurora.yaml`);
     if (existsSync(aggregateYaml)) {
-      return { aggregate: folder, bc, kind: 'aggregate' };
+      return { kind: 'aggregate', bc, aggregate: folder };
     }
-
     // No matching YAML → hand-written flow OR a BC whose YAML uses subdirs.
     // Quick sanity check: if cliter/<bc>/ exists but no <folder>.aurora.yaml,
     // treat as hand-written. If the BC dir does not exist at all, fall through.
     const bcDir = resolve(projectDir, 'cliter', bc);
     if (existsSync(bcDir) && listYamlAggregates(bcDir).length > 0) {
       return {
+        kind: 'hand-written-flow',
         bc,
         flow: folder,
-        kind: 'hand-written-flow',
         layer: layer as 'api' | 'app',
       };
     }
@@ -453,29 +449,18 @@ function buildMessage(
 
 function describeClassification(c: PathClassification): string {
   switch (c.kind) {
-    case 'aggregate': {
+    case 'aggregate':
       return `Cliter-generated aggregate territory (${c.bc}/${c.aggregate})`;
-    }
-
-    case 'cross-bc': {
-      return 'Cross-BC bridge / port / adapter';
-    }
-
-    case 'framework': {
-      return 'Framework / shared infrastructure (@aurora)';
-    }
-
-    case 'hand-written-flow': {
+    case 'hand-written-flow':
       return `HAND-WRITTEN protocol-flow (${c.bc}/${c.flow}, layer @${c.layer})`;
-    }
-
-    case 'misplaced-e2e': {
+    case 'cross-bc':
+      return 'Cross-BC bridge / port / adapter';
+    case 'framework':
+      return 'Framework / shared infrastructure (@aurora)';
+    case 'misplaced-e2e':
       return 'MISPLACED e2e/acceptance test (belongs under test/acceptance/<bc>/)';
-    }
-
-    case 'unknown': {
+    case 'unknown':
       return 'Unclassified path under backend/src/';
-    }
   }
 }
 
@@ -508,7 +493,7 @@ Don't place \`*.controller.ts\` / \`*.resolver.ts\` flat in the flow root — us
 Path under a Cliter-managed aggregate (\`${c.bc}/${c.aggregate}\`) — most code here is CLI-generated.
   • Skill 'catalyst-project-structure' → "Decision trees" → "I need a new file. Where does it go?"
   • CRUD on the aggregate → edit \`cliter/${c.bc}/${c.aggregate}.aurora.yaml\` and run
-    \`catalyst load back module --name=${c.bc}/${c.aggregate} --force\`.
+    \`catalyst generate back module --name=${c.bc}/${c.aggregate} --force\`.
   • \`@aurora-catalyst-generated\` files ARE editable (.origin reconciles) — do NOT create a shadow module.
 `;
   }

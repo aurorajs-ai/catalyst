@@ -57,19 +57,31 @@ input OAuthUpdateScopesInput {
   roleIds: [ID!]
 }
 type Query {
-  oAuthFindScope(query: QueryStatementInput, constraint: QueryStatementInput): OAuthScope
+  oAuthFindScope(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): OAuthScope
 
   oAuthFindScopeById(id: ID, constraint: QueryStatementInput): OAuthScope
 
-  oAuthGetScopes(query: QueryStatementInput, constraint: QueryStatementInput): [OAuthScope]!
+  oAuthGetScopes(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [OAuthScope]!
 
-  oAuthPaginateScopes(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+  oAuthPaginateScopes(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
 }
 
 type Mutation {
   oAuthCreateScope(payload: OAuthCreateScopeInput!): OAuthScope
 
-  oAuthUpdateScopeById(payload: OAuthUpdateScopeByIdInput!, constraint: QueryStatementInput): OAuthScope
+  oAuthUpdateScopeById(
+    payload: OAuthUpdateScopeByIdInput!
+    constraint: QueryStatementInput
+  ): OAuthScope
 
   oAuthDeleteScopeById(id: ID!, constraint: QueryStatementInput): OAuthScope
 }

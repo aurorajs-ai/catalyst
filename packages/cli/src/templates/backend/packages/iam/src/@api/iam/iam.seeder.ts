@@ -21,13 +21,13 @@ export class IamSeeder implements OnApplicationBootstrap {
 
   async onApplicationBootstrap(): Promise<void> {
     await this.boundedContextSeeder.seedAll(boundedContexts, {
-      updateOnDuplicate: ['name', 'sort', 'isActive'],
-      conflictAttributes: ['root'],
+      conflictTarget: ['root'],
+      conflictUpdateFields: ['name', 'sort', 'isActive'],
     });
 
     void this.permissionSeeder.seedAll(permissions, {
-      updateOnDuplicate: ['boundedContextId'],
-      conflictAttributes: ['name'],
+      conflictTarget: ['name'],
+      conflictUpdateFields: ['boundedContextId'],
     });
   }
 }

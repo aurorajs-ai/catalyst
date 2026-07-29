@@ -229,9 +229,10 @@ export class OAuthClientReaderAdapter implements IIamClientReader {
   constructor(private readonly findByIdService: OAuthFindClientByIdService) {}
 
   async findByIdWithApplications(id: string): Promise<IamClientWithApplications> {
+    // Aurora Query DSL: eager-load the `applications` relation.
     const client = await this.findByIdService.main(id, {
-      include: [{ association: 'applications' }],
-    });
+      relations: { applications: true },
+    } satisfies QueryStatement);
     if (!client) {
       throw new NotFoundException({
         message: `OAuthClient with id: ${id}, not found`,
@@ -289,9 +290,13 @@ export class IamCreateAccountHandler {
 ```
 
 ```ts
-// 6️⃣ IamModule — does NOT import OAuthModule
+// 6️⃣ IamModule — does NOT import OAuthModule. Post-Drizzle-cutover, there is no
+// per-BC `forFeature` import: Drizzle repositories are plain providers, wired via
+// the generated `...IamRepositories` array (schema + repository classes live under
+// @app/iam/<module>/infrastructure/drizzle/).
 @Module({
-  imports: [SharedModule, SequelizeModule.forFeature([...IamModels])],
+  imports: [SharedModule],
+  providers: [...IamHandlers, ...IamServices, ...IamRepositories],
   ...
 })
 export class IamModule {}

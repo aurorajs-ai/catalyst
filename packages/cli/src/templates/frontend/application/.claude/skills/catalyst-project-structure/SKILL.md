@@ -65,7 +65,7 @@ frontend/
 │   │       │   │       ├── nav-secondary.ts      # Secondary links (support, feedback)
 │   │       │   │       ├── nav-user.ts           # User avatar + dropdown menu
 │   │       │   │       └── sidebar-data.ts       # Nav interfaces + data configuration
-│   │       │   ├── bounded-contexts/
+│   │       │   ├── apps/
 │   │       │   │   ├── index.ts                  # Re-exports all navigations
 │   │       │   │   └── [context-name]/           # See "Bounded Context Structure"
 │   │       │   └── routes.ts                     # Admin routes (lazy-loads contexts)
@@ -90,7 +90,7 @@ frontend/
 
 ## Bounded Context Structure
 
-Each bounded context under `domains/admin/bounded-contexts/` follows this pattern:
+Each bounded context under `domains/admin/apps/` follows this pattern:
 
 ```
 [context-name]/
@@ -110,17 +110,17 @@ Each bounded context under `domains/admin/bounded-contexts/` follows this patter
 
 ### File Responsibilities
 
-| File                             | Purpose                                                           |
-| -------------------------------- | ----------------------------------------------------------------- |
-| `[context].navigation.ts`        | Exports `NavItem[]` consumed by the sidebar                       |
-| `[context].routes.ts`            | Defines lazy-loaded routes for all modules in the context         |
-| `[module].columns-config.ts`     | Column definitions for list/grid views                            |
-| `features/*-list.component.ts`   | List page component (standalone, default export)                  |
-| `features/*-detail.component.ts` | Create + Edit page component (standalone, default export)         |
-| `data-access/*.graphql.ts`       | GraphQL query/mutation strings (overrideable by user)             |
-| `data-access/*.resolvers.ts`     | Angular Router `ResolveFn` for pre-loading data                   |
-| `data-access/*.service.ts`       | Injectable service with CRUD operations                           |
-| `index.ts`                       | Re-exports public API of the module                               |
+| File                             | Purpose                                                   |
+| -------------------------------- | --------------------------------------------------------- |
+| `[context].navigation.ts`        | Exports `NavItem[]` consumed by the sidebar               |
+| `[context].routes.ts`            | Defines lazy-loaded routes for all modules in the context |
+| `[module].columns-config.ts`     | Column definitions for list/grid views                    |
+| `features/*-list.component.ts`   | List page component (standalone, default export)          |
+| `features/*-detail.component.ts` | Create + Edit page component (standalone, default export) |
+| `data-access/*.graphql.ts`       | GraphQL query/mutation strings (overrideable by user)     |
+| `data-access/*.resolvers.ts`     | Angular Router `ResolveFn` for pre-loading data           |
+| `data-access/*.service.ts`       | Injectable service with CRUD operations                   |
+| `index.ts`                       | Re-exports public API of the module                       |
 
 ---
 
@@ -153,9 +153,9 @@ Adding a new business entity/module?
   → Follow the module structure (features/ + data-access/ + columns-config + index.ts)
 
 Adding a new bounded context?
-  → Create folder in domains/admin/bounded-contexts/[name]/
+  → Create folder in domains/admin/apps/[name]/
   → Add [name].navigation.ts and [name].routes.ts
-  → Export navigation in bounded-contexts/index.ts
+  → Export navigation in apps/index.ts
   → Add lazy route in domains/admin/routes.ts
 
 Adding a new domain (e.g., public, customer portal)?
@@ -190,17 +190,17 @@ Modifying navigation menu for a context?
 
 ## Component Conventions
 
-| Convention         | Rule                                                |
-| ------------------ | --------------------------------------------------- |
+| Convention         | Rule                                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------- |
 | Change detection   | NEVER set explicitly (`OnPush` is default in Angular 22); use `Eager` only for cells reading in-place-mutated state |
-| State              | Use `signal()`, `computed()`, `input()`, `output()` |
-| Modules            | Standalone only — no `NgModule`                     |
-| `standalone: true` | NEVER set explicitly (default in Angular 20+)       |
-| Templates          | Inline for small, external for complex              |
-| Exports            | `default export` for routed components              |
-| Control flow       | `@if`, `@for`, `@switch` (native)                   |
-| Injection          | `inject()` function, not constructor injection      |
-| Forms              | Reactive forms only                                 |
+| State              | Use `signal()`, `computed()`, `input()`, `output()`                                                                 |
+| Modules            | Standalone only — no `NgModule`                                                                                     |
+| `standalone: true` | NEVER set explicitly (default in Angular 20+)                                                                       |
+| Templates          | Inline for small, external for complex                                                                              |
+| Exports            | `default export` for routed components                                                                              |
+| Control flow       | `@if`, `@for`, `@switch` (native)                                                                                   |
+| Injection          | `inject()` function, not constructor injection                                                                      |
+| Forms              | Reactive forms only                                                                                                 |
 
 ---
 
@@ -242,7 +242,7 @@ fd ".columns-config.ts$" src/app/
 fd ".graphql.ts$" src/app/
 
 # List bounded contexts
-ls src/app/domains/admin/bounded-contexts/
+ls src/app/domains/admin/apps/
 
 # List Spartan UI components available
 ls libs/ui/
@@ -255,7 +255,7 @@ ls libs/ui/
 1. Create the folder structure:
 
    ```
-   domains/admin/bounded-contexts/[name]/
+   domains/admin/apps/[name]/
    ├── [name].navigation.ts
    ├── [name].routes.ts
    └── [first-module]/
@@ -270,7 +270,7 @@ ls libs/ui/
            └── [module].service.ts
    ```
 
-2. Export navigation in `bounded-contexts/index.ts`:
+2. Export navigation in `apps/index.ts`:
 
    ```typescript
    export { newContextNavigation } from './[name]/[name].navigation';
@@ -281,7 +281,7 @@ ls libs/ui/
    ```typescript
    {
      path: '[name]',
-     loadChildren: () => import('./bounded-contexts/[name]/[name].routes').then(m => m.[name]Routes),
+     loadChildren: () => import('./apps/[name]/[name].routes').then(m => m.[name]Routes),
    }
    ```
 
