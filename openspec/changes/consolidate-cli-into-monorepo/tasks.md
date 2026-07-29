@@ -39,6 +39,18 @@
   - Verificado: `monorepo-script-paths.test.mjs` VERDE (5/5); `pnpm test:packager` 49/49 (44 + 5 nuevas); `pnpm --filter @aurorajs.dev/catalyst-cli test` sigue 2153 passing / 0 lint errors; determinismo reconfirmado; repo hermano `aurora-catalyst-cli` sigue con `git status` vacío y HEAD en `d2bc621d`.
   - Único rastro RESTANTE de `packages/{core-back,core-front,cli}` en el árbol emitido: `CLAUDE.md` (describe el gate de worktree con las rutas viejas `link:../../aurora-core-*` y al CLI como repo externo) — es lo que el grupo 7 (fuera de mi alcance) corrige; no requiere una regeneración mía porque ese grupo la disparará él mismo al reescribir `CLAUDE.md`. Confirmado (sin cambios): `pnpm-workspace.yaml` de la plantilla no declara `packages/*`.
 
+## 4b. Copia única: el CLI bifurca un peer de core-back (test-first)
+
+Descubierto al verificar tras el grupo 4: `pnpm test:peer-singleton` pasó de 32/32 a 27/32. Las
+dependencias del CLI (oclif → `debug` → `supports-color`) bifurcaron el hash de peers de
+`@nestjs-modules/mailer`, así que `backend` y `core-back` dejaron de resolver a la misma copia. En
+`main` sigue verde: es regresión de este change.
+
+- [ ] 4b.1 Escribir test que falla: un peer que resuelve a dos ficheros distintos pero que el `dist` construido del paquete NO referencia en runtime debe clasificarse `TYPE-ONLY` y NO hacer fallar el check. Cubrir también el caso inverso (si el `dist` SÍ lo referencia, sigue siendo `DUPLICATED` y falla) — es lo que impide que la exención se convierta en una lista de excepciones encubierta.
+- [ ] 4b.2 Implementar la clasificación `TYPE-ONLY` en `scripts/check-peer-singleton.ts`, derivándola MECÁNICAMENTE del `dist` del paquete (sin lista mantenida a mano). Actualizar `formatReport` para que la reporte como clase propia, no mezclada con `NOT-RESOLVABLE-FROM-CONSUMER`.
+- [ ] 4b.3 `pnpm test:peer-singleton` en verde, con `@nestjs-modules/mailer` clasificado `TYPE-ONLY` y el resto sin cambios respecto a la medición de la fase 1 (15 SHARED · 0 DUPLICATED · 5 NOT-RESOLVABLE para `core-back`).
+- [ ] 4b.4 Sustituir en `packages/core-back/src/domain/mailer/mailer-transport.service.ts` el import profundo (`@nestjs-modules/mailer/dist/interfaces/mailer-options.interface`) por la derivación desde la API pública: `NonNullable<MailerOptions['transport']>`. El paquete NO exporta `TransportType` en su entrypoint (verificado en la 2.3.4), por eso el import profundo era necesario; derivarlo del campo `transport` de `MailerOptions` —que sí es público— da el mismo tipo sin depender de la estructura interna ajena. Confirmar que `pnpm --filter @aurorajs.dev/core-back build` sigue verde.
+
 ## 5. Publicación (test-first)
 
 - [ ] 5.1 Escribir test que falla: `prepack` de `packages/cli` debe ejecutar el build (hoy solo hace `oclif manifest && oclif readme --multi`).
