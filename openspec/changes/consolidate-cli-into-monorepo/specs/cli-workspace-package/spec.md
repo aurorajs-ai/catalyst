@@ -1,5 +1,34 @@
 ## ADDED Requirements
 
+### Requirement: The CLI's package directory is not a pnpm workspace member
+
+`packages/cli` MUST live inside this repository but MUST NOT be listed as a member in the root
+`pnpm-workspace.yaml`. Bringing the CLI's dependency graph (oclif → `debug` → `supports-color`)
+into the same peer resolution as `core-back` and `core-front` measurably forked four of
+`core-back`'s declared peers (`@nestjs/cache-manager`, `@nestjs/graphql`, `@nestjs/swagger`,
+`@nestjs/testing`) into two physical copies each — the exact class of failure the
+`core-back-workspace-package` and `core-front-workspace-package` consolidations exist to prevent.
+Excluding the CLI from workspace membership is what preserves their single-copy property while
+still keeping the CLI's source, including its hand-written `.eta` templates, inside this repository
+— the reason this phase exists at all.
+
+#### Scenario: The root workspace file does not list the CLI
+
+- **WHEN** the root `pnpm-workspace.yaml`'s `packages:` list is inspected
+- **THEN** it contains no entry — glob or explicit path — that resolves to `packages/cli`
+
+#### Scenario: The CLI installs its own dependencies, isolated from the root
+
+- **WHEN** `packages/cli` needs its dependencies installed
+- **THEN** it is installed via its own `pnpm-workspace.yaml` (marking it the root of a single-package
+  workspace) and its own `pnpm-lock.yaml`, never by the root's `pnpm install`
+
+#### Scenario: Excluding the CLI restores the single-copy property for core-back's peers
+
+- **WHEN** `packages/cli` is excluded from the root workspace and `pnpm test:peer-singleton` runs
+- **THEN** every peer `core-back` declares that the backend can also resolve is SHARED, matching the
+  measurement from before the CLI joined this repository
+
 ### Requirement: The packager writes only inside this repository
 
 The packager MUST write its generated template mirror to a path inside this repository and MUST NOT

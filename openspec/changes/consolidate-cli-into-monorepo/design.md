@@ -120,10 +120,16 @@ añada después "por consistencia" con sus dos paquetes hermanos.
 
 Se elimina: `.claude/` (mismo criterio que fases 1 y 2 — 8 skills, 4 `openspec-*` duplicadas por
 nombre con las de la raíz, y un `settings.json` con hook `SessionStart` y permisos sin auditar),
-`Makefile`, `.mcp.json` (declara servidores Angular/Spartan sin sentido para este paquete),
-`pnpm-workspace.yaml`, `pnpm-lock.yaml`. Se deja de trackear `tsconfig.tsbuildinfo`. Se verifica que
-el `packageManager` del paquete (`pnpm@11.15.1`, distinto del `11.14.0` de la raíz) no rompa el
-install — en la fase 1 un `packageManager` fijado en un subpaquete lo rompió.
+`Makefile`, `.mcp.json` (declara servidores Angular/Spartan sin sentido para este paquete). Se deja
+de trackear `tsconfig.tsbuildinfo`. Se verifica que el `packageManager` del paquete (`pnpm@11.15.1`,
+distinto del `11.14.0` de la raíz) no rompa el install — en la fase 1 un `packageManager` fijado en
+un subpaquete lo rompió; aquí el campo se retira directamente (ver D8: el CLI ya no comparte install
+con la raíz, así que no hay número que mantener sincronizado).
+
+`pnpm-workspace.yaml`/`pnpm-lock.yaml` propios del paquete se eliminaron en un primer intento de esta
+fase (el CLI iba a ser miembro pleno del workspace) y se **restauraron** al pivotar en D8: el paquete
+necesita su propia instalación aislada, así que ambos ficheros vuelven a existir bajo
+`packages/cli/`, con el mismo `allowBuilds` (`unrs-resolver`, `yarn`) que ya llevaba el repo standalone.
 
 Aparte de mover ficheros, hay que **reescribir la asunción de repo externo** en las 340+ referencias
 detectadas: la skill `catalyst-cli` declara *"CLI source of truth: `aurora-catalyst-cli/`"*,
@@ -142,12 +148,57 @@ escrita. Runners por área de este change:
 | --- | --- |
 | Destinos del packager | `pnpm test:packager` |
 | Entry point de release | `pnpm test:release-helpers` |
-| Suite propia del CLI | `pnpm --filter @aurorajs.dev/catalyst-cli test` (mocha, ~32 s) |
+| Suite propia del CLI | `pnpm cli:test` (mocha, ~32 s) — NO `pnpm --filter`, ver D8 |
 | Determinismo del check de deriva | test nuevo, `node --test` (patrón de `scripts/**`) |
 
 El check de deriva depende de que el packager sea **determinista** (misma entrada → misma salida byte
 a byte). No está verificado: si emite timestamps u ordenaciones inestables, el check fallaría en
 falso. Es la primera cosa a comprobar, antes de construir el workflow encima.
+
+### D8 — `packages/cli` queda FUERA del workspace pnpm de instalación (pivote durante el apply)
+
+Traer el CLI como miembro pleno del workspace pnpm (`packages/*` en `pnpm-workspace.yaml`) bifurcó el
+grafo de peers compartido: sus dependencias (`oclif` → `debug` → `supports-color`) forzaron una
+segunda resolución de peer-hash que **backend**/**core-back** ya no compartían, y eso midió, de
+verdad, **4 duplicaciones reales de runtime** en `core-back` (`@nestjs/cache-manager`,
+`@nestjs/graphql`, `@nestjs/swagger`, `@nestjs/testing`) — exactamente la clase de fallo que las
+fases 1 y 2 existieron para eliminar (identidades de clase distintas → DI de NestJS rota,
+`instanceof` roto). En `main` la suite `check-peer-singleton` da 32/32; con el CLI como miembro
+pleno, 27/32.
+
+**Explorado y descartado**: una cuarta clasificación `TYPE-ONLY` en la guarda (peer que ambos lados
+resuelven a ficheros distintos, pero que el `dist` construido nunca referencia en runtime). Cerraba
+el caso de `@nestjs-modules/mailer` (solo se usa en posición de tipo) pero dejaba las 4
+duplicaciones reales sin resolver — dos tests quedaron marcados `{ todo: true }` para no ocultarlas,
+lo que habría dejado CI en VERDE sobre una violación real. Es tratar el síntoma (reclasificar cuándo
+falla la guarda), no la causa (por qué el peer se bifurca).
+
+**Decisión, medida experimentalmente**: sacar `packages/cli` del array `packages:` de
+`pnpm-workspace.yaml` de la raíz. El paquete sigue viviendo en el repo — eso es lo que compra la
+atomicidad convención↔`.eta` que es la razón de ser de esta fase — pero con una instalación propia y
+aislada (su propio `pnpm-workspace.yaml` sin `packages:`, que hace de raíz de un workspace de un solo
+paquete, y su propio `pnpm-lock.yaml`). Con `packages/cli` excluido:
+
+- Las 4 duplicaciones desaparecen (`0` en vez de `4`).
+- `@nestjs-modules/mailer` vuelve a medir `SHARED`, no `TYPE-ONLY` — no hace falta la cuarta clase
+  porque no hay bifurcación que clasificar. `TYPE-ONLY` se revierte por completo de
+  `check-peer-singleton.ts` y sus tests.
+- `pnpm test:peer-singleton` vuelve a 15 SHARED · 0 DUPLICATED · 5 NOT-RESOLVABLE para `core-back`,
+  idéntico a la medición de la fase 1.
+
+**Coste aceptado**: `pnpm --filter @aurorajs.dev/catalyst-cli ...` ya no alcanza al paquete
+("No projects matched the filters") porque no es miembro del workspace. Se sustituye por:
+`pnpm --dir packages/cli <script>` (los scripts de conveniencia `cli:build`/`cli:test` de la raíz lo
+envuelven), `releasePackage()` invocando `build`/`test` directamente con `cwd: packageDir` en vez de
+`--filter` (funciona igual para `core-back`/`core-front`, que siguen siendo miembros del workspace),
+y un paso de instalación propio (`pnpm --dir packages/cli install --frozen-lockfile`) en el workflow
+de CI del CLI.
+
+**Por qué esto no reabre el motivo de las fases 1 y 2**: aquéllas exigían una sola copia física
+porque el paquete es una DEPENDENCIA en tiempo de ejecución de `backend`/`frontend` — dos copias son
+dos clases. El CLI no es dependencia de nadie en este workspace (proposal.md, "Non-Goals" — nada lo
+`require()`); lo ejecuta una persona. Aislar su instalación no renuncia a ninguna propiedad que esta
+fase necesite, y preserva la que las otras dos SÍ necesitan.
 
 ## Risks / Trade-offs
 
