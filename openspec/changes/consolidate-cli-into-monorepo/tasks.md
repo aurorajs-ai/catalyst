@@ -100,4 +100,45 @@ dependencias del CLI (oclif → `debug` → `supports-color`) bifurcaron el hash
 
 - [x] 9.1 En verde simultáneamente. — **Nota**: el enunciado original decía `pnpm --filter @aurorajs.dev/catalyst-cli test`, comando que dejó de funcionar con el pivote de D8 (el CLI ya no es miembro del workspace). El comando correcto es `pnpm cli:test`. Resultado: `cli:test` 2153 passing · `test:packager` 49/49 · `test:release-helpers` 26/26 · `test:peer-singleton` 34/34 (0 todo) · `test:boundary` 9/9 · `test:bump-version` 36/36. Todos con 0 fallos y 0 `todo`.
 - [x] 9.2 `pnpm --filter aurora-front build` y `pnpm --filter aurora-back test` para confirmar que las fases 1 y 2 no regresan. — Build del frontend en verde (exit 0). Backend 2453/2455: los 2 fallos son los preexistentes de `tools-update-custom-field-{group,definition}-by-id`, idénticos a los medidos en `main` antes de este change.
-- [ ] 9.3 Revisión final en contexto fresco vía `judgment-day` (dual review adversarial) — change Complex, no lo audita quien implementó. Corregir hallazgos confirmados antes de archivar.
+- [x] 9.3 Revisión final en contexto fresco vía `judgment-day` (dual review adversarial) — change Complex, no lo audita quien implementó. Corregir hallazgos confirmados antes de archivar. — Ambos jueces confirmaron 6 hallazgos, corregidos en esta sesión: (1) el gate de deriva usaba `git diff --exit-code` (ciego a ficheros untracked) y su `paths:` cubría solo una fracción de lo que `copyMonorepo()` espeja — corregido a `git status --porcelain` + `paths:` derivado de la misma lista, con test nuevo (`drift-check-paths.test.mjs`) que falla si diverge otra vez; (2) el espejo de `cliter/business-rules-index.json`/`docs/{business-rules,harness-rules}/INDEX.md` llevaba un `generatedAt`/`- Generado:` de reloj de pared que desincronizaba el gate en cada `br:generate`/`hr:generate` ajeno — normalizado a un sentinel fijo en el packager (`normalizeGeneratedTimestamps()`); (3) el `.husky/pre-commit` emitido invocaba `hr:generate`/`hr:validate`/`hr:lint-barrels`, scripts que `editPackageJson()` borra y que abortaban cualquier commit en una app scaffoldeada — recortado (`cleanPreCommitHook()`), con test nuevo vigilando `pnpm <script>` en `.husky/**`/`.claude/settings.json`; (5) `editPnpmWorkspace()` solo despojaba entradas con comillas dobles — corregido a parseo agnóstico de comillado, con test de fixture cubriendo las 3 variantes; (6) coherencia: comentario D8 en `pnpm-workspace.yaml`, corrección de "unrelated reason" → D8 en los dos comentarios del packager, spec `cli-workspace-package` reescrita con la medición real de colisiones (0 en specs, 1 en archivados), "12 destinos" → 13 en `proposal.md`/`design.md`, `packages/cli/CLAUDE.md` repuntado (packageManager, release workflows, footer de skills muerto), `CLAUDE.md` raíz + `.claude/scripts/catalyst-dev-mode.sh` (excepción `pnpm --filter` para el CLI, narrativa "ahora vive aquí" retirada), orden `prepack`-antes-de-commit en `release-helpers.ts` + script `version` muerto retirado de `packages/cli/package.json`, y `new URL(...).pathname` → `fileURLToPath` en los 5 guardas de entry-point señalados (más `bump-version.ts`, mismo defecto, no señalado explícitamente pero corregido por consistencia). El punto (4) — el espejo del backend con imports rotos — se dejó DELIBERADAMENTE sin corregir por decisión del usuario; ver la sección 10 más abajo.
+
+## 10. Limitación conocida (documentada, NO corregida): el espejo del backend emite imports rotos
+
+Hallazgo confirmado por ambos jueces en la revisión de 9.3, fuera de alcance por decisión explícita
+del usuario — es trabajo aparte que requiere validación iterativa real (generar una app y
+construirla), no un fix de packager a ciegas.
+
+- **Síntoma**: `packages/cli/src/templates/backend/application/src/app.module.ts` importa 6 módulos
+  `@api/*` que una app recién scaffoldeada no tiene (`business-partner-portal`, `common`,
+  `gap-finder`, `production-planning`, `reporting`, `storage-account`), y
+  `src/@bridges/bridges.module.ts` importa 5 rutas `@bridges/*` igualmente ausentes
+  (`iam/account`, `iam/custom-field`, `iam/tenant`, `production-planning/operator-account/ports`,
+  `tools/custom-field-entity`). Ambos ficheros no compilarían en una app scaffoldeada tal cual están
+  hoy.
+- **Causa raíz**: `cleanAppModule()`/`cleanBridgesModule()` (`scripts/packager/backend/application.mjs`)
+  enumeran los BC a eliminar **por nombre**, a mano — lista que no se ha actualizado desde antes del
+  2026-07-14, así que cada BC añadido después (business-partner-portal, gap-finder,
+  production-planning, reporting, storage-account, y los bridges de iam/tools que crecieron desde
+  entonces) sobrevive en el espejo sin que ningún clean-step lo toque.
+- **Es la MISMA clase de defecto que el frontend YA corrigió** (grupo 1 de este mismo change, PR
+  `5fce5ad3`..`9875db6a`): `scripts/packager/frontend/application.mjs`'s clean-steps (`cleanAppRoutes`,
+  `cleanAdminNavigation`, `cleanNavMainIcons`, `cleanAuroraWidgetProviders`, …) NO enumeran BCs por
+  nombre — se apoyan en la señal estructural `apps/` de los propios imports (ver
+  `removeAppsImports`/`removeAppsReferencingElements` en `code-writer.mjs`), así que un BC nuevo se
+  excluye automáticamente sin tocar el packager. El backend nunca adoptó el equivalente: no hay una
+  señal estructural única para "esto es un @api/@bridges de un BC, no del framework" tan limpia como
+  el path literal `apps/` del frontend (habría que derivarla de, p. ej., qué se importa desde
+  `src/@api/<bc>/` vs. `src/@aurora/`/`src/@config/`), y diseñar esa señal — y verificarla generando
+  y construyendo una app real — es justamente el trabajo que el usuario decidió posponer.
+- **Por qué el fallo es silencioso en el backend y no en el frontend**: el frontend lleva una guarda
+  de regresión explícita al final de su pipeline (`FORBIDDEN_SUBSTRING = 'apps'` sobre
+  `WIRING_FILES_TO_CHECK`, en `scripts/packager/frontend/application.mjs`) que hace `throw` si
+  sobrevive una referencia a `apps/` tras los clean-steps — por eso ESE bug abortaba el packager
+  ruidosamente en cada ejecución (ver la nota de la tarea 1.1) en vez de colarse en silencio. El
+  backend no tiene una guarda equivalente en `scripts/packager/backend/application.mjs`, así que
+  emite los imports rotos sin que nada lo detenga ni avise.
+- **No corregido intencionalmente**: el usuario decidió que sincronizar la plantilla del backend es
+  trabajo aparte, con validación real (`catalyst new`, `pnpm install`, build) antes de darlo por
+  bueno — un fix "a ciegas" del packager sin esa validación arriesga cambiar una clase de bug
+  silencioso por otra. Ver el aviso en la cabecera de `scripts/release-cli.ts`: no publicar el CLI
+  hasta que esta sincronización esté hecha y validada.

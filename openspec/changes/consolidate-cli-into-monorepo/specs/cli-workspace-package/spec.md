@@ -142,8 +142,9 @@ it for symmetry with its two sibling packages.
 ### Requirement: The repository has a single planning home
 
 OpenSpec planning artifacts MUST live in one `openspec/` directory at the workspace root. The CLI
-contributed 13 specs and 59 archived changes with zero name collisions against the root's 161 specs,
-so the merge is a copy with no reconciliation.
+contributed 13 specs (zero name collisions against the root's 161 specs) and 59 archived changes (one
+name collision against the root's archive — see the companion-pair scenario below), so the merge is a
+copy with, at most, a folder rename to reconcile — never a content overwrite.
 
 #### Scenario: No nested planning home survives
 
@@ -154,6 +155,15 @@ so the merge is a copy with no reconciliation.
 
 - **WHEN** the 13 capabilities the CLI contributed are looked up under `openspec/specs/`
 - **THEN** each resolves, and none overwrote a pre-existing spec of the same name
+
+#### Scenario: A cross-repo companion pair sharing one archived-change name is renamed, not overwritten
+
+- **WHEN** an archived change name exists in both the CLI's `openspec/changes/archive/` and the
+  root's, and the two `proposal.md` files each describe themselves as the other's mirror (e.g. one
+  covers the frontend-side rename, the other the CLI-scaffold-side rename of the same convention)
+- **THEN** neither folder is overwritten by the other; both are moved into the root's
+  `openspec/changes/archive/`, each renamed with the suffix that its own `proposal.md` already uses
+  to describe itself (`-frontend`, `-cli`, …), preserving both halves of the historical record
 
 ### Requirement: The CLI suite runs in CI on its own paths
 

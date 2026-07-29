@@ -38,7 +38,7 @@ aplica. El valor de esta fase es la atomicidad y el fin de la escritura entre re
 ## What Changes
 
 - Mover `aurora-catalyst-cli` a `packages/cli/` vía `git subtree add` (sin `--squash`).
-- Repuntar los 12 destinos del packager de `../aurora-catalyst-cli/src/templates/...` a
+- Repuntar los 13 destinos del packager de `../aurora-catalyst-cli/src/templates/...` a
   `packages/cli/src/templates/...` — deja de cruzar la frontera entre repos.
 - **Las plantillas siguen commiteadas** (decisión tomada en el explore; ver `design.md` D1), con un
   **check de deriva en CI** modelado sobre el patrón ya existente de `schema-drift-check.yml`: si el
