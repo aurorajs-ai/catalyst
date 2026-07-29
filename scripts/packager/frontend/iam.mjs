@@ -1,5 +1,5 @@
 /**
- * Publish frontend IAM package to aurora-catalyst-cli.
+ * Publish frontend IAM package to packages/cli.
  *
  * Standalone ESM script — run with: node scripts/packager/frontend/iam.mjs
  */
@@ -7,7 +7,7 @@ import fse from 'fs-extra';
 import { cleanPublish, cleanSourceDirectory, copyToCLI } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
-const CLI_DEST = '../aurora-catalyst-cli/src/templates/frontend/packages/iam';
+const CLI_DEST = 'packages/cli/src/templates/frontend/packages/iam';
 
 // ── Reusable functions ──────────────────────────────────────
 

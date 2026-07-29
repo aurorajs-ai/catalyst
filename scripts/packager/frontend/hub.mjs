@@ -1,5 +1,5 @@
 /**
- * Publish frontend Hub package to aurora-catalyst-cli.
+ * Publish frontend Hub package to packages/cli.
  *
  * Standalone ESM script — run with: node scripts/packager/frontend/hub.mjs
  */
@@ -7,7 +7,7 @@ import fse from 'fs-extra';
 import { cleanPublish, cleanSourceDirectory, copyToCLI } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
-const CLI_DEST = '../aurora-catalyst-cli/src/templates/frontend/packages/hub';
+const CLI_DEST = 'packages/cli/src/templates/frontend/packages/hub';
 
 // ── Reusable functions ──────────────────────────────────────
 

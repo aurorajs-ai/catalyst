@@ -1,6 +1,6 @@
 /**
  * Spec for the monorepo root template the packager publishes into
- * `aurora-catalyst-cli/src/templates/monorepo`.
+ * `packages/cli/src/templates/monorepo`.
  *
  * Runner: `pnpm test:packager` (`node --test "scripts/packager/**\/*.test.mjs"`)
  *

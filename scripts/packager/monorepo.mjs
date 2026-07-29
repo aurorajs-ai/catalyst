@@ -1,5 +1,5 @@
 /**
- * Publish monorepo root template to aurora-catalyst-cli.
+ * Publish monorepo root template to packages/cli.
  *
  * Standalone ESM script — run with: node scripts/packager/monorepo.mjs
  */
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { cleanPublish, cleanSourceDirectory, copyToCLI } from './lib/index.mjs';
 
 const PUBLISH = 'publish';
-const CLI_DEST = '../aurora-catalyst-cli/src/templates/monorepo';
+const CLI_DEST = 'packages/cli/src/templates/monorepo';
 
 // ── Reusable functions ──────────────────────────────────────
 

@@ -1,5 +1,5 @@
 /**
- * Publish frontend queue-manager package to aurora-catalyst-cli.
+ * Publish frontend queue-manager package to packages/cli.
  *
  * Standalone ESM script — run with: node scripts/packager/frontend/queue-manager.mjs
  *
@@ -12,7 +12,7 @@ import fse from 'fs-extra';
 import { cleanPublish, cleanSourceDirectory, copyToCLI } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
-const CLI_DEST = '../aurora-catalyst-cli/src/templates/frontend/packages/queue-manager';
+const CLI_DEST = 'packages/cli/src/templates/frontend/packages/queue-manager';
 
 // ── Reusable functions ──────────────────────────────────────
 
