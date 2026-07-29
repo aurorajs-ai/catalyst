@@ -94,7 +94,7 @@ The `# yaml-language-server` line is honoured by VS Code's YAML extension and mo
 A version bump in SchemaStore signals that the schema vocabulary has grown. The codegen may or may not have caught up. To check:
 
 1. Note the latest version from the catalog (e.g. `1.3`).
-2. Inspect `aurora-catalyst-cli/CHANGELOG.md` and `aurora-catalyst-cli/openspec/specs/` for recent capability additions.
+2. Inspect `packages/cli/CHANGELOG.md` and `openspec/specs/` (this repo's single planning home — the CLI's specs live there too, not in a separate `packages/cli/openspec/`) for recent capability additions.
 3. If a property exists in `aurora-1.3.json` but no spec or codegen path references it → that property is **forward-declared in the schema** but not yet emitted by the codegen. Edit the YAML to use it freely, but understand the regen will not act on it until the codegen catches up.
 
 This is rare in practice but it does happen during multi-version migrations.

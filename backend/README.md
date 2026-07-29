@@ -1,7 +1,7 @@
 # Aurora Catalyst Backend
 
-NestJS 11 + Sequelize + PostgreSQL + GraphQL + REST. Generated from YAML schemas in `../cliter/` via
-`aurora-catalyst-cli`.
+NestJS 11 + Drizzle + PostgreSQL + GraphQL + REST. Generated from YAML schemas in `../cliter/` via
+the `catalyst` CLI (`packages/cli/`).
 
 ## Authentication
 

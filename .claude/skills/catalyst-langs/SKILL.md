@@ -15,7 +15,8 @@ description: >
   `frontend/src/environments/environment.type.ts`, or `frontend/src/app/transloco-lang.factory.ts`.
   Does NOT cover generic Transloco wiring (scopes, lazy loading, wrapper-vs-leaf translation) — see
   `transloco-i18n` for that; does NOT cover the CLI codegen for `<campo>_i18n` columns itself (only
-  the convention it must follow) — that lives in `aurora-catalyst-cli`.
+  the convention it must follow) — that lives in the CLI (`packages/cli/`), a separate mode
+  boundary (see the Solution-mode rule in the root `CLAUDE.md`), not a separate repo.
 license: MIT
 metadata:
   author: aurora
@@ -148,7 +149,7 @@ still gates on the catalog flag. Its long-term role is an OPEN QUESTION
 flag). Don't "fix" a perceived inconsistency between `isActive` and `environment.lang.langs` without
 reading that open question first — it's a known, deliberately unresolved gap, not an oversight.
 
-## 4. Data-i18n strategies (high-level — codegen itself lives in `aurora-catalyst-cli`)
+## 4. Data-i18n strategies (high-level — codegen itself lives in the CLI, `packages/cli/`)
 
 A YAML aggregate declares which business fields are translatable; the strategy is a choice at
 aggregate level (not per-field):
@@ -173,10 +174,12 @@ Reference implementation of the embedded pattern today (pre-CLI-codegen, hand-wr
 four operations any embedded-strategy aggregate needs; a future framework service generalizes this
 exact shape (see open question below).
 
-**This repo does NOT implement the codegen for either strategy** — that's `aurora-catalyst-cli`'s
-job, briefed at `openspec/changes/centralize-langs/briefings/aurora-catalyst-cli.md` (check whether
-that briefing exists yet; as of this change it may still be pending — `design.md` D5/D6 is the
-authoritative source meanwhile). Do not propose adding CLI-codegen logic to THIS repo.
+**This mode boundary does NOT implement the codegen for either strategy** — that's the CLI's
+(`packages/cli/`) job, briefed at `openspec/changes/centralize-langs/briefings/aurora-catalyst-cli.md`
+(check whether that briefing exists yet; as of this change it may still be pending — `design.md`
+D5/D6 is the authoritative source meanwhile). Do not propose adding CLI-codegen logic outside
+`packages/cli/` — this is a Solution-vs-Framework mode boundary now (see root `CLAUDE.md`), not a
+cross-repo one.
 
 **UX contract for translation management** (D7 of `design.md`, implementation gated to the CLI):
 listings of i18n-of-data modules get a "Translations" column with a per-language dropdown driven by

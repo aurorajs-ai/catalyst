@@ -23,7 +23,7 @@ is produced specifically for the custom endpoint — it reuses the module-wide t
 | `@api/<bc>/<mod>/resolvers/<bc>-<verb>-<mod>.resolver.ts`         | GraphQL resolver                 |
 | `@app/<bc>/<mod>/application/<verb>/<bc>-<verb>-<mod>.handler.ts` | Application-layer handler (stub) |
 
-Template source lives at `aurora-catalyst-cli/src/templates/codegen/backend/additional-@api/` and
+Template source lives at `packages/cli/src/templates/codegen/backend/additional-@api/` and
 `.../additional-@app/`.
 
 ## The defaults the CLI chooses (which you will usually override)

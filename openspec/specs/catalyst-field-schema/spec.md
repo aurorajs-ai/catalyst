@@ -97,7 +97,7 @@ Two companion files SHALL exist at `backend/.claude/skills/catalyst-field-schema
 `references/query-statement.md` MUST contain a section explicitly describing the `formatRecord()`
 non-recursion behavior, demonstrating a concrete leak (e.g., `account.user.password` leaking via
 `include`), and prescribing the current workaround. The section MUST cross-reference SPEC-07 in
-`aurora-catalyst-cli/ROADMAP.md` as the pending upstream fix.
+`packages/cli/ROADMAP.md` as the pending upstream fix.
 
 The workaround MUST include at least one of:
 

@@ -210,6 +210,6 @@ within the module tree — are covered by `catalyst-project-structure`.
   gotcha that `@ApplySchema` / `@Format` / `@Sanitize` fire in `TestingModule` (a test's payload
   gets bcrypt-hashed before reaching the service mock; `@Format` masks return values). Required
   reading before writing any test that touches a handler decorated with these.
-- **SPEC-07** in `aurora-catalyst-cli/ROADMAP.md` — ✅ completado (core-back@>=1.1.0 + CLI que emite
+- **SPEC-07** in `packages/cli/ROADMAP.md` — ✅ completado (core-back@>=1.1.0 + CLI que emite
   entries `relation`). El pipeline recursa automáticamente por las relaciones declaradas.
   Cross-referenced from the "Relation formatting" section of `references/query-statement.md`.
