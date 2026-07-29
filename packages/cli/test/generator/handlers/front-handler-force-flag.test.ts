@@ -49,7 +49,7 @@ describe('addFrontPackage — force / skip-existing semantics', () => {
       'app',
       'domains',
       'admin',
-      'bounded-contexts',
+      'apps',
       'iam',
       'iam.navigation.ts',
     );
@@ -60,7 +60,7 @@ describe('addFrontPackage — force / skip-existing semantics', () => {
       const targetPath = iamNavigationPath();
 
       // Simulate a previous install: the file already exists with a user edit.
-      fs.mkdirSync(join(tempDir, 'frontend', 'src', 'app', 'domains', 'admin', 'bounded-contexts', 'iam'), {
+      fs.mkdirSync(join(tempDir, 'frontend', 'src', 'app', 'domains', 'admin', 'apps', 'iam'), {
         recursive: true,
       });
       fs.writeFileSync(targetPath, '// USER MARKER — must survive re-install');
@@ -76,7 +76,7 @@ describe('addFrontPackage — force / skip-existing semantics', () => {
 
     it('reports skipped files in the returned message', async () => {
       const targetPath = iamNavigationPath();
-      fs.mkdirSync(join(tempDir, 'frontend', 'src', 'app', 'domains', 'admin', 'bounded-contexts', 'iam'), {
+      fs.mkdirSync(join(tempDir, 'frontend', 'src', 'app', 'domains', 'admin', 'apps', 'iam'), {
         recursive: true,
       });
       fs.writeFileSync(targetPath, '// user content');
@@ -98,7 +98,7 @@ describe('addFrontPackage — force / skip-existing semantics', () => {
       const targetPath = iamNavigationPath();
 
       // Pre-plant a user edit.
-      fs.mkdirSync(join(tempDir, 'frontend', 'src', 'app', 'domains', 'admin', 'bounded-contexts', 'iam'), {
+      fs.mkdirSync(join(tempDir, 'frontend', 'src', 'app', 'domains', 'admin', 'apps', 'iam'), {
         recursive: true,
       });
       fs.writeFileSync(targetPath, '// USER MARKER — should be gone after force');

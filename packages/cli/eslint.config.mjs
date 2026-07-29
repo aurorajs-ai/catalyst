@@ -12,11 +12,23 @@ const gitignorePath = path.resolve(
 export default [
   includeIgnoreFile(gitignorePath),
   {
+    // These four directories are the packager's OWN generated mirror of `backend/`,
+    // `frontend/` and the workspace root (see `scripts/packager/**`) — files authored under
+    // THIS repository's conventions, not the CLI's. Linting them against `eslint-config-oclif`
+    // checks the wrong style guide against someone else's code. `src/templates/monorepo/**` was
+    // originally exempted from only two import-resolution rules (see the removed override this
+    // replaced) instead of a full ignore like its three siblings; that gap was invisible while
+    // the mirror was stale (last regenerated 2026-07-14) and surfaced 331 errors — mostly
+    // `perfectionist/*` and `unicorn/*` stylistic preferences — the moment a real regeneration
+    // (`consolidate-cli-into-monorepo`, group 4) pulled in two weeks plus two consolidations of
+    // drift. Full ignore, matching the other three, closes that gap instead of chasing rules
+    // one at a time.
     ignores: [
       'src/templates/backend/application/**',
       'src/templates/backend/packages/**',
       'src/templates/frontend/application/**',
       'src/templates/frontend/packages/**',
+      'src/templates/monorepo/**',
     ],
   },
   ...oclif,
@@ -44,44 +56,6 @@ export default [
       'n/no-unsupported-features/node-builtins': 'off',
       // Sequential Google Sheets API calls are intentional
       'no-await-in-loop': 'off',
-    },
-  },
-  {
-    // Monorepo template payload: shipped verbatim into scaffolded projects and
-    // executed there (tsx / node --test / Claude Code hooks). Its import graph
-    // (fast-glob, scripts/_catalog-runtime/*, scripts/harness-rules/*) exists
-    // only in the DOWNSTREAM repo — several imported paths are not even part
-    // of this template tree — so no resolver configuration can make them
-    // resolvable from this repo.
-    // `n/no-extraneous-import` needs the same override, and only since the
-    // `consolidate-cli-into-monorepo` subtree move: this package's own
-    // `package.json` never declared `fast-glob` (correctly — it belongs to
-    // the scaffolded app, not to the CLI), but pnpm's workspace-wide hoisting
-    // now makes it resolvable from here via the ROOT's devDependency, so the
-    // rule starts treating it as "installed but undeclared" instead of
-    // leaving it to `import/no-unresolved` (already off, above).
-    files: ['src/templates/monorepo/**/*.{ts,js,mjs}'],
-    rules: {
-      'import/no-unresolved': 'off',
-      'n/no-extraneous-import': 'off',
-    },
-  },
-  {
-    // Script/hook ENTRYPOINTS where the process exit code IS the contract:
-    // Claude Code hooks signal allow/block through exit codes (2 = block),
-    // and the business-rules scripts are CI gates whose callers branch on the
-    // exit code. Throwing instead would change the observable contract.
-    // Scoped to entrypoint globs only — process.exit anywhere else in src/
-    // remains an error.
-    files: [
-      '.claude/scripts/**/*.ts',
-      'src/templates/monorepo/.claude/hooks/**/*.ts',
-      'src/templates/monorepo/.claude/scripts/**/*.ts',
-      'src/templates/monorepo/scripts/**/*.ts',
-    ],
-    rules: {
-      'n/no-process-exit': 'off',
-      'unicorn/no-process-exit': 'off',
     },
   },
 ];

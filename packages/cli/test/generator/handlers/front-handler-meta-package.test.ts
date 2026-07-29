@@ -92,7 +92,7 @@ describe('addFrontPackage / Identity meta-package', () => {
         'app',
         'domains',
         'admin',
-        'bounded-contexts',
+        'apps',
         'iam',
         'iam.navigation.ts',
       );
@@ -102,7 +102,7 @@ describe('addFrontPackage / Identity meta-package', () => {
         'app',
         'domains',
         'admin',
-        'bounded-contexts',
+        'apps',
         'o-auth',
         'o-auth.navigation.ts',
       );
@@ -121,10 +121,10 @@ describe('addFrontPackage / Identity meta-package', () => {
 
       // Files must land under <tempDir>/frontend/, NOT directly under <tempDir>/
       const inFrontend = fs.existsSync(
-        join(tempDir, 'frontend', 'src', 'app', 'domains', 'admin', 'bounded-contexts', 'iam', 'iam.navigation.ts'),
+        join(tempDir, 'frontend', 'src', 'app', 'domains', 'admin', 'apps', 'iam', 'iam.navigation.ts'),
       );
       const inRoot = fs.existsSync(
-        join(tempDir, 'src', 'app', 'domains', 'admin', 'bounded-contexts', 'iam', 'iam.navigation.ts'),
+        join(tempDir, 'src', 'app', 'domains', 'admin', 'apps', 'iam', 'iam.navigation.ts'),
       );
       expect(inFrontend, 'iam files must land under frontend/').to.be.true;
       expect(inRoot, 'iam files must NOT land directly under monorepo root').to.be.false;
