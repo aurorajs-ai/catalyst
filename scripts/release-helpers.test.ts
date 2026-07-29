@@ -139,6 +139,44 @@ describe('tagNameFor', () => {
 
     assert.ok(!/^v\d/.test(tag), `"${tag}" collides with the product tag namespace`);
   });
+
+  it('namespaces the CLI tag under catalyst-cli-, not the bare product vX.Y.Z (5.5)', () => {
+    // publish.sh (retired) tagged `v$VERSION` — the PRODUCT version line's namespace
+    // (bump-version.ts). Same collision already fixed for core-back in phase 1.
+    assert.equal(tagNameFor('@aurorajs.dev/catalyst-cli', '1.2.0'), 'catalyst-cli-v1.2.0');
+  });
+});
+
+// ── packages/cli/package.json — prepack builds before packing (5.1) ───────────
+
+describe('packages/cli/package.json', () => {
+  const cliPackageJsonPath = path.resolve(
+    import.meta.dirname,
+    '..',
+    'packages',
+    'cli',
+    'package.json',
+  );
+
+  it('prepack runs the build, not just the oclif manifest/readme regeneration', () => {
+    // Before this change: `"prepack": "oclif manifest && oclif readme --multi"` — publishes
+    // whatever `dist/` happens to be on disk. `prepack` runs on EVERY `npm pack`/`pnpm publish`,
+    // so this is the one place that closes every path at once (design.md D2).
+    const pkg = JSON.parse(fs.readFileSync(cliPackageJsonPath, 'utf8')) as { scripts?: Record<string, string> };
+    const prepack = pkg.scripts?.prepack ?? '';
+
+    assert.match(
+      prepack,
+      /(?:^|&&)\s*(?:pnpm(?:\s+run)?\s+)?build\b/,
+      `packages/cli's prepack script ("${prepack}") must run the build step before packing`,
+    );
+  });
+
+  it('does not declare a prepare script (D5 — the CLI must not build on every workspace install)', () => {
+    const pkg = JSON.parse(fs.readFileSync(cliPackageJsonPath, 'utf8')) as { scripts?: Record<string, string> };
+
+    assert.equal(pkg.scripts?.prepare, undefined);
+  });
 });
 
 // ── releasePackage — the shared orchestration (design.md D2/D3) ───────────────
