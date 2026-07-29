@@ -8,6 +8,8 @@
     "core:dev": "pnpm --filter @aurorajs.dev/core-back start:dev",
     "core:test": "pnpm --filter @aurorajs.dev/core-back test",
     "core:build": "pnpm --filter @aurorajs.dev/core-back build",
+    "cli:build": "pnpm --dir packages/cli build",
+    "cli:test": "pnpm --dir packages/cli test",
     "dev:wt": "bash scripts/worktree-link.sh && pnpm install && pnpm dev",
     "back:dev": "pnpm --filter aurora-back start:dev",
     "back:add": "pnpm --filter aurora-back add",

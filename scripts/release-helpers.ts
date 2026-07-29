@@ -203,11 +203,18 @@ export async function releasePackage(options: ReleasePackageOptions): Promise<vo
   const tag = tagNameFor(packageName, newVersion);
 
   // Construir y testear ANTES de escribir la versión: si algo falla, el árbol queda intacto.
+  // Run from `packageDir` directly, never `pnpm --filter <name> ...` from `repoRoot`: `--filter`
+  // requires the target to be a pnpm workspace member, and `packages/cli` deliberately is not one
+  // (design.md — its dependency graph must stay isolated from core-back/core-front's peer
+  // resolution). `--filter` over a non-member prints "No projects matched the filters" and exits
+  // 0 having run nothing — a silent no-op release:cli would not catch. Running the script from
+  // `packageDir` works the same for a workspace member (pnpm only needs the cwd to find the right
+  // `package.json`) and also works outside the workspace, so core-back/core-front are unaffected.
   console.log(`\n→ Construyendo ${packageName}…`);
-  runCommand('pnpm', ['--filter', packageName, 'build'], repoRoot);
+  runCommand('pnpm', ['build'], packageDir);
 
   console.log(`→ Ejecutando su suite…`);
-  runCommand('pnpm', ['--filter', packageName, 'test'], repoRoot);
+  runCommand('pnpm', ['test'], packageDir);
 
   console.log(`\n→ Versión: ${currentVersion} → ${newVersion}`);
   writeVersions([packageJsonPath], newVersion);

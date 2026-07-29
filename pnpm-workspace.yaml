@@ -1,7 +1,8 @@
 packages:
   - "backend"
   - "frontend"
-  - "packages/*"
+  - "packages/core-back"
+  - "packages/core-front"
 overrides:
   rxjs: "7.8.2"
   # --- Peer singleton: nothing pinned here on purpose (scripts/check-peer-singleton.ts) --------
