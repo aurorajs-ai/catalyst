@@ -16,10 +16,12 @@ export class IamPaginateTagsService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<Pagination<IamTag>> {
-    return await this.repository.paginate({
+    const pagination = await this.repository.paginate({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return pagination;
   }
 }

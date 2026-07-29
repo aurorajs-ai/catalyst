@@ -31,7 +31,7 @@ Before touching any file, answer: **"should I be writing this file by hand at al
 backend is CLI-generated end-to-end. The `aurora-catalyst-cli` emits every standard artifact —
 controller, resolver, handler, service, DTO, GraphQL schema — from the module's YAML and keeps them
 regenerable. Hand-writing what the CLI would produce means fighting the generator: the next
-`catalyst load` either overwrites your file or emits a `.origin` conflict.
+`catalyst generate` either overwrites your file or emits a `.origin` conflict.
 
 Route every handler task through one of these three branches before reading the pre-flight checklist
 below.
@@ -55,24 +55,24 @@ below.
 └──────┬───────┘   └───────────┬───────────┘   └─────────┬────────┘
        │                       │                         │
        ▼                       ▼                         ▼
-Edit YAML              Declare in YAML              STOP.
-(operations /          `additionalApis`.            Surface to user.
- excludedOperations    Run catalyst load.           Almost always
- / excludedFiles).     CLI scaffolds 3 files.       the wrong path.
-Run catalyst load.     Refine the scaffold          If truly custom
-CLI (re)generates      (types → auth → return       and CLI can't
-the files.             → services → logic).         help, document
-                                                    why in the user
-Read                   Read                         conversation.
-`references/           `references/
- cli-first-            additional-apis-
- workflow.md`.         workflow.md`.
+Edit YAML               Declare in YAML              STOP.
+(operations /           `additionalApis`.            Surface to user.
+ excludedOperations     Run catalyst generate.       Almost always
+ / excludedFiles).      CLI scaffolds 3 files.       the wrong path.
+Run catalyst generate.  Refine the scaffold          If truly custom
+CLI (re)generates       (types → auth → return       and CLI can't
+the files.              → services → logic).         help, document
+                                                     why in the user
+Read                    Read                         conversation.
+`references/            `references/
+ cli-first-             additional-apis-
+ workflow.md`.          workflow.md`.
 ```
 
 **The regeneration command** (same in all branches):
 
 ```bash
-catalyst load back module --name=<bounded-context>/<module> --force
+catalyst generate back module --name=<bounded-context>/<module> --force
 ```
 
 Full command documentation, YAML switches, and lockfile interaction:
@@ -350,7 +350,7 @@ training-memory instincts, reach for the alternative instead.
 7. **Hand-writing a controller, resolver, or handler file the CLI would generate.** → This is the
    Step 0 violation. If the operation is a standard CRUD, edit the module's YAML (`operations` /
    `excludedOperations` / `excludedFiles`) and run
-   `catalyst load back module --name=<bc>/<module> --force`. If the operation is a custom verb,
+   `catalyst generate back module --name=<bc>/<module> --force`. If the operation is a custom verb,
    declare it in `additionalApis` in the YAML and run the same command — the CLI scaffolds the three
    files and you refine them per
    [`references/additional-apis-workflow.md`](references/additional-apis-workflow.md). A
@@ -404,10 +404,11 @@ hand-written handlers match it to keep diffs clean on regeneration.
 - **`catalyst-review-module`** — coherence audit of a whole module, including handlers. This
   composer skill and the review skill are complementary: compose here, audit there.
 - **`catalyst-field-schema`** — the declarative data-access layer: `FieldSchema` type, 16 type
-  handlers, the three decorators (`@ApplySchema` / `@Format` / `@Sanitize`), `Obj.diff` helper,
-  `QueryStatement` shape, the DSL operator constants, and the `relations` + `formatRecord`
-  recursive-formatting pipeline. Read this whenever you wire a decorator on `main()` or reach for a
-  custom `where` / `relations` clause.
+  handlers, the three decorators (`@ApplySchema` / `@Format` / `@Sanitize`), `Obj.diff` helper, and
+  the Aurora Query DSL `QueryStatement` shape (`where` / `relations` / `order` / `aggregation`), the
+  `WHERE_OPERATOR`/`LOGICAL_OPERATOR` vocabulary, and the `relation`-entry recursive formatting
+  pipeline. Read this whenever you wire a decorator on `main()` or reach for a custom `where` /
+  `relations` clause.
 - **`catalyst-nestjs-primitives`** — catalyst-authored primitives (`@Auth`,
   `AuthenticationJwtGuard`, `AuthorizationPermissionsGuard`), upstream catalog (`@Timezone`,
   `@Auditing`, `@CurrentAccount`, `@ContentLanguage`, `@TenantPolicy`, `@TenantConstraint`), the

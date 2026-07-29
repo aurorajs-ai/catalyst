@@ -4,7 +4,6 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBookOpen,
-  lucideBot,
   lucideChevronRight,
   lucideSettings2,
   lucideSquareTerminal,
@@ -31,7 +30,6 @@ import type { NavItem, NavSubItem } from './types';
     // — do NOT add `lucide*` icons here for items declared in a `<bc>.navigation.ts`.
     provideIcons({
       lucideSquareTerminal,
-      lucideBot,
       lucideBookOpen,
       lucideSettings2,
       lucideChevronRight
@@ -49,6 +47,7 @@ import type { NavItem, NavSubItem } from './types';
             >
               <li hlmSidebarMenuItem>
                 <button
+                  class="text-start"
                   hlmCollapsibleTrigger
                   hlmSidebarMenuButton
                 >

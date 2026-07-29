@@ -23,7 +23,7 @@ import { SharedModule } from './shared.module';
  * usuario 2026-07-04): `@aurora` must be wholesale-replaceable (delete &
  * paste) with ZERO app-specific knowledge. The merged Drizzle
  * schema/relations used to be assembled INSIDE this file
- * (`./persistence/aurora-drizzle-schema`), importing every BC from
+ * (`./persistence/aurora-drizzle-schema`), importing all 9 BCs from
  * `@app/**` — an upward `@aurora → @app` inversion HR-PORTS-001 forbids.
  *
  * The assembly now lives in app territory (`@config/drizzle/`, see its

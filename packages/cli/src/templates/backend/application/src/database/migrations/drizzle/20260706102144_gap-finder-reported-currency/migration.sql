@@ -1,0 +1,1 @@
+ALTER TABLE "gap_finder_annual_financial" ADD COLUMN "reported_currency" varchar(8);

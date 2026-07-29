@@ -30,7 +30,7 @@ import {
   OAuthFindApplicationClientByIdService,
 } from '@app/o-auth/application-client';
 import { OAuthCreateClientHandler, OAuthFindClientService } from '@app/o-auth/client';
-import { bootstrapSeederIsEnabled } from '@aurora/services/bootstrap-gate';
+import { bootstrapSeederIsEnabled } from '@aurora/services';
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 
@@ -92,7 +92,7 @@ export class OAuthBootstrapSeeder implements OnApplicationBootstrap {
 
   private async seedOAuthApplication(): Promise<void> {
     const existing = await this.findApplicationService.main({
-      where: { code: BOOTSTRAP_OAUTH_APP_CODE },
+      where: { code: { eq: BOOTSTRAP_OAUTH_APP_CODE } },
     });
     if (existing) {
       // Reconcile the secret using bcrypt.compare:
@@ -132,7 +132,7 @@ export class OAuthBootstrapSeeder implements OnApplicationBootstrap {
 
   private async seedOAuthClient(): Promise<void> {
     const exists = await this.safeFind(() =>
-      this.findClientService.main({ where: { id: BOOTSTRAP_OAUTH_CLIENT_ID } }),
+      this.findClientService.main({ where: { id: { eq: BOOTSTRAP_OAUTH_CLIENT_ID } } }),
     );
     if (exists) {
       this.logger.debug('OAuthClient already exists, skipping');

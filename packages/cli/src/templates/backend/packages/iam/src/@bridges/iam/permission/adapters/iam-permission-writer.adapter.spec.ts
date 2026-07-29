@@ -14,6 +14,9 @@ jest.mock('@api/graphql', () => ({}));
 jest.mock('@aurorajs.dev/core-back', () => ({
   Operator: { eq: 'eq', in: 'in' },
 }));
+jest.mock('@app/iam/shared', () => ({
+  BOOTSTRAP_ADMIN_ROLE_ID: 'a0000000-0000-4000-8000-000000000003',
+}));
 jest.mock('@app/iam/permission', () => ({
   IamCreatePermissionsService: class IamCreatePermissionsService {},
   IamFindPermissionService: class IamFindPermissionService {},
@@ -250,6 +253,62 @@ describe('IamPermissionWriterAdapter', () => {
       await expect(adapter.attachToRole(PERM_ID, ROLE_ID, txOptions)).resolves.toBeUndefined();
 
       // Pivot must NOT be inserted
+      expect(createPermissionsRolesService.main).not.toHaveBeenCalled();
+    });
+  });
+
+  // ─── attachToBootstrapAdminRole ─────────────────────────────────────────────
+  //
+  // Intent method on top of attachToRole: hardcodes the target role to
+  // BOOTSTRAP_ADMIN_ROLE_ID so consumers (e.g. HubCreateAppHandler) no longer
+  // need to import that iam constant across the BC boundary (HR-BRIDGES-001).
+
+  describe('attachToBootstrapAdminRole', () => {
+    const BOOTSTRAP_ADMIN_ROLE_ID = 'a0000000-0000-4000-8000-000000000003';
+
+    it('attaches the permission to the bootstrap Administrator role', async () => {
+      findRoleByIdService.main.mockResolvedValue({
+        id: BOOTSTRAP_ADMIN_ROLE_ID,
+        name: 'Administrator',
+      });
+      getPermissionsRolesService.main.mockResolvedValue([]);
+      createPermissionsRolesService.main.mockResolvedValue(undefined);
+
+      await adapter.attachToBootstrapAdminRole(PERM_ID, txOptions);
+
+      expect(findRoleByIdService.main).toHaveBeenCalledWith(
+        BOOTSTRAP_ADMIN_ROLE_ID,
+        undefined,
+        expect.anything(),
+      );
+      expect(createPermissionsRolesService.main).toHaveBeenCalledWith(
+        [expect.objectContaining({ permissionId: PERM_ID, roleId: BOOTSTRAP_ADMIN_ROLE_ID })],
+        expect.objectContaining({
+          repositoryOptions: expect.objectContaining({ transaction: FAKE_TX }),
+        }),
+      );
+    });
+
+    it('is a no-op when the bootstrap Administrator role does not exist (self-heals on next boot)', async () => {
+      findRoleByIdService.main.mockResolvedValue(null);
+      getPermissionsRolesService.main.mockResolvedValue([]);
+
+      await expect(adapter.attachToBootstrapAdminRole(PERM_ID, txOptions)).resolves.toBeUndefined();
+
+      expect(createPermissionsRolesService.main).not.toHaveBeenCalled();
+    });
+
+    it('is idempotent — no-op when the pivot already exists', async () => {
+      findRoleByIdService.main.mockResolvedValue({
+        id: BOOTSTRAP_ADMIN_ROLE_ID,
+        name: 'Administrator',
+      });
+      getPermissionsRolesService.main.mockResolvedValue([
+        { permissionId: PERM_ID, roleId: BOOTSTRAP_ADMIN_ROLE_ID },
+      ]);
+
+      await adapter.attachToBootstrapAdminRole(PERM_ID, txOptions);
+
       expect(createPermissionsRolesService.main).not.toHaveBeenCalled();
     });
   });

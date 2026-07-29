@@ -20,6 +20,38 @@
   --color-chart-5: var(--chart-5);
 }
 
+/* ── Semantic financial color mapping ────────────────────────────────────────
+   Same pattern as the chart mapping above: Spartan's preset maps --destructive
+   but has no notion of --success/--warning, so we add them ourselves. Only the
+   base token is mapped to a Tailwind utility (bg-success/text-success/
+   border-success and the -warning equivalents) — the project's badge/alert
+   variants only ever consume the tinted base color (e.g.
+   `bg-destructive/10 text-destructive`), never a solid fill + foreground pair,
+   so no `-foreground` variant is defined. */
+@theme inline {
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+}
+
+/* ── Semantic financial color values (THEME-AGNOSTIC) ─────────────────────────
+   green = undervalued/positive, amber = warning. These are UNIVERSAL financial
+   semantics, not per-palette branding, so they are defined ONCE here — light at
+   the base `:root`, dark under `:root.dark` (the app's dark selector, same one
+   the palette blocks use). No palette block redeclares --success/--warning, so
+   all 7 runtime palettes (theme-neutral + the 6 branded ones) inherit these via
+   the cascade; `:root.dark` (specificity 0,2,0) beats `:root` (0,1,0) when dark
+   is active. OKLCH tuned for WCAG AA on text-success/text-warning: light ~5.0:1
+   / ~4.95:1 against a white/card bg; dark ~10.5:1 / ~10.36:1 against a dark bg. */
+:root {
+  --success: oklch(0.52 0.17 149);
+  --warning: oklch(0.55 0.16 75);
+}
+
+:root.dark {
+  --success: oklch(0.78 0.16 149);
+  --warning: oklch(0.8 0.16 75);
+}
+
 /* ── theme-neutral ────────────────────────────────────────────────────────────
    Minimal diff from the project baseline: base tokens unchanged, only
    --chart-1..5 updated to the blue ramp and --destructive-foreground added.

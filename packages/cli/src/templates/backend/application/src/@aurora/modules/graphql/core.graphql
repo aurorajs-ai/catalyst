@@ -246,11 +246,13 @@ name an `aggregation.fields[].as` alias:
 `total` is not a column on the base table, so this resolves to an undefined
 column and fails at the core select builder — the aggregate function is never
 re-materialized in the `ORDER BY` clause the way it is in the `SELECT` clause.
-A query builder can sidestep this by re-expanding the full aggregate
-expression in the `ORDER BY` clause (e.g. `COUNT(o.amount) DESC`) instead of
-referencing the alias. Until the DSL/`DrizzleCriteria` core-builder fallback
-gains that re-expansion, order by one of the `groupBy` fields (a real column)
-instead of an aggregation alias.
+This differs from the report-engine's cube query builder
+(`ReportServerMode.buildOrderBy`), which sidesteps the problem entirely by
+re-expanding the full aggregate expression (e.g. `COUNT(o.amount) DESC`)
+instead of referencing the alias — that path has no equivalent limitation.
+Until the DSL/`DrizzleCriteria` core-builder fallback gains the same
+re-expansion, order by one of the `groupBy` fields (a real column) instead of
+an aggregation alias.
 
 ---
 
@@ -367,8 +369,8 @@ a statement that violates either cap never reaches the database.
 Any operator or key NOT in this list is rejected by the default-deny
 whitelist validator before the query is translated — including MySQL-only
 fossils Sequelize used to accept (`IndexHints`) and any raw-SQL escape hatch
-(`literal`, `fn`, `col`). The full normative contract lives in the
-`@aurorajs.dev/core-back` Aurora Query DSL types and its whitelist validator.
+(`literal`, `fn`, `col`). See `openspec/specs/aurora-query-dsl/spec.md` for
+the full normative contract.
 """
 input QueryStatementInput {
   where: JSON

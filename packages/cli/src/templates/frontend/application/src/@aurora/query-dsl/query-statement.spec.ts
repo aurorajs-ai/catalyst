@@ -1,16 +1,12 @@
-import {
-  LOGICAL_OPERATOR,
-  ORDER_DIRECTION,
-  WHERE_OPERATOR,
-} from './operator';
-import type { OrderClause, QueryStatement } from './query-statement';
+import type { QueryStatement } from '.';
+import { LOGICAL_OPERATOR, ORDER_DIRECTION, WHERE_OPERATOR } from '.';
 
 /**
  * Contract spec for the frontend-local Aurora Query DSL vocabulary and types
  * (design D1: local in `@aurora`, no `@aurorajs.dev/core-front` release).
  *
  * The vocabulary and grammar MUST mirror the server-side source of truth
- * (`aurora-core-back/src/domain/persistence/query-dsl/`): bare operator
+ * (`packages/core-back/src/domain/persistence/query-dsl/`): bare operator
  * keys, `and`/`or`/`not` connectors, `order: [{ field, dir }]` with dot-paths,
  * and the recursive `relations` node. The type-level assertions below are the
  * anti-theater anchor: they fail the (type-checked) test build if the types
@@ -85,17 +81,14 @@ describe('QueryStatement type contract', () => {
     expect(statement.relations.role).toBe(true);
   });
 
-  it('rejects the legacy Sequelize shapes at the type level', () => {
-    // @ts-expect-error — bracketed operator keys ('[iLike]') are not DSL leaves
-    const bracketed = { name: { '[iLike]': '%x%' } } satisfies QueryStatement['where'];
-
-    // @ts-expect-error — Sequelize order arrays ([['col','DIR']]) are not [{field,dir}]
-    const arrayOrder = [['name', 'ASC']] satisfies OrderClause[];
-
-    // @ts-expect-error — 'ASC'/'DESC' uppercase directions are not part of the DSL
-    const upperDir = [{ field: 'name', dir: 'ASC' }] satisfies OrderClause[];
-
-    // Runtime no-op: the assertions above live in the type system.
-    expect([bracketed, arrayOrder, upperDir]).toBeDefined();
-  });
+  // The "rejects the legacy Sequelize shapes at the type level" negative
+  // assertions used to live HERE as `@ts-expect-error` lines — but this file
+  // runs through the Angular unit-test builder (esbuild transform), which
+  // strips types before execution. `@ts-expect-error` is a `tsc` directive:
+  // it was never actually type-checked by the test runner, so the test always
+  // passed regardless of whether the DSL types rejected the legacy shapes
+  // (decorative coverage, F4 round1 ITEM 4). The negatives now live in
+  // `query-statement.type-contract.ts` — a plain `.ts` module (not
+  // `.spec.ts`) that IS type-checked, by `ng build` and by
+  // `tsc -p tsconfig.app.json --noEmit`.
 });

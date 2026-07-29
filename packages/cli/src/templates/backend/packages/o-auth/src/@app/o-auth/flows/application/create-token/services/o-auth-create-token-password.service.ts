@@ -4,6 +4,8 @@ import { OAuthFindApplicationService } from '@app/o-auth/application';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential';
 import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token';
 import { oAuthResolveApplicationClient } from '@app/o-auth/shared';
+// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
+// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
 import {
   ACCOUNT_LOADER,
   CREDENTIAL_VERIFIER,

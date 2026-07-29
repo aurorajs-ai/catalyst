@@ -24,8 +24,7 @@ vi.mock('environments/environment', () => ({
   },
 }));
 
-import { authenticationPasswordGuard } from '../@aurora/modules/authentication/guards/adapters/authentication-password.guard';
-import { authorizationCodeGuard } from '../@aurora/modules/authentication/guards/adapters/authorization-code.guard';
+import { authenticationPasswordGuard, authorizationCodeGuard } from '@aurora';
 import { AUTH_STRATEGY } from '../environments/environment.type';
 
 // Import the REAL exported function from the production provider.

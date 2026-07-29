@@ -1,4 +1,3 @@
-import fastGlob from 'fast-glob';
 /**
  * Structural audit of the business-rules catalog.
  *
@@ -29,13 +28,12 @@ import fastGlob from 'fast-glob';
  *   0 — clean
  *   2 — warnings present (drift, assumptions, missing pointers)
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-
-import type { CatalogIndex, ParsedFile } from './types';
-
+import fastGlob from 'fast-glob';
+import { parseCatalog, findRepoRoot } from './parse-catalog';
 import { extractSection, hasGlobMetachars } from '../_catalog-runtime';
-import { findRepoRoot, parseCatalog } from './parse-catalog';
+import type { CatalogIndex, ParsedFile } from './types';
 
 const STALE_AGE_DAYS = 30;
 const SIZE_INFO = 150;
@@ -45,64 +43,62 @@ const SIZE_REARCHITECT = 1000;
 const TOKENS_PER_RULE_AVG = 700;
 
 interface AuditReport {
-  assumptions: Array<{ ageDays: number; file: string; marker: string; ruleId: string; }>;
-  crossBcMissingPointers: Array<{
-    boundedContext: string;
-    expectedPointerIn: string;
-    ruleId: string;
-  }>;
-  drift: {
-    missingImplementaPaths: Array<{ path: string; ruleId: string; }>;
-    orphanCitations: Array<{ filePath: string; line: number; ruleId: string; }>;
-    zombieRules: Array<{ ageDays: number; ruleId: string; }>;
-  };
   generatedAt: string;
   health: {
-    activeRules: number;
-    boundedContextsCovered: string[];
-    derogatedRules: number;
-    estimatedTokens: number;
-    proposedRules: number;
-    sizeBucket: string;
     totalFiles: number;
+    activeRules: number;
+    derogatedRules: number;
+    proposedRules: number;
     totalRules: number;
+    boundedContextsCovered: string[];
+    estimatedTokens: number;
+    sizeBucket: string;
   };
+  drift: {
+    missingImplementaPaths: Array<{ ruleId: string; path: string }>;
+    orphanCitations: Array<{ ruleId: string; filePath: string; line: number }>;
+    zombieRules: Array<{ ruleId: string; ageDays: number }>;
+  };
+  assumptions: Array<{ ruleId: string; marker: string; ageDays: number; file: string }>;
+  crossBcMissingPointers: Array<{
+    ruleId: string;
+    boundedContext: string;
+    expectedPointerIn: string;
+  }>;
 }
 
 async function findCitations(
   repoRoot: string,
-): Promise<Array<{ filePath: string; line: number; ruleId: string; }>> {
+): Promise<Array<{ ruleId: string; filePath: string; line: number }>> {
   const patterns = ['backend/src/**/*.{ts,tsx}', 'frontend/src/**/*.{ts,tsx,html}'];
   const files = await fastGlob(patterns, {
-    absolute: true,
     cwd: repoRoot,
+    absolute: true,
     ignore: ['**/node_modules/**', '**/dist/**', '**/.angular/**'],
   });
   const pattern = /@rule\s+(BR-[A-Z0-9-]+)/g;
-  const out: Array<{ filePath: string; line: number; ruleId: string; }> = [];
+  const out: Array<{ ruleId: string; filePath: string; line: number }> = [];
   for (const filePath of files) {
     let content: string;
     try {
-      content = readFileSync(filePath, 'utf8');
+      content = readFileSync(filePath, 'utf-8');
     } catch {
       continue;
     }
-
     if (!content.includes('@rule')) continue;
     const lines = content.split('\n');
-    for (const [i, line] of lines.entries()) {
-      for (const m of line.matchAll(pattern)) {
-        out.push({ filePath, line: i + 1, ruleId: m[1] });
+    for (let i = 0; i < lines.length; i++) {
+      for (const m of lines[i].matchAll(pattern)) {
+        out.push({ ruleId: m[1], filePath, line: i + 1 });
       }
     }
   }
-
   return out;
 }
 
 function daysSince(iso: string): number {
   const t = new Date(iso).getTime();
-  return Math.floor((Date.now() - t) / 86_400_000);
+  return Math.floor((Date.now() - t) / 86400000);
 }
 
 function classifySize(activeRules: number): string {
@@ -117,38 +113,38 @@ const ASSUMPTION_MARKER = /\[(VERIFICAR|ASUNCIÓN)[^\]]*\]/g;
 
 function extractAssumptions(
   parsed: ParsedFile[],
-): Array<{ ageDays: number; file: string; marker: string; ruleId: string; }> {
-  const out: Array<{ ageDays: number; file: string; marker: string; ruleId: string; }> = [];
+): Array<{ ruleId: string; marker: string; ageDays: number; file: string }> {
+  const out: Array<{ ruleId: string; marker: string; ageDays: number; file: string }> = [];
   for (const file of parsed) {
     const fileAge = daysSince(file.frontmatter.last_updated);
     if (fileAge < STALE_AGE_DAYS) continue;
     for (const rule of file.rules) {
       for (const m of rule.body.matchAll(ASSUMPTION_MARKER)) {
         out.push({
+          ruleId: rule.id,
+          marker: m[0],
           ageDays: fileAge,
           file: file.relativePath,
-          marker: m[0],
-          ruleId: rule.id,
         });
       }
     }
   }
-
   return out;
 }
 
 function detectCrossBcMissingPointers(parsed: ParsedFile[]): Array<{
+  ruleId: string;
   boundedContext: string;
   expectedPointerIn: string;
-  ruleId: string;
 }> {
   const issues: Array<{
+    ruleId: string;
     boundedContext: string;
     expectedPointerIn: string;
-    ruleId: string;
   }> = [];
   for (const file of parsed) {
     if (file.frontmatter.bounded_contexts.length <= 1) continue;
+    const ownerBc = file.frontmatter.bounded_contexts[0];
     for (const rule of file.rules) {
       for (const bc of file.frontmatter.bounded_contexts.slice(1)) {
         const found = parsed.some(
@@ -156,19 +152,19 @@ function detectCrossBcMissingPointers(parsed: ParsedFile[]): Array<{
             other !== file &&
             other.frontmatter.bounded_contexts.includes(bc) &&
             other.frontmatter.bounded_contexts[0] === bc &&
-            new RegExp(`\\b${rule.id}\\b`).test(readFileSync(other.filePath, 'utf8')),
+            new RegExp(`\\b${rule.id}\\b`).test(readFileSync(other.filePath, 'utf-8')),
         );
         if (!found) {
           issues.push({
+            ruleId: rule.id,
             boundedContext: bc,
             expectedPointerIn: `cliter/${bc}/business-rules/<some-aggregate>.md`,
-            ruleId: rule.id,
           });
         }
       }
+      void ownerBc;
     }
   }
-
   return issues;
 }
 
@@ -182,23 +178,22 @@ async function main(): Promise<void> {
     console.error('✗ No existe el índice. Ejecuta `pnpm br:generate` primero.');
     process.exit(1);
   }
-
-  const index = JSON.parse(readFileSync(indexPath, 'utf8')) as CatalogIndex;
+  const index = JSON.parse(readFileSync(indexPath, 'utf-8')) as CatalogIndex;
   const parsed = await parseCatalog({ repoRoot });
 
   const citations = await findCitations(repoRoot);
   const cited = new Set(citations.map((c) => c.ruleId));
 
   const orphanCitations = citations.filter((c) => !index.byId[c.ruleId]);
-  const zombieRules: Array<{ ageDays: number; ruleId: string; }> = [];
+  const zombieRules: Array<{ ruleId: string; ageDays: number }> = [];
   for (const rule of Object.values(index.byId)) {
     if (rule.state !== 'active') continue;
     if (cited.has(rule.id)) continue;
     const age = daysSince(rule.last_updated);
-    if (age >= STALE_AGE_DAYS) zombieRules.push({ ageDays: age, ruleId: rule.id });
+    if (age >= STALE_AGE_DAYS) zombieRules.push({ ruleId: rule.id, ageDays: age });
   }
 
-  const missingImplementaPaths: Array<{ path: string; ruleId: string; }> = [];
+  const missingImplementaPaths: Array<{ ruleId: string; path: string }> = [];
   const pathPattern = /`(backend|frontend|cliter|scripts|docs)\/[^`]+`/g;
   for (const file of parsed) {
     for (const rule of file.rules) {
@@ -207,11 +202,11 @@ async function main(): Promise<void> {
       const section = extractSection(rule.body, '### Implementa');
       if (section === null) continue;
       for (const m of section.matchAll(pathPattern)) {
-        const candidate = m[0].replaceAll('`', '').split(':')[0];
+        const candidate = m[0].replace(/`/g, '').split(':')[0];
         // Skip glob patterns; only concrete paths are existence-checked (fix #9).
         if (hasGlobMetachars(candidate)) continue;
         if (!existsSync(resolve(repoRoot, candidate))) {
-          missingImplementaPaths.push({ path: candidate, ruleId: rule.id });
+          missingImplementaPaths.push({ ruleId: rule.id, path: candidate });
         }
       }
     }
@@ -225,24 +220,24 @@ async function main(): Promise<void> {
   const sizeBucket = classifySize(index.activeRules);
 
   const report: AuditReport = {
-    assumptions,
-    crossBcMissingPointers,
+    generatedAt: new Date().toISOString(),
+    health: {
+      totalFiles: index.totalFiles,
+      activeRules: index.activeRules,
+      derogatedRules: index.derogatedRules,
+      proposedRules: index.proposedRules,
+      totalRules: index.totalRules,
+      boundedContextsCovered,
+      estimatedTokens,
+      sizeBucket,
+    },
     drift: {
       missingImplementaPaths,
       orphanCitations,
       zombieRules,
     },
-    generatedAt: new Date().toISOString(),
-    health: {
-      activeRules: index.activeRules,
-      boundedContextsCovered,
-      derogatedRules: index.derogatedRules,
-      estimatedTokens,
-      proposedRules: index.proposedRules,
-      sizeBucket,
-      totalFiles: index.totalFiles,
-      totalRules: index.totalRules,
-    },
+    assumptions,
+    crossBcMissingPointers,
   };
 
   if (asJson) {
@@ -290,7 +285,6 @@ function printHumanReport(report: AuditReport): void {
       console.log(`    - [${x.ruleId}] ${x.path}`);
     }
   }
-
   if (report.drift.orphanCitations.length === 0) {
     console.log('  ✓ Sin citaciones huérfanas.');
   } else {
@@ -299,7 +293,6 @@ function printHumanReport(report: AuditReport): void {
       console.log(`    - ${x.ruleId} en ${x.filePath}:${x.line}`);
     }
   }
-
   if (report.drift.zombieRules.length === 0) {
     console.log('  ✓ Sin reglas zombi.');
   } else {
@@ -344,10 +337,8 @@ function printHumanReport(report: AuditReport): void {
   console.log('');
 }
 
-try {
-  await main();
-} catch (error) {
+main().catch((err) => {
   console.error('✗ audit falló:');
-  console.error(error.message ?? error);
+  console.error(err.message ?? err);
   process.exit(1);
-}
+});

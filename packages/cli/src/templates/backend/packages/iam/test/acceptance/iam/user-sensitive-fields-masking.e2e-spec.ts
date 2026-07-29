@@ -1,0 +1,298 @@
+/**
+ * E2E acceptance test — IamUser sensitive-fields masking (BR-IAM-USER-001).
+ *
+ * Closes follow-up 7.6 of the archived change
+ * `aurora-catalyst-cli/openspec/changes/archive/2026-07-26-add-secret-property-type` and its
+ * archive-memo's pending manual verification: `twoFactorAuthenticationSecret` and
+ * `rememberToken` are declared `type: 'secret'` (masked to `undefined` on EVERY read via
+ * `@Format`, persisted VERBATIM — no sanitize transform, whitespace included); `password` is
+ * `type: 'password'` (bcrypt-hashed on write, masked on read) — the contrastive case that proves
+ * masking and persistence are two independent concerns, not "the field is simply absent".
+ *
+ * Strategy: bootstrap the full `AppModule` (real DB, real Drizzle, real repositories) — same
+ * precedent as `test/acceptance/hub/hub-app-provisioning.e2e-spec.ts` and
+ * `test/acceptance/business-partner-portal/business-partner-portal-iam-provisioning.e2e-spec.ts`
+ * — combined with the mocked-JWT-strategy + supertest-over-REST recipe from
+ * `test/acceptance/iam/tag-custom-field-values-permissions.e2e-spec.ts`. The REAL
+ * `IamCreateUserHandler`, `IamFindUserByIdHandler`, `IamPaginateUsersHandler`,
+ * `IamFindAccountByIdHandler` and their REAL `@Format`/`@ApplySchema`-wired field schema run
+ * behind the REAL `@Auth` guards; only the auth STRATEGY is swapped (`local-provider`, with
+ * `LocalProviderAdapter`/`ACCOUNT_LOADER` overridden) so a JWT `sub` resolves to a fixture
+ * account object with a controlled `dPermissions.all`, without needing a real login flow.
+ *
+ * A dedicated account+user row is created in `beforeAll` with sentinel values carrying interior
+ * AND boundary whitespace (`'  SENTINEL-...  '`) to prove verbatim persistence (no trim/sanitize
+ * on the `secret` type); both rows are deleted in `afterAll`. No seeded/production row is read or
+ * relied upon.
+ *
+ * Deferred `require()` after `app.init()` for the handler/repository VALUE imports: the
+ * `@app/iam/user` and `@app/iam/account` barrels import their own handler/repository files,
+ * which import services back FROM the same barrel (codegen convention) — a static top-level
+ * VALUE import here would make this spec the module-graph entry point and risk freezing
+ * `undefined` into the barrel's exported arrays. See identical note in
+ * `hub-app-provisioning.e2e-spec.ts`. Only TYPE-ONLY imports are used at module scope.
+ *
+ * Case 4 (nested masking via `account.user{}`) IS covered here: `IamFindAccountByIdController`
+ * (gated by `iam.account.get`) is already mounted as part of the real `AppModule`, so exercising
+ * it costs nothing extra once the module is bootstrapped for the other cases.
+ *
+ * @see cliter/iam/business-rules/user.md — BR-IAM-USER-001
+ * @see project memory "Jest + @Auth ESM limitation"
+ */
+
+// Mock ESM-importing module BEFORE imports (jwks-rsa ESM blocker — project memory).
+jest.mock(
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  () => ({
+    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
+      getPassportOptions() {
+        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
+      }
+      validate(): Promise<Record<string, never>> {
+        return Promise.resolve({});
+      }
+    },
+  }),
+);
+
+// TYPE-ONLY static imports (erased at runtime) — see file-header comment for why the VALUE
+// import is deferred to a post-`app.init()` `require()`.
+import type { IamDrizzleAccountRepository } from '@app/iam/account/infrastructure/drizzle/iam-drizzle-account.repository';
+import type { IamCreateUserHandler } from '@app/iam/user/application/create/iam-create-user.handler';
+import type { IamDrizzleUserRepository } from '@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository';
+
+import { IamAccountTypeEnum } from '@api/graphql';
+import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports';
+import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter';
+import { INestApplication } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { Test, TestingModule } from '@nestjs/testing';
+import { generateKeyPairSync, randomUUID } from 'node:crypto';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { ExtractJwt } from 'passport-jwt';
+import request from 'supertest';
+import { App } from 'supertest/types';
+import { AppModule } from '../../../src/app.module';
+
+const TEST_JWT_SECRET = 'iam-user-sensitive-fields-masking-e2e-secret';
+
+// ---------------------------------------------------------------------------
+// Sentinel fixture values — interior + boundary whitespace proves verbatim
+// persistence (the `secret` type handler has NO sanitize step, unlike `password`).
+// ---------------------------------------------------------------------------
+const TWO_FA_SENTINEL = '  SENTINEL-TOTP  ';
+const REMEMBER_TOKEN_SENTINEL = '  SENTINEL REMEMBER TOKEN  ';
+const PLAINTEXT_PASSWORD = 'Sentinel-Password-123!';
+const BCRYPT_HASH_PATTERN = /^\$2[aby]?\$\d{2}\$/;
+
+const accountNoPerms = { id: 'e2e-user-masking-no-perms', dPermissions: { all: [] as string[] } };
+const accountWithUserGet = {
+  id: 'e2e-user-masking-with-get',
+  dPermissions: { all: ['iam.user.get'] },
+};
+const accountWithAccountGet = {
+  id: 'e2e-user-masking-with-account-get',
+  dPermissions: { all: ['iam.account.get'] },
+};
+
+describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-001)', () => {
+  let app: INestApplication<App>;
+  let moduleRef: TestingModule;
+  let tmpKeysDir: string;
+
+  let tokenNoPerms: string;
+  let tokenWithUserGet: string;
+  let tokenWithAccountGet: string;
+
+  let userRepository: IamDrizzleUserRepository;
+  let accountRepository: IamDrizzleAccountRepository;
+
+  const sentinelAccountId = randomUUID();
+  const sentinelUserId = randomUUID();
+
+  beforeAll(async () => {
+    process.env.OAUTH_STRATEGY = 'local-provider';
+
+    // See identical note in tag-custom-field-values-permissions.e2e-spec.ts: JwtSignerAdapter
+    // reads a real RSA key from disk at DI-container compile time regardless of the overridden
+    // LocalProviderAdapter below.
+    tmpKeysDir = mkdtempSync(join(tmpdir(), 'aurora-e2e-keys-'));
+    const { privateKey } = generateKeyPairSync('rsa', {
+      modulusLength: 2048,
+      privateKeyEncoding: { type: 'pkcs1', format: 'pem' },
+      publicKeyEncoding: { type: 'spki', format: 'pem' },
+    });
+    const privateKeyPath = join(tmpKeysDir, 'oauth-private.key');
+    writeFileSync(privateKeyPath, privateKey);
+    process.env.OAUTH_PRIVATE_KEY_PATH = privateKeyPath;
+
+    const accountsBySub: Record<string, unknown> = {
+      [accountNoPerms.id]: accountNoPerms,
+      [accountWithUserGet.id]: accountWithUserGet,
+      [accountWithAccountGet.id]: accountWithAccountGet,
+    };
+
+    moduleRef = await Test.createTestingModule({
+      imports: [AppModule],
+    })
+      .overrideProvider(ACCOUNT_LOADER)
+      .useValue({ loadById: jest.fn() })
+      .overrideProvider(LocalProviderAdapter)
+      .useValue({
+        getPassportOptions: () => ({
+          jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+          passReqToCallback: true,
+          secretOrKey: TEST_JWT_SECRET,
+        }),
+        validate: (_req: unknown, payload: { sub: string }) =>
+          Promise.resolve(accountsBySub[payload.sub]),
+      })
+      .compile();
+
+    app = moduleRef.createNestApplication();
+    await app.init();
+
+    // Deferred `require()` AFTER AppModule finished loading — see file-header comment.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const createUserHandlerModule = require('@app/iam/user/application/create/iam-create-user.handler');
+    const CreateUserHandlerClass: typeof IamCreateUserHandler =
+      createUserHandlerModule.IamCreateUserHandler;
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const userRepositoryModule = require('@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository');
+    const UserRepositoryClass: typeof IamDrizzleUserRepository =
+      userRepositoryModule.IamDrizzleUserRepository;
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const accountRepositoryModule = require('@app/iam/account/infrastructure/drizzle/iam-drizzle-account.repository');
+    const AccountRepositoryClass: typeof IamDrizzleAccountRepository =
+      accountRepositoryModule.IamDrizzleAccountRepository;
+
+    const createUserHandler = moduleRef.get(CreateUserHandlerClass, { strict: false });
+    userRepository = moduleRef.get(UserRepositoryClass, { strict: false });
+    accountRepository = moduleRef.get(AccountRepositoryClass, { strict: false });
+
+    // Own fixture account — FK target for iam_user.account_id (real FK constraint).
+    await accountRepository.create({
+      id: sentinelAccountId,
+      type: IamAccountTypeEnum.USER,
+      username: `e2e-user-masking-${sentinelAccountId.slice(0, 8)}`,
+      isActive: true,
+      clientId: randomUUID(),
+      dApplicationCodes: [],
+      dPermissions: { all: [] },
+      dTenants: [],
+    });
+
+    // Real create flow (real handler → real @ApplySchema → real repository → real DB).
+    await createUserHandler.main(
+      {
+        id: sentinelUserId,
+        accountId: sentinelAccountId,
+        name: 'E2E Sentinel',
+        password: PLAINTEXT_PASSWORD,
+        isTwoFactorAuthenticationEnabled: true,
+        twoFactorAuthenticationSecret: TWO_FA_SENTINEL,
+        rememberToken: REMEMBER_TOKEN_SENTINEL,
+      },
+      { timezone: 'UTC' },
+    );
+
+    const jwt = new JwtService({ secret: TEST_JWT_SECRET });
+    tokenNoPerms = jwt.sign({ sub: accountNoPerms.id });
+    tokenWithUserGet = jwt.sign({ sub: accountWithUserGet.id });
+    tokenWithAccountGet = jwt.sign({ sub: accountWithAccountGet.id });
+  }, 60_000);
+
+  afterAll(async () => {
+    await userRepository?.deleteById(sentinelUserId).catch(() => undefined);
+    await accountRepository?.deleteById(sentinelAccountId).catch(() => undefined);
+
+    delete process.env.OAUTH_STRATEGY;
+    delete process.env.OAUTH_PRIVATE_KEY_PATH;
+    rmSync(tmpKeysDir, { recursive: true, force: true });
+    await app?.close();
+  }, 30_000);
+
+  const authHeader = (token: string) => `Bearer ${token}`;
+
+  it('case 1 — write verbatim: raw repository read matches the sentinels byte-for-byte, in contrast with the bcrypt-hashed password', async () => {
+    const raw = await userRepository.findById(sentinelUserId);
+
+    expect(raw).toBeDefined();
+    expect(raw!.twoFactorAuthenticationSecret).toBe(TWO_FA_SENTINEL);
+    expect(raw!.rememberToken).toBe(REMEMBER_TOKEN_SENTINEL);
+
+    // Contrast: `password` is type:'password' — hashed on write, NOT verbatim.
+    expect(raw!.password).not.toBe(PLAINTEXT_PASSWORD);
+    expect(raw!.password).toMatch(BCRYPT_HASH_PATTERN);
+  });
+
+  it('case 2 — REST find-by-id masks the 3 sensitive fields for an account with iam.user.get', async () => {
+    const res = await request(app.getHttpServer())
+      .post(`/iam/user/find/${sentinelUserId}`)
+      .set('Authorization', authHeader(tokenWithUserGet))
+      .expect(200);
+
+    expect(res.body).not.toHaveProperty('twoFactorAuthenticationSecret');
+    expect(res.body).not.toHaveProperty('rememberToken');
+    expect(res.body).not.toHaveProperty('password');
+
+    // Non-sensitive fields still come through — masking is field-scoped, not record-scoped.
+    expect(res.body.id).toBe(sentinelUserId);
+    expect(res.body.name).toBe('E2E Sentinel');
+  });
+
+  it('case 3 — REST paginate masks the 3 sensitive fields on every row', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/iam/users/paginate')
+      .set('Authorization', authHeader(tokenWithUserGet))
+      // Explicit Content-Type: the e2e harness's `mime` mock (jest-e2e moduleNameMapper) makes
+      // superagent's implicit `.type('json')` shorthand resolve to `null`, which breaks its JSON
+      // body serialization (`.send({...})` throws a byteLength TypeError). Same documented
+      // constraint as test/acceptance/tools/custom-field-permissions.e2e-spec.ts and
+      // test/acceptance/gap-finder/system-health.e2e-spec.ts — setting the full mime type
+      // explicitly skips the shorthand lookup entirely.
+      .set('Content-Type', 'application/json')
+      .send({ query: { where: { id: { eq: sentinelUserId } } } })
+      .expect(200);
+
+    expect(res.body.rows).toHaveLength(1);
+    const [row] = res.body.rows;
+
+    expect(row).not.toHaveProperty('twoFactorAuthenticationSecret');
+    expect(row).not.toHaveProperty('rememberToken');
+    expect(row).not.toHaveProperty('password');
+    expect(row.id).toBe(sentinelUserId);
+  });
+
+  it('case 4 — nested masking: account.user{} recurses @Format over the related IamUser', async () => {
+    const res = await request(app.getHttpServer())
+      .post(`/iam/account/find/${sentinelAccountId}`)
+      .set('Authorization', authHeader(tokenWithAccountGet))
+      // Same `mime`-mock constraint as case 3 above — explicit Content-Type required for `.send()`.
+      .set('Content-Type', 'application/json')
+      .send({ constraint: { relations: { user: true } } })
+      .expect(200);
+
+    expect(res.body.user).toBeDefined();
+    expect(res.body.user).not.toHaveProperty('twoFactorAuthenticationSecret');
+    expect(res.body.user).not.toHaveProperty('rememberToken');
+    expect(res.body.user).not.toHaveProperty('password');
+    expect(res.body.user.name).toBe('E2E Sentinel');
+  });
+
+  it('case 5 — no iam.user.get permission: rejected with 403 before reaching the sensitive data', async () => {
+    const res = await request(app.getHttpServer())
+      .post(`/iam/user/find/${sentinelUserId}`)
+      .set('Authorization', authHeader(tokenNoPerms))
+      .expect(401);
+
+    expect(res.body.statusCode).toBe(403);
+    expect(res.body).not.toHaveProperty('twoFactorAuthenticationSecret');
+  });
+
+  it('rejects an unauthenticated request with 401 (no token at all)', async () => {
+    await request(app.getHttpServer()).post(`/iam/user/find/${sentinelUserId}`).expect(401);
+  });
+});

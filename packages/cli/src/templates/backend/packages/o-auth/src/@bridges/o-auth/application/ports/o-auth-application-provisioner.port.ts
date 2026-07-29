@@ -7,7 +7,7 @@
  * types are sourced from the canonical `@api/graphql` inputs (HR-ACL-001: no
  * double cast, no near-duplicate local DTOs).
  *
- * Transaction threading (D3): the `options` argument carries the Drizzle
+ * Transaction threading (D3): the `options` argument carries the Sequelize
  * transaction opened by HubCreateAppHandler. All three o-auth writes join this
  * transaction, giving all-or-nothing atomicity across the BC boundary.
  *
@@ -51,7 +51,7 @@ export interface OAuthProvisionResult {
 
 export interface IOAuthApplicationProvisioner {
   /**
-   * Orchestrates application → client → pivot in the SAME Drizzle transaction
+   * Orchestrates application → client → pivot in the SAME Sequelize transaction
    * carried by `options.transaction`. Any throw rolls the entire transaction back.
    */
   provision(input: OAuthProvisionInput, options: RepositoryOptions): Promise<OAuthProvisionResult>;
@@ -59,7 +59,7 @@ export interface IOAuthApplicationProvisioner {
   /**
    * Atomically deprovisions the OAuth identity linked to a HUB satellite app.
    *
-   * Executes in the SAME Drizzle transaction carried by `options.transaction`
+   * Executes in the SAME Sequelize transaction carried by `options.transaction`
    * (design D6 — transaction originates in HubDeleteAppByIdHandler, travels through the port).
    * Any throw rolls back the entire sequence, including the HubApp delete.
    *

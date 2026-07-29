@@ -1,0 +1,93 @@
+import { Injectable } from '@nestjs/common';
+
+import type {
+  ExecuteReportResult,
+  PaginationInput,
+  ReportCube,
+  ReportSelection,
+  TooLargeResult,
+} from '../report-cube.types';
+import type { ReportQueryBuilder } from '../report-query.builder';
+
+/** Options for a single ClientMode execution. */
+export interface ClientModeExecuteOptions {
+  /**
+   * Pagination is accepted but IGNORED in client mode.
+   * Present only to keep the execute signature symmetric with ServerMode.
+   */
+  pagination?: PaginationInput;
+  /** Extra bind parameters (e.g. tenant binds) merged with the builder's. */
+  binds?: Record<string, unknown>;
+}
+
+/** Configuration for `ClientMode` — injectable / testable. */
+export interface ClientModeConfig {
+  /**
+   * Hard row cap. Queries returning more than this many rows get the `tooLarge`
+   * sentinel instead of data. Env: `REPORT_CLIENT_ROW_CAP`, default 50,000.
+   * (BR-REPORT: cap-enforcement)
+   */
+  cap: number;
+}
+
+/**
+ * Executes a report cube in **client mode**.
+ *
+ * Single SQL pass with `LIMIT cap+1` for overflow detection:
+ * - If rows ≤ cap → return full result (dimensions first, then measures).
+ * - If rows > cap → return `{ tooLarge: true, columns: [], rows: [], meta: { total: null } }`.
+ *   No partial data is ever returned (BR-REPORT: cap-enforcement).
+ *
+ * Pagination input is silently ignored (spec: "pagination params are ignored in client mode").
+ * The caller passes pre-built tenant predicates via `tenantPredicates`.
+ *
+ * HR-PORTS-001 COMPLY: no imports from @app or @api.
+ */
+@Injectable()
+export class ClientMode {
+  readonly cap: number;
+
+  constructor(config?: Partial<ClientModeConfig>) {
+    // Default 50,000 rows; overridable via env or test injection.
+    this.cap = config?.cap ?? parseInt(process.env['REPORT_CLIENT_ROW_CAP'] ?? '50000', 10);
+  }
+
+  async execute(
+    cube: ReportCube,
+    selection: ReportSelection,
+    tenantPredicates: string[],
+    builder: ReportQueryBuilder,
+    options: ClientModeExecuteOptions = {},
+  ): Promise<ExecuteReportResult | TooLargeResult> {
+    // Request cap+1 rows so we can detect overflow without fetching all data.
+    const overflowLimit = this.cap + 1;
+
+    const builderResult = await builder.buildAndExecute(cube, selection, tenantPredicates, {
+      binds: options.binds,
+      limit: overflowLimit,
+      // Pagination is intentionally NOT forwarded — client mode ignores it.
+    });
+
+    if (builderResult.rows.length > this.cap) {
+      return this.tooLargeSentinel();
+    }
+
+    return {
+      columns: builderResult.columns,
+      rows: builderResult.rows,
+      meta: {
+        total: null,
+        mode: 'client',
+      },
+    };
+  }
+
+  private tooLargeSentinel(): TooLargeResult {
+    return {
+      tooLarge: true,
+      columns: [],
+      rows: [],
+      meta: { total: null },
+    };
+  }
+}

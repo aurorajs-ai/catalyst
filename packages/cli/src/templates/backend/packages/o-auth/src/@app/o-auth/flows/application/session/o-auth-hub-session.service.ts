@@ -1,3 +1,5 @@
+// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
+// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
 import {
   HUB_SESSION_MANAGER,
   type IHubSessionManager,

@@ -52,6 +52,7 @@
   "OpenMenu": "Open menu",
   "Page": "Page",
   "ResetToDefault": "Reset to default",
+  "Rows": "row(s)",
   "RowsPerPage": "Rows per page:",
   "RowsSelected": "row(s) selected",
   "Save": "Save",
@@ -74,6 +75,7 @@
   "UnlinkSelected": "Unlink selected",
   "Validations": {
     "AbsoluteHttpUrl": "Enter an absolute http(s) URL without a fragment.",
+    "CustomFieldOption": "Select a valid option.",
     "Default": "This field is invalid.",
     "Email": "Enter a valid email address.",
     "MatchOther": "Values do not match.",

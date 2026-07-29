@@ -18,11 +18,7 @@ import {
   OAuthAuthorizationCodeServices,
   OAuthDrizzleAuthorizationCodeRepository,
 } from './authorization-code';
-import {
-  OAuthClientHandlers,
-  OAuthClientServices,
-  OAuthDrizzleClientRepository,
-} from './client';
+import { OAuthClientHandlers, OAuthClientServices, OAuthDrizzleClientRepository } from './client';
 import {
   OAuthCredentialHandlers,
   OAuthCredentialServices,
@@ -33,11 +29,7 @@ import {
   OAuthRefreshTokenHandlers,
   OAuthRefreshTokenServices,
 } from './refresh-token';
-import {
-  OAuthDrizzleScopeRepository,
-  OAuthScopeHandlers,
-  OAuthScopeServices,
-} from './scope';
+import { OAuthDrizzleScopeRepository, OAuthScopeHandlers, OAuthScopeServices } from './scope';
 
 /**
  * @aurora-catalyst-generated

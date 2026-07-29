@@ -28,6 +28,36 @@ export const StickySide = {
 
 export type StickySide = ValueOf<typeof StickySide>;
 
+export const ColumnAlign = {
+  LEFT: 'left',
+  RIGHT: 'right',
+} as const;
+
+export type ColumnAlign = ValueOf<typeof ColumnAlign>;
+
+/**
+ * The six supported custom-field data types (`tools` BC's
+ * `custom_field_definition.type` enum, lowercased for frontend use). Drives
+ * which typed value column (`valueText`/`valueNumber`/`valueDate`/
+ * `valueBoolean`/`valueOptionId`/`valueOptionIds`) a synthetic column's
+ * `where` fragment targets (design.md D4).
+ */
+export type CustomFieldValueType = 'text' | 'number' | 'date' | 'boolean' | 'select' | 'multiselect';
+
+/**
+ * Marks a column as SYNTHETIC — merged in at runtime from an active
+ * `custom_field_definition` rather than declared statically by the
+ * generator. Used by `mergeCustomFieldColumns` to tag the columns it
+ * produces; `buildSearchWhere`/`buildFilterWhere` do NOT read this field
+ * directly (they take their own dedicated descriptor types), but consumers
+ * building those descriptors from a merged column list read it to recover
+ * the `definitionId`/`type` pairing.
+ */
+export interface ColumnCustomField {
+  readonly definitionId: string;
+  readonly type: CustomFieldValueType;
+}
+
 /**
  * Recursive descriptor of a column's association chain — the DECLARATION
  * shape at the column-definition site. `getRelationsNode` translates a list
@@ -69,6 +99,22 @@ export type DataTableColumnDef<T> = ColumnDef<T> & {
    * viewport is narrower than the table's `min-width`.
    */
   readonly sticky?: StickySide;
+  /**
+   * Single knob that right-aligns both the column header and its string data
+   * cells. Only `'right'` produces a `text-right` class; `'left'` (and absent)
+   * is the default and adds no class. Component-rendered cells (selection,
+   * actions, boolean) self-manage their own layout and are unaffected by this
+   * field — they have no inner content `<div>` and carry no `align`.
+   * `meta.headerAlign` remains a low-level header-only override for the rare
+   * case where header and cell alignment should differ.
+   */
+  readonly align?: ColumnAlign;
+  /**
+   * Present only on SYNTHETIC columns produced by `mergeCustomFieldColumns`
+   * (design.md D4). Absent on every statically generated column — a plain
+   * marker, not consumed by `buildSearchWhere`/`buildFilterWhere` directly.
+   */
+  readonly customField?: ColumnCustomField;
 };
 
 /**

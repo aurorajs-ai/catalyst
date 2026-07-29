@@ -16,10 +16,12 @@ export class IamFindTagService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamTag> {
-    return await this.repository.find({
+    const tag = await this.repository.find({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return tag;
   }
 }

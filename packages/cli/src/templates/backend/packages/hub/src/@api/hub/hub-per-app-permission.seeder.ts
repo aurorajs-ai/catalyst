@@ -24,10 +24,10 @@
 // reverse-layer import (@app → @api) closed a module-load cycle under Jest's
 // ordering — NestJS surfaced it as "A circular dependency has been detected
 // inside HubModule" (an undefined entry in HubModule's providers array).
-import { BOOTSTRAP_ADMIN_ROLE_ID } from '@app/iam/shared';
 import { HubGetAppsService } from '@app/hub/app';
 import { hubAppAccessPermissionName } from '@app/hub/app/domain';
-import { bootstrapSeederIsEnabled } from '@aurora/services/bootstrap-gate';
+import { BOOTSTRAP_ADMIN_ROLE_ID } from '@app/iam/shared';
+import { bootstrapSeederIsEnabled } from '@aurora/services';
 import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context';
 import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
 import type { IIamPermissionWriter } from '@bridges/iam/permission';

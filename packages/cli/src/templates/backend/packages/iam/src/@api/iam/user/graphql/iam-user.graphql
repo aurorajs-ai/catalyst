@@ -121,6 +121,8 @@ type Query {
   iamGetUsers(query: QueryStatementInput, constraint: QueryStatementInput): [IamUser]!
 
   iamPaginateUsers(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+
+  iamCountUser(query: QueryStatementInput, constraint: QueryStatementInput): Int
 }
 
 type Mutation {

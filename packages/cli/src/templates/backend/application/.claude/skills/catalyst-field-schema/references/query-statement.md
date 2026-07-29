@@ -1,189 +1,103 @@
-# QueryStatement and the Aurora Query DSL operators
+# The Aurora Query DSL in the backend (`QueryStatement`)
 
-> **Prerequisite**: this reference covers the query side of the declarative layer —
-> `QueryStatement` shape, the DSL's operator constants, and `relations` for eager-loading. For
-> validation and formatting decorators (`@ApplySchema`, `@Format`, `@Sanitize`) and the `FieldSchema`
-> type, use [`field-schema-and-decorators.md`](field-schema-and-decorators.md).
+> **The language itself lives elsewhere.** For the `QueryStatement` shape, the
+> `WHERE_OPERATOR`/`LOGICAL_OPERATOR`/`AGGREGATE_FUNCTION` vocabulary, the `relations` block, the
+> orthogonality rule (filter parents vs shape children), order/aggregation dot-path rules, and the
+> validation caps — read
+> [`.claude/skills/catalyst-query-dsl/SKILL.md`](../../../../../.claude/skills/catalyst-query-dsl/SKILL.md)
+> and its
+> [`references/query-language.md`](../../../../../.claude/skills/catalyst-query-dsl/references/query-language.md)
+> first. Those are the canonical reference on EITHER stack; do not re-derive the language here.
+>
+> This file covers only what is specific to consuming the DSL from the NestJS backend: the
+> `queryStatement`/`constraint` handler convention, the Drizzle translation gotchas you will
+> actually hit, and real handler-level examples. For validation and formatting decorators
+> (`@ApplySchema`, `@Format`, `@Sanitize`) and the `FieldSchema` type, use
+> [`field-schema-and-decorators.md`](field-schema-and-decorators.md).
 
 ## When it applies
 
-You are composing a `where`, `relations`, `order`, `limit`, or `offset` clause inside a handler or
-service; or you are reaching for an operator (`iLike`, `in`, `between`, …) to express a filter
-predicate; or you are loading a relation via `relations` and need to understand what passes through
-the field-schema pipeline and what doesn't.
+You are composing a `where`, `relations`, `order`, `aggregation`, `limit`, or `offset` clause
+inside a handler or service; you are deciding what to pass as `queryStatement` vs `constraint`;
+you hit an opaque relation-loading crash; or you are reasoning about when a query silently routes
+through Drizzle's core select builder instead of the Relational Query Builder (RQB v2).
 
-## `QueryStatement` shape
+Normative source: `packages/core-back/src/domain/persistence/query-dsl/{query-statement,operator,query-dsl-validator}.ts`,
+`packages/core-back/src/infrastructure/persistence/drizzle/drizzle.criteria.ts`, and
+`openspec/specs/aurora-query-dsl/spec.md`.
 
-Exported from `@aurorajs.dev/core-back` (`domain/persistence/query-dsl`). It is the
-ORM-neutral wire contract that replaced the Sequelize-shaped `QueryStatement` (F3/F5 cutover) — it
-carries NO ORM-specific keys (no `include`, `attributes`, `literal`, `col`, `fn`, `group`, `lock`).
+## `queryStatement` vs `constraint` — same type, different role
 
-```typescript
-interface QueryStatement {
-  where?: WhereClause; // filter predicate (bare-operator leaves)
-  relations?: RelationsBlock; // eager-loaded relations, SEPARATE from where
-  order?: OrderClause[]; // sort order — [{ field, dir }]
-  aggregation?: AggregationBlock; // count/sum/avg/min/max + groupBy
-  limit?: number;
-  offset?: number;
-}
-```
+Handlers keep the pre-existing two-parameter convention; nothing about this changed with the
+Sequelize→Drizzle cutover:
 
-Catalyst handlers pass `QueryStatement` through two parameters, each with a distinct role:
+- **`queryStatement`** — client-facing filter/sort/pagination payload (resolver/controller input).
+- **`constraint`** — server-side scope (tenant isolation, permission filter), forwarded unchanged
+  through the handler and merged by the service/repository layer via
+  `DrizzleCriteria.mergeQueryConstraintStatement` (deep-merge; a non-empty `where` on both sides
+  combines under `and`, never wholesale-replaces).
 
-- **`queryStatement`** — the client-facing filter/sort/pagination payload. Comes from the resolver
-  or controller as user input.
-- **`constraint`** — the server-side scope (tenant isolation, permission filter). Injected by
-  middleware or decorators upstream and forwarded unchanged through the handler.
-
-Real signatures from
-`backend/src/@api/library/book/controllers/library-paginate-books.controller.ts`:
+Real signature, `reporting-get-reporting-catalog-report.handler.ts`:
 
 ```typescript
 async main(
-  @Body('query') queryStatement?: QueryStatement,
-  @Body('constraint') constraint?: QueryStatement,
-  @Timezone() timezone?: string,
-  @Auditing() auditing?: AuditingMeta,
-) {
-  return await this.handler.main(queryStatement, constraint, {
-    timezone,
-    repositoryOptions: { auditing },
-  });
-}
-```
-
-The handler treats both as read-only inputs — it forwards them to services unchanged. Merging them
-is the service layer's job.
-
-## Operator constants
-
-Exported from `@aurorajs.dev/core-back` (`domain/persistence/query-dsl/operator.ts`)
-as `as const` maps, NOT the old `Operator` enum. Values are **bare strings** — no `[name]`
-bracket-wrapping (that was the Sequelize Symbol-operator convention the DSL replaced). **Always use
-the typed constant — never a hand-typed string literal.** A typo in a literal (e.g. `'ilike'` with
-lowercase `l`) fails silently at runtime because the operator is not recognized and the whole
-statement is rejected by the default-deny whitelist validator instead of matching anything.
-
-### Catalog
-
-**`WHERE_OPERATOR`** — field-level (leaf) comparisons:
-
-| Constant                         | Value      | SQL equivalent                       |
-| --------------------------------- | ---------- | ------------------------------------- |
-| `WHERE_OPERATOR.EQ`         | `eq`       | `= value`                             |
-| `WHERE_OPERATOR.NE`         | `ne`       | `!= value`                            |
-| `WHERE_OPERATOR.GT`         | `gt`       | `> value`                              |
-| `WHERE_OPERATOR.GTE`        | `gte`      | `>= value`                            |
-| `WHERE_OPERATOR.LT`         | `lt`       | `< value`                              |
-| `WHERE_OPERATOR.LTE`        | `lte`      | `<= value`                            |
-| `WHERE_OPERATOR.IN`         | `in`       | `IN (…)`                              |
-| `WHERE_OPERATOR.NOT_IN`     | `notIn`    | `NOT IN (…)`                          |
-| `WHERE_OPERATOR.BETWEEN`    | `between`  | `BETWEEN min AND max` (2-tuple)       |
-| `WHERE_OPERATOR.IS_NULL`    | `isNull`   | `IS NULL` / `IS NOT NULL` (boolean)   |
-| `WHERE_OPERATOR.I_LIKE`     | `iLike`    | `ILIKE '%hat%'` (case-insensitive, PG) |
-| `WHERE_OPERATOR.CONTAINS`   | `contains` | `@>` (array/range contains)           |
-| `WHERE_OPERATOR.OVERLAP`    | `overlap`  | `&&` (arrays have points in common)   |
-
-**`LOGICAL_OPERATOR`** — combine nested `where` nodes:
-
-| Constant                    | Value | Purpose                        |
-| ---------------------------- | ----- | ------------------------------- |
-| `LOGICAL_OPERATOR.AND` | `and` | All sub-clauses must match.     |
-| `LOGICAL_OPERATOR.OR`  | `or`  | Any sub-clause matches.        |
-| `LOGICAL_OPERATOR.NOT` | `not` | Negate a sub-clause.            |
-
-**`AGGREGATE_FUNCTION`** — used inside `aggregation.fields[].fn`:
-
-| Constant                       | Value   |
-| -------------------------------- | ------- |
-| `AGGREGATE_FUNCTION.COUNT` | `count` |
-| `AGGREGATE_FUNCTION.SUM`   | `sum`   |
-| `AGGREGATE_FUNCTION.AVG`   | `avg`   |
-| `AGGREGATE_FUNCTION.MIN`   | `min`   |
-| `AGGREGATE_FUNCTION.MAX`   | `max`   |
-
-**`ORDER_DIRECTION`** — used inside `order[].dir`: `ORDER_DIRECTION.ASC` (`asc`) /
-`ORDER_DIRECTION.DESC` (`desc`).
-
-MySQL-only fossils from the old `Operator` enum (`indexHints`, `values`, `placeholder`, `join`, the
-PG range-adjacency family) were **not** carried over — the DSL's default-deny validator rejects any
-key outside this catalog, so there is no raw-SQL or ORM-specific escape hatch.
-
-### Synthesized usage example
-
-The catalyst backend has no real usage of these operators today — CRUD handlers rely on the
-generator's default filters. Expect this pattern as custom business rules land. The example below is
-SYNTHESIZED and labeled as such; update this reference when the first real usage lands.
-
-```typescript
-// SYNTHESIZED — no real anchor in catalyst backend today.
-import {
-  WHERE_OPERATOR,
-  LOGICAL_OPERATOR,
-  ORDER_DIRECTION,
-  QueryStatement,
-} from '@aurorajs.dev/core-back';
-
-async main(
-  query: IamFindActiveTagsByPrefixInput,
+  queryStatement?: QueryStatement,
+  constraint?: QueryStatement,
   handlerMeta?: HandlerMeta,
-): Promise<IamTag[]> {
-  const queryStatement: QueryStatement = {
-    where: {
-      [LOGICAL_OPERATOR.AND]: [
-        { isActive: { [WHERE_OPERATOR.EQ]: true } },
-        { name: { [WHERE_OPERATOR.I_LIKE]: `${query.prefix}%` } },
-      ],
-    },
-    order: [{ field: 'createdAt', dir: ORDER_DIRECTION.DESC }],
-    limit: query.limit ?? 50,
-  };
-
-  return await this.getService.main(queryStatement, undefined, handlerMeta);
-}
+) { ... }
 ```
 
-Notice the values are still bare strings (`'and'`, `'eq'`, `'iLike'`) — the constants exist purely so
-TypeScript catches a typo (`WHERE_OPERATOR.I_LIKe` is a compile error; `'ilike'` is not).
+Both are treated as read-only inputs by the handler — it forwards them unchanged. Never leak
+`constraint` back to the client (tenant/permission scope is exactly what an attacker wants to
+learn), and never mutate either object in place — if the handler needs a merged criteria object,
+build a NEW one; the service layer expects unchanged inputs for its own merging logic.
 
-## `relations` — loading relations
+## Drizzle translation gotchas
 
-Catalyst queries support eager-loading relations declared in the YAML's `relationship` properties.
-The relation's `field` in the YAML (e.g., `field: tenant`) becomes the key used in `relations`. This
-block is **separate from `where`** — placing a relation key in `relations` shapes/loads the children
-WITHOUT filtering the parent rows (filtering parents by a relation goes in `where`, see the DSL doc
-comment on `QueryStatementInput` in `core.graphql` for the full contract):
+These are the backend-specific failure modes and fallback constraints you will actually run into
+when a `QueryStatement` gets translated to Drizzle. The DSL shape you write is portable; these
+mechanics are not.
 
-```typescript
-const queryStatement: QueryStatement = {
-  where: { id: { eq: accountId } },
-  relations: { user: true, tenant: true },
-};
-```
+### Unknown relation name → pre-validated, not an opaque crash
 
-You can nest relations for graph loading, and shape the loaded children (filter/order/paginate them)
-without touching which parent rows come back:
+A relation key you pass in `where` or `relations` (`items`, `roles`, `category`, …) must exist in
+the target table's Drizzle relations configuration. If it doesn't, raw RQB throws an opaque
+`targetTable` error at runtime. The repository layer pre-validates relation names before hitting
+RQB (`assertKnownRelationsInWith`), so an unknown name fails with a clear error instead — but the
+name still has to be a REAL declared relation; the DSL does not let you invent one.
 
-```typescript
-{
-  relations: {
-    user: {
-      relations: { preferences: true },
-      order: [{ field: 'createdAt', dir: 'desc' }],
-    },
-  },
-}
-```
+### Where relations get declared
 
-### Relation formatting — recursive pipeline (requires core-back@>=1.1.0)
+Relations are declared per-BC in the generated `<bc>.relations.ts` files, plus hand-written
+`crossBcRelations` in `backend/src/@config/drizzle/aurora-drizzle-schema.ts` (built with
+`defineRelationsPart`, one `r.one.<targetTable>({ from, to })` / `r.many...` entry per relation,
+merged into each table's own `relations` key). If you add a new cross-BC relationship, it goes in
+`crossBcRelations`, not in a generated per-BC file.
+
+### Core-builder fallback — when and what it can't do
+
+RQB v2 cannot express two things the DSL allows: ordering the parent by a joined column, and any
+aggregation. When `DrizzleCriteria` detects either case, it transparently routes the whole query
+to Drizzle's **core select builder** (explicit join + `select` + `groupBy`) instead of RQB v2 —
+same DSL input, same result shape, different execution path. Two fallback-specific constraints to
+know before you rely on this path:
+
+- **Dot-path order/aggregation addressing is to-one only, via a single-column FK join.** The core
+  builder resolves `role.name` by joining on the FK column pair declared for that relation. It
+  cannot address a to-many relation's column this way, and it cannot join on a composite key.
+- **You cannot order by an aggregate's `as` alias.** The core-builder fallback only accepts
+  `OrderClause[]` referencing real columns, not synthesized aggregate aliases — if you need to
+  sort by a computed aggregate value, that is a report-engine cube concern, not a handler-local
+  `aggregation` block.
+
+## Relation formatting — recursive pipeline (requires core-back@>=1.1.0)
 
 **Since `@aurorajs.dev/core-back@1.1.0`** (capability `schema-pipeline`), `formatRecord` and
-`sanitizeRecord` recurse through relation entries automatically. The `FieldSchema` contract became a
-discriminated union `scalar | relation`, and the CLI-generated schemas emit `relation` entries for
-every declared `relationship` block in the YAML. The pipeline resolves each relation target through
-a `target: () => <Target>FieldSchema` thunk at request-time, applying every handler (including
-`PasswordTypeHandler.format()` → `undefined`) to nested sub-records.
+`sanitizeRecord` recurse through relation entries automatically. The `FieldSchema` contract became
+a discriminated union `scalar | relation`, and the CLI-generated schemas emit `relation` entries
+for every declared `relationship` block in the YAML. The pipeline resolves each relation target
+through a `target: () => <Target>FieldSchema` thunk at request-time, applying every handler
+(including `PasswordTypeHandler.format()` → `undefined`) to nested sub-records.
 
 **Concrete behaviour after the fix:**
 
@@ -217,39 +131,132 @@ limitation still applies: relations come back unformatted. Upgrade both ends and
 
 #### Historical note
 
-Before `core-back@1.1.0`, `formatRecord` iterated only top-level schema fields, so sensitive fields
-in included relations (e.g., `account.user.password`) leaked raw bcrypt hashes to the client. The
-canonical workaround was a direct `formatRecord()` call on the related record inside the handler.
-That workaround is no longer needed — if you find one in the codebase, delete it and verify the
-generated `*.field-schema.ts` now declares the corresponding `relation` entry. See
+Before `core-back@1.1.0`, `formatRecord` iterated only top-level schema fields, so sensitive
+fields in eager-loaded relations (e.g., `account.user.password`) leaked raw bcrypt hashes to the
+client. The canonical workaround was a direct `formatRecord()` call on the related record inside
+the handler. That workaround is no longer needed — if you find one in the codebase, delete it and
+verify the generated `*.field-schema.ts` now declares the corresponding `relation` entry. See
 `openspec/changes/archive/<fecha>-emit-relation-field-schema-entries/` in `aurora-catalyst-cli` for
 the closure of SPEC-07.
 
-## Archetype-specific anti-patterns
+## Real backend usage examples
 
-- **String-literal operators** (`'iLike'`, `'eq'`, `'and'`, …) typed by hand instead of imported. →
-  Import the constant map from `@aurorajs.dev/core-back` and use `WHERE_OPERATOR.I_LIKE`,
-  `WHERE_OPERATOR.EQ`, `LOGICAL_OPERATOR.AND`. A hand-typed literal bypasses
-  TypeScript's type system; a typo becomes a silent runtime bug (the whole statement is rejected by
-  the whitelist validator instead of matching anything).
-- **Bracket-wrapped operator keys** (`'[iLike]'`, `'[eq]'`) — this was the Sequelize Symbol-operator
-  convention the DSL replaced. The DSL's leaves are plain bare-string keys; a bracketed key is not on
-  the whitelist and the statement is rejected.
-- **Reaching for `include`, `attributes`, `group`, `lock`, or `literal`/`fn`/`col`.** None of these
-  exist in the Aurora Query DSL — use `relations` for eager-loading and `aggregation` for
-  count/sum/avg/min/max + group-by. There is no raw-SQL escape hatch.
-- **Adding a manual `formatRecord()` call on an included relation.** With `core-back@>=1.1.0`, the
-  pipeline recurses automatically via the `relation` entries emitted by the CLI. A manual
-  `formatRecord(account.user, IamUserFieldSchema, ...)` was the pre-fix workaround; it now
-  double-formats (harmless for most handlers, but it hides real bugs in your generated schema — the
-  fact that it is "working" may be masking a missing `relation` entry). Delete the manual call and
-  verify the generated `IamAccountFieldSchema` declares the `user` relation entry.
+Simple load, `true` — `backend/src/@app/dashboard/layout/application/my-layout/dashboard-my-layout-layout.handler.ts`:
+
+```typescript
+const layout = await this.findLayoutService.main(
+  {
+    where: {
+      accountId: { eq: accountId },
+      roleId: { isNull: true },
+    },
+    relations: { items: true },
+  } satisfies QueryStatement,
+  undefined,
+  handlerMeta,
+);
+```
+
+Multiple relations, mixed `true` — `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts`:
+
+```typescript
+const account = await this.findAccount.main({
+  where: { id: { eq: accountId } },
+  relations: { user: true, roles: true, tenants: true },
+} satisfies QueryStatement);
+```
+
+Nested relation shaping (a relation of a relation), same file — loading `permissions` only for
+the roles already selected:
+
+```typescript
+rolesWithPermissions = await this.getRoles.main({
+  where: { id: { in: roleIds } },
+  relations: { permissions: true },
+} satisfies QueryStatement);
+```
+
+Constant `relations`-only constraint,
+`backend/src/@app/reporting/report/application/get-reporting-catalog/reporting-get-reporting-catalog-report.handler.ts`
+— GraphQL field selection alone does NOT trigger eager-loading; `relations` must be passed
+explicitly for the field to reach the wire:
+
+```typescript
+const CATALOG_CONSTRAINT = {
+  relations: { category: true },
+} satisfies QueryStatement;
+```
+
+`and`/`or` composition, `backend/src/@app/tools/procedure/application/run-scripts/tools-run-scripts-procedure.handler.ts`
+(shape: `isActive=true AND (isExecuted=false OR isUpdated=true)`):
+
+```typescript
+const pendingQuery: QueryStatement = {
+  where: {
+    and: [
+      { isActive: { eq: true } },
+      { or: [{ isExecuted: { eq: false } }, { isUpdated: { eq: true } }] },
+    ],
+  },
+  order: [
+    { field: 'name', dir: 'asc' },
+    { field: 'version', dir: 'desc' },
+  ],
+};
+```
+
+Dynamically-built `or`, `backend/src/@app/iam/account/application/create/iam-create-account.handler.ts`
+(uniqueness check across three optional fields):
+
+```typescript
+import type { WhereClause } from '@aurorajs.dev/core-back';
+
+const orClauses: WhereClause[] = [{ username: { eq: payload.username } }];
+if (payload.email) orClauses.push({ email: { eq: payload.email } });
+if (payload.code) orClauses.push({ code: { eq: payload.code } });
+
+const existingAccounts = await this.getAccountsService.main({
+  where: { or: orClauses },
+});
+```
+
+## Backend-specific anti-patterns
+
 - **Leaking `constraint` back to the client.** `constraint` encodes server-side security scope
-  (tenant id, permission filter). Do not echo it in responses or error messages — it can reveal the
-  multi-tenant structure or permission boundaries.
-- **Mutating `queryStatement` or `constraint` inside the handler.** Treat both as read-only inputs.
-  If the handler needs to build a merged criteria object, build a NEW object; don't reassign keys on
-  the incoming ones. The service layer expects unchanged inputs for its own merging logic.
-- **Using a projection to mask a sensitive field.** The DSL has no `attributes` projection option at
-  all — field masking is the field schema's `format` (via `@Format` / `@ApplySchema`) job, enforced
-  on every read regardless of how the query is constructed.
+  (tenant id, permission filter). Do not echo it in responses or error messages — it can reveal
+  the multi-tenant structure or permission boundaries.
+- **Mutating `queryStatement` or `constraint` inside the handler.** Treat both as read-only
+  inputs. If the handler needs to build a merged criteria object, build a NEW object; don't
+  reassign keys on the incoming ones. The service layer expects unchanged inputs for its own
+  merging logic (`DrizzleCriteria.mergeQueryConstraintStatement`).
+- **Using a query-level key to mask a sensitive field.** There is no `attributes` projection key
+  in the DSL to begin with — field masking is exclusively the field schema's `format` (via
+  `@Format` / `@ApplySchema`), enforced on every read regardless of how the query is constructed.
+- **Adding a manual `formatRecord()` call on a relation loaded via `relations`.** With
+  `core-back@>=1.1.0`, the pipeline recurses automatically via the `relation` entries emitted by
+  the CLI. A manual `formatRecord(account.user, IamUserFieldSchema, ...)` was the pre-fix
+  workaround; it now double-formats (harmless for most handlers, but it hides real bugs in your
+  generated schema — the fact that it is "working" may be masking a missing `relation` entry).
+  Delete the manual call and verify the generated `IamAccountFieldSchema` declares the `user`
+  relation entry.
+- **Calling `formatRecord` or `sanitizeRecord` directly instead of via a decorator.** The
+  decorator wires `handlerMeta.timezone`, `meta.contentLanguage`, and other options automatically.
+  A direct call loses that context and produces inconsistent output. No exceptions remain — the
+  pre-1.1.0 "manual format on included relation" workaround is obsolete.
+
+## Cross-references
+
+- **DSL language reference** (operators, orthogonality rule, validation caps, migration table):
+  `.claude/skills/catalyst-query-dsl/SKILL.md` and
+  `.claude/skills/catalyst-query-dsl/references/query-language.md`.
+- **`@aurora/query-dsl`** (frontend) re-exports `WHERE_OPERATOR`/`LOGICAL_OPERATOR` for building
+  `where`/`order` objects client-side; see `frontend/.claude/skills/catalyst-data-layer/SKILL.md`
+  for the frontend builders (`buildSearchWhere`, `buildFilterWhere`, `buildSortOrder`) that
+  produce this exact DSL shape.
+- **Normative spec**: `openspec/specs/aurora-query-dsl/spec.md`.
+- **Translation seam**: `packages/core-back/src/infrastructure/persistence/drizzle/drizzle.criteria.ts`
+  (`DrizzleCriteria`) — the ONLY place that knows about RQB v2 vs core-builder fallback; read it
+  if you need to understand exactly when a query routes to the fallback.
+- **Validator**: `packages/core-back/src/domain/persistence/query-dsl/query-dsl-validator.ts` — the
+  default-deny whitelist walker; read it if you hit an unexpected validation rejection and need to
+  see exactly which shape is accepted.

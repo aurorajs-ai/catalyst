@@ -9,7 +9,25 @@ export * from './domain';
 export { IamDrizzleTagRepository } from './infrastructure/drizzle/iam-drizzle-tag.repository';
 export { iamTagTable } from './infrastructure/drizzle/iam-drizzle-tag.schema';
 
-// 3 - export services
+// 3 - import services
+import { IamCreateTagService } from './application/create/iam-create-tag.service';
+import { IamDeleteTagByIdService } from './application/delete/iam-delete-tag-by-id.service';
+import { IamFindTagByIdService } from './application/find/iam-find-tag-by-id.service';
+import { IamFindTagService } from './application/find/iam-find-tag.service';
+import { IamGetTagsService } from './application/get/iam-get-tags.service';
+import { IamPaginateTagsService } from './application/paginate/iam-paginate-tags.service';
+import { IamUpdateTagByIdService } from './application/update/iam-update-tag-by-id.service';
+
+// 4 - import handlers
+import { IamCreateTagHandler } from './application/create/iam-create-tag.handler';
+import { IamDeleteTagByIdHandler } from './application/delete/iam-delete-tag-by-id.handler';
+import { IamFindTagByIdHandler } from './application/find/iam-find-tag-by-id.handler';
+import { IamFindTagHandler } from './application/find/iam-find-tag.handler';
+import { IamGetTagsHandler } from './application/get/iam-get-tags.handler';
+import { IamPaginateTagsHandler } from './application/paginate/iam-paginate-tags.handler';
+import { IamUpdateTagByIdHandler } from './application/update/iam-update-tag-by-id.handler';
+
+// 5 - export services
 export {
   IamCreateTagService,
   IamDeleteTagByIdService,
@@ -20,7 +38,7 @@ export {
   IamUpdateTagByIdService,
 };
 
-// 4 - export handlers
+// 6 - export handlers
 export {
   IamCreateTagHandler,
   IamDeleteTagByIdHandler,
@@ -30,24 +48,6 @@ export {
   IamPaginateTagsHandler,
   IamUpdateTagByIdHandler,
 };
-
-// 5 - import services
-import { IamCreateTagService } from './application/create/iam-create-tag.service';
-import { IamDeleteTagByIdService } from './application/delete/iam-delete-tag-by-id.service';
-import { IamFindTagByIdService } from './application/find/iam-find-tag-by-id.service';
-import { IamFindTagService } from './application/find/iam-find-tag.service';
-import { IamGetTagsService } from './application/get/iam-get-tags.service';
-import { IamPaginateTagsService } from './application/paginate/iam-paginate-tags.service';
-import { IamUpdateTagByIdService } from './application/update/iam-update-tag-by-id.service';
-
-// 6 - import handlers
-import { IamCreateTagHandler } from './application/create/iam-create-tag.handler';
-import { IamDeleteTagByIdHandler } from './application/delete/iam-delete-tag-by-id.handler';
-import { IamFindTagByIdHandler } from './application/find/iam-find-tag-by-id.handler';
-import { IamFindTagHandler } from './application/find/iam-find-tag.handler';
-import { IamGetTagsHandler } from './application/get/iam-get-tags.handler';
-import { IamPaginateTagsHandler } from './application/paginate/iam-paginate-tags.handler';
-import { IamUpdateTagByIdHandler } from './application/update/iam-update-tag-by-id.handler';
 
 export const IamTagHandlers = [
   IamCreateTagHandler,

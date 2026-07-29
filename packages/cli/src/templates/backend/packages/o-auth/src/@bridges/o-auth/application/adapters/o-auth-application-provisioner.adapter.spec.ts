@@ -76,6 +76,9 @@ describe('OAuthApplicationProvisionerAdapter', () => {
   const FIXED_SECRET = 'test-secret-hex-32chars-xxxxxxxxxxxx';
   const FIXED_APP_ID = 'aaaaaaaa-0000-4000-8000-aaaaaaaaaaaa';
   const FIXED_CLIENT_ID = 'bbbbbbbb-0000-4000-8000-bbbbbbbbbbbb';
+  // D6 contract: provision() now requires an active transaction (fail-fast guard, symmetric
+  // with deprovision()). Tests that are not about the guard itself must supply one.
+  const FIXED_TX = { transaction: Symbol('provision-tx') as any };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -147,7 +150,7 @@ describe('OAuthApplicationProvisionerAdapter', () => {
         name: 'My App',
         redirectUri: 'https://myapp.example.com/callback',
       },
-      {},
+      FIXED_TX,
     );
 
     expect(mockCreateApplicationHandler.main).toHaveBeenCalledWith(
@@ -172,7 +175,7 @@ describe('OAuthApplicationProvisionerAdapter', () => {
         name: 'My App',
         redirectUri: 'https://myapp.example.com/callback',
       },
-      {},
+      FIXED_TX,
     );
 
     expect(mockCreateClientHandler.main).toHaveBeenCalledWith(
@@ -197,7 +200,7 @@ describe('OAuthApplicationProvisionerAdapter', () => {
         name: 'My App',
         redirectUri: 'https://myapp.example.com/callback',
       },
-      {},
+      FIXED_TX,
     );
 
     expect(mockCreateApplicationClientService.main).toHaveBeenCalledWith(
@@ -253,7 +256,7 @@ describe('OAuthApplicationProvisionerAdapter', () => {
         name: 'My App',
         redirectUri: 'https://myapp.example.com/callback',
       },
-      {},
+      FIXED_TX,
     );
 
     expect(result).toEqual({
@@ -262,6 +265,24 @@ describe('OAuthApplicationProvisionerAdapter', () => {
       secret: FIXED_SECRET,
       redirectUri: 'https://myapp.example.com/callback',
     });
+  });
+
+  // Finding — transaction-required guard (D6 contract), symmetric with deprovision()'s guard.
+  it('(guard) throws InternalServerErrorException when options.transaction is absent', async () => {
+    await expect(
+      adapter.provision(
+        {
+          applicationId: FIXED_APP_ID,
+          clientId: FIXED_CLIENT_ID,
+          code: 'myapp',
+          name: 'My App',
+          redirectUri: 'https://myapp.example.com/callback',
+        },
+        {},
+      ),
+    ).rejects.toThrow(InternalServerErrorException);
+
+    expect(mockCreateApplicationHandler.main).not.toHaveBeenCalled();
   });
 
   it('should call the three handlers in order (application → client → pivot)', async () => {
@@ -286,7 +307,7 @@ describe('OAuthApplicationProvisionerAdapter', () => {
         name: 'My App',
         redirectUri: 'https://myapp.example.com/callback',
       },
-      {},
+      FIXED_TX,
     );
 
     expect(callOrder).toEqual(['application', 'client', 'pivot']);
@@ -390,6 +411,48 @@ describe('OAuthApplicationProvisionerAdapter', () => {
       const call = mockAccessTokenRepo.get.mock.calls[0][0];
       const clientIdCondition = call.queryStatement.where.clientId;
       expect(clientIdCondition.in).toEqual(expect.arrayContaining([CLIENT_ID_A, CLIENT_ID_B]));
+    });
+
+    // Finding — reads must thread options.transaction too (asymmetric with the engine, which
+    // honors handlerMeta.repositoryOptions.transaction on reads exactly like it does on writes).
+    it('(reads) threads options.transaction into all three read steps (pivot x2 + access-token)', async () => {
+      const transaction = Symbol('tx') as any;
+      mockPivotRepo.get
+        .mockResolvedValueOnce([{ clientId: CLIENT_ID_A }, { clientId: CLIENT_ID_B }])
+        .mockResolvedValueOnce([]);
+      mockAccessTokenRepo.get.mockResolvedValue([
+        { id: ACCESS_TOKEN_ID_1 },
+        { id: ACCESS_TOKEN_ID_2 },
+      ]);
+
+      await deprovisionAdapter.deprovision(APPLICATION_ID, { transaction });
+
+      // Step 1 — resolve clientIds via pivot.
+      expect(mockPivotRepo.get).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({
+          handlerMeta: expect.objectContaining({
+            repositoryOptions: expect.objectContaining({ transaction }),
+          }),
+        }),
+      );
+      // Step 2 — shared-client blast-radius check (also a pivot.get).
+      expect(mockPivotRepo.get).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({
+          handlerMeta: expect.objectContaining({
+            repositoryOptions: expect.objectContaining({ transaction }),
+          }),
+        }),
+      );
+      // Step 3 — resolve accessTokenIds for the owned clients.
+      expect(mockAccessTokenRepo.get).toHaveBeenCalledWith(
+        expect.objectContaining({
+          handlerMeta: expect.objectContaining({
+            repositoryOptions: expect.objectContaining({ transaction }),
+          }),
+        }),
+      );
     });
 
     it('(c) hard-deletes refresh tokens threading the SAME transaction via deleteOptions', async () => {

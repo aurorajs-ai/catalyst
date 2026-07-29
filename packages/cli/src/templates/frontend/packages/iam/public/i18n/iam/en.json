@@ -86,6 +86,8 @@
     "Title": "Roles"
   },
   "tag": {
+    "CustomFieldValuesInvalid": "Tag saved, but custom field values were not saved because some are invalid. Fix them and save again.",
+    "CustomFieldValuesSaveFailed": "Tag saved, but custom field values could not be saved. Please try again.",
     "Name": "Name",
     "NoTagsFound": "No tags found.",
     "RowId": "Row Id",

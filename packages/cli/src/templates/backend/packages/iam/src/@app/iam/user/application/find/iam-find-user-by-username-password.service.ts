@@ -1,5 +1,5 @@
 // Consumed by `@bridges/iam/user/adapters/iam-credential-verifier.adapter.ts` to back the
-// `ICredentialVerifier` port declared in `@aurora/modules/authentication/domain/ports/`.
+// `ICredentialVerifier` port declared in `@aurora/modules`.
 import { IamUser } from '@api/graphql';
 import { IamDrizzleUserRepository } from '@app/iam/user';
 import { QueryStatement } from '@aurorajs.dev/core-back';
@@ -19,8 +19,9 @@ export class IamFindUserByUsernamePasswordService {
   // mismatch, account inactive) collapse to a single `null` return to prevent username
   // enumeration attacks (RFC 6819 §5.3.4).
   async main(username: string, password: string): Promise<IamUser | null> {
-    // `DrizzleCatalystRepository#find` accepts `QueryStatement` natively
-    // (core-back >= 3.0.0 retyped the persistence ports to the Aurora Query DSL).
+    // `DrizzleCatalystRepository#find` takes the DSL-native `QueryStatement`
+    // shape directly (no cast needed): `relations.account: true` eager-loads
+    // the account so `.account.isActive` is readable below.
     const queryStatement: QueryStatement = {
       where: { account: { username: { eq: username } } },
       relations: { account: true },

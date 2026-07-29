@@ -1,0 +1,260 @@
+---
+name: catalyst-provider-composition
+description: >
+  Provider composition by code — the pattern for hand-wiring which concrete implementation of a
+  bounded context's own abstract port (e.g. a storage/mailer/queue provider) is bound in a given
+  project, WITHOUT the bounded context's core knowing any concrete provider class. Provider choice
+  is a PER-PROJECT CODE DECISION made once in `@config/<bc>/` — NOT a runtime env-var
+  switch. Trigger: a BC needs a Local/Azure/AWS/S3/SES-style provider (including a request phrased
+  as "switch by env var" — steer it to hand-wiring instead); a `.module.ts` computes
+  `useClass: isX ? ConcreteA : ConcreteB` from `process.env`; a third-party SDK import (Azure, AWS,
+  GCP) risks leaking into a BC's public barrels and being pulled into the boot graph even when
+  unused; deciding where a provider-specific adapter submodule should live; wiring a new
+  `@config/<bc>/` composition point; adopting an available-but-unwired provider
+  submodule. Established by `extract-storage-account-azure-adapter` (2026-07); hand-wiring adopted
+  by `hand-wire-storage-provider` (2026-07). NOT for cross-BC ports (→
+  `catalyst-cross-bounded-context-ports`) — this pattern is INTRA-BC: the provider implements the
+  BC's OWN port, it does not bridge two bounded contexts.
+license: MIT
+metadata:
+  author: aurora
+  version: '2.0'
+  auto_invoke: >
+    A BC has 2+ concrete implementations of one abstract port and needs one bound per project
+    (even if the request is phrased as "select by env var" — redirect to hand-wiring); a
+    third-party SDK (Azure/AWS/GCP/…) is imported by a BC's core barrels; designing a
+    `@config/*.providers.ts` composition point; adopting an unwired provider submodule.
+---
+
+## The problem this pattern solves
+
+A bounded context exposes an abstract port (e.g. `StorageAccountFileManagerService`, an abstract
+class used as a DI token) with several concrete implementations — one per provider (Local, Azure,
+AWS…). Exactly ONE of them is wired per project; the others stay compiled and tested but unused.
+Provider choice is a **per-project code decision**, not a deployment-time flag — a project either
+ships with Local or ships with Azure, chosen by editing one file, not by an env var read at boot.
+
+If the BC's `.module.ts` picks the concrete class itself — env-switched or not:
+
+```ts
+// ❌ BEFORE — the BC core owns concrete-provider knowledge
+const isAzureProvider = process.env.SOME_PROVIDER_SELECTOR_ENV_VAR === 'azure';
+providers: [
+  { provide: StorageAccountFileManagerService, useClass: isAzureProvider ? AzureX : LocalX },
+];
+```
+
+Three problems compound:
+
+1. **Adding a provider re-touches the BC core** every time (a new `useClass` branch in the module).
+2. **A barrel runs in FULL at import time.** If the Azure concrete class lives inside the BC's own
+   `infrastructure/index.ts` barrel (next to the Local one), importing that barrel for ANY reason —
+   even to reach the Local class — pulls the Azure SDK into the module graph, even when the project
+   wires Local. The BC's public surface silently gains a dependency on every provider's SDK.
+3. **An env-var switch makes a project-level, code-review-worthy decision into a runtime flag** —
+   it can be flipped without a diff, a commit, or a reviewer ever seeing "we now depend on Azure".
+   Hand-wiring forces the decision through a PR: the `@config` composition point is the ONE file a
+   reviewer reads to know which provider a deployment uses.
+
+## The pattern — three moving parts
+
+```
+@app/<bc>/<provider>/              ← 1. Provider-scoped submodule (per non-default provider)
+  ├── index.ts                        Own barrel. NEVER re-exported by the BC's core barrels.
+  ├── infrastructure/
+  │   └── <bc>-<provider>-<x>.service.ts   (+ .spec.ts)
+  └── shared/
+      └── functions/                 Provider-specific helpers (e.g. credential resolution)
+
+@config/<bc>/                      ← 2. Composition point (folder + barrel, like bullmq/drizzle)
+  ├── index.ts                        Re-exports the binding array; consumers import `@config/<bc>`.
+  └── <bc>.providers.ts
+  Statically imports ONLY the wired provider's classes for THIS project (this repo: Local).
+  Exports a `Provider[]` binding array with fixed `useClass` values — no env read, no ternary.
+  Non-default providers (e.g. Azure) stay unimported here until a project adopts them.
+
+@api/<bc>/<bc>.module.ts           ← 3. BC composition root (unchanged responsibility)
+  Imports the binding array and spreads it into `providers:`. Owns NO concrete-provider knowledge.
+```
+
+### 1. Where the provider submodule lives — intra-BC, not a new top-level BC
+
+The provider concrete `extends`/`implements` the BC's OWN abstract port and imports the BC's
+`domain`/`shared` barrels. That makes it **infrastructure of the BC**, not a separate bounded
+context. Placing it as a sibling top-level `@app/<bc>-<provider>/` would violate **HR-BRIDGES-001**
+(enforced by `eslint-plugin-boundaries`, `files: ['src/@app/**/*.ts']`): the boundaries rule captures
+`bc` from the FIRST `@app/*` segment, and a `<bc>-<provider>` submodule importing
+`@app/<bc>/…/domain` would be a cross-`@app` import the linter blocks. Keeping the submodule at
+`@app/<bc>/<provider>/` keeps every import same-`bc` — the linter stays green by construction. See
+`catalyst-cross-bounded-context-ports` SKILL.md for when a dependency genuinely IS cross-BC (it
+isn't, here — the provider consumes its OWN BC's ports).
+
+### 2. Why the composition point lives at `@config`, not `@api/<bc>/` or `@bridges/`
+
+- **Not `@bridges/`**: bridges mediate CROSS-BC dependencies. Provider selection is intra-BC; routing
+  it through bridges would abuse that layer.
+- **Not inside `@api/<bc>/<bc>.module.ts` directly** (the OLD approach): that re-couples the BC
+  composition root to every concrete provider class, the exact coupling this pattern removes.
+- **`@config` is NOT governed by the boundaries linter** (`files: ['src/@app/**/*.ts']` only) and
+  carries no HR `byPath` glob — it is the one legitimate seam where concentrating concrete-provider
+  knowledge from multiple `@app/<bc>/*` submodules is intentional, not a layering violation.
+
+Mirror the existing `@config/{bullmq,drizzle,mailer}` convention: a hand-written FOLDER under
+`@config/` with its own `index.ts` barrel (e.g. `@config/storage-account/` holding
+`storage-account.providers.ts` + spec), re-exported from `@config/index.ts` for discoverability.
+
+**Import gotcha**: `tsconfig.json` maps `"@config/*": ["./src/@config/*"]` — a WILDCARD pattern only.
+There is no bare `"@config"` mapping, so `import { x } from '@config'` does NOT resolve (TS2307 at
+build time even though the root barrel technically re-exports it). Consumers import the folder
+barrel, same as `bullmq`/`drizzle`: `import { storageAccountProviderBindings } from
+'@config/storage-account'`. The `@config/index.ts` re-export still matters for
+discoverability/consistency, but it is not itself an importable specifier.
+
+### 3. Hand-wired registration (decided trade-off — do not "fix" into an env-var switch or lazy import)
+
+```ts
+// @config/storage-account/storage-account.providers.ts — this repo wires Local.
+export const storageAccountProviderBindings: Provider[] = [
+  { provide: StorageAccountFileManagerService, useClass: StorageAccountLocalFileManagerService },
+  {
+    provide: StorageAccountSharedAccessSignatureService,
+    useClass: StorageAccountLocalSharedAccessSignatureService,
+  },
+];
+```
+
+Only the wired provider's classes are imported — Azure's are not imported here at all, so the SDK
+dependency is confined to `@app/<bc>/azure` (imported only by its own specs), out of both the BC
+core's public barrels AND the composition point. That is the architectural win: **no** provider
+class the project doesn't use is ever reachable from the boot graph.
+
+**Swap recipe — adopting a different provider (e.g. Azure) in a project:**
+
+1. Replace the Local imports at the top of `@config/<bc>.providers.ts` with the target provider's
+   classes (e.g. `StorageAccountAzureFileManagerService`, `StorageAccountAzureSharedAccessSignatureService`
+   from `@app/storage-account/azure`).
+2. Replace the `useClass` values in the binding array with those classes.
+3. That's the whole change — the BC core, its ports, and `StorageAccountModule` need no edits.
+4. Commit it. The provider choice is now this project's decision, visible in the diff/PR.
+
+If you find yourself reintroducing `process.env` + a ternary/switch here, that is reopening a
+decided trade-off (this change: `hand-wire-storage-provider`, 2026-07) — don't, without a new design
+discussion. Lazy dynamic import (`await import()`) was also considered and rejected for the earlier
+env-switched version; it is even less relevant now that only one provider is imported at all.
+
+## Available capability ≠ dead code
+
+An unwired provider submodule (e.g. `@app/storage-account/azure` in this repo) is compiled, linted,
+and covered by its own passing tests, but imported by NOTHING outside those tests — no other
+provider's SDK loads at boot. A reviewer or a dependency-pruning pass scanning for "unused code" WILL
+find it unreferenced from `@config` or the BC core. **That is the design, not a leak**: it is a
+DELIBERATE available capability for a project that later chooses that provider, documented as such in
+the owning spec (`openspec/specs/<bc>-provider-selection/spec.md`) and here. Do NOT delete it, and do
+NOT flag it in a review as dead code — that is exactly the mistake a prior (non-catalyst) codebase
+made with an equivalent Azure adapter before this pattern existed. If a submodule is genuinely no
+longer wanted, that is a deliberate removal decision made by the team, not an automatic cleanup.
+
+## Barrel-isolation invariant (the property that makes this worth doing)
+
+The BC's own `infrastructure/index.ts` / `shared/index.ts` barrels — AND the `@config` composition
+point — must **NEVER** import anything from a non-wired provider submodule. A barrel executes in FULL
+at import time — one re-export line, or one stray import in `@config`, silently reintroduces the SDK
+into every consumer. Guard this with a Jest test that makes the SDK module throw the instant it's
+required, then asserts importing the core barrels AND the composition point does not throw:
+
+```ts
+// storage-account-azure-sdk-isolation.spec.ts
+jest.mock('@azure/storage-blob', () => {
+  throw new Error('@azure/storage-blob must not be reachable through the storage-account BC core barrels');
+});
+
+it('does not pull @azure/storage-blob when importing the file-manager barrel', () => {
+  expect(() => require('@app/storage-account/file-manager')).not.toThrow();
+});
+
+it('does not pull @azure/storage-blob when importing the @config composition point', () => {
+  expect(() => require('@config/storage-account')).not.toThrow();
+});
+```
+
+Guarding `@config` too is new as of `hand-wire-storage-provider` (2026-07): before hand-wiring,
+`@config` intentionally imported both providers (static registration, see § 3), so it was EXCLUDED
+from this test on purpose. Hand-wiring inverted that — `@config` now imports only the wired
+provider's classes, so it must be as SDK-free as the core barrels whenever the wired provider isn't
+the SDK-bearing one. If you add a new `@config/<bc>.providers.ts`, add its require to this same test.
+
+This test is a regression NET, not a one-off assertion: verify it actually fails before trusting it —
+temporarily re-add the offending import, confirm the test throws, then revert. A test that can't be
+observed to fail is not proof of anything.
+
+## Testing the composition point
+
+Because the binding is hand-wired (fixed `useClass`, no env read), the spec is a plain import — no
+`jest.isolateModules` dance is needed (that machinery was for re-testing an env-frozen module value
+per case; there is only one case now). Assert two things: (1) each token binds via `useClass` to the
+expected concrete class, and (2) constructing the bound classes never throws with no other-provider
+env/config present — proving the wired provider has no hidden dependency on the unwired one's
+configuration:
+
+```ts
+// storage-account.providers.spec.ts
+import { storageAccountProviderBindings } from './storage-account.providers';
+
+it('binds both tokens to the Local classes', () => {
+  expect(findClassBinding(storageAccountProviderBindings, StorageAccountFileManagerService).useClass.name)
+    .toBe('StorageAccountLocalFileManagerService');
+});
+
+it('constructing the bound classes never throws with no Azure env present', () => {
+  delete process.env.AZURE_STORAGE_ACCOUNT_CONNECTION_STRING;
+  expect(() => new fileManagerBinding.useClass()).not.toThrow();
+});
+```
+
+Do not resurrect env-switching test cases (a provider-selector env var set to `azure`, mixed-pair assertions)
+just because an older version of this composition point had them — with hand-wiring there is only
+one binding to assert, and a "never mixed" invariant is trivially true by construction (there is no
+branch that could produce a mix).
+
+## Sanity-boot verification without a live app
+
+A full `app.listen()` boot needing Postgres/env is often unavailable in CI-less or sandboxed
+contexts. NestJS evaluates a `@Module()`'s `providers:` array (here, the spread of the binding array)
+at MODULE-DECORATION time — i.e. the instant the module FILE is `require`d, before any DI container
+starts. In principle that makes `require`-ing the composition root (with the SDK mocked to throw) an
+equivalent proof that boot never reaches an unwired provider's SDK. In practice, if the BC module
+transitively imports `@aurora/shared.module` → `@aurora/modules/authentication` (any `@Auth`-guarded
+surface), this `require` fails in ts-jest for an UNRELATED reason: `jwks-rsa` ships ESM ts-jest cannot
+transform (see `catalyst-backend-testing` skill, "decorator-fires-in-TestingModule" family of
+gotchas, and memory `reference_jest_auth_esm_limitation`). When that happens, don't fight it — fall
+back to testing the composition point in isolation (previous section) plus the barrel-isolation test;
+together they cover the same property (the wired provider needs no other-provider config; the
+unwired provider's SDK is unreachable through the BC core or `@config`) without needing the full
+module graph to load under Jest.
+
+## Checklist for adopting or adding a provider (e.g. switching to Azure, or adding AWS S3)
+
+1. **Adopting an existing unwired submodule** (e.g. Azure is already there): follow the swap recipe
+   in § 3 — replace imports + `useClass` values in `@config/<bc>.providers.ts`. No new submodule
+   needed.
+2. **Adding a brand-new provider** (e.g. AWS S3 alongside Local/Azure): create `@app/<bc>/<new-provider>/`
+   mirroring the existing provider submodule's shape (own barrel, `infrastructure/`,
+   `shared/functions/` if it needs provider-specific helpers).
+3. Either way, `@config/<bc>.providers.ts` imports and wires EXACTLY the classes for the chosen
+   provider — no ternary, no env read, no leftover import of the provider you're moving away from.
+4. Do NOT touch the BC's core barrels, the abstract ports, or `@api/<bc>/<bc>.module.ts` beyond what
+   it already consumes (the binding array spread).
+5. Update the composition-point spec for the new binding; extend the barrel-isolation spec's SDK-mock
+   test if the newly-wired provider carries its own third-party SDK (the mock should now throw for
+   whichever SDK is NOT wired, to prove the unwired one truly stays out of the graph).
+
+## References
+
+- Established by: `openspec/changes/archive/extract-storage-account-azure-adapter/` (submodule
+  extraction). Hand-wiring adopted by `hand-wire-storage-provider` (2026-07, direct-path change —
+  see `openspec/specs/storage-account-provider-selection/spec.md` for the current requirements).
+- `catalyst-cross-bounded-context-ports` — the sibling pattern for GENUINE cross-BC dependencies;
+  read it to confirm a dependency is intra-BC (this skill) and not cross-BC (that skill) before
+  choosing either.
+- `catalyst-project-structure` — general layer/placement decision trees; this skill specializes the
+  "where does a provider-scoped implementation go" question.

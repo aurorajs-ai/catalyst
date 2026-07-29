@@ -1,5 +1,4 @@
 import { OAuthAccessToken, OAuthRefreshToken } from '@api/graphql';
-import type { QueryStatement } from '@aurorajs.dev/core-back';
 import {
   OAuthCreateAccessTokenService,
   OAuthDrizzleAccessTokenRepository,
@@ -11,6 +10,7 @@ import {
   OAuthDrizzleRefreshTokenRepository,
 } from '@app/o-auth/refresh-token';
 import { oAuthAuthenticateApplication } from '@app/o-auth/shared';
+import type { QueryStatement } from '@aurorajs.dev/core-back';
 // Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
 // authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse — the
 // ports sub-barrel is pure tokens/interfaces (same precedent as the barrel-cycle

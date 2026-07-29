@@ -31,9 +31,9 @@ specific to catalyst:
 - `backend/src/app.controller.spec.ts` — asserts `"Hello World!"`.
 - `backend/test/app.e2e-spec.ts` — same starter shape.
 
-The CLI has a `--tests` flag on `catalyst load back module`, but the flag is a silent no-op today:
-`generateTestingFiles()` in `aurora-catalyst-cli/src/generator/handlers/back.handler.ts` checks for
-a templates directory that does not exist and returns without emitting anything.
+The CLI has a `--tests` flag on `catalyst generate back module`, but the flag is a silent no-op
+today: `generateTestingFiles()` in `aurora-catalyst-cli/src/generator/handlers/back.handler.ts`
+checks for a templates directory that does not exist and returns without emitting anything.
 
 **This skill therefore establishes — not documents — catalyst's first testing conventions.** Every
 code example below is **synthesized** against real handler shapes (`IamCreateTagHandler`,

@@ -29,7 +29,10 @@ input IamUpdateTenantsAccountsInput {
   accountId: ID
 }
 type Query {
-  iamFindTenantAccount(query: QueryStatementInput, constraint: QueryStatementInput): IamTenantAccount
+  iamFindTenantAccount(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): IamTenantAccount
 
   iamFindTenantAccountById(
     tenantId: ID
@@ -37,9 +40,15 @@ type Query {
     constraint: QueryStatementInput
   ): IamTenantAccount
 
-  iamGetTenantsAccounts(query: QueryStatementInput, constraint: QueryStatementInput): [IamTenantAccount]!
+  iamGetTenantsAccounts(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [IamTenantAccount]!
 
-  iamPaginateTenantsAccounts(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+  iamPaginateTenantsAccounts(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
 }
 
 type Mutation {
@@ -64,5 +73,8 @@ type Mutation {
     constraint: QueryStatementInput
   ): IamTenantAccount
 
-  iamDeleteTenantsAccounts(query: QueryStatementInput, constraint: QueryStatementInput): [IamTenantAccount]!
+  iamDeleteTenantsAccounts(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [IamTenantAccount]!
 }

@@ -11,7 +11,7 @@ export const environment: Environment = {
   lang: {
     base: 'es',
     fallback: 'es',
-    langs: ['es', 'en', 'pt'],
+    langs: ['es', 'en'],
   },
   oAuth: {
     applicationCode: 'aurora',

@@ -1,4 +1,3 @@
-import fastGlob from 'fast-glob';
 /**
  * Bootstrap helper for retroactively documenting rules implicit in code.
  *
@@ -23,14 +22,14 @@ import fastGlob from 'fast-glob';
  *     npx tsx scripts/business-rules/document.ts <bc>/<aggregate>
  *     npx tsx scripts/business-rules/document.ts <bc>/<aggregate> --from <path-to-md>
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-
+import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import fastGlob from 'fast-glob';
 import { findRepoRoot } from './parse-catalog';
 
 interface Args {
-  aggregate: string;
   boundedContext: string;
+  aggregate: string;
   fromMd?: string;
 }
 
@@ -46,7 +45,6 @@ function parseArgs(): Args {
     );
     process.exit(1);
   }
-
   const slug = positional[0];
   const slashIdx = slug.indexOf('/');
   if (slashIdx === -1) {
@@ -55,12 +53,11 @@ function parseArgs(): Args {
     );
     process.exit(1);
   }
-
   const fromIdx = args.indexOf('--from');
-  const fromMd = fromIdx === -1 ? undefined : args[fromIdx + 1];
+  const fromMd = fromIdx >= 0 ? args[fromIdx + 1] : undefined;
   return {
-    aggregate: slug.slice(slashIdx + 1),
     boundedContext: slug.slice(0, slashIdx),
+    aggregate: slug.slice(slashIdx + 1),
     fromMd,
   };
 }
@@ -110,7 +107,7 @@ aggregates:
   - ${bc}/${aggregate}
 last_updated: ${today}
 keywords:
-  - ${aggregate.replaceAll('-', ' ')}
+  - ${aggregate.replace(/-/g, ' ')}
   # añadir keywords bilingües (español + inglés)
 paths:
   - backend/src/@app/${bc}/${aggregate}/**
@@ -179,13 +176,13 @@ async function main(): Promise<void> {
   );
 
   const today = new Date().toISOString().slice(0, 10);
-  if (existsSync(targetPath)) {
-    console.log(`› Archivo del catálogo ya existe: ${targetPath}`);
-    console.log('  Las reglas detectadas se añadirán al final, no se sobrescribirá nada.');
-  } else {
+  if (!existsSync(targetPath)) {
     mkdirSync(dirname(targetPath), { recursive: true });
     writeFileSync(targetPath, buildSkeleton(args.boundedContext, args.aggregate, today));
     console.log(`✓ Esqueleto creado: ${targetPath}`);
+  } else {
+    console.log(`› Archivo del catálogo ya existe: ${targetPath}`);
+    console.log('  Las reglas detectadas se añadirán al final, no se sobrescribirá nada.');
   }
 
   const sourcePaths = await listSourcePaths(
@@ -203,12 +200,10 @@ async function main(): Promise<void> {
     for (const p of sourcePaths.slice(0, 60)) {
       console.log(`  - ${p}`);
     }
-
     if (sourcePaths.length > 60) {
       console.log(`  ... (+${sourcePaths.length - 60} más)`);
     }
   }
-
   console.log('\nTests:');
   if (testPaths.length === 0) {
     console.log('  (ninguno encontrado)');
@@ -224,8 +219,7 @@ async function main(): Promise<void> {
       console.error(`\n✗ --from apunta a un fichero inexistente: ${args.fromMd}`);
       process.exit(1);
     }
-
-    const fromContent = readFileSync(fromAbs, 'utf8');
+    const fromContent = readFileSync(fromAbs, 'utf-8');
     console.log(
       `\n=== Material de referencia (--from ${args.fromMd}, ${fromContent.length} bytes) ===`,
     );
@@ -254,10 +248,8 @@ async function main(): Promise<void> {
   console.log('  6. Cuando termines: `pnpm br:generate && pnpm br:validate`.');
 }
 
-try {
-  await main();
-} catch (error) {
+main().catch((err) => {
   console.error('✗ document falló:');
-  console.error(error.message ?? error);
+  console.error(err.message ?? err);
   process.exit(1);
-}
+});

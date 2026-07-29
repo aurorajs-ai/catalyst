@@ -9,35 +9,7 @@ export * from './domain';
 export { IamDrizzlePermissionRoleRepository } from './infrastructure/drizzle/iam-drizzle-permission-role.repository';
 export { iamPermissionRoleTable } from './infrastructure/drizzle/iam-drizzle-permission-role.schema';
 
-// 3 - export services
-export {
-  IamCreatePermissionRoleService,
-  IamCreatePermissionsRolesService,
-  IamDeletePermissionRoleByIdService,
-  IamDeletePermissionsRolesService,
-  IamFindPermissionRoleByIdService,
-  IamFindPermissionRoleService,
-  IamGetPermissionsRolesService,
-  IamPaginatePermissionsRolesService,
-  IamUpdatePermissionRoleByIdService,
-  IamUpdatePermissionsRolesService,
-};
-
-// 4 - export handlers
-export {
-  IamCreatePermissionRoleHandler,
-  IamCreatePermissionsRolesHandler,
-  IamDeletePermissionRoleByIdHandler,
-  IamDeletePermissionsRolesHandler,
-  IamFindPermissionRoleByIdHandler,
-  IamFindPermissionRoleHandler,
-  IamGetPermissionsRolesHandler,
-  IamPaginatePermissionsRolesHandler,
-  IamUpdatePermissionRoleByIdHandler,
-  IamUpdatePermissionsRolesHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { IamCreatePermissionRoleService } from './application/create/iam-create-permission-role.service';
 import { IamCreatePermissionsRolesService } from './application/create/iam-create-permissions-roles.service';
 import { IamDeletePermissionRoleByIdService } from './application/delete/iam-delete-permission-role-by-id.service';
@@ -49,7 +21,7 @@ import { IamPaginatePermissionsRolesService } from './application/paginate/iam-p
 import { IamUpdatePermissionRoleByIdService } from './application/update/iam-update-permission-role-by-id.service';
 import { IamUpdatePermissionsRolesService } from './application/update/iam-update-permissions-roles.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { IamCreatePermissionRoleHandler } from './application/create/iam-create-permission-role.handler';
 import { IamCreatePermissionsRolesHandler } from './application/create/iam-create-permissions-roles.handler';
 import { IamDeletePermissionRoleByIdHandler } from './application/delete/iam-delete-permission-role-by-id.handler';
@@ -86,3 +58,31 @@ export const IamPermissionRoleServices = [
   IamDeletePermissionRoleByIdService,
   IamDeletePermissionsRolesService,
 ];
+// 5 - export services
+export {
+  IamCreatePermissionRoleService,
+  IamCreatePermissionsRolesService,
+  IamDeletePermissionRoleByIdService,
+  IamDeletePermissionsRolesService,
+  IamFindPermissionRoleByIdService,
+  IamFindPermissionRoleService,
+  IamGetPermissionsRolesService,
+  IamPaginatePermissionsRolesService,
+  IamUpdatePermissionRoleByIdService,
+  IamUpdatePermissionsRolesService,
+};
+
+// 6 - export handlers
+export {
+  IamCreatePermissionRoleHandler,
+  IamCreatePermissionsRolesHandler,
+  IamDeletePermissionRoleByIdHandler,
+  IamDeletePermissionsRolesHandler,
+  IamFindPermissionRoleByIdHandler,
+  IamFindPermissionRoleHandler,
+  IamGetPermissionsRolesHandler,
+  IamPaginatePermissionsRolesHandler,
+  IamUpdatePermissionRoleByIdHandler,
+  IamUpdatePermissionsRolesHandler,
+};
+

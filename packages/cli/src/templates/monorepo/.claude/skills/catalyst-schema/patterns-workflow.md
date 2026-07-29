@@ -103,6 +103,30 @@ the user sees after selecting an element in the dialog.
 **Note:** Always prefer defining `displayFields` — the `.name` fallback only works if the
 related entity has a `name` field.
 
+### Dialog Width for Detail Forms
+
+When a module uses `front.detailMode: dialog`, set `front.dialogWidth` to size the create/edit
+dialog to the form's density. It has no effect under `detailMode: view`.
+
+```yaml
+front:
+  detailMode: dialog
+  dialogWidth: lg
+```
+
+**Token guidance:**
+
+| `dialogWidth` | Best for                                      |
+| -------------- | ---------------------------------------------- |
+| `sm`           | 1–2 field forms                                |
+| `md`           | Typical forms (default when unset)             |
+| `lg`           | Dense forms, several fields/sections           |
+| `xl`           | Very wide or multi-column forms                |
+| `full`         | Near-full-screen, the heaviest forms           |
+
+**Note:** tokens express intent (a definite, responsive, viewport-bounded width), not a pixel
+value — this is why raw CSS widths are not accepted here.
+
 ## Analysis Workflow
 
 ### 1. Locate YAML Files

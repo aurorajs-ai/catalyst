@@ -9,35 +9,7 @@ export * from './domain';
 export { IamDrizzleTenantAccountRepository } from './infrastructure/drizzle/iam-drizzle-tenant-account.repository';
 export { iamTenantAccountTable } from './infrastructure/drizzle/iam-drizzle-tenant-account.schema';
 
-// 3 - export services
-export {
-  IamCreateTenantAccountService,
-  IamCreateTenantsAccountsService,
-  IamDeleteTenantAccountByIdService,
-  IamDeleteTenantsAccountsService,
-  IamFindTenantAccountByIdService,
-  IamFindTenantAccountService,
-  IamGetTenantsAccountsService,
-  IamPaginateTenantsAccountsService,
-  IamUpdateTenantAccountByIdService,
-  IamUpdateTenantsAccountsService,
-};
-
-// 4 - export handlers
-export {
-  IamCreateTenantAccountHandler,
-  IamCreateTenantsAccountsHandler,
-  IamDeleteTenantAccountByIdHandler,
-  IamDeleteTenantsAccountsHandler,
-  IamFindTenantAccountByIdHandler,
-  IamFindTenantAccountHandler,
-  IamGetTenantsAccountsHandler,
-  IamPaginateTenantsAccountsHandler,
-  IamUpdateTenantAccountByIdHandler,
-  IamUpdateTenantsAccountsHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { IamCreateTenantAccountService } from './application/create/iam-create-tenant-account.service';
 import { IamCreateTenantsAccountsService } from './application/create/iam-create-tenants-accounts.service';
 import { IamDeleteTenantAccountByIdService } from './application/delete/iam-delete-tenant-account-by-id.service';
@@ -49,7 +21,7 @@ import { IamPaginateTenantsAccountsService } from './application/paginate/iam-pa
 import { IamUpdateTenantAccountByIdService } from './application/update/iam-update-tenant-account-by-id.service';
 import { IamUpdateTenantsAccountsService } from './application/update/iam-update-tenants-accounts.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { IamCreateTenantAccountHandler } from './application/create/iam-create-tenant-account.handler';
 import { IamCreateTenantsAccountsHandler } from './application/create/iam-create-tenants-accounts.handler';
 import { IamDeleteTenantAccountByIdHandler } from './application/delete/iam-delete-tenant-account-by-id.handler';
@@ -86,3 +58,31 @@ export const IamTenantAccountServices = [
   IamDeleteTenantAccountByIdService,
   IamDeleteTenantsAccountsService,
 ];
+// 5 - export services
+export {
+  IamCreateTenantAccountService,
+  IamCreateTenantsAccountsService,
+  IamDeleteTenantAccountByIdService,
+  IamDeleteTenantsAccountsService,
+  IamFindTenantAccountByIdService,
+  IamFindTenantAccountService,
+  IamGetTenantsAccountsService,
+  IamPaginateTenantsAccountsService,
+  IamUpdateTenantAccountByIdService,
+  IamUpdateTenantsAccountsService,
+};
+
+// 6 - export handlers
+export {
+  IamCreateTenantAccountHandler,
+  IamCreateTenantsAccountsHandler,
+  IamDeleteTenantAccountByIdHandler,
+  IamDeleteTenantsAccountsHandler,
+  IamFindTenantAccountByIdHandler,
+  IamFindTenantAccountHandler,
+  IamGetTenantsAccountsHandler,
+  IamPaginateTenantsAccountsHandler,
+  IamUpdateTenantAccountByIdHandler,
+  IamUpdateTenantsAccountsHandler,
+};
+

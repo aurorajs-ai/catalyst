@@ -33,14 +33,18 @@
   "launchpad": {
     "Title": "Launchpad",
     "Subtitle": "Select an application to open it",
-    "Loading": "Loading applications...",
     "NoApps": "No applications registered",
     "NoAppsDescription": "Register satellite applications from the HUB admin panel.",
-    "Open": "Open",
     "Favorites": "Favorites",
     "AllApps": "All Applications",
     "Favorite": "Add to favorites",
     "Unfavorite": "Remove from favorites",
-    "DragHandle": "Drag to reorder"
+    "DragHandle": "Drag to reorder",
+    "GrabAnnouncement": "grabbed. Use arrow keys to move, Enter to confirm, Escape to cancel.",
+    "MoveAnnouncement": "moved to column {{col}}, row {{row}} in {{group}}.",
+    "CommitAnnouncement": "placed at column {{col}}, row {{row}} in {{group}}.",
+    "CancelAnnouncement": "move cancelled. Returned to original position.",
+    "GroupFavorites": "Favorites",
+    "GroupAllApps": "All Apps"
   }
 }

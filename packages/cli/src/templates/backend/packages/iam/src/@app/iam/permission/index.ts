@@ -9,35 +9,7 @@ export * from './domain';
 export { IamDrizzlePermissionRepository } from './infrastructure/drizzle/iam-drizzle-permission.repository';
 export { iamPermissionTable } from './infrastructure/drizzle/iam-drizzle-permission.schema';
 
-// 3 - export services
-export {
-  IamCreatePermissionService,
-  IamCreatePermissionsService,
-  IamDeletePermissionByIdService,
-  IamDeletePermissionsService,
-  IamFindPermissionByIdService,
-  IamFindPermissionService,
-  IamGetPermissionsService,
-  IamPaginatePermissionsService,
-  IamUpdatePermissionByIdService,
-  IamUpdatePermissionsService,
-};
-
-// 4 - export handlers
-export {
-  IamCreatePermissionHandler,
-  IamCreatePermissionsHandler,
-  IamDeletePermissionByIdHandler,
-  IamDeletePermissionsHandler,
-  IamFindPermissionByIdHandler,
-  IamFindPermissionHandler,
-  IamGetPermissionsHandler,
-  IamPaginatePermissionsHandler,
-  IamUpdatePermissionByIdHandler,
-  IamUpdatePermissionsHandler,
-};
-
-// 5 - import services
+// 3 - import services
 import { IamCreatePermissionService } from './application/create/iam-create-permission.service';
 import { IamCreatePermissionsService } from './application/create/iam-create-permissions.service';
 import { IamDeletePermissionByIdService } from './application/delete/iam-delete-permission-by-id.service';
@@ -49,7 +21,7 @@ import { IamPaginatePermissionsService } from './application/paginate/iam-pagina
 import { IamUpdatePermissionByIdService } from './application/update/iam-update-permission-by-id.service';
 import { IamUpdatePermissionsService } from './application/update/iam-update-permissions.service';
 
-// 6 - import handlers
+// 4 - import handlers
 import { IamCreatePermissionHandler } from './application/create/iam-create-permission.handler';
 import { IamCreatePermissionsHandler } from './application/create/iam-create-permissions.handler';
 import { IamDeletePermissionByIdHandler } from './application/delete/iam-delete-permission-by-id.handler';
@@ -86,3 +58,31 @@ export const IamPermissionServices = [
   IamDeletePermissionByIdService,
   IamDeletePermissionsService,
 ];
+// 5 - export services
+export {
+  IamCreatePermissionService,
+  IamCreatePermissionsService,
+  IamDeletePermissionByIdService,
+  IamDeletePermissionsService,
+  IamFindPermissionByIdService,
+  IamFindPermissionService,
+  IamGetPermissionsService,
+  IamPaginatePermissionsService,
+  IamUpdatePermissionByIdService,
+  IamUpdatePermissionsService,
+};
+
+// 6 - export handlers
+export {
+  IamCreatePermissionHandler,
+  IamCreatePermissionsHandler,
+  IamDeletePermissionByIdHandler,
+  IamDeletePermissionsHandler,
+  IamFindPermissionByIdHandler,
+  IamFindPermissionHandler,
+  IamGetPermissionsHandler,
+  IamPaginatePermissionsHandler,
+  IamUpdatePermissionByIdHandler,
+  IamUpdatePermissionsHandler,
+};
+

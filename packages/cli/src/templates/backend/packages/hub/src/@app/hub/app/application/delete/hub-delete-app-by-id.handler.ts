@@ -15,19 +15,35 @@
  *   Single-owner invariant: this handler is the ONLY route that deprovisions a
  *   satellite OAuth identity (HR-BRIDGES-001 / BR-HUB-APP derogated + new rules).
  *
- *   Non-transactional reads (platform limitation): the findByIdService call in
- *   Step 1 and the deleteByIdService's internal existence read are NON-transactional
- *   because `repositoryOptions` is not threaded to read operations (same limitation
- *   documented on HubCreateAppHandler). Only the destroy operations join the TX.
- *   This means a concurrent delete could produce a NotFoundException or a no-op
- *   destroy — both are safe outcomes (idempotent net result: rows gone).
+ *   Read transactionality: the Drizzle engine DOES thread
+ *   `repositoryOptions.transaction` through reads (DrizzleRepositoryBase.
+ *   getConnection() — same mechanism as writes; there is no platform limitation).
+ *   - The Step-1 findByIdService read is non-transactional BY DESIGN: it runs
+ *     BEFORE the transaction opens, so a missing app fails fast (NotFound)
+ *     without ever opening a TX.
+ *   - The deleteByIdService call receives txMeta, so its internal existence
+ *     read AND the destroy both join the TX (as do the IAM removals below).
+ *   A concurrent delete can still win between the pre-TX read and the TX: the
+ *   in-TX existence read then throws NotFoundException, rolling this TX back
+ *   (deprovision writes included) — a safe outcome (idempotent net result:
+ *   rows gone, deleted once by the winner).
  *
  * @see openspec/changes/add-hub-app-deprovisioning/design.md — decisions D2, D4, D6
  */
 import { HubApp } from '@api/graphql';
-import { HubDeleteAppByIdService, HubFindAppByIdService } from '@app/hub/app';
+// Deep service imports (NOT the '@app/hub/app' barrel) — see
+// hub-create-app.handler.ts: self-barrel imports break under the hub e2e
+// specs' deep-import-first module order (undefined entry in HubAppHandlers).
+import { HubDeleteAppByIdService } from '@app/hub/app/application/delete/hub-delete-app-by-id.service';
+import { HubFindAppByIdService } from '@app/hub/app/application/find/hub-find-app-by-id.service';
 import { HubAppFieldSchema, hubAppAccessPermissionName } from '@app/hub/app/domain';
-import { DRIZZLE_CONNECTION, EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import {
+  DRIZZLE_CONNECTION,
+  EmitEvent,
+  Format,
+  HandlerMeta,
+  QueryStatement,
+} from '@aurorajs.dev/core-back';
 import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context';
 import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
 import type { IIamPermissionWriter } from '@bridges/iam/permission';

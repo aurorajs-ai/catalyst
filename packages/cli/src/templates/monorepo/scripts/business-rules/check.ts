@@ -10,17 +10,17 @@
  * The check engine (git plumbing, arg parsing, index loading, dispatch) lives
  * in `../_catalog-runtime/check-core`; this script shrinks to BR config.
  */
-import { runCatalogMain, runCheck } from '../_catalog-runtime';
+import { runCheck, runCatalogMain } from '../_catalog-runtime';
 
 function main(): void {
   runCheck({
-    generateCmd: 'br:generate',
     indexPath: 'cliter/business-rules-index.json',
+    generateCmd: 'br:generate',
+    ruleIdRegex: /^BR-[A-Z0-9-]+$/,
     messages: {
       mergeHint:
         '› Considera revisar estas reglas antes de mergear o documentar las nuevas/derogadas en el `proposal.md` del cambio (si pasaste por OpenSpec).',
     },
-    ruleIdRegex: /^BR-[A-Z0-9-]+$/,
   });
 }
 

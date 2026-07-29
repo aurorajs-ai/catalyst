@@ -1,6 +1,9 @@
 import type { NavItem } from './layout/sidebar/types';
 
 export const navigationData = () => ({
+  // "Proyectos": el dashboard y los dominios de negocio (proyectos).
+  projects: [
+  ] satisfies NavItem[],
   // "Plataforma": módulos transversales de administración de la plataforma.
   navMain: [
   ] satisfies NavItem[],
@@ -14,7 +17,4 @@ export const navigationData = () => ({
     { title: 'Feedback', translation: 'navigation.Feedback', url: '/feedback', icon: 'lucideSend' },
   ] satisfies NavItem[],
   packages: [] satisfies NavItem[],
-  // "Proyectos": el dashboard y los dominios de negocio (proyectos).
-  projects: [
-  ] satisfies NavItem[],
 });

@@ -1,0 +1,39 @@
+import { IamGetAccountsService } from '@app/iam/account';
+import type {
+  IProductionPlanningOperatorAccountReader,
+  ProductionPlanningOperatorAccount,
+} from '@bridges/production-planning/operator-account/ports';
+import { QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+/**
+ * Adapter: IamOperatorAccountReaderAdapter
+ *
+ * Implements IProductionPlanningOperatorAccountReader by filtering iam accounts through the
+ * `roles` many-to-many relation (EXISTS-style `where` filter — see the Aurora Query DSL
+ * orthogonality rule) and eager-loading `user` to project name/surname. Registered in
+ * IamModule (zero-leak variant) and exported as the concrete class; BridgesModule wires the
+ * port token to this instance via `useExisting`.
+ *
+ * See: `@bridges/production-planning/operator-account/ports/production-planning-operator-account-reader.port.ts`
+ * See: `.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md` — zero-leak variant.
+ */
+@Injectable()
+export class IamOperatorAccountReaderAdapter implements IProductionPlanningOperatorAccountReader {
+  constructor(private readonly getAccountsService: IamGetAccountsService) {}
+
+  async findByRoleId(roleId: string): Promise<ProductionPlanningOperatorAccount[]> {
+    const accounts = await this.getAccountsService.main({
+      where: { roles: { id: { eq: roleId } } },
+      relations: { user: true },
+    } satisfies QueryStatement);
+
+    return accounts.map((account) => ({
+      id: account.id,
+      username: account.username,
+      email: account.email ?? null,
+      name: account.user?.name ?? null,
+      surname: account.user?.surname ?? null,
+    }));
+  }
+}

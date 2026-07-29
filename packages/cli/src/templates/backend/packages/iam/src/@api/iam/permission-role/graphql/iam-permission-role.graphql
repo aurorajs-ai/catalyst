@@ -23,7 +23,10 @@ input IamUpdatePermissionsRolesInput {
   roleId: ID
 }
 type Query {
-  iamFindPermissionRole(query: QueryStatementInput, constraint: QueryStatementInput): IamPermissionRole
+  iamFindPermissionRole(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): IamPermissionRole
 
   iamFindPermissionRoleById(
     permissionId: ID
@@ -31,9 +34,15 @@ type Query {
     constraint: QueryStatementInput
   ): IamPermissionRole
 
-  iamGetPermissionsRoles(query: QueryStatementInput, constraint: QueryStatementInput): [IamPermissionRole]!
+  iamGetPermissionsRoles(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [IamPermissionRole]!
 
-  iamPaginatePermissionsRoles(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+  iamPaginatePermissionsRoles(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
 }
 
 type Mutation {
@@ -58,5 +67,8 @@ type Mutation {
     constraint: QueryStatementInput
   ): IamPermissionRole
 
-  iamDeletePermissionsRoles(query: QueryStatementInput, constraint: QueryStatementInput): [IamPermissionRole]!
+  iamDeletePermissionsRoles(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [IamPermissionRole]!
 }

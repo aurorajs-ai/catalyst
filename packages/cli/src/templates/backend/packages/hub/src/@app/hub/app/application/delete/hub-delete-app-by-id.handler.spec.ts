@@ -13,9 +13,24 @@
 
 // — jest.mock hoisting (ESM workarounds) ————————————————————————————————————
 jest.mock('@api/graphql', () => ({}));
-jest.mock('@app/hub/app', () => ({
+// The handler deep-imports its services (cycle-proofing — see the handler's
+// import comment), so the DEEP paths carry the canonical stub classes; the
+// barrel mock ALIASES them (same class identity) because the spec's DI
+// providers reference the classes via the barrel — two distinct classes would
+// break Nest's paramtype-token matching ("can't resolve dependencies").
+jest.mock('@app/hub/app/application/delete/hub-delete-app-by-id.service', () => ({
   HubDeleteAppByIdService: class HubDeleteAppByIdService {},
+}));
+jest.mock('@app/hub/app/application/find/hub-find-app-by-id.service', () => ({
   HubFindAppByIdService: class HubFindAppByIdService {},
+}));
+jest.mock('@app/hub/app', () => ({
+  HubDeleteAppByIdService: jest.requireMock(
+    '@app/hub/app/application/delete/hub-delete-app-by-id.service',
+  ).HubDeleteAppByIdService,
+  HubFindAppByIdService: jest.requireMock(
+    '@app/hub/app/application/find/hub-find-app-by-id.service',
+  ).HubFindAppByIdService,
 }));
 jest.mock('@app/hub/app/domain', () => ({
   HubAppFieldSchema: [],
@@ -34,13 +49,13 @@ jest.mock('@bridges/iam/bounded-context', () => ({
 
 // — imports ——————————————————————————————————————————————————————————————————
 import { HubDeleteAppByIdService, HubFindAppByIdService } from '@app/hub/app';
+import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
 import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
 import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
 import { NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { HubDeleteAppByIdHandler } from './hub-delete-app-by-id.handler';
 
 // ─── helpers ────────────────────────────────────────────────────────────────
@@ -161,6 +176,29 @@ describe('HubDeleteAppByIdHandler', () => {
     );
     // ordering: deprovision before delete
     expect(callOrder).toEqual(['deprovision', 'delete']);
+  });
+
+  // Regression pin for the corrected header semantics: the Drizzle engine threads
+  // repositoryOptions.transaction through reads, so deleteByIdService's INTERNAL
+  // existence read joins the TX via txMeta; only the Step-1 read stays outside
+  // (by design — it runs before the transaction opens).
+  it('(a-tx) Step-1 read carries no tx; deleteByIdService meta preserves caller options AND carries the tx', async () => {
+    const meta = buildHandlerMeta();
+
+    await handler.main(APP_ID, undefined, meta);
+
+    // Step-1 read runs pre-TX: caller meta forwarded untouched (no transaction).
+    const [, , findMeta] = mockFindByIdService.main.mock.calls[0];
+    expect(findMeta).toBe(meta);
+    expect(findMeta.repositoryOptions.transaction).toBeUndefined();
+
+    // deleteByIdService receives txMeta: caller repositoryOptions spread + tx handle
+    // added — its internal existence read and the destroy both join the TX.
+    const [, , deleteMeta] = mockDeleteByIdService.main.mock.calls[0];
+    expect(deleteMeta.repositoryOptions).toEqual({
+      auditing: null,
+      transaction: mockTransaction,
+    });
   });
 
   it('(a) returns the found app after the transaction commits', async () => {
