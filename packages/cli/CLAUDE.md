@@ -33,7 +33,7 @@ Migration notes from past changes do NOT live in `CLAUDE.md` — look in the rel
 
 ## Common Commands
 
-Package manager: **pnpm** (pinned via `packageManager` in `package.json`). Enable once with `corepack enable`.
+Package manager: **pnpm**. `packages/cli` is deliberately NOT a member of the root pnpm workspace (see `openspec/changes/consolidate-cli-into-monorepo/specs/cli-workspace-package/spec.md`, promoted to `openspec/specs/cli-workspace-package/` once the change is archived) — it installs and tests itself independently via its own `pnpm-workspace.yaml`/`pnpm-lock.yaml`. From the monorepo root: `pnpm cli:build` / `pnpm cli:test` (or `pnpm --dir packages/cli <script>`); `pnpm --filter` does not reach it. From inside this directory, plain `pnpm install`/`pnpm test` work as usual.
 
 | Task              | Command                                                             |
 | ----------------- | ------------------------------------------------------------------- |
@@ -44,7 +44,7 @@ Package manager: **pnpm** (pinned via `packageManager` in `package.json`). Enabl
 | Lint              | `pnpm lint` (ESLint with oclif + prettier configs)                  |
 | Run CLI (dev)     | `./bin/dev.js <command>` (rebuild required after editing `src/templates/**` or `src/generator/**`)¹ |
 | Run CLI (prod)    | `./bin/run.js <command>` (requires build first)                     |
-| Generate manifest | `pnpm prepack` (creates oclif.manifest.json + updates README)       |
+| Prepack           | `pnpm prepack` (runs `build`, then creates oclif.manifest.json + updates README) |
 
 ¹ The dev runner's entry is `bin/dev.js`, which loads via `ts-node`, but oclif resolves commands from `./dist/commands` (per `package.json::oclif.commands`). From there every internal import (`generator/engine/template-engine.js`, `generator/domain/*.js`, etc.) is read from `dist/`, NOT from `src/`. Static template files (`.eta`) are also loaded relative to `dist/templates/codegen/`. After editing anything under `src/templates/` or `src/generator/`, run `pnpm build` so `dist/` reflects your changes (`pnpm build` does `tsc -b && shx cp -r src/templates dist/`). Edits to `src/commands/` follow the same rule. Test files in `test/**` and pure CLI smoke (`bin/dev.js --help` for top-level flags) work without rebuilding.
 
@@ -260,8 +260,8 @@ The full contract (scenarios, argument order, exclusion) lives in `openspec/spec
 
 ## CI/CD
 
-GitHub Actions workflows handle testing (matrix: Ubuntu/Windows, multiple Node versions), automatic release creation on push to main (with version checking), and npm publishing on GitHub release.
+Testing runs via `.github/workflows/cli-tests.yml` (root of the monorepo), path-filtered on `packages/cli/**`: `pnpm --dir packages/cli install --frozen-lockfile` then `pnpm cli:test` (mocha, 2153 tests), plus `test:peer-singleton` and `test:bump-version`. `.github/workflows/cli-template-drift-check.yml` separately guards that the committed scaffold mirror (`src/templates/{backend,frontend,monorepo}`) matches what `scripts/packager/` would emit from the monorepo's current `backend/`/`frontend`/root.
 
-<!-- SKILLS-INDEX-START -->
-[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/commit:{SKILL.md}|skills/commit-pr:{SKILL.md}|skills/conventional-commits:{SKILL.md}|skills/eta-templating:{SKILL.md}|skills/hbs-to-eta:{SKILL.md}|skills/openspec-apply-change:{SKILL.md}|skills/openspec-archive-change:{SKILL.md}|skills/openspec-explore:{SKILL.md}|skills/openspec-propose:{SKILL.md}|skills/prettier:{SKILL.md}|skills/skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|commands:{apply.md,archive.md,explore.md,propose.md}
-<!-- SKILLS-INDEX-END -->
+Publishing is manual, through the monorepo's shared release orchestration: `pnpm release:cli` from the root (`scripts/release-cli.ts` → `scripts/release-helpers.ts`) runs build → test → version bump → commit → tag (`catalyst-cli-vX.Y.Z`) → `pnpm publish` (OTP prompt) → push. See `openspec/changes/consolidate-cli-into-monorepo/design.md` (D2/D3) for why this replaced the package's own CI-driven release (retired: no automatic release-on-push, no CI publish token) — once archived, that decision record moves to `openspec/changes/archive/`.
+
+This package has no `.claude/` of its own — it inherits the monorepo root's `.claude/skills/` (see the root `CLAUDE.md`'s skills index).
