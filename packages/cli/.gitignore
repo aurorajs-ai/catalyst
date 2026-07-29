@@ -16,6 +16,7 @@ oclif.manifest.json
 
 yarn.lock
 package-lock.json
+tsconfig.tsbuildinfo
 
 
 # git worktrees (isolated feature workspaces)

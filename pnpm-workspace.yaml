@@ -28,6 +28,7 @@ allowBuilds:
   nx: true
   sharp: true
   unrs-resolver: true
+  yarn: true
 minimumReleaseAgeExclude:
   - concurrently@10.0.3
   - '@spartan-ng/brain@0.0.1-alpha.711'

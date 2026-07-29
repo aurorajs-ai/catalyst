@@ -35,7 +35,11 @@ function readTemplateAtHead(relativeToTemplatesDir: string): string {
     .split(path.sep)
     .join('/');
 
-  return execFileSync('git', ['show', `HEAD:${gitPath}`], {
+  // `./` makes the pathspec relative to `cwd` (REPO_ROOT). Without it, `git show`
+  // resolves the path from the git repository's top level instead — which, since the
+  // `consolidate-cli-into-monorepo` subtree move, is no longer REPO_ROOT (this package
+  // now lives under `packages/cli/` inside a larger repo).
+  return execFileSync('git', ['show', `HEAD:./${gitPath}`], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
   });
