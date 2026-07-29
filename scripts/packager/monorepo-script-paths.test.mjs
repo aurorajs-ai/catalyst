@@ -58,3 +58,45 @@ describe('every scripts/ and .claude/ path an emitted script references exists i
     }
   }
 });
+
+// ── pnpm <script> invocations OUTSIDE package.json ──────────────────────────────────────────────
+
+/**
+ * Pulls every colon-namespaced identifier (`br:generate`, `hr:lint-barrels`, …) quoted or bare in
+ * `content`. This is the shape every `pnpm <script>` name in this repository follows; it is NOT a
+ * generic "any pnpm invocation" scanner — `pnpm --silent "$generate_cmd"` (a shell variable) is
+ * invisible to a textual scan, which is exactly why `.husky/pre-commit`'s harness-rules leak (point
+ * 3) went unnoticed by a test that only ever looked at `package.json`. Scanning the QUOTED LITERAL
+ * script names passed as arguments (`'hr:generate'`, `'hr:validate'`, …) catches it instead.
+ */
+function extractNamespacedScriptTokens(content) {
+  const matches = [...content.matchAll(/['"]([a-z][a-z0-9]*(?::[a-z0-9][a-z0-9-]*)+)['"]/g)];
+  return [...new Set(matches.map((match) => match[1]))];
+}
+
+describe('every pnpm <script> reference in .husky/** and .claude/settings.json exists in the emitted package.json', () => {
+  const packageJson = JSON.parse(fs.readFileSync(path.join(TEMPLATE_DIR, 'package.json'), 'utf8'));
+
+  const filesToScan = [
+    path.join(TEMPLATE_DIR, '.husky', 'pre-commit'),
+    path.join(TEMPLATE_DIR, '.claude', 'settings.json'),
+  ].filter((filePath) => fs.existsSync(filePath));
+
+  for (const filePath of filesToScan) {
+    const content = fs.readFileSync(filePath, 'utf8');
+    const referencedScripts = extractNamespacedScriptTokens(content);
+    const relativePath = path.relative(TEMPLATE_DIR, filePath);
+
+    for (const scriptName of referencedScripts) {
+      it(`${relativePath} -> "${scriptName}" exists in the emitted package.json`, () => {
+        assert.ok(
+          packageJson.scripts[scriptName] !== undefined,
+          `${relativePath} references pnpm script "${scriptName}", which the emitted ` +
+            'package.json does not declare — the packager must either copy whatever it needs, ' +
+            'or strip the reference from the emitted file (see cleanPreCommitHook() for the ' +
+            'harness-rules precedent)',
+        );
+      });
+    }
+  }
+});
