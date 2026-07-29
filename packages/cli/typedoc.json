@@ -1,0 +1,22 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPoints": [
+    "src/generator/domain/model.ts",
+    "src/generator/engine/file-manager.ts",
+    "src/generator/engine/lock-file.ts",
+    "src/generator/engine/template-engine.ts",
+    "src/deploy/domain/model.ts",
+    "src/deploy/ports/dns.port.ts",
+    "src/deploy/ports/hosting.port.ts",
+    "src/deploy/ports/cicd.port.ts",
+    "src/deploy/ports/ssh.port.ts",
+    "src/deploy/ports/logger.port.ts"
+  ],
+  "out": "docs-api",
+  "plugin": ["typedoc-plugin-markdown"],
+  "readme": "none",
+  "excludeInternal": true,
+  "excludePrivate": true,
+  "hideGenerator": true,
+  "gitRevision": "main"
+}

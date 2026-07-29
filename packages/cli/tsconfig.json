@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "declaration": true,
+    "module": "Node16",
+    "outDir": "dist",
+    "rootDir": "src",
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "es2022",
+    "moduleResolution": "node16"
+  },
+  "include": [
+    "./src/**/*"
+  ],
+  "exclude": [
+    "./src/templates/backend/application",
+    "./src/templates/backend/packages",
+    "./src/templates/frontend/application",
+    "./src/templates/frontend/packages",
+    "./src/templates/monorepo",
+  ],
+  "ts-node": {
+    "esm": true
+  }
+}

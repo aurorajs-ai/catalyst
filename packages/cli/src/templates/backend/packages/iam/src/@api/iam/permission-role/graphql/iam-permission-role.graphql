@@ -1,0 +1,62 @@
+# @aurora-catalyst-generated
+# @source cliter/iam/permission-role.aurora.yaml
+
+type IamPermissionRole {
+  permissionId: ID!
+  permission: IamPermission
+  roleId: ID!
+  role: IamRole
+}
+
+input IamCreatePermissionRoleInput {
+  permissionId: ID!
+  roleId: ID!
+}
+
+input IamUpdatePermissionRoleByIdInput {
+  permissionId: ID!
+  roleId: ID!
+}
+
+input IamUpdatePermissionsRolesInput {
+  permissionId: ID
+  roleId: ID
+}
+type Query {
+  iamFindPermissionRole(query: QueryStatementInput, constraint: QueryStatementInput): IamPermissionRole
+
+  iamFindPermissionRoleById(
+    permissionId: ID
+    roleId: ID
+    constraint: QueryStatementInput
+  ): IamPermissionRole
+
+  iamGetPermissionsRoles(query: QueryStatementInput, constraint: QueryStatementInput): [IamPermissionRole]!
+
+  iamPaginatePermissionsRoles(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+}
+
+type Mutation {
+  iamCreatePermissionRole(payload: IamCreatePermissionRoleInput!): IamPermissionRole
+
+  iamCreatePermissionsRoles(payload: [IamCreatePermissionRoleInput]!): Boolean!
+
+  iamUpdatePermissionRoleById(
+    payload: IamUpdatePermissionRoleByIdInput!
+    constraint: QueryStatementInput
+  ): IamPermissionRole
+
+  iamUpdatePermissionsRoles(
+    payload: IamUpdatePermissionsRolesInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [IamPermissionRole]!
+
+  iamDeletePermissionRoleById(
+    permissionId: ID!
+    roleId: ID!
+    constraint: QueryStatementInput
+  ): IamPermissionRole
+
+  iamDeletePermissionsRoles(query: QueryStatementInput, constraint: QueryStatementInput): [IamPermissionRole]!
+}

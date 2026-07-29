@@ -1,0 +1,127 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/hub/app.aurora.yaml
+ *
+ * MANUALLY MAINTAINED BLOCK (design D6 — atomic OAuth deprovisioning on delete):
+ *   The transaction ORIGINATES here and TRAVELS THROUGH THE PORT (mirror of
+ *   HubCreateAppHandler's D3 block). Pattern for reuse:
+ *     1. Read the HubApp BEFORE opening the transaction (fail fast on NotFound,
+ *        capture applicationId for the provisioner).
+ *     2. Open a Drizzle transaction (callback-scoped `db.transaction`).
+ *     3. Inside the callback: deprovision OAuth identity → delete HubApp.
+ *        Both writes join the same transaction — any throw rolls everything back.
+ *     4. Return the pre-fetched app (post-commit read not required; app is already gone).
+ *
+ *   Single-owner invariant: this handler is the ONLY route that deprovisions a
+ *   satellite OAuth identity (HR-BRIDGES-001 / BR-HUB-APP derogated + new rules).
+ *
+ *   Non-transactional reads (platform limitation): the findByIdService call in
+ *   Step 1 and the deleteByIdService's internal existence read are NON-transactional
+ *   because `repositoryOptions` is not threaded to read operations (same limitation
+ *   documented on HubCreateAppHandler). Only the destroy operations join the TX.
+ *   This means a concurrent delete could produce a NotFoundException or a no-op
+ *   destroy — both are safe outcomes (idempotent net result: rows gone).
+ *
+ * @see openspec/changes/add-hub-app-deprovisioning/design.md — decisions D2, D4, D6
+ */
+import { HubApp } from '@api/graphql';
+import { HubDeleteAppByIdService, HubFindAppByIdService } from '@app/hub/app';
+import { HubAppFieldSchema, hubAppAccessPermissionName } from '@app/hub/app/domain';
+import { DRIZZLE_CONNECTION, EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context';
+import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
+import type { IIamPermissionWriter } from '@bridges/iam/permission';
+import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
+import type { IOAuthApplicationProvisioner } from '@bridges/o-auth/application';
+import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+/**
+ * Minimal transaction-opening surface of the Drizzle connection this handler
+ * needs (kept structural so unit tests mock it without a live Postgres).
+ */
+interface HubTransactionalConnection {
+  transaction<T>(callback: (tx: unknown) => Promise<T>): Promise<T>;
+}
+
+@Injectable()
+export class HubDeleteAppByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly deleteByIdService: HubDeleteAppByIdService,
+    private readonly findByIdService: HubFindAppByIdService,
+    /* #region customizations */
+    @Inject(OAUTH_APPLICATION_PROVISIONER)
+    private readonly provisioner: IOAuthApplicationProvisioner,
+    @Inject(DRIZZLE_CONNECTION)
+    private readonly db: HubTransactionalConnection,
+    // ─────────────────────────────────────────────────────────────────────────
+    // MANUALLY MAINTAINED: cross-BC IAM writer ports (H2.5, design D4)
+    // Leaf-first deprovision: permission_role pivots → permission → bounded_context
+    // ─────────────────────────────────────────────────────────────────────────
+    @Inject(IAM_PERMISSION_WRITER)
+    private readonly permissionWriter: IIamPermissionWriter,
+    @Inject(IAM_BOUNDED_CONTEXT_WRITER)
+    private readonly boundedContextWriter: IIamBoundedContextWriter,
+    /* #endregion customizations */
+  ) {}
+
+  @EmitEvent('hub.app.deleted')
+  @Format(HubAppFieldSchema)
+  async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<HubApp> {
+    // ── Step 1: resolve the app BEFORE the transaction (NotFound = no TX opened) ──
+    const app = await this.findByIdService.main(id, constraint, handlerMeta);
+
+    if (!app) {
+      throw new NotFoundException(`HubApp with id: ${id}, not found`);
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // MANUALLY MAINTAINED: Drizzle transaction (callback-scoped) — both writes join
+    // this TX (the tx handle travels via repositoryOptions.transaction, design D6).
+    // @rule BR-HUB-APP-015
+    // Any throw inside the callback rolls everything back (atomicity).
+    // D6: deprovision BEFORE deleteById so that if deprovision fails the
+    //     HubApp delete never ran; either order rolls back identically under
+    //     the transaction, but deprovision-first keeps the causal read correct.
+    // ─────────────────────────────────────────────────────────────────────────
+    await this.db.transaction(async (t) => {
+      const txMeta: HandlerMeta = {
+        ...handlerMeta,
+        timezone: handlerMeta?.timezone ?? process.env.TZ,
+        repositoryOptions: {
+          ...handlerMeta?.repositoryOptions,
+          transaction: t,
+        },
+      };
+
+      // 1. Deprovision OAuth identity (cross-BC port, zero-leak)
+      await this.provisioner.deprovision(app.applicationId, txMeta.repositoryOptions ?? {});
+
+      // 2. Delete the HubApp (joins the same transaction)
+      await this.deleteByIdService.main(id, constraint, txMeta);
+
+      // ───────────────────────────────────────────────────────────────────────
+      // MANUALLY MAINTAINED: IAM deprovision (H2.5, design D4)
+      // Leaf-first order: permission_role pivots are removed inside
+      // permissionWriter.deleteByName, then the permission row, then the
+      // bounded-context row. Any throw here rolls back the entire TX.
+      // ───────────────────────────────────────────────────────────────────────
+
+      // 3. Remove the per-app permission (and its role pivots) first
+      await this.permissionWriter.deleteByName(
+        hubAppAccessPermissionName(app.code as string),
+        txMeta.repositoryOptions ?? {},
+      );
+
+      // 4. Remove the per-app bounded-context last (after permission is gone)
+      await this.boundedContextWriter.deleteByName(
+        app.code as string,
+        txMeta.repositoryOptions ?? {},
+      );
+    });
+
+    return app;
+  }
+}

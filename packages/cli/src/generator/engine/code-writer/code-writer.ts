@@ -1,0 +1,1601 @@
+import type {
+  ArrayLiteralExpression,
+  CallExpression,
+  InitializerExpressionGetableNode,
+  ObjectLiteralExpression,
+  PropertyAssignment,
+  SourceFile,
+  StringLiteral,
+} from 'ts-morph';
+
+import * as fs from 'node:fs';
+import { join } from 'node:path';
+import {
+  IndentationText,
+  Node,
+  Project,
+  QuoteKind,
+  SyntaxKind,
+} from 'ts-morph';
+import { NewLineKind } from 'typescript';
+
+import type {
+  DetailMode,
+  ModuleDefinitionSchema,
+  Property,
+} from '../../domain/model.js';
+
+import {
+  ADMIN_CONTAINER,
+  API_CONTAINER,
+  APP_CONTAINER,
+  DASHBOARD_CONTAINER,
+  DASHBOARD_TRANSLATIONS,
+  DETAIL_MODE,
+  SCHEMA_DEFINITION_EXTENSION,
+} from '../../domain/config.js';
+import {
+  getEnumProperties,
+  getForeignRelationshipProperties,
+  getWithoutTimestampsProperties,
+  isOperationExcluded,
+  uuid,
+} from '../../domain/property-filters.js';
+import { getPropertyEnumOptions } from '../../domain/property-mappers.js';
+import {
+  buildBcRelationsModuleEntry,
+  buildCustomFieldValueRelationsModuleEntry,
+  buildI18nTableRelationsModuleEntry,
+} from '../../domain/relations-builder.js';
+import {
+  emptyBcRelationsSkeleton,
+  upsertBcRelationsFile,
+} from '../../utils/relations-file.js';
+import {
+  humanizeEnumOption,
+  toCamelCase,
+  toKebabCase,
+  toPascalCase,
+} from '../../utils/string-utils.js';
+import { formatCode } from '../prettier-engine.js';
+import { ArrayDriver } from './drivers/array.driver.js';
+import { ImportDriver } from './drivers/import.driver.js';
+import { ObjectDriver } from './drivers/object.driver.js';
+import { getInitializer } from './helpers.js';
+
+export interface CodeWriterOptions {
+  aggregateName: string;
+  apiDirectory: string;
+  appDirectory: string;
+  boundedContextName: string;
+  detailMode?: DetailMode;
+  /**
+   * Schema-level `excludedOperations` (static-graphql-documents R1 follow-up):
+   * `generateFrontRoutes` omits `/new` when `create` is excluded and
+   * `/edit/:id` when `updateById` is excluded — a route pointing at a
+   * NewResolver/DetailResolver whose mutation the backend doesn't implement
+   * is a dead click, not a harmless no-op.
+   */
+  excludedOperations?: string[];
+  hasI18n: boolean;
+  /** Data-i18n strategy; `table` emits a companion repository that also needs BC-level registration. */
+  i18nStrategy?: 'embedded' | 'table';
+  moduleName: string;
+  moduleNames: string;
+  srcDirectory: string;
+}
+
+export class CodeWriter {
+  public readonly aggregateName: string;
+  public readonly apiDirectory: string;
+  public readonly appDirectory: string;
+  public readonly boundedContextName: string;
+  public readonly detailMode?: DetailMode;
+  public readonly excludedOperations: string[];
+  public readonly hasI18n: boolean;
+  public readonly i18nStrategy?: 'embedded' | 'table';
+  public readonly moduleName: string;
+  public readonly moduleNames: string;
+  public readonly srcDirectory: string;
+  private project: Project;
+  private savedFiles: Set<string> = new Set();
+
+  constructor(opts: CodeWriterOptions) {
+    this.aggregateName = opts.aggregateName;
+    this.apiDirectory = opts.apiDirectory;
+    this.appDirectory = opts.appDirectory;
+    this.boundedContextName = opts.boundedContextName;
+    this.detailMode = opts.detailMode;
+    this.excludedOperations = opts.excludedOperations ?? [];
+    this.hasI18n = opts.hasI18n;
+    this.i18nStrategy = opts.i18nStrategy;
+    this.moduleName = opts.moduleName;
+    this.moduleNames = opts.moduleNames;
+    this.srcDirectory = opts.srcDirectory;
+
+    this.project = new Project({
+      manipulationSettings: {
+        indentationText: IndentationText.TwoSpaces,
+        newLineKind: NewLineKind.LineFeed,
+        quoteKind: QuoteKind.Single,
+        usePrefixAndSuffixTextForRename: false,
+        useTrailingCommas: false,
+      },
+      tsConfigFilePath: join(
+        process.cwd(),
+        opts.srcDirectory,
+        '..',
+        'tsconfig.json',
+      ),
+    });
+  }
+
+  addSeedPermissions(): void {
+    const bcKebab = toKebabCase(this.boundedContextName);
+    const bcCamel = toCamelCase(this.boundedContextName);
+    const modCamel = toCamelCase(this.moduleName);
+
+    const seedFilePath = join(
+      process.cwd(),
+      this.srcDirectory,
+      this.appDirectory,
+      bcKebab,
+      `${bcKebab}.seed.ts`,
+    );
+
+    if (!fs.existsSync(seedFilePath)) return;
+
+    const sourceFile = this.project.addSourceFileAtPath(seedFilePath);
+    const regionTag = `${bcCamel}.${modCamel}`;
+
+    if (sourceFile.getFullText().includes(`'${regionTag}.access'`)) {
+      return;
+    }
+
+    const permissionsDecl = sourceFile.getVariableDeclaration('permissions');
+    if (!permissionsDecl) return;
+    const permissionsArray = getInitializer(
+      permissionsDecl,
+    ) as ArrayLiteralExpression;
+    if (!permissionsArray) return;
+
+    // boundedContextId comes from the first entry in `boundedContexts`
+    const bcDecl = sourceFile.getVariableDeclaration('boundedContexts');
+    if (!bcDecl) return;
+    const bcArray = getInitializer(bcDecl) as ArrayLiteralExpression;
+    const firstBc = bcArray.getElements()[0] as ObjectLiteralExpression;
+    const idProp = firstBc.getPropertyOrThrow(
+      'id',
+    ) as InitializerExpressionGetableNode;
+    const boundedContextId = (
+      getInitializer(idProp) as unknown as StringLiteral
+    )
+      ?.getText()
+      .slice(1, -1);
+
+    // Deterministic UUIDs per (module, action) keep regen idempotent.
+    const actions = ['access', 'get', 'create', 'update', 'upsert', 'delete'];
+    const entries = actions.map((action) => {
+      const permName = `${regionTag}.${action}`;
+      return [
+        '  {',
+        `    id: '${uuid(permName)}',`,
+        `    name: '${permName}',`,
+        `    boundedContextId: '${boundedContextId}',`,
+        '    roleIds: [],',
+        '  },',
+      ].join('\n');
+    });
+
+    const block = [
+      '',
+      `  /* #region ${regionTag} */`,
+      entries.join('\n'),
+      `  /* #endregion ${regionTag} */`,
+    ].join('\n');
+
+    const arrayEnd = permissionsArray.getEnd() - 1;
+    sourceFile.insertText(arrayEnd, block + '\n');
+
+    this.saveAndTrack(sourceFile);
+  }
+
+  declareBackApplicationItemsInModule(): void {
+    const bcKebab = toKebabCase(this.boundedContextName);
+    const bcPascal = toPascalCase(this.boundedContextName);
+    const modKebab = toKebabCase(this.moduleName);
+    const modPascal = toPascalCase(this.moduleName);
+
+    const sourceFile = this.project.addSourceFileAtPath(
+      join(
+        process.cwd(),
+        this.srcDirectory,
+        this.apiDirectory,
+        bcKebab,
+        `${bcKebab}.module.ts`,
+      ),
+    );
+
+    const decoratorArgs = this.getModuleDecoratorArguments(
+      sourceFile,
+      `${bcPascal}Module`,
+      'Module',
+    );
+
+    const providersArray = getInitializer(
+      decoratorArgs.getProperty(
+        'providers',
+      ) as InitializerExpressionGetableNode,
+    ) as ArrayLiteralExpression;
+
+    const controllersArray = getInitializer(
+      decoratorArgs.getProperty(
+        'controllers',
+      ) as InitializerExpressionGetableNode,
+    ) as ArrayLiteralExpression;
+
+    // No model registration in the Drizzle world: the module's pgTable is
+    // registered in the per-BC relations file (`<bc>.relations.ts`, see
+    // declareBackSchemaInBcRelations), NOT in the NestJS module's `imports:`
+    // array — the `SequelizeModule.forFeature` anchor (and its throw) is gone.
+    const appImports = [
+      `${bcPascal}Handlers`,
+      `${bcPascal}Services`,
+      `${bcPascal}Repositories`,
+    ];
+
+    ImportDriver.createImportItems(
+      sourceFile,
+      `${APP_CONTAINER}/${bcKebab}`,
+      appImports,
+    );
+
+    const apiImports = [
+      `${bcPascal}${modPascal}ApiControllers`,
+      `${bcPascal}${modPascal}ApiResolvers`,
+    ];
+
+    ImportDriver.createImportItems(sourceFile, `./${modKebab}`, apiImports);
+
+    const providerItems = [
+      `...${bcPascal}Handlers`,
+      `...${bcPascal}Services`,
+      `...${bcPascal}Repositories`,
+    ];
+
+    providerItems.push(`...${bcPascal}${modPascal}ApiResolvers`);
+
+    ArrayDriver.addArrayItems(sourceFile, providerItems, providersArray);
+
+    ArrayDriver.addArrayItem(
+      sourceFile,
+      `...${bcPascal}${modPascal}ApiControllers`,
+      controllersArray,
+    );
+
+    this.saveAndTrack(sourceFile);
+  }
+
+  declareBackBoundedContextModuleInApplicationModule(): void {
+    const bcKebab = toKebabCase(this.boundedContextName);
+    const bcPascal = toPascalCase(this.boundedContextName);
+
+    const sourceFile = this.project.addSourceFileAtPath(
+      join(process.cwd(), this.srcDirectory, 'app.module.ts'),
+    );
+
+    const decoratorArgs = this.getModuleDecoratorArguments(
+      sourceFile,
+      'AppModule',
+      'Module',
+    );
+
+    const modules = ImportDriver.getImportedDeclarations(sourceFile);
+    if (modules.includes(`${bcPascal}Module`)) return;
+
+    ImportDriver.createImportItems(
+      sourceFile,
+      `${API_CONTAINER}/${bcKebab}/${bcKebab}.module`,
+      [`${bcPascal}Module`],
+    );
+
+    const importsArray = getInitializer(
+      decoratorArgs.getProperty('imports') as InitializerExpressionGetableNode,
+    ) as ArrayLiteralExpression;
+
+    ArrayDriver.addArrayItems(sourceFile, [`${bcPascal}Module`], importsArray);
+
+    this.saveAndTrack(sourceFile);
+  }
+
+  /**
+   * Upserts a module's `pgTable` entry into the per-BC Drizzle relations
+   * assembly file (`@app/<bc>/<bc>.relations.ts`) — the successor of the
+   * `SequelizeModule.forFeature` model registration (design D3). The anchors
+   * are structural (ts-morph AST, design D12, group 13 amendment — no
+   * `AURORA:*` marker comments): the barrel import, the `<bcCamel>Schema`
+   * object literal property, and the `defineRelations(...)` callback's
+   * returned object literal property. Regenerating one module touches only
+   * that module's property; regenerating twice produces byte-identical
+   * output.
+   *
+   * LOCATION (F5 group 12.1, decisión del usuario 2026-07-04): moved from
+   * `@api/<bc>/` to `@app/<bc>/` (BC root) — the file is pure persistence
+   * infrastructure (its only consumers are the central Drizzle assembly +
+   * its spec; no `<bc>.module.ts` imports it), and it imports every table
+   * FROM `@app/<bc>/*` already. It landed in `@api` by inertia (successor of
+   * `SequelizeModule.forFeature`, which WAS module-consumed); `@app` is the
+   * correct home now, mirroring how `<bc>.module.ts` sits at the `@api` BC
+   * root for the opposite (consumed-by-DI) reason.
+   *
+   * When the file does not exist yet (FIRST module of the BC), it is created
+   * from the empty skeleton instead of throwing — the throw in the old
+   * `getModelArrayArgument` was a fossil of the anchor being a library import.
+   * A file that exists but does not export the `<bcCamel>Schema` object
+   * literal, or does not call `defineRelations(...)` with an object-literal
+   * callback body, is treated as corrupted and reported, never silently
+   * rewritten.
+   */
+  declareBackSchemaInBcRelations(schema: ModuleDefinitionSchema): void {
+    const bcKebab = toKebabCase(this.boundedContextName);
+    const bcCamel = toCamelCase(this.boundedContextName);
+
+    const relationsPath = join(
+      process.cwd(),
+      this.srcDirectory,
+      this.appDirectory,
+      bcKebab,
+      `${bcKebab}.relations.ts`,
+    );
+
+    if (!fs.existsSync(relationsPath)) {
+      fs.mkdirSync(join(relationsPath, '..'), { recursive: true });
+      fs.writeFileSync(
+        relationsPath,
+        emptyBcRelationsSkeleton(bcKebab),
+        'utf8',
+      );
+    }
+
+    const sourceFile = this.project.addSourceFileAtPath(relationsPath);
+    const entry = buildBcRelationsModuleEntry(schema);
+    upsertBcRelationsFile(sourceFile, bcCamel, entry);
+
+    // hasCustomFields (design.md D2, add-custom-fields change): the satellite
+    // value table is not driven by aggregateProperties, so it needs a SECOND,
+    // independent upsert for its own schema-map key — otherwise `r.<key>` in
+    // the parent's `customFieldValues` expression above would not resolve.
+    // Returns null (no-op) for every module that has not opted in.
+    const customFieldValueEntry =
+      buildCustomFieldValueRelationsModuleEntry(schema);
+    if (customFieldValueEntry) {
+      upsertBcRelationsFile(sourceFile, bcCamel, customFieldValueEntry);
+    }
+
+    // i18nStrategy: 'table' (design.md D5, add-i18n-table-codegen group 5):
+    // same rationale as the customFieldValue entry above — the companion's
+    // own schema-map key needs a separate upsert so `r.<key>` resolves inside
+    // the parent's `<module>I18n` relation expression.
+    const i18nTableEntry = buildI18nTableRelationsModuleEntry(schema);
+    if (i18nTableEntry) {
+      upsertBcRelationsFile(sourceFile, bcCamel, i18nTableEntry);
+    }
+
+    this.saveAndTrack(sourceFile);
+
+    // auto-register-bc-drizzle-schema (design.md D1): this method already
+    // fires once per module (back.handler.ts addReferences) and once per
+    // pivot with the PIVOT's own bounded context (back.handler.ts
+    // addPivotReferences constructs the CodeWriter with
+    // `boundedContextName: pivot.boundedContextName`), so piggybacking here
+    // gives correct BC attribution for both cases for free. The aggregation
+    // registration is idempotent by BC name (D2), so the repeated per-module/
+    // per-pivot firing converges to a single spread pair per BC.
+    this.registerBcInDrizzleAggregation(this.boundedContextName);
+  }
+
+  declareFrontBoundedContext(): void {
+    const bcKebab = toKebabCase(this.boundedContextName);
+
+    const routesPath = join(
+      process.cwd(),
+      this.srcDirectory,
+      ADMIN_CONTAINER,
+      'routes.ts',
+    );
+
+    if (!fs.existsSync(routesPath)) return;
+
+    const sourceFile = this.project.addSourceFileAtPath(routesPath);
+
+    // Find the children array inside the default-exported route object.
+    // Structure: export default [{ path: '', children: [ ... ] }]
+    const defaultExport = sourceFile.getExportAssignment(
+      (d) => !d.isExportEquals(),
+    );
+    if (!defaultExport) return;
+
+    // Handle both `export default [...]` and `export default [...] satisfies Routes`
+    let expr = defaultExport.getExpression();
+    if (
+      expr &&
+      'getExpression' in expr &&
+      expr.getKindName() === 'SatisfiesExpression'
+    ) {
+      expr = (
+        expr as unknown as { getExpression(): typeof expr }
+      ).getExpression();
+    }
+
+    const routesArray = expr as ArrayLiteralExpression;
+    if (!routesArray?.getElements) return;
+
+    // First element is the layout route with `children`
+    const layoutRoute = routesArray.getElements()[0] as
+      ObjectLiteralExpression | undefined;
+    if (!layoutRoute) return;
+
+    const childrenProp = layoutRoute.getProperty('children') as
+      InitializerExpressionGetableNode | undefined;
+    if (!childrenProp) return;
+
+    const childrenArray = getInitializer(
+      childrenProp,
+    ) as ArrayLiteralExpression;
+
+    for (const element of childrenArray.getElements() as ObjectLiteralExpression[]) {
+      const pathProp = element.getProperty('path') as
+        InitializerExpressionGetableNode | undefined;
+      if (!pathProp) continue;
+
+      const pathValue = getInitializer(pathProp) as unknown as StringLiteral;
+      if (pathValue.getText() === `'${bcKebab}'`) return;
+    }
+
+    childrenArray.addElement(
+      `{\n  path: '${bcKebab}',\n  loadChildren: () => import('./apps/${bcKebab}/${bcKebab}.routes').then((m) => m.${toCamelCase(this.boundedContextName)}Routes),\n}`,
+      { useNewLines: true },
+    );
+
+    this.saveAndTrack(sourceFile);
+  }
+
+  declareFrontComponents(): void {
+    const bcKebab = toKebabCase(this.boundedContextName);
+    const bcPascal = toPascalCase(this.boundedContextName);
+    const modKebab = toKebabCase(this.moduleName);
+    const modPascal = toPascalCase(this.moduleName);
+
+    const sourceFile = this.project.addSourceFileAtPath(
+      join(
+        process.cwd(),
+        this.srcDirectory,
+        DASHBOARD_CONTAINER,
+        bcKebab,
+        `${bcKebab}.module.ts`,
+      ),
+    );
+
+    const decoratorArgs = this.getModuleDecoratorArguments(
+      sourceFile,
+      `${bcPascal}Module`,
+      'NgModule',
+    );
+
+    const declarationsArray = getInitializer(
+      decoratorArgs.getProperty(
+        'declarations',
+      ) as InitializerExpressionGetableNode,
+    ) as ArrayLiteralExpression;
+
+    ImportDriver.createImportItems(
+      sourceFile,
+      `./${modKebab}/${modKebab}-list.component`,
+      [`${modPascal}ListComponent`],
+    );
+
+    ImportDriver.createImportItems(
+      sourceFile,
+      `./${modKebab}/${modKebab}-detail.component`,
+      [`${modPascal}DetailComponent`],
+    );
+
+    ArrayDriver.addArrayItems(
+      sourceFile,
+      [`${modPascal}DetailComponent`, `${modPascal}ListComponent`],
+      declarationsArray,
+    );
+
+    this.saveAndTrack(sourceFile);
+  }
+
+  async formatSavedFiles(): Promise<void> {
+    for (const filePath of this.savedFiles) {
+      const code = fs.readFileSync(filePath, 'utf8');
+      // eslint-disable-next-line no-await-in-loop
+      const formatted = await formatCode(code, filePath);
+      if (formatted !== code) {
+        fs.writeFileSync(filePath, formatted, 'utf8');
+      }
+    }
+  }
+
+  generateBackAppBoundedContextReferences(
+    _properties: Property[],
+    excluded: string[] = [],
+  ): void {
+    if (excluded.includes('src/@app/**')) return;
+
+    const bcKebab = toKebabCase(this.boundedContextName);
+    const bcPascal = toPascalCase(this.boundedContextName);
+    const modKebab = toKebabCase(this.moduleName);
+    const modPascal = toPascalCase(this.moduleName);
+
+    const sourceFile = this.project.addSourceFileAtPath(
+      join(
+        process.cwd(),
+        this.srcDirectory,
+        this.appDirectory,
+        bcKebab,
+        'index.ts',
+      ),
+    );
+
+    // No Model entry (Drizzle has no model classes — the pgTable symbol is
+    // exported by the module barrel and consumed by the per-BC relations
+    // file). Under `i18nStrategy: 'table'` the module barrel ALSO exports a
+    // companion `<Bc>Drizzle<Mod>I18nRepository` (one row per (parent, lang)
+    // pair) that the create/update/delete services inject — it must be
+    // registered in `<Bc>Repositories` alongside the base repo, or the NestJS
+    // boot fails to resolve `<Bc>Create<Mod>Service`'s companion dependency
+    // (a runtime DI error tsc/compile-check cannot catch).
+    const isI18nTable = this.hasI18n && this.i18nStrategy === 'table';
+
+    const imports = [
+      `${bcPascal}${modPascal}Handlers`,
+      `${bcPascal}${modPascal}Services`,
+      `${bcPascal}Drizzle${modPascal}Repository`,
+    ];
+    if (isI18nTable) {
+      imports.push(`${bcPascal}Drizzle${modPascal}I18nRepository`);
+    }
+
+    ImportDriver.createImportItems(sourceFile, `./${modKebab}`, imports);
+
+    ArrayDriver.addArrayItem(
+      sourceFile,
+      `...${bcPascal}${modPascal}Handlers`,
+      `${bcPascal}Handlers`,
+    );
+
+    ArrayDriver.addArrayItem(
+      sourceFile,
+      `...${bcPascal}${modPascal}Services`,
+      `${bcPascal}Services`,
+    );
+
+    ArrayDriver.addArrayItem(
+      sourceFile,
+      `${bcPascal}Drizzle${modPascal}Repository`,
+      `${bcPascal}Repositories`,
+    );
+
+    if (isI18nTable) {
+      ArrayDriver.addArrayItem(
+        sourceFile,
+        `${bcPascal}Drizzle${modPascal}I18nRepository`,
+        `${bcPascal}Repositories`,
+      );
+    }
+
+    this.saveAndTrack(sourceFile);
+  }
+
+  generateBackTestingForeignReferences(properties: Property[]): void {
+    const bcKebab = toKebabCase(this.boundedContextName);
+    const foreignRelationships = getForeignRelationshipProperties(
+      properties,
+      this.boundedContextName,
+    );
+
+    const cliterDir = join(process.cwd(), 'cliter', bcKebab);
+    if (!fs.existsSync(cliterDir)) return;
+
+    const yamlFiles = fs.readdirSync(cliterDir);
+
+    for (const foreignRelationship of foreignRelationships) {
+      if (!foreignRelationship.relationship?.modulePath) return;
+
+      for (const yamlFile of yamlFiles) {
+        const e2eTestFile = yamlFile.replace(
+          SCHEMA_DEFINITION_EXTENSION,
+          '.e2e-spec.ts',
+        );
+        const e2eTestPath = join(
+          process.cwd(),
+          'test',
+          'acceptance',
+          bcKebab,
+          e2eTestFile,
+        );
+
+        if (fs.existsSync(e2eTestPath)) {
+          const sourceFile = this.project.addSourceFileAtPath(e2eTestPath);
+          // NOTE: Foreign module imports/registrations are disabled upstream
+          // (can be micro-services). Keeping the save in case future logic is added.
+          this.saveAndTrack(sourceFile);
+        }
+      }
+    }
+  }
+
+  /**
+   * Emit `{bc}-icons.providers.ts` next to `{bc}.navigation.ts`. The aggregator exports a
+   * single object literal `{bcCamel}Icons` whose keys are every `lucide*` icon referenced
+   * by `NavItem.icon` / `NavSubItem.icon` in the navigation file (root + nested `items[]`),
+   * deduplicated and sorted alphabetically. The file is `@aurora-catalyst-generated` and is
+   * fully overwritten on each regen — no preservation regions, no incremental prune.
+   * No-op when `{bc}.navigation.ts` is missing or has no `{bcCamel}Navigation` declaration.
+   */
+  generateFrontIconsProviders(
+    srcDirectory: string,
+    boundedContextName: string,
+  ): void {
+    const bcKebab = toKebabCase(boundedContextName);
+    const bcCamel = toCamelCase(boundedContextName);
+
+    const navFilePath = join(
+      process.cwd(),
+      srcDirectory,
+      DASHBOARD_CONTAINER,
+      bcKebab,
+      `${bcKebab}.navigation.ts`,
+    );
+
+    if (!fs.existsSync(navFilePath)) return;
+
+    const sourceFile = this.project.addSourceFileAtPath(navFilePath);
+    const navigation = sourceFile.getVariableDeclaration(
+      `${bcCamel}Navigation`,
+    );
+    if (!navigation) return;
+
+    const navArray = getInitializer(navigation) as ArrayLiteralExpression;
+    if (!navArray?.getElements) return;
+
+    const icons = new Set<string>();
+    const collectIcons = (item: ObjectLiteralExpression): void => {
+      const iconProp = item.getProperty('icon') as
+        InitializerExpressionGetableNode | undefined;
+      if (iconProp) {
+        const iconValue = getInitializer(iconProp) as unknown as StringLiteral;
+        const literal = iconValue.getLiteralValue?.() ?? '';
+        if (literal) icons.add(literal);
+      }
+
+      const itemsProp = item.getProperty('items') as
+        InitializerExpressionGetableNode | undefined;
+      if (!itemsProp) return;
+
+      const itemsArr = getInitializer(itemsProp) as
+        ArrayLiteralExpression | undefined;
+      if (!itemsArr?.getElements) return;
+
+      for (const child of itemsArr.getElements() as ObjectLiteralExpression[]) {
+        collectIcons(child);
+      }
+    };
+
+    for (const root of navArray.getElements() as ObjectLiteralExpression[]) {
+      collectIcons(root);
+    }
+
+    const sortedIcons = [...icons].sort();
+    const aggregatorPath = join(
+      process.cwd(),
+      srcDirectory,
+      DASHBOARD_CONTAINER,
+      bcKebab,
+      `${bcKebab}-icons.providers.ts`,
+    );
+
+    const content = buildIconsAggregatorContent(bcKebab, bcCamel, sortedIcons);
+    const aggregatorSourceFile = this.project.createSourceFile(
+      aggregatorPath,
+      content,
+      { overwrite: true },
+    );
+    this.saveAndTrack(aggregatorSourceFile);
+  }
+
+  /**
+   * Append a NavItem for the current module inside `{bc}.navigation.ts` of the admin dashboard.
+   * Idempotent — silently skips if the entry url already exists AND all permission fields are
+   * already correct. No-op when the BC does not use the dashboard (file/variable/items array
+   * missing). When `outlineIcon` is provided it becomes the NavItem `icon`.
+   *
+   * Permission backfill rules (add-if-missing, NEVER overwrite):
+   *  - Group object → `permission: '<bc>.access'` (module-section visibility)
+   *  - Child item   → `permission: '<bc>.<mod>.access'` (the module's view/visibility permission)
+   */
+  // eslint-disable-next-line max-params
+  generateFrontNavigation(
+    srcDirectory: string,
+    boundedContextName: string,
+    moduleName: string,
+    moduleNames: string,
+    outlineIcon?: string,
+  ): void {
+    const bcKebab = toKebabCase(boundedContextName);
+    const bcCamel = toCamelCase(boundedContextName);
+    const modKebab = toKebabCase(moduleName);
+    const modCamel = toCamelCase(moduleName);
+    const modNamesPascal = toPascalCase(moduleNames);
+
+    const groupPermission = `${bcCamel}.access`;
+    const childPermission = `${bcCamel}.${modCamel}.access`;
+
+    const navFilePath = join(
+      process.cwd(),
+      srcDirectory,
+      DASHBOARD_CONTAINER,
+      bcKebab,
+      `${bcKebab}.navigation.ts`,
+    );
+
+    if (!fs.existsSync(navFilePath)) return;
+
+    const sourceFile = this.project.addSourceFileAtPath(navFilePath);
+
+    // Locate `export const {bcCamel}Navigation: NavItem[] = [{ ..., items: [] }]`
+    const navigation = sourceFile.getVariableDeclaration(
+      `${bcCamel}Navigation`,
+    );
+    if (!navigation) return;
+
+    const navArray = getInitializer(navigation) as ArrayLiteralExpression;
+    if (!navArray?.getElements) return;
+
+    const bcNavItem = navArray.getElements()[0] as
+      ObjectLiteralExpression | undefined;
+    if (!bcNavItem) return;
+
+    const itemsProp = bcNavItem.getProperty('items') as
+      InitializerExpressionGetableNode | undefined;
+    if (!itemsProp) return;
+
+    const itemsArray = getInitializer(itemsProp) as ArrayLiteralExpression;
+
+    let mutated = false;
+
+    // ── Group permission backfill (add-if-missing, never overwrite) ──────────
+    mutated =
+      ensureStringProperty(
+        bcNavItem,
+        'permission',
+        groupPermission,
+        itemsProp,
+      ) || mutated;
+
+    // ── Check whether a child with this url already exists, at ANY depth ─────
+    // `NavSubItem.items` nests to arbitrary depth, so the lookup must descend.
+    const targetUrl = `'/${bcKebab}/${modKebab}'`;
+
+    const findChildByUrl = (
+      items: ArrayLiteralExpression | undefined,
+    ): ObjectLiteralExpression | undefined => {
+      if (!items?.getElements) return undefined;
+
+      for (const element of items.getElements()) {
+        // A hand-curated array may hold spreads (`...commonItems`), which carry no properties.
+        if (!Node.isObjectLiteralExpression(element)) continue;
+
+        const urlProp = element.getProperty('url') as
+          InitializerExpressionGetableNode | undefined;
+        if (urlProp) {
+          const urlValue = getInitializer(urlProp) as unknown as StringLiteral;
+          if (urlValue.getText() === targetUrl) return element;
+        }
+
+        const childItemsProp = element.getProperty('items') as
+          InitializerExpressionGetableNode | undefined;
+        if (!childItemsProp) continue;
+
+        const childItemsArr = getInitializer(childItemsProp) as
+          ArrayLiteralExpression | undefined;
+        const foundInChild = findChildByUrl(childItemsArr);
+        if (foundInChild) return foundInChild;
+      }
+
+      return undefined;
+    };
+
+    const existingChild = findChildByUrl(itemsArray);
+
+    if (existingChild) {
+      // ── Child backfill: add permission only if absent (never overwrite) ────
+      mutated =
+        ensureStringProperty(existingChild, 'permission', childPermission) ||
+        mutated;
+    } else {
+      // ── Append new child with permission ────────────────────────────────────
+      const iconPart = outlineIcon ? `, icon: '${outlineIcon}'` : '';
+      itemsArray.addElement(
+        `{ title: '${modNamesPascal}', translation: 'navigation.${modNamesPascal}', url: '/${bcKebab}/${modKebab}'${iconPart}, permission: '${childPermission}' }`,
+      );
+      mutated = true;
+    }
+
+    if (mutated) {
+      this.saveAndTrack(sourceFile);
+    }
+  }
+
+  /**
+   * Ensure `{DASHBOARD_TRANSLATIONS}/navigation/{langCode}.json` contains a key for this module.
+   * Key is `toPascalCase(moduleNames)` — must match the `translation: 'navigation.{key}'`
+   * used by `generateFrontNavigation`. Missing keys get the PascalCase default placeholder.
+   * Writes JSON directly (not TS AST), so it does not flow through Prettier.
+   */
+  generateFrontNavigationTranslation(langCode: string): void {
+    const translationPath = join(
+      process.cwd(),
+      this.srcDirectory,
+      '..',
+      DASHBOARD_TRANSLATIONS,
+      'navigation',
+      `${langCode}.json`,
+    );
+
+    const translationObject = JSON.parse(
+      fs.readFileSync(translationPath, 'utf8'),
+    ) as Record<string, string>;
+
+    const modsPascal = toPascalCase(this.moduleNames);
+    if (translationObject[modsPascal] === undefined) {
+      translationObject[modsPascal] = modsPascal;
+    }
+
+    const sorted = sortObjectByKeys(translationObject);
+    fs.writeFileSync(translationPath, JSON.stringify(sorted, null, 2));
+  }
+
+  generateFrontRoutes(): void {
+    const bcKebab = toKebabCase(this.boundedContextName);
+    const modKebab = toKebabCase(this.moduleName);
+    const modCamel = toCamelCase(this.moduleName);
+
+    const routesFilePath = join(
+      process.cwd(),
+      this.srcDirectory,
+      DASHBOARD_CONTAINER,
+      bcKebab,
+      `${bcKebab}.routes.ts`,
+    );
+
+    if (!fs.existsSync(routesFilePath)) return;
+
+    const sourceFile = this.project.addSourceFileAtPath(routesFilePath);
+    // Captured BEFORE any manipulation — compared at the end so a run that
+    // changes nothing (already-reconciled file) makes ZERO disk writes,
+    // instead of unconditionally re-saving (which would feed a hand-maintained
+    // file into `formatSavedFiles()`'s Prettier pass on every regen).
+    const originalText = sourceFile.getFullText();
+
+    const bcCamel = toCamelCase(this.boundedContextName);
+    const routesVarName = `${bcCamel}Routes`;
+    const routesDecl = sourceFile.getVariableDeclaration(routesVarName);
+    if (!routesDecl) return;
+
+    const routesArray = getInitializer(routesDecl) as ArrayLiteralExpression;
+    if (!routesArray) return;
+
+    const resolversModulePath = `./${modKebab}/data-access/${modKebab}.resolvers`;
+    const listResolverImport = `${modCamel}ListResolver`;
+    const newResolverImport = `${modCamel}NewResolver`;
+    const detailResolverImport = `${modCamel}DetailResolver`;
+
+    // ── path/element helpers ────────────────────────────────────────────
+    // Non-object elements (e.g. a `...sharedRoutes` spread) are skipped, never
+    // force-cast — an unchecked cast used to crash `.getProperty()` on them.
+    const getObjectElements = (): ObjectLiteralExpression[] =>
+      routesArray
+        .getElements()
+        .filter((element): element is ObjectLiteralExpression =>
+          Node.isObjectLiteralExpression(element),
+        );
+
+    const findRouteElementsByPath = (
+      path: string,
+    ): ObjectLiteralExpression[] =>
+      getObjectElements().filter(
+        (element) => getRoutePathValue(element) === path,
+      );
+
+    const findRouteElementByPath = (
+      path: string,
+    ): ObjectLiteralExpression | undefined =>
+      findRouteElementsByPath(path)[0];
+
+    // Codegen ownership: a detail route is OURS only if its `loadComponent`
+    // points at THIS module's detail component. A hand-written custom route
+    // sharing the same `path` (e.g. a bespoke onboarding wizard mounted at
+    // `<module>/new`) must never be deleted during reconciliation.
+    const isOwnedDetailRoute = (element: ObjectLiteralExpression): boolean => {
+      const loadComponentProp = element.getProperty('loadComponent') as
+        PropertyAssignment | undefined;
+      const text = loadComponentProp?.getInitializer()?.getText();
+      return (
+        text?.includes(
+          `./${modKebab}/features/${modKebab}-detail.component`,
+        ) ?? false
+      );
+    };
+
+    // Insert new elements before a trailing wildcard (`path: '**'`) catch-all
+    // route when present — appending after it would put this module's routes
+    // behind the catch-all, where Angular's router never reaches them.
+    const addRouteElement = (text: string): void => {
+      const elements = routesArray.getElements();
+      const last = elements.at(-1);
+      const lastIsWildcard =
+        last !== undefined &&
+        Node.isObjectLiteralExpression(last) &&
+        getRoutePathValue(last) === '**';
+
+      if (lastIsWildcard) {
+        routesArray.insertElement(elements.length - 1, text, {
+          useNewLines: true,
+        });
+      } else {
+        routesArray.addElement(text, { useNewLines: true });
+      }
+    };
+
+    // ── List route: insert-if-missing, NEVER rewritten if present — it may
+    // carry user customizations (guards, extra data). Shared by both modes.
+    if (!findRouteElementByPath(modKebab)) {
+      addRouteElement(
+        `{\n  path: '${modKebab}',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-list.component'),\n  resolve: { pagination: ${modCamel}ListResolver },\n}`,
+      );
+    }
+
+    // ── Detail routes: full set-reconciliation, in BOTH modes ───────────────
+    // `allDetailPaths` enumerates every path the generator can ever own for
+    // this module; `expectedDetailPaths` is the subset that must exist for
+    // the CURRENT detailMode/hasI18n. Anything owned-but-not-expected is
+    // removed (ALL matches — stale duplicates included, not just the first);
+    // anything expected-but-missing (and not already claimed by a hand-written
+    // route at that exact path) is inserted.
+    const allDetailPaths = [
+      `${modKebab}/new`,
+      `${modKebab}/new/:id/:langId`,
+      `${modKebab}/edit/:id`,
+      `${modKebab}/edit/:id/:langId`,
+    ];
+
+    // static-graphql-documents R1 follow-up: a `/new` (or `/edit/:id`) route
+    // pointing at a resolver whose mutation the backend doesn't implement
+    // (excludedOperations: create / updateById) is a dead click, not a
+    // harmless no-op — omit the whole path family, base AND i18n variant.
+    const createExcluded = isOperationExcluded(
+      { excludedOperations: this.excludedOperations },
+      'create',
+    );
+    const updateByIdExcluded = isOperationExcluded(
+      { excludedOperations: this.excludedOperations },
+      'updateById',
+    );
+
+    const expectedDetailPaths: string[] = (
+      this.detailMode === DETAIL_MODE.DIALOG
+        ? []
+        : this.hasI18n
+          ? allDetailPaths
+          : [`${modKebab}/new`, `${modKebab}/edit/:id`]
+    ).filter((path) => {
+      if (createExcluded && (path === `${modKebab}/new` || path === `${modKebab}/new/:id/:langId`)) {
+        return false;
+      }
+
+      if (
+        updateByIdExcluded &&
+        (path === `${modKebab}/edit/:id` || path === `${modKebab}/edit/:id/:langId`)
+      ) {
+        return false;
+      }
+
+      return true;
+    });
+
+    for (const path of allDetailPaths) {
+      if (expectedDetailPaths.includes(path)) continue;
+      for (const element of findRouteElementsByPath(path)) {
+        if (isOwnedDetailRoute(element)) routesArray.removeElement(element);
+      }
+    }
+
+    const detailRouteText: Record<string, string> = {
+      // Translation edit — same component/data/resolver; the :langId segment
+      // drives the Content-Language header and the not-translatable-fields
+      // lock. Angular matches by exact segment count, so both routes coexist
+      // without ambiguity.
+      [`${modKebab}/edit/:id/:langId`]: `{\n  path: '${modKebab}/edit/:id/:langId',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  data: { mode: 'edit' },\n  resolve: { item: ${modCamel}DetailResolver },\n}`,
+      // Base-language edit — ALWAYS emitted: the actions-column Edit navigates
+      // to ['/<bc>/<mod>/edit', id] (2 segments), so this route must exist
+      // even for i18n modules (replacing it with the :langId variant leaves
+      // that click dead). With no :langId the DetailResolver pins no
+      // Content-Language header and the server resolves APP_FALLBACK_LANG
+      // (design.md D11).
+      [`${modKebab}/edit/:id`]: `{\n  path: '${modKebab}/edit/:id',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  data: { mode: 'edit' },\n  resolve: { item: ${modCamel}DetailResolver },\n}`,
+      // New TRANSLATION for an EXISTING row (id known, langId missing a
+      // translation): reuses the same detail component, 'new' mode and
+      // NewResolver as the plain /new route — increment 1 scope only wires
+      // column + cell + route; the form/resolver read the extra :id/:langId
+      // params in increment 2.
+      [`${modKebab}/new/:id/:langId`]: `{\n  path: '${modKebab}/new/:id/:langId',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  data: { mode: 'new' },\n  resolve: { init: ${modCamel}NewResolver },\n}`,
+      [`${modKebab}/new`]: `{\n  path: '${modKebab}/new',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  data: { mode: 'new' },\n  resolve: { init: ${modCamel}NewResolver },\n}`,
+    };
+
+    for (const path of expectedDetailPaths) {
+      const ownedMatch = findRouteElementsByPath(path).some((element) =>
+        isOwnedDetailRoute(element),
+      );
+      if (ownedMatch) continue;
+      // Never insert a duplicate/conflicting path — a hand-written custom
+      // route already claiming it wins (see Finding 3: ownership check).
+      if (findRouteElementByPath(path)) continue;
+      addRouteElement(detailRouteText[path]);
+    }
+
+    // ── Resolver imports: reconciled AFTER routes, driven purely by whether
+    // each resolver's LOCAL name is still referenced somewhere in the file.
+    // Inserting a route above naturally makes its resolver "referenced"; a
+    // user who deliberately deleted an import and rewired the route to a
+    // custom resolver must not have it silently resurrected.
+    for (const resolverName of [
+      listResolverImport,
+      newResolverImport,
+      detailResolverImport,
+    ]) {
+      if (
+        ImportDriver.isIdentifierUsedOutsideImports(sourceFile, resolverName)
+      ) {
+        ImportDriver.createImportItems(sourceFile, resolversModulePath, [
+          resolverName,
+        ]);
+      } else {
+        ImportDriver.removeUnusedNamedImport(
+          sourceFile,
+          resolversModulePath,
+          resolverName,
+        );
+      }
+    }
+
+    if (sourceFile.getFullText() !== originalText) {
+      this.saveAndTrack(sourceFile);
+    }
+  }
+
+  /**
+   * Ensure the bounded-context i18n JSON for `langCode` has keys for every non-timestamp,
+   * non-id property of the aggregate, plus the fixed module-level keys
+   * (`Title`, `{Module}`, `{Module}Details`, `{Module}DetailsDescription`).
+   * Target: `{DASHBOARD_TRANSLATIONS}/{bcKebab}/{langCode}.json`. Outer key is the module
+   * in kebab-case; inner object is `Record<string, string>` (PascalCase keys).
+   * Missing entries get a PascalCase default placeholder; the English helper-text template
+   * is written for every language and translated manually afterwards.
+   * Writes JSON directly (not TS AST), so it does not flow through Prettier.
+   */
+  generateFrontTranslations(properties: Property[], langCode: string): void {
+    const bcKebab = toKebabCase(this.boundedContextName);
+    const modKebab = toKebabCase(this.moduleName);
+    const translationPath = join(
+      process.cwd(),
+      this.srcDirectory,
+      '..',
+      DASHBOARD_TRANSLATIONS,
+      bcKebab,
+      `${langCode}.json`,
+    );
+
+    const translationObject = JSON.parse(
+      fs.readFileSync(translationPath, 'utf8'),
+    ) as Record<string, unknown>;
+
+    if (
+      !translationObject[modKebab] ||
+      typeof translationObject[modKebab] !== 'object'
+    ) {
+      translationObject[modKebab] = {};
+    }
+
+    const moduleTranslations = translationObject[modKebab] as Record<
+      string,
+      string
+    >;
+
+    const visibleProperties = getWithoutTimestampsProperties(properties).filter(
+      (p) => p.name !== 'id',
+    );
+
+    for (const property of visibleProperties) {
+      const pascalName = toPascalCase(property.name);
+      if (moduleTranslations[pascalName] === undefined) {
+        moduleTranslations[pascalName] = pascalName;
+      }
+    }
+
+    // Per-option i18n keys for enum properties (scalar OR array-of-enum): the
+    // enum form widget (partials/fields/enum-field.eta) and the ENUM table
+    // cell (EnumCell) both resolve `t('<bc>.<mod>.<Pascal>.<OPTION>')` at
+    // runtime. Flat key with a literal dot — NOT a nested object, since
+    // `sortObjectByKeys` only sorts one level. Add-if-missing: a translator
+    // may have already localized the option.
+    /*
+     * Uppercase invariant: `getPropertyEnumOptions` normalizes every option
+     * with `.trim().toUpperCase()`, so keys are always seeded as
+     * `<Pascal>.<UPPER_SNAKE_OPTION>`. `enum-field.eta` (the form widget)
+     * builds its runtime lookup key from the RAW yaml option instead — the
+     * two paths agree today only because every `enumOptions` entry in
+     * `cliter/**` is already UPPER_SNAKE_CASE (the catalyst-schema skill's
+     * documented examples, e.g. `patterns-workflow.md`'s
+     * `[PENDING, APPROVED, REJECTED, CANCELLED]`, and the backend union type
+     * derived from the same list, follow the same convention). If a schema
+     * ever declares a lowercase/mixed-case option, this seeding would drift
+     * from the value the form actually submits. Not a live bug — flag it if
+     * that assumption ever needs to be lifted.
+     */
+    for (const property of getEnumProperties(visibleProperties)) {
+      const pascalName = toPascalCase(property.name);
+      for (const option of getPropertyEnumOptions(property) ?? []) {
+        const optionKey = `${pascalName}.${option}`;
+        if (moduleTranslations[optionKey] === undefined) {
+          moduleTranslations[optionKey] = humanizeEnumOption(option);
+        }
+      }
+    }
+
+    const pluralPascal = toPascalCase(this.moduleNames);
+    if (moduleTranslations.Title === undefined) {
+      moduleTranslations.Title = pluralPascal;
+    }
+
+    const singularPascal = toPascalCase(this.moduleName);
+    if (moduleTranslations[singularPascal] === undefined) {
+      moduleTranslations[singularPascal] = singularPascal;
+    }
+
+    // Card heading + helper text used on the detail view.
+    const singularLower = modKebab.replaceAll('-', ' ');
+
+    const detailsKey = `${singularPascal}Details`;
+    if (moduleTranslations[detailsKey] === undefined) {
+      moduleTranslations[detailsKey] = `${singularPascal} details`;
+    }
+
+    const detailsDescriptionKey = `${singularPascal}DetailsDescription`;
+    if (moduleTranslations[detailsDescriptionKey] === undefined) {
+      moduleTranslations[detailsDescriptionKey] =
+        `Fill in the ${singularLower} information.`;
+    }
+
+    // Empty-list message: `t('<bc>.<mod>.No<Plural>Found')` is consumed by every
+    // generated list-component as `<au-data-table>`'s [emptyMessage]. Default is
+    // language-aware; manually-edited values are preserved (idempotent default-only).
+    const pluralLower = this.moduleNames.replaceAll('-', ' ');
+    const noResultsKey = `No${pluralPascal}Found`;
+    if (moduleTranslations[noResultsKey] === undefined) {
+      const defaultFn =
+        NO_RESULTS_FOUND_DEFAULTS[langCode] ?? NO_RESULTS_FOUND_DEFAULTS.en;
+      moduleTranslations[noResultsKey] = defaultFn(pluralLower);
+    }
+
+    translationObject[modKebab] = sortObjectByKeys(moduleTranslations);
+
+    this.seedRequiredManyToManyErrors(translationObject, properties, langCode, singularLower);
+
+    const sorted = sortObjectByKeys(
+      translationObject as Record<string, string>,
+    );
+    fs.writeFileSync(translationPath, JSON.stringify(sorted, null, 2));
+  }
+
+  /**
+   * Idempotent bootstrap: ensure `nav-main.ts` imports `{bcCamel}Icons` from the aggregator
+   * and spreads `...{bcCamel}Icons` into the `provideIcons({...})` argument object. Mutates
+   * ONLY the import list and the `provideIcons` argument — never reorders, renames, or removes
+   * existing entries. Skips with a warning when `provideIcons` is invoked with anything other
+   * than an inline `ObjectLiteralExpression` (developer-customized shape).
+   */
+  registerBcAggregatorInNavMain(
+    srcDirectory: string,
+    boundedContextName: string,
+  ): void {
+    const bcKebab = toKebabCase(boundedContextName);
+    const bcCamel = toCamelCase(boundedContextName);
+
+    const navMainPath = join(
+      process.cwd(),
+      srcDirectory,
+      'app/domains/admin/layout/sidebar/nav-main.ts',
+    );
+
+    if (!fs.existsSync(navMainPath)) return;
+
+    const sourceFile = this.project.addSourceFileAtPath(navMainPath);
+
+    const componentClass = sourceFile
+      .getClasses()
+      .find((c) => c.getDecorator('Component'));
+    if (!componentClass) return;
+
+    const componentArg = componentClass
+      .getDecorator('Component')!
+      .getArguments()[0] as ObjectLiteralExpression | undefined;
+    if (!componentArg) return;
+
+    const providersProp = componentArg.getProperty('providers') as
+      InitializerExpressionGetableNode | undefined;
+    if (!providersProp) return;
+
+    const providersArr = getInitializer(providersProp) as
+      ArrayLiteralExpression | undefined;
+    if (!providersArr?.getElements) return;
+
+    let provideIconsCall: CallExpression | undefined;
+    for (const elem of providersArr.getElements()) {
+      if (
+        Node.isCallExpression(elem) &&
+        elem.getExpression().getText() === 'provideIcons'
+      ) {
+        provideIconsCall = elem;
+        break;
+      }
+    }
+
+    if (!provideIconsCall) return;
+
+    const argv = provideIconsCall.getArguments();
+    if (argv.length !== 1 || !Node.isObjectLiteralExpression(argv[0])) {
+      console.warn(
+        `[NAV-MAIN BOOTSTRAP SKIPPED] provideIcons argument is not an inline object literal in ${navMainPath}`,
+      );
+      return;
+    }
+
+    const iconsObj = argv[0];
+    const spreadName = `${bcCamel}Icons`;
+
+    // Append-position upsert (the icons object is a flat spread set; a plain
+    // append preserves the pre-refactor placement). A no-op result means the
+    // spread was already present → return early WITHOUT touching the import,
+    // exactly as the previous inline loop did.
+    const mutated = ObjectDriver.upsertSpread(iconsObj, spreadName);
+    if (!mutated) return;
+
+    const importPath = `../../apps/${bcKebab}/${bcKebab}-icons.providers`;
+    const hasImport = sourceFile
+      .getImportDeclarations()
+      .some((decl) => decl.getModuleSpecifierValue() === importPath);
+    if (!hasImport) {
+      sourceFile.addImportDeclaration({
+        moduleSpecifier: importPath,
+        namedImports: [spreadName],
+      });
+    }
+
+    this.saveAndTrack(sourceFile);
+  }
+
+  /**
+   * Auto-registers a bounded context into the backend Drizzle schema/relations
+   * aggregation file `src/@config/drizzle/aurora-drizzle-schema.ts`
+   * (auto-register-bc-drizzle-schema, design.md D1–D5) — the manual-extension
+   * step the scaffold's JSDoc used to require of every new BC.
+   *
+   * Adds the import `import { <bc>Schema, <bc>Relations } from '@app/<bc>/<bc>.relations';`
+   * (only if absent) and upserts `...<bc>Schema` into `auroraDrizzleSchema`
+   * and `...<bc>Relations` into `auroraDrizzleRelations`, both via
+   * `ObjectDriver.upsertSpread` with `position: 'spread-region'` — inserted
+   * after the last existing spread and BEFORE any hand-written named override
+   * property (D3: a trailing spread would shadow deep-merged overrides like
+   * `hubApp`/`iamAccount`, since object spread is last-wins). Idempotent by
+   * BC name (D2): a no-op when both spreads already exist. Shape-guarded
+   * (D3): if either target's initializer is not an inline object literal the
+   * helper can anchor, it warns and skips WITHOUT mutating anything. A
+   * missing aggregation file is a silent no-op (no throw), like
+   * `registerBcAggregatorInNavMain`.
+   */
+  registerBcInDrizzleAggregation(boundedContextName: string): void {
+    const bcKebab = toKebabCase(boundedContextName);
+    const bcCamel = toCamelCase(boundedContextName);
+
+    const aggregationPath = join(
+      process.cwd(),
+      this.srcDirectory,
+      '@config',
+      'drizzle',
+      'aurora-drizzle-schema.ts',
+    );
+
+    if (!fs.existsSync(aggregationPath)) return;
+
+    const sourceFile = this.project.addSourceFileAtPath(aggregationPath);
+
+    const schemaObj = this.getDrizzleAggregationObjectLiteral(
+      sourceFile,
+      'auroraDrizzleSchema',
+      aggregationPath,
+    );
+    const relationsObj = this.getDrizzleAggregationObjectLiteral(
+      sourceFile,
+      'auroraDrizzleRelations',
+      aggregationPath,
+    );
+
+    if (!schemaObj || !relationsObj) return;
+
+    const schemaMutated = ObjectDriver.upsertSpread(
+      schemaObj,
+      `${bcCamel}Schema`,
+      { position: 'spread-region' },
+    );
+    const relationsMutated = ObjectDriver.upsertSpread(
+      relationsObj,
+      `${bcCamel}Relations`,
+      { position: 'spread-region' },
+    );
+
+    if (!schemaMutated && !relationsMutated) return;
+
+    ImportDriver.createImportItems(
+      sourceFile,
+      `@app/${bcKebab}/${bcKebab}.relations`,
+      [`${bcCamel}Schema`, `${bcCamel}Relations`],
+    );
+
+    this.saveAndTrack(sourceFile);
+  }
+
+  // ─── Formatting ─────────────────────────────────────────────────
+
+  registerFrontNavigation(): void {
+    const bcKebab = toKebabCase(this.boundedContextName);
+    const bcCamel = toCamelCase(this.boundedContextName);
+
+    const navDataPath = join(
+      process.cwd(),
+      this.srcDirectory,
+      ADMIN_CONTAINER,
+      'navigation-data.ts',
+    );
+
+    if (!fs.existsSync(navDataPath)) return;
+
+    const sourceFile = this.project.addSourceFileAtPath(navDataPath);
+
+    const existingImport = sourceFile.getImportDeclaration((d) =>
+      d.getModuleSpecifierValue().includes(`apps/${bcKebab}`),
+    );
+    if (existingImport) return;
+
+    ImportDriver.createImportItems(sourceFile, `./apps/${bcKebab}`, [
+      `${bcCamel}Navigation`,
+    ]);
+
+    // Insert `...{bcCamel}Navigation` before the closing `]` of `navMain`
+    const navMainText = sourceFile.getText();
+    if (navMainText.includes(`...${bcCamel}Navigation`)) return;
+
+    const navMainMatch = navMainText.match(
+      /navMain:\s*\[([^]*?)\]\s*satisfies/,
+    );
+    if (navMainMatch) {
+      const insertPos =
+        navMainText.indexOf(navMainMatch[0]) +
+        navMainMatch[0].indexOf('] satisfies');
+      // Ensure the last array element before the spread has a trailing comma so
+      // the inserted spread does not produce invalid syntax.
+      const textBeforeInsert = navMainText.slice(0, insertPos).trimEnd();
+      const needsComma =
+        !textBeforeInsert.endsWith(',') && !textBeforeInsert.endsWith('[');
+      const prefix = needsComma ? ',\n' : '';
+      sourceFile.replaceText(
+        [insertPos, insertPos],
+        `${prefix}    ...${bcCamel}Navigation,\n  `,
+      );
+    }
+
+    this.saveAndTrack(sourceFile);
+  }
+
+  /**
+   * Resolves the top-level exported `auroraDrizzleSchema`/`auroraDrizzleRelations`
+   * object literal by structural anchor (variable declaration name + inline
+   * object-literal initializer) — never by comment/marker. Warns and returns
+   * `undefined` when the initializer has been reshaped into something the
+   * helper cannot safely anchor (a developer customization), so the caller
+   * can skip the mutation entirely rather than clobber it.
+   */
+  private getDrizzleAggregationObjectLiteral(
+    sourceFile: SourceFile,
+    variableName: string,
+    filePath: string,
+  ): ObjectLiteralExpression | undefined {
+    const declaration = sourceFile.getVariableDeclaration(variableName);
+    const objectLiteral = declaration?.getInitializerIfKind(
+      SyntaxKind.ObjectLiteralExpression,
+    );
+
+    if (!objectLiteral) {
+      console.warn(
+        `[DRIZZLE AGGREGATION SKIPPED] '${variableName}' is not an anchorable inline object literal in ${filePath}`,
+      );
+    }
+
+    return objectLiteral;
+  }
+
+  private getModuleDecoratorArguments(
+    sourceFile: SourceFile,
+    className: string,
+    decoratorName: string,
+  ): ObjectLiteralExpression {
+    const cls = sourceFile.getClass(className);
+    const decorator = cls?.getDecorator(decoratorName);
+    return decorator!.getArguments()[0] as ObjectLiteralExpression;
+  }
+
+  private saveAndTrack(sourceFile: SourceFile): void {
+    sourceFile.saveSync();
+    this.savedFiles.add(sourceFile.getFilePath());
+  }
+
+  /**
+   * Required many-to-many error keys (enforce-required-many-to-many-relationships,
+   * design.md D4): top-level `error` object, sibling of the module keys — NOT nested
+   * under `translationObject[modKebab]`. The key MUST match, literally, the
+   * `rules.translationKey` derived by `buildFieldSchemaEntries` for the SAME property
+   * (property-mappers.ts) — `<bc-kebab>.error.<moduleCamel><PascalCase(prop.name)>Required` —
+   * so the runtime ArrayTypeHandler's translation and this seeded default resolve to the
+   * same i18n entry. Same if-undefined idempotent pattern as `No<Plural>Found`: a
+   * manually-edited message survives regeneration.
+   *
+   * `<moduleCamel>` (NOT `aggregateName`) — revised post-Judgment-Day round 1 (F3,
+   * user-approved): matches the hand-written production precedent and avoids
+   * duplicating the bounded context, already present via `<bc-kebab>`.
+   */
+  private seedRequiredManyToManyErrors(
+    translationObject: Record<string, unknown>,
+    properties: Property[],
+    langCode: string,
+    entitySingular: string,
+  ): void {
+    const requiredManyToManyProperties = properties.filter(
+      (p) => p.type === 'relationship' && p.relationship?.type === 'many-to-many' && p.nullable === false,
+    );
+
+    if (requiredManyToManyProperties.length === 0) return;
+
+    const errorTranslations = (
+      typeof translationObject.error === 'object' && translationObject.error !== null
+        ? translationObject.error
+        : {}
+    ) as Record<string, string>;
+
+    for (const property of requiredManyToManyProperties) {
+      const errorKey = `${toCamelCase(this.moduleName)}${toPascalCase(property.name)}Required`;
+      if (errorTranslations[errorKey] !== undefined) continue;
+
+      const defaultFn =
+        REQUIRED_MANY_TO_MANY_ERROR_DEFAULTS[langCode] ?? REQUIRED_MANY_TO_MANY_ERROR_DEFAULTS.en;
+      errorTranslations[errorKey] = defaultFn(entitySingular, property.relationship?.singularName ?? '');
+    }
+
+    translationObject.error = sortObjectByKeys(errorTranslations);
+  }
+}
+
+const NO_RESULTS_FOUND_DEFAULTS: Record<string, (plural: string) => string> = {
+  en: (plural) => `No ${plural} found.`,
+  es: (plural) => `No se encontraron ${plural}.`,
+};
+
+const REQUIRED_MANY_TO_MANY_ERROR_DEFAULTS: Record<
+  string,
+  (entitySingular: string, relationSingular: string) => string
+> = {
+  en: (entitySingular, relationSingular) =>
+    `The ${entitySingular} must have at least one ${relationSingular} assigned.`,
+  es: (entitySingular, relationSingular) =>
+    `El/La ${entitySingular} debe tener al menos un ${relationSingular} asignado.`,
+};
+
+/**
+ * Read a route object literal's `path` VALUE, not its raw source text — so a
+ * consumer whose Prettier config uses double quotes (or a template literal
+ * with no substitutions) is still recognized as the same route by
+ * `generateFrontRoutes`'s reconciliation. Returns `undefined` for a missing
+ * `path` property or a non-literal initializer (e.g. a computed expression).
+ */
+function getRoutePathValue(
+  element: ObjectLiteralExpression,
+): string | undefined {
+  const pathProp = element.getProperty('path') as
+    PropertyAssignment | undefined;
+  const initializer = pathProp?.getInitializer();
+  if (!initializer) return undefined;
+  if (
+    Node.isStringLiteral(initializer) ||
+    Node.isNoSubstitutionTemplateLiteral(initializer)
+  ) {
+    return initializer.getLiteralValue();
+  }
+
+  return undefined;
+}
+
+function buildIconsAggregatorContent(
+  bcKebab: string,
+  bcCamel: string,
+  icons: string[],
+): string {
+  const header = [
+    '/**',
+    ' * @aurora-catalyst-generated',
+    ` * @source frontend/src/app/domains/admin/apps/${bcKebab}/${bcKebab}.navigation.ts`,
+    ' */',
+  ].join('\n');
+
+  if (icons.length === 0) {
+    return `${header}\n\nexport const ${bcCamel}Icons = {};\n`;
+  }
+
+  const importLine = `import { ${icons.join(', ')} } from '@ng-icons/lucide';`;
+  const objectBody = icons.map((icon) => `  ${icon},`).join('\n');
+  return `${header}\n${importLine}\n\nexport const ${bcCamel}Icons = {\n${objectBody}\n};\n`;
+}
+
+function sortObjectByKeys<T>(obj: Record<string, T>): Record<string, T> {
+  const sorted: Record<string, T> = {};
+  for (const key of Object.keys(obj).sort()) {
+    sorted[key] = obj[key];
+  }
+
+  return sorted;
+}
+
+/**
+ * Ensure `obj` has a string property `name` equal to `value`.
+ * Add-if-missing semantics: NEVER overwrites an existing value, even if different.
+ * Returns `true` when the property was added (the AST was mutated), `false` otherwise.
+ *
+ * @param obj - the object literal to mutate.
+ * @param name - property name.
+ * @param value - string value to set (without surrounding quotes).
+ * @param insertBefore - when provided, the new property is inserted BEFORE this node
+ *   (used to place `permission` before `items` for readability).
+ */
+function ensureStringProperty(
+  obj: ObjectLiteralExpression,
+  name: string,
+  value: string,
+  insertBefore?: InitializerExpressionGetableNode | unknown,
+): boolean {
+  if (obj.getProperty(name)) return false;
+
+  if (insertBefore) {
+    // Find the index of the insertBefore property inside obj
+    const props = obj.getProperties();
+    const idx = props.indexOf(insertBefore as (typeof props)[number]);
+    if (idx !== -1) {
+      obj.insertPropertyAssignment(idx, { initializer: `'${value}'`, name });
+      return true;
+    }
+  }
+
+  obj.addPropertyAssignment({ initializer: `'${value}'`, name });
+  return true;
+}

@@ -1,0 +1,75 @@
+# @aurora-catalyst-generated
+# @source cliter/hub/app-account.aurora.yaml
+
+type HubAppAccount {
+  """
+  Foreign-key reference to the HubApp this preference row belongs to. Composite PK together with accountId. avoidConstraint mirrors HubApp.applicationId convention for cross-BC decoupling.
+  """
+  appId: ID!
+  app: HubApp
+  """
+  Foreign-key reference to the IamAccount that owns this preference. Composite PK together with appId. avoidConstraint because IamAccount lives in the iam bounded context; the account is always resolved from the JWT principal, never from the wire.
+  """
+  accountId: ID!
+  account: IamAccount
+  """
+  Whether the account has marked this app as a favorite. Defaults to false on lazy upsert when the first interaction is a drag-and-drop reorder (not a star). Flipped by toggle-favorite; never deleted.
+  """
+  isFavorite: GraphQLBoolean!
+  """
+  Canonical desktop column position for this app in the account's launchpad grid — the ONLY horizontal position state. Favorites (isFavorite=true) live in the single-row dock: x = dock order (left-to-right), y is always 0. Non-favorites live in the 2D all-apps grid (grid-fixed, float:false / gravity — tiles pack toward the top-left, NO gaps): x is the column position. Null means the account has never placed the tile; the frontend falls back to flow placement within the group.
+  """
+  x: GraphQLInt
+  """
+  Canonical desktop row position for this app in the account's launchpad grid — the ONLY vertical position state. Favorites (isFavorite=true) always have y=0 (single-row dock). Non-favorites have a row position in the 2D all-apps grid (grid-fixed, float:false / gravity — tiles pack upward, NO gaps above a tile). Null means the account has never placed the tile; the frontend falls back to flow placement within the group.
+  """
+  y: GraphQLInt
+}
+
+input HubCreateAppAccountInput {
+  appId: ID!
+  accountId: ID!
+  isFavorite: GraphQLBoolean!
+  x: GraphQLInt
+  y: GraphQLInt
+}
+
+input HubUpdateAppAccountByIdInput {
+  appId: ID!
+  accountId: ID!
+  isFavorite: GraphQLBoolean
+  x: GraphQLInt
+  y: GraphQLInt
+}
+
+input HubUpdateAppsAccountsInput {
+  appId: ID
+  accountId: ID
+  isFavorite: GraphQLBoolean
+  x: GraphQLInt
+  y: GraphQLInt
+}
+type Query {
+  hubFindAppAccount(query: QueryStatementInput, constraint: QueryStatementInput): HubAppAccount
+
+  hubFindAppAccountById(appId: ID, accountId: ID, constraint: QueryStatementInput): HubAppAccount
+
+  hubGetAppsAccounts(query: QueryStatementInput, constraint: QueryStatementInput): [HubAppAccount]!
+
+  hubPaginateAppsAccounts(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+}
+
+type Mutation {
+  hubCreateAppAccount(payload: HubCreateAppAccountInput!): HubAppAccount
+
+  hubCreateAppsAccounts(payload: [HubCreateAppAccountInput]!): Boolean!
+
+  hubUpdateAppAccountById(
+    payload: HubUpdateAppAccountByIdInput!
+    constraint: QueryStatementInput
+  ): HubAppAccount
+
+  hubDeleteAppAccountById(appId: ID!, accountId: ID!, constraint: QueryStatementInput): HubAppAccount
+
+  hubDeleteAppsAccounts(query: QueryStatementInput, constraint: QueryStatementInput): [HubAppAccount]!
+}

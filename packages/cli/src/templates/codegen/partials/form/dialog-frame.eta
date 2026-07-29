@@ -1,0 +1,183 @@
+<%_
+  // ================================================================
+  // dialog-frame.eta — Dialog-mode detail frame
+  //
+  // Renders: <hlm-dialog-content> + <hlm-dialog-header> + <au-<mod>-form #f>
+  // + <hlm-dialog-footer> with Cancel (ctx.close()) + Save. Save is a
+  // type="submit" button associated to the form via the HTML form attribute
+  // (id from it.filters.getFormHtmlId), so Enter inside the form submits and
+  // respects the button [disabled] gate; #f remains for the disabled binding.
+  // Called from inside <hlm-dialog> in `*-list.component.ts.eta` when
+  // `detailMode: 'dialog'`.
+  //
+  // Requires the parent shell to declare, by convention:
+  //   - `dialogMode: Signal<'new' | 'edit'>`
+  //   - `dialogInitial: Signal<T | null>`
+  //   - `shell.loading: Signal<boolean>` (useAggregateShell)
+  //   - `onDialogSave(value)` method
+  //
+  // Spartan convention (confirmed in aurora-catalyst-prototype
+  // customer-dialog.ts): `*hlmDialogPortal="let ctx"` exposes `ctx.close()`
+  // for dismissal from inside the portal.
+  // ================================================================
+  const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  // SPEC-15: when the module supports embed, the list-component dialog
+  // can be opened in either mode standalone (uses the regular form) or
+  // mode embed (uses the form-embed with parentValue). We branch at
+  // runtime via `@if (mode() === 'embed')`.
+  const supportsEmbed = it.schema.front?.embedSupport === true;
+
+  // Per-relation bindings (see view-frame.eta for full convention).
+  const RELATIONAL_TYPES = new Set([
+    it.widgetType.SELECT,
+    it.widgetType.MULTIPLE_SELECT,
+    it.widgetType.SEARCH_SELECT,
+    it.widgetType.MULTIPLE_SEARCH_SELECT,
+    it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
+    it.widgetType.GRID_SELECT_ELEMENT,
+    it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+  ]);
+  const ASYNC_SEARCH_SELECT_TYPES = new Set([
+    it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
+  ]);
+  const dcRelMeta = (it.schema.aggregateProperties || [])
+    .filter(p => p.relationship && RELATIONAL_TYPES.has(p.widget?.type))
+    .map(p => ({
+      relSingular: it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p)),
+      relPascal: it.fmt.toPascalCase(it.mappers.getRelationshipSingularName(p)),
+      needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT || p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+      isAsync: ASYNC_SEARCH_SELECT_TYPES.has(p.widget?.type),
+    }));
+_%>
+      <hlm-dialog-content
+        *hlmDialogPortal="let ctx"
+        class="max-h-[90vh] <%= it.filters.getDialogWidthClass(it.schema.front?.dialogWidth) %> overflow-y-auto"
+      >
+        <hlm-dialog-header>
+          <h3 hlmDialogTitle>
+            {{ dialogMode() === 'new' ? t('Create') : t('Edit') }} {{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>') }}
+          </h3>
+          <p hlmDialogDescription>{{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>DetailsDescription') }}</p>
+        </hlm-dialog-header>
+<% if (supportsEmbed) { -%>
+        @if (mode() === 'embed') {
+          <au-<%= modKebab %>-form-embed
+            #form
+            [initial]="dialogInitial()"
+            [mode]="dialogMode()"
+            [parentValue]="parentFilter()?.value ?? ''"
+            (save)="onDialogSave($event)"
+            (cancel)="ctx.close()"
+          />
+          <hlm-dialog-footer>
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              type="submit"
+              [disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"
+              form="<%= it.filters.getFormHtmlId(it.schema.moduleName, { embed: true }) %>"
+              hlmBtn
+            >
+              @if (shell.loading()) {
+                <hlm-spinner class="text-sm" />
+              }
+              {{ dialogMode() === 'new' ? t('Create') : t('Save') }}
+            </button>
+          </hlm-dialog-footer>
+        } @else {
+          <au-<%= modKebab %>-form
+            #form
+            [initial]="dialogInitial()"
+            [mode]="dialogMode()"
+<% for (const meta of dcRelMeta) { -%>
+<% if (meta.isAsync) { -%>
+            [<%= meta.relSingular %>Options]="<%= meta.relSingular %>.options()"
+            [<%= meta.relSingular %>Loading]="<%= meta.relSingular %>.loading()"
+            (<%= meta.relSingular %>Search)="<%= meta.relSingular %>.onSearch($event)"
+            (<%= meta.relSingular %>LoadMore)="<%= meta.relSingular %>.onLoadMore()"
+<% } else { -%>
+            [<%= meta.relSingular %>Options]="<%= meta.relSingular %>Options()"
+<% if (meta.needsColumns) { -%>
+            [<%= meta.relSingular %>Columns]="<%= meta.relSingular %>Columns"
+<% } -%>
+<% } -%>
+<% } -%>
+            (save)="onDialogSave($event)"
+            (cancel)="ctx.close()"
+          />
+          <hlm-dialog-footer>
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              type="submit"
+              [disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"
+              form="<%= it.filters.getFormHtmlId(it.schema.moduleName) %>"
+              hlmBtn
+            >
+              @if (shell.loading()) {
+                <hlm-spinner class="text-sm" />
+              }
+              {{ dialogMode() === 'new' ? t('Create') : t('Save') }}
+            </button>
+          </hlm-dialog-footer>
+        }
+<% } else { -%>
+        <au-<%= modKebab %>-form
+          #form
+          [initial]="dialogInitial()"
+          [mode]="dialogMode()"
+<% for (const meta of dcRelMeta) { -%>
+<% if (meta.isAsync) { -%>
+          [<%= meta.relSingular %>Options]="<%= meta.relSingular %>.options()"
+          [<%= meta.relSingular %>Loading]="<%= meta.relSingular %>.loading()"
+          (<%= meta.relSingular %>Search)="<%= meta.relSingular %>.onSearch($event)"
+          (<%= meta.relSingular %>LoadMore)="<%= meta.relSingular %>.onLoadMore()"
+<% } else { -%>
+          [<%= meta.relSingular %>Options]="<%= meta.relSingular %>Options()"
+<% if (meta.needsColumns) { -%>
+          [<%= meta.relSingular %>Columns]="<%= meta.relSingular %>Columns"
+<% } -%>
+<% } -%>
+<% } -%>
+          (save)="onDialogSave($event)"
+          (cancel)="ctx.close()"
+        />
+        <hlm-dialog-footer>
+          <button
+            type="button"
+            hlmBtn
+            variant="outline"
+            (click)="ctx.close()"
+          >
+            {{ t('Cancel') }}
+          </button>
+          <button
+            type="submit"
+            [disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"
+            form="<%= it.filters.getFormHtmlId(it.schema.moduleName) %>"
+            hlmBtn
+          >
+            @if (shell.loading()) {
+              <hlm-spinner class="text-sm" />
+            }
+            {{ dialogMode() === 'new' ? t('Create') : t('Save') }}
+          </button>
+        </hlm-dialog-footer>
+<% } -%>
+      </hlm-dialog-content>

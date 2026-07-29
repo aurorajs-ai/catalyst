@@ -1,0 +1,79 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
+  const i18nRelationLabel = it.i18nTable.getI18nTableRelationLabel(it.schema);
+  const i18nFieldNames = it.filters
+    .getI18nProperties(it.schema.aggregateProperties ?? [])
+    .map((prop) => it.fmt.toCamelCase(it.mappers.getPropertyName(prop)));
+_%>
+<%_ let importsArray = [
+  { items: ['Injectable'], path: '@nestjs/common' },
+  { items: ['HandlerMeta', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
+  { items: [it.schema.aggregateName], path: '@api/graphql' },
+  {
+    items: [
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Drizzle${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
+    ],
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+]; _%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Injectable()
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService
+{
+  constructor(
+    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Drizzle<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+  ) {}
+
+  async main(
+    <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+    <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: string,
+    <% } -%>
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<<%= it.schema.aggregateName %>>
+  {
+    const <%= it.fmt.toCamelCase(it.schema.moduleName) %> = await this.repository.findById(
+      <% if (it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).length === 1) { -%>
+      id,
+      <% } else { -%>
+      undefined,
+      <% } -%>
+      {
+        constraint,
+        handlerMeta,
+        <% if (it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).length > 1) { -%>
+        findArguments: {
+          <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+          <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
+          <% } -%>
+        },
+        <% } -%>
+      },
+    );
+
+<% if (isI18nTable) { -%>
+    return <%= it.fmt.toCamelCase(it.schema.moduleName) %> ? this.flattenI18n(<%= it.fmt.toCamelCase(it.schema.moduleName) %>) : <%= it.fmt.toCamelCase(it.schema.moduleName) %>;
+<% } else { -%>
+    return <%= it.fmt.toCamelCase(it.schema.moduleName) %>;
+<% } -%>
+  }
+
+<% if (isI18nTable) { -%>
+  // Flattens the joined `<%= i18nRelationLabel %>` companion row (design.md D5) — the
+  // DTO/GraphQL contract (design.md D6) exposes the translated fields as
+  // top-level scalars, not nested under the relation.
+  private flattenI18n(
+    row: <%= it.schema.aggregateName %> & { <%= i18nRelationLabel %>?: Pick<<%= it.schema.aggregateName %>, <% for (const [i, name] of i18nFieldNames.entries()) { -%>'<%= name %>'<% if (i < i18nFieldNames.length - 1) { -%> | <% } -%><% } -%>>[] },
+  ): <%= it.schema.aggregateName %>
+  {
+    const { <%= i18nRelationLabel %>, ...base } = row;
+    const { <%= i18nFieldNames.join(', ') %> } = <%= i18nRelationLabel %>?.[0] ?? {};
+
+    return { ...base, <%= i18nFieldNames.join(', ') %> };
+  }
+<% } -%>
+}

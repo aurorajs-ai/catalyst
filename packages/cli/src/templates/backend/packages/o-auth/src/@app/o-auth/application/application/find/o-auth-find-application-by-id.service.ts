@@ -1,0 +1,24 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/o-auth/application.aurora.yaml
+ */
+import { OAuthApplication } from '@api/graphql';
+import { OAuthDrizzleApplicationRepository } from '@app/o-auth/application';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class OAuthFindApplicationByIdService {
+  constructor(private readonly repository: OAuthDrizzleApplicationRepository) {}
+
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<OAuthApplication> {
+    return await this.repository.findById(id, {
+      constraint,
+      handlerMeta,
+    });
+  }
+}

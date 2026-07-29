@@ -1,0 +1,262 @@
+# Changelog
+
+All notable changes to `@aurorajs.dev/catalyst-cli` are documented here.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- **`hasCustomFields` opt-in — custom-field-value satellite table (backend
+  codegen, group 1).** A new top-level, optional boolean on a module's
+  `*.aurora.yaml` (mirrors `hasOAuth`/`hasTenant`/`hasAuditing` in placement,
+  NOT in required-ness — absent or `false` is a strict no-op, non-breaking
+  for every existing schema). When `true`, the generator emits, sibling to
+  the parent module's own Drizzle schema:
+  - a dedicated `<bc>-drizzle-<module>-custom-field-value.schema.ts` value
+    table (`<bc>_<module>_custom_field_value`) with `id`, `rowId`, a hard FK
+    to the parent (`<module>Id`), a soft-referenced `definitionId` (no FK —
+    the target is a dynamic, tenant-authored definition row), the typed
+    value columns (`valueText`, `valueNumber`, `valueDate`, `valueBoolean`,
+    `valueOptionId`, `valueOptionIds` uuid array), timestamps, a UNIQUE
+    composite index on (`<module>Id`, `definitionId`), and plain indexes on
+    the FK/`definitionId`/option columns;
+  - the `customFieldValues` one-to-many Drizzle relation (RQB v2) on the
+    parent, plus the value table's own inverse `r.one` entry, upserted into
+    the per-BC `<bc>.relations.ts` relation whitelist so
+    `where: { customFieldValues: {...} }` passes the DSL's default-deny
+    validator;
+  - the `customFieldValues` GraphQL field + a dedicated
+    `<AggregateName>CustomFieldValue` type, and a `@ResolveField` resolver
+    stub (query wiring intentionally deferred — no read-side handler exists
+    yet for the satellite table);
+  - a `customFieldValues` `relation` entry (plus its own target FieldSchema
+    array) in the module's `*.field-schema.ts`, so `@Format`/`@ApplySchema`
+    recurse into value rows.
+
+  Pivot (many-to-many join) tables are explicitly excluded — custom fields
+  attach to first-class aggregates only.
+- **`catalyst add frontend` — Identity (IAM + OAuth) frontend package.** A
+  single combined frontend installer that copies the `iam` and `o-auth` BC
+  template trees and wires the four shared composition-root files:
+  `routes.ts` (lazy routes), `navigation-data.ts` (nav import+spread),
+  `nav-main.ts` (icons spread in `provideIcons`), and `aurora.provider.ts`
+  (swaps `AnonymousCurrentAccountAdapter` → `CurrentAccountIamAdapter` and
+  removes the old anonymous import). All four ops are idempotent (skip-if-
+  present). Does NOT add npm deps, touch `domains/auth/`, or touch navigation
+  i18n keys (all present in the scaffold). Run from the monorepo root after
+  installing the backend Identity package.
+- **`catalyst add frontend` — cwd alignment.** `addFrontPackage` now resolves
+  a single `<root>/frontend` directory used for BOTH the copy destination AND
+  the installer's CodeWriter base, matching the backend behavior. A clear error
+  is thrown when `frontend/src` does not exist under cwd. The frontend post-
+  install message is now surfaced after `spinner.succeed()` (previously
+  discarded).
+- **`catalyst add backend` — Identity (IAM + OAuth) package.** A single
+  combined installer that drops `iam` + `o-auth` into a clean Aurora install
+  and wires the `@bridges` composition root to local-provider mode. The two
+  bounded contexts are indivisible (the `iam-client-reader` cross-BC bridge
+  requires both). Installs runtime deps (`nestjs-i18n`, `@nestjs/jwt`,
+  `@nestjs/passport`, `passport`, `passport-jwt`), authors
+  `@bridges/providers/index.ts`, sets `OAUTH_STRATEGY=local-provider` in
+  `.env`, and regenerates GraphQL types. HR-BRIDGES-001 compliant: exports
+  only Symbol tokens from `bridges.module.ts`.
+- **`catalyst add` — `--force` / `-f` flag with skip-existing default.**
+  Re-running `catalyst add` is now safe on projects that already have the BC
+  installed: by default the copy step skips files that already exist,
+  preserving any user customizations. The idempotent wiring step
+  (`bridges.module.ts`, `.env`, `@bridges/providers/index.ts`) still runs
+  regardless. Pass `--force` to re-copy and overwrite all existing BC source
+  files. Unlike `catalyst generate`, `add` has no `.origin` reconciliation —
+  `--force` is the explicit override mechanism. When files are skipped the
+  command prints `⚠ Skipped N existing file(s). Re-run with --force to
+  overwrite them.`
+
+### Removed
+
+- **Stale `iam` and `o-auth` standalone installers** (`installers/iam.ts`,
+  `installers/o-auth.ts`) deleted. They targeted a pre-`auth-restructure`
+  layout (`@app/modules/...`) that no longer exists and crashed on the first
+  `ctx.sourceFile()` call. Their useful logic is absorbed into the new
+  `identity` installer.
+
+### Changed
+
+- **`catalyst generate` — TTY-aware `.origin` review.** After a run that
+  produces one or more `.origin` files, `generate` now resolves an effective
+  review mode: with no flag it auto-detects from the output stream —
+  interactive walk-through when attached to a TTY (a human terminal), skip
+  otherwise (agents, CI, pipes, redirected output). The new `--review` and
+  `--no-review` flags force the mode on or off respectively and are mutually
+  exclusive. **The automation contract is unchanged:** non-TTY runs and
+  `--no-review` never prompt and still print the existing closing summary
+  line. For humans this removes the need to run `catalyst origin review` as a
+  separate step. The interactive walk-through is the same one `catalyst origin
+  review` runs (shared `runReviewSession`); if you leave files pending, the
+  closing summary is printed with the residual count. `--no-review` (removed in
+  an earlier version) is re-introduced with these semantics.
+- **BREAKING CHANGE — DB identifier naming.** The Sequelize model template
+  now emits snake_case for every physical database identifier (`tableName`,
+  `@Column({ field: ... })`, `@BelongsTo.foreignKey`, `references.key`,
+  `@HasMany.foreignKey`, denormalized pivot `<singular>_ids`, `@Table.indexes`
+  `fields:` / `name:`). TypeScript identifiers (property names, class names,
+  method names) remain camelCase / PascalCase — the lower-case mapping happens
+  exclusively in the `.eta` template via `it.fmt.toSnakeCase(...)`. YAML
+  schemas (`*.aurora.yaml`) stay camelCase as the single source of truth and
+  do NOT need rewriting. SQL emitted by Sequelize now runs without forced
+  double-quoting in Postgres: `SELECT row_id, created_at FROM iam_tag`.
+
+  **Excepción documentada:** `uniqueKey:` of `@BelongsToMany` pivots keeps
+  the PascalCase `Uq01<PivotAggregate>` form. Alineación a snake_case
+  diferida al follow-up `align-pivot-uniquekey-snake-case`.
+
+  **Safety net upstream:** requires `@aurorajs.dev/core-back >= 1.2.0`, which
+  configures `SequelizeModule.forRoot({ define: { underscored: true,
+  freezeTableName: true } })`. Hand-authored models omitting `field:` will
+  also map to snake_case automatically.
+
+  **Migration for existing projects:** regenerating modules with the new CLI
+  produces SQL incompatible with bases de datos previas (PascalCase tables,
+  camelCase columns). Each consumer project must coordinate (a) regen + (b)
+  un `ALTER TABLE ... RENAME` SQL migration durante una ventana de
+  mantenimiento. La migration SQL queda fuera del scope del CLI y se trata
+  en un proposal separado dependiente. Change: `adopt-snake-case-db-naming`.
+
+- **BREAKING CHANGE** Decoupled `.origin` file review from
+  `catalyst generate` and introduced the new `catalyst origin`
+  subcommand. Two breaking surfaces:
+  1. **The `--no-review` flag is removed from `catalyst generate`**.
+     Passing it now produces an oclif "unknown flag" error. The flag
+     was a half-measure that disabled the interactive review without
+     providing any alternative tooling; with review fully decoupled,
+     the flag has no meaning.
+  2. **`catalyst generate` no longer triggers an interactive prompt
+     at the end of the run**. After emitting files, `generate` logs
+     a closing summary line naming the count of pending `.origin`
+     files and exits. The yellow "ATTENTION" block, the inquirer
+     file picker, the `code --diff` invocation, and the action menu
+     are all removed from `generate`.
+  This is a SemVer major release: the next published version MUST be
+  `3.0.0`. Migration for AI/CI scripts: drop `--no-review`; the
+  on-disk behaviour is unchanged for them. Migration for humans who
+  used the walk-through: invoke `catalyst origin review` after
+  `generate` — it provides the same interactive tree (inquirer +
+  optional VS Code diff) and now also makes the verbs available
+  individually for scripting. The contract is formalized in the
+  `module-generation-cli` capability (change:
+  `decouple-review-and-add-origin-subcommand`).
+- Added the `catalyst origin` topic with six commands:
+  `list`, `diff`, `accept`, `reject`, `ignore`, and `review`. The
+  five non-`review` commands accept a `pathspec` argument (file,
+  `.origin` path, or directory; absent = recursive cwd) and a
+  `--json` flag for machine-readable output. All mutating verbs are
+  idempotent on missing `.origin` (silent `noop` exit 0). `accept`
+  is atomic via `fs.renameSync` on POSIX. The unified-diff output
+  comes from the npm `diff` package — no shell-out to `git` or
+  system `diff`, so the command works identically across Linux,
+  macOS, and Windows. `origin review` is an interactive
+  orchestrator that calls the same domain functions as the
+  AI-facing verbs, guaranteeing single-source-of-truth behaviour.
+
+- **BREAKING CHANGE** Renamed the CLI command `catalyst load` to
+  `catalyst generate`. The old verb is removed outright — there is no
+  alias, no deprecation warning, and no transitional period. Invoking
+  `catalyst load …` after upgrading returns oclif's standard
+  "command not found" error. This is a SemVer major release: the next
+  published version MUST be `2.0.0`. Migration is a single
+  search-and-replace in downstream scripts:
+  `sed -i 's/catalyst load /catalyst generate /g' <files>` (or the
+  equivalent for `aurora load `). All flags, positional arguments, and
+  runtime behavior are preserved verbatim. The rationale (verb aligns
+  with the user-facing outcome and with `frontend-module-generator`
+  spec naming) and the contract are formalized in the new OpenSpec
+  capability `module-generation-cli` (change:
+  `rename-load-command-to-generate`).
+
+### Fixed
+
+- Frontend codegen: emit one-to-one relations as GraphQL subfield blocks;
+  null-safe column accessor; HasOne navigation excluded from FormGroup.
+  Both YAML shapes are now handled symmetrically:
+  - **HasOne navigation** (`type: relationship` + `one-to-one` + no `field`):
+    `<module>.graphql.ts` `fields` constant emits a `<navAlias> { id rowId ... }`
+    block (no scalar leaf); `<module>.columns.ts` emits a column with
+    `accessorFn: (row) => row.<nav>?.<displayField> ?? ''` and
+    `relation: { association: '<nav>' }`; `<module>-form.component.ts`
+    excludes the navigation from the `FormGroup`.
+  - **BelongsTo** (`type: id` + `one-to-one` + `field`): both the FK scalar
+    AND the navigation block are emitted in `fields`; the column uses
+    `accessorKey` dot-path identical to many-to-one; the FK control stays in
+    the `FormGroup`. Fixes the `ScalarLeafsRule` validation failure on
+    `findByIdQuery`/`updateByIdMutation` for aggregates with one-to-one
+    relations (surfaced on `o-auth/access-token`'s `refreshToken`). Consumer
+    repos with manually-patched generated files for one-to-one aggregates
+    will now converge to the same correct shape on next regen.
+
+- Sequelize repository generator: `createdAggregateHook` now guards
+  many-to-many payload fields with `Array.isArray()` before accessing
+  `.length`. Previously, POST/create requests that omitted optional m2m
+  arrays (e.g. `roleIds`, `tenantIds`) crashed the post-insert hook with
+  `TypeError: Cannot read properties of undefined (reading 'length')`,
+  surfacing as HTTP 409 Conflict with a misleading message despite the
+  aggregate being persisted. The fix aligns the guard style with the
+  already-correct `updatedByIdAggregateHook` in the same file. Regenerate
+  all aggregates that declare `relationship.type: many-to-many` in their
+  YAML (`catalyst load back module --name=<bc>/<mod> --force`) to pick up
+  the fix — affects `iam/account`, `iam/role`, `iam/permission`,
+  `iam/tenant`, `kitchen-sink/my-module`, `o-auth/application`,
+  `o-auth/client`, and any other aggregate with m2m relationships.
+
+- **[SECURITY / P0]** Generated `*.field-schema.ts` now emits `relation`
+  entries derived from the `relationship` blocks declared in
+  `*.aurora.yaml`. These entries activate the recursive pipeline introduced
+  in `@aurorajs.dev/core-back@1.1.0` (`formatRecord` / `sanitizeRecord`),
+  closing the P0 security hole where `include`-loaded relations with
+  sensitive fields (e.g. `user.password`, `account.accessToken`) leaked raw
+  values to the client because their schemas were never traversed.
+
+  **Consumer action required after upgrading the CLI:**
+  1. Ensure `@aurorajs.dev/core-back@>=1.1.0` is installed in the consumer
+     project (older versions ignore `relation` entries silently — the fix
+     stays inert).
+  2. Run `catalyst generate` to regenerate all `*.field-schema.ts` files.
+     Files marked as user-modified produce `.origin` files per the standard
+     flow; review the merge manually.
+  3. Redeploy the backend. The fix activates at request-time only — no
+     migrations needed.
+
+  See `openspec/changes/archive/<fecha>-emit-relation-field-schema-entries/`
+  for the full design, audit of 63 real YAMLs, and the test matrix.
+
+### Added
+
+- New public helpers in `src/generator/domain/property-mappers.ts`:
+  - `buildFieldSchemaEntries(properties): FieldSchemaEntry[]` — discriminates
+    between shape 1 (FK scalar with `relationship`, dual emission) and
+    shape 2 (`type: 'relationship'`, single emission). Validates YAML (throws
+    on invalid cardinality combinations and alias collisions). Applies the
+    `relationship.field` fallback to the property name minus `Id` suffix.
+  - `buildFieldSchemaImports(entries): ImportStatement[]` — produces
+    deduplicated `@app/<modulePath>` imports (closest-to-root convention)
+    feeding `it.gen.importManager()`.
+
+### Changed
+
+- `src/templates/codegen/backend/@app/__module_name__/domain/__bounded_context_name__-__module_name__.field-schema.ts.eta`
+  refactored to iterate over `buildFieldSchemaEntries()` instead of inline
+  property filtering. Relation entries serialize as
+  `{ name, type: 'relation', cardinality, target: () => <Target>FieldSchema }`
+  with the thunk breaking import cycles at runtime.
+
+### Compatibility notes
+
+- The CLI itself does NOT depend on `@aurorajs.dev/core-back`; it only emits
+  code that references the package. The version requirement above is a
+  consumer-side runtime constraint.
+- Regeneration produces diffs only in `*.field-schema.ts`. No other
+  generated output is affected.
+- Consumers that do not regenerate after the CLI upgrade continue working
+  with the legacy (non-recursive) pipeline — they lose the fix but nothing
+  breaks.

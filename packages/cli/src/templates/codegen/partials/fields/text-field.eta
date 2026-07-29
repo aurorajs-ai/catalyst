@@ -1,0 +1,15 @@
+<%_
+  const isRequired = it.property.nullable === false && it.property.type !== 'boolean';
+-%>
+<hlm-field class="<%= it.colSpan %>">
+  <%~ include('/partials/form/field-label', it) %>
+  <textarea
+    id="<%= it.propCamel %>"
+    hlmTextarea
+    [formField]="signalForm.<%= it.propCamel %>"
+<% if (isRequired) { -%>
+    aria-required="true"
+<% } -%>
+  ></textarea>
+  <%~ include('/partials/form/field-errors', it) %>
+</hlm-field>

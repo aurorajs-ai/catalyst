@@ -1,0 +1,96 @@
+boundedContextName: iam
+moduleName: role-with-gsme
+moduleNames: role-with-gsmes
+aggregateName: IamRoleWithGsme
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+  - name: permissions
+    type: relationship
+    nullable: true
+    widget:
+      type: grid-select-multiple-elements
+    relationship:
+      type: many-to-many
+      singularName: permission
+      aggregateName: IamPermission
+      modulePath: iam/permission
+      avoidConstraint: false
+      pivot:
+        boundedContextName: iam
+        moduleName: permission-role-with-gsme
+        moduleNames: permissions-roles-with-gsme
+        aggregateName: IamPermissionRoleWithGsme
+        hasOAuth: false
+        hasAuditing: false
+        aggregateProperties:
+          - name: permissionId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamPermission
+              modulePath: iam/permission
+              field: permission
+              avoidConstraint: true
+          - name: roleWithGsmeId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamRoleWithGsme
+              modulePath: iam/role-with-gsme
+              field: roleWithGsme
+              avoidConstraint: true
+  - name: tags
+    type: relationship
+    nullable: true
+    widget:
+      type: multiple-select
+    relationship:
+      type: many-to-many
+      singularName: tag
+      aggregateName: IamTag
+      modulePath: iam/tag
+      avoidConstraint: false
+      pivot:
+        boundedContextName: iam
+        moduleName: tag-role-with-gsme
+        moduleNames: tags-roles-with-gsme
+        aggregateName: IamTagRoleWithGsme
+        hasOAuth: false
+        hasAuditing: false
+        aggregateProperties:
+          - name: tagId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamTag
+              modulePath: iam/tag
+              field: tag
+              avoidConstraint: true
+          - name: roleWithGsmeId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamRoleWithGsme
+              modulePath: iam/role-with-gsme
+              field: roleWithGsme
+              avoidConstraint: true

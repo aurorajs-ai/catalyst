@@ -1,0 +1,242 @@
+# @aurora-catalyst-generated
+# @source cliter/hub/app.aurora.yaml
+#
+# MANUALLY MAINTAINED — re-apply after regen:
+#   - HubAppCredentials type (one-time credential bundle for create response)
+#   - HubToggleFavoriteResult / HubToggleFavoriteAppInput (toggle-favorite endpoint)
+#   - HubSaveMyLaunchpadLayoutInput / HubSaveMyLaunchpadLayoutItemInput (save-my-launchpad-layout endpoint)
+#   - HubAppPreference type (my-preferences return shape — x/y, no sort)
+#   - hubMyPreferencesApp query (scoped to currentAccount, no constraint args)
+#   - hubToggleFavoriteApp / hubSaveMyLaunchpadLayoutApp mutations (correct input types)
+#   - Removed hubReorderAppsApp mutation (superseded by hubSaveMyLaunchpadLayoutApp)
+#   - HubCreateAppInput redirectUri field and accountIds removed (CLI adds accountIds)
+
+type HubApp {
+  """
+  Unique identifier for the registered app. UUID v4 format, generated automatically on creation. Used as primary key for referencing this app across the HUB, in SSO token claims, and CLI provisioning workflows.
+  """
+  id: ID!
+  """
+  Auto-incrementing sequential identifier for the app. Used for internal ordering, human-readable reference in admin interfaces, and optimized database queries. Not exposed in external APIs.
+  """
+  rowId: GraphQLInt!
+  """
+  Unique machine-readable identifier for the app (e.g., "facturacion", "inventario", "crm"). Used as the public OAuth client_id (the code of the OAuthApplication provisioned in o-auth) and as the app's reference across the HUB. Must be lowercase, alphanumeric with hyphens only. Immutable after registration to keep the OAuth client_id stable.
+  """
+  code: GraphQLString!
+  """
+  Human-readable display name of the app (e.g., "Sistema de Facturacion", "Control de Inventario"). Shown in the HUB launchpad, app launcher, and navigation menus. Can be updated without affecting infrastructure.
+  """
+  name: GraphQLString!
+  """
+  Free-text description of the app's purpose and functionality. Displayed in the HUB app catalog to help users understand what each app does. NULL indicates no description provided.
+  """
+  description: GraphQLString
+  """
+  Full base URL of the deployed app (e.g., "https://facturacion.tudominio.com"). Used for SSO redirects, health checks, and deep linking from the HUB launchpad. Must include protocol (https). Provided at registration time.
+  """
+  url: GraphQLString!
+  """
+  URL to the app's logo (SVG or raster image) shown in the HUB launchpad card. Must include protocol (https). Same length convention as `url`. NULL defaults to a generic app icon in the UI.
+  """
+  icon: GraphQLString
+  """
+  Hex color code for the app card in the HUB launchpad (e.g., "#3B82F6"). Used for visual differentiation between apps in the launcher. NULL defaults to the platform's primary color.
+  """
+  color: GraphQLString
+  """
+  Display order of the app in the HUB launchpad and app launcher. Lower values appear first. NULL places the app at the end. Allows administrators to prioritize frequently used apps.
+  """
+  sort: GraphQLInt
+  """
+  Foreign-key reference to the OAuthApplication provisioned for this satellite app. One-to-one (avoidConstraint: no physical FK, keeping hub and o-auth decoupled at the DB level). Set during registration by the HUB create-app handler and never updated afterwards. The referenced OAuthApplication holds code = client_id and secret = client_secret used by the satellite's .env.
+  """
+  applicationId: ID!
+  application: OAuthApplication
+  """
+  Indicates whether the app is currently active and accessible. When false, the app is hidden from the HUB launchpad and SSO redirects are blocked. Used to temporarily disable apps for maintenance or decommissioning without removing the registration. Defaults to true.
+  """
+  isActive: GraphQLBoolean!
+  """
+  Timestamp when the app was registered in the HUB. Automatically set on record creation. Used for tracking when apps were added to the ecosystem.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last modification to this app record. Automatically updated on any field change. Used for cache invalidation and audit trail.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft delete timestamp. NULL indicates an active registration. When set, the app is hidden from the HUB but preserved for historical records and infrastructure cleanup tracking. Deprovisioning infrastructure (DNS, Plesk, database) should be handled separately before soft deletion.
+  """
+  deletedAt: GraphQLISODateTime
+  """
+  One-time credential bundle. Populated ONLY on the create mutation response; always NULL on all
+  other queries and mutations. The secret is never stored or retrievable — copy before closing the dialog.
+  """
+  credentials: HubAppCredentials
+}
+
+"""
+One-time credential bundle returned on HubApp creation.
+The secret is shown ONCE and never retrievable again.
+"""
+type HubAppCredentials {
+  """
+  This central backend's public base URL. Satellites consume it as OAUTH_HUB_SERVER_URL in their .env.
+  """
+  hubServerUrl: GraphQLString!
+  """
+  Public OAuth client_id (= HubApp.code = OAuthApplication.code). Used as OAUTH_APPLICATION_CODE.
+  """
+  code: GraphQLString!
+  """
+  Client secret for the satellite OAuth application. Used as OAUTH_APPLICATION_SECRET. SHOWN ONCE — copy before closing.
+  """
+  secret: GraphQLString!
+  """
+  Redirect URI registered for this satellite app. Used as OAUTH_REDIRECT_URI.
+  """
+  redirectUri: GraphQLString!
+}
+
+input HubCreateAppInput {
+  id: ID!
+  code: GraphQLString!
+  name: GraphQLString!
+  description: GraphQLString
+  url: GraphQLString!
+  icon: GraphQLString
+  color: GraphQLString
+  sort: GraphQLInt
+  applicationId: ID!
+  """
+  Redirect URI for the OAuth Authorization Code flow. Must be an absolute http(s) URL without fragment.
+  Validated server-side before provisioning. Used as OAuthClient.redirect (read by BR-OAUTH-AUTHCODE-005).
+  """
+  redirectUri: GraphQLString!
+  isActive: GraphQLBoolean!
+}
+
+input HubUpdateAppByIdInput {
+  id: ID!
+  code: GraphQLString
+  name: GraphQLString
+  description: GraphQLString
+  url: GraphQLString
+  icon: GraphQLString
+  color: GraphQLString
+  sort: GraphQLInt
+  applicationId: ID
+  isActive: GraphQLBoolean
+}
+
+input HubUpdateAppsInput {
+  id: ID
+  code: GraphQLString
+  name: GraphQLString
+  description: GraphQLString
+  url: GraphQLString
+  icon: GraphQLString
+  color: GraphQLString
+  sort: GraphQLInt
+  applicationId: ID
+  isActive: GraphQLBoolean
+}
+
+"""
+Input for toggle-favorite: only the app identifier — accountId is always derived from the JWT principal.
+"""
+input HubToggleFavoriteAppInput {
+  appId: ID!
+}
+
+"""
+Result of a toggle-favorite operation: the new favorite state for the affected app.
+"""
+type HubToggleFavoriteResult {
+  appId: ID!
+  isFavorite: GraphQLBoolean!
+}
+
+"""
+A single item in the saveMyLaunchpadLayout payload.
+Carries the app identifier, group membership, and 2D position.
+accountId is always resolved from the JWT principal — never from the wire.
+"""
+input HubSaveMyLaunchpadLayoutItemInput {
+  """
+  UUID of the app to place. Must be a valid RFC 4122 UUID; duplicates within a call are rejected.
+  """
+  appId: ID!
+  """
+  Whether this app belongs to the favorites dock (true) or the all-apps grid (false).
+  Favorites: y = 0, x = dock order. Non-favorites: free (x, y).
+  """
+  isFavorite: GraphQLBoolean!
+  """
+  Horizontal cell position (SMALLINT -32768..32767). Null = unplaced; the frontend falls back to flow placement.
+  Favorites: dock left-to-right order. Non-favorites: free column in the 2D grid.
+  """
+  x: GraphQLInt
+  """
+  Vertical cell position (SMALLINT -32768..32767). Null = unplaced; the frontend falls back to flow placement.
+  Favorites: always 0 (single-row dock). Non-favorites: free row in the 2D grid.
+  """
+  y: GraphQLInt
+}
+
+"""
+Input for saveMyLaunchpadLayout: the complete layout to persist for the current account.
+Full-replaces all (appId, accountId) rows for this principal.
+accountId is always resolved from @CurrentAccount() — any wire accountId is ignored.
+"""
+input HubSaveMyLaunchpadLayoutInput {
+  """
+  Ordered list of per-app position entries. Max MAX_LAUNCHPAD_ENTRIES items.
+  Each appId must be a valid UUID; duplicates are rejected before any DB write.
+  """
+  items: [HubSaveMyLaunchpadLayoutItemInput!]!
+}
+
+"""
+A single per-user preference row returned by my-preferences.
+(x, y) replaces the removed sort field — they are the sole canonical desktop position.
+"""
+type HubAppPreference {
+  appId: ID!
+  isFavorite: GraphQLBoolean!
+  """
+  Horizontal cell position (SMALLINT). Null = unplaced (flow fallback on load).
+  Favorites: dock order (x). Non-favorites: free column in the 2D grid.
+  """
+  x: GraphQLInt
+  """
+  Vertical cell position (SMALLINT). Null = unplaced (flow fallback on load).
+  Favorites: always 0. Non-favorites: free row in the 2D grid.
+  """
+  y: GraphQLInt
+}
+
+type Query {
+  hubFindApp(query: QueryStatementInput, constraint: QueryStatementInput): HubApp
+
+  hubFindAppById(id: ID, constraint: QueryStatementInput): HubApp
+
+  hubGetApps(query: QueryStatementInput, constraint: QueryStatementInput): [HubApp]!
+
+  hubPaginateApps(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+
+  hubMyPreferencesApp: [HubAppPreference!]!
+}
+
+type Mutation {
+  hubCreateApp(payload: HubCreateAppInput!): HubApp
+
+  hubUpdateAppById(payload: HubUpdateAppByIdInput!, constraint: QueryStatementInput): HubApp
+
+  hubDeleteAppById(id: ID!, constraint: QueryStatementInput): HubApp
+
+  hubToggleFavoriteApp(payload: HubToggleFavoriteAppInput!): HubToggleFavoriteResult!
+
+  hubSaveMyLaunchpadLayoutApp(payload: HubSaveMyLaunchpadLayoutInput!): GraphQLBoolean!
+}

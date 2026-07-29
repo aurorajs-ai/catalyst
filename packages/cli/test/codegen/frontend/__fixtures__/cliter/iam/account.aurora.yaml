@@ -1,0 +1,29 @@
+boundedContextName: iam
+moduleName: account
+moduleNames: accounts
+aggregateName: IamAccount
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: email
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: email
+    type: varchar
+    nullable: false
+    length: 120
+  - name: clientId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: OAuthClient
+      avoidConstraint: false
+      field: client
+      modulePath: o-auth/client
+    widget:
+      type: search-select

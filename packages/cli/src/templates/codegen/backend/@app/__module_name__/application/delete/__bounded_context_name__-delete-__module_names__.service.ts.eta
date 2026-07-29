@@ -1,0 +1,68 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
+  const bcPascal = it.fmt.toPascalCase(it.schema.boundedContextName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const moduleNamesVar = it.fmt.toCamelCase(it.schema.moduleNames);
+  const fkName = it.i18nTable.getI18nTableForeignKeyName(it.schema);
+_%>
+<%_ let importsArray = [
+  { items: 'Injectable', path: '@nestjs/common' },
+  { items: ['HandlerMeta', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
+  {
+    items: isI18nTable
+      ? [`${bcPascal}Drizzle${modPascal}Repository`, `${bcPascal}Drizzle${modPascal}I18nRepository`, `${bcPascal}Add${it.fmt.toPascalCase(it.schema.moduleNames)}ContextEvent`]
+      : [`${bcPascal}Drizzle${modPascal}Repository`, `${bcPascal}Add${it.fmt.toPascalCase(it.schema.moduleNames)}ContextEvent`],
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+]; _%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Injectable()
+export class <%= bcPascal %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service
+{
+  constructor(
+    private readonly repository: <%= bcPascal %>Drizzle<%= modPascal %>Repository,
+<% if (isI18nTable) { -%>
+    private readonly repositoryI18n: <%= bcPascal %>Drizzle<%= modPascal %>I18nRepository,
+<% } -%>
+  ) {}
+
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<void>
+  {
+    const <%= moduleNamesVar %> = await this.repository.get({
+      queryStatement,
+      constraint,
+      handlerMeta,
+    });
+
+    if (<%= moduleNamesVar %>.length === 0) return;
+
+    await this.repository.delete({
+      queryStatement,
+      constraint,
+      handlerMeta,
+      deleteOptions: handlerMeta?.repositoryOptions,
+    });
+<% if (isI18nTable) { -%>
+
+    // application-level cascade: bulk delete has no DB constraint on the companion
+    // FK (design.md D1/D7) — without this, deleting the base rows in bulk orphans
+    // every companion row instead of cascading like delete-by-id already does
+    await this.repositoryI18n.delete({
+      queryStatement: {
+        where: {
+          <%= fkName %>: { in: <%= moduleNamesVar %>.map((row) => row.id) },
+        },
+      },
+      deleteOptions: handlerMeta?.repositoryOptions,
+    });
+<% } -%>
+  }
+}

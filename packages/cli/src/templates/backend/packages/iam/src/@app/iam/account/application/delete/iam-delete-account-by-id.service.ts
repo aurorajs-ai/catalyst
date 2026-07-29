@@ -1,0 +1,24 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam/account.aurora.yaml
+ */
+import { IamDrizzleAccountRepository } from '@app/iam/account';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class IamDeleteAccountByIdService {
+  constructor(private readonly repository: IamDrizzleAccountRepository) {}
+
+  async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<void> {
+    const account = await this.repository.findById(id, {
+      constraint,
+      handlerMeta,
+    });
+
+    await this.repository.deleteById(account.id, {
+      deleteOptions: handlerMeta?.repositoryOptions,
+      handlerMeta,
+    });
+  }
+}

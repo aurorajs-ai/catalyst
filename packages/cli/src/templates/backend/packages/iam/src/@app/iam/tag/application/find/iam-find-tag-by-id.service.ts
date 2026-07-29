@@ -1,0 +1,20 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam/tag.aurora.yaml
+ */
+import { IamTag } from '@api/graphql';
+import { IamDrizzleTagRepository } from '@app/iam/tag';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class IamFindTagByIdService {
+  constructor(private readonly repository: IamDrizzleTagRepository) {}
+
+  async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<IamTag> {
+    return await this.repository.findById(id, {
+      constraint,
+      handlerMeta,
+    });
+  }
+}

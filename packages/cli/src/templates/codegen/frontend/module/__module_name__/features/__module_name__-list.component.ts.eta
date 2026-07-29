@@ -1,0 +1,690 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+ */
+<%_
+  const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const modCamel = it.fmt.toCamelCase(it.schema.moduleName);
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const modNamesPascal = it.fmt.toPascalCase(it.schema.moduleNames);
+  const modNamesKebab = it.fmt.toKebabCase(it.schema.moduleNames);
+  const modUpperSnake = it.fmt.toUpperSnakeCase(it.schema.moduleName);
+  const aggregate = it.schema.aggregateName;
+
+  // Icon: direct ng-icons name from front.outlineIcon (e.g. "lucideTag")
+  const moduleIcon = it.schema.front?.outlineIcon ?? '';
+  const iconModule = it.schema.front?.iconModule ?? '@ng-icons/lucide';
+
+  const isDialog = it.schema.front?.detailMode === 'dialog';
+  // when true, the list-component supports `mode='embed'` polymorphic
+  // rendering for use as a child widget inside another module's detail shell.
+  const supportsEmbed = it.schema.front?.embedSupport === true;
+
+  // Gate for excludedOperations: 'delete' — when true, all delete-related UI
+  // (confirmation dialog, viewChild, signal, handlers, and their imports) is
+  // suppressed so the component compiles cleanly under Angular strict mode.
+  const deleteByIdExcluded = it.filters.isOperationExcluded(it.schema, 'deleteById');
+  // static-graphql-documents (R1 follow-up): mirrors the SAME rationale for
+  // `create` — a "New <Aggregate>" affordance pointing at a route the
+  // code-writer no longer emits (create excluded) or a mutation the backend
+  // never implements is a dead click, not a harmless no-op. Gates ONLY the
+  // New button + (dialog mode) its onNew() handler.
+  const createExcluded = it.filters.isOperationExcluded(it.schema, 'create');
+  // judgment-day follow-up (static-graphql-documents dual review): the SAME
+  // rationale applies to `updateById` — the lápiz/Edit affordance (cell
+  // wiring, dialog-mode fetch-and-open-edit, view-mode navigate-to-edit-route)
+  // is gated independently. `deleteById` has its OWN independent gate
+  // (deleteByIdExcluded, below) — the three gates are orthogonal.
+  const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById');
+
+  // Relational widget metadata — only consumed when isDialog (the form
+  // is embedded; the list shell forwards options/columns from route data).
+  // NOTE: GRID_SELECT_MULTIPLE_ELEMENTS is intentionally excluded — the pivot
+  // manager (useRelationshipPivot) fetches its own data independently. Including
+  // GSME here would emit orphaned <rel>Options fields in dataResolved and
+  // dead IamXxx type imports for GSME-only modules.
+  const RELATIONAL_TYPES = new Set([
+    it.widgetType.SELECT,
+    it.widgetType.MULTIPLE_SELECT,
+    it.widgetType.SEARCH_SELECT,
+    it.widgetType.MULTIPLE_SEARCH_SELECT,
+    it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
+    it.widgetType.GRID_SELECT_ELEMENT,
+  ]);
+  const relationalFields = (it.schema.aggregateProperties || []).filter(p =>
+    p.relationship && RELATIONAL_TYPES.has(p.widget?.type)
+  );
+  const ASYNC_SEARCH_SELECT_TYPES = new Set([
+    it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
+  ]);
+  const relMeta = relationalFields.map(p => {
+    const targetAggregate = it.mappers.getAggregateNameFromPropertyRelationship(p.relationship.modulePath) ?? p.relationship.aggregateName;
+    const targetMod = it.mappers.getModuleNameFromPropertyRelationship(p.relationship.modulePath) ?? '';
+    const targetPascal = it.fmt.toPascalCase(targetMod);
+    return {
+      relSingular: it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p)),
+      relPascal: it.fmt.toPascalCase(it.mappers.getRelationshipSingularName(p)),
+      targetAggregate,
+      targetPascal,
+      targetMod,
+      targetModulePath: p.relationship.modulePath,
+      targetUpperSnake: it.fmt.toUpperSnakeCase(targetMod),
+      needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT || p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+      isAsync: ASYNC_SEARCH_SELECT_TYPES.has(p.widget?.type),
+    };
+  });
+  const hasRelational = relMeta.length > 0;
+  const dialogNeedsRelational = isDialog && hasRelational;
+  const dialogNeedsAsyncSearch = dialogNeedsRelational && relMeta.some(m => m.isAsync);
+
+  // SPEC-17: aggregate has at least one many-to-one FK → list-component imports
+  // getRelationsNode and forwards the DSL `relations` node via the
+  // usePaginatedDataTable callback.
+  const hasManyToOneFk = (it.schema.aggregateProperties || []).some(p => p.relationship?.type === 'many-to-one');
+
+  // SPEC-19: m2m relations with a declared widget contribute STATIC entries to
+  // the DSL `relations` node —
+  // we know them at codegen time from the schema (one entry per m2m widget).
+  // These get merged with the m2o node from getRelationsNode(...) inside the
+  // usePaginatedDataTable callback. Used by both the interactive paginate
+  // (sort/page/search) and forwarded as constraint on shell.fetchForEdit.
+  // NOTE: GRID_SELECT_MULTIPLE_ELEMENTS is excluded — the pivot manager fetches
+  // its own data. Keep select-variant m2m (multiple-select etc.) which still
+  // need the relation load for dialog-mode fetchForEdit edit projection.
+  const m2mRelationEntries = (it.schema.aggregateProperties || [])
+    .filter(p => p.relationship?.type === 'many-to-many' && p.widget?.type && p.widget.type !== it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS)
+    .map(p => `${it.fmt.toCamelCase(p.name)}: true`);
+  const hasM2mInclude = m2mRelationEntries.length > 0;
+
+  // @angular/core imports — conditional to avoid dead imports under strict mode:
+  //   `signal`   — needed by <mod>ToDelete (!deleteByIdExcluded) OR dialog state signals (isDialog)
+  //   `viewChild` — needed ONLY by deleteDialog (!deleteByIdExcluded)
+  //   `computed` / `input` / `OnInit` — only when supportsEmbed
+  const angularCoreItems = ['Component', 'inject'];
+  if (!deleteByIdExcluded || isDialog) {
+    angularCoreItems.push('signal');
+  }
+  if (!deleteByIdExcluded) {
+    angularCoreItems.push('viewChild');
+  }
+  if (supportsEmbed) {
+    angularCoreItems.push('computed', 'input', 'type OnInit');
+  }
+
+  // @aurora barrel: drop pre-composable helpers (buildSortOrder/Search/Filter,
+  // useDataTable) and add the canonical preset (usePaginatedDataTable) plus the
+  // listContainerClass layout helper. Order doesn't matter — importManager sorts.
+  const auroraItems = [
+    'ColumnToggle',
+    'DataTable',
+    'DEFAULT_PAGE_SIZE',
+    'getExportableColumns',
+    'getFilterableColumns',
+    'getSearchableColumnIds',
+    'getToggleableColumns',
+    'HeadSelection',
+    'listContainerClass',
+    'RowSelection',
+    'TableExport',
+    'TableFilters',
+    'TablePagination',
+    'TableSearch',
+    'useBreadcrumbs',
+    'usePaginatedDataTable',
+  ];
+  auroraItems.push(isDialog ? 'useAggregateShell' : 'useGraphqlList');
+  if (dialogNeedsAsyncSearch) auroraItems.push('useAsyncSearchList');
+  if (hasManyToOneFk) auroraItems.push('getRelationsNode');
+  auroraItems.push('type DataTableColumnDef', 'type DataTableData');
+
+  const importsArray = [
+    { items: angularCoreItems, path: '@angular/core' },
+    {
+      items: ['ActivatedRoute'].concat(
+        isDialog ? [] : ['Router'].concat(createExcluded ? [] : ['RouterLink']),
+      ),
+      path: '@angular/router',
+    },
+    { items: auroraItems, path: '@aurora' },
+    { items: ['provideTranslocoScope', 'TranslocoDirective', 'TranslocoService'], path: '@jsverse/transloco' },
+    { items: ['NgIcon', 'provideIcons'], path: '@ng-icons/core' },
+    // lucidePlus is only used by the "New" button — dropped entirely when
+    // create is excluded (no New affordance to render).
+    ...(!createExcluded ? [{ items: ['lucidePlus'], path: '@ng-icons/lucide' }] : []),
+    // toast: needed for onDialogSave (dialog mode) and onConfirmDelete (delete).
+    // Remove it only when both are absent (delete excluded AND not dialog mode).
+    ...(!deleteByIdExcluded || isDialog ? [{ items: ['toast'], path: '@spartan-ng/brain/sonner' }] : []),
+    // HlmAlertDialog is only used by the delete confirmation dialog.
+    ...(!deleteByIdExcluded ? [{ items: ['HlmAlertDialog', 'HlmAlertDialogImports'], path: '@spartan-ng/helm/alert-dialog' }] : []),
+    { items: ['HlmButtonImports'], path: '@spartan-ng/helm/button' },
+    { items: ['type ' + aggregate], path: '@src/src/app/aurora.types' },
+    { items: ['flexRenderComponent'], path: '@tanstack/angular-table' },
+    // lastValueFrom is only used in onConfirmDelete.
+    ...(!deleteByIdExcluded ? [{ items: ['lastValueFrom'], path: 'rxjs' }] : []),
+    { items: [modUpperSnake + '_LIST_CONFIG'], path: '../data-access/' + modKebab + '.list-config' },
+    {
+      items: ['get' + modPascal + 'StandaloneColumns'].concat(supportsEmbed ? ['get' + modPascal + 'EmbedColumns'] : []),
+      path: '../' + modKebab + '.columns',
+    },
+    { items: [modPascal + 'ListActionsCell'], path: './' + modKebab + '-list-actions-cell.component' },
+  ];
+
+  if (it.isI18n) {
+    importsArray.push({ items: [modPascal + 'ListTranslationsCell'], path: './' + modKebab + '-list-translations-cell.component' });
+  }
+
+  if (isDialog) {
+    importsArray.push({ items: ['HlmDialogImports'], path: '@spartan-ng/helm/dialog' });
+    importsArray.push({ items: ['HlmSpinnerImports'], path: '@spartan-ng/helm/spinner' });
+    importsArray.push({ items: [modUpperSnake + '_DETAIL_CONFIG'], path: '../data-access/' + modKebab + '.detail-config' });
+    importsArray.push({ items: [modPascal + 'FormComponent'], path: './' + modKebab + '-form.component' });
+    if (supportsEmbed) {
+      importsArray.push({ items: [modPascal + 'FormEmbedComponent'], path: './' + modKebab + '-form-embed.component' });
+    }
+  }
+
+  // Target aggregate types are referenced by the `dataResolved` type alias
+  // emitted whenever `hasRelational` — independent of detailMode. Previously
+  // gated on `dialogNeedsRelational`, which left view-mode + relational
+  // modules failing TS2304 / TS2552 (e.g. account → tenantOptions: IamTenant[]).
+  if (hasRelational) {
+    const aggregateTypeAdds = [];
+    for (const meta of relMeta) {
+      if (meta.targetAggregate !== aggregate) {
+        aggregateTypeAdds.push('type ' + meta.targetAggregate);
+      }
+    }
+    if (aggregateTypeAdds.length > 0) {
+      // Append to the aurora.types import already declared above.
+      const existing = importsArray.find(i => i.path === '@src/src/app/aurora.types');
+      for (const t of aggregateTypeAdds) {
+        if (!existing.items.includes(t)) existing.items.push(t);
+      }
+    }
+  }
+
+  // Column factory + async list-config imports are consumed only by the body
+  // emitted in dialog mode (the list shell embeds the form and feeds it
+  // `<rel>Columns` / `useAsyncSearchList` per relation). View mode delegates
+  // those concerns to the detail shell, so the list-component doesn't need
+  // these imports.
+  if (dialogNeedsRelational) {
+    const seenCols = new Set();
+    for (const meta of relMeta) {
+      if (!meta.needsColumns && !meta.isAsync) continue;
+      const targetBcKebab = it.fmt.toKebabCase(it.mappers.getBoundedContextNameFromPropertyRelationship(meta.targetModulePath) ?? '');
+      const targetModKebab = it.fmt.toKebabCase(meta.targetMod);
+      const sameBc = targetBcKebab === bcKebab;
+      const colsPath = sameBc
+        ? `../../${targetModKebab}/${targetModKebab}.columns`
+        : `../../../${targetBcKebab}/${targetModKebab}/${targetModKebab}.columns`;
+      const fnName = `get${meta.targetPascal}StandaloneColumns`;
+      const key = colsPath + '::' + fnName;
+      if (seenCols.has(key)) continue;
+      seenCols.add(key);
+      importsArray.push({ items: [fnName], path: colsPath });
+    }
+    if (dialogNeedsAsyncSearch) {
+      const seenLc = new Set();
+      for (const meta of relMeta) {
+        if (!meta.isAsync) continue;
+        const targetBcKebab = it.fmt.toKebabCase(it.mappers.getBoundedContextNameFromPropertyRelationship(meta.targetModulePath) ?? '');
+        const targetModKebab = it.fmt.toKebabCase(meta.targetMod);
+        const sameBc = targetBcKebab === bcKebab;
+        const lcPath = sameBc
+          ? `../../${targetModKebab}/data-access/${targetModKebab}.list-config`
+          : `../../../${targetBcKebab}/${targetModKebab}/data-access/${targetModKebab}.list-config`;
+        const lcName = `${meta.targetUpperSnake}_LIST_CONFIG`;
+        const key = lcPath + '::' + lcName;
+        if (seenLc.has(key)) continue;
+        seenLc.add(key);
+        importsArray.push({ items: [lcName], path: lcPath });
+      }
+    }
+  }
+
+  // Conditional module icon import (may be lucide or another icon library)
+  if (moduleIcon) {
+    importsArray.push({ items: [moduleIcon], path: iconModule });
+  }
+
+  const componentImports = [
+    'TranslocoDirective',
+    'NgIcon',
+    'ColumnToggle',
+    'DataTable',
+    'TableExport',
+    'TableFilters',
+    'TablePagination',
+    'TableSearch',
+    // HlmAlertDialogImports is only used by the delete confirmation dialog.
+    ...(!deleteByIdExcluded ? ['HlmAlertDialogImports'] : []),
+    'HlmButtonImports',
+  ];
+  if (isDialog) {
+    componentImports.push('HlmDialogImports');
+    componentImports.push('HlmSpinnerImports');
+    componentImports.push(modPascal + 'FormComponent');
+    if (supportsEmbed) {
+      componentImports.push(modPascal + 'FormEmbedComponent');
+    }
+  } else if (!createExcluded) {
+    componentImports.unshift('RouterLink');
+  }
+
+  const provideIconsList = [];
+  if (!createExcluded) provideIconsList.push('lucidePlus');
+  if (moduleIcon) provideIconsList.push(moduleIcon);
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Component({
+<% if (supportsEmbed) { -%>
+  selector: 'au-<%= modKebab %>-list',
+<% } -%>
+  imports: [
+<% for (const imp of componentImports) { -%>
+    <%= imp %>,
+<% } -%>
+  ],
+  providers: [provideIcons({ <%~ provideIconsList.join(', ') %> }), provideTranslocoScope('<%= bcKebab %>')],
+  host: { class: 'block' },
+  template: `
+    <div
+      *transloco="let t; scope: '<%= bcKebab %>'"
+      [class]="containerClass<% if (supportsEmbed) { %>()<% } %>"
+    >
+<% if (supportsEmbed) { -%>
+      @if (mode() === 'standalone') {
+        <div class="mb-2 flex items-center justify-between">
+          <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
+<% if (moduleIcon) { -%>
+            <ng-icon
+              name="<%= moduleIcon %>"
+              class="text-[1em]"
+            />
+<% } -%>
+            {{ t('<%= bcKebab %>.<%= modKebab %>.Title') }}
+          </h1>
+        </div>
+      }
+<% } else { -%>
+      <div class="mb-2 flex items-center justify-between">
+        <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
+<% if (moduleIcon) { -%>
+          <ng-icon
+            name="<%= moduleIcon %>"
+            class="text-[1em]"
+          />
+<% } -%>
+          {{ t('<%= bcKebab %>.<%= modKebab %>.Title') }}
+        </h1>
+      </div>
+<% } -%>
+
+      <!-- Toolbar -->
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <au-table-search
+          [placeholder]="t('FilterPlaceholder')"
+          [value]="paginated.search.value()"
+          (search)="paginated.setSearch($event)"
+        />
+        <div class="flex items-center gap-2">
+<% if (!createExcluded) { -%>
+<% if (isDialog) { -%>
+          <button
+            hlmBtn
+            size="sm"
+            (click)="onNew()"
+          >
+            <ng-icon
+              name="lucidePlus"
+              class="sm:mr-1"
+            />
+            <span class="hidden sm:inline">{{ t('New.<%= it.genderKey %>') }} {{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>') }}</span>
+          </button>
+<% } else { -%>
+          <a
+            hlmBtn
+            size="sm"
+            routerLink="new"
+          >
+            <ng-icon
+              name="lucidePlus"
+              class="sm:mr-1"
+            />
+            <span class="hidden sm:inline">{{ t('New.<%= it.genderKey %>') }} {{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>') }}</span>
+          </a>
+<% } -%>
+<% } -%>
+          <au-table-filters
+            [columns]="filterableColumns()"
+            (filtersChange)="paginated.setFilters($event)"
+          />
+          <au-column-toggle
+            [table]="paginated.table"
+            [columns]="toggleableColumns()"
+          />
+          <au-table-export
+            [table]="paginated.table"
+            [columns]="exportableColumns()"
+            filename="<%= modNamesKebab %>"
+          />
+        </div>
+      </div>
+
+      <!-- Table -->
+      <au-data-table
+        [table]="paginated.table"
+        [loading]="paginated.loading()"
+        [emptyMessage]="t('<%= bcKebab %>.<%= modKebab %>.No<%= modNamesPascal %>Found')"
+<% if (supportsEmbed) { -%>
+        [surface]="surface()"
+<% } -%>
+      />
+
+      <!-- Pagination -->
+      <au-table-pagination [table]="paginated.table" />
+
+<% if (isDialog) { -%>
+      <!-- Create / edit dialog -->
+      <hlm-dialog
+        [state]="dialogOpen() ? 'open' : 'closed'"
+        (closed)="dialogOpen.set(false)"
+      >
+<%~ include('/partials/form/dialog-frame', it) %>
+      </hlm-dialog>
+
+<% } -%>
+<% if (!deleteByIdExcluded) { -%>
+      <!-- Delete confirmation dialog -->
+      <hlm-alert-dialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>') }}</h2>
+            <p hlmAlertDialogDescription>
+              {{ t('DeleteConfirmation', { name: <%= modCamel %>ToDelete()?.<%= it.filters.getDisplayFieldFirstIdentifier(it.schema) %> }) }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="onConfirmDelete(); ctx.close()"
+            >
+              {{ t('Delete') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
+<% } -%>
+    </div>
+  `,
+})
+export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> implements OnInit<% } %> {
+<% if (supportsEmbed) { -%>
+  // inputs
+  readonly mode = input<'standalone' | 'embed'>('standalone');
+  readonly parentFilter = input<{ field: string; value: string } | null>(null);
+  readonly surface = input<'background' | 'card' | 'popover' | 'muted'>('background');
+
+<% } -%>
+  // injections
+  private readonly route = inject(ActivatedRoute);
+<% if (!isDialog) { -%>
+  private readonly router = inject(Router);
+<% } -%>
+  private readonly transloco = inject(TranslocoService);
+
+  // widgets
+<% if (!deleteByIdExcluded) { -%>
+  private readonly deleteDialog = viewChild(HlmAlertDialog);
+<% } -%>
+
+  // layout
+<% if (supportsEmbed) { -%>
+  protected readonly containerClass = computed(() => listContainerClass(this.mode()));
+<% } else { -%>
+  protected readonly containerClass = listContainerClass('standalone');
+<% } -%>
+
+  // state
+<% if (hasRelational) { -%>
+<% if (supportsEmbed) { -%>
+  private readonly dataResolved =
+    this.mode() === 'embed'
+      ? null
+      : (this.route.snapshot.data['pagination'] as {
+          pagination: DataTableData<<%= aggregate %>>;
+<% for (const meta of relMeta) { -%>
+          <%= meta.relSingular %>Options: <%= meta.targetAggregate %>[];
+<% } -%>
+        });
+<% } else { -%>
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<<%= aggregate %>>;
+<% for (const meta of relMeta) { -%>
+        <%= meta.relSingular %>Options: <%= meta.targetAggregate %>[];
+<% } -%>
+      }
+    | undefined;
+<% } -%>
+<% } -%>
+<% if (!deleteByIdExcluded) { -%>
+  readonly <%= modCamel %>ToDelete = signal<<%= aggregate %> | null>(null);
+<% } -%>
+<% if (isDialog) { -%>
+  readonly dialogOpen = signal(false);
+  readonly dialogMode = signal<'new' | 'edit'>('new');
+  readonly dialogInitial = signal<<%= aggregate %> | null>(null);
+<% } -%>
+<% if (dialogNeedsRelational) { -%>
+<% for (const meta of relMeta) { -%>
+<% if (meta.isAsync) { -%>
+  protected readonly <%= meta.relSingular %> = useAsyncSearchList<<%= meta.targetAggregate %>>({
+    listConfig: <%= meta.targetUpperSnake %>_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco })),
+    initial: this.dataResolved?.<%= meta.relSingular %>Options ?? [],
+  });
+<% } else { -%>
+  readonly <%= meta.relSingular %>Options = signal<<%= meta.targetAggregate %>[]>(this.dataResolved?.<%= meta.relSingular %>Options ?? []);
+<% if (meta.needsColumns) { -%>
+  readonly <%= meta.relSingular %>Columns: DataTableColumnDef<<%= meta.targetAggregate %>>[] = get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco });
+<% } -%>
+<% } -%>
+<% } -%>
+<% } -%>
+
+  // columns
+<% if (supportsEmbed) { -%>
+  // Mode is read at construction time — Aurora does not switch modes dynamically.
+  private readonly baseColumns = this.mode() === 'embed'
+    ? get<%= modPascal %>EmbedColumns({ translator: this.transloco })
+    : get<%= modPascal %>StandaloneColumns({ translator: this.transloco });
+<% } else { -%>
+  private readonly baseColumns = get<%= modPascal %>StandaloneColumns({ translator: this.transloco });
+<% } -%>
+  protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
+  protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
+  protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
+  private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
+<% if (hasManyToOneFk) { -%>
+  private readonly relations = getRelationsNode(this.baseColumns);
+<% } -%>
+  protected readonly columns: DataTableColumnDef<<%= aggregate %>>[] = [
+    {
+      id: 'actions',
+      sticky: 'left',
+      size: 50,
+      enableHiding: false,
+      enableSorting: false,
+      header: '',
+      cell: () =>
+        flexRenderComponent(<%= modPascal %>ListActionsCell, {
+          inputs: {
+<% if (!updateByIdExcluded) { -%>
+            onRequestEdit: (<%= modCamel %>: <%= aggregate %>) => this.onEdit(<%= modCamel %>),
+<% } -%>
+<% if (!deleteByIdExcluded) { -%>
+            onRequestDelete: (<%= modCamel %>: <%= aggregate %>) => this.onDelete(<%= modCamel %>),
+<% } -%>
+          },
+        }),
+    },
+<% if (it.isI18n) { -%>
+    {
+      id: 'translations',
+      sticky: 'left',
+      size: 50,
+      enableHiding: false,
+      enableSorting: false,
+      header: '',
+      cell: () => flexRenderComponent(<%= modPascal %>ListTranslationsCell),
+    },
+<% } -%>
+    {
+      id: 'select',
+      sticky: 'left',
+      size: 40,
+      enableHiding: false,
+      enableSorting: false,
+      header: () => flexRenderComponent(HeadSelection),
+      cell: () => flexRenderComponent(RowSelection),
+    },
+    ...this.baseColumns,
+  ];
+
+  // composables
+  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.<%= modNamesPascal %>' }]);
+<% if (isDialog) { -%>
+  readonly shell = useAggregateShell<<%= aggregate %>>({
+    listConfig: <%= modUpperSnake %>_LIST_CONFIG,
+    detailConfig: <%= modUpperSnake %>_DETAIL_CONFIG,
+  });
+<% } else { -%>
+  private readonly list = useGraphqlList<<%= aggregate %>>(<%= modUpperSnake %>_LIST_CONFIG);
+<% } -%>
+  protected readonly paginated = usePaginatedDataTable<<%= aggregate %>>({
+    paginate: (input) => <% if (isDialog) { %>this.shell.list.paginate(input)<% } else { %>this.list.paginate(input)<% } %>,
+    columns: this.columns,
+    searchableColumnIds: this.searchColumns,
+    defaultPageSize: DEFAULT_PAGE_SIZE,
+<% if (supportsEmbed) { -%>
+    constraint: () => {
+      const pf = this.parentFilter();
+      // Bare scalar equality is not valid DSL: the whitelist validator requires
+      // the `{ eq: ... }` leaf.
+      return pf ? { [pf.field]: { eq: pf.value } } : null;
+    },
+<% } -%>
+<% if (hasManyToOneFk && hasM2mInclude) { -%>
+    relations: () => ({ ...this.relations, <%= m2mRelationEntries.join(', ') %> }),
+<% } else if (hasManyToOneFk) { -%>
+    relations: () => this.relations,
+<% } else if (hasM2mInclude) { -%>
+    relations: () => ({ <%= m2mRelationEntries.join(', ') %> }),
+<% } -%>
+  });
+
+  constructor() {
+<% if (hasRelational) { -%>
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
+<% } else if (supportsEmbed) { -%>
+    if (this.mode() !== 'embed') {
+      const seed = this.route.snapshot.data['pagination'] as DataTableData<<%= aggregate %>> | undefined;
+      if (seed) this.paginated.seed(seed);
+    }
+<% } else { -%>
+    const seed = this.route.snapshot.data['pagination'] as DataTableData<<%= aggregate %>> | undefined;
+    if (seed) this.paginated.seed(seed);
+<% } -%>
+  }
+
+  // ─── methods ────────────────────────────────────────────────
+<% if (supportsEmbed) { -%>
+
+  ngOnInit(): void {
+    // Embed mode has no route resolver — refetch on init.
+    if (this.mode() === 'embed') {
+      void this.paginated.refetch();
+    }
+  }
+<% } -%>
+
+<% if (isDialog) { -%>
+<% if (!createExcluded) { -%>
+  onNew() {
+    this.dialogMode.set('new');
+    this.dialogInitial.set(null);
+    this.dialogOpen.set(true);
+  }
+
+<% } -%>
+<% if (!updateByIdExcluded) { -%>
+  async onEdit(<%= modCamel %>: <%= aggregate %>) {
+<% if (hasM2mInclude) { -%>
+    const obj = await this.shell.fetchForEdit(<%= modCamel %>.id, {
+      constraint: { relations: { <%= m2mRelationEntries.join(', ') %> } },
+    });
+<% } else { -%>
+    const obj = await this.shell.fetchForEdit(<%= modCamel %>.id);
+<% } -%>
+    this.dialogInitial.set(obj);
+    this.dialogMode.set('edit');
+    this.dialogOpen.set(true);
+  }
+
+<% } -%>
+  async onDialogSave(value: <%= aggregate %>) {
+    try {
+      await this.shell.save(value, this.dialogMode());
+      const verb = this.dialogMode() === 'new' ? 'Created.<%= it.genderKey %>' : 'Saved.<%= it.genderKey %>';
+      toast.success(
+        `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
+      );
+      this.dialogOpen.set(false);
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    }
+  }
+<% } else if (!updateByIdExcluded) { -%>
+  onEdit(<%= modCamel %>: <%= aggregate %>) {
+    this.router.navigate(['/<%= bcKebab %>/<%= modKebab %>/edit', <%= modCamel %>.id]);
+  }
+<% } -%>
+
+<% if (!deleteByIdExcluded) { -%>
+  onDelete(<%= modCamel %>: <%= aggregate %>) {
+    this.<%= modCamel %>ToDelete.set(<%= modCamel %>);
+    this.deleteDialog()?.open();
+  }
+
+  async onConfirmDelete() {
+    const <%= modCamel %> = this.<%= modCamel %>ToDelete();
+    if (!<%= modCamel %>) return;
+
+    try {
+      await lastValueFrom(<% if (isDialog) { %>this.shell.list<% } else { %>this.list<% } %>.deleteById!(<%= modCamel %>.id));
+      toast.success(
+        `${this.transloco.translate('Deleted.<%= it.genderKey %>')} ${this.transloco.translate('Successfully')}`,
+      );
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      this.<%= modCamel %>ToDelete.set(null);
+    }
+  }
+<% } -%>
+}

@@ -1,0 +1,310 @@
+/**
+ * Code-generation manager functions — TypeScript ports of the Handlebars helpers:
+ * importManager, constructorInjectorManager, returnTypeManager, indexesManager, variablesInjectorManager.
+ */
+
+import type {
+    ConstructorInjectionStatement,
+    ImportStatement,
+    Property,
+    ReturnTypeStatement,
+    VariableInjectionStatement,
+} from '../domain/model.js';
+
+import { toCamelCase, toSnakeCase } from './string-utils.js';
+
+export interface ImportManagerOptions {
+    commandType?: 'export' | 'import';
+    imports: ImportStatement[];
+    sortImportedClasses?: boolean;
+    sortImports?: boolean;
+}
+
+/** Group imports by path, deduplicate items, sort, return formatted import/export string. */
+export function importManager({
+    commandType = 'import',
+    imports = [],
+    sortImportedClasses = true,
+    sortImports = true,
+}: ImportManagerOptions): string {
+    const grouped = new Map<string, ImportStatement[]>();
+    for (const imp of imports) {
+        const existing = grouped.get(imp.path);
+        if (existing) {
+            existing.push(imp);
+        } else {
+            grouped.set(imp.path, [imp]);
+        }
+    }
+
+    const paths = [...grouped.keys()];
+    if (sortImports) {
+        paths.sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+    }
+
+    let response = '';
+    for (const importPath of paths) {
+        const pathImports = grouped.get(importPath)!;
+        const masterImport = pathImports[0];
+
+        const importsItems: string[] = [];
+        for (const { items } of pathImports) {
+            if (Array.isArray(items)) {
+                for (const item of items) {
+                    if (!importsItems.includes(item)) importsItems.push(item);
+                }
+            } else if (!importsItems.includes(items)) {
+                importsItems.push(items);
+            }
+        }
+
+        if (sortImportedClasses) {
+            importsItems.sort((a, b) =>
+                a.toLowerCase().localeCompare(b.toLowerCase()),
+            );
+        }
+
+        if (masterImport.defaultImport) {
+            response += `${commandType} ${importsItems[0]} from '${importPath}';\n`;
+        } else if (masterImport.oneRowByItem) {
+            response += `${commandType} {\n`;
+            for (const item of importsItems) {
+                response += `    ${item},\n`;
+            }
+
+            response += `} from '${importPath}';\n`;
+        } else {
+            response += `${commandType} { ${importsItems.join(', ')} } from '${importPath}';\n`;
+        }
+    }
+
+    // Leading newline separates imports from preceding content (e.g. JSDoc) when slurp tags
+    // (<%_ _%>) consume whitespace in templates.
+    return response ? '\n' + response : response;
+}
+
+export interface ConstructorInjectorManagerOptions {
+    injections: ConstructorInjectionStatement[];
+    nTabulations?: number;
+    sortInjections?: boolean;
+}
+
+/** Deduplicate by variableName, sort, return formatted constructor parameters string. */
+export function constructorInjectorManager({
+    injections = [],
+    nTabulations = 2,
+    sortInjections = true,
+}: ConstructorInjectorManagerOptions): string {
+    const tabulation = '    ';
+    const deduped: ConstructorInjectionStatement[] = [];
+
+    for (const injection of injections) {
+        if (!deduped.some((d) => d.variableName === injection.variableName)) {
+            deduped.push({
+                ...injection,
+                readonly: injection.readonly ?? true,
+                scope: injection.scope ?? 'private',
+            });
+        }
+    }
+
+    if (sortInjections) {
+        deduped.sort((a, b) =>
+            a.variableName.toLowerCase().localeCompare(b.variableName.toLowerCase()),
+        );
+    }
+
+    let response = '';
+    for (const [i, inj] of deduped.entries()) {
+        const readonlyStr = inj.readonly ? 'readonly ' : '';
+        response += `${tabulation.repeat(nTabulations)}${inj.scope} ${readonlyStr}${inj.variableName}: ${inj.className},`;
+        if (i !== deduped.length - 1) response += '\n';
+    }
+
+    return response;
+}
+
+export interface ReturnTypeManagerOptions {
+    nTabulations?: number;
+    returnTypes: ReturnTypeStatement[];
+    sortReturnTypes?: boolean;
+}
+
+/** Deduplicate, sort, return formatted type declarations string. */
+export function returnTypeManager({
+    nTabulations = 1,
+    returnTypes = [],
+    sortReturnTypes = true,
+}: ReturnTypeManagerOptions): string {
+    const tabulation = '    ';
+    const deduped: ReturnTypeStatement[] = [];
+
+    for (const rt of returnTypes) {
+        if (!deduped.some((d) => d.variableName === rt.variableName)) {
+            deduped.push(rt);
+        }
+    }
+
+    if (sortReturnTypes) {
+        deduped.sort((a, b) =>
+            a.variableName.toLowerCase().localeCompare(b.variableName.toLowerCase()),
+        );
+    }
+
+    let response = '';
+    for (const [i, rt] of deduped.entries()) {
+        response += `${tabulation.repeat(nTabulations)}${rt.variableName}: ${rt.className};`;
+        if (i !== deduped.length - 1) response += '\n';
+    }
+
+    return response;
+}
+
+/** Postgres identifier length limit (applies to index names, among others). */
+const POSTGRES_IDENTIFIER_MAX_LENGTH = 63;
+
+export interface IndexesManagerOptions {
+    indexProperties: Property[];
+    isI18n?: boolean;
+    /**
+     * Physical (snake_case-able) table name the indexes belong to. Required so
+     * default index names can be qualified per-table — Postgres index names
+     * share a single namespace PER SCHEMA, not per table, so two tables both
+     * emitting a default `row_id_key`/`row_id_idx` collide
+     * (`relation "row_id_key" already exists`). See indexesManager JSDoc.
+     */
+    tableName: string;
+}
+
+/**
+ * Generate Drizzle `index()`/`uniqueIndex()` builder calls from `Property[]`
+ * (successor of the Sequelize `@Table` `indexes:` array emission). Each entry
+ * is a standalone expression meant to sit inside a `pgTable` third-argument
+ * callback: `(table) => [ <entry>, <entry>, ... ]`.
+ *
+ * The index NAME is snake_case (a DB identifier). When `indexName` is not
+ * specified it defaults to `<tableName>_<field(s)>` — qualified with the
+ * table name because Postgres index names are unique PER SCHEMA, not per
+ * table: two tables both emitting the old unqualified default (`row_id_key`)
+ * collided at migration time (`relation "row_id_key" already exists`). When
+ * `indexName` IS specified it is used verbatim (snake_cased), un-qualified —
+ * the author took ownership of collision-avoidance.
+ *
+ * The `.on(table.<field>)` accessors stay camelCase — they are JS property
+ * access into the pgTable object, not DB identifiers.
+ *
+ * ANY resolved name (qualified default AND explicit `indexName`) exceeding
+ * Postgres' 63-char identifier limit is truncated deterministically
+ * (`.slice(0, 63)`) with a `console.warn` — otherwise Postgres itself would
+ * silently truncate at `CREATE INDEX` time, and a long `tableName` feeding
+ * explicit names would reintroduce silent overflow through that branch. If
+ * two index names on the SAME table resolve to the same value — same field
+ * set indexed twice, duplicated explicit `indexName`s, or truncation collapse
+ * — generation fails with a thrown Error: better to fail at `generate` time
+ * than at migration/`CREATE INDEX` time.
+ */
+/**
+ * Trailing `i18n`/`_i18n` suffix (case-insensitive) on a physical table
+ * name, e.g. `common_country_i18n`. `lodash.snakeCase('common_country_i18n')`
+ * mangles this to `common_country_i_18_n` — it tokenizes the digit/letter
+ * boundary inside `i18n` as separate words, the exact same class of bug
+ * `i18n-embedded.ts`'s `getI18nEmbeddedBaseName` already works around for
+ * column names (see that module's doc comment). `indexesManager` must not
+ * re-mangle an already-snake-case `tableName` that happens to end in the
+ * companion-table suffix (add-i18n-table-codegen, design.md D1/D2): strip the
+ * suffix before snake-casing the rest, then re-append it literally.
+ */
+const TABLE_NAME_I18N_SUFFIX = /_?i18n$/i;
+
+export function indexesManager({
+    indexProperties = [],
+    isI18n = false,
+    tableName,
+}: IndexesManagerOptions): string {
+    let props = indexProperties;
+
+    if (isI18n) {
+        props = props.filter((property) => property.isI18n === isI18n);
+    }
+
+    const hasI18nTableSuffix = TABLE_NAME_I18N_SUFFIX.test(tableName);
+    const tableNameSnake = hasI18nTableSuffix
+        ? `${toSnakeCase(tableName.replace(TABLE_NAME_I18N_SUFFIX, ''))}_i18n`
+        : toSnakeCase(tableName);
+    const usedNames = new Set<string>();
+
+    const entries = props.map((indexProperty) => {
+        const fields = indexProperty.indexFields ?? [indexProperty.name];
+        const isUnique = indexProperty.index === 'unique';
+        const builderFn = isUnique ? 'uniqueIndex' : 'index';
+
+        const resolvedName = indexProperty.indexName
+            ? toSnakeCase(indexProperty.indexName)
+            : `${tableNameSnake}_${fields.map((f) => toSnakeCase(f)).join('_')}`;
+
+        let name = resolvedName;
+        if (resolvedName.length > POSTGRES_IDENTIFIER_MAX_LENGTH) {
+            name = resolvedName.slice(0, POSTGRES_IDENTIFIER_MAX_LENGTH);
+            const recommendation = indexProperty.indexName
+                ? `Shorten the explicit 'indexName' in the YAML for property '${indexProperty.name}' on table '${tableName}'.`
+                : `Set an explicit 'indexName' in the YAML for property '${indexProperty.name}' on table '${tableName}' to control the name.`;
+            console.warn(
+                `[codegen] Drizzle index name '${resolvedName}' (${resolvedName.length} chars) exceeds Postgres' ${POSTGRES_IDENTIFIER_MAX_LENGTH}-char identifier limit and was truncated to '${name}'. ${recommendation}`,
+            );
+        }
+
+        if (usedNames.has(name)) {
+            throw new Error(
+                `[codegen] Duplicate Drizzle index name '${name}' on table '${tableName}'. Possible causes: the same field set indexed twice (e.g. a unique and a plain index over the same fields), two properties declaring the same explicit 'indexName', or two long names collapsing to the same value after truncation at ${POSTGRES_IDENTIFIER_MAX_LENGTH} chars. Set distinct explicit 'indexName' values in the YAML to disambiguate.`,
+            );
+        }
+
+        usedNames.add(name);
+
+        const accessors = fields.map((f) => `table.${toCamelCase(f)}`).join(', ');
+
+        if (indexProperty.indexUsing) {
+            return `${builderFn}('${name}').using('${indexProperty.indexUsing}', ${accessors})`;
+        }
+
+        return `${builderFn}('${name}').on(${accessors})`;
+    });
+
+    return entries.join(',\n');
+}
+
+export interface VariablesInjectorManagerOptions {
+    injections: VariableInjectionStatement[];
+    nTabulations?: number;
+    sortInjections?: boolean;
+}
+
+/** Generate Angular `inject()` calls for dependency injection. */
+export function variablesInjectorManager({
+    injections = [],
+    nTabulations = 1,
+    sortInjections = true,
+}: VariablesInjectorManagerOptions): string {
+    const tabulation = '    ';
+    const deduped: VariableInjectionStatement[] = [];
+
+    for (const injection of injections) {
+        if (!deduped.some((d) => d.variableName === injection.variableName)) {
+            deduped.push(injection);
+        }
+    }
+
+    if (sortInjections) {
+        deduped.sort((a, b) =>
+            a.variableName.toLowerCase().localeCompare(b.variableName.toLowerCase()),
+        );
+    }
+
+    let response = '';
+    for (const [i, inj] of deduped.entries()) {
+        response += `${tabulation.repeat(nTabulations)}const ${inj.variableName} = inject(${inj.className});`;
+        if (i !== deduped.length - 1) response += '\n';
+    }
+
+    return response;
+}

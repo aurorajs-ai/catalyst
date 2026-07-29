@@ -1,0 +1,101 @@
+boundedContextName: iam
+moduleName: dialog-m2m
+moduleNames: dialog-m2ms
+aggregateName: IamDialogM2m
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+  detailMode: dialog
+# complete-m2m-dialog-mode-emission (D1.1, confirmation): the three m2m form
+# widgets (multiple-select / multiple-search-select / async-multiple-search-select)
+# must render in dialog mode exactly as declared — no gate keyed on detailMode
+# excludes them (only grid-select-multiple-elements is dialog-incompatible).
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+  - name: tags
+    type: relationship
+    nullable: false
+    widget:
+      type: multiple-select
+    relationship:
+      type: many-to-many
+      singularName: tag
+      aggregateName: IamTag
+      modulePath: iam/tag
+      avoidConstraint: false
+      pivot:
+        boundedContextName: iam
+        moduleName: tag-dialog-m2m
+        moduleNames: tags-dialog-m2ms
+        aggregateName: IamTagDialogM2m
+        hasOAuth: false
+        hasAuditing: false
+        aggregateProperties:
+          - name: tagId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamTag
+              modulePath: iam/tag
+              field: tag
+              avoidConstraint: true
+          - name: dialogM2mId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamDialogM2m
+              modulePath: iam/dialog-m2m
+              field: dialogM2m
+              avoidConstraint: true
+  - name: permissions
+    type: relationship
+    nullable: true
+    widget:
+      type: async-multiple-search-select
+    relationship:
+      type: many-to-many
+      singularName: permission
+      aggregateName: IamPermission
+      modulePath: iam/permission
+      avoidConstraint: false
+      pivot:
+        boundedContextName: iam
+        moduleName: permission-dialog-m2m
+        moduleNames: permissions-dialog-m2ms
+        aggregateName: IamPermissionDialogM2m
+        hasOAuth: false
+        hasAuditing: false
+        aggregateProperties:
+          - name: permissionId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamPermission
+              modulePath: iam/permission
+              field: permission
+              avoidConstraint: true
+          - name: dialogM2mId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamDialogM2m
+              modulePath: iam/dialog-m2m
+              field: dialogM2m
+              avoidConstraint: true

@@ -1,0 +1,583 @@
+/**
+ * Frontend twin of `test/helpers/typecheck-rendered.ts` (design.md D5 of the
+ * `add-i18n-translations-ui` change).
+ *
+ * The backend keystone only ships ambients for backend boundaries
+ * (`@aurorajs.dev/core-back`, `@nestjs/*`, `@api/graphql`, `@app/<bc>/<mod>`).
+ * Increments 2/3 of this change touch FRONTEND `.eta` templates (the
+ * translations cell, the resolvers barrel, the form/detail shell, and the
+ * `LangService` scaffold) — none of which compile against those backend
+ * ambients. This harness stubs the FRONTEND boundaries those templates cross
+ * (`@angular/core`, `@angular/router`, `@angular/forms/signals`, `@aurora`,
+ * `@jsverse/transloco`, `@tanstack/angular-table`, spartan/ng-icons cosmetic
+ * imports, `rxjs`, `environments/environment`) and runs a REAL typecheck
+ * (`ts.Program.getPreEmitDiagnostics`, not `transpileModule`) over the
+ * rendered `.eta` output, exactly like the backend keystone.
+ *
+ * Scope: only the symbols the 4 templates under test (translations cell,
+ * resolvers, form, detail) actually import. Widget-specific surfaces this
+ * change never touches (grid-multi pivot manager, GSME, password/date/color
+ * pickers, tabs) are stubbed loosely (`unknown`) rather than precisely —
+ * they're cosmetic `@Component.imports` entries for THESE templates, never
+ * type-referenced in class bodies, so precision there would buy nothing.
+ *
+ * FAITHFUL `translatedLocales` (judgment-day Fix 1): the ambient aggregate
+ * read type below carries `translatedLocales?: string[] | null` ONLY for i18n
+ * fixtures — and that is now a FAITHFUL mirror of what the pipeline actually
+ * emits, NOT an invention: the GraphQL SDL read `type` emits
+ * `translatedLocales: [GraphQLString!]` and the frontend `.graphql.ts` `fields`
+ * selects it (both gated on `hasI18nProperties`, both strategies). graphql-codegen
+ * turns `[GraphQLString!]` (nullable list) into `Maybe<Array<string>>`, i.e. an
+ * optional `string[] | null` key — exactly the shape declared here. A non-i18n
+ * fixture gets no such field, matching the SDL.
+ */
+
+import { Project, ts } from 'ts-morph';
+
+import type { Property } from '../../src/generator/domain/model.js';
+
+import { buildI18nEmbeddedColumns } from '../../src/generator/domain/i18n-embedded.js';
+import {
+  getDtoTypeProperty,
+  getPropertyName,
+  isAllowProperty,
+} from '../../src/generator/domain/property-mappers.js';
+import { toCamelCase } from '../../src/generator/utils/string-utils.js';
+
+export interface FrontendTypecheckFixtureSchema {
+  aggregateName: string;
+  aggregateProperties: Property[];
+  boundedContextName: string;
+  /**
+   * Matches `schema.i18nStrategy ?? 'embedded'` everywhere else in the
+   * generator (`handler-utils.ts::buildOptions`, etc.). Drives `fieldDecl`
+   * below: EMBEDDED exposes only the per-locale map key on an `isI18n: true`
+   * property (e.g. `labelI18n`) — the GraphQL SDL never emits the raw scalar
+   * for embedded (see `i18n-embedded.ts` / the `.graphql.eta` template) — while
+   * TABLE exposes the scalar (nullable, LEFT JOIN-resolved).
+   */
+  i18nStrategy?: 'embedded' | 'table';
+  moduleName: string;
+}
+
+/** camelCase field decl for the frontend (graphql-codegen-shaped) aggregate type. */
+function fieldDecl(prop: Property, i18nStrategy: 'embedded' | 'table'): string {
+  // Embedded `isI18n: true` fields persist as the derived per-locale jsonb
+  // map (design.md D2 of add-i18n-embedded-codegen) — the read type exposes
+  // ONLY that map key, never the raw scalar (judgment-day Fix, the bug this
+  // ambient used to mask by faithfully mirroring the WRONG contract).
+  if (prop.isI18n && i18nStrategy !== 'table') {
+    const { i18nName } = buildI18nEmbeddedColumns(prop.name);
+    const tsType = getDtoTypeProperty(prop);
+    return `${i18nName}?: Record<string, ${tsType}> | null;`;
+  }
+
+  const name = toCamelCase(getPropertyName(prop));
+  const tsType = getDtoTypeProperty(prop);
+  // Table-strategy i18n fields are ALWAYS nullable in the read type (LEFT JOIN —
+  // design.md D6b of the sibling i18n-table change); every other field follows its
+  // own YAML nullability.
+  const nullable = prop.isI18n || prop.nullable !== false;
+
+  return nullable ? `${name}?: ${tsType} | null;` : `${name}: ${tsType};`;
+}
+
+/**
+ * Ambient `@src/src/app/aurora.types` module for one fixture — the
+ * graphql-codegen-shaped read type the frontend imports. See the KNOWN GAP
+ * doc-comment above re: `translatedLocales`.
+ */
+export function buildAuroraTypesAmbient(
+  schema: FrontendTypecheckFixtureSchema,
+): string {
+  const i18nStrategy = schema.i18nStrategy ?? 'embedded';
+  const props = schema.aggregateProperties
+    .filter((p) =>
+      isAllowProperty(schema.moduleName, p, { allowOneToManyRelationShip: true }),
+    )
+    // `type: relationship` properties (many-to-many, HasOne/BelongsTo nav) have
+    // no direct scalar DTO type -- `DTO_TYPES` has no 'relationship' entry, so
+    // `getDtoTypeProperty` throws for them. The real graphql-codegen read type
+    // exposes these as a nav-alias field typed after the RELATED aggregate,
+    // which this per-fixture builder cannot derive on its own anyway — callers
+    // whose rendered output references a relation nav field (e.g. `row.section`)
+    // must augment the interface themselves via `extraAmbient` (see
+    // `i18n-relational-coverage.test.ts` / `i18n-relation-columns.test.ts` for
+    // the pattern).
+    .filter((p) => p.type !== 'relationship');
+  const hasI18n = schema.aggregateProperties.some((p) => p.isI18n);
+  const fields = props.map((p) => fieldDecl(p, i18nStrategy)).join('\n  ');
+
+  return `
+declare module '@src/src/app/aurora.types' {
+  export interface CoreLang {
+    id: string;
+    iso6392: string;
+    iso6393: string;
+    ietf: string;
+    name: string;
+    image?: string | null;
+    isActive: boolean;
+    sort?: number | null;
+  }
+
+  export interface ${schema.aggregateName} {
+  ${fields}
+  ${hasI18n ? 'translatedLocales?: string[] | null;' : ''}
+  }
+}
+`;
+}
+
+/** Static ambient for `@angular/core` — only the reactive-primitives surface these templates use. */
+const ANGULAR_CORE_AMBIENT = `
+declare module '@angular/core' {
+  export declare function Component(config?: Record<string, unknown>): ClassDecorator;
+  export declare function inject<T>(token: abstract new (...args: any[]) => T): T;
+
+  export interface Signal<T> {
+    (): T;
+  }
+  export interface WritableSignal<T> extends Signal<T> {
+    set(value: T): void;
+    update(fn: (value: T) => T): void;
+    asReadonly(): Signal<T>;
+  }
+  export declare function signal<T>(initialValue: T): WritableSignal<T>;
+  export declare function computed<T>(fn: () => T): Signal<T>;
+  export declare function linkedSignal<T>(fn: () => T): WritableSignal<T>;
+
+  export interface InputSignal<T> {
+    (): T;
+  }
+  export declare function input<T>(initialValue: T): InputSignal<T>;
+  export declare namespace input {
+    function required<T>(): InputSignal<T>;
+  }
+  export interface OutputEmitterRef<T> {
+    emit(value: T): void;
+  }
+  export declare function output<T = void>(): OutputEmitterRef<T>;
+  export declare function viewChild<T>(locator: abstract new (...args: any[]) => T): Signal<T | undefined>;
+}
+`;
+
+/** Static ambient for `@angular/router` — ActivatedRouteSnapshot/ResolveFn surface. */
+const ANGULAR_ROUTER_AMBIENT = `
+declare module '@angular/router' {
+  import type { Observable } from 'rxjs';
+
+  export interface ParamMap {
+    get(name: string): string | null;
+  }
+  export interface ActivatedRouteSnapshot {
+    paramMap: ParamMap;
+    // Real Angular types this \`any\` (\`Data = { [key: string]: any }\`) — every generated
+    // detail/resolver template reads \`route.snapshot.data['x']\` and assigns the result
+    // straight into a precisely-typed signal/const without a cast, exactly like real
+    // Angular call sites do. Typing this \`unknown\` would force a cast the real templates
+    // never emit and would flag every existing (non-i18n) call site as a false positive.
+    data: Record<string, any>;
+  }
+  export declare class ActivatedRoute {
+    snapshot: ActivatedRouteSnapshot;
+  }
+  export declare class Router {
+    navigate(commands: unknown[]): Promise<boolean>;
+  }
+  export type ResolveFn<T> = (
+    route: ActivatedRouteSnapshot,
+    state?: unknown,
+  ) => T | Promise<T> | Observable<T>;
+}
+`;
+
+/** Static ambient for `rxjs` — hand-stubbed (no real rxjs types available in this CLI's deps). */
+const RXJS_AMBIENT = `
+declare module 'rxjs' {
+  export interface Observable<T> {
+    readonly __witness?: T;
+    pipe<R>(op1: (source: Observable<T>) => Observable<R>): Observable<R>;
+    pipe<R1, R2>(
+      op1: (source: Observable<T>) => Observable<R1>,
+      op2: (source: Observable<R1>) => Observable<R2>,
+    ): Observable<R2>;
+    subscribe(next?: (value: T) => void): { unsubscribe(): void };
+  }
+  export declare function of<T>(value: T): Observable<T>;
+  export declare function forkJoin<T extends Record<string, Observable<any>>>(
+    sources: T,
+  ): Observable<{ [K in keyof T]: T[K] extends Observable<infer U> ? U : never }>;
+  export declare function map<T, R>(fn: (value: T, index: number) => R): (source: Observable<T>) => Observable<R>;
+  export declare function firstValueFrom<T>(source: Observable<T>): Promise<T>;
+  export declare function lastValueFrom<T>(source: Observable<T>): Promise<T>;
+}
+`;
+
+/** Static ambient for `@angular/forms/signals` — Signal Forms surface used by generated forms. */
+const SIGNAL_FORMS_AMBIENT = `
+declare module '@angular/forms/signals' {
+  export interface SchemaPath<T> {
+    readonly __phantom?: T;
+  }
+  export type PathTree<T> = { [K in keyof T]-?: SchemaPath<T[K]> };
+
+  export interface FieldState {
+    invalid(): boolean;
+    touched(): boolean;
+    dirty(): boolean;
+  }
+  export interface FieldNode {
+    (): FieldState;
+  }
+  export type SignalFormRoot<T> = { [K in keyof T]: FieldNode } & (() => { invalid(): boolean; dirty(): boolean });
+
+  export declare class FormField {}
+
+  export declare function form<T extends Record<string, unknown>>(
+    model: () => T,
+    schemaFn?: (path: PathTree<T>) => void,
+  ): SignalFormRoot<T>;
+  export declare function submit<T>(form: SignalFormRoot<T>, action: () => Promise<void> | void): Promise<void>;
+  export declare function required<T>(path: SchemaPath<T>): void;
+  export declare function maxLength<T>(path: SchemaPath<T>, n: number): void;
+  export declare function minLength<T>(path: SchemaPath<T>, n: number): void;
+  export declare function disabled<T>(path: SchemaPath<T>, config?: { when?: () => boolean | string }): void;
+}
+`;
+
+/** Static ambient for `@jsverse/transloco` — cosmetic directive/scope helpers. */
+const TRANSLOCO_AMBIENT = `
+declare module '@jsverse/transloco' {
+  export declare function provideTranslocoScope(scope: string): unknown;
+  export declare class TranslocoDirective {}
+  export declare class TranslocoService {
+    translate(key: string, params?: Record<string, unknown>): string;
+    getActiveLang(): string;
+  }
+}
+`;
+
+/**
+ * Static ambient for `@apollo/client/core` — the `TypedDocumentNode<TResult,
+ * TVariables>` surface `static-graphql-documents` uses to annotate every
+ * emitted GraphQL document (fragment + operations) and to type the query
+ * fetchers. Structurally a `DocumentNode` with optional phantom fields, so a
+ * plain `gql\`...\`` value is assignable with no cast — mirrored here as a
+ * loose shape (no real `DocumentNode` fields needed by these compile-checks).
+ */
+const APOLLO_CLIENT_CORE_AMBIENT = `
+declare module '@apollo/client/core' {
+  export interface TypedDocumentNode<TResult = unknown, TVariables = unknown> {
+    readonly __apiType?: (variables: TVariables) => TResult;
+  }
+  export interface DefaultContext {
+    [key: string]: unknown;
+  }
+}
+`;
+
+/**
+ * Static ambient for `graphql-tag` — the `gql` template-tag every emitted
+ * `<module>.graphql.ts` document uses. Returns `{}` (structurally assignable
+ * to ANY `TypedDocumentNode<TResult, TVariables>`, since every one of its
+ * properties is optional) — good enough to typecheck the annotation without
+ * modeling a real `DocumentNode`.
+ */
+const GRAPHQL_TAG_AMBIENT = `
+declare module 'graphql-tag' {
+  export default function gql(strings: TemplateStringsArray, ...values: unknown[]): {};
+}
+`;
+
+/** Static ambient for `@tanstack/angular-table` — cell context surface. */
+const TANSTACK_ANGULAR_TABLE_AMBIENT = `
+declare module '@tanstack/angular-table' {
+  export interface CellContext<TData, TValue> {
+    row: { original: TData };
+  }
+  export declare function injectFlexRenderContext<T>(): T;
+}
+`;
+
+/** Static ambient for `environments/environment` — the D3/D4 `lang.base`/`lang.langs` surface. */
+const ENVIRONMENT_AMBIENT = `
+declare module 'environments/environment' {
+  export interface Environment {
+    lang: {
+      base: string;
+      fallback: string;
+      langs: string[];
+    };
+  }
+  export declare const environment: Environment;
+}
+`;
+
+/** Cosmetic ambients: imported only as `@Component.imports` array entries, never type-referenced. */
+const COSMETIC_AMBIENT = `
+declare module '@ng-icons/core' {
+  export declare function provideIcons(icons: Record<string, unknown>): unknown;
+  export declare class NgIcon {}
+}
+declare module '@ng-icons/lucide' {
+  export declare const lucideLanguages: unknown;
+}
+declare module '@spartan-ng/helm/button' {
+  export declare const HlmButtonImports: unknown[];
+}
+declare module '@spartan-ng/helm/dropdown-menu' {
+  export declare const HlmDropdownMenuImports: unknown[];
+}
+declare module '@spartan-ng/helm/card' {
+  export declare const HlmCardImports: unknown[];
+}
+declare module '@spartan-ng/helm/spinner' {
+  export declare const HlmSpinnerImports: unknown[];
+}
+declare module '@spartan-ng/helm/field' {
+  export declare const HlmFieldImports: unknown[];
+}
+declare module '@spartan-ng/helm/input' {
+  export declare const HlmInputImports: unknown[];
+}
+declare module '@spartan-ng/helm/label' {
+  export declare const HlmLabelImports: unknown[];
+}
+declare module '@spartan-ng/helm/textarea' {
+  export declare const HlmTextareaImports: unknown[];
+}
+declare module '@spartan-ng/helm/switch' {
+  export declare const HlmSwitchImports: unknown[];
+}
+declare module '@spartan-ng/helm/select' {
+  export declare const HlmSelectImports: unknown[];
+}
+declare module '@spartan-ng/helm/tabs' {
+  export declare const HlmTabsImports: unknown[];
+}
+declare module '@spartan-ng/helm/alert-dialog' {
+  export declare class HlmAlertDialog {
+    open(): void;
+  }
+  export declare const HlmAlertDialogImports: unknown[];
+}
+declare module '@spartan-ng/brain/sonner' {
+  export declare function toast(message: string): void;
+  export declare namespace toast {
+    function success(message: string): void;
+  }
+}
+`;
+
+/**
+ * Static ambient for `@aurora` — the composables/pipes/components surface these
+ * 4 templates import. Scoped to what a NON-relational, NON-tabbed, NON-widget
+ * i18n fixture needs (the fixtures this change's tests exercise); other
+ * `@aurora` symbols the wider frontend generator emits for relational/widget
+ * fixtures are out of scope for these specific compile-checks.
+ */
+const AURORA_AMBIENT = `
+declare module '@aurora' {
+  import type { TypedDocumentNode } from '@apollo/client/core';
+  import type { CoreLang } from '@src/src/app/aurora.types';
+  import type { Observable } from 'rxjs';
+
+  export declare class LangService {
+    panel(): CoreLang[];
+    active(): CoreLang[];
+  }
+
+  export declare const langFlagIcons: Record<string, string>;
+  export declare function langFlagIconName(image: string | null | undefined): string | undefined;
+
+  export declare function useAggregateShell<T>(config: { listConfig: unknown; detailConfig: unknown }): {
+    // 'list' re-exposes the underlying 'useGraphqlList' composable — only
+    // 'deleteById' is precisely typed here (the delete-translation button in
+    // the i18n detail shell is the only consumer of shell.list today).
+    list: {
+      deleteById(id: string, headers?: Record<string, string>): Observable<unknown>;
+    };
+    initial: () => T | null;
+    setInitial: (value: T | null) => void;
+    /* headers? mirrors the real consumer signature (point 3a of the i18n
+       program): useAggregateShell.save forwards them to detail.create/update
+       so i18n writes can pin Content-Language. */
+    save: (value: T, mode: 'new' | 'edit', headers?: Record<string, string>) => Promise<void>;
+    loading: () => boolean;
+    error: () => Error | null;
+  };
+  export declare function useBreadcrumbs(items: unknown[]): unknown;
+
+  export declare function buildSortOrder(order: unknown[]): unknown;
+  export declare const DEFAULT_PAGE_SIZE: number;
+
+  export interface FindByIdVariables {
+    readonly constraint?: unknown;
+    readonly headers?: Record<string, string>;
+  }
+  export interface FetchVariables {
+    readonly query?: unknown;
+    readonly constraint?: unknown;
+    readonly headers?: Record<string, string>;
+  }
+  /*
+   * static-graphql-documents (D3 clean break): the runtime fields
+   * composition is gone -- the fetchers take the passed document as-is.
+   * queryFindById/queryGet now INFER their result shape from the
+   * TypedDocumentNode's own TData (the fragment-typed selection), keyed by
+   * the literal key argument -- no caller-supplied generic. queryPaginate
+   * keeps an explicit caller-supplied generic for the ROW item type: its
+   * rows field is an untyped JSON scalar (paginationQuery carries no
+   * fragment), so there is nothing to infer the item type FROM.
+   */
+  export declare function queryFindById<TData extends object, TKey extends keyof TData & string = keyof TData & string>(
+    statement: TypedDocumentNode<TData, unknown>,
+    key: TKey,
+    id: string,
+    variables?: FindByIdVariables,
+  ): Observable<TData[TKey] | null>;
+  export declare function queryPaginate<T>(
+    statement: unknown,
+    key: string,
+    variables?: FetchVariables,
+  ): Observable<{ count: number; total: number; rows: T[] }>;
+  export declare function queryGet<TData extends object, TKey extends keyof TData & string = keyof TData & string>(
+    statement: TypedDocumentNode<TData, unknown>,
+    key: TKey,
+    variables?: FetchVariables,
+  ): Observable<TData[TKey]>;
+  export declare function getRelationsNode(columns: unknown): unknown;
+
+  export interface DataTableData<T> {
+    rows: T[];
+    total: number;
+  }
+  export interface CellContext<T> {
+    getValue<V = unknown>(): V;
+  }
+  export interface DataTableColumnDef<T> {
+    accessorKey?: string;
+    accessorFn?: (row: T) => unknown;
+    id?: string;
+    size?: number;
+    minSize?: number;
+    relation?: { association: string };
+    label?: () => string;
+    header?: () => string;
+    sortable?: boolean;
+    searchable?: boolean;
+    filterable?: boolean;
+    exportable?: boolean;
+    sticky?: 'left' | 'right';
+    cell?: (info: CellContext<T>) => unknown;
+    [key: string]: unknown;
+  }
+
+  export declare class ValidationMessagePipe {
+    transform(...args: unknown[]): string;
+  }
+
+  // Relational widget directives + the Option adapter pipe — imported by forms
+  // that render a search-select family widget (cosmetic @Component.imports
+  // entries; never type-referenced in the class body).
+  export declare class SearchSelect {}
+  export declare class MultipleSearchSelect {}
+  export declare class AsyncSearchSelect {}
+  export declare class AsyncMultipleSearchSelect {}
+  export declare class GridSelectElement {}
+  export declare class ToOptionsPipe {
+    transform(...args: unknown[]): unknown;
+  }
+  export interface Option {
+    value: string;
+    label: string;
+  }
+
+  export declare function getSearchableColumnIds(columns: unknown): string[];
+  export declare function useAsyncSearchList<T>(config: unknown): unknown;
+
+  export declare function resolveI18nValue(
+    map: Record<string, string> | null | undefined,
+    activeLang: string | undefined,
+    translatedLocales?: string[] | null,
+  ): string;
+}
+`;
+
+export interface FrontendTypecheckOptions {
+  /**
+   * Extra ambient declarations to concat with the built-in ones — e.g.
+   * relation-target aggregate interfaces (module augmentation of
+   * `@src/src/app/aurora.types` merges across files). Use for fixtures whose
+   * emitted code references a type/symbol beyond the aggregate under test.
+   */
+  extraAmbient?: string;
+  /** Virtual path of the file under test, e.g. `/features/label-detail.component.ts`. */
+  fileName: string;
+  /** Fixture schema the source was rendered against — drives the `@src/src/app/aurora.types` ambient. */
+  schema: FrontendTypecheckFixtureSchema;
+  /** Extra sibling files the source's relative imports resolve against (virtual path -> source). */
+  siblingFiles?: Record<string, string>;
+  /** Rendered TypeScript source under test. */
+  source: string;
+}
+
+/**
+ * Typechecks a rendered frontend `.eta` output file in isolation, using a REAL
+ * typechecking program (`ts.Program` via ts-morph), against the ambients
+ * above plus any fixture-specific sibling files (local relative imports like
+ * `./<mod>.detail-config`, which are NOT external boundaries — TypeScript
+ * only resolves relative `declare module` specifiers against the declaring
+ * file's own directory, so those must be real sibling source files in the
+ * in-memory project, not `declare module` ambients).
+ */
+export function typecheckRenderedFrontend(
+  options: FrontendTypecheckOptions,
+): ts.Diagnostic[] {
+  const project = new Project({
+    compilerOptions: {
+      esModuleInterop: true,
+      experimentalDecorators: true,
+      module: ts.ModuleKind.ESNext,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      skipLibCheck: true,
+      strict: true,
+      target: ts.ScriptTarget.ES2022,
+      useUnknownInCatchVariables: false,
+    },
+    useInMemoryFileSystem: true,
+  });
+
+  const ambient = [
+    ANGULAR_CORE_AMBIENT,
+    ANGULAR_ROUTER_AMBIENT,
+    APOLLO_CLIENT_CORE_AMBIENT,
+    GRAPHQL_TAG_AMBIENT,
+    RXJS_AMBIENT,
+    SIGNAL_FORMS_AMBIENT,
+    TRANSLOCO_AMBIENT,
+    TANSTACK_ANGULAR_TABLE_AMBIENT,
+    ENVIRONMENT_AMBIENT,
+    COSMETIC_AMBIENT,
+    AURORA_AMBIENT,
+    buildAuroraTypesAmbient(options.schema),
+    options.extraAmbient ?? '',
+  ].join('\n');
+
+  project.createSourceFile('/ambient.d.ts', ambient);
+
+  for (const [path, content] of Object.entries(options.siblingFiles ?? {})) {
+    project.createSourceFile(path, content);
+  }
+
+  const targetFile = project.createSourceFile(options.fileName, options.source);
+
+  const diagnostics = project.getPreEmitDiagnostics();
+
+  return diagnostics
+    .map((d) => d.compilerObject)
+    .filter((d) => d.file?.fileName === targetFile.getFilePath());
+}
+
+export { formatDiagnostics } from './typecheck-rendered.js';

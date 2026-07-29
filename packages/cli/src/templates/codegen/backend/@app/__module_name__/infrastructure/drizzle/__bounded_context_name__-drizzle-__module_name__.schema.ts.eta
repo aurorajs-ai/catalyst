@@ -1,0 +1,154 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  /* Fields marked isI18n:true never emit their scalar column here (design.md D3):
+     under 'embedded' they get two derived columns further down instead, plus a
+     shared translated_locales; under 'table' they are excluded outright (destined
+     for a companion table in a later change — this template does not emit it). */
+  const columnProperties = it.schema.aggregateProperties
+    .filter((prop) => it.predicates.isDrizzleColumn(prop))
+    .filter((prop) => !prop.isI18n);
+  const i18nEmbeddedProperties = it.i18nStrategy === 'embedded'
+    ? it.schema.aggregateProperties.filter((prop) => it.predicates.isDrizzleColumn(prop) && prop.isI18n)
+    : [];
+  /* Under 'table' the per-field jsonb columns live in the companion table, but
+     the denormalized translated_locales column stays on the BASE row — same
+     name/semantics/value (iso6392) as embedded (design.md D4). The write
+     handlers/services maintain it. */
+  const hasI18nTableTranslatedLocales = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties);
+  const denormalizedManyToManyProperties = it.filters.getManyToManyRelationshipProperties(it.schema.aggregateProperties)
+    .filter((prop) => prop.relationship.isDenormalized);
+  const isComposite = it.filters.hasCompositePrimaryKeys(it.schema.aggregateProperties);
+
+  /* Collect the exact set of drizzle-orm/pg-core column builder identifiers
+     this module's columns use, by reading the leading identifier off each
+     rendered column expression, e.g. varchar(code, ...) implies varchar. */
+  const pgCoreBuilders = new Set(['pgTable']);
+  for (const prop of columnProperties) {
+    const built = it.mappers.getPropertyDrizzleColumn(prop);
+    const match = /^(\w+)\(/.exec(built);
+    if (match) pgCoreBuilders.add(match[1]);
+  }
+  if (denormalizedManyToManyProperties.length > 0) pgCoreBuilders.add('uuid');
+  if (it.filters.hasIndexProperties(it.schema.aggregateProperties)) {
+    pgCoreBuilders.add('index');
+    pgCoreBuilders.add('uniqueIndex');
+  }
+  if (isComposite) pgCoreBuilders.add('primaryKey');
+  /* <field>_i18n (jsonb) + <field>_i18n_search_text (text) per i18n field, plus
+     one translated_locales (varchar array) for the aggregate (design.md D3). */
+  if (i18nEmbeddedProperties.length > 0) {
+    pgCoreBuilders.add('jsonb');
+    pgCoreBuilders.add('text');
+    pgCoreBuilders.add('varchar');
+  }
+  if (hasI18nTableTranslatedLocales) pgCoreBuilders.add('varchar');
+
+  /* Cross-module FK imports (many-to-one / one-to-one-with-field targets),
+     excluding self-references and avoidConstraint relations (no .references()
+     at all). Self-references DO still get a `.references()` call below — they
+     are excluded from THIS import list only because the target table is this
+     very file's own `pgTable` const, already in scope; they instead need the
+     `AnyPgColumn` type import added below for the lazy self-reference callback
+     Drizzle requires when a table references its own not-yet-fully-declared binding. */
+  const fkImportCandidates = [
+    ...it.filters.getWithImportRelationshipManyToOneProperties(it.schema.aggregateProperties),
+    ...it.filters.getWithRelationshipOneToOneWithFieldProperties(it.schema.aggregateProperties),
+  ];
+  const hasSelfReferentialFk = fkImportCandidates.some((prop) =>
+    prop.relationship.aggregateName === it.schema.aggregateName && !prop.relationship.avoidConstraint,
+  );
+  if (hasSelfReferentialFk) pgCoreBuilders.add('AnyPgColumn');
+
+  const importsArray = [
+    { items: [...pgCoreBuilders].sort(), path: 'drizzle-orm/pg-core' },
+  ];
+
+  for (const prop of fkImportCandidates) {
+    if (prop.relationship.aggregateName === it.schema.aggregateName) continue;
+    if (prop.relationship.avoidConstraint) continue;
+    const targetBcSegment = prop.relationship.modulePath.split('/')[0];
+    const targetModSegment = prop.relationship.modulePath.split('/').slice(1).join('-');
+    const targetBc = it.fmt.toCamelCase(targetBcSegment);
+    const targetMod = it.fmt.toPascalCase(targetModSegment);
+    // Deep import to the leaf schema file: a barrel import drags the whole
+    // module graph, possibly cyclic, into the drizzle-kit schema parser.
+    importsArray.push({
+      items: [`${targetBc}${targetMod}Table`],
+      path: `${it.config.APP_CONTAINER}/${prop.relationship.modulePath}/infrastructure/drizzle/${it.fmt.toKebabCase(targetBcSegment)}-drizzle-${it.fmt.toKebabCase(targetModSegment)}.schema`,
+    });
+  }
+  const selfTableConst = `${it.fmt.toCamelCase(it.schema.boundedContextName)}${it.fmt.toPascalCase(it.schema.moduleName)}Table`;
+  // Physical Postgres table name — also fed to indexesManager below so
+  // default index names are qualified per-table (Postgres index names share
+  // a single namespace per schema, not per table).
+  const tableName = `${it.fmt.toSnakeCase(it.schema.boundedContextName)}_${it.fmt.toSnakeCase(it.schema.moduleName)}`;
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+export const <%= it.fmt.toCamelCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Table = pgTable('<%= tableName %>', {
+<% for (const prop of columnProperties) { -%>
+  <%_
+    const isSingleColumnPrimaryKey = prop.primaryKey && !isComposite;
+    let columnLine = it.mappers.getPropertyDrizzleColumn(prop);
+    if (it.predicates.isAutoIncrement(prop)) columnLine += '.generatedByDefaultAsIdentity()';
+    if (isSingleColumnPrimaryKey) columnLine += '.primaryKey()';
+    // .primaryKey() already implies NOT NULL — skip the redundant .notNull().
+    if (prop.nullable === false && !isSingleColumnPrimaryKey) columnLine += '.notNull()';
+    if (
+      (prop.relationship?.type === it.relationshipType.MANY_TO_ONE || (prop.relationship?.type === it.relationshipType.ONE_TO_ONE && prop.relationship.field)) &&
+      !prop.relationship.avoidConstraint
+    ) {
+      if (prop.relationship.aggregateName === it.schema.aggregateName) {
+        // Self-reference: `selfTableConst` isn't fully initialized yet at this
+        // point in module evaluation (we're still inside its own `pgTable(...)`
+        // call), so Drizzle requires a lazily-evaluated callback instead of a
+        // direct reference — by the time Drizzle invokes it (query-build time,
+        // long after the module finished loading), the const is bound.
+        columnLine += `.references((): AnyPgColumn => ${selfTableConst}.${it.fmt.toCamelCase(it.mappers.getReferenceKeyProperty(prop))})`;
+      } else {
+        const targetBc = it.fmt.toCamelCase(prop.relationship.modulePath.split('/')[0]);
+        const targetMod = it.fmt.toPascalCase(prop.relationship.modulePath.split('/').slice(1).join('-'));
+        columnLine += `.references(() => ${targetBc}${targetMod}Table.${it.fmt.toCamelCase(it.mappers.getReferenceKeyProperty(prop))})`;
+      }
+    }
+    if (prop.defaultValue !== undefined) columnLine += `.default(${it.mappers.getDefaultValueProperty(prop)})`;
+  -%>
+  <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%~ columnLine %>,
+<% } -%>
+<% if (i18nEmbeddedProperties.length > 0) { -%>
+<% for (const prop of i18nEmbeddedProperties) { -%>
+<%_ const i18nColumns = it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name); _%>
+  <%= i18nColumns.i18nName %>: <%~ i18nColumns.i18nExpression %>,
+  <%= i18nColumns.searchTextName %>: <%~ i18nColumns.searchTextExpression %>,
+<% } -%>
+<% } -%>
+<% if (i18nEmbeddedProperties.length > 0 || hasI18nTableTranslatedLocales) { -%>
+  <%= it.fmt.toCamelCase(it.i18nEmbedded.TRANSLATED_LOCALES_COLUMN) %>: <%~ it.i18nEmbedded.buildTranslatedLocalesColumn() %>,
+<% } -%>
+<% for (const prop of denormalizedManyToManyProperties) { -%>
+  <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: uuid('<%= it.fmt.toSnakeCase(prop.relationship.singularName) %>_ids').array()<% if (prop.nullable === false) { %>.notNull()<% } %>,
+<% } -%>
+}<% if (it.filters.hasIndexProperties(it.schema.aggregateProperties) || isComposite) { -%>, (table) => [
+<%_
+  const tableLevelEntries = [];
+  if (it.filters.hasIndexProperties(it.schema.aggregateProperties)) {
+    const indexEntries = it.gen.indexesManager({
+      indexProperties: it.filters.getIndexesProperties(it.schema.aggregateProperties),
+      isI18n: false,
+      tableName,
+    });
+    // indexesManager joins multi-entry output with a bare ",\n" — re-indent
+    // continuation lines to align with this block's 2-space indentation.
+    tableLevelEntries.push(indexEntries.replaceAll(',\n', ',\n  '));
+  }
+  if (isComposite) {
+    const pkColumns = it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)
+      .map((p) => `table.${it.fmt.toCamelCase(it.mappers.getPropertyName(p))}`)
+      .join(', ');
+    tableLevelEntries.push(`primaryKey({ columns: [${pkColumns}] })`);
+  }
+-%>
+<%~ '\n  ' + tableLevelEntries.join(',\n  ') %>,
+]<% } -%>);

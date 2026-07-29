@@ -1,0 +1,26 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/hub/app-account.aurora.yaml
+ */
+import { HubCreateAppAccountInput } from '@api/graphql';
+import { HubCreateAppsAccountsService } from '@app/hub/app-account';
+import { HubAppAccountFieldSchema } from '@app/hub/app-account/domain';
+import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class HubCreateAppsAccountsHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly createService: HubCreateAppsAccountsService,
+  ) {}
+
+  @EmitEvent('hub.appAccount.created', { returnInputPayload: true })
+  @ApplySchema(HubAppAccountFieldSchema)
+  async main(payload: HubCreateAppAccountInput[], handlerMeta?: HandlerMeta): Promise<boolean> {
+    await this.createService.main(payload, handlerMeta);
+
+    return true;
+  }
+}

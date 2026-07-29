@@ -1,0 +1,30 @@
+<%
+  const propCamel = it.fmt.toCamelCase(it.property.name);
+  const propPascal = it.fmt.toPascalCase(it.property.name);
+  const bcCamel = it.fmt.toCamelCase(it.schema.boundedContextName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const enumVarName = bcCamel + modPascal + propPascal + 'Enum';
+  const isMultiple = it.property.type === 'array' && it.property.arrayOptions?.type === 'enum';
+-%>
+<mat-form-field
+  appearance="outline"
+  class="<%= it.mappers.calculateFormGroupCol(it.property) %>"
+>
+  <mat-label>{{ t('<%= bcCamel %>.<%= propPascal %>') }}</mat-label>
+  <mat-select
+    formControlName="<%= propCamel %>"
+<% if (isMultiple) { -%>
+    multiple
+<% } -%>
+  >
+    @for (
+      <%= propCamel %> of <%= enumVarName %> | keyvalue;
+      track <%= propCamel %>.key
+    ) {
+      <mat-option [value]="<%= propCamel %>.key">
+        {{ t('<%= bcCamel %>.<%= modPascal %><%= propPascal %>.' + <%= propCamel %>.value) }}
+      </mat-option>
+    }
+  </mat-select>
+  <mat-error>{{ formErrors?.<%= propCamel %> | async }}</mat-error>
+</mat-form-field>

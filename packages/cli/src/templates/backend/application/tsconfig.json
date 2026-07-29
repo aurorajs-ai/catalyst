@@ -1,0 +1,43 @@
+{
+  "compilerOptions": {
+    "allowSyntheticDefaultImports": true,
+    "declaration": true,
+    "emitDecoratorMetadata": true,
+    "esModuleInterop": true,
+    "experimentalDecorators": true,
+    "forceConsistentCasingInFileNames": false,
+    "incremental": true,
+    "isolatedModules": false,
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "noFallthroughCasesInSwitch": false,
+    "noImplicitAny": false,
+    "outDir": "./dist",
+    "paths": {
+      "@api/*": [
+        "./src/@api/*"
+      ],
+      "@app/*": [
+        "./src/@app/*"
+      ],
+      "@aurora/*": [
+        "./src/@aurora/*"
+      ],
+      "@bridges/*": [
+        "./src/@bridges/*"
+      ],
+      "@config/*": [
+        "./src/@config/*"
+      ]
+    },
+    "removeComments": false,
+    "resolvePackageJsonExports": true,
+    "skipLibCheck": true,
+    "sourceMap": true,
+    "strict": false,
+    "strictNullChecks": false,
+    "strictPropertyInitialization": false,
+    "target": "ES2023",
+    "useDefineForClassFields": false
+  }
+}

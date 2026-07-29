@@ -1,0 +1,31 @@
+<%_
+  // Many-to-one selector rendered as a table-dialog. Uses
+  // `aurora-grid-select-element` (SPEC-06). Dumb component: NO formControlName.
+  // Requires [columns] (DataTableColumnDef<T>[]) — the form gains a per-relation
+  // input `<relSingularName>Columns` sourced by the shell from the target
+  // aggregate's get<TargetPascal>StandaloneColumns({ translator }) factory.
+  //
+  // Wrapped in <hlm-field> with the centralized label partial. [placeholder]
+  // becomes a generic localized hint; [dialogTitle] keeps the field name
+  // (titles are not placeholders). [inputId] connects <label for=...> to
+  // the internal focusable input of the dialog trigger.
+  const relSingular = it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(it.property));
+  const optionsName = relSingular + 'Options';
+  const columnsName = relSingular + 'Columns';
+  const isRequired = it.property.nullable === false && it.property.type !== 'boolean';
+_%>
+<hlm-field class="<%= it.colSpan %>">
+  <%~ include('/partials/form/field-label', it) %>
+  <aurora-grid-select-element
+    [inputId]="'<%= it.propCamel %>'"
+    [formField]="signalForm.<%= it.propCamel %>"
+    [options]="<%= optionsName %>()"
+    [columns]="<%= columnsName %>()"
+    [placeholder]="t('Select')"
+    [dialogTitle]="t('<%= it.propLabel %>')"
+<% if (isRequired) { -%>
+    aria-required="true"
+<% } -%>
+  />
+  <%~ include('/partials/form/field-errors', it) %>
+</hlm-field>

@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/o-auth/application.aurora.yaml
+ */
+import { OAuthApplication } from '@api/graphql';
+import {
+  OAuthDeleteApplicationByIdService,
+  OAuthFindApplicationByIdService,
+} from '@app/o-auth/application';
+import { OAuthApplicationFieldSchema } from '@app/o-auth/application/domain';
+import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class OAuthDeleteApplicationByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly deleteByIdService: OAuthDeleteApplicationByIdService,
+    private readonly findByIdService: OAuthFindApplicationByIdService,
+  ) {}
+
+  @EmitEvent('oAuth.application.deleted')
+  @Format(OAuthApplicationFieldSchema)
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<OAuthApplication> {
+    const application = await this.findByIdService.main(id, constraint, handlerMeta);
+
+    if (!application) {
+      throw new NotFoundException(`OAuthApplication with id: ${id}, not found`);
+    }
+
+    await this.deleteByIdService.main(id, constraint, handlerMeta);
+
+    return application;
+  }
+}

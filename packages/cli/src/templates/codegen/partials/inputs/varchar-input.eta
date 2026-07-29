@@ -1,0 +1,17 @@
+<mat-form-field
+  appearance="outline"
+  class="<%= it.mappers.calculateFormGroupCol(it.property) %>"
+>
+  <mat-label>{{ t('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toPascalCase(it.property.name) %>') }}</mat-label>
+  <input
+    matInput
+    formControlName="<%= it.fmt.toCamelCase(it.property.name) %>"
+<% if (it.property.maxLength) { -%>
+    maxlength="<%= it.property.maxLength %>"
+<% } -%>
+<% if (!it.property.nullable) { -%>
+    required
+<% } -%>
+  >
+  <mat-error>{{ formErrors?.<%= it.fmt.toCamelCase(it.property.name) %> | async }}</mat-error>
+</mat-form-field>

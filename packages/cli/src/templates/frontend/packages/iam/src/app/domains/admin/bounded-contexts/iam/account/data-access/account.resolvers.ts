@@ -1,0 +1,121 @@
+/**
+ * Resolvers para iam/account. Cargan en paralelo las relaciones necesarias
+ * para el form combinado: tenants, roles, tags, clients y langs (estas
+ * últimas vía el adapter upstream `coreGetLangs` que sirve un JSON estático).
+ *
+ * Overrides codegen scaffold — see excludedFiles en cliter/iam/account.aurora.yaml.
+ */
+import { inject } from '@angular/core';
+import { type ResolveFn } from '@angular/router';
+import {
+  buildSortOrder,
+  DEFAULT_PAGE_SIZE,
+  getRelationsNode,
+  LangService,
+  queryFindById,
+  queryPaginate,
+  type DataTableData,
+} from '@aurora';
+import {
+  type CoreLang,
+  type IamAccount,
+  type IamRole,
+  type IamTag,
+  type IamTenant,
+  type OAuthClient,
+} from '@src/src/app/aurora.types';
+import { forkJoin, from, map } from 'rxjs';
+import { CLIENT_LIST_CONFIG } from '../../../o-auth/client';
+import { ROLE_LIST_CONFIG } from '../../role';
+import { TAG_LIST_CONFIG } from '../../tag';
+import { TENANT_LIST_CONFIG } from '../../tenant';
+import { getAccountStandaloneColumns } from '../account.columns';
+import { ACCOUNT_DETAIL_CONFIG } from './account.detail-config';
+import { ACCOUNT_LIST_CONFIG } from './account.list-config';
+
+/**
+ * Resolved data for the account detail page. `item` is present only in edit
+ * mode (the `edit/:id` route resolves it); the `new` route omits it. Both
+ * routes provide every option list because the combined form needs them in
+ * both modes. Shared by the resolvers and `AccountDetailComponent`.
+ */
+export interface AccountResolverData {
+  item?: IamAccount | null;
+  tenantOptions: IamTenant[];
+  roleOptions: IamRole[];
+  tagOptions: IamTag[];
+  clientOptions: OAuthClient[];
+  langOptions: CoreLang[];
+}
+
+const optionList$ = <T>(config: {
+  queryPagination: unknown;
+  paginationKey: string;
+}) =>
+  queryPaginate<T>(config.queryPagination as never, config.paginationKey, {
+    query: { offset: 0, limit: 1000, order: buildSortOrder([]) },
+  }).pipe(map((data) => data.rows));
+
+/**
+ * Delegates to the shared `LangService` (singleton, providedIn: 'root') so
+ * the resolver and the site-header language switcher consume the same
+ * fetched list — single source of truth + zero duplicate requests.
+ */
+const langOptions$ = () => {
+  const langService = inject(LangService);
+  return from(langService.load()).pipe(map(() => langService.active()));
+};
+
+export const accountListResolver: ResolveFn<{
+  pagination: DataTableData<IamAccount>;
+  tenantOptions: IamTenant[];
+}> = () => {
+  const { queryPagination, paginationKey } = ACCOUNT_LIST_CONFIG;
+  const relations = getRelationsNode(getAccountStandaloneColumns());
+  const pagination$ = queryPaginate<IamAccount>(
+    queryPagination,
+    paginationKey,
+    {
+      query: {
+        offset: 0,
+        limit: DEFAULT_PAGE_SIZE,
+        order: buildSortOrder([]),
+        relations,
+      },
+    },
+  );
+  return forkJoin({
+    pagination: pagination$,
+    tenantOptions: optionList$<IamTenant>(TENANT_LIST_CONFIG),
+  });
+};
+
+export const accountNewResolver: ResolveFn<AccountResolverData> = () =>
+  forkJoin({
+    tenantOptions: optionList$<IamTenant>(TENANT_LIST_CONFIG),
+    roleOptions: optionList$<IamRole>(ROLE_LIST_CONFIG),
+    tagOptions: optionList$<IamTag>(TAG_LIST_CONFIG),
+    clientOptions: optionList$<OAuthClient>(CLIENT_LIST_CONFIG),
+    langOptions: langOptions$(),
+  });
+
+export const accountDetailResolver: ResolveFn<AccountResolverData | null> = (
+  route,
+) => {
+  const id = route.paramMap.get('id');
+  if (!id) return null;
+  const { queryObject, objectKey } = ACCOUNT_DETAIL_CONFIG;
+  const item$ = queryFindById(queryObject, objectKey, id, {
+    constraint: {
+      relations: { user: true, tenants: true, roles: true, client: true },
+    },
+  });
+  return forkJoin({
+    item: item$,
+    tenantOptions: optionList$<IamTenant>(TENANT_LIST_CONFIG),
+    roleOptions: optionList$<IamRole>(ROLE_LIST_CONFIG),
+    tagOptions: optionList$<IamTag>(TAG_LIST_CONFIG),
+    clientOptions: optionList$<OAuthClient>(CLIENT_LIST_CONFIG),
+    langOptions: langOptions$(),
+  });
+};

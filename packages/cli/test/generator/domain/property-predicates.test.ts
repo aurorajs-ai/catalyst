@@ -1,0 +1,353 @@
+import { expect } from 'chai';
+
+import type { Property } from '../../../src/generator/domain/model.js';
+
+import {
+  isAutoIncrement,
+  isBinary,
+  isDrizzleColumn,
+  isDrizzleManyRelation,
+  isDrizzleManyToManyRelation,
+  isDrizzleOneRelationInverse,
+  isDrizzleOneRelationOwner,
+  isI18n,
+  isManyToMany,
+  isManyToOne,
+  isMaskedReadProperty,
+  isNullable,
+  isOneToMany,
+  isOneToOne,
+  isPivot,
+  isPrimaryKey,
+  isReadonly,
+  isRelationship,
+  isTimezone,
+} from '../../../src/generator/domain/property-predicates.js';
+
+function makeProperty(overrides: Partial<Property> = {}): Property {
+  return { name: 'test', type: 'varchar', ...overrides };
+}
+
+describe('property-predicates', () => {
+  describe('isRelationship', () => {
+    it('returns true for relationship type', () => {
+      expect(isRelationship(makeProperty({ type: 'relationship' }))).to.be.true;
+    });
+
+    it('returns false for non-relationship type', () => {
+      expect(isRelationship(makeProperty({ type: 'varchar' }))).to.be.false;
+    });
+  });
+
+  describe('isOneToMany', () => {
+    it('returns true for one-to-many relationship', () => {
+      const prop = makeProperty({
+        relationship: { aggregateName: 'Item', avoidConstraint: false, field: '', modulePath: 'app/item', type: 'one-to-many' },
+        type: 'relationship',
+      });
+      expect(isOneToMany(prop)).to.be.true;
+    });
+
+    it('returns false without relationship', () => {
+      expect(isOneToMany(makeProperty())).to.be.false;
+    });
+  });
+
+  describe('isManyToOne', () => {
+    it('returns true for many-to-one relationship', () => {
+      const prop = makeProperty({
+        relationship: { aggregateName: 'Category', avoidConstraint: false, field: 'categoryId', modulePath: 'app/category', type: 'many-to-one' },
+        type: 'id',
+      });
+      expect(isManyToOne(prop)).to.be.true;
+    });
+
+    it('returns false for other relationship types', () => {
+      const prop = makeProperty({
+        relationship: { aggregateName: 'Item', avoidConstraint: false, field: '', modulePath: 'app/item', type: 'one-to-many' },
+        type: 'relationship',
+      });
+      expect(isManyToOne(prop)).to.be.false;
+    });
+  });
+
+  describe('isManyToMany', () => {
+    it('returns true for many-to-many relationship', () => {
+      const prop = makeProperty({
+        relationship: { aggregateName: 'Tag', avoidConstraint: false, field: '', modulePath: 'app/tag', singularName: 'tag', type: 'many-to-many' },
+        type: 'relationship',
+      });
+      expect(isManyToMany(prop)).to.be.true;
+    });
+
+    it('returns false for non-many-to-many', () => {
+      expect(isManyToMany(makeProperty())).to.be.false;
+    });
+  });
+
+  describe('isOneToOne', () => {
+    it('returns true for one-to-one relationship', () => {
+      const prop = makeProperty({
+        relationship: { aggregateName: 'Profile', avoidConstraint: false, field: '', modulePath: 'app/profile', type: 'one-to-one' },
+        type: 'relationship',
+      });
+      expect(isOneToOne(prop)).to.be.true;
+    });
+
+    it('returns false without relationship', () => {
+      expect(isOneToOne(makeProperty())).to.be.false;
+    });
+  });
+
+  describe('isPrimaryKey', () => {
+    it('returns true when primaryKey is true', () => {
+      expect(isPrimaryKey(makeProperty({ primaryKey: true }))).to.be.true;
+    });
+
+    it('returns false when primaryKey is undefined', () => {
+      expect(isPrimaryKey(makeProperty())).to.be.false;
+    });
+  });
+
+  describe('isNullable', () => {
+    it('returns true when nullable is true', () => {
+      expect(isNullable(makeProperty({ nullable: true }))).to.be.true;
+    });
+
+    it('returns false when nullable is undefined', () => {
+      expect(isNullable(makeProperty())).to.be.false;
+    });
+  });
+
+  describe('isAutoIncrement', () => {
+    it('returns true when autoIncrement is true', () => {
+      expect(isAutoIncrement(makeProperty({ autoIncrement: true }))).to.be.true;
+    });
+
+    it('returns false when autoIncrement is undefined', () => {
+      expect(isAutoIncrement(makeProperty())).to.be.false;
+    });
+  });
+
+  describe('isReadonly', () => {
+    it('returns true when readonly is true', () => {
+      expect(isReadonly(makeProperty({ readonly: true }))).to.be.true;
+    });
+
+    it('returns false when readonly is undefined', () => {
+      expect(isReadonly(makeProperty())).to.be.false;
+    });
+  });
+
+  describe('isI18n', () => {
+    it('returns true when isI18n is true', () => {
+      expect(isI18n(makeProperty({ isI18n: true }))).to.be.true;
+    });
+
+    it('returns false when isI18n is undefined', () => {
+      expect(isI18n(makeProperty())).to.be.false;
+    });
+  });
+
+  describe('isPivot', () => {
+    it('returns true when both aggregateName and modulePath are present', () => {
+      expect(isPivot(makeProperty({ aggregateName: 'Pivot', modulePath: 'app/pivot' }))).to.be.true;
+    });
+
+    it('returns false when aggregateName is missing', () => {
+      expect(isPivot(makeProperty({ modulePath: 'app/pivot' }))).to.be.false;
+    });
+
+    it('returns false when modulePath is missing', () => {
+      expect(isPivot(makeProperty({ aggregateName: 'Pivot' }))).to.be.false;
+    });
+
+    it('returns false when both are missing', () => {
+      expect(isPivot(makeProperty())).to.be.false;
+    });
+  });
+
+  describe('isBinary', () => {
+    it('returns true for blob', () => {
+      expect(isBinary(makeProperty({ type: 'blob' }))).to.be.true;
+    });
+
+    it('returns true for blob.medium', () => {
+      expect(isBinary(makeProperty({ type: 'blob.medium' }))).to.be.true;
+    });
+
+    it('returns true for blob.long', () => {
+      expect(isBinary(makeProperty({ type: 'blob.long' }))).to.be.true;
+    });
+
+    it('returns false for varchar', () => {
+      expect(isBinary(makeProperty({ type: 'varchar' }))).to.be.false;
+    });
+  });
+
+  describe('isMaskedReadProperty', () => {
+    /**
+     * Scope-extension (add-secret-property-type, design.md D10): `secret` AND
+     * `password` are both masked-on-read (core-back's `format()` returns
+     * `undefined` for both — password since BR-OAUTH-APPLICATION-001,
+     * secret since D1). This predicate is the FRAGMENT/COLUMNS guard — it
+     * covers both types. Forms keep using the narrower `isSecretProperty`
+     * (password stays editable in forms; only secret is excluded there).
+     */
+    it('returns true for a secret-typed property', () => {
+      expect(isMaskedReadProperty(makeProperty({ type: 'secret' }))).to.be.true;
+    });
+
+    it('returns true for a password-typed property', () => {
+      expect(isMaskedReadProperty(makeProperty({ type: 'password' }))).to.be.true;
+    });
+
+    it('returns false for a varchar-typed property', () => {
+      expect(isMaskedReadProperty(makeProperty({ type: 'varchar' }))).to.be.false;
+    });
+  });
+
+  describe('isTimezone', () => {
+    it('returns true for dateTime type', () => {
+      expect(isTimezone(makeProperty({ type: 'dateTime' }))).to.be.true;
+    });
+
+    it('returns false for timestamp type (re-modeled: numeric epoch, no timezone)', () => {
+      expect(isTimezone(makeProperty({ type: 'timestamp' }))).to.be.false;
+    });
+
+    it('returns false when applyTimezone is false', () => {
+      expect(isTimezone(makeProperty({ applyTimezone: false, type: 'dateTime' }))).to.be.false;
+    });
+
+    it('returns false for non-dateTime type', () => {
+      expect(isTimezone(makeProperty({ type: 'varchar' }))).to.be.false;
+    });
+  });
+
+  describe('isDrizzleColumn', () => {
+    it('returns true for regular column', () => {
+      expect(isDrizzleColumn(makeProperty())).to.be.true;
+    });
+
+    it('returns false for one-to-many relationship', () => {
+      const prop = makeProperty({
+        relationship: { aggregateName: 'Item', avoidConstraint: false, field: '', modulePath: 'app/item', type: 'one-to-many' },
+        type: 'relationship',
+      });
+      expect(isDrizzleColumn(prop)).to.be.false;
+    });
+
+    it('returns false for many-to-many relationship', () => {
+      const prop = makeProperty({
+        relationship: { aggregateName: 'Tag', avoidConstraint: false, field: '', modulePath: 'app/tag', type: 'many-to-many' },
+        type: 'relationship',
+      });
+      expect(isDrizzleColumn(prop)).to.be.false;
+    });
+
+    it('returns false for one-to-one without field', () => {
+      const prop = makeProperty({
+        relationship: { aggregateName: 'Profile', avoidConstraint: false, field: '', modulePath: 'app/profile', type: 'one-to-one' },
+        type: 'relationship',
+      });
+      expect(isDrizzleColumn(prop)).to.be.false;
+    });
+
+    it('returns true for one-to-one with field', () => {
+      const prop = makeProperty({
+        relationship: { aggregateName: 'Profile', avoidConstraint: false, field: 'profileId', modulePath: 'app/profile', type: 'one-to-one' },
+        type: 'id',
+      });
+      expect(isDrizzleColumn(prop)).to.be.true;
+    });
+
+    it('returns true for many-to-one with field', () => {
+      const prop = makeProperty({
+        relationship: { aggregateName: 'Category', avoidConstraint: false, field: 'categoryId', modulePath: 'app/category', type: 'many-to-one' },
+        type: 'id',
+      });
+      expect(isDrizzleColumn(prop)).to.be.true;
+    });
+  });
+
+  describe('isDrizzleOneRelationOwner', () => {
+    it('returns true for many-to-one with field', () => {
+      const prop = makeProperty({
+        relationship: { aggregateName: 'Category', avoidConstraint: false, field: 'categoryId', modulePath: 'app/category', type: 'many-to-one' },
+        type: 'id',
+      });
+      expect(isDrizzleOneRelationOwner(prop)).to.be.true;
+    });
+
+    it('returns true for one-to-one with field', () => {
+      const prop = makeProperty({
+        relationship: { aggregateName: 'Profile', avoidConstraint: false, field: 'profileId', modulePath: 'app/profile', type: 'one-to-one' },
+        type: 'id',
+      });
+      expect(isDrizzleOneRelationOwner(prop)).to.be.true;
+    });
+
+    it('returns false for many-to-one without field', () => {
+      const prop = makeProperty({
+        relationship: { aggregateName: 'Category', avoidConstraint: false, field: '', modulePath: 'app/category', type: 'many-to-one' },
+        type: 'id',
+      });
+      expect(isDrizzleOneRelationOwner(prop)).to.be.false;
+    });
+  });
+
+  describe('isDrizzleOneRelationInverse', () => {
+    it('returns true for one-to-one without field', () => {
+      const prop = makeProperty({
+        relationship: { aggregateName: 'Profile', avoidConstraint: false, field: '', modulePath: 'app/profile', type: 'one-to-one' },
+        type: 'relationship',
+      });
+      expect(isDrizzleOneRelationInverse(prop)).to.be.true;
+    });
+
+    it('returns false for one-to-one with field', () => {
+      const prop = makeProperty({
+        relationship: { aggregateName: 'Profile', avoidConstraint: false, field: 'profileId', modulePath: 'app/profile', type: 'one-to-one' },
+        type: 'id',
+      });
+      expect(isDrizzleOneRelationInverse(prop)).to.be.false;
+    });
+  });
+
+  describe('isDrizzleManyRelation', () => {
+    it('returns true for one-to-many', () => {
+      const prop = makeProperty({
+        relationship: { aggregateName: 'Item', avoidConstraint: false, field: '', modulePath: 'app/item', type: 'one-to-many' },
+        type: 'relationship',
+      });
+      expect(isDrizzleManyRelation(prop)).to.be.true;
+    });
+
+    it('returns false for many-to-one', () => {
+      const prop = makeProperty({
+        relationship: { aggregateName: 'Category', avoidConstraint: false, field: 'categoryId', modulePath: 'app/category', type: 'many-to-one' },
+        type: 'id',
+      });
+      expect(isDrizzleManyRelation(prop)).to.be.false;
+    });
+  });
+
+  describe('isDrizzleManyToManyRelation', () => {
+    it('returns true for many-to-many', () => {
+      const prop = makeProperty({
+        relationship: { aggregateName: 'Tag', avoidConstraint: false, field: '', modulePath: 'app/tag', singularName: 'tag', type: 'many-to-many' },
+        type: 'relationship',
+      });
+      expect(isDrizzleManyToManyRelation(prop)).to.be.true;
+    });
+
+    it('returns false for one-to-many', () => {
+      const prop = makeProperty({
+        relationship: { aggregateName: 'Item', avoidConstraint: false, field: '', modulePath: 'app/item', type: 'one-to-many' },
+        type: 'relationship',
+      });
+      expect(isDrizzleManyToManyRelation(prop)).to.be.false;
+    });
+  });
+});

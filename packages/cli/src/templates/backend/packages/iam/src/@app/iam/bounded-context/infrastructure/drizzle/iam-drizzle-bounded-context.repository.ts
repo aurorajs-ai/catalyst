@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam/bounded-context.aurora.yaml
+ */
+import {
+  IamBoundedContext,
+  IamCreateBoundedContextInput,
+  IamUpdateBoundedContextByIdInput,
+  IamUpdateBoundedContextsInput,
+} from '@api/graphql';
+import { iamBoundedContextTable } from '@app/iam/bounded-context';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCatalystRepository,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+@Injectable()
+export class IamDrizzleBoundedContextRepository extends DrizzleCatalystRepository<
+  typeof iamBoundedContextTable.$inferSelect,
+  IamBoundedContext,
+  IamCreateBoundedContextInput,
+  IamUpdateBoundedContextByIdInput,
+  IamUpdateBoundedContextsInput
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  ) {
+    super();
+    this.table = iamBoundedContextTable;
+    this.queryKey = 'iamBoundedContext';
+    this.aggregateName = 'IamBoundedContext';
+  }
+}

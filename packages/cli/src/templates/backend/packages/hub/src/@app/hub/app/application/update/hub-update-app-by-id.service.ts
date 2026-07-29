@@ -1,0 +1,25 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/hub/app.aurora.yaml
+ */
+import { HubUpdateAppByIdInput } from '@api/graphql';
+import { HubDrizzleAppRepository } from '@app/hub/app';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class HubUpdateAppByIdService {
+  constructor(private readonly repository: HubDrizzleAppRepository) {}
+
+  async main(
+    payload: HubUpdateAppByIdInput,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<void> {
+    await this.repository.updateById(payload, {
+      constraint,
+      handlerMeta,
+      updateByIdOptions: handlerMeta?.repositoryOptions,
+    });
+  }
+}

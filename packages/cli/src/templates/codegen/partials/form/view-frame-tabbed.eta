@@ -1,0 +1,154 @@
+<%_
+  // ================================================================
+  // view-frame-tabbed.eta — View-mode detail frame for forms WITH tabs
+  //
+  // Variant of view-frame.eta for modules where any property declares
+  // `widget.tab`. The tabs wrapper (hlm-tabs + hlm-tabs-list +
+  // hlm-tabs-content panels) lives INSIDE the <au-<mod>-form> component
+  // because the triggers reference activeTab() and <tabId>HasErrors()
+  // computeds which are properties of the form class. This partial
+  // therefore omits the outer <section hlmCard> wrapper that
+  // view-frame.eta emits — each tab panel inside the form already
+  // owns its own <section hlmCard>.
+  //
+  // NOTE: this partial intentionally duplicates the toolbar markup of
+  // view-frame.eta. If the toolbar (Cancel/Save buttons, header) gains
+  // new behavior, BOTH files must be updated. Refactoring the toolbar
+  // into a shared mini-partial is parked as a follow-up to SPEC-12.
+  //
+  // Requires the parent shell to declare, by convention:
+  //   - `mode: Signal<'new' | 'edit'>`
+  //   - `shell: ReturnType<typeof useAggregateShell>` with `initial`, `loading`
+  //   - `onSave(value)`, `onCancel()` methods
+  //   - For each relational widget: `<relSingularName>Options` signal
+  //     and (for grid types) `<relSingularName>Columns` const.
+  // ================================================================
+  const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const moduleIcon = it.schema.front?.outlineIcon ?? '';
+
+  // Per-relation bindings to forward `<rel>Options`/`<rel>Columns` from shell to form.
+  const RELATIONAL_TYPES = new Set([
+    it.widgetType.SELECT,
+    it.widgetType.MULTIPLE_SELECT,
+    it.widgetType.SEARCH_SELECT,
+    it.widgetType.MULTIPLE_SEARCH_SELECT,
+    it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
+    it.widgetType.GRID_SELECT_ELEMENT,
+    it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+  ]);
+  const ASYNC_SEARCH_SELECT_TYPES = new Set([
+    it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
+  ]);
+  const ccRelMeta = (it.schema.aggregateProperties || [])
+    .filter(p => p.relationship && RELATIONAL_TYPES.has(p.widget?.type))
+    .map(p => ({
+      relSingular: it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p)),
+      relPascal: it.fmt.toPascalCase(it.mappers.getRelationshipSingularName(p)),
+      needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT || p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+      isAsync: ASYNC_SEARCH_SELECT_TYPES.has(p.widget?.type),
+    }));
+
+  // Embedded-only: forwards the detail shell editLang computed to the dumb
+  // form leaf (see __module_name__-detail.component.ts.eta and
+  // __module_name__-form.component.ts.eta for the full rationale). Centralized
+  // in i18n-embedded.ts (it.i18nEmbedded.isEmbeddedI18n) — single source of
+  // truth across every template that needs this predicate.
+  const ccIsI18nTable = it.isI18n && it.i18nStrategy === 'table';
+  const ccIsEmbeddedI18n = it.i18nEmbedded.isEmbeddedI18n(it.isI18n, it.i18nStrategy);
+  /* Delete-translation button (i18n-translations-ui follow-up, item 4;
+     extended to embedded strategy in feat/embedded-delete-translation) —
+     see the identical block in view-frame.eta (duplicated toolbar, same
+     parked-refactor note above) for the full rationale. */
+  const ccHasDeleteTranslation =
+    (ccIsI18nTable && !it.filters.isOperationExcluded(it.schema, 'deleteById')) ||
+    (ccIsEmbeddedI18n && !it.filters.isOperationExcluded(it.schema, 'updateById'));
+_%>
+      <!-- Header -->
+      <div class="mb-2 flex items-center justify-between">
+        <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
+<% if (moduleIcon) { -%>
+          <ng-icon
+            name="<%= moduleIcon %>"
+            class="text-[1em]"
+          />
+<% } -%>
+          {{ mode() === 'new' ? t('Create') : t('Edit') }} {{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>') }}
+        </h1>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="flex items-center justify-end gap-2">
+        <button
+          hlmBtn
+          variant="outline"
+          size="sm"
+          (click)="onCancel()"
+        >
+          {{ t('Cancel') }}
+        </button>
+<% if (ccHasDeleteTranslation) { -%>
+        @if (mode() === 'edit' && disableNotI18nFields()) {
+          <button
+            hlmBtn
+            variant="destructive"
+            size="sm"
+            (click)="onDeleteTranslation()"
+          >
+            {{ t('DeleteTranslation') }}
+          </button>
+        }
+<% } -%>
+        <button
+          type="submit"
+          [disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"
+          hlmBtn
+          size="sm"
+          form="<%= it.filters.getFormHtmlId(it.schema.moduleName) %>"
+        >
+          @if (shell.loading()) {
+            <hlm-spinner class="text-sm" />
+          }
+          {{ mode() === 'new' ? t('Create') : t('Save') }}
+        </button>
+      </div>
+
+      <!-- Tabbed -->
+      <au-<%= modKebab %>-form
+        #form
+        [initial]="shell.initial()"
+        [mode]="mode()"
+<% if (it.isI18n) { -%>
+        [disableNotI18nFields]="disableNotI18nFields()"
+<% } -%>
+<% if (ccIsEmbeddedI18n) { -%>
+        [editLang]="editLang()"
+<% } -%>
+<%_
+  // Manager-pattern (grid-multi) widgets render OUTSIDE the form as their
+  // own section card in the detail shell. Skip them in the form-tag
+  // binding loop — the form is a dumb leaf without per-widget I/O ports.
+  const ccGridMultiMeta = it.gridMultiMeta ?? [];
+  const ccGridMultiByRel = new Set(ccGridMultiMeta.map(m => m.relSingular));
+_%>
+<% for (const meta of ccRelMeta) { -%>
+<% if (ccGridMultiByRel.has(meta.relSingular)) { -%>
+<% /* grid-multi: rendered by detail shell, not by form. Skip. */ -%>
+<% } else if (meta.isAsync) { -%>
+        [<%= meta.relSingular %>Options]="<%= meta.relSingular %>.options()"
+        [<%= meta.relSingular %>Loading]="<%= meta.relSingular %>.loading()"
+        (<%= meta.relSingular %>Search)="<%= meta.relSingular %>.onSearch($event)"
+        (<%= meta.relSingular %>LoadMore)="<%= meta.relSingular %>.onLoadMore()"
+<% } else { -%>
+        [<%= meta.relSingular %>Options]="<%= meta.relSingular %>Options()"
+<% if (meta.needsColumns) { -%>
+        [<%= meta.relSingular %>Columns]="<%= meta.relSingular %>Columns"
+<% } -%>
+<% } -%>
+<% } -%>
+        (save)="onSave($event)"
+        (cancel)="onCancel()"
+      />

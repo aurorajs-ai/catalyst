@@ -1,0 +1,24 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam/role.aurora.yaml
+ */
+import { IamDrizzleRoleRepository } from '@app/iam/role';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class IamDeleteRoleByIdService {
+  constructor(private readonly repository: IamDrizzleRoleRepository) {}
+
+  async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<void> {
+    const role = await this.repository.findById(id, {
+      constraint,
+      handlerMeta,
+    });
+
+    await this.repository.deleteById(role.id, {
+      deleteOptions: handlerMeta?.repositoryOptions,
+      handlerMeta,
+    });
+  }
+}

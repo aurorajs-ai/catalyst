@@ -1,0 +1,676 @@
+/**
+ * Back-end handler. Orchestrates server-side code generation: template emission (@app, @api,
+ * postman, tests), ts-morph reference wiring, lockfile management, and YAML config persistence.
+ */
+import { execFile } from 'node:child_process';
+import * as fs from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { IndentationText, Project, QuoteKind } from 'ts-morph';
+import { NewLineKind } from 'typescript';
+
+import type { GenerationContext, TemplateElement } from '../domain/model.js';
+import type { PackageInstaller } from '../packages/package-installer.js';
+
+import {
+  API_CONTAINER,
+  APP_CONTAINER,
+  BACK_PACKAGES,
+} from '../domain/config.js';
+import { getCustomFieldValueExcludedFiles } from '../domain/custom-field-value.js';
+import { getI18nTableExcludedFiles } from '../domain/i18n-table.js';
+import { buildPivotSchema } from '../domain/model.js';
+import {
+  getEnumProperties,
+  getManyToManyRelationshipProperties,
+  getValueObjectsProperties,
+  hasI18nProperties,
+} from '../domain/property-filters.js';
+import { saveSchema } from '../domain/schema-loader.js';
+import { CodeWriter } from '../engine/code-writer/code-writer.js';
+import {
+  generateContents,
+  generateFromTemplate,
+  type GenerateOptions,
+  type GenerationResult,
+} from '../engine/file-manager.js';
+import { saveLockFiles } from '../engine/lock-file.js';
+import {
+  getBaseTemplatesDir,
+  getTemplatesDir,
+} from '../engine/template-engine.js';
+import { toKebabCase } from '../utils/string-utils.js';
+import {
+  buildOptions,
+  buildPropertyOptions,
+  copyDirRecursive,
+  ensureDir,
+  logger,
+} from './handler-utils.js';
+
+export async function generateBackModule(
+  ctx: GenerationContext,
+  options: { hasTestingFiles?: boolean } = {},
+): Promise<GenerationResult> {
+  const { schema } = ctx;
+  const result: GenerationResult = { lockFiles: [], originFiles: [] };
+
+  // 1. Generate @app module files
+  await generateAppFiles(ctx, result);
+
+  // 2. Generate @app pivot files
+  await generateAppPivotFiles(ctx, result);
+
+  // 3. Generate @api files
+  await generateApiFiles(ctx, result);
+
+  // 4. Generate @api pivot files
+  await generateApiPivotFiles(ctx, result);
+
+  // 5. Generate additional API files
+  await generateAdditionalApiFiles(ctx, result);
+
+  // 6. Wire ts-morph references
+  await addReferences(ctx);
+
+  // 7. Wire pivot references
+  await addPivotReferences(ctx);
+
+  // 8. Optionally generate testing files
+  if (options.hasTestingFiles) {
+    await generateTestingFiles(ctx, result);
+  }
+
+  // 9. Generate postman files
+  await generatePostmanFiles(ctx, result);
+
+  // 10. Save YAML config
+  saveSchema(schema);
+
+  // 11. Write lock file
+  saveLockFiles(
+    toKebabCase(schema.boundedContextName),
+    schema.moduleName,
+    result.lockFiles,
+    ctx.scope,
+  );
+
+  return result;
+}
+
+export async function newBackApp(
+  appName: string,
+  _flags: GenerationContext['flags'],
+): Promise<void> {
+  if (!appName)
+    throw new Error('App name is required to create a back application');
+
+  const src = join(getBaseTemplatesDir(), 'backend', 'application');
+  if (!fs.existsSync(src)) {
+    throw new Error(`Back application template not found at ${src}`);
+  }
+
+  copyDirRecursive(src, appName, true);
+}
+
+export async function addBackPackage(
+  packageFolder: string,
+  flags: GenerationContext['flags'],
+): Promise<string | undefined> {
+  if (!packageFolder) throw new Error('Package folder is required');
+
+  // O2 fix: resolve a single workspaceDir used for BOTH the copy destination
+  // and the installer cwd.  The package template trees are laid out as
+  // `packages/<pkg>/src/@api/...` (no `backend/` prefix), so copying into
+  // workspaceDir lands `src/@api` next to the existing `src/` tree.
+  const workspaceDir = 'backend';
+  const monorepoRoot = process.cwd();
+  const resolvedWorkspaceDir = join(monorepoRoot, workspaceDir);
+
+  // Guard: ensure we are running from the monorepo root by confirming the
+  // resolved backend workspace contains a `src/` directory.
+  // Running `catalyst add backend` from inside the `backend/` workspace or
+  // from an unrelated directory produces a misleading ts-morph error — this
+  // clear message tells the operator where to run the command instead.
+  const expectedSrcDir = join(resolvedWorkspaceDir, 'src');
+  if (!fs.existsSync(expectedSrcDir)) {
+    throw new Error(
+      `Expected a backend workspace at "${resolvedWorkspaceDir}" (looking for "${expectedSrcDir}"), ` +
+        `but that directory does not exist. ` +
+        `Run "catalyst add backend" from the monorepo root (the directory that contains the "backend/" folder).`,
+    );
+  }
+
+  const definition = BACK_PACKAGES.find(
+    (p) => p.packageFolder === packageFolder,
+  );
+  const force = flags.force ?? false;
+  const allSkipped: string[] = [];
+
+  if (definition?.members && definition.members.length > 0) {
+    // Meta-package: copy each member template tree into the workspace dir.
+    for (const member of definition.members) {
+      const memberSrc = join(
+        getBaseTemplatesDir(),
+        'backend',
+        'packages',
+        member,
+      );
+      if (!fs.existsSync(memberSrc)) {
+        throw new Error(
+          `Back package member folder "${member}" not found at ${memberSrc}`,
+        );
+      }
+
+      const memberSkipped = copyDirRecursive(
+        memberSrc,
+        resolvedWorkspaceDir,
+        force,
+      );
+      allSkipped.push(...memberSkipped);
+    }
+  } else {
+    // Single-package: copy the package template tree (original behavior).
+    const src = join(
+      getBaseTemplatesDir(),
+      'backend',
+      'packages',
+      packageFolder,
+    );
+    if (!fs.existsSync(src)) {
+      throw new Error(
+        `Back package folder "${packageFolder}" not found at ${src}`,
+      );
+    }
+
+    const singleSkipped = copyDirRecursive(src, resolvedWorkspaceDir, force);
+    allSkipped.push(...singleSkipped);
+  }
+
+  const installerMessage = await runPackageInstaller(
+    packageFolder,
+    workspaceDir,
+    'aurora-back',
+  );
+
+  if (allSkipped.length > 0 && !force) {
+    const skipNotice = `⚠ Skipped ${allSkipped.length} existing file(s). Re-run with --force to overwrite them.`;
+    return installerMessage ? `${installerMessage}\n${skipNotice}` : skipNotice;
+  }
+
+  return installerMessage;
+}
+
+const execFileAsync = promisify(execFile);
+
+async function runPackageInstaller(
+  packageName: string,
+  workspaceDir: string,
+  workspaceFilter: string,
+): Promise<string | undefined> {
+  const __dirname = fileURLToPath(new URL('.', import.meta.url));
+  const installModulePath = join(
+    __dirname,
+    '..',
+    'packages',
+    'installers',
+    `${packageName}.js`,
+  );
+
+  if (!fs.existsSync(installModulePath)) return;
+
+  const mod = (await import(installModulePath)) as {
+    default: PackageInstaller;
+  };
+  const installer = mod.default;
+
+  const monorepoRoot = process.cwd();
+  const cwd = join(monorepoRoot, workspaceDir);
+  const tsConfigFilePath = join(cwd, 'tsconfig.json');
+
+  const project = new Project({
+    manipulationSettings: {
+      indentationText: IndentationText.TwoSpaces,
+      newLineKind: NewLineKind.LineFeed,
+      quoteKind: QuoteKind.Single,
+      usePrefixAndSuffixTextForRename: false,
+      useTrailingCommas: false,
+    },
+    tsConfigFilePath,
+  });
+
+  const exec = async (cmd: string, args: string[]): Promise<void> => {
+    await execFileAsync(cmd, args, { cwd });
+  };
+
+  const install = async (
+    packages: string[],
+    opts?: { dev?: boolean },
+  ): Promise<void> => {
+    const devFlag = opts?.dev ? ['-D'] : [];
+    await execFileAsync(
+      'pnpm',
+      ['--filter', workspaceFilter, 'add', ...devFlag, ...packages],
+      { cwd: monorepoRoot },
+    );
+  };
+
+  const sourceFile = (...segments: string[]) => {
+    const filePath = join(cwd, 'src', ...segments);
+    return project.addSourceFileAtPath(filePath);
+  };
+
+  return installer({ cwd, exec, install, project, sourceFile });
+}
+
+export async function generateAppFiles(
+  ctx: GenerationContext,
+  result: GenerationResult,
+): Promise<void> {
+  const { schema } = ctx;
+  if (schema.excludedFiles?.includes('src/@app/**')) return;
+
+  const bcKebab = toKebabCase(schema.boundedContextName);
+  const modKebab = toKebabCase(schema.moduleName);
+  const outputBase = join(ctx.baseDir, 'src', APP_CONTAINER, bcKebab);
+  ensureDir(ctx.baseDir, join('src', APP_CONTAINER, bcKebab));
+
+  const options = buildOptions(ctx.schema, ctx);
+  // hasCustomFields (design.md D2, add-custom-fields change): skip the
+  // custom-field-value satellite schema file entirely for modules that have
+  // not opted in — generateContents() would otherwise write it as a
+  // near-empty stub (only the header comment survives its internal
+  // `<% if %>` guard) for EVERY module, breaking the "no flag -> no change"
+  // non-breaking contract at the file-tree level.
+  options.excludedFiles = [
+    ...(options.excludedFiles ?? []),
+    ...getCustomFieldValueExcludedFiles(schema),
+    ...getI18nTableExcludedFiles(schema),
+  ];
+
+  await generateFromTemplate(
+    logger,
+    'backend/@app' as TemplateElement,
+    outputBase,
+    '',
+    options,
+    result,
+  );
+
+  // Value objects per property
+  const templatesDir = getTemplatesDir();
+  for (const property of getValueObjectsProperties(
+    schema.aggregateProperties,
+  )) {
+    const typePath = join(
+      templatesDir,
+      'backend',
+      'value-object',
+      property.type,
+    );
+    if (!fs.existsSync(typePath)) continue;
+    // eslint-disable-next-line no-await-in-loop
+    await generateContents(
+      logger,
+      typePath,
+      outputBase,
+      join(modKebab, 'domain', 'value-objects'),
+      buildPropertyOptions(options, property),
+      result,
+    );
+  }
+
+  // Enum types per enum property
+  for (const property of getEnumProperties(schema.aggregateProperties)) {
+    const enumPath = join(templatesDir, 'backend', 'types', 'enum');
+    if (!fs.existsSync(enumPath)) continue;
+    // eslint-disable-next-line no-await-in-loop
+    await generateContents(
+      logger,
+      enumPath,
+      outputBase,
+      join(modKebab, 'domain', 'types'),
+      buildPropertyOptions(options, property),
+      result,
+    );
+  }
+}
+
+async function generateAppPivotFiles(
+  ctx: GenerationContext,
+  result: GenerationResult,
+): Promise<void> {
+  const { schema } = ctx;
+  if (!Array.isArray(schema.aggregateProperties)) return;
+
+  const templatesDir = getTemplatesDir();
+
+  for (const property of getManyToManyRelationshipProperties(
+    schema.aggregateProperties,
+  )) {
+    if (!property.relationship?.pivot) continue;
+
+    const { pivot } = property.relationship;
+    const pivotBcKebab = toKebabCase(pivot.boundedContextName);
+    const pivotModKebab = toKebabCase(pivot.moduleName);
+    const pivotOutputBase = join(
+      ctx.baseDir,
+      'src',
+      APP_CONTAINER,
+      pivotBcKebab,
+    );
+    ensureDir(ctx.baseDir, join('src', APP_CONTAINER, pivotBcKebab));
+
+    const pivotSchema = buildPivotSchema(pivot);
+    const pivotOpts = buildOptions(pivotSchema, ctx);
+    // hasCustomFields: pivot (many-to-many join) tables never opt in
+    // (buildPivotSchema never sets the flag — design.md D2 excludes pivots),
+    // so this is always an exclusion for pivot generation.
+    pivotOpts.excludedFiles = [
+      ...(pivotOpts.excludedFiles ?? []),
+      ...getCustomFieldValueExcludedFiles(pivotSchema),
+      ...getI18nTableExcludedFiles(pivotSchema),
+    ];
+
+    // Pivots only need module-level files; targeting the module subdirectory directly
+    // avoids duplicating BC-level seed/index for the same bounded context.
+    // eslint-disable-next-line no-await-in-loop
+    await generateFromTemplate(
+      logger,
+      'backend/@app/__module_name__' as TemplateElement,
+      join(pivotOutputBase, toKebabCase(pivot.moduleName)),
+      '',
+      pivotOpts,
+      result,
+    );
+
+    for (const pivotProp of getValueObjectsProperties(
+      pivot.aggregateProperties,
+    )) {
+      const typePath = join(
+        templatesDir,
+        'backend',
+        'value-object',
+        pivotProp.type,
+      );
+      if (!fs.existsSync(typePath)) continue;
+      // eslint-disable-next-line no-await-in-loop
+      await generateContents(
+        logger,
+        typePath,
+        pivotOutputBase,
+        join(pivotModKebab, 'domain', 'value-objects'),
+        buildPropertyOptions(pivotOpts, pivotProp),
+        result,
+      );
+    }
+
+    for (const pivotProp of getEnumProperties(pivot.aggregateProperties)) {
+      const enumPath = join(templatesDir, 'backend', 'types', 'enum');
+      if (!fs.existsSync(enumPath)) continue;
+      // eslint-disable-next-line no-await-in-loop
+      await generateContents(
+        logger,
+        enumPath,
+        pivotOutputBase,
+        join(pivotModKebab, 'domain', 'types'),
+        buildPropertyOptions(pivotOpts, pivotProp),
+        result,
+      );
+    }
+  }
+}
+
+export async function generateApiFiles(
+  ctx: GenerationContext,
+  result: GenerationResult,
+): Promise<void> {
+  const { schema } = ctx;
+  if (schema.excludedFiles?.includes('src/@api/**')) return;
+
+  const bcKebab = toKebabCase(schema.boundedContextName);
+  const outputBase = join(ctx.baseDir, 'src', API_CONTAINER, bcKebab);
+  ensureDir(ctx.baseDir, join('src', API_CONTAINER, bcKebab));
+
+  const options = buildOptions(ctx.schema, ctx);
+  // hasCustomFields: see the matching comment in generateAppFiles above —
+  // same rationale, this time for the @api resolver stub template.
+  options.excludedFiles = [
+    ...(options.excludedFiles ?? []),
+    ...getCustomFieldValueExcludedFiles(schema),
+    ...getI18nTableExcludedFiles(schema),
+  ];
+  await generateFromTemplate(
+    logger,
+    'backend/@api' as TemplateElement,
+    outputBase,
+    '',
+    options,
+    result,
+  );
+}
+
+async function generateApiPivotFiles(
+  ctx: GenerationContext,
+  result: GenerationResult,
+): Promise<void> {
+  const { schema } = ctx;
+  if (!Array.isArray(schema.aggregateProperties)) return;
+
+  for (const property of getManyToManyRelationshipProperties(
+    schema.aggregateProperties,
+  )) {
+    if (!property.relationship?.pivot) continue;
+
+    const { pivot } = property.relationship;
+    const pivotBcKebab = toKebabCase(pivot.boundedContextName);
+    const pivotOutputBase = join(
+      ctx.baseDir,
+      'src',
+      API_CONTAINER,
+      pivotBcKebab,
+    );
+    ensureDir(ctx.baseDir, join('src', API_CONTAINER, pivotBcKebab));
+
+    const pivotSchema = buildPivotSchema(pivot);
+    const pivotOpts = buildOptions(pivotSchema, ctx);
+    // hasCustomFields: pivots never opt in — see generateAppPivotFiles above.
+    pivotOpts.excludedFiles = [
+      ...(pivotOpts.excludedFiles ?? []),
+      ...getCustomFieldValueExcludedFiles(pivotSchema),
+      ...getI18nTableExcludedFiles(pivotSchema),
+    ];
+
+    // eslint-disable-next-line no-await-in-loop
+    await generateFromTemplate(
+      logger,
+      'backend/@api' as TemplateElement,
+      pivotOutputBase,
+      '',
+      pivotOpts,
+      result,
+    );
+  }
+}
+
+async function generateAdditionalApiFiles(
+  ctx: GenerationContext,
+  result: GenerationResult,
+): Promise<void> {
+  const { schema } = ctx;
+  if (!schema.additionalApis?.length) return;
+
+  const bcKebab = toKebabCase(schema.boundedContextName);
+  const apiOutputBase = join(ctx.baseDir, 'src', API_CONTAINER, bcKebab);
+  const appOutputBase = join(ctx.baseDir, 'src', APP_CONTAINER, bcKebab);
+  const templatesDir = getTemplatesDir();
+  const additionalApiPath = join(templatesDir, 'backend', 'additional-@api');
+  const additionalAppPath = join(templatesDir, 'backend', 'additional-@app');
+
+  const baseOpts = buildOptions(ctx.schema, ctx);
+
+  for (const api of schema.additionalApis) {
+    const options: GenerateOptions = {
+      ...baseOpts,
+      currentAdditionalApi: api,
+    };
+
+    // controllers & resolvers → @api
+    if (fs.existsSync(additionalApiPath)) {
+      // eslint-disable-next-line no-await-in-loop
+      await generateContents(
+        logger,
+        additionalApiPath,
+        apiOutputBase,
+        '',
+        options,
+        result,
+      );
+    }
+
+    // handler → @app
+    if (fs.existsSync(additionalAppPath)) {
+      // eslint-disable-next-line no-await-in-loop
+      await generateContents(
+        logger,
+        additionalAppPath,
+        appOutputBase,
+        '',
+        options,
+        result,
+      );
+    }
+  }
+}
+
+async function generateTestingFiles(
+  ctx: GenerationContext,
+  result: GenerationResult,
+): Promise<void> {
+  const templatesDir = getTemplatesDir();
+  const testPath = join(templatesDir, 'backend', 'test');
+  if (!fs.existsSync(testPath)) return;
+
+  const options = buildOptions(ctx.schema, ctx);
+  await generateContents(
+    logger,
+    testPath,
+    ctx.baseDir,
+    'test',
+    options,
+    result,
+  );
+}
+
+async function generatePostmanFiles(
+  ctx: GenerationContext,
+  result: GenerationResult,
+): Promise<void> {
+  const { schema } = ctx;
+  const bcKebab = toKebabCase(schema.boundedContextName);
+  const postmanDir = join(ctx.baseDir, 'postman', bcKebab);
+  ensureDir(ctx.baseDir, join('postman', bcKebab));
+
+  const options = buildOptions(ctx.schema, ctx);
+  await generateFromTemplate(
+    logger,
+    'backend/postman' as TemplateElement,
+    postmanDir,
+    '',
+    options,
+    result,
+  );
+}
+
+async function addReferences(ctx: GenerationContext): Promise<void> {
+  const { schema } = ctx;
+  const srcDir = join(ctx.baseDir, 'src');
+
+  const codeWriter = new CodeWriter({
+    aggregateName: schema.aggregateName,
+    apiDirectory: API_CONTAINER,
+    appDirectory: join(APP_CONTAINER),
+    boundedContextName: schema.boundedContextName.toLowerCase(),
+    hasI18n: hasI18nProperties(schema.aggregateProperties),
+    i18nStrategy: schema.i18nStrategy ?? 'embedded',
+    moduleName: schema.moduleName.toLowerCase(),
+    moduleNames: schema.moduleNames.toLowerCase(),
+    srcDirectory: srcDir,
+  });
+
+  codeWriter.generateBackAppBoundedContextReferences(
+    schema.aggregateProperties,
+    schema.excludedFiles,
+  );
+  codeWriter.declareBackApplicationItemsInModule();
+  // successor of the SequelizeModule.forFeature model registration (D3):
+  // upsert this module's pgTable into the per-BC relations assembly. The
+  // relations file now lives at `@app/<bc>/` (F5 group 12.1) and imports the
+  // pgTable from the module's OWN `@app/<bc>/<module>` output, so the gate
+  // checks the `src/@app/**` exclusion (not `src/@api/**` — that gated the
+  // file's OLD location, back when it lived under `@api/<bc>/`).
+  if (!schema.excludedFiles?.includes('src/@app/**')) {
+    codeWriter.declareBackSchemaInBcRelations(schema);
+  }
+
+  codeWriter.declareBackBoundedContextModuleInApplicationModule();
+  codeWriter.addSeedPermissions();
+
+  await codeWriter.formatSavedFiles();
+}
+
+export async function addPivotReferences(
+  ctx: GenerationContext,
+): Promise<void> {
+  const { schema } = ctx;
+  if (!Array.isArray(schema.aggregateProperties)) return;
+
+  const srcDir = join(ctx.baseDir, 'src');
+
+  for (const property of getManyToManyRelationshipProperties(
+    schema.aggregateProperties,
+  )) {
+    if (!property.relationship?.pivot) {
+      throw new Error(
+        `Pivot property is not defined in many-to-many relationship: ${property.name}`,
+      );
+    }
+
+    const { pivot } = property.relationship;
+
+    const codeWriter = new CodeWriter({
+      aggregateName: pivot.aggregateName,
+      apiDirectory: API_CONTAINER,
+      appDirectory: join(APP_CONTAINER),
+      boundedContextName: pivot.boundedContextName.toLowerCase(),
+      hasI18n: hasI18nProperties(pivot.aggregateProperties),
+      moduleName: pivot.moduleName.toLowerCase(),
+      moduleNames: pivot.moduleNames.toLowerCase(),
+      srcDirectory: srcDir,
+    });
+
+    codeWriter.generateBackAppBoundedContextReferences(
+      pivot.aggregateProperties,
+      schema.excludedFiles,
+    );
+    codeWriter.declareBackApplicationItemsInModule();
+    // the pivot is its own module (own pgTable) — it needs its own entry in
+    // the SAME per-BC relations file (now at `@app/<bc>/`, F5 group 12.1) the
+    // parent module's m2m entry references via `.through(r.<pivotKey>...)`.
+    if (!schema.excludedFiles?.includes('src/@app/**')) {
+      codeWriter.declareBackSchemaInBcRelations(buildPivotSchema(pivot));
+    }
+
+    codeWriter.declareBackBoundedContextModuleInApplicationModule();
+    // complete-m2m-dialog-mode-emission (D3): seed the pivot's own CRUD
+    // permissions, mirroring what `addReferences` already does for the
+    // owning module (line above, `addReferences`). Without this, the pivot
+    // module is generated with no seeded permissions and any endpoint
+    // guarded by a pivot permission is unreachable.
+    codeWriter.addSeedPermissions();
+
+    // eslint-disable-next-line no-await-in-loop
+    await codeWriter.formatSavedFiles();
+  }
+}

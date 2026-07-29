@@ -1,0 +1,19 @@
+boundedContextName: iam
+moduleName: section
+moduleNames: sections
+aggregateName: IamSection
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: label
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: label
+    type: varchar
+    nullable: false
+    length: 120
+    isI18n: true

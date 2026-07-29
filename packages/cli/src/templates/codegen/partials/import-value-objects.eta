@@ -1,0 +1,5 @@
+<% for (const prop of it.filters.getValueObjectsProperties(it.schema.aggregateProperties)) { -%>
+<% if (it.mappers.isAllowProperty(it.schema.moduleName, prop)) { -%>
+<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><% if (prop.isI18n) { -%>I18n<% } -%><%= it.fmt.toPascalCase(it.mappers.getPropertyName(prop)) %>,
+<% } -%>
+<% } -%>

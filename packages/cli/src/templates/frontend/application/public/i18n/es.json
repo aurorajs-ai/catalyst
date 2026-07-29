@@ -1,0 +1,92 @@
+{
+  "ActiveFilters": "Filtros activos",
+  "AddFilter": "Añadir filtro",
+  "Back": "Volver",
+  "Cancel": "Cancelar",
+  "Close": "Cerrar",
+  "ClearFilters": "Limpiar filtros",
+  "Columns": "Columnas",
+  "Contains": "Contiene",
+  "Create": "Crear",
+  "Created": {
+    "F": "Creada",
+    "M": "Creado"
+  },
+  "Delete": "Eliminar",
+  "Deleted": {
+    "F": "Eliminada",
+    "M": "Eliminado"
+  },
+  "DeleteConfirmation": "¿Estás seguro de que deseas eliminar \"{{name}}\"? Esta acción no se puede deshacer.",
+  "DeleteTranslation": "Borrar traducción",
+  "Edit": "Editar",
+  "Errors": {
+    "UniqueConstraint": "Ya existe un registro con {{field}}: '{{value}}'."
+  },
+  "DownloadCSV": "Descargar CSV",
+  "DownloadExcel": "Descargar Excel",
+  "EndsWith": "Termina en",
+  "Equals": "Igual a",
+  "Export": "Exportar",
+  "FilterPlaceholder": "Filtrar por todas las columnas...",
+  "Filters": "Filtros",
+  "GeneratePassword": "Generar contraseña",
+  "GreaterThan": "Mayor que",
+  "HidePassword": "Ocultar contraseña",
+  "LessThan": "Menor que",
+  "Link": "Vincular",
+  "ManageColumns": "Gestionar columnas",
+  "Pin": "Fijar columna",
+  "PinnedColumnsWarning": "Las columnas fijadas ocupan más de la mitad del viewport",
+  "PinnedLocked": "Fijada (siempre)",
+  "Unpin": "Desfijar columna",
+  "Name": "Nombre",
+  "New": {
+    "F": "Nueva",
+    "M": "Nuevo"
+  },
+  "NoCandidates": "Sin candidatos",
+  "NoLinkedItems": "Sin elementos vinculados",
+  "NoResults": "Sin resultados",
+  "Of": "de",
+  "OpenMenu": "Abrir menú",
+  "Page": "Página",
+  "ResetToDefault": "Restablecer",
+  "RowsPerPage": "Filas por página:",
+  "RowsSelected": "fila(s) seleccionada(s)",
+  "Save": "Guardar",
+  "Saved": {
+    "F": "Guardada",
+    "M": "Guardado"
+  },
+  "Updated": {
+    "F": "Actualizada",
+    "M": "Actualizado"
+  },
+  "SearchPlaceholder": "Filtrar...",
+  "Select": "Seleccionar",
+  "ShowPassword": "Mostrar contraseña",
+  "SomethingWentWrong": "Algo salió mal.",
+  "Successfully": "correctamente",
+  "SelectColumn": "Seleccionar columna",
+  "StartsWith": "Empieza por",
+  "Unlink": "Desvincular",
+  "UnlinkSelected": "Desvincular seleccionados",
+  "Validations": {
+    "AbsoluteHttpUrl": "Introduce una URL http(s) absoluta y sin fragmento.",
+    "Default": "Este campo no es válido.",
+    "Email": "Introduce un email válido.",
+    "MatchOther": "Los valores no coinciden.",
+    "Max": "El valor debe ser como máximo {{max}}.",
+    "MaxLength": "Debe tener como máximo {{max}} caracteres.",
+    "Min": "El valor debe ser como mínimo {{min}}.",
+    "MinLength": "Debe tener como mínimo {{min}} caracteres.",
+    "PasswordRule": "La contraseña no cumple los requisitos.",
+    "Pattern": "Formato no válido.",
+    "Required": "Este campo es obligatorio.",
+    "UniqueEmail": "Este email ya está en uso.",
+    "UniqueUsername": "Este nombre de usuario ya está en uso."
+  },
+  "Value": "Valor...",
+  "View": "Ver"
+}

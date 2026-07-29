@@ -1,0 +1,6 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>
+ */
+export * from './<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>.navigation';
+export * from './<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>.types';

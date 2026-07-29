@@ -1,0 +1,186 @@
+/**
+ * SPEC-15 cross-schema resolution helpers.
+ * When the parent's codegen needs the FK property pointing back to it from a child module,
+ * it loads the child schema on-demand. These helpers encapsulate the loading + lookup.
+ */
+
+import type { ModuleDefinitionSchema } from './model.js';
+
+import {
+  getDisplayFieldFirstIdentifier,
+  getDisplayFieldTemplate,
+} from './display-field.js';
+import { buildI18nEmbeddedColumns, isEmbeddedI18n } from './i18n-embedded.js';
+import { loadSchema } from './schema-loader.js';
+
+/**
+ * Resolves the FK property name on the child pointing back to the parent.
+ * Used by `widget.type: grid-elements-manager` dispatch to compute `parentFilter` and `parentDefaults`.
+ *
+ * Walks `aggregateProperties` in YAML order; returns the first property whose
+ * `relationship.type === 'many-to-one'` AND `relationship.modulePath === parentModulePath`.
+ * Throws if no such property exists.
+ *
+ * @param parentModulePath path of the parent module, format `<bc>/<mod>`.
+ * @param childModulePath  path of the child module, format `<bc>/<mod>`.
+ * @param cwd              working directory (defaults to `process.cwd()`).
+ */
+export function resolveChildFkField(
+  parentModulePath: string,
+  childModulePath: string,
+  cwd: string = process.cwd(),
+): string {
+  const [childBc, childMod] = childModulePath.split('/');
+  if (!childBc || !childMod) {
+    throw new Error(
+      `[SPEC-15] resolveChildFkField: invalid childModulePath '${childModulePath}'. Expected format '<bc>/<mod>'.`,
+    );
+  }
+
+  const childSchema = loadSchema(childBc, childMod, cwd);
+  return findFkProperty(childSchema, parentModulePath);
+}
+
+/**
+ * Pure lookup over an already-loaded child schema. Exposed separately for
+ * tests and for callers that have the schema in hand.
+ */
+export function findFkProperty(
+  childSchema: ModuleDefinitionSchema,
+  parentModulePath: string,
+): string {
+  for (const prop of childSchema.aggregateProperties) {
+    if (
+      prop.relationship?.type === 'many-to-one' &&
+      prop.relationship.modulePath === parentModulePath
+    ) {
+      return prop.name;
+    }
+  }
+
+  throw new Error(
+    `[SPEC-15] No many-to-one back-reference found in ${childSchema.boundedContextName}/${childSchema.moduleName} pointing to ${parentModulePath}. The child module must declare a property with relationship.type: many-to-one and relationship.modulePath: ${parentModulePath} for grid-elements-manager to work.`,
+  );
+}
+
+/**
+ * Resolves a single display-field property name of a target aggregate.
+ * Loads the target schema on-demand and returns a property identifier
+ * suitable for FK accessor-key emission.
+ *
+ * Resolution rules (delegated to `getDisplayFieldFirstIdentifier`):
+ *   - **Identifier-shape `displayField`** → returns the identifier directly.
+ *   - **Template-shape `displayField`** (e.g. `'{code} - {name}'`) →
+ *     returns the **first** identifier matched left-to-right in the
+ *     template (`'code'`). The columns template emits a comment flagging
+ *     the heuristic so a downstream maintainer can spot it.
+ *   - **No valid placeholder in the template** (e.g. `'literal text'`,
+ *     `'{}'`, `'{not.a.field}'`) → falls back to `'name'`.
+ *   - **Default (unset)** → returns `'name'`.
+ *
+ * Used by the columns template's FK auto-include to emit the correct
+ * null-safe `accessorFn: (row) => row.<rel>?.<targetDisplayField> ?? ''`.
+ *
+ * Delegates to {@link getTargetDisplayFieldInfo} for the actual schema load +
+ * identifier resolution — this function is now a thin `.name` projection over
+ * it, so the "resolve target displayField" logic exists in exactly ONE place.
+ *
+ * @param targetModulePath path of the target aggregate, format `<bc>/<mod>`.
+ * @param cwd              working directory (defaults to `process.cwd()`).
+ */
+export function getTargetDisplayField(
+  targetModulePath: string,
+  cwd: string = process.cwd(),
+): string {
+  return getTargetDisplayFieldInfo(targetModulePath, cwd).name;
+}
+
+/** Result of resolving a target aggregate's display-field, including whether it is embedded-i18n. */
+export interface TargetDisplayFieldInfo {
+  /** `'<base>I18n'` — present only when `isEmbeddedI18n`. */
+  i18nName?: string;
+  /** `true` iff `name` is an `isI18n` property AND the target is NOT table-strategy. */
+  isEmbeddedI18n: boolean;
+  /** First identifier of the target's `front.displayField` (same rules as `getTargetDisplayField`). */
+  name: string;
+  /** `'<base>I18nSearchText'` — present only when `isEmbeddedI18n`. */
+  searchTextName?: string;
+}
+
+/**
+ * Sister helper to `getTargetDisplayField`: resolves, in a SINGLE load of the
+ * target schema, everything the columns template's three relation branches
+ * (FK many-to-one, HasOne, many-to-many) need to emit a display column whose
+ * target `displayField` may be an embedded-i18n field — the map/search-text
+ * column names, so the caller never has to reload the schema or re-derive
+ * `isEmbeddedI18n` itself.
+ *
+ * `name` is computed exactly as `getTargetDisplayField` does today. When the
+ * property named `name` on the target aggregate is `isI18n: true` under a
+ * non-`'table'` `i18nStrategy`, `isEmbeddedI18n` is `true` and `i18nName`/
+ * `searchTextName` are derived via `buildI18nEmbeddedColumns(name)`.
+ * Otherwise (table-strategy i18n, or a plain scalar `name`) `isEmbeddedI18n`
+ * is `false` and the two derived names are omitted.
+ *
+ * `getTargetDisplayField` is left unchanged and keeps powering the
+ * search-select pipe args and delete-toast property access, which only need
+ * the scalar identifier.
+ *
+ * @param targetModulePath path of the target aggregate, format `<bc>/<mod>`.
+ * @param cwd              working directory (defaults to `process.cwd()`).
+ */
+export function getTargetDisplayFieldInfo(
+  targetModulePath: string,
+  cwd: string = process.cwd(),
+): TargetDisplayFieldInfo {
+  const [targetBc, targetMod] = targetModulePath.split('/');
+  if (!targetBc || !targetMod) {
+    throw new Error(
+      `getTargetDisplayFieldInfo: invalid targetModulePath '${targetModulePath}'. Expected format '<bc>/<mod>'.`,
+    );
+  }
+
+  const targetSchema = loadSchema(targetBc, targetMod, cwd);
+  const name = getDisplayFieldFirstIdentifier(targetSchema);
+  const property = targetSchema.aggregateProperties.find((p) => p.name === name);
+  const embedded = isEmbeddedI18n(Boolean(property?.isI18n), targetSchema.i18nStrategy);
+
+  if (!embedded) {
+    return { isEmbeddedI18n: false, name };
+  }
+
+  const { i18nName, searchTextName } = buildI18nEmbeddedColumns(name);
+  return { i18nName, isEmbeddedI18n: true, name, searchTextName };
+}
+
+/**
+ * Resolves a target aggregate's `displayField` as a placeholder template
+ * suitable for the `ToOptionsPipe` runtime pipe in the Aurora frontend lib.
+ *
+ * Resolution rules (delegated to `getDisplayFieldTemplate`):
+ *   - **Identifier shape** (`'email'`) → returns `'{email}'`.
+ *   - **Template shape** (`'{code} - {name}'`) → returns verbatim.
+ *   - **Default (unset)** → returns `'{name}'`.
+ *
+ * Used by the search-select-family relationship partials to emit the pipe
+ * argument in the form-component template. Sister to
+ * `getTargetDisplayField`, which returns a single property identifier for
+ * FK accessor-key emission.
+ *
+ * @param targetModulePath path of the target aggregate, format `<bc>/<mod>`.
+ * @param cwd              working directory (defaults to `process.cwd()`).
+ */
+export function getTargetDisplayFieldTemplate(
+  targetModulePath: string,
+  cwd: string = process.cwd(),
+): string {
+  const [targetBc, targetMod] = targetModulePath.split('/');
+  if (!targetBc || !targetMod) {
+    throw new Error(
+      `getTargetDisplayFieldTemplate: invalid targetModulePath '${targetModulePath}'. Expected format '<bc>/<mod>'.`,
+    );
+  }
+
+  const targetSchema = loadSchema(targetBc, targetMod, cwd);
+  return getDisplayFieldTemplate(targetSchema);
+}

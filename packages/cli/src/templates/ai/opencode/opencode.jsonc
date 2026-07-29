@@ -1,0 +1,69 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "context7": {
+      "type": "remote",
+      "url": "https://mcp.context7.com/mcp",
+      "headers": {
+        "CONTEXT7_API_KEY": "YOUR_API_KEY"
+      },
+      "enabled": true
+    },
+    "chrome-devtools": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "chrome-devtools-mcp@latest"
+      ]
+    }
+  },
+  "formatter": {
+    "prettier": {
+      "command": [
+        "npx",
+        "prettier",
+        "--write",
+        "$FILE"
+      ],
+      "extensions": [
+        ".ts",
+        ".tsx",
+        ".js",
+        ".jsx",
+        ".json",
+        ".html",
+        ".css",
+        ".scss",
+        ".md",
+        ".yaml",
+        ".yml"
+      ]
+    }
+  },
+  "permission": {
+    "bash": {
+      "*": "ask",
+      "git add*": "allow",
+      "git commit*": "allow",
+      "git restore*": "allow",
+      "git push*": "allow",
+      "git log*": "allow",
+      "git diff*": "allow",
+      "git status*": "allow",
+      "git branch*": "allow",
+      "git rev-parse*": "allow",
+      "git symbolic-ref*": "allow",
+      "gh auth*": "allow",
+      "gh pr*": "allow",
+      "npm run format*": "allow",
+      "npm test*": "allow",
+      "npx prettier*": "allow",
+      "npx tsc*": "allow",
+      "fd *": "allow",
+      "rg *": "allow",
+      "eza *": "allow",
+      "node *": "allow"
+    }
+  }
+}

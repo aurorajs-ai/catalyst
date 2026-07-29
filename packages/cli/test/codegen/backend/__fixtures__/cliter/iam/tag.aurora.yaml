@@ -1,0 +1,25 @@
+version: 0.0.1
+boundedContextName: iam
+moduleName: tag
+moduleNames: tags
+aggregateName: IamTag
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+hasCustomFields: true
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: code
+    type: varchar
+    maxLength: 64
+    nullable: false
+    index: unique
+  - name: createdAt
+    type: timestamp
+    nullable: true
+  - name: updatedAt
+    type: timestamp
+    nullable: true

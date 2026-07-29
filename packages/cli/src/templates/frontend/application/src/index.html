@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Frontend</title>
+    <base href="/" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
+    <link
+      type="image/x-icon"
+      rel="icon"
+      href="favicon.ico"
+    />
+  </head>
+  <body>
+    <!--
+      Anti-FOUC: apply the resolved palette class to <body> before first paint.
+      MUST be the FIRST child of <body> (not <head>): document.body must already
+      exist, yet this still runs before body content paints. ThemePaletteService is
+      the single source of truth post-bootstrap and corrects an unknown/stale value;
+      this script validates only the SHAPE of the class, so adding a palette needs
+      no change here. Resolution: localStorage (shape-valid) → build default.
+    -->
+    <script>
+      (function () {
+        var STORAGE_KEY = 'theme-palette';
+        var BUILD_DEFAULT = 'theme-neutral';
+        var persisted = null;
+        try {
+          persisted = localStorage.getItem(STORAGE_KEY);
+        } catch (_) {}
+        var palette = persisted && /^theme-[a-z0-9-]+$/.test(persisted) ? persisted : BUILD_DEFAULT;
+        document.body.classList.add(palette);
+      })();
+    </script>
+    <app-root></app-root>
+  </body>
+</html>

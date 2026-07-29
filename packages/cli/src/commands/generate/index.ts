@@ -1,0 +1,204 @@
+import { Args, Command, Flags } from '@oclif/core';
+import { execFileSync } from 'node:child_process';
+import * as fs from 'node:fs';
+
+import type { GenerationContext, Scope } from '../../generator/domain/model.js';
+
+import { loadSchema } from '../../generator/domain/schema-loader.js';
+import { loadLockFiles } from '../../generator/engine/lock-file.js';
+import { generateBackModule } from '../../generator/handlers/back.handler.js';
+import { generateFrontModule } from '../../generator/handlers/front.handler.js';
+import { toCurrentPath } from '../../origin/domain/origin-file.js';
+import { resolveReviewMode } from '../../origin/interactive/review-mode.js';
+import {
+  createDefaultReviewSessionIo,
+  runReviewSession,
+} from '../../origin/interactive/review-session.js';
+
+export default class Generate extends Command {
+  static override args = {
+    scope: Args.string({
+      description: 'Scope where the command will act.',
+      options: ['back', 'front'],
+      required: true,
+    }),
+    // eslint-disable-next-line perfectionist/sort-objects -- positional order matters for oclif
+    element: Args.string({
+      description: 'Type of element to generate.',
+      options: ['module'],
+      required: true,
+    }),
+  };
+  static override description =
+    "Generate a module's source code from its YAML definition.";
+  static override examples = [
+    '<%= config.bin %> generate back module --name=iam/account',
+    '<%= config.bin %> generate front module --name=iam/account',
+    '<%= config.bin %> generate back module --name=iam/account --tests --force',
+    '<%= config.bin %> generate back module --name=iam/account --target=api',
+  ];
+  static override flags = {
+    force: Flags.boolean({
+      char: 'f',
+      default: false,
+      description: 'Overwrite existing files.',
+    }),
+    name: Flags.string({
+      char: 'n',
+      description: 'Bounded context and module (e.g. "iam/account").',
+      required: true,
+    }),
+    'no-review': Flags.boolean({
+      default: false,
+      description: 'Skip the interactive review of generated `.origin` files.',
+      exclusive: ['review'],
+    }),
+    noGraphQLTypes: Flags.boolean({
+      char: 'g',
+      default: false,
+      description: 'Skip GraphQL type generation.',
+    }),
+    overwriteInterface: Flags.boolean({
+      char: 'w',
+      default: false,
+      description: 'Overwrite front-end interfaces.',
+    }),
+    review: Flags.boolean({
+      default: false,
+      description:
+        'Force the interactive review of generated `.origin` files.',
+      exclusive: ['no-review'],
+    }),
+    target: Flags.string({
+      description:
+        'Output subdirectory (default: "backend" for back, "frontend" for front).',
+    }),
+    tests: Flags.boolean({
+      char: 't',
+      default: false,
+      description: 'Generate e2e test files.',
+    }),
+    verbose: Flags.boolean({
+      char: 'v',
+      default: false,
+      description: 'Report all steps on screen.',
+    }),
+  };
+
+  public async run(): Promise<void> {
+    const { args, flags } = await this.parse(Generate);
+
+    if (args.element !== 'module') return;
+
+    const scope = args.scope as Scope;
+    const defaultDir = scope === 'back' ? 'backend' : 'frontend';
+    const baseDir = flags.target ?? defaultDir;
+
+    const { boundedContextName, moduleName } = this.parseName(flags.name);
+
+    const schema = loadSchema(boundedContextName, moduleName);
+    const lockFiles = loadLockFiles(boundedContextName, moduleName, scope);
+
+    const ctx: GenerationContext = {
+      baseDir,
+      flags: {
+        force: flags.force,
+        noGraphQLTypes: flags.noGraphQLTypes,
+        overwriteInterface: flags.overwriteInterface,
+        tests: flags.tests,
+        verbose: flags.verbose,
+      },
+      lockFiles,
+      overwrittenFiles: [],
+      schema,
+      scope,
+    };
+
+    let originFiles: string[] = [];
+
+    if (args.scope === 'back') {
+      const result = await generateBackModule(ctx, {
+        hasTestingFiles: flags.tests,
+      });
+
+      originFiles = result.originFiles;
+      this.log(
+        `Back-end module "${boundedContextName}/${moduleName}" generated.`,
+      );
+
+      if (!flags.noGraphQLTypes) {
+        this.log('Generating GraphQL types...');
+        try {
+          execFileSync('pnpm', ['back:graphql:types'], { stdio: 'inherit' });
+        } catch {
+          this.warn(
+            'GraphQL type generation failed. Run "pnpm back:graphql:types" manually.',
+          );
+        }
+      }
+    }
+
+    if (args.scope === 'front') {
+      const result = await generateFrontModule(ctx);
+
+      originFiles = result.originFiles;
+      this.log(
+        `Front-end module "${boundedContextName}/${moduleName}" generated.`,
+      );
+    }
+
+    // Nothing produced → no review, no hint, regardless of mode or TTY.
+    if (originFiles.length === 0) return;
+
+    const mode = resolveReviewMode({
+      isTty: Boolean(process.stdout.isTTY),
+      noReview: flags['no-review'],
+      review: flags.review,
+    });
+
+    if (mode === 'skip') {
+      this.logOriginSummary(originFiles.length);
+      return;
+    }
+
+    // Interactive: walk the user through the files this run produced, then
+    // report any they left pending (e.g. they chose Finish early).
+    const entries = originFiles.map((origin) => ({
+      current: toCurrentPath(origin),
+      origin,
+    }));
+    await runReviewSession(
+      entries,
+      createDefaultReviewSessionIo((message) => {
+        this.log(message);
+      }),
+    );
+
+    const residual = originFiles.filter((origin) => fs.existsSync(origin));
+    if (residual.length > 0) this.logOriginSummary(residual.length);
+  }
+
+  private logOriginSummary(count: number): void {
+    const noun = count === 1 ? 'file' : 'files';
+    this.log(
+      `${count} origin ${noun} pending review. Run "catalyst origin list" to inspect or "catalyst origin review" for an interactive walk-through.`,
+    );
+  }
+
+  private parseName(name: string): {
+    boundedContextName: string;
+    moduleName: string;
+  } {
+    const parts = name.split('/');
+    if (parts.length !== 2 || !parts[0] || !parts[1]) {
+      this.error(
+        'The --name flag must follow the format "bounded-context/module" (e.g. "iam/account").',
+      );
+    }
+
+    return {
+      boundedContextName: parts[0],
+      moduleName: parts[1],
+    };
+  }
+}

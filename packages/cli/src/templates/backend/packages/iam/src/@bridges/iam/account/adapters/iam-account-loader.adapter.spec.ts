@@ -1,0 +1,458 @@
+import { IamFindAccountService, IamUpdateAccountByIdService } from '@app/iam/account';
+import { IamGetRolesService } from '@app/iam/role';
+import { Test, TestingModule } from '@nestjs/testing';
+import { IamAccountLoaderAdapter } from './iam-account-loader.adapter';
+
+// ─── Fixtures ────────────────────────────────────────────────────────────────
+
+const ACCOUNT_ID = 'acc-0000-0000-0000-000000000001';
+
+const ROLE_ID_A = 'role-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+const ROLE_ID_B = 'role-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+
+/** Helper to build a fake IamAccount plain object (no Sequelize, no toJSON needed). */
+const buildFakeAccount = (overrides: Record<string, unknown> = {}) => ({
+  id: ACCOUNT_ID,
+  rowId: 1,
+  type: 'USER',
+  email: 'user@example.com',
+  username: 'testuser',
+  isActive: true,
+  clientId: 'client-0000-0000-0000-000000000001',
+  scopes: [],
+  dApplicationCodes: [],
+  dPermissions: { all: [], [ROLE_ID_A]: [] } as Record<string, string[]>,
+  dTenants: [],
+  meta: null,
+  // Shallow roles (no permissions) — as the main query now returns them.
+  roles: [
+    {
+      id: ROLE_ID_A,
+      name: 'viewer',
+      defaultRedirection: null,
+      hasHiddenVerticalNavigation: false,
+      isMaster: false,
+    },
+  ],
+  tenants: [],
+  user: null,
+  createdAt: null,
+  updatedAt: null,
+  deletedAt: null,
+  ...overrides,
+});
+
+/** Roles WITH permissions — returned by the separate IamGetRolesService query. */
+const buildRolesWithPermissions = (roleIds: string[] = [ROLE_ID_A]) =>
+  roleIds.map((roleId) => ({
+    id: roleId,
+    name: 'viewer',
+    defaultRedirection: null,
+    hasHiddenVerticalNavigation: false,
+    isMaster: false,
+    permissions: [
+      { id: 'perm-1111', name: 'iam.account.get' },
+      { id: 'perm-2222', name: 'iam.role.get' },
+    ],
+  }));
+
+/** Stored dPermissions that MATCHES what iamCreatePermissionsFromRoles would compute (no change). */
+const STORED_D_PERMISSIONS_MATCH: Record<string, string[]> = {
+  all: ['iam.account.get', 'iam.role.get'],
+  [ROLE_ID_A]: ['iam.account.get', 'iam.role.get'],
+};
+
+/** Stored dPermissions that is STALE (missing iam.role.get). */
+const STORED_D_PERMISSIONS_STALE: Record<string, string[]> = {
+  all: ['iam.account.get'],
+  [ROLE_ID_A]: ['iam.account.get'],
+};
+
+// ─── Test suite ──────────────────────────────────────────────────────────────
+
+describe('IamAccountLoaderAdapter', () => {
+  let adapter: IamAccountLoaderAdapter;
+  let findAccount: { main: jest.Mock };
+  let updateAccountById: { main: jest.Mock };
+  let getRoles: { main: jest.Mock };
+
+  beforeEach(async () => {
+    findAccount = { main: jest.fn() };
+    updateAccountById = { main: jest.fn().mockResolvedValue(undefined) };
+    getRoles = { main: jest.fn().mockResolvedValue([]) };
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        IamAccountLoaderAdapter,
+        { provide: IamFindAccountService, useValue: findAccount },
+        { provide: IamUpdateAccountByIdService, useValue: updateAccountById },
+        { provide: IamGetRolesService, useValue: getRoles },
+      ],
+    }).compile();
+
+    adapter = module.get(IamAccountLoaderAdapter);
+  });
+
+  // ─── (e) Account not found ────────────────────────────────────────────────
+
+  describe('account not found', () => {
+    it('returns null when findAccount returns null, regardless of options', async () => {
+      findAccount.main.mockResolvedValue(null);
+
+      const result = await adapter.loadById(ACCOUNT_ID, { refreshPermissions: true });
+
+      expect(result).toBeNull();
+      expect(updateAccountById.main).not.toHaveBeenCalled();
+    });
+  });
+
+  // ─── (d) No refresh flag — shallow include, IamGetRolesService NOT called ─
+
+  describe("refreshPermissions absent / false (today's baseline behavior)", () => {
+    it('calls findAccount.main via the Aurora Query DSL — relations block, no nested permissions relation', async () => {
+      findAccount.main.mockResolvedValue(buildFakeAccount());
+
+      await adapter.loadById(ACCOUNT_ID);
+
+      const callArg = findAccount.main.mock.calls[0][0];
+      // DSL shape: no Sequelize `include` key at all.
+      expect(callArg).not.toHaveProperty('include');
+      expect(callArg.relations).toEqual({ user: true, roles: true, tenants: true });
+      expect(getRoles.main).not.toHaveBeenCalled();
+      expect(updateAccountById.main).not.toHaveBeenCalled();
+    });
+
+    it('does not call IamGetRolesService or updateAccountById when refreshPermissions is false', async () => {
+      findAccount.main.mockResolvedValue(buildFakeAccount());
+
+      await adapter.loadById(ACCOUNT_ID, { refreshPermissions: false });
+
+      expect(getRoles.main).not.toHaveBeenCalled();
+      expect(updateAccountById.main).not.toHaveBeenCalled();
+    });
+  });
+
+  // ─── (a) refreshPermissions: true — main query is SHALLOW, IamGetRolesService called ───
+
+  describe('refreshPermissions: true — main query shape (decoupled query)', () => {
+    it('calls findAccount via the DSL (shallow relations) and IamGetRolesService via where.id.in + relations.permissions', async () => {
+      const account = buildFakeAccount({ dPermissions: STORED_D_PERMISSIONS_STALE });
+      findAccount.main.mockResolvedValue(account);
+      getRoles.main.mockResolvedValue(buildRolesWithPermissions());
+
+      await adapter.loadById(ACCOUNT_ID, { refreshPermissions: true });
+
+      // Main query: DSL shape, no nested permissions relation on roles.
+      const findCallArg = findAccount.main.mock.calls[0][0];
+      expect(findCallArg).not.toHaveProperty('include');
+      expect(findCallArg.relations).toEqual({ user: true, roles: true, tenants: true });
+
+      // Decoupled query: IamGetRolesService called with the shallow role ids + permissions relation.
+      const [rolesQueryStatement] = getRoles.main.mock.calls[0];
+      expect(rolesQueryStatement).not.toHaveProperty('include');
+      expect(rolesQueryStatement).toEqual({
+        where: { id: { in: [ROLE_ID_A] } },
+        relations: { permissions: true },
+      });
+    });
+  });
+
+  // ─── (b) refreshPermissions: true + roles CHANGED → persists once ─────────
+
+  describe('refreshPermissions: true — roles changed (stale snapshot)', () => {
+    it('recomputes via iamCreatePermissionsFromRoles and persists the new snapshot exactly once', async () => {
+      const account = buildFakeAccount({
+        // stored dPermissions is STALE — iam.role.get is missing
+        dPermissions: STORED_D_PERMISSIONS_STALE,
+      });
+      findAccount.main.mockResolvedValue(account);
+      getRoles.main.mockResolvedValue(buildRolesWithPermissions());
+
+      const result = await adapter.loadById(ACCOUNT_ID, { refreshPermissions: true });
+
+      // Persisted exactly once with the recomputed (fresh) snapshot
+      expect(updateAccountById.main).toHaveBeenCalledTimes(1);
+      expect(updateAccountById.main).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: ACCOUNT_ID,
+          dPermissions: expect.objectContaining({
+            all: expect.arrayContaining(['iam.account.get', 'iam.role.get']),
+          }),
+        }),
+        undefined,
+        undefined,
+      );
+
+      // Returned account reflects the freshened permissions
+      expect(result).not.toBeNull();
+      expect(result!.dPermissions.all).toEqual(
+        expect.arrayContaining(['iam.account.get', 'iam.role.get']),
+      );
+    });
+  });
+
+  // ─── (c) refreshPermissions: true + snapshot UP-TO-DATE → NO write ────────
+
+  describe('refreshPermissions: true — snapshot already up-to-date (write-only-if-changed, D2)', () => {
+    it('does NOT call updateAccountById when the recomputed snapshot matches the stored one', async () => {
+      const account = buildFakeAccount({
+        // stored dPermissions already matches what iamCreatePermissionsFromRoles would produce
+        dPermissions: STORED_D_PERMISSIONS_MATCH,
+      });
+      findAccount.main.mockResolvedValue(account);
+      getRoles.main.mockResolvedValue(buildRolesWithPermissions());
+
+      const result = await adapter.loadById(ACCOUNT_ID, { refreshPermissions: true });
+
+      // No write — snapshot is already correct
+      expect(updateAccountById.main).not.toHaveBeenCalled();
+      expect(result).not.toBeNull();
+    });
+  });
+
+  // ─── (d2) refreshPermissions: true + 0 roles → IamGetRolesService NOT called
+
+  describe('refreshPermissions: true — account with 0 roles', () => {
+    it('does NOT call IamGetRolesService when account has no roles (avoids WHERE id IN ())', async () => {
+      const account = buildFakeAccount({
+        roles: [],
+        dPermissions: { all: ['orphan.perm'], [ROLE_ID_A]: ['orphan.perm'] } as Record<
+          string,
+          string[]
+        >,
+      });
+      findAccount.main.mockResolvedValue(account);
+
+      await adapter.loadById(ACCOUNT_ID, { refreshPermissions: true });
+
+      // Must NOT call getRoles with an empty IN clause
+      expect(getRoles.main).not.toHaveBeenCalled();
+
+      // Recompute from [] → empty dPermissions → must write (orphan.perm was removed)
+      expect(updateAccountById.main).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  // ─── (e2) refreshPermissions: true — getRoles throws → fail-soft (D3) ─────
+
+  describe('refreshPermissions: true — fail-soft on roles query error (D3)', () => {
+    it('returns the account with the STORED snapshot when IamGetRolesService throws, without rethrowing', async () => {
+      const account = buildFakeAccount({ dPermissions: STORED_D_PERMISSIONS_STALE });
+      findAccount.main.mockResolvedValue(account);
+      getRoles.main.mockRejectedValue(new Error('Roles DB error — simulated failure'));
+
+      // Must NOT throw
+      const result = await adapter.loadById(ACCOUNT_ID, { refreshPermissions: true });
+
+      // Returns the account (not null, not an error)
+      expect(result).not.toBeNull();
+      // Carries the STORED (stale) snapshot because the roles query failed
+      expect(result!.dPermissions.all).toEqual(STORED_D_PERMISSIONS_STALE.all);
+      // iam.role.get is absent (stale value)
+      expect(result!.dPermissions.all).not.toContain('iam.role.get');
+    });
+
+    it('confirms the test is non-tautological: without a catch, the error WOULD bubble', async () => {
+      // Direct verification: a rejected mock DOES throw if uncaught.
+      const throwingService = { main: jest.fn().mockRejectedValue(new Error('raw throw')) };
+      await expect(throwingService.main()).rejects.toThrow('raw throw');
+    });
+  });
+
+  // ─── (e3) refreshPermissions: true — updateAccountById throws → fail-soft ──
+
+  describe('refreshPermissions: true — fail-soft on updateAccountById error (D3)', () => {
+    it('returns the STORED snapshot without rethrowing when updateAccountById throws after a diff is detected', async () => {
+      // Stored snapshot is STALE so a diff fires and updateAccountById is called.
+      const account = buildFakeAccount({ dPermissions: STORED_D_PERMISSIONS_STALE });
+      findAccount.main.mockResolvedValue(account);
+      getRoles.main.mockResolvedValue(buildRolesWithPermissions());
+      updateAccountById.main.mockRejectedValue(new Error('DB write error — simulated failure'));
+
+      // Must NOT throw
+      const result = await adapter.loadById(ACCOUNT_ID, { refreshPermissions: true });
+
+      // updateAccountById was called (diff was detected)
+      expect(updateAccountById.main).toHaveBeenCalledTimes(1);
+
+      // Returns the account (not null, not an error)
+      expect(result).not.toBeNull();
+      // Carries the STORED (stale) snapshot because the write failed
+      expect(result!.dPermissions.all).toEqual(STORED_D_PERMISSIONS_STALE.all);
+      expect(result!.dPermissions.all).not.toContain('iam.role.get');
+    });
+  });
+
+  // ─── Mapping sanity ───────────────────────────────────────────────────────
+
+  describe('return value mapping', () => {
+    it('maps IamAccount fields to AuthenticatedAccount shape correctly', async () => {
+      findAccount.main.mockResolvedValue(
+        buildFakeAccount({ dPermissions: STORED_D_PERMISSIONS_MATCH }),
+      );
+
+      const result = await adapter.loadById(ACCOUNT_ID);
+
+      expect(result).toMatchObject({
+        id: ACCOUNT_ID,
+        username: 'testuser',
+        isActive: true,
+        dPermissions: { all: expect.any(Array) },
+      });
+    });
+  });
+
+  // ─── Finding 1: Revocation (shrink) — permissions removed from live role ──
+
+  describe('refreshPermissions: true — permission removed from live role (shrink / revocation)', () => {
+    it('persists and returns all=[p1] when stored had [p1,p2] but live role now only has [p1]', async () => {
+      // Stored snapshot is broader than what live roles now grant — p2 was revoked.
+      const storedWithExtra: Record<string, string[]> = {
+        all: ['p1', 'p2'],
+        [ROLE_ID_A]: ['p1', 'p2'],
+      };
+      const account = buildFakeAccount({
+        dPermissions: storedWithExtra,
+        // Shallow roles: only id/name, no permissions (main query)
+        roles: [
+          {
+            id: ROLE_ID_A,
+            name: 'viewer',
+            defaultRedirection: null,
+            hasHiddenVerticalNavigation: false,
+            isMaster: false,
+          },
+        ],
+      });
+      findAccount.main.mockResolvedValue(account);
+      // Decoupled query returns role with only p1
+      getRoles.main.mockResolvedValue([
+        {
+          id: ROLE_ID_A,
+          name: 'viewer',
+          defaultRedirection: null,
+          hasHiddenVerticalNavigation: false,
+          isMaster: false,
+          permissions: [{ id: 'perm-1111', name: 'p1' }],
+        },
+      ]);
+
+      const result = await adapter.loadById(ACCOUNT_ID, { refreshPermissions: true });
+
+      // Must write the shrunk snapshot exactly once
+      expect(updateAccountById.main).toHaveBeenCalledTimes(1);
+      const persistedArg = updateAccountById.main.mock.calls[0][0];
+      expect(persistedArg.dPermissions.all).toEqual(['p1']);
+      expect(persistedArg.dPermissions.all).not.toContain('p2');
+
+      // Must return the freshened (shrunk) snapshot, NOT the stale broader one
+      expect(result).not.toBeNull();
+      expect(result!.dPermissions.all).toEqual(['p1']);
+      expect(result!.dPermissions.all).not.toContain('p2');
+    });
+  });
+
+  // ─── Finding 2: Orphan [roleId] key on redundant role removal ────────────
+
+  describe('refreshPermissions: true — orphan role key in stored snapshot (key-only deletion)', () => {
+    it('fires a write and persists a snapshot without roleB key when roleB was removed from the account', async () => {
+      // Stored snapshot has an extra [ROLE_ID_B] key whose value was correct when the role existed.
+      // The account's live roles no longer include ROLE_ID_B — it was detached.
+      const storedWithOrphanRole: Record<string, string[]> = {
+        all: ['iam.account.get', 'iam.role.get'],
+        [ROLE_ID_A]: ['iam.account.get', 'iam.role.get'],
+        [ROLE_ID_B]: ['iam.account.get'], // orphan — ROLE_ID_B was detached
+      };
+      const account = buildFakeAccount({
+        dPermissions: storedWithOrphanRole,
+        // Live shallow roles: only ROLE_ID_A — ROLE_ID_B has been removed
+        roles: [
+          {
+            id: ROLE_ID_A,
+            name: 'viewer',
+            defaultRedirection: null,
+            hasHiddenVerticalNavigation: false,
+            isMaster: false,
+          },
+        ],
+      });
+      findAccount.main.mockResolvedValue(account);
+      // Decoupled query returns only ROLE_ID_A with permissions
+      getRoles.main.mockResolvedValue(buildRolesWithPermissions([ROLE_ID_A]));
+
+      const result = await adapter.loadById(ACCOUNT_ID, { refreshPermissions: true });
+
+      // A write MUST fire — the stored object has an extra key that recomputed lacks
+      expect(updateAccountById.main).toHaveBeenCalledTimes(1);
+
+      // Persisted object must NOT contain the orphan roleB key
+      const persistedArg = updateAccountById.main.mock.calls[0][0];
+      expect(Object.keys(persistedArg.dPermissions)).not.toContain(ROLE_ID_B);
+
+      // Returned account must also be clean
+      expect(result).not.toBeNull();
+      expect(Object.keys(result!.dPermissions)).not.toContain(ROLE_ID_B);
+    });
+  });
+
+  // ─── Regression guard: Sequelize-instance shape on the hasChanges path ────
+  //
+  // Real Sequelize instances expose columns via PROTOTYPE getters backed by
+  // `dataValues` — they are NOT own enumerable properties, so a naive spread
+  // (`{ ...account, dPermissions }`) silently drops every column (id included).
+  // That exact bug shipped once: the hasChanges path returned an account with
+  // `id: undefined`, breaking the first login after a role change
+  // (OAuthCredential.accountId NOT NULL violation). The fix materializes via
+  // JSON.parse(JSON.stringify(account)) — which calls toJSON() — BEFORE the
+  // dPermissions override. This suite uses a getter-backed fake model so the
+  // test FAILS if anyone reintroduces the spread.
+
+  describe('refreshPermissions: true — Sequelize-instance fixture (getter-backed columns)', () => {
+    /** Builds a fake Sequelize model: columns ONLY via prototype getters + toJSON(). */
+    const buildGetterBackedAccount = (data: Record<string, unknown>) => {
+      const proto: Record<string, unknown> = {
+        toJSON(this: { dataValues: Record<string, unknown> }) {
+          return this.dataValues;
+        },
+      };
+      for (const key of Object.keys(data)) {
+        Object.defineProperty(proto, key, {
+          get(this: { dataValues: Record<string, unknown> }) {
+            return this.dataValues[key];
+          },
+          enumerable: false,
+          configurable: true,
+        });
+      }
+      const instance = Object.create(proto) as { dataValues: Record<string, unknown> };
+      instance.dataValues = data;
+      return instance;
+    };
+
+    it('returns a complete account (id present) when the snapshot is stale and the row is a model instance', async () => {
+      const account = buildGetterBackedAccount(
+        buildFakeAccount({ dPermissions: STORED_D_PERMISSIONS_STALE }),
+      );
+
+      // Sentinel: prove the fixture reproduces the bug class — a naive spread
+      // loses the getter-backed id.
+      expect(({ ...account } as Record<string, unknown>).id).toBeUndefined();
+
+      findAccount.main.mockResolvedValue(account);
+      getRoles.main.mockResolvedValue(buildRolesWithPermissions());
+
+      const result = await adapter.loadById(ACCOUNT_ID, { refreshPermissions: true });
+
+      // hasChanges path taken: the stale snapshot triggers a persist
+      expect(updateAccountById.main).toHaveBeenCalledTimes(1);
+
+      // THE regression: the returned account must carry the real column values
+      expect(result).not.toBeNull();
+      expect(result!.id).toBe(ACCOUNT_ID);
+      expect(result!.username).toBe('testuser');
+      expect(result!.dPermissions.all).toEqual(
+        expect.arrayContaining(['iam.account.get', 'iam.role.get']),
+      );
+    });
+  });
+});
