@@ -11,6 +11,11 @@
 # `packages/cli/src/templates/codegen/`. That directory is 944 KB of hand-written `.eta` templates,
 # the CLI's own source, not packager output (design.md D1 / cli-workspace-package spec, "Hand-written
 # codegen templates remain committed source"). A hand-edited `.eta` must never register as drift.
+#
+# `paths:` below MUST list every root the packager reads from, kept in lockstep with
+# `copyMonorepo()`'s glob list (`scripts/packager/monorepo.mjs`) plus `backend/**`/`frontend/**`
+# (read by `scripts/packager/{backend,frontend}/application.mjs`) — `scripts/packager/drift-check-paths.test.mjs`
+# fails if a `copyMonorepo()` glob is not represented here, so this list cannot silently narrow again.
 name: CLI template drift check
 
 on:
@@ -21,6 +26,21 @@ on:
       - 'package.json'
       - 'pnpm-workspace.yaml'
       - 'scripts/packager/**'
+      - '.claude/**'
+      - '.husky/**'
+      - '.vscode/**'
+      - 'cliter/business-rules-index.json'
+      - 'docs/**'
+      - 'openspec/config.yaml'
+      - 'scripts/business-rules/**'
+      - '.envrc'
+      - '.gitignore'
+      - '.mcp.json'
+      - '.npmrc'
+      - '.prettierrc'
+      - 'CLAUDE.md'
+      - 'commitlint.config.js'
+      - 'nginx.conf'
       - '.github/workflows/cli-template-drift-check.yml'
 
 env:
@@ -48,7 +68,15 @@ jobs:
       - name: Regenerate the CLI scaffold mirror
         run: node scripts/packager/publish.mjs
 
-      # Scoped to the three generated directories ONLY. packages/cli/src/templates/codegen/** is
-      # hand-written source and must never be part of this comparison.
+      # `git diff --exit-code` is blind to UNTRACKED files: a brand-new file the packager writes
+      # (e.g. a new module added via `catalyst generate` under `backend/src/@app/`) produces no
+      # diff against HEAD and this check would report a false green on exactly the drift scenario
+      # it exists to catch. `git status --porcelain` reports additions, deletions AND
+      # modifications alike, scoped to the same three directories.
       - name: Check mirror <-> source drift
-        run: git diff --exit-code packages/cli/src/templates/{backend,frontend,monorepo}
+        run: |
+          if [ -n "$(git status --porcelain -- packages/cli/src/templates/{backend,frontend,monorepo})" ]; then
+            echo "The committed CLI scaffold mirror is out of date. Run 'node scripts/packager/publish.mjs' and commit the result." >&2
+            git status --porcelain -- packages/cli/src/templates/{backend,frontend,monorepo} >&2
+            exit 1
+          fi
