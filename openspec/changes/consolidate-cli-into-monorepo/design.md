@@ -151,9 +151,10 @@ falso. Es la primera cosa a comprobar, antes de construir el workflow encima.
 
 ## Risks / Trade-offs
 
-- **El packager podría no ser determinista** → el check de deriva de D1 daría falsos positivos.
-  Mitigación: tarea explícita de ejecutarlo dos veces sobre el mismo árbol y comparar, ANTES de
-  escribir el workflow.
+- ~~**El packager podría no ser determinista**~~ → **RESUELTO durante el apply**. Al verificarlo
+  apareció algo peor: el packager estaba roto y abortaba en toda ejecución (ver `proposal.md`).
+  Corregido en un PR aparte contra `main`; el determinismo quedó verificado después, con dos
+  ejecuciones limpias produciendo árboles byte-idénticos. El check de deriva de D1 es viable.
 - **La primera regeneración será enorme** (deriva acumulada desde el 14-jul, más las dos
   consolidaciones). Mitigación: hacerla en su propio commit, aislada, para que el resto del change sea
   revisable.
