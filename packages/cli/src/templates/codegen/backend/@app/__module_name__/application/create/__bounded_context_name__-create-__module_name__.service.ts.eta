@@ -1,0 +1,137 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
+  const bcPascal = it.fmt.toPascalCase(it.schema.boundedContextName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const moduleVar = it.fmt.toCamelCase(it.schema.moduleName);
+  const fkName = it.i18nTable.getI18nTableForeignKeyName(it.schema);
+  const translatedLocalesField = it.fmt.toCamelCase(it.i18nEmbedded.TRANSLATED_LOCALES_COLUMN);
+  const i18nFieldNames = it.filters
+    .getI18nProperties(it.schema.aggregateProperties ?? [])
+    .map((prop) => it.fmt.toCamelCase(it.mappers.getPropertyName(prop)));
+_%>
+<%_ let importsArray = [
+  { items: isI18nTable ? ['ConflictException', 'Injectable'] : ['Injectable'], path: '@nestjs/common' },
+  { items: isI18nTable ? ['HandlerMeta', 'Uuid'] : ['HandlerMeta'], path: it.config.AURORA_CORE_BACK },
+  {
+    items: isI18nTable
+      ? [`${bcPascal}Drizzle${modPascal}Repository`, `${bcPascal}Drizzle${modPascal}I18nRepository`]
+      : [`${bcPascal}Drizzle${modPascal}Repository`],
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+  {
+    items: [
+      it.schema.aggregateName,
+      `${bcPascal}Create${modPascal}Input`,
+    ],
+    path: '@api/graphql',
+  },
+]; _%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Injectable()
+export class <%= bcPascal %>Create<%= modPascal %>Service
+{
+  constructor(
+    private readonly repository: <%= bcPascal %>Drizzle<%= modPascal %>Repository,
+<% if (isI18nTable) { -%>
+    private readonly repositoryI18n: <%= bcPascal %>Drizzle<%= modPascal %>I18nRepository,
+<% } -%>
+  ) {}
+
+<% if (isI18nTable) { -%>
+  async main(
+    payload: <%= bcPascal %>Create<%= modPascal %>Input,
+    lang: { id: string; iso6392: string },
+    handlerMeta?: HandlerMeta,
+  ): Promise<void>
+  {
+    // split base <-> companion: the i18n fields are companion-only columns
+    const { <%= i18nFieldNames.join(', ') %>, ...baseData } = payload;
+
+    // check if the base row already exists to decide create-base vs add-translation
+    // `translatedLocales` is server-managed (design.md D6: write-only, excluded from the
+    // @api/graphql contract) — the base row's real Drizzle column is read here through a
+    // narrow, honest widening of the aggregate type, never `as any`/`as unknown as`.
+    const <%= moduleVar %> = (await this.repository.findById(payload.id, { handlerMeta })) as
+      | (<%= it.schema.aggregateName %> & { <%= translatedLocalesField %>?: string[] })
+      | null;
+
+    if (<%= moduleVar %>) {
+      if ((<%= moduleVar %>.<%= translatedLocalesField %> ?? []).includes(lang.iso6392))
+        throw new ConflictException(
+          `Error to create <%= it.schema.aggregateName %>, the id ${payload.id} is already translated to ${lang.iso6392}`,
+        );
+
+      // base row exists: just union the new locale into translated_locales — the
+      // repository's own UpdateByIdInput generic already narrows to the base-row shape
+      // (Omit the companion-only i18n fields, add translatedLocales), so this plain
+      // literal typechecks with no cast needed
+      await this.repository.updateById(
+        {
+          id: payload.id,
+          <%= translatedLocalesField %>: [...new Set([...(<%= moduleVar %>.<%= translatedLocalesField %> ?? []), lang.iso6392])],
+        },
+        {
+          handlerMeta,
+          updateByIdOptions: handlerMeta?.repositoryOptions,
+        },
+      );
+    } else {
+      // first translation: create the base row seeded with this locale
+      await this.repository.create(
+        {
+          ...baseData,
+          <%= translatedLocalesField %>: [lang.iso6392],
+        },
+        {
+          createOptions: handlerMeta?.repositoryOptions,
+        },
+      );
+    }
+
+    // create the companion row for this (parent, language) pair
+    await this.repositoryI18n.create(
+      {
+        id: Uuid.generate(),
+        <%= fkName %>: payload.id,
+        langId: lang.id,
+        <%= i18nFieldNames.join(', ') %>,
+      },
+      {
+        createOptions: handlerMeta?.repositoryOptions,
+        finderQueryStatement: () => ({
+          where: {
+            <%= fkName %>: { eq: payload.id },
+            langId: { eq: lang.id },
+          },
+        }),
+      },
+    );
+  }
+<% } else { -%>
+  async main(
+    payload: <%= bcPascal %>Create<%= modPascal %>Input,
+    handlerMeta?: HandlerMeta,
+  ): Promise<void>
+  {
+
+    await this.repository.create(
+      payload, {
+        createOptions: handlerMeta?.repositoryOptions,
+        <% if (it.predicates.hasCompositePrimaryKeys(it.schema.aggregateProperties)) { -%>
+        finderQueryStatement: (aggregate: <%= it.schema.aggregateName %>) => ({
+          where: {
+            <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+            <%= prop.name %>: { eq: aggregate.<%= prop.name %> },
+            <% } -%>
+          },
+        }),
+        <% } -%>
+      },
+    );
+  }
+<% } -%>
+}

@@ -1,0 +1,57 @@
+boundedContextName: iam
+moduleName: broken-many-to-many
+moduleNames: broken-many-to-manies
+aggregateName: IamBrokenManyToMany
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+  - name: ghosts
+    type: relationship
+    nullable: true
+    widget:
+      type: multiple-select
+    relationship:
+      type: many-to-many
+      singularName: ghost
+      aggregateName: IamGhost
+      modulePath: iam/does-not-exist
+      avoidConstraint: false
+      pivot:
+        boundedContextName: iam
+        moduleName: ghost-broken-many-to-many
+        moduleNames: ghosts-broken-many-to-manies
+        aggregateName: IamGhostBrokenManyToMany
+        hasOAuth: false
+        hasAuditing: false
+        aggregateProperties:
+          - name: ghostId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamGhost
+              modulePath: iam/does-not-exist
+              field: ghost
+              avoidConstraint: true
+          - name: brokenManyToManyId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamBrokenManyToMany
+              modulePath: iam/broken-many-to-many
+              field: brokenManyToMany
+              avoidConstraint: true

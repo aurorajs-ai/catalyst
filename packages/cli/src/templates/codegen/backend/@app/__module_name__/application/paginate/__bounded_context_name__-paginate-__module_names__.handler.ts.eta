@@ -1,0 +1,63 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
+  const i18nRelationLabel = it.i18nTable.getI18nTableRelationLabel(it.schema);
+  let importsArray = [
+    { items: 'Injectable', path: '@nestjs/common' },
+    {
+      items: isI18nTable
+        ? ['CoreAddI18nConstraintService', 'Format', 'HandlerMeta', 'QueryStatement']
+        : ['Format', 'HandlerMeta', 'QueryStatement'],
+      path: it.config.AURORA_CORE_BACK,
+    },
+    { items: 'Pagination', path: '@api/graphql' },
+    { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Paginate${it.fmt.toPascalCase(it.schema.moduleNames)}Service`, path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}` },
+    {
+      items: [`${it.schema.aggregateName}FieldSchema`],
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/domain`,
+    },
+  ];
+_%>
+<% if (it.schema.hasTenant) { -%>
+<%_ importsArray.push({ items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` }); _%>
+<% } -%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Injectable()
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Handler
+{
+  constructor(
+    private readonly paginateService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service,
+<% if (isI18nTable) { -%>
+    private readonly coreAddI18nConstraintService: CoreAddI18nConstraintService,
+<% } -%>
+  ) {}
+
+  @Format(<%= it.schema.aggregateName %>FieldSchema)
+  async main(
+    <% if (it.schema.hasTenant) { -%>
+    account: IamAccountResponse,
+    <% } -%>
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<Pagination>
+  {
+<% if (isI18nTable) { -%>
+    // read locale: no header required — an absent/unknown Content-Language falls
+    // back server-side to APP_FALLBACK_LANG inside coreAddI18nConstraintService.add()
+    // (and '*' selects every translation); an explicit header overrides the default.
+    const contentLanguage = handlerMeta?.meta?.contentLanguage as string;
+
+    constraint = await this.coreAddI18nConstraintService.add(constraint, '<%= i18nRelationLabel %>', contentLanguage);
+
+<% } -%>
+    return await this.paginateService.main(
+      queryStatement,
+      constraint,
+      handlerMeta,
+    );
+  }
+}

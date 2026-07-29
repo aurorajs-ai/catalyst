@@ -1,0 +1,81 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  const entries = it.mappers.buildFieldSchemaEntries(it.schema.aggregateProperties, it.i18nStrategy, {
+    boundedContextName: it.schema.boundedContextName,
+    moduleName: it.schema.moduleName,
+  });
+  const importsArray = [
+    { items: ['FieldSchema'], path: it.config.AURORA_CORE_BACK },
+    ...it.mappers.buildFieldSchemaImports(entries),
+  ];
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+/**
+ * Field schema for <%= it.schema.aggregateName %>, derived from cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml.
+ * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
+ */
+export const <%= it.schema.aggregateName %>FieldSchema: FieldSchema[] = [
+<% for (const entry of entries) { -%>
+<%   if (entry.kind === 'scalar') { -%>
+  {
+    name: '<%= entry.name %>',
+    type: '<%= entry.type %>',
+<%     if (entry.nullable !== undefined) { -%>
+    nullable: <%= entry.nullable %>,
+<%     } -%>
+<%     if (entry.maxLength !== undefined) { -%>
+    maxLength: <%= entry.maxLength %>,
+<%     } -%>
+<%     if (entry.enumOptions) { -%>
+    enumOptions: [<%= entry.enumOptions.map((o) => `'${o}'`).join(', ') %>],
+<%     } -%>
+<%     if (entry.decimals) { -%>
+    decimals: [<%= entry.decimals[0] %>, <%= entry.decimals[1] %>],
+<%     } -%>
+<%     if (entry.rules && entry.rules.translationKey) { -%>
+    rules: { minLength: <%= entry.rules.minLength %>, translationKey: '<%= entry.rules.translationKey %>' },
+<%     } else if (entry.rules) { -%>
+    rules: { minLength: <%= entry.rules.minLength %> },
+<%     } -%>
+  },
+<%   } else { -%>
+  {
+    name: '<%= entry.name %>',
+    type: 'relation',
+    cardinality: '<%= entry.cardinality %>',
+    target: () => <%= entry.targetAggregate %>FieldSchema,
+  },
+<%   } -%>
+<% } -%>
+<% if (it.schema.hasCustomFields) { -%>
+  {
+    name: 'customFieldValues',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => <%= it.customFieldValue.getCustomFieldValueFieldSchemaSymbol(it.schema) %>,
+  },
+<% } -%>
+];
+<% if (it.schema.hasCustomFields) { -%>
+
+/**
+ * FieldSchema for the <%= it.schema.aggregateName %>CustomFieldValue satellite table
+ * (hasCustomFields: true — design.md D2, point 5). Referenced by the
+ * `customFieldValues` relation entry above so @Format/@ApplySchema recurse
+ * into value rows.
+ */
+export const <%= it.customFieldValue.getCustomFieldValueFieldSchemaSymbol(it.schema) %>: FieldSchema[] = [
+<% for (const entry of it.customFieldValue.getCustomFieldValueFieldSchemaEntries(it.schema)) { -%>
+  {
+    name: '<%= entry.name %>',
+    type: '<%= entry.type %>',
+<%   if (entry.nullable !== undefined) { -%>
+    nullable: <%= entry.nullable %>,
+<%   } -%>
+  },
+<% } -%>
+];
+<% } -%>

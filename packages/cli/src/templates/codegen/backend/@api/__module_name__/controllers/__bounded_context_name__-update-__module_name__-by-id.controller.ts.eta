@@ -1,0 +1,89 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
+  let importsArray = [
+    { items: ['Body', 'Controller', 'Put'], path: '@nestjs/common' },
+    { items: ['ApiOkResponse', 'ApiTags', 'ApiOperation'], path: '@nestjs/swagger' },
+    { items: isI18nTable ? ['ContentLanguage', 'QueryStatement', 'Timezone'] : ['QueryStatement', 'Timezone'], path: it.config.AURORA_CORE_BACK },
+    {
+      items: [
+        `${it.schema.aggregateName}Dto`,
+        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleName)}ByIdDto`,
+      ],
+      path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+    },
+    {
+      items: [
+        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleName)}ByIdHandler`,
+      ],
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+    },
+  ];
+_%>
+<% if (it.schema.hasOAuth) { -%>
+<%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators' }); _%>
+<% } -%>
+<% if (it.schema.hasAuditing) { -%>
+<%_ importsArray.push({ items: ['Auditing', 'AuditingMeta'], path: it.config.AURORA_CORE_BACK }); _%>
+<% } -%>
+<% if (it.schema.hasTenant) { -%>
+<%_ importsArray.push(
+  { items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` },
+  { items: 'TenantPolicy', path: `${it.config.API_CONTAINER}/iam/shared` },
+  { items: 'CurrentAccount', path: it.config.AURORA_CORE_BACK },
+); _%>
+<% } -%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@ApiTags('[<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>] <%= it.fmt.toKebabCase(it.schema.moduleName) %>')
+@Controller('<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/update')
+<% if (it.schema.hasOAuth) { -%>
+@Auth('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toCamelCase(it.schema.moduleName) %>.update')
+<% } -%>
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdController
+{
+  constructor(
+    private readonly handler: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdHandler,
+  ) {}
+
+  @Put()
+  @ApiOperation({ summary: 'Update <%= it.fmt.toKebabCase(it.schema.moduleName) %> by id' })
+  @ApiOkResponse({ description: 'The record has been successfully updated.', type: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Dto })
+  <% if (it.schema.hasTenant) { -%>
+  @TenantPolicy()
+  <% } -%>
+  async main(
+    @Body() payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdDto,
+    <% if (it.schema.hasTenant) { -%>
+    @CurrentAccount() account: IamAccountResponse,
+    <% } -%>
+    @Body('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+    <% if (isI18nTable) { -%>
+    @ContentLanguage() contentLanguage?: string,
+    <% } -%>
+    <% if (it.schema.hasAuditing) { -%>
+    @Auditing() auditing?: AuditingMeta,
+    <% } -%>
+  )
+  {
+    return await this.handler.main(
+      payload,
+      <% if (it.schema.hasTenant) { -%>
+      account,
+      <% } -%>
+      constraint,
+      {
+        timezone,
+        <% if (isI18nTable) { -%>
+        meta: { contentLanguage },
+        <% } -%>
+        <% if (it.schema.hasAuditing) { -%>
+        repositoryOptions: { auditing },
+        <% } -%>
+      },
+    );
+  }
+}

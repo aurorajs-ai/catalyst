@@ -1,0 +1,360 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+ */
+<%_
+  const modCamel = it.fmt.toCamelCase(it.schema.moduleName);
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const modUpperSnake = it.fmt.toUpperSnakeCase(it.schema.moduleName);
+  const aggregate = it.schema.aggregateName;
+  const ownBcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+
+  // Relational widget types — pre-load options for each in the resolver.
+  // NOTE: GRID_SELECT_MULTIPLE_ELEMENTS is intentionally excluded — the pivot
+  // manager (useRelationshipPivot) fetches its own candidates and membership
+  // data independently. Neither the Sequelize include nor an options loader is
+  // emitted for GSME relations.
+  const RELATIONAL_TYPES = new Set([
+    it.widgetType.SELECT,
+    it.widgetType.MULTIPLE_SELECT,
+    it.widgetType.SEARCH_SELECT,
+    it.widgetType.MULTIPLE_SEARCH_SELECT,
+    it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
+    it.widgetType.GRID_SELECT_ELEMENT,
+  ]);
+
+  // Async types fetch the first page only (server-side search via host).
+  const ASYNC_RELATIONAL_TYPES = new Set([
+    it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
+  ]);
+
+  const relationalFields = (it.schema.aggregateProperties || []).filter(p =>
+    p.relationship && RELATIONAL_TYPES.has(p.widget?.type)
+  );
+
+  // Per-relation metadata. The target module's LIST_CONFIG drives the option
+  // query; the import path is computed relative to the resolver location
+  // (`<bcKebab>/<modKebab>/data-access/<modKebab>.resolvers.ts`).
+  const relMeta = relationalFields.map(p => {
+    const targetModulePath = p.relationship.modulePath;
+    const targetBcKebab = it.fmt.toKebabCase(it.mappers.getBoundedContextNameFromPropertyRelationship(targetModulePath) ?? '');
+    const targetMod = it.mappers.getModuleNameFromPropertyRelationship(targetModulePath) ?? '';
+    const targetModKebab = it.fmt.toKebabCase(targetMod);
+    const targetUpperSnake = it.fmt.toUpperSnakeCase(targetMod);
+    const targetAggregate = it.mappers.getAggregateNameFromPropertyRelationship(targetModulePath) ?? p.relationship.aggregateName;
+    const relSingular = it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p));
+
+    // Path relative from `<ownBc>/<ownMod>/data-access/` to the TARGET
+    // MODULE'S BARREL. When the target lives in the same BC, we go
+    // `../../<targetMod>`. When the target lives in a different BC,
+    // `../../../<targetBc>/<targetMod>`. Never use deep data-access paths for
+    // cross-module references (HR-BARRELS-001).
+    const sameBc = targetBcKebab === ownBcKebab;
+    const listConfigPath = sameBc
+      ? `../../${targetModKebab}`
+      : `../../../${targetBcKebab}/${targetModKebab}`;
+
+    return {
+      relSingular,
+      targetAggregate,
+      targetUpperSnake,
+      listConfigPath,
+      isAsync: ASYNC_RELATIONAL_TYPES.has(p.widget?.type),
+      isM2m: p.relationship?.type === 'many-to-many',
+      // Property name on the owning aggregate (plural — used as the relation
+      // key when emitting the Aurora Query DSL `relations` node).
+      propPlural: it.fmt.toCamelCase(p.name),
+    };
+  });
+
+  const hasRelational = relMeta.length > 0;
+
+  // SPEC-19: m2m relations need an explicit `relations` node on the read
+  // query so the children get loaded. Without it the GraphQL subselect for the
+  // relation returns null and the form edit-mode projection sees an empty
+  // array. Both resolvers pass the m2m entries via constraint.relations
+  // (list paginate AND detail findById); m2o-derived relations travel in
+  // query.relations via getRelationsNode.
+  const m2mRelationEntries = relMeta
+    .filter(m => m.isM2m)
+    .map(m => `${m.propPlural}: true`);
+  const hasM2mInclude = m2mRelationEntries.length > 0;
+
+  // SPEC-17: at least one many-to-one FK → resolver pre-loads the relation via
+  // the DSL `relations` node so the first page already carries the related
+  // entity's name (no flicker).
+  const hasManyToOneFk = (it.schema.aggregateProperties || []).some(p => p.relationship?.type === 'many-to-one');
+  const ownModPascal = it.fmt.toPascalCase(it.schema.moduleName);
+
+  // Sync option relations preload all rows via queryGet (returns T[] directly);
+  // async option relations fetch only the first page via queryPaginate (host
+  // loads more via searchChange).
+  const hasSyncOptionRel = relMeta.some(m => !m.isAsync);
+  const hasAsyncOptionRel = relMeta.some(m => m.isAsync);
+
+  // ── Build imports — queryPaginate + DEFAULT_PAGE_SIZE are always used for
+  // the own aggregate's first-page pagination. queryGet only when at least one
+  // sync option relation exists. map only when at least one async option relation
+  // exists (sync queryGet returns T[] directly, no pipe needed).
+  const auroraItems = ['buildSortOrder', 'DEFAULT_PAGE_SIZE', 'queryFindById', 'queryPaginate', 'type DataTableData'];
+  if (hasSyncOptionRel) auroraItems.push('queryGet');
+  if (hasManyToOneFk) auroraItems.push('getRelationsNode');
+
+  const aggregateTypeItems = ['type ' + aggregate];
+  for (const meta of relMeta) {
+    if (meta.targetAggregate !== aggregate && !aggregateTypeItems.includes('type ' + meta.targetAggregate)) {
+      aggregateTypeItems.push('type ' + meta.targetAggregate);
+    }
+  }
+
+  const importsArray = [
+    { items: ['type ResolveFn'], path: '@angular/router' },
+    { items: auroraItems, path: '@aurora' },
+    { items: aggregateTypeItems, path: '@src/src/app/aurora.types' },
+    { items: [modUpperSnake + '_DETAIL_CONFIG'], path: './' + modKebab + '.detail-config' },
+    { items: [modUpperSnake + '_LIST_CONFIG'], path: './' + modKebab + '.list-config' },
+  ];
+
+  // static-graphql-documents (R2 follow-up, risk (a) from design.md): `queryFindById`'s inferred
+  // TData[TKey] carries `| undefined` (graphql-codegen's `typescript-operations` emits nullable
+  // query fields as optional properties by default), but `ResolveFn<T | null>` doesn't accept
+  // `undefined`. Every DetailResolver/NewResolver call site pipes the result through
+  // `map((item) => item ?? null)` to collapse `undefined` to `null` — a real runtime coalesce, not
+  // a type-only cast. `map` is needed unconditionally now (previously only pulled in for
+  // `hasAsyncOptionRel`); merged into the `hasRelational` rxjs import below when relational,
+  // imported standalone otherwise.
+  //
+  // A SECOND, separate mismatch surfaces on the SAME pipe when the aggregate has a many-to-one
+  // relation: `queryFindById`'s TData is inferred from the DetailConfig's fragment, which
+  // (by FK column auto-include design — CLAUDE.md) selects only the DISPLAY subset of each
+  // relation's fields, not the relation's full entity shape. `ResolveFn<${aggregate} | null>`
+  // requires the FULL entity, so the coalesced value additionally needs `as ${aggregate} | null`
+  // — a type-only narrowing cast (the resolved object is real, just structurally narrower than
+  // the canonical type used for component typing; consumers only ever read the selected subset).
+  if (!hasRelational) {
+    importsArray.push({ items: ['map'], path: 'rxjs' });
+  }
+
+  /* D2: the NewResolver guide fetch (below) pins Content-Language to the
+     BASE language, never the target :langId — the backend i18n join resolves
+     the companion translation solely from Content-Language, so reading the
+     original text to translate means reading in the base lang. */
+  if (it.isI18n) {
+    importsArray.push({ items: ['environment'], path: 'environments/environment' });
+  }
+
+  if (hasManyToOneFk) {
+    importsArray.push({ items: ['get' + ownModPascal + 'StandaloneColumns'], path: '../' + modKebab + '.columns' });
+  }
+
+  if (hasRelational) {
+    const rxjsItems = ['forkJoin', 'map'];
+    importsArray.push({ items: rxjsItems, path: 'rxjs' });
+    // Dedup target list-config imports — group symbols by barrel path so that
+    // two FKs targeting the same module produce ONE import with two symbols
+    // instead of two separate imports (D4 in the design).
+    const barrelSymbols = new Map();
+    for (const meta of relMeta) {
+      const symbol = meta.targetUpperSnake + '_LIST_CONFIG';
+      const existing = barrelSymbols.get(meta.listConfigPath);
+      if (existing) {
+        if (!existing.includes(symbol)) existing.push(symbol);
+      } else {
+        barrelSymbols.set(meta.listConfigPath, [symbol]);
+      }
+    }
+    for (const [barrelPath, symbols] of barrelSymbols) {
+      importsArray.push({ items: symbols, path: barrelPath });
+    }
+  }
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+<%_
+  // Emits one `<relSingular>Options$` Observable per relation. Sync widgets use
+  // queryGet (returns T[] directly — full set, no pagination semantics). Async
+  // widgets use queryPaginate with the first page only; host loads more via
+  // searchChange.
+  function emitOptionLoaders(indent) {
+    let out = '';
+    for (const meta of relMeta) {
+      if (meta.isAsync) {
+        // queryPaginate<T> takes an EXPLICIT caller generic (documented exception to
+        // TypedDocumentNode inference — see D4/design.md), so `d.rows` is already typed
+        // `${meta.targetAggregate}[]` regardless of the actual document's selection. No cast needed.
+        out += `${indent}const ${meta.relSingular}Options$ = queryPaginate<${meta.targetAggregate}>(\n`;
+        out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.queryPagination,\n`;
+        out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.paginationKey,\n`;
+        out += `${indent}  { query: { offset: 0, limit: DEFAULT_PAGE_SIZE, order: buildSortOrder([]) } },\n`;
+        out += `${indent}).pipe(map((d) => d.rows));\n`;
+      } else {
+        // static-graphql-documents follow-up: queryGet<TData, TKey> infers TData from the
+        // TARGET module's `getQuery` TypedDocumentNode — the fragment selected there is
+        // whatever that module's list view needs (often narrower than the full entity type,
+        // e.g. relation sub-fields omitted). The option loader's declared TS shape is the full
+        // `${meta.targetAggregate}[]` (used only for display — id/label lookups in the
+        // consuming select widget), so the runtime value is always safe to use even though it
+        // does not structurally satisfy every required field of the full type. Real coalesce
+        // already happened server-side; this is a type-only narrowing cast, not a logic change.
+        out += `${indent}const ${meta.relSingular}Options$ = queryGet(\n`;
+        out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.queryGet,\n`;
+        out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.getKey,\n`;
+        out += `${indent}  { query: { order: buildSortOrder([]) } },\n`;
+        out += `${indent}).pipe(map((rows) => rows as ${meta.targetAggregate}[]));\n`;
+      }
+    }
+    return out;
+  }
+
+  function emitOptionsTypeFields() {
+    return relMeta.map(m => `  ${m.relSingular}Options: ${m.targetAggregate}[];`).join('\n');
+  }
+
+  function emitOptionsForkJoinFields() {
+    return relMeta.map(m => `${m.relSingular}Options: ${m.relSingular}Options$`).join(', ');
+  }
+_%>
+<%_
+  // The m2m relations-node literal — passed via constraint.relations on every
+  // read (list paginate AND detail findById) when at least one m2m relation
+  // has a declared widget. Empty when no m2m widgets exist.
+  const m2mRelationsLiteral = '{ ' + m2mRelationEntries.join(', ') + ' }';
+_%>
+<% if (hasRelational) { -%>
+export const <%= modCamel %>ListResolver: ResolveFn<{
+  pagination: DataTableData<<%= aggregate %>>;
+<%= emitOptionsTypeFields() %>
+}> = () => {
+  const { queryPagination, paginationKey } = <%= modUpperSnake %>_LIST_CONFIG;
+<% if (hasManyToOneFk) { -%>
+  const relations = getRelationsNode(get<%= ownModPascal %>StandaloneColumns());
+<% } -%>
+  const pagination$ = queryPaginate<<%= aggregate %>>(queryPagination, paginationKey, {
+    query: {
+      offset: 0,
+      limit: DEFAULT_PAGE_SIZE,
+      order: buildSortOrder([]),
+<% if (hasManyToOneFk) { -%>
+      relations,
+<% } -%>
+    },
+<% if (hasM2mInclude) { -%>
+    constraint: { relations: <%= m2mRelationsLiteral %> },
+<% } -%>
+  });
+<%~ emitOptionLoaders('  ') -%>
+  return forkJoin({ pagination: pagination$, <%= emitOptionsForkJoinFields() %> });
+};
+
+<% if (it.isI18n) { -%>
+export const <%= modCamel %>NewResolver: ResolveFn<{
+  item?: <%= aggregate %> | null;
+<%= emitOptionsTypeFields() %>
+}> = (route) => {
+  const id = route.paramMap.get('id');
+  const langId = route.paramMap.get('langId');
+<%~ emitOptionLoaders('  ') -%>
+  if (id && langId) {
+    const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
+    const item$ = queryFindById(queryObject, objectKey, id, {
+      headers: { 'Content-Language': environment.lang.base },
+    }).pipe(map((item) => (item ?? null) as <%= aggregate %> | null));
+    return forkJoin({ item: item$, <%= emitOptionsForkJoinFields() %> });
+  }
+  return forkJoin({ <%= emitOptionsForkJoinFields() %> });
+};
+<% } else { -%>
+export const <%= modCamel %>NewResolver: ResolveFn<{
+<%= emitOptionsTypeFields() %>
+}> = () => {
+<%~ emitOptionLoaders('  ') -%>
+  return forkJoin({ <%= emitOptionsForkJoinFields() %> });
+};
+<% } -%>
+
+export const <%= modCamel %>DetailResolver: ResolveFn<{
+  item: <%= aggregate %> | null;
+<%= emitOptionsTypeFields() %>
+} | null> = (route) => {
+  const id = route.paramMap.get('id');
+  if (!id) return null;
+<% if (it.isI18n) { -%>
+<%_ /* EDIT of a translation (edit/:id/:langId): load the TARGET locale by pinning
+      Content-Language to the route :langId (iso6392) — NOT the base language.
+      That is NEW's guide behaviour; EDIT must fetch what the user is editing. */ -%>
+  const langId = route.paramMap.get('langId');
+<% } -%>
+  const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
+<% if (it.isI18n || hasM2mInclude) { -%>
+  const item$ = queryFindById(queryObject, objectKey, id, {
+<% if (it.isI18n) { -%>
+    headers: langId ? { 'Content-Language': langId } : undefined,
+<% } -%>
+<% if (hasM2mInclude) { -%>
+    constraint: { relations: <%= m2mRelationsLiteral %> },
+<% } -%>
+  }).pipe(map((item) => (item ?? null) as <%= aggregate %> | null));
+<% } else { -%>
+  const item$ = queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as <%= aggregate %> | null),
+  );
+<% } -%>
+<%~ emitOptionLoaders('  ') -%>
+  return forkJoin({ item: item$, <%= emitOptionsForkJoinFields() %> });
+};
+<% } else { -%>
+export const <%= modCamel %>ListResolver: ResolveFn<DataTableData<<%= aggregate %>>> = () => {
+  const { queryPagination, paginationKey } = <%= modUpperSnake %>_LIST_CONFIG;
+<% if (hasManyToOneFk) { -%>
+  const relations = getRelationsNode(get<%= ownModPascal %>StandaloneColumns());
+<% } -%>
+  return queryPaginate<<%= aggregate %>>(queryPagination, paginationKey, {
+    query: {
+      offset: 0,
+      limit: DEFAULT_PAGE_SIZE,
+      order: buildSortOrder([]),
+<% if (hasManyToOneFk) { -%>
+      relations,
+<% } -%>
+    },
+  });
+};
+
+<% if (it.isI18n) { -%>
+export const <%= modCamel %>NewResolver: ResolveFn<<%= aggregate %> | null | boolean> = (route) => {
+  const id = route.paramMap.get('id');
+  const langId = route.paramMap.get('langId');
+  if (id && langId) {
+    const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
+    return queryFindById(queryObject, objectKey, id, {
+      headers: { 'Content-Language': environment.lang.base },
+    }).pipe(map((item) => (item ?? null) as <%= aggregate %> | null));
+  }
+  return true;
+};
+<% } else { -%>
+export const <%= modCamel %>NewResolver: ResolveFn<boolean> = () => {
+  return true;
+};
+<% } -%>
+
+export const <%= modCamel %>DetailResolver: ResolveFn<<%= aggregate %> | null> = (route) => {
+  const id = route.paramMap.get('id');
+  if (!id) return null;
+<% if (it.isI18n) { -%>
+<%_ /* EDIT of a translation (edit/:id/:langId): load the TARGET locale by pinning
+      Content-Language to the route :langId (iso6392) — NOT the base language. */ -%>
+  const langId = route.paramMap.get('langId');
+  const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id, {
+    headers: langId ? { 'Content-Language': langId } : undefined,
+  }).pipe(map((item) => (item ?? null) as <%= aggregate %> | null));
+<% } else { -%>
+  const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as <%= aggregate %> | null),
+  );
+<% } -%>
+};
+<% } -%>

@@ -1,0 +1,28 @@
+boundedContextName: iam
+moduleName: tenant
+moduleNames: tenants
+aggregateName: IamTenant
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+  - name: tags
+    type: relationship
+    relationship:
+      type: one-to-many
+      aggregateName: IamTag
+      avoidConstraint: false
+      field: ''
+      modulePath: iam/tag
+    widget:
+      type: grid-elements-manager

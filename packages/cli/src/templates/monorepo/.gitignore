@@ -1,0 +1,47 @@
+# environment files
+.env
+.env.*
+!.env.*.enc
+.envrc
+
+# dev mode (per-developer preference)
+.catalyst-dev-mode
+
+# aurora Sheets Sync
+/backups
+
+# compiled output
+**/node_modules/
+frontend/dist/
+backend/dist/
+
+# others
+*.db
+.angular/
+coverage/
+*.log
+
+# OS
+.DS_Store
+
+# IDEs and editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# IDE - VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+# Local Pi runtime state
+.atl/
+
+# Claude Code per-session state (hook caches, etc.)
+.claude/.cache/
+.claude/worktrees/

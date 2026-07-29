@@ -1,0 +1,245 @@
+<%_
+  // ================================================================
+  // form-body.eta — Shared form rendering partial
+  // Included by both view and dialog wrappers.
+  //
+  // SPEC-14: uniform 12-column grid. Per-field spans are decided by
+  // `it.width.resolveFieldSpan(property)` (honors `widget.span` override,
+  // falls back to a type-based default). `it.width.applyAutoExpand(spans)`
+  // expands the last field of an incomplete row to fill it. Auto-expand
+  // applies per CONTAINER — each `widget.group`, or the whole form/tab
+  // when no groups are declared.
+  // ================================================================
+
+  // Enter-to-submit contract: the <form> carries an id (targeted by the
+  // shell Save button through the HTML form attribute), novalidate
+  // (FormField syncs required/minLength to the native controls; without
+  // novalidate the browser constraint validation swallows the submit event
+  // before Angular sees it), and a (submit) handler that preventDefaults
+  // and delegates to the host component submit(). The id is resolved via
+  // it.filters.getFormHtmlId — the SAME helper the frame partials use for
+  // the Save button form attribute, so both sides stay in lockstep. The
+  // optional it.formIdEmbed flag keeps standalone and embed ids distinct.
+
+  // ── Resolve fields and tabs ──────────────────────────────────────
+  const formFields = it.filters.getFormDetailFieldsProperties(it.schema.aggregateProperties);
+  const isDialog = it.schema.front?.detailMode === 'dialog';
+  // SPEC-12: dialog mode ignores tabs (warning emitted in the detail shell).
+  const hasFormTabs = it.filters.hasFormTabsProperties(it.schema.aggregateProperties);
+  const useFormTabs = hasFormTabs && !isDialog;
+  const tabIds = useFormTabs ? it.filters.getTabsFromProperties(it.schema.aggregateProperties) : [];
+
+  // SPEC-14: single grid class for every form, group, and tab.
+  const FORM_GRID_CLASS = 'grid grid-cols-1 md:grid-cols-12 gap-x-4 gap-y-5';
+  const NO_GROUP = '__no_group__';
+
+  function isRenderableField(field) {
+    if (!it.predicates.isAllowProperty(it.schema.moduleName, field)) return false;
+    // Drop primary-key and FK ids ONLY when they have no widget. Ids with
+    // a widget pass through to the relational dispatch.
+    if (field.type === it.propertyType.ID && !field.widget) return false;
+    // SPEC-15: grid-elements-manager properties are NOT form fields. They
+    // render as a section in the parent's detail shell (outside the form),
+    // emitted by the detail-component template. Skip silently here.
+    if (field.widget?.type === it.widgetType.GRID_ELEMENTS_MANAGER) return false;
+    // grid-select-multiple-elements widgets are NOT form fields. Like
+    // grid-elements-manager, they render as a section in the parent's
+    // detail shell (outside the form) — emitted by the detail-component
+    // template. The widget is skipped in ALL modes:
+    //   - view mode: detail shell emits the section
+    //   - dialog mode: front.handler.ts emits a warning + skip (no detail
+    //     shell exists for dialog-mode aggregates anyway)
+    if (field.widget?.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS) {
+      return false;
+    }
+    // An array whose arrayOptions.type is not enum, and which carries no
+    // relational/color widget, matches no dispatchField branch: it renders
+    // nothing. If left in, it still consumes a grid slot in the SPEC-14 span
+    // accounting (array default span is 12), corrupting auto-expand for the
+    // real fields around it. Drop it from the form entirely.
+    if (
+      field.type === 'array' &&
+      field.arrayOptions?.type !== 'enum' &&
+      !field.widget?.type
+    ) {
+      return false;
+    }
+    return true;
+  }
+
+  function groupFieldsByGroup(fields) {
+    const grouped = new Map();
+    for (const field of fields) {
+      if (!isRenderableField(field)) continue;
+      const groupKey = field.widget?.group ?? NO_GROUP;
+      if (!grouped.has(groupKey)) grouped.set(groupKey, []);
+      grouped.get(groupKey).push(field);
+    }
+    return grouped;
+  }
+
+  // ── SPEC-14 span resolution per container ────────────────────────
+  // For a list of already-renderable fields, returns
+  // `[{ property, colSpan }, ...]` with auto-expand applied.
+  function buildFieldEntries(fields) {
+    const spans = fields.map((p) => it.width.resolveFieldSpan(p));
+    const expanded = it.width.applyAutoExpand(spans);
+    return fields.map((property, i) => ({
+      property,
+      colSpan: 'col-span-12 md:col-span-' + expanded[i],
+    }));
+  }
+
+  // ── Build grouped fields for the non-tabbed flow ─────────────────
+  const groupedFields = groupFieldsByGroup(formFields);
+  const hasGroups = groupedFields.size > 1 || !groupedFields.has(NO_GROUP);
+
+  // ── Per-tab data for the tabbed flow ─────────────────────────────
+  const tabsData = tabIds.map(tabId => {
+    const tabFields = it.filters.getFormDetailFieldsPropertiesForTab(it.schema.aggregateProperties, tabId);
+    const tabGrouped = groupFieldsByGroup(tabFields);
+    return {
+      id: tabId,
+      pascal: it.fmt.toPascalCase(tabId),
+      camel: it.fmt.toCamelCase(tabId),
+      grouped: tabGrouped,
+      hasGroups: tabGrouped.size > 1 || !tabGrouped.has(NO_GROUP),
+    };
+  });
+
+  // ── Short aliases ────────────────────────────────────────────────
+  const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+
+  function fieldCtx(property, colSpan) {
+    const propCamel = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
+    return {
+      ...it,
+      property,
+      propCamel,
+      propLabel: bcKebab + '.' + modKebab + '.' + it.fmt.toPascalCase(it.mappers.getPropertyName(property)),
+      colSpan,
+      bcKebab,
+      modKebab,
+    };
+  }
+_%>
+<%_
+  // Field partials emit from column 0; the caller passes their rendered output
+  // through `it.fmt.indent(out, n)` to align with the surrounding wrapper.
+  // Indentation contract: the caller (form-component.ts.eta) opens <form> at
+  // column 6, so its direct children sit at column 8. The tabbed branch nests fields inside
+  // <hlm-tabs-list>/<hlm-tabs-content>/<section hlmCard>/.../<div class="grid">,
+  // landing them at column 18.
+  const FIELD_INDENT_NO_TABS = 8;
+  const FIELD_INDENT_TABBED = 18;
+
+  function dispatchField(property, colSpan) {
+    const widgetType = property.widget?.type;
+    if (widgetType === it.widgetType.SELECT)
+      return include('/partials/relationships/select', fieldCtx(property, colSpan));
+    if (widgetType === it.widgetType.MULTIPLE_SELECT)
+      return include('/partials/relationships/multiple-select', fieldCtx(property, colSpan));
+    if (widgetType === it.widgetType.SEARCH_SELECT)
+      return include('/partials/relationships/search-select', fieldCtx(property, colSpan));
+    if (widgetType === it.widgetType.MULTIPLE_SEARCH_SELECT)
+      return include('/partials/relationships/multiple-search-select', fieldCtx(property, colSpan));
+    if (widgetType === it.widgetType.ASYNC_SEARCH_SELECT)
+      return include('/partials/relationships/async-search-select', fieldCtx(property, colSpan));
+    if (widgetType === it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT)
+      return include('/partials/relationships/async-multiple-search-select', fieldCtx(property, colSpan));
+    if (widgetType === it.widgetType.GRID_SELECT_ELEMENT)
+      return include('/partials/relationships/grid-select-element', fieldCtx(property, colSpan));
+    if (widgetType === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS)
+      return include('/partials/relationships/grid-select-multiple-elements', fieldCtx(property, colSpan));
+    if (widgetType === it.widgetType.COLOR_PICKER)
+      return include('/partials/fields/color-picker-field', fieldCtx(property, colSpan));
+    if (property.type === 'varchar' || property.type === 'char')
+      return include('/partials/fields/varchar-field', fieldCtx(property, colSpan));
+    if (property.type === 'text')
+      return include('/partials/fields/text-field', fieldCtx(property, colSpan));
+    if (property.type === 'int' || property.type === 'smallint' || property.type === 'bigint' || property.type === 'decimal' || property.type === 'float' || property.type === 'timestamp')
+      return include('/partials/fields/number-field', fieldCtx(property, colSpan));
+    if (property.type === 'boolean')
+      return include('/partials/fields/boolean-field', fieldCtx(property, colSpan));
+    if (property.type === 'enum')
+      return include('/partials/fields/enum-field', fieldCtx(property, colSpan));
+    if (property.type === 'array' && property.arrayOptions?.type === 'enum')
+      return include('/partials/fields/enum-field', fieldCtx(property, colSpan));
+    if (property.type === 'password')
+      return include('/partials/fields/password-field', fieldCtx(property, colSpan));
+    if (property.type === 'date')
+      return include('/partials/fields/date-field', fieldCtx(property, colSpan));
+    if (property.type === 'dateTime')
+      return include('/partials/fields/datetime-field', fieldCtx(property, colSpan));
+    return '';
+  }
+_%>
+<% if (useFormTabs) { -%>
+      <form
+        id="<%= it.filters.getFormHtmlId(it.schema.moduleName, { embed: it.formIdEmbed }) %>"
+        novalidate
+        (submit)="$event.preventDefault(); submit()"
+      >
+        <div hlmTabs [tab]="activeTab()" (tabChange)="activeTab.set($event)">
+          <hlm-tabs-list class="w-full">
+<% for (const tab of tabsData) { -%>
+            <button hlmTabsTrigger="<%= tab.id %>" type="button">
+              {{ t('<%= bcKebab %>.<%= modKebab %>.<%= tab.pascal %>') }}
+              @if (<%= tab.camel %>HasErrors()) {
+                <span class="ml-1 text-destructive">!</span>
+              }
+            </button>
+<% } -%>
+          </hlm-tabs-list>
+<% for (const tab of tabsData) { -%>
+          <div hlmTabsContent="<%= tab.id %>">
+            <section hlmCard>
+              <div hlmCardHeader>
+                <h3 hlmCardTitle>{{ t('<%= bcKebab %>.<%= modKebab %>.<%= tab.pascal %>') }}</h3>
+                <p hlmCardDescription>{{ t('<%= bcKebab %>.<%= modKebab %>.<%= tab.pascal %>Description') }}</p>
+              </div>
+              <div hlmCardContent>
+                <div class="<%= FORM_GRID_CLASS %>">
+<% let isFirstGroupInTab = true; -%>
+<% for (const [groupKey, fields] of tab.grouped) { -%>
+<% if (tab.hasGroups && groupKey !== NO_GROUP) { -%>
+<% if (!isFirstGroupInTab) { -%>
+                  <hlm-field-separator class="col-span-full" />
+<% } -%>
+                  <h4 class="col-span-full text-sm font-semibold">{{ t('<%= bcKebab %>.<%= modKebab %>.<%= it.fmt.toPascalCase(groupKey) %>') }}</h4>
+<% } -%>
+<% for (const entry of buildFieldEntries(fields)) { -%>
+<%~ it.fmt.indent(dispatchField(entry.property, entry.colSpan), FIELD_INDENT_TABBED) %>
+<% } -%>
+<% isFirstGroupInTab = false; -%>
+<% } -%>
+                </div>
+              </div>
+            </section>
+          </div>
+<% } -%>
+        </div>
+      </form>
+<% } else { -%>
+      <form
+        id="<%= it.filters.getFormHtmlId(it.schema.moduleName, { embed: it.formIdEmbed }) %>"
+        class="<%= FORM_GRID_CLASS %>"
+        novalidate
+        (submit)="$event.preventDefault(); submit()"
+      >
+<% let isFirstGroup = true; -%>
+<% for (const [groupKey, fields] of groupedFields) { -%>
+<% if (hasGroups && groupKey !== NO_GROUP) { -%>
+<% if (!isFirstGroup) { -%>
+        <hlm-field-separator class="col-span-full" />
+<% } -%>
+        <h4 class="col-span-full text-sm font-semibold">{{ t('<%= bcKebab %>.<%= modKebab %>.<%= it.fmt.toPascalCase(groupKey) %>') }}</h4>
+<% } -%>
+<% for (const entry of buildFieldEntries(fields)) { -%>
+<%~ it.fmt.indent(dispatchField(entry.property, entry.colSpan), FIELD_INDENT_NO_TABS) %>
+<% } -%>
+<% isFirstGroup = false; -%>
+<% } -%>
+      </form>
+<% } -%>

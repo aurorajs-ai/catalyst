@@ -1,0 +1,180 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const bcPascal = it.fmt.toPascalCase(it.schema.boundedContextName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const tableSymbol = `${it.fmt.toCamelCase(it.schema.boundedContextName)}${modPascal}Table`;
+  const queryKey = `${it.fmt.toCamelCase(it.schema.boundedContextName)}${modPascal}`;
+  const manyToManyProperties = it.filters.getManyToManyRelationshipProperties(it.schema.aggregateProperties);
+  /* design.md D6/D3, judgment-day fix: under `table`, the i18n fields are part of the
+     client-facing @api/graphql Create/UpdateByIdInput (D6), but they are COMPANION-ONLY
+     columns — the base row's create()/updateById() calls never receive them (the
+     create/update SERVICES always strip them into the companion write), and instead
+     always carry the server-managed `translatedLocales` column, which is NOT part of the
+     @api/graphql contract at all (write-only). So the repository's own CreateInput /
+     UpdateByIdInput generics — the type contract for what the BASE ROW create/updateById
+     calls actually accept — must diverge from the client input type: swap in the base-row
+     shape (Omit the i18n fields, add translatedLocales) instead of the full DTO. */
+  const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
+  const i18nFieldNames = it.filters
+    .getI18nProperties(it.schema.aggregateProperties ?? [])
+    .map((prop) => it.fmt.toCamelCase(it.mappers.getPropertyName(prop)));
+  const i18nFieldNameUnion = i18nFieldNames.map((name) => `'${name}'`).join(' | ');
+  const translatedLocalesField = it.fmt.toCamelCase(it.i18nEmbedded.TRANSLATED_LOCALES_COLUMN);
+  const baseCreateInputType = isI18nTable
+    ? `Omit<${bcPascal}Create${modPascal}Input, ${i18nFieldNameUnion}> & { ${translatedLocalesField}: string[] }`
+    : `${bcPascal}Create${modPascal}Input`;
+  const baseUpdateByIdInputType = isI18nTable
+    ? `Omit<${bcPascal}Update${modPascal}ByIdInput, ${i18nFieldNameUnion}> & { ${translatedLocalesField}?: string[] }`
+    : `${bcPascal}Update${modPascal}ByIdInput`;
+
+  const importsArray = [
+    { items: ['Inject', 'Injectable'], path: '@nestjs/common' },
+    {
+      items: [
+        'AuditingRunner',
+        'DRIZZLE_CONNECTION',
+        'DrizzleCatalystRepository',
+        'DrizzleCriteria',
+        'type DrizzleDatabaseLike',
+      ],
+      path: it.config.AURORA_CORE_BACK,
+    },
+    {
+      items: [
+        it.schema.aggregateName,
+        `${bcPascal}Create${modPascal}Input`,
+        `${bcPascal}Update${modPascal}ByIdInput`,
+        `${bcPascal}Update${it.fmt.toPascalCase(it.schema.moduleNames)}Input`,
+      ],
+      path: '@api/graphql',
+    },
+    {
+      items: [tableSymbol],
+      path: `${it.config.APP_CONTAINER}/${bcKebab}/${modKebab}`,
+    },
+  ];
+  for (const prop of manyToManyProperties) {
+    importsArray.push({
+      items: [`${it.fmt.toCamelCase(prop.relationship.pivot.boundedContextName)}${it.fmt.toPascalCase(prop.relationship.pivot.moduleName)}Table`],
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(prop.relationship.pivot.boundedContextName)}/${it.fmt.toKebabCase(prop.relationship.pivot.moduleName)}`,
+    });
+  }
+  if (manyToManyProperties.length > 0) {
+    importsArray.push(
+      { items: 'LiteralObject', path: it.config.AURORA_CORE_BACK },
+      { items: ['and', 'eq', 'inArray'], path: 'drizzle-orm' },
+    );
+  }
+-%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Injectable()
+export class <%= bcPascal %>Drizzle<%= modPascal %>Repository extends DrizzleCatalystRepository<
+  typeof <%= tableSymbol %>.$inferSelect,
+  <%= it.schema.aggregateName %>,
+  <%~ baseCreateInputType %>,
+  <%~ baseUpdateByIdInputType %>,
+  <%= bcPascal %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Input
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  )
+  {
+    super();
+    this.table = <%= tableSymbol %>;
+    this.queryKey = '<%= queryKey %>';
+    this.aggregateName = '<%= it.schema.aggregateName %>';
+  }
+<% if (manyToManyProperties.length > 0) { -%>
+
+  // hook called after create aggregate — persists m2m pivot links (D2)
+  async createdAggregateHook(
+    aggregate: <%~ baseCreateInputType %>,
+    model: typeof <%= tableSymbol %>.$inferSelect,
+    createOptions?: LiteralObject,
+  ): Promise<void>
+  {
+<% for (const prop of manyToManyProperties) { -%>
+<%_
+  const pivotSymbol = `${it.fmt.toCamelCase(prop.relationship.pivot.boundedContextName)}${it.fmt.toPascalCase(prop.relationship.pivot.moduleName)}Table`;
+  const ownFk = it.fmt.toCamelCase(it.schema.moduleName) + 'Id';
+  const targetFk = it.fmt.toCamelCase(prop.relationship.singularName) + 'Id';
+  const propName = it.fmt.toCamelCase(it.mappers.getPropertyName(prop));
+-%>
+    if (Array.isArray(aggregate?.<%= propName %>) && aggregate.<%= propName %>.length > 0)
+    {
+      try
+      {
+        const connection = this.getConnection(createOptions);
+        await connection
+          .insert(<%= pivotSymbol %>)
+          .values(aggregate.<%= propName %>.map((<%= targetFk %>: string) => ({ <%= targetFk %>, <%= ownFk %>: model.id })));
+      }
+      catch (error)
+      {
+        console.error('[Error] <%= bcPascal %>Drizzle<%= modPascal %>Repository:', error);
+        throw error;
+      }
+    }
+<% } -%>
+  }
+
+  // hook called after update by id aggregate — reconciles m2m pivot links (D2, successor of model.$set)
+  async updatedByIdAggregateHook(
+    aggregate: <%~ baseUpdateByIdInputType %>,
+    model: typeof <%= tableSymbol %>.$inferSelect,
+    updateByIdOptions?: LiteralObject,
+  ): Promise<void>
+  {
+<% for (const prop of manyToManyProperties) { -%>
+<%_
+  const pivotSymbol = `${it.fmt.toCamelCase(prop.relationship.pivot.boundedContextName)}${it.fmt.toPascalCase(prop.relationship.pivot.moduleName)}Table`;
+  const pivotQueryKey = `${it.fmt.toCamelCase(prop.relationship.pivot.boundedContextName)}${it.fmt.toPascalCase(prop.relationship.pivot.moduleName)}`;
+  const ownFk = it.fmt.toCamelCase(it.schema.moduleName) + 'Id';
+  const targetFk = it.fmt.toCamelCase(prop.relationship.singularName) + 'Id';
+  const propName = it.fmt.toCamelCase(it.mappers.getPropertyName(prop));
+-%>
+    if (Array.isArray(aggregate?.<%= propName %>))
+    {
+      try
+      {
+        const connection = this.getConnection(updateByIdOptions);
+        const existingLinks = await connection.query.<%= pivotQueryKey %>.findMany({
+          where: { <%= ownFk %>: { eq: model.id } },
+        });
+        const existingIds = existingLinks.map((link: LiteralObject) => link.<%= targetFk %> as string);
+        const nextIds = aggregate.<%= propName %> as string[];
+        const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
+        const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
+
+        if (idsToAdd.length > 0)
+        {
+          await connection
+            .insert(<%= pivotSymbol %>)
+            .values(idsToAdd.map((<%= targetFk %>: string) => ({ <%= targetFk %>, <%= ownFk %>: model.id })));
+        }
+
+        if (idsToRemove.length > 0)
+        {
+          await connection
+            .delete(<%= pivotSymbol %>)
+            .where(and(eq(<%= pivotSymbol %>.<%= ownFk %>, model.id), inArray(<%= pivotSymbol %>.<%= targetFk %>, idsToRemove)));
+        }
+      }
+      catch (error)
+      {
+        console.error('[Error] <%= bcPascal %>Drizzle<%= modPascal %>Repository:', error);
+        throw error;
+      }
+    }
+<% } -%>
+  }
+<% } -%>
+}

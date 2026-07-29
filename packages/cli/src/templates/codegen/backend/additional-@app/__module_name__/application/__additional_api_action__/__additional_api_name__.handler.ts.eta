@@ -1,0 +1,68 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  const bcPascal = it.fmt.toPascalCase(it.schema.boundedContextName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const api = it.currentAdditionalApi;
+  const apiClass = it.additionalApi.getClassNameAdditionalApi(api);
+  const isQuery = api.resolverType === 'query';
+
+  let importsArray = [
+    { items: ['Injectable'], path: '@nestjs/common' },
+    { items: ['HandlerMeta', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
+  ];
+
+  if (isQuery) {
+    importsArray.push({
+      items: [bcPascal + modPascal],
+      path: '@api/graphql',
+    });
+  } else {
+    importsArray.push({
+      items: [bcPascal + 'Update' + modPascal + 'ByIdInput'],
+      path: '@api/graphql',
+    });
+    importsArray.push({
+      items: [bcPascal + 'Update' + modPascal + 'ByIdDto'],
+      path: it.config.API_CONTAINER + '/' + it.fmt.toKebabCase(it.schema.boundedContextName) + '/' + it.fmt.toKebabCase(it.schema.moduleName),
+    });
+  }
+
+  if (it.schema.hasTenant) {
+    importsArray.push({ items: 'IamAccountResponse', path: it.config.APP_CONTAINER + '/iam/account' });
+  }
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Injectable()
+export class <%= apiClass %>Handler
+{
+  // TODO: inject services needed for this operation
+  constructor() {}
+
+  async main(
+<% if (isQuery) { -%>
+<% if (it.schema.hasTenant) { -%>
+    account: IamAccountResponse,
+<% } -%>
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+<% } else { -%>
+    payload: <%= bcPascal %>Update<%= modPascal %>ByIdInput | <%= bcPascal %>Update<%= modPascal %>ByIdDto,
+<% if (it.schema.hasTenant) { -%>
+    account: IamAccountResponse,
+<% } -%>
+    constraint?: QueryStatement,
+<% } -%>
+    handlerMeta?: HandlerMeta,
+  ): Promise<<% if (isQuery) { %><%= bcPascal %><%= modPascal %>[]<% } else { %>boolean<% } %>>
+  {
+    // TODO: implement business logic
+<% if (isQuery) { -%>
+    return [];
+<% } else { -%>
+    return true;
+<% } -%>
+  }
+}

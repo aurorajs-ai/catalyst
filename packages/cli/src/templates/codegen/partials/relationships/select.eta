@@ -1,0 +1,25 @@
+<%_
+  // Single-select dropdown (Spartan-ng) for many-to-one FK relations.
+  // Bind via `formControlName`. Options come from the form's per-relation
+  // input signal `<relSingularName>Options` (target aggregate array).
+  const relSingular = it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(it.property));
+  const optionsName = relSingular + 'Options';
+  const isRequired = it.property.nullable === false && it.property.type !== 'boolean';
+_%>
+<hlm-field class="<%= it.colSpan %>">
+  <%~ include('/partials/form/field-label', it) %>
+  <hlm-select
+    [formField]="signalForm.<%= it.propCamel %>"
+    [itemToString]="<%= relSingular %>ItemToString"
+  >
+    <hlm-select-trigger class="w-full" buttonId="<%= it.propCamel %>"<% if (isRequired) { %> aria-required="true"<% } %>>
+      <hlm-select-value placeholder="{{ t('Select') }}" />
+    </hlm-select-trigger>
+    <hlm-select-content *hlmSelectPortal>
+      @for (option of <%= optionsName %>(); track option.id) {
+        <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
+      }
+    </hlm-select-content>
+  </hlm-select>
+  <%~ include('/partials/form/field-errors', it) %>
+</hlm-field>

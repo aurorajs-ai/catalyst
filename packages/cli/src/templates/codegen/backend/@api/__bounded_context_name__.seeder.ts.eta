@@ -1,0 +1,34 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>
+ */
+<%_ const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName); _%>
+<%_ const bcPascal = it.fmt.toPascalCase(it.schema.boundedContextName); _%>
+<%_ const importsArray = [
+    { items: ['boundedContexts', 'permissions'], path: `${it.config.APP_CONTAINER}/${bcKebab}/${bcKebab}.seed` },
+    { items: ['IAM_BOUNDED_CONTEXT_SEEDER', 'type IIamBoundedContextSeeder'], path: '@bridges/iam/bounded-context/ports' },
+    { items: ['IAM_PERMISSION_SEEDER', 'type IIamPermissionSeeder'], path: '@bridges/iam/permission/ports' },
+    { items: ['Inject', 'Injectable', 'OnApplicationBootstrap'], path: '@nestjs/common' },
+]; _%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Injectable()
+export class <%= bcPascal %>Seeder implements OnApplicationBootstrap {
+  constructor(
+    @Inject(IAM_BOUNDED_CONTEXT_SEEDER)
+    private readonly boundedContextSeeder: IIamBoundedContextSeeder,
+    @Inject(IAM_PERMISSION_SEEDER)
+    private readonly permissionSeeder: IIamPermissionSeeder,
+  ) {}
+
+  async onApplicationBootstrap(): Promise<void> {
+    await this.boundedContextSeeder.seedAll(boundedContexts, {
+      conflictTarget: ['root'],
+      conflictUpdateFields: ['name', 'sort', 'isActive'],
+    });
+
+    void this.permissionSeeder.seedAll(permissions, {
+      conflictTarget: ['name'],
+      conflictUpdateFields: ['boundedContextId'],
+    });
+  }
+}

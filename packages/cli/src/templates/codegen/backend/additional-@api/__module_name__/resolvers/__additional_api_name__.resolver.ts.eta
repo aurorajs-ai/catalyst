@@ -1,0 +1,113 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const bcPascal = it.fmt.toPascalCase(it.schema.boundedContextName);
+  const bcCamel = it.fmt.toCamelCase(it.schema.boundedContextName);
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const modCamel = it.fmt.toCamelCase(it.schema.moduleName);
+  const api = it.currentAdditionalApi;
+  const apiClass = it.additionalApi.getClassNameAdditionalApi(api);
+  const apiResolverName = it.additionalApi.getResolverNameAdditionalApi(api);
+  const isQuery = api.resolverType === 'query';
+  const resolverDecorator = isQuery ? 'Query' : 'Mutation';
+
+  let importsArray = [
+    { items: ['Args', resolverDecorator, 'Resolver'], path: '@nestjs/graphql' },
+    { items: ['QueryStatement', 'Timezone'], path: it.config.AURORA_CORE_BACK },
+    {
+      items: [apiClass + 'Handler'],
+      path: it.config.APP_CONTAINER + '/' + bcKebab + '/' + modKebab,
+    },
+  ];
+
+  if (isQuery) {
+    importsArray.push({
+      items: [bcPascal + modPascal],
+      path: '@api/graphql',
+    });
+  } else {
+    importsArray.push({
+      items: [bcPascal + 'Update' + modPascal + 'ByIdInput'],
+      path: '@api/graphql',
+    });
+  }
+
+
+  if (it.schema.hasOAuth) {
+    importsArray.push({ items: 'Auth', path: '@aurora/decorators' });
+  }
+
+  if (it.schema.hasAuditing && !isQuery) {
+    importsArray.push({ items: ['Auditing', 'AuditingMeta'], path: it.config.AURORA_CORE_BACK });
+  }
+
+  if (it.schema.hasTenant) {
+    importsArray.push(
+      { items: 'IamAccountResponse', path: it.config.APP_CONTAINER + '/iam/account' },
+      { items: isQuery ? 'TenantConstraint' : 'TenantPolicy', path: it.config.API_CONTAINER + '/iam/shared' },
+      { items: 'CurrentAccount', path: it.config.AURORA_CORE_BACK },
+    );
+  }
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Resolver()
+<% if (it.schema.hasOAuth) { -%>
+@Auth('<%= bcCamel %>.<%= modCamel %>.<%= isQuery ? 'get' : 'update' %>')
+<% } -%>
+export class <%= apiClass %>Resolver
+{
+  constructor(
+    private readonly handler: <%= apiClass %>Handler,
+  ) {}
+
+  @<%= resolverDecorator %>('<%= apiResolverName %>')
+<% if (it.schema.hasTenant) { -%>
+  @<%= isQuery ? 'TenantConstraint' : 'TenantPolicy' %>()
+<% } -%>
+  async main(
+<% if (isQuery) { -%>
+<% if (it.schema.hasTenant) { -%>
+    @CurrentAccount() account: IamAccountResponse,
+<% } -%>
+    @Args('query') queryStatement?: QueryStatement,
+    @Args('constraint') constraint?: QueryStatement,
+<% } else { -%>
+    @Args('payload') payload: <%= bcPascal %>Update<%= modPascal %>ByIdInput,
+<% if (it.schema.hasTenant) { -%>
+    @CurrentAccount() account: IamAccountResponse,
+<% } -%>
+    @Args('constraint') constraint?: QueryStatement,
+<% } -%>
+    @Timezone() timezone?: string,
+<% if (it.schema.hasAuditing && !isQuery) { -%>
+    @Auditing() auditing?: AuditingMeta,
+<% } -%>
+  ): Promise<<% if (isQuery) { %><%= bcPascal %><%= modPascal %>[]<% } else { %>boolean<% } %>>
+  {
+    return await this.handler.main(
+<% if (isQuery) { -%>
+<% if (it.schema.hasTenant) { -%>
+      account,
+<% } -%>
+      queryStatement,
+      constraint,
+<% } else { -%>
+      payload,
+<% if (it.schema.hasTenant) { -%>
+      account,
+<% } -%>
+      constraint,
+<% } -%>
+      {
+        timezone,
+<% if (it.schema.hasAuditing && !isQuery) { -%>
+        repositoryOptions: { auditing },
+<% } -%>
+      },
+    );
+  }
+}

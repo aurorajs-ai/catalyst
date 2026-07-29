@@ -1,0 +1,18 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>
+*/
+import { SharedModule } from '<%= it.config.AURORA_LOCAL_PACKAGE %>/shared.module';
+import { Module } from '@nestjs/common';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Seeder } from './<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>.seeder';
+
+@Module({
+  imports: [
+    SharedModule,
+  ],
+  controllers: [],
+  providers: [
+    <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Seeder,
+  ],
+})
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Module {}

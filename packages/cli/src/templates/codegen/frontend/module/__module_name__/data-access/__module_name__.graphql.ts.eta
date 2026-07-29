@@ -1,0 +1,399 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+import gql from 'graphql-tag';
+<%_
+  const aggregate = it.schema.aggregateName;
+  const camelAggregate = it.fmt.toCamelCase(aggregate);
+  const fragmentName = `${aggregate}Fields`;
+  const fragmentType = `${fragmentName}Fragment`;
+
+  const bcPascal = it.fmt.toPascalCase(it.schema.boundedContextName);
+  const bcCamel = it.fmt.toCamelCase(it.schema.boundedContextName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const modsPascal = it.fmt.toPascalCase(it.schema.moduleNames);
+
+  /* Operation names -- SAME `<Bc><Op><Module(s)>` PascalCase the `gql` bodies
+     below already spell out literally. Centralized here once so the
+     TypedDocumentNode annotations can never drift from the literal operation
+     name emitted a few lines below (single source of truth). */
+  const opPaginate = `${bcPascal}Paginate${modsPascal}`;
+  const opGet = `${bcPascal}Get${modsPascal}`;
+  const opFindById = `${bcPascal}Find${modPascal}ById`;
+  const opFind = `${bcPascal}Find${modPascal}`;
+  const opCreate = `${bcPascal}Create${modPascal}`;
+  const opInsert = `${bcPascal}Create${modsPascal}`;
+  const opUpdateById = `${bcPascal}Update${modPascal}ById`;
+  const opUpdate = `${bcPascal}Update${modsPascal}`;
+  const opDeleteById = `${bcPascal}Delete${modPascal}ById`;
+  const opDelete = `${bcPascal}Delete${modsPascal}`;
+
+  const additionalApiQueries = it.filters.getAdditionalApiQueries(it.schema.additionalApis);
+  const additionalApiMutations = it.filters.getAdditionalApiMutations(it.schema.additionalApis);
+
+  /* static-graphql-documents follow-up: `excludedOperations` disables the corresponding
+     controller/resolver on the BACKEND (the SDL template gates every one of these 6 mutations via
+     `it.filters.isAllowPath`/`isOperationExcluded`), but this template used to emit all 6
+     unconditionally regardless of exclusions -- a reference to a Mutation field that does not
+     exist on the schema. Never validated before `documents` wired `graphql-codegen` up to the real
+     schema (this change's whole point); surfaced across ~11 modules on the first real `--force`
+     regen. Mirror the backend template's gate here so a module that excludes e.g. `deleteById`
+     does not get a frontend document calling a mutation the backend never emitted. */
+  const allowCreate = !it.filters.isOperationExcluded(it.schema, 'create');
+  const allowInsert = !it.filters.isOperationExcluded(it.schema, 'createBatch');
+  const allowUpdateById = !it.filters.isOperationExcluded(it.schema, 'updateById');
+  const allowUpdate = !it.filters.isOperationExcluded(it.schema, 'update');
+  const allowDeleteById = !it.filters.isOperationExcluded(it.schema, 'deleteById');
+  const allowDelete = !it.filters.isOperationExcluded(it.schema, 'delete');
+
+  const typeItems = [];
+  for (const op of [opPaginate, opGet, opFindById, opFind]) {
+    typeItems.push(`type ${op}Query`, `type ${op}QueryVariables`);
+  }
+  for (const [op, allowed] of [
+    [opCreate, allowCreate],
+    [opInsert, allowInsert],
+    [opUpdateById, allowUpdateById],
+    [opUpdate, allowUpdate],
+    [opDeleteById, allowDeleteById],
+    [opDelete, allowDelete],
+  ]) {
+    if (!allowed) continue;
+    typeItems.push(`type ${op}Mutation`, `type ${op}MutationVariables`);
+  }
+  for (const api of additionalApiQueries) {
+    const opName = it.additionalApi.getClassNameAdditionalApi(api);
+    typeItems.push(`type ${opName}Query`, `type ${opName}QueryVariables`);
+  }
+  for (const api of additionalApiMutations) {
+    const opName = it.additionalApi.getClassNameAdditionalApi(api);
+    typeItems.push(`type ${opName}Mutation`, `type ${opName}MutationVariables`);
+  }
+  typeItems.push(`type ${fragmentType}`);
+
+  const importsArray = [
+    { items: ['type TypedDocumentNode'], path: '@apollo/client/core' },
+    { items: typeItems, path: '@src/src/app/aurora.types' },
+  ];
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+export const <%= camelAggregate %>Fields: TypedDocumentNode<<%= fragmentType %>, unknown> = gql`
+  fragment <%= fragmentName %> on <%= aggregate %> {
+<% for (const property of it.filters.getWithoutDeletedAtProperties(it.schema.aggregateProperties)) { -%>
+<%_ let printProperty = true; _%>
+<% if (it.predicates.isManyToManyRelationshipProperty(property)) { -%>
+  <%= it.fmt.toCamelCase(property.name) %> {
+<% /* we just add id field to get the many-to-many relationship ids */ -%>
+<%_
+  /* The related aggregate may declare its OWN isI18n fields under a
+     DIFFERENT i18n strategy than the host module being rendered --
+     it.i18nStrategy here would be the HOST strategy, the wrong
+     discriminator. Resolve the TARGET aggregate schema ONCE (single load,
+     single source of truth for both its i18nStrategy AND its
+     aggregateProperties below) and fail loudly -- naming the modulePath --
+     instead of letting a null schema reach the for...of below as an opaque
+     "undefined is not iterable" TypeError. */
+  const targetSchemaM2m = it.mappers.requireSchemaFromPropertyRelationship(property.relationship.modulePath);
+_%>
+<% for (const relProp of it.filters.getWithoutTimestampsWithoutRelationshipProperties(targetSchemaM2m.aggregateProperties)) { -%>
+<% if (!it.predicates.isMaskedReadProperty(relProp)) { -%>
+    <%= it.i18nEmbedded.getI18nSelectionName(relProp.name, Boolean(relProp.isI18n), targetSchemaM2m.i18nStrategy) %>
+<% } -%>
+<% } -%>
+<% if (it.i18nEmbedded.isEmbeddedI18n(it.filters.hasI18nProperties(targetSchemaM2m.aggregateProperties), targetSchemaM2m.i18nStrategy)) { -%>
+<%_ /* resolve-i18n-relation-display-columns: exposes the TARGET's own translatedLocales -- the third link of the relation column's display fallback chain (activeLang -> base lang -> translatedLocales[0] of the target). */ -%>
+    translatedLocales
+<% } -%>
+  }
+<% if (property.relationship.isDenormalized) { -%>    <%= it.fmt.toCamelCase(property.relationship.singularName) %>Ids<% } -%>
+<%_ printProperty = false; _%>
+<% } -%>
+<% if (printProperty && it.predicates.isAllowProperty(it.schema.moduleName, property) && !it.predicates.isMaskedReadProperty(property)) { -%>
+<%_
+  // One-to-one relations split into two YAML shapes:
+  //   - HasOne navigation: type: relationship + one-to-one + NO `field`
+  //     → property name IS the navigation alias; emit ONLY the subfield block.
+  //   - BelongsTo: type: id + one-to-one + WITH `field`
+  //     → property name is the FK scalar; navigation alias is `field`; emit BOTH.
+  // Many-to-one already emits both (FK scalar + nav block under `field`).
+  const isOneToOneHasOne = property.relationship?.type === 'one-to-one' && !property.relationship.field;
+  const isOneToOneBelongsTo = property.relationship?.type === 'one-to-one' && Boolean(property.relationship.field);
+  const isManyToOne = it.predicates.isManyToOneRelationshipProperty(property);
+  const navAlias = isOneToOneHasOne
+    ? it.fmt.toCamelCase(it.mappers.getPropertyName(property))
+    : (property.relationship?.field ? it.fmt.toCamelCase(property.relationship.field) : null);
+  const needsSubfieldBlock = isManyToOne || isOneToOneHasOne || isOneToOneBelongsTo;
+  // Embedded `isI18n: true` fields persist as the derived per-locale jsonb
+  // map on the row (design.md D2, add-i18n-embedded-codegen) — the GraphQL
+  // SDL read type exposes ONLY that map key (e.g. labelI18n), NEVER the raw
+  // scalar (see the .graphql.eta SDL template). Selecting the scalar here
+  // fails GraphQL validation at runtime for every list/detail query, and
+  // starves the submit-merge base of the form (fields never fetched the map
+  // needed to preserve other locales). Table strategy is unaffected: its
+  // scalar IS the contract, resolved server-side via Content-Language.
+  const fieldSelectionName = it.i18nEmbedded.getI18nSelectionName(it.mappers.getPropertyName(property), Boolean(property.isI18n), it.i18nStrategy);
+_%>
+<% if (!it.predicates.isPrimaryKeyProperty(property) && !isOneToOneHasOne) { -%>
+  <%= fieldSelectionName %>
+<% } -%>
+<% if (needsSubfieldBlock && navAlias) { -%>
+  <%= navAlias %> {
+<%
+  /* Same rationale as the many-to-many block above: the nested navigation
+     fields belong to the RELATED aggregate, so the i18n-embedded rename
+     must be decided by the RELATED aggregate OWN i18nStrategy, not the
+     host one -- resolved via a SINGLE schema load (targetSchema), which
+     also supplies aggregateProperties below (no second load) and fails
+     loudly, naming the modulePath, instead of a masked TypeError. Left-trim
+     is deliberately OMITTED here (plain `<%`, not `<%_`): the preceding
+     line is OUTPUT (`<alias> {`), not a control line, so a left-trim would
+     eat its terminating newline and glue `{` to the first emitted field of
+     the loop below. Right-trim (`-%>`) still avoids a blank line before the
+     for-loop control line that follows. */
+  const targetSchema = it.mappers.requireSchemaFromPropertyRelationship(property.relationship.modulePath);
+-%>
+<% for (const relProp of it.filters.getWithoutTimestampsWithoutRelationshipProperties(targetSchema.aggregateProperties)) { -%>
+<% if (!it.predicates.isMaskedReadProperty(relProp)) { -%>
+    <%= it.i18nEmbedded.getI18nSelectionName(relProp.name, Boolean(relProp.isI18n), targetSchema.i18nStrategy) %>
+<% } -%>
+<% } -%>
+<% if (it.i18nEmbedded.isEmbeddedI18n(it.filters.hasI18nProperties(targetSchema.aggregateProperties), targetSchema.i18nStrategy)) { -%>
+<%_ /* resolve-i18n-relation-display-columns: same rationale as the many-to-many block above -- exposes the TARGET's own translatedLocales, the third link of the relation column's display fallback chain. */ -%>
+    translatedLocales
+<% } -%>
+  }
+<% } -%>
+<% } -%>
+<% } -%>
+<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+<%_ /* server-managed read-only column (SDL read type exposes it) — the list
+      translations cell reads row.original.translatedLocales to mark which
+      locales already have a translation. */ -%>
+  translatedLocales
+<% } -%>
+  }
+`;
+
+// default methods
+export const paginationQuery: TypedDocumentNode<<%= opPaginate %>Query, <%= opPaginate %>QueryVariables> = gql`
+  query <%= bcPascal %>Paginate<%= modsPascal %> (
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
+    pagination: <%= bcCamel %>Paginate<%= modsPascal %> (
+      query: $query
+      constraint: $constraint
+    ) {
+      total
+      rows
+      count
+    }
+  }
+`;
+
+export const getQuery: TypedDocumentNode<<%= opGet %>Query, <%= opGet %>QueryVariables> = gql`
+  query <%= bcPascal %>Get<%= modsPascal %> (
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
+    objects: <%= bcCamel %>Get<%= modsPascal %> (
+      query: $query
+      constraint: $constraint
+    ) {
+<% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+      <%= it.fmt.toCamelCase(property.name) %>
+<% } -%>
+      ...<%= fragmentName %>
+    }
+  }
+  ${<%= camelAggregate %>Fields}
+`;
+
+export const findByIdQuery: TypedDocumentNode<<%= opFindById %>Query, <%= opFindById %>QueryVariables> = gql`
+  query <%= bcPascal %>Find<%= modPascal %>ById (
+<% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+    $<%= it.fmt.toCamelCase(property.name) %>: ID
+<% } -%>
+    $constraint: QueryStatementInput
+  ) {
+    object: <%= bcCamel %>Find<%= modPascal %>ById (
+<% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+      <%= it.fmt.toCamelCase(property.name) %>: $<%= it.fmt.toCamelCase(property.name) %>
+<% } -%>
+      constraint: $constraint
+    ) {
+<% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+      <%= it.fmt.toCamelCase(property.name) %>
+<% } -%>
+      ...<%= fragmentName %>
+    }
+  }
+  ${<%= camelAggregate %>Fields}
+`;
+
+export const findQuery: TypedDocumentNode<<%= opFind %>Query, <%= opFind %>QueryVariables> = gql`
+  query <%= bcPascal %>Find<%= modPascal %> (
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
+    object: <%= bcCamel %>Find<%= modPascal %> (
+      query: $query
+      constraint: $constraint
+    ) {
+<% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+      <%= it.fmt.toCamelCase(property.name) %>
+<% } -%>
+      ...<%= fragmentName %>
+    }
+  }
+  ${<%= camelAggregate %>Fields}
+`;
+
+<% if (allowCreate) { -%>
+export const createMutation: TypedDocumentNode<<%= opCreate %>Mutation, <%= opCreate %>MutationVariables> = gql`
+  mutation <%= bcPascal %>Create<%= modPascal %> (
+    $payload: <%= bcPascal %>Create<%= modPascal %>Input!
+  ) {
+    <%= bcCamel %>Create<%= modPascal %> (
+      payload: $payload
+    ) {
+      ...<%= fragmentName %>
+    }
+  }
+  ${<%= camelAggregate %>Fields}
+`;
+<% } -%>
+
+<% if (allowInsert) { -%>
+export const insertMutation: TypedDocumentNode<<%= opInsert %>Mutation, <%= opInsert %>MutationVariables> = gql`
+  mutation <%= bcPascal %>Create<%= modsPascal %> (
+    $payload: [<%= bcPascal %>Create<%= modPascal %>Input]!
+  ) {
+    <%= bcCamel %>Create<%= modsPascal %> (
+      payload: $payload
+    )
+  }
+`;
+<% } -%>
+
+<% if (allowUpdateById) { -%>
+export const updateByIdMutation: TypedDocumentNode<<%= opUpdateById %>Mutation, <%= opUpdateById %>MutationVariables> = gql`
+  mutation <%= bcPascal %>Update<%= modPascal %>ById (
+    $payload: <%= bcPascal %>Update<%= modPascal %>ByIdInput!
+    $constraint: QueryStatementInput
+  ) {
+    <%= bcCamel %>Update<%= modPascal %>ById (
+      payload: $payload
+      constraint: $constraint
+    ) {
+      ...<%= fragmentName %>
+    }
+  }
+  ${<%= camelAggregate %>Fields}
+`;
+<% } -%>
+
+<% if (allowUpdate) { -%>
+export const updateMutation: TypedDocumentNode<<%= opUpdate %>Mutation, <%= opUpdate %>MutationVariables> = gql`
+  mutation <%= bcPascal %>Update<%= modsPascal %> (
+    $payload: <%= bcPascal %>Update<%= modsPascal %>Input!
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
+    <%= bcCamel %>Update<%= modsPascal %> (
+      payload: $payload
+      query: $query
+      constraint: $constraint
+    ) {
+      ...<%= fragmentName %>
+    }
+  }
+  ${<%= camelAggregate %>Fields}
+`;
+<% } -%>
+
+<% if (allowDeleteById) { -%>
+export const deleteByIdMutation: TypedDocumentNode<<%= opDeleteById %>Mutation, <%= opDeleteById %>MutationVariables> = gql`
+  mutation <%= bcPascal %>Delete<%= modPascal %>ById (
+<% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+    $<%= it.fmt.toCamelCase(property.name) %>: ID!
+<% } -%>
+    $constraint: QueryStatementInput
+  ) {
+    <%= bcCamel %>Delete<%= modPascal %>ById (
+<% for (const property of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+      <%= it.fmt.toCamelCase(property.name) %>: $<%= it.fmt.toCamelCase(property.name) %>
+<% } -%>
+      constraint: $constraint
+    ) {
+      ...<%= fragmentName %>
+    }
+  }
+  ${<%= camelAggregate %>Fields}
+`;
+<% } -%>
+
+<% if (allowDelete) { -%>
+export const deleteMutation: TypedDocumentNode<<%= opDelete %>Mutation, <%= opDelete %>MutationVariables> = gql`
+  mutation <%= bcPascal %>Delete<%= modsPascal %> (
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
+    <%= bcCamel %>Delete<%= modsPascal %> (
+      query: $query
+      constraint: $constraint
+    ) {
+      ...<%= fragmentName %>
+    }
+  }
+  ${<%= camelAggregate %>Fields}
+`;
+<% } -%>
+<% if (it.filters.hasAdditionalApiQueries(it.schema.additionalApis)) { -%>
+<% for (const [index, api] of it.filters.getAdditionalApiQueries(it.schema.additionalApis).entries()) { -%>
+<%_
+  const apiOpName = it.additionalApi.getClassNameAdditionalApi(api);
+_%>
+
+<% if (index === 0) { -%>
+// Queries additionalApis
+<% } -%>
+export const <%= it.additionalApi.getVariableNameAdditionalApi(api) %>Query: TypedDocumentNode<<%= apiOpName %>Query, <%= apiOpName %>QueryVariables> = gql`
+  query <%= apiOpName %> (
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
+    <%= it.additionalApi.getResolverNameAdditionalApi(api) %> (
+      query: $query
+      constraint: $constraint
+    ) {
+      ...<%= fragmentName %>
+    }
+  }
+  ${<%= camelAggregate %>Fields}
+`;
+<% } -%>
+<% } -%>
+<% if (it.filters.hasAdditionalApiMutations(it.schema.additionalApis)) { -%>
+<% for (const [index, api] of it.filters.getAdditionalApiMutations(it.schema.additionalApis).entries()) { -%>
+<%_
+  const apiOpName = it.additionalApi.getClassNameAdditionalApi(api);
+_%>
+
+<% if (index === 0) { -%>
+// Mutation additionalApis
+<% } -%>
+export const <%= it.additionalApi.getVariableNameAdditionalApi(api) %>Mutation: TypedDocumentNode<<%= apiOpName %>Mutation, <%= apiOpName %>MutationVariables> = gql`
+  mutation <%= apiOpName %> (
+    $payload: <%= bcPascal %>Update<%= modPascal %>ByIdInput!
+    $constraint: QueryStatementInput
+  ) {
+    <%= it.additionalApi.getResolverNameAdditionalApi(api) %> (
+      payload: $payload
+      constraint: $constraint
+    )
+  }
+`;
+<% } -%>
+<% } -%>

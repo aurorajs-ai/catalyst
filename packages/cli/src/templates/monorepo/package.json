@@ -1,0 +1,51 @@
+{
+  "name": "aurora-catalyst",
+  "version": "0.0.1",
+  "private": true,
+  "packageManager": "pnpm@11.8.0+sha512.c1f5e7c4cb241c8f174b743851d82f42b802324afc8b0f116b96adb15aa06664948dde36960a3ba1079ba5b4b29dd0140135b94b5b5f5263592249d68e555f26",
+  "scripts": {
+    "dev": "concurrently -n back,front -c blue,green \"pnpm back:dev\" \"pnpm front:dev\"",
+    "back:dev": "pnpm --filter aurora-back start:dev",
+    "back:add": "pnpm --filter aurora-back add",
+    "back:test": "pnpm --filter aurora-back test",
+    "back:test:e2e": "pnpm --filter aurora-back test:e2e",
+    "back:graphql:types": "pnpm --filter aurora-back graphql:types",
+    "back:lint": "pnpm --filter aurora-back lint",
+    "front:dev": "pnpm --filter aurora-front start:local",
+    "front:add": "pnpm --filter aurora-front add",
+    "front:build": "pnpm --filter aurora-front build",
+    "front:graphql:types": "pnpm --filter aurora-front graphql:types",
+    "front:test": "pnpm --filter aurora-front test",
+    "format": "pnpm -r run format",
+    "prepare": "husky || true",
+    "br:generate": "tsx scripts/business-rules/generate-index.ts",
+    "br:validate": "tsx scripts/business-rules/validate-catalog.ts",
+    "br:validate:citations": "tsx scripts/business-rules/validate-citations.ts",
+    "br:check": "tsx scripts/business-rules/check.ts",
+    "hr:generate": "tsx scripts/harness-rules/generate-index.ts",
+    "hr:validate": "tsx scripts/harness-rules/validate-catalog.ts",
+    "hr:check": "tsx scripts/harness-rules/check.ts",
+    "hr:lint-barrels": "tsx scripts/harness-rules/lint-barrels.ts",
+    "test:packager": "node --test \"scripts/packager/**/*.test.mjs\"",
+    "test:hooks": "tsx --test \".claude/hooks/**/*.test.ts\"",
+    "test:theme": "node --import tsx --test \"scripts/theme/**/*.test.ts\"",
+    "theme:adapt": "tsx scripts/theme/adapt-tweakcn.ts"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.0.2",
+    "@commitlint/config-conventional": "^21.0.2",
+    "@types/node": "^25.9.1",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "concurrently": "^10.0.3",
+    "cz-conventional-changelog": "^3.3.0",
+    "gray-matter": "^4.0.3",
+    "husky": "^9.1.7",
+    "tsx": "^4.22.4"
+  },
+  "config": {
+    "commitizen": {
+      "path": "cz-conventional-changelog"
+    }
+  }
+}

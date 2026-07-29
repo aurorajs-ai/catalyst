@@ -1,0 +1,90 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
+  let importsArray = [
+    { items: ['Body', 'Controller', 'Param', 'Delete'], path: '@nestjs/common' },
+    { items: ['ApiTags', 'ApiOkResponse', 'ApiOperation'], path: '@nestjs/swagger' },
+    { items: isI18nTable ? ['ContentLanguage', 'QueryStatement', 'Timezone'] : ['QueryStatement', 'Timezone'], path: it.config.AURORA_CORE_BACK },
+    {
+      items: [
+        `${it.schema.aggregateName}Dto`,
+      ],
+      path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+    },
+    {
+      items: [
+        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Delete${it.fmt.toPascalCase(it.schema.moduleName)}ByIdHandler`,
+      ],
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+    },
+  ];
+_%>
+<% if (it.schema.hasOAuth) { -%>
+<%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators' }); _%>
+<% } -%>
+<% if (it.schema.hasAuditing) { -%>
+<%_ importsArray.push({ items: ['Auditing', 'AuditingMeta'], path: it.config.AURORA_CORE_BACK }); _%>
+<% } -%>
+<% if (it.schema.hasTenant) { -%>
+<%_ importsArray.push(
+  { items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` },
+  { items: 'TenantConstraint', path: `${it.config.API_CONTAINER}/iam/shared` },
+  { items: 'CurrentAccount', path: it.config.AURORA_CORE_BACK },
+); _%>
+<% } -%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@ApiTags('[<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>] <%= it.fmt.toKebabCase(it.schema.moduleName) %>')
+@Controller('<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>/delete')
+<% if (it.schema.hasOAuth) { -%>
+@Auth('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toCamelCase(it.schema.moduleName) %>.delete')
+<% } -%>
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdController {
+  constructor(
+    private readonly handler: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdHandler,
+  ) {}
+
+  @Delete('<% for (const [i, prop] of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).entries()) { -%>:<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %><% if (i < it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).length - 1) { -%>/<% } -%><% } -%>')
+  @ApiOperation({ summary: 'Delete <%= it.fmt.toKebabCase(it.schema.moduleName) %> by id' })
+  @ApiOkResponse({ description: 'The record has been deleted successfully.', type: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Dto })
+  <% if (it.schema.hasTenant) { -%>
+  @TenantConstraint()
+  <% } -%>
+  async main(
+    <% if (it.schema.hasTenant) { -%>
+    @CurrentAccount() account: IamAccountResponse,
+    <% } -%>
+    <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+    @Param('<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>') <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%= it.mappers.getPropertyJavascriptDeleteType(prop, it.config) %>,
+    <% } -%>
+    @Body('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+    <% if (isI18nTable) { -%>
+    @ContentLanguage() contentLanguage?: string,
+    <% } -%>
+    <% if (it.schema.hasAuditing) { -%>
+    @Auditing() auditing?: AuditingMeta,
+    <% } -%>
+  ) {
+    return await this.handler.main(
+      <% if (it.schema.hasTenant) { -%>
+      account,
+      <% } -%>
+      <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+      <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
+      <% } -%>
+      constraint,
+      {
+        timezone,
+        <% if (isI18nTable) { -%>
+        meta: { contentLanguage },
+        <% } -%>
+        <% if (it.schema.hasAuditing) { -%>
+        repositoryOptions: { auditing },
+        <% } -%>
+      },
+    );
+  }
+}

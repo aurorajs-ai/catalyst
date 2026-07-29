@@ -1,0 +1,22 @@
+*-debug.log
+*-error.log
+**/.DS_Store
+/.idea
+/dist
+/tmp
+/node_modules
+oclif.manifest.json
+
+# Generated docs consumed by aurora-catalyst-docs
+/docs-api
+# NOTE: /docs (oclif readme --multi output) is committed because `prepack`
+# produces it during publish. If you prefer to gitignore it too, add: /docs
+
+
+
+yarn.lock
+package-lock.json
+
+
+# git worktrees (isolated feature workspaces)
+.worktrees/

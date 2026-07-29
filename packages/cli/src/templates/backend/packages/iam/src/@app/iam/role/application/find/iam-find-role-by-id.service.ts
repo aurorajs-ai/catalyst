@@ -1,0 +1,20 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam/role.aurora.yaml
+ */
+import { IamRole } from '@api/graphql';
+import { IamDrizzleRoleRepository } from '@app/iam/role';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class IamFindRoleByIdService {
+  constructor(private readonly repository: IamDrizzleRoleRepository) {}
+
+  async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<IamRole> {
+    return await this.repository.findById(id, {
+      constraint,
+      handlerMeta,
+    });
+  }
+}

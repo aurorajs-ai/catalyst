@@ -1,0 +1,150 @@
+/*
+ * Gridstack chrome theming for <au-dashboard-grid> — our hand-written overrides on top of the
+ * vendored engine CSS, which lives in the sibling dashboard-grid.gridstack.css (loaded first via
+ * the component's styleUrls). The library import is kept in that separate stylesheet so each file
+ * stays under the `anyComponentStyle` budget; both ship together in this component's lazy chunk.
+ *
+ * Encapsulation is None on the component (see the .ts) so these GLOBAL `.grid-stack*`
+ * selectors reach the DOM Gridstack manages. Gridstack writes inline positioning styles; we
+ * only theme the chrome here with Spartan/shadcn tokens.
+ */
+
+/* ── Dock mode ───────────────────────────────────────────────────────────────
+   In dock mode the `.grid-stack` element gets an explicit inline pixel `width`
+   (set in applyDockWidth(): itemCount × tileWidth, where tileWidth = containerWidth /
+   visibleCols) so a row of tiles matches the others-grid card width and gridstack
+   resolves each column to exactly tileWidth. Inline width wins over the vendored
+   engine CSS, so no override is needed here. The parent wrapper is the
+   `overflow-x: auto` scroll container at 100% width; when the grid is wider than
+   the wrapper it scrolls, when narrower the row fills / is left-aligned (block element).
+
+   The host class is `block h-full` by default; in dock mode the height is driven
+   by the single row's cell height + margins, not the container height. We rely on
+   the parent wrapper having a fixed height (matching DOCK_TILE_HEIGHT + margins)
+   rather than changing the host class, so no host override is needed here. */
+
+/* ── Tile body ───────────────────────────────────────────────────────────────
+   A shadcn card. The tile chrome (au-dashboard-tile) draws its own border/bg, so
+   the item-content is a neutral, clipped surface that lets the tile fill the cell edge to edge. */
+.grid-stack-item-content {
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background-color: var(--card);
+  color: var(--card-foreground);
+}
+
+/* ── Dock mode: no item-content chrome ─────────────────────────────────────────
+   In dock mode the ONLY visible chrome must be the projected hub-app-card (accent bar +
+   rounded card). The default .grid-stack-item-content above draws its own card surface
+   (background + radius), which would double-box the card. Scoped to the dock host class so
+   the dashboard's normal widget tiles keep their chrome untouched.
+
+   `overflow: visible` lets the card's focus ring / hover shadow render past the cell edge.
+   The h-full chain (host → .grid-stack-item-content → hub-app-card) makes the card fill the
+   tile height, so a 1-line card sits flush with no empty space below. */
+.au-dashboard-grid--dock .grid-stack-item-content {
+  overflow: visible;
+  border-radius: 0;
+  background-color: transparent;
+  padding: 0;
+}
+
+/* Stretch the projected content to fill the tile height (no gap, no clip for the 1-line case).
+   The launchpad's dock tile wraps the card in `.hub-dock-tile.h-full`; this guarantees the
+   item-content's direct child fills the cell even if a future consumer omits `h-full`. */
+.au-dashboard-grid--dock .grid-stack-item-content > * {
+  height: 100%;
+}
+
+/* ── Grid-fixed mode: no item-content chrome ───────────────────────────────────
+   Mirrors the dock chrome-neutralization: the only visible chrome is the projected
+   hub-app-card. Scoped to the grid-fixed host class so dashboard widget tiles and
+   dock tiles keep their own chrome untouched. */
+.au-dashboard-grid--grid-fixed .grid-stack-item-content {
+  overflow: visible;
+  border-radius: 0;
+  background-color: transparent;
+  padding: 0;
+}
+
+.au-dashboard-grid--grid-fixed .grid-stack-item-content > * {
+  height: 100%;
+}
+
+/* Suppress the edit-mode cell-origin dots in grid-fixed mode. The grid is editable (not static),
+   so the `.grid-stack:not(.grid-stack-static)` radial-gradient dot pattern below would otherwise
+   paint a faint dot in EVERY cell — including the empty cells that appear when there are fewer
+   tiles than columns (e.g. 1 tile in a 4-col row leaves 3 dotted empty cells). The others-grid
+   has no concept of "placeable slots" (all tiles are equal; drag only reorders), so the cell
+   guides are pure visual noise. We null ONLY the background-image — `staticGrid` is untouched, so
+   drag/reorder still works. Scoped to the grid-fixed host class: dock mode (no empty cells) and
+   dashboard 'grid' mode (which wants cell guides while editing) are unaffected. */
+.au-dashboard-grid--grid-fixed .grid-stack:not(.grid-stack-static) {
+  background-image: none;
+}
+
+/* Edit-mode cell hints — a faint dot at each cell origin so the placeable slots are visible
+   while arranging (Gridstack adds `.grid-stack-static` in use mode; we show the grid only when
+   NOT static, i.e. edit mode). Dots align to cells via Gridstack v12's layout CSS vars. */
+.grid-stack:not(.grid-stack-static) {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklch, var(--muted-foreground) 35%, transparent) 1px,
+    transparent 1.5px
+  );
+  background-size: var(--gs-column-width, 105px) var(--gs-cell-height, 105px);
+  background-position: 0 0;
+}
+
+/* Drop/move placeholder — a full-cell dashed rounded box over a faint primary wash (shadcn
+   drop-zone look). A custom `placeholderClass` replaces Gridstack's default `.grid-stack-
+   placeholder`, so its base CSS (which fills the cell via `inset: 0`) no longer applies —
+   without restoring the fill the box collapses to a thin dashed line. We fill it ourselves. */
+.au-grid-placeholder > .placeholder-content {
+  position: absolute;
+  inset: 0;
+  border: 2px dashed color-mix(in oklch, var(--primary) 32%, transparent);
+  border-radius: var(--radius-lg);
+  background-color: color-mix(in oklch, var(--primary) 4%, transparent);
+}
+
+/* Resize handle (south-east) — only meaningful in edit mode (engine shows it then). Replace
+   Gridstack's default diagonal-lines glyph with a Lucide-style down-right arrow that matches the
+   tile chrome icons. We paint it with a CSS mask so `--muted-foreground` themes it in light AND
+   dark, and clear Gridstack's own background-image / 45° rotation. */
+.grid-stack-item > .ui-resizable-se {
+  width: 16px;
+  height: 16px;
+  right: 10px;
+  bottom: 10px;
+  background-image: none;
+  background-color: var(--muted-foreground);
+  transform: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 7 10 10'/%3E%3Cpath d='M17 7v10H7'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 7 10 10'/%3E%3Cpath d='M17 7v10H7'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  opacity: 0.5;
+  transition: opacity 0.15s ease;
+}
+
+.grid-stack-item:hover > .ui-resizable-se {
+  opacity: 0.9;
+}
+
+/* While dragging, soften the moving tile so the placeholder reads as the target. */
+.grid-stack-item.ui-draggable-dragging > .grid-stack-item-content {
+  box-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1));
+  opacity: 0.92;
+}
+
+/* Launchpad fixed-cell grids (dock + grid-fixed) are DRAG-ONLY: every tile is a uniform 1×1 and
+   must never be resizable. Gridstack 12.6 still injects a `.ui-resizable-handle` element even with
+   `disableResize:true` + `resizable.handles:''` (an empty `handles` string splits to one empty-dir
+   handle), so the corner triangle would show on mousedown. Hard-hide every resize handle in these
+   modes — the standard `grid` mode keeps its handle (rule above) untouched. */
+.au-dashboard-grid--dock .ui-resizable-handle,
+.au-dashboard-grid--grid-fixed .ui-resizable-handle {
+  display: none !important;
+}

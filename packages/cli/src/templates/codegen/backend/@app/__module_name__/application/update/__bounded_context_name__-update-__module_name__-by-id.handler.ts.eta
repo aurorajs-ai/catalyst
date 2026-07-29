@@ -1,0 +1,151 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
+  const isI18nEmbedded = it.i18nEmbedded.isEmbeddedI18n(it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []), it.i18nStrategy);
+  const i18nRelationLabel = it.i18nTable.getI18nTableRelationLabel(it.schema);
+  let importsArray = [
+    { items: isI18nTable ? ['BadRequestException', 'Injectable'] : ['Injectable', 'NotFoundException'], path: '@nestjs/common' },
+    {
+      items: isI18nTable
+        ? ['ApplySchema', 'CoreAddI18nConstraintService', 'CoreGetContentLanguageObjectService', 'EmitEvent', 'HandlerMeta', 'QueryStatement']
+        : isI18nEmbedded
+          ? ['ApplySchema', 'CoreI18nEmbeddedService', 'EmitEvent', 'HandlerMeta', 'Obj', 'QueryStatement']
+          : ['ApplySchema', 'EmitEvent', 'HandlerMeta', 'Obj', 'QueryStatement'],
+      path: it.config.AURORA_CORE_BACK,
+    },
+    { items: [it.schema.aggregateName, `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleName)}ByIdInput`], path: '@api/graphql' },
+    {
+      items: [
+        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleName)}ByIdService`,
+        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Find${it.fmt.toPascalCase(it.schema.moduleName)}ByIdService`,
+      ],
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+    },
+    {
+      items: ['EventEmitter2'],
+      path: `@nestjs/event-emitter`,
+    },
+    {
+      items: [`${it.schema.aggregateName}FieldSchema`],
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/domain`,
+    },
+  ];
+_%>
+<% if (it.schema.hasTenant) { -%>
+<%_ importsArray.push({ items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` }); _%>
+<% } -%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Injectable()
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdHandler
+{
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly updateByIdService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService,
+    private readonly findByIdService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdService,
+<% if (isI18nTable) { -%>
+    private readonly coreGetContentLanguageObjectService: CoreGetContentLanguageObjectService,
+    private readonly coreAddI18nConstraintService: CoreAddI18nConstraintService,
+<% } -%>
+<% if (isI18nEmbedded) { -%>
+    private readonly i18nService: CoreI18nEmbeddedService,
+<% } -%>
+  ) {}
+
+  @EmitEvent('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toCamelCase(it.schema.moduleName) %>.updated')
+  @ApplySchema(<%= it.schema.aggregateName %>FieldSchema)
+  async main(
+    payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput,
+    <% if (it.schema.hasTenant) { -%>
+    account: IamAccountResponse,
+    <% } -%>
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>>
+  {
+<% if (isI18nTable) { -%>
+    // resolve the operation language from the Content-Language header (never the payload)
+    const lang = await this.coreGetContentLanguageObjectService.get(handlerMeta?.meta?.contentLanguage as string);
+
+    if (!lang)
+      throw new BadRequestException(
+        'The Content-Language header is required to update a <%= it.schema.aggregateName %> translation',
+      );
+
+    await this.updateByIdService.main(
+      payload,
+      lang,
+      constraint,
+      handlerMeta,
+    );
+
+    // re-add the i18n join so the just-written companion row comes back on the response
+    // (design.md D5) — an empty/untouched constraint would leave the translated fields undefined
+    constraint = await this.coreAddI18nConstraintService.add(constraint, '<%= i18nRelationLabel %>', lang.iso6392);
+
+    return await this.findByIdService.main(
+      <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+      payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
+      <% } -%>
+      constraint,
+      handlerMeta,
+    );
+<% } else { -%>
+    const <%= it.fmt.toCamelCase(it.schema.moduleName) %> = await this.findByIdService.main(
+      <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+      payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
+      <% } -%>
+      constraint,
+      handlerMeta,
+    );
+
+    if (!<%= it.fmt.toCamelCase(it.schema.moduleName) %>) {
+      throw new NotFoundException(
+        `<%= it.fmt.toPascalCase(it.schema.aggregateName) %> with <%= it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).map(prop => `${it.fmt.toCamelCase(it.mappers.getPropertyName(prop))}: \${payload.${it.fmt.toCamelCase(it.mappers.getPropertyName(prop))}}`).join(', ') %>, not found`,
+      );
+    }
+
+    const dataToUpdate = Obj.diff(payload, <%= it.fmt.toCamelCase(it.schema.moduleName) %>);
+<% if (isI18nEmbedded) { -%>
+<%_
+  /* Obj.diff key-diffs nested objects — for an embedded i18n map it returns
+     ONLY the changed keys, and that partial object would REPLACE the whole
+     jsonb column on persist (real data loss, reproduced live). Gate on
+     presence in the payload (D8 option A) and override the map field itself
+     with the verbatim payload value — safe because the frontend always sends
+     the COMPLETE map for a touched field, never a partial patch. Spread
+     AFTER dataToUpdate below so this override wins over the corrupted diff.
+     Locale validation (assertActiveLocales) is gated behind the SAME
+     presence guard, so a partial update that omits an i18n field neither
+     recomputes NOR validates it — design.md D3, emit-embedded-i18n-locale-validation. */
+_%>
+<%~ include('/partials/i18n-validate', { ...it, i18nValidateMode: 'guarded', i18nValidateSource: 'payload' }) -%>
+<%~ include('/partials/i18n-recompute', { ...it, i18nRecomputeGuarded: true, i18nRecomputeIncludeMap: true, i18nRecomputeSource: 'payload' }) -%>
+
+<% } -%>
+    await this.updateByIdService.main(
+      {
+        ...dataToUpdate,
+<% if (isI18nEmbedded) { -%>
+        ...i18nRecompute,
+<% } -%>
+        <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+        <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
+        <% } -%>
+      },
+      constraint,
+      handlerMeta,
+    );
+
+    return await this.findByIdService.main(
+      <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+      payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
+      <% } -%>
+      constraint,
+      handlerMeta,
+    );
+<% } -%>
+  }
+}

@@ -1,0 +1,44 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_ let importsArray = [
+  { items: 'Injectable', path: '@nestjs/common' },
+  { items: ['HandlerMeta'], path: it.config.AURORA_CORE_BACK },
+  {
+    items: [
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Drizzle${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
+      it.schema.aggregateName,
+    ],
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+  {
+    items: [
+      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Create${it.fmt.toPascalCase(it.schema.moduleName)}Input`,
+    ],
+    path: '@api/graphql',
+  },
+]; _%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Injectable()
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= it.fmt.toPascalCase(it.schema.moduleName) %>Service
+{
+  constructor(
+    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Drizzle<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+  ) {}
+
+  async main(
+    payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Input,
+    handlerMeta?: HandlerMeta,
+  ): Promise<void>
+  {
+
+    await this.repository
+      .upsert(
+        payload,
+        {
+          upsertOptions: handlerMeta?.repositoryOptions,
+        },
+      );
+  }
+}

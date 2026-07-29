@@ -1,0 +1,34 @@
+{
+  "callbackError": {
+    "Headline": "Error de autenticación",
+    "Message": "No se pudo completar el proceso de autorización. Por favor, inténtalo de nuevo.",
+    "RetryButton": "Intentar de nuevo"
+  },
+  "signedOut": {
+    "Headline": "Has cerrado sesión",
+    "Message": "Tu sesión local ha sido cerrada. Para acceder de nuevo a la aplicación, inicia sesión a través del hub de autenticación.",
+    "SignInButton": "Iniciar sesión de nuevo"
+  },
+  "signIn": {
+    "BackgroundAlt": "Fondo de inicio de sesión",
+    "Headline": "Inicia sesión en tu cuenta",
+    "Subheadline": "Introduce tu correo electrónico para iniciar sesión",
+    "EmailLabel": "Correo electrónico",
+    "EmailPlaceholder": "admin@example.com",
+    "PasswordLabel": "Contraseña",
+    "ForgotPassword": "¿Has olvidado la contraseña?",
+    "SubmitButton": "Iniciar sesión",
+    "SubmitButtonLoading": "Iniciando sesión…",
+    "Divider": "O continúa con",
+    "GithubButton": "Iniciar sesión con GitHub",
+    "NoAccountPrompt": "¿No tienes cuenta?",
+    "SignUpLink": "Regístrate",
+    "errors": {
+      "EmailRequired": "El correo electrónico es obligatorio.",
+      "EmailInvalid": "Introduce una dirección de correo electrónico válida.",
+      "PasswordRequired": "La contraseña es obligatoria.",
+      "PasswordTooShort": "La contraseña debe tener al menos 8 caracteres.",
+      "InvalidCredentials": "Correo o contraseña incorrectos."
+    }
+  }
+}

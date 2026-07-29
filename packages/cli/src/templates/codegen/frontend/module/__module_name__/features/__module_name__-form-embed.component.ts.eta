@@ -1,0 +1,473 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+ */
+<%_
+  // ================================================================
+  // Setup — Local variables
+  // ================================================================
+  const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const modCamel = it.fmt.toCamelCase(it.schema.moduleName);
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const aggregate = it.schema.aggregateName;
+
+  // Embedded i18n stores the full per-locale map (jsonb) on the row itself —
+  // the GraphQL contract exposes ONLY that map key (e.g. labelI18n), never
+  // the raw scalar, so the form must slice/merge one locale client-side (the
+  // SAME fix as the main form template — see
+  // __module_name__-form.component.ts.eta for the full rationale). The table
+  // strategy contract already exposes the scalar directly, so its form stays
+  // unchanged. Centralized in i18n-embedded.ts (it.i18nEmbedded.isEmbeddedI18n).
+  const isEmbeddedI18n = it.i18nEmbedded.isEmbeddedI18n(it.isI18n, it.i18nStrategy);
+
+  // SPEC-15: this is the form-embed variant. The FK to the parent is NOT
+  // a FormControl — it is injected programmatically at submit time using
+  // `parentValue()`. The codegen finds the FK by looking for a many-to-one
+  // back-reference in this module's aggregateProperties.
+  const ownFkProp = (it.schema.aggregateProperties || []).find(
+    p => p.relationship?.type === 'many-to-one'
+  );
+  if (!ownFkProp) {
+    throw new Error(
+      '[SPEC-15] form-embed cannot generate: ' + it.schema.boundedContextName + '/' + it.schema.moduleName + ' has no many-to-one relationship. The form-embed needs a parent FK to inject programmatically.'
+    );
+  }
+  const embedFkField = ownFkProp.name;
+  // Modified schema-view for downstream filters and form-body inclusion:
+  // exclude the FK property so it never renders or enters the FormGroup.
+  const embedAggregateProperties = (it.schema.aggregateProperties || []).filter(
+    p => p.name !== embedFkField
+  );
+  const embedSchema = { ...it.schema, aggregateProperties: embedAggregateProperties };
+
+  // ================================================================
+  // Detect which field types are present (for conditional imports).
+  // ================================================================
+  const formFields = it.filters.getFormDetailFieldsProperties(embedAggregateProperties);
+  const formGroupFields = it.filters.getFormGroupFieldsProperties(embedAggregateProperties);
+
+  // SPEC-12: tabs are only honored in view mode. Dialog mode emits a codegen
+  // warning (in front.handler.ts) and renders fields without tabs — keep this
+  // gate symmetric with form-body.eta's `useFormTabs`.
+  const isDialog = it.schema.front?.detailMode === 'dialog';
+  const hasFormTabs = it.filters.hasFormTabsProperties(embedAggregateProperties);
+  const useFormTabs = hasFormTabs && !isDialog;
+  const tabIds = useFormTabs ? it.filters.getTabsFromProperties(embedAggregateProperties) : [];
+
+  // Per-tab metadata used to emit signals, computeds, and findFirstTabWithErrors.
+  const tabMeta = tabIds.map(id => {
+    const fieldNames = it.filters
+      .getFormDetailFieldsPropertiesForTab(embedAggregateProperties, id)
+      .filter(p => it.predicates.isAllowProperty(it.schema.moduleName, p))
+      .filter(p => !(p.type === it.propertyType.ID && !p.widget))
+      .filter(p => p.widget?.type !== it.widgetType.GRID_ELEMENTS_MANAGER)
+      .map(p => it.fmt.toCamelCase(it.mappers.getPropertyName(p)));
+    return {
+      id,
+      camel: it.fmt.toCamelCase(id),
+      fieldNames,
+    };
+  });
+
+  // Relational widget types — dispatched to partials/relationships.
+  const RELATIONAL_TYPES = new Set([
+    it.widgetType.SELECT,
+    it.widgetType.MULTIPLE_SELECT,
+    it.widgetType.SEARCH_SELECT,
+    it.widgetType.MULTIPLE_SEARCH_SELECT,
+    it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
+    it.widgetType.GRID_SELECT_ELEMENT,
+    it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+  ]);
+
+  const SEARCH_SELECT_TYPES = new Set([
+    it.widgetType.SEARCH_SELECT,
+    it.widgetType.MULTIPLE_SEARCH_SELECT,
+    it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
+  ]);
+
+  const ASYNC_SEARCH_SELECT_TYPES = new Set([
+    it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
+  ]);
+
+  // Properties that render via a basic-type partial (fields directory) — exclude
+  // primary-key ids without widget (canonical form-body filter) AND
+  // exclude relational widgets (those go through relationship partials,
+  // which carry their own imports).
+  const renderedFields = formFields.filter(p =>
+    !(p.type === it.propertyType.ID && !p.widget) &&
+    !RELATIONAL_TYPES.has(p.widget?.type)
+  );
+
+  // Properties that render via a relationship partial (5 SPEC-09 types).
+  // grid-select-multiple-elements is excluded: it renders OUTSIDE the form
+  // in the detail shell as its own <section hlmCard>, so the form has no
+  // I/O contract for it (returns to a dumb leaf — no 10-port passthrough).
+  const relationalFields = formFields.filter(p =>
+    p.relationship &&
+    RELATIONAL_TYPES.has(p.widget?.type) &&
+    p.widget?.type !== it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS
+  );
+
+  // Per-relation metadata used downstream to declare inputs/computeds.
+  const relMeta = relationalFields.map(p => {
+    const relRaw = it.mappers.getRelationshipSingularName(p);
+    const relSingular = it.fmt.toCamelCase(relRaw);
+    const relPascal = it.fmt.toPascalCase(relRaw);
+    const targetAggregate = p.relationship.aggregateName;
+    return {
+      property: p,
+      propCamel: it.fmt.toCamelCase(it.mappers.getPropertyName(p)),
+      relSingular,
+      relPascal,
+      targetAggregate,
+      widgetType: p.widget.type,
+      // grid-select-multiple-elements is filtered out upstream — renders in
+      // the detail shell, not in the form.
+      needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT,
+      needsOnSearch: ASYNC_SEARCH_SELECT_TYPES.has(p.widget.type),
+      needsItemToString: p.widget.type === it.widgetType.SELECT || p.widget.type === it.widgetType.MULTIPLE_SELECT,
+    };
+  });
+
+  // Scalar-array fields carrying a search-select-family widget (no relationship field).
+  // These need an Option[] input declared (the partial already binds [options]="propCamel()").
+  // Scoped to SEARCH_SELECT_TYPES only: select/multiple-select/grid-select-element partials
+  // compute relSingular+Options unconditionally and do NOT support the no-relationship path.
+  const scalarArrayRelFields = formFields.filter(p =>
+    p.type === it.propertyType.ARRAY &&
+    !p.relationship &&
+    SEARCH_SELECT_TYPES.has(p.widget?.type)
+  );
+  const hasScalarArrayRelFields = scalarArrayRelFields.length > 0;
+
+  const hasSelectField = relationalFields.some(p => p.widget.type === it.widgetType.SELECT || p.widget.type === it.widgetType.MULTIPLE_SELECT);
+  // Directive-import predicates check the UNION of relational fields (with relationship) AND
+  // scalar-array search-select fields (no relationship) — both emit the directive in the template.
+  const hasSearchSelectField = relationalFields.some(p => p.widget.type === it.widgetType.SEARCH_SELECT) ||
+    scalarArrayRelFields.some(p => p.widget?.type === it.widgetType.SEARCH_SELECT);
+  const hasMultipleSearchSelectField = relationalFields.some(p => p.widget.type === it.widgetType.MULTIPLE_SEARCH_SELECT) ||
+    scalarArrayRelFields.some(p => p.widget?.type === it.widgetType.MULTIPLE_SEARCH_SELECT);
+  const hasAsyncSearchSelectField = relationalFields.some(p => p.widget.type === it.widgetType.ASYNC_SEARCH_SELECT) ||
+    scalarArrayRelFields.some(p => p.widget?.type === it.widgetType.ASYNC_SEARCH_SELECT);
+  const hasAsyncMultipleSearchSelectField = relationalFields.some(p => p.widget.type === it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT) ||
+    scalarArrayRelFields.some(p => p.widget?.type === it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT);
+  // ToOptionsPipe is only needed by relational fields (scalar-array binds [options]="propCamel()" directly).
+  const hasAnySearchSelectField = relationalFields.some(p => SEARCH_SELECT_TYPES.has(p.widget.type));
+  const hasAnyAsyncSearchField = hasAsyncSearchSelectField || hasAsyncMultipleSearchSelectField;
+  const hasGridSelectElementField = relationalFields.some(p => p.widget.type === it.widgetType.GRID_SELECT_ELEMENT);
+  const hasAnyRelationalField = relationalFields.length > 0;
+  const needsDataTableColumnDef = hasGridSelectElementField;
+
+  const hasAnyRenderedField = renderedFields.length > 0;
+  const hasTextField = renderedFields.some(p => p.type === 'text');
+  const hasBooleanField = renderedFields.some(p => p.type === 'boolean');
+  const hasEnumField = renderedFields.some(p => p.type === 'enum' || (p.type === 'array' && p.arrayOptions?.type === 'enum'));
+  const hasDateField = renderedFields.some(p => p.type === 'date');
+  const hasDateTimeField = renderedFields.some(p => p.type === 'dateTime');
+  const hasInputField = renderedFields.some(p => ['varchar', 'char', 'int', 'smallint', 'bigint', 'decimal', 'float', 'password', 'timestamp'].includes(p.type));
+  const hasNonBooleanField = renderedFields.some(p => p.type !== 'boolean');
+
+  // ================================================================
+  // Build imports array — dumb form, no Apollo / no router / no shell helpers
+  // ================================================================
+  const angularCoreItems = ['Component', 'input', 'linkedSignal', 'output'];
+  if (useFormTabs) angularCoreItems.push('computed', 'signal');
+
+  // Signal Forms validators used across this form's controls — added to the
+  // @angular/forms/signals import. Mirrors the allow gate of the
+  // control-emission loop below.
+  const signalFormValidatorNames = [...new Set(
+    formGroupFields
+      .filter((property) => it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false }))
+      .flatMap((property) => it.validators.getSignalFormValidatorNames(property))
+  )].sort();
+  const signalsImports = ['form', 'FormField', 'submit', ...signalFormValidatorNames];
+
+  const auroraImports = [];
+  if (hasNonBooleanField) auroraImports.push('ValidationMessagePipe');
+  if (hasAnySearchSelectField) auroraImports.push('ToOptionsPipe');
+  if (hasSearchSelectField) auroraImports.push('SearchSelect');
+  if (hasMultipleSearchSelectField) auroraImports.push('MultipleSearchSelect');
+  if (hasAsyncSearchSelectField) auroraImports.push('AsyncSearchSelect');
+  if (hasAsyncMultipleSearchSelectField) auroraImports.push('AsyncMultipleSearchSelect');
+  if (hasGridSelectElementField) auroraImports.push('GridSelectElement');
+  if (hasSelectField) auroraImports.push('itemLabelOf');
+  if (hasDateField) auroraImports.push('DatePicker');
+  // DateTime fields render via <au-datetime-picker> (@aurora).
+  if (hasDateTimeField) auroraImports.push('DateTimePicker');
+  if (needsDataTableColumnDef) auroraImports.push('type DataTableColumnDef');
+  if (hasScalarArrayRelFields && !auroraImports.includes('Option')) auroraImports.push('Option');
+
+  const aggregateTypeItems = ['type ' + aggregate];
+  for (const meta of relMeta) {
+    if (meta.targetAggregate !== aggregate && !aggregateTypeItems.includes('type ' + meta.targetAggregate)) {
+      aggregateTypeItems.push('type ' + meta.targetAggregate);
+    }
+  }
+
+  const importsArray = [
+    { items: angularCoreItems, path: '@angular/core' },
+    { items: signalsImports, path: '@angular/forms/signals' },
+    { items: auroraImports, path: '@aurora' },
+    { items: ['provideTranslocoScope', 'TranslocoDirective'], path: '@jsverse/transloco' },
+    { items: aggregateTypeItems, path: '@src/src/app/aurora.types' },
+  ];
+
+  /* D3 (embedded): editLang defaults to the base language so a plain edit
+     (no translation context) still resolves to a real locale slice. */
+  if (isEmbeddedI18n) {
+    importsArray.push({ items: ['environment'], path: 'environments/environment' });
+  }
+
+  // Conditional Spartan imports — only emit what at least one rendered field uses.
+  if (hasAnyRenderedField) {
+    importsArray.push({ items: ['HlmFieldImports'], path: '@spartan-ng/helm/field' });
+  }
+  if (hasInputField) {
+    importsArray.push({ items: ['HlmInputImports'], path: '@spartan-ng/helm/input' });
+  }
+  if (hasNonBooleanField) {
+    importsArray.push({ items: ['HlmLabelImports'], path: '@spartan-ng/helm/label' });
+  }
+  if (hasTextField) {
+    importsArray.push({ items: ['HlmTextareaImports'], path: '@spartan-ng/helm/textarea' });
+  }
+  if (hasBooleanField) {
+    importsArray.push({ items: ['HlmSwitchImports'], path: '@spartan-ng/helm/switch' });
+  }
+  if (hasEnumField || hasSelectField) {
+    importsArray.push({ items: ['HlmSelectImports'], path: '@spartan-ng/helm/select' });
+  }
+  if (useFormTabs) {
+    importsArray.push({ items: ['HlmTabsImports'], path: '@spartan-ng/helm/tabs' });
+    importsArray.push({ items: ['HlmCardImports'], path: '@spartan-ng/helm/card' });
+  }
+
+  // ================================================================
+  // Build component imports list for @Component.imports — mirrors importsArray
+  // ================================================================
+  const componentImports = [
+    'FormField',
+    'TranslocoDirective',
+  ];
+  if (hasNonBooleanField) componentImports.push('ValidationMessagePipe');
+  if (hasAnyRenderedField) componentImports.push('HlmFieldImports');
+  if (hasInputField) componentImports.push('HlmInputImports');
+  if (hasNonBooleanField) componentImports.push('HlmLabelImports');
+  if (hasTextField) componentImports.push('HlmTextareaImports');
+  if (hasBooleanField) componentImports.push('HlmSwitchImports');
+  if (hasEnumField || hasSelectField) {
+    componentImports.push('HlmSelectImports');
+  }
+  if (hasDateField) componentImports.push('DatePicker');
+  if (hasDateTimeField) componentImports.push('DateTimePicker');
+  if (hasSearchSelectField) componentImports.push('SearchSelect');
+  if (hasMultipleSearchSelectField) componentImports.push('MultipleSearchSelect');
+  if (hasAsyncSearchSelectField) componentImports.push('AsyncSearchSelect');
+  if (hasAsyncMultipleSearchSelectField) componentImports.push('AsyncMultipleSearchSelect');
+  if (hasGridSelectElementField) componentImports.push('GridSelectElement');
+  if (hasAnySearchSelectField) componentImports.push('ToOptionsPipe');
+  if (useFormTabs) {
+    componentImports.push('HlmTabsImports');
+    componentImports.push('HlmCardImports');
+  }
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Component({
+  selector: 'au-<%= modKebab %>-form-embed',
+  imports: [
+<% for (const imp of componentImports) { -%>
+    <%= imp %>,
+<% } -%>
+  ],
+  providers: [provideTranslocoScope('<%= bcKebab %>')],
+  template: `
+    <ng-container *transloco="let t; scope: '<%= bcKebab %>'">
+<%~ include('/partials/form/form-body', { ...it, schema: embedSchema, formIdEmbed: true }) -%>
+    </ng-container>
+  `,
+})
+export class <%= modPascal %>FormEmbedComponent {
+  // inputs
+  readonly initial = input<<%= aggregate %> | null>(null);
+  readonly mode = input.required<'new' | 'edit'>();
+  readonly parentValue = input.required<string>();
+<% if (isEmbeddedI18n) { -%>
+  // Embedded stores the full per-locale map on the row and the backend
+  // ignores Content-Language for embedded writes — this form edits ONE
+  // locale slice (defaulting to the base language) and the shell merges it
+  // back into the map client-side on submit.
+  readonly editLang = input<string>(environment.lang.base);
+<% } -%>
+
+  // outputs
+  readonly save = output<<%= aggregate %>>();
+  readonly cancel = output<void>();
+<% if (hasAnyAsyncSearchField) { -%>
+<% for (const meta of relMeta) { -%>
+<% if (meta.needsOnSearch) { -%>
+  readonly <%= meta.relSingular %>Search = output<string>();
+  readonly <%= meta.relSingular %>LoadMore = output<void>();
+<% } -%>
+<% } -%>
+<% } -%>
+<% if (hasAnyRelationalField) { -%>
+<% for (const meta of relMeta) { -%>
+  readonly <%= meta.relSingular %>Options = input<<%= meta.targetAggregate %>[]>([]);
+<% if (meta.needsOnSearch) { -%>
+  readonly <%= meta.relSingular %>Loading = input<boolean>(false);
+<% } -%>
+<% if (meta.needsColumns) { -%>
+  readonly <%= meta.relSingular %>Columns = input<DataTableColumnDef<<%= meta.targetAggregate %>>[]>([]);
+<% } -%>
+<% } -%>
+<% if (hasSelectField) { -%>
+
+<% for (const meta of relMeta) { -%>
+<% if (meta.needsItemToString) { -%>
+  protected readonly <%= meta.relSingular %>ItemToString = itemLabelOf(this.<%= meta.relSingular %>Options);
+<% } -%>
+<% } -%>
+<% } -%>
+
+<% } -%>
+<% if (hasScalarArrayRelFields) { -%>
+<% for (const p of scalarArrayRelFields) { -%>
+  readonly <%= it.fmt.toCamelCase(p.name) %> = input<Option[]>([]);
+<% } -%>
+<% } -%>
+<%_
+  // Build the emitted controls once so the signal model type, its defaults, and
+  // the form() schema stay in lockstep. The embed never carries m2m controls
+  // (allowManyToManyRelationShip: false).
+  const emittedFields = formGroupFields
+    .filter((property) => it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false }))
+    .map((property) => {
+      const name = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
+      return {
+        property,
+        name,
+        valueType: it.pickModel.getControlValueType(property),
+        default: it.pickModel.getPickModelDefault(property),
+        validators: it.validators.getSignalFormValidators(property, 'path.' + name),
+      };
+    });
+  const hasAnyValidator = emittedFields.some((f) => f.validators.length > 0);
+
+  // Embedded i18n fields — same rationale as the main form template: the
+  // model keeps the SCALAR control name as the editable field, but its
+  // initial value and its submit payload are sliced from / merged into the
+  // full per-locale map, which is the field the GraphQL contract actually
+  // exposes. `i18nName` is ALWAYS derived via buildI18nEmbeddedColumns — never
+  // raw toCamelCase (that would collide with the scalar/produce the wrong key).
+  const embeddedI18nFields = isEmbeddedI18n
+    ? emittedFields
+        .filter((f) => f.property.isI18n)
+        .map((f) => ({
+          ...f,
+          i18nName: it.i18nEmbedded.buildI18nEmbeddedColumns(f.property.name).i18nName,
+          mapConst: `${f.name}Map`,
+        }))
+    : [];
+  const hasEmbeddedI18nFields = embeddedI18nFields.length > 0;
+  const embeddedI18nByName = new Map(embeddedI18nFields.map((f) => [f.name, f]));
+-%>
+
+  // form
+  protected readonly model = linkedSignal<{
+<% for (const f of emittedFields) { -%>
+    <%= f.name %>: <%= f.valueType %>;
+<% } -%>
+  }>(() => {
+    const init = this.initial();
+<% for (const f of embeddedI18nFields) { -%>
+    const <%= f.mapConst %> = (init?.<%= f.i18nName %> ?? {}) as Record<string, <%= f.valueType %>>;
+<% } -%>
+    return {
+<% for (const f of emittedFields) { -%>
+<% if (embeddedI18nByName.has(f.name)) { -%>
+      <%= f.name %>: <%= embeddedI18nByName.get(f.name).mapConst %>[this.editLang()] ?? <%= embeddedI18nByName.get(f.name).mapConst %>[environment.lang.base] ?? <%= f.default %>,
+<% } else if (f.property.type === it.propertyType.ARRAY && !f.property.relationship && RELATIONAL_TYPES.has(f.property.widget?.type)) { -%>
+      <%= f.name %>: (init?.<%= f.name %> ?? []).flatMap((v) => (v != null ? [v] : [])),
+<% } else { -%>
+      <%= f.name %>: init?.<%= f.name %> ?? <%= f.default %>,
+<% } -%>
+<% } -%>
+    };
+  });
+
+<% if (hasAnyValidator) { -%>
+  readonly signalForm = form(this.model, (path) => {
+<% for (const f of emittedFields) { -%>
+<% for (const validator of f.validators) { -%>
+    <%= validator %>;
+<% } -%>
+<% } -%>
+  });
+<% } else { -%>
+  readonly signalForm = form(this.model);
+<% } -%>
+<% if (useFormTabs) { -%>
+
+  readonly activeTab = signal<string>('<%= tabMeta[0].id %>');
+
+<% for (const tab of tabMeta) { -%>
+  protected readonly <%= tab.camel %>HasErrors = computed<boolean>(() => {
+    const states = [<%= tab.fieldNames.map(n => `this.signalForm.${n}()`).join(', ') %>];
+    return states.some((s) => s.invalid() && s.touched());
+  });
+<% } -%>
+<% } -%>
+
+  submit(): void {
+    // Signal Forms `submit()` marks every field touched and runs the action
+    // only when the form is valid. The parent FK is injected here because it is
+    // not part of the embedded form model.
+    submit(this.signalForm, async () => {
+<% if (hasEmbeddedI18nFields) { -%>
+      const { <%= embeddedI18nFields.map((f) => f.name).join(', ') %>, ...rest } = this.model();
+<% for (const f of embeddedI18nFields) { -%>
+      const <%= f.i18nName %> = { ...((this.initial()?.<%= f.i18nName %> ?? {}) as Record<string, <%= f.valueType %>>) };
+<% if (f.valueType === 'string') { -%>
+      if (<%= f.name %>.trim()) {
+        <%= f.i18nName %>[this.editLang()] = <%= f.name %>;
+      } else {
+        delete <%= f.i18nName %>[this.editLang()];
+      }
+<% } else { -%>
+      if (<%= f.name %> !== null && <%= f.name %> !== undefined) {
+        <%= f.i18nName %>[this.editLang()] = <%= f.name %>;
+      } else {
+        delete <%= f.i18nName %>[this.editLang()];
+      }
+<% } -%>
+<% } -%>
+      const payload = { ...rest, <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>, <%= embedFkField %>: this.parentValue() } as unknown as <%= aggregate %>;
+      this.save.emit(payload);
+<% } else { -%>
+      const payload = { ...this.model(), <%= embedFkField %>: this.parentValue() } as unknown as <%= aggregate %>;
+      this.save.emit(payload);
+<% } -%>
+    });
+<% if (useFormTabs) { -%>
+    const firstErroredTab = this.findFirstTabWithErrors();
+    if (firstErroredTab !== null) this.activeTab.set(firstErroredTab);
+<% } -%>
+  }
+<% if (useFormTabs) { -%>
+
+  private findFirstTabWithErrors(): string | null {
+    const tabs: Array<[string, () => boolean]> = [
+<% for (const tab of tabMeta) { -%>
+      ['<%= tab.id %>', () => this.<%= tab.camel %>HasErrors()],
+<% } -%>
+    ];
+    return tabs.find(([, has]) => has())?.[0] ?? null;
+  }
+<% } -%>
+}

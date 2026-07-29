@@ -1,0 +1,79 @@
+# @aurora-catalyst-generated
+# @source cliter/o-auth/refresh-token.aurora.yaml
+
+type OAuthRefreshToken {
+  """
+  Unique identifier for the refresh token. UUID v4 format, generated automatically on creation.
+  """
+  id: ID!
+  """
+  Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID.
+  """
+  rowId: GraphQLInt!
+  """
+  ID of the associated access token. One-to-one relationship ensures each refresh token is tied to a specific access token instance.
+  """
+  accessTokenId: ID!
+  accessToken: OAuthAccessToken
+  """
+  The refresh token string. JWT or opaque token value. SECURITY: Must be stored securely and treated as a sensitive credential. Used to request new access tokens.
+  """
+  token: GraphQLString!
+  """
+  Indicates whether the refresh token has been revoked. Revoked tokens cannot be used to obtain new access tokens. Set to true on logout or security events.
+  """
+  isRevoked: GraphQLBoolean!
+  """
+  Expiration timestamp for the refresh token. After this time, the token cannot be used to obtain new access tokens. NULL means no expiration (not recommended for security).
+  """
+  expiresAt: GraphQLISODateTime
+  """
+  Timestamp when the refresh token was created. Automatically set on creation.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp when the refresh token was last updated. Automatically updated on modification.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft delete timestamp. NULL means active token. When set, token is excluded from normal queries but preserved for audit trail.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input OAuthCreateRefreshTokenInput {
+  id: ID!
+  accessTokenId: ID!
+  token: GraphQLString!
+  isRevoked: GraphQLBoolean!
+  expiresAt: GraphQLISODateTime
+}
+
+input OAuthUpdateRefreshTokenByIdInput {
+  id: ID!
+  accessTokenId: ID
+  token: GraphQLString
+  isRevoked: GraphQLBoolean
+  expiresAt: GraphQLISODateTime
+}
+
+input OAuthUpdateRefreshTokensInput {
+  id: ID
+  accessTokenId: ID
+  token: GraphQLString
+  isRevoked: GraphQLBoolean
+  expiresAt: GraphQLISODateTime
+}
+type Query {
+  oAuthFindRefreshToken(query: QueryStatementInput, constraint: QueryStatementInput): OAuthRefreshToken
+
+  oAuthFindRefreshTokenById(id: ID, constraint: QueryStatementInput): OAuthRefreshToken
+
+  oAuthGetRefreshTokens(query: QueryStatementInput, constraint: QueryStatementInput): [OAuthRefreshToken]!
+
+  oAuthPaginateRefreshTokens(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+}
+
+type Mutation {
+  oAuthDeleteRefreshTokenById(id: ID!, constraint: QueryStatementInput): OAuthRefreshToken
+}

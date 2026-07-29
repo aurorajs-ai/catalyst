@@ -1,0 +1,28 @@
+{
+  "mcpServers": {
+    "spartan-ng-mcp": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "spartan-ng-mcp"
+      ],
+      "directTools": true
+    },
+    "angular-cli": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@angular/cli",
+        "mcp"
+      ],
+      "directTools": true
+    },
+    "thesvg": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@thesvg/mcp-server"
+      ]
+    }
+  }
+}

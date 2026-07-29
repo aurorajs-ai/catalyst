@@ -1,0 +1,7 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>
+ */
+import type { Routes } from '@angular/router';
+
+export const <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Routes: Routes = [];

@@ -1,0 +1,791 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+ */
+<%_
+  // ================================================================
+  // Setup — Local variables
+  //
+  // Detail is the VIEW-mode shell only. Dialog-mode modules skip this
+  // file entirely (see emission planner in front.handler.ts).
+  //
+  // Responsibilities:
+  //   - Route / navigation
+  //   - Breadcrumbs
+  //   - `useAggregateShell` wiring (save, fetchForEdit, loading)
+  //   - Forward per-relation `<rel>Options` (and `<rel>Columns`) to the form
+  //   - Delegating form layout to <au-<mod>-form/> (dumb leaf)
+  //   - Delegating frame (toolbar + card) to partials/form/view-frame.eta
+  // ================================================================
+  const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const modNamesPascal = it.fmt.toPascalCase(it.schema.moduleNames);
+  const modUpperSnake = it.fmt.toUpperSnakeCase(it.schema.moduleName);
+  const aggregate = it.schema.aggregateName;
+
+  const moduleIcon = it.schema.front?.outlineIcon ?? '';
+  const iconModule = it.schema.front?.iconModule ?? '@ng-icons/lucide';
+
+  // SPEC-12: pick view-frame-tabbed.eta when the module declares any widget.tab.
+  // The detail shell is view-mode only (dialog mode never reaches this template),
+  // so tabs ALWAYS go through the tabbed frame when declared.
+  const hasFormTabs = it.filters.hasFormTabsProperties(it.schema.aggregateProperties);
+
+  // SPEC-15: detect grid-elements-manager widgets. Each one renders as a
+  // `<section hlmCard>` outside the form (in mode === 'edit'), embedding the
+  // child module's list-component with mode="embed" + parentFilter.
+  const gemProps = (it.schema.aggregateProperties || []).filter(
+    p => p.widget?.type === it.widgetType.GRID_ELEMENTS_MANAGER && p.relationship?.modulePath
+  );
+  const gemMeta = gemProps.map(p => {
+    const targetModulePath = p.relationship.modulePath;
+    const childBcName = it.mappers.getBoundedContextNameFromPropertyRelationship(targetModulePath) ?? '';
+    const childModName = it.mappers.getModuleNameFromPropertyRelationship(targetModulePath) ?? '';
+    const childBcKebab = it.fmt.toKebabCase(childBcName);
+    const childModKebab = it.fmt.toKebabCase(childModName);
+    const childModPascal = it.fmt.toPascalCase(childModName);
+    // Resolve the FK on the child via cross-schema lookup. The child must
+    // declare a many-to-one back-reference to this parent.
+    const ownModulePath = it.schema.boundedContextName + '/' + it.schema.moduleName;
+    const fkField = it.crossSchema.resolveChildFkField(ownModulePath, targetModulePath);
+    const sameBc = childBcKebab === it.fmt.toKebabCase(it.schema.boundedContextName);
+    // Import through the features sub-barrel — not directly to the component
+    // file — so consumers respect HR-BARRELS-001 (D1 / D3 in design).
+    const listImportPath = sameBc
+      ? '../../' + childModKebab + '/features'
+      : '../../../' + childBcKebab + '/' + childModKebab + '/features';
+    return {
+      childBcKebab,
+      childModKebab,
+      childModPascal,
+      fkField,
+      listClassName: childModPascal + 'ListComponent',
+      listImportPath,
+      parentIdExpr: 'parentId() ?? \'\'',
+    };
+  });
+  const hasGem = gemMeta.length > 0;
+
+  // Relational widget metadata — drives forwarding from route data → form.
+  const RELATIONAL_TYPES = new Set([
+    it.widgetType.SELECT,
+    it.widgetType.MULTIPLE_SELECT,
+    it.widgetType.SEARCH_SELECT,
+    it.widgetType.MULTIPLE_SEARCH_SELECT,
+    it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
+    it.widgetType.GRID_SELECT_ELEMENT,
+    it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+  ]);
+  const ASYNC_SEARCH_SELECT_TYPES = new Set([
+    it.widgetType.ASYNC_SEARCH_SELECT,
+    it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
+  ]);
+  const relationalFields = (it.schema.aggregateProperties || []).filter(p =>
+    p.relationship && RELATIONAL_TYPES.has(p.widget?.type)
+  );
+  const relMeta = relationalFields.map(p => {
+    const targetAggregate = it.mappers.getAggregateNameFromPropertyRelationship(p.relationship.modulePath) ?? p.relationship.aggregateName;
+    const targetMod = it.mappers.getModuleNameFromPropertyRelationship(p.relationship.modulePath) ?? '';
+    const targetPascal = it.fmt.toPascalCase(targetMod);
+    const targetBcName = it.mappers.getBoundedContextNameFromPropertyRelationship(p.relationship.modulePath) ?? '';
+    return {
+      relSingular: it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p)),
+      relPascal: it.fmt.toPascalCase(it.mappers.getRelationshipSingularName(p)),
+      targetAggregate,
+      targetMod,
+      targetModKebab: it.fmt.toKebabCase(targetMod),
+      targetBcKebab: it.fmt.toKebabCase(targetBcName),
+      targetPascal,
+      targetUpperSnake: it.fmt.toUpperSnakeCase(targetMod),
+      needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT,
+      isAsync: ASYNC_SEARCH_SELECT_TYPES.has(p.widget.type),
+      isGridMulti: p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+    };
+  });
+  const hasRelational = relMeta.length > 0;
+  const hasAsyncSearchRel = relMeta.some(m => m.isAsync);
+  // GSME relations don't widen the resolver shape (the pivot manager loads its
+  // own data — see the resolver template's RELATIONAL_TYPES, which excludes
+  // GSME). The constructor must read the scalar resolver shape unless a
+  // non-GSME relation forced the composite `{ item, ...options }` wrapper.
+  const hasResolverComposite = relMeta.some(m => !m.isGridMulti);
+
+  // Manager-pattern (grid-select-multiple-elements) widgets. Each one owns a
+  // useRelationshipPivot orchestrator instantiated at the shell, with the form
+  // wired via 6 inputs + 4 outputs per widget. Skipped in dialog mode (parent
+  // template emits a warning and excludes the partial via form-body filter).
+  const ownModulePath = it.schema.boundedContextName + '/' + it.schema.moduleName;
+  const gridMultiProps = (it.schema.aggregateProperties || []).filter(
+    p => p.widget?.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS && p.relationship?.pivot
+  );
+  const gridMultiMeta = gridMultiProps.map(p => {
+    const targetModulePath = p.relationship.modulePath;
+    const targetAggregate = it.mappers.getAggregateNameFromPropertyRelationship(targetModulePath) ?? p.relationship.aggregateName;
+    const targetMod = it.mappers.getModuleNameFromPropertyRelationship(targetModulePath) ?? '';
+    const targetBcName = it.mappers.getBoundedContextNameFromPropertyRelationship(targetModulePath) ?? '';
+    const targetBcKebab = it.fmt.toKebabCase(targetBcName);
+    const targetModKebab = it.fmt.toKebabCase(targetMod);
+    const targetPascal = it.fmt.toPascalCase(targetMod);
+    const targetUpperSnake = it.fmt.toUpperSnakeCase(targetMod);
+
+    const pivot = p.relationship.pivot;
+    const pivotBcKebab = it.fmt.toKebabCase(pivot.boundedContextName);
+    const pivotModKebab = it.fmt.toKebabCase(pivot.moduleName);
+    const pivotAggregate = pivot.aggregateName;
+    const pivotUpperSnake = it.fmt.toUpperSnakeCase(pivot.moduleName);
+    const pivotCamel = it.fmt.toCamelCase(pivot.moduleName);
+
+    // Parent / child FK field names. Read directly from pivot.aggregateProperties
+    // (no cross-schema load needed; pivot props live on the relationship).
+    const pivotProps = pivot.aggregateProperties || [];
+    const parentFieldProp = pivotProps.find(
+      pp => pp.relationship?.type === 'many-to-one' && pp.relationship.modulePath === ownModulePath
+    );
+    const childFieldProp = pivotProps.find(
+      pp => pp.relationship?.type === 'many-to-one' && pp.relationship.modulePath === targetModulePath
+    );
+    const parentField = parentFieldProp ? parentFieldProp.name : '';
+    const childField = childFieldProp ? childFieldProp.name : '';
+
+    // Section title uses the YAML property name (e.g. "permissions") in
+    // PascalCase ("Permissions") to match the existing i18n convention.
+    // getPropertyName() transforms m2m into "<singular>Ids" which would give
+    // an awkward "PermissionIds" title — use the raw p.name instead.
+    return {
+      relSingular: it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p)),
+      relPascal: it.fmt.toPascalCase(it.mappers.getRelationshipSingularName(p)),
+      propPascal: it.fmt.toPascalCase(p.name),
+      targetAggregate, targetBcKebab, targetModKebab, targetPascal, targetUpperSnake,
+      pivotBcKebab, pivotModKebab, pivotAggregate, pivotUpperSnake, pivotCamel,
+      parentField, childField,
+    };
+  });
+  const hasGridMulti = gridMultiMeta.length > 0 && it.schema.front?.detailMode !== 'dialog';
+
+  const isI18nTable = it.isI18n && it.i18nStrategy === 'table';
+
+  /* Embedded strategy stores the full per-locale map on the row and the
+     backend IGNORES Content-Language for embedded writes (verified against
+     the real create/update handlers) — the write-side logic below (onSave)
+     and the editLang binding forwarded to the form are embedded-only.
+     Centralized in i18n-embedded.ts (it.i18nEmbedded.isEmbeddedI18n) — single
+     source of truth across every template that needs this predicate. */
+  const isEmbeddedI18n = it.i18nEmbedded.isEmbeddedI18n(it.isI18n, it.i18nStrategy);
+
+  /* Delete-translation button (i18n-translations-ui follow-up, frontend item
+     4; extended to embedded strategy in feat/embedded-delete-translation).
+     Both strategies share the IDENTICAL visibility gate (mode() === 'edit'
+     && disableNotI18nFields()) and confirmation dialog — only the CONFIRM
+     action's transport differs:
+       - table: deletes ONLY that language's companion row via
+         shell.list.deleteById + Content-Language. Gated on `deleteById` not
+         excluded — the delete-by-id mutation IS the companion-row delete.
+       - embedded: there is no companion row — deleting a translation means
+         PRUNING the langId key from every isI18n field's per-locale map and
+         persisting via shell.save(..., 'edit') (an UPDATE, never
+         deleteById, which would remove the WHOLE aggregate). Gated on
+         `updateById` not excluded — the update mutation IS the transport. */
+  const deleteByIdExcluded = it.filters.isOperationExcluded(it.schema, 'deleteById');
+  const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById');
+  const hasDeleteTranslationTable = isI18nTable && !deleteByIdExcluded;
+  const hasDeleteTranslationEmbedded = isEmbeddedI18n && !updateByIdExcluded;
+  const hasDeleteTranslation = hasDeleteTranslationTable || hasDeleteTranslationEmbedded;
+
+  // Per-isI18n-field metadata for the embedded prune (map key + control value
+  // type — mirrors the same fields the form/columns templates already derive).
+  const i18nTranslationDeleteFields = hasDeleteTranslationEmbedded
+    ? it.filters.getI18nProperties(it.schema.aggregateProperties).map((p) => {
+        const cols = it.i18nEmbedded.buildI18nEmbeddedColumns(p.name);
+        return { i18nName: cols.i18nName, valueType: it.pickModel.getControlValueType(p) };
+      })
+    : [];
+
+  const angularCoreItems = ['Component', 'inject', 'signal'];
+  /* D3: disableNotI18nFields is derived reactively from the route :langId
+     vs environment.lang.base — needs computed. */
+  if (it.isI18n) angularCoreItems.push('computed');
+  if (hasDeleteTranslation) angularCoreItems.push('viewChild');
+  const auroraItems = ['useAggregateShell', 'useBreadcrumbs'];
+  /* The delete-translation dialog resolves the human-readable language name
+     from the catalog via LangService.panel() (never shows the raw iso6392). */
+  if (hasDeleteTranslation) auroraItems.push('LangService');
+  const importsArray = [
+    { items: angularCoreItems, path: '@angular/core' },
+    { items: ['ActivatedRoute', 'Router'], path: '@angular/router' },
+    { items: auroraItems, path: '@aurora' },
+    { items: ['provideTranslocoScope', 'TranslocoDirective', 'TranslocoService'], path: '@jsverse/transloco' },
+    { items: ['toast'], path: '@spartan-ng/brain/sonner' },
+    { items: ['HlmButtonImports'], path: '@spartan-ng/helm/button' },
+    { items: ['HlmCardImports'], path: '@spartan-ng/helm/card' },
+    { items: ['HlmSpinnerImports'], path: '@spartan-ng/helm/spinner' },
+    { items: [modUpperSnake + '_DETAIL_CONFIG'], path: '../data-access/' + modKebab + '.detail-config' },
+    { items: [modUpperSnake + '_LIST_CONFIG'], path: '../data-access/' + modKebab + '.list-config' },
+    { items: [modPascal + 'FormComponent'], path: './' + modKebab + '-form.component' },
+  ];
+  if (hasDeleteTranslation) {
+    importsArray.push({ items: ['HlmAlertDialog', 'HlmAlertDialogImports'], path: '@spartan-ng/helm/alert-dialog' });
+  }
+  // Only the table transport is Observable-based (shell.list.deleteById);
+  // the embedded transport is a plain await shell.save(...) — no rxjs needed.
+  if (hasDeleteTranslationTable) {
+    importsArray.push({ items: ['lastValueFrom'], path: 'rxjs' });
+  }
+
+  // Aggregate type imports — own + relational targets.
+  const aggregateTypeItems = ['type ' + aggregate];
+  for (const meta of relMeta) {
+    if (meta.targetAggregate !== aggregate && !aggregateTypeItems.includes('type ' + meta.targetAggregate)) {
+      aggregateTypeItems.push('type ' + meta.targetAggregate);
+    }
+  }
+  importsArray.push({ items: aggregateTypeItems, path: '@src/src/app/aurora.types' });
+
+  // Per-relation Columns inputs (grid types) AND async search refetch (async types)
+  // both need the target's columns factory. Async also needs the target's LIST_CONFIG.
+  if (hasRelational) {
+    if (relMeta.some(m => m.needsColumns)) {
+      importsArray.push({ items: ['type DataTableColumnDef'], path: '@aurora' });
+    }
+    const seenCols = new Set();
+    for (const meta of relMeta) {
+      if (!meta.needsColumns && !meta.isAsync) continue;
+      const sameBc = meta.targetBcKebab === bcKebab;
+      // Import columns factory through module barrel (HR-BARRELS-001).
+      const colsImportPath = sameBc
+        ? `../../${meta.targetModKebab}`
+        : `../../../${meta.targetBcKebab}/${meta.targetModKebab}`;
+      const fnName = `get${meta.targetPascal}StandaloneColumns`;
+      const key = colsImportPath + '::' + fnName;
+      if (seenCols.has(key)) continue;
+      seenCols.add(key);
+      importsArray.push({ items: [fnName], path: colsImportPath });
+    }
+    // Async search refetch: composable + helpers.
+    if (hasAsyncSearchRel) {
+      importsArray.push({
+        items: ['getSearchableColumnIds', 'useAsyncSearchList'],
+        path: '@aurora',
+      });
+      const seenLc = new Set();
+      for (const meta of relMeta) {
+        if (!meta.isAsync) continue;
+        const sameBc = meta.targetBcKebab === bcKebab;
+        // Import list-config through module barrel (HR-BARRELS-001).
+        const lcPath = sameBc
+          ? `../../${meta.targetModKebab}`
+          : `../../../${meta.targetBcKebab}/${meta.targetModKebab}`;
+        const lcName = `${meta.targetUpperSnake}_LIST_CONFIG`;
+        const key = lcPath + '::' + lcName;
+        if (seenLc.has(key)) continue;
+        seenLc.add(key);
+        importsArray.push({ items: [lcName], path: lcPath });
+      }
+    }
+  }
+
+  if (moduleIcon) {
+    importsArray.push({ items: ['NgIcon', 'provideIcons'], path: '@ng-icons/core' });
+    importsArray.push({ items: [moduleIcon], path: iconModule });
+  }
+
+  /* D3: disableNotI18nFields compares the route :langId against the
+     installation base data language. */
+  if (it.isI18n) {
+    importsArray.push({ items: ['environment'], path: 'environments/environment' });
+  }
+
+  // Manager-pattern imports per grid-multi widget on this aggregate.
+  // Adds the orchestrator preset, the GraphQL list composables (linked + candidates)
+  // and the pivot's GraphQL operations aliased to avoid name collisions when an
+  // aggregate has more than one grid-multi widget.
+  if (hasGridMulti) {
+    // Decompose useRelationshipPivot into its three atoms for type clarity:
+    // usePivotMembership + 2x usePaginatedDataTable + a manual link/unlink/init
+    // bundle. The decomposition avoids a circular self-reference in
+    // linked.constraint that TypeScript flags as TS7022 when the pivot field
+    // is declared as a single useRelationshipPivot call.
+    importsArray.push({ items: ['getRelationsNode', 'getSearchableColumnIds', 'type DataTableData', 'GridSelectMultipleElements', 'type ServerTableState', 'useGraphqlList', 'usePaginatedDataTable', 'usePivotMembership'], path: '@aurora' });
+    importsArray.push({ items: ['of'], path: 'rxjs' });
+    if (!relMeta.some(m => m.needsColumns)) {
+      importsArray.push({ items: ['type DataTableColumnDef'], path: '@aurora' });
+    }
+    const seenLcGm = new Set();
+    const seenColsGm = new Set();
+    const seenPivotGql = new Set();
+    for (const meta of gridMultiMeta) {
+      // Target aggregate's list-config (candidates table data source).
+      const sameTargetBc = meta.targetBcKebab === bcKebab;
+      // Import list-config through module barrel (HR-BARRELS-001).
+      const targetLcPath = sameTargetBc
+        ? `../../${meta.targetModKebab}`
+        : `../../../${meta.targetBcKebab}/${meta.targetModKebab}`;
+      const targetLcName = `${meta.targetUpperSnake}_LIST_CONFIG`;
+      const lcKey = targetLcPath + '::' + targetLcName;
+      if (!seenLcGm.has(lcKey)) {
+        seenLcGm.add(lcKey);
+        importsArray.push({ items: [targetLcName], path: targetLcPath });
+      }
+      // Target aggregate's columns factory (used for both linked and candidates columns).
+      // Import through module barrel (HR-BARRELS-001).
+      const targetColsPath = sameTargetBc
+        ? `../../${meta.targetModKebab}`
+        : `../../../${meta.targetBcKebab}/${meta.targetModKebab}`;
+      const targetColsFn = `get${meta.targetPascal}StandaloneColumns`;
+      const colsKey = targetColsPath + '::' + targetColsFn;
+      if (!seenColsGm.has(colsKey)) {
+        seenColsGm.add(colsKey);
+        importsArray.push({ items: [targetColsFn], path: targetColsPath });
+      }
+      // Pivot's GraphQL operations (aliased per pivotCamel to avoid collisions).
+      const samePivotBc = meta.pivotBcKebab === bcKebab;
+      const pivotGqlPath = samePivotBc
+        ? `../../${meta.pivotModKebab}/data-access/${meta.pivotModKebab}.graphql`
+        : `../../../${meta.pivotBcKebab}/${meta.pivotModKebab}/data-access/${meta.pivotModKebab}.graphql`;
+      if (!seenPivotGql.has(pivotGqlPath)) {
+        seenPivotGql.add(pivotGqlPath);
+        importsArray.push({
+          items: [
+            `getQuery as ${meta.pivotCamel}GetQuery`,
+            `insertMutation as ${meta.pivotCamel}InsertMutation`,
+            `deleteMutation as ${meta.pivotCamel}DeleteMutation`,
+          ],
+          path: pivotGqlPath,
+        });
+      }
+      // Pivot type from aurora.types — append to the existing aggregate type imports.
+      if (!aggregateTypeItems.includes('type ' + meta.pivotAggregate)) {
+        aggregateTypeItems.push('type ' + meta.pivotAggregate);
+      }
+    }
+  }
+
+  // SPEC-15: each grid-elements-manager widget needs the child list-component
+  // imported as NAMED from the child's features sub-barrel. The features barrel
+  // re-exports the file's default export under `<Mod>ListComponent` (named binding),
+  // so a named import compiles and satisfies upstream `export *` aggregation.
+  if (hasGem) {
+    const seenGemImports = new Set();
+    for (const gem of gemMeta) {
+      const key = gem.listImportPath + '::' + gem.listClassName;
+      if (seenGemImports.has(key)) continue;
+      seenGemImports.add(key);
+      importsArray.push({ items: [gem.listClassName], path: gem.listImportPath });
+    }
+  }
+
+  const componentImports = [
+    'TranslocoDirective',
+    'HlmButtonImports',
+    'HlmCardImports',
+    'HlmSpinnerImports',
+    modPascal + 'FormComponent',
+  ];
+  if (moduleIcon) {
+    componentImports.splice(1, 0, 'NgIcon');
+  }
+
+  // SPEC-15: include the child list-component class names in @Component.imports.
+  if (hasGem) {
+    const seenGemComp = new Set();
+    for (const gem of gemMeta) {
+      if (seenGemComp.has(gem.listClassName)) continue;
+      seenGemComp.add(gem.listClassName);
+      componentImports.push(gem.listClassName);
+    }
+  }
+
+  // The grid-multi widget renders as a <section hlmCard> inside the detail
+  // shell template (see emission below). Register the component so Angular
+  // resolves <au-grid-select-multiple-elements> at template-compile time.
+  if (hasGridMulti) {
+    componentImports.push('GridSelectMultipleElements');
+  }
+
+  if (hasDeleteTranslation) {
+    componentImports.push('HlmAlertDialogImports');
+  }
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Component({
+  imports: [
+<% for (const imp of componentImports) { -%>
+    <%= imp %>,
+<% } -%>
+  ],
+  providers: [<% if (moduleIcon) { %>provideIcons({ <%= moduleIcon %> }), <% } %>provideTranslocoScope('<%= bcKebab %>')],
+  template: `
+    <ng-container *transloco="let t; scope: '<%= bcKebab %>'">
+      <div class="space-y-3 px-6 pt-2 pb-6">
+<% if (hasFormTabs) { -%>
+<%~ include('/partials/form/view-frame-tabbed', { ...it, gridMultiMeta }) %>
+<% } else { -%>
+<%~ include('/partials/form/view-frame', { ...it, gridMultiMeta }) %>
+<% } -%>
+<% if (hasGridMulti) { -%>
+<% for (const meta of gridMultiMeta) { -%>
+        @if (mode() === 'edit') {
+          <section
+            class="mt-4"
+            hlmCard
+          >
+            <div hlmCardHeader>
+              <h3 hlmCardTitle>{{ t('<%= bcKebab %>.<%= modKebab %>.<%= meta.propPascal %>') }}</h3>
+            </div>
+            <div hlmCardContent>
+              <au-grid-select-multiple-elements
+                [linkedData]="<%= meta.relSingular %>Pivot.linked.data()"
+                [linkedColumns]="<%= meta.relSingular %>LinkedColumns"
+                [candidatesData]="<%= meta.relSingular %>Pivot.candidates.data()"
+                [candidatesColumns]="<%= meta.relSingular %>CandidatesColumns"
+                [linkedIds]="<%= meta.relSingular %>Pivot.membership.linkedIds()"
+                [loading]="{ linked: <%= meta.relSingular %>Pivot.linked.loading(), candidates: <%= meta.relSingular %>Pivot.candidates.loading() }"
+                [dialogTitle]="t('<%= bcKebab %>.<%= modKebab %>.<%= meta.propPascal %>')"
+                [linkButtonLabel]="t('Link')"
+                [bulkUnlinkButtonLabel]="t('UnlinkSelected')"
+                [rowUnlinkActionLabel]="t('Unlink')"
+                [searchPlaceholder]="t('SearchPlaceholder')"
+                [emptyLinkedMessage]="t('NoLinkedItems')"
+                [emptyCandidatesMessage]="t('NoCandidates')"
+                (linkedStateChange)="<%= meta.relSingular %>Pivot.setLinkedState($event)"
+                (candidatesStateChange)="<%= meta.relSingular %>Pivot.setCandidatesState($event)"
+                (linkRequested)="<%= meta.relSingular %>Pivot.link($event)"
+                (unlinkRequested)="<%= meta.relSingular %>Pivot.unlink($event)"
+              />
+            </div>
+          </section>
+        }
+<% } -%>
+<% } -%>
+<% if (hasGem) { -%>
+<% for (const gem of gemMeta) { -%>
+<%~ include('/partials/relationships/grid-elements-manager', { ...it, gem }) %>
+<% } -%>
+<% } -%>
+<% if (hasDeleteTranslation) { -%>
+        <!-- Delete translation confirmation dialog -->
+        <hlm-alert-dialog>
+          <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+            <hlm-alert-dialog-header>
+              <h2 hlmAlertDialogTitle>{{ t('DeleteTranslation') }}</h2>
+              <p hlmAlertDialogDescription>
+                {{ t('DeleteConfirmation', { name: deleteTranslationLangName() }) }}
+              </p>
+            </hlm-alert-dialog-header>
+            <hlm-alert-dialog-footer>
+              <button
+                hlmAlertDialogCancel
+                (click)="ctx.close()"
+              >
+                {{ t('Cancel') }}
+              </button>
+              <button
+                hlmAlertDialogAction
+                (click)="onConfirmDeleteTranslation(); ctx.close()"
+              >
+                {{ t('DeleteTranslation') }}
+              </button>
+            </hlm-alert-dialog-footer>
+          </hlm-alert-dialog-content>
+        </hlm-alert-dialog>
+<% } -%>
+      </div>
+    </ng-container>
+  `,
+})
+export default class <%= modPascal %>DetailComponent {
+  // injections
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly transloco = inject(TranslocoService);
+
+  // signals
+  readonly mode = signal<'new' | 'edit'>(this.route.snapshot.data['mode']);
+<% if (hasGem || hasGridMulti) { -%>
+  readonly parentId = signal<string | null>(this.route.snapshot.paramMap.get('id'));
+<% } -%>
+<% if (it.isI18n) { -%>
+  // D2/D3: `:langId` is present on BOTH `new/:id/:langId` and `edit/:id/:langId`
+  // (see code-writer.ts's route emission) — reading it directly off the route
+  // works for either mode, independent of which resolver populated route data.
+  readonly translationLangIso6392 = signal<string | null>(this.route.snapshot.paramMap.get('langId'));
+  // true while editing a translation whose language is NOT the base one —
+  // false for the base row (no langId) and false when the langId IS the base
+  // language (design.md D3).
+  protected readonly disableNotI18nFields = computed<boolean>(() => {
+    const lang = this.translationLangIso6392();
+    return lang !== null && lang !== environment.lang.base;
+  });
+<% } -%>
+<% if (isEmbeddedI18n) { -%>
+  // Embedded has no Content-Language-driven server locale resolution, so the
+  // form always needs an explicit locale to edit — the target translation
+  // when editing one, the base language for the base row.
+  protected readonly editLang = computed<string>(() => this.translationLangIso6392() ?? environment.lang.base);
+<% } -%>
+<% if (hasDeleteTranslation) { -%>
+
+  // widgets
+  private readonly deleteTranslationDialog = viewChild(HlmAlertDialog);
+
+  // human-readable name of the translation being deleted (falls back to the
+  // iso6392 code if the language is not in the catalog panel).
+  private readonly langService = inject(LangService);
+  protected readonly deleteTranslationLangName = computed<string>(() => {
+    const langId = this.translationLangIso6392();
+    return this.langService.panel().find((lang) => lang.iso6392 === langId)?.name ?? langId ?? '';
+  });
+<% } -%>
+
+  readonly shell = useAggregateShell<<%= aggregate %>>({
+    listConfig: <%= modUpperSnake %>_LIST_CONFIG,
+    detailConfig: <%= modUpperSnake %>_DETAIL_CONFIG,
+  });
+<% if (hasGridMulti) { -%>
+
+<% for (const meta of gridMultiMeta) { -%>
+  // <%= meta.relPascal %> manager (decomposed atoms — see template comment):
+  //   - <%= meta.relSingular %>Membership tracks linkedIds + provides link/unlink to the pivot table.
+  //   - <%= meta.relSingular %>LinkedTable shows target rows filtered by linkedIds.
+  //   - <%= meta.relSingular %>CandidatesTable shows all target rows (the manager
+  //     widget disables already-linked entries via [linkedIds]).
+  //   - <%= meta.relSingular %>Pivot bundles the three atoms into the contract the
+  //     manager widget consumes (linked / candidates / membership / link / unlink).
+  protected readonly <%= meta.relSingular %>LinkedColumns: DataTableColumnDef<<%= meta.targetAggregate %>>[] =
+    get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco });
+  protected readonly <%= meta.relSingular %>CandidatesColumns: DataTableColumnDef<<%= meta.targetAggregate %>>[] =
+    get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco });
+  // Linked + candidates share the same target columns factory, so the FK
+  // relations node and searchable column ids are identical for both tables.
+  // Computed once and reused.
+  private readonly <%= meta.relSingular %>Relations = getRelationsNode(this.<%= meta.relSingular %>LinkedColumns);
+  private readonly <%= meta.relSingular %>SearchColumns = getSearchableColumnIds(this.<%= meta.relSingular %>LinkedColumns);
+  private readonly <%= meta.relSingular %>List = useGraphqlList<<%= meta.targetAggregate %>>(<%= meta.targetUpperSnake %>_LIST_CONFIG);
+  private readonly <%= meta.relSingular %>Membership = usePivotMembership<<%= meta.pivotAggregate %>>({
+    pivotConfig: {
+      getQuery: <%= meta.pivotCamel %>GetQuery,
+      getKey: 'objects',
+      insertMutation: <%= meta.pivotCamel %>InsertMutation,
+      deleteMutation: <%= meta.pivotCamel %>DeleteMutation,
+    },
+    parentField: '<%= meta.parentField %>',
+    childField: '<%= meta.childField %>',
+    parentId: () => this.parentId(),
+  });
+  private readonly <%= meta.relSingular %>LinkedTable = usePaginatedDataTable<<%= meta.targetAggregate %>>({
+    paginate: (input) =>
+      // Short-circuit when membership is empty: an `id IN (...)` over an empty
+      // set is wasteful and fragile (the empty/sentinel array breaks against the
+      // UUID column), so we return an empty page locally instead.
+      this.<%= meta.relSingular %>Membership.linkedIds().size === 0
+        ? of({ count: 0, total: 0, rows: [] })
+        : this.<%= meta.relSingular %>List.paginate(input),
+    columns: this.<%= meta.relSingular %>LinkedColumns,
+    searchableColumnIds: this.<%= meta.relSingular %>SearchColumns,
+    constraint: () => ({
+      id: { in: Array.from(this.<%= meta.relSingular %>Membership.linkedIds()) },
+    }),
+    relations: () => this.<%= meta.relSingular %>Relations,
+  });
+  private readonly <%= meta.relSingular %>CandidatesTable = usePaginatedDataTable<<%= meta.targetAggregate %>>({
+    paginate: (input) => this.<%= meta.relSingular %>List.paginate(input),
+    columns: this.<%= meta.relSingular %>CandidatesColumns,
+    searchableColumnIds: this.<%= meta.relSingular %>SearchColumns,
+    relations: () => this.<%= meta.relSingular %>Relations,
+  });
+  protected readonly <%= meta.relSingular %>Pivot = {
+    linked: this.<%= meta.relSingular %>LinkedTable,
+    candidates: this.<%= meta.relSingular %>CandidatesTable,
+    membership: this.<%= meta.relSingular %>Membership,
+    link: async (childIds: string[]): Promise<void> => {
+      await this.<%= meta.relSingular %>Membership.link(childIds);
+      await this.<%= meta.relSingular %>LinkedTable.refetch();
+    },
+    unlink: async (childIds: string[]): Promise<void> => {
+      await this.<%= meta.relSingular %>Membership.unlink(childIds);
+      await this.<%= meta.relSingular %>LinkedTable.refetch();
+    },
+    // Set the atoms DIRECTLY instead of via setSearch/setFilters: those
+    // wrappers reset pagination (a convenience for user-initiated search),
+    // but the widget already sends the pagination it wants in `state.pagination`.
+    // `set()` doesn't fire TanStack's change callbacks, so refetch once
+    // manually with the final state.
+    setLinkedState: (state: ServerTableState): void => {
+      this.<%= meta.relSingular %>LinkedTable.sort.set(state.sorting);
+      this.<%= meta.relSingular %>LinkedTable.pagination.set(state.pagination);
+      this.<%= meta.relSingular %>LinkedTable.filters.set(state.columnFilters);
+      this.<%= meta.relSingular %>LinkedTable.search.set(state.search);
+      void this.<%= meta.relSingular %>LinkedTable.refetch();
+    },
+    setCandidatesState: (state: ServerTableState): void => {
+      this.<%= meta.relSingular %>CandidatesTable.sort.set(state.sorting);
+      this.<%= meta.relSingular %>CandidatesTable.pagination.set(state.pagination);
+      this.<%= meta.relSingular %>CandidatesTable.filters.set(state.columnFilters);
+      this.<%= meta.relSingular %>CandidatesTable.search.set(state.search);
+      void this.<%= meta.relSingular %>CandidatesTable.refetch();
+    },
+    init: async (): Promise<void> => {
+      // SEQUENTIAL on purpose: linkedTable reads membership.linkedIds(), so
+      // refetching it before membership is populated hits the empty-set guard
+      // above and shows no rows even though links exist. Refresh membership
+      // first, then linked. Candidates has no membership constraint, so it
+      // refetches in parallel.
+      const candidatesPromise = this.<%= meta.relSingular %>CandidatesTable.refetch();
+      await this.<%= meta.relSingular %>Membership.refresh();
+      await this.<%= meta.relSingular %>LinkedTable.refetch();
+      await candidatesPromise;
+    },
+  };
+<% } -%>
+<% } -%>
+<% if (hasRelational) { -%>
+
+<% for (const meta of relMeta) { -%>
+<% if (meta.isGridMulti) { -%>
+<% /* grid-multi handled separately via the manager-pattern bundle above */ -%>
+<% } else if (meta.isAsync) { -%>
+  protected readonly <%= meta.relSingular %> = useAsyncSearchList<<%= meta.targetAggregate %>>({
+    listConfig: <%= meta.targetUpperSnake %>_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco })),
+    initial: ((this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as { <%= meta.relSingular %>Options?: <%= meta.targetAggregate %>[] } | null | undefined)?.<%= meta.relSingular %>Options ?? [],
+  });
+<% } else { -%>
+  readonly <%= meta.relSingular %>Options = signal<<%= meta.targetAggregate %>[]>([]);
+<% if (meta.needsColumns) { -%>
+  readonly <%= meta.relSingular %>Columns: DataTableColumnDef<<%= meta.targetAggregate %>>[] = get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco });
+<% } -%>
+<% } -%>
+<% } -%>
+<% } -%>
+
+  // breadcrumb
+  private readonly breadcrumb = useBreadcrumbs([
+    { translation: 'navigation.<%= modNamesPascal %>', link: '/<%= bcKebab %>/<%= modKebab %>' },
+    { translation: this.mode() === 'new' ? 'Create' : 'Edit' },
+  ]);
+
+  constructor() {
+<% if (hasResolverComposite) { -%>
+    const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as {
+      item?: <%= aggregate %> | null;
+<% for (const meta of relMeta) { -%>
+<% if (!meta.isGridMulti) { -%>
+      <%= meta.relSingular %>Options?: <%= meta.targetAggregate %>[];
+<% } -%>
+<% } -%>
+    } | null | undefined;
+    if (data?.item) {
+      this.shell.setInitial(data.item);
+    }
+<% for (const meta of relMeta) { -%>
+<% if (!meta.isAsync && !meta.isGridMulti) { -%>
+    this.<%= meta.relSingular %>Options.set(data?.<%= meta.relSingular %>Options ?? []);
+<% } -%>
+<% } -%>
+<% } else { -%>
+    const item = this.route.snapshot.data['item'] as <%= aggregate %> | null | undefined;
+    if (item) {
+      this.shell.setInitial(item);
+    }
+<% } -%>
+<% if (it.isI18n) { -%>
+<% /* D2: creating the translation of an EXISTING row (`/new/:id/:langId`) resolves
+      the guide via NewResolver, registered under the route's `init` data key —
+      the SAME key every `/new*` route already uses (see code-writer.ts). The
+      base row (plain `/new`, no langId) never populates `init` with a record,
+      so this is a no-op there. */ -%>
+    if (this.mode() === 'new' && this.translationLangIso6392() !== null) {
+<% if (hasResolverComposite) { -%>
+      const guide = this.route.snapshot.data['init'] as { item?: <%= aggregate %> | null } | null | undefined;
+      if (guide?.item) {
+        this.shell.setInitial(guide.item);
+      }
+<% } else { -%>
+      const guide = this.route.snapshot.data['init'] as <%= aggregate %> | null | undefined;
+      if (guide) {
+        this.shell.setInitial(guide);
+      }
+<% } -%>
+    }
+<% } -%>
+<% if (hasGridMulti) { -%>
+<% for (const meta of gridMultiMeta) { -%>
+    void this.<%= meta.relSingular %>Pivot.init();
+<% } -%>
+<% } -%>
+  }
+
+  async onSave(value: <%= aggregate %>): Promise<void> {
+    try {
+<% if (isI18nTable) { -%>
+      /* the create/update services resolve the write locale SOLELY from the
+         Content-Language header: base row -> environment.lang.base, translation
+         (new/edit /:id/:langId) -> the target langId from the route */
+      const contentLanguage = this.translationLangIso6392() ?? environment.lang.base;
+      await this.shell.save(value, this.mode(), { 'Content-Language': contentLanguage });
+      const verb = this.mode() === 'new' ? 'Created.<%= it.genderKey %>' : 'Saved.<%= it.genderKey %>';
+<% } else if (isEmbeddedI18n) { -%>
+      /* embedded stores the full per-locale map on the row and the backend
+         ignores Content-Language for embedded writes, so no header is sent.
+         Creating the translation of an EXISTING row (new/:id/:langId) must
+         UPDATE that row: the base row already exists, so a create would
+         collide on the id. */
+      const effectiveMode = this.mode() === 'new' && this.translationLangIso6392() !== null ? 'edit' : this.mode();
+      await this.shell.save(value, effectiveMode);
+      // verb keys off the USER's action (mode()), not the transport
+      // (effectiveMode) — creating the FIRST translation of an existing row
+      // is still a create from the user's perspective, even though it goes
+      // over the wire as an update.
+      const verb = this.mode() === 'new' ? 'Created.<%= it.genderKey %>' : 'Saved.<%= it.genderKey %>';
+<% } else { -%>
+      await this.shell.save(value, this.mode());
+      const verb = this.mode() === 'new' ? 'Created.<%= it.genderKey %>' : 'Saved.<%= it.genderKey %>';
+<% } -%>
+      toast.success(
+        `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
+      );
+      this.router.navigate(['/<%= bcKebab %>/<%= modKebab %>']);
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    }
+  }
+
+  onCancel(): void {
+    this.router.navigate(['/<%= bcKebab %>/<%= modKebab %>']);
+  }
+<% if (hasDeleteTranslation) { -%>
+
+  onDeleteTranslation(): void {
+    this.deleteTranslationDialog()?.open();
+  }
+
+  async onConfirmDeleteTranslation(): Promise<void> {
+    const id = this.route.snapshot.paramMap.get('id');
+    const langId = this.translationLangIso6392();
+    if (!id || !langId) return;
+
+    try {
+<% if (hasDeleteTranslationTable) { -%>
+      await lastValueFrom(this.shell.list.deleteById!(id, { 'Content-Language': langId }));
+<% } else { -%>
+      // embedded has no companion row: prune the langId key from every
+      // isI18n field's map and persist via UPDATE — the backend's atomic
+      // includeMap recompute path derives searchText/translatedLocales from
+      // the pruned map (never deleteById, which would remove the WHOLE row).
+<% for (const f of i18nTranslationDeleteFields) { -%>
+      const <%= f.i18nName %> = { ...((this.shell.initial()?.<%= f.i18nName %> ?? {}) as Record<string, <%= f.valueType %>>) };
+      delete <%= f.i18nName %>[langId];
+<% } -%>
+      await this.shell.save({ id, <%= i18nTranslationDeleteFields.map((f) => f.i18nName).join(', ') %> } as unknown as <%= aggregate %>, 'edit');
+<% } -%>
+      toast.success(
+        `${this.transloco.translate('Deleted.<%= it.genderKey %>')} ${this.transloco.translate('Successfully')}`,
+      );
+      this.router.navigate(['/<%= bcKebab %>/<%= modKebab %>']);
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    }
+  }
+<% } -%>
+}

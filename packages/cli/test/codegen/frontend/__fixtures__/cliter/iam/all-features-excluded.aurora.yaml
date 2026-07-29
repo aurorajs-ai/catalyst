@@ -1,0 +1,25 @@
+boundedContextName: iam
+moduleName: all-features-excluded
+moduleNames: all-features-excludeds
+aggregateName: IamAllFeaturesExcluded
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+  embedSupport: true
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+excludedFiles:
+  - src/app/domains/admin/bounded-contexts/iam/all-features-excluded/features/all-features-excluded-list.component.ts
+  - src/app/domains/admin/bounded-contexts/iam/all-features-excluded/features/all-features-excluded-detail.component.ts
+  - src/app/domains/admin/bounded-contexts/iam/all-features-excluded/features/all-features-excluded-form.component.ts
+  - src/app/domains/admin/bounded-contexts/iam/all-features-excluded/features/all-features-excluded-form-embed.component.ts
+  - src/app/domains/admin/bounded-contexts/iam/all-features-excluded/features/all-features-excluded-list-actions-cell.component.ts

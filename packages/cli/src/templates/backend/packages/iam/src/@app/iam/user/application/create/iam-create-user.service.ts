@@ -1,0 +1,19 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam/user.aurora.yaml
+ */
+import { IamCreateUserInput } from '@api/graphql';
+import { IamDrizzleUserRepository } from '@app/iam/user';
+import { HandlerMeta } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class IamCreateUserService {
+  constructor(private readonly repository: IamDrizzleUserRepository) {}
+
+  async main(payload: IamCreateUserInput, handlerMeta?: HandlerMeta): Promise<void> {
+    await this.repository.create(payload, {
+      createOptions: handlerMeta?.repositoryOptions,
+    });
+  }
+}

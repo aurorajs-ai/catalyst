@@ -1,0 +1,84 @@
+<%_
+  /* i18n embedded recompute (design.md D4/D8, add-i18n-embedded-codegen change;
+     compute delegated to CoreI18nEmbeddedService by design.md D2,
+     emit-embedded-i18n-locale-validation change — `this.i18nService` is
+     assumed injected by every including handler).
+     Reads through `it.i18nRecomputeSource` — a JS expression string supplied
+     by the including handler that the recompute reads `<field>I18n` off of.
+     Every archetype (create, create-many per element, update-by-id,
+     update-many, upsert) passes the BARE payload-shaped object ('payload',
+     or the array element, e.g. 'item') — there is no fused '{ ...entity,
+     ...payload }' variant. update-by-id's non-destructiveness for a partial
+     update (D8) does NOT come from fusing the previously-persisted entity;
+     it comes from the two flags below (`i18nRecomputeGuarded` +
+     `i18nRecomputeIncludeMap`), which gate the recompute on presence in the
+     payload and override the raw map atomically instead of trusting
+     `Obj.diff`'s corrupted partial (see that flag's doc below for WHY).
+
+     `it.i18nRecomputeGuarded` (update-many / bulk update, AND update-by-id
+     since the live-bug fix below): a RUNTIME presence guard per i18n field —
+     a field's search_text is only recomputed when that field's map is
+     present in the payload. translated_locales is a SHARED row-level column
+     (union across ALL i18n fields), so it is only recomputed when EVERY i18n
+     field is present in the payload (AND guard) — i.e. only when the payload
+     carries the full picture. A partial update that omits any i18n field
+     leaves translated_locales untouched rather than recomputing the union
+     from a subset, which would silently drop locales that only existed in
+     the omitted field's already-persisted map (D8: partial update must be
+     non-destructive). A field absent from the payload is conditionally
+     spread as `{}`, so it is left out of `i18nRecompute` entirely and the
+     repository's SET clause never touches its derived columns on any row.
+     For bulk update-many there is no single fetched entity to fuse with, so
+     this guard is the ONLY non-destructiveness mechanism.
+
+     `it.i18nRecomputeIncludeMap` (update-by-id ONLY — live data-loss bug,
+     reproduced against a real consumer, 2026-07-19): `Obj.diff(payload,
+     entity)` recurses into nested objects, so for an embedded i18n map it
+     returns ONLY the changed keys — and that partial object then REPLACES
+     the whole jsonb column on persist, silently dropping every unchanged
+     locale. The map is an ATOMIC value, never key-diffable. When this flag is
+     set, each per-field guarded branch ALSO overrides the raw map field
+     itself with the verbatim payload value (spread AFTER `dataToUpdate` in
+     the calling handler, so it wins over the corrupted diff). Safe because
+     the frontend always sends the COMPLETE map for a touched field (never a
+     partial patch — see the frontend form's submit-merge), so no
+     entity-fusion is needed once presence in the payload is confirmed.
+  */
+  const i18nRecomputeProperties = it.filters.getI18nProperties(it.schema.aggregateProperties);
+  const i18nSource = it.i18nRecomputeSource;
+  const i18nRecomputePresenceGuard = i18nRecomputeProperties
+    .map((prop) => `${i18nSource}.${it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name).i18nName} !== undefined`)
+    .join(' && ');
+_%>
+<% if (it.i18nRecomputeGuarded) { -%>
+    const i18nRecompute = {
+<% for (const prop of i18nRecomputeProperties) { -%>
+<%_
+  const i18nRecomputeColumns = it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name);
+  const i18nRecomputeMapOverride = it.i18nRecomputeIncludeMap
+    ? `${i18nRecomputeColumns.i18nName}: ${i18nSource}.${i18nRecomputeColumns.i18nName}, `
+    : '';
+_%>
+      ...(<%~ i18nSource %>.<%= i18nRecomputeColumns.i18nName %> !== undefined ? { <%~ i18nRecomputeMapOverride %><%= i18nRecomputeColumns.searchTextName %>: this.i18nService.computeSearchText(<%~ i18nSource %>.<%= i18nRecomputeColumns.i18nName %>) } : {}),
+<% } -%>
+      ...(<%~ i18nRecomputePresenceGuard %> ? { <%= it.fmt.toCamelCase(it.i18nEmbedded.TRANSLATED_LOCALES_COLUMN) %>: [...new Set([
+<% for (const prop of i18nRecomputeProperties) { -%>
+<%_ const i18nRecomputeColumns = it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name); _%>
+        ...this.i18nService.computeTranslatedLocales(<%~ i18nSource %>.<%= i18nRecomputeColumns.i18nName %>),
+<% } -%>
+      ])] } : {}),
+    };
+<% } else { -%>
+    const i18nRecompute = {
+<% for (const prop of i18nRecomputeProperties) { -%>
+<%_ const i18nRecomputeColumns = it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name); _%>
+      <%= i18nRecomputeColumns.searchTextName %>: this.i18nService.computeSearchText(<%~ i18nSource %>.<%= i18nRecomputeColumns.i18nName %>),
+<% } -%>
+      <%= it.fmt.toCamelCase(it.i18nEmbedded.TRANSLATED_LOCALES_COLUMN) %>: [...new Set([
+<% for (const prop of i18nRecomputeProperties) { -%>
+<%_ const i18nRecomputeColumns = it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name); _%>
+        ...this.i18nService.computeTranslatedLocales(<%~ i18nSource %>.<%= i18nRecomputeColumns.i18nName %>),
+<% } -%>
+      ])],
+    };
+<% } -%>

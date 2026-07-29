@@ -1,0 +1,64 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  let importsArray = [
+    { items: ['Resolver', 'Args', 'Query'], path: '@nestjs/graphql' },
+    { items: ['QueryStatement', 'Timezone'], path: it.config.AURORA_CORE_BACK },
+    {
+      items: [
+        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Max${it.fmt.toPascalCase(it.schema.moduleName)}Handler`,
+      ],
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+    },
+  ];
+_%>
+<% if (it.schema.hasTenant) { -%>
+<%_ importsArray.push(
+  { items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` },
+  { items: 'TenantConstraint', path: `${it.config.API_CONTAINER}/iam/shared` },
+  { items: 'CurrentAccount', path: it.config.AURORA_CORE_BACK },
+); _%>
+<% } -%>
+<% if (it.schema.hasOAuth) { -%>
+<%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators' }); _%>
+<% } -%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Resolver()
+<% if (it.schema.hasOAuth) { -%>
+@Auth('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toCamelCase(it.schema.moduleName) %>.get')
+<% } -%>
+export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Max<%= it.fmt.toPascalCase(it.schema.moduleName) %>Resolver
+{
+  constructor(
+    private readonly handler: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Max<%= it.fmt.toPascalCase(it.schema.moduleName) %>Handler,
+  ) {}
+
+  @Query('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Max<%= it.fmt.toPascalCase(it.schema.moduleName) %>')
+  <% if (it.schema.hasTenant) { -%>
+  @TenantConstraint()
+  <% } -%>
+  async main(
+    @Args('field') field: string,
+    <% if (it.schema.hasTenant) { -%>
+    @CurrentAccount() account: IamAccountResponse,
+    <% } -%>
+    @Args('query') queryStatement?: QueryStatement,
+    @Args('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+  ): Promise<number>
+  {
+    return await this.handler.main(
+      field,
+      <% if (it.schema.hasTenant) { -%>
+      account,
+      <% } -%>
+      queryStatement,
+      constraint,
+      {
+        timezone,
+      },
+    );
+  }
+}

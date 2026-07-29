@@ -1,0 +1,60 @@
+# @aurora-catalyst-generated
+# @source cliter/iam/role-account.aurora.yaml
+
+type IamRoleAccount {
+  """
+  Reference to the role in this account-role association
+  """
+  roleId: ID!
+  role: IamRole
+  """
+  Reference to the account in this account-role association
+  """
+  accountId: ID!
+  account: IamAccount
+}
+
+input IamCreateRoleAccountInput {
+  roleId: ID!
+  accountId: ID!
+}
+
+input IamUpdateRoleAccountByIdInput {
+  roleId: ID!
+  accountId: ID!
+}
+
+input IamUpdateRolesAccountsInput {
+  roleId: ID
+  accountId: ID
+}
+type Query {
+  iamFindRoleAccount(query: QueryStatementInput, constraint: QueryStatementInput): IamRoleAccount
+
+  iamFindRoleAccountById(roleId: ID, accountId: ID, constraint: QueryStatementInput): IamRoleAccount
+
+  iamGetRolesAccounts(query: QueryStatementInput, constraint: QueryStatementInput): [IamRoleAccount]!
+
+  iamPaginateRolesAccounts(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+}
+
+type Mutation {
+  iamCreateRoleAccount(payload: IamCreateRoleAccountInput!): IamRoleAccount
+
+  iamCreateRolesAccounts(payload: [IamCreateRoleAccountInput]!): Boolean!
+
+  iamUpdateRoleAccountById(
+    payload: IamUpdateRoleAccountByIdInput!
+    constraint: QueryStatementInput
+  ): IamRoleAccount
+
+  iamUpdateRolesAccounts(
+    payload: IamUpdateRolesAccountsInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [IamRoleAccount]!
+
+  iamDeleteRoleAccountById(roleId: ID!, accountId: ID!, constraint: QueryStatementInput): IamRoleAccount
+
+  iamDeleteRolesAccounts(query: QueryStatementInput, constraint: QueryStatementInput): [IamRoleAccount]!
+}

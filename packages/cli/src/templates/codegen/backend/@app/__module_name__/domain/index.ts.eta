@@ -1,0 +1,1 @@
+export * from './<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.field-schema';

@@ -1,0 +1,346 @@
+# @aurora-catalyst-generated
+# @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+<% if (it.filters.hasProperties(it.schema.aggregateProperties)) { -%>
+<% for (const prop of it.filters.getEnumProperties(it.schema.aggregateProperties)) { -%>
+enum <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%= it.fmt.toPascalCase(prop.name) %>Enum {
+<% for (const option of it.filters.getPropertyEnumOptions(prop)) { -%>
+  <%= option %>
+<% } -%>
+}
+
+<% } -%>
+
+type <%= it.schema.aggregateName %> {
+<% for (const prop of it.filters.getGraphqlProperties(it.schema.aggregateProperties)) { -%>
+<% if (it.filters.isAllowProperty(it.schema.moduleName, prop, { allowOneToManyRelationShip: true, i18nStrategy: it.i18nStrategy })) { -%>
+<%_ /* isI18n + embedded (design.md D6/D7): the field's contract key/type is the
+      derived i18n per-locale jsonb map (`labelI18n`, lowercase n), NEVER the
+      declared scalar type — resolved via the SAME it.i18nEmbedded helper the
+      Drizzle schema uses, so every layer names and types this field
+      identically. Under 'table' this branch is skipped — the field falls
+      through below as its plain scalar column (design.md D6). */ _%>
+<% if (prop.isI18n && it.i18nStrategy !== 'table') { -%>
+<% if (prop.description) { -%>
+  """<%= it.filters.singleLine(prop.description) %>"""
+<% } -%>
+  <%= it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name).i18nName %>: <%= it.mappers.getGraphqlTypeProperty({ ...prop, type: 'jsonb' }, it.config) %><%= !prop.nullable ? '!' : '' %>
+<% } else if (prop.isI18n && it.i18nStrategy === 'table') { -%>
+<%_ /* isI18n + table (design.md D6b): the OUTPUT type is ALWAYS nullable, regardless of
+      the YAML `nullable`. The core-back i18n join is a LEFT JOIN (RQB v2 has no INNER —
+      core-add-i18n-constraint.service.ts), so a row can legitimately have no companion
+      translation in the requested Content-Language, and the flattened field comes back
+      undefined. The INPUT (create/update) keeps the YAML nullability — see the input
+      blocks below, where isI18n under table falls through to the generic scalar branch. */ _%>
+<% if (prop.description) { -%>
+  """<%= it.filters.singleLine(prop.description) %>"""
+<% } -%>
+  <%= it.fmt.toCamelCase(prop.name) %>: <%= it.mappers.getGraphqlTypeProperty(prop, it.config) %>
+<% } else if (prop.relationship?.type === it.relationshipType.MANY_TO_ONE) { -%>
+<% if (prop.description) { -%>
+  """<%= it.filters.singleLine(prop.description) %>"""
+<% } -%>
+  <%= it.fmt.toCamelCase(prop.name) %>: ID<%= !prop.nullable ? '!' : '' %>
+<% if (prop.relationship.description) { -%>
+  """<%= it.filters.singleLine(prop.relationship.description) %>"""
+<% } -%>
+  <%= it.fmt.toCamelCase(prop.relationship.field) %>: <%= prop.relationship.aggregateName %>
+<% } else if (prop.relationship?.type === it.relationshipType.MANY_TO_MANY) { -%>
+<%_ /* Navigation list field (design.md D1): ALWAYS a nullable list, regardless
+      of prop.nullable — the navigation is hydrated only when the query
+      constraint includes the relation; create/update re-read with an empty
+      constraint, so a non-null list marker crashes with
+      "Cannot return null for non-nullable field". */ _%>
+<% if (prop.description) { -%>
+  """<%= it.filters.singleLine(prop.description) %>"""
+<% } -%>
+  <%= it.fmt.toCamelCase(prop.name) %>: [<%= it.filters.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath) %>]
+<% if (prop.relationship.isDenormalized) { -%>
+  <%= it.fmt.toCamelCase(prop.relationship.singularName) %>Ids: [GraphQLString!]<%= !prop.nullable ? '!' : '' %>
+<% } -%>
+<% } else if (prop.relationship?.type === it.relationshipType.ONE_TO_MANY) { -%>
+<%_ /* Navigation list field (design.md D1) — same rationale as the
+      many-to-many branch above: always a nullable list. */ _%>
+<% if (prop.description) { -%>
+  """<%= it.filters.singleLine(prop.description) %>"""
+<% } -%>
+  <%= it.fmt.toCamelCase(prop.name) %>: [<%= it.filters.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath) %>]
+<% } else if (prop.relationship?.type === it.relationshipType.ONE_TO_ONE) { -%>
+<% if (prop.type === it.propertyType.ID) { -%>
+<% if (prop.description) { -%>
+  """<%= it.filters.singleLine(prop.description) %>"""
+<% } -%>
+  <%= it.fmt.toCamelCase(prop.name) %>: ID<%= !prop.nullable ? '!' : '' %>
+<% if (prop.relationship.description) { -%>
+  """<%= it.filters.singleLine(prop.relationship.description) %>"""
+<% } -%>
+  <%= it.fmt.toCamelCase(prop.relationship.field) %>: <%= prop.relationship.aggregateName %>
+<% } else { -%>
+<% if (prop.description) { -%>
+  """<%= it.filters.singleLine(prop.description) %>"""
+<% } -%>
+  <%= it.fmt.toCamelCase(prop.name) %>: <%= prop.relationship.aggregateName %><%= !prop.nullable ? '!' : '' %>
+<% } -%>
+<% } else if (prop.type === it.propertyType.ENUM) { -%>
+<% if (prop.description) { -%>
+  """<%= it.filters.singleLine(prop.description) %>"""
+<% } -%>
+  <%= it.fmt.toCamelCase(prop.name) %>: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%= it.fmt.toPascalCase(prop.name) %>Enum<%= !prop.nullable ? '!' : '' %>
+<% } else { -%>
+<% if (prop.description) { -%>
+  """<%= it.filters.singleLine(prop.description) %>"""
+<% } -%>
+  <%= it.fmt.toCamelCase(prop.name) %>: <%= it.mappers.getGraphqlTypeProperty(prop, it.config) %><%= !prop.nullable ? '!' : '' %>
+<% } -%>
+<% } -%>
+<% } -%>
+<%_ /* server-managed translated_locales column (both strategies — the base row
+      carries it per the Drizzle schema gate), exposed READ-ONLY so the frontend
+      translations cell knows which locales already have a translation. Never an
+      input (write-side maintains it) — see the input blocks below. */ _%>
+<% if (it.filters.hasI18nProperties(it.schema.aggregateProperties)) { -%>
+  translatedLocales: [GraphQLString!]
+<% } -%>
+<%_ /* PIVOT TABLE Relationship */ _%>
+<% for (const prop of it.filters.getPrimaryKeyPropertiesFromPivotTable(it.schema.aggregateProperties)) { -%>
+  <%= it.fmt.toCamelCase(it.filters.getModuleNameFromPropertyRelationship(prop.modulePath)) %>: <%= it.fmt.toPascalCase(it.filters.getAggregateNameFromPropertyRelationship(prop.modulePath)) %>
+<% } -%>
+<% if (it.schema.hasCustomFields) { -%>
+  customFieldValues: [<%= it.schema.aggregateName %>CustomFieldValue!]!
+<% } -%>
+}
+
+<% if (it.schema.hasCustomFields) { -%>
+<%_ /* hasCustomFields (design.md D2, point 4): dedicated GraphQL type for the satellite value table. */ _%>
+type <%= it.schema.aggregateName %>CustomFieldValue {
+<% for (const field of it.customFieldValue.getCustomFieldValueGraphqlFields(it.schema)) { -%>
+  <%= field.name %>: <%~ field.sdlType %>
+<% } -%>
+}
+
+<% } -%>
+input <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Input
+{
+<% for (const prop of it.filters.getGraphqlInputProperties(it.schema.aggregateProperties)) { -%>
+<% if (it.filters.isAllowProperty(it.schema.moduleName, prop, { allowOneToManyRelationShip: true, allowAutoIncrement: false, allowReadonly: false, i18nStrategy: it.i18nStrategy })) { -%>
+<% if (prop.isI18n && it.i18nStrategy !== 'table') { -%>
+  <%= it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name).i18nName %>: <%= it.mappers.getGraphqlTypeProperty({ ...prop, type: 'jsonb' }, it.config) %><%= !prop.nullable ? '!' : '' %>
+<% } else if (prop.relationship?.type === it.relationshipType.MANY_TO_ONE) { -%>
+  <%= it.fmt.toCamelCase(prop.name) %>: ID<%= !prop.nullable ? '!' : '' %>
+<% } else if (prop.relationship?.type === it.relationshipType.MANY_TO_MANY) { -%>
+  <%= it.fmt.toCamelCase(prop.relationship.singularName) %>Ids: [ID!]<%= !prop.nullable ? '!' : '' %>
+<% } else if (prop.relationship?.type === it.relationshipType.ONE_TO_MANY) { -%>
+<% } else if (prop.relationship?.type === it.relationshipType.ONE_TO_ONE) { -%>
+<% if (prop.type === it.propertyType.ID) { -%>
+  <%= it.fmt.toCamelCase(prop.name) %>: ID<%= !prop.nullable ? '!' : '' %>
+<% } else { -%>
+  <%= it.fmt.toCamelCase(prop.name) %>: <%= it.fmt.toPascalCase(it.filters.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath)) %>Create<%= it.fmt.toPascalCase(it.filters.getModuleNameFromPropertyRelationship(prop.relationship.modulePath)) %>Input<%= !prop.nullable ? '!' : '' %>
+<% } -%>
+<% } else if (prop.type === it.propertyType.ENUM) { -%>
+  <%= it.fmt.toCamelCase(prop.name) %>: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%= it.fmt.toPascalCase(prop.name) %>Enum<%= !prop.nullable ? '!' : '' %>
+<% } else { -%>
+  <%= it.fmt.toCamelCase(prop.name) %>: <%= it.mappers.getGraphqlTypeProperty(prop, it.config) %><%= !prop.nullable ? '!' : '' %>
+<% } -%>
+<% } -%>
+<% } -%>
+}
+
+input <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput {
+<% for (const prop of it.filters.getGraphqlInputProperties(it.schema.aggregateProperties)) { -%>
+<% if (it.filters.isAllowProperty(it.schema.moduleName, prop, { allowOneToManyRelationShip: true, allowAutoIncrement: false, allowReadonly: false, i18nStrategy: it.i18nStrategy })) { -%>
+<% if (prop.isI18n && it.i18nStrategy !== 'table') { -%>
+  <%= it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name).i18nName %>: <%= it.mappers.getGraphqlTypeProperty({ ...prop, type: 'jsonb' }, it.config) %>
+<% } else if (prop.relationship?.type === it.relationshipType.MANY_TO_ONE) { -%>
+  <%= it.fmt.toCamelCase(prop.name) %>: ID<%= it.filters.isPrimaryKeyProperty(prop) ? '!' : '' %>
+<% } else if (prop.relationship?.type === it.relationshipType.MANY_TO_MANY) { -%>
+  <%= it.fmt.toCamelCase(prop.relationship.singularName) %>Ids: [ID!]
+<% } else if (prop.relationship?.type === it.relationshipType.ONE_TO_MANY) { -%>
+<% } else if (prop.relationship?.type === it.relationshipType.ONE_TO_ONE) { -%>
+<% if (prop.type === it.propertyType.ID) { -%>
+  <%= it.fmt.toCamelCase(prop.name) %>: ID
+<% } else { -%>
+  <%= it.fmt.toCamelCase(prop.name) %>: <%= it.fmt.toPascalCase(it.filters.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath)) %>Update<%= it.fmt.toPascalCase(it.filters.getModuleNameFromPropertyRelationship(prop.relationship.modulePath)) %>ByIdInput
+<% } -%>
+<% } else if (prop.type === it.propertyType.ENUM) { -%>
+  <%= it.fmt.toCamelCase(prop.name) %>: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%= it.fmt.toPascalCase(prop.name) %>Enum
+<% } else { -%>
+  <%= it.fmt.toCamelCase(prop.name) %>: <%= it.mappers.getGraphqlTypeProperty(prop, it.config) %><%= prop.primaryKey ? '!' : '' %>
+<% } -%>
+<% } -%>
+<% } -%>
+}
+
+input <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Input {
+<% for (const prop of it.filters.getGraphqlInputProperties(it.schema.aggregateProperties)) { -%>
+<% if (it.filters.isAllowProperty(it.schema.moduleName, prop, { allowOneToManyRelationShip: true, allowAutoIncrement: false, allowReadonly: false, i18nStrategy: it.i18nStrategy })) { -%>
+<% if (prop.isI18n && it.i18nStrategy !== 'table') { -%>
+  <%= it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name).i18nName %>: <%= it.mappers.getGraphqlTypeProperty({ ...prop, type: 'jsonb' }, it.config) %>
+<% } else if (prop.relationship?.type === it.relationshipType.MANY_TO_ONE) { -%>
+  <%= it.fmt.toCamelCase(prop.name) %>: ID
+<% } else if (prop.relationship?.type === it.relationshipType.MANY_TO_MANY) { -%>
+  <%= it.fmt.toCamelCase(prop.relationship.singularName) %>Ids: [ID!]
+<% } else if (prop.relationship?.type === it.relationshipType.ONE_TO_MANY) { -%>
+<% } else if (prop.relationship?.type === it.relationshipType.ONE_TO_ONE) { -%>
+<% if (prop.type === it.propertyType.ID) { -%>
+  <%= it.fmt.toCamelCase(prop.name) %>: ID
+<% } else { -%>
+  <%= it.fmt.toCamelCase(prop.name) %>: <%= it.fmt.toPascalCase(it.filters.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath)) %>Update<%= it.fmt.toPascalCase(it.filters.getModuleNamesFromPropertyRelationship(prop.relationship.modulePath)) %>Input
+<% } -%>
+<% } else if (prop.type === it.propertyType.ENUM) { -%>
+  <%= it.fmt.toCamelCase(prop.name) %>: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%= it.fmt.toPascalCase(prop.name) %>Enum
+<% } else { -%>
+  <%= it.fmt.toCamelCase(prop.name) %>: <%= it.mappers.getGraphqlTypeProperty(prop, it.config) %>
+<% } -%>
+<% } -%>
+<% } -%>
+}
+<%_ /* end hasProperties statement */ _%>
+<% } -%>
+
+<% if (it.filters.hasProperties(it.schema.aggregateProperties) || it.filters.hasAdditionalApiQueries(it.schema.additionalApis)) { -%>
+type Query {
+<% if (it.filters.isAllowPath(it.schema, 'find', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-find-${it.fmt.toKebabCase(it.schema.moduleName)}.resolver.ts`)) { -%>
+  <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): <%= it.schema.aggregateName %>
+
+<% } -%>
+<% if (it.filters.isAllowPath(it.schema, 'findById', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-find-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.resolver.ts`)) { -%>
+  <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById(
+<% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+    <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: ID
+<% } -%>
+    constraint: QueryStatementInput
+  ): <%= it.schema.aggregateName %>
+
+<% } -%>
+<% if (it.filters.isAllowPath(it.schema, 'get', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-get-${it.fmt.toKebabCase(it.schema.moduleNames)}.resolver.ts`)) { -%>
+  <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [<%= it.schema.aggregateName %>]!
+
+<% } -%>
+<% if (it.filters.isAllowPath(it.schema, 'getRaw', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-get-raw-${it.fmt.toKebabCase(it.schema.moduleNames)}.resolver.ts`)) { -%>
+  <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>GetRaw<%= it.fmt.toPascalCase(it.schema.moduleNames) %>(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Any
+
+<% } -%>
+<% if (it.filters.isAllowPath(it.schema, 'paginate', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-paginate-${it.fmt.toKebabCase(it.schema.moduleNames)}.resolver.ts`)) { -%>
+  <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+
+<% } -%>
+<% if (it.filters.isAllowPath(it.schema, 'count', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-count-${it.fmt.toKebabCase(it.schema.moduleName)}.resolver.ts`)) { -%>
+  <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Count<%= it.fmt.toPascalCase(it.schema.moduleName) %>(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Int
+
+<% } -%>
+<% if (it.filters.isAllowPath(it.schema, 'sum', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-sum-${it.fmt.toKebabCase(it.schema.moduleName)}.resolver.ts`)) { -%>
+  <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Sum<%= it.fmt.toPascalCase(it.schema.moduleName) %>(
+    field: String!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Float
+
+<% } -%>
+<% if (it.filters.isAllowPath(it.schema, 'max', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-max-${it.fmt.toKebabCase(it.schema.moduleName)}.resolver.ts`)) { -%>
+  <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Max<%= it.fmt.toPascalCase(it.schema.moduleName) %>(
+    field: String!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Float
+
+<% } -%>
+<% if (it.filters.isAllowPath(it.schema, 'min', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-min-${it.fmt.toKebabCase(it.schema.moduleName)}.resolver.ts`)) { -%>
+  <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Min<%= it.fmt.toPascalCase(it.schema.moduleName) %>(
+    field: String!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Float
+
+<% } -%>
+<% if (it.filters.hasAdditionalApiQueries(it.schema.additionalApis)) { -%>
+
+  # additionalApis
+<% for (const api of it.filters.getAdditionalApiQueries(it.schema.additionalApis)) { -%>
+  <%= it.filters.getResolverNameAdditionalApi(api) %>(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [<%= it.schema.aggregateName %>]!
+
+<% } -%>
+<% } -%>
+}
+<% } -%>
+
+<% if (it.filters.hasProperties(it.schema.aggregateProperties) || it.filters.hasAdditionalApiMutations(it.schema.additionalApis)) { -%>
+type Mutation {
+<% if (it.filters.isAllowPath(it.schema, 'create', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-create-${it.fmt.toKebabCase(it.schema.moduleName)}.resolver.ts`)) { -%>
+  <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>(
+    payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Input!
+  ): <%= it.schema.aggregateName %>
+
+<% } -%>
+<% if (it.filters.isAllowPath(it.schema, 'createBatch', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-create-${it.fmt.toKebabCase(it.schema.moduleNames)}.resolver.ts`)) { -%>
+  <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>(
+    payload: [<%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Input]!
+  ): Boolean!
+
+<% } -%>
+<% if (it.filters.isAllowPath(it.schema, 'updateById', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-update-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.resolver.ts`)) { -%>
+  <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById(
+    payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput!
+    constraint: QueryStatementInput
+  ): <%= it.schema.aggregateName %>
+
+<% } -%>
+<% if (it.filters.isAllowPath(it.schema, 'update', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-update-${it.fmt.toKebabCase(it.schema.moduleNames)}.resolver.ts`)) { -%>
+  <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>(
+    payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Input!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [<%= it.schema.aggregateName %>]!
+
+<% } -%>
+<% if (it.filters.isAllowPath(it.schema, 'upsert', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-upsert-${it.fmt.toKebabCase(it.schema.moduleName)}.resolver.ts`)) { -%>
+  <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Upsert<%= it.fmt.toPascalCase(it.schema.moduleName) %>(
+    payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput!
+  ): <%= it.schema.aggregateName %>
+
+<% } -%>
+<% if (it.filters.isAllowPath(it.schema, 'deleteById', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.resolver.ts`)) { -%>
+  <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById(
+<% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+    <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: ID!
+<% } -%>
+    constraint: QueryStatementInput
+  ): <%= it.schema.aggregateName %>
+
+<% } -%>
+<% if (it.filters.isAllowPath(it.schema, 'delete', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleNames)}.resolver.ts`)) { -%>
+  <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [<%= it.schema.aggregateName %>]!
+
+<% } -%>
+<% if (it.filters.hasAdditionalApiMutations(it.schema.additionalApis)) { -%>
+
+  # additionalApis
+<% for (const api of it.filters.getAdditionalApiMutations(it.schema.additionalApis)) { -%>
+  <%= it.filters.getResolverNameAdditionalApi(api) %>(
+    payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput!
+    constraint: QueryStatementInput
+  ): Boolean!
+
+<% } -%>
+<% } -%>
+}
+<% } -%>

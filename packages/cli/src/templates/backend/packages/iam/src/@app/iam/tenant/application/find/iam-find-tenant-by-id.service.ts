@@ -1,0 +1,24 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam/tenant.aurora.yaml
+ */
+import { IamTenant } from '@api/graphql';
+import { IamDrizzleTenantRepository } from '@app/iam/tenant';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class IamFindTenantByIdService {
+  constructor(private readonly repository: IamDrizzleTenantRepository) {}
+
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<IamTenant> {
+    return await this.repository.findById(id, {
+      constraint,
+      handlerMeta,
+    });
+  }
+}

@@ -1,0 +1,20 @@
+<%_
+  // Boolean field is exempt from the required-marker rule (booleans always
+  // carry a value; the validator emitter skips Validators.required for them).
+  // This partial keeps its own inline <label> wrapping <hlm-switch> and does
+  // NOT include /partials/form/field-label.
+-%>
+<hlm-field class="<%= it.colSpan %> pt-9">
+  <label
+    hlmLabel
+    class="flex items-center"
+    for="<%= it.propCamel %>"
+  >
+    <hlm-switch
+      class="mr-2"
+      inputId="<%= it.propCamel %>"
+      [formField]="signalForm.<%= it.propCamel %>"
+    />
+    {{ t('<%= it.propLabel %>') }}
+  </label>
+</hlm-field>

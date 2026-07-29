@@ -1,0 +1,267 @@
+# Aurora Catalyst CLI Project
+
+aurora-catalyst is a TypeScript CLI application built on the [oclif](https://oclif.io/) framework. It runs as an ES module on Node.js >= 18 and is published to npm as `aurora-catalyst-cli` with the binary name `catalyst`.
+
+## Rules
+
+- IMPORTANT!! When completing a workflow, provide a summary table with two
+  columns: Skills Used and Role Performed.
+- Never build after changes.
+- Never use cat/grep/find/sed/ls. Use bat/rg/fd/sd/eza instead. Install via brew
+  if missing.
+- When asking user a question, STOP and wait for response. Never continue or
+  assume answers.
+- Never agree with user claims without verification. Say "Let me check" and
+  check code/docs first.
+- If user is wrong, explain WHY with evidence. If you were wrong, acknowledge
+  with proof.
+- Always propose alternatives with tradeoffs when relevant.
+- Verify technical claims before stating them. If unsure, investigate first.
+
+## Documentation conventions
+
+Project documentation is partitioned by concern. Putting prose in the wrong place creates noise:
+
+- **`CLAUDE.md` (this file)** — present-state invariants, conventions, commands, architecture. Reads as a snapshot of *what is*, not *what changed*. No SPEC-N tags, no "Migration note" subsections, no time-bound prose tied to a specific change.
+- **`openspec/specs/<capability>/spec.md`** — formal capability requirements (SHALL / MUST / MAY), authored via OpenSpec deltas. Detailed contracts, scenarios, heuristic tables live here, NOT in CLAUDE.md.
+- **`openspec/changes/<change>/design.md`** — decision rationale at the time the change was proposed (frozen historical record once archived).
+- **`openspec/changes/archive/<date>-<change>/archive-memo.md`** — transient migration notes, regen warnings, rollout hints, follow-up pointers. This is the canonical home for "modules regenerated after this SPEC will see X" prose.
+
+Active deferrals (a widget temporarily disabled at codegen pending a future change) are documented in `CLAUDE.md` as **present-state invariants** ("widget X is currently disabled at codegen") with a tracking pointer to the future change — NOT as past-tense migrations ("X was deferred in SPEC-N").
+
+Migration notes from past changes do NOT live in `CLAUDE.md` — look in the relevant archive memo under `openspec/changes/archive/`.
+
+## Common Commands
+
+Package manager: **pnpm** (pinned via `packageManager` in `package.json`). Enable once with `corepack enable`.
+
+| Task              | Command                                                             |
+| ----------------- | ------------------------------------------------------------------- |
+| Install deps      | `pnpm install` (use `--frozen-lockfile` in CI)                      |
+| Build             | `pnpm build` (cleans `dist/` then compiles with `tsc`)              |
+| Test              | `pnpm test` (Mocha + Chai, also runs lint via `posttest`)           |
+| Run single test   | `pnpm exec mocha --forbid-only "test/commands/hello/index.test.ts"` |
+| Lint              | `pnpm lint` (ESLint with oclif + prettier configs)                  |
+| Run CLI (dev)     | `./bin/dev.js <command>` (rebuild required after editing `src/templates/**` or `src/generator/**`)¹ |
+| Run CLI (prod)    | `./bin/run.js <command>` (requires build first)                     |
+| Generate manifest | `pnpm prepack` (creates oclif.manifest.json + updates README)       |
+
+¹ The dev runner's entry is `bin/dev.js`, which loads via `ts-node`, but oclif resolves commands from `./dist/commands` (per `package.json::oclif.commands`). From there every internal import (`generator/engine/template-engine.js`, `generator/domain/*.js`, etc.) is read from `dist/`, NOT from `src/`. Static template files (`.eta`) are also loaded relative to `dist/templates/codegen/`. After editing anything under `src/templates/` or `src/generator/`, run `pnpm build` so `dist/` reflects your changes (`pnpm build` does `tsc -b && shx cp -r src/templates dist/`). Edits to `src/commands/` follow the same rule. Test files in `test/**` and pure CLI smoke (`bin/dev.js --help` for top-level flags) work without rebuilding.
+
+## Architecture
+
+**oclif command pattern:** Commands live in `src/commands/` as classes extending `Command`. Directory nesting creates command topics — e.g., `src/commands/hello/world.ts` maps to `aurora hello world`. The topic separator is a space.
+
+**Key oclif conventions:**
+
+- Each command file exports a default class with `static args`, `static flags`, and an async `run()` method
+- Commands are auto-discovered from the `dist/commands/` directory (configured in `package.json` under `oclif.commands`)
+- Built-in plugins: `@oclif/plugin-help` (help command) and `@oclif/plugin-plugins` (dynamic plugin management)
+
+**Module system:** ES modules (`"type": "module"` in package.json, `"module": "Node16"` in tsconfig). Use `import`/`export` syntax, not `require`.
+
+**Test structure:** Tests mirror the command directory structure under `test/commands/`. Tests use oclif's `runCommand` helper from `@oclif/test` and Chai `expect` assertions.
+
+## Provision Module (Ports & Adapters)
+
+The `provision` command automates Aurora project infrastructure setup: DNS on IONOS, hosting on Plesk, CI/CD secrets on GitHub. It supports multi-environment configs.
+
+**Command:** `aurora provision [--env dev] [--target back]`
+
+**Architecture:** Hexagonal / Ports & Adapters pattern under `src/deploy/`:
+
+```
+src/deploy/
+  domain/       model.ts (value objects), config.ts (YAML loader), credentials.ts (env vars), plan-builder.ts (env/target resolution), plan-resolver.ts (file-based secrets)
+  ports/        dns.port.ts, hosting.port.ts, cicd.port.ts, ssh.port.ts, logger.port.ts
+  adapters/     ionos-dns, plesk-hosting, github-cicd, ssh-keygen, cli-logger
+  services/     deploy.service.ts (orchestration using only ports)
+  factories/    adapter.factory.ts (composition root, wires adapters to ports)
+```
+
+**Key design decisions:**
+
+- Business logic (DeployService) depends only on port interfaces, never on adapters directly. To swap providers (e.g., Cloudflare DNS instead of IONOS), add a new adapter and update the factory.
+- Passwords are passed as CLI flags or env vars (no interactive prompts) for CI/CD compatibility.
+- LoggerPort allows injecting a silent logger in tests or routing progress to a UI.
+
+**Configuration:** Projects provide an `aurora.yaml` (see `aurora.example.yaml` for the canonical schema, including the full secrets/variables matrix per target). Each env can override the global `server:` and define `back:` / `front:` targets.
+
+**Credentials (env vars):** `IONOS_API_KEY`, `PLESK_API_KEY`, `PLESK_HOST`, `PLESK_SSH_KEY` (optional, path to SSH private key).
+
+**File-based secret resolution (plan-resolver.ts):** OAuth keys auto-generated under `{dir}/oauth-{private,public}.key` if missing; `DOT_ENV` read from `{dir}/{dot_env_enc}` (default `.env.{env}.enc`); `SOPS_AGE_SECRET_KEY` from env var.
+
+**Plesk Node.js setup:** `enable` and `set-version` use the Plesk XML API (no SSH needed). The app-root defaults to `/httpdocs`; the startup-file is auto-detected from `package.json` `main`. SSH is used only for installing the deploy key — set `PLESK_SSH_KEY` to the private key path; see README.md for per-machine setup.
+
+## Deploy Module (Pipeline Trigger)
+
+The `deploy` command triggers CI/CD pipelines by pushing source branches to `environments/{env}`. GitHub Actions workflows are configured to run on `push` to `environments/**`.
+
+**Command:** `aurora deploy [--env dev] [--dry-run]`
+
+**Flags:** `--config` (`-c`), `--env` (filter environment), `--dry-run` (show commands without executing).
+
+**Configuration:** Each environment in `aurora.yaml` has an optional `source` field (default: `'main'`) that specifies which branch to push. Example: `source: qa` pushes `qa` to `environments/prod`.
+
+**Domain logic:** `src/deploy/domain/trigger.ts` — `triggerDeploy()` runs `git push origin {source}:environments/{env}`. Accepts injectable `GitRunner` for testing (follows `sops.ts` pattern).
+
+**No `--target` flag** (the workflow filters by path changes). **No `--force` flag** (too dangerous for a deploy trigger).
+
+## Env Module (SOPS)
+
+The `env` topic provides encrypt/decrypt commands for `.env.{env}` files using SOPS (age).
+
+**Commands:**
+
+- `aurora env encrypt [--env dev]` — encrypts `.env.{env}` → `.env.{env}.enc`
+- `aurora env decrypt [--env prod]` — decrypts `.env.{env}.enc` → `.env.{env}`
+
+**Flags:** `--config` (`-c`), `--env` (filter environment), `--key-file` (default: `.keys/age.txt`, env: `SOPS_AGE_KEY_FILE`).
+
+**Domain logic:** `src/deploy/domain/sops.ts` — `resolveSopsFiles()` resolves input/output paths, `executeSops()` runs sops with age key file. Accepts injectable `runner` for testing.
+
+## Sheets Module (Google Sheets Sync)
+
+The `sheets` topic provides bidirectional sync between Aurora YAML schemas (`./cliter/{bc}/*.aurora.yaml`) and Google Sheets. Each bounded context maps to a spreadsheet.
+
+**Commands:** `push`, `pull`, `diff`, `validate`, `list`. Common flags: `--config` (`-c`), `--bc` (bounded context name), `--all` (all BCs). Without `--bc` or `--all`, commands prompt interactively via `@inquirer/select`.
+
+**Architecture:** Under `src/sheets/`:
+
+```
+src/sheets/
+  domain/       types.ts (AuroraSchema, AuroraProperty, constants), auth.ts (Google Sheets API init)
+  transformers/ property-transformer.ts, relationship-transformer.ts, pivot-transformer.ts
+  validators/   schema-validator.ts
+  sync/         yaml-to-sheet.ts (push), sheet-to-yaml.ts (pull), diff-engine.ts
+```
+
+**Authentication:** Base64-encoded Google service account JSON in `GOOGLE_SERVICE_ACCOUNT` env var. The `auth.ts` module decodes it and initializes `googleapis` with `sheets` scope.
+
+**Configuration:** Optional `sheets:` section in `aurora.yaml` with `bounded_contexts:` mapping BC name → `{ spreadsheet_id, description? }`. Parsed in `config.ts` as `SheetsConfig` with `boundedContexts` (camelCase).
+
+**Sync functions accept context objects** (`PushContext`, `PullContext`) — no class dependencies. Sequential Google Sheets API calls are intentional (`no-await-in-loop` disabled). `js-yaml` used for YAML serialization (specific formatting: `lineWidth: -1`, `quotingType: '"'`). Property rows include hyperlinks for `master` column (relationship references). Pivot sections use Unicode separator rows (`══════ PIVOT: name ══════`). Pull creates backup in `./backups/aurora-schemas/` before writing.
+
+## Origin file management
+
+`catalyst generate` writes files and logs `[ORIGIN FILE CREATED] <path>` for each `.origin` produced. When a run produces one or more `.origin` files it resolves an **effective review mode**: `--review` forces the interactive walk-through, `--no-review` forces skip, and with neither flag it auto-detects — interactive when `process.stdout.isTTY` (a human terminal), skip otherwise (agents, CI, pipes). In **skip** mode it ends with the single closing line `N origin file(s) pending review. Run "catalyst origin list" to inspect or "catalyst origin review" for an interactive walk-through.` In **interactive** mode it runs the same walk-through as `catalyst origin review` over the files the run produced; if the user leaves any of them pending (e.g. chooses Finish early), the closing line is still printed with the residual count. A run that produces zero `.origin` files neither reviews nor logs a hint. `--review` and `--no-review` are mutually exclusive (oclif rejects passing both).
+
+The companion topic `catalyst origin` (under `src/commands/origin/`) is the seam for managing `.origin` files post-generation:
+
+- `catalyst origin list [<pathspec>] [--json]` — enumerate
+- `catalyst origin diff [<pathspec>] [--json]` — unified diff via npm `diff` (no shell-out)
+- `catalyst origin accept [<pathspec>]` — adopt the proposal (atomic rename)
+- `catalyst origin reject [<pathspec>]` — keep the user's file
+- `catalyst origin ignore [<pathspec>]` — keep user's + mark file as ignored on future regens
+- `catalyst origin review` — interactive orchestrator (inquirer + optional VS Code diff)
+
+Pathspec semantics across the five non-`review` commands: absent → recursive cwd; file (current or `.origin` path) → that single file; directory → recurse under it. No `--all` flag. All three mutating verbs are idempotent on missing `.origin` (silent `noop`, exit 0).
+
+**Architecture:** Ports-and-adapters under `src/origin/`:
+
+```
+src/origin/domain/  ← pure, no UI imports
+  origin-file.ts    discoverOrigins, toCurrentPath, toOriginPath, isOriginPath
+  actions.ts        acceptOrigin, rejectOrigin, ignoreOrigin (ActionResult)
+  diff.ts           unifiedDiff (uses npm `diff`, no subprocess)
+
+src/origin/interactive/  ← shared review orchestration (inquirer + code --diff)
+  review-session.ts runReviewSession, ReviewSessionIo, createDefaultReviewSessionIo
+  review-mode.ts    resolveReviewMode (pure: flags + TTY → 'interactive' | 'skip')
+
+src/commands/origin/  ← thin oclif command shells
+  list.ts diff.ts accept.ts reject.ts ignore.ts review.ts
+```
+
+Both `catalyst origin review` and `catalyst generate`'s interactive mode delegate to the SAME `runReviewSession` (`src/origin/interactive/`), which calls the SAME domain functions as the five scriptable verbs. The walk-through's I/O (inquirer prompts, `code --diff`, log formatting) is injectable via `ReviewSessionIo` so the loop is unit-testable without real prompts. A behaviour change in `acceptOrigin` — or in the walk-through itself — propagates identically to the AI-facing verbs, the human-facing `origin review`, and `generate`'s interactive mode — single source of truth.
+
+## Frontend module emission
+
+Each aggregate module emits feature files under `src/templates/codegen/frontend/module/__module_name__/features/`. **The detailed contract — Spartan dialog conventions, m2m projection scenarios, widget dispatch table, column-width heuristics, FK auto-include rules, sticky pinning, sidebar icon aggregator, empty-list translation seeding, and all `displayField` scenarios — lives in `openspec/specs/frontend-module-generator/spec.md` (3402 lines).** This section captures only the present-state invariants and the cross-cutting gotchas a developer must know up-front.
+
+**Emission matrix by `front.detailMode`:**
+
+| `detailMode`      | `<mod>-form.component.ts` | `<mod>-detail.component.ts` | `<mod>-list.component.ts` |
+|-------------------|----------------------------|------------------------------|-----------------------------|
+| `view` (default)  | emitted (fields populated) | emitted (thin shell + `<au-<mod>-form/>`) | standalone list |
+| `dialog`          | emitted (fields populated) | **NOT emitted** (skipped by `front.handler.ts::generateModuleFiles` via `excludedFiles`) | list + `<hlm-dialog>` + `<au-<mod>-form/>` via `dialog-frame.eta` |
+
+`<mod>-form.component.ts` is emitted in every cell. Custom form bodies are reconciled via `.origin` on regen — the developer reviews `catalyst origin diff`, applies their custom hunk on top of the accepted template, and accepts.
+
+**Form component contract** (signal-based, dumb leaf — owns FormGroup + validators + layout, NOT mutations/frame/buttons):
+
+```typescript
+readonly initial = input<T | null>(null);             // null = new, object = edit
+readonly mode = input.required<'new' | 'edit'>();     // required — compile error if shell omits it (prevents clone-from-existing footgun)
+readonly save = output<T>();                          // emitted on valid submit
+readonly cancel = output<void>();                     // shell decides side-effect (router.back vs ctx.close)
+submit(): void;                                       // public — invoked by the form's own (submit) handler; custom shells may call it via template-ref `#form`
+```
+
+The `<form>` element carries `id="<mod>-form"` (embed variant: `<mod>-form-embed`), `novalidate`, and `(submit)="$event.preventDefault(); submit()"` — so Enter inside any text control submits (browser implicit submission). Frame + buttons live in the shell's partial (`view-frame.eta` / `view-frame-tabbed.eta` for view mode, `dialog-frame.eta` for dialog mode). The Save button is `type="submit"` associated to the form via the HTML `form` attribute (valid across DOM boundaries), keeping its `[disabled]` gate (invalid / pristine / loading) authoritative for BOTH click and Enter; `#form` remains for the `[disabled]` binding, and `ctx.close()` handles dialog dismissal. Both sides of the id pairing resolve through `getFormHtmlId` (`src/generator/domain/form-id.ts`, `it.filters.getFormHtmlId`) — never hardcode the id in a template.
+
+**Embedded-i18n forms only** (`isI18n` fields, `i18nStrategy` unset or `'embedded'`): the form (both `*-form.component.ts` and the `*-form-embed.component.ts` dialog variant) additionally exposes `readonly editLang = input<string>(environment.lang.base)`. Embedded stores the full per-locale map on the row (e.g. `labelI18n`) and the GraphQL contract exposes ONLY that map key, never the raw scalar — the form edits ONE locale slice at a time. Each `isI18n` control keeps its scalar name (e.g. `label`) but is initialized from `<field>Map[editLang()] ?? <field>Map[environment.lang.base] ?? <default>` — falling back to the base-language slice as an editable guide when the target locale is missing (mirrors the table-strategy guide UX), and `submit()` merges the edited value back into a copy of the original map keyed by `editLang()` (removing the key when emptied). An unbound `editLang` defaults to `environment.lang.base`. `i18nStrategy: 'table'` forms are unaffected — their scalar IS the contract, resolved server-side via `Content-Language`. Centralized predicate: `it.i18nEmbedded.isEmbeddedI18n(it.isI18n, it.i18nStrategy)` (`src/generator/domain/i18n-embedded.ts`).
+
+**Update-by-id and embedded i18n (jsonb atomicity).** `Obj.diff(payload, entity)` recurses into nested objects, so for an embedded `isI18n` map it would return only the CHANGED keys — a partial object that REPLACES the whole jsonb column on persist (real data loss). The update-by-id handler template gates the i18n recompute per field on presence in the payload and overrides the map field itself with the verbatim payload value (never the diff), spread AFTER `dataToUpdate` so it wins. Safe because the frontend always sends the COMPLETE map for a touched field. `translatedLocales` is recomputed only when EVERY `isI18n` field of the row is present in the payload (AND-gated), same shape as the bulk update-many handler. `<mod>.columns.ts` resolves an embedded `isI18n` column's display value from the map (active UI lang → base lang → first translated locale) via a call to the shared runtime helper `resolveI18nValue` (hand-authored in the consumer's `@aurora/lib/resolve-i18n-value.ts`, NOT emitted by the CLI — the generator only emits the call, imported from the `@aurora` barrel), with `id` pointed at the derived `<field>I18nSearchText` column the backend actually search/filter/sorts against — never a dead `accessorKey` on the non-existent scalar. The SAME helper resolves a relation column (many-to-one/BelongsTo, HasOne nav, many-to-many) whose TARGET aggregate's displayField is itself embedded-i18n — resolved via `it.crossSchema.getTargetDisplayFieldInfo(modulePath)`, a single schema load per relation property whose branch actually emits a column (a HasOne nav carrying its own widget, for instance, triggers zero loads).
+
+**"Delete translation" toolbar button (both `isI18n` strategies).** Visible only when `mode() === 'edit'` and the route `:langId` is present and non-base — identical gate for `table` and `embedded`. `table` (gated on `deleteById` not excluded) deletes the companion row via `shell.list.deleteById(id, { 'Content-Language': langId })`. `embedded` (gated on `updateById` not excluded, NEVER `deleteById` — there is no companion row) prunes the `:langId` key from every `isI18n` field's map read off `shell.initial()` and persists a partial payload via `shell.save({ id, ...prunedMaps }, 'edit')`, letting the update-by-id handler's atomic includeMap recompute derive `searchText`/`translatedLocales` from the pruned map.
+
+**Data access** — generated shells (both view and dialog) consume `useAggregateShell<T>({ listConfig, detailConfig })` from `@aurora/lib/` (hand-authored in `aurora-catalyst/frontend/src/@aurora/lib/use-aggregate-shell.ts`, NOT emitted by the CLI). Wraps `useGraphqlDetail` + `useGraphqlList`.
+
+**Spartan dialog convention:** bind state as `[state]="open() ? 'open' : 'closed'"` (string, NOT boolean `[open]`); listen to `(closed)` (NOT `(close)`); content uses `<hlm-dialog-content *hlmDialogPortal="let ctx">` and `ctx.close()` dismisses.
+
+**Relational dispatch — 8 widget types** map to partials in `src/templates/codegen/partials/relationships/`: `select` / `multiple-select` (<20 rows, Spartan `<hlm-select>`), `search-select` / `multiple-search-select` (20–500 rows, `<au-search-select>` combobox sync), `async-search-select` / `async-multiple-search-select` (500+ rows, with debounced `searchChange`), `grid-select-element` (dialog table), `grid-select-multiple-elements` (manager pattern, `view` mode only — see below). Each adds a `<rel>Options: input<TargetAggregate[]>([])` to the form component; grid types ALSO add `<rel>Columns`. The `Option[]` adaptation is centralized in `@aurora/pipes/to-options.pipe.ts` and bound at the partial via `[options]="<rel>Options() | toOptions:'<displayFieldExpr>'"`.
+
+**M2M write contract.** The three m2m widget variants (`multiple-select`, `multiple-search-select`, `async-multiple-search-select`) each emit a FormControl `<singularName>Ids: string[]`. The denormalized read (`applications: Application[]`) is projected to normalized write inside the form's `effect()` — `graphql-codegen` types relations as `Maybe<Array<Maybe<T>>>`, so the projection MUST be null-safe at array AND element level (use `flatMap`, NOT `map+filter`, to satisfy Angular strict mode TS18047). Validators: `[Validators.required, arrayMinLengthValidator(1)]` when `nullable: false`, `[]` when `nullable: true`. `arrayMinLengthValidator` is hand-authored in `@aurora/validators/`, NOT codegen. The three widgets render identically in both `front.detailMode` values (`view` and `dialog`) — the schema's declared `widget.type` decides the widget, not the detail mode.
+
+**M2M list column.** `<mod>.columns.ts` emits one column per many-to-many relationship property, regardless of `front.detailMode` and regardless of the property's `widget.type` (including `grid-select-multiple-elements`). The column uses a null-guarded, joined `accessorFn` (`(row.<rel> ?? []).map((x) => x?.<targetDisplayField>).filter(Boolean).join(', ')`), a stable dot-path `id: '<rel>.<targetDisplayField>'` and `relation: { association: '<rel>' }`, `searchable`/`filterable`/`exportable: true`, and an explicit `header` — never `sortable` (the backend rejects ordering by a to-many relation, and `applySortHeaders` only synthesizes a header for `sortable` columns).
+
+**`front.displayField` semantics.** Two shapes: identifier (e.g. `'email'`) or template (e.g. `'{code} - {name}'`). Default `'name'`. Helpers in `src/generator/domain/display-field.ts` (`getDisplayField`, `getDisplayFieldExpr`, `getDisplayFieldFirstIdentifier`) and reachable from templates via `it.filters.<name>`. Cross-schema FK resolution: `it.crossSchema.getTargetDisplayField(modulePath)` returns the first identifier.
+
+**FK column auto-include.** For each many-to-one FK property, `<mod>.columns.ts` emits an additional column with dot-path id `<rel>.<targetDisplayField>` and `relation: { association: '<rel>' }`. The resolver/list-component derives `getRelationsNode(this.baseColumns)` and passes the resulting tree as the Aurora Query DSL `relations` node on every `paginate()`/`get()` query. The DSL builders (`buildSearchWhere`/`buildFilterWhere`/`buildSortOrder`) resolve a dot-path column id directly — a flat `{ field: { op } }` leaf for own columns, a nested `{ <rel>: { field: { op } } }` object for relation columns, and a dot-path string on `order[].field` — no bracketed/`$`-wrapped Sequelize translation step.
+
+**Cells folder convention.** `aurora-catalyst/frontend/src/@aurora/components/data-table/` separates:
+
+| Folder | Role |
+|--------|------|
+| `cells/` | Read-only data formatting/visualization (injected via `flexRenderComponent`, derive render from `CellContext`/`HeaderContext`, no side effects on table state). Examples: `BooleanCell`, future `DateCell`, `BadgeCell`, `CurrencyCell`, `EnumCell`. |
+| `components/` | Table chrome and state-mutating interactions (`column-toggle`, `sort-button`, `table-pagination`, `table-search`, `table-export`, `table-filters`, `row-selection`, `head-selection`). |
+
+**Cell reactivity rule (CRITICAL GOTCHA).** Cell components in `cells/` MUST expose values from `CellContext` via a getter (`get value()`), NOT via `computed(() => context.getValue())`. `injectFlexRenderContext()` returns a Proxy that delegates `.getValue()` to the directive's current props — but `getValue()` is a method, not a signal. `computed()` tracks no dependencies and caches forever; the cell never re-renders. Same rule applies to all future cells.
+
+**Column width emission.** Every column carries explicit `size` (rigid) or `size + minSize` (elastic) so `<au-data-table>` triple-lock layout has stable widths. Without explicit values, TanStack injects `size: 150, minSize: 20`, collapsing every column to elastic-no-minimum and causing width jitter. Heuristic table lives in `src/generator/domain/column-width.ts`; reachable via `it.filters.getColumnSizingForProperty(property, options?)`.
+
+**Sticky pinning.** Runtime-composed `actions` and `select` columns are emitted unconditionally with `sticky: 'left'` (top-level property on `DataTableColumnDef<T>`, NOT `meta.sticky`).
+
+**`front.dialogWidth`.** Controls the width of the create/edit dialog (`detailMode: dialog` only — inert in `view` mode, since no dialog is emitted there). Five named tokens — `sm | md | lg | xl | full` — each resolve to a definite, viewport-bounded Tailwind class of the shape `w-[min(<vw>,<cap>)]` via `getDialogWidthClass` (`src/generator/domain/dialog-width.ts`), reachable from templates as `it.filters.getDialogWidthClass(it.schema.front?.dialogWidth)`. Default `'md'` → `w-[min(92vw,42rem)]`. Named tokens (never raw CSS) are the guard rail: both operands of the `min()` formula are viewport- or absolute-defined, so the width can never become content-driven — the property that would let the dialog visibly resize as form contents change.
+
+**Required indicator.** Form widgets (except `boolean-field`) emit `<label>` through the centralized partial `partials/form/field-label.eta`, which appends an aria-hidden asterisk when `property.nullable === false && property.type !== 'boolean'`. Host partials additionally emit `aria-required="true"` on the underlying control.
+
+**Sidebar icon registration.** The codegen owns `<bcCamel>Icons` aggregator at `frontend/src/app/domains/admin/bounded-contexts/<bc>/<bc>-icons.providers.ts` (fully rewritten per regen). The shell `frontend/src/app/domains/admin/layout/sidebar/nav-main.ts` consumes those aggregators via spread inside `provideIcons({...})`. Framework icons (sidebar chrome) stay inline in `nav-main.ts`; BC-specific icons MUST live in the aggregator. Code-writer methods: `generateFrontIconsProviders` and `registerBcAggregatorInNavMain` in `src/generator/engine/code-writer/code-writer.ts` (both idempotent).
+
+**Empty-list translation seeding.** Every `<mod>-list.component.ts` binds `[emptyMessage]="t('<bc>.<mod>.No<Plural>Found')"`. The `generateFrontTranslations` handler seeds that key with a language-aware default; manually edited values are NOT overwritten on regen.
+
+**Routes.** Generated by a `ts-morph` codewriter, not by `.eta` templates. Target shape (view → `/` + `/new` + `/edit/:id`; dialog → only `/`) is the contract in `openspec/specs/frontend-module-generator/`.
+
+**Disabled / mode-restricted widgets (present-state invariants):**
+
+- **`grid-elements-manager`** — disabled at codegen pending `aurora-core-back` nested-writes support. Dispatch emits `console.warn` and skips the field. Legacy Material partial kept as historical reference.
+- **`grid-select-multiple-elements`** ("GSME") — emits a working manager pattern (`linkedData`/`candidatesData`/`linkRequested`/`unlinkRequested`, orchestrated by `useRelationshipPivot<TLinked, TCandidate, TPivot>`) as a `<section hlmCard>` in the detail shell, `view` mode only (gated by `@if (mode() === 'edit')`) — the dispatch partial itself (`partials/relationships/grid-select-multiple-elements.eta`) stays a stub HTML comment, since the widget never renders through the form-body dispatch path in either mode. Declaring `widget.type: grid-select-multiple-elements` on an aggregate with `front.detailMode: 'dialog'` is a **generation error** (fail fast, before any file is written): dialog mode emits no detail shell, so there is no place to render the manager. The error names the offending `<bc>/<module>.<property>` and lists the two remedies — use one of the three m2m select widgets instead, or set `front.detailMode: 'view'`. The pivot's frontend data-access files (list-config/detail-config/graphql) are emitted only in `view` mode, for the same reason (`generateModulePivotFiles`).
+
+**Key templates** live under `src/templates/codegen/`: form/detail/list components under `frontend/module/__module_name__/features/`; shared partials under `partials/form/` (`view-frame.eta`, `dialog-frame.eta`, `form-body.eta`, `field-label.eta`). Emission planner: `src/generator/handlers/front.handler.ts::generateModuleFiles`.
+
+## Backend aggregation endpoints
+
+The aggregation operations `count`, `sum`, `max`, and `min` emit a full `@api` layer — a GraphQL resolver, a REST controller (`POST <bc>/<module>/<op>`), and a `Query` field in the `.graphql` SDL — in addition to their `@app` handler/service. Emission is default-on and gated per-operation by `isAllowPath`, so listing an operation in an aggregate's `excludedOperations` suppresses the whole vertical (`@api` + `@app`). All four reuse `@Auth('<bc>.<module>.get')` (aggregations are reads; no dedicated permission is seeded).
+
+`count` is field-agnostic (`<bc>Count<Module>(query, constraint): Int`); `sum`/`max`/`min` take a required `field: String!` and return `Float`. The `field`/`column` argument is at positional index 0 of `main(...)`, with the tenant `account: IamAccountResponse` (when `hasTenant`) emitted AFTER it — the aggregation **services stay tenant-agnostic**; `account` is threaded only through the handler and the resolver/controller (`@TenantConstraint()` + `@CurrentAccount()`). Zero-row semantics pass through the repository: `count → 0`, `sum`/`max`/`min → null`.
+
+The full contract (scenarios, argument order, exclusion) lives in `openspec/specs/backend-module-generator/spec.md`. **`sum`/`max`/`min` accept an arbitrary `field`** — hardening (a per-property aggregatable allowlist) is a pending follow-up, not yet enforced at codegen.
+
+## CI/CD
+
+GitHub Actions workflows handle testing (matrix: Ubuntu/Windows, multiple Node versions), automatic release creation on push to main (with version checking), and npm publishing on GitHub release.
+
+<!-- SKILLS-INDEX-START -->
+[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/commit:{SKILL.md}|skills/commit-pr:{SKILL.md}|skills/conventional-commits:{SKILL.md}|skills/eta-templating:{SKILL.md}|skills/hbs-to-eta:{SKILL.md}|skills/openspec-apply-change:{SKILL.md}|skills/openspec-archive-change:{SKILL.md}|skills/openspec-explore:{SKILL.md}|skills/openspec-propose:{SKILL.md}|skills/prettier:{SKILL.md}|skills/skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|commands:{apply.md,archive.md,explore.md,propose.md}
+<!-- SKILLS-INDEX-END -->

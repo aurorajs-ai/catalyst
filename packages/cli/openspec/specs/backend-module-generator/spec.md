@@ -1,0 +1,471 @@
+# backend-module-generator Specification
+
+## Purpose
+TBD - created by archiving change generator-payload-first-auth-arg-order. Update Purpose after archive.
+## Requirements
+### Requirement: Tenant-aware write endpoints emit payload-first argument order
+
+Generated backend write endpoints for `hasTenant: true` modules SHALL pass the
+write payload at positional index 0 of the handler's `main()` call, with the
+authenticated `account` placed AFTER the payload. This applies to the resolver,
+the controller, and the handler of every write operation that carries
+`@ApplySchema`: create (single), create (bulk), update-by-id, update (bulk),
+and upsert. The resolver/controller emit `@Args('payload')` / `@Body()` payload
+parameter BEFORE the `@CurrentAccount() account` parameter, and call
+`this.handler.main(payload, account, ...)`; the handler's `main()` signature
+lists `payload` before `account`. The ordering is gated by the module's
+`hasTenant` flag; non-tenant modules emit no `account` parameter.
+
+#### Scenario: create handler emits payload before account
+
+- **WHEN** a `hasTenant: true` module generates its create handler
+- **THEN** the `main()` signature lists `payload` before `account: IamAccountResponse`, and the handler retains `@ApplySchema(<Aggregate>FieldSchema)` in array form
+
+#### Scenario: create resolver passes payload first to the handler
+
+- **WHEN** a `hasTenant: true` module generates its create resolver
+- **THEN** `@Args('payload') payload` appears before `@CurrentAccount() account`, and the dispatch is `this.handler.main(payload, account, ...)`
+
+#### Scenario: create controller passes payload first to the handler
+
+- **WHEN** a `hasTenant: true` module generates its create controller
+- **THEN** `@Body() payload` appears before `@CurrentAccount() account`, and the dispatch is `this.handler.main(payload, account, ...)`
+
+#### Scenario: update-by-id, update-bulk and upsert follow the same order
+
+- **WHEN** a `hasTenant: true` module generates its update-by-id, update (bulk), or upsert handler, resolver, or controller
+- **THEN** the payload precedes the account in both the parameter list and the `main()` dispatch, and any trailing arguments (`constraint`, `queryStatement`, the meta object) keep their existing relative order
+
+#### Scenario: non-tenant module emits no account argument
+
+- **WHEN** a `hasTenant: false` module generates any write endpoint
+- **THEN** no `account` parameter and no `@CurrentAccount()` decorator are emitted, and the payload remains at positional index 0
+
+### Requirement: Array-form `@ApplySchema` is preserved without `payloadIndex`
+
+Generated write handlers SHALL keep `@ApplySchema(<Aggregate>FieldSchema)` in
+array form and MUST NOT emit a `payloadIndex` option. With the payload at
+positional index 0 (per the payload-first ordering), the array form's default
+`payloadIndex` of 0 sanitizes and validates the payload correctly.
+
+#### Scenario: handler keeps array-form ApplySchema
+
+- **WHEN** a `hasTenant: true` write handler is generated
+- **THEN** it emits `@ApplySchema(<Aggregate>FieldSchema)` and contains no `payloadIndex` token
+
+#### Scenario: bulk create handler sanitizes the payload array
+
+- **WHEN** a `hasTenant: true` module generates its create-bulk handler whose payload is typed `...Input[]`
+- **THEN** the payload array is the first non-account argument of `main()`, so the array-form `@ApplySchema` operates on the payload array rather than on the account
+
+### Requirement: Method-level tenant decorators are unaffected by the reorder
+
+Generated write endpoints SHALL keep their method-level `@TenantPolicy()`
+decorator in place after the argument reorder. These decorators read the
+request rather than a positional argument and are not moved by the payload-first
+change.
+
+#### Scenario: write resolver keeps TenantPolicy
+
+- **WHEN** a `hasTenant: true` write resolver is generated
+- **THEN** `@TenantPolicy()` is still emitted as a method decorator on `main()`
+
+### Requirement: Additional-api mutation scaffold emits payload-first; query branch unchanged
+
+The additional-api generator SHALL emit the mutation (`!isQuery`) scaffold with
+the payload before the account, so a developer who later adds `@ApplySchema`
+gets correct sanitization by default. The query (`isQuery`) branch, which has no
+payload and no `@ApplySchema`, MUST keep the account as its first argument.
+
+#### Scenario: additional-api mutation scaffold is payload-first
+
+- **WHEN** a `hasTenant: true` module generates an additional-api mutation handler, resolver, or controller
+- **THEN** the payload precedes the account in both the parameter list and the `main()` dispatch
+
+#### Scenario: additional-api query scaffold keeps account first
+
+- **WHEN** a `hasTenant: true` module generates an additional-api query handler, resolver, or controller
+- **THEN** the account remains the first argument, and no payload or `@ApplySchema` is emitted
+
+### Requirement: Array SDL fields emit non-null elements
+
+Generated GraphQL SDL array fields SHALL emit non-null elements (`[X!]`); the element type MUST NOT be nullable. This applies to every `type: array` field regardless of its `arrayOptions.type` (`id`, `enum`, `varchar`, `jsonb`, …) and to every many-to-many `...Ids` relationship field. The element non-null marker is unconditional and is independent of the field's `nullable` flag. The list-level nullability remains governed by the field's `nullable` flag (the template's trailing `!` marker) and is unchanged: a nullable list of non-null elements renders `[X!]`, a non-null list of non-null elements renders `[X!]!`.
+
+#### Scenario: scalar array of ids emits non-null elements
+
+- **WHEN** a module generates SDL for a `type: array` field whose `arrayOptions.type` is `id`
+- **THEN** the emitted field type contains `[ID!]` and never the bare `[ID]` for that field
+
+#### Scenario: scalar array of a non-id element type emits non-null elements
+
+- **WHEN** a module generates SDL for a `type: array` field whose `arrayOptions.type` is `enum` or `varchar`
+- **THEN** the emitted field type contains `[<MappedType>!]` and never a bare `[<MappedType>]` for that field
+
+#### Scenario: many-to-many Ids field emits non-null elements
+
+- **WHEN** a module generates SDL for a many-to-many relationship field
+- **THEN** the emitted `<singular>Ids` field type contains `[ID!]` and never the bare `[ID]`
+
+#### Scenario: element non-null is applied across aggregate type and input types
+
+- **WHEN** a module with an array field generates its aggregate object type, its Create input, and its Update input(s)
+- **THEN** the array field emits non-null elements (`[X!]`) in each of those SDL blocks
+
+#### Scenario: list-level nullability is preserved independently of the element marker
+
+- **WHEN** a `type: array` field is generated with `nullable: true` versus `nullable: false`
+- **THEN** the nullable field emits `[X!]` and the non-null field emits `[X!]!` — the element `!` is present in both, and the list-level `!` continues to track the field's `nullable` flag
+
+### Requirement: Relationship and non-array SDL types are unchanged
+
+Generated GraphQL SDL for relationship list types and non-array fields SHALL keep their existing shape. The array-element non-null change MUST NOT alter the one-to-many list type (`[Aggregate]`), the many-to-one / one-to-one scalar relation type (`Aggregate`), or any non-array scalar field type.
+
+#### Scenario: one-to-many relation keeps nullable-element list
+
+- **WHEN** a module generates SDL for a one-to-many relationship field
+- **THEN** the emitted type is `[Aggregate]` (unchanged; the element non-null change does not apply to object-relation projections)
+
+#### Scenario: many-to-one relation keeps its scalar type
+
+- **WHEN** a module generates SDL for a many-to-one relationship field
+- **THEN** the emitted type is the bare `Aggregate` (unchanged)
+
+### Requirement: Aggregation operations emit a GraphQL resolver
+
+The generator SHALL emit a GraphQL resolver under `@api/<module>/resolvers/` for each of the aggregation operations `count`, `sum`, `max`, and `min`, mirroring the existing `paginate` resolver shape. Each resolver SHALL inject the corresponding `@app` Handler (`<Bc><Op><Module>Handler`) by constructor, expose a single `@Query('<bc><Op><Module>')` method that delegates to `handler.main(...)`, and — when the module's `hasOAuth` flag is set — carry `@Auth('<bc>.<module>.get')`. The resolver SHALL forward `query`, `constraint`, and (when applicable) `timezone`/`contentLanguage` exactly as the `paginate` resolver does. Emission SHALL be default-on and gated by `isAllowPath`, so it is suppressed only when the operation is listed in the aggregate's `excludedOperations` (or its file path in `excludedFiles`).
+
+#### Scenario: count resolver is emitted for a non-excluded aggregate
+
+- **WHEN** an aggregate is generated whose `excludedOperations` does not list `count`
+- **THEN** `@api/<module>/resolvers/<bc>-count-<module>.resolver.ts` is emitted, injecting `<Bc>Count<Module>Handler`, exposing `@Query('<bc>Count<Module>')`, and returning `Promise<number>`
+
+#### Scenario: sum/max/min resolvers accept a field argument
+
+- **WHEN** an aggregate is generated whose `excludedOperations` excludes none of `sum`, `max`, `min`
+- **THEN** `<bc>-sum-<module>.resolver.ts`, `<bc>-max-<module>.resolver.ts`, and `<bc>-min-<module>.resolver.ts` are each emitted with an `@Args('field')` parameter that is passed as the first argument to `handler.main(field, ...)`
+
+#### Scenario: aggregation resolver inherits the read permission
+
+- **WHEN** a module with `hasOAuth` generates any aggregation resolver
+- **THEN** the resolver class is decorated with `@Auth('<bc>.<module>.get')` and no new permission action is introduced
+
+#### Scenario: excluded aggregation emits no resolver
+
+- **WHEN** an aggregate lists `count` in its `excludedOperations`
+- **THEN** no `<bc>-count-<module>.resolver.ts` is emitted and the resolver is absent from the `ApiResolvers` barrel
+
+### Requirement: Aggregation operations emit a REST controller
+
+The generator SHALL emit a REST controller under `@api/<module>/controllers/` for each of `count`, `sum`, `max`, and `min`, mirroring the existing `paginate` controller shape, injecting the same `@app` Handler used by the resolver and delegating to `handler.main(...)`. Emission SHALL be default-on and gated by `isAllowPath` under the same operation key as the resolver.
+
+#### Scenario: count controller is emitted alongside its resolver
+
+- **WHEN** an aggregate is generated whose `excludedOperations` does not list `count`
+- **THEN** `@api/<module>/controllers/<bc>-count-<module>.controller.ts` is emitted and injects the same `<Bc>Count<Module>Handler`
+
+#### Scenario: excluding an aggregation operation suppresses both transports
+
+- **WHEN** an aggregate lists `sum` in its `excludedOperations`
+- **THEN** neither `<bc>-sum-<module>.controller.ts` nor `<bc>-sum-<module>.resolver.ts` is emitted
+
+### Requirement: Aggregation queries are declared in the GraphQL schema
+
+The generated `<bc>-<module>.graphql` SDL SHALL declare a `Query` field for each non-excluded aggregation operation, each gated by the same `isAllowPath` guard used for the resolver file. `count` SHALL return `Int` and take `query`/`constraint`; `sum`, `max`, and `min` SHALL return `Float` and take a required `field: String!` plus `query`/`constraint`.
+
+#### Scenario: count query field is declared
+
+- **WHEN** the GraphQL SDL is generated for an aggregate that does not exclude `count`
+- **THEN** the `Query` type contains `<bc>Count<Module>(query: QueryStatement, constraint: QueryStatement): Int`
+
+#### Scenario: sum/max/min query fields require a field argument
+
+- **WHEN** the GraphQL SDL is generated for an aggregate that does not exclude `sum`, `max`, or `min`
+- **THEN** the `Query` type contains `<bc>Sum<Module>(field: String!, query: QueryStatement, constraint: QueryStatement): Float` (and the equivalent `Max`/`Min` fields)
+
+#### Scenario: excluded aggregation field is omitted from the SDL
+
+- **WHEN** an aggregate excludes `min`
+- **THEN** the `Query` type contains no `<bc>Min<Module>` field
+
+### Requirement: Missing @app handlers for sum/max/min are generated
+
+The generator SHALL emit an `@app` Handler for `sum`, `max`, and `min` (which today expose only a service), so each aggregation resolver and controller can inject a Handler exactly as `paginate` does. The handler `main()` SHALL accept the `column`/`field` argument at positional index 0 (so it is stable regardless of `hasTenant`), followed — when the module's `hasTenant` flag is set — by `account: IamAccountResponse`, then `queryStatement`, `constraint`, and `handlerMeta`, and SHALL delegate to the existing service passing `column` and the trailing query arguments. Consistent with `count`/`paginate`, the `account` parameter SHALL NOT be forwarded to the service.
+
+#### Scenario: sum handler is generated and delegates to the service
+
+- **WHEN** a non-tenant aggregate that does not exclude `sum` is generated
+- **THEN** `@app/<module>/application/sum/<bc>-sum-<module>.handler.ts` is emitted, injects `<Bc>Sum<Module>Service`, and its `main(column, queryStatement?, constraint?, handlerMeta?)` calls `this.sumService.main(column, queryStatement, constraint, handlerMeta)`
+
+#### Scenario: tenant-aware sum handler accepts account after column
+
+- **WHEN** a `hasTenant` aggregate that does not exclude `sum` is generated
+- **THEN** the handler imports `IamAccountResponse`, its `main()` signature is `main(column, account: IamAccountResponse, queryStatement?, constraint?, handlerMeta?)` with `column` at index 0, and `account` is NOT passed to the service
+
+#### Scenario: count handler is reused unchanged
+
+- **WHEN** an aggregate that does not exclude `count` is generated
+- **THEN** the existing `<bc>-count-<module>.handler.ts` is used without modification (no field argument; it already accepts `account` conditionally on `hasTenant`)
+
+### Requirement: Aggregation @api artifacts are registered and excludable
+
+The generator SHALL list each emitted aggregation resolver and controller in the `@api/<module>/index.ts` barrel arrays (`<Bc><Module>ApiResolvers` / `<Bc><Module>ApiControllers`) under an `isAllowPath` guard, so module registration via the NestJS module spread is automatic. `OPERATIONS_PATTERN_PATHS` in `path-allowed.ts` SHALL include the new `@api` controller and resolver paths for `count`, `sum`, `max`, and `min`, so listing one of these operations in `excludedOperations` suppresses the entire vertical (`@api` + `@app`).
+
+#### Scenario: emitted aggregation resolver appears in the barrel
+
+- **WHEN** an aggregate that does not exclude `count` is generated
+- **THEN** `<Bc>Count<Module>Resolver` appears in the `<Bc><Module>ApiResolvers` array and `<Bc>Count<Module>Controller` in `<Bc><Module>ApiControllers`
+
+#### Scenario: excludedOperations suppresses the full count vertical
+
+- **WHEN** an aggregate lists `count` in `excludedOperations`
+- **THEN** the `@api` count resolver/controller and the `@app` count handler/service are all suppressed, and none appear in the barrel
+
+### Requirement: Aggregation zero-row semantics
+
+Generated aggregation endpoints SHALL preserve the underlying repository return semantics: `count` returns `0` when no rows match, while `sum`, `max`, and `min` return `null` when no rows match.
+
+#### Scenario: count over an empty result set returns zero
+
+- **WHEN** a `count` query is executed and no rows match the `query`/`constraint`
+- **THEN** the endpoint returns `0`
+
+#### Scenario: sum over an empty result set returns null
+
+- **WHEN** a `sum`/`max`/`min` query is executed and no rows match
+- **THEN** the endpoint returns `null`
+
+### Requirement: Tenant-aware aggregation endpoints thread the account
+
+When the module's `hasTenant` flag is set, each aggregation resolver and controller SHALL emit the same tenant plumbing as `paginate`: the resolver applies `@TenantConstraint()` and a `@CurrentAccount() account: IamAccountResponse` parameter, and the dispatch passes `account` to `handler.main(...)`. For `count` the dispatch is `handler.main(account, query, constraint, meta)`; for `sum`/`max`/`min` it is `handler.main(field, account, query, constraint, meta)` — `field` stays at index 0. Non-tenant modules emit no `account` parameter and no `@TenantConstraint()`/`@CurrentAccount()`.
+
+#### Scenario: tenant count resolver passes account
+
+- **WHEN** a `hasTenant` aggregate generates the count resolver
+- **THEN** the resolver carries `@TenantConstraint()` and `@CurrentAccount() account: IamAccountResponse`, and dispatches `this.handler.main(account, queryStatement, constraint, {...})`
+
+#### Scenario: tenant sum resolver passes field before account
+
+- **WHEN** a `hasTenant` aggregate generates the sum resolver
+- **THEN** the dispatch is `this.handler.main(field, account, queryStatement, constraint, {...})` with `field` first
+
+#### Scenario: non-tenant aggregation endpoint emits no account
+
+- **WHEN** a non-tenant aggregate generates any aggregation resolver or controller
+- **THEN** no `account` parameter, `@CurrentAccount()`, or `@TenantConstraint()` is emitted
+
+### Requirement: Generating a module auto-registers its bounded context in the Drizzle aggregation
+
+Generating any module of a bounded context SHALL register that bounded context into the backend Drizzle schema/relations aggregation file `src/@config/drizzle/aurora-drizzle-schema.ts`, without a developer editing it by hand. Registration MUST add the import `import { <bc>Schema, <bc>Relations } from '@app/<bc>/<bc>.relations';` (matching the aggregation's existing import style) and MUST insert the spread `...<bc>Schema` into the `auroraDrizzleSchema` object literal and the spread `...<bc>Relations` into the `auroraDrizzleRelations` object literal. The registration is driven from `CodeWriter.declareBackSchemaInBcRelations` — the same per-module hook that already assembles the per-BC `<bc>.relations.ts` — so it fires once per module and once per pivot.
+
+#### Scenario: first module of a bounded context registers its aggregation entry
+
+- **WHEN** the codegen generates the first module of bounded context `common` and the aggregation file has empty `auroraDrizzleSchema` / `auroraDrizzleRelations` object literals
+- **THEN** the aggregation file gains `import { commonSchema, commonRelations } from '@app/common/common.relations';`
+- **AND** `auroraDrizzleSchema` contains `...commonSchema`
+- **AND** `auroraDrizzleRelations` contains `...commonRelations`
+
+#### Scenario: pivot module registers its own bounded context
+
+- **WHEN** the codegen processes a many-to-many pivot whose bounded context is `common`
+- **THEN** the aggregation is registered under the pivot's own bounded context name `common` (not the owning module's bounded context, when they differ)
+
+#### Scenario: a generated bounded context no longer requires manual aggregation editing
+
+- **WHEN** a bounded context is generated end to end
+- **THEN** its tables are reachable via `db.query.<table>` at runtime without any manual edit to `aurora-drizzle-schema.ts`
+
+### Requirement: Drizzle aggregation registration is idempotent by bounded-context name
+
+Registration into the Drizzle aggregation MUST be idempotent by bounded-context name. Because the hook fires once per module and once per pivot, generating multiple modules or pivots of the same bounded context — or re-running generate any number of times — SHALL converge to exactly one import and exactly one `...<bc>Schema` / `...<bc>Relations` spread pair for that bounded context. Idempotency MUST be decided by the spread-expression text (and the import specifier), never by appending blindly.
+
+#### Scenario: second module of the same bounded context adds no duplicate
+
+- **WHEN** the codegen generates a second module of bounded context `common` after the first already registered it
+- **THEN** the aggregation still contains exactly one `import { commonSchema, commonRelations } from '@app/common/common.relations';`
+- **AND** exactly one `...commonSchema` spread and exactly one `...commonRelations` spread
+
+#### Scenario: re-running generation yields byte-identical output
+
+- **WHEN** the registration runs twice with the same bounded-context name against the same aggregation file
+- **THEN** the file content after the second run is identical to the content after the first run
+
+#### Scenario: distinct bounded contexts each get their own entry
+
+- **WHEN** the codegen registers bounded context `common` and later bounded context `tools`
+- **THEN** the aggregation contains both spread pairs (`...commonSchema`/`...commonRelations` and `...toolsSchema`/`...toolsRelations`) and both imports
+
+### Requirement: The relations spread is inserted in the spread region, preserving hand-written overrides
+
+Inserting the `...<bc>Relations` spread into `auroraDrizzleRelations` MUST place it within the leading spread region — after the last existing `...<bc>Relations` spread and BEFORE the first hand-written named override property (e.g. `hubApp: {...}`, `iamAccount: {...}`). A new spread MUST NOT be appended after the named overrides, because a trailing spread would shadow the hand-merged cross-BC override properties. The helper MUST anchor specifically the top-level `auroraDrizzleSchema` / `auroraDrizzleRelations` declarations and MUST NOT touch the `crossBcRelations` const or any override property. `auroraDrizzleSchema` is all-spreads and has no overrides, so appending a spread there is equivalent to spread-region insertion.
+
+#### Scenario: new relations spread lands before the override properties
+
+- **WHEN** `auroraDrizzleRelations` contains leading spreads followed by a named override property `iamAccount: {...}` and a new bounded context `common` is registered
+- **THEN** `...commonRelations` appears after the last existing spread and before `iamAccount:`
+- **AND** the `iamAccount` override property is preserved unchanged
+
+#### Scenario: the crossBcRelations const and override bodies are untouched
+
+- **WHEN** a bounded context is registered into an aggregation file that also declares a `crossBcRelations` const and override properties with non-trivial bodies
+- **THEN** the `crossBcRelations` const is unchanged
+- **AND** every override property body is unchanged
+
+#### Scenario: schema spread order is preserved
+
+- **WHEN** a new bounded context is registered into `auroraDrizzleSchema`
+- **THEN** the previously registered `...<bc>Schema` spreads keep their relative order and the new spread is added without reordering them
+
+### Requirement: Non-canonical aggregation shape is skipped with a warning
+
+Registration into the Drizzle aggregation MUST detect when a target object literal has been reshaped by a developer into a form the helper cannot safely anchor, and in that case MUST emit a warning and skip the mutation rather than clobber the customization. A missing aggregation file MUST also be a safe no-op (no throw). Skipping MUST leave the file unmodified.
+
+#### Scenario: reshaped aggregation object literal is not clobbered
+
+- **WHEN** `auroraDrizzleSchema` or `auroraDrizzleRelations` is not an inline object literal the helper can anchor (e.g. it was replaced by a function call or a spread of an imported constant)
+- **THEN** the helper logs a skip warning naming the aggregation file
+- **AND** the file content is left unchanged
+
+#### Scenario: missing aggregation file is a no-op
+
+- **WHEN** the aggregation file `src/@config/drizzle/aurora-drizzle-schema.ts` does not exist
+- **THEN** the registration performs no write and does not throw
+
+### Requirement: Empty-scaffold aggregation is a supported first-registration base case
+
+Registration MUST support the empty-scaffold base case where `auroraDrizzleSchema` and `auroraDrizzleRelations` are empty object literals (`{}`), inserting the first spread into an otherwise empty object. The change MUST NOT require the scaffold template to pre-seed any bounded context.
+
+#### Scenario: first spread inserted into an empty object literal
+
+- **WHEN** a bounded context is registered into a freshly scaffolded aggregation whose objects are `{}`
+- **THEN** the corresponding object literal contains exactly the one inserted spread
+- **AND** the file is saved through the end-of-run formatting pass so the emitted shape is normalized
+
+### Requirement: A reusable position-aware spread-upsert AST primitive backs the registration
+
+The spread insertion MUST be implemented by a reusable, position-aware AST primitive (an idempotent spread-upsert over a `ts-morph` object literal) rather than inlined ad hoc in the registration method. The primitive MUST accept the spread-expression text and a position directive that inserts within the spread region (after existing spreads, before the first named property), and MUST be a no-op when the same spread expression already exists. The `CodeWriter` registration method consumes this primitive.
+
+#### Scenario: primitive inserts a spread among existing spreads before named properties
+
+- **WHEN** the primitive upserts a spread into an object literal that has leading spreads and trailing named properties, requesting spread-region placement
+- **THEN** the new spread is placed after the last existing spread and before the first named property
+
+#### Scenario: primitive is idempotent for an existing spread
+
+- **WHEN** the primitive upserts a spread expression that already exists in the target object literal
+- **THEN** the object literal is left unchanged
+
+### Requirement: Relationship navigation list fields are always nullable in SDL
+
+Generated GraphQL SDL relationship NAVIGATION list fields SHALL always emit a nullable list (`[Target]`, without the trailing list-level `!`), regardless of the property's `nullable` flag. This applies to the object-list navigation field of `many-to-many` and `one-to-many` relationships — the field whose type is `[<AggregateName>]`. The rationale is that the navigation projection is hydrated only when the query constraint includes the relation; create/update handlers re-read the record with an empty constraint, so the navigation comes back `null`, and a non-null list marker (`[Target]!`) makes the GraphQL layer raise `Cannot return null for non-nullable field`. The list-level `!` MUST NOT be bound to the property's `nullable` flag for these navigation fields.
+
+This requirement governs ONLY the list-level marker of the relation navigation object-list. It does NOT change the element non-null marker (governed by "Array SDL fields emit non-null elements"), the many-to-many write-side input field `<singular>Ids: [ID!]` (whose list-level `!` continues to track `nullable`, because it models the required-ness of the relation in the INPUT payload), or the denormalized read-side `<singular>Ids: [GraphQLString!]` field gated by `relationship.isDenormalized` (a stored column, always hydrated, whose `!` remains correct).
+
+#### Scenario: many-to-many navigation field is a nullable list regardless of nullable flag
+
+- **WHEN** a module generates the aggregate object type for a `many-to-many` relationship property, with `nullable: false`
+- **THEN** the emitted navigation field type is `[<AggregateName>]` — without a trailing list-level `!` — and is identical to the `nullable: true` case
+
+#### Scenario: one-to-many navigation field is a nullable list regardless of nullable flag
+
+- **WHEN** a module generates the aggregate object type for a `one-to-many` relationship property, with `nullable: false`
+- **THEN** the emitted navigation field type is `[<AggregateName>]` — without a trailing list-level `!` — and is identical to the `nullable: true` case
+
+#### Scenario: many-to-many write-side input field keeps tracking the nullable flag
+
+- **WHEN** a module generates the Create/Update input for a `many-to-many` relationship property with `nullable: false`
+- **THEN** the write-side field remains `<singular>Ids: [ID!]!` (element `!` unconditional, list-level `!` present because `nullable: false`), unchanged by this requirement
+
+#### Scenario: denormalized read-side ids field is unchanged
+
+- **WHEN** a module generates the aggregate object type for a denormalized (`relationship.isDenormalized`) `many-to-many` relationship property
+- **THEN** the emitted `<singular>Ids: [GraphQLString!]` field keeps its list-level marker tracking `nullable`, unchanged by this requirement
+
+### Requirement: Many-to-many pivot modules seed their permissions
+
+Generating a many-to-many pivot module SHALL seed the pivot's CRUD permissions, the same way a first-class aggregate module does. The pivot-reference generation step (`addPivotReferences`) MUST call the code-writer's permission-seeding routine (`addSeedPermissions`) for each pivot's `CodeWriter`, mirroring the call the owning-module reference step (`addReferences`) already makes. Without this, the pivot module is generated with no seeded permissions, and any endpoint guarded by a pivot permission is unreachable.
+
+The seeding MUST use the pivot's own bounded context and module identifiers (as already configured on the pivot's `CodeWriter`), so a pivot living in a different bounded context than its owning module seeds under the pivot's bounded context.
+
+#### Scenario: pivot module seeds its CRUD permissions
+
+- **WHEN** the codegen processes a many-to-many relationship whose pivot module has not yet been seeded
+- **THEN** `addPivotReferences` invokes `addSeedPermissions` on the pivot's `CodeWriter`
+- **AND** the pivot's CRUD permissions are seeded under the pivot's own bounded context
+
+### Requirement: Many-to-many pivot repository hooks surface write failures
+
+The generated parent repository's many-to-many pivot hooks SHALL surface a pivot write failure instead of swallowing it. Both the create hook (`createdAggregateHook`) and the update hook (`updatedByIdAggregateHook`) MUST re-throw the caught error after logging it, so a failed pivot insert/delete propagates as a failed create/update mutation rather than returning silent success.
+
+This requirement governs only error propagation (no silent success). Transactional atomicity — wrapping the parent write and the pivot hook in a single database transaction so that a failed pivot write rolls back the parent write — is explicitly OUT OF SCOPE and left as a follow-up, because it requires a change to the core-back base repository's `create`/`updateById` flow (which affects every aggregate) rather than a code-generation change. The re-throw is a strict improvement over today's silent success and does not depend on the transactional follow-up.
+
+#### Scenario: failed pivot write in the create hook propagates
+
+- **WHEN** the generated `createdAggregateHook` catches an error from the pivot insert
+- **THEN** the emitted hook logs the error AND re-throws it (the create mutation fails)
+
+#### Scenario: failed pivot write in the update hook propagates
+
+- **WHEN** the generated `updatedByIdAggregateHook` catches an error from the pivot reconciliation (insert/delete)
+- **THEN** the emitted hook logs the error AND re-throws it (the update mutation fails)
+
+### Requirement: Batch create splits base and companion rows under table strategy
+
+For an aggregate with `i18nStrategy: 'table'` and at least one `isI18n: true` property, the batch/plural create service (`-create-__module_names__.service.ts.eta`) SHALL split each payload item into base-row fields and companion-only (`isI18n`) fields, resolve the operation language once from the `Content-Language` header, and per item: create or update the base row seeding/unioning `translatedLocales` with the resolved locale, then create the companion row for that (parent, language) pair. For aggregates without `i18nStrategy: 'table'` (embedded or plain), the batch create service SHALL keep inserting the raw payload array unchanged.
+
+#### Scenario: batch create under table strategy splits and unions translatedLocales
+
+- **WHEN** a batch create request targets an `i18nStrategy: 'table'` aggregate with `isI18n` fields
+- **THEN** the generated batch create service resolves `lang` from `Content-Language`, and for each payload item creates/updates the base row with `translatedLocales` and creates the companion row via the injected `<Bc>Drizzle<Mod>I18nRepository`
+
+#### Scenario: embedded and plain aggregates keep the flat batch insert
+
+- **WHEN** a batch create request targets an `embedded` or non-i18n aggregate
+- **THEN** the generated batch create service performs the unchanged flat `this.repository.insert(payload, ...)` call, with no companion repository injected
+
+### Requirement: Reads resolve a server-side fallback locale; writes require Content-Language
+
+The generated READ handlers of an `i18nStrategy: 'table'` aggregate (find, find-by-id, get, paginate) SHALL NOT require the `Content-Language` header: they pass the header value through to `coreAddI18nConstraintService.add(...)` as-is, and an absent or unknown locale falls back server-side to the `APP_FALLBACK_LANG` environment variable inside core-back (which also supports `'*'` for all translations); an explicit header overrides the default. The generated WRITE handlers (create, batch create, update-by-id, delete-by-id) SHALL keep their strict guard, throwing `BadRequestException` when the header does not resolve to a catalog language — writing to an implicit locale would silently corrupt data.
+
+#### Scenario: read without Content-Language resolves the fallback locale
+
+- **WHEN** a find/find-by-id/get/paginate request reaches an i18n-table handler without a `Content-Language` header
+- **THEN** the handler does NOT throw; the i18n join is added with the pass-through (undefined) locale and core-back resolves `APP_FALLBACK_LANG`
+
+#### Scenario: read with an explicit Content-Language overrides the default
+
+- **WHEN** a read request carries `Content-Language: en` (or `'*'`)
+- **THEN** the i18n join resolves that locale (or every translation for `'*'`), not the fallback
+
+#### Scenario: writes still require the header
+
+- **WHEN** a create/batch-create/update/delete request reaches an i18n-table handler without a resolvable `Content-Language`
+- **THEN** the handler throws `BadRequestException` before touching the repositories
+
+### Requirement: Companion where-clauses use the Query DSL WhereLeaf shape
+
+Every `where` clause the generated create and delete-by-id services build against the `<agg>_i18n` companion table (under `i18nStrategy: 'table'`) SHALL express each field as a Query DSL `WhereLeaf` operator object (e.g. `{ eq: value }`, `{ in: [values] }`), never as a raw scalar value.
+
+#### Scenario: create service's companion finder uses { eq: ... }
+
+- **WHEN** the singular or batch create service (table strategy) builds the `finderQueryStatement` for the companion row it just created
+- **THEN** each field of `where` is a `WhereLeaf` object (`{ eq: <value> }`), not a bare scalar
+
+#### Scenario: delete-by-id service's companion queries use { eq: ... }
+
+- **WHEN** the delete-by-id service (table strategy) deletes the companion row(s) — either the cascade branch (base language) or the single-locale branch
+- **THEN** every field of the `where` clause is a `WhereLeaf` object (`{ eq: <value> }`), not a bare scalar
+
+### Requirement: Base-table index excludes isI18n columns under table strategy
+
+For an aggregate with `i18nStrategy: 'table'`, the base Drizzle schema template's table-level index list SHALL exclude any property with `isI18n: true`, since those columns exist only on the `<agg>_i18n` companion table. A non-i18n indexed property SHALL still produce a base-table index.
+
+#### Scenario: an isI18n indexed property is not indexed on the base table
+
+- **WHEN** an aggregate declares `isI18n: true` on a property that also declares `index: 'index'` or `index: 'unique'` (e.g. `name`/`slug` on `country`)
+- **THEN** the base table's index block does not reference that column
+
+#### Scenario: a non-i18n indexed property is still indexed on the base table
+
+- **WHEN** an aggregate declares `index: 'index'` or `index: 'unique'` on a property without `isI18n`
+- **THEN** the base table's index block references that column, unchanged
+

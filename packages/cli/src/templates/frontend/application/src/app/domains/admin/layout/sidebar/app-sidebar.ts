@@ -1,0 +1,153 @@
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CurrentAccountService, HealthService } from '@aurora';
+import { TranslocoService } from '@jsverse/transloco';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideCommand } from '@ng-icons/lucide';
+import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
+import { navigationData } from '../../navigation-data';
+import { filterNavItems } from './nav-filter';
+import { NavMain } from './nav-main';
+import { NavSecondary } from './nav-secondary';
+import { NavUser } from './nav-user';
+import type { NavItem, NavSubItem } from './types';
+
+@Component({
+  selector: 'app-sidebar',
+  imports: [HlmSidebarImports, NgIcon, NavMain, NavUser, NavSecondary],
+  providers: [provideIcons({ lucideCommand })],
+  template: `
+    <div hlmSidebarWrapper>
+      <hlm-sidebar variant="inset">
+        <hlm-sidebar-header>
+          <ul hlmSidebarMenu>
+            <li hlmSidebarMenuItem>
+              <a
+                hlmSidebarMenuButton
+                size="lg"
+                href="/"
+              >
+                <div
+                  class="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg"
+                >
+                  <ng-icon
+                    name="lucideCommand"
+                    class="text-base"
+                  />
+                </div>
+                <div class="grid flex-1 text-left text-sm leading-tight">
+                  <span class="truncate font-medium">Aurora</span>
+                  <span class="truncate text-xs">Catalyst</span>
+                </div>
+              </a>
+            </li>
+          </ul>
+        </hlm-sidebar-header>
+
+        <hlm-sidebar-content>
+          <app-nav-main
+            [label]="projectsLabel()"
+            [items]="projects()"
+          />
+          <app-nav-main
+            [label]="platformLabel()"
+            [items]="navMain()"
+          />
+          <app-nav-secondary
+            class="mt-auto"
+            [items]="navSecondary()"
+          />
+        </hlm-sidebar-content>
+
+        <hlm-sidebar-footer>
+          <app-nav-user [user]="user()" />
+          @if (version()) {
+            <p class="text-muted-foreground -mt-2.5 -mb-3.5 px-2 text-[11px]">v{{ version() }}</p>
+          }
+        </hlm-sidebar-footer>
+      </hlm-sidebar>
+      <ng-content />
+    </div>
+  `,
+})
+export class AppSidebar {
+  // injections
+  private readonly transloco = inject(TranslocoService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly currentAccount = inject(CurrentAccountService);
+  private readonly healthService = inject(HealthService);
+
+  readonly data = navigationData();
+
+  /** Application version string from the backend health endpoint, or null while pending/failed. */
+  readonly version = this.healthService.version;
+
+  // The logged-in user shown in the sidebar footer, loaded via `iamMeAccount`
+  // (CurrentAccountService). Blank until it resolves — never the old hardcoded values.
+  readonly user = computed(() => ({
+    name: this.currentAccount.displayName(),
+    email: this.currentAccount.email(),
+    avatar: '/assets/avatar.png',
+  }));
+
+  // Reactive translated data — updated on language change.
+  // Global and navigation scopes are loaded eagerly in provideAppInitializer.
+  // Cannot use *transloco directive here (blocks ng-content render).
+  readonly platformLabel = signal(this.transloco.translate('navigation.Platform'));
+  readonly projectsLabel = signal(this.transloco.translate('navigation.Projects'));
+
+  // Raw translated nav items (without permission filtering) — updated on language change.
+  private readonly translatedNavMain = signal(this.translateItems(this.data.navMain));
+  private readonly translatedProjects = signal(this.translateItems(this.data.projects));
+  readonly navSecondary = signal(this.translateItems(this.data.navSecondary));
+
+  /**
+   * Permission-filtered nav items, derived reactively from the translated items and the
+   * current session permission state. Only recomputes when `permissions()`,
+   * `permissionsLoaded()`, or the translated items change (design D4, D5).
+   *
+   * - While `permissionsLoaded()` is false, permission-gated entries are hidden (neutral state).
+   * - Items WITHOUT a `permission` are always visible (backwards compatible).
+   */
+  readonly navMain = computed(() =>
+    filterNavItems(
+      this.translatedNavMain(),
+      this.currentAccount.permissions(),
+      this.currentAccount.permissionsLoaded(),
+    ),
+  );
+
+  // The "Proyectos" group is permission-filtered too: it now hosts real bounded-context
+  // entries (Northwind) that may declare permissions, unlike the old demo placeholders.
+  readonly projects = computed(() =>
+    filterNavItems(
+      this.translatedProjects(),
+      this.currentAccount.permissions(),
+      this.currentAccount.permissionsLoaded(),
+    ),
+  );
+
+  constructor() {
+    // Re-evaluate when navigation translations are ready (initial load + language change)
+    this.transloco
+      .selectTranslation('navigation')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.platformLabel.set(this.transloco.translate('navigation.Platform'));
+        this.projectsLabel.set(this.transloco.translate('navigation.Projects'));
+        this.translatedNavMain.set(this.translateItems(this.data.navMain));
+        this.translatedProjects.set(this.translateItems(this.data.projects));
+        this.navSecondary.set(this.translateItems(this.data.navSecondary));
+      });
+  }
+
+  private translateItems(items: NavItem[]): NavItem[];
+  private translateItems(items: NavSubItem[]): NavSubItem[];
+  private translateItems(items: (NavItem | NavSubItem)[]): (NavItem | NavSubItem)[] {
+    return items.map((item) => ({
+      ...item,
+      title: this.transloco.translate(item.translation),
+      items: item.items ? this.translateItems(item.items) : undefined,
+    }));
+  }
+}

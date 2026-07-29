@@ -1,0 +1,206 @@
+import { expect } from 'chai';
+
+import type { AuroraProperty, AuroraSchema } from '../../../src/sheets/domain/types.js';
+
+import {
+  diffSchemas,
+  formatDiff,
+  formatDiffSummary,
+  hashProperty,
+} from '../../../src/sheets/sync/diff-engine.js';
+
+function makeSchema(overrides?: Partial<AuroraSchema>): AuroraSchema {
+  return {
+    aggregateName: 'User',
+    aggregateProperties: [
+      { name: 'id', primaryKey: true, type: 'id' },
+      { name: 'name', type: 'varchar' },
+    ],
+    boundedContextName: 'iam',
+    moduleName: 'user',
+    moduleNames: 'users',
+    version: '0.0.1',
+    ...overrides,
+  };
+}
+
+describe('diff-engine', () => {
+  describe('hashProperty', () => {
+    it('returns same hash for same property', () => {
+      const prop: AuroraProperty = { name: 'id', primaryKey: true, type: 'id' };
+      expect(hashProperty(prop)).to.equal(hashProperty(prop));
+    });
+
+    it('returns same hash for equivalent properties', () => {
+      const prop1: AuroraProperty = { name: 'id', primaryKey: true, type: 'id' };
+      const prop2: AuroraProperty = { name: 'id', primaryKey: true, type: 'id' };
+      expect(hashProperty(prop1)).to.equal(hashProperty(prop2));
+    });
+
+    it('returns different hash for different properties', () => {
+      const prop1: AuroraProperty = { name: 'id', type: 'id' };
+      const prop2: AuroraProperty = { name: 'name', type: 'varchar' };
+      expect(hashProperty(prop1)).to.not.equal(hashProperty(prop2));
+    });
+
+    it('ignores undefined/null/empty values', () => {
+      const prop1: AuroraProperty = { name: 'id', type: 'id' };
+      const prop2: AuroraProperty = {
+        description: undefined,
+        name: 'id',
+        nullable: undefined,
+        type: 'id',
+      };
+      expect(hashProperty(prop1)).to.equal(hashProperty(prop2));
+    });
+  });
+
+  describe('diffSchemas', () => {
+    it('returns hasChanges: false when schemas are identical', () => {
+      const schema = makeSchema();
+      const diff = diffSchemas(schema, schema);
+      expect(diff.hasChanges).to.equal(false);
+      expect(diff.propertiesAdded).to.have.length(0);
+      expect(diff.propertiesRemoved).to.have.length(0);
+      expect(diff.propertiesModified).to.have.length(0);
+    });
+
+    it('detects added property', () => {
+      const yaml = makeSchema();
+      const sheet = makeSchema({
+        aggregateProperties: [
+          ...yaml.aggregateProperties,
+          { name: 'email', type: 'varchar' },
+        ],
+      });
+      const diff = diffSchemas(yaml, sheet);
+      expect(diff.hasChanges).to.equal(true);
+      expect(diff.propertiesAdded).to.have.length(1);
+      expect(diff.propertiesAdded[0].name).to.equal('email');
+    });
+
+    it('detects removed property', () => {
+      const yaml = makeSchema();
+      const sheet = makeSchema({
+        aggregateProperties: [{ name: 'id', primaryKey: true, type: 'id' }],
+      });
+      const diff = diffSchemas(yaml, sheet);
+      expect(diff.hasChanges).to.equal(true);
+      expect(diff.propertiesRemoved).to.have.length(1);
+      expect(diff.propertiesRemoved[0].name).to.equal('name');
+    });
+
+    it('detects modified property', () => {
+      const yaml = makeSchema();
+      const sheet = makeSchema({
+        aggregateProperties: [
+          { name: 'id', primaryKey: true, type: 'id' },
+          { maxLength: 100, name: 'name', type: 'varchar' },
+        ],
+      });
+      const diff = diffSchemas(yaml, sheet);
+      expect(diff.hasChanges).to.equal(true);
+      expect(diff.propertiesModified).to.have.length(1);
+      expect(diff.propertiesModified[0].name).to.equal('name');
+    });
+
+    it('detects metadata change', () => {
+      const yaml = makeSchema({ version: '0.0.1' });
+      const sheet = makeSchema({ version: '0.0.2' });
+      const diff = diffSchemas(yaml, sheet);
+      expect(diff.hasChanges).to.equal(true);
+      expect(diff.metadataChanges).to.have.property('version');
+      expect(diff.metadataChanges.version.yaml).to.equal('0.0.1');
+      expect(diff.metadataChanges.version.sheet).to.equal('0.0.2');
+    });
+
+    it('preserves moduleName in diff', () => {
+      const diff = diffSchemas(makeSchema(), makeSchema());
+      expect(diff.moduleName).to.equal('user');
+    });
+  });
+
+  describe('formatDiff', () => {
+    it('shows no changes message', () => {
+      const diff = diffSchemas(makeSchema(), makeSchema());
+      const output = formatDiff(diff);
+      expect(output).to.contain('No changes detected');
+    });
+
+    it('formats added properties', () => {
+      const yaml = makeSchema();
+      const sheet = makeSchema({
+        aggregateProperties: [
+          ...yaml.aggregateProperties,
+          { name: 'email', type: 'varchar' },
+        ],
+      });
+      const output = formatDiff(diffSchemas(yaml, sheet));
+      expect(output).to.contain('Added Properties');
+      expect(output).to.contain('email');
+    });
+
+    it('formats removed properties', () => {
+      const yaml = makeSchema();
+      const sheet = makeSchema({
+        aggregateProperties: [{ name: 'id', primaryKey: true, type: 'id' }],
+      });
+      const output = formatDiff(diffSchemas(yaml, sheet));
+      expect(output).to.contain('Removed Properties');
+      expect(output).to.contain('name');
+    });
+
+    it('formats modified properties', () => {
+      const yaml = makeSchema();
+      const sheet = makeSchema({
+        aggregateProperties: [
+          { name: 'id', primaryKey: true, type: 'id' },
+          { maxLength: 100, name: 'name', type: 'varchar' },
+        ],
+      });
+      const output = formatDiff(diffSchemas(yaml, sheet));
+      expect(output).to.contain('Modified Properties');
+      expect(output).to.contain('name');
+    });
+  });
+
+  describe('formatDiffSummary', () => {
+    it('shows correct counts', () => {
+      const yaml1 = makeSchema();
+      const sheet1 = makeSchema({
+        aggregateProperties: [
+          ...yaml1.aggregateProperties,
+          { name: 'email', type: 'varchar' },
+        ],
+      });
+
+      const diffs = [
+        diffSchemas(makeSchema(), makeSchema()),
+        diffSchemas(yaml1, sheet1),
+      ];
+
+      const output = formatDiffSummary(diffs);
+      expect(output).to.contain('Total modules: 2');
+      expect(output).to.contain('Changed: 1');
+      expect(output).to.contain('Unchanged: 1');
+    });
+
+    it('shows module names with change counts', () => {
+      const yaml = makeSchema();
+      const sheet = makeSchema({
+        aggregateProperties: [
+          ...yaml.aggregateProperties,
+          { name: 'email', type: 'varchar' },
+        ],
+      });
+      const output = formatDiffSummary([diffSchemas(yaml, sheet)]);
+      expect(output).to.contain('user');
+      expect(output).to.contain('+1');
+    });
+
+    it('handles empty diffs array', () => {
+      const output = formatDiffSummary([]);
+      expect(output).to.contain('Total modules: 0');
+    });
+  });
+});

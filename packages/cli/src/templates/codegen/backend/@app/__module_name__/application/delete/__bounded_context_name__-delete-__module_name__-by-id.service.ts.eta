@@ -1,0 +1,154 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
+  const bcPascal = it.fmt.toPascalCase(it.schema.boundedContextName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const moduleVar = it.fmt.toCamelCase(it.schema.moduleName);
+  const fkName = it.i18nTable.getI18nTableForeignKeyName(it.schema);
+  const translatedLocalesField = it.fmt.toCamelCase(it.i18nEmbedded.TRANSLATED_LOCALES_COLUMN);
+_%>
+<%_ let importsArray = [
+  { items: 'Injectable', path: '@nestjs/common' },
+  { items: ['HandlerMeta', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
+  {
+    items: isI18nTable
+      ? [`${bcPascal}Drizzle${modPascal}Repository`, `${bcPascal}Drizzle${modPascal}I18nRepository`]
+      : `${bcPascal}Drizzle${modPascal}Repository`,
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+  },
+]; _%>
+<% if (isI18nTable) { -%>
+<%_ importsArray.push({
+  items: [it.schema.aggregateName],
+  path: '@api/graphql',
+}); _%>
+<% } -%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Injectable()
+export class <%= bcPascal %>Delete<%= modPascal %>ByIdService
+{
+  constructor(
+    private readonly repository: <%= bcPascal %>Drizzle<%= modPascal %>Repository,
+<% if (isI18nTable) { -%>
+    private readonly repositoryI18n: <%= bcPascal %>Drizzle<%= modPascal %>I18nRepository,
+<% } -%>
+  ) {}
+
+<% if (isI18nTable) { -%>
+  async main(
+    id: string,
+    lang: { id: string; iso6392: string },
+    isFallbackLang: boolean,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<void>
+  {
+    if (isFallbackLang) {
+      // deleting the base language deletes the whole aggregate: the base row and
+      // every companion row by <%= fkName %> (application-level cascade, no DB constraint)
+      await this.repository.deleteById(
+        id,
+        {
+          deleteOptions: handlerMeta?.repositoryOptions,
+          handlerMeta,
+        },
+      );
+
+      await this.repositoryI18n.delete({
+        queryStatement: {
+          where: {
+            <%= fkName %>: { eq: id },
+          },
+        },
+        deleteOptions: handlerMeta?.repositoryOptions,
+      });
+    } else {
+      // deleting a non-base language removes only that companion row
+      await this.repositoryI18n.delete({
+        queryStatement: {
+          where: {
+            <%= fkName %>: { eq: id },
+            langId: { eq: lang.id },
+          },
+        },
+        deleteOptions: handlerMeta?.repositoryOptions,
+      });
+
+      // and drops the locale from the base row's translated_locales — server-managed
+      // field (design.md D6: write-only, excluded from the @api/graphql contract), read
+      // here through a narrow, honest widening of the aggregate type
+      const <%= moduleVar %> = (await this.repository.findById(id, { constraint, handlerMeta })) as
+        | (<%= it.schema.aggregateName %> & { <%= translatedLocalesField %>?: string[] })
+        | null;
+
+      // the repository's own UpdateByIdInput generic already narrows to the base-row
+      // shape (Omit the companion-only i18n fields, add translatedLocales), so this
+      // plain literal typechecks with no cast needed
+      await this.repository.updateById(
+        {
+          id,
+          <%= translatedLocalesField %>: (<%= moduleVar %>?.<%= translatedLocalesField %> ?? []).filter(
+            (locale: string) => locale !== lang.iso6392,
+          ),
+        },
+        {
+          handlerMeta,
+          updateByIdOptions: handlerMeta?.repositoryOptions,
+        },
+      );
+    }
+  }
+<% } else { -%>
+  async main(
+    <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+    <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: string,
+    <% } -%>
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<void>
+  {
+    const <%= moduleVar %> = await this.repository
+      .findById(
+        <% if (it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).length === 1) { -%>
+        id,
+        <% } else { -%>
+        undefined,
+        <% } -%>
+        {
+          constraint,
+          handlerMeta,
+          <% if (it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).length > 1) { -%>
+          findArguments: {
+            <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+            <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
+            <% } -%>
+          },
+          <% } -%>
+        },
+      );
+
+    await this.repository
+      .deleteById(
+        <% if (it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).length === 1) { -%>
+        <%= moduleVar %>.id,
+        <% } else { -%>
+        undefined,
+        <% } -%>
+        {
+          deleteOptions: handlerMeta?.repositoryOptions,
+          handlerMeta,
+          <% if (it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).length > 1) { -%>
+          findArguments: {
+            <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+            <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%= moduleVar %>.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
+            <% } -%>
+          },
+          <% } -%>
+        },
+      );
+  }
+<% } -%>
+}

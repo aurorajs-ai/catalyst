@@ -1,0 +1,41 @@
+import { Component, input } from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideArrowDown, lucideArrowUp, lucideArrowUpDown } from '@ng-icons/lucide';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { type HeaderContext, injectFlexRenderContext } from '@tanstack/angular-table';
+
+@Component({
+  selector: 'au-sort-button',
+  imports: [HlmButtonImports, NgIcon],
+  providers: [provideIcons({ lucideArrowUpDown, lucideArrowUp, lucideArrowDown })],
+  host: { class: 'flex' },
+  template: `
+    <button
+      class="w-full !justify-start px-0"
+      hlmBtn
+      variant="ghost"
+      size="sm"
+      (click)="toggleSort()"
+    >
+      {{ label() }}
+      <ng-icon
+        class="ml-1"
+        [name]="sortIcon()"
+      />
+    </button>
+  `,
+})
+export class SortButton {
+  readonly label = input.required<string>();
+  private readonly context = injectFlexRenderContext<HeaderContext<unknown, unknown>>();
+  protected readonly sortIcon = () => {
+    const sort = this.context.column.getIsSorted();
+    if (sort === 'asc') return 'lucideArrowUp';
+    if (sort === 'desc') return 'lucideArrowDown';
+    return 'lucideArrowUpDown';
+  };
+
+  toggleSort() {
+    this.context.column.toggleSorting();
+  }
+}

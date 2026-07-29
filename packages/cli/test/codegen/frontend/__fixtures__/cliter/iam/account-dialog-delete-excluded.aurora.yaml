@@ -1,0 +1,21 @@
+boundedContextName: iam
+moduleName: account-dialog-delete-excluded
+moduleNames: account-dialog-delete-excludeds
+aggregateName: IamAccountDialogDeleteExcluded
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+  detailMode: dialog
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+excludedOperations:
+  - delete

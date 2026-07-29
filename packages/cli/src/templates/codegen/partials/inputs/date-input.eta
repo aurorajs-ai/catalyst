@@ -1,0 +1,21 @@
+<mat-form-field
+  appearance="outline"
+  class="au-datepicker <%= it.mappers.calculateFormGroupCol(it.property) %>"
+>
+  <mat-label>{{ t('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toPascalCase(it.property.name) %>') }}</mat-label>
+  <input
+    matInput
+    autocomplete="off"
+    formControlName="<%= it.fmt.toCamelCase(it.property.name) %>"
+    [auDatepickerSqlFormat]
+    [matDatepicker]="<%= it.fmt.toCamelCase(it.property.name) %>Picker"
+  >
+  <mat-datepicker-toggle
+    matSuffix
+    [for]="<%= it.fmt.toCamelCase(it.property.name) %>Picker"
+  >
+  </mat-datepicker-toggle>
+  <mat-datepicker #<%= it.fmt.toCamelCase(it.property.name) %>Picker>
+  </mat-datepicker>
+  <mat-error>{{ formErrors?.<%= it.fmt.toCamelCase(it.property.name) %> | async }}</mat-error>
+</mat-form-field>

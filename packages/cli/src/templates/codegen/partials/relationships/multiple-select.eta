@@ -1,0 +1,40 @@
+<%_
+  // Multi-select dropdown (Spartan-ng) for many-to-many FK relations. Uses
+  // <hlm-select-multiple> (the dedicated component) — NOT <hlm-select multiple>,
+  // which does not exist in the Spartan-ng API and silently degrades to single.
+  //
+  // The bound FormControl carries `string[]` (FK ids). The selected items are
+  // displayed via <ng-template hlmSelectValues> as a count summary; the
+  // <hlm-select-placeholder> shows when nothing is selected.
+  //
+  // [value]="option.id" keeps the FormControl as string[] (Aurora contract).
+  // [itemToString] converts a single id to its label for accessibility hints.
+  const relSingular = it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(it.property));
+  const optionsName = relSingular + 'Options';
+  const isRequired = it.property.nullable === false && it.property.type !== 'boolean';
+_%>
+<hlm-field class="<%= it.colSpan %>">
+  <%~ include('/partials/form/field-label', it) %>
+  <hlm-select-multiple
+    [formField]="signalForm.<%= it.propCamel %>"
+    [itemToString]="<%= relSingular %>ItemToString"
+  >
+    <hlm-select-trigger class="w-full" buttonId="<%= it.propCamel %>"<% if (isRequired) { %> aria-required="true"<% } %>>
+      <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
+      <ng-template hlmSelectValues let-values>
+        <hlm-select-values-content>
+          <span class="truncate">{{ <%= relSingular %>ItemToString(values[0]) }}</span>
+          @if (values.length > 1) {
+            <span class="shrink-0">(+{{ values.length - 1 }})</span>
+          }
+        </hlm-select-values-content>
+      </ng-template>
+    </hlm-select-trigger>
+    <hlm-select-content *hlmSelectPortal>
+      @for (option of <%= optionsName %>(); track option.id) {
+        <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
+      }
+    </hlm-select-content>
+  </hlm-select-multiple>
+  <%~ include('/partials/form/field-errors', it) %>
+</hlm-field>
