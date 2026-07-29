@@ -213,6 +213,38 @@ dos clases. El CLI no es dependencia de nadie en este workspace (proposal.md, "N
 `require()`); lo ejecuta una persona. Aislar su instalación no renuncia a ninguna propiedad que esta
 fase necesite, y preserva la que las otras dos SÍ necesitan.
 
+### D9 — El espejo del backend emite imports rotos (limitación conocida, NO corregida)
+
+Confirmado por revisión adversarial (`judgment-day`, 9.3), fuera de alcance por decisión explícita
+del usuario: `packages/cli/src/templates/backend/application/src/app.module.ts` importa 6 módulos
+`@api/*` ausentes de una app scaffoldeada (`business-partner-portal`, `common`, `gap-finder`,
+`production-planning`, `reporting`, `storage-account`) y `src/@bridges/bridges.module.ts` importa 5
+rutas `@bridges/*` igualmente ausentes (`iam/account`, `iam/custom-field`, `iam/tenant`,
+`production-planning/operator-account/ports`, `tools/custom-field-entity`). Ninguno de los dos
+ficheros compilaría en una app scaffoldeada tal cual está hoy.
+
+**Causa**: `cleanAppModule()`/`cleanBridgesModule()` (`scripts/packager/backend/application.mjs`)
+enumeran los BC a eliminar por NOMBRE, a mano, y esa lista no se actualizó desde antes del
+2026-07-14 — cada BC añadido después sobrevive en el espejo intacto.
+
+**Es la misma clase de defecto que el frontend YA corrigió** en el grupo 1 de este mismo change: sus
+clean-steps se apoyan en la señal estructural `apps/` de los imports (`removeAppsImports`/
+`removeAppsReferencingElements`), no en una lista de nombres, así que un BC nuevo se excluye solo. El
+backend nunca adoptó el equivalente — no hay una señal tan limpia como el path literal `apps/` para
+distinguir "esto es un `@api`/`@bridges` de un BC" de "esto es del framework", y diseñarla (más
+verificarla generando y construyendo una app real) es el trabajo que se pospone aquí.
+
+**Por qué es silencioso en el backend y no en el frontend**: el frontend lleva una guarda de
+regresión explícita al final de su pipeline (`FORBIDDEN_SUBSTRING = 'apps'` sobre
+`WIRING_FILES_TO_CHECK`) que hace `throw` si sobrevive una referencia a `apps/` — por eso ESE bug
+abortaba el packager en cada ejecución (Context / tarea 1.1) en vez de colarse en silencio. El
+backend no tiene guarda equivalente en `scripts/packager/backend/application.mjs`.
+
+**Decisión**: no corregirlo en esta sesión. Un fix de packager sin validar de verdad (`catalyst new`
++ `pnpm install` + build de la app resultante) arriesga cambiar una clase de fallo silencioso por
+otra. Queda como change futuro, con esa validación como condición de salida — ver el aviso en la
+cabecera de `scripts/release-cli.ts`: no publicar el CLI hasta entonces.
+
 ## Risks / Trade-offs
 
 - ~~**El packager podría no ser determinista**~~ → **RESUELTO durante el apply**. Al verificarlo
@@ -236,7 +268,7 @@ fase necesite, y preserva la que las otras dos SÍ necesitan.
    la historia con `git merge-base --is-ancestor`.
 2. Limpieza de D6 + comprobación del `packageManager`.
 3. Verificar determinismo del packager (dos ejecuciones, diff vacío).
-4. Repuntar los 12 destinos del packager y regenerar el espejo **en un commit aislado**.
+4. Repuntar los 13 destinos del packager y regenerar el espejo **en un commit aislado**.
 5. `prepack` (D2) + `release-cli.ts` sobre `release-helpers.ts` (D3); retirar Makefile, `publish.sh` y
    los workflows de release del CLI.
 6. Fusionar `openspec/` (D4).
