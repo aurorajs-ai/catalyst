@@ -44,7 +44,7 @@ paths:
 | --------- | ---------------------------------------------------------------------------------------- |
 | Estado    | `active`                                                                                 |
 | Severidad | `blocking`                                                                               |
-| Origen    | `aurora-catalyst-cli/openspec/changes/archive/2026-07-26-add-secret-property-type/proposal.md` (cross-repo) |
+| Origen    | `openspec/changes/archive/2026-07-26-add-secret-property-type/proposal.md` |
 
 ### Enunciado
 
@@ -104,7 +104,7 @@ Flujo interno (verificación TOTP / remember-me, cuando se implemente):
 - `@Format(IamUserFieldSchema)` en los cuatro read handlers de `iam/user`
   (`find/iam-find-user.handler.ts`, `find/iam-find-user-by-id.handler.ts`,
   `get/iam-get-users.handler.ts`, `paginate/iam-paginate-users.handler.ts`).
-- CLI `aurora-catalyst-cli/src/generator/domain/property-predicates.ts` — `isMaskedReadProperty`
+- CLI `packages/cli/src/generator/domain/property-predicates.ts` — `isMaskedReadProperty`
   aplicado en los gates de `__module_name__.graphql.ts.eta` (fragment propio + subselecciones de
   relación) y `__module_name__.columns.ts.eta`.
 
@@ -120,5 +120,5 @@ Flujo interno (verificación TOTP / remember-me, cuando se implemente):
   handler (11 casos), más los escenarios contrastivos en `functions/sanitize-record.function.spec.ts`
   (secret verbatim con whitespace preservado mientras `password` se hashea) y
   `functions/format-record.functions.spec.ts` (enmascarado plano y por recursión de relación).
-- `aurora-catalyst-cli/test/codegen/frontend/secret-property-omission.test.ts` — omisión en
+- `packages/cli/test/codegen/frontend/secret-property-omission.test.ts` — omisión en
   fragment/columnas (secret y password) y asimetría de forms.

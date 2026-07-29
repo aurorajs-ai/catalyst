@@ -104,10 +104,23 @@ igualarlo. Eso es un change propio; aquí se prioriza no dejar tres mecanismos v
 
 ### D4 — Un solo planning home: el `openspec/` del CLI se fusiona
 
-0 changes activos, 59 archivados, 13 specs, y **cero colisiones de nombre** con las 161 specs de la
-raíz (verificado con `comm -12` sobre ambas listas). La fusión es una copia sin reconciliación.
-Mantener dos `openspec/` anidados obligaría a decidir en cada change futuro cuál es el planning home,
-sin ganar nada.
+0 changes activos, 59 archivados, 13 specs. **Corrección post-explore**: la afirmación original de
+esta decisión ("cero colisiones de nombre con las 161 specs de la raíz, verificado con `comm -12`")
+era cierta pero más estrecha de lo que sonaba — el `comm -12` de la exploración solo comparó las 13
+**specs** contra las 161 de la raíz (0 colisiones, confirmado de nuevo durante el apply). Nunca se
+comparó el nombre de los 59 **changes archivados** contra los de la raíz. Al hacerlo durante el
+apply del grupo 8 apareció **una** colisión: `2026-06-15-canonicalize-validation-message-pipe`
+existía en ambos árboles — no como duplicado, sino como un PAR de changes companion cross-repo (la
+raíz cubre el rename de los pipes reales en `frontend/src/@aurora/pipes/`; el CLI cubre el rename de
+su propio scaffold + dos templates `.eta`; cada uno referencia al otro como "el espejo"/"el lado
+CLI"). Sobrescribir uno con el otro habría destruido la mitad de un registro histórico legítimo. Se
+resolvió renombrando **ambas mitades simétricamente**, con el sufijo que cada proposal ya usaba para
+describirse a sí misma: `…-canonicalize-validation-message-pipe-frontend` (raíz) y
+`…-canonicalize-validation-message-pipe-cli` (CLI, movido a la raíz). Verificado que nada en el
+repo apuntaba a ninguna de las dos rutas originales, así que el renombrado no dejó punteros rotos.
+La fusión sigue siendo una copia sin reconciliación de contenido — el único ajuste fue de nombre de
+carpeta, no de contenido. Mantener dos `openspec/` anidados obligaría a decidir en cada change
+futuro cuál es el planning home, sin ganar nada.
 
 ### D5 — No se añade `prepare`
 
