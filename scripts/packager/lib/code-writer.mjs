@@ -79,6 +79,40 @@ export function removeImport(sourceFile, importPath) {
   if (someModuleImport) someModuleImport.remove();
 }
 
+/** Matches an `apps/` path SEGMENT (preceded by `/` or start-of-string) in a module specifier —
+ * `'./apps/iam'`, `'../../apps/hub/hub-icons.providers'`, `'./domains/admin/apps/iam/account'`
+ * all match; `'./my-apps/thing'` does not (its `apps` is part of the `my-apps` segment, not a
+ * boundary-delimited one). Shared by {@link removeAppsImports} and
+ * {@link removeAppsReferencingElements} — both key off this exact signal.
+ */
+const APPS_PATH_SEGMENT = /(^|\/)apps\//;
+
+/**
+ * Remove every import declaration whose module specifier references a bounded-context `apps/`
+ * directory, and return the local names its named imports bound.
+ *
+ * Keys off the `apps/` path segment — the same signal the packager's own post-clean guard
+ * checks — instead of deriving the expected import path from a BC's directory name. A BC with a
+ * nested module (e.g. `gap-finder/workbench`) has an import path and a bound identifier that
+ * don't match the parent BC's name; name-derived removal misses it, this does not.
+ *
+ * @param {import('ts-morph').SourceFile} sourceFile - File to mutate.
+ * @returns {string[]} Local names bound by the removed imports' named imports, e.g.
+ *   `['iamNavigation', 'gapFinderWorkbenchNavigation']`. Callers use these to strip the
+ *   corresponding usages (spreads, array items) elsewhere in the file.
+ */
+export function removeAppsImports(sourceFile) {
+  const removedNames = [];
+  for (const importDeclaration of sourceFile.getImportDeclarations()) {
+    if (!APPS_PATH_SEGMENT.test(importDeclaration.getModuleSpecifierValue())) continue;
+    for (const namedImport of importDeclaration.getNamedImports()) {
+      removedNames.push(namedImport.getName());
+    }
+    importDeclaration.remove();
+  }
+  return removedNames;
+}
+
 // ============================================================================
 // 3. Array-literal helpers (generic)
 // ============================================================================
@@ -164,6 +198,36 @@ export function removeObjectItemsByPropertyValue(arrayToManage, propertyName, va
     if (valuesToDelete.includes(valueName.replaceAll("'", ''))) {
       arrayToManage.removeElement(index);
       removeObjectItemsByPropertyValue(arrayToManage, propertyName, valuesToDelete);
+      break;
+    }
+  }
+}
+
+/**
+ * Remove every array element whose subtree contains a dynamic `import('./apps/…')` call —
+ * the actual signal a bounded-context route entry carries, independent of its `path` value or
+ * nesting depth. A route for a nested BC module (e.g. `path: 'gap-finder/workbench'`) has no
+ * `path` that equals any BC's directory name, so matching on `path` misses it; matching on the
+ * import it loads does not. Recursive for the same index-shift reason as
+ * {@link removeArrayItemsByValue}.
+ *
+ * @param {import('ts-morph').ArrayLiteralExpression} arrayToManage - Array of route (or similar)
+ *   object literals to prune.
+ */
+export function removeAppsReferencingElements(arrayToManage) {
+  for (const [index, element] of arrayToManage.getElements().entries()) {
+    const referencesApps = element
+      .getDescendantsOfKind(SyntaxKind.CallExpression)
+      .some((call) => {
+        if (call.getExpression().getKind() !== SyntaxKind.ImportKeyword) return false;
+        const arg = call.getArguments()[0];
+        return (
+          arg?.getKind() === SyntaxKind.StringLiteral && APPS_PATH_SEGMENT.test(arg.getLiteralValue())
+        );
+      });
+    if (referencesApps) {
+      arrayToManage.removeElement(index);
+      removeAppsReferencingElements(arrayToManage);
       break;
     }
   }

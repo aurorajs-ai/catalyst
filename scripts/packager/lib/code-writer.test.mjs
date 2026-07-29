@@ -19,12 +19,13 @@ import { describe, it } from 'node:test';
 import { IndentationText, NewLineKind, Project, QuoteKind, SyntaxKind } from 'ts-morph';
 import {
   addDecoratorPropertyItem,
+  removeAppsImports,
+  removeAppsReferencingElements,
   removeBcEntriesFromNavObject,
   removeObjectItemsByPropertyValue,
   removeProviderFromArray,
   removeSpreadAssignmentsFromObjectLiteral,
 } from './code-writer.mjs';
-import { kebabToCamel } from './application-helpers.mjs';
 
 const INITIAL_SOURCE = '@Module({ providers: [Foo] })\nclass SomeModule {}\n';
 const OBJECT_ITEM = '{ provide: TOKEN, useExisting: Bar }';
@@ -355,31 +356,6 @@ describe('removeObjectItemsByPropertyValue (defensive: mixed array with spreads)
   });
 });
 
-// ── Tests for kebabToCamel helper ─────────────────────────────────────────────
-
-describe('kebabToCamel (BC name converter)', () => {
-  it('converts single-word names unchanged', () => {
-    assert.equal(kebabToCamel('iam'), 'iam');
-    assert.equal(kebabToCamel('hub'), 'hub');
-    assert.equal(kebabToCamel('tools'), 'tools');
-  });
-
-  it('converts two-segment kebab names to camelCase', () => {
-    assert.equal(kebabToCamel('o-auth'), 'oAuth');
-    assert.equal(kebabToCamel('queue-manager'), 'queueManager');
-  });
-
-  it('converts three-segment kebab names to camelCase', () => {
-    assert.equal(kebabToCamel('sap-integration'), 'sapIntegration');
-  });
-
-  it('collapses a dash before a non-letter so no literal dash survives', () => {
-    // A dash followed by a digit/uppercase must not leak through as a literal `-`,
-    // which would produce an invalid identifier (e.g. `foo-4bar`).
-    assert.equal(kebabToCamel('foo-4bar'), 'foo4bar');
-    assert.ok(!kebabToCamel('foo-4bar').includes('-'), 'no literal dash may survive');
-  });
-});
 
 // ── Tests for removeBcEntriesFromNavObject ───────────────────────────────────
 
@@ -425,5 +401,116 @@ describe('removeBcEntriesFromNavObject (real helper)', () => {
     assert.ok(!text.includes('bazNavigation'), 'bazNavigation spread must be gone');
     // navSecondary's support item preserved
     assert.ok(text.includes("'/support'"), 'navSecondary support item must be preserved');
+  });
+});
+
+// ── removeAppsImports / removeAppsReferencingElements ────────────────────────
+//
+// `cleanAppRoutes` and `cleanAdminNavigation` used to derive the identifiers/paths to strip from
+// the BC's directory NAME (`routePathsInNamespaces`, `${camelName}Navigation`, …). A nested BC
+// (`gap-finder/workbench`) broke that convention: its route path and its navigation spread name
+// don't match the parent BC's name, so the name-derived removal left them behind, and the
+// packager's own `FORBIDDEN_SUBSTRING = 'apps'` guard then aborted every run — which is why the
+// CLI template mirror could not be regenerated after 2026-07-14.
+//
+// These two helpers key off the SAME signal the guard checks — a reference to an `apps/` path —
+// instead of guessing identifiers from a name. That makes every clean-step correct for ANY BC
+// shape, nested or not, with no per-BC enumeration required.
+
+describe('removeAppsImports (real helper)', () => {
+  it('removes import declarations whose specifier references an apps/ path, returning their named imports', () => {
+    const code =
+      "import { iamNavigation } from './apps/iam';\n" +
+      "import { gapFinderWorkbenchNavigation } from './apps/gap-finder/workbench';\n" +
+      "import type { NavItem } from './layout/sidebar/types';\n";
+    const sf = createInMemorySourceFile(code);
+
+    const removedNames = removeAppsImports(sf);
+
+    assert.deepEqual(removedNames.sort(), ['gapFinderWorkbenchNavigation', 'iamNavigation'].sort());
+    assert.equal(sf.getImportDeclarations().length, 1, 'only the unrelated import survives');
+    assert.ok(sf.getFullText().includes('NavItem'), 'non-apps import must be untouched');
+  });
+
+  it('matches apps/ at any relative depth (../../apps/…, ./domains/admin/apps/…)', () => {
+    const code =
+      "import { hubIcons } from '../../apps/hub/hub-icons.providers';\n" +
+      "import { iamWidgetProviders } from './domains/admin/apps/iam/widgets/iam.widgets';\n";
+    const sf = createInMemorySourceFile(code);
+
+    const removedNames = removeAppsImports(sf);
+
+    assert.deepEqual(removedNames.sort(), ['hubIcons', 'iamWidgetProviders'].sort());
+    assert.equal(sf.getImportDeclarations().length, 0);
+  });
+
+  it('does NOT match a directory whose name merely ends in "apps" (e.g. "my-apps")', () => {
+    // A naive `.includes('apps/')` WOULD match './my-apps/thing' — the anchored `/` boundary is
+    // what keeps this helper from stripping an unrelated import that shares no BC namespace.
+    const code = "import { helper } from './my-apps/thing';\n";
+    const sf = createInMemorySourceFile(code);
+
+    const removedNames = removeAppsImports(sf);
+
+    assert.deepEqual(removedNames, []);
+    assert.equal(sf.getImportDeclarations().length, 1);
+  });
+
+  it('is a no-op on a file with no apps/ imports', () => {
+    const code = "import type { NavItem } from './layout/sidebar/types';\n";
+    const sf = createInMemorySourceFile(code);
+
+    assert.doesNotThrow(() => removeAppsImports(sf));
+    assert.equal(sf.getImportDeclarations().length, 1);
+  });
+});
+
+describe('removeAppsReferencingElements (real helper)', () => {
+  function createRoutesArrayFile() {
+    const code =
+      'const routes = [\n' +
+      "  { path: '', redirectTo: 'hub/launchpad', pathMatch: 'full' },\n" +
+      "  { path: 'iam', loadChildren: () => import('./apps/iam/iam.routes').then((m) => m.iamRoutes) },\n" +
+      "  {\n" +
+      "    path: 'gap-finder/workbench',\n" +
+      "    loadChildren: () =>\n" +
+      "      import('./apps/gap-finder/workbench/workbench.routes').then((m) => m.gapFinderWorkbenchRoutes),\n" +
+      "  },\n" +
+      "  { path: 'home', loadComponent: () => import('./home/home.component') },\n" +
+      '];\n';
+    return createInMemorySourceFile(code);
+  }
+
+  function getRoutesArray(sf) {
+    const decl = sf.getVariableDeclarationOrThrow('routes');
+    return decl.getInitializerIfKindOrThrow(SyntaxKind.ArrayLiteralExpression);
+  }
+
+  it('removes every element with a dynamic import into apps/, regardless of path or nesting', () => {
+    const sf = createRoutesArrayFile();
+    const arr = getRoutesArray(sf);
+
+    removeAppsReferencingElements(arr);
+
+    const text = arr.getText();
+    assert.ok(!text.includes('./apps/'), 'no apps/ import may survive');
+    assert.equal(arr.getElements().length, 2, 'redirect and home routes must survive');
+    assert.ok(text.includes('redirectTo'), 'redirect route must remain');
+    assert.ok(text.includes('./home/home.component'), 'non-apps route must remain');
+  });
+
+  it('is a no-op on an array with no apps/ references', () => {
+    const code =
+      'const routes = [\n' +
+      "  { path: '', redirectTo: 'hub/launchpad', pathMatch: 'full' },\n" +
+      "  { path: 'home', loadComponent: () => import('./home/home.component') },\n" +
+      '];\n';
+    const sf = createInMemorySourceFile(code);
+    const decl = sf.getVariableDeclarationOrThrow('routes');
+    const arr = decl.getInitializerIfKindOrThrow(SyntaxKind.ArrayLiteralExpression);
+
+    removeAppsReferencingElements(arr);
+
+    assert.equal(arr.getElements().length, 2);
   });
 });

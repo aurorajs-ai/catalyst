@@ -9,7 +9,6 @@ import fg from 'fast-glob';
 import fse from 'fs-extra';
 import { SyntaxKind } from 'ts-morph';
 import * as codeWriter from '../lib/code-writer.mjs';
-import { kebabToCamel } from '../lib/application-helpers.mjs';
 import { cleanPublish, cleanSourceDirectory, copyToCLI } from '../lib/index.mjs';
 
 const PUBLISH = 'publish';
@@ -18,31 +17,27 @@ const CLI_DEST = '../aurora-catalyst-cli/src/templates/frontend/application';
 // ── BC discovery ────────────────────────────────────────────
 
 /**
- * Discover the bounded contexts present in the frontend source tree.
+ * Discover the bounded-context directory names present in the frontend source tree.
  *
- * Reads directory names under `frontend/src/app/domains/admin/apps/` and
- * probes the filesystem for optional artifacts that must be stripped when present:
- *  - `hasIcons`:   `<bc>-icons.providers.ts` exists → nav-main.ts references an icon spread
- *  - `hasWidgets`: `widgets/<bc>.widgets.ts` exists  → aurora-widget.providers.ts references a widget spread
+ * Reads directory names under `frontend/src/app/domains/admin/apps/`. This is the ONE place the
+ * packager still needs a BC name list: `copyApplication()` uses it to build the fast-glob ignore
+ * patterns that exclude each BC's source and i18n tree from the scaffold copy — there is no AST
+ * signal to key that off (it runs on the filesystem, before any file is even parsed). Every
+ * *wiring* clean-step (routes, navigation, icons, widgets) instead keys off the `apps/` import
+ * signal directly (see `removeAppsImports`/`removeAppsReferencingElements` in `code-writer.mjs`),
+ * so it needs no name list and is correct for nested BC modules (e.g. `gap-finder/workbench`).
  *
- * Discover from the SOURCE tree (`frontend/`) because copy and clean steps both need the list and
- * the `publish/` directory may not yet exist when this is called.
+ * Discover from the SOURCE tree (`frontend/`) because the `publish/` directory may not yet exist
+ * when this is called.
  *
- * @returns {{ name: string, camelName: string, hasIcons: boolean, hasWidgets: boolean }[]}
+ * @returns {string[]} Bounded-context directory names.
  */
-function discoverBoundedContexts() {
+function discoverBoundedContextNames() {
   const bcRoot = path.join(process.cwd(), 'frontend/src/app/domains/admin/apps');
-  const names = fs
+  return fs
     .readdirSync(bcRoot, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name);
-
-  return names.map((name) => {
-    const bcDir = path.join(bcRoot, name);
-    const hasIcons = fs.existsSync(path.join(bcDir, `${name}-icons.providers.ts`));
-    const hasWidgets = fs.existsSync(path.join(bcDir, 'widgets', `${name}.widgets.ts`));
-    return { name, camelName: kebabToCamel(name), hasIcons, hasWidgets };
-  });
 }
 
 // ── Reusable functions ──────────────────────────────────────
@@ -52,15 +47,15 @@ function discoverBoundedContexts() {
  * from the discovered BC list so new BCs are automatically excluded without updating
  * this list manually.
  *
- * @param {{ name: string }[]} boundedContexts - Discovered BC descriptors.
+ * @param {string[]} boundedContextNames - Discovered BC directory names.
  */
-async function copyApplication(boundedContexts) {
+async function copyApplication(boundedContextNames) {
   // Derive per-BC ignore globs from the discovered list. A glob for a missing directory
   // is a harmless no-op, so generating one entry per BC is unconditionally safe.
-  const bcSourceIgnores = boundedContexts.map(
-    ({ name }) => `!src/app/domains/admin/apps/${name}/**`,
+  const bcSourceIgnores = boundedContextNames.map(
+    (name) => `!src/app/domains/admin/apps/${name}/**`,
   );
-  const bcI18nIgnores = boundedContexts.map(({ name }) => `!public/i18n/${name}/**`);
+  const bcI18nIgnores = boundedContextNames.map((name) => `!public/i18n/${name}/**`);
 
   const files = await fg(
     [
@@ -146,12 +141,17 @@ async function writeHomePlaceholder() {
  * ships. The redirect's leading comment references a dev-only decision — meaningless in a clean
  * scaffold — so it is replaced too.
  *
- * @param pathsToRemove Route `path` values whose child entries are removed.
+ * Every OTHER child route is removed if — and only if — it loads a bounded context via a dynamic
+ * `import('./apps/…')`. That is the actual signal a BC route carries; a BC's `path` is not
+ * guaranteed to equal its directory name (a nested module like `gap-finder/workbench` owns a
+ * route whose `path` doesn't match any BC name), so removal keys off the import instead of a
+ * name list — see `removeAppsReferencingElements` in `code-writer.mjs`.
+ *
  * @param redirect `{ from, comment, replaceWith }` — locate the child whose `redirectTo` equals
  *   `from`, replace its leading comment block with `comment`, and replace the object node itself
  *   with the `replaceWith` route literal.
  */
-function cleanAppRoutes(pathsToRemove, redirect) {
+function cleanAppRoutes(redirect) {
   const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
   const sourceFile = codeWriter.createSourceFile(project, [
     PUBLISH,
@@ -182,7 +182,7 @@ function cleanAppRoutes(pathsToRemove, redirect) {
     return { childrenArray, redirectChild };
   };
 
-  codeWriter.removeObjectItemsByPropertyValue(locate().childrenArray, 'path', pathsToRemove);
+  codeWriter.removeAppsReferencingElements(locate().childrenArray);
 
   // Fail loudly if the redirect child is missing: the dev app changed its root redirect and this
   // config is stale. A silently skipped rewrite would ship a scaffold whose `/` resolves to nothing.
@@ -211,9 +211,7 @@ function cleanAppRoutes(pathsToRemove, redirect) {
   sourceFile.formatText({ indentSize: 2 });
 
   sourceFile.saveSync();
-  console.log(
-    `✓ Cleaned routes.ts — removed paths: ${pathsToRemove.join(', ')}; root → placeholder home page`,
-  );
+  console.log('✓ Cleaned routes.ts — removed every apps/ route; root → placeholder home page');
 }
 
 /**
@@ -221,20 +219,23 @@ function cleanAppRoutes(pathsToRemove, redirect) {
  * Each entry has an import like: import { iamNavigation } from './apps/iam';
  * and a spread in any of the navMain/navSecondary/packages/projects arrays.
  *
+ * The imports to remove — and the spread identifiers that go with them — are discovered from the
+ * `apps/` import signal itself (`removeAppsImports`), not derived from a BC name list: a nested
+ * module (e.g. `gap-finder/workbench`) imports `gapFinderWorkbenchNavigation`, an identifier that
+ * a name-derived `${camelName}Navigation` builder for BC `gap-finder` would never produce.
+ *
  * Applies spread-removal and url-item-removal to EVERY top-level array property of the
  * `navigationData` return object (navMain, navSecondary, packages, projects). This is the
  * drift-proof choice: arrays with no matching entries are untouched. The Dashboard item
  * (`{ url: '/dashboard' }`) lives in `projects`, not `navMain`, so processing only `navMain`
  * was the original bug — the spread elements it left in `navMain` caused the crash.
  *
- * @param navigations Array of objects with { importPath, spreadName }
- *   e.g. [{ importPath: './apps/iam', spreadName: 'iamNavigation' }]
  * @param options.urlsToRemove `url` values of hardcoded items to drop across ALL arrays — for
  *   dev-only entries the scaffold must not ship (e.g. the Dashboard item at `/dashboard`).
  * @param options.navMainItemsToAdd Literal NavItem object texts appended to navMain after the
  *   spreads and dev-only items are removed (scaffold-owned entries). Empty by default.
  */
-function cleanAdminNavigation(navigations, { urlsToRemove = [], navMainItemsToAdd = [] } = {}) {
+function cleanAdminNavigation({ urlsToRemove = [], navMainItemsToAdd = [] } = {}) {
   const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
   const sourceFile = codeWriter.createSourceFile(project, [
     PUBLISH,
@@ -245,11 +246,8 @@ function cleanAdminNavigation(navigations, { urlsToRemove = [], navMainItemsToAd
     'navigation-data.ts',
   ]);
 
-  // Remove imports — removeImport is a no-op when the import is absent, so it's safe to pass
-  // every BC including those whose import may have already been stripped or never existed.
-  for (const { importPath } of navigations) {
-    codeWriter.removeImport(sourceFile, importPath);
-  }
+  // Remove every BC nav import (any depth of apps/), collecting the spread identifiers they bound.
+  const removedSpreadNames = codeWriter.removeAppsImports(sourceFile);
 
   // Walk the navigationData return object and strip BC entries from every top-level array.
   // navigationData = () => ({ navMain: [...] satisfies NavItem[], projects: [...], … })
@@ -260,7 +258,7 @@ function cleanAdminNavigation(navigations, { urlsToRemove = [], navMainItemsToAd
   // Remove BC nav spreads from every array AND the dev-only `url`-matched items (the Dashboard
   // entry lives in `projects`, not `navMain`). Iterating all arrays is the drift-proof choice.
   codeWriter.removeBcEntriesFromNavObject(returnObj, {
-    spreadNames: navigations.map(({ spreadName }) => spreadName),
+    spreadNames: removedSpreadNames,
     urlsToRemove,
   });
 
@@ -277,10 +275,7 @@ function cleanAdminNavigation(navigations, { urlsToRemove = [], navMainItemsToAd
   // Normalise ts-morph insertions (4-space project setting) to the file's 2-space style
   sourceFile.formatText({ indentSize: 2 });
   sourceFile.saveSync();
-  console.log(
-    '✓ Cleaned navigation-data.ts — removed:',
-    navigations.map((n) => n.spreadName).join(', '),
-  );
+  console.log('✓ Cleaned navigation-data.ts — removed:', removedSpreadNames.join(', '));
 }
 
 function cleanEnvironments() {
@@ -322,21 +317,21 @@ function cleanEnvironments() {
  * nav-main.ts registers BC icons via `provideIcons({ ...hubIcons, ...iamIcons, … })`
  * inside the component `providers` array. In a clean scaffold (no BCs), those
  * imports would resolve to missing modules. This step:
- *  - Removes `<bc>Icons` named imports from their BC import declarations.
- *  - Removes `...<bc>Icons` spread assignments from the `provideIcons` ObjectLiteralExpression.
+ *  - Removes every `<bc>Icons` import whose specifier references an `apps/` path (any depth) —
+ *    discovered from the import itself, not a BC name list. A nested module's icon provider (e.g.
+ *    `gapFinderWorkbenchIcons` from `../../apps/gap-finder/workbench`) is bound to an identifier
+ *    that a `${camelName}Icons` builder for the parent BC name would never produce; this WAS
+ *    silently surviving the clean before this fix.
+ *  - Removes the matching `...<bc>Icons` spread assignments from the `provideIcons`
+ *    ObjectLiteralExpression.
  *  - Drops `lucideLayoutDashboard` (named import + provideIcons entry): the dev app declares it
  *    inline for its hardcoded Dashboard nav item, which the scaffold strips. With `navMain` empty,
  *    nothing references the icon, so it would ship as dead code.
  *
  * The dashboard-specific bits (stale comment above hubIcons, lucideLayoutDashboard removal) are
  * deliberately hardcoded — they reflect dev-app-specific decisions, not per-BC logic.
- *
- * @param {{ name: string, camelName: string, hasIcons: boolean }[]} boundedContexts
- *   Discovered BCs; only those with `hasIcons === true` are processed here.
  */
-function cleanNavMainIcons(boundedContexts) {
-  const iconBcs = boundedContexts.filter((bc) => bc.hasIcons);
-
+function cleanNavMainIcons() {
   const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
   const sourceFile = codeWriter.createSourceFile(project, [
     PUBLISH,
@@ -379,21 +374,13 @@ function cleanNavMainIcons(boundedContexts) {
     sourceFile.replaceText([lineStart, commentRanges[commentRanges.length - 1].getEnd()], '');
   }
 
-  // Remove BC-specific icon imports — derived from discovered BCs with icon providers.
-  // `removeImport` is a no-op when the import is absent.
-  for (const { name } of iconBcs) {
-    codeWriter.removeImport(
-      sourceFile,
-      `../../apps/${name}/${name}-icons.providers`,
-    );
-  }
+  // Remove every BC-specific icon import (any apps/ depth), collecting the spread identifiers
+  // they bound.
+  const removedIconNames = codeWriter.removeAppsImports(sourceFile);
 
   const provideIconsObject = findProvideIconsObject();
   if (provideIconsObject) {
-    codeWriter.removeSpreadAssignmentsFromObjectLiteral(
-      provideIconsObject,
-      iconBcs.map(({ camelName }) => `${camelName}Icons`),
-    );
+    codeWriter.removeSpreadAssignmentsFromObjectLiteral(provideIconsObject, removedIconNames);
     // Drop the now-orphaned lucideLayoutDashboard entry (its only consumer, the Dashboard nav
     // item, is stripped from the scaffold). Optional chaining: no-op if a future dev app drops it.
     provideIconsObject.getProperty('lucideLayoutDashboard')?.remove();
@@ -485,17 +472,15 @@ function cleanAuroraProvider() {
  *
  * That file is the composition-root aggregator: it imports each publishing BC's `<bc>.widgets.ts`
  * and spreads them into `auroraWidgetProviders`. The scaffold strips every BC, so those imports
- * would dangle and the scaffold would not compile. This step removes the imports and their spreads
- * for every BC that `hasWidgets`, leaving the aggregator empty (`[]`); the widget primitive itself
- * lives in `@aurora` and stays available for the user's own BCs.
+ * would dangle and the scaffold would not compile. This step removes every import referencing an
+ * `apps/` path (any depth) and the matching spread — discovered from the import itself, not a BC
+ * name list — leaving the aggregator empty (`[]`); the widget primitive itself lives in `@aurora`
+ * and stays available for the user's own BCs.
  *
  * NOTE: the `dashboard` BC is a widget HOST (it renders them), not a publisher, so it never
- * contributes to `auroraWidgetProviders` — it will not appear in the widget BCs list.
- *
- * @param {{ name: string, camelName: string, hasWidgets: boolean }[]} boundedContexts
- *   Discovered BCs; only those with `hasWidgets === true` are processed here.
+ * imports from `apps/` here and is correctly left alone.
  */
-function cleanAuroraWidgetProviders(boundedContexts) {
+function cleanAuroraWidgetProviders() {
   const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
   const sourceFile = codeWriter.createSourceFile(project, [
     PUBLISH,
@@ -504,25 +489,14 @@ function cleanAuroraWidgetProviders(boundedContexts) {
     'aurora-widget.providers.ts',
   ]);
 
-  // BCs that publish widgets — derived from the discovered list, not hardcoded.
-  // Each contributes `<camelName>WidgetProviders` from `widgets/<name>.widgets`.
-  const widgetBcs = boundedContexts
-    .filter((bc) => bc.hasWidgets)
-    .map(({ name, camelName }) => ({
-      importPath: `./domains/admin/apps/${name}/widgets/${name}.widgets`,
-      spreadName: `${camelName}WidgetProviders`,
-    }));
-
-  for (const { importPath } of widgetBcs) {
-    codeWriter.removeImport(sourceFile, importPath);
-  }
+  const removedSpreadNames = codeWriter.removeAppsImports(sourceFile);
 
   const providersArray = sourceFile
     .getVariableDeclarationOrThrow('auroraWidgetProviders')
     .getInitializerIfKindOrThrow(SyntaxKind.ArrayLiteralExpression);
   codeWriter.removeArrayItemsByValue(
     providersArray,
-    widgetBcs.map(({ spreadName }) => `...${spreadName}`),
+    removedSpreadNames.map((spreadName) => `...${spreadName}`),
   );
 
   sourceFile.formatText({ indentSize: 2 });
@@ -586,45 +560,34 @@ async function cleanNavigationI18n() {
 
 // ── Execute pipeline ────────────────────────────────────────
 
-// Discover BCs once from the source tree; derived data flows into every step below.
-// All BCs present in the dev app are stripped from the scaffold, so this list drives
-// every hardcoded ignore-glob, route-removal, nav-strip, and icon-strip decision.
-const boundedContexts = discoverBoundedContexts();
+// Discover BC directory names once from the source tree; only copyApplication() needs them (see
+// discoverBoundedContextNames() docstring for why). Every wiring clean-step below keys off the
+// apps/ import signal directly and needs no name list.
+const boundedContextNames = discoverBoundedContextNames();
 
 cleanSourceDirectory();
-await copyApplication(boundedContexts);
+await copyApplication(boundedContextNames);
 await writeHomePlaceholder();
 await editPackageJson();
-cleanAppRoutes(
-  // ALL discovered BC dir names become route paths to remove. Route path == BC dir name for
-  // every BC in this project (verified in routes.ts). New BCs get removed automatically.
-  boundedContexts.map(({ name }) => name),
-  {
-    // The root redirect points to hub/launchpad — a dev-only decision; the scaffold replaces it
-    // with a standalone placeholder home page. This is hub-specific and intentionally hardcoded.
-    from: 'hub/launchpad',
-    comment:
-      "// The scaffold ships a placeholder home page at '/'. Replace it by generating\n" +
-      '      // your first bounded context with the Aurora Catalyst CLI.',
-    replaceWith:
-      "{\n        path: '',\n        loadComponent: () => import('./home/home.component'),\n      }",
-  },
-);
-cleanAdminNavigation(
-  // Derive { importPath, spreadName } for every BC. `dashboard` has no navigation spread or
-  // import — removeImport and removeArrayItemsByValue are no-ops when the target is absent.
-  boundedContexts.map(({ name, camelName }) => ({
-    importPath: `./apps/${name}`,
-    spreadName: `${camelName}Navigation`,
-  })),
+cleanAppRoutes({
+  // The root redirect points to hub/launchpad — a dev-only decision; the scaffold replaces it
+  // with a standalone placeholder home page. This is hub-specific and intentionally hardcoded.
+  from: 'hub/launchpad',
+  comment:
+    "// The scaffold ships a placeholder home page at '/'. Replace it by generating\n" +
+    '      // your first bounded context with the Aurora Catalyst CLI.',
+  replaceWith:
+    "{\n        path: '',\n        loadComponent: () => import('./home/home.component'),\n      }",
+});
+cleanAdminNavigation({
   // The dev app hardcodes a 'Dashboard' nav item at /dashboard (in `projects`, not `navMain`);
   // the scaffold drops it (its BC is stripped) and ships no replacement.
-  { urlsToRemove: ['/dashboard'] },
-);
+  urlsToRemove: ['/dashboard'],
+});
 cleanEnvironments();
-cleanNavMainIcons(boundedContexts);
+cleanNavMainIcons();
 cleanAuroraProvider();
-cleanAuroraWidgetProviders(boundedContexts);
+cleanAuroraWidgetProviders();
 await cleanNavigationI18n();
 
 // ── Post-clean assertions ───────────────────────────────────
