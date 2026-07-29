@@ -18,6 +18,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -295,8 +296,10 @@ function main(): void {
 // Entry point guard: only run when this file is invoked directly, not when
 // imported by the test runner. Uses the resolved absolute path comparison so
 // that any importer whose filename ends in 'bump-version.ts' does not
-// accidentally trigger main().
-const scriptPath = new URL(import.meta.url).pathname;
+// accidentally trigger main(). fileURLToPath, not `new URL(...).pathname`: the
+// latter percent-encodes (a space in the checkout path becomes `%20`), which
+// would silently break the comparison and main() would never run.
+const scriptPath = fileURLToPath(import.meta.url);
 const callerPath = process.argv[1] ? path.resolve(process.argv[1]) : '';
 if (callerPath === path.resolve(scriptPath)) {
   main();
