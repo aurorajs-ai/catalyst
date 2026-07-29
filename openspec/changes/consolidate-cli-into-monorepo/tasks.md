@@ -1,7 +1,8 @@
 ## 1. Verificación previa (antes de mover nada)
 
-- [ ] 1.1 Comprobar que el packager es **determinista**: ejecutar `node scripts/packager/publish.mjs` dos veces sobre el árbol sin cambios y confirmar que la segunda no produce diff. Si NO lo es (timestamps, orden inestable), identificar la fuente de no-determinismo — el check de deriva del grupo 6 depende de esto y no se puede construir encima si falla.
-- [ ] 1.2 Confirmar que `git worktree list` en `aurora-catalyst-cli` no muestra worktrees activos (bloquearían el subtree).
+- [x] 1.1 Comprobar que el packager es **determinista**. — **El packager estaba ROTO**: abortaba en toda ejecución por su propia guarda de regresión (dos clean-steps enumeraban por nombre de BC y `gap-finder/workbench`, un módulo anidado, rompía la convención). Corregido en PR aparte contra `main` (`5fce5ad3`..`9875db6a`) rediseñando los clean-steps para apoyarse en la señal `apps/` de los imports. Determinismo verificado DESPUÉS del arreglo: dos ejecuciones limpias producen árboles byte-idénticos. El check de deriva del grupo 6 es viable.
+- [x] 1.2 Confirmar que `git worktree list` en `aurora-catalyst-cli` no muestra worktrees activos. — Solo el principal (`main`), no bloquea el subtree.
+- [x] 1.3 Traer el arreglo del packager a esta rama (`git merge main`), para que la regeneración del espejo del grupo 4 parta de un packager que funciona.
 
 ## 2. Subtree y limpieza
 

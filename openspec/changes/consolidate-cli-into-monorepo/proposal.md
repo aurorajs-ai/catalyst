@@ -12,6 +12,16 @@ Dos consecuencias medidas:
   llegó a cambiar el significado de un hallazgo: en la fase 2, una fuga de scripts a la plantilla se
   clasificó como "latente, no shipped" — no por mérito del packager, sino porque la plantilla llevaba
   dos semanas sin regenerarse.
+
+  **Causa real, descubierta al arrancar el apply de este change**: no era que nadie recordara
+  ejecutar el packager — es que **no podía ejecutarse**. Sus clean-steps enumeraban qué eliminar
+  derivándolo del nombre de directorio de cada BC, y un BC con módulo anidado
+  (`gap-finder/workbench`) rompía esa convención, dejando referencias vivas que hacían saltar la
+  guarda de regresión del propio packager. Abortaba en todas las ejecuciones. Se corrigió en un PR
+  aparte contra `main` (`5fce5ad3`..`9875db6a`), rediseñando los clean-steps para apoyarse en la
+  señal `apps/` de los imports en vez de enumerar nombres. Ese PR también destapó que, al volver a
+  funcionar, el packager publicaría por primera vez un spec acoplado a `gap-finder` que habría dejado
+  toda app generada con tests en rojo.
 - **No hay atomicidad entre convención y generador.** Las plantillas `.eta` de
   `src/templates/codegen/` (944 KB escritos a mano — el código fuente real del CLI) codifican las
   convenciones que viven en `backend/` y `frontend/`. Cambiar una convención y la plantilla que la
