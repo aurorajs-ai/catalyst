@@ -20,12 +20,8 @@
  *
  * Classification (per peer, within one package's check):
  *   SHARED                       both sides resolve to the same absolute path — the goal
- *   DUPLICATED                   both sides resolve, to DIFFERENT files, AND the package's built
- *                                dist references the peer at runtime — FAILS the check
+ *   DUPLICATED                   both sides resolve, to DIFFERENT files — FAILS the check
  *   NOT-RESOLVABLE-FROM-CONSUMER the consumer cannot resolve it at all — REPORTED, does not fail
- *   TYPE-ONLY                    both sides resolve, to DIFFERENT files, but the package's built
- *                                dist NEVER references the peer outside type declarations —
- *                                REPORTED, does not fail
  *
  * Why the third class does not fail, for `core-back`: five peers (`exif-reader`, `lodash`,
  * `sharp`, `uuid`, `uuid-validate`) are declared as peers by core-back but never declared by the
@@ -35,13 +31,6 @@
  * Reclassifying them is an explicit non-goal, tracked separately (design.md, Open Questions).
  * `core-front`'s peers (`@angular/common`, `@angular/compiler`, `@angular/core`) are all declared
  * outright by `frontend/package.json`, so this class is expected to be empty for it.
- *
- * Why the fourth class does not fail: a singleton requirement is a RUNTIME property. `core-back`
- * declares `@nestjs-modules/mailer` as a peer and imports only its `TransportType` type; TypeScript
- * erases type-only imports, so `dist/**\/*.js` never mentions the package (only the emitted
- * `.d.ts` does) and two physical copies cannot produce two runtime class identities. The
- * distinction is derived MECHANICALLY from the built `dist` (`isPeerReferencedAtRuntime`), never
- * from a hand-maintained list — see that function for the exact mechanism.
  */
 
 import fs from 'node:fs';
@@ -53,7 +42,6 @@ const RESOLUTION = {
   SHARED: 'SHARED',
   DUPLICATED: 'DUPLICATED',
   NOT_RESOLVABLE_FROM_CONSUMER: 'NOT-RESOLVABLE-FROM-CONSUMER',
-  TYPE_ONLY: 'TYPE-ONLY',
 } as const;
 
 export type ResolutionStatus = (typeof RESOLUTION)[keyof typeof RESOLUTION];
@@ -94,20 +82,10 @@ export interface PackagePeerReport {
  * A peer the PACKAGE itself cannot resolve is reported as NOT-RESOLVABLE-FROM-CONSUMER too:
  * nothing is duplicated if nothing resolves, and this check is not the place to diagnose a
  * broken package install.
- *
- * `referencedAtRuntime` decides the fork's verdict when both sides resolve, to different files:
- * a singleton requirement is a RUNTIME property, so a peer the package's built `dist` never
- * references outside type declarations (TypeScript erases type-only imports) cannot produce two
- * class identities, cannot break `instanceof`, and cannot break NestJS DI — the three failure
- * modes DUPLICATED exists to prevent. Defaults to `true` so every pre-existing call site (and the
- * fabricated fixtures in this file's own tests, which are not exercising this dimension) keeps
- * classifying a two-file fork as DUPLICATED unless a caller has actually measured the dist and
- * found no reference.
  */
 export function classifyResolution(
   fromConsumer: string | null,
   fromPackage: string | null,
-  referencedAtRuntime: boolean = true,
 ): ResolutionStatus {
   if (fromConsumer === null || fromPackage === null) {
     return RESOLUTION.NOT_RESOLVABLE_FROM_CONSUMER;
@@ -115,10 +93,6 @@ export function classifyResolution(
 
   if (fromConsumer === fromPackage) {
     return RESOLUTION.SHARED;
-  }
-
-  if (!referencedAtRuntime) {
-    return RESOLUTION.TYPE_ONLY;
   }
 
   return RESOLUTION.DUPLICATED;
@@ -139,17 +113,6 @@ export function unresolvablePeers(results: PeerResolution[]): PeerResolution[] {
   return results.filter((result) => result.status === RESOLUTION.NOT_RESOLVABLE_FROM_CONSUMER);
 }
 
-/**
- * Returns the peers forked into two physical files that carry no singleton requirement, because
- * the package's built output never references them outside type declarations. Reported, not a
- * failing class — see `classifyResolution` for why. Kept as its own class rather than merged into
- * `unresolvablePeers`: the two report opposite situations (one side cannot resolve at all vs. both
- * resolve but the fork is inert), and collapsing them would hide which one a reader is looking at.
- */
-export function typeOnlyPeers(results: PeerResolution[]): PeerResolution[] {
-  return results.filter((result) => result.status === RESOLUTION.TYPE_ONLY);
-}
-
 /** Renders a human-readable report for ONE package. Pure: takes results, returns a string. */
 export function formatReport(results: PeerResolution[], repoRoot: string): string {
   const relative = (absolute: string | null): string =>
@@ -158,7 +121,6 @@ export function formatReport(results: PeerResolution[], repoRoot: string): strin
   const shared = results.filter((result) => result.status === RESOLUTION.SHARED);
   const duplicated = duplicatedPeers(results);
   const unresolvable = unresolvablePeers(results);
-  const typeOnly = typeOnlyPeers(results);
 
   const lines: string[] = [];
 
@@ -168,7 +130,7 @@ export function formatReport(results: PeerResolution[], repoRoot: string): strin
   for (const result of results) {
     lines.push(`  [${result.status}] ${result.peer}`);
 
-    if (result.status === RESOLUTION.DUPLICATED || result.status === RESOLUTION.TYPE_ONLY) {
+    if (result.status === RESOLUTION.DUPLICATED) {
       lines.push(`      from consumer: ${relative(result.fromConsumer)}`);
       lines.push(`      from package:  ${relative(result.fromPackage)}`);
     }
@@ -177,7 +139,7 @@ export function formatReport(results: PeerResolution[], repoRoot: string): strin
   lines.push('');
   lines.push(
     `SHARED: ${shared.length} · DUPLICATED: ${duplicated.length} · ` +
-      `NOT-RESOLVABLE-FROM-CONSUMER: ${unresolvable.length} · TYPE-ONLY: ${typeOnly.length}`,
+      `NOT-RESOLVABLE-FROM-CONSUMER: ${unresolvable.length}`,
   );
 
   if (unresolvable.length > 0) {
@@ -187,17 +149,6 @@ export function formatReport(results: PeerResolution[], repoRoot: string): strin
         `(${unresolvable.map((result) => result.peer).join(', ')}) are a PRE-EXISTING gap, ` +
         `separately tracked: they are declared as peers by the package but never declared by its ` +
         `consumer, and have no singleton requirement. They do NOT fail this check.`,
-    );
-  }
-
-  if (typeOnly.length > 0) {
-    lines.push('');
-    lines.push(
-      `Note — the ${typeOnly.length} type-only peer(s) ` +
-        `(${typeOnly.map((result) => result.peer).join(', ')}) resolve to two physical files, ` +
-        `but the package's built dist never references them outside type declarations. ` +
-        `TypeScript erases type-only imports, so two copies cannot produce two runtime classes. ` +
-        `They do NOT fail this check.`,
     );
   }
 
@@ -232,11 +183,14 @@ const CONSUMER_DIR_BY_SLUG: Record<string, string> = {
  * declares at least one peer dependency, sorted by slug.
  *
  * The singleton requirement this check exists to verify only applies to a package that shares
- * something with a consumer via `peerDependencies` — that is the entire mechanism DUPLICATED,
- * SHARED and TYPE-ONLY classify. `packages/cli` is publishable but declares none: nothing in this
- * workspace depends on it, it is run by a person (proposal.md, "Non-Goals" — no `require()` chain
- * from anywhere in the repo makes it a consumer). Filtering on "declares peers" is a structural
- * rule general enough to cover it without naming it, exactly like the other two filters here.
+ * something with a consumer via `peerDependencies` — that is the entire mechanism DUPLICATED and
+ * SHARED classify. `packages/cli` is publishable but declares none: nothing in this workspace
+ * depends on it, it is run by a person (proposal.md, "Non-Goals" — no `require()` chain from
+ * anywhere in the repo makes it a consumer). It is also not a pnpm workspace member (excluded from
+ * `pnpm-workspace.yaml`'s `packages:` list) but its directory still physically exists under
+ * `packages/`, so the filesystem scan below still finds it — this filter is what keeps it out,
+ * independent of workspace membership. Filtering on "declares peers" is a structural rule general
+ * enough to cover it without naming it, exactly like the other filter here.
  */
 export function publishablePackages(repoRoot: string): PublishablePackage[] {
   const packagesDir = path.join(repoRoot, 'packages');
@@ -351,48 +305,6 @@ export function resolutionSides(repoRoot: string, slug: string): ResolutionSides
   };
 }
 
-/** Recursively lists every `.js` file under `dir`. Excludes `.d.ts` by construction: a type
- * declaration file's extension is `.d.ts`, never `.js`, so a `.js`-only walk never opens one. */
-function listJsFiles(dir: string): string[] {
-  const entries = fs.readdirSync(dir, { withFileTypes: true });
-  const files: string[] = [];
-
-  for (const entry of entries) {
-    const entryPath = path.join(dir, entry.name);
-
-    if (entry.isDirectory()) {
-      files.push(...listJsFiles(entryPath));
-    } else if (entry.isFile() && entry.name.endsWith('.js')) {
-      files.push(entryPath);
-    }
-  }
-
-  return files;
-}
-
-/**
- * Derives, MECHANICALLY from the package's built output, whether `peer` is referenced at runtime.
- *
- * Never a hand-maintained exception list: this reads the actual `.js` files under `packageDir`
- * (which is always `packages/<slug>/dist` — see `resolutionSides`) and searches for the syntax
- * Node/a bundler uses to load a module at runtime — `require("peer")`, `require("peer/sub/path")`,
- * a static `from "peer"`, or a dynamic `import("peer")` — with the specifier immediately followed
- * by a quote, a subpath separator, or nothing else on the same token. A `.d.ts` file re-exporting
- * `peer`'s types is never opened, because `listJsFiles` only opens `.js` files: TypeScript emits
- * type-only imports into `.d.ts`, never into the `.js` it erases them from.
- *
- * A later regen of the peer's own package that adds a genuine runtime call would show up here on
- * the next build+run, exactly as required: the exemption is re-derived every time, never frozen.
- */
-export function isPeerReferencedAtRuntime(packageDir: string, peer: string): boolean {
-  const escapedPeer = peer.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const referencePattern = new RegExp(`(?:require\\(|from\\s+|import\\()\\s*['"]${escapedPeer}(?:['"/])`);
-
-  return listJsFiles(packageDir).some((file) =>
-    referencePattern.test(fs.readFileSync(file, 'utf8')),
-  );
-}
-
 /** Resolves every declared peer of ONE package from both sides and classifies each one. */
 export function checkPeerSingletonForPackage(repoRoot: string, slug: string): PeerResolution[] {
   const { consumerDir, packageDir } = resolutionSides(repoRoot, slug);
@@ -400,14 +312,10 @@ export function checkPeerSingletonForPackage(repoRoot: string, slug: string): Pe
   return declaredPeers(repoRoot, slug).map((peer) => {
     const fromConsumer = resolveFrom(peer, consumerDir);
     const fromPackage = resolveFrom(peer, packageDir);
-    const referencedAtRuntime =
-      fromConsumer !== null && fromPackage !== null && fromConsumer !== fromPackage
-        ? isPeerReferencedAtRuntime(packageDir, peer)
-        : true;
 
     return {
       peer,
-      status: classifyResolution(fromConsumer, fromPackage, referencedAtRuntime),
+      status: classifyResolution(fromConsumer, fromPackage),
       fromConsumer,
       fromPackage,
     };

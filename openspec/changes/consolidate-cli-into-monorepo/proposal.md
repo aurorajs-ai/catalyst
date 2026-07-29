@@ -73,18 +73,9 @@ aplica. El valor de esta fase es la atomicidad y el fin de la escritura entre re
   publicación que no puede publicar un `dist/` sin construir.
 
 ### Modified Capabilities
-- `core-back-workspace-package`: la guarda de copia única gana una CUARTA clasificación,
-  `TYPE-ONLY`, para un peer que ambos lados resuelven a ficheros distintos pero que el paquete
-  nunca referencia en runtime. Descubierto al traer el CLI: sus dependencias (oclif → `debug` →
-  `supports-color`) bifurcaron el hash de peers de `@nestjs-modules/mailer`, que `core-back` declara
-  como peer pero solo usa en posición de TIPO — el `.js` compilado no lo menciona, únicamente el
-  `.d.ts`. La clasificación `DUPLICATED` era correcta pero su consecuencia (identidades de clase
-  distintas rompen la DI) no aplica a un tipo, que se borra al compilar. La distinción se deriva
-  MECÁNICAMENTE del `dist` del paquete, no de una lista de excepciones mantenida a mano.
-
-El requirement de ambas specs sobre la plantilla del CLI ("the CLI-scaffolded template never
-receives monorepo wiring") sigue siendo cierto sin cambios: el packager sigue filtrando lo mismo,
-solo cambia dónde escribe.
+Ninguna. Los requirements de `core-back-workspace-package` y `core-front-workspace-package` sobre la
+plantilla del CLI ("the CLI-scaffolded template never receives monorepo wiring") siguen siendo
+ciertos sin cambios: el packager sigue filtrando lo mismo, solo cambia dónde escribe.
 
 ## Business rules affected
 
