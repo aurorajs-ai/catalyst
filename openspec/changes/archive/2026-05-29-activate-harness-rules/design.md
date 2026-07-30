@@ -8,7 +8,7 @@ El sistema Business Rules (BR) ya está activado en tres capas, y este change la
               PROMPT-TIME                PROPOSE-TIME              WRITE-TIME
           (UserPromptSubmit)           (/opsx:propose)            (PreToolUse)
                   │                          │                         │
-  BR   inject-rules-context.ts      openspec/config.yaml      architecture-checkpoint.ts
+  BR   inject-prompt-context.ts      openspec/config.yaml      architecture-checkpoint.ts
        (carga BR index, top-3,      ("Business rules          (bloquea 1er Write a fichero
         footer "memoria")            affected", HALT en        NUEVO bajo @(api|app|aurora|
                                      CONTRADICT)               bridges) — por ESTRUCTURA)
@@ -75,7 +75,7 @@ Se propaga a `harness-rules-index.json` (`byId[id].detect`). El content-guard re
 
 ### Decisión 3 — Inyección en prompt: extender el hook existente, bloque separado, presupuesto propio
 
-**Elegimos**: `inject-rules-context.ts` carga TAMBIÉN el índice HR e inyecta un bloque etiquetado aparte.
+**Elegimos**: `inject-prompt-context.ts` carga TAMBIÉN el índice HR e inyecta un bloque etiquetado aparte.
 
 - **Un solo hook** (no un segundo `npx tsx` por cada prompt; el timeout es 5s y dos cold-starts lo presionan).
 - **Bloque separado** con framing de CONSTRAINT (las HR gobiernan lo que vas a tocar) — NO el footer de BR ("reglas son memoria, no enforcement"), que es la filosofía opuesta.
@@ -106,7 +106,7 @@ Se propaga a `harness-rules-index.json` (`byId[id].detect`). El content-guard re
 
 ## Risks / Trade-offs
 
-- **[Riesgo]** Regresión del comportamiento BR al extender los hooks compartidos (`inject-rules-context.ts`, `architecture-checkpoint.ts`) → **Mitigación**: tasks de verificación que confirman que, con índice HR ausente o vacío, los hooks producen exactamente la salida BR previa; y que el bloque BR de `config.yaml` queda intacto.
+- **[Riesgo]** Regresión del comportamiento BR al extender los hooks compartidos (`inject-prompt-context.ts`, `architecture-checkpoint.ts`) → **Mitigación**: tasks de verificación que confirman que, con índice HR ausente o vacío, los hooks producen exactamente la salida BR previa; y que el bloque BR de `config.yaml` queda intacto.
 
 - **[Riesgo]** Falsos positivos del content-guard → **Mitigación**: solo patrones mecánicos sin ambigüedad; `detect.pattern` como substring literal por defecto; cada regla aporta su `message`. Empezamos con un único patrón (HR-ACL-001). El guard solo aplica a reglas `state: active` con `detect`.
 

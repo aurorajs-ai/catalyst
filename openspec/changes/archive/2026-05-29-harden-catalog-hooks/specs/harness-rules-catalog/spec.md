@@ -38,7 +38,7 @@ When the Harness Rules index (`cliter/harness-rules-index.json`) is absent, the 
 #### Scenario: Notice emitted when the index is absent
 
 - **WHEN** a user prompt is submitted and `cliter/harness-rules-index.json` does not exist
-- **THEN** the `inject-rules-context.ts` hook emits a one-line non-blocking notice (to stderr) instructing the developer to run `pnpm hr:generate`, and exits 0 without affecting the prompt
+- **THEN** the `inject-prompt-context.ts` hook emits a one-line non-blocking notice (to stderr) instructing the developer to run `pnpm hr:generate`, and exits 0 without affecting the prompt
 
 #### Scenario: No notice when the index exists
 

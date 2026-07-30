@@ -14,7 +14,7 @@
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "description": "Search terms (deliberately bilingual). Used by the conflict detector and inject-rules-context hook to find relevant rules from a prompt.",
+      "description": "Search terms (deliberately bilingual). Used by the conflict detector and inject-prompt-context hook to find relevant rules from a prompt.",
       "items": {
         "type": "string",
         "minLength": 1

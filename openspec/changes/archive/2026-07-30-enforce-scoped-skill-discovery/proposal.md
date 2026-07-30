@@ -105,7 +105,7 @@ cualquier YAML con `labelI18n`, cualquier schema con columna `_i18n`, el switche
 `site-header.ts`, el `environment`), `transloco-i18n` (importa al crear un scope nuevo, no al añadir
 una clave), `business-rules-guard` y `harness-rules-guard` (su disparador *"about to touch code
 governed by an active rule"* es abierto por construcción, **y** ya están cubiertas por
-`inject-rules-context.ts` + el content-guard + la mensajería del checkpoint). Las 14 restantes se
+`inject-prompt-context.ts` + el content-guard + la mensajería del checkpoint). Las 14 restantes se
 disparan por tarea y se quedan en el índice de ámbito.
 
 ### 2. `generate-skills-index.ts` — descubrimiento a profundidad arbitraria

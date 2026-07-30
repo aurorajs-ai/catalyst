@@ -206,7 +206,7 @@ level down: an asset that looks like a safety net while being inert.
 ### Requirement: The emitted hooks execute in a scaffolded app
 
 The four hooks registered in the emitted `.claude/settings.json` MUST load their imports without
-error in a scaffolded app: `inject-rules-context.ts`, `architecture-checkpoint.ts`,
+error in a scaffolded app: `inject-prompt-context.ts`, `architecture-checkpoint.ts`,
 `harness-rules-content-guard.ts` and `lint-barrels.ts`. The `harness-rules-catalog` capability already
 specifies clean degradation when the index is absent; this requirement covers the level below it,
 where the import never got far enough to evaluate that.
@@ -218,5 +218,5 @@ where the import never got far enough to evaluate that.
 
 #### Scenario: Harness rules are injected at prompt time
 
-- **WHEN** `inject-rules-context.ts` runs in that scaffold with the harness index present
+- **WHEN** `inject-prompt-context.ts` runs in that scaffold with the harness index present
 - **THEN** it does not emit the missing-index notice and can select active rules by `byPath`

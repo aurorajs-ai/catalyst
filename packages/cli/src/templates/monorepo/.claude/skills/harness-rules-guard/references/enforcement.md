@@ -16,7 +16,7 @@ nature of HR (constraints, not crystallized invariants).
               PROMPT-TIME                PROPOSE-TIME              WRITE-TIME
           (UserPromptSubmit)            (/opsx:propose)            (PreToolUse)
                   │                          │                         │
-       inject-rules-context.ts      openspec/config.yaml      architecture-checkpoint.ts
+       inject-prompt-context.ts      openspec/config.yaml      architecture-checkpoint.ts
        (loads HR index, top-N,      (HR guidance folded into  (existing structural gate —
         SEPARATE block, framed       context: + rules —        on block, APPENDS governing
         as CONSTRAINTS)              "Harness rules            HR-IDs to the message)
@@ -29,7 +29,7 @@ nature of HR (constraints, not crystallized invariants).
 
 ### Layer 1 — Prompt-time injection (`UserPromptSubmit`)
 
-`.claude/hooks/inject-rules-context.ts` loads `cliter/harness-rules-index.json`
+`.claude/hooks/inject-prompt-context.ts` loads `cliter/harness-rules-index.json`
 in addition to the BR index, scores active HR rules (primarily by bilingual
 keyword), and injects the most relevant ones as a **SEPARATE labeled block** with
 **CONSTRAINT framing** — distinct from the BR footer that frames rules as
@@ -165,6 +165,6 @@ create new) and run `pnpm hr:generate && pnpm hr:validate`.
   degrade to pure BR behavior: prompt injection emits only the BR block, the
   checkpoint emits only its structural message, the content-guard finds no
   patterns and blocks nothing.
-- Extending the shared hooks (`inject-rules-context.ts`,
+- Extending the shared hooks (`inject-prompt-context.ts`,
   `architecture-checkpoint.ts`) preserves 100% of the observable BR behavior —
   this is a verified invariant of the change.
