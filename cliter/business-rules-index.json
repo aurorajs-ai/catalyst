@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-29T17:57:31.194Z",
+  "generatedAt": "2026-07-30T23:36:42.148Z",
   "totalFiles": 40,
   "totalRules": 97,
   "activeRules": 87,
@@ -4396,7 +4396,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-22"
+      "last_updated": "2026-07-31"
     },
     "BR-TOOLS-CUSTOM-FIELD-004": {
       "id": "BR-TOOLS-CUSTOM-FIELD-004",
@@ -4428,7 +4428,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-22"
+      "last_updated": "2026-07-31"
     }
   },
   "byBoundedContext": {
