@@ -2,7 +2,7 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-07-29T17:57:31.194Z`
+- Generado: `2026-07-30T23:36:42.148Z`
 - Reglas totales: **97**
   - Activas: 87
   - Derogadas: 10
@@ -108,5 +108,5 @@
 | `BR-REPORT-CATEGORY-002` | El nombre de una categoría debe ser único | reporting | report-category | `active` | `blocking` | 2026-07-02 | [link](../../cliter/reporting/business-rules/report-category.md) |
 | `BR-REPORT-FAVORITE-001` | El favorito de un reporte pertenece exclusivamente a la cuenta del JWT | reporting | report-favorite | `active` | `blocking` | 2026-07-02 | [link](../../cliter/reporting/business-rules/report-favorite.md) |
 | `BR-SAP-EVENT-LOG-001` | El registro durable de un evento refleja el número real de intentos de procesamiento y el instante del último intento terminal; el campo `status` es el único discriminador del resultado (procesado vs dead-letter). | sap-integration | sap-event-log | `active` | `informational` | 2026-06-24 | [link](../../cliter/sap-integration/business-rules/sap-event-log.md) |
-| `BR-TOOLS-CUSTOM-FIELD-001` | Una definición de campo personalizado pertenece a un grupo y su key es inmutable | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-07-22 | [link](../../cliter/tools/business-rules/custom-field.md) |
-| `BR-TOOLS-CUSTOM-FIELD-004` | Un grupo aflora sólo a las entidades listadas en `entity_types` (resolución fail-closed) | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-07-22 | [link](../../cliter/tools/business-rules/custom-field.md) |
+| `BR-TOOLS-CUSTOM-FIELD-001` | Una definición de campo personalizado pertenece a un grupo y su key es inmutable | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-07-31 | [link](../../cliter/tools/business-rules/custom-field.md) |
+| `BR-TOOLS-CUSTOM-FIELD-004` | Un grupo aflora sólo a las entidades listadas en `entity_types` (resolución fail-closed) | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-07-31 | [link](../../cliter/tools/business-rules/custom-field.md) |

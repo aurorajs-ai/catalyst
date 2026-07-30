@@ -65,15 +65,35 @@ describe('ToolsUpdateCustomFieldDefinitionByIdHandler', () => {
   });
 
   it('rejects a payload that changes the immutable key', async () => {
-    await expect(
-      handler.main(
-        { id: DEFINITION_ID, key: 'preferred_contact_method_changed' },
-        undefined,
-        handlerMeta,
-      ),
-    ).rejects.toThrow(BadRequestException);
+    const error = await handler
+      .main({ id: DEFINITION_ID, key: 'preferred_contact_method_changed' }, undefined, handlerMeta)
+      .then(
+        () => null,
+        (rejected: unknown) => rejected,
+      );
 
+    expect(error).toBeInstanceOf(BadRequestException);
+    // Object body, never a plain string: the Apollo ErrorLink resolves the toast copy from this
+    // translation key. A string body ships an untranslated message — that exact regression reached
+    // main on 2026-07-23, so this assertion is what keeps the translated pipeline wired.
+    expect((error as BadRequestException).getResponse()).toEqual({
+      translation: 'tools.error.customFieldDefinitionKeyImmutable',
+      params: {
+        key: 'preferred_contact_method',
+        attemptedKey: 'preferred_contact_method_changed',
+      },
+    });
     expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
+  it('proceeds when the payload omits the key entirely', async () => {
+    await handler.main({ id: DEFINITION_ID, required: true }, undefined, handlerMeta);
+
+    expect(updateByIdService.main).toHaveBeenCalledWith(
+      expect.objectContaining({ id: DEFINITION_ID, required: true }),
+      undefined,
+      handlerMeta,
+    );
   });
 
   it('allows updating labelI18n without changing the key', async () => {
