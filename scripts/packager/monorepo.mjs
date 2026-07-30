@@ -22,9 +22,13 @@ async function copyMonorepo() {
       '.husky/**',
       '.vscode/**',
       'cliter/business-rules-index.json',
+      'cliter/harness-rules-index.json',
+      'cliter/harness-rules/**',
       'docs/**',
       'openspec/config.yaml',
+      'scripts/_catalog-runtime/**',
       'scripts/business-rules/**',
+      'scripts/harness-rules/**',
       '.envrc',
       '.gitignore',
       '.mcp.json',
@@ -64,9 +68,9 @@ const GENERATED_TIMESTAMP_SENTINEL = '1970-01-01T00:00:00.000Z';
 /**
  * Normalize the wall-clock generation timestamp embedded in the copied rule-catalog artifacts.
  *
- * `cliter/business-rules-index.json` and `docs/{business-rules,harness-rules}/INDEX.md` are copied
- * verbatim by `copyMonorepo()`, but `br:generate`/`hr:generate` stamp each with a `generatedAt` /
- * `- Generado:` value taken from `Date.now()` at the moment they last ran — unrelated to any
+ * `cliter/{business-rules,harness-rules}-index.json` and `docs/{business-rules,harness-rules}/INDEX.md`
+ * are copied verbatim by `copyMonorepo()`, but `br:generate`/`hr:generate` stamp each with a
+ * `generatedAt` / `- Generado:` value taken from `Date.now()` at the moment they last ran — unrelated to any
  * semantic change in the source `.md` catalogs this repository's `cliter/**\/business-rules/*.md`
  * or `cliter/harness-rules/*.md` actually contain. Left un-normalized, the drift check
  * (`cli-template-drift-check.yml`) would report drift on this change's OWN commit whenever an
@@ -77,10 +81,14 @@ const GENERATED_TIMESTAMP_SENTINEL = '1970-01-01T00:00:00.000Z';
  * filtering one line inside one file is not an option — normalizing the value at copy time is.
  */
 function normalizeGeneratedTimestamps() {
-  const jsonPath = `${PUBLISH}/cliter/business-rules-index.json`;
-  const index = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
-  index.generatedAt = GENERATED_TIMESTAMP_SENTINEL;
-  fs.writeFileSync(jsonPath, `${JSON.stringify(index, null, 2)}\n`, 'utf8');
+  for (const jsonPath of [
+    `${PUBLISH}/cliter/business-rules-index.json`,
+    `${PUBLISH}/cliter/harness-rules-index.json`,
+  ]) {
+    const index = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+    index.generatedAt = GENERATED_TIMESTAMP_SENTINEL;
+    fs.writeFileSync(jsonPath, `${JSON.stringify(index, null, 2)}\n`, 'utf8');
+  }
 
   for (const mdPath of [
     `${PUBLISH}/docs/business-rules/INDEX.md`,
@@ -100,8 +108,12 @@ function normalizeGeneratedTimestamps() {
 export async function editPackageJson(publishDir = PUBLISH) {
   const pkg = await fse.readJson(`${publishDir}/package.json`);
 
+  // Only the packager itself uses these two, and the packager does not travel. `fast-glob` is NOT
+  // in this list: the copied `scripts/` tree imports it (`_catalog-runtime`, `harness-rules` and
+  // `business-rules` all do), so a scaffolded app needs it declared. It used to be stripped while
+  // `scripts/business-rules/**` already shipped and already imported it — resolving only by
+  // accident, through `shamefully-hoist=true` plus some other package's transitive dependency.
   delete pkg.devDependencies['fs-extra'];
-  delete pkg.devDependencies['fast-glob'];
   delete pkg.devDependencies['ts-morph'];
 
   // A scaffolded app is backend + frontend. It has no `packages/*` workspace packages and none of
@@ -120,19 +132,18 @@ export async function editPackageJson(publishDir = PUBLISH) {
   delete pkg.scripts['release:cli'];
   delete pkg.scripts['test:release-helpers'];
 
-  // Scripts pointing at `scripts/` subtrees `copyMonorepo()` does not copy (only
-  // `scripts/business-rules/**` survives the allow-list below). Found by
-  // `monorepo-script-paths.test.mjs`, which resolves every emitted script's referenced path
-  // against the template tree instead of relying on this list staying in sync by hand — keep
+  // Scripts pointing at `scripts/` subtrees `copyMonorepo()` does not copy — the release
+  // orchestration, the worktree helper, the theme tooling and the packager's own suite, all of them
+  // this repository's machinery rather than a scaffolded app's. The `hr:*` scripts and
+  // `test:catalog` are deliberately NOT here: their subtrees (`scripts/harness-rules/**`,
+  // `scripts/_catalog-runtime/**`) now ship, so a scaffolded app can run them.
+  //
+  // Found by `monorepo-script-paths.test.mjs`, which resolves every emitted script's referenced
+  // path against the template tree instead of relying on this list staying in sync by hand — keep
   // that test as the source of truth; this list only needs to satisfy it.
   delete pkg.scripts['dev:wt'];
-  delete pkg.scripts['hr:check'];
-  delete pkg.scripts['hr:generate'];
-  delete pkg.scripts['hr:lint-barrels'];
-  delete pkg.scripts['hr:validate'];
   delete pkg.scripts['release'];
   delete pkg.scripts['test:bump-version'];
-  delete pkg.scripts['test:catalog'];
   delete pkg.scripts['test:packager'];
   delete pkg.scripts['test:theme'];
   delete pkg.scripts['theme:adapt'];
@@ -177,34 +188,11 @@ export async function editPnpmWorkspace(publishDir = PUBLISH) {
   console.log('✓ Edited pnpm-workspace.yaml');
 }
 
-/**
- * Strip the harness-rules catalog block and the barrel-lint block from the emitted
- * `.husky/pre-commit` — both invoke scripts a scaffolded app does not ship.
- *
- * `.husky/**` is copied verbatim by `copyMonorepo()`, so without this step a scaffolded app's
- * pre-commit hook would still call `pnpm --silent hr:generate` / `hr:validate` / `hr:lint-barrels`.
- * `editPackageJson()` deletes all three scripts (`hr:*`, see its delete-list) and `copyMonorepo()`
- * never copies `scripts/harness-rules/**` — pnpm exits 1 on a missing script, so the harness-rules
- * `run_catalog` call aborts any commit staging a `cliter/harness-rules/*.md`, and the barrel-lint
- * block is WORSE: it runs unconditionally on any staged `.ts` under `backend/src/` or
- * `frontend/src/app/domains/admin/apps/` (not gated behind a `cliter/` path like the catalog
- * blocks), so it aborts nearly every real commit with the misleading message "violación blocking
- * (HR-BARRELS-002) encontrada" for a script that was never shipped.
- *
- * The business-rules block is left untouched on purpose: `br:generate`/`br:validate` survive
- * `editPackageJson()`'s delete-list (only the `hr:*` scripts are dropped) and
- * `scripts/business-rules/**` IS copied, so that block keeps working in a scaffolded app.
- */
-function cleanPreCommitHook() {
-  const hookPath = `${PUBLISH}/.husky/pre-commit`;
-  const content = fs.readFileSync(hookPath, 'utf8');
-
-  let cleaned = content.replace(/\n# Harness rules:.*\nrun_catalog 'harness-rules'.*\n(?=\n)/, '');
-  cleaned = cleaned.replace(/\n# Barrel lint:[\s\S]*$/, '\n');
-
-  fs.writeFileSync(hookPath, cleaned, 'utf8');
-  console.log('✓ Cleaned .husky/pre-commit — removed harness-rules and barrel-lint blocks');
-}
+// `.husky/**` is copied verbatim by `copyMonorepo()` and stays that way: every block in the emitted
+// pre-commit hook is now executable in a scaffolded app. The harness-rules `run_catalog` call and the
+// barrel-lint block used to be stripped here because they invoked `hr:*` scripts the template did not
+// ship; both the scripts and the runtime they need travel now, so there is nothing left to strip.
+// `monorepo-mirror-artifacts.test.mjs` asserts all three catalog blocks survive.
 
 // ── Execute pipeline ────────────────────────────────────────
 
@@ -218,7 +206,6 @@ if (invokedDirectly) {
   await copyMonorepo();
   createDirectories();
   normalizeGeneratedTimestamps();
-  cleanPreCommitHook();
   await editPackageJson();
   await editPnpmWorkspace();
   await copyToCLI(PUBLISH, CLI_DEST);
