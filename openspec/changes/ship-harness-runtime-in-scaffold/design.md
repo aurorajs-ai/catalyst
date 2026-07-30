@@ -92,16 +92,42 @@ verificación lo ejercita en un scaffold real antes de dar el change por bueno.
 
 ### D4 — La tercera superficie se añade como `describe` en el test que ya sostiene la invariante
 
-La guarda nueva escanea los `.claude/**/*.ts` **emitidos**, extrae de cada uno los especificadores de
-import/export relativos que apuntan a `scripts/`, y los resuelve contra el árbol de la plantilla. Va
-como tercer `describe` en `monorepo-script-paths.test.mjs`, donde ya viven los otros dos: la
-invariante es una sola —"todo activo emitido resuelve dentro de la plantilla"— y partirla en dos
-ficheros la haría más fácil de ignorar.
+La guarda nueva escanea los activos de código **emitidos**, extrae sus especificadores de módulo
+relativos y los resuelve contra el árbol de la plantilla. Va como tercer `describe` en
+`monorepo-script-paths.test.mjs`, donde ya viven los otros dos: la invariante es una sola —"todo
+activo emitido resuelve dentro de la plantilla"— y partirla en dos ficheros la haría más fácil de
+ignorar.
 
-Detalle load-bearing: `lint-barrels.ts` importa `'../../scripts/harness-rules/lint-barrels.js'`,
-pero el fichero en disco es `.ts` (convención ESM que `tsx` resuelve). Una resolución naive daría
-falso positivo. La resolución debe probar el especificador tal cual **y** con `.js` → `.ts`, y ese
-mapeo necesita su propio caso de test para que nadie lo "simplifique" después.
+Cuatro propiedades son load-bearing, y **cada una fue un agujero de la primera versión de esta guarda,
+detectado en la revisión adversarial del propio change** (`/code-review`, contexto fresco):
+
+1. **Superficie**: `.claude/**` **y** `scripts/**`, no solo los hooks. El defecto no es "los hooks
+   importan mal", es "un activo emitido importa algo que el allow-list no copió", y golpeó a
+   `scripts/business-rules/**` igual que a `.claude/hooks/**`.
+2. **Filtro**: se conserva **todo** especificador relativo, no solo los que contienen el literal
+   `scripts/`. `'../_catalog-runtime'` no contiene `scripts/`: un filtro por substring declaraba
+   seguro precisamente el import que estaba roto.
+3. **Formas de import**: `from '…'`, `import '…'` de efecto lateral, `import('…')` dinámico y en
+   posición de tipo, `require('…')`. La forma en posición de tipo existe hoy en
+   `scripts/business-rules/types.ts`. Y se **eliminan los comentarios antes** de extraer: el match
+   entre `import` y `from` es lazy, así que un comentario con `from '…'` dentro de un import
+   multilínea capturaba el especificador del comentario y perdía el real.
+4. **No-vacuidad**: los casos se registran DESDE la extracción, así que un extractor que deja de
+   casar no falla — desaparece, y la suite canta "todo verde" sin haber verificado nada. Medido:
+   neutralizar el extractor dejaba el fichero en 0 aserciones y la suite en verde. Se asserta que la
+   extracción total no es vacía y que lo es en dos ficheros ancla (un hook y una CLI copiada).
+
+La resolución debe aceptar los estilos que el árbol emitido usa de verdad —verbatim, `.js` → `.ts`,
+extensionless, y directorio vía `/index.*`— y aterrizar siempre en un **fichero**: un directorio sin
+index satisfaría `existsSync` resolviendo a nada. Un falso positivo aquí es tan dañino como un falso
+negativo, porque una guarda que da la alarma sin motivo acaba borrada.
+
+Los `**/*.test.*` quedan **excluidos** del escaneo, y no por comodidad: sus fixtures incrustan código
+sintético como literales de cadena (`lint-barrels.test.ts` asserta sobre `import { A } from './a'`),
+indistinguible de un import real para cualquier escáner textual. No pierden cobertura, porque los
+scripts `test:hooks`/`test:catalog` emitidos **los ejecutan**, y un módulo que no carga tumba la suite
+— verificación estrictamente más fuerte que resolver sus especificadores estáticamente. Esta exclusión
+solo es legítima gracias a D9.
 
 *Alternativa considerada:* ampliar el regex de `extractReferencedPaths()` para que también mire los
 `.ts`. Rechazada: mezcla dos dominios con reglas de resolución distintas (tokens de comando shell vs
@@ -132,6 +158,11 @@ importa `fast-glob`; hoy resuelve por casualidad, vía `shamefully-hoist=true` m
 transitiva de otro paquete. Depender de eso es depender de que nadie cambie un árbol de dependencias
 que no controlamos.
 
+Y era el menor de los dos problemas de esas CLIs: también importan `'../_catalog-runtime'`, que no se
+copiaba, así que `br:generate`/`br:validate` estaban directamente muertos en el consumidor. Este change
+lo arregla como efecto colateral de copiar el runtime, y la guarda de D4 es lo que impide que vuelva a
+pasar inadvertido.
+
 ### D7 — Estrategia de test y runner
 
 Runner: `pnpm test:packager` (`node --test "scripts/packager/**/*.test.mjs"`) para las guardas y los
@@ -154,6 +185,22 @@ Ninguna regla activa gobierna las rutas tocadas (los 9 patrones `byPath` apuntan
 `frontend/src/**`), así que no hay COMPLY/VIOLATE que declarar por path. Se anota, por trazabilidad,
 que el enfoque es el que `HR-MODES-001` prescribe: arreglar el generador en Framework mode en lugar
 de replicar workarounds aguas abajo.
+
+### D9 — Todo test que se envía tiene quien lo ejecute
+
+`test:catalog` pasa a cubrir los dos subárboles copiados
+(`scripts/{_catalog-runtime,harness-rules}/**/*.test.ts`). Hasta ahora globaba solo
+`_catalog-runtime`, así que los **68 casos** de `lint-barrels.test.ts` no los corría nadie: ni este
+repositorio (el job `tooling-tests.yml` invoca `test:catalog`, que no los veía) ni el consumidor. La
+suite pasa de 2 a 70 casos.
+
+Enviar un fichero de test sin runner es el mismo defecto que este change arregla, un nivel más abajo:
+un activo que parece red de seguridad y está inerte. Y es la precondición de la exclusión de
+`**/*.test.*` en D4 — excluirlos del escaneo estático solo vale si algo los ejecuta.
+
+*Alternativa considerada:* un script `test:harness-rules` separado. Rechazada: multiplicaría los pasos
+de CI y las claves del `package.json` emitido para la misma capacidad ("los tests de los catálogos"),
+cuando ampliar un glob basta.
 
 ## Risks / Trade-offs
 

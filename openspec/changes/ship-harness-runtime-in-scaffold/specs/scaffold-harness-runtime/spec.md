@@ -128,31 +128,80 @@ accident through hoisting.
 - **THEN** `fs-extra` and `ts-morph` are still absent, because only the packager uses them and the
   packager does not travel
 
-### Requirement: Every module import in an emitted .claude asset resolves inside the template
+### Requirement: Every relative module import in an emitted code asset resolves inside the template
 
-The packager's test suite MUST fail when a `scripts/`-bound module specifier in an emitted
-`.claude/**/*.ts` file does not resolve inside the template tree. This is the third surface of the
-invariant the suite already enforces for script commands and for `pnpm <script>` references: it is
-derived from the emitted tree, never from a hand-maintained list, so a future asset pointing at an
-uncopied path fails on its own.
+The packager's test suite MUST fail when a relative module specifier in an emitted code asset does not
+resolve to a file inside the template tree. The scanned surface is every emitted `.claude/**` and
+`scripts/**` TypeScript or JavaScript file, and the retained specifiers are every RELATIVE one — not
+only those whose text contains `scripts/`. This is the third surface of the invariant the suite
+already enforces for script commands and for `pnpm <script>` references: it is derived from the
+emitted tree, never from a hand-maintained list, so a future asset pointing at an uncopied path fails
+on its own.
 
-#### Scenario: Guard resolves every emitted hook import
+The breadth is not speculative. The business-rules CLIs shipped for months importing
+`'../_catalog-runtime'` — relative, uncopied, and with no literal `scripts/` in the specifier — so a
+guard scoped to `.claude/**` with a `scripts/` substring filter would have certified that defect as
+safe.
+
+#### Scenario: Guard resolves every emitted relative import
 
 - **WHEN** the packager suite runs against the emitted template
-- **THEN** every relative `scripts/`-bound specifier in the emitted `.claude/**/*.ts` files resolves
+- **THEN** every relative specifier in the emitted `.claude/**` and `scripts/**` code assets resolves
   to a file that exists inside the template
 
-#### Scenario: Extension mapping is honored
+#### Scenario: Every import form is covered
 
-- **WHEN** an emitted file imports `'../../scripts/harness-rules/lint-barrels.js'` and the file on
-  disk is `lint-barrels.ts`
-- **THEN** the guard treats it as resolved, having tried the specifier as written and with `.js`
-  rewritten to `.ts`
+- **WHEN** an emitted asset uses `from '…'`, a side-effect `import '…'`, a dynamic or type-position
+  `import('…')`, a `require('…')`, or a re-export `export * from '…'`
+- **THEN** the guard extracts the specifier from all of them
+
+#### Scenario: Specifiers inside comments are ignored
+
+- **WHEN** a relative specifier appears only inside a line or block comment, including a comment
+  nested inside a multi-line import statement
+- **THEN** the guard ignores the commented specifier and still extracts the statement's real one
+
+#### Scenario: Resolution honors the styles the emitted tree uses
+
+- **WHEN** an emitted asset imports `'…/lint-barrels.js'` backed by `lint-barrels.ts`, an
+  extensionless `'../_catalog-runtime/parse'`, or a directory `'../_catalog-runtime'` backed by an
+  `index.ts`
+- **THEN** the guard treats all three as resolved, and resolution always lands on a file — a
+  directory with no index file does NOT count as resolved
 
 #### Scenario: Guard fails on an uncopied import
 
-- **WHEN** an emitted asset imports from a `scripts/` subtree the allow-list does not copy
+- **WHEN** an emitted asset imports from a subtree the allow-list does not copy
 - **THEN** the packager suite fails, naming the offending file and specifier
+
+#### Scenario: Guard cannot pass vacuously
+
+- **WHEN** the extractor stops matching, whether through a refactor or a well-meant simplification
+- **THEN** the suite FAILS rather than silently registering fewer cases, because the extraction is
+  asserted to be non-empty overall and non-empty for named anchor assets
+
+#### Scenario: Test files are excluded because they are executed instead
+
+- **WHEN** the scanned surface is assembled
+- **THEN** `**/*.test.*` files are excluded, since their fixtures embed synthetic source that no
+  textual scanner can distinguish from real imports, and the emitted `test:hooks`/`test:catalog`
+  scripts run them — a module that fails to load fails the suite outright
+
+### Requirement: Every shipped test file has a runner that runs it
+
+The emitted `test:catalog` script MUST cover both copied catalog subtrees, so no shipped test file is
+distributed without a runner. Shipping a test nobody runs is the same defect this change fixes, one
+level down: an asset that looks like a safety net while being inert.
+
+#### Scenario: The harness-rules suite runs
+
+- **WHEN** `pnpm test:catalog` runs in this repository or in a scaffolded app
+- **THEN** it executes the test files of `scripts/_catalog-runtime/` AND of `scripts/harness-rules/`
+
+#### Scenario: Each copied subtree ships its own tests
+
+- **WHEN** the emitted `scripts/_catalog-runtime/` and `scripts/harness-rules/` are inspected
+- **THEN** each contains at least one `*.test.*` file
 
 ### Requirement: The emitted hooks execute in a scaffolded app
 
