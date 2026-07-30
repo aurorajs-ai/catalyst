@@ -66,7 +66,7 @@ scripts/business-rules/promote.ts                     ← cristaliza desde archi
 scripts/business-rules/document.ts                    ← bootstrap retroactivo
 scripts/business-rules/check.ts                       ← validación dirigida
 
-.claude/hooks/inject-rules-context.ts                 ← UserPromptSubmit hook
+.claude/hooks/inject-prompt-context.ts                 ← UserPromptSubmit hook
 
 .claude/commands/business-rules/promote.md            ← /business-rules:promote
 .claude/commands/business-rules/document.md           ← /business-rules:document
@@ -129,7 +129,7 @@ mkdir -p "$TARGET"/{scripts/business-rules,.claude/{hooks,commands/business-rule
 
 # Copiar archivos
 cp scripts/business-rules/*.ts "$TARGET"/scripts/business-rules/
-cp .claude/hooks/inject-rules-context.ts "$TARGET"/.claude/hooks/
+cp .claude/hooks/inject-prompt-context.ts "$TARGET"/.claude/hooks/
 cp .claude/commands/business-rules/*.md "$TARGET"/.claude/commands/business-rules/
 cp .claude/skills/business-rules-guard/SKILL.md "$TARGET"/.claude/skills/business-rules-guard/
 cp .claude/skills/business-rules-guard/references/*.md "$TARGET"/.claude/skills/business-rules-guard/references/
@@ -245,7 +245,7 @@ Añadir el hook `UserPromptSubmit`. Si el archivo no tiene la sección
         "hooks": [
           {
             "type": "command",
-            "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/inject-rules-context.ts\"",
+            "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/inject-prompt-context.ts\"",
             "timeout": 5
           }
         ]
@@ -368,7 +368,7 @@ docs/business-rules/                                  (nuevo dir, 5 archivos)
 cliter/production-planning/business-rules/            (nuevo, 3 archivos — REGLAS, no sistema)
 cliter/business-rules-index.json                      (nuevo, generado)
 scripts/business-rules/                               (nuevo dir, 10 archivos)
-.claude/hooks/inject-rules-context.ts                 (nuevo)
+.claude/hooks/inject-prompt-context.ts                 (nuevo)
 .claude/commands/business-rules/                      (nuevo dir, 4 archivos)
 .claude/skills/business-rules-guard/                  (nuevo dir, 4 archivos)
 .github/workflows/business-rules-check.yml            (nuevo)
@@ -386,7 +386,7 @@ CLAUDE.md                                             (modificado: +sección, +f
 ```bash
 # Commit 1 — Sistema (todo lo del sistema, sin reglas piloto)
 git add docs/business-rules/ scripts/business-rules/ \
-        .claude/hooks/inject-rules-context.ts \
+        .claude/hooks/inject-prompt-context.ts \
         .claude/commands/business-rules/ \
         .claude/skills/business-rules-guard/ \
         .github/workflows/business-rules-check.yml \

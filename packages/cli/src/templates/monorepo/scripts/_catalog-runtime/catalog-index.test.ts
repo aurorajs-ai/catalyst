@@ -4,7 +4,7 @@
  * duplicating the `try/catch` + `existsSync` + `JSON.parse` + guard shape that
  * `loadCatalogIndex` already implemented for BR/HR. `loadCatalogIndex` is
  * reimplemented on top of `loadJsonIndex` and must keep its exact behavior —
- * every consumer (`inject-rules-context.ts`, `architecture-checkpoint.ts`,
+ * every consumer (`inject-prompt-context.ts`, `architecture-checkpoint.ts`,
  * `harness-rules-content-guard.ts`, `harness-rules/audit.ts`) calls it with the
  * same two-argument signature and expects `null` on any failure, never a throw.
  *

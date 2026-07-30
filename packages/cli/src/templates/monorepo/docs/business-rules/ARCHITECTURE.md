@@ -150,7 +150,7 @@ con secciones; un parser markdown + sets de validación es más natural.
 - `check.ts` (los 4 modos).
 - `promote.ts` (busca dónde vive la regla a derogar).
 - `validate-citations.ts` (cruza `@rule` con `byId`).
-- **Hook `inject-rules-context.ts`** (matching del prompt vs reglas).
+- **Hook `inject-prompt-context.ts`** (matching del prompt vs reglas).
 
 **Cuándo se regenera**:
 
@@ -309,7 +309,7 @@ explícitamente.
 
 **Cuándo corre**: al iniciar cualquier sesión de Claude Code.
 
-#### `UserPromptSubmit` — `inject-rules-context.ts`
+#### `UserPromptSubmit` — `inject-prompt-context.ts`
 
 **Cuándo corre**: ANTES de cada prompt del usuario.
 
@@ -671,7 +671,7 @@ Todos los archivos creados por el sistema (excluyendo las reglas en sí):
 ├── .claude/
 │   ├── settings.json                                    ← (modificado) hook UserPromptSubmit
 │   ├── hooks/
-│   │   └── inject-rules-context.ts                      ← inyecta reglas relevantes
+│   │   └── inject-prompt-context.ts                      ← inyecta reglas relevantes
 │   ├── commands/
 │   │   └── business-rules/
 │   │       ├── promote.md                               ← /business-rules:promote

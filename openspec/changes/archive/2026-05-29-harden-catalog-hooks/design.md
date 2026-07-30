@@ -1,6 +1,6 @@
 ## Context
 
-The three catalog hooks (`architecture-checkpoint.ts`, `harness-rules-content-guard.ts`, `inject-rules-context.ts`) are committed and active. A flow review found four pieces of debt. This design pins the approach for each, with the load-bearing decision being ITEM 1 (reframe vs gate) and the mechanism for ITEM 2 (combined message). ITEMs 3 and 4 are low-risk hardening.
+The three catalog hooks (`architecture-checkpoint.ts`, `harness-rules-content-guard.ts`, `inject-prompt-context.ts`) are committed and active. A flow review found four pieces of debt. This design pins the approach for each, with the load-bearing decision being ITEM 1 (reframe vs gate) and the mechanism for ITEM 2 (combined message). ITEMs 3 and 4 are low-risk hardening.
 
 Relevant existing structure:
 - `architecture-checkpoint.ts`: structural gate, blocks first Write to a NEW file under `@(api|app|aurora|bridges)`, caches the path (`:111`) then `exit(2)` (`:126`); already resolves governing HR ids via `resolveGoverningHrIds` (`:139`, fully wrapped to return `[]` on any error).
@@ -47,7 +47,7 @@ Relevant existing structure:
 
 ### Decision 4 — ITEM 4: a non-blocking missing-index note
 
-**Chosen:** when a hook finds the HR index absent, emit a one-line note to stderr ("HR index missing — run `pnpm hr:generate` …") WITHOUT changing its exit code. Placement: the `inject-rules-context.ts` (UserPromptSubmit) hook is the best single emitter — it runs once per prompt (not per tool call, so no spam), and stderr from it surfaces as a non-blocking notice. The PreToolUse hooks keep silent-degrade to avoid firing the note on every Write. The note fires at most once per prompt and only when the index is genuinely missing (not when it is present-but-empty).
+**Chosen:** when a hook finds the HR index absent, emit a one-line note to stderr ("HR index missing — run `pnpm hr:generate` …") WITHOUT changing its exit code. Placement: the `inject-prompt-context.ts` (UserPromptSubmit) hook is the best single emitter — it runs once per prompt (not per tool call, so no spam), and stderr from it surfaces as a non-blocking notice. The PreToolUse hooks keep silent-degrade to avoid firing the note on every Write. The note fires at most once per prompt and only when the index is genuinely missing (not when it is present-but-empty).
 
 **Why not SessionStart:** a SessionStart emitter would fire once and scroll away; the prompt-time emitter re-surfaces it whenever the user is actually about to do work, which is when it matters.
 

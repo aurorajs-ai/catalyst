@@ -53,7 +53,7 @@ sin transformación.
 
 *Alternativa considerada:* copiar solo los `.md` y dejar que el consumidor genere el índice
 (`pnpm hr:generate`) en su primer commit o en un `postinstall`. Rechazada por dos razones. La primera
-es de secuencia: `inject-rules-context.ts` lee el índice en el **primer** prompt de la primera
+es de secuencia: `inject-prompt-context.ts` lee el índice en el **primer** prompt de la primera
 sesión, mucho antes de cualquier commit; sin índice el harness llega inerte y el consumidor no sabe
 por qué. La segunda es del drift check (`cli-template-drift-check.yml`), que compara directorios
 completos vía `git status --porcelain`: un índice generado en destino no es comparable con un espejo

@@ -9,7 +9,7 @@ de BR.
 Este change añade el tercer catálogo — las skills — sobre el mismo raíl. Lo relevante del estado
 actual, verificado en el worktree:
 
-- `.claude/hooks/inject-rules-context.ts` — dos bloques (BR, HR). `scoreRule()` puntúa cuatro
+- `.claude/hooks/inject-prompt-context.ts` — dos bloques (BR, HR). `scoreRule()` puntúa cuatro
   familias: `aggregates` (+10), `bounded_contexts` (+5), `keywords` (+3, ignora términos de <4
   caracteres), mención literal del id (+50). `main()` envuelve todo en `try/catch → exit(0)`.
 - `scripts/_catalog-runtime/catalog-index.ts` — `loadCatalogIndex()` es el cargador *fail-open* de
@@ -210,7 +210,7 @@ hecho no alerta a nadie.
 
 ### D8 — Estrategia de test: `node --test` vía `tsx`, TDD, dos suites separadas
 
-**Decisión**: el cambio del hook se testea en `.claude/hooks/inject-rules-context.test.ts`
+**Decisión**: el cambio del hook se testea en `.claude/hooks/inject-prompt-context.test.ts`
 (`pnpm test:hooks`); el cambio del generador, en `.claude/scripts/generate-skills-index.test.ts`
 (`pnpm test:skills-index`). Ni vitest ni jest — este tooling corre con `node --test` sobre `tsx`, y
 `scripts/` no está bajo ningún `tsconfig` (el rojo del editor ahí es falso positivo; la verificación
