@@ -11,6 +11,17 @@ license: MIT
 metadata:
   author: aurora
   version: '1.0'
+  triggers:
+    - delegación
+    - delegation
+    - sub-agente
+    - subagent
+    - skill_resolution
+    - fallback-engram
+    - fallback-registry
+    - needs-guidance
+    - escalation protocol
+    - model assignment
 ---
 
 ## When to Use

@@ -26,6 +26,21 @@ metadata:
     environment.lang, Transloco config derived from it); deciding where a new language's metadata or
     activation belongs; reasoning about `isActive` vs `environment.lang.langs`; designing a new
     i18n-of-data aggregate (embedded vs table strategy).
+  triggers:
+    - idiomas
+    - i18n de datos
+    - traducciones
+    - CommonLang
+    - environment.lang
+    - coreGetLangs
+    - adaptador de idiomas
+    - selector de idioma
+    - switcher
+    - langProviderBindings
+    - translatedLocales
+    - labelI18n
+    - añadir idioma
+    - alemán
 ---
 
 ## The model in one sentence

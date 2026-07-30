@@ -1,0 +1,253 @@
+---
+# Business rules potencialmente relevantes para este prompt
+
+Detectadas 2 reglas activas/propuestas con relación al prompt; mostrando las 2 más relevantes. El catálogo completo vive en `cliter/<bc>/business-rules/<aggregate>.md`.
+
+## BR-BPP-001 — Provisión atómica del IamTenant hijo al crear un business-partner
+
+| Campo      | Valor                                                                      |
+| ---------- | --------------------------------------------------------------------------- |
+| Estado     | `active`                                                                    |
+| Severidad  | `blocking`                                                                  |
+| Origen     | `openspec/changes/archive/2026-07-07-add-bpp-iam-provisioning/proposal.md` |
+| Trigger en | business-partner-portal/business-partner (create)                          |
+| Efecto en  | iam/tenant (creación del `IamTenant` hijo)                                 |
+
+### Enunciado
+
+Al crear un business-partner se crea, en la misma transacción, su `IamTenant`
+hijo (`parentId = BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID`) desde el grupo
+`tenant` anidado `{id, name, code, isActive}` del payload, y se fija `tenantId`
+del partner al `id` del tenant antes de persistirlo. Si el aprovisionamiento
+IAM falla, no se comitea ni el partner ni el tenant.
+
+### Casos exhaustivos
+
+| # | Caso                                 | Resultado                                              |
+| - | ------------------------------------- | ------------------------------------------------------- |
+| 1 | Create con grupo `tenant` válido      | Tenant hijo + partner persistidos; `tenantId = tenant.id` |
+| 2 | El IAM falla durante la creación      | Rollback total (ni partner ni tenant)                   |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:173` — `provisionTenantForBusinessPartnerCreate`: resuelve `parentId` desde el key-value, crea el `IamTenant` hijo con `id`/`name`/`code`/`isActive` del grupo `tenant`, y fija `payload.tenantId = tenant.id` (el `id` es CLIENT-supplied, no se genera en el servidor).
+- `backend/src/@app/business-partner-portal/business-partner/application/create/business-partner-portal-create-business-partner.handler.ts:74` — abre la transacción Drizzle e invoca `provisionTenantForBusinessPartnerCreate` ANTES de persistir el partner (mismo `repositoryOptions.transaction`).
+- `backend/src/@bridges/iam/tenant/adapters/iam-tenant-writer.adapter.ts:31` — `create()`: delega en `IamCreateTenantHandler`, threadeando `repositoryOptions` (misma transacción que el partner).
+- `backend/src/@bridges/tools/key-value/ports/tools-key-value-config.port.ts:20` — `getKeyValue()`: resuelve `BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID` en tiempo real (sin hardcodear).
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.spec.ts:'creates the child IamTenant with the CLIENT-supplied id (group 3, D4) + resolved parent + tenant group fields, and sets payload.tenantId'`
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.spec.ts:'defaults isActive to true and omits code when the tenant group does not supply them'`
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.spec.ts:'throws (fail-fast) when the PARENT_TENANT_ID key-value is null/missing'`
+- `backend/src/@bridges/iam/tenant/adapters/iam-tenant-writer.adapter.spec.ts:'forwards the input untouched to IamCreateTenantHandler.main'`
+- `backend/test/acceptance/business-partner-portal/business-partner-portal-iam-provisioning.e2e-spec.ts` — Scenario 1 `'Scenario 1 — creating a business-partner provisions its child IamTenant'` (caso 1, real DB); Scenario 5 `'Scenario 5 — a mid-transaction IAM failure rolls back the whole create'` (caso 2, rollback real vía colisión de PK).
+
+### Reglas relacionadas
+
+- **BR-BPP-002** — la contraparte simétrica al borrar (deprovisión + borrado del mismo tenant).
+
+---
+
+## BR-BPP-002 — Deprovisión atómica en cascada al borrar un business-partner
+
+| Campo      | Valor                                                                      |
+| ---------- | --------------------------------------------------------------------------- |
+| Estado     | `active`                                                                    |
+| Severidad  | `blocking`                                                                  |
+| Origen     | `openspec/changes/archive/2026-07-07-add-bpp-iam-provisioning/proposal.md` |
+| Trigger en | business-partner-portal/business-partner (delete)                          |
+| Efecto en  | iam/tenant (borrado del hijo), iam/account + iam/user (deprovisión en cascada de las cuentas de los contactos) |
+
+### Enunciado
+
+Borrar un business-partner deprovisiona en cascada las cuentas de sus
+contactos (usuario antes que cuenta) y borra su `IamTenant` hijo —solo si es
+hijo real (`parentId === BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID`)— todo en
+una única transacción. Asimetría deliberada respecto al legacy, que dejaba el
+tenant huérfano.
+
+### Diagrama de cascada
+
+```
+delete(BusinessPartner)
+  │
+  ▼
+para cada PartnerContact con accountId
+  │
+  ▼
+deprovisionContactAccount(accountId)
+  │
+  ├─ account.clientId ≠ OAUTH_CLIENT_ID (o cuenta inexistente)? → skip (F1: no es de este BC)
+  │
+  ▼ sí es de este BC
+IamUser.delete (leaf) → IamAccount.delete
+  │
+  ▼
+tenantParentId === BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID ?
+  │
+  ├─ no → skip, NO se borra el tenant (guard F2)
+  │
+  ▼ sí
+IamTenant.deleteById (hijo)
+  │
+  ▼
+BusinessPartner.deleteById
+```
+
+### Casos exhaustivos
+
+| # | Caso                                                | Resultado                                                        |
+| - | ----------------------------------------------------- | ------------------------------------------------------------------- |
+| 1 | Delete de partner con contactos con cuenta             | Cuentas (user→account) + tenant hijo + partner borrados             |
+| 2 | El tenant asociado NO es hijo (`parentId ≠ PARENT`)    | No se borra el tenant (guard); evita borrar un tenant compartido    |
+| 3 | Fallo en la deprovisión                                | Rollback total; el partner permanece                                 |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:241` — `deprovisionForBusinessPartnerDelete`: deprovisiona cada contacto con `accountId` (leaf-first, orden de la cascada), y borra el tenant SOLO si `tenantParentId === BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID` (guard de seguridad F2, líneas 259-260).
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:556` — `deprovisionContactAccount` (privado): verifica `account.clientId === BUSINESS_PARTNER_PORTAL_OAUTH_CLIENT_ID` antes de deprovisionar (guard de seguridad F1 — nunca borra una cuenta ajena a este BC); orden usuario→cuenta (FK sin cascade).
+- `backend/src/@app/business-partner-portal/business-partner/application/delete/business-partner-portal-delete-business-partner-by-id.handler.ts:63` — eager-load `relations: { tenant: true }` en el find inicial, para obtener `tenant.parentId` real.
+- `backend/src/@app/business-partner-portal/business-partner/application/delete/business-partner-portal-delete-business-partner-by-id.handler.ts:88` — invoca `deprovisionForBusinessPartnerDelete` DENTRO de la transacción, ANTES de borrar el partner (leaf-first: cuentas → tenant → partner).
+- `backend/src/@bridges/iam/account/adapters/iam-account-provisioner.adapter.ts:104` — `deprovision()`: borra `IamUser` antes de `IamAccount` (la FK no tiene cascade).
+- `backend/src/@bridges/iam/tenant/adapters/iam-tenant-writer.adapter.ts:51` — `deleteById()`.
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.spec.ts:'deprovisions every contact account B
+
+... (truncated)
+
+---
+Recordatorio: las reglas anteriores son **memoria + detector**, no enforcement. El código sigue siendo la verdad ejecutable. Si el cambio toca alguna de estas reglas, declara las acciones en `proposal.md` (sección "Business rules affected") y ejecuta `/business-rules:promote` tras `/opsx:archive`.
+---
+# Harness rules que gobiernan este trabajo — constraints arquitectónicos, no solo memoria
+
+Detectadas 4 harness rules activas relacionadas con el prompt; mostrando las 3 más relevantes. Estas NO son memoria opcional: son CONSTRAINTS arquitectónicos que gobiernan lo que vas a tocar. El catálogo vive en `cliter/harness-rules/<topic>.md` (índice: `cliter/harness-rules-index.json`).
+
+## HR-BARRELS-001 — Importar activos por barrel (módulo o sub-barrel público), no por deep-path
+
+| Campo     | Valor                                                                                                                                                                                                                          |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                                                                                                                                                                       |
+| Severidad | `informational`                                                                                                                                                                                                              |
+| Origen    | Decisión de equipo (sesión 2026-06-03): consolidar los imports entre módulos sobre el barrel público. Aplicado a `@app/o-auth/shared`, `@bridges/o-auth/client` y `@bridges/iam/<module>`; ampliado a `@aurora` (back+front) y a los BC de frontend en la misma sesión. |
+
+### Enunciado
+
+Un activo de un módulo se importa a través de un **barrel** (`index.ts`): el del módulo
+(`<alias>/<bc>/<module>`) o un **sub-barrel público** del módulo (una subcarpeta con su propio
+`index.ts` que expone una superficie acotada, p.ej. `.../domain/ports`, `.../ports`,
+`.../infrastructure/guards`). NUNCA por **deep-path a un fichero de implementación**
+(`.../services/x.service`, `.../strategies/x.strategy`, `.../data-access/x.config`). El barrel es
+la superficie pública; los ficheros internos son detalle de implementación y no deben aparecer en
+el import specifier de OTRO módulo. Si el activo no está expuesto, se AÑADE al `index.ts`
+correspondiente (del módulo o de un sub-barrel) y se importa por barrel.
+
+Importar de un sub-barrel acotado en vez del barrel raíz no solo es válido: a veces es
+OBLIGATORIO. Ej.: los contratos de `@aurora/modules/authentication/domain/ports` (Symbols +
+interfaces, cero side-effects) se importan por ese sub-barrel para NO arrastrar el
+`AuthenticationModule` vía el barrel raíz, respetando HR-MODGRAPH-001 (authentication es hoja).
+
+**Alcance.** Backend: `@api`, `@app`, `@bridges` (`[bc]/[module]`) y `@aurora`
+(`@aurora/modules/<module>`, `@aurora/decorators`, …; ficheros sueltos de primer nivel sin barrel
+se importan directamente). Frontend: `@aurora` (barrel único, siempre `from '@aurora'`) y los BC
+bajo `app/domains/admin/apps/<bc>/<module>` y `<bc>/shared` (cada uno con su `index.ts`).
+
+La regla gobierna la **FORMA** del import, no su **legitimidad**: qué módulo puede importar de cuál
+lo siguen gobernando HR-BRIDGES-001 (cross-BC SOLO vía un port en `@bridges/`) y HR-MODULES-001.
+Usar la forma barrel NUNCA autoriza un import cross-BC que esas reglas prohíben.
+
+### Casos exhaustivos
+
+| #   | Situación                                                                                                            | ¿Permitido? | Acción correcta                                                                            |
+| --- | -------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------ |
+| 1   | Importar de otro módulo por su barrel: `from '@app/o-auth/shared'`                                                    | SÍ          | Forma canónica: importar del `index.ts` del módulo.                                        |
+| 2   | Importar de un sub-barrel público (carpeta con `index.ts`): `from '@aurora/modules/authentication/domain/ports'`     | SÍ          | Válido — y a veces obligatorio para no arrastrar el módulo (HR-MODGRAPH
+
+... (truncated)
+
+## HR-BARRELS-002 — @bridges: el barrel de módulo expone contratos; los adapters van en su sub-barrel
+
+| Campo     | Valor                                                                                                                                                                                              |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                                                                                                                                            |
+| Severidad | `blocking`                                                                                                                                                                                          |
+| Origen    | Decisión de equipo (sesión 2026-06-11): estandarización de barrels de `@bridges` tras detectar 28 formas de import distintas para 9 módulos y barrels de módulo re-exportando adapters (riesgo de ciclo análogo al de `AuthenticationModule`, ver HR-MODGRAPH-001). |
+
+### Enunciado
+
+Un módulo de `@bridges/<bc>/<module>` tiene DOS públicos y DOS superficies separadas. El barrel del
+módulo (`index.ts`) es la **superficie de consumo**: exporta SOLO contratos — ports (interfaces +
+tokens Symbol) y helpers públicos (funciones sueltas sin DI ni side-effects de carga) — y NUNCA
+adapters. El sub-barrel `adapters/index.ts` es la **superficie de wiring**: exporta los adapters
+concretos y lo importan exclusivamente los composition roots (`@bridges/providers/*.bridge.ts`,
+`@bridges/bridges.module.ts` y los `@api/<supplier-bc>/*.module.ts` que registran el adapter).
+Motivo: un barrel se ejecuta ENTERO en runtime; si re-exporta adapters, el consumidor que importa
+un token arrastra los services del supplier (`@app/<supplier-bc>`) a su grafo de módulos —
+acoplamiento consumidor→implementación y riesgo de ciclo. Corolarios: un módulo adapter-only (sin
+ports propios — porque el port que implementa vive en `@aurora`, como `iam/account`, o en OTRO
+módulo de `@bridges`, como `o-auth/client` que implementa el port de `iam/client`) NO tiene
+superficie de consumo y por tanto NO lleva `index.ts` de módulo; y NO existen barrels de BC
+(`@bridges/<bc>/index.ts`) — la unidad de import es siempre `[bc]/[module]`.
+
+### Casos exhaustivos
+
+| #   | Situación                                                                                                  | ¿Permitido? | Acción correcta                                                                                                    |
+| --- | ----------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------- |
+| 1   | Un consumidor importa un port/token/helper puro: `from '@bridges/iam/permission'`                            | SÍ          | Forma canónica de consumo: el barrel del módulo solo contiene contratos, es seguro por construcción.                |
+| 2   | Un composition root importa un adapter: `from '@bridges/iam/permission/adapters'`                            | SÍ          | Forma canónica de wiring: sub-barrel público acotado (sancionado por HR-BARRELS-001, caso 2).                       |
+| 3   | Re-exportar un adapter desde el `index.ts` del módulo (`export * from './adapters'`)                        | **NO**      | Moverlo a `adapters/index.ts`. El barrel de consumo nunca arrastra implementación del supplier.                     |
+| 4   | Un handler/service de `@app/<consumer>` importa de `…/adapters`                                              | **NO**      | Inyectar el port por token (HR-BRIDGES-001). Si lo que necesita es un helper puro, exponerlo en el barrel del módulo. |
+| 5   
+
+... (truncated)
+
+## HR-BRIDGES-001 — Cross-BC ports y adapters viven en @bridges/
+
+| Campo     | Valor                                                                                                 |
+| --------- | ----------------------------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                                              |
+| Severidad | `blocking`                                                                                            |
+| Origen    | spec `openspec/specs/cross-bc-ports/spec.md` (convención formalizada); supersede `feedback_cross_bc_adapter_location.md`, que toleraba adapters en `@app/` |
+
+### Enunciado
+
+Toda dependencia cross-BC se materializa bajo `backend/src/@bridges/<bc>/`, NUNCA bajo `@app/<bc>/`
+ni `@api/<bc>/`. `@bridges/<bc>/` es la cara externa del BC (los contratos cross-BC); `@app/<bc>/`
+es la interna (handlers, services, repositories). Juntos forman el BC completo. Gracias a esta
+separación, la regla **"ningún archivo bajo `@app/<bc>/` importa de otro `@app/<other-bc>/`"** pasa
+a ser ENFORCEABLE POR LINTER (un regex de una línea en eslint), algo imposible en la convención DDD
+canónica donde los adapters cross-BC viven en `@app` y violarían `@app → @app` por diseño. Aurora
+DIVERGE INTENCIONALMENTE del DDD literal de Evans/Vernon (que coloca el port con su consumer y el
+adapter con su supplier, ambos dentro del dominio): Catalyst, como meta-framework, trata la
+integración cross-BC como un concern separable y lo materializa en `@bridges/`.
+
+### Casos exhaustivos
+
+| #   | Situación                                                                                  | ¿Permitido? | Acción correcta                                                                                                       |
+| --- | ------------------------------------------------------------------------------------------ | ----------- | --------------------------------------------------------------------------------------------------------------------- |
+| 1   | Declarar un port para que un consumer BC lea datos de otro BC                               | SÍ          | `@bridges/<consumer-bc>/<feature>/ports/<thing>.port.ts` + `<thing>.token.ts` (Symbol DI co-localizado).              |
+| 2   | Implementar ese port (adapter)                                                              | SÍ          | `@bridges/<supplier-bc>/<module>/adapters/<thing>.adapter.ts`, nombrado con prefijo del **supplier**, `@Injectable()`. |
+| 3   | Colocar el port en `@app/<consumer>/shared/ports/` o el adapter en `@app/<supplier>/.../infrastructure/adapters/` | **NO**      | Moverlos a `@bridges/<bc>/<feature>/`. Esa ubicación rompe la regla `@app → @app` enforceable por linter.             |
+| 4   | Que un handler/módulo de `@app/<consumer>` importe directamente de `@app/<supplier>`        | **NO**      | Inyectar el port por token (`@Inject(TOKEN)`); la resolución la sirve `BridgesModule` (`@Global`).                    |
+
+### Anchor patterns
+
+Un futuro guard debe vigilar:
+
+- Cualquier `*.adapter.ts` o `*.port.ts` cross-BC bajo `backend/src/@app/**/infrastructure/adapters/**`
+  o `@app/**/ports/**`: ubicación incorrecta, deben vivir en `@bridges/`.
+- Un import en un archivo bajo `backend/src/@app/<bc>/**` que resuelva a `@app/<other-bc>/**` o
+  `@api/<other-bc>/**` (cross-`@app` directo): viola la separación; debe pasar por un port de
+  `@bridges/`.
+- Un `bridges.module.ts` que exporte clases de adapter o services concretos del supplier en lugar de
+  solo los Symbols (tokens).
+
+### Reglas relacionadas
+
+- **HR-PORTS-001** — el patrón ports/adapters como default para deps cross-layer `@aurora ↔ app`;
+  misma mecánica de dependency inversion, distinta frontera (framework↔app vs BC↔BC).
+
+---
+Antes de tocar código gobernado por estas reglas: COMPLY por defecto. Si tu approach VIOLA una HR `blocking`, PARA — la opción es derogar la regla (decisión arquitectónica deliberada en su propio change), crear una excepción justificada, o demostrar que no hay conflicto. Las harness rules no se cristalizan por-change como las business rules: son constraints estables.

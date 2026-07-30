@@ -15,16 +15,27 @@
  *   - The whole `main()` body runs inside a try/catch whose handler is exit(0),
  *     so any unexpected throw still leaves the prompt unblocked (after emitting
  *     whatever was already written).
+ *   - `isInvokedDirectly()` (below `main()`) resolves this file's real path
+ *     against the process entrypoint before running `main()` at all. If that
+ *     resolution fails (`realpathSync` throws), the guard returns `false` and
+ *     `main()` never runs — losing all three blocks for that one prompt. This
+ *     mirrors the twin guard in `generate-skills-index.ts`: a missed injection
+ *     is a recoverable degradation (the prompt still goes through, just
+ *     unaugmented); an accidental `main()` run from a non-entrypoint import
+ *     (e.g. this file's own test suite) is not — it would read real stdin
+ *     unexpectedly. The failure-mode asymmetry is deliberate: fail closed on
+ *     the guard, not open.
  *
  * Hook contract: reads JSON from stdin (Claude Code provides
  * `{ prompt, cwd, ... }`), writes context text to stdout (anything written
  * gets injected before the user prompt).
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { loadCatalogIndex } from '../../scripts/_catalog-runtime/index.ts';
+import { fileURLToPath } from 'node:url';
+import { isSkillTriggerIndex, loadCatalogIndex, loadJsonIndex } from '../../scripts/_catalog-runtime/index.ts';
 import { findRepoRoot } from '../../scripts/_catalog-runtime/repo-root.ts';
-import type { IndexedRule } from '../../scripts/_catalog-runtime/types.ts';
+import type { IndexedRule, SkillTrigger } from '../../scripts/_catalog-runtime/types.ts';
 
 interface HookInput {
   prompt?: string;
@@ -33,6 +44,7 @@ interface HookInput {
 
 const BR_INDEX_FILE = 'cliter/business-rules-index.json';
 const HR_INDEX_FILE = 'cliter/harness-rules-index.json';
+const SKILL_INDEX_FILE = '.claude/skills-triggers-index.json';
 
 const MAX_RULES_INJECTED = 3;
 const MAX_BODY_CHARS_PER_RULE = 4000;
@@ -40,6 +52,11 @@ const MAX_BODY_CHARS_PER_RULE = 4000;
 // slots. HR are constraints (not memory), so they are surfaced as a separate
 // labeled block below the BR block.
 const MAX_HR_RULES_INJECTED = 3;
+// Skills get their OWN budget too, for the same reason. Low ON PURPOSE (D5):
+// this block fights UNDER-triggering, not noise — a single matched term is
+// enough (`score > 0`), and the cost of one extra pointer line is a line of
+// text, never the skill body. Curate `metadata.triggers`, not this constant.
+const MAX_SKILL_POINTERS = 3;
 
 function readStdinSync(): string {
   try {
@@ -47,6 +64,35 @@ function readStdinSync(): string {
   } catch {
     return '';
   }
+}
+
+/**
+ * Returns the subset of `keywords` that match `promptLower` — the ONE
+ * definition of "what counts as a match", shared by `scoreKeywords` (the
+ * score) and `buildSkillPointersBlock` (the matched-terms label). Before this,
+ * the block reimplemented this same predicate inline to build its label,
+ * which could silently drift from the scoring rule it was labeling.
+ * Terms shorter than 4 characters are noise and never match.
+ */
+function matchedKeywords(keywords: string[], promptLower: string): string[] {
+  const matches: string[] = [];
+  for (const kw of keywords) {
+    const kwLower = kw.toLowerCase();
+    if (kwLower.length < 4) continue; // skip noise
+    if (promptLower.includes(kwLower)) matches.push(kw);
+  }
+  return matches;
+}
+
+/**
+ * Scores how many of `keywords` appear in `promptLower` — the primitive both
+ * `scoreRule` (BR/HR) and the skill scorer share. Semantics UNCHANGED from the
+ * pre-extraction inline loop (pinned by the BR/HR non-regression test): +3 per
+ * matching term, terms shorter than 4 characters are noise and contribute 0.
+ * Derived from `matchedKeywords` so scoring and labeling can never disagree.
+ */
+export function scoreKeywords(keywords: string[], promptLower: string): number {
+  return matchedKeywords(keywords, promptLower).length * 3;
 }
 
 function scoreRule(rule: IndexedRule, promptLower: string): number {
@@ -61,13 +107,20 @@ function scoreRule(rule: IndexedRule, promptLower: string): number {
     if (promptLower.includes(bc.toLowerCase())) score += 5;
   }
   // Keyword match (weakest signal — keywords can be common words)
-  for (const kw of rule.keywords) {
-    const kwLower = kw.toLowerCase();
-    if (kwLower.length < 4) continue; // skip noise
-    if (promptLower.includes(kwLower)) score += 3;
-  }
+  score += scoreKeywords(rule.keywords, promptLower);
   // Rule ID explicit mention
   if (promptLower.includes(rule.id.toLowerCase())) score += 50;
+  return score;
+}
+
+/**
+ * Scores an indexed skill: vocabulary terms via the shared primitive, plus a
+ * strong +50 signal when the prompt mentions the skill's own name literally —
+ * the same asymmetry as `scoreRule`'s rule-id bonus (D5).
+ */
+function scoreSkill(skill: SkillTrigger, promptLower: string): number {
+  let score = scoreKeywords(skill.triggers, promptLower);
+  if (promptLower.includes(skill.name.toLowerCase())) score += 50;
   return score;
 }
 
@@ -93,8 +146,6 @@ function loadRuleBody(repoRoot: string, filePath: string, ruleId: string): strin
   }
 }
 
-main();
-
 function main(): void {
   try {
     runInjection();
@@ -104,6 +155,25 @@ function main(): void {
     process.exit(0);
   }
 }
+
+/**
+ * Run main() ONLY when this file is the process entrypoint (the real
+ * UserPromptSubmit invocation), NOT when it is imported by the unit test.
+ * Without this guard, importing the module to test the exported block
+ * builders would also execute `main()` — same pattern as
+ * `generate-skills-index.ts`'s `isInvokedDirectly`.
+ */
+function isInvokedDirectly(): boolean {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    return realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isInvokedDirectly()) main();
 
 function runInjection(): void {
   const raw = readStdinSync();
@@ -157,6 +227,15 @@ function runInjection(): void {
   if (harnessRulesOutput !== null) {
     process.stdout.write(harnessRulesOutput);
   }
+
+  // Skills block third and LAST (spec: "The skill block is emitted last"). No
+  // missing-index stderr notice here (unlike HR, D7): an absent skill index is
+  // the expected state on a fresh clone before the first SessionStart, not a
+  // degraded enforcement posture worth flagging.
+  const skillPointersOutput = buildSkillPointersBlock(repoRoot, promptLower);
+  if (skillPointersOutput !== null) {
+    process.stdout.write(skillPointersOutput);
+  }
 }
 
 /**
@@ -170,7 +249,7 @@ function runInjection(): void {
  * `JSON.parse(...) as CatalogIndex` lacked, which crashed on
  * `Object.values(undefined)` when an index parsed but had no `byId`.
  */
-function buildBusinessRulesBlock(repoRoot: string, promptLower: string): string | null {
+export function buildBusinessRulesBlock(repoRoot: string, promptLower: string): string | null {
   const index = loadCatalogIndex(repoRoot, BR_INDEX_FILE);
   if (index === null) return null;
 
@@ -222,7 +301,7 @@ function buildBusinessRulesBlock(repoRoot: string, promptLower: string): string 
  * `null` (nothing emitted) when the HR index is absent/corrupt/malformed or no
  * rule scores > 0 — preserving the BR-only baseline.
  */
-function buildHarnessRulesBlock(repoRoot: string, promptLower: string): string | null {
+export function buildHarnessRulesBlock(repoRoot: string, promptLower: string): string | null {
   const index = loadCatalogIndex(repoRoot, HR_INDEX_FILE);
   if (index === null) return null;
 
@@ -261,6 +340,51 @@ function buildHarnessRulesBlock(repoRoot: string, promptLower: string): string |
   lines.push('---');
   lines.push(
     'Antes de tocar código gobernado por estas reglas: COMPLY por defecto. Si tu approach VIOLA una HR `blocking`, PARA — la opción es derogar la regla (decisión arquitectónica deliberada en su propio change), crear una excepción justificada, o demostrar que no hay conflicto. Las harness rules no se cristalizan por-change como las business rules: son constraints estables.',
+  );
+
+  return lines.join('\n') + '\n';
+}
+
+/**
+ * Builds the Skills block: a THIRD and LAST labeled block (spec: "The skill
+ * block is emitted last") that injects only PATHS + matched terms, never a
+ * skill's body (D6) — a `SKILL.md` is orders of magnitude larger than a rule
+ * section, so the failure mode this block exists to fix (under-triggering,
+ * per the proposal's motivating incident) would flip into a context tax if it
+ * injected content instead of a pointer.
+ *
+ * Fail-open (D7): returns `null` — nothing emitted — when the index is
+ * absent, corrupt, structurally invalid, or no skill scores above zero. No
+ * stderr notice on a missing index (unlike HR): an absent skill index is the
+ * expected state on a fresh clone before the first SessionStart run, not a
+ * degraded enforcement posture.
+ */
+export function buildSkillPointersBlock(repoRoot: string, promptLower: string): string | null {
+  const index = loadJsonIndex(repoRoot, SKILL_INDEX_FILE, isSkillTriggerIndex);
+  if (index === null) return null;
+
+  const scored: Array<{ skill: SkillTrigger; score: number; matched: string[] }> = [];
+  for (const skill of index.skills) {
+    const matched = matchedKeywords(skill.triggers, promptLower);
+    const score = scoreSkill(skill, promptLower);
+    if (score > 0) scored.push({ skill, score, matched });
+  }
+  if (scored.length === 0) return null;
+
+  scored.sort((a, b) => b.score - a.score);
+  const top = scored.slice(0, MAX_SKILL_POINTERS);
+
+  const lines: string[] = [];
+  lines.push('---');
+  lines.push('# Skills relevantes para este prompt — léelas ANTES de responder');
+  lines.push('');
+  for (const { skill, matched } of top) {
+    const matchedLabel = matched.length > 0 ? matched.join(', ') : `mención literal de "${skill.name}"`;
+    lines.push(`- \`${skill.path}\` — ${matchedLabel}`);
+  }
+  lines.push('---');
+  lines.push(
+    'Esto es un PUNTERO, no el contenido. Abre el fichero antes de responder sobre estos temas.',
   );
 
   return lines.join('\n') + '\n';

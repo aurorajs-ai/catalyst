@@ -17,7 +17,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { isAbsolute, relative, resolve } from 'node:path';
-import type { CatalogIndex, CatalogPathEntry } from './types';
+import type { CatalogIndex, CatalogPathEntry, SkillTrigger, SkillTriggerIndex } from './types';
 
 /**
  * DEEP structural guard for an externally-loaded catalog index. Validates:
@@ -45,26 +45,66 @@ function isCatalogPathEntry(value: unknown): value is CatalogPathEntry {
 }
 
 /**
- * HOOK failsafe loader: existsSync + readFileSync + JSON.parse + deep guard, all
- * wrapped so it NEVER throws and NEVER `process.exit`. Returns `null` on ANY
- * failure (missing file, unreadable, bad JSON, wrong/partial shape). This is the
- * loader hooks MUST use — do NOT reuse `check-core.ts`'s `loadIndex`, which
- * exits the process on the same failures.
+ * Generic HOOK failsafe loader: existsSync + readFileSync + JSON.parse + a
+ * caller-supplied structural guard, all wrapped so it NEVER throws and NEVER
+ * `process.exit`. Returns `null` on ANY failure (missing file, unreadable, bad
+ * JSON, or a shape the guard rejects). Added by `inject-skill-triggers-on-prompt`
+ * (D4) so the skill-trigger index shares this contract with BR/HR instead of
+ * duplicating it — the shape differs (no `IndexedRule`/`CatalogIndex`,
+ * deliberately: see `SkillTriggerIndex` in `types.ts`), the failsafe mechanism
+ * does not.
  */
-export function loadCatalogIndex(
+export function loadJsonIndex<T>(
   repoRoot: string,
   indexFileName: string,
-): CatalogIndex | null {
+  guard: (value: unknown) => value is T,
+): T | null {
   try {
     const indexPath = resolve(repoRoot, indexFileName);
     if (!existsSync(indexPath)) return null;
     const raw = readFileSync(indexPath, 'utf-8');
     const parsed: unknown = JSON.parse(raw);
-    if (!isCatalogIndex(parsed)) return null;
+    if (!guard(parsed)) return null;
     return parsed;
   } catch {
     return null;
   }
+}
+
+/**
+ * HOOK failsafe loader for BR/HR catalogs, reimplemented on `loadJsonIndex`.
+ * This is the loader hooks MUST use — do NOT reuse `check-core.ts`'s
+ * `loadIndex`, which exits the process on the same failures.
+ */
+export function loadCatalogIndex(
+  repoRoot: string,
+  indexFileName: string,
+): CatalogIndex | null {
+  return loadJsonIndex(repoRoot, indexFileName, isCatalogIndex);
+}
+
+/**
+ * Structural guard for the skill-trigger index (`.claude/skills-triggers-index.json`).
+ * Validates `skills` is an array and every entry has a string `name`, a string
+ * `path`, and a `triggers` array of strings — narrow enough that the scorer
+ * below never dereferences an unexpected shape.
+ */
+export function isSkillTriggerIndex(value: unknown): value is SkillTriggerIndex {
+  if (typeof value !== 'object' || value === null) return false;
+  const candidate = value as { skills?: unknown };
+  if (!Array.isArray(candidate.skills)) return false;
+  return candidate.skills.every(isSkillTriggerEntry);
+}
+
+function isSkillTriggerEntry(value: unknown): value is SkillTrigger {
+  if (typeof value !== 'object' || value === null) return false;
+  const candidate = value as { name?: unknown; path?: unknown; triggers?: unknown };
+  return (
+    typeof candidate.name === 'string' &&
+    typeof candidate.path === 'string' &&
+    Array.isArray(candidate.triggers) &&
+    candidate.triggers.every((t) => typeof t === 'string')
+  );
 }
 
 /**

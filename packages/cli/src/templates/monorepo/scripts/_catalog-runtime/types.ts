@@ -134,3 +134,21 @@ export interface CatalogIndex {
   byKeyword: Record<string, string[]>;
   byPath: CatalogPathEntry[];
 }
+
+/**
+ * Deliberately NOT `IndexedRule`/`CatalogIndex`: those carry a mandatory
+ * `generatedAt`, which a deterministic, mirrored-to-scaffold file (D3 of
+ * `inject-skill-triggers-on-prompt`) cannot have — a timestamp would diff on
+ * every SessionStart and every scaffold copy. A skill only has three honest
+ * fields; the other seven on `IndexedRule` (aggregates, paths, state,
+ * severity, ...) would be meaningless filler for a skill.
+ */
+export interface SkillTrigger {
+  name: string;
+  path: string;
+  triggers: string[];
+}
+
+export interface SkillTriggerIndex {
+  skills: SkillTrigger[];
+}
