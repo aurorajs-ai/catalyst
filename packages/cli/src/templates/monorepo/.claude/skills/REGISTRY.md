@@ -98,7 +98,7 @@ whether the change applies to the other.
 
 | Skill                           | Trigger                                                                                    | Path                                                          |
 | ------------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
-| `catalyst-project-structure` \* | Navigate the frontend codebase, "where is X", plan where to place new files                | `frontend/.claude/skills/catalyst-project-structure/SKILL.md` |
+| `catalyst-project-structure` \* | Navigate the frontend codebase, "where is X", plan where to place new files. Covers the FOUR layers (`app/`, `domains/`, `@aurora/`, `libs/ui/`), the real per-module file inventory with counts (`columns.ts`, `list-config.ts`, `detail-config.ts`, `derive.ts`, `page.ts`, `fetcher.ts` — `service.ts` is the exception at 5 files), and the codegen boundary: 905 of 1220 files under `apps/` are generated, and the three integration points (`admin/routes.ts`, `navigation-data.ts`, `sidebar/nav-main.ts`) are PATCHED IN PLACE by the CLI — a patched file carries no `@aurora-catalyst-generated` header, so its absence never means "hand-written" | `frontend/.claude/skills/catalyst-project-structure/SKILL.md` |
 | `catalyst-review-module` \*     | Coherence review of a complete frontend module (tree, naming, alignment with other skills) | `frontend/.claude/skills/catalyst-review-module/SKILL.md`     |
 
 ---
