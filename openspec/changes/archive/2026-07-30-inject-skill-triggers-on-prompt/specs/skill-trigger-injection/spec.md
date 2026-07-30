@@ -35,7 +35,7 @@ The system SHALL emit `.claude/skills-triggers-index.json` from the SessionStart
 
 ### Requirement: Prompt-time injection of skill pointers
 
-The `UserPromptSubmit` hook `.claude/hooks/inject-rules-context.ts` SHALL, in addition to its Business Rules and Harness Rules blocks, load the skill trigger index, score the prompt against each indexed skill, and emit the highest-scoring matches as a separate labeled block with its own budget, so skills never compete for BR or HR slots.
+The `UserPromptSubmit` hook `.claude/hooks/inject-prompt-context.ts` SHALL, in addition to its Business Rules and Harness Rules blocks, load the skill trigger index, score the prompt against each indexed skill, and emit the highest-scoring matches as a separate labeled block with its own budget, so skills never compete for BR or HR slots.
 
 #### Scenario: A prompt matching a declared term produces a pointer
 

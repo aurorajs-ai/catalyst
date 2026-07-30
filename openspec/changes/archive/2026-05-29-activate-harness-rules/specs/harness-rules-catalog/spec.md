@@ -16,7 +16,7 @@ The project SHALL provide a `harness-rules-guard` skill at `.claude/skills/harne
 
 ### Requirement: Prompt-time harness-rule injection
 
-The `UserPromptSubmit` hook (`.claude/hooks/inject-rules-context.ts`) MUST, in addition to its existing Business Rules injection, load `cliter/harness-rules-index.json` and inject the most relevant active Harness Rules as a SEPARATE labeled block with constraint framing, using its own top-N budget so HR and BR do not compete for slots.
+The `UserPromptSubmit` hook (`.claude/hooks/inject-prompt-context.ts`) MUST, in addition to its existing Business Rules injection, load `cliter/harness-rules-index.json` and inject the most relevant active Harness Rules as a SEPARATE labeled block with constraint framing, using its own top-N budget so HR and BR do not compete for slots.
 
 #### Scenario: Relevant HR injected alongside BR
 
@@ -31,7 +31,7 @@ The `UserPromptSubmit` hook (`.claude/hooks/inject-rules-context.ts`) MUST, in a
 #### Scenario: Single hook process
 
 - **WHEN** a prompt is submitted
-- **THEN** HR injection happens within the same `inject-rules-context.ts` invocation (no second hook process is spawned for HR)
+- **THEN** HR injection happens within the same `inject-prompt-context.ts` invocation (no second hook process is spawned for HR)
 
 ### Requirement: Write-time rule-aware checkpoint messaging
 

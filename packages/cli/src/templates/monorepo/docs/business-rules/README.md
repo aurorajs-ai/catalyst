@@ -623,7 +623,7 @@ algo del catálogo, añade las reglas relevantes al contexto de Claude para que 
 Claude decide si las usa o no. Es información disponible, no enforcement. Para desactivarlo,
 eliminar la entrada `UserPromptSubmit` de `.claude/settings.json`.
 
-Se registra en `.claude/settings.json` un hook que ejecuta `.claude/hooks/inject-rules-context.ts`
+Se registra en `.claude/settings.json` un hook que ejecuta `.claude/hooks/inject-prompt-context.ts`
 antes de cada prompt del usuario.
 
 **Qué hace**:

@@ -1,5 +1,5 @@
 /**
- * Behavior contract for the `UserPromptSubmit` hook `inject-rules-context.ts` —
+ * Behavior contract for the `UserPromptSubmit` hook `inject-prompt-context.ts` —
  * added by `inject-skill-triggers-on-prompt` for its third block (skill
  * pointers) and the non-regression pin on the pre-existing BR/HR blocks.
  *
@@ -30,10 +30,10 @@ import {
   buildHarnessRulesBlock,
   buildSkillPointersBlock,
   scoreKeywords,
-} from './inject-rules-context.ts';
+} from './inject-prompt-context.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const HOOK_PATH = join(__dirname, 'inject-rules-context.ts');
+const HOOK_PATH = join(__dirname, 'inject-prompt-context.ts');
 const REPO_ROOT = findRepoRoot(process.cwd());
 const BASELINE_PATH = join(__dirname, '__fixtures__', 'br-hr-regression-baseline.txt');
 const BR_HR_PROMPT = 'necesito ayuda con el proveedor y el barrel import de este modulo';
