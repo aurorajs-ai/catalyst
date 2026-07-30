@@ -1,51 +1,55 @@
-> **Test posture (design D6).** This change relocates a contract and mechanically
+> **Test posture (design D7).** This change relocates a contract and mechanically
 > renames a token/type — it writes NO new hand-written business logic, so the
 > red→green→refactor cycle does not apply (there is no new behavior to drive a
-> failing test). The obligation is REGRESSION: the existing adapter spec and the
-> two handler specs are updated mechanically (mock token/type rename, assertions
-> unchanged) and the full custom-field suite (19 suites / 130 tests) MUST stay
-> green after each group. Runner: `pnpm --filter aurora-back test` — scope it to
-> the touched specs (e.g. `-- custom-field` or the individual spec paths).
+> failing test). The obligation is REGRESSION: the adapter spec is updated
+> mechanically (mock token/type rename, assertions unchanged) and the backend
+> suite MUST stay green after each group. Runner: `npx jest custom-field` from
+> `backend/` (~35 s, runs the full suite). Because no consumer injects the token,
+> the suite does NOT cover the DI wiring — the boot / DI-compilation check in
+> group 6 is the only thing that does.
+
+> **Scope note.** The `iam/tag` consumer migration that this change originally
+> carried is GONE: the pilot was reverted (`2293e06d` / `a195a0be`) and both
+> handlers no longer exist. The port ships with zero consumers, deliberately
+> (design D4).
 
 ## 1. New supplier-territory port surface
 
-- [ ] 1.1 Create `backend/src/@bridges/tools/custom-field/ports/tools-custom-field-definition-reader.port.ts` — `interface IToolsCustomFieldDefinitionReader` with the same three methods (`resolveDefinition(definitionId, entityType)`, `listRequiredDefinitions(entityType)`, `listActiveOptionIds(definitionId)`) and DTO `ToolsCustomFieldDefinitionSnapshot` (fields `id`, `key`, `type`, `scale`, `required`, `searchable`, `filterable`, `labelI18n`; `type` typed via canonical `ToolsCustomFieldDefinitionTypeEnum` from `@api/graphql` — HR-ACL-001 COMPLY, no double cast). Port carries a supplier-anchored JSDoc explaining the open-host platform-capability variant.
-- [ ] 1.2 Create `backend/src/@bridges/tools/custom-field/ports/tools-custom-field-definition-reader.token.ts` — `export const TOOLS_CUSTOM_FIELD_DEFINITION_READER = Symbol('TOOLS_CUSTOM_FIELD_DEFINITION_READER');`
-- [ ] 1.3 Create `backend/src/@bridges/tools/custom-field/ports/index.ts` (barrel: port + token) and `backend/src/@bridges/tools/custom-field/index.ts` (module barrel re-exporting `./ports` and `./adapters` per HR-BARRELS-002: contracts on the module barrel, adapters via the sub-barrel).
+- [ ] 1.1 Create `backend/src/@bridges/tools/custom-field/ports/tools-custom-field-definition-reader.port.ts` — `interface IToolsCustomFieldDefinitionReader` with the same three methods (`resolveDefinition(definitionId, entityType)`, `listRequiredDefinitions(entityType)`, `listActiveOptionIds(definitionId)`) and DTO `ToolsCustomFieldDefinitionSnapshot` (fields `id`, `key`, `type`, `scale`, `required`, `searchable`, `filterable`, `labelI18n`; `type` typed via the canonical `ToolsCustomFieldDefinitionTypeEnum` from `@api/graphql` — HR-ACL-001 COMPLY, no double cast).
+- [ ] 1.2 Write the port's JSDoc to STAND ALONE (proposal: "Port JSDoc rewritten"). Document, per method, what it guarantees and what it rejects (`NotFoundException` on missing / soft-deleted / not-associated; array-contains on `entityTypes`, fail-closed). Do NOT carry over the current port's consumer-side framing or its pointers into the archived change (`task 5.14/5.15`, `FIX F3`, `design.md D1`) — those cite artifacts a future reader will not open. A supplier-anchored note explaining the open-host platform-capability variant belongs here.
+- [ ] 1.3 Create `backend/src/@bridges/tools/custom-field/ports/tools-custom-field-definition-reader.token.ts` — `export const TOOLS_CUSTOM_FIELD_DEFINITION_READER = Symbol('TOOLS_CUSTOM_FIELD_DEFINITION_READER');`
+- [ ] 1.4 Create `backend/src/@bridges/tools/custom-field/ports/index.ts` (barrel: port + token) and `backend/src/@bridges/tools/custom-field/index.ts` (module barrel re-exporting `./ports` and `./adapters`, per HR-BARRELS-002: contracts on the module barrel, adapters via the sub-barrel).
 
 ## 2. Re-target the adapter
 
-- [ ] 2.1 Update `backend/src/@bridges/tools/custom-field/adapters/tools-custom-field-definition-reader.adapter.ts` — change `implements IIamCustomFieldDefinitionReader` → `implements IToolsCustomFieldDefinitionReader`, return types `IamCustomFieldDefinition` → `ToolsCustomFieldDefinitionSnapshot`, and the import to `@bridges/tools/custom-field`. Method bodies UNCHANGED — preserve every explicit `deletedAt` guard and the `{ entityTypes: { contains: entityType } }` check with NO `IS NULL OR` branch (fail-closed; keeps BR-TOOLS-CUSTOM-FIELD-004 intact). Refresh the JSDoc references (`design.md D1` of this change) alongside the existing `add-custom-fields` / `remodel-custom-field-group-association` citations.
-- [ ] 2.2 Update `backend/src/@bridges/tools/custom-field/adapters/tools-custom-field-definition-reader.adapter.spec.ts` — mechanical rename of the mocked interface type / imports to `IToolsCustomFieldDefinitionReader` + `ToolsCustomFieldDefinitionSnapshot`; assertions unchanged (including the array-contains / no-`IS NULL OR` assertion that guards BR-TOOLS-CUSTOM-FIELD-004). Run the adapter spec — must be green.
+- [ ] 2.1 Update `backend/src/@bridges/tools/custom-field/adapters/tools-custom-field-definition-reader.adapter.ts` — change `implements IIamCustomFieldDefinitionReader` → `implements IToolsCustomFieldDefinitionReader`, return types `IamCustomFieldDefinition` → `ToolsCustomFieldDefinitionSnapshot`, and the import to the `@bridges/tools/custom-field` barrel. Method bodies UNCHANGED — preserve every explicit `deletedAt` guard and the `{ entityTypes: { contains: entityType } }` check with NO `IS NULL OR` branch (fail-closed; keeps BR-TOOLS-CUSTOM-FIELD-004 intact). Also fix the file's header comment, which currently describes the adapter as implementing "the `IIamCustomFieldDefinitionReader` port".
+- [ ] 2.2 Update `backend/src/@bridges/tools/custom-field/adapters/tools-custom-field-definition-reader.adapter.spec.ts` — mechanical rename of the mocked interface type / imports to `IToolsCustomFieldDefinitionReader` + `ToolsCustomFieldDefinitionSnapshot`; assertions unchanged, including the array-contains / no-`IS NULL OR` assertion that guards BR-TOOLS-CUSTOM-FIELD-004. Note the spec has a contract test named `'adapter implements IIamCustomFieldDefinitionReader contract (resolveDefinition present)'` — rename the test title too, or it will describe an interface that no longer exists. Run the adapter spec — must be green.
 
 ## 3. Bridge provider + composition-root swap
 
-- [ ] 3.1 Create `backend/src/@bridges/providers/tools-custom-field-definition-reader.bridge.ts` — `export const toolsCustomFieldDefinitionReaderBridge: Provider = { provide: TOOLS_CUSTOM_FIELD_DEFINITION_READER, useExisting: ToolsCustomFieldDefinitionReaderAdapter };` (importing the token from `@bridges/tools/custom-field` and the adapter from its `adapters` sub-barrel).
+- [ ] 3.1 Create `backend/src/@bridges/providers/tools-custom-field-definition-reader.bridge.ts` — `export const toolsCustomFieldDefinitionReaderBridge: Provider = { provide: TOOLS_CUSTOM_FIELD_DEFINITION_READER, useExisting: ToolsCustomFieldDefinitionReaderAdapter };` (token from `@bridges/tools/custom-field`, adapter from its `adapters` sub-barrel).
 - [ ] 3.2 Update `backend/src/@bridges/providers/index.ts` — swap the barrel export from `iam-custom-field-definition-reader.bridge` to `tools-custom-field-definition-reader.bridge`.
 - [ ] 3.3 Update `backend/src/@bridges/bridges.module.ts` in lockstep — swap the imported token symbol (`IAM_CUSTOM_FIELD_DEFINITION_READER` → `TOOLS_CUSTOM_FIELD_DEFINITION_READER`, sourced from `@bridges/tools/custom-field`), the provider entry (`iamCustomFieldDefinitionReaderBridge` → `toolsCustomFieldDefinitionReaderBridge`) in `providers[]`, and the exported symbol in `exports[]`. `ToolsModule` stays imported (adapter registration unchanged, zero-leak).
+- [ ] 3.4 Check `backend/src/@api/tools/tools.module.ts` — it carries a comment stating the adapter "implements iam's `IIamCustomFieldDefinitionReader`". Update it; a stale comment here is how the next reader re-learns the wrong ownership.
 
-## 4. Migrate the consumers (mechanical token/type swap)
+## 4. Remove the old consumer slice
 
-- [ ] 4.1 Update `backend/src/@app/iam/tag/application/get-custom-field-values/iam-get-custom-field-values-tag.handler.ts` — inject `TOOLS_CUSTOM_FIELD_DEFINITION_READER`, type against `IToolsCustomFieldDefinitionReader`, import from `@bridges/tools/custom-field` (barrel — HR-BARRELS-001 COMPLY). No handler logic change.
-- [ ] 4.2 Update `backend/src/@app/iam/tag/application/submit-custom-field-values/iam-submit-custom-field-values-tag.handler.ts` (and `route-custom-field-value-to-column.ts` if it imports the DTO type) — same mechanical token/type/import swap. No handler logic change (keeps BR-TOOLS-CUSTOM-FIELD-002 intact).
-- [ ] 4.3 Update the two handler specs (`iam-get-custom-field-values-tag.handler.spec.ts`, `iam-submit-custom-field-values-tag.handler.spec.ts`) and `route-custom-field-value-to-column.spec.ts` — rename mock token/type only; assertions unchanged. Run these specs — must be green.
+- [ ] 4.1 Delete `backend/src/@bridges/iam/custom-field/` in full (`ports/iam-custom-field-definition-reader.port.ts`, `ports/iam-custom-field-definition-reader.token.ts`, `ports/index.ts`, `index.ts`) and `backend/src/@bridges/providers/iam-custom-field-definition-reader.bridge.ts`. If `@bridges/iam/` is left with no other slice, remove the now-empty directory too.
+- [ ] 4.2 Grep gate: `rg 'IAM_CUSTOM_FIELD_DEFINITION_READER|IIamCustomFieldDefinitionReader|IamCustomFieldDefinition\b' backend/src` MUST return zero hits. Fix any straggler before proceeding.
 
-## 5. Remove the old consumer slice
+## 5. Governance docs
 
-- [ ] 5.1 Delete `backend/src/@bridges/iam/custom-field/` in full (`ports/iam-custom-field-definition-reader.port.ts`, `ports/iam-custom-field-definition-reader.token.ts`, `ports/index.ts`, `index.ts`) and `backend/src/@bridges/providers/iam-custom-field-definition-reader.bridge.ts`.
-- [ ] 5.2 Grep gate: `rg 'IAM_CUSTOM_FIELD_DEFINITION_READER|IIamCustomFieldDefinitionReader|IamCustomFieldDefinition\b' backend/src` MUST return zero hits. Fix any straggler before proceeding.
+- [ ] 5.1 Update `backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md` — extend the read-vs-write decision tree with the third variant (platform-capability supplier-territory READ port), citing the precedents `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR` and `TOOLS_KEY_VALUE_CONFIG`, and `TOOLS_CUSTOM_FIELD_DEFINITION_READER` as the worked example. Then invoke the `catalyst-update-skill-registry` skill (SKILL.md content changed).
+- [ ] 5.2 Nuance case 1 of `cliter/harness-rules/bridges.md` (HR-BRIDGES-001) as an ADDITIVE clarification — add the platform-capability read-port variant to case-1 guidance WITHOUT changing the enunciado or any existing `Casos exhaustivos` result (design D6). This is COMPLY, NOT a derogation: do NOT change `state`, do NOT mint a new HR id. If `pnpm hr:validate` or the content-guard flags the edit as a semantic matrix change, STOP and escalate rather than forcing it.
+- [ ] 5.3 Run `pnpm hr:generate && pnpm hr:validate` — index regenerates and validation passes (exit 0).
+- [ ] 5.4 If any CLI-mirrored file changed (`cliter/**`, `docs/**`), run `node scripts/packager/publish.mjs` and commit the result. The pre-commit hook regenerates catalog indexes but does NOT sync the scaffold mirror, and CI's "Check mirror <-> source drift" step fails otherwise (hit on PR #61).
 
-## 6. Governance docs
+## 6. Verification
 
-- [ ] 6.1 Update `backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md` — extend the read-vs-write decision tree with the third variant (platform-capability supplier-territory READ port), citing the precedents `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR` and `TOOLS_KEY_VALUE_CONFIG`, and `TOOLS_CUSTOM_FIELD_DEFINITION_READER` as the worked example. Then invoke the `catalyst-update-skill-registry` skill (SKILL.md content changed).
-- [ ] 6.2 Nuance case 1 of `cliter/harness-rules/bridges.md` (HR-BRIDGES-001) as an ADDITIVE clarification — add the platform-capability read-port variant to case-1 guidance WITHOUT changing the enunciado or any existing `Casos exhaustivos` result (design D5). This is COMPLY, NOT a derogation: do NOT change `state`, do NOT mint a new HR id. If `pnpm hr:validate` or the content-guard flags the edit as a semantic matrix change, STOP and escalate rather than forcing it.
-- [ ] 6.3 Run `pnpm hr:generate && pnpm hr:validate` — index regenerates and validation passes (exit 0).
+- [ ] 6.1 Run the backend suite (`npx jest` from `backend/`) — must be fully green, zero failures. Redirect to a file and echo `$?`: a piped run (`| tail`) reports the pipe's exit code, not jest's.
+- [ ] 6.2 Boot the app (or run a DI-compilation check) to confirm `TOOLS_CUSTOM_FIELD_DEFINITION_READER` resolves and no leftover symbol import breaks NestJS DI. This is NOT optional and NOT covered by 6.1: with zero consumers injecting the token, no test exercises the `useExisting` mapping (design D4/D7).
+- [ ] 6.3 Verification gate (FRESH context, NOT the implementer): run `/code-review` over the change's diff and fix confirmed findings. Medium tier — mechanical contract relocation within the established architecture, no new logic. Security-review gate is NOT scheduled: the surface (auth/permissions/guards, secrets, endpoints, uploads, raw queries, token/session handling) is untouched.
 
-## 7. Verification
+## 7. Post-archive catalog maintenance
 
-- [ ] 7.1 Run the full custom-field suite (`pnpm --filter aurora-back test -- custom-field`) — all 19 suites / 130 tests green; boot the app (or a DI-compilation check) to confirm `TOOLS_CUSTOM_FIELD_DEFINITION_READER` resolves and no leftover symbol import breaks NestJS DI.
-- [ ] 7.2 Verification gate (FRESH context, NOT the implementer): run `/code-review` over the change's diff and fix confirmed findings. Medium tier — mechanical contract relocation within the established architecture, no new logic. Security-review gate is NOT scheduled: although files under `iam/tag` are touched, the edits are a cross-BC DI-token rename with NO change to `@Auth`/permissions/guards, secrets, endpoints, uploads, raw queries, or token/session handling (surface-based gate, surface untouched).
-
-## 8. Post-archive catalog maintenance
-
-- [ ] 8.1 After `/opsx:archive`, refresh the `### Implementa` line-pointers in `cliter/tools/business-rules/custom-field.md` for BR-TOOLS-CUSTOM-FIELD-002 (into `submit-custom-field-values` handler) and BR-TOOLS-CUSTOM-FIELD-004 (into the adapter file) if the token/type rename shifted their cited line numbers. Rule BODIES are unchanged (all declared `mantiene`) — this is a pointer refresh only, NOT a `/business-rules:promote` (no `deroga`/`extiende`/`Nuevas` was declared). Run `pnpm br:generate` if any pointer changes.
+- [ ] 7.1 After `/opsx:archive`, refresh the `### Implementa` line-pointers in `cliter/tools/business-rules/custom-field.md` for BR-TOOLS-CUSTOM-FIELD-004 if the `implements`/DTO rename shifted the adapter's cited line numbers. The rule BODY is unchanged (declared `mantiene`) — this is a pointer refresh only, NOT a `/business-rules:promote` (no `deroga`/`extiende`/`Nuevas` was declared). Run `pnpm br:generate` if any pointer changes, then task 5.4's mirror sync.
