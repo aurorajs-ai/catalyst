@@ -5,6 +5,8 @@ category: Business Rules
 tags: [business-rules, catalog, openspec]
 ---
 
+Skill: `.claude/skills/business-rules-guard/SKILL.md` — read it before running this command.
+
 Promote rules declared in an archived OpenSpec change into the business-rules catalog.
 
 This is the bridge between OpenSpec (where the change describes what rules are touched) and the catalog (where the rules live as reference material). Run it AFTER `/opsx:archive` for any change whose `proposal.md` includes a `## Business rules affected` section with declared actions.

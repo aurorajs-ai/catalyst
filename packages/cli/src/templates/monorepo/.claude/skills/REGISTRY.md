@@ -70,7 +70,7 @@ Angular-specific.
 | `catalyst-component-story-composer` | **Author** stories for `@aurora/components`: add a new component, update a stale story, batch-document. Three-phase procedure (extract facts from `.ts` → demand intent from dev → write + `tsc --noEmit`). Framework mode. | `frontend/.claude/skills/catalyst-component-story-composer/SKILL.md` |
 | `catalyst-data-table-management`    | Define columns, render cells, reactive translations, table infrastructure (TanStack + Spartan)                                                                                                                              | `frontend/.claude/skills/catalyst-data-table-management/SKILL.md`    |
 | `catalyst-form-composer-auditor`    | Compose or audit `*-detail.component.ts` / `*-form.component.ts` components (COMPOSE or AUDIT mode)                                                                                                                         | `frontend/.claude/skills/catalyst-form-composer-auditor/SKILL.md`    |
-| `catalyst-widget-creator`           | Publish a dashboard widget: two-path gate (declarative archetype vs bespoke), `defineStatWidget`/`defineChartWidget`/`defineTableWidget`, `WidgetDataSource`, `provideWidget`, CDN icons, i18n in `dashboard` scope         | `frontend/.claude/skills/catalyst-widget-creator/SKILL.md`           |
+| `catalyst-widget-creator`           | Publish a dashboard widget: two-path gate (declarative archetype vs bespoke), `defineStatWidget`/`defineChartWidget`/`defineTableWidget`, `WidgetDataSource`, `provideWidget`, CDN icons, i18n in `dashboard` scope. NOT for styling the dashboard grid, tile chrome, spacing, or visual density (`layout-design-system`)         | `frontend/.claude/skills/catalyst-widget-creator/SKILL.md`           |
 | `spartan-ng` | Add, search, compose, style, or debug Spartan UI (Brain/Helm); `@spartan-ng/*` imports, `nx generate @spartan-ng/cli:ui`, or any Angular project with Spartan installed | `frontend/.claude/skills/spartan/SKILL.md` |
 
 ### Data Access
@@ -83,7 +83,7 @@ Angular-specific.
 
 | Skill                  | Trigger                                                                            | Path                                                    |
 | ---------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `layout-design-system` | Review layout, adjust spacing, density, visual hierarchy, compose dashboards/forms | `frontend/.claude/skills/layout-design-system/SKILL.md` |
+| `layout-design-system` | Review layout, adjust spacing, density, visual hierarchy, compose dashboards/forms. NOT for authoring or registering a NEW dashboard widget (`catalyst-widget-creator`) | `frontend/.claude/skills/layout-design-system/SKILL.md` |
 
 ### i18n
 

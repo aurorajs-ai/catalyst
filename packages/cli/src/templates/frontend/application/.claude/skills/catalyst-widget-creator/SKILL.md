@@ -8,8 +8,8 @@ description: >
   "defineTableWidget", "AURORA_WIDGET", "provideWidget", "widget catalog", "widget archetype", or
   "WidgetDataSource". Also trigger when the user asks how to display a KPI, a chart, or a top-N
   table on the dashboard. Does NOT apply to: consuming / querying / filtering already-registered
-  widgets; styling the dashboard grid or tile chrome; generic Angular component composition
-  unrelated to the widget catalog.
+  widgets; styling the dashboard grid or tile chrome, spacing, or visual density — that is
+  `layout-design-system`; generic Angular component composition unrelated to the widget catalog.
 license: MIT
 metadata:
   author: aurora

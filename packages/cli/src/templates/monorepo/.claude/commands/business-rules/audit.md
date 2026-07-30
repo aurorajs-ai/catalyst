@@ -5,6 +5,8 @@ category: Business Rules
 tags: [business-rules, audit, drift, semantic]
 ---
 
+Skill: `.claude/skills/business-rules-guard/SKILL.md` — read it before running this command.
+
 Audit the business-rules catalog. Two parts run back-to-back in the same session:
 
 1. **Structural** — handled by `scripts/business-rules/audit.ts`. Counts, drift, outstanding assumptions, cross-BC pointers.

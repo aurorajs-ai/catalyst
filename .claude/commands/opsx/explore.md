@@ -96,6 +96,21 @@ This tells you:
 
 If the user mentioned a specific change name, read its artifacts for context.
 
+### Search the archive before proposing options
+
+Before laying out ANY approach or option for the user, grep the archive for prior decisions on the
+same topic:
+
+```bash
+grep -ril "<topic keyword>" openspec/changes/archive/*/design.md openspec/changes/archive/*/proposal.md
+```
+
+The decision has often already been made — re-deriving it from scratch produces contradictions
+with what shipped. If a hit turns up, read it and bring it into the conversation ("this was already
+decided in `<archived-change>`: ...") instead of re-opening the tradeoff as if it were new. Only
+after this check comes up empty (or the found decision no longer applies) should you move on to
+comparing options.
+
 ### When no change exists
 
 Think freely. When insights crystallize, you might offer:
