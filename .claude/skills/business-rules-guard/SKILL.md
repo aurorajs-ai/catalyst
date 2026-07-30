@@ -13,6 +13,17 @@ metadata:
     'Mentioning business rules, BR-XXX-YYY-NNN, derogating rules,
     active/derogated/proposed rules, /business-rules:*, files under
     cliter/<bc>/business-rules/.'
+  triggers:
+    - business rule
+    - regla de negocio
+    - derogar
+    - derogated
+    - business-rules:audit
+    - business-rules:check
+    - business-rules:document
+    - business-rules:promote
+    - cliter/business-rules
+    - catálogo de reglas
 ---
 
 ## When to Use
