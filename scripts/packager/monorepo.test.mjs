@@ -40,15 +40,12 @@ const MONOREPO_ONLY_SCRIPTS = [
   'release:cli',
   'test:release-helpers',
   // Point at scripts/ subtrees copyMonorepo() does not copy — see
-  // monorepo-script-paths.test.mjs, which is what actually caught these.
+  // monorepo-script-paths.test.mjs, which is what actually caught these. The `hr:*` scripts and
+  // `test:catalog` are NOT monorepo-only any more: their subtrees ship, and
+  // monorepo-mirror-artifacts.test.mjs asserts they survive.
   'dev:wt',
-  'hr:check',
-  'hr:generate',
-  'hr:lint-barrels',
-  'hr:validate',
   'release',
   'test:bump-version',
-  'test:catalog',
   'test:packager',
   'test:theme',
   'theme:adapt',
@@ -132,6 +129,25 @@ describe('the package.json the packager emits into the CLI template', () => {
     assert.ok(packageJson.scripts['front:dev'], 'the frontend dev script must survive');
     assert.match(packageJson.scripts.dev, /back:dev/);
     assert.match(packageJson.scripts.dev, /front:dev/);
+  });
+
+  it('keeps the harness scripts, whose subtrees now ship', async () => {
+    // Asserted here as well as on the committed mirror, because this drives the editors in
+    // isolation: the delete-list cannot re-drop them silently without regenerating the mirror.
+    const { packageJson } = await emitTemplate();
+
+    for (const scriptName of ['hr:generate', 'hr:validate', 'hr:check', 'hr:lint-barrels']) {
+      assert.ok(packageJson.scripts[scriptName], `"${scriptName}" must survive for a scaffolded app`);
+    }
+    assert.ok(packageJson.scripts['test:catalog'], 'the catalog-runtime suite must survive');
+  });
+
+  it('declares fast-glob, which the copied scripts/ tree imports', async () => {
+    const { packageJson } = await emitTemplate();
+
+    assert.ok(packageJson.devDependencies['fast-glob']);
+    assert.equal(packageJson.devDependencies['fs-extra'], undefined);
+    assert.equal(packageJson.devDependencies['ts-morph'], undefined);
   });
 });
 

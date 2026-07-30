@@ -93,10 +93,112 @@ describe('every pnpm <script> reference in .husky/** and .claude/settings.json e
           packageJson.scripts[scriptName] !== undefined,
           `${relativePath} references pnpm script "${scriptName}", which the emitted ` +
             'package.json does not declare — the packager must either copy whatever it needs, ' +
-            'or strip the reference from the emitted file (see cleanPreCommitHook() for the ' +
-            'harness-rules precedent)',
+            'or strip the reference from the emitted file',
         );
       });
     }
   }
+});
+
+// ── module imports INSIDE emitted .claude assets ────────────────────────────────────────────────
+
+/**
+ * Pulls every RELATIVE, `scripts/`-bound module specifier out of an emitted TypeScript asset.
+ *
+ * This is the third surface of the same invariant, and the one that shipped four broken hooks: the
+ * two scanners above look at shell commands and at `pnpm <script>` names, so neither could see that
+ * `.claude/hooks/architecture-checkpoint.ts` imports `../../scripts/_catalog-runtime/index.ts`. A
+ * hook whose import does not resolve does not degrade — it dies at load time, before any of its own
+ * failsafes (the missing-index notice included) get a chance to run.
+ *
+ * The `[^;]*?` span between the keyword and `from` is deliberate: hooks import multi-line
+ * (`import {\n  loadCatalogIndex,\n} from '…'`), and a line-anchored pattern would miss exactly
+ * those.
+ */
+function extractScriptsBoundSpecifiers(content) {
+  const fromClauses = [...content.matchAll(/\b(?:import|export)\b[^;]*?\bfrom\s*['"]([^'"]+)['"]/g)];
+  const sideEffectImports = [...content.matchAll(/\bimport\s*['"]([^'"]+)['"]/g)];
+
+  return [
+    ...new Set(
+      [...fromClauses, ...sideEffectImports]
+        .map((match) => match[1])
+        .filter((specifier) => specifier.startsWith('.') && specifier.includes('scripts/')),
+    ),
+  ];
+}
+
+/**
+ * Resolves a relative specifier against the importing file, returning the existing path or `null`.
+ *
+ * The `.js` → `.ts` fallback is load-bearing, not defensive: `.claude/hooks/lint-barrels.ts` imports
+ * `'../../scripts/harness-rules/lint-barrels.js'` while the file on disk is `lint-barrels.ts` — the
+ * ESM-style extension `tsx` resolves for us. Without the fallback this guard reports a false
+ * positive on a perfectly working import, and a guard that cries wolf gets deleted.
+ */
+function resolveScriptsSpecifier(importingFile, specifier) {
+  const candidates = [specifier];
+  if (specifier.endsWith('.js')) candidates.push(specifier.replace(/\.js$/, '.ts'));
+
+  for (const candidate of candidates) {
+    const resolved = path.resolve(path.dirname(importingFile), candidate);
+    if (fs.existsSync(resolved)) return resolved;
+  }
+
+  return null;
+}
+
+describe('every scripts/ module import in an emitted .claude asset resolves inside the template', () => {
+  // `dot: true` is mandatory: without it fast-glob skips `.claude/` entirely and this suite would
+  // pass by scanning nothing at all.
+  const assets = fg.sync('.claude/**/*.ts', { cwd: TEMPLATE_DIR, dot: true, onlyFiles: true });
+
+  it('finds .claude TypeScript assets to scan', () => {
+    assert.ok(assets.length > 0, 'the emitted template must contain .claude/**/*.ts assets');
+  });
+
+  for (const relativePath of assets) {
+    const absolutePath = path.join(TEMPLATE_DIR, relativePath);
+    const specifiers = extractScriptsBoundSpecifiers(fs.readFileSync(absolutePath, 'utf8'));
+
+    for (const specifier of specifiers) {
+      it(`${relativePath} -> ${specifier} resolves inside the template`, () => {
+        const resolved = resolveScriptsSpecifier(absolutePath, specifier);
+
+        assert.ok(
+          resolved !== null,
+          `${relativePath} imports "${specifier}", which the template does not contain — ` +
+            'copyMonorepo() must copy that subtree, or the asset must not be emitted. A hook ' +
+            'whose import is missing dies at load time in every scaffolded app.',
+        );
+        assert.ok(
+          resolved.startsWith(TEMPLATE_DIR + path.sep),
+          `${relativePath} imports "${specifier}", which resolves OUTSIDE the template ` +
+            `(${resolved}) — a scaffolded app has no such parent directory`,
+        );
+      });
+    }
+  }
+});
+
+describe('the specifier resolver', () => {
+  it('maps a .js specifier onto the .ts file that backs it', () => {
+    const importingFile = path.join(TEMPLATE_DIR, '.claude', 'hooks', 'lint-barrels.ts');
+    const resolved = resolveScriptsSpecifier(
+      importingFile,
+      '../../scripts/harness-rules/lint-barrels.js',
+    );
+
+    assert.ok(resolved !== null, 'the .js -> .ts fallback must resolve the real file');
+    assert.equal(path.extname(resolved), '.ts');
+  });
+
+  it('returns null for a specifier nothing backs', () => {
+    const importingFile = path.join(TEMPLATE_DIR, '.claude', 'hooks', 'lint-barrels.ts');
+
+    assert.equal(
+      resolveScriptsSpecifier(importingFile, '../../scripts/harness-rules/does-not-exist.js'),
+      null,
+    );
+  });
 });
