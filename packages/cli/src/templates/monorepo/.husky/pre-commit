@@ -52,3 +52,31 @@ run_catalog() {
 # Business rules: cliter/<bc>/business-rules/*.md
 run_catalog 'business-rules' '^cliter/[^/]+/business-rules/.*\.md$' 'br:generate' 'br:validate' 'cliter/business-rules-index.json' 'docs/business-rules/INDEX.md'
 
+# Harness rules: cliter/harness-rules/*.md (core scope) or cliter/<bc>/harness-rules/*.md (bc-bound / multi-bc)
+run_catalog 'harness-rules' '^cliter/harness-rules/.*\.md$|^cliter/[^/]+/harness-rules/.*\.md$' 'hr:generate' 'hr:validate' 'cliter/harness-rules-index.json' 'docs/harness-rules/INDEX.md'
+
+# Barrel lint: lint staged .ts files governed by HR-BARRELS-001 and HR-BARRELS-002.
+# Exit semantics from pnpm hr:lint-barrels (D6 del design):
+#   0  → limpio (no violations) or only fixes needed for generated files — no block.
+#   1  → blocking violation (HR-BARRELS-002 today) — aborts the commit.
+#   2  → informational violation (HR-BARRELS-001 today) — prints warnings but does NOT block.
+# Only runs when at least one .ts under the governed roots is staged.
+staged_ts=$(git diff --cached --name-only --diff-filter=ACMR | grep -E \
+  '^backend/src/|^frontend/src/app/domains/admin/apps/' | \
+  grep '\.ts$' || true)
+
+if [ -n "$staged_ts" ]; then
+  echo "› hr:lint-barrels: verificando imports de los ficheros staged…"
+  barrel_exit=0
+  # shellcheck disable=SC2086  # word-splitting is intentional: each path is a separate arg
+  pnpm --silent hr:lint-barrels $staged_ts || barrel_exit=$?
+  if [ "$barrel_exit" = "1" ]; then
+    echo "✗ hr:lint-barrels: violación blocking (HR-BARRELS-002) encontrada."
+    echo "  Corrige los imports indicados arriba y vuelve a commitear."
+    exit 1
+  fi
+  # Exit code 2 = solo avisos informativos (HR-BARRELS-001). No bloquea.
+  if [ "$barrel_exit" = "0" ] || [ "$barrel_exit" = "2" ]; then
+    echo "✓ hr:lint-barrels: sin violaciones blocking en los ficheros staged."
+  fi
+fi
