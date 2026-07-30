@@ -139,3 +139,16 @@ evaluate whether the change applies to the other.
 | ------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------|
 | `catalyst-project-structure` \* | Navigate the backend codebase, "where is X", plan where to place new files. Includes the **Hand-written protocol-flow endpoints** section (barrel-and-spread: a `<flow>/` dir with `controllers/` + `resolvers/` + `graphql/` subdirs + a barrel, spread into the generated `<bc>.module.ts`; NO dedicated `<flow>.module.ts`) and the **Auxiliary / helper functions — placement by scope** section (scope decision tree: one module/BC → `@app/<bc>[/<module>]/shared/functions/<bc>-<verb>-<noun>.function.ts`, cross-BC → upstream to `core-back`, back+front; mandatory two-barrel rule; pure helpers never under `@bridges/.../adapters/`) | `backend/.claude/skills/catalyst-project-structure/SKILL.md` |
 | `catalyst-review-module` \*     | Coherence review of a complete backend module (tree, naming, alignment with other skills) | `backend/.claude/skills/catalyst-review-module/SKILL.md`     |
+
+---
+
+## CLI (`packages/cli/.claude/skills/`)
+
+Generator-specific — **Framework mode only** (Solution mode never touches `packages/cli/`).
+Discovered lazily: these skills enter context the first time a file under `packages/cli/` is read.
+
+### Code Generation
+
+| Skill              | Trigger                                                                                                                                                                                                                                                                | Path                                                       |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `eta-templating`   | Writing, editing, reviewing or debugging the `.eta` codegen templates under `packages/cli/src/templates/codegen/` (and its `partials/`): whitespace control, indentation, partial resolution. The authoring counterpart of `catalyst-cli`, which covers CONSUMING the CLI | `packages/cli/.claude/skills/eta-templating/SKILL.md`      |

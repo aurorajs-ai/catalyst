@@ -37,6 +37,7 @@
     "hr:lint-barrels": "tsx scripts/harness-rules/lint-barrels.ts",
     "test:packager": "node --test \"scripts/packager/**/*.test.mjs\"",
     "test:hooks": "tsx --test \".claude/hooks/**/*.test.ts\"",
+    "test:skills-index": "node --import tsx --test \".claude/scripts/**/*.test.ts\"",
     "test:theme": "node --import tsx --test \"scripts/theme/**/*.test.ts\"",
     "test:catalog": "node --import tsx --test \"scripts/_catalog-runtime/**/*.test.ts\"",
     "test:bump-version": "node --import tsx --test \"scripts/bump-version.test.ts\"",

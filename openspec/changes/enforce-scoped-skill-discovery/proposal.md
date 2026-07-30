@@ -1,72 +1,164 @@
 ## Why
 
-El objetivo es que **cada ámbito tenga sus skills y que se tengan en cuenta al trabajar en ese
-ámbito**. Hoy no ocurre: las skills de ámbito y los `CLAUDE.md` anidados existen, están bien
-escritos e indexados — y no llegan al contexto del agente salvo que él se acuerde de ir a buscarlos.
+El objetivo es que **cada ámbito tenga sus skills y se tengan en cuenta al trabajar en ese
+ámbito**.
 
-### Medido en la sesión del 2026-07-29/30, no supuesto
+> **Diagnóstico corregido el 2026-07-30.** La primera versión de este proposal afirmaba que las
+> skills de ámbito y los `CLAUDE.md` anidados "no llegan al contexto salvo que el agente se acuerde
+> de ir a buscarlos", y proponía resolverlo haciendo crecer el hook `architecture-checkpoint`. Eso
+> era **falso**, y la propuesta que se derivaba de ello, equivocada. Se conserva el registro del
+> error porque explica por qué el enfoque final es otro.
 
-Cualquiera que retome esto puede reproducir las tres comprobaciones:
+### Qué era falso, y qué medía realmente el experimento anterior
 
-1. **Los `CLAUDE.md` anidados NO se cargan solos.** El contexto de arranque trae el `CLAUDE.md`
-   global del usuario y el de la raíz del repo. `frontend/CLAUDE.md` y `backend/CLAUDE.md` no
-   aparecen.
-2. **Las skills de ámbito NO salen en el listado de skills disponibles.** `catalyst-data-layer`
-   (ámbito frontend) está en `.claude/skills/REGISTRY.md` y en el footer de `frontend/CLAUDE.md`,
-   pero nunca apareció entre las skills disponibles de la sesión. Solo aparecieron las de la raíz.
-3. **Experimento controlado que lo confirma**: al restaurar `eta-templating` en
-   `.claude/skills/` (raíz), apareció en el listado **de inmediato**. La misma skill en
-   `packages/cli/.claude/skills/` no habría aparecido en ninguna de las tres capas.
+El harness **sí** descubre lo anidado — pero **en diferido**, no al arrancar. Documentación oficial
+de Claude Code (versión instalada 2.1.220; el soporte de skills anidadas requiere ≥ 2.1.203):
 
-### Qué sostiene el sistema hoy, y por dónde falla
+- **Skills**: *"Skills in nested `.claude/skills/` directories below your starting directory aren't
+  loaded at startup. They load the first time Claude reads or edits a file inside that subdirectory,
+  and stay available for the rest of the session."*
+- **`CLAUDE.md`**: *"Claude also discovers CLAUDE.md files in subdirectories under your current
+  working directory. Instead of loading them at launch, they are included when Claude reads files in
+  those subdirectories."*
 
-| Mecanismo | Debilidad |
-| --- | --- |
-| Instrucción en `CLAUDE.md` (sección Orchestrator): *"ALWAYS read the CLAUDE.md of the target project directory"* | Es una instrucción al agente. Nada verifica que se cumpla |
-| Hook `architecture-checkpoint` (`PreToolUse`) | Ver las dos asimetrías |
-| Protocolo de `catalyst-delegation` (el orquestador inyecta rutas de `SKILL.md` a los sub-agentes) | Funciona, pero depende de que el orquestador resuelva bien las skills del registro: es criterio, no enforcement |
+Las tres "mediciones" originales medían **el arranque**, no el descubrimiento. El experimento
+controlado (mover `eta-templating` a la raíz y verla aparecer al instante) solo confirmaba que la
+raíz carga *eager* y lo anidado carga *lazy*.
 
-**Asimetría 1 — el frontend no tiene red.** `.claude/hooks/architecture-checkpoint.ts` tiene **cero**
-menciones a `frontend`: solo clasifica rutas bajo `backend/src/**` y `backend/test/**`. Trabajar en
-Angular no dispara ningún recordatorio de skills.
+**Comprobado en vivo durante la sesión del 2026-07-30**: al leer
+`backend/.claude/skills/catalyst-backend-testing/SKILL.md` y un `SKILL.md` de frontend, el harness
+cargó por su cuenta `backend/CLAUDE.md`, `frontend/CLAUDE.md` y **las 21 skills de ambos ámbitos**,
+con nombres cualificados por directorio (`backend:catalyst-review-module`,
+`frontend:catalyst-project-structure`). No es una cita de la documentación: ocurrió sin que nadie lo
+provocara.
 
-**Asimetría 2 — solo `Write`, no `Edit`.** El matcher del checkpoint en `.claude/settings.json` es
-`Write`. El `harness-rules-content-guard` sí cubre `Write|Edit|MultiEdit`, pero el checkpoint no — y
-la mayor parte del trabajo real es **editar** ficheros existentes, no crearlos.
+### El problema real
 
-**Hueco adicional, preexistente desde la fase 1**: `.claude/scripts/generate-skills-index.ts` solo
-descubre proyectos en subdirectorios de **profundidad 1** (`readdirSync(MONOREPO_ROOT)` + exigir
-`.claude/` y `CLAUDE.md`). Por eso `packages/core-back/CLAUDE.md`, `packages/core-front/CLAUDE.md` y
-cualquier `packages/cli/.claude/skills/**` quedan sin indexar. Es la razón por la que
-`eta-templating` acabó en la raíz en vez de junto al paquete al que pertenece.
+No es que falte descubrimiento. Es que **no hay nada declarativo que ate una ruta a la skill que la
+gobierna**. El descubrimiento diferido pone en contexto *el catálogo del ámbito*; no dice cuál de
+las once skills de frontend aplica al fichero que tienes delante.
+
+Y hay un hueco genuino que ningún mecanismo nativo tapa: **tras `/compact`, los `CLAUDE.md` anidados
+no se re-inyectan** — recargan solo al siguiente `Read` en ese subdirectorio.
+
+### Por qué NO se creció el hook `architecture-checkpoint`
+
+Las dos asimetrías que el proposal original señalaba son ciertas (`WATCHED_PATTERN` solo cubre
+`backend/src/**`; el matcher es solo `Write`), pero la conclusión no lo era:
+
+- El hook **interrumpe una escritura**; el objetivo de este change es **poner texto en contexto**.
+  Son mecanismos distintos para trabajos distintos.
+- Extender el matcher a `Edit` **no habría cubierto el caso mayoritario**, como afirmaba el
+  proposal: `architecture-checkpoint.ts:207` hace `if (existsSync(filePath)) process.exit(0)`.
+  Editar un fichero existente sale por ese gate. Habría hecho falta cambiar la lógica, no una línea
+  de configuración.
+
+El mecanismo nativo correcto para "poner texto en contexto según la ruta" es **`.claude/rules/` con
+frontmatter `paths:`**, que el proyecto no usaba en absoluto (cero directorios `rules/`). Y dispara
+al **`Read`** — que en este harness es la puerta obligatoria de toda edición, porque un `Edit`
+exige un `Read` previo del fichero.
 
 ## What Changes
 
-- **Extender el matcher del checkpoint a `Edit|MultiEdit`**, no solo `Write`. Es el cambio de mayor
-  relación beneficio/coste: una línea en `.claude/settings.json`, y pasa a cubrir el caso mayoritario.
-- **Dar cobertura al frontend en el checkpoint**: clasificación de rutas de `frontend/src/**` y el
-  nudge a la skill correspondiente, equivalente a lo que ya existe para `backend/src/**`.
-- **Que el hook inyecte la ruta del `CLAUDE.md` del ámbito** cuando el fichero tocado viva bajo
-  `frontend/`, `backend/` o `packages/<pkg>/`, en vez de confiar en que el agente recuerde la
-  instrucción de la raíz.
-- **Generalizar `generate-skills-index.ts` a profundidad arbitraria** (o al menos a `packages/*`),
-  para que un ámbito con `.claude/` + `CLAUDE.md` se indexe donde esté. Cierra el hueco de los tres
-  paquetes.
-- **Consecuencia directa a evaluar**: con el descubrimiento arreglado, `eta-templating` puede volver
-  a `packages/cli/.claude/skills/`, que es su ámbito real. Hoy está en la raíz como
-  **workaround consciente** de la limitación del generador — ver el commit que la restauró.
+### 1. `.claude/rules/` — nueve reglas, todas en la raíz
+
+En la raíz y no por ámbito **a propósito**: un `frontend/.claude/rules/` se descubriría en diferido,
+arrastrando el mismo problema que este change resuelve. Las de la raíz las registra el harness al
+arrancar y las inyecta al leer un fichero que casa con su glob.
+
+**Tres de ámbito** — `scope-frontend.md` (`frontend/src/**`, `frontend/libs/**`),
+`scope-backend.md` (`backend/src/**`, `backend/test/**`), `scope-cli.md` (`packages/cli/**`).
+
+Son **mínimas y enrutan, no duplican**. `frontend/CLAUDE.md` y `backend/CLAUDE.md` ya llevan su
+tabla de skills y cargan con el mismo disparador, así que copiarla aquí crearía dos fuentes que se
+desincronizan. Su valor real es distinto: **sobreviven a `/compact`**, donde el `CLAUDE.md` anidado
+no se re-inyecta.
+
+**Seis de enrutado directo**, admitidas bajo un criterio único: *el conjunto de globs debe cerrar
+**totalmente** la superficie de disparo de la skill*. Si la caracteriza solo en parte, la regla
+miente por omisión y es peor que no existir.
+
+| Fichero | `paths:` | Skill |
+| --- | --- | --- |
+| `route-eta.md` | `**/*.eta` | `eta-templating` |
+| `route-aurora-yaml.md` | `cliter/**/*.aurora.yaml` | `catalyst-schema` |
+| `route-backend-test.md` | `backend/**/*.spec.ts`, `backend/**/*.e2e-spec.ts` | `catalyst-backend-testing` |
+| `route-aurora-components.md` | `frontend/src/@aurora/components/**` | `catalyst-component-story-composer` + `catalyst-component-catalog` |
+| `route-skill-md.md` | `.claude/skills/*/SKILL.md`, `**/.claude/skills/*/SKILL.md`, `REGISTRY.md` | `catalyst-update-skill-registry` |
+| `route-drizzle-schema.md` | 5 globs (schemas, migraciones, `@config/drizzle`, `drizzle.config.ts`, CI) | `catalyst-schema-migrations` |
+
+Detalles que la verificación (leer cada `SKILL.md` completo, no solo su `description`) corrigió:
+
+- `*.spec.ts` **no** casa con `ai-costs.e2e-spec.ts` — el separador antes de `spec` es `-`, no `.`.
+  Con un solo patrón se quedaban fuera los 25 e2e.
+- `catalyst-component-story-composer` se dispara leyendo el **`.component.ts`** (Fase A.1 de su
+  procedimiento); el `.stories.ts` es su **salida**. Un glob sobre `*.stories.ts` se perdía el caso
+  principal (añadir un componente nuevo). Y el directorio lo comparte con
+  `catalyst-component-catalog`, así que la regla nombra las dos con el discriminador
+  autoría-vs-consumo.
+- La carpeta de migraciones es `backend/src/database/migrations/drizzle/**`, no
+  `@config/drizzle/**` — son cosas distintas y ambas están en la superficie.
+
+**Descartadas por no cerrar la superficie**: `catalyst-data-layer` (aplica a componentes, servicios,
+composables y código ad-hoc, no solo a `*.resolver.ts`), `catalyst-langs` (superficie no acotada:
+cualquier YAML con `labelI18n`, cualquier schema con columna `_i18n`, el switcher en
+`site-header.ts`, el `environment`), `transloco-i18n` (importa al crear un scope nuevo, no al añadir
+una clave), `business-rules-guard` y `harness-rules-guard` (su disparador *"about to touch code
+governed by an active rule"* es abierto por construcción, **y** ya están cubiertas por
+`inject-rules-context.ts` + el content-guard + la mensajería del checkpoint). Las 14 restantes se
+disparan por tarea y se quedan en el índice de ámbito.
+
+### 2. `generate-skills-index.ts` — descubrimiento a profundidad arbitraria
+
+`discoverProjects()` solo escaneaba subdirectorios inmediatos de la raíz. Ahora recorre en
+profundidad, con dos podas y un contrato explícito (`.claude/` **y** `CLAUDE.md`, ambos), y se
+exporta tomando un `root` para ser testeable. Coste medido del recorrido: 4480 directorios en 67 ms.
+
+Dos hallazgos durante la implementación:
+
+- **Regresión evitada**: el recorrido sin límite descubría
+  `packages/cli/src/templates/{monorepo,backend/application,frontend/application}` como ámbitos.
+  Son los **scaffolds de codegen**, un espejo del `.claude/` real copiado *verbatim* por
+  `scripts/packager/monorepo.mjs`. Inyectar un índice ahí daría dos dueños a los mismos bytes y
+  produciría un diff espurio del scaffold en cada `SessionStart`. Podados por prefijo de ruta,
+  acotado a `src/templates` para que `packages/cli` siga siendo un ámbito legítimo.
+- **El proposal original conflacionaba dos cosas**: `packages/core-back/CLAUDE.md` y
+  `packages/core-front/CLAUDE.md` **no** se indexan tras el arreglo, y es correcto — no tienen
+  `.claude/`, así que no hay skills que indexar. El arreglo de profundidad importa por la otra mitad:
+  hace que `packages/cli/.claude/skills/` exista como ámbito.
+
+Añadida guarda de entrypoint (`isInvokedDirectly`), sin la cual importar el módulo para testearlo
+reescribía todos los `CLAUDE.md` del disco.
+
+### 3. Hook `InstructionsLoaded` — el instrumento de verificación
+
+Registra en `.claude/.cache/instructions-loaded.log` qué fichero de instrucciones se cargó y **por
+qué** (`load_reason`, con el valor `path_glob_match` para las rules). Es lo que convierte "la regla
+está configurada" en "la regla disparó".
+
+El evento es **notification-only**: no puede bloquear ni inyectar contexto (`additionalContext` no
+está soportado), y el harness ignora su código de salida. `file_content` no se registra a propósito.
+El log se borra en `SessionStart` junto a `architecture-checkpoint.txt` — misma naturaleza efímera.
+
+### 4. `eta-templating` movida a `packages/cli/.claude/skills/`
+
+Su ámbito real. Con el arreglo de profundidad, `packages/cli` aparece como ámbito indexado — pero lo
+que de verdad la hace disparar es `route-eta.md`, no su ubicación. Arrastra:
+`catalyst-update-skill-registry` escaneaba **tres ámbitos hardcodeados**, así que se generalizó a
+descubrirlos; y `REGISTRY.md` gana una sección `## CLI`.
 
 ## Capabilities
 
 ### New Capabilities
-- `scoped-skill-discovery`: garantía, verificable, de que trabajar sobre un fichero de un ámbito pone
-  en contexto las skills y el `CLAUDE.md` de ese ámbito — por mecanismo del harness, no por que el
-  agente se acuerde.
+
+- `scoped-skill-discovery`: garantía verificable de que trabajar sobre un fichero pone en contexto
+  la skill que lo gobierna, por mecanismo del harness y no por memoria del agente — con un log que
+  lo demuestra.
 
 ### Modified Capabilities
-Ninguna conocida. Revisar si alguna spec promovida describe el comportamiento del
-`architecture-checkpoint` o del generador de índices; en el barrido de esta sesión no apareció
-ninguna, pero no se buscó exhaustivamente.
+
+Ninguna. Ninguna spec promovida describe el comportamiento del `architecture-checkpoint` ni del
+generador de índices (barrido de `openspec/specs/`).
 
 ## Business rules affected
 
@@ -74,31 +166,43 @@ None.
 
 ## Harness rules applicable
 
-None por `byPath` (las rutas afectadas son `.claude/**`, que no está en el índice de harness rules).
-Pero **conviene revisar si esto merece una HR propia**: "cada ámbito declara sus skills y el harness
-las pone en contexto" es exactamente la clase de constraint arquitectónico que el catálogo de harness
-rules existe para fijar, y hoy vive solo como instrucción conductual en el `CLAUDE.md`.
+None por `byPath`: las rutas afectadas son `.claude/**`, `package.json` y `packages/cli/.claude/**`,
+ninguna en el índice de harness rules.
+
+Se evaluó si esto merece una HR propia y **la respuesta es no**, por la regla de proporcionalidad del
+proyecto: una HR es un *constraint* arquitectónico que se honra o se deroga, y aquí no hay nada que
+un agente pueda violar — el enforcement es del harness (el glob dispara o no dispara), y el log lo
+audita. Una HR sería ceremonia sin daño que prevenir.
 
 ## Impact
 
-- **Tooling del harness**: `.claude/settings.json` (matchers), `.claude/hooks/architecture-checkpoint.ts`
-  (cobertura frontend + inyección del `CLAUDE.md` de ámbito), `.claude/scripts/generate-skills-index.ts`
-  (profundidad de descubrimiento).
-- **Posible movimiento de skills**: `eta-templating` a `packages/cli/.claude/skills/` si el
-  descubrimiento lo soporta.
-- **Sin impacto en**: runtime de `backend/` ni `frontend/`; lógica de negocio de ningún BC; el
-  contenido de ninguna skill.
+- **Nuevo**: `.claude/rules/` (9 ficheros), `.claude/hooks/instructions-loaded-log.ts` (+ test),
+  `.claude/scripts/generate-skills-index.test.ts`, script `test:skills-index`.
+- **Modificado**: `.claude/scripts/generate-skills-index.ts`, `.claude/settings.json`,
+  `.claude/skills/REGISTRY.md`, `.claude/skills/catalyst-update-skill-registry/SKILL.md`,
+  `package.json`.
+- **Movido**: `.claude/skills/eta-templating/` → `packages/cli/.claude/skills/eta-templating/`.
+- **Sin impacto en**: runtime de `backend/` ni `frontend/`, lógica de negocio de ningún BC, el
+  contenido de ninguna skill salvo la del registry, el hook `architecture-checkpoint`.
 
-## Open Questions — requieren criterio del usuario, no del agente
+## Limitación conocida — y por qué el hook sigue teniendo sitio
 
-1. **¿Qué rutas del frontend merecen nudge, y a qué skill apuntan?** El backend clasifica por capa
-   (`@api`, `@app`, `@aurora`, `@bridges`) y apunta a `catalyst-project-structure`. El frontend tiene
-   otra topología (`domains/admin/apps/<bc>/`, `@aurora/`, `libs/`) y once skills candidatas. Esta es
-   la decisión de fondo del change y no debería tomarla un agente por su cuenta.
-2. **¿Nudge o bloqueo?** El checkpoint actual avisa una vez por sesión y deja pasar. Para el frontend
-   podría bastar lo mismo, o convenir algo más firme en rutas concretas. La regla de
-   proporcionalidad del proyecto (`feedback_enforcement_proportionality`) dice que el enforcement se
-   pesa por daño: aplicarla aquí.
-3. **¿`packages/*` con nudge propio?** Con tres paquetes en `packages/` (dos publicables consumidos
-   por el producto y el CLI, aislado), puede que cada uno quiera el suyo — o puede que baste con
-   indexarlos y no añadir ruido.
+**Una rule dispara al `Read`.** Crear un fichero nuevo es un `Write` sin `Read` previo: ninguna rule
+dispara ahí. Afecta a las nueve.
+
+Eso significa que el reparto final no es *rules en vez del hook*, sino:
+
+| Momento | Mecanismo |
+| --- | --- |
+| **Editar** un fichero existente (la mayoría del trabajo real) | `.claude/rules/` con `paths:` |
+| **Crear** un fichero nuevo en una ruta arquitectónica | `architecture-checkpoint` (`PreToolUse` sobre `Write`) |
+
+El hook no era el mecanismo equivocado: cubre el complemento exacto. Sus dos asimetrías
+(sin cobertura de `frontend`, y solo `Write`) siguen abiertas y quedan **fuera del alcance de este
+change** — la segunda, además, resulta ser correcta por diseño una vez visto el reparto: el hook
+*debe* mirar solo creaciones, porque las ediciones ya las cubren las rules. La primera
+(cobertura de creación de ficheros nuevos en `frontend/`) es un change aparte.
+
+Hueco preexistente que este change no abre ni cierra: ningún workflow de CI ejecuta los scripts de
+test de tooling (`test:hooks`, `test:catalog`, `test:packager`, y ahora `test:skills-index`). Se
+corren a mano.

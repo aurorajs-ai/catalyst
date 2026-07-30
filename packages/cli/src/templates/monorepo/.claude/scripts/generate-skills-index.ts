@@ -42,33 +42,83 @@ const MARKER_START = '<!-- catalyst-ai:skills-index -->';
 const MARKER_END = '<!-- /catalyst-ai:skills-index -->';
 const DEBOUNCE_MS = 500;
 
+// Directories never worth walking: dependency trees and build outputs. A stale
+// `dist/` copy of a scope would otherwise be discovered and get an index
+// injected into a file nobody reads. Dot-directories are skipped separately
+// (that also keeps the walk out of `.claude/` itself, which is inspected via
+// existsSync, never traversed).
+const PRUNED_DIRS = new Set(['node_modules', 'dist', 'coverage', 'build', 'out', 'tmp']);
+
+// Root-relative prefixes pruned regardless of depth. The CLI's codegen scaffolds
+// carry a MIRROR of the real `.claude/` + `CLAUDE.md`, copied verbatim by
+// `scripts/packager/monorepo.mjs` — they are packager-owned codegen INPUT, not
+// scopes. Injecting an index there would hand the same bytes two owners and
+// produce a spurious scaffold diff on every SessionStart. Scoped to
+// `src/templates` on purpose: `packages/cli` itself IS a legitimate scope the
+// moment it grows its own `.claude/skills/`.
+const PRUNED_PATH_PREFIXES = ['packages/cli/src/templates'];
+
 // ─── Project discovery ───────────────────────────────────────
 
-/** Discover all projects in the monorepo that have both .claude/ and CLAUDE.md */
-function discoverProjects(): { name: string; projectDir: string }[] {
+/** A scope is a directory carrying BOTH markers: `.claude/` and `CLAUDE.md`. */
+function isScope(dir: string): boolean {
+  return (
+    fs.existsSync(path.join(dir, '.claude')) && fs.existsSync(path.join(dir, 'CLAUDE.md'))
+  );
+}
+
+/**
+ * Discover every scope in the monorepo — at ANY depth — that carries both
+ * `.claude/` and `CLAUDE.md`.
+ *
+ * Requiring BOTH markers is what makes an unbounded walk safe: a lone
+ * `CLAUDE.md` deep in source is not a scope, and there is nowhere to inject an
+ * index without one. A discovered scope is NOT pruned, because the monorepo root
+ * is itself a scope and every other one lives below it.
+ *
+ * Exported (and taking an explicit `root`) so the contract is unit-testable
+ * against a fixture tree — see `generate-skills-index.test.ts`.
+ */
+export function discoverProjects(
+  root: string = MONOREPO_ROOT,
+): { name: string; projectDir: string }[] {
   const projects: { name: string; projectDir: string }[] = [];
 
-  // Root project
-  const rootClaudeDir = path.join(MONOREPO_ROOT, '.claude');
-  const rootClaudeMd = path.join(MONOREPO_ROOT, 'CLAUDE.md');
-  if (fs.existsSync(rootClaudeDir) && fs.existsSync(rootClaudeMd)) {
-    projects.push({ name: 'root', projectDir: MONOREPO_ROOT });
-  }
+  if (isScope(root)) projects.push({ name: 'root', projectDir: root });
 
-  // Scan immediate subdirectories
-  const entries = fs.readdirSync(MONOREPO_ROOT, { withFileTypes: true });
-  for (const entry of entries) {
-    if (!entry.isDirectory()) continue;
-    if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
-
-    const projectDir = path.join(MONOREPO_ROOT, entry.name);
-    const claudeDir = path.join(projectDir, '.claude');
-    const claudeMd = path.join(projectDir, 'CLAUDE.md');
-
-    if (fs.existsSync(claudeDir) && fs.existsSync(claudeMd)) {
-      projects.push({ name: entry.name, projectDir });
+  const walk = (dir: string): void => {
+    let entries: fs.Dirent[];
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      // Unreadable directory (permissions, or a race with a concurrent delete).
+      // Skip it — this runs on SessionStart and must never crash the session.
+      return;
     }
-  }
+
+    // Sorted so the discovery order — and therefore the log output — is stable.
+    for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+      if (!entry.isDirectory()) continue;
+      if (entry.name.startsWith('.') || PRUNED_DIRS.has(entry.name)) continue;
+
+      const projectDir = path.join(dir, entry.name);
+      const relative = path.relative(root, projectDir).split(path.sep).join('/');
+      if (PRUNED_PATH_PREFIXES.some((prefix) => relative === prefix || relative.startsWith(`${prefix}/`))) {
+        continue;
+      }
+
+      if (isScope(projectDir)) {
+        // POSIX separators regardless of platform: the name is a display label
+        // and ends up in the generated index, which must not vary by OS.
+        projects.push({
+          name: path.relative(root, projectDir).split(path.sep).join('/'),
+          projectDir,
+        });
+      }
+      walk(projectDir);
+    }
+  };
+  walk(root);
 
   return projects;
 }
@@ -400,4 +450,22 @@ Examples:
   }
 }
 
-main();
+/**
+ * Run main() ONLY when this file is the process entrypoint (the real SessionStart
+ * invocation via `npx tsx generate-skills-index.ts`), NOT when it is imported by
+ * the unit test. Without this guard, importing the module to test
+ * `discoverProjects` would execute main() and rewrite every CLAUDE.md on disk.
+ */
+function isInvokedDirectly(): boolean {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    return fs.realpathSync(entry) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    // Resolution failure → do NOT run main(). A missed index regeneration is a
+    // recoverable degradation; an unintended rewrite of every CLAUDE.md is not.
+    return false;
+  }
+}
+
+if (isInvokedDirectly()) main();

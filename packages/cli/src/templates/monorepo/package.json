@@ -25,7 +25,8 @@
     "br:validate": "tsx scripts/business-rules/validate-catalog.ts",
     "br:validate:citations": "tsx scripts/business-rules/validate-citations.ts",
     "br:check": "tsx scripts/business-rules/check.ts",
-    "test:hooks": "tsx --test \".claude/hooks/**/*.test.ts\""
+    "test:hooks": "tsx --test \".claude/hooks/**/*.test.ts\"",
+    "test:skills-index": "node --import tsx --test \".claude/scripts/**/*.test.ts\""
   },
   "devDependencies": {
     "@commitlint/cli": "^21.0.2",
