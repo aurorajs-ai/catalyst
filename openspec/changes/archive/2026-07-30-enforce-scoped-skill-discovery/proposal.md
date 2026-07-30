@@ -197,11 +197,15 @@ Eso significa que el reparto final no es *rules en vez del hook*, sino:
 | **Editar** un fichero existente (la mayoría del trabajo real) | `.claude/rules/` con `paths:` |
 | **Crear** un fichero nuevo en una ruta arquitectónica | `architecture-checkpoint` (`PreToolUse` sobre `Write`) |
 
-El hook no era el mecanismo equivocado: cubre el complemento exacto. Sus dos asimetrías
-(sin cobertura de `frontend`, y solo `Write`) siguen abiertas y quedan **fuera del alcance de este
-change** — la segunda, además, resulta ser correcta por diseño una vez visto el reparto: el hook
-*debe* mirar solo creaciones, porque las ediciones ya las cubren las rules. La primera
-(cobertura de creación de ficheros nuevos en `frontend/`) es un change aparte.
+El hook no era el mecanismo equivocado: cubre el complemento exacto. De sus dos asimetrías, la de
+mirar solo `Write` resulta ser **correcta por diseño** una vez visto el reparto — el hook debe
+mirar solo creaciones, porque las ediciones ya las cubren las rules.
+
+La otra, la falta de cobertura de `frontend`, quedó fuera del alcance de este change y se resolvió
+después directamente en `2558f677`, sin change propio: cuatro territorios de frontend
+(módulo generado, módulo hecho a mano, `libs/ui/` vendorizado, capa `@aurora/`), los nueve
+`PathClassification` con prefijo de stack, y la reescritura de
+`frontend/.claude/skills/catalyst-project-structure` a la que apuntan sus mensajes.
 
 Hueco preexistente que este change no abre ni cierra: ningún workflow de CI ejecuta los scripts de
 test de tooling (`test:hooks`, `test:catalog`, `test:packager`, y ahora `test:skills-index`). Se
