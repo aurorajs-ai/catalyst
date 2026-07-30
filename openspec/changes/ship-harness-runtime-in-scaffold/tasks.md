@@ -61,6 +61,21 @@ para poner un test en verde (D7 del design).
   6. **68 tests sin runner**: `test:catalog` globaba solo `_catalog-runtime`, así que `lint-barrels.test.ts` no lo ejecutaba nadie, ni aquí ni en el scaffold — contradiciendo la razón de ser de D5. Glob ampliado a los dos subárboles: la suite pasa de 2 a **70 casos**, y `tooling-tests.yml` ya la invoca.
 - [x] 7.3 Artefactos corregidos por el hallazgo 2, que era un error de HECHO y no de estilo: `proposal.md` (las CLIs de business-rules también estaban muertas), `design.md` (D4 reescrito con las cuatro propiedades load-bearing y la exclusión de tests; D6 ampliado; D9 nuevo para el runner) y la spec (requirement de la guarda reescrito con 7 escenarios + requirement nuevo "Every shipped test file has a runner that runs it").
 - [x] 7.4 Suites tras las correcciones: `test:packager` **156/156**, `test:catalog` **70/70**, `test:hooks` **56/56**, `hr:validate` y `br:validate` 0 errores.
-- [ ] 7.5 Seguimiento anotado, fuera de scope: hay una CUARTA superficie de la misma clase en los `.claude/**/*.md` y `docs/**` emitidos — `catalyst-cli/SKILL.md` le dice a una app scaffoldeada que corra `pnpm cli:build`/`cli:test`, que `editPackageJson()` borra, y `docs/business-rules/ARCHITECTURE.md` referencia un `br:audit` que no existe en ningún repo. Es contenido de documentación, no ejecutable; merece su propio change.
-- [ ] 7.3 PR a `main` siguiendo `superpowers:finishing-a-development-branch`, con el diff del packager y el del espejo descritos por separado en el cuerpo.
-- [ ] 7.4 `/opsx:archive` del change una vez mergeado.
+- [ ] 7.5 PR a `main` siguiendo `superpowers:finishing-a-development-branch`, con el diff del packager y el del espejo descritos por separado en el cuerpo.
+- [ ] 7.6 `/opsx:archive` del change una vez mergeado.
+
+## Seguimiento (fuera de scope de este change)
+
+No son tareas de este change; van anotadas para que no se pierdan. Deliberadamente sin checkbox: un
+pendiente que nadie va a marcar haría que este change nunca llegue al 100%.
+
+- **Cuarta superficie de la misma clase**, en los `.claude/**/*.md` y `docs/**` emitidos:
+  `catalyst-cli/SKILL.md` le dice a una app scaffoldeada que corra `pnpm cli:build`/`cli:test`, que
+  `editPackageJson()` borra, y `docs/business-rules/ARCHITECTURE.md` referencia un `br:audit` que no
+  existe en ningún repositorio. Es contenido de documentación, no ejecutable, y merece su propio
+  change.
+- **`loadBackendPaths` sin guarda** (`scripts/harness-rules/lint-barrels.ts:572`): convierte un
+  `backend/` ausente en un stack trace crudo en vez de un skip limpio. Sin caso de uso presente en un
+  scaffold real, donde `backend/tsconfig.json` siempre existe.
+- **El índice de business-rules de la plantilla** viaja con 97 reglas de este repositorio apuntando a
+  ficheros que no se copian.
