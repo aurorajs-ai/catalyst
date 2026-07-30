@@ -5,7 +5,7 @@ aggregates:
   - tools/custom-field-definition
   - tools/custom-field-group
   - tools/custom-field-option
-last_updated: 2026-07-22
+last_updated: 2026-07-31
 keywords:
   - campos personalizados
   - custom fields
@@ -55,7 +55,7 @@ Una `custom_field_definition` pertenece a exactamente un `custom_field_group` (F
 
 ### Implementa
 
-- `backend/src/@app/tools/custom-field-definition/application/update/tools-update-custom-field-definition-by-id.handler.ts:46` — rechaza con `BadRequestException` si el payload de update trae un `key` distinto al persistido; la creación (`tools-create-custom-field-definition.handler.ts`) no ofrece vía para reescribirlo después.
+- `backend/src/@app/tools/custom-field-definition/application/update/tools-update-custom-field-definition-by-id.handler.ts:52` — rechaza con `BadRequestException` si el payload de update trae un `key` distinto al persistido; la creación (`tools-create-custom-field-definition.handler.ts`) no ofrece vía para reescribirlo después.
 
 ### Tests
 
