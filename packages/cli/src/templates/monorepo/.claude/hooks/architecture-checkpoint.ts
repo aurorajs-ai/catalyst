@@ -1,14 +1,32 @@
 #!/usr/bin/env tsx
 /**
  * PreToolUse hook — a one-time NUDGE on creation of NEW files that need a
- * structural reminder:
+ * structural reminder. It covers BOTH stacks, and every classification is prefixed
+ * `backend-` or `frontend-` so the two never blur.
+ *
+ * BACKEND:
  *   • an architectural file under backend/src/@(api|app|aurora|bridges)/... — surfaces
- *     the path classification, the relevant `catalyst-project-structure` skill section,
- *     and any governing harness rules.
+ *     the path classification, the relevant `catalyst-project-structure` skill section
+ *     (the BACKEND copy, at `backend/.claude/skills/`), and any governing harness rules.
  *   • a MISPLACED e2e/acceptance spec under backend/test/ — fires ONLY when a new
  *     `*.e2e-spec.ts` breaks the `test/acceptance/<bc>/` convention; a correctly placed
  *     spec (or the `app.e2e-spec.ts` scaffold at root) proceeds silently.
+ *   • an ADVISORY (non-blocking) note on a new helper under @app/**\/shared/functions/.
+ *
+ * FRONTEND:
+ *   • a file inside a bounded-context module under
+ *     frontend/src/app/domains/<domain>/apps/<bc>/<module>/ — classified GENERATED or
+ *     HAND-WRITTEN by whether `cliter/<bc>/<module>.aurora.yaml` exists, exactly as the
+ *     backend aggregate branch does. Points at the FRONTEND `catalyst-project-structure`.
+ *   • a file under frontend/libs/ui/ — vendored Spartan Helm; a Spartan update
+ *     overwrites local edits, so the nudge is about the cost, not a prohibition.
+ *   • a file under frontend/src/@aurora/ — the frontend framework layer (Framework mode,
+ *     and a new component also owes a `*.stories.ts`).
+ *
  * It nudges ONCE per path per session, then lets the model proceed.
+ *
+ * NOTE on the two `catalyst-project-structure` skills: frontend and backend each have
+ * their own, with different content. Every message below names which one it means.
  *
  * This is a NUDGE, NOT a verification gate. There is NO verification signal
  * between attempts: the path is cached at the FIRST block (before `exit(2)`), so
@@ -26,7 +44,7 @@
  *
  * One-nudge-per-path-per-session semantics:
  *   - The first Write to a NEW architectural path is blocked once with a message
- *     pointing the model to the catalyst-project-structure skill.
+ *     pointing the model to the catalyst-project-structure skill for its stack.
  *   - The path is appended to a per-project state file
  *     (`.claude/.cache/architecture-checkpoint.txt`) BEFORE the block. On retry to
  *     the same path the hook allows the write — there is no check that the skill
@@ -39,16 +57,22 @@
  *   - Edits to EXISTING files are never intercepted — `@aurora-catalyst-generated`
  *     header files are fully editable; Cliter's `.origin` reconciliation handles regen.
  *
- * Path-shape detection:
- *   - The hook classifies the target path as one of:
- *       1. AGGREGATE (Cliter-generated territory) — `@(api|app)/<bc>/<folder>/...`
- *          where `cliter/<bc>/<folder>.aurora.yaml` exists.
- *       2. HAND-WRITTEN FLOW — same path shape, but no matching YAML. The folder
- *          name is a hand-written protocol-flow (e.g., `oauth-flows`).
- *       3. CROSS-BC PORT — `@bridges/...`.
- *       4. FRAMEWORK / SHARED — `@aurora/...`.
- *   - The block message is tailored to the classification, pointing the model at
- *     the SPECIFIC skill section relevant to the new file.
+ * Path-shape detection — the target path classifies as exactly one of:
+ *       backend-aggregate          `@(api|app)/<bc>/<folder>/...` WITH a matching
+ *                                  `cliter/<bc>/<folder>.aurora.yaml`.
+ *       backend-hand-written-flow  same shape, no matching YAML — a protocol-flow
+ *                                  folder (e.g. `oauth-flows`).
+ *       backend-cross-bc           `@bridges/...`.
+ *       backend-framework          `backend/src/@aurora/...`.
+ *       backend-misplaced-e2e      a new `*.e2e-spec.ts` outside `test/acceptance/<bc>/`.
+ *       frontend-generated         `apps/<bc>/<module>/...` WITH a matching YAML.
+ *       frontend-hand-written      same shape, no matching YAML — a bespoke module.
+ *       frontend-vendored-ui       `frontend/libs/ui/...`.
+ *       frontend-framework         `frontend/src/@aurora/...`.
+ *   The two `@aurora` territories are DIFFERENT layers on different stacks; their
+ *   patterns are anchored on `backend/` and `frontend/` so they cannot cross.
+ *   The block message is tailored to the classification, pointing the model at
+ *   the SPECIFIC skill section relevant to the new file.
  *
  * Failsafe: any error in the hook itself exits 0 (never block on hook bugs).
  */
@@ -87,11 +111,15 @@ interface HookInput {
 }
 
 type PathClassification =
-  | { kind: 'aggregate'; bc: string; aggregate: string }
-  | { kind: 'hand-written-flow'; bc: string; flow: string; layer: 'api' | 'app' }
-  | { kind: 'cross-bc' }
-  | { kind: 'framework' }
-  | { kind: 'misplaced-e2e' }
+  | { kind: 'backend-aggregate'; bc: string; aggregate: string }
+  | { kind: 'backend-hand-written-flow'; bc: string; flow: string; layer: 'api' | 'app' }
+  | { kind: 'backend-cross-bc' }
+  | { kind: 'backend-framework' }
+  | { kind: 'backend-misplaced-e2e' }
+  | { kind: 'frontend-generated'; bc: string; module: string }
+  | { kind: 'frontend-hand-written'; bc: string; module: string }
+  | { kind: 'frontend-vendored-ui' }
+  | { kind: 'frontend-framework' }
   | { kind: 'unknown' };
 
 const WATCHED_PATTERN = /backend\/src\/@(api|app|aurora|bridges)\//;
@@ -102,7 +130,7 @@ const AURORA_PATTERN = /backend\/src\/@aurora\//;
 // A NEW `*.e2e-spec.ts` under backend/test/ is "well placed" only as the app-level
 // scaffold (`test/app.e2e-spec.ts`) or under a BC folder (`test/acceptance/<bc>/…`).
 // Anything else is misplaced and gets nudged toward the convention.
-// See skill catalyst-project-structure → "Test file placement".
+// See skill catalyst-project-structure (BACKEND) → "Test file placement".
 const TEST_E2E_PATTERN = /backend\/test\/.*\.e2e-spec\.ts$/;
 const TEST_E2E_WELL_PLACED =
   /backend\/test\/(app\.e2e-spec\.ts$|acceptance\/[^/]+\/.+\.e2e-spec\.ts$)/;
@@ -110,10 +138,69 @@ const TEST_E2E_WELL_PLACED =
 // A NEW *.function.ts (not a spec) under @app/**/shared/functions/ triggers an
 // ADVISORY nudge: the scope decision tree (module vs BC vs core-back)
 // and the mandatory two-barrel requirement.
-// See skill catalyst-project-structure → "Auxiliary / helper functions — placement by scope".
+// See skill catalyst-project-structure (BACKEND) → "Auxiliary / helper functions — placement by scope".
 const HELPER_FUNCTION_PATTERN = /@app\/.*\/shared\/functions\/[^/]+\.function\.ts$/;
 
+// ── Frontend territories ─────────────────────────────────────────────────────
+// Three path shapes, each with a distinct reason to interrupt a NEW file:
+//   • a module under a bounded context — most of it is `catalyst generate` output
+//   • `libs/ui/` — Spartan Helm, vendored; a Spartan update overwrites local edits
+//   • `src/@aurora/` — the frontend framework layer (Framework mode)
+//
+// Deliberately NOT watched: placement inside a module (`features/` vs
+// `data-access/`). Measured against the real tree, that convention has legitimate
+// exceptions everywhere — 5 components sit at module root, `*.derive.ts` lives in
+// `data-access/` (5), `ui/` (9), `features/` (5) and `dialogs/` (2) alike. Bespoke
+// modules (workbench, report-catalog, dashboard) are allowed not to look like the
+// generated CRUD shape, so a path rule would fire on legitimate code.
+const FRONTEND_MODULE_PATTERN =
+  /frontend\/src\/app\/domains\/[^/]+\/apps\/([^/]+)\/([^/]+)\//;
+
+// Second-level folders that are NOT modules: cross-module code for the whole
+// bounded context, the frontend analogue of backend's `@app/<bc>/shared/functions/`.
+// Without this carve-out they classify as a hand-written MODULE and the nudge says
+// "declare it in cliter/<bc>/ and run the CLI" — nonsense for a validator or a widget.
+// Measured: of the 92 second-level folders, exactly these four names lack a YAML for a
+// reason other than being hand-written modules (iam/shared, production-planning/shared,
+// iam/widgets, o-auth/widgets). The other 15 YAML-less folders — workbench, planner,
+// report-catalog, the pivot modules — ARE modules, and the nudge is correct for them.
+const FRONTEND_NON_MODULE_FOLDERS = new Set(['shared', 'widgets']);
+const FRONTEND_VENDORED_UI_PATTERN = /frontend\/libs\/ui\//;
+// Anchored on `frontend/` so it never collides with `backend/src/@aurora/`, which
+// the hook already classifies as its own (differently-messaged) territory.
+const FRONTEND_FRAMEWORK_PATTERN = /frontend\/src\/@aurora\//;
+
 if (isInvokedDirectly()) main();
+
+/**
+ * Extracts `{ bc, module }` from a path inside a frontend bounded-context module,
+ * or `null` when the path is not module territory.
+ *
+ * Requires a segment AFTER the module, so a BC-level file (`apps/iam/iam.navigation.ts`)
+ * returns null: those belong to the context, not to a module, and the CLI owns them
+ * wholesale. Exported as a pure function for unit testing.
+ */
+export function parseFrontendModulePath(
+  filePath: string,
+): { bc: string; module: string } | null {
+  const match = filePath.match(FRONTEND_MODULE_PATTERN);
+  if (!match) return null;
+  if (FRONTEND_NON_MODULE_FOLDERS.has(match[2])) return null;
+  return { bc: match[1], module: match[2] };
+}
+
+/**
+ * True for the vendored Spartan Helm tree (`frontend/libs/ui/`). NOT true for a
+ * module's own `ui/` subdirectory, which is ordinary application code.
+ */
+export function isVendoredUiPath(filePath: string): boolean {
+  return FRONTEND_VENDORED_UI_PATTERN.test(filePath);
+}
+
+/** True for the frontend framework layer (`frontend/src/@aurora/`). */
+export function isFrontendFrameworkPath(filePath: string): boolean {
+  return FRONTEND_FRAMEWORK_PATTERN.test(filePath);
+}
 
 /**
  * True when a `*.e2e-spec.ts` under backend/test/ violates the
@@ -130,7 +217,7 @@ export function isMisplacedE2eSpec(filePath: string): boolean {
  * True when the target file is a NEW helper function implementation (non-spec)
  * under @app\/**\/shared/functions/ — triggers an ADVISORY nudge pointing at
  * the scope decision tree and the mandatory two-barrel requirement documented in
- * skill 'catalyst-project-structure' → "Auxiliary / helper functions — placement
+ * skill 'catalyst-project-structure' (backend) → "Auxiliary / helper functions — placement
  * by scope". Exported as a pure predicate for unit testing.
  */
 export function isHelperFunctionPath(filePath: string): boolean {
@@ -184,8 +271,16 @@ function main(): void {
   const isArchitecturalSrc = WATCHED_PATTERN.test(rawFilePath);
   const isMisplacedE2e = isMisplacedE2eSpec(rawFilePath);
   const isHelperFunction = isHelperFunctionPath(rawFilePath);
+  // Frontend counterpart of `isArchitecturalSrc`: a new file in one of the three
+  // watched frontend territories (module under a BC, vendored Spartan, framework layer).
+  const isFrontendWatched =
+    parseFrontendModulePath(rawFilePath) !== null ||
+    isVendoredUiPath(rawFilePath) ||
+    isFrontendFrameworkPath(rawFilePath);
 
-  if (!isArchitecturalSrc && !isMisplacedE2e && !isHelperFunction) process.exit(0);
+  if (!isArchitecturalSrc && !isMisplacedE2e && !isHelperFunction && !isFrontendWatched) {
+    process.exit(0);
+  }
 
   // Resolve to an absolute path against the TRUE repo root before the
   // new-vs-existing `existsSync` check. Today's `file_path` is already absolute
@@ -235,7 +330,7 @@ function main(): void {
   }
 
   const classification: PathClassification = isMisplacedE2e
-    ? { kind: 'misplaced-e2e' }
+    ? { kind: 'backend-misplaced-e2e' }
     : classifyPath(filePath, projectDir);
   // Rule-aware messaging: resolve the active HR rules that GOVERN this path and
   // surface their IDs in the (already-firing) block message. This adds NO new
@@ -338,12 +433,32 @@ function activeDetect(rule: IndexedRule): RuleDetect | null {
 }
 
 function classifyPath(filePath: string, projectDir: string): PathClassification {
+  // Frontend first — the three patterns are anchored on `frontend/`, so they can
+  // never overlap with the backend ones below.
+  if (isVendoredUiPath(filePath)) return { kind: 'frontend-vendored-ui' };
+  if (isFrontendFrameworkPath(filePath)) return { kind: 'frontend-framework' };
+
+  const frontendModule = parseFrontendModulePath(filePath);
+  if (frontendModule) {
+    // Same test the backend `aggregate` branch uses: a matching YAML means the CLI
+    // owns this module, so the new file almost certainly belongs in the schema.
+    const aggregateYaml = resolve(
+      projectDir,
+      'cliter',
+      frontendModule.bc,
+      `${frontendModule.module}.aurora.yaml`,
+    );
+    return existsSync(aggregateYaml)
+      ? { kind: 'frontend-generated', ...frontendModule }
+      : { kind: 'frontend-hand-written', ...frontendModule };
+  }
+
   const apiAppMatch = filePath.match(API_APP_BC_FOLDER);
   if (apiAppMatch) {
     const [, layer, bc, folder] = apiAppMatch;
     const aggregateYaml = resolve(projectDir, 'cliter', bc, `${folder}.aurora.yaml`);
     if (existsSync(aggregateYaml)) {
-      return { kind: 'aggregate', bc, aggregate: folder };
+      return { kind: 'backend-aggregate', bc, aggregate: folder };
     }
     // No matching YAML → hand-written flow OR a BC whose YAML uses subdirs.
     // Quick sanity check: if cliter/<bc>/ exists but no <folder>.aurora.yaml,
@@ -351,7 +466,7 @@ function classifyPath(filePath: string, projectDir: string): PathClassification 
     const bcDir = resolve(projectDir, 'cliter', bc);
     if (existsSync(bcDir) && listYamlAggregates(bcDir).length > 0) {
       return {
-        kind: 'hand-written-flow',
+        kind: 'backend-hand-written-flow',
         bc,
         flow: folder,
         layer: layer as 'api' | 'app',
@@ -359,8 +474,8 @@ function classifyPath(filePath: string, projectDir: string): PathClassification 
     }
   }
 
-  if (BRIDGES_PATTERN.test(filePath)) return { kind: 'cross-bc' };
-  if (AURORA_PATTERN.test(filePath)) return { kind: 'framework' };
+  if (BRIDGES_PATTERN.test(filePath)) return { kind: 'backend-cross-bc' };
+  if (AURORA_PATTERN.test(filePath)) return { kind: 'backend-framework' };
 
   return { kind: 'unknown' };
 }
@@ -386,7 +501,7 @@ function buildHelperFunctionAdvisory(filePath: string): string {
     `   Target: ${filePath}`,
     '',
     'Antes de continuar, verifica el alcance de esta función según el árbol de decisión',
-    "documentado en skill 'catalyst-project-structure' → \"Auxiliary / helper functions — placement by scope\":",
+    "documentado en skill 'catalyst-project-structure' (backend) → \"Auxiliary / helper functions — placement by scope\":",
     '',
     '  1. Usada por UN SOLO módulo         → @app/<bc>/<module>/shared/functions/<bc>-<verb>-<noun>.function.ts  ✓',
     '  2. Usada por VARIOS módulos del MISMO BC → @app/<bc>/shared/functions/<bc>-<verb>-<noun>.function.ts',
@@ -410,7 +525,7 @@ function buildMessage(
   governingHrIds: string[],
   contentViolations: ContentViolation[],
 ): string {
-  const scope = classification.kind === 'misplaced-e2e' ? 'backend/test/' : 'backend/src/';
+  const scope = scopeLabelFor(classification);
   const header = `
 🏗 Architecture checkpoint · new file under ${scope}
    Target: ${filePath}
@@ -447,29 +562,58 @@ function buildMessage(
   );
 }
 
+/**
+ * The directory the header line names, so the message says where you are before it
+ * says what to do. Frontend territories each have their own root; everything
+ * backend collapses to `backend/src/` except the misplaced-test case.
+ */
+function scopeLabelFor(c: PathClassification): string {
+  switch (c.kind) {
+    case 'backend-misplaced-e2e':
+      return 'backend/test/';
+    case 'frontend-generated':
+    case 'frontend-hand-written':
+      return 'frontend/src/app/domains/';
+    case 'frontend-vendored-ui':
+      return 'frontend/libs/ui/';
+    case 'frontend-framework':
+      return 'frontend/src/@aurora/';
+    default:
+      return 'backend/src/';
+  }
+}
+
 function describeClassification(c: PathClassification): string {
   switch (c.kind) {
-    case 'aggregate':
+    case 'backend-aggregate':
       return `Cliter-generated aggregate territory (${c.bc}/${c.aggregate})`;
-    case 'hand-written-flow':
+    case 'backend-hand-written-flow':
       return `HAND-WRITTEN protocol-flow (${c.bc}/${c.flow}, layer @${c.layer})`;
-    case 'cross-bc':
+    case 'backend-cross-bc':
       return 'Cross-BC bridge / port / adapter';
-    case 'framework':
+    case 'backend-framework':
       return 'Framework / shared infrastructure (@aurora)';
-    case 'misplaced-e2e':
+    case 'backend-misplaced-e2e':
       return 'MISPLACED e2e/acceptance test (belongs under test/acceptance/<bc>/)';
+    case 'frontend-generated':
+      return `Cliter-generated frontend module (${c.bc}/${c.module})`;
+    case 'frontend-hand-written':
+      return `HAND-WRITTEN frontend module (${c.bc}/${c.module}, no matching YAML)`;
+    case 'frontend-vendored-ui':
+      return 'Vendored Spartan Helm component (libs/ui)';
+    case 'frontend-framework':
+      return 'Frontend framework / shared layer (@aurora)';
     case 'unknown':
       return 'Unclassified path under backend/src/';
   }
 }
 
 function bodyFor(c: PathClassification): string {
-  if (c.kind === 'misplaced-e2e') {
+  if (c.kind === 'backend-misplaced-e2e') {
     return `
 This is an e2e/acceptance spec outside the convention. BC e2e tests live under
 \`backend/test/acceptance/<bc>/\` (one folder per bounded context), NOT loose in \`test/\`.
-  • Skill 'catalyst-project-structure' → "Test file placement"
+  • Skill 'catalyst-project-structure' (backend) → "Test file placement"
   • Move it under \`test/acceptance/<bc>/\` — name the folder after the cliter BC, or after the
     @aurora/@app module for hand-written features with no cliter entry (e.g. \`authentication\`).
     The \`app.e2e-spec.ts\` scaffold is the ONLY spec that stays at \`test/\` root.
@@ -477,28 +621,72 @@ This is an e2e/acceptance spec outside the convention. BC e2e tests live under
 `;
   }
 
-  if (c.kind === 'hand-written-flow') {
+  if (c.kind === 'frontend-generated') {
+    return `
+Frontend module under a Cliter-managed aggregate (\`${c.bc}/${c.module}\`) — \`cliter/${c.bc}/${c.module}.aurora.yaml\`
+exists, so most of this module is \`catalyst generate\` output (74% of files under \`apps/\` are).
+  • Schema-first: if the change is CRUD-shaped, edit the YAML and regenerate rather than hand-writing.
+  • Skill 'catalyst-project-structure' (frontend) → "Bounded Context Structure" for the real file
+    inventory: \`features/\`, \`data-access/\`, \`columns.ts\`, \`list-config.ts\`, \`detail-config.ts\`.
+  • \`@aurora-catalyst-generated\` files ARE editable (.origin reconciles) — do NOT create a shadow module.
+`;
+  }
+
+  if (c.kind === 'frontend-hand-written') {
+    return `
+Frontend module \`${c.bc}/${c.module}\` with NO matching \`cliter/${c.bc}/${c.module}.aurora.yaml\` — hand-written territory.
+  • Bespoke modules are allowed not to follow the generated CRUD shape (workbench, report-catalog and
+    dashboard don't). Placement inside the module is your call.
+  • Skill 'catalyst-project-structure' (frontend) → "Decision Tree" for the shapes that DO have a
+    convention: \`*.page.ts\` for non-CRUD screens, \`*.derive.ts\` for logic you want to unit-test,
+    \`*.fetcher.ts\` when the GraphQL response is not a CRUD entity.
+  • If this SHOULD be a generated module, declare it in \`cliter/${c.bc}/\` first and run the CLI.
+`;
+  }
+
+  if (c.kind === 'frontend-vendored-ui') {
+    return `
+Path in \`frontend/libs/ui/\` — vendored Spartan Helm, managed by the Spartan CLI.
+  • This tree is NOT frozen (it carries local fixes and hand-added components), but a Spartan update
+    OVERWRITES local changes and you must re-apply them. Mark the customization clearly.
+  • Prefer composing AROUND a Helm component over editing it when both are viable.
+  • Skill 'spartan' for Brain/Helm APIs; skill 'catalyst-project-structure' (frontend) → "libs/ui".
+`;
+  }
+
+  if (c.kind === 'frontend-framework') {
+    return `
+Path in \`frontend/src/@aurora/\` — the frontend framework layer (300 files, single barrel \`@aurora\`).
+  • This is FRAMEWORK mode: generalize, and ask "who else needs this?". If you are solving one screen's
+    problem, it probably belongs in that screen's module instead.
+  • A new component in \`@aurora/components/\` ALSO needs its \`*.stories.ts\` — skill
+    'catalyst-component-story-composer' (it starts by reading the component, and demands semantic intent).
+  • Skill 'catalyst-project-structure' (frontend) → "The @aurora/ framework layer" for what goes where.
+`;
+  }
+
+  if (c.kind === 'backend-hand-written-flow') {
     return `
 Hand-written protocol-flow under \`@${c.layer}/${c.bc}/${c.flow}/\` — not a Cliter aggregate; it
 follows the SAME barrel-and-spread convention as Cliter aggregates. Before writing, read:
-  • Skill 'catalyst-project-structure' → "Hand-written protocol-flow endpoints (non-aggregate)"
+  • Skill 'catalyst-project-structure' (backend) → "Hand-written protocol-flow endpoints (non-aggregate)"
   • Skill 'catalyst-handler-composer' → "Composite handlers" (if exposed over BOTH REST + GraphQL)
 Don't create a dedicated \`<flow>.module.ts\` — register via barrel-and-spread in \`${c.bc}.module.ts\`.
 Don't place \`*.controller.ts\` / \`*.resolver.ts\` flat in the flow root — use \`controllers/\` and \`resolvers/\` subdirs.
 `;
   }
 
-  if (c.kind === 'aggregate') {
+  if (c.kind === 'backend-aggregate') {
     return `
 Path under a Cliter-managed aggregate (\`${c.bc}/${c.aggregate}\`) — most code here is CLI-generated.
-  • Skill 'catalyst-project-structure' → "Decision trees" → "I need a new file. Where does it go?"
+  • Skill 'catalyst-project-structure' (backend) → "Decision trees" → "I need a new file. Where does it go?"
   • CRUD on the aggregate → edit \`cliter/${c.bc}/${c.aggregate}.aurora.yaml\` and run
     \`catalyst generate back module --name=${c.bc}/${c.aggregate} --force\`.
   • \`@aurora-catalyst-generated\` files ARE editable (.origin reconciles) — do NOT create a shadow module.
 `;
   }
 
-  if (c.kind === 'cross-bc') {
+  if (c.kind === 'backend-cross-bc') {
     return `
 Path in \`@bridges/\` — cross-BC port / adapter / bridge.
   • Skill 'catalyst-cross-bounded-context-ports' (REQUIRED): the 4-file pattern (port + token + adapter + bridge).
@@ -506,16 +694,16 @@ Path in \`@bridges/\` — cross-BC port / adapter / bridge.
 `;
   }
 
-  if (c.kind === 'framework') {
+  if (c.kind === 'backend-framework') {
     return `
 Path in \`@aurora/\` — framework / shared infrastructure (hand-written, owned by the project; edit freely).
-  • Skill 'catalyst-project-structure' for placement (decorators in \`@aurora/decorators/\`, modules in \`@aurora/modules/<feature>/\`).
+  • Skill 'catalyst-project-structure' (backend) for placement (decorators in \`@aurora/decorators/\`, modules in \`@aurora/modules/<feature>/\`).
   • Guard / interceptor / pipe / decorator? → Skill 'catalyst-nestjs-primitives' (reuse-first gate + dual-context pattern).
 `;
   }
 
   return `
-Unclassified path under \`backend/src/\`. Read Skill 'catalyst-project-structure' and verify the layer
+Unclassified path under \`backend/src/\`. Read Skill 'catalyst-project-structure' (backend) and verify the layer
 (\`@api\` / \`@app\` / \`@aurora\` / \`@bridges\`) and the file-name convention before retrying the Write.
 `;
 }
