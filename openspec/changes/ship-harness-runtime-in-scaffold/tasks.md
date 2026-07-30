@@ -61,7 +61,7 @@ para poner un test en verde (D7 del design).
   6. **68 tests sin runner**: `test:catalog` globaba solo `_catalog-runtime`, así que `lint-barrels.test.ts` no lo ejecutaba nadie, ni aquí ni en el scaffold — contradiciendo la razón de ser de D5. Glob ampliado a los dos subárboles: la suite pasa de 2 a **70 casos**, y `tooling-tests.yml` ya la invoca.
 - [x] 7.3 Artefactos corregidos por el hallazgo 2, que era un error de HECHO y no de estilo: `proposal.md` (las CLIs de business-rules también estaban muertas), `design.md` (D4 reescrito con las cuatro propiedades load-bearing y la exclusión de tests; D6 ampliado; D9 nuevo para el runner) y la spec (requirement de la guarda reescrito con 7 escenarios + requirement nuevo "Every shipped test file has a runner that runs it").
 - [x] 7.4 Suites tras las correcciones: `test:packager` **156/156**, `test:catalog` **70/70**, `test:hooks` **56/56**, `hr:validate` y `br:validate` 0 errores.
-- [ ] 7.5 PR a `main` siguiendo `superpowers:finishing-a-development-branch`, con el diff del packager y el del espejo descritos por separado en el cuerpo.
+- [x] 7.5 PR a `main` siguiendo `superpowers:finishing-a-development-branch`, con el diff del packager y el del espejo descritos por separado en el cuerpo. → [avvale/aurora-catalyst#56](https://github.com/avvale/aurora-catalyst/pull/56) (43 ficheros, +6836/-67; el cuerpo indica en qué orden leer los commits y marca el espejo como artefacto generado).
 - [ ] 7.6 `/opsx:archive` del change una vez mergeado.
 
 ## Seguimiento (fuera de scope de este change)
