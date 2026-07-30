@@ -5,6 +5,8 @@ category: Business Rules
 tags: [business-rules, validation, ad-hoc]
 ---
 
+Skill: `.claude/skills/business-rules-guard/SKILL.md` — read it before running this command.
+
 Focused, fast validation against the business-rules catalog. Four modes:
 
 - **Aggregate**: list rules for a specific aggregate.

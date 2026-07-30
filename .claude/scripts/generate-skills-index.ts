@@ -1,6 +1,8 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import matter from 'gray-matter';
+import type { SkillTrigger, SkillTriggerIndex } from '../../scripts/_catalog-runtime/types.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -145,6 +147,91 @@ function scanMdFiles(dir: string, baseDir: string): string[] {
     }
   }
   return results;
+}
+
+// ─── Skill trigger index ──────────────────────────────────────
+// Second output of this generator (D2 of `inject-skill-triggers-on-prompt`):
+// `.claude/skills-triggers-index.json`, read by the `UserPromptSubmit` hook.
+// Data-driven (D2) — indexes ANY `SKILL.md`, in ANY discovered scope, that
+// declares `metadata.triggers`; no allowlist of names or scopes. Deterministic
+// (D3) — a pure function of the `SKILL.md` files on disk, no timestamp.
+
+const SKILL_TRIGGER_INDEX_FILE = 'skills-triggers-index.json';
+
+/**
+ * Reads `name` + `metadata.triggers` from a SKILL.md's YAML frontmatter.
+ * Returns `null` for anything that disqualifies the file from the index:
+ * unreadable, unparseable frontmatter (a handful of real SKILL.md carry an
+ * unquoted colon in `description` that breaks YAML — this generator must
+ * degrade that ONE file, not crash the whole SessionStart run), no `name`,
+ * no `metadata.triggers`, an empty array, or a non-string entry.
+ */
+function readSkillFrontmatter(skillMdPath: string): { name: string; triggers: string[] } | null {
+  let parsed: matter.GrayMatterFile<string>;
+  try {
+    const raw = fs.readFileSync(skillMdPath, 'utf-8');
+    parsed = matter(raw);
+  } catch {
+    return null;
+  }
+  const name = parsed.data?.name;
+  if (typeof name !== 'string') return null;
+  const metadata = parsed.data?.metadata as Record<string, unknown> | undefined;
+  const triggers = metadata?.triggers;
+  if (!Array.isArray(triggers) || triggers.length === 0) return null;
+  if (!triggers.every((t) => typeof t === 'string')) return null;
+  return { name, triggers: triggers as string[] };
+}
+
+/**
+ * Scans every discovered scope for `SKILL.md` files declaring
+ * `metadata.triggers`, and returns one `SkillTrigger` entry per match — repo-
+ * relative `path`, forward-slashed regardless of platform (mirrors the CLI
+ * scaffold, which must not vary by OS).
+ *
+ * Exported (explicit `root`) so it is unit-testable against a fixture tree —
+ * see `generate-skills-index.test.ts`.
+ */
+export function collectSkillTriggerEntries(root: string = MONOREPO_ROOT): SkillTrigger[] {
+  const entries: SkillTrigger[] = [];
+  const projects = discoverProjects(root);
+
+  for (const project of projects) {
+    const claudeDir = path.join(project.projectDir, '.claude');
+    const mdFiles = scanMdFiles(claudeDir, claudeDir).filter((f) => f.endsWith('SKILL.md'));
+
+    for (const relToClaudeDir of mdFiles) {
+      const abs = path.join(claudeDir, relToClaudeDir);
+      const frontmatter = readSkillFrontmatter(abs);
+      if (frontmatter === null) continue;
+
+      const repoRelativePath = path.relative(root, abs).split(path.sep).join('/');
+      entries.push({ name: frontmatter.name, path: repoRelativePath, triggers: frontmatter.triggers });
+    }
+  }
+
+  // Stable order regardless of scope-discovery order or filesystem readdir
+  // order — required for D3 (byte-identical across runs).
+  entries.sort((a, b) => a.path.localeCompare(b.path));
+  return entries;
+}
+
+/** Serializes the index deterministically: sorted entries, no timestamp, trailing newline. */
+function serializeSkillTriggerIndex(entries: SkillTrigger[]): string {
+  const index: SkillTriggerIndex = { skills: entries };
+  return JSON.stringify(index, null, 2) + '\n';
+}
+
+/**
+ * Writes `.claude/skills-triggers-index.json` at the repo root — sibling of
+ * `skills/`, `hooks/`, `scripts/` (D3), never inside `skills/` itself (that
+ * directory is what Claude Code scans looking for skills).
+ */
+export function writeSkillTriggerIndex(root: string = MONOREPO_ROOT): SkillTriggerIndex {
+  const entries = collectSkillTriggerEntries(root);
+  const outPath = path.join(root, '.claude', SKILL_TRIGGER_INDEX_FILE);
+  fs.writeFileSync(outPath, serializeSkillTriggerIndex(entries), 'utf-8');
+  return { skills: entries };
 }
 
 /** Group files by category and subfolder */
@@ -395,6 +482,14 @@ function runAll(
 
   for (const project of projects) {
     results.push(runProject(project, dryRun, validateFlag, verbose));
+  }
+
+  // Single repo-wide index (D2/D3), NOT per-project — the hook reads one file.
+  if (!dryRun) {
+    const skillTriggerIndex = writeSkillTriggerIndex();
+    if (verbose || !validateFlag) {
+      console.log(`✓ skills-triggers-index.json: ${skillTriggerIndex.skills.length} skill(s) indexed`);
+    }
   }
 
   if (!dryRun && !validateFlag) {

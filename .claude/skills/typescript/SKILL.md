@@ -12,6 +12,11 @@ metadata:
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch, WebSearch, Task
 ---
 
+**Not indexed for prompt-trigger injection** (`.claude/skills-triggers-index.json`): this skill's
+real trigger is "any `.ts`/`.tsx` file", which as a keyword vocabulary would fire on almost every
+prompt or on none — a non-discriminating trigger is worse than none. It stays discoverable through
+the `.claude/skills/REGISTRY.md` catalog and its `description` instead.
+
 ## Explicit Code Over Implicit (REQUIRED)
 
 Prefer explicit code that clearly communicates intent over clever or concise patterns that obscure

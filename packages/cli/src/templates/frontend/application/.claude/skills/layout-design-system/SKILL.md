@@ -5,7 +5,10 @@ description: >
   structure. Provides spacing rules, visual hierarchy principles, and density guidelines to achieve
   clean, breathable interfaces that maximize data consumption without visual stress. Trigger: When
   reviewing UI layout, adjusting spacing, designing new pages, evaluating visual balance, or
-  composing dashboard/form layouts.
+  composing dashboard/form layouts. Does NOT apply to authoring or registering a NEW dashboard
+  widget (`defineStatWidget`/`defineChartWidget`/`defineTableWidget`, `provideWidget`,
+  `WidgetDataSource`) — that is `catalyst-widget-creator`; this skill only governs layout, spacing,
+  and visual hierarchy once a widget or page already exists.
 license: MIT
 metadata:
   author: aurora

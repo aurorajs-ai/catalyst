@@ -82,6 +82,8 @@ practices.
 | Authoring stories for `@aurora/components` (framework mode)               | `.claude/skills/catalyst-component-story-composer/SKILL.md` |
 | Wiring components / resolvers to `@aurora/modules/graphql` (query/mutate) | `.claude/skills/catalyst-data-layer/SKILL.md`               |
 | Publishing a dashboard widget (defineStatWidget/Chart/Table, provideWidget, WidgetDataSource, widget catalog) | `.claude/skills/catalyst-widget-creator/SKILL.md` |
+| Composing or auditing `*-detail.component.ts` / `*-form.component.ts` (COMPOSE or AUDIT mode)  | `.claude/skills/catalyst-form-composer-auditor/SKILL.md`    |
+| Adding, searching, composing, styling, or debugging Spartan UI (Brain/Helm), `@spartan-ng/*` imports | `.claude/skills/spartan/SKILL.md` |
 
 > **`skills/spartan/` is vendored content** — synced from the `spartan-ng-skills` repo via the
 > `spartan_install_skills` tool of the `spartan-ng-mcp` server. Do NOT hand-edit it: changes go to

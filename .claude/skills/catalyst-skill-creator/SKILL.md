@@ -8,6 +8,14 @@ metadata:
   author: aurora
   version: '1.1'
   auto_invoke: 'Creating new skills, documenting patterns, adding AI instructions'
+  triggers:
+    - crear skill
+    - nueva skill
+    - create skill
+    - SKILL.md
+    - agent skill
+    - documentar patrón
+    - skill de agente
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch, WebSearch, Task
 ---
 

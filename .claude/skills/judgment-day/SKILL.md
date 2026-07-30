@@ -5,6 +5,14 @@ license: Apache-2.0
 metadata:
   author: gentleman-programming
   version: "1.4"
+  triggers:
+    - judgment day
+    - dual review
+    - adversarial review
+    - juzgar
+    - que lo juzguen
+    - revisión adversarial
+    - doble revisión
 ---
 
 ## Activation Contract

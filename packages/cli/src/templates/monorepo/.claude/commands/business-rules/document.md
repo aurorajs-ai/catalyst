@@ -5,6 +5,8 @@ category: Business Rules
 tags: [business-rules, catalog, retroactive, bootstrap]
 ---
 
+Skill: `.claude/skills/business-rules-guard/SKILL.md` — read it before running this command.
+
 Retroactively document business rules implicit in code for a given aggregate.
 
 Use this when:
