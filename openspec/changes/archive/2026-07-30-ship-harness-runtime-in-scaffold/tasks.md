@@ -62,7 +62,7 @@ para poner un test en verde (D7 del design).
 - [x] 7.3 Artefactos corregidos por el hallazgo 2, que era un error de HECHO y no de estilo: `proposal.md` (las CLIs de business-rules también estaban muertas), `design.md` (D4 reescrito con las cuatro propiedades load-bearing y la exclusión de tests; D6 ampliado; D9 nuevo para el runner) y la spec (requirement de la guarda reescrito con 7 escenarios + requirement nuevo "Every shipped test file has a runner that runs it").
 - [x] 7.4 Suites tras las correcciones: `test:packager` **156/156**, `test:catalog` **70/70**, `test:hooks` **56/56**, `hr:validate` y `br:validate` 0 errores.
 - [x] 7.5 PR a `main` siguiendo `superpowers:finishing-a-development-branch`, con el diff del packager y el del espejo descritos por separado en el cuerpo. → [avvale/aurora-catalyst#56](https://github.com/avvale/aurora-catalyst/pull/56) (43 ficheros, +6836/-67; el cuerpo indica en qué orden leer los commits y marca el espejo como artefacto generado).
-- [ ] 7.6 `/opsx:archive` del change una vez mergeado.
+- [x] 7.6 `/opsx:archive` del change una vez mergeado. → PR #56 mergeada como `a0a3b1a2` (7/7 checks verdes, incluido el CLI template drift check). Delta-spec sincronizada a `openspec/specs/scaffold-harness-runtime/` (10 requirements, 26 escenarios, cuerpos verbatim 1:1) con un `Purpose` real en vez del `TBD - update after archive` que genera el tooling: un TBD en una spec es deuda que se podrifica.
 
 ## Seguimiento (fuera de scope de este change)
 
