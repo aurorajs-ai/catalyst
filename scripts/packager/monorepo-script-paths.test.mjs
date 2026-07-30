@@ -102,73 +102,137 @@ describe('every pnpm <script> reference in .husky/** and .claude/settings.json e
 
 // ── module imports INSIDE emitted .claude assets ────────────────────────────────────────────────
 
-/**
- * Pulls every RELATIVE, `scripts/`-bound module specifier out of an emitted TypeScript asset.
- *
- * This is the third surface of the same invariant, and the one that shipped four broken hooks: the
- * two scanners above look at shell commands and at `pnpm <script>` names, so neither could see that
- * `.claude/hooks/architecture-checkpoint.ts` imports `../../scripts/_catalog-runtime/index.ts`. A
- * hook whose import does not resolve does not degrade — it dies at load time, before any of its own
- * failsafes (the missing-index notice included) get a chance to run.
- *
- * The `[^;]*?` span between the keyword and `from` is deliberate: hooks import multi-line
- * (`import {\n  loadCatalogIndex,\n} from '…'`), and a line-anchored pattern would miss exactly
- * those.
- */
-function extractScriptsBoundSpecifiers(content) {
-  const fromClauses = [...content.matchAll(/\b(?:import|export)\b[^;]*?\bfrom\s*['"]([^'"]+)['"]/g)];
-  const sideEffectImports = [...content.matchAll(/\bimport\s*['"]([^'"]+)['"]/g)];
-
-  return [
-    ...new Set(
-      [...fromClauses, ...sideEffectImports]
-        .map((match) => match[1])
-        .filter((specifier) => specifier.startsWith('.') && specifier.includes('scripts/')),
-    ),
-  ];
+/** Strips line and block comments, so a specifier quoted inside a comment is never mistaken for one. */
+function stripComments(content) {
+  return content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 }
 
 /**
- * Resolves a relative specifier against the importing file, returning the existing path or `null`.
+ * Pulls every RELATIVE module specifier out of an emitted code asset.
  *
- * The `.js` → `.ts` fallback is load-bearing, not defensive: `.claude/hooks/lint-barrels.ts` imports
- * `'../../scripts/harness-rules/lint-barrels.js'` while the file on disk is `lint-barrels.ts` — the
- * ESM-style extension `tsx` resolves for us. Without the fallback this guard reports a false
- * positive on a perfectly working import, and a guard that cries wolf gets deleted.
+ * This is the third surface of the same invariant, and the one that shipped broken imports: the two
+ * scanners above look at shell commands and at `pnpm <script>` names, so neither could see that
+ * `.claude/hooks/architecture-checkpoint.ts` imports `../../scripts/_catalog-runtime/index.ts`. An
+ * asset whose import does not resolve does not degrade — it dies at load time, before any of its own
+ * failsafes (the missing-index notice included) get a chance to run.
+ *
+ * Three properties are load-bearing, each of them a hole an earlier version of this scanner had:
+ *
+ *  - It keeps EVERY relative specifier, not only those whose text contains `scripts/`. The BR CLIs
+ *    import `'../_catalog-runtime'` — relative, uncopied at the time, and with no literal `scripts/`
+ *    anywhere in it. A substring filter declared that safe for as long as it existed.
+ *  - It covers `from '…'`, side-effect `import '…'`, dynamic and type-position `import('…')` and
+ *    `require('…')`. `scripts/business-rules/types.ts` really does use the type-position form.
+ *  - It strips comments FIRST. Matching from the `import` keyword to the next `from` is lazy, so a
+ *    line comment containing `from '…'` inside a multi-line import used to capture the comment's
+ *    specifier and lose the statement's real one.
  */
-function resolveScriptsSpecifier(importingFile, specifier) {
+function extractRelativeSpecifiers(content) {
+  const matches = [
+    ...stripComments(content).matchAll(
+      /(?:\bfrom\s*|\bimport\s*|\brequire\s*)\(?\s*['"](\.[^'"]+)['"]/g,
+    ),
+  ];
+
+  return [...new Set(matches.map((match) => match[1]))];
+}
+
+/**
+ * Resolves a relative specifier against the importing file, returning the existing FILE or `null`.
+ *
+ * The candidate list mirrors what `tsx` accepts, and every entry is there because the emitted tree
+ * uses that style somewhere:
+ *
+ *  - verbatim — `'./types.ts'`
+ *  - `.js` → `.ts`: `.claude/hooks/lint-barrels.ts` imports `'…/lint-barrels.js'` while the file on
+ *    disk is `lint-barrels.ts` (the ESM-style extension `tsx` rewrites for us)
+ *  - extensionless + `.ts`/`.js`: the in-tree convention of the copied CLIs
+ *    (`'../_catalog-runtime/parse'`)
+ *  - directory + `/index.*`: `'../_catalog-runtime'` is a folder with an `index.ts`
+ *
+ * A guard that cries wolf gets deleted, so a false positive here is as damaging as a false negative.
+ * The resolution must land on a FILE: a bare directory with no index would otherwise satisfy
+ * `existsSync` while resolving to nothing at runtime.
+ */
+function resolveRelativeSpecifier(importingFile, specifier) {
   const candidates = [specifier];
   if (specifier.endsWith('.js')) candidates.push(specifier.replace(/\.js$/, '.ts'));
+  if (specifier.endsWith('.mjs')) candidates.push(specifier.replace(/\.mjs$/, '.mts'));
+  if (!path.extname(specifier)) {
+    candidates.push(`${specifier}.ts`, `${specifier}.js`, `${specifier}.mjs`);
+  }
+  candidates.push(`${specifier}/index.ts`, `${specifier}/index.js`, `${specifier}/index.mjs`);
 
   for (const candidate of candidates) {
     const resolved = path.resolve(path.dirname(importingFile), candidate);
-    if (fs.existsSync(resolved)) return resolved;
+    if (fs.existsSync(resolved) && fs.statSync(resolved).isFile()) return resolved;
   }
 
   return null;
 }
 
-describe('every scripts/ module import in an emitted .claude asset resolves inside the template', () => {
-  // `dot: true` is mandatory: without it fast-glob skips `.claude/` entirely and this suite would
-  // pass by scanning nothing at all.
-  const assets = fg.sync('.claude/**/*.ts', { cwd: TEMPLATE_DIR, dot: true, onlyFiles: true });
+// Every emitted CODE asset, not just the hooks: the defect class is "an emitted file imports
+// something the allow-list did not copy", and it hit `scripts/business-rules/**` (importing
+// `'../_catalog-runtime'`) exactly as it hit `.claude/hooks/**`. `dot: true` is mandatory — without
+// it fast-glob skips `.claude/` entirely and this suite would pass by scanning nothing at all.
+//
+// Test files are excluded on purpose, and the reason is not convenience: their fixtures embed
+// synthetic source as string literals (`lint-barrels.test.ts` asserts on `import { A } from './a'`),
+// which no textual scanner can tell from a real import. They lose nothing by the exclusion — the
+// emitted `test:hooks`/`test:catalog` scripts RUN them, and a module that fails to load fails the
+// suite outright, which is strictly stronger than resolving its specifiers statically.
+const CODE_ASSET_GLOBS = [
+  '.claude/**/*.{ts,mts,cts,js,mjs,cjs}',
+  'scripts/**/*.{ts,mts,cts,js,mjs,cjs}',
+  '!**/*.test.*',
+];
 
-  it('finds .claude TypeScript assets to scan', () => {
-    assert.ok(assets.length > 0, 'the emitted template must contain .claude/**/*.ts assets');
+/** Assets that MUST yield at least one relative specifier — one hook, one copied CLI. */
+const SPECIFIER_ANCHORS = [
+  path.join('.claude', 'hooks', 'architecture-checkpoint.ts'),
+  path.join('scripts', 'business-rules', 'parse-catalog.ts'),
+];
+
+describe('every relative module import in an emitted code asset resolves inside the template', () => {
+  const assets = fg.sync(CODE_ASSET_GLOBS, { cwd: TEMPLATE_DIR, dot: true, onlyFiles: true });
+  const specifiersByAsset = new Map(
+    assets.map((relativePath) => [
+      relativePath,
+      extractRelativeSpecifiers(fs.readFileSync(path.join(TEMPLATE_DIR, relativePath), 'utf8')),
+    ]),
+  );
+
+  it('finds code assets to scan', () => {
+    assert.ok(assets.length > 0, 'the emitted template must contain code assets');
   });
 
-  for (const relativePath of assets) {
-    const absolutePath = path.join(TEMPLATE_DIR, relativePath);
-    const specifiers = extractScriptsBoundSpecifiers(fs.readFileSync(absolutePath, 'utf8'));
+  // Without this, the cases below are vacuous: they are registered FROM the extraction, so an
+  // extractor that silently stops matching removes the cases instead of failing them — the suite
+  // then reports "all green" having verified nothing. Measured: neutering the extractor dropped the
+  // file from 27 assertions to 0 while staying green.
+  it('extracts specifiers rather than silently finding none', () => {
+    const total = [...specifiersByAsset.values()].reduce((sum, list) => sum + list.length, 0);
 
+    assert.ok(total > 0, 'the extractor found no relative specifier anywhere — it has stopped working');
+
+    for (const anchor of SPECIFIER_ANCHORS) {
+      assert.ok(
+        (specifiersByAsset.get(anchor) ?? []).length > 0,
+        `${anchor} imports relative modules, so the extractor must find some in it. If this file ` +
+          'legitimately stopped importing them, pick another anchor — do not delete the assertion.',
+      );
+    }
+  });
+
+  for (const [relativePath, specifiers] of specifiersByAsset) {
     for (const specifier of specifiers) {
       it(`${relativePath} -> ${specifier} resolves inside the template`, () => {
-        const resolved = resolveScriptsSpecifier(absolutePath, specifier);
+        const resolved = resolveRelativeSpecifier(path.join(TEMPLATE_DIR, relativePath), specifier);
 
         assert.ok(
           resolved !== null,
           `${relativePath} imports "${specifier}", which the template does not contain — ` +
-            'copyMonorepo() must copy that subtree, or the asset must not be emitted. A hook ' +
+            'copyMonorepo() must copy that subtree, or the asset must not be emitted. An asset ' +
             'whose import is missing dies at load time in every scaffolded app.',
         );
         assert.ok(
@@ -181,10 +245,46 @@ describe('every scripts/ module import in an emitted .claude asset resolves insi
   }
 });
 
+describe('the specifier extractor', () => {
+  it('covers every import form the emitted tree uses', () => {
+    const source = [
+      "import { a } from './from-clause';",
+      "import './side-effect';",
+      "const m = await import('./dynamic');",
+      "type T = import('./type-position').Thing;",
+      "const r = require('./required');",
+      'export * from "./re-export";',
+      "import pkg from 'fast-glob';",
+    ].join('\n');
+
+    assert.deepEqual(extractRelativeSpecifiers(source), [
+      './from-clause',
+      './side-effect',
+      './dynamic',
+      './type-position',
+      './required',
+      './re-export',
+    ]);
+  });
+
+  it('keeps the real specifier of a multi-line import whose comment also contains one', () => {
+    const source = "import {\n  a, // see './decoy'\n} from './real';\n";
+
+    assert.deepEqual(extractRelativeSpecifiers(source), ['./real']);
+  });
+
+  it('ignores specifiers that only appear inside comments', () => {
+    assert.deepEqual(extractRelativeSpecifiers("// import './commented'\n"), []);
+    assert.deepEqual(extractRelativeSpecifiers("/* import './blocked' */\n"), []);
+  });
+});
+
 describe('the specifier resolver', () => {
+  const importingFile = path.join(TEMPLATE_DIR, '.claude', 'hooks', 'lint-barrels.ts');
+  const inCopiedCli = path.join(TEMPLATE_DIR, 'scripts', 'business-rules', 'parse-catalog.ts');
+
   it('maps a .js specifier onto the .ts file that backs it', () => {
-    const importingFile = path.join(TEMPLATE_DIR, '.claude', 'hooks', 'lint-barrels.ts');
-    const resolved = resolveScriptsSpecifier(
+    const resolved = resolveRelativeSpecifier(
       importingFile,
       '../../scripts/harness-rules/lint-barrels.js',
     );
@@ -193,11 +293,24 @@ describe('the specifier resolver', () => {
     assert.equal(path.extname(resolved), '.ts');
   });
 
-  it('returns null for a specifier nothing backs', () => {
-    const importingFile = path.join(TEMPLATE_DIR, '.claude', 'hooks', 'lint-barrels.ts');
+  it('resolves an extensionless specifier, the convention of the copied CLIs', () => {
+    assert.ok(resolveRelativeSpecifier(inCopiedCli, '../_catalog-runtime/parse') !== null);
+  });
 
+  it('resolves a directory specifier through its index file', () => {
+    const resolved = resolveRelativeSpecifier(inCopiedCli, '../_catalog-runtime');
+
+    assert.ok(resolved !== null);
+    assert.equal(path.basename(resolved), 'index.ts');
+  });
+
+  it('returns null for a directory with no index file', () => {
+    assert.equal(resolveRelativeSpecifier(inCopiedCli, '../../cliter/harness-rules'), null);
+  });
+
+  it('returns null for a specifier nothing backs', () => {
     assert.equal(
-      resolveScriptsSpecifier(importingFile, '../../scripts/harness-rules/does-not-exist.js'),
+      resolveRelativeSpecifier(importingFile, '../../scripts/harness-rules/does-not-exist.js'),
       null,
     );
   });

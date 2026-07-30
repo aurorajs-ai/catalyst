@@ -25,14 +25,53 @@ const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 const TEMPLATE_DIR = path.join(REPO_ROOT, 'packages', 'cli', 'src', 'templates', 'monorepo');
 const SENTINEL_TIMESTAMP = '1970-01-01T00:00:00.000Z';
 
-/** Sorted file names directly inside `relativeDir`, resolved against `root`. */
+/**
+ * Sorted paths of every file under `relativeDir`, relative to it, recursing into subdirectories.
+ *
+ * Recursive on purpose: a single-level listing would copy a subdirectory the runtime grows without
+ * ever comparing its contents.
+ */
 function fileNamesIn(root, relativeDir) {
   return fs
-    .readdirSync(path.join(root, relativeDir), { withFileTypes: true })
+    .readdirSync(path.join(root, relativeDir), { withFileTypes: true, recursive: true })
     .filter((entry) => entry.isFile())
-    .map((entry) => entry.name)
+    .map((entry) => path.relative(path.join(root, relativeDir), path.join(entry.parentPath, entry.name)))
     .sort();
 }
+
+/**
+ * Files the spec names explicitly, per copied subtree.
+ *
+ * Set equality against the source tree proves "copied in full", but both sides read the same source,
+ * so deleting a file from the source keeps it green while breaking the spec scenario that names it.
+ * These anchors are the independent half: they pin the CONTRACT, while set equality pins the COPY.
+ * Deliberately not the full listing — that would be the hand-maintained enumeration this suite
+ * avoids.
+ */
+const SPEC_ANCHORS = {
+  [path.join('scripts', '_catalog-runtime')]: [
+    'index.ts',
+    'types.ts',
+    'repo-root.ts',
+    'glob.ts',
+    'parse.ts',
+    'frontmatter.ts',
+    'build-index.ts',
+    'catalog-index.ts',
+    'check-core.ts',
+    'cli.ts',
+    'validate.ts',
+    'README.md',
+  ],
+  [path.join('scripts', 'harness-rules')]: [
+    'generate-index.ts',
+    'validate-catalog.ts',
+    'check.ts',
+    'lint-barrels.ts',
+    'audit.ts',
+    'types.ts',
+  ],
+};
 
 describe('the emitted .husky/pre-commit', () => {
   const content = fs.readFileSync(path.join(TEMPLATE_DIR, '.husky', 'pre-commit'), 'utf8');
@@ -84,10 +123,7 @@ describe('the emitted generated-catalog artifacts', () => {
 });
 
 describe('the emitted template ships the harness runtime the shipped hooks import', () => {
-  for (const relativeDir of [
-    path.join('scripts', '_catalog-runtime'),
-    path.join('scripts', 'harness-rules'),
-  ]) {
+  for (const [relativeDir, anchors] of Object.entries(SPEC_ANCHORS)) {
     it(`${relativeDir} is copied in full, tests included`, () => {
       assert.deepEqual(fileNamesIn(TEMPLATE_DIR, relativeDir), fileNamesIn(REPO_ROOT, relativeDir));
     });
@@ -96,6 +132,25 @@ describe('the emitted template ships the harness runtime the shipped hooks impor
       assert.ok(
         fileNamesIn(TEMPLATE_DIR, relativeDir).length > 0,
         `${relativeDir} must not be an empty directory — set equality alone would pass on two empty trees`,
+      );
+    });
+
+    it(`${relativeDir} carries every file the spec names`, () => {
+      const emitted = new Set(fileNamesIn(TEMPLATE_DIR, relativeDir));
+      const missing = anchors.filter((name) => !emitted.has(name));
+
+      assert.deepEqual(
+        missing,
+        [],
+        `the spec names these files as part of ${relativeDir}; set equality against the source ` +
+          'cannot catch their removal, because both sides read the same source',
+      );
+    });
+
+    it(`${relativeDir} ships its tests`, () => {
+      assert.ok(
+        fileNamesIn(TEMPLATE_DIR, relativeDir).some((name) => name.includes('.test.')),
+        `${relativeDir} must ship its own test files — the emitted test:catalog runs them`,
       );
     });
   }

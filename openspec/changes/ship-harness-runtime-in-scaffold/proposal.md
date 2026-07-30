@@ -20,6 +20,14 @@ La capacidad `harness-rules-catalog` ya especifica una degradación *limpia* cua
 (requirement "Missing-index signal": aviso no bloqueante, exit code intacto). El scaffold se rompe un
 nivel por debajo de esa red: no llega a evaluar si el índice existe porque el import ya falló.
 
+Y el daño no se limitaba al harness. Los `scripts/business-rules/*.ts` **sí** se copiaban, y también
+importan del runtime ausente (`'../_catalog-runtime'`, `'../_catalog-runtime/parse'`, …), así que
+`br:generate`, `br:validate` y el bloque `run_catalog 'business-rules'` del pre-commit estaban muertos
+igualmente en toda app scaffoldeada — mientras el comentario de `cleanPreCommitHook()` afirmaba
+exactamente lo contrario ("that block keeps working in a scaffolded app"). Lo detectó la revisión
+adversarial de este change, no el análisis inicial: un `grep` de imports que filtra las rutas
+relativas no ve precisamente el import que importa.
+
 Y la documentación acompaña al agujero: la plantilla sí lleva
 `docs/harness-rules/{README,_schema,INDEX.md}` —con un INDEX que lista 10 reglas y enlaza a
 `../../cliter/harness-rules/*.md` que no se copian—, la skill `harness-rules-guard` y el comando
@@ -58,9 +66,15 @@ cómo pasó desapercibido — `docs/**` es un glob a manta, así que el INDEX hu
 - **Guarda de regresión estructural para la tercera superficie**: hoy
   `monorepo-script-paths.test.mjs` resuelve contra la plantilla las rutas referenciadas por (a) los
   comandos de script del `package.json` emitido y (b) las referencias `pnpm <script>` de `.husky/**`
-  y `.claude/settings.json`. Se añade (c) **los imports de módulo de los `.claude/**/*.ts`
-  emitidos** — la superficie por la que se colaron estos cuatro hooks. Como las otras dos, se deriva
-  del árbol, no de una lista a mano.
+  y `.claude/settings.json`. Se añade (c) **los imports de módulo relativos de todo activo de código
+  emitido** — `.claude/**` y `scripts/**`, cualquier especificador relativo, no solo los que
+  contienen el literal `scripts/`. Esa amplitud no es celo: el import que rompía las CLIs de
+  business-rules (`'../_catalog-runtime'`) no contiene `scripts/` y vive fuera de `.claude/`, así que
+  una guarda más estrecha lo habría certificado como seguro. Como las otras dos, se deriva del árbol,
+  no de una lista a mano.
+- **Un runner para los tests que se envían**: `test:catalog` pasa a cubrir los dos subárboles
+  copiados. Enviar `lint-barrels.test.ts` (68 casos) sin runner es el mismo defecto que este change
+  arregla, un nivel más abajo: un activo que parece una red de seguridad y está inerte.
 - **Se invierten los tests que afirman el comportamiento roto**: los dos casos de
   `monorepo-mirror-artifacts.test.mjs` que hoy exigen que el pre-commit emitido *no* mencione los
   scripts de harness-rules pasan a exigir lo contrario, más la normalización del índice HR.
