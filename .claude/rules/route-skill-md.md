@@ -1,0 +1,27 @@
+---
+paths:
+  - ".claude/skills/*/SKILL.md"
+  - "**/.claude/skills/*/SKILL.md"
+  - ".claude/skills/REGISTRY.md"
+---
+
+# Estás editando una skill — el registry queda obsoleto
+
+Al terminar, invoca **`.claude/skills/catalyst-update-skill-registry/SKILL.md`** para regenerar
+`.claude/skills/REGISTRY.md`.
+
+No es opcional ni cosmético: un registry obsoleto **miente al siguiente Claude** y rompe el
+descubrimiento de skills. Aplica al crear, editar, borrar o renombrar cualquier `SKILL.md`.
+
+`REGISTRY.md` es generado. No lo edites a mano: regenéralo.
+
+Dos avisos:
+
+- **Crear** una skill nueva, borrarla o renombrarla no es un `Read`, así que esta rule no dispara
+  en esos casos. La obligación sigue vigente igual — está en el `CLAUDE.md` de la raíz.
+- `frontend/.claude/skills/spartan/` es contenido vendorizado, sincronizado desde el repo
+  `spartan-ng-skills` con el MCP de Spartan. **No lo edites a mano**: los cambios van al repo
+  origen y se re-sincronizan.
+
+Los dos patrones de `paths` son deliberados: el primero ancla la raíz explícitamente, el segundo
+cubre cualquier ámbito anidado, sin depender de que `**/` case con cero segmentos.

@@ -264,4 +264,8 @@ Testing runs via `.github/workflows/cli-tests.yml` (root of the monorepo), path-
 
 Publishing is manual, through the monorepo's shared release orchestration: `pnpm release:cli` from the root (`scripts/release-cli.ts` → `scripts/release-helpers.ts`) runs build → test → version bump → commit → tag (`catalyst-cli-vX.Y.Z`) → `pnpm publish` (OTP prompt) → push. See `openspec/changes/consolidate-cli-into-monorepo/design.md` (D2/D3) for why this replaced the package's own CI-driven release (retired: no automatic release-on-push, no CI publish token) — once archived, that decision record moves to `openspec/changes/archive/`.
 
-This package has no `.claude/` of its own — it inherits the monorepo root's `.claude/skills/` (see the root `CLAUDE.md`'s skills index).
+This package has its own `.claude/skills/`, holding the skills whose scope is the generator itself (`eta-templating`). They are discovered lazily: they enter an agent's context the first time it reads a file under `packages/cli/`. Everything stack-agnostic still comes from the monorepo root's `.claude/skills/` — notably `catalyst-cli`, which covers CONSUMING the CLI, while `eta-templating` covers authoring its codegen templates.
+
+<!-- catalyst-ai:skills-index -->
+[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/eta-templating:{SKILL.md}
+<!-- /catalyst-ai:skills-index -->

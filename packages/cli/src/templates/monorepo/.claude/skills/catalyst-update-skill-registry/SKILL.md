@@ -2,8 +2,8 @@
 name: catalyst-update-skill-registry
 description: >
   Regenerates the project's skill catalog at `.claude/skills/REGISTRY.md` by scanning every
-  SKILL.md across the three scopes (monorepo, frontend, backend) and preserving the scope-first
-  taxonomy. Trigger: IMMEDIATELY after creating, editing, deleting, or renaming ANY SKILL.md in the
+  SKILL.md across every scope (monorepo, frontend, backend, packages/cli — discovered, not
+  hardcoded) and preserving the scope-first taxonomy. Trigger: IMMEDIATELY after creating, editing, deleting, or renaming ANY SKILL.md in the
   project — even if the user does not ask explicitly — because a stale registry lies to the next
   Claude and breaks skill discovery. Also trigger whenever the user mentions "update the registry",
   "regenerate the catalog", "skill catalog", "skill index", or anything related to the inventory of
@@ -29,15 +29,21 @@ allowed-tools: Read, Edit, Write, Glob, Grep, Bash
 
 ### 1. Scope-first taxonomy
 
-The REGISTRY is organized into three sections by scope, and within each one by type. Scope comes
+The REGISTRY is organized into one section per scope, and within each one by type. Scope comes
 first because it matches the directory layout and the way a reader filters: "I'm touching Angular"
 → go to Frontend. Breaking that order forces readers to re-learn the mental model.
+
+A **scope** is any directory carrying BOTH `.claude/` and `CLAUDE.md` — the same definition
+`.claude/scripts/generate-skills-index.ts` uses to discover them. Do NOT hardcode the list: run the
+scan in Step 1 and take whatever it finds, so a new scope appears in the registry without editing
+this skill.
 
 | Scope | Directory | Current subcategories |
 | --- | --- | --- |
 | **Monorepo** | `.claude/skills/` | Aurora Domain, Code Quality, Workflow — OpenSpec SDD, Meta |
-| **Frontend** | `frontend/.claude/skills/` | UI & Components, Layout & Design, i18n, Structure & Review |
-| **Backend** | `backend/.claude/skills/` | Structure & Review (add others if new skills appear) |
+| **Frontend** | `frontend/.claude/skills/` | UI & Components, Data Access, Layout & Design, i18n, Structure & Review |
+| **Backend** | `backend/.claude/skills/` | Architecture, Application Layer, Platform Tooling, Structure & Review |
+| **CLI** | `packages/cli/.claude/skills/` | Code Generation |
 
 **Do NOT change the taxonomy without reason.** If a new skill does not fit an existing
 subcategory, add a new one — but preserve the existing ones.
@@ -71,8 +77,18 @@ tables change.
 
 ### Step 1 — Scan SKILL.md files
 
+Discover the scopes first, then read every `SKILL.md` inside them — never a hardcoded scope list:
+
 ```bash
-for f in .claude/skills/*/SKILL.md frontend/.claude/skills/*/SKILL.md backend/.claude/skills/*/SKILL.md; do
+# Every SKILL.md in a real scope, at any depth. Three exclusions, all load-bearing:
+#   -name node_modules   prunes EVERY node_modules (a bare `-path ./node_modules`
+#                        only prunes the top-level one and lets dependency-shipped
+#                        skills leak in — dotenv ships two).
+#   src/templates        the CLI's codegen scaffolds mirror the real .claude/.
+#   */.claude/skills/*   restricts to Claude scopes; `frontend/.agents/skills/`
+#                        belongs to another tool and is not in this registry.
+for f in $(find . -name node_modules -prune -o -path './packages/cli/src/templates' -prune \
+            -o -path '*/.claude/skills/*/SKILL.md' -print | sort); do
   echo "=== $f ==="
   awk '/^---$/{c++; next} c==1{print}' "$f"
 done
@@ -88,7 +104,8 @@ Extract for each skill:
 
 For each skill:
 
-1. **Scope** = the directory it lives in (monorepo / frontend / backend)
+1. **Scope** = the directory it lives in, as found by the Step 1 scan (monorepo / frontend /
+   backend / packages/cli / whatever new scope appears)
 2. **Subcategory** = infer from the skill's function:
    - catalyst-schema (operates on `*.aurora.yaml` schemas/DDD) → `Aurora Domain`
    - typescript, prettier, eslint → `Code Quality`
@@ -98,6 +115,7 @@ For each skill:
    - layout-\*, design-\* → `Layout & Design`
    - transloco-\*, i18n-\* → `i18n`
    - catalyst-project-structure, catalyst-review-module → `Structure & Review`
+   - eta-templating (authors the `.eta` codegen templates) → `Code Generation`
 
 If a skill does not fit, STOP and ask the user before inventing a new subcategory.
 
@@ -121,7 +139,7 @@ the real state.
 
 ## How to use this registry
 
-1. Detect the **scope** of your task (monorepo, frontend, backend) — usually the first thing you know
+1. Detect the **scope** of your task (monorepo, frontend, backend, packages/cli) — usually the first thing you know
 2. Go to the matching section and locate the applicable skill type
 3. Read the `SKILL.md` BEFORE writing code
 4. Multiple skills may apply at once — read them all and combine their rules
@@ -157,13 +175,28 @@ NestJS-specific.
 ### {Subcategory}
 
 ...
+
+---
+
+## CLI (`packages/cli/.claude/skills/`)
+
+Generator-specific — **Framework mode only** (Solution mode never touches `packages/cli/`).
+Discovered lazily: these skills enter context the first time a file under `packages/cli/` is read.
+
+### {Subcategory}
+
+...
 ```
 
 ### Step 5 — Verify
 
 After writing the REGISTRY:
 
-1. Count skills per scope: `ls .claude/skills/ frontend/.claude/skills/ backend/.claude/skills/`
+1. Count the `SKILL.md` files the Step 1 scan found, per scope:
+   ```bash
+   find . -name node_modules -prune -o -path './packages/cli/src/templates' -prune \
+     -o -path '*/.claude/skills/*/SKILL.md' -print | sed -E 's|/\.claude/skills/.*||' | sort | uniq -c
+   ```
 2. Count entries in the generated REGISTRY
 3. The numbers must match (each existing SKILL.md = one entry in the registry)
 4. If there is a mismatch, investigate before marking the task complete
@@ -177,20 +210,22 @@ After writing the REGISTRY:
   user first — subcategories are UX for humans, and arbitrary ones fragment the mental model.
 - Preserve the preamble verbatim. It explains the usage flow; rewriting it every regeneration is
   churn with no reader benefit.
-- Maintain scope order (monorepo → frontend → backend) and alphabetical order of skills within each
-  subcategory. This matches the cognitive flow "what am I touching first" and avoids diff noise
-  when skills are added.
+- Maintain scope order (monorepo → frontend → backend → packages/cli, then any new scope appended
+  last) and alphabetical order of skills within each subcategory. This matches the cognitive flow
+  "what am I touching first" and avoids diff noise when skills are added.
 - Mark duplicates with `*` in both entries and include the cross-stack section note. Without it,
   readers assume the frontend and backend versions are identical when they may differ.
 
 ## Commands
 
 ```bash
-# List every skill across the three scopes
-ls .claude/skills/ frontend/.claude/skills/ backend/.claude/skills/
+# List every skill across every scope, grouped by scope
+find . -name node_modules -prune -o -path './packages/cli/src/templates' -prune \
+  -o -path '*/.claude/skills/*/SKILL.md' -print | sed -E 's|/\.claude/skills/.*||' | sort | uniq -c
 
-# Extract frontmatter from every SKILL.md
-for f in .claude/skills/*/SKILL.md frontend/.claude/skills/*/SKILL.md backend/.claude/skills/*/SKILL.md; do
+# Extract frontmatter from every SKILL.md (same scan as Step 1)
+for f in $(find . -name node_modules -prune -o -path './packages/cli/src/templates' -prune \
+            -o -path '*/.claude/skills/*/SKILL.md' -print | sort); do
   echo "=== $f ==="
   awk '/^---$/{c++; next} c==1{print}' "$f"
 done
