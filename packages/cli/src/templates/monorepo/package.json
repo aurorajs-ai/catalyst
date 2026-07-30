@@ -25,8 +25,13 @@
     "br:validate": "tsx scripts/business-rules/validate-catalog.ts",
     "br:validate:citations": "tsx scripts/business-rules/validate-citations.ts",
     "br:check": "tsx scripts/business-rules/check.ts",
+    "hr:generate": "tsx scripts/harness-rules/generate-index.ts",
+    "hr:validate": "tsx scripts/harness-rules/validate-catalog.ts",
+    "hr:check": "tsx scripts/harness-rules/check.ts",
+    "hr:lint-barrels": "tsx scripts/harness-rules/lint-barrels.ts",
     "test:hooks": "tsx --test \".claude/hooks/**/*.test.ts\"",
-    "test:skills-index": "node --import tsx --test \".claude/scripts/**/*.test.ts\""
+    "test:skills-index": "node --import tsx --test \".claude/scripts/**/*.test.ts\"",
+    "test:catalog": "node --import tsx --test \"scripts/_catalog-runtime/**/*.test.ts\""
   },
   "devDependencies": {
     "@commitlint/cli": "^21.0.2",
@@ -36,6 +41,7 @@
     "ajv-formats": "^3.0.1",
     "concurrently": "^10.0.3",
     "cz-conventional-changelog": "^3.3.0",
+    "fast-glob": "^3.3.3",
     "gray-matter": "^4.0.3",
     "husky": "^9.1.7",
     "tsx": "^4.22.4"

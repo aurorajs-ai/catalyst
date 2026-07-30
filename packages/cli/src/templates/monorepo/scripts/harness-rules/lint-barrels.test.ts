@@ -1,0 +1,702 @@
+/**
+ * Suite TDD para `lint-barrels.ts` — los casos de la matriz de HR-BARRELS-001 y HR-BARRELS-002
+ * son el contrato; cada test lleva el número de caso explícito.
+ *
+ * Runner: `node --import tsx --test scripts/harness-rules/lint-barrels.test.ts`
+ * (ejecutado desde la raíz del repo; tsx es devDependency raíz).
+ */
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import {
+  unitOf,
+  resolveSpecifier,
+  extractSpecifiers,
+  classifyImport,
+  checkBarrels002,
+  lintFile,
+  isGeneratedFile,
+  computeExitCode,
+} from './lint-barrels.js';
+
+// ---------------------------------------------------------------------------
+// Utilidades de test
+// ---------------------------------------------------------------------------
+
+/** Predicado `exists` inyectable que responde "sí existe" para los paths dados. */
+function existsIn(...paths: string[]): (p: string) => boolean {
+  const set = new Set(paths);
+  return (p: string) => set.has(p);
+}
+
+/** Root absoluta del repo para construir paths de test reproducibles. */
+const REPO = '/repo';
+const BACKEND = `${REPO}/backend/src`;
+const FRONTEND = `${REPO}/frontend/src/app/domains/admin/apps`;
+
+// ---------------------------------------------------------------------------
+// 1.1 — unitOf()
+// ---------------------------------------------------------------------------
+
+describe('unitOf()', () => {
+  // Backend @api, @app, @bridges: "<alias>/<bc>/<module>"
+  it('backend @app/<bc>/<module>/** → "<alias>/<bc>/<module>"', () => {
+    const file = `${BACKEND}/@app/o-auth/flows/application/create-token.handler.ts`;
+    assert.equal(unitOf(file, REPO), '@app/o-auth/flows');
+  });
+
+  it('backend @api/<bc>/<module>/** → "<alias>/<bc>/<module>"', () => {
+    const file = `${BACKEND}/@api/o-auth/o-auth.module.ts`;
+    // @api/<bc>/<module> — "o-auth" es el bc, "o-auth.module.ts" no es un módulo extra
+    // pero en realidad @api/<bc>/ sólo tiene un nivel: @api/<bc>/<module>
+    // El fichero o-auth.module.ts está directamente en @api/o-auth/ → sin unidad (raíz de BC)
+    assert.equal(unitOf(file, REPO), undefined);
+  });
+
+  it('backend @api/<bc>/<module>/file.ts → "<alias>/<bc>/<module>"', () => {
+    const file = `${BACKEND}/@api/iam/permission/permission.resolver.ts`;
+    assert.equal(unitOf(file, REPO), '@api/iam/permission');
+  });
+
+  it('backend @bridges/<bc>/<module>/** → "<alias>/<bc>/<module>"', () => {
+    const file = `${BACKEND}/@bridges/iam/permission/adapters/permission.adapter.ts`;
+    assert.equal(unitOf(file, REPO), '@bridges/iam/permission');
+  });
+
+  it('backend @aurora/modules/<module>/** → "@aurora/modules/<module>"', () => {
+    const file = `${BACKEND}/@aurora/modules/authentication/domain/ports/authentication.port.ts`;
+    assert.equal(unitOf(file, REPO), '@aurora/modules/authentication');
+  });
+
+  it('backend @aurora/modules/<module>/index.ts → "@aurora/modules/<module>"', () => {
+    const file = `${BACKEND}/@aurora/modules/authentication/index.ts`;
+    assert.equal(unitOf(file, REPO), '@aurora/modules/authentication');
+  });
+
+  it('backend @aurora fuera de modules/* → undefined (sin unidad)', () => {
+    const file = `${BACKEND}/@aurora/decorators/auth.decorator.ts`;
+    assert.equal(unitOf(file, REPO), undefined);
+  });
+
+  it('frontend apps/<bc>/<module>/** → "<bc>/<module>"', () => {
+    const file = `${FRONTEND}/o-auth/client/ui/client-list.component.ts`;
+    assert.equal(unitOf(file, REPO), 'o-auth/client');
+  });
+
+  it('frontend apps/<bc>/<module>/index.ts → "<bc>/<module>"', () => {
+    const file = `${FRONTEND}/iam/permission/index.ts`;
+    assert.equal(unitOf(file, REPO), 'iam/permission');
+  });
+
+  it('frontend apps/<bc>/index.ts (raíz BC) → undefined (sin unidad)', () => {
+    const file = `${FRONTEND}/iam/index.ts`;
+    assert.equal(unitOf(file, REPO), undefined);
+  });
+
+  // Caso 7: ficheros sueltos de primer nivel de @aurora backend → sin unidad
+  it('backend @aurora/shared.module → undefined (primer nivel sin barrel)', () => {
+    const file = `${BACKEND}/@aurora/shared.module.ts`;
+    assert.equal(unitOf(file, REPO), undefined);
+  });
+
+  it('backend @config/** → undefined (fuera de alcance)', () => {
+    const file = `${BACKEND}/@config/mailer/mailer.module.ts`;
+    assert.equal(unitOf(file, REPO), undefined);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 1.1 — resolveSpecifier()
+// ---------------------------------------------------------------------------
+
+describe('resolveSpecifier()', () => {
+  // Alias backend
+  const backendPaths: Record<string, string[]> = {
+    '@api/*': [`${BACKEND}/@api/*`],
+    '@app/*': [`${BACKEND}/@app/*`],
+    '@aurora/*': [`${BACKEND}/@aurora/*`],
+    '@bridges/*': [`${BACKEND}/@bridges/*`],
+    '@config/*': [`${BACKEND}/@config/*`],
+  };
+
+  it('resuelve alias @app/* a ruta absoluta', () => {
+    const importer = `${BACKEND}/@app/o-auth/flows/application/create.handler.ts`;
+    const resolved = resolveSpecifier('@app/o-auth/access-token/index', importer, backendPaths, existsIn(
+      `${BACKEND}/@app/o-auth/access-token/index.ts`,
+    ));
+    assert.equal(resolved, `${BACKEND}/@app/o-auth/access-token/index.ts`);
+  });
+
+  it('resuelve alias @app/* sin extensión (busca .ts)', () => {
+    const importer = `${BACKEND}/@app/o-auth/flows/application/create.handler.ts`;
+    const resolved = resolveSpecifier(
+      '@app/o-auth/access-token',
+      importer,
+      backendPaths,
+      existsIn(`${BACKEND}/@app/o-auth/access-token/index.ts`),
+    );
+    // El specifier "@app/o-auth/access-token" puede resolverse como directorio con index.ts
+    assert.equal(resolved, `${BACKEND}/@app/o-auth/access-token/index.ts`);
+  });
+
+  it('resuelve relativo desde fichero importador', () => {
+    const importer = `${FRONTEND}/o-auth/client/ui/client-list.component.ts`;
+    const resolved = resolveSpecifier(
+      '../../application/data-access/application.list-config',
+      importer,
+      {},
+      existsIn(`${FRONTEND}/o-auth/application/data-access/application.list-config.ts`),
+    );
+    assert.equal(resolved, `${FRONTEND}/o-auth/application/data-access/application.list-config.ts`);
+  });
+
+  it('retorna undefined si el fichero no existe en disco', () => {
+    const importer = `${BACKEND}/@app/o-auth/flows/application/create.handler.ts`;
+    const resolved = resolveSpecifier('@app/o-auth/nonexistent', importer, backendPaths, () => false);
+    assert.equal(resolved, undefined);
+  });
+
+  it('resuelve especificador @aurora/* a ruta absoluta', () => {
+    const importer = `${BACKEND}/@app/o-auth/flows/get-jwks.handler.ts`;
+    const resolved = resolveSpecifier(
+      '@aurora/modules/authentication/domain/ports',
+      importer,
+      backendPaths,
+      existsIn(`${BACKEND}/@aurora/modules/authentication/domain/ports/index.ts`),
+    );
+    assert.equal(resolved, `${BACKEND}/@aurora/modules/authentication/domain/ports/index.ts`);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 1.3 — extractSpecifiers()
+// ---------------------------------------------------------------------------
+
+describe('extractSpecifiers()', () => {
+  it('extrae import estático con from', () => {
+    const source = `import { Foo } from '@app/o-auth/shared';\n`;
+    const results = extractSpecifiers(source);
+    assert.equal(results.length, 1);
+    assert.equal(results[0].specifier, '@app/o-auth/shared');
+    assert.equal(results[0].line, 1);
+  });
+
+  it('extrae export ... from (re-export)', () => {
+    const source = `export { Bar } from '@bridges/iam/permission';\n`;
+    const results = extractSpecifiers(source);
+    assert.equal(results.length, 1);
+    assert.equal(results[0].specifier, '@bridges/iam/permission');
+    assert.equal(results[0].line, 1);
+  });
+
+  it('extrae export * from (re-export wildcard)', () => {
+    const source = `export * from './adapters';\n`;
+    const results = extractSpecifiers(source);
+    assert.equal(results.length, 1);
+    assert.equal(results[0].specifier, './adapters');
+    assert.equal(results[0].line, 1);
+  });
+
+  it('extrae import() dinámico con literal', () => {
+    const source = `const m = import('@app/o-auth/shared');\n`;
+    const results = extractSpecifiers(source);
+    assert.equal(results.length, 1);
+    assert.equal(results[0].specifier, '@app/o-auth/shared');
+    assert.equal(results[0].line, 1);
+  });
+
+  it('extrae jest.mock() con literal', () => {
+    const source = `jest.mock('@app/o-auth/flows/application/session/o-auth-hub-session.service');\n`;
+    const results = extractSpecifiers(source);
+    assert.equal(results.length, 1);
+    assert.equal(results[0].specifier, '@app/o-auth/flows/application/session/o-auth-hub-session.service');
+    assert.equal(results[0].line, 1);
+  });
+
+  it('ignora import() dinámico con variable (no literal)', () => {
+    const source = `const m = import(somePath);\n`;
+    const results = extractSpecifiers(source);
+    assert.equal(results.length, 0);
+  });
+
+  it('reporta número de línea correcto en import multilínea', () => {
+    const source = `// comentario\nimport {\n  Foo,\n  Bar,\n} from '@app/o-auth/shared';\n`;
+    const results = extractSpecifiers(source);
+    assert.equal(results.length, 1);
+    assert.equal(results[0].specifier, '@app/o-auth/shared');
+    // El "from" está en línea 5
+    assert.equal(results[0].line, 5);
+  });
+
+  it('extrae múltiples specifiers del mismo fichero', () => {
+    const source = [
+      `import { A } from '@app/iam/user';`,
+      `import { B } from '@bridges/iam/permission';`,
+      `jest.mock('@app/iam/user/application/create.service');`,
+    ].join('\n');
+    const results = extractSpecifiers(source);
+    assert.equal(results.length, 3);
+  });
+
+  it('extrae import type', () => {
+    const source = `import type { Foo } from '@app/o-auth/shared';\n`;
+    const results = extractSpecifiers(source);
+    assert.equal(results.length, 1);
+    assert.equal(results[0].specifier, '@app/o-auth/shared');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 1.5 — classifyImport() — HR-BARRELS-001 casos 1–9
+// ---------------------------------------------------------------------------
+
+describe('classifyImport() — HR-BARRELS-001', () => {
+  const backendPaths: Record<string, string[]> = {
+    '@api/*': [`${BACKEND}/@api/*`],
+    '@app/*': [`${BACKEND}/@app/*`],
+    '@aurora/*': [`${BACKEND}/@aurora/*`],
+    '@bridges/*': [`${BACKEND}/@bridges/*`],
+    '@config/*': [`${BACKEND}/@config/*`],
+  };
+
+  // Caso 1: importar de otro módulo por su barrel → OK
+  it('caso 1: importar del barrel de módulo → OK', () => {
+    const importer = `${BACKEND}/@app/iam/user/application/create-user.handler.ts`;
+    const result = classifyImport(
+      importer,
+      '@app/o-auth/shared',
+      backendPaths,
+      existsIn(`${BACKEND}/@app/o-auth/shared/index.ts`),
+      REPO,
+    );
+    assert.equal(result, 'ok');
+  });
+
+  // Caso 2: importar de un sub-barrel público (carpeta con index.ts) → OK
+  it('caso 2: importar de sub-barrel público (carpeta con index.ts) → OK', () => {
+    const importer = `${BACKEND}/@app/o-auth/flows/get-jwks.handler.ts`;
+    const result = classifyImport(
+      importer,
+      '@aurora/modules/authentication/domain/ports',
+      backendPaths,
+      existsIn(`${BACKEND}/@aurora/modules/authentication/domain/ports/index.ts`),
+      REPO,
+    );
+    assert.equal(result, 'ok');
+  });
+
+  // Caso 3: deep-path a fichero de implementación cross-unit → VIOLACIÓN 001
+  it('caso 3: deep-path a fichero de implementación cross-unit → violation', () => {
+    const importer = `${BACKEND}/@app/o-auth/flows/application/create.handler.ts`;
+    const result = classifyImport(
+      importer,
+      '@app/o-auth/access-token/application/create/o-auth-create-access-token.service',
+      backendPaths,
+      existsIn(
+        `${BACKEND}/@app/o-auth/access-token/application/create/o-auth-create-access-token.service.ts`,
+      ),
+      REPO,
+    );
+    assert.equal(result, 'violation');
+  });
+
+  // Caso 4: el activo no está expuesto por ningún barrel — el barrel existe
+  // pero no expone el símbolo. El guard ve si el target es un fichero de implementación.
+  // Aquí el specifier apunta directo al fichero → violation (misma que caso 3)
+  it('caso 4: activo no expuesto; specifier al fichero interno → violation', () => {
+    const importer = `${BACKEND}/@config/mailer/mailer-transport.module.ts`;
+    const result = classifyImport(
+      importer,
+      '@aurora/modules/mailer/infrastructure/smtp/mailer-smtp-transport.service',
+      backendPaths,
+      existsIn(
+        `${BACKEND}/@aurora/modules/mailer/infrastructure/smtp/mailer-smtp-transport.service.ts`,
+      ),
+      REPO,
+    );
+    assert.equal(result, 'violation');
+  });
+
+  // Caso 6: imports relativos DENTRO del mismo módulo → OK
+  it('caso 6: import relativo interno al mismo módulo → OK', () => {
+    const importer = `${BACKEND}/@app/o-auth/flows/application/create.handler.ts`;
+    const result = classifyImport(
+      importer,
+      './create-token.service',
+      backendPaths,
+      existsIn(`${BACKEND}/@app/o-auth/flows/application/create-token.service.ts`),
+      REPO,
+    );
+    assert.equal(result, 'ok');
+  });
+
+  // Caso 6 variante: relativo que vuelve al mismo módulo por ruta enrevesada → OK
+  it('caso 6 variante: relativo que vuelve al mismo módulo → OK', () => {
+    const importer = `${BACKEND}/@app/o-auth/flows/application/create.handler.ts`;
+    const result = classifyImport(
+      importer,
+      '../domain/token.entity',
+      backendPaths,
+      existsIn(`${BACKEND}/@app/o-auth/flows/domain/token.entity.ts`),
+      REPO,
+    );
+    assert.equal(result, 'ok');
+  });
+
+  // Caso 7: fichero suelto de primer nivel de @aurora → OK (sin unidad → target sin unidad)
+  it('caso 7: import de fichero suelto primer nivel @aurora → OK', () => {
+    const importer = `${BACKEND}/@app/iam/user/user.module.ts`;
+    const result = classifyImport(
+      importer,
+      '@aurora/shared.module',
+      backendPaths,
+      existsIn(`${BACKEND}/@aurora/shared.module.ts`),
+      REPO,
+    );
+    assert.equal(result, 'ok');
+  });
+
+  // Caso 8 frontend: deep-path relativo a otro módulo BC → VIOLACIÓN 001
+  it('caso 8: frontend deep-path relativo cross-módulo → violation', () => {
+    const importer = `${FRONTEND}/o-auth/client/ui/client-list.component.ts`;
+    const result = classifyImport(
+      importer,
+      '../../application/data-access/application.list-config',
+      {},
+      existsIn(`${FRONTEND}/o-auth/application/data-access/application.list-config.ts`),
+      REPO,
+    );
+    assert.equal(result, 'violation');
+  });
+
+  // Caso 9 frontend: import de '@aurora' (barrel único) → OK
+  it('caso 9: frontend import @aurora barrel único → OK', () => {
+    const importer = `${FRONTEND}/iam/permission/ui/permission-list.component.ts`;
+    // @aurora en frontend no sigue el patrón @alias/* → el target no tiene unidad → OK
+    const result = classifyImport(
+      importer,
+      '@aurora',
+      {},
+      existsIn('/repo/frontend/src/@aurora/index.ts'),
+      REPO,
+    );
+    assert.equal(result, 'ok');
+  });
+
+  // Target sin unidad: @api/graphql → OK (no está en ninguna unidad gobernada)
+  it('target sin unidad (@api/graphql) → OK', () => {
+    const importer = `${BACKEND}/@app/iam/user/application/create-user.handler.ts`;
+    const result = classifyImport(
+      importer,
+      '@api/graphql',
+      backendPaths,
+      // @api/graphql → resuelve a un .ts pero no está en ninguna unidad (nivel 1 de @api)
+      existsIn(`${BACKEND}/@api/graphql.ts`),
+      REPO,
+    );
+    assert.equal(result, 'ok');
+  });
+
+  // Target sin unidad: @api/<bc>/<module>.module.ts (nivel 2, es el módulo raíz del BC)
+  it('target sin unidad (@api/iam/iam.module) → OK', () => {
+    const importer = `${BACKEND}/@app/iam/user/application/create-user.handler.ts`;
+    const result = classifyImport(
+      importer,
+      '@api/iam/iam.module',
+      backendPaths,
+      existsIn(`${BACKEND}/@api/iam/iam.module.ts`),
+      REPO,
+    );
+    // @api/iam/iam.module.ts → unitOf → undefined (sólo 2 segmentos: iam/iam.module)
+    assert.equal(result, 'ok');
+  });
+
+  // jest.mock deep-path → violation (caso del spec)
+  it('jest.mock deep-path cross-unit → violation', () => {
+    const importer = `${BACKEND}/@app/o-auth/flows/application/session/session.spec.ts`;
+    const result = classifyImport(
+      importer,
+      '@app/o-auth/flows/application/session/o-auth-hub-session.service',
+      backendPaths,
+      existsIn(
+        `${BACKEND}/@app/o-auth/flows/application/session/o-auth-hub-session.service.ts`,
+      ),
+      REPO,
+    );
+    // Mismo módulo (o-auth/flows) → OK
+    assert.equal(result, 'ok');
+  });
+
+  it('jest.mock deep-path a otro módulo → violation', () => {
+    const importer = `${BACKEND}/@app/o-auth/flows/application/session/session.spec.ts`;
+    const result = classifyImport(
+      importer,
+      '@app/o-auth/access-token/application/create/o-auth-create-access-token.service',
+      backendPaths,
+      existsIn(
+        `${BACKEND}/@app/o-auth/access-token/application/create/o-auth-create-access-token.service.ts`,
+      ),
+      REPO,
+    );
+    assert.equal(result, 'violation');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 1.5 — checkBarrels002() — HR-BARRELS-002 chequeos estructurales
+// ---------------------------------------------------------------------------
+
+describe('checkBarrels002()', () => {
+  // Chequeo 002-A: barrel de módulo @bridges que re-exporta adapters → violation
+  it('002-A: index.ts de @bridges con "export * from ./adapters" → violation', () => {
+    const barrelPath = `${BACKEND}/@bridges/iam/permission/index.ts`;
+    const content = `export * from './ports';\nexport * from './adapters';\n`;
+    const violations = checkBarrels002.checkAdapterLeakInBarrel(barrelPath, content, REPO);
+    assert.equal(violations.length, 1);
+    assert.ok(violations[0].specifier.includes('./adapters'));
+  });
+
+  it('002-A: index.ts de @bridges que re-exporta *.adapter → violation', () => {
+    const barrelPath = `${BACKEND}/@bridges/o-auth/application/index.ts`;
+    const content = `export * from './ports';\nexport { OAuthApplicationAdapter } from './adapters/o-auth-application.adapter';\n`;
+    const violations = checkBarrels002.checkAdapterLeakInBarrel(barrelPath, content, REPO);
+    assert.equal(violations.length, 1);
+  });
+
+  it('002-A: index.ts de @bridges limpio → sin violation', () => {
+    const barrelPath = `${BACKEND}/@bridges/iam/permission/index.ts`;
+    const content = `export * from './ports';\n`;
+    const violations = checkBarrels002.checkAdapterLeakInBarrel(barrelPath, content, REPO);
+    assert.equal(violations.length, 0);
+  });
+
+  it('002-A: fichero fuera de @bridges → sin chequeo', () => {
+    const barrelPath = `${BACKEND}/@app/iam/user/index.ts`;
+    const content = `export * from './adapters';\n`;
+    const violations = checkBarrels002.checkAdapterLeakInBarrel(barrelPath, content, REPO);
+    assert.equal(violations.length, 0);
+  });
+
+  // Chequeo 002-B: import de .../adapters fuera de composition roots → violation
+  it('002-B: import de @bridges/<bc>/<module>/adapters desde handler → violation', () => {
+    const importer = `${BACKEND}/@app/iam/user/application/create-user.handler.ts`;
+    const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
+      importer,
+      '@bridges/iam/permission/adapters',
+      REPO,
+    );
+    assert.equal(violations.length, 1);
+  });
+
+  it('002-B: import de @bridges/.../adapters desde *.bridge.ts → OK', () => {
+    const importer = `${BACKEND}/@bridges/providers/iam-permission-seeder.bridge.ts`;
+    const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
+      importer,
+      '@bridges/iam/permission/adapters',
+      REPO,
+    );
+    assert.equal(violations.length, 0);
+  });
+
+  it('002-B: import de @bridges/.../adapters desde bridges.module.ts → OK', () => {
+    const importer = `${BACKEND}/@bridges/bridges.module.ts`;
+    const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
+      importer,
+      '@bridges/iam/permission/adapters',
+      REPO,
+    );
+    assert.equal(violations.length, 0);
+  });
+
+  it('002-B: import de @bridges/.../adapters desde @api/*.module.ts → OK', () => {
+    const importer = `${BACKEND}/@api/iam/iam.module.ts`;
+    const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
+      importer,
+      '@bridges/iam/permission/adapters',
+      REPO,
+    );
+    assert.equal(violations.length, 0);
+  });
+
+  it('002-B: import de @bridges/.../adapters desde @api/**/*.module.ts → OK', () => {
+    const importer = `${BACKEND}/@api/iam/sub/sub-iam.module.ts`;
+    const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
+      importer,
+      '@bridges/iam/permission/adapters',
+      REPO,
+    );
+    assert.equal(violations.length, 0);
+  });
+
+  it('002-B: specifier que no es .../adapters → sin chequeo', () => {
+    const importer = `${BACKEND}/@app/iam/user/application/create-user.handler.ts`;
+    const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
+      importer,
+      '@bridges/iam/permission',
+      REPO,
+    );
+    assert.equal(violations.length, 0);
+  });
+
+  // Chequeo 002-C: existencia de barrel de BC en @bridges → violation
+  it('002-C: fichero @bridges/<bc>/index.ts con subdirectorios → violation', () => {
+    const filePath = `${BACKEND}/@bridges/iam/index.ts`;
+    // Inyectamos hasSubdir=true: el dir contiene subdirectorios (módulos reales)
+    const violations = checkBarrels002.checkBcBarrelInBridges(filePath, REPO, () => true);
+    assert.equal(violations.length, 1);
+  });
+
+  it('002-C: fichero @bridges/<bc>/index.ts sin subdirectorios → sin violation (p.ej. providers/)', () => {
+    const filePath = `${BACKEND}/@bridges/providers/index.ts`;
+    // providers/ contiene solo .bridge.ts (no subdirectorios) → no es un BC real
+    const violations = checkBarrels002.checkBcBarrelInBridges(filePath, REPO, () => false);
+    assert.equal(violations.length, 0);
+  });
+
+  it('002-C: fichero @bridges/<bc>/<module>/index.ts → sin violation (barrel de módulo OK)', () => {
+    const filePath = `${BACKEND}/@bridges/iam/permission/index.ts`;
+    const violations = checkBarrels002.checkBcBarrelInBridges(filePath, REPO, () => true);
+    assert.equal(violations.length, 0);
+  });
+
+  it('002-C: fichero fuera de @bridges → sin violation', () => {
+    const filePath = `${BACKEND}/@app/iam/index.ts`;
+    const violations = checkBarrels002.checkBcBarrelInBridges(filePath, REPO, () => true);
+    assert.equal(violations.length, 0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 2.1 — Orquestador: lintFile, isGeneratedFile, computeExitCode
+// ---------------------------------------------------------------------------
+
+describe('lintFile()', () => {
+  const backendPaths: Record<string, string[]> = {
+    '@api/*': [`${BACKEND}/@api/*`],
+    '@app/*': [`${BACKEND}/@app/*`],
+    '@aurora/*': [`${BACKEND}/@aurora/*`],
+    '@bridges/*': [`${BACKEND}/@bridges/*`],
+    '@config/*': [`${BACKEND}/@config/*`],
+  };
+
+  it('fichero con deep-path cross-unit → finding 001', () => {
+    const file = `${BACKEND}/@app/o-auth/flows/application/create.handler.ts`;
+    const content = `import { Svc } from '@app/o-auth/access-token/application/create/o-auth-create-access-token.service';\n`;
+    const findings = lintFile(
+      file,
+      content,
+      backendPaths,
+      REPO,
+      existsIn(`${BACKEND}/@app/o-auth/access-token/application/create/o-auth-create-access-token.service.ts`),
+    );
+    assert.equal(findings.length, 1);
+    assert.equal(findings[0].kind, '001');
+  });
+
+  it('fichero con barrel válido → sin findings', () => {
+    const file = `${BACKEND}/@app/o-auth/flows/application/create.handler.ts`;
+    const content = `import { Svc } from '@app/o-auth/access-token';\n`;
+    const findings = lintFile(
+      file,
+      content,
+      backendPaths,
+      REPO,
+      existsIn(`${BACKEND}/@app/o-auth/access-token/index.ts`),
+    );
+    assert.equal(findings.length, 0);
+  });
+
+  it('barrel de @bridges con adapters → finding 002-A', () => {
+    const file = `${BACKEND}/@bridges/iam/permission/index.ts`;
+    const content = `export * from './ports';\nexport * from './adapters';\n`;
+    const findings = lintFile(file, content, {}, REPO, () => false);
+    const findings002a = findings.filter((f) => f.kind === '002');
+    assert.ok(findings002a.length >= 1);
+  });
+
+  it('fichero @bridges/<bc>/index.ts → finding 002-C', () => {
+    const file = `${BACKEND}/@bridges/iam/index.ts`;
+    const content = `export * from './permission';\n`;
+    // Inyectamos hasSubdir=true para simular un BC con módulos
+    const findings = lintFile(file, content, {}, REPO, () => false, () => true);
+    const findings002c = findings.filter((f) => f.kind === '002');
+    assert.equal(findings002c.length, 1);
+  });
+});
+
+describe('isGeneratedFile()', () => {
+  it('detecta header @aurora-catalyst-generated en primera línea', () => {
+    const content = `// @aurora-catalyst-generated\nimport { A } from './a';\n`;
+    assert.equal(isGeneratedFile(content), true);
+  });
+
+  it('detecta header en segunda línea', () => {
+    const content = `/**\n * @aurora-catalyst-generated\n */\n`;
+    assert.equal(isGeneratedFile(content), true);
+  });
+
+  it('no detecta en fichero normal', () => {
+    const content = `import { A } from './a';\n`;
+    assert.equal(isGeneratedFile(content), false);
+  });
+
+  it('no detecta @aurora-catalyst-generated en línea 4+', () => {
+    const content = `// normal\n// normal\n// normal\n// @aurora-catalyst-generated\n`;
+    assert.equal(isGeneratedFile(content), false);
+  });
+});
+
+describe('computeExitCode()', () => {
+  // Solo violaciones de 001 informational → exit 2
+  it('solo violaciones 001 informational → exit 2', () => {
+    const findings = [{ kind: '001' as const, isGenerated: false }];
+    const code = computeExitCode(findings, 'informational', 'blocking', true, true);
+    assert.equal(code, 2);
+  });
+
+  // Violación de 002 blocking → exit 1
+  it('violación 002 blocking → exit 1', () => {
+    const findings = [{ kind: '002' as const, isGenerated: false }];
+    const code = computeExitCode(findings, 'informational', 'blocking', true, true);
+    assert.equal(code, 1);
+  });
+
+  // Sin violaciones → exit 0
+  it('sin violaciones → exit 0', () => {
+    const code = computeExitCode([], 'informational', 'blocking', true, true);
+    assert.equal(code, 0);
+  });
+
+  // Violación de fichero generado → NO afecta exit code (D7)
+  it('violación de fichero generado → exit 0 (no afecta exit code)', () => {
+    const findings = [{ kind: '002' as const, isGenerated: true }];
+    const code = computeExitCode(findings, 'informational', 'blocking', true, true);
+    assert.equal(code, 0);
+  });
+
+  // Regla no-active → chequeos apagados
+  it('regla 002 no-active → su violación no afecta exit code', () => {
+    const findings = [{ kind: '002' as const, isGenerated: false }];
+    const code = computeExitCode(findings, 'informational', 'blocking', true, false);
+    assert.equal(code, 0);
+  });
+
+  // Regla 001 no-active pero hay 002 blocking → exit 1
+  it('regla 001 no-active, regla 002 activa blocking → exit 1', () => {
+    const findings = [
+      { kind: '001' as const, isGenerated: false },
+      { kind: '002' as const, isGenerated: false },
+    ];
+    const code = computeExitCode(findings, 'informational', 'blocking', false, true);
+    assert.equal(code, 1);
+  });
+
+  // Ambas reglas blocking
+  it('violaciones 001 y 002 ambas blocking → exit 1', () => {
+    const findings = [
+      { kind: '001' as const, isGenerated: false },
+      { kind: '002' as const, isGenerated: false },
+    ];
+    const code = computeExitCode(findings, 'blocking', 'blocking', true, true);
+    assert.equal(code, 1);
+  });
+});
