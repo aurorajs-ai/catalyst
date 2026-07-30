@@ -432,7 +432,18 @@ function activeDetect(rule: IndexedRule): RuleDetect | null {
   return detect;
 }
 
-function classifyPath(filePath: string, projectDir: string): PathClassification {
+/**
+ * Decides which territory a path belongs to, and therefore which message the model
+ * gets. This is the load-bearing decision of the hook — everything else formats it.
+ *
+ * Two branches probe the filesystem for `cliter/<bc>/<name>.aurora.yaml`, one per
+ * stack. Those lookups are what distinguish "the CLI owns this, edit the YAML" from
+ * "this is yours, place it as you see fit", so a swapped argument or an inverted
+ * check would silently hand the model the opposite advice. Exported with an explicit
+ * `projectDir` so both branches can be exercised against a fixture tree — see
+ * `architecture-checkpoint.test.ts`.
+ */
+export function classifyPath(filePath: string, projectDir: string): PathClassification {
   // Frontend first — the three patterns are anchored on `frontend/`, so they can
   // never overlap with the backend ones below.
   if (isVendoredUiPath(filePath)) return { kind: 'frontend-vendored-ui' };

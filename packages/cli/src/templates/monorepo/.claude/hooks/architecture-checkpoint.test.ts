@@ -16,9 +16,13 @@
  * requirement.
  */
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, describe, it } from 'node:test';
 
 import {
+  classifyPath,
   isMisplacedE2eSpec,
   isHelperFunctionPath,
   isFrontendFrameworkPath,
@@ -296,6 +300,129 @@ describe('isFrontendFrameworkPath', () => {
     assert.equal(
       isFrontendFrameworkPath('/Users/dev/aurora/frontend/src/@aurora/pipes/format.pipe.ts'),
       true,
+    );
+  });
+});
+
+/**
+ * `classifyPath` decides WHICH advice the model receives. Two of its branches probe
+ * the filesystem for `cliter/<bc>/<name>.aurora.yaml` — one per stack — and that probe
+ * is the difference between "the CLI owns this, edit the YAML and regenerate" and
+ * "this is hand-written, place it as you see fit".
+ *
+ * The regex predicates above are pure and were already covered; this suite covers the
+ * decision that USES them, against a fixture tree. It exists to catch the three ways
+ * the probe can break without any other test noticing: swapping `bc` and `module` in
+ * the path join, inverting the existence check, and resolving `projectDir` wrongly —
+ * all of which leave the hook running and silently reverse its advice.
+ */
+let root: string;
+
+before(() => {
+  root = mkdtempSync(join(tmpdir(), 'classify-path-'));
+
+  // A bounded context whose modules ARE declared: iam/tag and iam/role.
+  mkdirSync(join(root, 'cliter', 'iam'), { recursive: true });
+  writeFileSync(join(root, 'cliter', 'iam', 'tag.aurora.yaml'), 'moduleName: tag\n');
+  writeFileSync(join(root, 'cliter', 'iam', 'role.aurora.yaml'), 'moduleName: role\n');
+
+  // A bounded context directory that exists and holds YAMLs, but not for every folder —
+  // this is what separates a hand-written flow from an unknown path on the backend side.
+  mkdirSync(join(root, 'cliter', 'o-auth'), { recursive: true });
+  writeFileSync(join(root, 'cliter', 'o-auth', 'client.aurora.yaml'), 'moduleName: client\n');
+});
+
+after(() => {
+  rmSync(root, { recursive: true, force: true });
+});
+
+describe('classifyPath — frontend', () => {
+  it('classifies a module WITH a matching YAML as generated territory', () => {
+    assert.deepEqual(
+      classifyPath('frontend/src/app/domains/admin/apps/iam/tag/features/tag-list.component.ts', root),
+      { kind: 'frontend-generated', bc: 'iam', module: 'tag' },
+    );
+  });
+
+  it('classifies a module WITHOUT a matching YAML as hand-written', () => {
+    assert.deepEqual(
+      classifyPath(
+        'frontend/src/app/domains/admin/apps/gap-finder/workbench/features/triage.page.ts',
+        root,
+      ),
+      { kind: 'frontend-hand-written', bc: 'gap-finder', module: 'workbench' },
+    );
+  });
+
+  it('probes cliter/<bc>/<module>.yaml — NOT cliter/<module>/<bc>.yaml', () => {
+    // Pins the argument order. With `bc` and `module` swapped the lookup would target
+    // `cliter/tag/iam.aurora.yaml`, which never exists, so EVERY module would come back
+    // hand-written and the model would be told to place generated files by hand.
+    // `apps/tag/iam/` is the mirror image and must NOT resolve to a real YAML.
+    assert.equal(
+      classifyPath('frontend/src/app/domains/admin/apps/tag/iam/index.ts', root).kind,
+      'frontend-hand-written',
+    );
+  });
+
+  it('sends vendored Spartan and the framework layer to their own territories', () => {
+    assert.deepEqual(classifyPath('frontend/libs/ui/button/src/index.ts', root), {
+      kind: 'frontend-vendored-ui',
+    });
+    assert.deepEqual(classifyPath('frontend/src/@aurora/pipes/format.pipe.ts', root), {
+      kind: 'frontend-framework',
+    });
+  });
+
+  it('never classifies a frontend path as a BACKEND territory', () => {
+    // The two `@aurora` layers are different layers on different stacks.
+    assert.equal(
+      classifyPath('frontend/src/@aurora/components/foo.component.ts', root).kind,
+      'frontend-framework',
+    );
+    assert.equal(
+      classifyPath('backend/src/@aurora/decorators/auth.decorator.ts', root).kind,
+      'backend-framework',
+    );
+  });
+});
+
+describe('classifyPath — backend', () => {
+  it('classifies an aggregate WITH a matching YAML', () => {
+    assert.deepEqual(
+      classifyPath('backend/src/@app/iam/tag/application/create/create-tag.handler.ts', root),
+      { kind: 'backend-aggregate', bc: 'iam', aggregate: 'tag' },
+    );
+  });
+
+  it('classifies a folder with no YAML, in a BC that has others, as a hand-written flow', () => {
+    assert.deepEqual(
+      classifyPath('backend/src/@app/o-auth/oauth-flows/controllers/token.controller.ts', root),
+      { kind: 'backend-hand-written-flow', bc: 'o-auth', flow: 'oauth-flows', layer: 'app' },
+    );
+  });
+
+  it('probes cliter/<bc>/<aggregate>.yaml — NOT cliter/<aggregate>/<bc>.yaml', () => {
+    // Same argument-order guard as the frontend branch.
+    assert.equal(
+      classifyPath('backend/src/@app/tag/iam/application/foo.handler.ts', root).kind,
+      'unknown',
+    );
+  });
+
+  it('classifies bridges and the backend framework layer', () => {
+    assert.deepEqual(classifyPath('backend/src/@bridges/iam/foo.port.ts', root), {
+      kind: 'backend-cross-bc',
+    });
+    assert.deepEqual(classifyPath('backend/src/@aurora/modules/lang/lang.service.ts', root), {
+      kind: 'backend-framework',
+    });
+  });
+
+  it('falls back to unknown for a BC directory that does not exist at all', () => {
+    assert.equal(
+      classifyPath('backend/src/@app/nonexistent-bc/thing/foo.handler.ts', root).kind,
+      'unknown',
     );
   });
 });
