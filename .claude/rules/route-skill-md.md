@@ -1,6 +1,5 @@
 ---
 paths:
-  - ".claude/skills/*/SKILL.md"
   - "**/.claude/skills/*/SKILL.md"
   - ".claude/skills/REGISTRY.md"
 ---
@@ -23,5 +22,7 @@ Dos avisos:
   `spartan-ng-skills` con el MCP de Spartan. **No lo edites a mano**: los cambios van al repo
   origen y se re-sincronizan.
 
-Los dos patrones de `paths` son deliberados: el primero ancla la raíz explícitamente, el segundo
-cubre cualquier ámbito anidado, sin depender de que `**/` case con cero segmentos.
+Un solo patrón `**/.claude/skills/*/SKILL.md` cubre todos los ámbitos, la raíz incluida: **`**/`
+casa con cero segmentos** en el glob engine del harness. Medido en sesión limpia — con este patrón
+como único candidato, leer `.claude/skills/catalyst-schema/SKILL.md` (que está en la raíz) disparó
+esta regla. No hace falta un patrón extra que ancle la raíz.
