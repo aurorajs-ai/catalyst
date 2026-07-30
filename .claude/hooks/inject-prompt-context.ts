@@ -1,6 +1,7 @@
 #!/usr/bin/env tsx
 /**
- * UserPromptSubmit hook — inject business rules + harness rules context.
+ * UserPromptSubmit hook — inject prompt-relevant context (business rules,
+ * harness rules, and skill pointers).
  *
  * When the user's prompt mentions a known keyword, bounded context, or
  * aggregate name from a catalog, surface the relevant rule files into Claude's

@@ -11,7 +11,7 @@ found* en cada invocación.
 
 | Hook emitido | Evento | Importa (ausente en la plantilla) |
 | --- | --- | --- |
-| `inject-rules-context.ts` | UserPromptSubmit | `scripts/_catalog-runtime/index.ts` |
+| `inject-prompt-context.ts` | UserPromptSubmit | `scripts/_catalog-runtime/index.ts` |
 | `architecture-checkpoint.ts` | PreToolUse Write | `scripts/_catalog-runtime/index.ts` |
 | `harness-rules-content-guard.ts` | PreToolUse Write\|Edit | `scripts/_catalog-runtime/index.ts` |
 | `lint-barrels.ts` | PostToolUse | `scripts/harness-rules/lint-barrels.js` |

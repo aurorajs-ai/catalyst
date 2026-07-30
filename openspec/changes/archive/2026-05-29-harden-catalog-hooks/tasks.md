@@ -23,9 +23,9 @@
 
 ## 5. ITEM 4 — Missing-index signal (non-blocking)
 
-- [x] 5.1 In `.claude/hooks/inject-rules-context.ts`, when `cliter/harness-rules-index.json` is ABSENT (distinguish absent from present-but-empty), write ONE non-blocking line to stderr: "HR index missing — run `pnpm hr:generate` to activate harness rules". Do NOT change the exit code (still 0); do NOT emit when the index exists
+- [x] 5.1 In `.claude/hooks/inject-prompt-context.ts`, when `cliter/harness-rules-index.json` is ABSENT (distinguish absent from present-but-empty), write ONE non-blocking line to stderr: "HR index missing — run `pnpm hr:generate` to activate harness rules". Do NOT change the exit code (still 0); do NOT emit when the index exists
 - [x] 5.2 Confirm the per-tool-call hooks (architecture-checkpoint, content-guard) do NOT emit the notice (avoid per-Write spam) — the signal is once-per-prompt only
-- [x] 5.3 `npx tsc --strict --noEmit` on inject-rules-context
+- [x] 5.3 `npx tsc --strict --noEmit` on inject-prompt-context
 
 ## 6. Verification (failsafe + invariants)
 

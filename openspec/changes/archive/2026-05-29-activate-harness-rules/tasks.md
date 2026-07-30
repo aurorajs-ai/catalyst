@@ -1,6 +1,6 @@
 ## 1. Baseline de comportamiento BR (pre-cambio, para regresión de hooks)
 
-- [x] 1.1 Capturar la salida actual de `inject-rules-context.ts` para un prompt de prueba que matchee una BR (con el catálogo BR vacío hoy, la salida es el caso "sin reglas"): ejecutar el hook con un stdin JSON de prueba y guardar stdout como baseline temporal (no committeado)
+- [x] 1.1 Capturar la salida actual de `inject-prompt-context.ts` para un prompt de prueba que matchee una BR (con el catálogo BR vacío hoy, la salida es el caso "sin reglas"): ejecutar el hook con un stdin JSON de prueba y guardar stdout como baseline temporal (no committeado)
 - [x] 1.2 Capturar el mensaje actual de `architecture-checkpoint.ts` para un Write de prueba a un fichero nuevo bajo `backend/src/@app/<bc>/...`: ejecutar el hook con stdin JSON de prueba y guardar stderr + exit code como baseline
 - [x] 1.3 Anotar el contenido actual del bloque BR de `openspec/config.yaml` (context + rules) como referencia de "no tocar"
 
@@ -26,9 +26,9 @@
 - [x] 4.2 Pasar esos HR-IDs a `buildMessage` y añadirlos al texto del bloqueo ("Reglas harness que gobiernan este path: HR-XXX-NNN — consúltalas"). NO añadir ninguna condición de bloqueo nueva: el `process.exit(2)` sigue gobernado SOLO por el gate estructural existente
 - [x] 4.3 Verificar regresión: con índice HR ausente/vacío, el mensaje del checkpoint es byte-idéntico al baseline de 1.2; con índice presente y un path no gobernado, tampoco añade ruido; un Write que antes NO se bloqueaba sigue sin bloquearse
 
-## 5. Extender inject-rules-context con bloque HR
+## 5. Extender inject-prompt-context con bloque HR
 
-- [x] 5.1 En `.claude/hooks/inject-rules-context.ts`: tras la carga del índice BR, cargar también `cliter/harness-rules-index.json` (degradación limpia si falta). NO modificar la lógica de scoring/selección/inyección de BR
+- [x] 5.1 En `.claude/hooks/inject-prompt-context.ts`: tras la carga del índice BR, cargar también `cliter/harness-rules-index.json` (degradación limpia si falta). NO modificar la lógica de scoring/selección/inyección de BR
 - [x] 5.2 Reutilizar el scorer existente para puntuar HR por keyword (y por path si el prompt menciona rutas); seleccionar un top-N HR con presupuesto propio (constante separada, p. ej. `MAX_HR_RULES_INJECTED`)
 - [x] 5.3 Inyectar un bloque SEPARADO con cabecera de CONSTRAINT (p. ej. "# Harness rules que gobiernan este trabajo — constraints arquitectónicos, no solo memoria"), distinto del footer de BR. Solo reglas `state === 'active'`
 - [x] 5.4 Verificar regresión: con índice HR ausente/vacío, el stdout del hook es byte-idéntico al baseline de 1.1 (comportamiento BR puro preservado)

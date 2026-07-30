@@ -2,7 +2,7 @@
 
 - [x] 0.1 Confirmar que se trabaja en el worktree `.claude/worktrees/feat+skill-trigger-injection` (rama `feat/skill-trigger-injection`), nunca en el checkout principal.
 - [x] 0.2 Capturar la baseline verde de los dos runners antes de tocar nada: `pnpm test:hooks` (56/56) y `pnpm test:skills-index` (12/12). Si alguno no está verde, PARAR — no se construye sobre rojo.
-- [x] 0.3 Guardar la salida actual del hook para un prompt que case BR y HR (`echo '{"prompt":"…","cwd":"…"}' | npx tsx .claude/hooks/inject-rules-context.ts`) como referencia de bytes del test de no-regresión de 3.1.
+- [x] 0.3 Guardar la salida actual del hook para un prompt que case BR y HR (`echo '{"prompt":"…","cwd":"…"}' | npx tsx .claude/hooks/inject-prompt-context.ts`) como referencia de bytes del test de no-regresión de 3.1.
 
 ## 1. Vocabulario de disparo en las skills
 
@@ -22,7 +22,7 @@
 
 ## 3. Bloque de inyección en el hook (TDD)
 
-- [x] 3.1 **Test de no-regresión que falla primero** en `.claude/hooks/inject-rules-context.test.ts`: con el índice de skills AUSENTE, la salida del hook para un prompt que casa BR y HR es byte-idéntica a la referencia capturada en 0.3. Este test se escribe ANTES de tocar `scoreRule`.
+- [x] 3.1 **Test de no-regresión que falla primero** en `.claude/hooks/inject-prompt-context.test.ts`: con el índice de skills AUSENTE, la salida del hook para un prompt que casa BR y HR es byte-idéntica a la referencia capturada en 0.3. Este test se escribe ANTES de tocar `scoreRule`.
 - [x] 3.2 Extraer `scoreKeywords(keywords, promptLower)` con la semántica exacta de hoy (+3 por término, se ignoran los de <4 caracteres) y hacer que `scoreRule` la use. Verde en 3.1 = refactor puro confirmado.
 - [x] 3.3 **Test que falla primero**: `loadJsonIndex<T>(repoRoot, file, guard)` en `scripts/_catalog-runtime/catalog-index.ts` devuelve `null` ante fichero ausente, JSON inválido y forma que no pasa la guarda; y `loadCatalogIndex` reimplementado sobre él conserva su comportamiento actual.
 - [x] 3.4 Implementar `loadJsonIndex` + `isSkillTriggerIndex`, reimplementar `loadCatalogIndex` sobre el genérico y exportar lo nuevo desde el barrel `scripts/_catalog-runtime/index.ts`. Verde en 3.3.
@@ -30,7 +30,7 @@
 - [x] 3.6 **Tests que fallan primero** del contrato fail-open (D7): índice ausente / JSON corrupto / forma inválida / ningún match ⇒ el bloque no emite NADA, el hook sale con código 0 y — a diferencia de HR — NO escribe aviso en stderr.
 - [x] 3.7 **Test que falla primero** del contenido del bloque (D6): la salida contiene la ruta del `SKILL.md` y los términos que casaron, NO contiene texto leído del interior del fichero de skill, e incluye la instrucción de leerlo antes de responder.
 - [x] 3.8 **Test que falla primero** del orden de bloques: con los tres casando el mismo prompt, el orden en stdout es business rules → harness rules → skills.
-- [x] 3.9 Implementar `buildSkillPointersBlock()` en `.claude/hooks/inject-rules-context.ts` con `MAX_SKILL_POINTERS = 3` y umbral `score > 0`, invocado como tercer bloque en `runInjection()`. Verde en 3.5–3.8.
+- [x] 3.9 Implementar `buildSkillPointersBlock()` en `.claude/hooks/inject-prompt-context.ts` con `MAX_SKILL_POINTERS = 3` y umbral `score > 0`, invocado como tercer bloque en `runInjection()`. Verde en 3.5–3.8.
 - [x] 3.10 `pnpm test:hooks` en verde, con los 56 tests previos intactos.
 
 ## 4. Arreglos colaterales del harness

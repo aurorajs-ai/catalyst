@@ -16,7 +16,7 @@ confirmó que **ninguno cubre el disparo por keyword del prompt**:
 | `.claude/rules/` con `paths:` | un `Read` sobre un fichero que casa un glob | No — su superficie no es acotada por ruta (por eso quedaron fuera en `enforce-scoped-skill-discovery`) |
 | `architecture-checkpoint` (`PreToolUse`) | un `Write` de fichero nuevo bajo rutas arquitectónicas | No — interrumpe escrituras, no responde preguntas |
 | Comandos `/…` | invocación explícita del usuario | Parcialmente, y solo para las que tienen comando |
-| `inject-rules-context.ts` (`UserPromptSubmit`) | **keywords del prompt** contra índices JSON | **Este es el hueco**: hoy solo puntúa business rules y harness rules |
+| `inject-prompt-context.ts` (`UserPromptSubmit`) | **keywords del prompt** contra índices JSON | **Este es el hueco**: hoy solo puntúa business rules y harness rules |
 
 El hook `UserPromptSubmit` ya ocupa exactamente ese espacio — lee el prompt, lo puntúa contra un
 índice generado y mete texto en contexto antes de que el modelo responda. Le falta un tercer
@@ -51,7 +51,7 @@ El índice es **data-driven**: indexa cualquier `SKILL.md` que declare el campo,
 No hay lista blanca en el código. Este change solo **rellena** el campo en 7 skills raíz; añadir una
 octava (o una de `frontend/`) más adelante no tocará una línea de TypeScript.
 
-### 3. Tercer bloque en el hook `inject-rules-context.ts`
+### 3. Tercer bloque en el hook `inject-prompt-context.ts`
 
 Un bloque etiquetado propio, con presupuesto propio (como ya tiene HR frente a BR), que inyecta un
 **PUNTERO** — «lee `.claude/skills/<X>/SKILL.md` antes de responder» — y **nunca el cuerpo de la
@@ -138,10 +138,10 @@ scorer casa o no casa) y el test suite lo audita. Una HR sería ceremonia sin da
 ## Impact
 
 - **Nuevo**: `.claude/skills-triggers-index.json` (generado, versionado, determinista), tests nuevos
-  en `.claude/hooks/inject-rules-context.test.ts` y
+  en `.claude/hooks/inject-prompt-context.test.ts` y
   `.claude/scripts/generate-skills-index.test.ts`.
 - **Modificado**: `.claude/scripts/generate-skills-index.ts` (emite el índice),
-  `.claude/hooks/inject-rules-context.ts` (tercer bloque),
+  `.claude/hooks/inject-prompt-context.ts` (tercer bloque),
   `scripts/_catalog-runtime/catalog-index.ts` (carga fail-open genérica) y su barrel `index.ts`,
   7 × `.claude/skills/*/SKILL.md` (campo de disparadores), `.claude/skills/REGISTRY.md` (regenerado),
   4 × `.claude/commands/business-rules/*.md`, `frontend/CLAUDE.md`, `backend/CLAUDE.md`,
