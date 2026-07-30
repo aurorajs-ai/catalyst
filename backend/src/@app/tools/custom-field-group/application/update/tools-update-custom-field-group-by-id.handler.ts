@@ -61,10 +61,20 @@ export class ToolsUpdateCustomFieldGroupByIdHandler {
         : {}),
     };
 
+    // #region customizations — atomic entityTypes (design.md D3,
+    // remodel-custom-field-group-association). Same class of bug as labelI18n above: entityTypes
+    // is a GIN varchar[] column and Obj.diff diffs arrays BY INDEX — a partial diff would corrupt
+    // the column, dropping unchanged entries and writing holes. The incoming array REPLACES the
+    // persisted one whole, never index-diffed.
+    const entityTypesUpdate =
+      payload.entityTypes !== undefined ? { entityTypes: payload.entityTypes } : {};
+    // #endregion
+
     await this.updateByIdService.main(
       {
         ...dataToUpdate,
         ...i18nRecompute,
+        ...entityTypesUpdate,
         id: payload.id,
       },
       constraint,

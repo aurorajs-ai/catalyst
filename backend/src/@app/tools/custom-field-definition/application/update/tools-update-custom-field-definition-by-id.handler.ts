@@ -19,7 +19,7 @@ import {
   Obj,
   QueryStatement,
 } from '@aurorajs.dev/core-back';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
@@ -47,6 +47,19 @@ export class ToolsUpdateCustomFieldDefinitionByIdHandler {
     if (!customFieldDefinition) {
       throw new NotFoundException(`ToolsCustomFieldDefinition with id: ${payload.id}, not found`);
     }
+
+    // #region customizations
+    // @rule BR-TOOLS-CUSTOM-FIELD-001 — key is the machine identifier, fixed at creation.
+    // Translated-error pipeline: the object body carries `translation` + `params`, which the Apollo
+    // ErrorLink / GRAPHQL_ERROR_HANDLER resolves into the toast copy from src/i18n/{lang}/tools.json.
+    // Passing an object to the built-in subclass still keeps `instanceof BadRequestException` intact.
+    if (payload.key !== undefined && payload.key !== customFieldDefinition.key) {
+      throw new BadRequestException({
+        translation: 'tools.error.customFieldDefinitionKeyImmutable',
+        params: { key: customFieldDefinition.key, attemptedKey: payload.key },
+      });
+    }
+    // #endregion
 
     const dataToUpdate = Obj.diff(payload, customFieldDefinition);
     if (payload.labelI18n !== undefined) {
