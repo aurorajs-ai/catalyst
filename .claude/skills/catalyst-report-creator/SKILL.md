@@ -16,6 +16,16 @@ license: MIT
 metadata:
   author: aurora
   version: '1.0'
+  triggers:
+    - reporte
+    - informe
+    - ReportCube
+    - definitionKey
+    - systemReports
+    - ReportEngineModule
+    - report seed
+    - cubo de reporte
+    - listado agregado
 ---
 
 ## When to Use

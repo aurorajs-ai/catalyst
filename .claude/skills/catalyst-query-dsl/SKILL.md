@@ -20,6 +20,16 @@ license: MIT
 metadata:
   author: aurora
   version: '1.0'
+  triggers:
+    - QueryStatement
+    - WHERE_OPERATOR
+    - LOGICAL_OPERATOR
+    - query dsl
+    - aurora query dsl
+    - '@aurora/query-dsl'
+    - aggregation dsl
+    - where clause
+    - criteria de query
 ---
 
 ## What this is
