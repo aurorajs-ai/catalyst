@@ -42,7 +42,11 @@ async function copyMonorepo() {
     ],
     {
       dot: true,
-      ignore: ['.claude/settings.local.json'],
+      // `.claude/worktrees/**`: the Worktree Gate creates git worktrees there, and each one
+      // installs its OWN node_modules. Globbing them pulls hundreds of thousands of files into
+      // `publish/` (measured: 17 GB and still climbing before the run was killed). They are
+      // per-developer workspaces, so they must never reach the scaffold either way.
+      ignore: ['.claude/settings.local.json', '.claude/worktrees/**'],
     },
   );
 

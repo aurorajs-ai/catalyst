@@ -10,7 +10,7 @@ aggregates:
   - o-auth/application-client
   - iam/bounded-context
   - iam/permission
-last_updated: 2026-06-25
+last_updated: 2026-07-31
 keywords:
   - app satélite
   - satellite app
@@ -71,9 +71,15 @@ paths:
   - backend/src/@app/hub/app/application/create/**
   - backend/src/@app/hub/app/application/delete/**
   - backend/src/@app/hub/app/application/get/**
+  - backend/src/@app/hub/app/application/find/**
+  - backend/src/@app/hub/app/application/paginate/**
   - backend/src/@app/hub/app/application/toggle-favorite/**
   - backend/src/@app/hub/app/application/save-my-launchpad-layout/**
   - backend/src/@app/hub/app/application/my-preferences/**
+  - backend/src/@app/hub/app/shared/**
+  - backend/src/@app/hub/app/domain/**
+  - backend/src/@app/o-auth/application/domain/**
+  - backend/src/@app/o-auth/shared/functions/**
   - backend/src/@bridges/o-auth/application/adapters/**
   - backend/src/@bridges/o-auth/application/ports/**
   - backend/src/@bridges/iam/permission/adapters/**
@@ -83,9 +89,9 @@ paths:
   - backend/src/@api/hub/app/resolvers/**
   - backend/src/@api/hub/hub-per-app-permission.seeder.ts
   - backend/src/@app/hub/hub.seed.ts
-  - backend/test/hub-app-provisioning.e2e-spec.ts
+  - backend/test/acceptance/hub/hub-app-provisioning.e2e-spec.ts
   - backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts
-  - backend/test/hub-per-app-access.e2e-spec.ts
+  - backend/test/acceptance/hub/hub-per-app-access.e2e-spec.ts
   - frontend/src/app/domains/admin/apps/hub/app/**
 ---
 
@@ -257,24 +263,54 @@ un cambio semántico que exige derogar + crear nueva per convención #7 del cat�
 
 ### Enunciado
 
-`OAuthApplication.secret` se autogenera en el backend durante la provisión (`generateApplicationSecret()`: 32 bytes aleatorios codificados como 64 caracteres hex) y se incluye **una sola vez** en el `credential bundle` de la respuesta de creación del `HubApp` (`{ hubServerUrl, code, secret, redirectUri }`). El frontend lo muestra en un diálogo de muestra-única con un bloque `.env` listo para copiar. Ningún camino de lectura del HUB (`hubFindAppById`, `hubGetApps`, `hubPaginateApps`) selecciona el campo `secret` de `OAuthApplication`; la query GraphQL de creación es la única que incluye el sub-campo `credentials { secret }`.
+`OAuthApplication.secret` se autogenera en el backend durante la provisión (`generateApplicationSecret()`: 32 bytes aleatorios codificados como 64 caracteres hex) y se incluye **una sola vez** en el `credential bundle` de la respuesta de creación del `HubApp` (`{ hubServerUrl, code, secret, redirectUri }`). El frontend lo muestra en un diálogo de muestra-única con un bloque `.env` listo para copiar. Ningún camino de lectura del HUB (`hubFindAppById`, `hubFindApp`, `hubGetApps`, `hubPaginateApps`) selecciona ni devuelve el `secret` de `OAuthApplication`; la mutación GraphQL de creación es la única que incluye el sub-campo `credentials { secret }`.
+
+El invariante se sostiene sobre **tres capas independientes**, no sobre una sola:
+
+1. **Saneado del eager-load** — los cuatro handlers de lectura pasan `queryStatement` y `constraint` por `hubSanitizeEagerLoads()`, que elimina `relations` (Aurora Query DSL) e `include` (forma legacy Sequelize). Un cliente no puede forzar la carga de `OAuthApplication` desde ninguna lectura del HUB.
+2. **Enmascarado por tipo** — el campo es `type: 'password'` en `OAuthApplicationFieldSchema`, y `@Format(HubAppFieldSchema)` recorre la relación `application`; aunque la fila llegase cargada, el `secret` sale como `undefined`. Esta capa es la que hace que un fallo de la capa 1 no sea una fuga.
+3. **Selección del documento** — el fragmento GraphQL compartido del frontend (`HubAppFields`, del que dependen las cuatro lecturas) no selecciona `secret`.
+
+**Corolario operativo:** como el `secret` se persiste bcrypt-hasheado (BR-OAUTH-APPLICATION-001), perder el bundle de creación es irreversible. Si la mutación de creación deja de seleccionar `credentials`, la app satélite queda registrada y sin posibilidad de autenticarse nunca, y sin ningún error visible.
 
 ### Casos exhaustivos
 
 | # | Operación                                                        | `secret` devuelto                                         |
 | - | ---------------------------------------------------------------- | --------------------------------------------------------- |
 | 1 | `mutation HubCreateApp` (primera y única vez)                     | Presente en `credentials.secret` del response             |
-| 2 | `query HubFindAppById` / `HubGetApps` / `HubPaginateApps`        | `secret` no seleccionado; `credentials` es `null`         |
+| 2 | `query HubFindAppById` / `HubFindApp` / `HubGetApps` / `HubPaginateApps` | `secret` no seleccionado; `credentials` es `null`   |
 | 3 | `mutation HubUpdateAppById` / `HubUpdateApps`                    | `secret` no devuelto; `credentials` no en el campo `fields` |
-| 4 | Segunda llamada a `HubCreateApp` con el mismo código             | Falla por BR-HUB-APP-001 (unicidad de código en OAuthApplication) antes de generar un segundo secret |
+| 4 | Segunda llamada a `HubCreateApp` con el mismo código             | Falla por BR-HUB-APP-009 (unicidad de código en OAuthApplication; sucesora de BR-HUB-APP-001, derogada) antes de generar un segundo secret |
+| 5 | Lectura con `relations: { application: true }` en `query` o `constraint` | `hubSanitizeEagerLoads()` elimina la clave; la relación no se carga (capa 1) |
+| 6 | Lectura con `include` legacy en `query` o `constraint`           | Misma eliminación; defensa en profundidad frente a callers antiguos (capa 1) |
+| 7 | La relación `application` llega cargada por cualquier otra vía   | `@Format` la recorre y enmascara `secret` a `undefined` por `type: 'password'` (capa 2) |
 
 ### Implementa
 
-- `backend/src/@app/o-auth/shared/functions/o-auth-generate-application-secret.function.ts:16-18` — `generateApplicationSecret()`: `randomBytes(32).toString('hex')` — 64 caracteres hex, criptográficamente seguros.
-- `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.ts:56` — invocación de `generateApplicationSecret()` dentro del adapter; el secret forma parte del bundle devuelto al handler.
-- `backend/src/@app/hub/app/application/create/hub-create-app.handler.ts:128-139` — construcción del `credentials` en el objeto plano de respuesta; `credentialBundle` tiene el secret solo en el camino create.
-- `frontend/src/app/domains/admin/apps/hub/app/data-access/app.graphql.ts:63-80` — `createMutation` incluye `credentials { hubServerUrl code secret redirectUri }`; ninguna otra query o mutación del archivo lo hace.
-- `frontend/src/app/domains/admin/apps/hub/app/features/app-list.component.ts:271-282` — `lastCredentials` signal + `envBlock()` que construye el bloque `.env`; solo se establece tras el create (línea 360-363).
+Generación y entrega única:
+
+- `backend/src/@app/o-auth/shared/functions/o-auth-generate-application-secret.function.ts:18-20` — `generateApplicationSecret()`: `randomBytes(32).toString('hex')` — 64 caracteres hex, criptográficamente seguros.
+- `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.ts:84` — invocación de `generateApplicationSecret()` dentro del adapter; el secret forma parte del bundle devuelto al handler.
+- `backend/src/@app/hub/app/application/create/hub-create-app.handler.ts:223-232` — construcción del `credentials` en el objeto plano de respuesta; `credentialBundle` tiene el secret solo en el camino create.
+- `frontend/src/app/domains/admin/apps/hub/app/data-access/app.graphql.ts:113-118` — `createMutation` incluye `credentials { hubServerUrl code secret redirectUri }`; ninguna otra query o mutación del archivo lo hace. La selección va envuelta en `# #region customizations` con nota de no-eliminar: una regeneración la borró entre el 2026-07-25 y el 2026-07-31, dejando el secret irrecuperable en toda alta de ese periodo.
+- `frontend/src/app/domains/admin/apps/hub/app/features/app-list.component.ts:279-289` — `lastCredentials` signal + `envBlock()` que construye el bloque `.env`; solo se establece tras el create (líneas 380-381).
+
+Capa 1 — saneado del eager-load en las cuatro lecturas:
+
+- `backend/src/@app/hub/app/shared/functions/hub-sanitize-eager-loads.function.ts:16-27` — `hubSanitizeEagerLoads()`: copia el statement y elimina `include` y `relations`; preserva `where` / `order` / `limit` / `offset`.
+- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.ts:63-64` — aplicado a `queryStatement` y `constraint`.
+- `backend/src/@app/hub/app/application/find/hub-find-app.handler.ts:28-29` — ídem.
+- `backend/src/@app/hub/app/application/find/hub-find-app-by-id.handler.ts:24` — aplicado a `constraint` (esta lectura no recibe `queryStatement`).
+- `backend/src/@app/hub/app/application/paginate/hub-paginate-apps.handler.ts:29-30` — ídem.
+
+Capa 2 — enmascarado por tipo:
+
+- `backend/src/@app/o-auth/application/domain/o-auth-application.field-schema.ts:34-38` — `{ name: 'secret', type: 'password' }`: bcrypt al escribir, `undefined` al leer.
+- `backend/src/@app/hub/app/domain/hub-app.field-schema.ts:70-73` — la relación `application` apunta a `OAuthApplicationFieldSchema`, que es lo que hace que `@Format` recorra y enmascare el campo aunque la fila llegue cargada.
+
+Capa 3 — selección del documento:
+
+- `frontend/src/app/domains/admin/apps/hub/app/data-access/app.graphql.ts:36-42` — el fragmento `HubAppFields` selecciona `application { id rowId code name isMaster }`, sin `secret`. Lo llevó hasta el 2026-07-26 (`de26923e`).
 
 ### Tests
 
@@ -285,12 +321,27 @@ un cambio semántico que exige derogar + crear nueva per convención #7 del cat�
 - `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.spec.ts:'should return the bundle with applicationId, code, secret, and redirectUri'`
 - `backend/src/@app/hub/app/application/create/hub-create-app.handler.spec.ts:'(d) returns the HubApp with one-time credentials bundle'`
 - `backend/src/@app/hub/app/application/create/hub-create-app.handler.spec.ts:'(d) credentials bundle survives JSON serialization (guard against @Format stripping)'`
-- `backend/test/hub-app-provisioning.e2e-spec.ts:'7.1 / 7.2 — happy path: register a HubApp end-to-end > 7.1 — response carries a one-time credential bundle that survives @Format serialization'`
+- `backend/test/acceptance/hub/hub-app-provisioning.e2e-spec.ts:'7.1 — response carries a one-time credential bundle that survives @Format serialization'`
+
+Capa 1 (saneado del eager-load):
+
+- `backend/src/@app/hub/app/shared/functions/hub-sanitize-eager-loads.function.spec.ts:'strips BOTH \`include\` and \`relations\` simultaneously'`
+- `backend/src/@app/hub/app/shared/functions/hub-sanitize-eager-loads.function.spec.ts:'preserves \`where\` / \`limit\` / \`offset\` untouched'`
+- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.spec.ts:'(sec-4) strips DSL \`relations\` from constraint before calling the service'`
+- `backend/src/@app/hub/app/application/find/hub-find-app.handler.spec.ts:'(sec-3) strips DSL \`relations\` from constraint before calling the service'`
+- `backend/src/@app/hub/app/application/find/hub-find-app-by-id.handler.spec.ts:'(sec-2) strips DSL \`relations\` from constraint before calling the service'`
+- `backend/src/@app/hub/app/application/paginate/hub-paginate-apps.handler.spec.ts:'(sec-3) strips DSL \`relations\` from constraint before calling the service'`
+
+### Asunciones a verificar
+
+- **[ASUNCIÓN]** Ningún test cubre la capa 3: no existe guarda automática de que `createMutation` siga seleccionando `credentials`, ni de que el fragmento `HubAppFields` siga sin seleccionar `secret`. Ambas son afirmaciones sobre un documento GraphQL del frontend, y las dos han fallado ya una vez (`50e71d81` quitó `credentials`; el fragmento llevó `secret` hasta `de26923e`). Mientras no haya test, la capa 3 depende de la revisión humana en cada regeneración; la capa 2 es la que impide que ese fallo sea una fuga.
 
 ### Reglas relacionadas
 
 - **BR-HUB-APP-009** — la generación del secret ocurre dentro de la transacción atómica de provisión (sucesora de BR-HUB-APP-001, derogada).
 - **BR-HUB-APP-006** — el secret solo se genera porque esta regla asegura que hay una única ruta de provisión (y deprovisión). Reemplaza a BR-HUB-APP-002.
+- **BR-OAUTH-APPLICATION-001** — complementaria y la que da el carácter irreversible a esta regla: el `secret` se persiste bcrypt-hasheado, así que lo que no se entregue en el bundle de creación no se puede recuperar después.
+- **BR-HUB-APP-016** — el mismo `hubSanitizeEagerLoads()` de la capa 1 se aplica en `hubGetApps`, el endpoint que esa regla filtra por permiso.
 
 ---
 

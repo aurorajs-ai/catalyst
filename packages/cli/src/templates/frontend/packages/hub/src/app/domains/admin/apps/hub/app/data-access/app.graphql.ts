@@ -105,6 +105,18 @@ export const createMutation: TypedDocumentNode<
   mutation HubCreateApp($payload: HubCreateAppInput!) {
     hubCreateApp(payload: $payload) {
       ...HubAppFields
+      # #region customizations
+      # The one-time credential bundle (BR-HUB-APP-003). The backend populates it ONLY on this
+      # mutation; the secret is bcrypt-hashed at rest and masked by @Format on every read path, so
+      # if this selection is dropped the secret is unrecoverable and the satellite app can never
+      # authenticate. Do NOT remove it on a regen.
+      credentials {
+        hubServerUrl
+        code
+        secret
+        redirectUri
+      }
+      # #endregion customizations
     }
   }
   ${hubAppFields}
