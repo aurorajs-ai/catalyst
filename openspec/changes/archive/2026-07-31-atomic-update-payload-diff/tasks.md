@@ -94,4 +94,15 @@
 
 ## 8. Post-archive catalog maintenance
 
-- [ ] 8.1 After `/opsx:archive`, refresh the `### Implementa` pointers and test-name citations of **BR-HUB-APP-013** and **BR-BPP-003**, which name `Obj.diff` explicitly ("antes del `Obj.diff`", "lets other mutable fields pass through Obj.diff") and cite it by line. Rule BODIES are unchanged (both declared `mantiene`) — this is a pointer/wording refresh only, NOT a `/business-rules:promote`. Run `pnpm br:generate`, then the mirror sync of task 6.3.
+- [x] 8.1 After `/opsx:archive`, refresh the `### Implementa` pointers and test-name citations of **BR-HUB-APP-013** and **BR-BPP-003**, which name `Obj.diff` explicitly ("antes del `Obj.diff`", "lets other mutable fields pass through Obj.diff") and cite it by line. Rule BODIES are unchanged (both declared `mantiene`) — this is a pointer/wording refresh only, NOT a `/business-rules:promote`. Run `pnpm br:generate`, then the mirror sync of task 6.3.
+
+  **Done, but the premise was wrong and the finding is worth recording.** This task assumed the citations would go stale because the swap shifted lines. It did not: neither module was regenerated (Non-Goals — no mass regeneration), so both handlers still call `Obj.diff` and every `Obj.diff` mention in both rules is still literally true today.
+
+  Checked each citation against the files:
+
+  - **BR-BPP-003** — accurate as written. The `password` strip is at `business-partner-portal-update-partner-contact-by-id.handler.ts:115` exactly as cited, with `Obj.diff` on the next line. No edit.
+  - **BR-HUB-APP-013** — pointers were off by one, and **that drift is PRE-EXISTING**, not caused by this change (which never touched `hub/`). The rule cited `handler.ts:47-48` for the `delete`s and "línea 50" for the diff; the real positions are `46-47` and `49`. Corrected in place — `business-rules-guard`'s workflow permits fixing broken `Implementa` pointers without derogating. Its test citation (`'lets other mutable fields pass through Obj.diff and reach the update service'`) still names a test that exists unchanged.
+
+  Also added one sentence to BR-HUB-APP-013's `Implementa` making explicit that the invariant rests on the **strip**, not on which diff function follows it: when `hub/app` regenerates it will call `Obj.diffAtomic` per HR-PERSISTENCE-001 and the outcome is identical, because a key deleted from the payload is emitted by neither. That is what stops the next reader treating the regeneration as a rule change.
+
+  `pnpm br:generate` + mirror sync run.
