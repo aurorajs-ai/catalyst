@@ -4498,7 +4498,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-22"
+      "last_updated": "2026-07-31"
     },
     "BR-TOOLS-CUSTOM-FIELD-004": {
       "id": "BR-TOOLS-CUSTOM-FIELD-004",
@@ -4530,7 +4530,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-22"
+      "last_updated": "2026-07-31"
     }
   },
   "byBoundedContext": {
