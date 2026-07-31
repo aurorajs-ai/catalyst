@@ -1,8 +1,9 @@
 /**
- * Supplier-side adapter for the `IIamCustomFieldDefinitionReader` port
- * (design.md D1). Resolves a `tools.custom_field_definition` by id, reduces
- * it to the consumer-shaped DTO, and rejects explicitly — never defaulting
- * silently — when the definition is missing/soft-deleted OR its
+ * Supplier-side adapter for the `IToolsCustomFieldDefinitionReader` open-host
+ * port (design.md D1; relocated to supplier territory by
+ * open-host-custom-field-reader-port). Resolves a `tools.custom_field_definition`
+ * by id, reduces it to the published DTO, and rejects explicitly — never
+ * defaulting silently — when the definition is missing/soft-deleted OR its
  * `custom_field_group` is not associated with the requesting `entityType`.
  *
  * remodel-custom-field-group-association (design.md D2/D6): the association
@@ -36,13 +37,13 @@ import {
 import { ToolsGetCustomFieldOptionsService } from '@app/tools/custom-field-option';
 import { QueryStatement } from '@aurorajs.dev/core-back';
 import {
-  IamCustomFieldDefinition,
-  IIamCustomFieldDefinitionReader,
-} from '@bridges/iam/custom-field';
+  IToolsCustomFieldDefinitionReader,
+  ToolsCustomFieldDefinitionSnapshot,
+} from '@bridges/tools/custom-field';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
-export class ToolsCustomFieldDefinitionReaderAdapter implements IIamCustomFieldDefinitionReader {
+export class ToolsCustomFieldDefinitionReaderAdapter implements IToolsCustomFieldDefinitionReader {
   constructor(
     private readonly findByIdService: ToolsFindCustomFieldDefinitionByIdService,
     private readonly findGroupService: ToolsFindCustomFieldGroupService,
@@ -54,7 +55,7 @@ export class ToolsCustomFieldDefinitionReaderAdapter implements IIamCustomFieldD
   async resolveDefinition(
     definitionId: string,
     entityType: string,
-  ): Promise<IamCustomFieldDefinition> {
+  ): Promise<ToolsCustomFieldDefinitionSnapshot> {
     const definition = await this.findByIdService.main(definitionId);
 
     // The base DrizzleRepository.findById does NOT auto-exclude soft-deleted
@@ -120,7 +121,7 @@ export class ToolsCustomFieldDefinitionReaderAdapter implements IIamCustomFieldD
    * a group with NULL/empty `entity_types` never contributes an id here
    * (fail-closed).
    */
-  async listRequiredDefinitions(entityType: string): Promise<IamCustomFieldDefinition[]> {
+  async listRequiredDefinitions(entityType: string): Promise<ToolsCustomFieldDefinitionSnapshot[]> {
     const groups = await this.getGroupsService.main({
       where: { entityTypes: { contains: entityType } },
     } satisfies QueryStatement);

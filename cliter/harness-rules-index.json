@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-28T16:29:01.108Z",
+  "generatedAt": "2026-07-31T00:25:47.705Z",
   "totalFiles": 9,
   "totalRules": 10,
   "activeRules": 10,
@@ -106,7 +106,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-05-28"
+      "last_updated": "2026-07-31"
     },
     "HR-MODES-001": {
       "id": "HR-MODES-001",
