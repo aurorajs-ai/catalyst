@@ -357,7 +357,7 @@ describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
   // ─── type conformance ───────────────────────────────────────────────────────
 
   describe('type conformance', () => {
-    it('adapter implements IIamCustomFieldDefinitionReader contract (resolveDefinition present)', () => {
+    it('adapter implements IToolsCustomFieldDefinitionReader contract (resolveDefinition present)', () => {
       expect(typeof adapter.resolveDefinition).toBe('function');
     });
 
