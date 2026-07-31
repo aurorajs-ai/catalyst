@@ -15402,7 +15402,7 @@ export type HubCreateAppMutationVariables = Exact<{
 }>;
 
 
-export type HubCreateAppMutation = { __typename?: 'Mutation', hubCreateApp?: { __typename?: 'HubApp', rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, application?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null } | null };
+export type HubCreateAppMutation = { __typename?: 'Mutation', hubCreateApp?: { __typename?: 'HubApp', rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, credentials?: { __typename?: 'HubAppCredentials', hubServerUrl: string, code: string, secret: string, redirectUri: string } | null, application?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null } | null };
 
 export type HubUpdateAppByIdMutationVariables = Exact<{
   payload: HubUpdateAppByIdInput;
