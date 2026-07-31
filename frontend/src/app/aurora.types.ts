@@ -12365,12 +12365,12 @@ export type ToolsCustomFieldDefinition = {
   required: Scalars['GraphQLBoolean']['output'];
   /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all custom field definition records. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** Number of decimal digits a NUMBER-type value is rounded to before being persisted in value_number (BR-TOOLS-CUSTOM-FIELD-002 — never compare unrounded toString() digits of a native float). Meaningful only when type is NUMBER; NULL for every other type. */
+  /** Number of decimal digits a NUMBER-type value is rounded to before being persisted in value_number. Round before validating: the decimal handler counts the digits of the raw toString(), so an unrounded native float is rejected for exceeding its precision. Meaningful only when type is NUMBER; NULL for every other type. */
   scale?: Maybe<Scalars['GraphQLInt']['output']>;
   /** Whether this definition's values participate in the consuming entity's general (free-text) search box. Only meaningful for TEXT, SELECT, and MULTISELECT — a NUMBER/DATE/BOOLEAN column would type-mismatch an iLike (design.md D4). Defaults to false; the admin opts a field into general search explicitly. */
   searchable: Scalars['GraphQLBoolean']['output'];
   translatedLocales?: Maybe<Array<Scalars['GraphQLString']['output']>>;
-  /** Data type of the field's values. TEXT: free text (value_text). NUMBER: decimal, rounded to scale before persisting (value_number, BR-TOOLS-CUSTOM-FIELD-002). DATE: date-only (value_date). BOOLEAN: true/false (value_boolean). SELECT: single choice among the definition's custom_field_option catalog (value_option_id). MULTISELECT: multiple choices (value_option_ids array). A type outside this set MUST be rejected by the generated FieldSchema enum validation (verified in task 2.4, not hand-written here). */
+  /** Data type of the field's values. TEXT: free text (value_text). NUMBER: decimal, rounded to scale before persisting (value_number). DATE: date-only (value_date). BOOLEAN: true/false (value_boolean). SELECT: single choice among the definition's custom_field_option catalog (value_option_id). MULTISELECT: multiple choices (value_option_ids array). A type outside this set is rejected by the generated FieldSchema enum validation. */
   type: ToolsCustomFieldDefinitionTypeEnum;
   /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;

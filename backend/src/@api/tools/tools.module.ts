@@ -77,8 +77,8 @@ import { ToolsSeeder } from './tools.seeder';
     // ToolsKeyValueSeederAdapter wraps ToolsCreateKeyValuesHandler (already provided via
     // ...ToolsHandlers above) for boot-time key-value seeding by consumer BCs.
     ToolsKeyValueSeederAdapter,
-    // ToolsCustomFieldDefinitionReaderAdapter implements iam's IIamCustomFieldDefinitionReader
-    // port (design.md D1). Zero-leak: registered here so it can inject
+    // ToolsCustomFieldDefinitionReaderAdapter implements the open-host
+    // IToolsCustomFieldDefinitionReader port (design.md D1). Zero-leak: registered here so it can inject
     // ToolsFindCustomFieldDefinitionByIdService / ToolsFindCustomFieldGroupService /
     // ToolsGetCustomFieldGroupsService intra-module (already provided via ...ToolsServices
     // above) without exporting them. Only the adapter is exported; BridgesModule wires the

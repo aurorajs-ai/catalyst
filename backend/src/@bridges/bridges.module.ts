@@ -15,7 +15,6 @@ import {
   IAM_BOUNDED_CONTEXT_WRITER,
 } from '@bridges/iam/bounded-context';
 import { IAM_CLIENT_READER } from '@bridges/iam/client';
-import { IAM_CUSTOM_FIELD_DEFINITION_READER } from '@bridges/iam/custom-field';
 import { IAM_PERMISSION_SEEDER, IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
 import { IAM_TENANT_WRITER } from '@bridges/iam/tenant';
 import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
@@ -29,7 +28,6 @@ import {
   iamBoundedContextSeederBridge,
   iamBoundedContextWriterBridge,
   iamClientReaderBridge,
-  iamCustomFieldDefinitionReaderBridge,
   iamPermissionSeederBridge,
   iamPermissionWriterBridge,
   iamTenantWriterBridge,
@@ -37,6 +35,7 @@ import {
   productionPlanningOperatorAccountReaderBridge,
   storageAccountFileManagerBridge,
   storageAccountSignedUrlBridge,
+  toolsCustomFieldDefinitionReaderBridge,
   toolsCustomFieldEntityRegistrarBridge,
   toolsKeyValueConfigBridge,
   toolsKeyValueSeederBridge,
@@ -44,6 +43,7 @@ import {
 import { SAP_EVENT_PROJECTOR_TOKEN } from '@bridges/sap-integration';
 import { STORAGE_ACCOUNT_FILE_MANAGER } from '@bridges/storage-account/file-manager';
 import { STORAGE_ACCOUNT_SIGNED_URL } from '@bridges/storage-account/signed-url';
+import { TOOLS_CUSTOM_FIELD_DEFINITION_READER } from '@bridges/tools/custom-field';
 import { TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR } from '@bridges/tools/custom-field-entity';
 import { TOOLS_KEY_VALUE_CONFIG, TOOLS_KEY_VALUE_SEEDER } from '@bridges/tools/key-value';
 import { Global, Module } from '@nestjs/common';
@@ -79,7 +79,6 @@ import { Global, Module } from '@nestjs/common';
   ],
   providers: [
     iamClientReaderBridge,
-    iamCustomFieldDefinitionReaderBridge,
     credentialVerifierBridge,
     accountLoaderBridge,
     iamBoundedContextSeederBridge,
@@ -94,13 +93,14 @@ import { Global, Module } from '@nestjs/common';
     productionPlanningOperatorAccountReaderBridge,
     toolsKeyValueConfigBridge,
     toolsKeyValueSeederBridge,
+    toolsCustomFieldDefinitionReaderBridge,
     toolsCustomFieldEntityRegistrarBridge,
     storageAccountFileManagerBridge,
     storageAccountSignedUrlBridge,
   ],
   exports: [
     IAM_CLIENT_READER,
-    IAM_CUSTOM_FIELD_DEFINITION_READER,
+    TOOLS_CUSTOM_FIELD_DEFINITION_READER,
     CREDENTIAL_VERIFIER,
     ACCOUNT_LOADER,
     IAM_BOUNDED_CONTEXT_SEEDER,

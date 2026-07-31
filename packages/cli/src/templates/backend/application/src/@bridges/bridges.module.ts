@@ -6,11 +6,11 @@ import {
   CREDENTIAL_VERIFIER,
 } from '@aurora/modules';
 import { IAM_ACCOUNT_PROVISIONER } from '@bridges/iam/account';
-import { IAM_CUSTOM_FIELD_DEFINITION_READER } from '@bridges/iam/custom-field';
 import { IAM_TENANT_WRITER } from '@bridges/iam/tenant';
 import { PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER } from '@bridges/production-planning/operator-account/ports';
 import { STORAGE_ACCOUNT_FILE_MANAGER } from '@bridges/storage-account/file-manager';
 import { STORAGE_ACCOUNT_SIGNED_URL } from '@bridges/storage-account/signed-url';
+import { TOOLS_CUSTOM_FIELD_DEFINITION_READER } from '@bridges/tools/custom-field';
 import { TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR } from '@bridges/tools/custom-field-entity';
 import { Global, Module } from '@nestjs/common';
 
@@ -39,17 +39,17 @@ import { Global, Module } from '@nestjs/common';
     StorageAccountModule,
   ],
   providers: [
-    iamCustomFieldDefinitionReaderBridge,
     iamTenantWriterBridge,
     iamAccountProvisionerBridge,
     productionPlanningOperatorAccountReaderBridge,
     toolsKeyValueSeederBridge,
+    toolsCustomFieldDefinitionReaderBridge,
     toolsCustomFieldEntityRegistrarBridge,
     storageAccountFileManagerBridge,
     storageAccountSignedUrlBridge,
   ],
   exports: [
-    IAM_CUSTOM_FIELD_DEFINITION_READER,
+    TOOLS_CUSTOM_FIELD_DEFINITION_READER,
     IAM_TENANT_WRITER,
     IAM_ACCOUNT_PROVISIONER,
     TOOLS_KEY_VALUE_SEEDER,

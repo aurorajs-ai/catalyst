@@ -1,7 +1,7 @@
 ---
 scope: project
 bounded_contexts: []
-last_updated: 2026-05-28
+last_updated: 2026-07-31
 keywords:
   - cross-bc
   - cross-bounded-context
@@ -57,6 +57,18 @@ integración cross-BC como un concern separable y lo materializa en `@bridges/`.
 | 2   | Implementar ese port (adapter)                                                              | SÍ          | `@bridges/<supplier-bc>/<module>/adapters/<thing>.adapter.ts`, nombrado con prefijo del **supplier**, `@Injectable()`. |
 | 3   | Colocar el port en `@app/<consumer>/shared/ports/` o el adapter en `@app/<supplier>/.../infrastructure/adapters/` | **NO**      | Moverlos a `@bridges/<bc>/<feature>/`. Esa ubicación rompe la regla `@app → @app` enforceable por linter.             |
 | 4   | Que un handler/módulo de `@app/<consumer>` importe directamente de `@app/<supplier>`        | **NO**      | Inyectar el port por token (`@Inject(TOKEN)`); la resolución la sirve `BridgesModule` (`@Global`).                    |
+
+> **Aclaración aditiva al caso 1 (no deroga, no cambia el resultado `SÍ`, no crea id nueva):**
+> cuando el BC lector es un **BC de capacidad de plataforma** (p.ej. `tools`, no un BC de dominio
+> par como `iam` u `o-auth`) y el contrato es **consumer-agnostic** (todo método discrimina al
+> llamante SOLO por un parámetro tipo `entityType`, y el DTO devuelto es un snapshot mínimo sin
+> proyección específica de un consumidor concreto), el puerto y su token PUEDEN vivir en el
+> territorio del **supplier** (`@bridges/<supplier-bc>/<feature>/ports/`) en vez del consumidor —
+> variante open-host / published-language. El caso 1 sigue siendo `SÍ` sin cambios: el puerto
+> sigue bajo `@bridges/`, sin ningún import `@app → @app`. Precedentes: `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR`
+> (write port) y `TOOLS_KEY_VALUE_CONFIG`; ejemplo trabajado: `TOOLS_CUSTOM_FIELD_DEFINITION_READER`
+> (`@bridges/tools/custom-field/ports/`). Ver skill `catalyst-cross-bounded-context-ports`
+> (sección "Platform-capability read port") y `openspec/specs/cross-bc-ports/spec.md`.
 
 ### Anchor patterns
 
