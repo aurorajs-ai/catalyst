@@ -404,8 +404,8 @@ hand-written handlers match it to keep diffs clean on regeneration.
 - **`catalyst-review-module`** — coherence audit of a whole module, including handlers. This
   composer skill and the review skill are complementary: compose here, audit there.
 - **`catalyst-field-schema`** — the declarative data-access layer: `FieldSchema` type, 16 type
-  handlers, the three decorators (`@ApplySchema` / `@Format` / `@Sanitize`), `Obj.diff` helper, and
-  the Aurora Query DSL `QueryStatement` shape (`where` / `relations` / `order` / `aggregation`), the
+  handlers, the three decorators (`@ApplySchema` / `@Format` / `@Sanitize`), the
+  `Obj.diffAtomic` / `Obj.diff` pair, and the Aurora Query DSL `QueryStatement` shape (`where` / `relations` / `order` / `aggregation`), the
   `WHERE_OPERATOR`/`LOGICAL_OPERATOR` vocabulary, and the `relation`-entry recursive formatting
   pipeline. Read this whenever you wire a decorator on `main()` or reach for a custom `where` /
   `relations` clause.

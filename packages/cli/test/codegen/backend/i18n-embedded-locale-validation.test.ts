@@ -153,10 +153,11 @@ describe('backend codegen — active-locale validation in embedded i18n write ha
       expect(validateIdx).to.be.lessThan(serviceCallIdx);
     });
 
-    it('still overrides the raw map atomically (unchanged D8 guard) alongside the new validation', () => {
+    it('recomputes labelI18nSearchText under the same presence guard (atomic-update-payload-diff: the raw map is no longer re-emitted here — Obj.diffAtomic already carries it whole in dataToUpdate)', () => {
       expect(rendered).to.contain(
-        '...(payload.labelI18n !== undefined ? { labelI18n: payload.labelI18n, labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n) } : {})',
+        '...(payload.labelI18n !== undefined ? { labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n) } : {})',
       );
+      expect(rendered).to.not.contain('labelI18n: payload.labelI18n,');
     });
   });
 

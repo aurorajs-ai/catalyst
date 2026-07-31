@@ -9,7 +9,8 @@
 
 You are wiring `@Sanitize`, `@Format`, or `@ApplySchema` on a handler's `main()`; or you are reading
 a `*.field-schema.ts` file and need to understand what a given field type means at runtime; or you
-are computing a delta between an incoming payload and the persisted record via `Obj.diff`.
+are computing a persistence delta between an incoming payload and the persisted record via
+`Obj.diffAtomic` (never `Obj.diff` — see `HR-PERSISTENCE-001` below).
 
 For querying (the Aurora Query DSL: `QueryStatement`, `where`/`relations`/`order`/`aggregation`
 operators), use [`query-statement.md`](query-statement.md) instead.
@@ -259,26 +260,43 @@ Additional dimension: if the payload is NOT the first argument, use the object f
 `{ schema, payloadIndex: N }` on `@ApplySchema` or `@Sanitize` (no `payloadIndex` on `@Format` — it
 operates on the return value).
 
-## `Obj.diff` helper
+## `Obj.diffAtomic` / `Obj.diff` — two functions, two different jobs
 
-Imported from `@aurorajs.dev/core-back`:
+Both live in `@aurorajs.dev/core-back`:
 
 ```typescript
 class Obj {
   static diff<T = any>(newObj: T, origObj: T): T;
+  static diffAtomic<T = any>(payload: T, original: T): Partial<T>;
 }
 ```
 
-Used in update handlers to compute the subset of fields that actually changed between the incoming
-payload and the persisted record. Keeps the UPDATE statement minimal and plays well with auditing.
+- **`Obj.diff`** — structural/positional diff. Recurses into nested objects and, for arrays, emits
+  only the changed indices (a sparse array). Correct for change DETECTION (does A differ from B?)
+  or a structural/positional report — never as a persistence payload, because a partial array or a
+  partial jsonb map silently replaces the WHOLE column with the fragment when it is persisted.
+- **`Obj.diffAtomic`** — the persistence-delta function. Compares each top-level key with deep
+  equality and, when it differs, emits that key's COMPLETE value verbatim, with no recursion. This
+  is what a single-column property needs: an array or a jsonb map is atomic (one aggregate property
+  = one column), so it must be written whole or not at all.
 
-Real usage in `backend/src/@app/iam/tag/application/update/iam-update-tag-by-id.handler.ts`:
+**`HR-PERSISTENCE-001`** (`cliter/harness-rules/persistence-integrity.md`) makes this a blocking
+rule: an update payload — the object passed to an `update`/`updateById`/`upsert` service — is always
+computed with `Obj.diffAtomic`, never with `Obj.diff`. Using `Obj.diff` here has already caused
+silent data loss in production twice (an embedded i18n jsonb map and a GIN array both had unchanged
+entries dropped) — the failure is invisible in code review, since both functions look identical at
+the call site.
+
+This is the shape the current `*-update-*-by-id.handler.ts.eta` template emits — every generated
+handler adopts it on its next regeneration. Real usage today (already regenerated) in
+`backend/src/@app/tools/custom-field-group/application/update/tools-update-custom-field-group-by-id.handler.ts`
+(the concrete example below is the minimal `iam/tag` shape, before its own regeneration):
 
 ```typescript
 const tag = await this.findByIdService.main(payload.id, constraint, handlerMeta);
 if (!tag) throw new NotFoundException(`IamTag with id: ${payload.id}, not found`);
 
-const dataToUpdate = Obj.diff(payload, tag);
+const dataToUpdate = Obj.diffAtomic(payload, tag);
 
 await this.updateByIdService.main(
   { ...dataToUpdate, id: payload.id }, // id re-added explicitly
@@ -287,8 +305,9 @@ await this.updateByIdService.main(
 );
 ```
 
-The `id` is re-added after the diff because `Obj.diff` omits keys whose values match between sides.
-The update service needs the `id` as the target key, so it is appended explicitly.
+The `id` is re-added after the diff because `Obj.diffAtomic` (like `Obj.diff`) omits keys whose
+values match between sides. The update service needs the `id` as the target key, so it is appended
+explicitly.
 
 See
 [`catalyst-handler-composer/references/update-handler.md`](../../catalyst-handler-composer/references/update-handler.md)

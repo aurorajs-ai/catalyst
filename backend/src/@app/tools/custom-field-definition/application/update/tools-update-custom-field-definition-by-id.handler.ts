@@ -61,14 +61,13 @@ export class ToolsUpdateCustomFieldDefinitionByIdHandler {
     }
     // #endregion
 
-    const dataToUpdate = Obj.diff(payload, customFieldDefinition);
+    const dataToUpdate = Obj.diffAtomic(payload, customFieldDefinition);
     if (payload.labelI18n !== undefined) {
       await this.i18nService.assertActiveLocales(payload.labelI18n, 'labelI18n');
     }
     const i18nRecompute = {
       ...(payload.labelI18n !== undefined
         ? {
-            labelI18n: payload.labelI18n,
             labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n),
           }
         : {}),
