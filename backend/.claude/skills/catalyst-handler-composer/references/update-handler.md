@@ -16,7 +16,11 @@ the find-first step.
 
 ## Canonical signature
 
-Exact shape from `backend/src/@app/iam/tag/application/update/iam-update-tag-by-id.handler.ts`:
+Canonical shape emitted today by the current
+`*-update-*-by-id.handler.ts.eta` template — every handler adopts it on its next
+regeneration; `iam/tag`'s handler below hasn't regenerated since the `atomic-update-payload-diff`
+change and still calls `Obj.diff`. For a handler that already calls `Obj.diffAtomic` on disk, see
+`backend/src/@app/tools/custom-field-group/application/update/tools-update-custom-field-group-by-id.handler.ts`:
 
 ```typescript
 /**
@@ -51,7 +55,7 @@ export class IamUpdateTagByIdHandler {
       throw new NotFoundException(`IamTag with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, tag);
+    const dataToUpdate = Obj.diffAtomic(payload, tag);
 
     await this.updateByIdService.main(
       {
@@ -72,25 +76,32 @@ Role of each moving part:
 - **`constraint?: QueryStatement`** — extra criteria that scope the operation. Most commonly used
   for multi-tenant isolation (ensuring the updated row belongs to the caller's tenant). Pass it
   through to every service call unchanged.
-- **`Obj.diff(payload, tag)`** — from `@aurorajs.dev/core-back`. Computes the subset of fields that
-  differ between the incoming payload and the persisted row. The service therefore receives only the
-  fields that actually change, which keeps the UPDATE statement minimal and plays well with
-  auditing.
+- **`Obj.diffAtomic(payload, tag)`** — from `@aurorajs.dev/core-back`. Computes the subset of
+  top-level fields that differ between the incoming payload and the persisted row, deep-comparing
+  each one but emitting a changed field's COMPLETE value verbatim (no recursion). The service
+  therefore receives only the fields that actually change, which keeps the UPDATE statement minimal
+  and plays well with auditing — and an array or a jsonb map that changed is never written as a
+  corrupting fragment. **`HR-PERSISTENCE-001`** (`cliter/harness-rules/persistence-integrity.md`)
+  makes this mandatory: an update payload is computed with `Obj.diffAtomic`, never with `Obj.diff`.
+  `Obj.diff` still exists and is correct for change DETECTION or a structural/positional report —
+  just never as the object handed to an update service.
 - **Two `findByIdService.main()` calls** — the first validates existence (throw on missing); the
   second returns the freshly-updated entity. Both receive the same `constraint`.
 - **`@EmitEvent('iam.tag.updated')`** — fires after a successful `main()`. If `NotFoundException`
   throws, no event is emitted.
 
-## `Obj.diff()` pattern
+## `Obj.diffAtomic()` pattern
 
-`Obj.diff(payload, existing)` answers the question "which fields in `payload` differ from
-`existing`?". Apply it so the service receives:
+`Obj.diffAtomic(payload, existing)` answers the question "which fields in `payload` differ from
+`existing`, and what is each one's complete new value?". Unlike `Obj.diff`, it never recurses into
+an object or array it decides to emit — the whole value goes out verbatim, which is what a single
+database column needs. Apply it so the service receives:
 
-- fields the client actually changed, plus
+- fields the client actually changed, each whole, plus
 - the `id` (explicitly re-added via `{ ...dataToUpdate, id: payload.id }`).
 
-The `id` is re-added because `Obj.diff` would omit it when both sides match, but the service needs
-it as the target key.
+The `id` is re-added because `Obj.diffAtomic` would omit it when both sides match, but the service
+needs it as the target key.
 
 ## `NotFoundException` handling
 
@@ -123,8 +134,13 @@ at the repository layer by reading the meta on the way in.
 
 ## Archetype-specific anti-patterns
 
-- **Sending the full payload to the update service.** Use `Obj.diff()`. Writing all fields, changed
-  or not, pollutes the audit log and masks real changes.
+- **Sending the full payload to the update service.** Use `Obj.diffAtomic()`. Writing all fields,
+  changed or not, pollutes the audit log and masks real changes.
+- **Computing the update payload with `Obj.diff()`.** `Obj.diff` recurses into nested objects and,
+  for arrays, emits only the changed indices (a sparse array) — either one silently corrupts a
+  column that stores a jsonb map or an array whole. `HR-PERSISTENCE-001` forbids this: use
+  `Obj.diffAtomic()` for any object handed to an update/upsert service. `Obj.diff` stays correct for
+  change detection or a structural report, never for a persistence payload.
 - **Omitting the second `findByIdService.main()` call.** The handler contract returns the persisted
   entity, not the payload-with-id. The second fetch accounts for server-side mutations (timestamps,
   derived fields).

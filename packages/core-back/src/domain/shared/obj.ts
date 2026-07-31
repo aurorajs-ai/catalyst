@@ -167,6 +167,12 @@ export class Obj {
    * original structure. Array indices are preserved in the output to keep
    * positional context.
    *
+   * This is a **structural/positional** diff, meant for reporting and
+   * comparison — NOT for a persistence payload. For that, use
+   * {@link Obj.diffAtomic}, which emits each changed top-level key's complete
+   * value instead of recursing into it, so arrays and nested objects that map
+   * to a single column are never written as fragments.
+   *
    * @param newObj  - The updated object.
    * @param origObj - The original object to compare against.
    * @returns A partial copy of `newObj` containing only the changed properties.
@@ -186,6 +192,72 @@ export class Obj {
       return result;
     };
     return changes(newObj, origObj);
+  }
+
+  /**
+   * Top-level equality check for {@link Obj.diffAtomic}. Delegates to
+   * {@link Obj.isEqual} for everything, EXCEPT `Date`: `Obj.isEqual` compares
+   * by own enumerable keys, and a `Date` instance has none — two `Date`s with
+   * different instants would otherwise compare as "equal", silently hiding a
+   * real change instead of emitting it. `diffAtomic` is a persistence delta,
+   * so a changed `Date` value MUST be detected and emitted whole. This helper
+   * is local to `diffAtomic`; `Obj.diff` and its private `isEqual` are
+   * untouched.
+   *
+   * Scope: this special-case only applies to the value passed in directly —
+   * i.e. a `Date` held by a TOP-LEVEL payload key, which is what `diffAtomic`
+   * calls this method with. A `Date` nested inside an object or array (e.g.
+   * `payload.meta.publishedAt`) is compared by the recursive, Date-blind
+   * {@link Obj.isEqual} once this method delegates to it, so a changed nested
+   * `Date` is NOT guaranteed to be detected.
+   *
+   * @param value    - The payload's value for the key under comparison.
+   * @param original - The original record's value for the same key.
+   * @returns `true` if the two values are equal for the purpose of a delta.
+   */
+  private static isEqualAtomic(value: unknown, original: unknown): boolean {
+    if (value instanceof Date || original instanceof Date) {
+      return (
+        value instanceof Date &&
+        original instanceof Date &&
+        value.getTime() === original.getTime()
+      );
+    }
+    return Obj.isEqual(value, original);
+  }
+
+  /**
+   * Computes a **persistence delta** between a payload and the original
+   * record: every own top-level key of `payload` is compared against
+   * `original` with deep equality, and each key whose value differs is
+   * emitted **verbatim, with no recursion into it**.
+   *
+   * This is the atomic counterpart to {@link Obj.diff}. In Aurora one
+   * aggregate property maps to exactly one column, so a value that occupies
+   * a column — an array, a jsonb map — is atomic: emitting only its changed
+   * fragment would replace the whole column with that fragment. Use
+   * `diffAtomic` to build an update payload; use `diff` for a
+   * structural/positional report or comparison.
+   *
+   * A key absent from `payload` is never emitted, even when `original` holds
+   * a different value for it — this is what lets masked/omitted fields
+   * (e.g. a `@Format`-masked secret) pass through untouched.
+   *
+   * @param payload  - The incoming payload (e.g. an update request).
+   * @param original - The persisted record to compare against.
+   * @returns A partial copy of `payload`'s own keys whose values changed,
+   *          each emitted whole.
+   */
+  static diffAtomic<T = any>(payload: T, original: T): Partial<T> {
+    const result = {} as Partial<T>;
+    Object.keys(payload as object).forEach((key) => {
+      const typedKey = key as keyof T;
+      const value = (payload as any)[key];
+      if (!Obj.isEqualAtomic(value, (original as any)[key])) {
+        result[typedKey] = value;
+      }
+    });
+    return result;
   }
 
   /**

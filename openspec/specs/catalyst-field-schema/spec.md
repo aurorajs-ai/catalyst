@@ -56,7 +56,7 @@ Two companion files SHALL exist at `backend/.claude/skills/catalyst-field-schema
 
 - `field-schema-and-decorators.md` — the `FieldSchema` interface, the 16 type handlers with per-type
   semantics, the three decorators (`@Sanitize`, `@Format`, `@ApplySchema`) with decision tree and
-  `payloadIndex` option, and the `Obj.diff` helper. Anchored in real on-disk code: `iam/user` for
+  `payloadIndex` option, and the `Obj.diffAtomic` / `Obj.diff` pair. Anchored in real on-disk code: `iam/user` for
   `type: 'password'` + mixed types, `iam/account` for `type: 'enum'` with `enumOptions` +
   `type: 'array'` + `type: 'jsonb'`, `iam/tag` for the minimal example.
 - `query-statement.md` — the `QueryStatement` class shape (`where`, `include`, `order`, `limit`,
@@ -155,7 +155,7 @@ otherwise read source" conditional-fallback paragraphs in `SKILL.md`, `create-ha
 #### Scenario: handler-composer refers to field-schema concepts
 
 - **WHEN** `handler-composer/SKILL.md` or any of its references needs to reference `FieldSchema`,
-  `@ApplySchema`, `@Format`, `Obj.diff`, or `QueryStatement` semantics
+  `@ApplySchema`, `@Format`, `Obj.diffAtomic`/`Obj.diff`, or `QueryStatement` semantics
 - **THEN** the reference is unconditional (no "when it exists, otherwise..." fallback)
 - **AND** the link points to the correct file within `backend/.claude/skills/catalyst-field-schema/`
 

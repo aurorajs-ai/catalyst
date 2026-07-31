@@ -3,7 +3,8 @@ name: catalyst-field-schema
 description: >
   Teach the declarative data-access layer of the Aurora Catalyst backend: the `FieldSchema`
   interface and 16 type handlers, the three decorators `@ApplySchema` / `@Format` / `@Sanitize`
-  (with decision tree and `payloadIndex` option), the `Obj.diff` helper, and the BACKEND APPLICATION
+  (with decision tree and `payloadIndex` option), the `Obj.diffAtomic` / `Obj.diff` pair, and the
+  BACKEND APPLICATION
   of the Aurora Query DSL — `queryStatement` vs `constraint` in handlers, Drizzle translation
   gotchas (unknown-relation crashes, per-BC relation declarations, core-builder fallback
   constraints), and the `FieldSchema` formatting pipeline over eager-loaded relations. The DSL
@@ -15,8 +16,9 @@ description: >
   `*.handler.ts`; composing a `QueryStatement` (`where` / `relations` / `order` / `limit` / `offset`
   / `aggregation`) INSIDE a backend handler; reaching for an operator (`iLike`, `in`, `between`,
   `eq`, `and`, `or`, …) in backend code; reasoning about a `*.field-schema.ts` file; understanding
-  what `type: 'password'` / `type: 'timestamp'` / `type: 'enum'` does at runtime; computing a delta
-  with `Obj.diff` inside an update handler. Fires even if the user says only "add a field to tag" or
+  what `type: 'password'` / `type: 'timestamp'` / `type: 'enum'` does at runtime; computing a
+  persistence delta with `Obj.diffAtomic` inside an update handler (per `HR-PERSISTENCE-001`,
+  never `Obj.diff`). Fires even if the user says only "add a field to tag" or
   "filter accounts by email pattern" — Step 0 of this skill routes the YAML + regenerate case and
   the query side respectively. Does NOT apply to YAML authoring itself (use `catalyst-schema` for
   that), does NOT replace full-module audits (use `catalyst-review-module`), and does NOT own the
@@ -92,7 +94,10 @@ pre-flight checklist below.
   `aggregation`.
 - Reaching for an operator (`iLike`, `in`, `between`, …) or a logical connector (`and`, `or`, `not`)
   to express a filter predicate in a custom handler.
-- Computing a delta between an incoming payload and the persisted record via `Obj.diff`.
+- Computing a persistence delta between an incoming payload and the persisted record via
+  `Obj.diffAtomic` (the shallow-emission, deep-comparison sibling of `Obj.diff` — `HR-PERSISTENCE-001`
+  requires it for any object handed to an update/upsert service; `Obj.diff` stays correct for change
+  detection or a structural/positional report).
 
 This skill is **COMPOSE / REFERENCE** — it teaches how to use the declarative layer. For full-module
 audit see `catalyst-review-module`; for YAML authoring itself see `catalyst-schema` (monorepo root
@@ -108,7 +113,7 @@ against this table and read the referenced file in full before editing code.
 | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | Wiring `@ApplySchema` / `@Format` / `@Sanitize` on a handler                                              | [`references/field-schema-and-decorators.md`](references/field-schema-and-decorators.md)      |
 | Reasoning about a `*.field-schema.ts` entry (type, nullable, rules, …)                                    | [`references/field-schema-and-decorators.md`](references/field-schema-and-decorators.md)      |
-| `Obj.diff` usage inside an update handler                                                                 | [`references/field-schema-and-decorators.md`](references/field-schema-and-decorators.md)      |
+| `Obj.diffAtomic` usage inside an update handler (persistence delta)                                       | [`references/field-schema-and-decorators.md`](references/field-schema-and-decorators.md)      |
 | Composing a `QueryStatement` (`where` / `relations` / `order` / pagination) — language basics             | `catalyst-query-dsl` (monorepo root) `SKILL.md` + `references/query-language.md`              |
 | Composing a `QueryStatement` inside a backend handler — `queryStatement` vs `constraint`, Drizzle gotchas | [`references/query-statement.md`](references/query-statement.md)                              |
 | Picking a DSL operator (`iLike`, `in`, `between`, `and`, …)                                               | `catalyst-query-dsl` `references/query-language.md`                                           |
