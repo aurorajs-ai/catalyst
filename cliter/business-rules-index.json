@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-29T17:57:31.194Z",
+  "generatedAt": "2026-07-31T00:02:25.008Z",
   "totalFiles": 40,
   "totalRules": 97,
   "activeRules": 87,
@@ -1396,9 +1396,15 @@
         "backend/src/@app/hub/app/application/create/**",
         "backend/src/@app/hub/app/application/delete/**",
         "backend/src/@app/hub/app/application/get/**",
+        "backend/src/@app/hub/app/application/find/**",
+        "backend/src/@app/hub/app/application/paginate/**",
         "backend/src/@app/hub/app/application/toggle-favorite/**",
         "backend/src/@app/hub/app/application/save-my-launchpad-layout/**",
         "backend/src/@app/hub/app/application/my-preferences/**",
+        "backend/src/@app/hub/app/shared/**",
+        "backend/src/@app/hub/app/domain/**",
+        "backend/src/@app/o-auth/application/domain/**",
+        "backend/src/@app/o-auth/shared/functions/**",
         "backend/src/@bridges/o-auth/application/adapters/**",
         "backend/src/@bridges/o-auth/application/ports/**",
         "backend/src/@bridges/iam/permission/adapters/**",
@@ -1408,9 +1414,9 @@
         "backend/src/@api/hub/app/resolvers/**",
         "backend/src/@api/hub/hub-per-app-permission.seeder.ts",
         "backend/src/@app/hub/hub.seed.ts",
-        "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
-        "backend/test/hub-per-app-access.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-per-app-access.e2e-spec.ts",
         "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
@@ -1472,7 +1478,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-06-25"
+      "last_updated": "2026-07-31"
     },
     "BR-HUB-APP-002": {
       "id": "BR-HUB-APP-002",
@@ -1495,9 +1501,15 @@
         "backend/src/@app/hub/app/application/create/**",
         "backend/src/@app/hub/app/application/delete/**",
         "backend/src/@app/hub/app/application/get/**",
+        "backend/src/@app/hub/app/application/find/**",
+        "backend/src/@app/hub/app/application/paginate/**",
         "backend/src/@app/hub/app/application/toggle-favorite/**",
         "backend/src/@app/hub/app/application/save-my-launchpad-layout/**",
         "backend/src/@app/hub/app/application/my-preferences/**",
+        "backend/src/@app/hub/app/shared/**",
+        "backend/src/@app/hub/app/domain/**",
+        "backend/src/@app/o-auth/application/domain/**",
+        "backend/src/@app/o-auth/shared/functions/**",
         "backend/src/@bridges/o-auth/application/adapters/**",
         "backend/src/@bridges/o-auth/application/ports/**",
         "backend/src/@bridges/iam/permission/adapters/**",
@@ -1507,9 +1519,9 @@
         "backend/src/@api/hub/app/resolvers/**",
         "backend/src/@api/hub/hub-per-app-permission.seeder.ts",
         "backend/src/@app/hub/hub.seed.ts",
-        "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
-        "backend/test/hub-per-app-access.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-per-app-access.e2e-spec.ts",
         "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
@@ -1571,7 +1583,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-06-25"
+      "last_updated": "2026-07-31"
     },
     "BR-HUB-APP-003": {
       "id": "BR-HUB-APP-003",
@@ -1594,9 +1606,15 @@
         "backend/src/@app/hub/app/application/create/**",
         "backend/src/@app/hub/app/application/delete/**",
         "backend/src/@app/hub/app/application/get/**",
+        "backend/src/@app/hub/app/application/find/**",
+        "backend/src/@app/hub/app/application/paginate/**",
         "backend/src/@app/hub/app/application/toggle-favorite/**",
         "backend/src/@app/hub/app/application/save-my-launchpad-layout/**",
         "backend/src/@app/hub/app/application/my-preferences/**",
+        "backend/src/@app/hub/app/shared/**",
+        "backend/src/@app/hub/app/domain/**",
+        "backend/src/@app/o-auth/application/domain/**",
+        "backend/src/@app/o-auth/shared/functions/**",
         "backend/src/@bridges/o-auth/application/adapters/**",
         "backend/src/@bridges/o-auth/application/ports/**",
         "backend/src/@bridges/iam/permission/adapters/**",
@@ -1606,9 +1624,9 @@
         "backend/src/@api/hub/app/resolvers/**",
         "backend/src/@api/hub/hub-per-app-permission.seeder.ts",
         "backend/src/@app/hub/hub.seed.ts",
-        "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
-        "backend/test/hub-per-app-access.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-per-app-access.e2e-spec.ts",
         "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
@@ -1670,7 +1688,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-25"
+      "last_updated": "2026-07-31"
     },
     "BR-HUB-APP-004": {
       "id": "BR-HUB-APP-004",
@@ -1693,9 +1711,15 @@
         "backend/src/@app/hub/app/application/create/**",
         "backend/src/@app/hub/app/application/delete/**",
         "backend/src/@app/hub/app/application/get/**",
+        "backend/src/@app/hub/app/application/find/**",
+        "backend/src/@app/hub/app/application/paginate/**",
         "backend/src/@app/hub/app/application/toggle-favorite/**",
         "backend/src/@app/hub/app/application/save-my-launchpad-layout/**",
         "backend/src/@app/hub/app/application/my-preferences/**",
+        "backend/src/@app/hub/app/shared/**",
+        "backend/src/@app/hub/app/domain/**",
+        "backend/src/@app/o-auth/application/domain/**",
+        "backend/src/@app/o-auth/shared/functions/**",
         "backend/src/@bridges/o-auth/application/adapters/**",
         "backend/src/@bridges/o-auth/application/ports/**",
         "backend/src/@bridges/iam/permission/adapters/**",
@@ -1705,9 +1729,9 @@
         "backend/src/@api/hub/app/resolvers/**",
         "backend/src/@api/hub/hub-per-app-permission.seeder.ts",
         "backend/src/@app/hub/hub.seed.ts",
-        "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
-        "backend/test/hub-per-app-access.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-per-app-access.e2e-spec.ts",
         "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
@@ -1769,7 +1793,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-25"
+      "last_updated": "2026-07-31"
     },
     "BR-HUB-APP-005": {
       "id": "BR-HUB-APP-005",
@@ -1792,9 +1816,15 @@
         "backend/src/@app/hub/app/application/create/**",
         "backend/src/@app/hub/app/application/delete/**",
         "backend/src/@app/hub/app/application/get/**",
+        "backend/src/@app/hub/app/application/find/**",
+        "backend/src/@app/hub/app/application/paginate/**",
         "backend/src/@app/hub/app/application/toggle-favorite/**",
         "backend/src/@app/hub/app/application/save-my-launchpad-layout/**",
         "backend/src/@app/hub/app/application/my-preferences/**",
+        "backend/src/@app/hub/app/shared/**",
+        "backend/src/@app/hub/app/domain/**",
+        "backend/src/@app/o-auth/application/domain/**",
+        "backend/src/@app/o-auth/shared/functions/**",
         "backend/src/@bridges/o-auth/application/adapters/**",
         "backend/src/@bridges/o-auth/application/ports/**",
         "backend/src/@bridges/iam/permission/adapters/**",
@@ -1804,9 +1834,9 @@
         "backend/src/@api/hub/app/resolvers/**",
         "backend/src/@api/hub/hub-per-app-permission.seeder.ts",
         "backend/src/@app/hub/hub.seed.ts",
-        "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
-        "backend/test/hub-per-app-access.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-per-app-access.e2e-spec.ts",
         "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
@@ -1868,7 +1898,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-06-25"
+      "last_updated": "2026-07-31"
     },
     "BR-HUB-APP-006": {
       "id": "BR-HUB-APP-006",
@@ -1891,9 +1921,15 @@
         "backend/src/@app/hub/app/application/create/**",
         "backend/src/@app/hub/app/application/delete/**",
         "backend/src/@app/hub/app/application/get/**",
+        "backend/src/@app/hub/app/application/find/**",
+        "backend/src/@app/hub/app/application/paginate/**",
         "backend/src/@app/hub/app/application/toggle-favorite/**",
         "backend/src/@app/hub/app/application/save-my-launchpad-layout/**",
         "backend/src/@app/hub/app/application/my-preferences/**",
+        "backend/src/@app/hub/app/shared/**",
+        "backend/src/@app/hub/app/domain/**",
+        "backend/src/@app/o-auth/application/domain/**",
+        "backend/src/@app/o-auth/shared/functions/**",
         "backend/src/@bridges/o-auth/application/adapters/**",
         "backend/src/@bridges/o-auth/application/ports/**",
         "backend/src/@bridges/iam/permission/adapters/**",
@@ -1903,9 +1939,9 @@
         "backend/src/@api/hub/app/resolvers/**",
         "backend/src/@api/hub/hub-per-app-permission.seeder.ts",
         "backend/src/@app/hub/hub.seed.ts",
-        "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
-        "backend/test/hub-per-app-access.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-per-app-access.e2e-spec.ts",
         "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
@@ -1967,7 +2003,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-25"
+      "last_updated": "2026-07-31"
     },
     "BR-HUB-APP-007": {
       "id": "BR-HUB-APP-007",
@@ -1990,9 +2026,15 @@
         "backend/src/@app/hub/app/application/create/**",
         "backend/src/@app/hub/app/application/delete/**",
         "backend/src/@app/hub/app/application/get/**",
+        "backend/src/@app/hub/app/application/find/**",
+        "backend/src/@app/hub/app/application/paginate/**",
         "backend/src/@app/hub/app/application/toggle-favorite/**",
         "backend/src/@app/hub/app/application/save-my-launchpad-layout/**",
         "backend/src/@app/hub/app/application/my-preferences/**",
+        "backend/src/@app/hub/app/shared/**",
+        "backend/src/@app/hub/app/domain/**",
+        "backend/src/@app/o-auth/application/domain/**",
+        "backend/src/@app/o-auth/shared/functions/**",
         "backend/src/@bridges/o-auth/application/adapters/**",
         "backend/src/@bridges/o-auth/application/ports/**",
         "backend/src/@bridges/iam/permission/adapters/**",
@@ -2002,9 +2044,9 @@
         "backend/src/@api/hub/app/resolvers/**",
         "backend/src/@api/hub/hub-per-app-permission.seeder.ts",
         "backend/src/@app/hub/hub.seed.ts",
-        "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
-        "backend/test/hub-per-app-access.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-per-app-access.e2e-spec.ts",
         "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
@@ -2066,7 +2108,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-06-25"
+      "last_updated": "2026-07-31"
     },
     "BR-HUB-APP-008": {
       "id": "BR-HUB-APP-008",
@@ -2089,9 +2131,15 @@
         "backend/src/@app/hub/app/application/create/**",
         "backend/src/@app/hub/app/application/delete/**",
         "backend/src/@app/hub/app/application/get/**",
+        "backend/src/@app/hub/app/application/find/**",
+        "backend/src/@app/hub/app/application/paginate/**",
         "backend/src/@app/hub/app/application/toggle-favorite/**",
         "backend/src/@app/hub/app/application/save-my-launchpad-layout/**",
         "backend/src/@app/hub/app/application/my-preferences/**",
+        "backend/src/@app/hub/app/shared/**",
+        "backend/src/@app/hub/app/domain/**",
+        "backend/src/@app/o-auth/application/domain/**",
+        "backend/src/@app/o-auth/shared/functions/**",
         "backend/src/@bridges/o-auth/application/adapters/**",
         "backend/src/@bridges/o-auth/application/ports/**",
         "backend/src/@bridges/iam/permission/adapters/**",
@@ -2101,9 +2149,9 @@
         "backend/src/@api/hub/app/resolvers/**",
         "backend/src/@api/hub/hub-per-app-permission.seeder.ts",
         "backend/src/@app/hub/hub.seed.ts",
-        "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
-        "backend/test/hub-per-app-access.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-per-app-access.e2e-spec.ts",
         "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
@@ -2165,7 +2213,7 @@
       ],
       "state": "active",
       "severity": "informational",
-      "last_updated": "2026-06-25"
+      "last_updated": "2026-07-31"
     },
     "BR-HUB-APP-009": {
       "id": "BR-HUB-APP-009",
@@ -2188,9 +2236,15 @@
         "backend/src/@app/hub/app/application/create/**",
         "backend/src/@app/hub/app/application/delete/**",
         "backend/src/@app/hub/app/application/get/**",
+        "backend/src/@app/hub/app/application/find/**",
+        "backend/src/@app/hub/app/application/paginate/**",
         "backend/src/@app/hub/app/application/toggle-favorite/**",
         "backend/src/@app/hub/app/application/save-my-launchpad-layout/**",
         "backend/src/@app/hub/app/application/my-preferences/**",
+        "backend/src/@app/hub/app/shared/**",
+        "backend/src/@app/hub/app/domain/**",
+        "backend/src/@app/o-auth/application/domain/**",
+        "backend/src/@app/o-auth/shared/functions/**",
         "backend/src/@bridges/o-auth/application/adapters/**",
         "backend/src/@bridges/o-auth/application/ports/**",
         "backend/src/@bridges/iam/permission/adapters/**",
@@ -2200,9 +2254,9 @@
         "backend/src/@api/hub/app/resolvers/**",
         "backend/src/@api/hub/hub-per-app-permission.seeder.ts",
         "backend/src/@app/hub/hub.seed.ts",
-        "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
-        "backend/test/hub-per-app-access.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-per-app-access.e2e-spec.ts",
         "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
@@ -2264,7 +2318,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-06-25"
+      "last_updated": "2026-07-31"
     },
     "BR-HUB-APP-010": {
       "id": "BR-HUB-APP-010",
@@ -2287,9 +2341,15 @@
         "backend/src/@app/hub/app/application/create/**",
         "backend/src/@app/hub/app/application/delete/**",
         "backend/src/@app/hub/app/application/get/**",
+        "backend/src/@app/hub/app/application/find/**",
+        "backend/src/@app/hub/app/application/paginate/**",
         "backend/src/@app/hub/app/application/toggle-favorite/**",
         "backend/src/@app/hub/app/application/save-my-launchpad-layout/**",
         "backend/src/@app/hub/app/application/my-preferences/**",
+        "backend/src/@app/hub/app/shared/**",
+        "backend/src/@app/hub/app/domain/**",
+        "backend/src/@app/o-auth/application/domain/**",
+        "backend/src/@app/o-auth/shared/functions/**",
         "backend/src/@bridges/o-auth/application/adapters/**",
         "backend/src/@bridges/o-auth/application/ports/**",
         "backend/src/@bridges/iam/permission/adapters/**",
@@ -2299,9 +2359,9 @@
         "backend/src/@api/hub/app/resolvers/**",
         "backend/src/@api/hub/hub-per-app-permission.seeder.ts",
         "backend/src/@app/hub/hub.seed.ts",
-        "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
-        "backend/test/hub-per-app-access.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-per-app-access.e2e-spec.ts",
         "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
@@ -2363,7 +2423,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-06-25"
+      "last_updated": "2026-07-31"
     },
     "BR-HUB-APP-011": {
       "id": "BR-HUB-APP-011",
@@ -2386,9 +2446,15 @@
         "backend/src/@app/hub/app/application/create/**",
         "backend/src/@app/hub/app/application/delete/**",
         "backend/src/@app/hub/app/application/get/**",
+        "backend/src/@app/hub/app/application/find/**",
+        "backend/src/@app/hub/app/application/paginate/**",
         "backend/src/@app/hub/app/application/toggle-favorite/**",
         "backend/src/@app/hub/app/application/save-my-launchpad-layout/**",
         "backend/src/@app/hub/app/application/my-preferences/**",
+        "backend/src/@app/hub/app/shared/**",
+        "backend/src/@app/hub/app/domain/**",
+        "backend/src/@app/o-auth/application/domain/**",
+        "backend/src/@app/o-auth/shared/functions/**",
         "backend/src/@bridges/o-auth/application/adapters/**",
         "backend/src/@bridges/o-auth/application/ports/**",
         "backend/src/@bridges/iam/permission/adapters/**",
@@ -2398,9 +2464,9 @@
         "backend/src/@api/hub/app/resolvers/**",
         "backend/src/@api/hub/hub-per-app-permission.seeder.ts",
         "backend/src/@app/hub/hub.seed.ts",
-        "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
-        "backend/test/hub-per-app-access.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-per-app-access.e2e-spec.ts",
         "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
@@ -2462,7 +2528,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-06-25"
+      "last_updated": "2026-07-31"
     },
     "BR-HUB-APP-012": {
       "id": "BR-HUB-APP-012",
@@ -2485,9 +2551,15 @@
         "backend/src/@app/hub/app/application/create/**",
         "backend/src/@app/hub/app/application/delete/**",
         "backend/src/@app/hub/app/application/get/**",
+        "backend/src/@app/hub/app/application/find/**",
+        "backend/src/@app/hub/app/application/paginate/**",
         "backend/src/@app/hub/app/application/toggle-favorite/**",
         "backend/src/@app/hub/app/application/save-my-launchpad-layout/**",
         "backend/src/@app/hub/app/application/my-preferences/**",
+        "backend/src/@app/hub/app/shared/**",
+        "backend/src/@app/hub/app/domain/**",
+        "backend/src/@app/o-auth/application/domain/**",
+        "backend/src/@app/o-auth/shared/functions/**",
         "backend/src/@bridges/o-auth/application/adapters/**",
         "backend/src/@bridges/o-auth/application/ports/**",
         "backend/src/@bridges/iam/permission/adapters/**",
@@ -2497,9 +2569,9 @@
         "backend/src/@api/hub/app/resolvers/**",
         "backend/src/@api/hub/hub-per-app-permission.seeder.ts",
         "backend/src/@app/hub/hub.seed.ts",
-        "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
-        "backend/test/hub-per-app-access.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-per-app-access.e2e-spec.ts",
         "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
@@ -2561,7 +2633,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-06-25"
+      "last_updated": "2026-07-31"
     },
     "BR-HUB-APP-013": {
       "id": "BR-HUB-APP-013",
@@ -2584,9 +2656,15 @@
         "backend/src/@app/hub/app/application/create/**",
         "backend/src/@app/hub/app/application/delete/**",
         "backend/src/@app/hub/app/application/get/**",
+        "backend/src/@app/hub/app/application/find/**",
+        "backend/src/@app/hub/app/application/paginate/**",
         "backend/src/@app/hub/app/application/toggle-favorite/**",
         "backend/src/@app/hub/app/application/save-my-launchpad-layout/**",
         "backend/src/@app/hub/app/application/my-preferences/**",
+        "backend/src/@app/hub/app/shared/**",
+        "backend/src/@app/hub/app/domain/**",
+        "backend/src/@app/o-auth/application/domain/**",
+        "backend/src/@app/o-auth/shared/functions/**",
         "backend/src/@bridges/o-auth/application/adapters/**",
         "backend/src/@bridges/o-auth/application/ports/**",
         "backend/src/@bridges/iam/permission/adapters/**",
@@ -2596,9 +2674,9 @@
         "backend/src/@api/hub/app/resolvers/**",
         "backend/src/@api/hub/hub-per-app-permission.seeder.ts",
         "backend/src/@app/hub/hub.seed.ts",
-        "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
-        "backend/test/hub-per-app-access.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-per-app-access.e2e-spec.ts",
         "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
@@ -2660,7 +2738,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-25"
+      "last_updated": "2026-07-31"
     },
     "BR-HUB-APP-014": {
       "id": "BR-HUB-APP-014",
@@ -2683,9 +2761,15 @@
         "backend/src/@app/hub/app/application/create/**",
         "backend/src/@app/hub/app/application/delete/**",
         "backend/src/@app/hub/app/application/get/**",
+        "backend/src/@app/hub/app/application/find/**",
+        "backend/src/@app/hub/app/application/paginate/**",
         "backend/src/@app/hub/app/application/toggle-favorite/**",
         "backend/src/@app/hub/app/application/save-my-launchpad-layout/**",
         "backend/src/@app/hub/app/application/my-preferences/**",
+        "backend/src/@app/hub/app/shared/**",
+        "backend/src/@app/hub/app/domain/**",
+        "backend/src/@app/o-auth/application/domain/**",
+        "backend/src/@app/o-auth/shared/functions/**",
         "backend/src/@bridges/o-auth/application/adapters/**",
         "backend/src/@bridges/o-auth/application/ports/**",
         "backend/src/@bridges/iam/permission/adapters/**",
@@ -2695,9 +2779,9 @@
         "backend/src/@api/hub/app/resolvers/**",
         "backend/src/@api/hub/hub-per-app-permission.seeder.ts",
         "backend/src/@app/hub/hub.seed.ts",
-        "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
-        "backend/test/hub-per-app-access.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-per-app-access.e2e-spec.ts",
         "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
@@ -2759,7 +2843,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-25"
+      "last_updated": "2026-07-31"
     },
     "BR-HUB-APP-015": {
       "id": "BR-HUB-APP-015",
@@ -2782,9 +2866,15 @@
         "backend/src/@app/hub/app/application/create/**",
         "backend/src/@app/hub/app/application/delete/**",
         "backend/src/@app/hub/app/application/get/**",
+        "backend/src/@app/hub/app/application/find/**",
+        "backend/src/@app/hub/app/application/paginate/**",
         "backend/src/@app/hub/app/application/toggle-favorite/**",
         "backend/src/@app/hub/app/application/save-my-launchpad-layout/**",
         "backend/src/@app/hub/app/application/my-preferences/**",
+        "backend/src/@app/hub/app/shared/**",
+        "backend/src/@app/hub/app/domain/**",
+        "backend/src/@app/o-auth/application/domain/**",
+        "backend/src/@app/o-auth/shared/functions/**",
         "backend/src/@bridges/o-auth/application/adapters/**",
         "backend/src/@bridges/o-auth/application/ports/**",
         "backend/src/@bridges/iam/permission/adapters/**",
@@ -2794,9 +2884,9 @@
         "backend/src/@api/hub/app/resolvers/**",
         "backend/src/@api/hub/hub-per-app-permission.seeder.ts",
         "backend/src/@app/hub/hub.seed.ts",
-        "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
-        "backend/test/hub-per-app-access.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-per-app-access.e2e-spec.ts",
         "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
@@ -2858,7 +2948,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-25"
+      "last_updated": "2026-07-31"
     },
     "BR-HUB-APP-016": {
       "id": "BR-HUB-APP-016",
@@ -2881,9 +2971,15 @@
         "backend/src/@app/hub/app/application/create/**",
         "backend/src/@app/hub/app/application/delete/**",
         "backend/src/@app/hub/app/application/get/**",
+        "backend/src/@app/hub/app/application/find/**",
+        "backend/src/@app/hub/app/application/paginate/**",
         "backend/src/@app/hub/app/application/toggle-favorite/**",
         "backend/src/@app/hub/app/application/save-my-launchpad-layout/**",
         "backend/src/@app/hub/app/application/my-preferences/**",
+        "backend/src/@app/hub/app/shared/**",
+        "backend/src/@app/hub/app/domain/**",
+        "backend/src/@app/o-auth/application/domain/**",
+        "backend/src/@app/o-auth/shared/functions/**",
         "backend/src/@bridges/o-auth/application/adapters/**",
         "backend/src/@bridges/o-auth/application/ports/**",
         "backend/src/@bridges/iam/permission/adapters/**",
@@ -2893,9 +2989,9 @@
         "backend/src/@api/hub/app/resolvers/**",
         "backend/src/@api/hub/hub-per-app-permission.seeder.ts",
         "backend/src/@app/hub/hub.seed.ts",
-        "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
-        "backend/test/hub-per-app-access.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-per-app-access.e2e-spec.ts",
         "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
@@ -2957,7 +3053,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-25"
+      "last_updated": "2026-07-31"
     },
     "BR-HUB-APP-017": {
       "id": "BR-HUB-APP-017",
@@ -2980,9 +3076,15 @@
         "backend/src/@app/hub/app/application/create/**",
         "backend/src/@app/hub/app/application/delete/**",
         "backend/src/@app/hub/app/application/get/**",
+        "backend/src/@app/hub/app/application/find/**",
+        "backend/src/@app/hub/app/application/paginate/**",
         "backend/src/@app/hub/app/application/toggle-favorite/**",
         "backend/src/@app/hub/app/application/save-my-launchpad-layout/**",
         "backend/src/@app/hub/app/application/my-preferences/**",
+        "backend/src/@app/hub/app/shared/**",
+        "backend/src/@app/hub/app/domain/**",
+        "backend/src/@app/o-auth/application/domain/**",
+        "backend/src/@app/o-auth/shared/functions/**",
         "backend/src/@bridges/o-auth/application/adapters/**",
         "backend/src/@bridges/o-auth/application/ports/**",
         "backend/src/@bridges/iam/permission/adapters/**",
@@ -2992,9 +3094,9 @@
         "backend/src/@api/hub/app/resolvers/**",
         "backend/src/@api/hub/hub-per-app-permission.seeder.ts",
         "backend/src/@app/hub/hub.seed.ts",
-        "backend/test/hub-app-provisioning.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-app-provisioning.e2e-spec.ts",
         "backend/test/acceptance/hub/hub-app-deprovisioning.e2e-spec.ts",
-        "backend/test/hub-per-app-access.e2e-spec.ts",
+        "backend/test/acceptance/hub/hub-per-app-access.e2e-spec.ts",
         "frontend/src/app/domains/admin/apps/hub/app/**"
       ],
       "keywords": [
@@ -3056,7 +3158,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-25"
+      "last_updated": "2026-07-31"
     },
     "BR-IAM-ACCOUNT-001": {
       "id": "BR-IAM-ACCOUNT-001",
@@ -8329,6 +8431,138 @@
       ]
     },
     {
+      "pattern": "backend/src/@app/hub/app/application/find/**",
+      "ruleIds": [
+        "BR-HUB-APP-001",
+        "BR-HUB-APP-002",
+        "BR-HUB-APP-003",
+        "BR-HUB-APP-004",
+        "BR-HUB-APP-005",
+        "BR-HUB-APP-006",
+        "BR-HUB-APP-007",
+        "BR-HUB-APP-008",
+        "BR-HUB-APP-009",
+        "BR-HUB-APP-010",
+        "BR-HUB-APP-011",
+        "BR-HUB-APP-012",
+        "BR-HUB-APP-013",
+        "BR-HUB-APP-014",
+        "BR-HUB-APP-015",
+        "BR-HUB-APP-016",
+        "BR-HUB-APP-017"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/hub/app/application/paginate/**",
+      "ruleIds": [
+        "BR-HUB-APP-001",
+        "BR-HUB-APP-002",
+        "BR-HUB-APP-003",
+        "BR-HUB-APP-004",
+        "BR-HUB-APP-005",
+        "BR-HUB-APP-006",
+        "BR-HUB-APP-007",
+        "BR-HUB-APP-008",
+        "BR-HUB-APP-009",
+        "BR-HUB-APP-010",
+        "BR-HUB-APP-011",
+        "BR-HUB-APP-012",
+        "BR-HUB-APP-013",
+        "BR-HUB-APP-014",
+        "BR-HUB-APP-015",
+        "BR-HUB-APP-016",
+        "BR-HUB-APP-017"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/hub/app/shared/**",
+      "ruleIds": [
+        "BR-HUB-APP-001",
+        "BR-HUB-APP-002",
+        "BR-HUB-APP-003",
+        "BR-HUB-APP-004",
+        "BR-HUB-APP-005",
+        "BR-HUB-APP-006",
+        "BR-HUB-APP-007",
+        "BR-HUB-APP-008",
+        "BR-HUB-APP-009",
+        "BR-HUB-APP-010",
+        "BR-HUB-APP-011",
+        "BR-HUB-APP-012",
+        "BR-HUB-APP-013",
+        "BR-HUB-APP-014",
+        "BR-HUB-APP-015",
+        "BR-HUB-APP-016",
+        "BR-HUB-APP-017"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/hub/app/domain/**",
+      "ruleIds": [
+        "BR-HUB-APP-001",
+        "BR-HUB-APP-002",
+        "BR-HUB-APP-003",
+        "BR-HUB-APP-004",
+        "BR-HUB-APP-005",
+        "BR-HUB-APP-006",
+        "BR-HUB-APP-007",
+        "BR-HUB-APP-008",
+        "BR-HUB-APP-009",
+        "BR-HUB-APP-010",
+        "BR-HUB-APP-011",
+        "BR-HUB-APP-012",
+        "BR-HUB-APP-013",
+        "BR-HUB-APP-014",
+        "BR-HUB-APP-015",
+        "BR-HUB-APP-016",
+        "BR-HUB-APP-017"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/application/domain/**",
+      "ruleIds": [
+        "BR-HUB-APP-001",
+        "BR-HUB-APP-002",
+        "BR-HUB-APP-003",
+        "BR-HUB-APP-004",
+        "BR-HUB-APP-005",
+        "BR-HUB-APP-006",
+        "BR-HUB-APP-007",
+        "BR-HUB-APP-008",
+        "BR-HUB-APP-009",
+        "BR-HUB-APP-010",
+        "BR-HUB-APP-011",
+        "BR-HUB-APP-012",
+        "BR-HUB-APP-013",
+        "BR-HUB-APP-014",
+        "BR-HUB-APP-015",
+        "BR-HUB-APP-016",
+        "BR-HUB-APP-017"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/shared/functions/**",
+      "ruleIds": [
+        "BR-HUB-APP-001",
+        "BR-HUB-APP-002",
+        "BR-HUB-APP-003",
+        "BR-HUB-APP-004",
+        "BR-HUB-APP-005",
+        "BR-HUB-APP-006",
+        "BR-HUB-APP-007",
+        "BR-HUB-APP-008",
+        "BR-HUB-APP-009",
+        "BR-HUB-APP-010",
+        "BR-HUB-APP-011",
+        "BR-HUB-APP-012",
+        "BR-HUB-APP-013",
+        "BR-HUB-APP-014",
+        "BR-HUB-APP-015",
+        "BR-HUB-APP-016",
+        "BR-HUB-APP-017"
+      ]
+    },
+    {
       "pattern": "backend/src/@bridges/o-auth/application/adapters/**",
       "ruleIds": [
         "BR-HUB-APP-001",
@@ -8527,7 +8761,7 @@
       ]
     },
     {
-      "pattern": "backend/test/hub-app-provisioning.e2e-spec.ts",
+      "pattern": "backend/test/acceptance/hub/hub-app-provisioning.e2e-spec.ts",
       "ruleIds": [
         "BR-HUB-APP-001",
         "BR-HUB-APP-002",
@@ -8571,7 +8805,7 @@
       ]
     },
     {
-      "pattern": "backend/test/hub-per-app-access.e2e-spec.ts",
+      "pattern": "backend/test/acceptance/hub/hub-per-app-access.e2e-spec.ts",
       "ruleIds": [
         "BR-HUB-APP-001",
         "BR-HUB-APP-002",
