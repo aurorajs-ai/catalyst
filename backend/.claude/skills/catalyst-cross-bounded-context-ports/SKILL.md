@@ -130,13 +130,13 @@ export class BridgesModule {}
 
 **Important**: the supplier module must export the internal service the adapter needs (curated, NOT `[...XServices]` wholesale).
 
-## Port variants: read vs write
+## Port variants: read vs write (and a third, platform-capability read variant)
 
-Both variants share the identical 4-file shape above. What differs is **the DTO inside the port** — and the DTO's ownership decides **where the port file lives**.
+All three variants share the identical 4-file shape above. What differs is **the DTO inside the port** — and the DTO's ownership decides **where the port file lives**.
 
 > **The placement rule:** the port lives where its DTO lives.
 
-The canonical structure diagram at the top of this skill is correct for read ports. For write ports with upstream-typed DTOs, the `<consumer-bc>` slot in the port path is replaced by `<supplier-bc>` — see below.
+The canonical structure diagram at the top of this skill is correct for read ports. For write ports with upstream-typed DTOs, the `<consumer-bc>` slot in the port path is replaced by `<supplier-bc>` — see below. A third variant — the **platform-capability read port** — also relocates a READ port's DTO slot to `<supplier-bc>`, but for a different reason than write ports (see below).
 
 ### Read port — the consumer projects what it needs
 
@@ -192,14 +192,39 @@ export class IamBoundedContextSeederAdapter implements IIamBoundedContextSeeder 
 
 Token, bridge entry, and `BridgesModule` registration follow the canonical pattern — only the DTO source and the port's file location differ.
 
+### Platform-capability read port — supplier publishes an open-host contract
+
+A third variant, distinct from both above: a **read** port whose DTO is consumer-agnostic AND whose supplier is a **platform-capability BC** (one that offers a reusable, cross-cutting capability to ANY other BC — e.g. `tools`, not a peer domain BC like `iam` or `o-auth`). Normative spec: `openspec/specs/cross-bc-ports/spec.md`, requirement "Platform-capability supplier-territory read port (open-host variant)".
+
+Two conditions must BOTH hold, or this variant does not apply — default back to the canonical read port:
+
+1. **The contract is consumer-agnostic.** Every method discriminates the caller purely by a parameter (typically `entityType`), not by a consumer-specific shape. The DTO is a minimal snapshot — no consumer projects it differently from any other consumer.
+2. **The supplier is a platform-capability BC.** It exists to be consumed by arbitrary other BCs, not to serve one peer relationship (contrast: `o-auth` serving `iam` in the walkthrough below IS a peer relationship — that stays a canonical read port even though the DTO is a projection).
+
+When both hold, the **supplier** owns the one contract every future consumer shares — this is the open-host / published-language shape from DDD (Evans): the supplier publishes and evolves a single translated contract instead of accepting bespoke DTOs per consumer. Concretely:
+
+- Port + token + barrel live in the **supplier's** territory: `@bridges/<supplier-bc>/<feature>/ports/`, not any consumer's.
+- Naming anchors on the **supplier**, mirroring the write-port naming exception: port file `<supplier-bc>-<thing>.port.ts`, token `<SUPPLIER>_<THING>`, interface `I<Supplier><Thing>`, DTO `<Supplier><DescriptiveName>` (supplier-prefixed, NOT consumer-prefixed — there is no single consumer to prefix for).
+- The Nth adopter injects the SAME token — zero new port, zero new token, zero new bridge provider, zero edit to `bridges.module.ts`. This is the entire payoff over the canonical read port: adoption cost drops from "write 4 files + edit a composition root" to "inject an existing token."
+- The adapter still lives in the supplier's `adapters/` sub-barrel and is still wired via `useExisting` in a bridge provider — identical wiring mechanics to the other two variants. Only the DTO/port placement differs.
+
+**Precedents in this repo:**
+
+- `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR` (`@bridges/tools/custom-field-entity/ports/`) — a **write** port that happens to already sit in supplier territory (write ports always do); cited here because it establishes `tools` as a platform-capability BC publishing stable tokens.
+- `TOOLS_KEY_VALUE_CONFIG` (`@bridges/tools/key-value/ports/`) — a platform **read** port for runtime config, consumer-agnostic by key.
+- **Worked example**: `TOOLS_CUSTOM_FIELD_DEFINITION_READER` (`@bridges/tools/custom-field/ports/tools-custom-field-definition-reader.port.ts`, interface `IToolsCustomFieldDefinitionReader`, DTO `ToolsCustomFieldDefinitionSnapshot`) — relocated from a consumer-territory port (`@bridges/iam/custom-field/`, named after a since-reverted `iam/tag` pilot) once its zero-`iam`-specificity became undeniable: every method already took `entityType` as a parameter, so the "consumer" framing was never true — it named a placement accident, not a design constraint. See `openspec/changes/archive/open-host-custom-field-reader-port/` (once archived) for the full relocation.
+
+**What this variant does NOT authorize:** relocating a genuinely consumer-shaped read port (an ACL projection, like `IamClientWithApplications` in the walkthrough below) just because its supplier happens to be reusable. The test is the DTO's shape, not the supplier's popularity — a projection that flattens/renames/drops fields for ONE consumer's vocabulary stays a canonical read port in that consumer's territory, even if `tools` or another platform BC is the supplier.
+
 ### Choosing between them
 
 > **Does the consumer have its own vocabulary for this resource?**
 >
 > - **Yes** — the consumer reduces, flattens, or renames the supplier's model → write a custom DTO in the **consumer's** territory next to the port. **Read port.**
-> - **No** — the consumer relays data that semantically belongs to the supplier → reuse the supplier's or framework's existing type, and place the port in the **supplier's** territory. **Write port.**
+> - **No, AND the supplier is a platform-capability BC with a consumer-agnostic contract** (every method parameterized by something like `entityType`, DTO is a bare snapshot) → the supplier publishes the one shared contract. **Platform-capability read port**, port in **supplier's** territory.
+> - **No** (the consumer relays data that semantically belongs to a peer supplier, no platform-capability angle) → reuse the supplier's or framework's existing type, and place the port in the **supplier's** territory. **Write port.**
 
-When in doubt: writes default to **write port** (reuse upstream, port in supplier territory); reads default to **read port** (hand-write DTO, port in consumer territory). Mixing within the same port (e.g. a method that both reads-projecting and writes-relaying) is a smell — split it.
+When in doubt: writes default to **write port** (reuse upstream, port in supplier territory); reads default to **read port** (hand-write DTO, port in consumer territory) unless both platform-capability conditions above hold. Mixing within the same port (e.g. a method that both reads-projecting and writes-relaying) is a smell — split it.
 
 ## End-to-end walkthrough: `iam → o-auth`
 
