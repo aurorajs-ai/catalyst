@@ -3,11 +3,11 @@
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm hr:generate`.
 
 - Generado: `1970-01-01T00:00:00.000Z`
-- Reglas totales: **10**
-  - Activas: 10
+- Reglas totales: **11**
+  - Activas: 11
   - Derogadas: 0
   - Propuestas: 0
-- Archivos: 9
+- Archivos: 10
 
 ## Catálogo
 
@@ -22,4 +22,5 @@
 | `HR-MODES-001` | Solution mode = YAGNI sobre el campo afectado |  |  | `active` | `informational` | 2026-05-28 | [link](../../cliter/harness-rules/dev-modes.md) |
 | `HR-MODGRAPH-001` | `AuthenticationModule` (y todo módulo en el barrel de `@aurora/decorators`) es HOJA |  |  | `active` | `blocking` | 2026-05-29 | [link](../../cliter/harness-rules/module-graph.md) |
 | `HR-MODULES-001` | Shadow Module Antipattern |  |  | `active` | `blocking` | 2026-05-29 | [link](../../cliter/harness-rules/modules.md) |
+| `HR-PERSISTENCE-001` | El delta de persistencia se computa con `Obj.diffAtomic`, nunca con `Obj.diff` |  |  | `active` | `blocking` | 2026-07-31 | [link](../../cliter/harness-rules/persistence-integrity.md) |
 | `HR-PORTS-001` | Default a ports/adapters para deps cross-layer @aurora ↔ app |  |  | `active` | `blocking` | 2026-05-28 | [link](../../cliter/harness-rules/ports-adapters.md) |

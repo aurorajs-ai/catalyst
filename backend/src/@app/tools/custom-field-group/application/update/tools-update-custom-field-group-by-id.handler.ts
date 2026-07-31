@@ -41,14 +41,13 @@ export class ToolsUpdateCustomFieldGroupByIdHandler {
       throw new NotFoundException(`ToolsCustomFieldGroup with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, customFieldGroup);
+    const dataToUpdate = Obj.diffAtomic(payload, customFieldGroup);
     if (payload.labelI18n !== undefined) {
       await this.i18nService.assertActiveLocales(payload.labelI18n, 'labelI18n');
     }
     const i18nRecompute = {
       ...(payload.labelI18n !== undefined
         ? {
-            labelI18n: payload.labelI18n,
             labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n),
           }
         : {}),
@@ -61,20 +60,10 @@ export class ToolsUpdateCustomFieldGroupByIdHandler {
         : {}),
     };
 
-    // #region customizations — atomic entityTypes (design.md D3,
-    // remodel-custom-field-group-association). Same class of bug as labelI18n above: entityTypes
-    // is a GIN varchar[] column and Obj.diff diffs arrays BY INDEX — a partial diff would corrupt
-    // the column, dropping unchanged entries and writing holes. The incoming array REPLACES the
-    // persisted one whole, never index-diffed.
-    const entityTypesUpdate =
-      payload.entityTypes !== undefined ? { entityTypes: payload.entityTypes } : {};
-    // #endregion
-
     await this.updateByIdService.main(
       {
         ...dataToUpdate,
         ...i18nRecompute,
-        ...entityTypesUpdate,
         id: payload.id,
       },
       constraint,

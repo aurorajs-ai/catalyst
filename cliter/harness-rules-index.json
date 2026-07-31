@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-07-31T00:25:47.705Z",
-  "totalFiles": 9,
-  "totalRules": 10,
-  "activeRules": 10,
+  "generatedAt": "2026-07-31T09:36:46.935Z",
+  "totalFiles": 10,
+  "totalRules": 11,
+  "activeRules": 11,
   "derogatedRules": 0,
   "proposedRules": 0,
   "byId": {
@@ -211,6 +211,30 @@
       "state": "active",
       "severity": "blocking",
       "last_updated": "2026-05-29"
+    },
+    "HR-PERSISTENCE-001": {
+      "id": "HR-PERSISTENCE-001",
+      "title": "El delta de persistencia se computa con `Obj.diffAtomic`, nunca con `Obj.diff`",
+      "filePath": "cliter/harness-rules/persistence-integrity.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@app/**"
+      ],
+      "keywords": [
+        "Obj.diffAtomic",
+        "Obj.diff",
+        "update payload",
+        "persistence delta",
+        "dataToUpdate",
+        "diff atómico",
+        "array sparse",
+        "jsonb parcial",
+        "atomic-update-payload-diff"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-31"
     },
     "HR-PORTS-001": {
       "id": "HR-PORTS-001",
@@ -521,6 +545,33 @@
     "architecture-checkpoint": [
       "HR-MODULES-001"
     ],
+    "obj.diffatomic": [
+      "HR-PERSISTENCE-001"
+    ],
+    "obj.diff": [
+      "HR-PERSISTENCE-001"
+    ],
+    "update payload": [
+      "HR-PERSISTENCE-001"
+    ],
+    "persistence delta": [
+      "HR-PERSISTENCE-001"
+    ],
+    "datatoupdate": [
+      "HR-PERSISTENCE-001"
+    ],
+    "diff atómico": [
+      "HR-PERSISTENCE-001"
+    ],
+    "array sparse": [
+      "HR-PERSISTENCE-001"
+    ],
+    "jsonb parcial": [
+      "HR-PERSISTENCE-001"
+    ],
+    "atomic-update-payload-diff": [
+      "HR-PERSISTENCE-001"
+    ],
     "dependency inversion": [
       "HR-PORTS-001"
     ],
@@ -626,6 +677,7 @@
         "HR-BARRELS-002",
         "HR-MODES-001",
         "HR-CODEGEN-001",
+        "HR-PERSISTENCE-001",
         "HR-FLOWS-001",
         "HR-ACL-001"
       ]

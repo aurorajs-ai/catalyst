@@ -337,4 +337,127 @@ describe('Obj', () => {
       expect(Obj.diff({ ...orig, a: { b: [1, 2] } }, orig)).toEqual({});
     });
   });
+
+  describe('diffAtomic', () => {
+    it('emits an array that gained an element whole, never sparse', () => {
+      const original = { entityTypes: ['IamTag'] };
+      const payload = { entityTypes: ['IamTag', 'IamAccount'] };
+      const result = Obj.diffAtomic(payload, original);
+      expect(result).toEqual({ entityTypes: ['IamTag', 'IamAccount'] });
+      expect(Object.prototype.hasOwnProperty.call(result.entityTypes, '0')).toBe(true);
+      expect(Object.prototype.hasOwnProperty.call(result.entityTypes, '1')).toBe(true);
+    });
+
+    it('emits an array that lost an element whole, never a positional fragment', () => {
+      const original = { tags: ['a', 'b'] };
+      const payload = { tags: ['b'] };
+      expect(Obj.diffAtomic(payload, original)).toEqual({ tags: ['b'] });
+    });
+
+    it('emits a reordered array whole', () => {
+      const original = { tags: ['a', 'b', 'c'] };
+      const payload = { tags: ['c', 'a', 'b'] };
+      expect(Obj.diffAtomic(payload, original)).toEqual({ tags: ['c', 'a', 'b'] });
+    });
+
+    it('omits an array that is deeply equal but not the same reference', () => {
+      const original = { entityTypes: ['IamTag'] };
+      const payload = { entityTypes: ['IamTag'] };
+      expect(payload.entityTypes).not.toBe(original.entityTypes);
+      expect(Obj.diffAtomic(payload, original)).toEqual({});
+    });
+
+    it('emits a changed nested object (jsonb map) whole, preserving unchanged keys', () => {
+      const original = { labelI18n: { en: 'Old', es: 'Hola' } };
+      const payload = { labelI18n: { en: 'New', es: 'Hola' } };
+      expect(Obj.diffAtomic(payload, original)).toEqual({
+        labelI18n: { en: 'New', es: 'Hola' },
+      });
+    });
+
+    it('omits a nested map (jsonb) that is deeply equal but not the same reference — the labelI18n-unchanged case', () => {
+      const original = { m: { a: 1 } };
+      const payload = { m: { a: 1 } };
+      expect(payload.m).not.toBe(original.m);
+      expect(Obj.diffAtomic(payload, original)).toEqual({});
+    });
+
+    it('never emits a key absent from the payload, even when the original holds a different value', () => {
+      const original = { name: 'x', secret: '$2b$10$hash' };
+      const payload = { name: 'x' };
+      const result = Obj.diffAtomic(payload, original);
+      expect(result).toEqual({});
+      expect(Object.prototype.hasOwnProperty.call(result, 'secret')).toBe(false);
+    });
+
+    it('preserves the masked-secret guard (BR-OAUTH-APPLICATION-001): omitting secret never overwrites the stored hash', () => {
+      const original = { code: 'app-1', secret: '$2b$10$realHash' };
+      // The update payload omits `secret` entirely — the masked value never reaches here.
+      const payload = { code: 'app-1' };
+      const result = Obj.diffAtomic(payload, original);
+      expect(result).not.toHaveProperty('secret');
+    });
+
+    it('emits a changed scalar the same way Obj.diff does', () => {
+      const original = { name: 'old', code: 'same' };
+      const payload = { name: 'new', code: 'same' };
+      expect(Obj.diffAtomic(payload, original)).toEqual({ name: 'new' });
+    });
+
+    it('omits an unchanged scalar', () => {
+      const original = { name: 'same', code: 'same' };
+      const payload = { name: 'same', code: 'same' };
+      expect(Obj.diffAtomic(payload, original)).toEqual({});
+    });
+
+    it('compares Date values by instant and emits the payload Date instance whole', () => {
+      const original = { publishedAt: new Date('2026-01-01T00:00:00.000Z') };
+      const payload = { publishedAt: new Date('2026-02-01T00:00:00.000Z') };
+      const result = Obj.diffAtomic(payload, original);
+      expect(result.publishedAt).toBe(payload.publishedAt);
+    });
+
+    it('omits a Date that represents the same instant', () => {
+      const original = { publishedAt: new Date('2026-01-01T00:00:00.000Z') };
+      const payload = { publishedAt: new Date('2026-01-01T00:00:00.000Z') };
+      expect(Obj.diffAtomic(payload, original)).toEqual({});
+    });
+
+    it('emits null when the payload nulls out a previously-set field, no accidental deep-walk', () => {
+      const original: { a: number | null } = { a: 1 };
+      const payload: { a: number | null } = { a: null };
+      expect(Obj.diffAtomic(payload, original)).toEqual({ a: null });
+    });
+
+    it('omits a field that is null on both sides', () => {
+      const original = { a: null };
+      const payload = { a: null };
+      expect(Obj.diffAtomic(payload, original)).toEqual({});
+    });
+
+    it('pins the same behavior as Obj.diff for a key present with an explicit undefined value', () => {
+      type WithOptionalSecret = { name: string; secret: string | undefined };
+      const original: WithOptionalSecret = { name: 'x', secret: 'hash' };
+      const payloadWithExplicitUndefined: WithOptionalSecret = { name: 'x', secret: undefined };
+      const fromDiff = Obj.diff(payloadWithExplicitUndefined, original) as Record<
+        string,
+        unknown
+      >;
+      const fromDiffAtomic = Obj.diffAtomic(payloadWithExplicitUndefined, original) as Record<
+        string,
+        unknown
+      >;
+      expect(Object.prototype.hasOwnProperty.call(fromDiff, 'secret')).toBe(true);
+      expect(fromDiff.secret).toBeUndefined();
+      expect(Object.prototype.hasOwnProperty.call(fromDiffAtomic, 'secret')).toBe(true);
+      expect(fromDiffAtomic.secret).toBeUndefined();
+    });
+
+    it('only ever emits a subset of the payload own keys, never a key foreign to it', () => {
+      const original = { a: 1 };
+      const payload = { a: 2 };
+      const result = Obj.diffAtomic(payload, original);
+      expect(Object.keys(result).every((key) => Object.keys(payload).includes(key))).toBe(true);
+    });
+  });
 });
