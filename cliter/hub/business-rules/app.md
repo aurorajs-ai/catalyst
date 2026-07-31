@@ -971,7 +971,7 @@ Los campos `code` y `applicationId` de un `HubApp` son inmutables tras el regist
 
 ### Implementa
 
-- `backend/src/@app/hub/app/application/update/hub-update-app-by-id.handler.ts:47-48` — `delete` de `code` y `applicationId` del payload, antes del `Obj.diff` de la línea 50; cubre ambos transportes porque controller y resolver convergen en este handler.
+- `backend/src/@app/hub/app/application/update/hub-update-app-by-id.handler.ts:46-47` — `delete` de `code` y `applicationId` del payload, antes del `Obj.diff` de la línea 49; cubre ambos transportes porque controller y resolver convergen en este handler. El strip es lo que sostiene el invariante, no la función de diff concreta: cuando este módulo se regenere pasará a `Obj.diffAtomic` (HR-PERSISTENCE-001) y el resultado será idéntico, porque una clave eliminada del payload no la emite ninguna de las dos.
 - `frontend/src/app/domains/admin/apps/hub/app/features/app-form.component.ts:306` — `disable()` del control `code` en modo edición.
 - `frontend/src/app/domains/admin/apps/hub/app/features/app-form.component.ts:311` — `disable()` del control `redirectUri` (create-only): un control habilitado viaja en `form.value` aunque no se renderice, y provocaría un GraphQL 400.
 
