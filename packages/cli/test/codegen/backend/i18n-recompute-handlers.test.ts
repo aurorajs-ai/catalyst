@@ -17,8 +17,11 @@
  * injected as `this.i18nService` — converging the emitted handler with the
  * proven reference shape (`tools-custom-field-i18n.service.ts`) instead of
  * inlining `Object.values`/`Object.keys` expressions per field. The
- * orchestration (presence guards, the atomic map override in update-by-id,
- * the N-field union of `translatedLocales`) stays at template level.
+ * orchestration (presence guards, the N-field union of `translatedLocales`)
+ * stays at template level. update-by-id's raw i18n map itself is no longer
+ * re-emitted by this recompute (atomic-update-payload-diff change) — its
+ * `dataToUpdate` is computed with `Obj.diffAtomic`, which already carries a
+ * changed map whole.
  */
 
 import { expect } from 'chai';
@@ -91,38 +94,45 @@ describe('backend codegen — i18n embedded recompute in create/update-by-id han
     });
   });
 
-  describe('update-by-id handler — embedded strategy with i18n fields (live-bug fix: atomic map + presence-gated recompute)', () => {
+  describe('update-by-id handler — embedded strategy with i18n fields (atomic-update-payload-diff: Obj.diffAtomic emits the map whole, recompute only derives search text/locales)', () => {
     let rendered: string;
 
     before(() => {
       rendered = render(H_UPDATE_BY_ID, buildTemplateData(EMBEDDED_I18N_SCHEMA));
     });
 
-    // Regression (real data loss, reproduced live 2026-07-19): `dataToUpdate =
-    // Obj.diff(payload, entity)` recurses into nested objects, so for an
-    // embedded i18n map it returns ONLY the changed keys — and that partial
-    // object then REPLACES the whole jsonb column on persist. D8's original
-    // FUSED-state recompute (entity ?? payload) fixed the DERIVED columns
-    // (search_text/translated_locales) but never touched the raw map field
-    // itself, so `dataToUpdate`'s corrupted partial diff was what actually
-    // persisted. Fix (D8 option A, matches update-many's existing guard
-    // shape): gate per field on presence in the payload, and — ONLY for
-    // update-by-id — also override the map field itself with the verbatim
-    // payload value, since the frontend always sends the COMPLETE map for a
-    // touched field (never a partial patch), so no entity-fusion is needed
-    // once presence is confirmed.
-    it('overrides labelI18n/descriptionI18n with the VERBATIM payload map (never Obj.diff\'s partial), gated on presence', () => {
+    // Historical regression (real data loss, reproduced live 2026-07-19):
+    // `dataToUpdate = Obj.diff(payload, entity)` recursed into nested objects,
+    // so for an embedded i18n map it returned ONLY the changed keys — and
+    // that partial object then REPLACED the whole jsonb column on persist.
+    // Fixed upstream (atomic-update-payload-diff change): `dataToUpdate` is
+    // now computed with `Obj.diffAtomic`, which emits a changed map WHOLE, so
+    // this recompute partial no longer needs to re-assert the raw map field —
+    // it only computes the DERIVED columns (search text, translated locales),
+    // gated on presence in the payload, same shape as update-many's guard.
+    it('recomputes labelI18nSearchText/descriptionI18nSearchText under the presence guard, WITHOUT re-emitting the raw map (Obj.diffAtomic already carries it whole in dataToUpdate)', () => {
       expect(rendered).to.contain(
-        '...(payload.labelI18n !== undefined ? { labelI18n: payload.labelI18n, labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n) } : {})',
+        '...(payload.labelI18n !== undefined ? { labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n) } : {})',
       );
       expect(rendered).to.contain(
-        '...(payload.descriptionI18n !== undefined ? { descriptionI18n: payload.descriptionI18n, descriptionI18nSearchText: this.i18nService.computeSearchText(payload.descriptionI18n) } : {})',
+        '...(payload.descriptionI18n !== undefined ? { descriptionI18nSearchText: this.i18nService.computeSearchText(payload.descriptionI18n) } : {})',
       );
+      expect(rendered).to.not.contain('labelI18n: payload.labelI18n,');
+      expect(rendered).to.not.contain('descriptionI18n: payload.descriptionI18n,');
     });
 
     it('does NOT compute from the fused entity state anymore (D8 option A, not option B)', () => {
       expect(rendered).to.not.contain('...payload }.labelI18n');
       expect(rendered).to.not.contain('...payload }.descriptionI18n');
+    });
+
+    it('computes the delta with Obj.diffAtomic, never Obj.diff (atomic-update-payload-diff)', () => {
+      expect(rendered).to.contain('const dataToUpdate = Obj.diffAtomic(payload,');
+      expect(rendered).to.not.contain('Obj.diff(payload,');
+    });
+
+    it('carries the HR-PERSISTENCE-001 marker so every generated handler names the rule', () => {
+      expect(rendered).to.contain('HR-PERSISTENCE-001');
     });
 
     it('guards translatedLocales behind ALL i18n fields present (AND), same shape as update-many', () => {
@@ -141,7 +151,7 @@ describe('backend codegen — i18n embedded recompute in create/update-by-id han
       expect(recomputeIdx).to.be.lessThan(serviceCallIdx);
     });
 
-    it('spreads i18nRecompute AFTER dataToUpdate, so the atomic map override wins over the corrupted Obj.diff partial', () => {
+    it('spreads i18nRecompute AFTER dataToUpdate, so the derived recompute columns win over the whole delta', () => {
       const serviceCallBlock = rendered.slice(
         rendered.indexOf('this.updateByIdService.main('),
         rendered.indexOf('this.updateByIdService.main(') + 300,
@@ -154,7 +164,7 @@ describe('backend codegen — i18n embedded recompute in create/update-by-id han
     });
   });
 
-  describe('create vs update-by-id — both are presence-gated per field, but ONLY update-by-id overrides the raw map (D8 option A)', () => {
+  describe('create vs update-by-id — create computes unconditionally, update-by-id gates on presence (create has no prior row, update-by-id does)', () => {
     it('create reads the BARE payload unconditionally (no prior row to preserve — non-regression)', () => {
       const rendered = render(H_CREATE, buildTemplateData(EMBEDDED_I18N_SCHEMA));
       expect(rendered).to.contain(
@@ -162,11 +172,12 @@ describe('backend codegen — i18n embedded recompute in create/update-by-id han
       );
     });
 
-    it('update-by-id gates on presence AND overrides the map field (create never needs to — no entity to corrupt against)', () => {
+    it('update-by-id gates on presence, and does NOT re-emit the raw map (Obj.diffAtomic already carries it whole in dataToUpdate)', () => {
       const rendered = render(H_UPDATE_BY_ID, buildTemplateData(EMBEDDED_I18N_SCHEMA));
       expect(rendered).to.contain(
-        '...(payload.labelI18n !== undefined ? { labelI18n: payload.labelI18n, labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n) } : {})',
+        '...(payload.labelI18n !== undefined ? { labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n) } : {})',
       );
+      expect(rendered).to.not.contain('labelI18n: payload.labelI18n,');
     });
   });
 

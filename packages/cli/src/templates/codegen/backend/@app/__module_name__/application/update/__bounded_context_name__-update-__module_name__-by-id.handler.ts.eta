@@ -107,22 +107,24 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
       );
     }
 
-    const dataToUpdate = Obj.diff(payload, <%= it.fmt.toCamelCase(it.schema.moduleName) %>);
+    // HR-PERSISTENCE-001: compute this delta with Obj.diffAtomic, never Obj.diff.
+    // Obj.diff recurses into arrays/objects and would emit only the changed
+    // fragment, which then overwrites the whole column on persist (silent
+    // data loss, reproduced twice in production) — see
+    // cliter/harness-rules/persistence-integrity.md.
+    const dataToUpdate = Obj.diffAtomic(payload, <%= it.fmt.toCamelCase(it.schema.moduleName) %>);
 <% if (isI18nEmbedded) { -%>
 <%_
-  /* Obj.diff key-diffs nested objects — for an embedded i18n map it returns
-     ONLY the changed keys, and that partial object would REPLACE the whole
-     jsonb column on persist (real data loss, reproduced live). Gate on
-     presence in the payload (D8 option A) and override the map field itself
-     with the verbatim payload value — safe because the frontend always sends
-     the COMPLETE map for a touched field, never a partial patch. Spread
-     AFTER dataToUpdate below so this override wins over the corrupted diff.
-     Locale validation (assertActiveLocales) is gated behind the SAME
-     presence guard, so a partial update that omits an i18n field neither
-     recomputes NOR validates it — design.md D3, emit-embedded-i18n-locale-validation. */
+  /* Obj.diffAtomic (atomic-update-payload-diff change) already emits a
+     changed embedded i18n map WHOLE in dataToUpdate above — no override is
+     needed here. Locale validation (assertActiveLocales) and the derived
+     recompute (search text, translated locales) are gated on presence in the
+     payload (D8 option A), so a partial update that omits an i18n field
+     neither recomputes NOR validates it — design.md D3,
+     emit-embedded-i18n-locale-validation. */
 _%>
 <%~ include('/partials/i18n-validate', { ...it, i18nValidateMode: 'guarded', i18nValidateSource: 'payload' }) -%>
-<%~ include('/partials/i18n-recompute', { ...it, i18nRecomputeGuarded: true, i18nRecomputeIncludeMap: true, i18nRecomputeSource: 'payload' }) -%>
+<%~ include('/partials/i18n-recompute', { ...it, i18nRecomputeGuarded: true, i18nRecomputeSource: 'payload' }) -%>
 
 <% } -%>
     await this.updateByIdService.main(
