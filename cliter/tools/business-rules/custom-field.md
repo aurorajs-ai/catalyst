@@ -88,8 +88,8 @@ La asociación grupo↔entidad se resuelve por array-contains sobre `custom_fiel
 
 ### Implementa
 
-- `backend/src/@bridges/tools/custom-field/adapters/tools-custom-field-definition-reader.adapter.ts:82` — `resolveDefinition`: comprueba la asociación con `{ entityTypes: { contains: entityType } }`, sin rama `IS NULL OR`; guard `deletedAt` explícito en la línea 89.
-- `backend/src/@bridges/tools/custom-field/adapters/tools-custom-field-definition-reader.adapter.ts:125` — `listRequiredDefinitions`: mismo `{ entityTypes: { contains: entityType } }`, filtro `deletedAt` explícito en la línea 128.
+- `backend/src/@bridges/tools/custom-field/adapters/tools-custom-field-definition-reader.adapter.ts:83` — `resolveDefinition`: comprueba la asociación con `{ entityTypes: { contains: entityType } }`, sin rama `IS NULL OR`; guard `deletedAt` explícito en la línea 90.
+- `backend/src/@bridges/tools/custom-field/adapters/tools-custom-field-definition-reader.adapter.ts:126` — `listRequiredDefinitions`: mismo `{ entityTypes: { contains: entityType } }`, filtro `deletedAt` explícito en la línea 129.
 
 ### Tests
 
