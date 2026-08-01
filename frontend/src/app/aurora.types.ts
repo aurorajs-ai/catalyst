@@ -12348,26 +12348,26 @@ export type ToolsCustomFieldDefinition = {
   __typename?: 'ToolsCustomFieldDefinition';
   /** Timestamp when the record was created. Automatically set by the system. Part of the audit trail. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Soft delete timestamp. NULL indicates an active definition. Soft-deleting a definition with live values never destroys them (design.md D6): the definition is marked inactive so the reader raises not-found/inactive and consumers stop surfacing it, while its already-persisted values are retained. */
+  /** Soft delete timestamp. NULL indicates an active definition. Soft-deleting a definition with live values never destroys them: the definition is marked inactive so the reader raises not-found/inactive and consumers stop surfacing it, while its already-persisted values are retained. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Whether this definition's values are exposed as a per-column filter on the consuming entity's list. Defaults to false; the admin opts a field into filtering explicitly. */
   filterable: Scalars['GraphQLBoolean']['output'];
   group?: Maybe<ToolsCustomFieldGroup>;
-  /** Foreign key to the custom_field_group this definition belongs to. Required — every definition SHALL belong to exactly one group (spec "Una definición de campo personalizado pertenece a exactamente un grupo"). Creating a definition without groupId MUST be rejected by the generated FieldSchema validation (verified in task 2.4, not hand-written here). */
+  /** Foreign key to the custom_field_group this definition belongs to. Required — every definition SHALL belong to exactly one group. Creating a definition without groupId MUST be rejected by the generated FieldSchema validation, never by hand-written code. */
   groupId: Scalars['ID']['output'];
-  /** Unique identifier for the custom field definition. UUID v4 format, generated automatically on creation. This is the value every consumer's <entity>_custom_field_value.definitionId soft-references (design.md D1 — plain uuid, no physical cross-schema FK). */
+  /** Unique identifier for the custom field definition. UUID v4 format, generated automatically on creation. This is the value every consumer's <entity>_custom_field_value.definitionId soft-references: a plain uuid, with no physical cross-schema FK. */
   id: Scalars['ID']['output'];
-  /** Machine identifier for the definition. Stable, globally unique, used to resolve the definition programmatically (e.g. seeds, integration code). MUST be fixed at creation and MUST stay immutable for the definition's whole lifetime — only label_i18n is editable. Immutability is enforced by hand-written validation in the update handler (out of this task's scope; see business rule BR-TOOLS-CUSTOM-FIELD-001). */
+  /** Machine identifier for the definition. Stable, globally unique, used to resolve the definition programmatically (e.g. seeds, integration code). MUST be fixed at creation and MUST stay immutable for the definition's whole lifetime — only label_i18n is editable. Immutability is enforced by hand-written validation in the update handler (business rule BR-TOOLS-CUSTOM-FIELD-001). */
   key: Scalars['GraphQLString']['output'];
-  /** Human-readable, translatable label of the field, keyed by locale — e.g. { "en": "Preferred contact method", "es": "Método de contacto preferido" }. Display-only; never used to resolve the definition (that is key's job). Locale keys are validated against the active system-language list (coreLangs) by the create/update handler (out of this task's scope). */
+  /** Human-readable, translatable label of the field, keyed by locale — e.g. { "en": "Preferred contact method", "es": "Método de contacto preferido" }. Display-only; never used to resolve the definition (that is key's job). Locale keys are validated against the active system-language list (coreLangs) by the create/update handler. */
   labelI18n?: Maybe<Scalars['JSON']['output']>;
-  /** Whether a value for this definition is mandatory. Enforced at the value-submission boundary of the consuming entity (design.md D6) — a submission that leaves a required definition of an associated group without a non-null value is rejected. NOT enforced atomically inside the parent aggregate's generated create handler. Defaults to false (optional). */
+  /** Whether a value for this definition is mandatory. Enforced at the value-submission boundary of the consuming entity — a submission that leaves a required definition of an associated group without a non-null value is rejected. NOT enforced atomically inside the parent aggregate's generated create handler. Defaults to false (optional). */
   required: Scalars['GraphQLBoolean']['output'];
   /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all custom field definition records. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Number of decimal digits a NUMBER-type value is rounded to before being persisted in value_number. Round before validating: the decimal handler counts the digits of the raw toString(), so an unrounded native float is rejected for exceeding its precision. Meaningful only when type is NUMBER; NULL for every other type. */
   scale?: Maybe<Scalars['GraphQLInt']['output']>;
-  /** Whether this definition's values participate in the consuming entity's general (free-text) search box. Only meaningful for TEXT, SELECT, and MULTISELECT — a NUMBER/DATE/BOOLEAN column would type-mismatch an iLike (design.md D4). Defaults to false; the admin opts a field into general search explicitly. */
+  /** Whether this definition's values participate in the consuming entity's general (free-text) search box. Only meaningful for TEXT, SELECT, and MULTISELECT — a NUMBER/DATE/BOOLEAN column would type-mismatch an iLike. Defaults to false; the admin opts a field into general search explicitly. */
   searchable: Scalars['GraphQLBoolean']['output'];
   translatedLocales?: Maybe<Array<Scalars['GraphQLString']['output']>>;
   /** Data type of the field's values. TEXT: free text (value_text). NUMBER: decimal, rounded to scale before persisting (value_number). DATE: date-only (value_date). BOOLEAN: true/false (value_boolean). SELECT: single choice among the definition's custom_field_option catalog (value_option_id). MULTISELECT: multiple choices (value_option_ids array). A type outside this set is rejected by the generated FieldSchema enum validation. */
@@ -12411,7 +12411,7 @@ export type ToolsCustomFieldGroup = {
   code: Scalars['GraphQLString']['output'];
   /** Timestamp when the record was created. Automatically set by the system. Part of the audit trail. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Soft delete timestamp. NULL indicates an active group. Soft-deleting a group never destroys the values already persisted for its definitions (design.md D6): it only stops the group's definitions from surfacing to consumers. */
+  /** Soft delete timestamp. NULL indicates an active group. Soft-deleting a group never destroys the values already persisted for its definitions: it only stops the group's definitions from surfacing to consumers. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Category-1 value array WITHOUT identity (catalyst-schema doctrine): each value is the aggregateName of a consuming entity (BC-prefixed PascalCase, e.g. 'IamTag'), a string discriminator that references NO aggregate table — so a pivot would overshoot the criterion. Source of truth for group↔entity associations (replaces the custom_field_group_entity M2M). Sync semantics: replaced atomically on write (never index-diffed); resolution is fail-closed (NULL/empty = associated to nothing). GIN-indexed for array-contains (@>) filtering. */
   entityTypes?: Maybe<Array<Scalars['GraphQLString']['output']>>;
@@ -12432,24 +12432,24 @@ export type ToolsCustomFieldGroup = {
 
 export type ToolsCustomFieldOption = {
   __typename?: 'ToolsCustomFieldOption';
-  /** Machine identifier for the option, unique within its definition (see the uniqueDefinitionIdCode compound index on definitionId). Stable; used to resolve the option programmatically (e.g. seeds, integration code). MUST be fixed at creation and MUST stay immutable for the option's whole lifetime — only label_i18n is editable (business rule BR-TOOLS-CUSTOM-FIELD-001, enforced in the update handler, out of this task's scope). */
+  /** Machine identifier for the option, unique within its definition (see the uniqueDefinitionIdCode compound index on definitionId). Stable; used to resolve the option programmatically (e.g. seeds, integration code). MUST be fixed at creation and MUST stay immutable for the option's whole lifetime — only label_i18n is editable (business rule BR-TOOLS-CUSTOM-FIELD-001, enforced in the update handler). */
   code: Scalars['GraphQLString']['output'];
   /** Timestamp when the record was created. Automatically set by the system. Part of the audit trail. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   definition?: Maybe<ToolsCustomFieldDefinition>;
   /** Foreign key to the custom_field_definition (SELECT/MULTISELECT) this option belongs to. Required — every option SHALL belong to exactly one definition. Combined with code, forms the unique constraint that keeps a machine code unambiguous within its own definition's catalog (a code MAY repeat across different definitions). */
   definitionId: Scalars['ID']['output'];
-  /** Soft delete timestamp. NULL indicates an active option. Soft-deleting an option that is still referenced by persisted values never destroys those values (design.md D6); it only stops the option from surfacing as a selectable choice. */
+  /** Soft delete timestamp. NULL indicates an active option. Soft-deleting an option that is still referenced by persisted values never destroys those values; it only stops the option from surfacing as a selectable choice. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the custom field option. UUID v4 format, generated automatically on creation. This is the value a consumer's <entity>_custom_field_value.value_option_id / value_option_ids soft-reference. */
   id: Scalars['ID']['output'];
-  /** Human-readable, translatable label of the option, keyed by locale — e.g. { "en": "Email", "es": "Correo electrónico" }. Display-only; never used to resolve the option (that is code's job). Locale keys are validated against the active system-language list (coreLangs) by the create/update handler (out of this task's scope). */
+  /** Human-readable, translatable label of the option, keyed by locale — e.g. { "en": "Email", "es": "Correo electrónico" }. Display-only; never used to resolve the option (that is code's job). Locale keys are validated against the active system-language list (coreLangs) by the create/update handler. */
   labelI18N?: Maybe<Scalars['JSON']['output']>;
   /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all custom field option records. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** Plain-text concatenation of every locale's label present in label_i18n. Used both for general search (iLike) and — client-side, per design.md D4 — to resolve a free-text search term to matching optionIds when the option's definition is SELECT/MULTISELECT and searchable. No _i18n suffix because it is not a per-locale map. Computed/recomputed server-side whenever label_i18n changes (out of this task's scope). */
+  /** Plain-text concatenation of every locale's label present in label_i18n. Used both for general search (iLike) and — client-side — to resolve a free-text search term to matching optionIds when the option's definition is SELECT/MULTISELECT and searchable. No _i18n suffix because it is not a per-locale map. Computed/recomputed server-side whenever label_i18n changes, never taken from the caller. */
   searchText?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Locale codes actually present in label_i18n (e.g. ["en", "es"]). Lets a consumer know which locales have a translation without inspecting the label_i18n map, and lets the label-read path fall back to an available locale when the requested one is missing. Computed/recomputed server-side alongside label_i18n (out of this task's scope). */
+  /** Locale codes actually present in label_i18n (e.g. ["en", "es"]). Lets a consumer know which locales have a translation without inspecting the label_i18n map, and lets the label-read path fall back to an available locale when the requested one is missing. Computed/recomputed server-side alongside label_i18n, never taken from the caller. */
   translatedLocales?: Maybe<Array<Scalars['GraphQLString']['output']>>;
   /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;

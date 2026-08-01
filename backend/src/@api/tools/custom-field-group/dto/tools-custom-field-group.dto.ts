@@ -71,7 +71,7 @@ export class ToolsCustomFieldGroupDto {
   @ApiProperty({
     type: String,
     description:
-      "Soft delete timestamp. NULL indicates an active group. Soft-deleting a group never destroys the values already persisted for its definitions (design.md D6): it only stops the group's definitions from surfacing to consumers.",
+      "Soft delete timestamp. NULL indicates an active group. Soft-deleting a group never destroys the values already persisted for its definitions: it only stops the group's definitions from surfacing to consumers.",
   })
   deletedAt?: string;
 }
