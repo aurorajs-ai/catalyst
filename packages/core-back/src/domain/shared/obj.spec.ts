@@ -1,3 +1,5 @@
+import vm from 'node:vm';
+
 import { Obj, obj } from './obj';
 
 describe('Obj', () => {
@@ -349,6 +351,25 @@ describe('Obj', () => {
       expect(Obj.diff(updated, orig)).toEqual({
         publishedAt: new Date('2026-01-01T00:00:00.000Z'),
       });
+    });
+
+    it('should detect a changed Date built in another realm, where instanceof Date is false', () => {
+      const orig = { publishedAt: vm.runInNewContext("new Date('2026-01-01T00:00:00.000Z')") };
+      const updated = { publishedAt: vm.runInNewContext("new Date('2030-01-01T00:00:00.000Z')") };
+      expect(updated.publishedAt instanceof Date).toBe(false);
+      expect(Obj.diff(updated, orig).publishedAt).toBe(updated.publishedAt);
+    });
+
+    it('should omit a Date from another realm holding the same instant as a native one', () => {
+      const orig = { publishedAt: new Date('2026-01-01T00:00:00.000Z') };
+      const updated = { publishedAt: vm.runInNewContext("new Date('2026-01-01T00:00:00.000Z')") };
+      expect(Obj.diff(updated, orig)).toEqual({});
+    });
+
+    it('should emit two Invalid Dates as a change, since NaN never equals NaN', () => {
+      const orig = { publishedAt: new Date('not-a-date') };
+      const updated = { publishedAt: new Date('also-not-a-date') };
+      expect(Obj.diff(updated, orig).publishedAt).toBe(updated.publishedAt);
     });
 
     it('should detect a changed Date nested inside an object', () => {

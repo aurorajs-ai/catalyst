@@ -64,6 +64,19 @@ export declare class Obj {
      */
     private static isObject;
     /**
+     * Type guard for `Date`, deliberately NOT using `instanceof`. This package is
+     * published and consumed across realm boundaries (a `vm` context, a worker,
+     * a second copy of a dependency): there, a genuine `Date` fails
+     * `instanceof Date` because its prototype comes from another global. It would
+     * then fall through to the key-count comparison — zero keys on both sides —
+     * and two different instants would compare as equal, which is the exact data
+     * loss this guard exists to prevent. The `toStringTag` is realm-independent.
+     *
+     * @param value - The value to check.
+     * @returns `true` if `value` is a `Date`, from this realm or any other.
+     */
+    private static isDate;
+    /**
      * Whether a value can be walked into to diff it key by key. A `Date` is an
      * object but holds its state internally, so recursing into it would yield
      * `{}` instead of the instant — it is a leaf for traversal purposes.

@@ -1,5 +1,9 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
+const node_vm_1 = __importDefault(require("node:vm"));
 const obj_1 = require("./obj");
 describe('Obj', () => {
     describe('factory function', () => {
@@ -42,7 +46,7 @@ describe('Obj', () => {
                 a: 'hello',
                 b: { c: [1, 2], d: 'world' },
             })
-                .deepMapValues((val) => typeof val === 'string' ? val.toUpperCase() : val)
+                .deepMapValues((val) => (typeof val === 'string' ? val.toUpperCase() : val))
                 .toObject();
             expect(result).toEqual({
                 a: 'HELLO',
@@ -201,9 +205,7 @@ describe('Obj', () => {
         });
         it('should return grandchildren recursively', () => {
             const result = obj_1.Obj.getNestedObjectsFromParentId(tree, '3');
-            expect(result).toEqual([
-                { id: '5', parentId: '3', name: 'grandchild-a1-1' },
-            ]);
+            expect(result).toEqual([{ id: '5', parentId: '3', name: 'grandchild-a1-1' }]);
         });
         it('should return an empty array when parentId has no children', () => {
             const result = obj_1.Obj.getNestedObjectsFromParentId(tree, '5');
@@ -287,6 +289,22 @@ describe('Obj', () => {
             expect(obj_1.Obj.diff(updated, orig)).toEqual({
                 publishedAt: new Date('2026-01-01T00:00:00.000Z'),
             });
+        });
+        it('should detect a changed Date built in another realm, where instanceof Date is false', () => {
+            const orig = { publishedAt: node_vm_1.default.runInNewContext("new Date('2026-01-01T00:00:00.000Z')") };
+            const updated = { publishedAt: node_vm_1.default.runInNewContext("new Date('2030-01-01T00:00:00.000Z')") };
+            expect(updated.publishedAt instanceof Date).toBe(false);
+            expect(obj_1.Obj.diff(updated, orig).publishedAt).toBe(updated.publishedAt);
+        });
+        it('should omit a Date from another realm holding the same instant as a native one', () => {
+            const orig = { publishedAt: new Date('2026-01-01T00:00:00.000Z') };
+            const updated = { publishedAt: node_vm_1.default.runInNewContext("new Date('2026-01-01T00:00:00.000Z')") };
+            expect(obj_1.Obj.diff(updated, orig)).toEqual({});
+        });
+        it('should emit two Invalid Dates as a change, since NaN never equals NaN', () => {
+            const orig = { publishedAt: new Date('not-a-date') };
+            const updated = { publishedAt: new Date('also-not-a-date') };
+            expect(obj_1.Obj.diff(updated, orig).publishedAt).toBe(updated.publishedAt);
         });
         it('should detect a changed Date nested inside an object', () => {
             const orig = { meta: { publishedAt: new Date('2026-01-01T00:00:00.000Z') } };
