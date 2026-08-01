@@ -1,5 +1,9 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
+const node_vm_1 = __importDefault(require("node:vm"));
 const obj_1 = require("./obj");
 describe('Obj', () => {
     describe('factory function', () => {
@@ -42,7 +46,7 @@ describe('Obj', () => {
                 a: 'hello',
                 b: { c: [1, 2], d: 'world' },
             })
-                .deepMapValues((val) => typeof val === 'string' ? val.toUpperCase() : val)
+                .deepMapValues((val) => (typeof val === 'string' ? val.toUpperCase() : val))
                 .toObject();
             expect(result).toEqual({
                 a: 'HELLO',
@@ -61,6 +65,22 @@ describe('Obj', () => {
             const instance = (0, obj_1.obj)({ a: 1 });
             const result = instance.deepMapValues((val) => val);
             expect(result).toBe(instance);
+        });
+        it('should treat a Date as a leaf instead of recursing into it', () => {
+            const createdAt = new Date('2026-01-01T00:00:00.000Z');
+            const result = (0, obj_1.obj)({ createdAt, name: 'x' }).deepMapValues((val) => val).toObject();
+            expect(result.createdAt).toBe(createdAt);
+        });
+        it('should pass a Date to the callback so it can be transformed', () => {
+            const result = (0, obj_1.obj)({ createdAt: new Date('2026-01-01T00:00:00.000Z') })
+                .deepMapValues((val) => (val instanceof Date ? val.toISOString() : val))
+                .toObject();
+            expect(result.createdAt).toBe('2026-01-01T00:00:00.000Z');
+        });
+        it('should treat a Date inside an array as a leaf', () => {
+            const createdAt = new Date('2026-01-01T00:00:00.000Z');
+            const result = (0, obj_1.obj)({ dates: [createdAt] }).deepMapValues((val) => val).toObject();
+            expect(result.dates[0]).toBe(createdAt);
         });
         it('should preserve null values (null is treated as object, not as leaf)', () => {
             const result = (0, obj_1.obj)({ a: null, b: 1 })
@@ -201,9 +221,7 @@ describe('Obj', () => {
         });
         it('should return grandchildren recursively', () => {
             const result = obj_1.Obj.getNestedObjectsFromParentId(tree, '3');
-            expect(result).toEqual([
-                { id: '5', parentId: '3', name: 'grandchild-a1-1' },
-            ]);
+            expect(result).toEqual([{ id: '5', parentId: '3', name: 'grandchild-a1-1' }]);
         });
         it('should return an empty array when parentId has no children', () => {
             const result = obj_1.Obj.getNestedObjectsFromParentId(tree, '5');
@@ -268,6 +286,48 @@ describe('Obj', () => {
         it('should return empty for identical nested structures', () => {
             const orig = { a: { b: [1, 2] }, c: 'hello' };
             expect(obj_1.Obj.diff({ ...orig, a: { b: [1, 2] } }, orig)).toEqual({});
+        });
+        it('should detect a changed Date, which has no own keys to compare structurally', () => {
+            const orig = { publishedAt: new Date('2026-01-01T00:00:00.000Z') };
+            const updated = { publishedAt: new Date('2030-01-01T00:00:00.000Z') };
+            expect(obj_1.Obj.diff(updated, orig)).toEqual({
+                publishedAt: new Date('2030-01-01T00:00:00.000Z'),
+            });
+        });
+        it('should omit two distinct Date instances holding the same instant', () => {
+            const orig = { publishedAt: new Date('2026-01-01T00:00:00.000Z') };
+            const updated = { publishedAt: new Date('2026-01-01T00:00:00.000Z') };
+            expect(obj_1.Obj.diff(updated, orig)).toEqual({});
+        });
+        it('should emit a Date compared against an ISO string, rather than risk swallowing a real change', () => {
+            const orig = { publishedAt: '2026-01-01T00:00:00.000Z' };
+            const updated = { publishedAt: new Date('2026-01-01T00:00:00.000Z') };
+            expect(obj_1.Obj.diff(updated, orig)).toEqual({
+                publishedAt: new Date('2026-01-01T00:00:00.000Z'),
+            });
+        });
+        it('should detect a changed Date built in another realm, where instanceof Date is false', () => {
+            const orig = { publishedAt: node_vm_1.default.runInNewContext("new Date('2026-01-01T00:00:00.000Z')") };
+            const updated = { publishedAt: node_vm_1.default.runInNewContext("new Date('2030-01-01T00:00:00.000Z')") };
+            expect(updated.publishedAt instanceof Date).toBe(false);
+            expect(obj_1.Obj.diff(updated, orig).publishedAt).toBe(updated.publishedAt);
+        });
+        it('should omit a Date from another realm holding the same instant as a native one', () => {
+            const orig = { publishedAt: new Date('2026-01-01T00:00:00.000Z') };
+            const updated = { publishedAt: node_vm_1.default.runInNewContext("new Date('2026-01-01T00:00:00.000Z')") };
+            expect(obj_1.Obj.diff(updated, orig)).toEqual({});
+        });
+        it('should emit two Invalid Dates as a change, since NaN never equals NaN', () => {
+            const orig = { publishedAt: new Date('not-a-date') };
+            const updated = { publishedAt: new Date('also-not-a-date') };
+            expect(obj_1.Obj.diff(updated, orig).publishedAt).toBe(updated.publishedAt);
+        });
+        it('should detect a changed Date nested inside an object', () => {
+            const orig = { meta: { publishedAt: new Date('2026-01-01T00:00:00.000Z') } };
+            const updated = { meta: { publishedAt: new Date('2030-01-01T00:00:00.000Z') } };
+            expect(obj_1.Obj.diff(updated, orig)).toEqual({
+                meta: { publishedAt: new Date('2030-01-01T00:00:00.000Z') },
+            });
         });
     });
     describe('diffAtomic', () => {
@@ -342,6 +402,12 @@ describe('Obj', () => {
             const original = { publishedAt: new Date('2026-01-01T00:00:00.000Z') };
             const payload = { publishedAt: new Date('2026-01-01T00:00:00.000Z') };
             expect(obj_1.Obj.diffAtomic(payload, original)).toEqual({});
+        });
+        it('emits a top-level value whose only change is a Date nested inside it', () => {
+            const original = { meta: { publishedAt: new Date('2026-01-01T00:00:00.000Z') } };
+            const payload = { meta: { publishedAt: new Date('2030-01-01T00:00:00.000Z') } };
+            const result = obj_1.Obj.diffAtomic(payload, original);
+            expect(result.meta).toBe(payload.meta);
         });
         it('emits null when the payload nulls out a previously-set field, no accidental deep-walk', () => {
             const original = { a: 1 };

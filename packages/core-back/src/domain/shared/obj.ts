@@ -35,6 +35,9 @@ export class Obj {
    * The internal object is mutated in-place and the instance is returned
    * to allow method chaining.
    *
+   * A `Date` counts as a leaf and reaches the callback whole; `null` does not
+   * and is returned untouched.
+   *
    * @param fn - Callback invoked with each leaf value and its key.
    *             For arrays the key is the numeric index; for objects it
    *             is the property name.
@@ -45,15 +48,18 @@ export class Obj {
       obj: unknown,
       fn: (val: unknown, key: string | number) => unknown,
     ): unknown => {
+      // A Date is a leaf, not a structure: it has no own keys, so recursing
+      // into it would return `{}` and destroy the instant. `null` keeps
+      // recursing (and comes back untouched) — pinned by its own test.
+      const recurses = (val: unknown): boolean => typeof val === 'object' && !Obj.isDate(val);
+
       if (Array.isArray(obj)) {
-        return obj.map((val, key) =>
-          typeof val === 'object' ? innerDeepMapValues(val, fn) : fn(val, key),
-        );
+        return obj.map((val, key) => (recurses(val) ? innerDeepMapValues(val, fn) : fn(val, key)));
       } else if (obj !== null && typeof obj === 'object') {
         const res: LiteralObject = {};
         for (const key in obj as LiteralObject) {
           const val = (obj as LiteralObject)[key];
-          if (typeof val === 'object') {
+          if (recurses(val)) {
             res[key] = innerDeepMapValues(val, fn);
           } else {
             res[key] = fn(val, key);
@@ -90,18 +96,13 @@ export class Obj {
     return Array.isArray(obj)
       ? obj.map((val) => Obj.deepMapKeys(val, fn, getKeys))
       : typeof obj === 'object' && obj !== null
-        ? getKeys(obj as object).reduce(
-            (acc: LiteralObject, current: string | symbol) => {
-              const key = fn(current);
-              const val = (obj as LiteralObject)[current as string];
-              acc[key] =
-                val !== null && typeof val === 'object'
-                  ? Obj.deepMapKeys(val, fn, getKeys)
-                  : val;
-              return acc;
-            },
-            {},
-          )
+        ? getKeys(obj).reduce((acc: LiteralObject, current: string | symbol) => {
+            const key = fn(current);
+            const val = (obj as LiteralObject)[current as string];
+            acc[key] =
+              val !== null && typeof val === 'object' ? Obj.deepMapKeys(val, fn, getKeys) : val;
+            return acc;
+          }, {})
         : obj;
   }
 
@@ -116,12 +117,7 @@ export class Obj {
   static removeUndefined<T extends Record<string, any>>(obj: T): Partial<T> {
     return Object.entries(obj).reduce((acc, [key, value]) => {
       if (value === undefined) return acc;
-      if (
-        value &&
-        typeof value === 'object' &&
-        !Array.isArray(value) &&
-        !(value instanceof Date)
-      ) {
+      if (value && typeof value === 'object' && !Array.isArray(value) && !(value instanceof Date)) {
         acc[key] = Obj.removeUndefined(value);
       } else {
         acc[key] = value;
@@ -141,10 +137,39 @@ export class Obj {
   }
 
   /**
+   * Type guard for `Date`, deliberately NOT using `instanceof`. This package is
+   * published and consumed across realm boundaries (a `vm` context, a worker,
+   * a second copy of a dependency): there, a genuine `Date` fails
+   * `instanceof Date` because its prototype comes from another global. It would
+   * then fall through to the key-count comparison — zero keys on both sides —
+   * and two different instants would compare as equal, which is the exact data
+   * loss this guard exists to prevent. The `toStringTag` is realm-independent.
+   *
+   * @param value - The value to check.
+   * @returns `true` if `value` is a `Date`, from this realm or any other.
+   */
+  private static isDate(value: unknown): value is Date {
+    return Object.prototype.toString.call(value) === '[object Date]';
+  }
+
+  /**
+   * Whether a value can be walked into to diff it key by key. A `Date` is an
+   * object but holds its state internally, so recursing into it would yield
+   * `{}` instead of the instant — it is a leaf for traversal purposes.
+   *
+   * @param value - The value to check.
+   * @returns `true` if `value` should be traversed rather than emitted whole.
+   */
+  private static isTraversable(value: unknown): value is Record<string, any> {
+    return Obj.isObject(value) && !Obj.isDate(value);
+  }
+
+  /**
    * Performs a deep equality comparison between two values.
    *
    * Primitives are compared with strict equality (`===`). Objects and arrays
-   * are compared recursively by their keys and values.
+   * are compared recursively by their keys and values. A `Date` is compared by
+   * the instant it holds, at any depth.
    *
    * @param a - First value.
    * @param b - Second value.
@@ -152,6 +177,14 @@ export class Obj {
    */
   private static isEqual(a: unknown, b: unknown): boolean {
     if (a === b) return true;
+    // A Date exposes no own enumerable keys, so the structural comparison
+    // below would find "0 keys vs 0 keys" and call any two instants equal.
+    // Compare the instant it holds instead. A Date against a non-Date is
+    // never equal: emitting a spurious change is recoverable, swallowing a
+    // real one is not.
+    if (Obj.isDate(a) || Obj.isDate(b)) {
+      return Obj.isDate(a) && Obj.isDate(b) && a.getTime() === b.getTime();
+    }
     if (!Obj.isObject(a) || !Obj.isObject(b)) return false;
     const keysA = Object.keys(a);
     const keysB = Object.keys(b);
@@ -165,7 +198,8 @@ export class Obj {
    *
    * Nested objects are compared recursively so the result preserves the
    * original structure. Array indices are preserved in the output to keep
-   * positional context.
+   * positional context. A `Date` is a leaf: it is compared by instant and
+   * emitted whole, never recursed into.
    *
    * This is a **structural/positional** diff, meant for reporting and
    * comparison — NOT for a persistence payload. For that, use
@@ -184,7 +218,7 @@ export class Obj {
         const value = updated[key];
         if (!Obj.isEqual(value, original[key])) {
           result[key] =
-            Obj.isObject(value) && Obj.isObject(original[key])
+            Obj.isTraversable(value) && Obj.isTraversable(original[key])
               ? changes(value, original[key])
               : value;
         }
@@ -192,38 +226,6 @@ export class Obj {
       return result;
     };
     return changes(newObj, origObj);
-  }
-
-  /**
-   * Top-level equality check for {@link Obj.diffAtomic}. Delegates to
-   * {@link Obj.isEqual} for everything, EXCEPT `Date`: `Obj.isEqual` compares
-   * by own enumerable keys, and a `Date` instance has none — two `Date`s with
-   * different instants would otherwise compare as "equal", silently hiding a
-   * real change instead of emitting it. `diffAtomic` is a persistence delta,
-   * so a changed `Date` value MUST be detected and emitted whole. This helper
-   * is local to `diffAtomic`; `Obj.diff` and its private `isEqual` are
-   * untouched.
-   *
-   * Scope: this special-case only applies to the value passed in directly —
-   * i.e. a `Date` held by a TOP-LEVEL payload key, which is what `diffAtomic`
-   * calls this method with. A `Date` nested inside an object or array (e.g.
-   * `payload.meta.publishedAt`) is compared by the recursive, Date-blind
-   * {@link Obj.isEqual} once this method delegates to it, so a changed nested
-   * `Date` is NOT guaranteed to be detected.
-   *
-   * @param value    - The payload's value for the key under comparison.
-   * @param original - The original record's value for the same key.
-   * @returns `true` if the two values are equal for the purpose of a delta.
-   */
-  private static isEqualAtomic(value: unknown, original: unknown): boolean {
-    if (value instanceof Date || original instanceof Date) {
-      return (
-        value instanceof Date &&
-        original instanceof Date &&
-        value.getTime() === original.getTime()
-      );
-    }
-    return Obj.isEqual(value, original);
   }
 
   /**
@@ -253,7 +255,7 @@ export class Obj {
     Object.keys(payload as object).forEach((key) => {
       const typedKey = key as keyof T;
       const value = (payload as any)[key];
-      if (!Obj.isEqualAtomic(value, (original as any)[key])) {
+      if (!Obj.isEqual(value, (original as any)[key])) {
         result[typedKey] = value;
       }
     });
@@ -271,16 +273,15 @@ export class Obj {
    * @param parentId - The `id` of the parent whose descendants should be collected.
    * @returns An array containing all direct and indirect children of the specified parent.
    */
-  static getNestedObjectsFromParentId<
-    T extends { id: string; parentId: string } = any,
-  >(data: T[], parentId: string): T[] {
+  static getNestedObjectsFromParentId<T extends { id: string; parentId: string } = any>(
+    data: T[],
+    parentId: string,
+  ): T[] {
     let children: T[] = [];
     for (let i = 0; i < data.length; i++) {
       if (data[i].parentId === parentId) {
         children.push(data[i]);
-        children = children.concat(
-          Obj.getNestedObjectsFromParentId(data, data[i].id),
-        );
+        children = children.concat(Obj.getNestedObjectsFromParentId(data, data[i].id));
       }
     }
     return children;
