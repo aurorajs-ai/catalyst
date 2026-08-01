@@ -12447,9 +12447,9 @@ export type ToolsCustomFieldOption = {
   labelI18N?: Maybe<Scalars['JSON']['output']>;
   /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all custom field option records. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** Plain-text concatenation of every locale's label present in label_i18n. Used both for general search (iLike) and — client-side — to resolve a free-text search term to matching optionIds when the option's definition is SELECT/MULTISELECT and searchable. No _i18n suffix because it is not a per-locale map. Computed/recomputed server-side whenever label_i18n changes, never taken from the caller. */
+  /** Plain-text concatenation of every locale's label present in label_i18n. Used both for general search (iLike) and — client-side — to resolve a free-text search term to matching optionIds when the option's definition is SELECT/MULTISELECT and searchable. No _i18n suffix because it is not a per-locale map. Computed/recomputed server-side whenever label_i18n changes. */
   searchText?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Locale codes actually present in label_i18n (e.g. ["en", "es"]). Lets a consumer know which locales have a translation without inspecting the label_i18n map, and lets the label-read path fall back to an available locale when the requested one is missing. Computed/recomputed server-side alongside label_i18n, never taken from the caller. */
+  /** Locale codes actually present in label_i18n (e.g. ["en", "es"]). Lets a consumer know which locales have a translation without inspecting the label_i18n map, and lets the label-read path fall back to an available locale when the requested one is missing. Computed/recomputed server-side alongside label_i18n. */
   translatedLocales?: Maybe<Array<Scalars['GraphQLString']['output']>>;
   /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;

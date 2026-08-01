@@ -37,14 +37,14 @@ export class ToolsUpdateCustomFieldOptionByIdDto {
   @ApiProperty({
     type: String,
     description:
-      "Plain-text concatenation of every locale's label present in label_i18n. Used both for general search (iLike) and — client-side — to resolve a free-text search term to matching optionIds when the option's definition is SELECT/MULTISELECT and searchable. No _i18n suffix because it is not a per-locale map. Computed/recomputed server-side whenever label_i18n changes, never taken from the caller.",
+      "Plain-text concatenation of every locale's label present in label_i18n. Used both for general search (iLike) and — client-side — to resolve a free-text search term to matching optionIds when the option's definition is SELECT/MULTISELECT and searchable. No _i18n suffix because it is not a per-locale map. Computed/recomputed server-side whenever label_i18n changes.",
   })
   searchText?: string;
 
   @ApiProperty({
     type: Array,
     description:
-      'Locale codes actually present in label_i18n (e.g. ["en", "es"]). Lets a consumer know which locales have a translation without inspecting the label_i18n map, and lets the label-read path fall back to an available locale when the requested one is missing. Computed/recomputed server-side alongside label_i18n, never taken from the caller.',
+      'Locale codes actually present in label_i18n (e.g. ["en", "es"]). Lets a consumer know which locales have a translation without inspecting the label_i18n map, and lets the label-read path fall back to an available locale when the requested one is missing. Computed/recomputed server-side alongside label_i18n.',
   })
   translatedLocales?: string[];
 }

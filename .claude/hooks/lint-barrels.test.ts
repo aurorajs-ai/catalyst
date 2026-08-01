@@ -22,12 +22,16 @@
  * the correct root, 0 with the main checkout's.
  */
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import { resolveRepoRoot } from './lint-barrels.ts';
+
+const HOOK = fileURLToPath(new URL('./lint-barrels.ts', import.meta.url));
 
 let tmpRoot: string;
 let worktreeRoot: string;
@@ -62,11 +66,30 @@ describe('resolveRepoRoot', () => {
     assert.equal(resolveRepoRoot(governedFile, sessionRoot), worktreeRoot);
   });
 
-  it('resolves the same root when the file sits directly under the marker directory', () => {
-    const shallow = join(worktreeRoot, 'backend', 'src', '@api', 'thing.ts');
-    mkdirSync(join(worktreeRoot, 'backend', 'src', '@api'), { recursive: true });
-    writeFileSync(shallow, 'export const thing = 1;');
+  it('resolves the root for a file sitting directly inside it, one level up', () => {
+    const shallow = join(worktreeRoot, 'stray-at-the-root.ts');
+    writeFileSync(shallow, 'export const stray = 1;');
     assert.equal(resolveRepoRoot(shallow, sessionRoot), worktreeRoot);
+  });
+
+  it('picks the innermost checkout when one marker root is nested inside another', () => {
+    // The real shape this fix exists for: `.claude/worktrees/<branch>/` lives
+    // INSIDE the main checkout, so both carry the marker and the walk meets the
+    // inner one first. The nearest root is the one that holds the file.
+    const outer = join(tmpRoot, 'nested-case');
+    const inner = join(outer, '.claude', 'worktrees', 'a-branch');
+    for (const root of [outer, inner]) {
+      mkdirSync(join(root, 'cliter'), { recursive: true });
+      writeFileSync(join(root, 'cliter', 'harness-rules-index.json'), '{"byId":{}}');
+    }
+    const nested = join(inner, 'backend', 'src', '@app', 'thing.ts');
+    mkdirSync(join(inner, 'backend', 'src', '@app'), { recursive: true });
+    writeFileSync(nested, 'export const thing = 1;');
+    assert.equal(resolveRepoRoot(nested, sessionRoot), inner);
+  });
+
+  it('falls back rather than resolving a relative path against the process cwd', () => {
+    assert.equal(resolveRepoRoot('backend/src/@app/relative.ts', sessionRoot), sessionRoot);
   });
 
   it('falls back to the given default when no marker is found above the file', () => {
@@ -75,5 +98,67 @@ describe('resolveRepoRoot', () => {
     const orphan = join(orphanDir, 'stray.ts');
     writeFileSync(orphan, 'export const stray = 1;');
     assert.equal(resolveRepoRoot(orphan, sessionRoot), sessionRoot);
+  });
+});
+
+/**
+ * The unit tests above only prove the resolver. They would all stay green if a
+ * future edit reverted `main()` to reading `CLAUDE_PROJECT_DIR` directly and
+ * left `resolveRepoRoot` behind as dead code — which is exactly how the bug
+ * survived unnoticed. This one runs the hook as a real process, the way the
+ * settings entry does, and asserts it still reports on a file that lives
+ * outside `CLAUDE_PROJECT_DIR`.
+ *
+ * It has teeth: with the root taken from `CLAUDE_PROJECT_DIR`, that directory
+ * has no `cliter/harness-rules-index.json`, `loadRuleMeta` throws, the hook's
+ * fail-open swallows it, and stdout comes back empty.
+ */
+describe('the hook process, run against a file outside CLAUDE_PROJECT_DIR', () => {
+  let checkout: string;
+  let elsewhere: string;
+  let offender: string;
+
+  before(() => {
+    checkout = join(tmpRoot, 'e2e-checkout');
+    elsewhere = join(tmpRoot, 'e2e-elsewhere');
+    mkdirSync(elsewhere, { recursive: true });
+
+    mkdirSync(join(checkout, 'cliter'), { recursive: true });
+    writeFileSync(
+      join(checkout, 'cliter', 'harness-rules-index.json'),
+      JSON.stringify({
+        byId: {
+          'HR-BARRELS-001': { severity: 'informational', state: 'active' },
+          'HR-BARRELS-002': { severity: 'blocking', state: 'active' },
+        },
+      }),
+    );
+    mkdirSync(join(checkout, 'backend'), { recursive: true });
+    writeFileSync(
+      join(checkout, 'backend', 'tsconfig.json'),
+      JSON.stringify({ compilerOptions: { paths: { '@app/*': ['src/@app/*'] } } }),
+    );
+
+    const target = join(checkout, 'backend', 'src', '@app', 'bc', 'mod');
+    mkdirSync(target, { recursive: true });
+    writeFileSync(join(target, 'index.ts'), "export * from './thing';\n");
+    writeFileSync(join(target, 'thing.ts'), 'export const thing = 1;\n');
+
+    offender = join(checkout, 'backend', 'src', '@app', 'other', 'consumer.ts');
+    mkdirSync(dirname(offender), { recursive: true });
+    // Deep-path import instead of the module barrel — an HR-BARRELS-001 finding.
+    writeFileSync(offender, "import { thing } from '@app/bc/mod/thing';\n");
+  });
+
+  it('reports the deep-path import instead of silently approving the file', () => {
+    const run = spawnSync(process.execPath, ['--import', 'tsx', HOOK], {
+      input: JSON.stringify({ tool_input: { file_path: offender } }),
+      env: { ...process.env, CLAUDE_PROJECT_DIR: elsewhere },
+      encoding: 'utf-8',
+    });
+
+    assert.equal(run.status, 0, `hook exited ${run.status}: ${run.stderr}`);
+    assert.match(run.stdout, /HR-BARRELS-001/);
+    assert.match(run.stdout, /@app\/bc\/mod\/thing/);
   });
 });

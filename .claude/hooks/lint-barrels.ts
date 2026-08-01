@@ -82,7 +82,11 @@ const ROOT_MARKER = path.join('cliter', 'harness-rules-index.json');
  * @returns La raíz del checkout que contiene `filePath`, o `fallback`.
  */
 export function resolveRepoRoot(filePath: string, fallback: string): string {
-  let dir = path.dirname(path.resolve(filePath));
+  // Una ruta relativa se resolvería contra el cwd del proceso del hook, que no
+  // tiene por qué ser el checkout del fichero — justo el fallo que esta función
+  // existe para evitar. Los payloads de Claude Code siempre traen ruta absoluta.
+  if (!path.isAbsolute(filePath)) return fallback;
+  let dir = path.dirname(filePath);
   for (;;) {
     if (fs.existsSync(path.join(dir, ROOT_MARKER))) return dir;
     const parent = path.dirname(dir);
