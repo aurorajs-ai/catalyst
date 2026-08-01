@@ -32,6 +32,9 @@ class Obj {
      * The internal object is mutated in-place and the instance is returned
      * to allow method chaining.
      *
+     * A `Date` counts as a leaf and reaches the callback whole; `null` does not
+     * and is returned untouched.
+     *
      * @param fn - Callback invoked with each leaf value and its key.
      *             For arrays the key is the numeric index; for objects it
      *             is the property name.
@@ -39,14 +42,18 @@ class Obj {
      */
     deepMapValues(fn) {
         const innerDeepMapValues = (obj, fn) => {
+            // A Date is a leaf, not a structure: it has no own keys, so recursing
+            // into it would return `{}` and destroy the instant. `null` keeps
+            // recursing (and comes back untouched) — pinned by its own test.
+            const recurses = (val) => typeof val === 'object' && !Obj.isDate(val);
             if (Array.isArray(obj)) {
-                return obj.map((val, key) => typeof val === 'object' ? innerDeepMapValues(val, fn) : fn(val, key));
+                return obj.map((val, key) => recurses(val) ? innerDeepMapValues(val, fn) : fn(val, key));
             }
             else if (obj !== null && typeof obj === 'object') {
                 const res = {};
                 for (const key in obj) {
                     const val = obj[key];
-                    if (typeof val === 'object') {
+                    if (recurses(val)) {
                         res[key] = innerDeepMapValues(val, fn);
                     }
                     else {

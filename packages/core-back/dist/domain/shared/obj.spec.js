@@ -66,6 +66,22 @@ describe('Obj', () => {
             const result = instance.deepMapValues((val) => val);
             expect(result).toBe(instance);
         });
+        it('should treat a Date as a leaf instead of recursing into it', () => {
+            const createdAt = new Date('2026-01-01T00:00:00.000Z');
+            const result = (0, obj_1.obj)({ createdAt, name: 'x' }).deepMapValues((val) => val).toObject();
+            expect(result.createdAt).toBe(createdAt);
+        });
+        it('should pass a Date to the callback so it can be transformed', () => {
+            const result = (0, obj_1.obj)({ createdAt: new Date('2026-01-01T00:00:00.000Z') })
+                .deepMapValues((val) => (val instanceof Date ? val.toISOString() : val))
+                .toObject();
+            expect(result.createdAt).toBe('2026-01-01T00:00:00.000Z');
+        });
+        it('should treat a Date inside an array as a leaf', () => {
+            const createdAt = new Date('2026-01-01T00:00:00.000Z');
+            const result = (0, obj_1.obj)({ dates: [createdAt] }).deepMapValues((val) => val).toObject();
+            expect(result.dates[0]).toBe(createdAt);
+        });
         it('should preserve null values (null is treated as object, not as leaf)', () => {
             const result = (0, obj_1.obj)({ a: null, b: 1 })
                 .deepMapValues((val) => val * 2)
