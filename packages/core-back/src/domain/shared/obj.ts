@@ -131,6 +131,22 @@ export class Obj {
   }
 
   /**
+   * Type guard for `Date`, deliberately NOT using `instanceof`. This package is
+   * published and consumed across realm boundaries (a `vm` context, a worker,
+   * a second copy of a dependency): there, a genuine `Date` fails
+   * `instanceof Date` because its prototype comes from another global. It would
+   * then fall through to the key-count comparison — zero keys on both sides —
+   * and two different instants would compare as equal, which is the exact data
+   * loss this guard exists to prevent. The `toStringTag` is realm-independent.
+   *
+   * @param value - The value to check.
+   * @returns `true` if `value` is a `Date`, from this realm or any other.
+   */
+  private static isDate(value: unknown): value is Date {
+    return Object.prototype.toString.call(value) === '[object Date]';
+  }
+
+  /**
    * Whether a value can be walked into to diff it key by key. A `Date` is an
    * object but holds its state internally, so recursing into it would yield
    * `{}` instead of the instant — it is a leaf for traversal purposes.
@@ -139,7 +155,7 @@ export class Obj {
    * @returns `true` if `value` should be traversed rather than emitted whole.
    */
   private static isTraversable(value: unknown): value is Record<string, any> {
-    return Obj.isObject(value) && !(value instanceof Date);
+    return Obj.isObject(value) && !Obj.isDate(value);
   }
 
   /**
@@ -160,8 +176,8 @@ export class Obj {
     // Compare the instant it holds instead. A Date against a non-Date is
     // never equal: emitting a spurious change is recoverable, swallowing a
     // real one is not.
-    if (a instanceof Date || b instanceof Date) {
-      return a instanceof Date && b instanceof Date && a.getTime() === b.getTime();
+    if (Obj.isDate(a) || Obj.isDate(b)) {
+      return Obj.isDate(a) && Obj.isDate(b) && a.getTime() === b.getTime();
     }
     if (!Obj.isObject(a) || !Obj.isObject(b)) return false;
     const keysA = Object.keys(a);
