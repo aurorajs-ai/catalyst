@@ -16,9 +16,9 @@ description: |
   consuming BC at boot (via the cross-BC registration port under @bridges/tools/custom-field-entity)
   rather than hand-maintained as runtime configuration. Being custom-field-capable is a CODE
   property — a values table plus create/find/submit endpoints are generated for the consumer — not
-  something an operator toggles without a redeploy, so this replaced a key-value catalog entry
-  (remodel-custom-field-group-association, design.md D5 amendment) that offered no real
-  "editable without redeploy" benefit and could drift from the actual set of wired consumers. The
+  something an operator toggles without a redeploy, so this replaced a key-value catalog entry that
+  offered no real "editable without redeploy" benefit and could drift from the actual set of wired
+  consumers. The
   `custom-field-group` form's entityTypes multiple-select reads this table (filtered isActive=true)
   to populate its options. `isActive` stays operator-owned: registration only ensures a row exists
   and refreshes its label, it never flips isActive back on — so a manual deactivation survives every
