@@ -1,3 +1,5 @@
+import vm from 'node:vm';
+
 import { Obj, obj } from './obj';
 
 describe('Obj', () => {
@@ -36,7 +38,7 @@ describe('Obj', () => {
     });
 
     it('should map values inside arrays', () => {
-      const result = obj({ items: [1, 2, 3] } as any)
+      const result = obj({ items: [1, 2, 3] })
         .deepMapValues((val) => (val as number) * 2)
         .toObject();
       expect(result).toEqual({ items: [2, 4, 6] });
@@ -46,10 +48,8 @@ describe('Obj', () => {
       const result = obj({
         a: 'hello',
         b: { c: [1, 2], d: 'world' },
-      } as any)
-        .deepMapValues((val) =>
-          typeof val === 'string' ? (val as string).toUpperCase() : val,
-        )
+      })
+        .deepMapValues((val) => (typeof val === 'string' ? val.toUpperCase() : val))
         .toObject();
       expect(result).toEqual({
         a: 'HELLO',
@@ -72,8 +72,31 @@ describe('Obj', () => {
       expect(result).toBe(instance);
     });
 
+    it('should treat a Date as a leaf instead of recursing into it', () => {
+      const createdAt = new Date('2026-01-01T00:00:00.000Z');
+      const result = obj({ createdAt, name: 'x' })
+        .deepMapValues((val) => val)
+        .toObject();
+      expect(result.createdAt).toBe(createdAt);
+    });
+
+    it('should pass a Date to the callback so it can be transformed', () => {
+      const result = obj({ createdAt: new Date('2026-01-01T00:00:00.000Z') })
+        .deepMapValues((val) => (val instanceof Date ? val.toISOString() : val))
+        .toObject();
+      expect(result.createdAt).toBe('2026-01-01T00:00:00.000Z');
+    });
+
+    it('should treat a Date inside an array as a leaf', () => {
+      const createdAt = new Date('2026-01-01T00:00:00.000Z');
+      const result = obj({ dates: [createdAt] })
+        .deepMapValues((val) => val)
+        .toObject();
+      expect(result.dates[0]).toBe(createdAt);
+    });
+
     it('should preserve null values (null is treated as object, not as leaf)', () => {
-      const result = obj({ a: null, b: 1 } as any)
+      const result = obj({ a: null, b: 1 })
         .deepMapValues((val) => (val as number) * 2)
         .toObject();
       expect(result).toEqual({ a: null, b: 2 });
@@ -82,25 +105,22 @@ describe('Obj', () => {
 
   describe('deepMapKeys', () => {
     it('should transform keys of a flat object', () => {
-      const result = Obj.deepMapKeys(
-        { firstName: 'John', lastName: 'Doe' },
-        (key) => String(key).toUpperCase(),
+      const result = Obj.deepMapKeys({ firstName: 'John', lastName: 'Doe' }, (key) =>
+        String(key).toUpperCase(),
       );
       expect(result).toEqual({ FIRSTNAME: 'John', LASTNAME: 'Doe' });
     });
 
     it('should recursively transform nested object keys', () => {
-      const result = Obj.deepMapKeys(
-        { user: { firstName: 'John', age: 30 } },
-        (key) => String(key).toUpperCase(),
+      const result = Obj.deepMapKeys({ user: { firstName: 'John', age: 30 } }, (key) =>
+        String(key).toUpperCase(),
       );
       expect(result).toEqual({ USER: { FIRSTNAME: 'John', AGE: 30 } });
     });
 
     it('should process arrays of objects', () => {
-      const result = Obj.deepMapKeys(
-        [{ myKey: 1 }, { myKey: 2 }],
-        (key) => String(key).toUpperCase(),
+      const result = Obj.deepMapKeys([{ myKey: 1 }, { myKey: 2 }], (key) =>
+        String(key).toUpperCase(),
       );
       expect(result).toEqual([{ MYKEY: 1 }, { MYKEY: 2 }]);
     });
@@ -137,9 +157,8 @@ describe('Obj', () => {
     });
 
     it('should preserve primitive leaf values', () => {
-      const result = Obj.deepMapKeys(
-        { str: 'text', num: 42, bool: true, nil: null },
-        (key) => String(key).toUpperCase(),
+      const result = Obj.deepMapKeys({ str: 'text', num: 42, bool: true, nil: null }, (key) =>
+        String(key).toUpperCase(),
       );
       expect(result).toEqual({
         STR: 'text',
@@ -256,9 +275,7 @@ describe('Obj', () => {
 
     it('should return grandchildren recursively', () => {
       const result = Obj.getNestedObjectsFromParentId(tree, '3');
-      expect(result).toEqual([
-        { id: '5', parentId: '3', name: 'grandchild-a1-1' },
-      ]);
+      expect(result).toEqual([{ id: '5', parentId: '3', name: 'grandchild-a1-1' }]);
     });
 
     it('should return an empty array when parentId has no children', () => {
@@ -335,6 +352,55 @@ describe('Obj', () => {
     it('should return empty for identical nested structures', () => {
       const orig = { a: { b: [1, 2] }, c: 'hello' };
       expect(Obj.diff({ ...orig, a: { b: [1, 2] } }, orig)).toEqual({});
+    });
+
+    it('should detect a changed Date, which has no own keys to compare structurally', () => {
+      const orig = { publishedAt: new Date('2026-01-01T00:00:00.000Z') };
+      const updated = { publishedAt: new Date('2030-01-01T00:00:00.000Z') };
+      expect(Obj.diff(updated, orig)).toEqual({
+        publishedAt: new Date('2030-01-01T00:00:00.000Z'),
+      });
+    });
+
+    it('should omit two distinct Date instances holding the same instant', () => {
+      const orig = { publishedAt: new Date('2026-01-01T00:00:00.000Z') };
+      const updated = { publishedAt: new Date('2026-01-01T00:00:00.000Z') };
+      expect(Obj.diff(updated, orig)).toEqual({});
+    });
+
+    it('should emit a Date compared against an ISO string, rather than risk swallowing a real change', () => {
+      const orig = { publishedAt: '2026-01-01T00:00:00.000Z' } as any;
+      const updated = { publishedAt: new Date('2026-01-01T00:00:00.000Z') } as any;
+      expect(Obj.diff(updated, orig)).toEqual({
+        publishedAt: new Date('2026-01-01T00:00:00.000Z'),
+      });
+    });
+
+    it('should detect a changed Date built in another realm, where instanceof Date is false', () => {
+      const orig = { publishedAt: vm.runInNewContext("new Date('2026-01-01T00:00:00.000Z')") };
+      const updated = { publishedAt: vm.runInNewContext("new Date('2030-01-01T00:00:00.000Z')") };
+      expect(updated.publishedAt instanceof Date).toBe(false);
+      expect(Obj.diff(updated, orig).publishedAt).toBe(updated.publishedAt);
+    });
+
+    it('should omit a Date from another realm holding the same instant as a native one', () => {
+      const orig = { publishedAt: new Date('2026-01-01T00:00:00.000Z') };
+      const updated = { publishedAt: vm.runInNewContext("new Date('2026-01-01T00:00:00.000Z')") };
+      expect(Obj.diff(updated, orig)).toEqual({});
+    });
+
+    it('should emit two Invalid Dates as a change, since NaN never equals NaN', () => {
+      const orig = { publishedAt: new Date('not-a-date') };
+      const updated = { publishedAt: new Date('also-not-a-date') };
+      expect(Obj.diff(updated, orig).publishedAt).toBe(updated.publishedAt);
+    });
+
+    it('should detect a changed Date nested inside an object', () => {
+      const orig = { meta: { publishedAt: new Date('2026-01-01T00:00:00.000Z') } };
+      const updated = { meta: { publishedAt: new Date('2030-01-01T00:00:00.000Z') } };
+      expect(Obj.diff(updated, orig)).toEqual({
+        meta: { publishedAt: new Date('2030-01-01T00:00:00.000Z') },
+      });
     });
   });
 
@@ -423,6 +489,13 @@ describe('Obj', () => {
       expect(Obj.diffAtomic(payload, original)).toEqual({});
     });
 
+    it('emits a top-level value whose only change is a Date nested inside it', () => {
+      const original = { meta: { publishedAt: new Date('2026-01-01T00:00:00.000Z') } };
+      const payload = { meta: { publishedAt: new Date('2030-01-01T00:00:00.000Z') } };
+      const result = Obj.diffAtomic(payload, original);
+      expect(result.meta).toBe(payload.meta);
+    });
+
     it('emits null when the payload nulls out a previously-set field, no accidental deep-walk', () => {
       const original: { a: number | null } = { a: 1 };
       const payload: { a: number | null } = { a: null };
@@ -439,10 +512,7 @@ describe('Obj', () => {
       type WithOptionalSecret = { name: string; secret: string | undefined };
       const original: WithOptionalSecret = { name: 'x', secret: 'hash' };
       const payloadWithExplicitUndefined: WithOptionalSecret = { name: 'x', secret: undefined };
-      const fromDiff = Obj.diff(payloadWithExplicitUndefined, original) as Record<
-        string,
-        unknown
-      >;
+      const fromDiff = Obj.diff(payloadWithExplicitUndefined, original) as Record<string, unknown>;
       const fromDiffAtomic = Obj.diffAtomic(payloadWithExplicitUndefined, original) as Record<
         string,
         unknown
