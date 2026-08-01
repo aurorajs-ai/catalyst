@@ -26,6 +26,9 @@ export declare class Obj {
      * The internal object is mutated in-place and the instance is returned
      * to allow method chaining.
      *
+     * A `Date` counts as a leaf and reaches the callback whole; `null` does not
+     * and is returned untouched.
+     *
      * @param fn - Callback invoked with each leaf value and its key.
      *             For arrays the key is the numeric index; for objects it
      *             is the property name.
