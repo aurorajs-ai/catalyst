@@ -123,10 +123,22 @@ class Obj {
         return value !== null && typeof value === 'object';
     }
     /**
+     * Whether a value can be walked into to diff it key by key. A `Date` is an
+     * object but holds its state internally, so recursing into it would yield
+     * `{}` instead of the instant — it is a leaf for traversal purposes.
+     *
+     * @param value - The value to check.
+     * @returns `true` if `value` should be traversed rather than emitted whole.
+     */
+    static isTraversable(value) {
+        return Obj.isObject(value) && !(value instanceof Date);
+    }
+    /**
      * Performs a deep equality comparison between two values.
      *
      * Primitives are compared with strict equality (`===`). Objects and arrays
-     * are compared recursively by their keys and values.
+     * are compared recursively by their keys and values. A `Date` is compared by
+     * the instant it holds, at any depth.
      *
      * @param a - First value.
      * @param b - Second value.
@@ -135,6 +147,14 @@ class Obj {
     static isEqual(a, b) {
         if (a === b)
             return true;
+        // A Date exposes no own enumerable keys, so the structural comparison
+        // below would find "0 keys vs 0 keys" and call any two instants equal.
+        // Compare the instant it holds instead. A Date against a non-Date is
+        // never equal: emitting a spurious change is recoverable, swallowing a
+        // real one is not.
+        if (a instanceof Date || b instanceof Date) {
+            return (a instanceof Date && b instanceof Date && a.getTime() === b.getTime());
+        }
         if (!Obj.isObject(a) || !Obj.isObject(b))
             return false;
         const keysA = Object.keys(a);
@@ -149,7 +169,8 @@ class Obj {
      *
      * Nested objects are compared recursively so the result preserves the
      * original structure. Array indices are preserved in the output to keep
-     * positional context.
+     * positional context. A `Date` is a leaf: it is compared by instant and
+     * emitted whole, never recursed into.
      *
      * This is a **structural/positional** diff, meant for reporting and
      * comparison — NOT for a persistence payload. For that, use
@@ -168,7 +189,7 @@ class Obj {
                 const value = updated[key];
                 if (!Obj.isEqual(value, original[key])) {
                     result[key] =
-                        Obj.isObject(value) && Obj.isObject(original[key])
+                        Obj.isTraversable(value) && Obj.isTraversable(original[key])
                             ? changes(value, original[key])
                             : value;
                 }
@@ -176,35 +197,6 @@ class Obj {
             return result;
         };
         return changes(newObj, origObj);
-    }
-    /**
-     * Top-level equality check for {@link Obj.diffAtomic}. Delegates to
-     * {@link Obj.isEqual} for everything, EXCEPT `Date`: `Obj.isEqual` compares
-     * by own enumerable keys, and a `Date` instance has none — two `Date`s with
-     * different instants would otherwise compare as "equal", silently hiding a
-     * real change instead of emitting it. `diffAtomic` is a persistence delta,
-     * so a changed `Date` value MUST be detected and emitted whole. This helper
-     * is local to `diffAtomic`; `Obj.diff` and its private `isEqual` are
-     * untouched.
-     *
-     * Scope: this special-case only applies to the value passed in directly —
-     * i.e. a `Date` held by a TOP-LEVEL payload key, which is what `diffAtomic`
-     * calls this method with. A `Date` nested inside an object or array (e.g.
-     * `payload.meta.publishedAt`) is compared by the recursive, Date-blind
-     * {@link Obj.isEqual} once this method delegates to it, so a changed nested
-     * `Date` is NOT guaranteed to be detected.
-     *
-     * @param value    - The payload's value for the key under comparison.
-     * @param original - The original record's value for the same key.
-     * @returns `true` if the two values are equal for the purpose of a delta.
-     */
-    static isEqualAtomic(value, original) {
-        if (value instanceof Date || original instanceof Date) {
-            return (value instanceof Date &&
-                original instanceof Date &&
-                value.getTime() === original.getTime());
-        }
-        return Obj.isEqual(value, original);
     }
     /**
      * Computes a **persistence delta** between a payload and the original
@@ -233,7 +225,7 @@ class Obj {
         Object.keys(payload).forEach((key) => {
             const typedKey = key;
             const value = payload[key];
-            if (!Obj.isEqualAtomic(value, original[key])) {
+            if (!Obj.isEqual(value, original[key])) {
                 result[typedKey] = value;
             }
         });
