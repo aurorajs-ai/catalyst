@@ -30,7 +30,7 @@ export class IamUpdatePermissionByIdHandler {
       throw new NotFoundException(`IamPermission with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, permission);
+    const dataToUpdate = Obj.diffAtomic(payload, permission);
 
     await this.updateByIdService.main(
       {

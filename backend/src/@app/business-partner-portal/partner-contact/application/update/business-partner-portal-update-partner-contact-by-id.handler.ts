@@ -113,7 +113,7 @@ export class BusinessPartnerPortalUpdatePartnerContactByIdHandler {
       //    sync so the mutated accountId/tenantId are captured.
       const contactPayloadForDiff =
         this.provisioning.stripPasswordFromPartnerContactPayload(payload);
-      const dataToUpdate = Obj.diff(contactPayloadForDiff, partnerContact);
+      const dataToUpdate = Obj.diffAtomic(contactPayloadForDiff, partnerContact);
 
       await this.updateByIdService.main(
         {

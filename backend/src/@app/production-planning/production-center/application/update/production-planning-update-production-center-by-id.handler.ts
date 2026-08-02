@@ -38,7 +38,7 @@ export class ProductionPlanningUpdateProductionCenterByIdHandler {
       );
     }
 
-    const dataToUpdate = Obj.diff(payload, productionCenter);
+    const dataToUpdate = Obj.diffAtomic(payload, productionCenter);
 
     await this.updateByIdService.main(
       {

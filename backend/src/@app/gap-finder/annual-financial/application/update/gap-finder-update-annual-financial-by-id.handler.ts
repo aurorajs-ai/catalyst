@@ -33,7 +33,7 @@ export class GapFinderUpdateAnnualFinancialByIdHandler {
       throw new NotFoundException(`GapFinderAnnualFinancial with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, annualFinancial);
+    const dataToUpdate = Obj.diffAtomic(payload, annualFinancial);
 
     await this.updateByIdService.main(
       {

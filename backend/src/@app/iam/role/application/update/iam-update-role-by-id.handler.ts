@@ -30,7 +30,7 @@ export class IamUpdateRoleByIdHandler {
       throw new NotFoundException(`IamRole with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, role);
+    const dataToUpdate = Obj.diffAtomic(payload, role);
 
     await this.updateByIdService.main(
       {

@@ -33,7 +33,7 @@ export class GapFinderUpdatePeerGroupByIdHandler {
       throw new NotFoundException(`GapFinderPeerGroup with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, peerGroup);
+    const dataToUpdate = Obj.diffAtomic(payload, peerGroup);
 
     await this.updateByIdService.main(
       {

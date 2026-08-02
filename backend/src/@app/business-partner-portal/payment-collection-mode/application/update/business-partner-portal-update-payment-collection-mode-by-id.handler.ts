@@ -42,7 +42,7 @@ export class BusinessPartnerPortalUpdatePaymentCollectionModeByIdHandler {
       );
     }
 
-    const dataToUpdate = Obj.diff(payload, paymentCollectionMode);
+    const dataToUpdate = Obj.diffAtomic(payload, paymentCollectionMode);
 
     await this.updateByIdService.main(
       {

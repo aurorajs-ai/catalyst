@@ -33,7 +33,7 @@ export class GapFinderUpdateTickerHistoryByIdHandler {
       throw new NotFoundException(`GapFinderTickerHistory with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, tickerHistory);
+    const dataToUpdate = Obj.diffAtomic(payload, tickerHistory);
 
     await this.updateByIdService.main(
       {

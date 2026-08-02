@@ -33,7 +33,7 @@ export class GapFinderUpdateBacktestRunByIdHandler {
       throw new NotFoundException(`GapFinderBacktestRun with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, backtestRun);
+    const dataToUpdate = Obj.diffAtomic(payload, backtestRun);
 
     await this.updateByIdService.main(
       {

@@ -30,7 +30,7 @@ export class CommonUpdateLangByIdHandler {
       throw new NotFoundException(`CommonLang with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, lang);
+    const dataToUpdate = Obj.diffAtomic(payload, lang);
     await this.updateByIdService.main(
       {
         ...dataToUpdate,

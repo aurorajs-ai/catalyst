@@ -7,7 +7,7 @@
  * How it actually works:
  *   1. The frontend omits `secret` from the payload when the field is left blank
  *      in edit mode (see ApplicationFormComponent.submit()).
- *   2. The backend's Obj.diff(payload, storedApplication) computes the delta using
+ *   2. The backend's Obj.diffAtomic(payload, storedApplication) computes the delta using
  *      only keys present in `payload`. Because `secret` is absent from `payload`,
  *      it is absent from `dataToUpdate`, so the stored hash is left intact.
  *
@@ -92,7 +92,7 @@ describe('OAuthUpdateApplicationByIdHandler — masked-overwrite guard (D6)', ()
 
   it('(D6-a) updating name without touching secret — service must NOT receive secret in the delta', async () => {
     // Admin form submits: id + name changed, secret OMITTED (not sent in payload).
-    // The guard mechanism: Obj.diff(payload, storedApplication) only iterates keys
+    // The guard mechanism: Obj.diffAtomic(payload, storedApplication) only iterates keys
     // present in `payload`. Because `secret` is absent from `payload`, it is absent
     // from `dataToUpdate`, so the stored hash is left untouched in the DB.
     const payload = {
@@ -103,7 +103,7 @@ describe('OAuthUpdateApplicationByIdHandler — masked-overwrite guard (D6)', ()
 
     await handler.main(payload as any, undefined, handlerMeta);
 
-    // Obj.diff result must NOT include `secret` because the key was absent in payload
+    // Obj.diffAtomic result must NOT include `secret` because the key was absent in payload
     const serviceCallArg = updateByIdService.main.mock.calls[0][0];
     expect(serviceCallArg).not.toHaveProperty('secret');
     // Only the changed field flows into the update

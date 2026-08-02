@@ -33,7 +33,7 @@ export class ProductionPlanningUpdateProcessByIdHandler {
       throw new NotFoundException(`ProductionPlanningProcess with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, process);
+    const dataToUpdate = Obj.diffAtomic(payload, process);
     await this.updateByIdService.main(
       {
         ...dataToUpdate,

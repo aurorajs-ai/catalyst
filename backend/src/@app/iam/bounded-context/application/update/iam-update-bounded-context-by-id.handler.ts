@@ -33,7 +33,7 @@ export class IamUpdateBoundedContextByIdHandler {
       throw new NotFoundException(`IamBoundedContext with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, boundedContext);
+    const dataToUpdate = Obj.diffAtomic(payload, boundedContext);
 
     await this.updateByIdService.main(
       {

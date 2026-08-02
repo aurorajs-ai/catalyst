@@ -40,7 +40,7 @@ export class IamUpdatePermissionRoleByIdHandler {
       );
     }
 
-    const dataToUpdate = Obj.diff(payload, permissionRole);
+    const dataToUpdate = Obj.diffAtomic(payload, permissionRole);
 
     await this.updateByIdService.main(
       {

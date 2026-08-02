@@ -33,7 +33,7 @@ export class ToolsUpdateMigrationByIdHandler {
       throw new NotFoundException(`ToolsMigration with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, migration);
+    const dataToUpdate = Obj.diffAtomic(payload, migration);
 
     await this.updateByIdService.main(
       {

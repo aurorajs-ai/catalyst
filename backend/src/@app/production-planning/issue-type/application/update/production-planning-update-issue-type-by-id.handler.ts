@@ -36,7 +36,7 @@ export class ProductionPlanningUpdateIssueTypeByIdHandler {
       throw new NotFoundException(`ProductionPlanningIssueType with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, issueType);
+    const dataToUpdate = Obj.diffAtomic(payload, issueType);
 
     await this.updateByIdService.main(
       {

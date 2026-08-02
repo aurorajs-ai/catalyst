@@ -33,7 +33,7 @@ export class OAuthUpdateApplicationByIdHandler {
       throw new NotFoundException(`OAuthApplication with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, application);
+    const dataToUpdate = Obj.diffAtomic(payload, application);
 
     await this.updateByIdService.main(
       {

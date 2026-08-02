@@ -33,7 +33,7 @@ export class GapFinderUpdateWatchlistItemByIdHandler {
       throw new NotFoundException(`GapFinderWatchlistItem with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, watchlistItem);
+    const dataToUpdate = Obj.diffAtomic(payload, watchlistItem);
 
     await this.updateByIdService.main(
       {

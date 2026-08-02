@@ -33,7 +33,7 @@ export class GapFinderUpdateSourceRegistryByIdHandler {
       throw new NotFoundException(`GapFinderSourceRegistry with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, sourceRegistry);
+    const dataToUpdate = Obj.diffAtomic(payload, sourceRegistry);
 
     await this.updateByIdService.main(
       {

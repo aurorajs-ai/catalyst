@@ -33,7 +33,7 @@ export class GapFinderUpdateFxRateByIdHandler {
       throw new NotFoundException(`GapFinderFxRate with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, fxRate);
+    const dataToUpdate = Obj.diffAtomic(payload, fxRate);
 
     await this.updateByIdService.main(
       {

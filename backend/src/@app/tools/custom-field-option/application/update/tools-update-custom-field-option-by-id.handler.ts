@@ -43,12 +43,12 @@ export class ToolsUpdateCustomFieldOptionByIdHandler {
     // design.md D3 — labelI18n locale keys must be active system languages.
     await this.i18nService.assertActiveLocales(payload.labelI18N);
 
-    const dataToUpdate = Obj.diff(payload, customFieldOption);
+    const dataToUpdate = Obj.diffAtomic(payload, customFieldOption);
 
     if (payload.labelI18N !== undefined) {
-      // See ToolsUpdateCustomFieldGroupByIdHandler — Obj.diff key-diffs nested jsonb maps,
-      // which would wipe every other locale on a full-column replace. Persist the full map.
-      dataToUpdate['labelI18N'] = payload.labelI18N;
+      // `labelI18N` no longer needs restoring by hand: `Obj.diffAtomic` emits the
+      // whole jsonb map, so a full-column replace can no longer drop a locale.
+      // These two are derived from it and are never taken from the payload.
       dataToUpdate['translatedLocales'] = this.i18nService.computeTranslatedLocales(
         payload.labelI18N,
       );

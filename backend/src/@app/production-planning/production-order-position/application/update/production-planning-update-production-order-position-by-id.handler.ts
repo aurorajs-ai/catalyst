@@ -40,7 +40,7 @@ export class ProductionPlanningUpdateProductionOrderPositionByIdHandler {
       );
     }
 
-    const dataToUpdate = Obj.diff(payload, productionOrderPosition);
+    const dataToUpdate = Obj.diffAtomic(payload, productionOrderPosition);
 
     await this.updateByIdService.main(
       {

@@ -42,7 +42,7 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler {
       );
     }
 
-    const dataToUpdate = Obj.diff(payload, purchaseInvoiceHeader);
+    const dataToUpdate = Obj.diffAtomic(payload, purchaseInvoiceHeader);
 
     await this.updateByIdService.main(
       {

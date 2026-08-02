@@ -57,7 +57,7 @@ export class ReportingUpdateReportFavoriteByIdHandler {
       ...payload,
       accountId,
     };
-    const dataToUpdate = Obj.diff(payloadWithResolvedAccountId, reportFavorite);
+    const dataToUpdate = Obj.diffAtomic(payloadWithResolvedAccountId, reportFavorite);
 
     await this.updateByIdService.main(
       {
