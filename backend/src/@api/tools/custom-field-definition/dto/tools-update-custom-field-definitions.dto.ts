@@ -9,21 +9,21 @@ export class ToolsUpdateCustomFieldDefinitionsDto {
   @ApiProperty({
     type: String,
     description:
-      "Unique identifier for the custom field definition. UUID v4 format, generated automatically on creation. This is the value every consumer's <entity>_custom_field_value.definitionId soft-references (design.md D1 — plain uuid, no physical cross-schema FK).",
+      "Unique identifier for the custom field definition. UUID v4 format, generated automatically on creation. This is the value every consumer's <entity>_custom_field_value.definitionId soft-references: a plain uuid, with no physical cross-schema FK.",
   })
   id?: string;
 
   @ApiProperty({
     type: String,
     description:
-      "Machine identifier for the definition. Stable, globally unique, used to resolve the definition programmatically (e.g. seeds, integration code). MUST be fixed at creation and MUST stay immutable for the definition's whole lifetime — only label_i18n is editable. Immutability is enforced by hand-written validation in the update handler (out of this task's scope; see business rule BR-TOOLS-CUSTOM-FIELD-001).",
+      "Machine identifier for the definition. Stable, globally unique, used to resolve the definition programmatically (e.g. seeds, integration code). MUST be fixed at creation and MUST stay immutable for the definition's whole lifetime — only label_i18n is editable. Immutability is enforced by hand-written validation in the update handler (business rule BR-TOOLS-CUSTOM-FIELD-001).",
   })
   key?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'Foreign key to the custom_field_group this definition belongs to. Required — every definition SHALL belong to exactly one group (spec "Una definición de campo personalizado pertenece a exactamente un grupo"). Creating a definition without groupId MUST be rejected by the generated FieldSchema validation (verified in task 2.4, not hand-written here).',
+      'Foreign key to the custom_field_group this definition belongs to. Required — every definition SHALL belong to exactly one group. Creating a definition without groupId MUST be rejected by the generated FieldSchema validation, never by hand-written code.',
     example: 'b8b1fad9-8f07-52f8-9fb9-3bed18308536',
   })
   groupId?: string;
@@ -31,7 +31,7 @@ export class ToolsUpdateCustomFieldDefinitionsDto {
   @ApiProperty({
     type: Object,
     description:
-      'Human-readable, translatable label of the field, keyed by locale — e.g. { "en": "Preferred contact method", "es": "Método de contacto preferido" }. Display-only; never used to resolve the definition (that is key\'s job). Locale keys are validated against the active system-language list (coreLangs) by the create/update handler (out of this task\'s scope).',
+      'Human-readable, translatable label of the field, keyed by locale — e.g. { "en": "Preferred contact method", "es": "Método de contacto preferido" }. Display-only; never used to resolve the definition (that is key\'s job). Locale keys are validated against the active system-language list (coreLangs) by the create/update handler.',
   })
   labelI18n?: any;
 
@@ -53,14 +53,14 @@ export class ToolsUpdateCustomFieldDefinitionsDto {
   @ApiProperty({
     type: Boolean,
     description:
-      "Whether a value for this definition is mandatory. Enforced at the value-submission boundary of the consuming entity (design.md D6) — a submission that leaves a required definition of an associated group without a non-null value is rejected. NOT enforced atomically inside the parent aggregate's generated create handler. Defaults to false (optional).",
+      "Whether a value for this definition is mandatory. Enforced at the value-submission boundary of the consuming entity — a submission that leaves a required definition of an associated group without a non-null value is rejected. NOT enforced atomically inside the parent aggregate's generated create handler. Defaults to false (optional).",
   })
   required?: boolean;
 
   @ApiProperty({
     type: Boolean,
     description:
-      "Whether this definition's values participate in the consuming entity's general (free-text) search box. Only meaningful for TEXT, SELECT, and MULTISELECT — a NUMBER/DATE/BOOLEAN column would type-mismatch an iLike (design.md D4). Defaults to false; the admin opts a field into general search explicitly.",
+      "Whether this definition's values participate in the consuming entity's general (free-text) search box. Only meaningful for TEXT, SELECT, and MULTISELECT — a NUMBER/DATE/BOOLEAN column would type-mismatch an iLike. Defaults to false; the admin opts a field into general search explicitly.",
   })
   searchable?: boolean;
 

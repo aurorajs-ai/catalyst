@@ -232,22 +232,18 @@ integración cross-BC como un concern separable y lo materializa en `@bridges/`.
 | 3   | Colocar el port en `@app/<consumer>/shared/ports/` o el adapter en `@app/<supplier>/.../infrastructure/adapters/` | **NO**      | Moverlos a `@bridges/<bc>/<feature>/`. Esa ubicación rompe la regla `@app → @app` enforceable por linter.             |
 | 4   | Que un handler/módulo de `@app/<consumer>` importe directamente de `@app/<supplier>`        | **NO**      | Inyectar el port por token (`@Inject(TOKEN)`); la resolución la sirve `BridgesModule` (`@Global`).                    |
 
-### Anchor patterns
+> **Aclaración aditiva al caso 1 (no deroga, no cambia el resultado `SÍ`, no crea id nueva):**
+> cuando el BC lector es un **BC de capacidad de plataforma** (p.ej. `tools`, no un BC de dominio
+> par como `iam` u `o-auth`) y el contrato es **consumer-agnostic** (todo método discrimina al
+> llamante SOLO por un parámetro tipo `entityType`, y el DTO devuelto es un snapshot mínimo sin
+> proyección específica de un consumidor concreto), el puerto y su token PUEDEN vivir en el
+> territorio del **supplier** (`@bridges/<supplier-bc>/<feature>/ports/`) en vez del consumidor —
+> variante open-host / published-language. El caso 1 sigue siendo `SÍ` sin cambios: el puerto
+> sigue bajo `@bridges/`, sin ningún import `@app → @app`. Precedentes: `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR`
+> (write port) y `TOOLS_KEY_VALUE_CONFIG`; ejemplo trabajado: `TOOLS_CUSTOM_FIELD_DEFINITION_READER`
+> (`@bridges/tools/custom-field/ports/`). Ver skill `catalyst-cross-boun
 
-Un futuro guard debe vigilar:
-
-- Cualquier `*.adapter.ts` o `*.port.ts` cross-BC bajo `backend/src/@app/**/infrastructure/adapters/**`
-  o `@app/**/ports/**`: ubicación incorrecta, deben vivir en `@bridges/`.
-- Un import en un archivo bajo `backend/src/@app/<bc>/**` que resuelva a `@app/<other-bc>/**` o
-  `@api/<other-bc>/**` (cross-`@app` directo): viola la separación; debe pasar por un port de
-  `@bridges/`.
-- Un `bridges.module.ts` que exporte clases de adapter o services concretos del supplier en lugar de
-  solo los Symbols (tokens).
-
-### Reglas relacionadas
-
-- **HR-PORTS-001** — el patrón ports/adapters como default para deps cross-layer `@aurora ↔ app`;
-  misma mecánica de dependency inversion, distinta frontera (framework↔app vs BC↔BC).
+... (truncated)
 
 ---
 Antes de tocar código gobernado por estas reglas: COMPLY por defecto. Si tu approach VIOLA una HR `blocking`, PARA — la opción es derogar la regla (decisión arquitectónica deliberada en su propio change), crear una excepción justificada, o demostrar que no hay conflicto. Las harness rules no se cristalizan por-change como las business rules: son constraints estables.

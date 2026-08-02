@@ -34,6 +34,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import {
   computeExitCode,
@@ -52,6 +53,46 @@ const GOVERNED_FRONTEND_RE =
 
 function isGoverned(filePath: string): boolean {
   return GOVERNED_BACKEND_RE.test(filePath) || GOVERNED_FRONTEND_RE.test(filePath);
+}
+
+// ---------------------------------------------------------------------------
+// Resolución de la raíz del repositorio
+// ---------------------------------------------------------------------------
+/** Marcador de raíz: lo lee `loadRuleMeta`, así que su ausencia ya rompería el hook. */
+const ROOT_MARKER = path.join('cliter', 'harness-rules-index.json');
+
+/**
+ * Deriva la raíz del checkout que REALMENTE contiene el fichero editado,
+ * subiendo directorios hasta encontrar el marcador de raíz.
+ *
+ * Por qué no basta `CLAUDE_PROJECT_DIR`: apunta al checkout donde arrancó la
+ * sesión. Dentro de un git worktree el fichero editado vive en otro árbol, y
+ * `repoRoot` es el ancla de todo el análisis — `unitOf()` clasifica un fichero
+ * comprobando que su ruta empiece por `<repoRoot>/backend/src`, y los alias
+ * salen de `<repoRoot>/backend/tsconfig.json`.
+ *
+ * Con la raíz equivocada no casa nada, `unitOf()` devuelve `undefined` y el
+ * hook no emite NINGÚN hallazgo. El fallo es un falso negativo, no un falso
+ * positivo: la guarda calla y aprueba cualquier fichero. Medido sobre
+ * `frontend/src/app/domains/admin/apps/tools/tools.routes.ts`, que da 30
+ * hallazgos con la raíz correcta y 0 con la del checkout principal.
+ *
+ * @param filePath - Ruta del fichero que Claude acaba de escribir o editar.
+ * @param fallback - Raíz a devolver si no hay marcador por encima del fichero.
+ * @returns La raíz del checkout que contiene `filePath`, o `fallback`.
+ */
+export function resolveRepoRoot(filePath: string, fallback: string): string {
+  // Una ruta relativa se resolvería contra el cwd del proceso del hook, que no
+  // tiene por qué ser el checkout del fichero — justo el fallo que esta función
+  // existe para evitar. Los payloads de Claude Code siempre traen ruta absoluta.
+  if (!path.isAbsolute(filePath)) return fallback;
+  let dir = path.dirname(filePath);
+  for (;;) {
+    if (fs.existsSync(path.join(dir, ROOT_MARKER))) return dir;
+    const parent = path.dirname(dir);
+    if (parent === dir) return fallback;
+    dir = parent;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -159,7 +200,10 @@ async function main(): Promise<void> {
     // Fichero generado → salida silenciosa (D7 del design)
     if (isGeneratedFile(content)) return;
 
-    const repoRoot = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
+    const repoRoot = resolveRepoRoot(
+      filePath,
+      process.env.CLAUDE_PROJECT_DIR ?? process.cwd(),
+    );
     const { rule001, rule002, rule001Active, rule002Active } = loadRuleMeta(repoRoot);
     const tsconfigPaths = loadBackendPaths(repoRoot);
 
@@ -247,4 +291,22 @@ async function main(): Promise<void> {
   }
 }
 
-void main();
+/**
+ * Ejecuta main() SOLO cuando este fichero es el entrypoint del proceso (la
+ * invocación real del hook), NO cuando se importa — p.ej. desde su test
+ * unitario. Sin esta guarda, importar el módulo para probar `resolveRepoRoot`
+ * ejecutaría main() y se quedaría colgado esperando un stdin que nunca llega.
+ */
+function isInvokedDirectly(): boolean {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    return fs.realpathSync(entry) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    // Fallo al resolver → NO ejecutar main(). Coherente con el fail-open del
+    // hook: nunca reventar el flujo del agente por un problema propio.
+    return false;
+  }
+}
+
+if (isInvokedDirectly()) void main();
