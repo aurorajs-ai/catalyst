@@ -33,7 +33,12 @@ export class ProductionPlanningUpdateRoomByIdHandler {
       throw new NotFoundException(`ProductionPlanningRoom with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, room);
+    // HR-PERSISTENCE-001: compute this delta with Obj.diffAtomic, never Obj.diff.
+    // Obj.diff recurses into arrays/objects and would emit only the changed
+    // fragment, which then overwrites the whole column on persist (silent
+    // data loss, reproduced twice in production) — see
+    // cliter/harness-rules/persistence-integrity.md.
+    const dataToUpdate = Obj.diffAtomic(payload, room);
 
     await this.updateByIdService.main(
       {
