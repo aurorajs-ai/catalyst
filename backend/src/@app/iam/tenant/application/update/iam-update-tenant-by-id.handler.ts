@@ -30,7 +30,7 @@ export class IamUpdateTenantByIdHandler {
       throw new NotFoundException(`IamTenant with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, tenant);
+    const dataToUpdate = Obj.diffAtomic(payload, tenant);
 
     await this.updateByIdService.main(
       {

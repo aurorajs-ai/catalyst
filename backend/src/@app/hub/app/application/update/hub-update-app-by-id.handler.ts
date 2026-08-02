@@ -46,7 +46,7 @@ export class HubUpdateAppByIdHandler {
     delete (payload as Partial<HubUpdateAppByIdInput>).code;
     delete (payload as Partial<HubUpdateAppByIdInput>).applicationId;
 
-    const dataToUpdate = Obj.diff(payload, app);
+    const dataToUpdate = Obj.diffAtomic(payload, app);
 
     await this.updateByIdService.main(
       {

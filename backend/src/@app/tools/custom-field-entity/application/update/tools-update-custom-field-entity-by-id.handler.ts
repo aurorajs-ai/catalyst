@@ -33,7 +33,7 @@ export class ToolsUpdateCustomFieldEntityByIdHandler {
       throw new NotFoundException(`ToolsCustomFieldEntity with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, customFieldEntity);
+    const dataToUpdate = Obj.diffAtomic(payload, customFieldEntity);
     await this.updateByIdService.main(
       {
         ...dataToUpdate,

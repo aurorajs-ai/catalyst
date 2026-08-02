@@ -38,7 +38,7 @@ export class ToolsUpdateKeyValueByIdHandler {
       keyValue.type) as ToolsKeyValueTypeEnum;
 
     // Compute the diff to only persist changed fields.
-    const dataToUpdate = Obj.diff(payload, keyValue);
+    const dataToUpdate = Obj.diffAtomic(payload, keyValue);
 
     // When value is present in the diff AND the effective type is SECRET, encrypt it centrally.
     // This fixes the legacy edge case where type+value changed together toward SECRET and

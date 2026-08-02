@@ -39,7 +39,7 @@ export class ReportingUpdateReportCategoryByIdHandler {
       throw new NotFoundException(`ReportingReportCategory with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, reportCategory);
+    const dataToUpdate = Obj.diffAtomic(payload, reportCategory);
 
     await this.updateByIdService.main(
       {

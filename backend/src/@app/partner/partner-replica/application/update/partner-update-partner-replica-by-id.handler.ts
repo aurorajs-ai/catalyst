@@ -33,7 +33,7 @@ export class PartnerUpdatePartnerReplicaByIdHandler {
       throw new NotFoundException(`PartnerPartnerReplica with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, partnerReplica);
+    const dataToUpdate = Obj.diffAtomic(payload, partnerReplica);
 
     await this.updateByIdService.main(
       {

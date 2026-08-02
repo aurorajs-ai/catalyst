@@ -36,7 +36,7 @@ export class GapFinderUpdateSentimentSnapshotByIdHandler {
       throw new NotFoundException(`GapFinderSentimentSnapshot with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, sentimentSnapshot);
+    const dataToUpdate = Obj.diffAtomic(payload, sentimentSnapshot);
 
     await this.updateByIdService.main(
       {

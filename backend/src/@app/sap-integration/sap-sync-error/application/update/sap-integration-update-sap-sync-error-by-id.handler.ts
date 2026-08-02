@@ -36,7 +36,7 @@ export class SapIntegrationUpdateSapSyncErrorByIdHandler {
       throw new NotFoundException(`SapIntegrationSapSyncError with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, sapSyncError);
+    const dataToUpdate = Obj.diffAtomic(payload, sapSyncError);
 
     await this.updateByIdService.main(
       {

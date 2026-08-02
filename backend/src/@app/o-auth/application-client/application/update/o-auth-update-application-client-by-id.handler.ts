@@ -40,7 +40,7 @@ export class OAuthUpdateApplicationClientByIdHandler {
       );
     }
 
-    const dataToUpdate = Obj.diff(payload, applicationClient);
+    const dataToUpdate = Obj.diffAtomic(payload, applicationClient);
 
     await this.updateByIdService.main(
       {

@@ -33,7 +33,7 @@ export class ProductionPlanningUpdateProductByIdHandler {
       throw new NotFoundException(`ProductionPlanningProduct with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, product);
+    const dataToUpdate = Obj.diffAtomic(payload, product);
     await this.updateByIdService.main(
       {
         ...dataToUpdate,

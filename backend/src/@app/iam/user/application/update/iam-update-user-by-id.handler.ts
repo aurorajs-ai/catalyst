@@ -30,7 +30,7 @@ export class IamUpdateUserByIdHandler {
       throw new NotFoundException(`IamUser with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, user);
+    const dataToUpdate = Obj.diffAtomic(payload, user);
 
     await this.updateByIdService.main(
       {

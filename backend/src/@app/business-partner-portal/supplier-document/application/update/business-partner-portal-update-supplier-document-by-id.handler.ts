@@ -61,7 +61,7 @@ export class BusinessPartnerPortalUpdateSupplierDocumentByIdHandler {
     }
     // #endregion
 
-    const dataToUpdate = Obj.diff(payload, supplierDocument);
+    const dataToUpdate = Obj.diffAtomic(payload, supplierDocument);
 
     await this.updateByIdService.main(
       {

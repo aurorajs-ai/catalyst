@@ -33,7 +33,7 @@ export class GapFinderUpdateAiTaskConfigByIdHandler {
       throw new NotFoundException(`GapFinderAiTaskConfig with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, aiTaskConfig);
+    const dataToUpdate = Obj.diffAtomic(payload, aiTaskConfig);
 
     await this.updateByIdService.main(
       {

@@ -33,7 +33,7 @@ export class OAuthUpdateAuthorizationCodeByIdHandler {
       throw new NotFoundException(`OAuthAuthorizationCode with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, authorizationCode);
+    const dataToUpdate = Obj.diffAtomic(payload, authorizationCode);
 
     await this.updateByIdService.main(
       {

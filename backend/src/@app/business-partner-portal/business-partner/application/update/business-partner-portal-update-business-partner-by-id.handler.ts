@@ -83,7 +83,7 @@ export class BusinessPartnerPortalUpdateBusinessPartnerByIdHandler {
     // F2: tenantId is stripped here too — bound to the provisioned child
     // tenant, never client-editable via this mutation.
     const { tenant, corePayload } = this.provisioning.splitBusinessPartnerUpdatePayload(payload);
-    const dataToUpdate = Obj.diff(corePayload, businessPartner);
+    const dataToUpdate = Obj.diffAtomic(corePayload, businessPartner);
 
     await this.db.transaction(async (t) => {
       const txMeta: HandlerMeta = {

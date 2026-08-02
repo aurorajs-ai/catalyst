@@ -43,7 +43,7 @@ export class ProductionPlanningUpdateEquipmentProcessByIdHandler {
       );
     }
 
-    const dataToUpdate = Obj.diff(payload, equipmentProcess);
+    const dataToUpdate = Obj.diffAtomic(payload, equipmentProcess);
     await this.updateByIdService.main(
       {
         ...dataToUpdate,

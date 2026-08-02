@@ -33,7 +33,7 @@ export class ToolsUpdateProcedureByIdHandler {
       throw new NotFoundException(`ToolsProcedure with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, procedure);
+    const dataToUpdate = Obj.diffAtomic(payload, procedure);
 
     await this.updateByIdService.main(
       {

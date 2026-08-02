@@ -30,7 +30,7 @@ export class OAuthUpdateScopeByIdHandler {
       throw new NotFoundException(`OAuthScope with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, scope);
+    const dataToUpdate = Obj.diffAtomic(payload, scope);
 
     await this.updateByIdService.main(
       {

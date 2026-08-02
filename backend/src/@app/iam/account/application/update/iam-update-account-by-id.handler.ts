@@ -180,7 +180,7 @@ export class IamUpdateAccountByIdHandler {
       enrichedPayload.dTenants = resolvedTenantIds;
     }
 
-    const dataToUpdate = Obj.diff(enrichedPayload, existing);
+    const dataToUpdate = Obj.diffAtomic(enrichedPayload, existing);
 
     await this.updateByIdService.main({ ...dataToUpdate, id: payload.id }, constraint, handlerMeta);
     // #endregion

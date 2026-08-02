@@ -40,7 +40,7 @@ export class GapFinderUpdateIngestionQuarantineByIdHandler {
       throw new NotFoundException(`GapFinderIngestionQuarantine with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, ingestionQuarantine);
+    const dataToUpdate = Obj.diffAtomic(payload, ingestionQuarantine);
 
     await this.updateByIdService.main(
       {

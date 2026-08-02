@@ -37,7 +37,7 @@ export class HubUpdateAppAccountByIdHandler {
       );
     }
 
-    const dataToUpdate = Obj.diff(payload, appAccount);
+    const dataToUpdate = Obj.diffAtomic(payload, appAccount);
 
     await this.updateByIdService.main(
       {

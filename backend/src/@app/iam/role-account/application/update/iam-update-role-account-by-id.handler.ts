@@ -40,7 +40,7 @@ export class IamUpdateRoleAccountByIdHandler {
       );
     }
 
-    const dataToUpdate = Obj.diff(payload, roleAccount);
+    const dataToUpdate = Obj.diffAtomic(payload, roleAccount);
 
     await this.updateByIdService.main(
       {

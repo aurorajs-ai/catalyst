@@ -30,7 +30,7 @@ export class OAuthUpdateClientByIdHandler {
       throw new NotFoundException(`OAuthClient with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, client);
+    const dataToUpdate = Obj.diffAtomic(payload, client);
 
     /* #region customizations */
     if ('scopeOptions' in dataToUpdate) {

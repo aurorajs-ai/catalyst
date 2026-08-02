@@ -33,7 +33,7 @@ export class SapIntegrationUpdateSapEventLogByIdHandler {
       throw new NotFoundException(`SapIntegrationSapEventLog with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, sapEventLog);
+    const dataToUpdate = Obj.diffAtomic(payload, sapEventLog);
 
     await this.updateByIdService.main(
       {

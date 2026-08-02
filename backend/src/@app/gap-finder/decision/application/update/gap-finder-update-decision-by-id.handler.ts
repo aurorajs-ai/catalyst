@@ -33,7 +33,7 @@ export class GapFinderUpdateDecisionByIdHandler {
       throw new NotFoundException(`GapFinderDecision with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, decision);
+    const dataToUpdate = Obj.diffAtomic(payload, decision);
 
     await this.updateByIdService.main(
       {

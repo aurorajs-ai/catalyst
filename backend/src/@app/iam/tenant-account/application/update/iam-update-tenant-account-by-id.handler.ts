@@ -40,7 +40,7 @@ export class IamUpdateTenantAccountByIdHandler {
       );
     }
 
-    const dataToUpdate = Obj.diff(payload, tenantAccount);
+    const dataToUpdate = Obj.diffAtomic(payload, tenantAccount);
 
     await this.updateByIdService.main(
       {

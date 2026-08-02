@@ -30,7 +30,7 @@ export class IamUpdateTagByIdHandler {
       throw new NotFoundException(`IamTag with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, tag);
+    const dataToUpdate = Obj.diffAtomic(payload, tag);
     await this.updateByIdService.main(
       {
         ...dataToUpdate,

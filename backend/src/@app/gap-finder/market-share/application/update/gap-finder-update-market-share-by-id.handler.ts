@@ -33,7 +33,7 @@ export class GapFinderUpdateMarketShareByIdHandler {
       throw new NotFoundException(`GapFinderMarketShare with id: ${payload.id}, not found`);
     }
 
-    const dataToUpdate = Obj.diff(payload, marketShare);
+    const dataToUpdate = Obj.diffAtomic(payload, marketShare);
 
     await this.updateByIdService.main(
       {
