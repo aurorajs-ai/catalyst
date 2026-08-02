@@ -26,6 +26,9 @@ export declare class Obj {
      * The internal object is mutated in-place and the instance is returned
      * to allow method chaining.
      *
+     * A `Date` counts as a leaf and reaches the callback whole; `null` does not
+     * and is returned untouched.
+     *
      * @param fn - Callback invoked with each leaf value and its key.
      *             For arrays the key is the numeric index; for objects it
      *             is the property name.
@@ -64,10 +67,33 @@ export declare class Obj {
      */
     private static isObject;
     /**
+     * Type guard for `Date`, deliberately NOT using `instanceof`. This package is
+     * published and consumed across realm boundaries (a `vm` context, a worker,
+     * a second copy of a dependency): there, a genuine `Date` fails
+     * `instanceof Date` because its prototype comes from another global. It would
+     * then fall through to the key-count comparison — zero keys on both sides —
+     * and two different instants would compare as equal, which is the exact data
+     * loss this guard exists to prevent. The `toStringTag` is realm-independent.
+     *
+     * @param value - The value to check.
+     * @returns `true` if `value` is a `Date`, from this realm or any other.
+     */
+    private static isDate;
+    /**
+     * Whether a value can be walked into to diff it key by key. A `Date` is an
+     * object but holds its state internally, so recursing into it would yield
+     * `{}` instead of the instant — it is a leaf for traversal purposes.
+     *
+     * @param value - The value to check.
+     * @returns `true` if `value` should be traversed rather than emitted whole.
+     */
+    private static isTraversable;
+    /**
      * Performs a deep equality comparison between two values.
      *
      * Primitives are compared with strict equality (`===`). Objects and arrays
-     * are compared recursively by their keys and values.
+     * are compared recursively by their keys and values. A `Date` is compared by
+     * the instant it holds, at any depth.
      *
      * @param a - First value.
      * @param b - Second value.
@@ -80,7 +106,8 @@ export declare class Obj {
      *
      * Nested objects are compared recursively so the result preserves the
      * original structure. Array indices are preserved in the output to keep
-     * positional context.
+     * positional context. A `Date` is a leaf: it is compared by instant and
+     * emitted whole, never recursed into.
      *
      * This is a **structural/positional** diff, meant for reporting and
      * comparison — NOT for a persistence payload. For that, use
@@ -93,28 +120,6 @@ export declare class Obj {
      * @returns A partial copy of `newObj` containing only the changed properties.
      */
     static diff<T = any>(newObj: T, origObj: T): T;
-    /**
-     * Top-level equality check for {@link Obj.diffAtomic}. Delegates to
-     * {@link Obj.isEqual} for everything, EXCEPT `Date`: `Obj.isEqual` compares
-     * by own enumerable keys, and a `Date` instance has none — two `Date`s with
-     * different instants would otherwise compare as "equal", silently hiding a
-     * real change instead of emitting it. `diffAtomic` is a persistence delta,
-     * so a changed `Date` value MUST be detected and emitted whole. This helper
-     * is local to `diffAtomic`; `Obj.diff` and its private `isEqual` are
-     * untouched.
-     *
-     * Scope: this special-case only applies to the value passed in directly —
-     * i.e. a `Date` held by a TOP-LEVEL payload key, which is what `diffAtomic`
-     * calls this method with. A `Date` nested inside an object or array (e.g.
-     * `payload.meta.publishedAt`) is compared by the recursive, Date-blind
-     * {@link Obj.isEqual} once this method delegates to it, so a changed nested
-     * `Date` is NOT guaranteed to be detected.
-     *
-     * @param value    - The payload's value for the key under comparison.
-     * @param original - The original record's value for the same key.
-     * @returns `true` if the two values are equal for the purpose of a delta.
-     */
-    private static isEqualAtomic;
     /**
      * Computes a **persistence delta** between a payload and the original
      * record: every own top-level key of `payload` is compared against
