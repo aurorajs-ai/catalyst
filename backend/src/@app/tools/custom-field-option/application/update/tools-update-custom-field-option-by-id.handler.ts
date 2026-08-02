@@ -43,6 +43,11 @@ export class ToolsUpdateCustomFieldOptionByIdHandler {
     // design.md D3 — labelI18n locale keys must be active system languages.
     await this.i18nService.assertActiveLocales(payload.labelI18N);
 
+    // HR-PERSISTENCE-001: compute this delta with Obj.diffAtomic, never Obj.diff.
+    // Obj.diff recurses into arrays/objects and would emit only the changed
+    // fragment, which then overwrites the whole column on persist (silent
+    // data loss, reproduced twice in production) — see
+    // cliter/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, customFieldOption);
 
     if (payload.labelI18N !== undefined) {

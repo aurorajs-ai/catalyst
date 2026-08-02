@@ -83,6 +83,11 @@ export class BusinessPartnerPortalUpdateBusinessPartnerByIdHandler {
     // F2: tenantId is stripped here too — bound to the provisioned child
     // tenant, never client-editable via this mutation.
     const { tenant, corePayload } = this.provisioning.splitBusinessPartnerUpdatePayload(payload);
+    // HR-PERSISTENCE-001: compute this delta with Obj.diffAtomic, never Obj.diff.
+    // Obj.diff recurses into arrays/objects and would emit only the changed
+    // fragment, which then overwrites the whole column on persist (silent
+    // data loss, reproduced twice in production) — see
+    // cliter/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(corePayload, businessPartner);
 
     await this.db.transaction(async (t) => {

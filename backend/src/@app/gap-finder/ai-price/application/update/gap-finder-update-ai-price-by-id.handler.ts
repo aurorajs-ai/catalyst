@@ -33,6 +33,11 @@ export class GapFinderUpdateAiPriceByIdHandler {
       throw new NotFoundException(`GapFinderAiPrice with id: ${payload.id}, not found`);
     }
 
+    // HR-PERSISTENCE-001: compute this delta with Obj.diffAtomic, never Obj.diff.
+    // Obj.diff recurses into arrays/objects and would emit only the changed
+    // fragment, which then overwrites the whole column on persist (silent
+    // data loss, reproduced twice in production) — see
+    // cliter/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, aiPrice);
 
     await this.updateByIdService.main(
