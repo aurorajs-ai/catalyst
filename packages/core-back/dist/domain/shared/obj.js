@@ -47,7 +47,7 @@ class Obj {
             // recursing (and comes back untouched) — pinned by its own test.
             const recurses = (val) => typeof val === 'object' && !Obj.isDate(val);
             if (Array.isArray(obj)) {
-                return obj.map((val, key) => recurses(val) ? innerDeepMapValues(val, fn) : fn(val, key));
+                return obj.map((val, key) => (recurses(val) ? innerDeepMapValues(val, fn) : fn(val, key)));
             }
             else if (obj !== null && typeof obj === 'object') {
                 const res = {};
