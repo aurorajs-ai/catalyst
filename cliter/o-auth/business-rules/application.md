@@ -129,7 +129,7 @@ Seeder (reconcile-on-boot):
 - `backend/src/@app/o-auth/application/domain/o-auth-application.field-schema.ts:34` — `{ name: 'secret', type: 'password', nullable: false, maxLength: 255 }` — field schema que hace efectivos `@ApplySchema` y `@Format`
 - `backend/src/@app/o-auth/application/application/create/o-auth-create-application.handler.ts:24` — `@ApplySchema(OAuthApplicationFieldSchema)` hashea el plaintext en create
 - `backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts:25` — `@ApplySchema(OAuthApplicationFieldSchema)` hashea el plaintext en update
-- `backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts:37` — `Obj.diff(payload, application)` excluye `secret: undefined` del delta → guarda contra masked-overwrite
+- `backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts:41` — `Obj.diffAtomic(payload, application)` excluye `secret: undefined` del delta → guarda contra masked-overwrite
 - `backend/src/@app/o-auth/application/application/find/o-auth-find-application.handler.ts:16` — `@Format(OAuthApplicationFieldSchema)` enmascara secret en find
 - `backend/src/@app/o-auth/application/application/get/o-auth-get-applications.handler.ts:16` — `@Format(OAuthApplicationFieldSchema)` enmascara secret en get
 - `backend/src/@app/o-auth/application/application/paginate/o-auth-paginate-applications.handler.ts:16` — `@Format(OAuthApplicationFieldSchema)` enmascara secret en paginate

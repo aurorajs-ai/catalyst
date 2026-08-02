@@ -58,6 +58,10 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
 
         const recomputed = iamCreatePermissionsFromRoles(rolesWithPermissions);
 
+        // Stays on `Obj.diff`, not `Obj.diffAtomic`: this is change DETECTION, not an update
+        // payload, so HR-PERSISTENCE-001 does not apply. The result is never written — only
+        // its key count is read.
+        //
         // D2: write-only-if-changed. Use symmetric key comparison: Obj.diff only iterates
         // keys present in `recomputed`, so an orphan key that exists only in `stored` (e.g. a
         // detached role's [roleId] entry) would produce an empty diff → false negative.
