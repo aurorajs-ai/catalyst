@@ -1,0 +1,65 @@
+import '@angular/compiler';
+import { TestBed } from '@angular/core/testing';
+import type { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { Apollo } from 'apollo-angular';
+import { firstValueFrom, isObservable, of } from 'rxjs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { purchaseInvoiceHeaderDetailResolver } from './purchase-invoice-header.resolvers';
+
+/**
+ * Pins the eager-load contract of the DETAIL resolver, which is what actually
+ * broke: a CLI regeneration (50e71d81) rewrote this resolver to the typed-document
+ * pattern and dropped its `constraint.relations`, so `item.supplierDocument` came
+ * back null and the "Documento origen" card rendered empty for every linked
+ * invoice — silently, with no error.
+ *
+ * The pre-existing guard in `purchase-invoice-header-supplier-document.view.spec.ts`
+ * asserts the COLUMNS still yield a `supplierDocument` relation, which stayed true
+ * the whole time. It could not catch this: the columns were fine, the resolver had
+ * stopped USING them. This spec asserts the variables that reach Apollo, so it
+ * fails if the constraint is dropped again.
+ */
+describe('purchaseInvoiceHeaderDetailResolver', () => {
+  const query = vi.fn();
+
+  beforeEach(() => {
+    query.mockReset();
+    query.mockReturnValue(of({ data: {} }));
+
+    TestBed.configureTestingModule({
+      providers: [{ provide: Apollo, useValue: { query } }],
+    });
+  });
+
+  function routeWithId(id: string | null): ActivatedRouteSnapshot {
+    return { paramMap: { get: () => id } } as unknown as ActivatedRouteSnapshot;
+  }
+
+  async function runResolver(id: string | null) {
+    const result = TestBed.runInInjectionContext(() =>
+      purchaseInvoiceHeaderDetailResolver(routeWithId(id), {} as RouterStateSnapshot),
+    );
+
+    return isObservable(result) ? await firstValueFrom(result) : result;
+  }
+
+  it('sends constraint.relations so the backend eager-loads supplierDocument', async () => {
+    await runResolver('inv-1');
+
+    expect(query).toHaveBeenCalledTimes(1);
+    const variables = query.mock.calls[0][0]?.variables as {
+      id?: string;
+      constraint?: { relations?: Record<string, unknown> };
+    };
+
+    expect(variables?.id).toBe('inv-1');
+    expect(variables?.constraint?.relations?.['supplierDocument']).toBe(true);
+  });
+
+  it('does not query at all when the route carries no id', async () => {
+    const result = await runResolver(null);
+
+    expect(result).toBeNull();
+    expect(query).not.toHaveBeenCalled();
+  });
+});

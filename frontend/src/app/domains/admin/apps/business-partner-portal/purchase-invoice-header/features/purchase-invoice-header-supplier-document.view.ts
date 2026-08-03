@@ -1,3 +1,4 @@
+import { resolveStorageFileUrl } from '@aurora';
 import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/aurora.types';
 
 /**
@@ -36,6 +37,8 @@ export function resolveSupplierDocumentView(
   return {
     documentNumber: supplierDocument.documentNumber ?? '',
     status: supplierDocument.status,
-    fileUrl: file?.url ?? null,
+    // supplier-document files are always private (BR-BPP-SUPPLIER-DOCUMENT-004),
+    // so `url` arrives root-relative and needs the API origin to be followable.
+    fileUrl: resolveStorageFileUrl(file?.url),
   };
 }
