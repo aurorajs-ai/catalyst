@@ -2,12 +2,12 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/supplier-document.aurora.yaml
  */
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { useAggregateShell, useBreadcrumbs } from '@aurora';
+import { resolveStorageFileUrl, useAggregateShell, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCloudUpload } from '@ng-icons/lucide';
+import { lucideCloudUpload, lucideDownload } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
@@ -31,7 +31,7 @@ import { SupplierDocumentFormComponent } from './supplier-document-form.componen
     SupplierDocumentFormComponent,
   ],
   providers: [
-    provideIcons({ lucideCloudUpload }),
+    provideIcons({ lucideCloudUpload, lucideDownload }),
     provideTranslocoScope('business-partner-portal'),
   ],
   template: `
@@ -47,6 +47,24 @@ import { SupplierDocumentFormComponent } from './supplier-document-form.componen
             {{ mode() === 'new' ? t('Create') : t('Edit') }}
             {{ t('business-partner-portal.supplier-document.SupplierDocument') }}
           </h1>
+          <!-- #region AI customizations: signed download link (task 8.1) -->
+          @if (fileUrl(); as url) {
+            <a
+              [href]="url"
+              hlmBtn
+              variant="outline"
+              size="sm"
+              target="_blank"
+              rel="noopener"
+            >
+              <ng-icon
+                name="lucideDownload"
+                class="text-[1em]"
+              />
+              {{ t('business-partner-portal.supplier-document.DownloadFile') }}
+            </a>
+          }
+          <!-- #endregion -->
         </div>
 
         <!-- Toolbar -->
@@ -119,6 +137,19 @@ export default class SupplierDocumentDetailComponent {
 
   readonly businessPartnerOptions = signal<BusinessPartnerPortalBusinessPartner[]>([]);
   readonly purchaseInvoiceHeaderOptions = signal<BusinessPartnerPortalPurchaseInvoiceHeader[]>([]);
+
+  // #region AI customizations: signed download link (task 8.1)
+  // `file` is a JSON scalar (typed `any` — see aurora.types.ts). The backend
+  // signs `file.url` on read (find-by-id handler), so it already arrives as a
+  // short-TTL signed URL; no extra fetch needed here. Making it followable from
+  // an `href` is `resolveStorageFileUrl`'s job (shared with the purchase-invoice
+  // source-document card, which renders the same descriptor).
+  readonly fileUrl = computed<string | null>(() => {
+    const file = this.shell.initial()?.file as { url?: string } | null | undefined;
+
+    return resolveStorageFileUrl(file?.url);
+  });
+  // #endregion
 
   // breadcrumb
   private readonly breadcrumb = useBreadcrumbs([

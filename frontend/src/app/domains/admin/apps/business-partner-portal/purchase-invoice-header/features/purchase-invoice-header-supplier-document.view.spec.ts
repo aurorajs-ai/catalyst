@@ -6,6 +6,7 @@ import {
   type BusinessPartnerPortalPurchaseInvoiceHeader,
   type BusinessPartnerPortalSupplierDocument,
 } from '@src/src/app/aurora.types';
+import { environment } from 'environments/environment';
 import { getPurchaseInvoiceHeaderStandaloneColumns } from '../purchase-invoice-header.columns';
 import { resolveSupplierDocumentView } from './purchase-invoice-header-supplier-document.view';
 
@@ -89,6 +90,22 @@ describe('resolveSupplierDocumentView', () => {
     });
   });
 
+  it('prepends the API origin to a root-relative (private) file url', () => {
+    // supplier-document files are ALWAYS private (BR-BPP-SUPPLIER-DOCUMENT-004),
+    // so the backend persists a ROOT-RELATIVE url and signs it per read. The SPA
+    // and the API are different origins (no dev proxy), so handing the raw url to
+    // `[href]` resolves it against the SPA origin → 404.
+    const invoice = makeInvoice({
+      supplierDocument: makeSupplierDocument({
+        file: { url: '/api/storage-account/file-manager/private/bp-1/sdoc-42.pdf?exp=1&sig=abc' },
+      }),
+    });
+
+    expect(resolveSupplierDocumentView(invoice)?.fileUrl).toBe(
+      `${new URL(environment.api.rest).origin}/api/storage-account/file-manager/private/bp-1/sdoc-42.pdf?exp=1&sig=abc`,
+    );
+  });
+
   it('returns null when the invoice has no linked supplier document', () => {
     const invoice = makeInvoice({ supplierDocument: null });
 
@@ -102,11 +119,16 @@ describe('resolveSupplierDocumentView', () => {
 });
 
 /**
- * Guards the eager-load contract the source-document card depends on: GraphQL
- * sub-field selection alone does NOT trigger the backend Drizzle `with`, so the
- * detail resolver must pass `constraint.relations` built from the columns. If a
- * future regen drops the supplierDocument relation column, the card would render
- * empty for linked invoices — this test fails first.
+ * Guards ONE HALF of the eager-load contract the source-document card depends on:
+ * that the COLUMNS still yield a `supplierDocument` relation. GraphQL sub-field
+ * selection alone does NOT trigger the backend Drizzle `with`, so the detail
+ * resolver must pass `constraint.relations` built from these columns.
+ *
+ * This test cannot catch the resolver dropping that constraint — which is exactly
+ * what regen 50e71d81 did, while this assertion stayed green and the card rendered
+ * empty for weeks. The other half (the resolver actually SENDING the relations)
+ * is pinned in `../data-access/purchase-invoice-header.resolvers.spec.ts`. Both
+ * halves are needed; neither alone protects the card.
  */
 describe('purchase-invoice-header eager-load relations', () => {
   it('includes supplierDocument in the relations node derived from the columns', () => {
