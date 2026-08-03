@@ -3,10 +3,20 @@ bounded_contexts:
   - business-partner-portal
 aggregates:
   - business-partner-portal/supplier-document
-last_updated: 2026-07-10
+last_updated: 2026-08-03
 keywords:
   - supplier document
   - documento de proveedor
+  - private file
+  - archivo privado
+  - signed url
+  - url firmada
+  - short ttl
+  - expiración corta
+  - file visibility
+  - visibilidad de archivo
+  - download link
+  - enlace de descarga
   - supplier document status
   - estado de documento de proveedor
   - validate supplier document
@@ -194,3 +204,74 @@ que varios documentos sin factura conviven sin conflicto.
 
 - **BR-BPP-SUPPLIER-DOCUMENT-001** — mismo agregado; gobierna la transición a `VALIDATED` dentro del lifecycle cuyo estado terminal esperado es `LINKED` (vínculo con la factura).
 - **BR-BPP-SUPPLIER-DOCUMENT-002** — mismo agregado; gobierna la recuperación desde `REJECTED`.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-004 — Los archivos de supplier-document se almacenan siempre como privados y se leen mediante una URL firmada de expiración corta acuñada por lectura (nunca persistida).
+
+| Campo      | Valor                                                                              |
+| ---------- | ---------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                           |
+| Severidad  | `blocking`                                                                         |
+| Origen     | `openspec/changes/archive/2026-08-03-add-storage-account-private-files/proposal.md` |
+| Trigger en | business-partner-portal/supplier-document (upload-files admin y tenant; find-by-id) |
+| Efecto en  | storage-account (escritura al store privado; firma por lectura vía puerto cross-BC) |
+
+### Enunciado
+
+Todo archivo de un `supplier-document` se almacena SIEMPRE como privado — política
+fija, sin toggle por archivo ni conmutador en runtime — y su `file.url` se persiste
+como la referencia canónica SIN firmar. La URL firmada se acuña POR LECTURA, con
+expiración corta (10 minutos), a través del puerto cross-BC
+`STORAGE_ACCOUNT_SIGNED_URL`, y nunca se persiste: una firma guardada caducaría y
+las lecturas posteriores serían rechazadas. Si la firma falla, el error se propaga
+y el documento nunca sale con una URL sin firmar (fail-closed).
+
+### Casos exhaustivos
+
+| #   | Operación                     | Estado del `file`                     | Resultado                                                                       |
+| --- | ----------------------------- | ------------------------------------- | ------------------------------------------------------------------------------- |
+| 1   | upload admin                  | (cualquiera)                          | OK — se escribe al store privado; descriptor con `visibility: 'private'` y url SIN firmar |
+| 2   | upload tenant (supplier)      | (cualquiera)                          | OK — misma política fija, idéntica al admin                                     |
+| 3   | find-by-id admin              | `visibility: 'private'` con `url`     | OK — devuelve `file.url` firmada con TTL de 10 min; nunca la referencia cruda   |
+| 4   | find-by-id admin              | documento sin `file`                  | OK — pasa sin tocar; el puerto de firma NO se invoca                            |
+| 5   | find-by-id admin              | `file` público (`visibility` ausente) | OK — pasa sin tocar; el puerto de firma NO se invoca                            |
+| 6   | find-by-id admin              | `visibility: 'private'` sin `url`     | OK — pasa sin tocar (el gate exige ambas condiciones)                           |
+| 7   | find-by-id admin              | fallo al firmar                       | El error se propaga — no se devuelve url cruda ni sin firmar (fail-closed)      |
+| 8   | find-by-id admin              | documento inexistente                 | `NotFoundException` — y nunca se intenta firmar                                 |
+| 9   | find-by-id tenant             | `visibility: 'private'` con `url`     | Firma cableada pero INERTE — ver asunción abajo                                 |
+| 10  | detalle en frontend           | url root-relativa (provider local)    | Enlace de descarga con el ORIGEN de la API prefijado (evita resolver contra el origen de la SPA) |
+| 11  | detalle en frontend           | url absoluta (p. ej. Azure)           | Enlace de descarga con la url tal cual, sin tocar                               |
+
+### Asunciones a verificar
+
+- **[ASUNCIÓN]**: el handler de lectura tenant
+  (`business-partner-portal-find-by-id-supplier-document-tenant.handler.ts:31`) sigue
+  siendo un scaffold con `TODO: implement business logic` que devuelve siempre `[]`.
+  La firma está inyectada y mapeada sobre el resultado, así que se activa sola en
+  cuanto se implemente la query — pero HOY el caso 9 no se ejerce en ejecución. No es
+  un hueco de esta regla, sino del módulo tenant.
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document.handler.ts:185` — subida admin: `uploadFiles([...], { visibility: 'private' })`
+- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document-tenant.handler.ts:134` — subida tenant: misma política fija
+- `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.ts:13` — `SUPPLIER_DOCUMENT_SIGNED_URL_EXPIRATION_MS = 10 * 60 * 1000` (TTL corto)
+- `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.ts:27` — gate: solo firma si `visibility === PRIVATE` **y** hay `url`; en otro caso devuelve el documento intacto
+- `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.ts:33` — `signedUrl.signReadUrl(file.url, expirationMs)` vía el puerto cross-BC; el error se propaga (fail-closed)
+- `backend/src/@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.handler.ts:48` — lectura admin: firma antes de devolver
+- `backend/src/@app/business-partner-portal/supplier-document/application/find-by-id/business-partner-portal-find-by-id-supplier-document-tenant.handler.ts:39-45` — lectura tenant: firma cableada sobre el resultado (inerte, ver asunción)
+- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-detail.component.ts` — `fileUrl` computed: enlace de descarga; prefija el origen de la API solo si la url es root-relativa
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.spec.ts` — 4 casos: firma una url privada vía el puerto; pasa sin tocar un documento sin `file` (sin invocar el puerto); pasa sin tocar un `file` público (sin invocar el puerto); propaga el error de firma sin devolver url sin firmar.
+- `backend/src/@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.handler.spec.ts` — 4 casos: devuelve `file.url` firmada y nunca la referencia cruda; propaga el error de firma (fail-closed); no intenta firmar si el documento no tiene `file`; lanza `NotFoundException` sin firmar cuando el documento no existe.
+- `backend/src/@app/business-partner-portal/supplier-document/application/find-by-id/business-partner-portal-find-by-id-supplier-document-tenant.handler.spec.ts` — 1 caso: resuelve con `STORAGE_ACCOUNT_SIGNED_URL` inyectado, preservando el comportamiento del scaffold (array vacío).
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-001** — mismo agregado; gobierna la transición a `VALIDATED`. Ortogonal: el lifecycle no altera la política de privacidad del archivo.
+- **BR-BPP-SUPPLIER-DOCUMENT-002** — mismo agregado; gobierna la recuperación desde `REJECTED`. Ortogonal por el mismo motivo.
+- **BR-BPP-SUPPLIER-DOCUMENT-003** — mismo agregado; gobierna el vínculo 1:1 con la factura de compra. Relacionada de refilón: el detalle de la factura muestra el archivo del documento enlazado, y por tanto depende de esta firma por lectura.
+
