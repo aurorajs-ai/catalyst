@@ -8,8 +8,14 @@ import {
   ToolsUpdateCustomFieldOptionByIdService,
 } from '@app/tools/custom-field-option';
 import { ToolsCustomFieldOptionFieldSchema } from '@app/tools/custom-field-option/domain';
-import { ToolsCustomFieldI18nService } from '@app/tools/shared/services';
-import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
+import {
+  ApplySchema,
+  CoreI18nEmbeddedService,
+  EmitEvent,
+  HandlerMeta,
+  Obj,
+  QueryStatement,
+} from '@aurorajs.dev/core-back';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
@@ -19,7 +25,7 @@ export class ToolsUpdateCustomFieldOptionByIdHandler {
     private readonly eventEmitter: EventEmitter2,
     private readonly updateByIdService: ToolsUpdateCustomFieldOptionByIdService,
     private readonly findByIdService: ToolsFindCustomFieldOptionByIdService,
-    private readonly i18nService: ToolsCustomFieldI18nService,
+    private readonly i18nService: CoreI18nEmbeddedService,
   ) {}
 
   @EmitEvent('tools.customFieldOption.updated')
@@ -40,30 +46,32 @@ export class ToolsUpdateCustomFieldOptionByIdHandler {
       throw new BadRequestException('ToolsCustomFieldOption.code is immutable after creation');
     }
 
-    // design.md D3 — labelI18n locale keys must be active system languages.
-    await this.i18nService.assertActiveLocales(payload.labelI18N);
-
     // HR-PERSISTENCE-001: compute this delta with Obj.diffAtomic, never Obj.diff.
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
     // cliter/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, customFieldOption);
-
-    if (payload.labelI18N !== undefined) {
-      // `labelI18N` no longer needs restoring by hand: `Obj.diffAtomic` emits the
-      // whole jsonb map, so a full-column replace can no longer drop a locale.
-      // These two are derived from it and are never taken from the payload.
-      dataToUpdate['translatedLocales'] = this.i18nService.computeTranslatedLocales(
-        payload.labelI18N,
-      );
-      // spec `custom-fields` — search_text recomputed whenever an option's labels change.
-      dataToUpdate['searchText'] = this.i18nService.computeSearchText(payload.labelI18N);
+    if (payload.labelI18n !== undefined) {
+      await this.i18nService.assertActiveLocales(payload.labelI18n, 'labelI18n');
     }
+    const i18nRecompute = {
+      ...(payload.labelI18n !== undefined
+        ? { labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n) }
+        : {}),
+      ...(payload.labelI18n !== undefined
+        ? {
+            translatedLocales: [
+              ...new Set([...this.i18nService.computeTranslatedLocales(payload.labelI18n)]),
+            ],
+          }
+        : {}),
+    };
 
     await this.updateByIdService.main(
       {
         ...dataToUpdate,
+        ...i18nRecompute,
         id: payload.id,
       },
       constraint,

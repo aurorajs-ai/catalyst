@@ -16,9 +16,11 @@ export class ToolsFindCustomFieldOptionByIdService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<ToolsCustomFieldOption> {
-    return await this.repository.findById(id, {
+    const customFieldOption = await this.repository.findById(id, {
       constraint,
       handlerMeta,
     });
+
+    return customFieldOption;
   }
 }
