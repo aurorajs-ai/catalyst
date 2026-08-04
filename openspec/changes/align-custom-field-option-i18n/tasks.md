@@ -37,19 +37,19 @@
 
 ## 6. Retirada del servicio hand-written
 
-- [ ] 6.1 Borrar `backend/src/@app/tools/shared/services/tools-custom-field-i18n.service.ts` y su `.spec.ts`.
-- [ ] 6.2 Quitar su export del barrel `@app/tools/shared/services/index.ts`.
-- [ ] 6.3 Quitar su provider de `@api/tools/tools.module.ts`.
-- [ ] 6.4 Barrido final: `grep -rn "ToolsCustomFieldI18nService" backend/src` debe volver vacío. Ojo: el test del CLI `packages/cli/test/codegen/backend/i18n-recompute-handlers.test.ts` menciona el símbolo — comprobar si es una aserción sobre el consumidor (habría que ajustarla) o una fixture propia del generador (no se toca).
-- [ ] 6.5 Actualizar la skill `.claude/skills/catalyst-langs/SKILL.md`, que cita este servicio como "reference implementation" del patrón embedded y como único consumidor vivo del flag `isActive`. Tras la retirada, el consumidor es `CoreI18nEmbeddedService`. Invocar después `catalyst-update-skill-registry` si el cambio altera la descripción de la skill.
+- [x] 6.1 Borrar `backend/src/@app/tools/shared/services/tools-custom-field-i18n.service.ts` y su `.spec.ts`.
+- [x] 6.2 Quitar su export del barrel `@app/tools/shared/services/index.ts`.
+- [x] 6.3 Quitar su provider de `@api/tools/tools.module.ts`.
+- [x] 6.4 Barrido final: `grep -rn "ToolsCustomFieldI18nService" backend/src` debe volver vacío. Ojo: el test del CLI `packages/cli/test/codegen/backend/i18n-recompute-handlers.test.ts` menciona el símbolo — comprobar si es una aserción sobre el consumidor (habría que ajustarla) o una fixture propia del generador (no se toca).
+- [x] 6.5 Actualizada (dos citas: el consumidor de `isActive` y la "reference implementation"). El REGISTRY no necesita regenerarse: solo guarda triggers y ruta, y ninguno cambió — la edición fue del cuerpo, no del frontmatter. Actualizar la skill `.claude/skills/catalyst-langs/SKILL.md`, que cita este servicio como "reference implementation" del patrón embedded y como único consumidor vivo del flag `isActive`. Tras la retirada, el consumidor es `CoreI18nEmbeddedService`. Invocar después `catalyst-update-skill-registry` si el cambio altera la descripción de la skill.
 
 ## 7. Tests
 
-- [ ] 7.1 TDD sobre el guard de `code`: test que FALLE si el guard de inmutabilidad desaparece del update handler (es la pieza que la reconciliación puede borrar). Runner: `pnpm --filter aurora-back test`.
-- [ ] 7.2 Test que falle si el delta del update deja de computarse con `Obj.diffAtomic`.
-- [ ] 7.3 Test de la validación de locales vía `CoreI18nEmbeddedService`: un `labelI18n` con un locale inactivo debe ser rechazado en create y en update.
-- [ ] 7.4 Verificar que cada test nuevo falla al romper la lógica que cubre (prueba de mutación manual), no solo que pasa. Un test que pasa igual con la lógica rota es un hallazgo a corregir, no cobertura.
-- [ ] 7.5 Suite del BC `tools` en verde.
+- [x] 7.1 TDD sobre el guard de `code`: test que FALLE si el guard de inmutabilidad desaparece del update handler (es la pieza que la reconciliación puede borrar). Runner: `pnpm --filter aurora-back test`.
+- [x] 7.2 Test que falle si el delta del update deja de computarse con `Obj.diffAtomic`.
+- [x] 7.3 Test de la validación de locales vía `CoreI18nEmbeddedService`: un `labelI18n` con un locale inactivo debe ser rechazado en create y en update.
+- [x] 7.4 Verificar que cada test nuevo falla al romper la lógica que cubre (prueba de mutación manual), no solo que pasa. Un test que pasa igual con la lógica rota es un hallazgo a corregir, no cobertura.
+- [x] 7.5 Suite del BC `tools` en verde.
 
 ## 8. Mirror del scaffold y cierre
 
