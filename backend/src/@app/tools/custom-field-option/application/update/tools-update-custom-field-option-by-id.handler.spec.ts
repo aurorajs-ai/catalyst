@@ -1,5 +1,5 @@
 import { ToolsFindCustomFieldOptionByIdService } from '@app/tools/custom-field-option';
-import { ToolsCustomFieldI18nService } from '@app/tools/shared/services';
+import { CoreI18nEmbeddedService } from '@aurorajs.dev/core-back';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
@@ -8,7 +8,12 @@ import { ToolsUpdateCustomFieldOptionByIdService } from './tools-update-custom-f
 
 /**
  * @rule BR-TOOLS-CUSTOM-FIELD-001 — code immutability after creation.
- * Covers design.md D3 (i18n-of-data) and the spec's search_text recomputation requirement.
+ *
+ * Cubre además las dos piezas hand-written que la reconciliación de un regen
+ * puede borrar sin avisar (y de hecho lo intentó): el guard de inmutabilidad de
+ * `code`, que el template no conoce, y el cómputo del delta con
+ * `Obj.diffAtomic` que exige HR-PERSISTENCE-001. Si cualquiera de las dos
+ * desaparece, un test de aquí falla.
  */
 describe('ToolsUpdateCustomFieldOptionByIdHandler', () => {
   const OPTION_ID = '66666666-6666-4666-8666-666666666666';
@@ -29,9 +34,9 @@ describe('ToolsUpdateCustomFieldOptionByIdHandler', () => {
     id: OPTION_ID,
     definitionId: DEFINITION_ID,
     code: 'red',
-    labelI18N: { en: 'Red' },
+    labelI18n: { en: 'Red' },
     translatedLocales: ['en'],
-    searchText: 'Red',
+    labelI18nSearchText: 'Red',
   };
 
   beforeEach(async () => {
@@ -47,7 +52,7 @@ describe('ToolsUpdateCustomFieldOptionByIdHandler', () => {
         { provide: EventEmitter2, useValue: eventEmitter },
         { provide: ToolsUpdateCustomFieldOptionByIdService, useValue: updateByIdService },
         { provide: ToolsFindCustomFieldOptionByIdService, useValue: findByIdService },
-        { provide: ToolsCustomFieldI18nService, useValue: i18nService },
+        { provide: CoreI18nEmbeddedService, useValue: i18nService },
       ],
     }).compile();
 
@@ -70,21 +75,40 @@ describe('ToolsUpdateCustomFieldOptionByIdHandler', () => {
     expect(updateByIdService.main).not.toHaveBeenCalled();
   });
 
-  it('recomputes searchText and translatedLocales when labelI18n changes', async () => {
+  it('rejects the immutable code BEFORE validating locales or touching the i18n service', async () => {
+    // El guard va delante del resto del cuerpo: un payload inválido no debe
+    // consultar el catálogo de idiomas ni recalcular nada.
+    await expect(
+      handler.main(
+        { id: OPTION_ID, code: 'red-changed', labelI18n: { en: 'Red' } },
+        undefined,
+        handlerMeta,
+      ),
+    ).rejects.toThrow(BadRequestException);
+
+    expect(i18nService.assertActiveLocales).not.toHaveBeenCalled();
+    expect(i18nService.computeSearchText).not.toHaveBeenCalled();
+  });
+
+  it('recomputes labelI18nSearchText and translatedLocales when labelI18n changes', async () => {
     i18nService.computeTranslatedLocales.mockReturnValue(['en', 'es']);
     i18nService.computeSearchText.mockReturnValue('Red Rojo');
 
     await handler.main(
-      { id: OPTION_ID, code: 'red', labelI18N: { en: 'Red', es: 'Rojo' } },
+      { id: OPTION_ID, code: 'red', labelI18n: { en: 'Red', es: 'Rojo' } },
       undefined,
       handlerMeta,
     );
 
+    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith(
+      { en: 'Red', es: 'Rojo' },
+      'labelI18n',
+    );
     expect(i18nService.computeSearchText).toHaveBeenCalledWith({ en: 'Red', es: 'Rojo' });
     expect(updateByIdService.main).toHaveBeenCalledWith(
       expect.objectContaining({
         id: OPTION_ID,
-        searchText: 'Red Rojo',
+        labelI18nSearchText: 'Red Rojo',
         translatedLocales: ['en', 'es'],
       }),
       undefined,
@@ -92,17 +116,45 @@ describe('ToolsUpdateCustomFieldOptionByIdHandler', () => {
     );
   });
 
+  it('persists the WHOLE i18n map, not just the changed locale (HR-PERSISTENCE-001)', async () => {
+    // El delta se computa con `Obj.diffAtomic`, que trata el jsonb como una hoja
+    // y emite el mapa completo. Con `Obj.diff` recursivo el delta llevaría solo
+    // el fragmento cambiado (`{ es: 'Rojo' }`), que al persistir sustituye la
+    // columna entera y borra `en` — pérdida silenciosa de datos. Este test falla
+    // si alguien revierte a `Obj.diff`.
+    i18nService.computeTranslatedLocales.mockReturnValue(['en', 'es']);
+    i18nService.computeSearchText.mockReturnValue('Red Rojo');
+
+    await handler.main(
+      { id: OPTION_ID, labelI18n: { en: 'Red', es: 'Rojo' } },
+      undefined,
+      handlerMeta,
+    );
+
+    const [persisted] = updateByIdService.main.mock.calls[0];
+
+    expect(persisted.labelI18n).toEqual({ en: 'Red', es: 'Rojo' });
+  });
+
   it('rejects when labelI18n contains a locale outside the active list', async () => {
     i18nService.assertActiveLocales.mockRejectedValue(new BadRequestException('inactive locale'));
 
     await expect(
       handler.main(
-        { id: OPTION_ID, code: 'red', labelI18N: { en: 'Red', de: 'Rot' } },
+        { id: OPTION_ID, code: 'red', labelI18n: { en: 'Red', de: 'Rot' } },
         undefined,
         handlerMeta,
       ),
     ).rejects.toThrow(BadRequestException);
 
     expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
+  it('does not touch the i18n service when the payload carries no labelI18n', async () => {
+    await handler.main({ id: OPTION_ID, code: 'red' }, undefined, handlerMeta);
+
+    expect(i18nService.assertActiveLocales).not.toHaveBeenCalled();
+    expect(i18nService.computeSearchText).not.toHaveBeenCalled();
+    expect(i18nService.computeTranslatedLocales).not.toHaveBeenCalled();
   });
 });
