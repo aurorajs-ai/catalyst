@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
     {
-      "integrity": "sha1:ae9e551b54dfe79f177f0f5d54b9cf6e7341c062",
+      "integrity": "sha1:e7c8423d263e13e3dc36bf28211b1a83a932ee51",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-option/custom-field-option.columns.ts"
     },
     {
@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-option/data-access/custom-field-option.detail-config.ts"
     },
     {
-      "integrity": "sha1:0b0063e4357c057eba68f859005909ee9bb092ae",
+      "integrity": "sha1:382f394a550d91696a2be1a8fa17e343cb2eaaa4",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-option/data-access/custom-field-option.graphql.ts"
     },
     {
@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-option/data-access/custom-field-option.list-config.ts"
     },
     {
-      "integrity": "sha1:d366042ce48598c385a00a2e672d13cd40dc58d9",
+      "integrity": "sha1:a6d0ff2d00be496f6c3b1ba3a6251d563575dcf4",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-option/data-access/custom-field-option.resolvers.ts"
     },
     {
@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-option/data-access/index.ts"
     },
     {
-      "integrity": "sha1:637073bb970d934e4befafb0ea1f89c52ad97fa4",
+      "integrity": "sha1:90f0005451c2033f760f7a7cd83159adcffef0bb",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-option/features/custom-field-option-detail.component.ts"
     },
     {
-      "integrity": "sha1:00103197d9d0965695ed657a0ffe3efb5ba5b98b",
+      "integrity": "sha1:b44aac9e5bb147976c88e3a4672fdbcf5c191ac8",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-option/features/custom-field-option-form.component.ts"
     },
     {
@@ -41,7 +41,11 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-option/features/custom-field-option-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:c354d07fcf0906597befa6c6b9f9c06600da82b6",
+      "integrity": "sha1:3a608a9185bb4a01098816611521f27a635a2f54",
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-option/features/custom-field-option-list-translations-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:04eca32e467fe0a8ddbba8fcda1678c7b3c5de18",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-option/features/custom-field-option-list.component.ts"
     },
     {

@@ -38,6 +38,7 @@ import { lastValueFrom } from 'rxjs';
 import { getCustomFieldOptionStandaloneColumns } from '../custom-field-option.columns';
 import { CUSTOM_FIELD_OPTION_LIST_CONFIG } from '../data-access/custom-field-option.list-config';
 import { CustomFieldOptionListActionsCell } from './custom-field-option-list-actions-cell.component';
+import { CustomFieldOptionListTranslationsCell } from './custom-field-option-list-translations-cell.component';
 
 @Component({
   imports: [
@@ -188,6 +189,15 @@ export default class CustomFieldOptionListComponent {
               this.onDelete(customFieldOption),
           },
         }),
+    },
+    {
+      id: 'translations',
+      sticky: 'left',
+      size: 50,
+      enableHiding: false,
+      enableSorting: false,
+      header: '',
+      cell: () => flexRenderComponent(CustomFieldOptionListTranslationsCell),
     },
     {
       id: 'select',

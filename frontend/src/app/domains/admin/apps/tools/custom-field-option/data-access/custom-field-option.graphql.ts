@@ -46,11 +46,10 @@ export const toolsCustomFieldOptionFields: TypedDocumentNode<
       translatedLocales
     }
     code
-    labelI18N
-    searchText
-    translatedLocales
+    labelI18n
     createdAt
     updatedAt
+    translatedLocales
   }
 `;
 
