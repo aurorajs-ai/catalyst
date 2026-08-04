@@ -11,12 +11,12 @@
 
 ## 3. Regeneración del backend y reconciliación
 
-- [ ] 3.1 `catalyst generate back module --name=tools/custom-field-option --force`.
-- [ ] 3.2 Aceptar el `.origin` de `create` y `create-many` (su lógica es íntegramente la del patrón i18n). Verificar que el `create-many` pasa a validar el catálogo UNA vez sobre la unión de los mapas, en lugar de una vez por elemento.
-- [ ] 3.3 **Merge manual** del `.origin` de `update-by-id`, preservando TRES piezas hand-written: (a) el guard de inmutabilidad de `code` con su cita `@rule BR-TOOLS-CUSTOM-FIELD-001`, (b) el cómputo del delta con `Obj.diffAtomic` y su cita `HR-PERSISTENCE-001`, (c) el comentario que explica por qué el mapa i18n ya no necesita restauración manual. Aceptar a ciegas este `.origin` revertiría las tres.
-- [ ] 3.4 Confirmar que los tres handlers inyectan `CoreI18nEmbeddedService` y que ninguno referencia ya `ToolsCustomFieldI18nService`.
-- [ ] 3.5 Verificar que el SDL de `@api/tools/custom-field-option` expone `labelI18n` (minúscula) en los cuatro puntos donde hoy aparece `labelI18N`.
-- [ ] 3.6 Confirmar que no queda ningún `.origin` pendiente tras la reconciliación.
+- [x] 3.1 `catalyst generate back module --name=tools/custom-field-option --force`.
+- [x] 3.2 Aceptar el `.origin` de `create` y `create-many` (su lógica es íntegramente la del patrón i18n). Verificar que el `create-many` pasa a validar el catálogo UNA vez sobre la unión de los mapas, en lugar de una vez por elemento.
+- [x] 3.3 **Merge manual** del `.origin` de `update-by-id`, preservando TRES piezas hand-written: (a) el guard de inmutabilidad de `code` con su cita `@rule BR-TOOLS-CUSTOM-FIELD-001`, (b) el cómputo del delta con `Obj.diffAtomic` y su cita `HR-PERSISTENCE-001`, (c) el comentario que explica por qué el mapa i18n ya no necesita restauración manual. Aceptar a ciegas este `.origin` revertiría las tres.
+- [x] 3.4 Confirmar que los tres handlers inyectan `CoreI18nEmbeddedService` y que ninguno referencia ya `ToolsCustomFieldI18nService`.
+- [x] 3.5 Verificar que el SDL de `@api/tools/custom-field-option` expone `labelI18n` (minúscula) en los cuatro puntos donde hoy aparece `labelI18N`.
+- [x] 3.6 Confirmar que no queda ningún `.origin` pendiente tras la reconciliación.
 
 ## 4. Migración de esquema
 

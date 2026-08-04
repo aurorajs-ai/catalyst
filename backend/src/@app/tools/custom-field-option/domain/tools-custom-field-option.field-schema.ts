@@ -36,18 +36,8 @@ export const ToolsCustomFieldOptionFieldSchema: FieldSchema[] = [
     rules: { minLength: 1 },
   },
   {
-    name: 'labelI18N',
+    name: 'labelI18n',
     type: 'jsonb',
-    nullable: true,
-  },
-  {
-    name: 'searchText',
-    type: 'text',
-    nullable: true,
-  },
-  {
-    name: 'translatedLocales',
-    type: 'array',
     nullable: true,
   },
   {

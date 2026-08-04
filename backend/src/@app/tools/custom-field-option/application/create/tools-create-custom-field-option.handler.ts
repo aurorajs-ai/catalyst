@@ -8,8 +8,12 @@ import {
   ToolsFindCustomFieldOptionByIdService,
 } from '@app/tools/custom-field-option';
 import { ToolsCustomFieldOptionFieldSchema } from '@app/tools/custom-field-option/domain';
-import { ToolsCustomFieldI18nService } from '@app/tools/shared/services';
-import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
+import {
+  ApplySchema,
+  CoreI18nEmbeddedService,
+  EmitEvent,
+  HandlerMeta,
+} from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
@@ -19,7 +23,7 @@ export class ToolsCreateCustomFieldOptionHandler {
     private readonly eventEmitter: EventEmitter2,
     private readonly createService: ToolsCreateCustomFieldOptionService,
     private readonly findByIdService: ToolsFindCustomFieldOptionByIdService,
-    private readonly i18nService: ToolsCustomFieldI18nService,
+    private readonly i18nService: CoreI18nEmbeddedService,
   ) {}
 
   @EmitEvent('tools.customFieldOption.created')
@@ -28,18 +32,15 @@ export class ToolsCreateCustomFieldOptionHandler {
     payload: ToolsCreateCustomFieldOptionInput,
     handlerMeta?: HandlerMeta,
   ): Promise<ToolsCustomFieldOption> {
-    // design.md D3 — labelI18n locale keys must be active system languages.
-    await this.i18nService.assertActiveLocales(payload.labelI18N);
+    await this.i18nService.assertActiveLocales(payload.labelI18n, 'labelI18n');
+    const i18nRecompute = {
+      labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n),
+      translatedLocales: [
+        ...new Set([...this.i18nService.computeTranslatedLocales(payload.labelI18n)]),
+      ],
+    };
 
-    await this.createService.main(
-      {
-        ...payload,
-        translatedLocales: this.i18nService.computeTranslatedLocales(payload.labelI18N),
-        // spec `custom-fields` — search_text concatenates every locale present in labelI18n.
-        searchText: this.i18nService.computeSearchText(payload.labelI18N),
-      },
-      handlerMeta,
-    );
+    await this.createService.main({ ...payload, ...i18nRecompute }, handlerMeta);
 
     return await this.findByIdService.main(payload.id, {}, handlerMeta);
   }

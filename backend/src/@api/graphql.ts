@@ -3402,27 +3402,21 @@ export interface ToolsCreateCustomFieldOptionInput {
     id: string;
     definitionId: string;
     code: GraphQLString;
-    labelI18N?: Nullable<JSON>;
-    searchText?: Nullable<GraphQLString>;
-    translatedLocales?: Nullable<GraphQLString[]>;
+    labelI18n?: Nullable<JSON>;
 }
 
 export interface ToolsUpdateCustomFieldOptionByIdInput {
     id: string;
     definitionId?: Nullable<string>;
     code?: Nullable<GraphQLString>;
-    labelI18N?: Nullable<JSON>;
-    searchText?: Nullable<GraphQLString>;
-    translatedLocales?: Nullable<GraphQLString[]>;
+    labelI18n?: Nullable<JSON>;
 }
 
 export interface ToolsUpdateCustomFieldOptionsInput {
     id?: Nullable<string>;
     definitionId?: Nullable<string>;
     code?: Nullable<GraphQLString>;
-    labelI18N?: Nullable<JSON>;
-    searchText?: Nullable<GraphQLString>;
-    translatedLocales?: Nullable<GraphQLString[]>;
+    labelI18n?: Nullable<JSON>;
 }
 
 export interface ToolsCreateKeyValueInput {
@@ -6137,12 +6131,11 @@ export interface ToolsCustomFieldOption {
     definitionId: string;
     definition?: Nullable<ToolsCustomFieldDefinition>;
     code: GraphQLString;
-    labelI18N?: Nullable<JSON>;
-    searchText?: Nullable<GraphQLString>;
-    translatedLocales?: Nullable<GraphQLString[]>;
+    labelI18n?: Nullable<JSON>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
+    translatedLocales?: Nullable<GraphQLString[]>;
 }
 
 export interface ToolsKeyValue {

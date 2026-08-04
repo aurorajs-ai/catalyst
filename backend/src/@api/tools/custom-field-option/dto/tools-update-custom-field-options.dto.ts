@@ -30,21 +30,7 @@ export class ToolsUpdateCustomFieldOptionsDto {
   @ApiProperty({
     type: Object,
     description:
-      'Human-readable, translatable label of the option, keyed by locale — e.g. { "en": "Email", "es": "Correo electrónico" }. Display-only; never used to resolve the option (that is code\'s job). Locale keys are validated against the active system-language list (coreLangs) by the create/update handler.',
+      'Human-readable, translatable label of the option, keyed by locale — e.g. { "en": "Email", "es": "Correo electrónico" }. Display-only; never used to resolve the option (that is code\'s job). Locale keys are validated against the active system-language list (coreLangs) by the create/update handler. The generator derives the technical columns from this single declaration: label_i18n (the per-locale map), label_i18n_search_text (plain-text concatenation of every locale, for server-side iLike search across all of them — an internal column, deliberately not exposed over GraphQL) and translated_locales (the locale codes actually present, which lets the read path fall back to an available locale when the requested one is missing). Filtering a SELECT/MULTISELECT custom-field column by free text does NOT go through this column: the term is resolved to optionIds client-side via meta.resolveOptionIds, never by joining on the search text (see resolve-custom-field-filter).',
   })
-  labelI18N?: any;
-
-  @ApiProperty({
-    type: String,
-    description:
-      "Plain-text concatenation of every locale's label present in label_i18n. Used both for general search (iLike) and — client-side — to resolve a free-text search term to matching optionIds when the option's definition is SELECT/MULTISELECT and searchable. No _i18n suffix because it is not a per-locale map. Computed/recomputed server-side whenever label_i18n changes.",
-  })
-  searchText?: string;
-
-  @ApiProperty({
-    type: Array,
-    description:
-      'Locale codes actually present in label_i18n (e.g. ["en", "es"]). Lets a consumer know which locales have a translation without inspecting the label_i18n map, and lets the label-read path fall back to an available locale when the requested one is missing. Computed/recomputed server-side alongside label_i18n.',
-  })
-  translatedLocales?: string[];
+  labelI18n?: any;
 }
