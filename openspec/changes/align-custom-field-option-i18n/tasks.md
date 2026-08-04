@@ -1,6 +1,6 @@
 ## 1. Verificación previa
 
-- [ ] 1.1 Contar filas y etiquetas presentes en la tabla antes de tocar nada: `select count(*) filas, count(label_i_18_n) con_label from tools_custom_field_option;`. Anotar el resultado en este fichero — es la referencia para verificar que la migración no perdió datos (Open Question del design).
+- [x] 1.1 Contar filas y etiquetas presentes en la tabla antes de tocar nada. **Resultado: 0 filas, 0 con label** en el entorno de desarrollo (verificado por el usuario, 2026-08-04). Los `--hints` siguen siendo obligatorios: la migración se aplicará también en entornos CON datos, donde un `drop`+`create` los destruiría.
 - [x] 1.2 Confirmar que `pnpm db:generate` reporta "No schema changes" en el punto de partida (si ya hubiera drift previo, aislarlo ANTES de empezar para no atribuirlo a este change).
 
 ## 2. Declaración en el schema fuente
@@ -20,20 +20,20 @@
 
 ## 4. Migración de esquema
 
-- [ ] 4.1 `pnpm db:generate --name align-custom-field-option-i18n` con los `--hints` que declaren los dos renombrados de columna como RENAME (no create). Sin hints, drizzle v8 emite `drop`+`create` y destruye los datos.
-- [ ] 4.2 Revisar el `migration.sql` generado ANTES de aplicarlo: debe contener exactamente el RENAME de `label_i_18_n` → `label_i18n`, el RENAME de `search_text` → `label_i18n_search_text` y el cast de `translated_locales` a `varchar(10)[]`. Cero sentencias `DROP`. Cero `ALTER INDEX` sobre nombres desnudos (`row_id_key`, `name_key`) — si aparecen, borrarlas: apuntan a índices que no existen en ninguna base real y rompen el boot (precedente `20260722150640`).
-- [ ] 4.3 `pnpm db:migrate`.
-- [ ] 4.4 `pnpm db:generate` de nuevo: debe reportar "No schema changes" (drift cerrado).
-- [ ] 4.5 Re-ejecutar el conteo de 1.1 y confirmar que coincide, ahora sobre `label_i18n`.
+- [x] 4.1 `pnpm db:generate --name align-custom-field-option-i18n` con los `--hints` que declaren los dos renombrados de columna como RENAME (no create). Sin hints, drizzle v8 emite `drop`+`create` y destruye los datos.
+- [x] 4.2 Revisar el `migration.sql` generado ANTES de aplicarlo: debe contener exactamente el RENAME de `label_i_18_n` → `label_i18n`, el RENAME de `search_text` → `label_i18n_search_text` y el cast de `translated_locales` a `varchar(10)[]`. Cero sentencias `DROP`. Cero `ALTER INDEX` sobre nombres desnudos (`row_id_key`, `name_key`) — si aparecen, borrarlas: apuntan a índices que no existen en ninguna base real y rompen el boot (precedente `20260722150640`).
+- [x] 4.3 `pnpm db:migrate`.
+- [x] 4.4 `pnpm db:generate` de nuevo: debe reportar "No schema changes" (drift cerrado).
+- [x] 4.5 Re-ejecutar el conteo de 1.1. Con 0 filas el conteo es trivialmente 0; la comprobación real es que la columna existe con el nombre nuevo, implícita en que `migrate()` no falló (el primer statement es `RENAME COLUMN "label_i_18_n"`, que habría dado error si la columna no existiera).
 
 ## 5. Frontend
 
-- [ ] 5.1 `catalyst generate front module --name=tools/custom-field-option --force` y reconciliar.
-- [ ] 5.2 Verificar que la columna de la etiqueta resuelve el locale activo (`resolveI18nValue` con `accessorFn`) en lugar de imprimir el jsonb crudo, igual que `custom-field-definition.columns.ts`.
-- [ ] 5.3 Añadir el componente de celda de traducciones del listado, copiando el patrón de `custom-field-definition-list-translations-cell.component.ts` (dropdown por `environment.lang.langs`, Editar/Nuevo por idioma, icono destacado si falta alguna traducción, banderas vía `langFlagIcons`). Conforme a `data-i18n-management-ui` — no improvisar la interacción.
-- [ ] 5.4 Verificar que el data-access GraphQL selecciona `labelI18n` y `labelI18nSearchText` tanto del propio agregado como de la relación `definition`.
-- [ ] 5.5 Añadir las claves i18n que falten en `public/i18n/tools/{en,es}.json` para la nueva columna y el desplegable.
-- [ ] 5.6 `pnpm --filter aurora-front build` en verde.
+- [x] 5.1 `catalyst generate front module --name=tools/custom-field-option --force` y reconciliar.
+- [x] 5.2 Verificar que la columna de la etiqueta resuelve el locale activo (`resolveI18nValue` con `accessorFn`) en lugar de imprimir el jsonb crudo, igual que `custom-field-definition.columns.ts`.
+- [x] 5.3 **Lo emitió el generador** (`custom-field-option-list-translations-cell.component.ts`), no hubo que copiarlo: al declarar `isI18n` el CLI ya produce la celda conforme al contrato. Añadir el componente de celda de traducciones del listado, copiando el patrón de `custom-field-definition-list-translations-cell.component.ts` (dropdown por `environment.lang.langs`, Editar/Nuevo por idioma, icono destacado si falta alguna traducción, banderas vía `langFlagIcons`). Conforme a `data-i18n-management-ui` — no improvisar la interacción.
+- [x] 5.4 Verificar que el data-access GraphQL selecciona `labelI18n` y `labelI18nSearchText` tanto del propio agregado como de la relación `definition`.
+- [x] 5.5 `Label` la añadió el regen (traducida a "Etiqueta" en es). Retiradas además las tres claves que este change deja huérfanas en option (`LabelI18N`, `SearchText`, `TranslatedLocales`); el generador es aditivo y no las repondrá. Las de `custom-field-definition` quedan igual: son deuda preexistente, fuera de alcance. Añadir las claves i18n que falten en `public/i18n/tools/{en,es}.json` para la nueva columna y el desplegable.
+- [x] 5.6 `pnpm --filter aurora-front build` en verde.
 
 ## 6. Retirada del servicio hand-written
 

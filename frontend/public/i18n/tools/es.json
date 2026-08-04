@@ -59,12 +59,10 @@
     "CustomFieldOptionDetails": "Detalles de la opción de campo personalizado",
     "CustomFieldOptionDetailsDescription": "Completa la información de la opción del campo personalizado.",
     "DefinitionId": "Definición",
-    "LabelI18N": "Etiqueta",
+    "Label": "Etiqueta",
     "NoCustomFieldOptionsFound": "No se encontraron opciones de campos personalizados.",
     "RowId": "ID de fila",
-    "SearchText": "Texto de búsqueda",
-    "Title": "Opciones de campos personalizados",
-    "TranslatedLocales": "Idiomas traducidos"
+    "Title": "Opciones de campos personalizados"
   },
   "key-value": {
     "Description": "Descripción",
