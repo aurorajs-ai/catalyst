@@ -107,7 +107,7 @@ La **lectura** (`find`/`find-by-id`/`get`/`paginate`) de cada agregado de la cap
 - **WHEN** un usuario con `tools.customFieldDefinition.get` lista las definiciones asociadas a una entidad
 - **THEN** obtiene las definiciones (para renderizar formulario/columnas) sin error de autorización
 
-### Requirement: Convención de i18n de datos para label_i18n, search_text y translated_locales
+### Requirement: Convención de i18n de datos para label_i18n, label_i18n_search_text y translated_locales
 
 Todo recurso de dato traducible del dominio de campos personalizados (`custom_field_group`, `custom_field_definition`, `custom_field_option`) SHALL declarar su etiqueta traducible en el YAML como un campo `label` con `isI18n: true` — nunca enumerando a mano las columnas técnicas — y el generador SHALL derivar de esa declaración `label_i18n` (mapa jsonb por locale, solo para display), `label_i18n_search_text` (texto plano que concatena todos los locales presentes, usado en búsqueda general vía `iLike`; el sufijo `_i18n_search_text` es por campo, para evitar colisiones cuando un agregado tiene varios campos traducibles) y `translated_locales` (array `varchar(10)[]` de los locales efectivamente presentes en `label_i18n`). El naming físico de esas columnas es el que fija `data-i18n-conventions` y MUST NOT derivarse con un `snakeCase()` genérico, que produciría `label_i_18_n`. Leer un `label_i18n` en un locale ausente MUST hacer fallback a un locale disponible en lugar de devolver vacío. La validación de los locales contra el catálogo de idiomas activos y el recálculo de las columnas derivadas SHALL enrutarse por el servicio de framework `CoreI18nEmbeddedService`, no por servicios hand-written por agregado.
 
