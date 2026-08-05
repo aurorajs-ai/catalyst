@@ -7,7 +7,9 @@ import { ToolsUpdateCustomFieldOptionByIdHandler } from './tools-update-custom-f
 import { ToolsUpdateCustomFieldOptionByIdService } from './tools-update-custom-field-option-by-id.service';
 
 /**
- * @rule BR-TOOLS-CUSTOM-FIELD-001 — code immutability after creation.
+ * Inmutabilidad de `code` tras la creación. Sin cita `@rule`: ninguna regla del
+ * catálogo cubre este invariante — `BR-TOOLS-CUSTOM-FIELD-001` gobierna
+ * `definition.key`, otro agregado. Documentarla queda como follow-up.
  *
  * Cubre además las dos piezas hand-written que la reconciliación de un regen
  * puede borrar sin avisar (y de hecho lo intentó): el guard de inmutabilidad de
@@ -73,6 +75,29 @@ describe('ToolsUpdateCustomFieldOptionByIdHandler', () => {
     ).rejects.toThrow(BadRequestException);
 
     expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
+  it('throws the FULL translated-error body, statusCode included', async () => {
+    // `toThrow(BadRequestException)` no basta: lo satisface cualquier cuerpo, incluido
+    // un string plano. Y la forma del cuerpo es justamente lo que hace que el error
+    // LLEGUE al usuario — sin `statusCode`, @nestjs/apollo no publica
+    // `extensions.originalError` y el gate del frontend descarta el error, así que no
+    // sale ningún toast. Sin la clave `translation`, el toast saldría en inglés crudo.
+    const error = await handler
+      .main({ id: OPTION_ID, code: 'red-changed' }, undefined, handlerMeta)
+      .then(
+        () => null,
+        (thrown: unknown) => thrown as BadRequestException,
+      );
+
+    expect(error).toBeInstanceOf(BadRequestException);
+    expect(error?.getResponse()).toEqual({
+      statusCode: 400,
+      message:
+        'ToolsCustomFieldOption.code is immutable after creation (attempted to change "red" to "red-changed")',
+      translation: 'tools.error.customFieldOptionCodeImmutable',
+      params: { code: 'red', attemptedCode: 'red-changed' },
+    });
   });
 
   it('rejects the immutable code BEFORE validating locales or touching the i18n service', async () => {

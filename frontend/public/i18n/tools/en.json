@@ -64,6 +64,10 @@
     "RowId": "Row ID",
     "Title": "Custom field options"
   },
+  "error": {
+    "customFieldDefinitionKeyImmutable": "The key \"{{key}}\" is immutable after creation (attempted to change it to \"{{attemptedKey}}\").",
+    "customFieldOptionCodeImmutable": "The code \"{{code}}\" is immutable after creation (attempted to change it to \"{{attemptedCode}}\")."
+  },
   "key-value": {
     "Description": "Description",
     "HideValue": "Hide value",

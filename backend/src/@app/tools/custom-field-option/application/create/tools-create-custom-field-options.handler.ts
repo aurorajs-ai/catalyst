@@ -28,11 +28,6 @@ export class ToolsCreateCustomFieldOptionsHandler {
     payload: ToolsCreateCustomFieldOptionInput[],
     handlerMeta?: HandlerMeta,
   ): Promise<boolean> {
-    // El bulk create se saltaba en su día la validación i18n que el handler
-    // singular sí aplicaba (hallazgo de judgment-day sobre `add-custom-fields`,
-    // ronda 1): una creación masiva ha de dar exactamente las mismas garantías
-    // que N creaciones individuales. Se valida sobre la UNIÓN de los mapas para
-    // no consultar el catálogo de idiomas una vez por elemento.
     await this.i18nService.assertActiveLocales(
       payload.reduce((acc, item) => Object.assign(acc, item.labelI18n ?? {}), {}),
       'labelI18n',

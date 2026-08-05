@@ -74,10 +74,14 @@ ninguno fuera de este repo.
 
 ## Business rules affected
 
-- `BR-TOOLS-CUSTOM-FIELD-001` — `mantiene`. Gobierna la inmutabilidad del identificador máquina; el
-  guard de `code` del update handler de `custom-field-option` la cita y se preserva íntegro en la
-  reconciliación. Su enunciado ("only label_i18n is editable") sigue siendo cierto: el campo GraphQL
-  se llama `labelI18n` antes y después.
+- `BR-TOOLS-CUSTOM-FIELD-001` — no gobierna este agregado. Su título es "Una definición de campo
+  personalizado pertenece a un grupo y su key es inmutable" y su enunciado fija que solo el resto de
+  atributos de `custom-field-definition` (label, flags) son editables — gobierna `definition.key`,
+  no `custom_field_option.code`. `main` citaba esta regla en el guard de inmutabilidad de `code` del
+  update handler de `custom-field-option`; la cita era incorrecta y este change la RETIRA. El
+  invariante sigue aplicado en código (el guard no desaparece), ahora documentado en prosa en vez de
+  con una cita a una regla que no le corresponde. Documentar una regla propia para la inmutabilidad
+  de `option.code` queda como follow-up (ver `tasks.md` 10.3).
 - `BR-TOOLS-CUSTOM-FIELD-004` — no gobierna: opera sobre `entity_types` de `custom_field_group`, que
   este change no toca.
 

@@ -133,19 +133,19 @@
       "path": "backend/src/@api/tools/custom-field-option/controllers/tools-update-custom-field-option-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:945ecb189cbaeaa4474115185e848cc8f4d384ce",
+      "integrity": "sha1:955c2835dc528487b161ae121d31eba2e47ee514",
       "path": "backend/src/@api/tools/custom-field-option/dto/tools-custom-field-option.dto.ts"
     },
     {
-      "integrity": "sha1:2ddb6ef8a91b7c5d9fcefa8a3b9378cf61b4f034",
+      "integrity": "sha1:e4419b70d4c87410b39325e1394062ff3ce4dcb4",
       "path": "backend/src/@api/tools/custom-field-option/dto/tools-create-custom-field-option.dto.ts"
     },
     {
-      "integrity": "sha1:6ec85cd95706ceb884d6fdf804fb782fa9e375c7",
+      "integrity": "sha1:5c1c487df6cb77d703631f8b11742b9141f2e426",
       "path": "backend/src/@api/tools/custom-field-option/dto/tools-update-custom-field-option-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:e3a468f7b66fe80af30c2878b07d23211c00932d",
+      "integrity": "sha1:f9e16fddbbe4c4a5f97362f8c5e09f6dfac7a84b",
       "path": "backend/src/@api/tools/custom-field-option/dto/tools-update-custom-field-options.dto.ts"
     },
     {
@@ -153,7 +153,7 @@
       "path": "backend/src/@api/tools/custom-field-option/dto/index.ts"
     },
     {
-      "integrity": "sha1:1ac1afd0d7750dfe16df5c60d4b10b988786c3ca",
+      "integrity": "sha1:095f6f0a16156b9c502eddba081c55019140d6ae",
       "path": "backend/src/@api/tools/custom-field-option/graphql/tools-custom-field-option.graphql"
     },
     {
