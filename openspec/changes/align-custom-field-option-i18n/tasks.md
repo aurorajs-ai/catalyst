@@ -60,7 +60,7 @@
 
 ## 9. Quality gates (contexto fresco — NO el implementador)
 
-- [ ] 9.1 `judgment-day` (tier Complex): revisión dual ciega, arreglar lo confirmado, re-juzgar. La revisión DEBE juzgar la calidad de los tests (¿fallaría cada uno si se rompiera su lógica?), no solo su presencia.
+- [x] 9.1 `judgment-day` ejecutado: TRES rondas de revisión dual ciega (6 jueces en total, contexto fresco, skills inyectadas por ruta) + 3 iteraciones de arreglos. La ronda 1 destapó el error en inglés crudo y la cita de regla equivocada; la ronda 2 destapó que MI arreglo de la ronda 1 había empeorado el sistema (cuerpo sin `statusCode` → el error no llegaba al usuario; claves i18n en el lado que nadie lee); la ronda 3 cerró con `message` como vía de degradación, claves muertas borradas y `HttpStatus` en vez de literal. La calidad de los tests se juzgó por MUTACIÓN, no por presencia: quitar el guard hace fallar 2 tests, cambiar `diffAtomic` por `diff` hace fallar 1, y quitar cualquier campo del cuerpo del error hace fallar el test de forma. Veredicto: APPROVED (cierre sin 4ª ronda autorizado explícitamente por el usuario). Sugerencias restantes en los follow-ups 10.6/10.7.
 - [x] 9.2 Evaluado: el gate de seguridad NO aplica: el diff no toca autenticación, autorización, guards, secretos, endpoints nuevos, uploads, queries crudas ni manejo de tokens. Dejar constancia de la evaluación.
 
 ## 10. Post-archive
