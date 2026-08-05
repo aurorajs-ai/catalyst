@@ -65,7 +65,7 @@
 
 ## 10. Post-archive
 
-- [ ] 10.1 Tras `/opsx:archive`, ejecutar `/business-rules:promote`. El proposal NO declara ninguna acción sobre reglas (la sección explica que `BR-TOOLS-CUSTOM-FIELD-001` no gobierna este agregado y que la cita errónea se retira), así que se espera un no-op — verificarlo.
+- [x] 10.1 `/business-rules:promote` ejecutado sobre el archive: **no-op confirmado**, cero cambios en el catálogo. Matiz sobre el mecanismo: el parser localiza los dos identificadores citados en la sección y los trata como `mantiene` (no como "ninguna acción declarada"), porque la sección los menciona aunque sea para decir que BR-001 NO gobierna este agregado. El resultado es el mismo — ninguna regla se modifica — pero conviene saber que el parser reacciona a la PRESENCIA del ID, no a la semántica de la prosa.
 
 - [ ] 10.2 Registrar como follow-up la generalización de la celda de traducciones a `@aurora`: tras este change hay CUATRO copias (`country`, `custom-field-group`, `custom-field-definition`, `custom-field-option`), y el design D7 de `centralize-langs` ya la preveía como componente compartido. Pertenece a Framework mode porque el generador es quien emite esos componentes.
 - [ ] 10.3 Registrar follow-up: **documentar una regla de negocio para la inmutabilidad de `option.code`**. El código la aplica (guard en el update handler) pero el catálogo no la recoge; `BR-TOOLS-CUSTOM-FIELD-001` gobierna `definition.key`, otro agregado — la cita errónea que `main` arrastraba se retira en este change (judgment-day R1, hallazgo del Juez A).
