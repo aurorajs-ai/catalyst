@@ -1,12 +1,12 @@
 import { ToolsFindCustomFieldOptionByIdService } from '@app/tools/custom-field-option';
-import { ToolsCustomFieldI18nService } from '@app/tools/shared/services';
+import { CoreI18nEmbeddedService } from '@aurorajs.dev/core-back';
 import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
 import { ToolsCreateCustomFieldOptionHandler } from './tools-create-custom-field-option.handler';
 import { ToolsCreateCustomFieldOptionService } from './tools-create-custom-field-option.service';
 
-/** Covers design.md D3 (i18n-of-data) and the spec's search_text computation requirement. */
+/** Covers design.md D3 (i18n-of-data) and the spec's label_i18n_search_text computation requirement. */
 describe('ToolsCreateCustomFieldOptionHandler', () => {
   const OPTION_ID = '66666666-6666-4666-8666-666666666666';
   const DEFINITION_ID = '33333333-3333-4333-8333-333333333333';
@@ -35,29 +35,29 @@ describe('ToolsCreateCustomFieldOptionHandler', () => {
         { provide: EventEmitter2, useValue: eventEmitter },
         { provide: ToolsCreateCustomFieldOptionService, useValue: createService },
         { provide: ToolsFindCustomFieldOptionByIdService, useValue: findByIdService },
-        { provide: ToolsCustomFieldI18nService, useValue: i18nService },
+        { provide: CoreI18nEmbeddedService, useValue: i18nService },
       ],
     }).compile();
 
     handler = moduleRef.get(ToolsCreateCustomFieldOptionHandler);
   });
 
-  it('validates labelI18n locales and persists computed searchText + translatedLocales', async () => {
+  it('validates labelI18n locales and persists computed labelI18nSearchText + translatedLocales', async () => {
     const payload = {
       id: OPTION_ID,
       definitionId: DEFINITION_ID,
       code: 'red',
-      labelI18N: { en: 'Red', es: 'Rojo' },
+      labelI18n: { en: 'Red', es: 'Rojo' },
     };
 
     await handler.main(payload, handlerMeta);
 
-    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith(payload.labelI18N);
-    expect(i18nService.computeSearchText).toHaveBeenCalledWith(payload.labelI18N);
+    expect(i18nService.assertActiveLocales).toHaveBeenCalledWith(payload.labelI18n, 'labelI18n');
+    expect(i18nService.computeSearchText).toHaveBeenCalledWith(payload.labelI18n);
     expect(createService.main).toHaveBeenCalledWith(
       expect.objectContaining({
         translatedLocales: ['en', 'es'],
-        searchText: 'Red Rojo',
+        labelI18nSearchText: 'Red Rojo',
       }),
       handlerMeta,
     );
@@ -72,7 +72,7 @@ describe('ToolsCreateCustomFieldOptionHandler', () => {
           id: OPTION_ID,
           definitionId: DEFINITION_ID,
           code: 'red',
-          labelI18N: { en: 'Red', de: 'Rot' },
+          labelI18n: { en: 'Red', de: 'Rot' },
         },
         handlerMeta,
       ),

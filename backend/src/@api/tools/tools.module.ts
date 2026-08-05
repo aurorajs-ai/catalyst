@@ -12,7 +12,6 @@ import {
   ToolsExecuteProcedureService,
   ToolsLoadProceduresService,
 } from '@app/tools/procedure/shared/services';
-import { ToolsCustomFieldI18nService } from '@app/tools/shared/services';
 import { SharedModule } from '@aurora/shared.module';
 import { ToolsCustomFieldEntityRegistrarAdapter } from '@bridges/tools/custom-field-entity/adapters';
 import { ToolsCustomFieldDefinitionReaderAdapter } from '@bridges/tools/custom-field/adapters';
@@ -60,10 +59,6 @@ import { ToolsSeeder } from './tools.seeder';
     // Migration lifecycle services — registered here alongside procedure services (HR-MODULES-001)
     ToolsLoadMigrationsService,
     ToolsExecuteMigrationService,
-    // Manually maintained — shared i18n-of-data helper (design.md D3) consumed by the
-    // custom-field-group/-definition/-option create/update handlers. Injects the upstream
-    // CoreGetLangsService directly (SharedModule, imported above); not a cross-BC port.
-    ToolsCustomFieldI18nService,
     ...ToolsHandlers,
     ...ToolsServices,
     ...ToolsRepositories,

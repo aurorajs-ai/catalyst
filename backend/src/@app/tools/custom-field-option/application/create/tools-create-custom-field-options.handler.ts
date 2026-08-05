@@ -1,18 +1,16 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-option.aurora.yaml
- *
- * REFINED (judgment-day Round 1, issue 6) — the bulk create bypassed the i18n validation +
- * derived-column computation the SINGULAR `ToolsCreateCustomFieldOptionHandler` already applies
- * (design.md D3). Applied per-item so a bulk submission gets the exact same guarantees as N
- * individual creates: every item's `labelI18n` locales must be active system languages, and
- * `translatedLocales`/`searchText` are computed from it, never left to whatever the caller sent.
  */
 import { ToolsCreateCustomFieldOptionInput } from '@api/graphql';
 import { ToolsCreateCustomFieldOptionsService } from '@app/tools/custom-field-option';
 import { ToolsCustomFieldOptionFieldSchema } from '@app/tools/custom-field-option/domain';
-import { ToolsCustomFieldI18nService } from '@app/tools/shared/services';
-import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
+import {
+  ApplySchema,
+  CoreI18nEmbeddedService,
+  EmitEvent,
+  HandlerMeta,
+} from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
@@ -21,7 +19,7 @@ export class ToolsCreateCustomFieldOptionsHandler {
   constructor(
     private readonly eventEmitter: EventEmitter2,
     private readonly createService: ToolsCreateCustomFieldOptionsService,
-    private readonly i18nService: ToolsCustomFieldI18nService,
+    private readonly i18nService: CoreI18nEmbeddedService,
   ) {}
 
   @EmitEvent('tools.customFieldOption.created', { returnInputPayload: true })
@@ -30,16 +28,24 @@ export class ToolsCreateCustomFieldOptionsHandler {
     payload: ToolsCreateCustomFieldOptionInput[],
     handlerMeta?: HandlerMeta,
   ): Promise<boolean> {
-    // design.md D3 — every item validated BEFORE any write, same as the singular handler.
-    await Promise.all(payload.map((item) => this.i18nService.assertActiveLocales(item.labelI18N)));
+    await this.i18nService.assertActiveLocales(
+      payload.reduce((acc, item) => Object.assign(acc, item.labelI18n ?? {}), {}),
+      'labelI18n',
+    );
 
-    const enrichedPayload = payload.map((item) => ({
-      ...item,
-      translatedLocales: this.i18nService.computeTranslatedLocales(item.labelI18N),
-      searchText: this.i18nService.computeSearchText(item.labelI18N),
-    }));
+    await this.createService.main(
+      payload.map((item) => {
+        const i18nRecompute = {
+          labelI18nSearchText: this.i18nService.computeSearchText(item.labelI18n),
+          translatedLocales: [
+            ...new Set([...this.i18nService.computeTranslatedLocales(item.labelI18n)]),
+          ],
+        };
 
-    await this.createService.main(enrichedPayload, handlerMeta);
+        return { ...item, ...i18nRecompute };
+      }),
+      handlerMeta,
+    );
 
     return true;
   }

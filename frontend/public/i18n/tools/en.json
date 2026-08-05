@@ -59,12 +59,14 @@
     "CustomFieldOptionDetails": "Custom field option details",
     "CustomFieldOptionDetailsDescription": "Fill in the custom field option information.",
     "DefinitionId": "Definition",
-    "LabelI18N": "Label",
+    "Label": "Label",
     "NoCustomFieldOptionsFound": "No custom field options found.",
     "RowId": "Row ID",
-    "SearchText": "Search text",
-    "Title": "Custom field options",
-    "TranslatedLocales": "Translated locales"
+    "Title": "Custom field options"
+  },
+  "error": {
+    "customFieldDefinitionKeyImmutable": "The key \"{{key}}\" is immutable after creation (attempted to change it to \"{{attemptedKey}}\").",
+    "customFieldOptionCodeImmutable": "The code \"{{code}}\" is immutable after creation (attempted to change it to \"{{attemptedCode}}\")."
   },
   "key-value": {
     "Description": "Description",

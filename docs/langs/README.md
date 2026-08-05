@@ -188,9 +188,10 @@ tras añadir un idioma.
 El campo `isActive` del catálogo (`CoreLang.isActive`) YA NO decide qué idiomas ve el panel — esa
 responsabilidad es de `environment.lang.langs` (ver arriba). Lo único que sigue leyendo `isActive`
 hoy es la validación de traducciones de datos en el backend
-(`ToolsCustomFieldI18nService.assertActiveLocales`, usado por los campos personalizados de
-`tools/custom-field`): rechaza una traducción cuyo locale no esté entre los idiomas activos del
-catálogo.
+(`CoreI18nEmbeddedService.assertActiveLocales`, de `@aurorajs.dev/core-back`, inyectado por los
+handlers de create/update generados — por ejemplo los de `tools/custom-field-option`): rechaza una
+traducción cuyo locale no esté entre los idiomas activos del catálogo, resolviendo el catálogo a
+través del mismo puerto `CoreGetLangsService`.
 
 El backend no puede leer `environment.lang.langs` directamente — es una configuración del build del
 frontend, no algo accesible desde el servidor. Por eso `isActive` sigue existiendo como el único
@@ -223,11 +224,12 @@ de UI de gestión de traducciones), consulta
 `openspec/changes/centralize-langs/design.md` (decisiones D5, D6 y D7) y, cuando exista, el briefing
 en `openspec/changes/centralize-langs/briefings/aurora-catalyst-cli.md`.
 
-Un ejemplo funcionando hoy de la estrategia `embedded`, escrito a mano antes de que existiera el
-generador, es `ToolsCustomFieldI18nService`
-(`backend/src/@app/tools/shared/services/tools-custom-field-i18n.service.ts`): valida locales
+Un ejemplo funcionando hoy de la estrategia `embedded` es `tools/custom-field-option`: sus handlers
+de create/update inyectan `CoreI18nEmbeddedService` (`@aurorajs.dev/core-back`), que valida locales
 activos, calcula `translatedLocales` (la unión de los locales presentes en cualquier campo
-traducible de la fila) y el texto de búsqueda concatenado.
+traducible de la fila) y el texto de búsqueda concatenado. Ya no hace falta un servicio de i18n
+escrito a mano por agregado — el framework lo resuelve a través del mismo puerto
+`CoreGetLangsService`.
 
 ---
 
