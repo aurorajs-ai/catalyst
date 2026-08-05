@@ -76,7 +76,13 @@ describe('ToolsUpdateCustomFieldDefinitionByIdHandler', () => {
     // Object body, never a plain string: the Apollo ErrorLink resolves the toast copy from this
     // translation key. A string body ships an untranslated message — that exact regression reached
     // main on 2026-07-23, so this assertion is what keeps the translated pipeline wired.
+    // `statusCode` es parte del contrato, no un detalle: sin él, @nestjs/apollo no
+    // publica `extensions.originalError` y el gate del frontend descarta el error, de
+    // modo que NO sale ningún toast (peor que un mensaje sin traducir).
     expect((error as BadRequestException).getResponse()).toEqual({
+      statusCode: 400,
+      message:
+        'ToolsCustomFieldDefinition.key is immutable after creation (attempted to change "preferred_contact_method" to "preferred_contact_method_changed")',
       translation: 'tools.error.customFieldDefinitionKeyImmutable',
       params: {
         key: 'preferred_contact_method',

@@ -12306,9 +12306,7 @@ export type ToolsCreateCustomFieldOptionInput = {
   code: Scalars['GraphQLString']['input'];
   definitionId: Scalars['ID']['input'];
   id: Scalars['ID']['input'];
-  labelI18N?: InputMaybe<Scalars['JSON']['input']>;
-  searchText?: InputMaybe<Scalars['GraphQLString']['input']>;
-  translatedLocales?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  labelI18n?: InputMaybe<Scalars['JSON']['input']>;
 };
 
 export type ToolsCreateKeyValueInput = {
@@ -12432,7 +12430,7 @@ export type ToolsCustomFieldGroup = {
 
 export type ToolsCustomFieldOption = {
   __typename?: 'ToolsCustomFieldOption';
-  /** Machine identifier for the option, unique within its definition (see the uniqueDefinitionIdCode compound index on definitionId). Stable; used to resolve the option programmatically (e.g. seeds, integration code). MUST be fixed at creation and MUST stay immutable for the option's whole lifetime — only label_i18n is editable (business rule BR-TOOLS-CUSTOM-FIELD-001, enforced in the update handler). */
+  /** Machine identifier for the option, unique within its definition (see the uniqueDefinitionIdCode compound index on definitionId). Stable; used to resolve the option programmatically (e.g. seeds, integration code). MUST be fixed at creation and MUST stay immutable for the option's whole lifetime — only the translatable label is editable afterwards, enforced by a guard in the update handler. No catalogued business rule covers this invariant yet (BR-TOOLS-CUSTOM-FIELD-001 governs custom-field-definition.key, a different aggregate). */
   code: Scalars['GraphQLString']['output'];
   /** Timestamp when the record was created. Automatically set by the system. Part of the audit trail. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -12443,13 +12441,10 @@ export type ToolsCustomFieldOption = {
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the custom field option. UUID v4 format, generated automatically on creation. This is the value a consumer's <entity>_custom_field_value.value_option_id / value_option_ids soft-reference. */
   id: Scalars['ID']['output'];
-  /** Human-readable, translatable label of the option, keyed by locale — e.g. { "en": "Email", "es": "Correo electrónico" }. Display-only; never used to resolve the option (that is code's job). Locale keys are validated against the active system-language list (coreLangs) by the create/update handler. */
-  labelI18N?: Maybe<Scalars['JSON']['output']>;
+  /** Human-readable, translatable label of the option, keyed by locale — e.g. { "en": "Email", "es": "Correo electrónico" }. Display-only; never used to resolve the option (that is code's job). Locale keys are validated against the active system-language list (coreLangs) by the create/update handler. The generator derives the technical columns from this single declaration: label_i18n (the per-locale map), label_i18n_search_text (plain-text concatenation of every locale, for server-side iLike search across all of them — an internal column, deliberately not exposed over GraphQL) and translated_locales (the locale codes actually present, which lets the read path fall back to an available locale when the requested one is missing). Filtering a SELECT/MULTISELECT custom-field column by free text does NOT go through this column: the term is resolved to optionIds client-side via meta.resolveOptionIds, never by joining on the search text (see resolve-custom-field-filter). */
+  labelI18n?: Maybe<Scalars['JSON']['output']>;
   /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all custom field option records. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** Plain-text concatenation of every locale's label present in label_i18n. Used both for general search (iLike) and — client-side — to resolve a free-text search term to matching optionIds when the option's definition is SELECT/MULTISELECT and searchable. No _i18n suffix because it is not a per-locale map. Computed/recomputed server-side whenever label_i18n changes. */
-  searchText?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Locale codes actually present in label_i18n (e.g. ["en", "es"]). Lets a consumer know which locales have a translation without inspecting the label_i18n map, and lets the label-read path fall back to an available locale when the requested one is missing. Computed/recomputed server-side alongside label_i18n. */
   translatedLocales?: Maybe<Array<Scalars['GraphQLString']['output']>>;
   /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -12625,18 +12620,14 @@ export type ToolsUpdateCustomFieldOptionByIdInput = {
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   definitionId?: InputMaybe<Scalars['ID']['input']>;
   id: Scalars['ID']['input'];
-  labelI18N?: InputMaybe<Scalars['JSON']['input']>;
-  searchText?: InputMaybe<Scalars['GraphQLString']['input']>;
-  translatedLocales?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  labelI18n?: InputMaybe<Scalars['JSON']['input']>;
 };
 
 export type ToolsUpdateCustomFieldOptionsInput = {
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   definitionId?: InputMaybe<Scalars['ID']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
-  labelI18N?: InputMaybe<Scalars['JSON']['input']>;
-  searchText?: InputMaybe<Scalars['GraphQLString']['input']>;
-  translatedLocales?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  labelI18n?: InputMaybe<Scalars['JSON']['input']>;
 };
 
 export type ToolsUpdateKeyValueByIdInput = {
@@ -18007,7 +17998,7 @@ export type ToolsDeleteCustomFieldGroupsMutationVariables = Exact<{
 
 export type ToolsDeleteCustomFieldGroupsMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldGroups: Array<{ __typename?: 'ToolsCustomFieldGroup', rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null> };
 
-export type ToolsCustomFieldOptionFieldsFragment = { __typename?: 'ToolsCustomFieldOption', rowId: number, definitionId: string, code: string, labelI18N?: any | null, searchText?: string | null, translatedLocales?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null };
+export type ToolsCustomFieldOptionFieldsFragment = { __typename?: 'ToolsCustomFieldOption', rowId: number, definitionId: string, code: string, labelI18n?: any | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null };
 
 export type ToolsPaginateCustomFieldOptionsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -18023,7 +18014,7 @@ export type ToolsGetCustomFieldOptionsQueryVariables = Exact<{
 }>;
 
 
-export type ToolsGetCustomFieldOptionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsCustomFieldOption', id: string, rowId: number, definitionId: string, code: string, labelI18N?: any | null, searchText?: string | null, translatedLocales?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null> };
+export type ToolsGetCustomFieldOptionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsCustomFieldOption', id: string, rowId: number, definitionId: string, code: string, labelI18n?: any | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null> };
 
 export type ToolsFindCustomFieldOptionByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -18031,7 +18022,7 @@ export type ToolsFindCustomFieldOptionByIdQueryVariables = Exact<{
 }>;
 
 
-export type ToolsFindCustomFieldOptionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldOption', id: string, rowId: number, definitionId: string, code: string, labelI18N?: any | null, searchText?: string | null, translatedLocales?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null };
+export type ToolsFindCustomFieldOptionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldOption', id: string, rowId: number, definitionId: string, code: string, labelI18n?: any | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null };
 
 export type ToolsFindCustomFieldOptionQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -18039,14 +18030,14 @@ export type ToolsFindCustomFieldOptionQueryVariables = Exact<{
 }>;
 
 
-export type ToolsFindCustomFieldOptionQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldOption', id: string, rowId: number, definitionId: string, code: string, labelI18N?: any | null, searchText?: string | null, translatedLocales?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null };
+export type ToolsFindCustomFieldOptionQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldOption', id: string, rowId: number, definitionId: string, code: string, labelI18n?: any | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null };
 
 export type ToolsCreateCustomFieldOptionMutationVariables = Exact<{
   payload: ToolsCreateCustomFieldOptionInput;
 }>;
 
 
-export type ToolsCreateCustomFieldOptionMutation = { __typename?: 'Mutation', toolsCreateCustomFieldOption?: { __typename?: 'ToolsCustomFieldOption', rowId: number, definitionId: string, code: string, labelI18N?: any | null, searchText?: string | null, translatedLocales?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null };
+export type ToolsCreateCustomFieldOptionMutation = { __typename?: 'Mutation', toolsCreateCustomFieldOption?: { __typename?: 'ToolsCustomFieldOption', rowId: number, definitionId: string, code: string, labelI18n?: any | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null };
 
 export type ToolsCreateCustomFieldOptionsMutationVariables = Exact<{
   payload: Array<InputMaybe<ToolsCreateCustomFieldOptionInput>> | InputMaybe<ToolsCreateCustomFieldOptionInput>;
@@ -18061,7 +18052,7 @@ export type ToolsUpdateCustomFieldOptionByIdMutationVariables = Exact<{
 }>;
 
 
-export type ToolsUpdateCustomFieldOptionByIdMutation = { __typename?: 'Mutation', toolsUpdateCustomFieldOptionById?: { __typename?: 'ToolsCustomFieldOption', rowId: number, definitionId: string, code: string, labelI18N?: any | null, searchText?: string | null, translatedLocales?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null };
+export type ToolsUpdateCustomFieldOptionByIdMutation = { __typename?: 'Mutation', toolsUpdateCustomFieldOptionById?: { __typename?: 'ToolsCustomFieldOption', rowId: number, definitionId: string, code: string, labelI18n?: any | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null };
 
 export type ToolsDeleteCustomFieldOptionByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -18069,7 +18060,7 @@ export type ToolsDeleteCustomFieldOptionByIdMutationVariables = Exact<{
 }>;
 
 
-export type ToolsDeleteCustomFieldOptionByIdMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldOptionById?: { __typename?: 'ToolsCustomFieldOption', rowId: number, definitionId: string, code: string, labelI18N?: any | null, searchText?: string | null, translatedLocales?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null };
+export type ToolsDeleteCustomFieldOptionByIdMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldOptionById?: { __typename?: 'ToolsCustomFieldOption', rowId: number, definitionId: string, code: string, labelI18n?: any | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null };
 
 export type ToolsDeleteCustomFieldOptionsMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -18077,7 +18068,7 @@ export type ToolsDeleteCustomFieldOptionsMutationVariables = Exact<{
 }>;
 
 
-export type ToolsDeleteCustomFieldOptionsMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldOptions: Array<{ __typename?: 'ToolsCustomFieldOption', rowId: number, definitionId: string, code: string, labelI18N?: any | null, searchText?: string | null, translatedLocales?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null> };
+export type ToolsDeleteCustomFieldOptionsMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldOptions: Array<{ __typename?: 'ToolsCustomFieldOption', rowId: number, definitionId: string, code: string, labelI18n?: any | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null> };
 
 export type ToolsKeyValueFieldsFragment = { __typename?: 'ToolsKeyValue', rowId: number, key: string, type: ToolsKeyValueTypeEnum, value?: string | null, isCached: boolean, isActive: boolean, description?: string | null, createdAt?: string | null, updatedAt?: string | null };
 

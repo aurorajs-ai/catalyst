@@ -155,8 +155,9 @@ Rules encoded here — do not reimplement them in a consumer:
 
 With panel and data-translation management both governed by `environment.lang`, `isActive` on the
 catalog is left with exactly one live consumer: **server-side validation of data locales**
-(`backend/src/@app/tools/shared/services/tools-custom-field-i18n.service.ts`,
-`assertActiveLocales` — rejects a `labelI18n` map whose keys aren't active system languages). The
+(`CoreI18nEmbeddedService.assertActiveLocales` from `@aurorajs.dev/core-back` — rejects an i18n map
+whose keys aren't active system languages; it reads the catalog through the same
+`CoreGetLangsService` port). The
 backend cannot read `environment.lang.langs` (it's a frontend build artifact), so this validation
 still gates on the catalog flag. Its long-term role is an OPEN QUESTION
 (`openspec/changes/centralize-langs/design.md`, "Open Questions" — candidates: enforce
@@ -183,11 +184,14 @@ outside CLI codegen, match this naming exactly.
 — cheap, monotonic, answers "does this row have any translated content" (completeness per-field is
 answered by that field's own `_search_text`, not by `translatedLocales`).
 
-Reference implementation of the embedded pattern today (pre-CLI-codegen, hand-written):
-`ToolsCustomFieldI18nService` (`backend/src/@app/tools/shared/services/tools-custom-field-i18n.service.ts`)
-— `assertActiveLocales`, `computeTranslatedLocales`, `computeSearchText`, `resolveLabel` are the
-four operations any embedded-strategy aggregate needs; a future framework service generalizes this
-exact shape (see open question below).
+The four operations any embedded-strategy aggregate needs — `assertActiveLocales`,
+`computeTranslatedLocales`, `computeSearchText`, `resolveLabel` — live in the framework service
+`CoreI18nEmbeddedService` (`@aurorajs.dev/core-back`), which the generated create/update handlers
+inject. There is no hand-written per-aggregate equivalent any more: the reference implementation this
+section used to point at (`ToolsCustomFieldI18nService`) was retired once
+`tools/custom-field-option`, its last consumer, converged to the framework service
+(`align-custom-field-option-i18n`). Do NOT hand-roll a per-aggregate i18n service — declare
+`isI18n` in the YAML and let the codegen wire the framework one.
 
 **This mode boundary does NOT implement the codegen for either strategy** — that's the CLI's
 (`packages/cli/`) job, briefed at `openspec/changes/centralize-langs/briefings/aurora-catalyst-cli.md`

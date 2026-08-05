@@ -19,7 +19,7 @@ import {
   Obj,
   QueryStatement,
 } from '@aurorajs.dev/core-back';
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
@@ -50,11 +50,25 @@ export class ToolsUpdateCustomFieldDefinitionByIdHandler {
 
     // #region customizations
     // @rule BR-TOOLS-CUSTOM-FIELD-001 — key is the machine identifier, fixed at creation.
-    // Translated-error pipeline: the object body carries `translation` + `params`, which the Apollo
-    // ErrorLink / GRAPHQL_ERROR_HANDLER resolves into the toast copy from src/i18n/{lang}/tools.json.
+    // Translated-error pipeline. Two non-obvious requirements, both load-bearing:
+    //   1. `statusCode` MUST be in the body. `HttpException.createBody` passes an object
+    //      argument through verbatim, so it is NOT filled in for us — and
+    //      `@nestjs/apollo` only publishes `extensions.originalError` when
+    //      `response.statusCode` is truthy. Without it the frontend's `hasOriginalError`
+    //      gate (`typeof statusCode === 'number'`) drops the error and NO toast appears.
+    //   2. `translation` is resolved CLIENT-side by Transloco, from
+    //      `frontend/public/i18n/<bc>/*.json` — never from `backend/src/i18n/`, which only
+    //      feeds nestjs-i18n inside the mailer module for e-mail templates. The key must
+    //      therefore exist in the FRONTEND bundle, with `{{param}}` interpolation.
+    //   3. `message` is the degradation path, not decoration: `HttpException.initMessage`
+    //      only reads `response.message`, so without it `exception.message` is the bare
+    //      class name ("Bad Request Exception") in the Nest log AND in the REST response
+    //      body of the controller this same handler backs.
     // Passing an object to the built-in subclass still keeps `instanceof BadRequestException` intact.
     if (payload.key !== undefined && payload.key !== customFieldDefinition.key) {
       throw new BadRequestException({
+        statusCode: HttpStatus.BAD_REQUEST,
+        message: `ToolsCustomFieldDefinition.key is immutable after creation (attempted to change "${customFieldDefinition.key}" to "${payload.key}")`,
         translation: 'tools.error.customFieldDefinitionKeyImmutable',
         params: { key: customFieldDefinition.key, attemptedKey: payload.key },
       });

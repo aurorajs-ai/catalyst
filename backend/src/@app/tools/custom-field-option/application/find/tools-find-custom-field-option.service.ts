@@ -16,10 +16,12 @@ export class ToolsFindCustomFieldOptionService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<ToolsCustomFieldOption> {
-    return await this.repository.find({
+    const customFieldOption = await this.repository.find({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return customFieldOption;
   }
 }
