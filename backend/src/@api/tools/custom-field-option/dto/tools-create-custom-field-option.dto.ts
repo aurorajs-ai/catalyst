@@ -23,7 +23,7 @@ export class ToolsCreateCustomFieldOptionDto {
   @ApiProperty({
     type: String,
     description:
-      "Machine identifier for the option, unique within its definition (see the uniqueDefinitionIdCode compound index on definitionId). Stable; used to resolve the option programmatically (e.g. seeds, integration code). MUST be fixed at creation and MUST stay immutable for the option's whole lifetime — only label_i18n is editable (business rule BR-TOOLS-CUSTOM-FIELD-001, enforced in the update handler).",
+      "Machine identifier for the option, unique within its definition (see the uniqueDefinitionIdCode compound index on definitionId). Stable; used to resolve the option programmatically (e.g. seeds, integration code). MUST be fixed at creation and MUST stay immutable for the option's whole lifetime — only the translatable label is editable afterwards, enforced by a guard in the update handler. No catalogued business rule covers this invariant yet (BR-TOOLS-CUSTOM-FIELD-001 governs custom-field-definition.key, a different aggregate).",
   })
   code: string;
 

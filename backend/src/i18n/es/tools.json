@@ -5,7 +5,6 @@
     "downScriptMissing": "No hay down-script definido para el procedimiento \"{name}\" versión {version}",
     "migrationExecutionFailed": "Error al ejecutar la migración \"{name}\"",
     "migrationUpScriptMissing": "No hay up-script definido para la migración \"{name}\"",
-    "migrationDownScriptMissing": "No hay down-script definido para la migración \"{name}\"",
-    "customFieldDefinitionKeyImmutable": "La clave \"{key}\" es inmutable tras la creación (se intentó cambiar a \"{attemptedKey}\")"
+    "migrationDownScriptMissing": "No hay down-script definido para la migración \"{name}\""
   }
 }

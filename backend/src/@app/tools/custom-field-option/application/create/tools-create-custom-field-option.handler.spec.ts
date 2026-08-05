@@ -6,7 +6,7 @@ import { Test } from '@nestjs/testing';
 import { ToolsCreateCustomFieldOptionHandler } from './tools-create-custom-field-option.handler';
 import { ToolsCreateCustomFieldOptionService } from './tools-create-custom-field-option.service';
 
-/** Covers design.md D3 (i18n-of-data) and the spec's search_text computation requirement. */
+/** Covers design.md D3 (i18n-of-data) and the spec's label_i18n_search_text computation requirement. */
 describe('ToolsCreateCustomFieldOptionHandler', () => {
   const OPTION_ID = '66666666-6666-4666-8666-666666666666';
   const DEFINITION_ID = '33333333-3333-4333-8333-333333333333';

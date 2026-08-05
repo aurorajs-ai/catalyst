@@ -64,6 +64,10 @@
     "RowId": "ID de fila",
     "Title": "Opciones de campos personalizados"
   },
+  "error": {
+    "customFieldDefinitionKeyImmutable": "La clave \"{{key}}\" es inmutable tras la creación (se intentó cambiar a \"{{attemptedKey}}\").",
+    "customFieldOptionCodeImmutable": "El código \"{{code}}\" es inmutable tras la creación (se intentó cambiar a \"{{attemptedCode}}\")."
+  },
   "key-value": {
     "Description": "Descripción",
     "HideValue": "Ocultar valor",

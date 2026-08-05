@@ -16,7 +16,7 @@ import {
   Obj,
   QueryStatement,
 } from '@aurorajs.dev/core-back';
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
@@ -41,10 +41,34 @@ export class ToolsUpdateCustomFieldOptionByIdHandler {
       throw new NotFoundException(`ToolsCustomFieldOption with id: ${payload.id}, not found`);
     }
 
-    // @rule BR-TOOLS-CUSTOM-FIELD-001 — code is the machine identifier, fixed at creation.
+    // #region customizations
+    // `code` is the machine identifier, fixed at creation: only the translatable
+    // label is editable afterwards. Not covered by a catalogued business rule yet
+    // (BR-TOOLS-CUSTOM-FIELD-001 governs `definition.key`, a different aggregate).
+    //
+    // Translated-error pipeline. Two non-obvious requirements, both load-bearing:
+    //   1. `statusCode` MUST be in the body. `HttpException.createBody` passes an object
+    //      argument through verbatim, so it is NOT filled in for us — and
+    //      `@nestjs/apollo` only publishes `extensions.originalError` when
+    //      `response.statusCode` is truthy. Without it the frontend's `hasOriginalError`
+    //      gate (`typeof statusCode === 'number'`) drops the error and NO toast appears.
+    //   2. `translation` is resolved CLIENT-side by Transloco, from
+    //      `frontend/public/i18n/<bc>/*.json` — never from `backend/src/i18n/`, which only
+    //      feeds nestjs-i18n inside the mailer module for e-mail templates.
+    //   3. `message` is the degradation path, not decoration: `HttpException.initMessage`
+    //      only reads `response.message`, so without it `exception.message` is the bare
+    //      class name ("Bad Request Exception") in the Nest log AND in the REST response
+    //      body of the controller this same handler backs.
+    // Passing an object to the built-in subclass still keeps `instanceof BadRequestException` intact.
     if (payload.code !== undefined && payload.code !== customFieldOption.code) {
-      throw new BadRequestException('ToolsCustomFieldOption.code is immutable after creation');
+      throw new BadRequestException({
+        statusCode: HttpStatus.BAD_REQUEST,
+        message: `ToolsCustomFieldOption.code is immutable after creation (attempted to change "${customFieldOption.code}" to "${payload.code}")`,
+        translation: 'tools.error.customFieldOptionCodeImmutable',
+        params: { code: customFieldOption.code, attemptedCode: payload.code },
+      });
     }
+    // #endregion
 
     // HR-PERSISTENCE-001: compute this delta with Obj.diffAtomic, never Obj.diff.
     // Obj.diff recurses into arrays/objects and would emit only the changed
