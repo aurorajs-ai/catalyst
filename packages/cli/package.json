@@ -6,7 +6,7 @@
   "bin": {
     "catalyst": "./bin/run.js"
   },
-  "bugs": "https://github.com/avvale/aurora-catalyst-cli/issues",
+  "bugs": "https://github.com/avvale/aurora-catalyst/issues",
   "dependencies": {
     "@faker-js/faker": "^10.3.0",
     "@inquirer/checkbox": "^5.1.0",
@@ -59,7 +59,7 @@
     "./dist",
     "./oclif.manifest.json"
   ],
-  "homepage": "https://github.com/avvale/aurora-catalyst-cli",
+  "homepage": "https://github.com/avvale/aurora-catalyst/tree/main/packages/cli",
   "keywords": [
     "oclif"
   ],
@@ -98,9 +98,14 @@
       "sheets": {
         "description": "Bidirectional sync between Aurora YAML schemas and Google Sheets"
       }
-    }
+    },
+    "repositoryPrefix": "<%- repo %>/blob/main/packages/cli/<%- commandPath %>"
   },
-  "repository": "https://github.com/avvale/aurora-catalyst-cli",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/avvale/aurora-catalyst.git",
+    "directory": "packages/cli"
+  },
   "scripts": {
     "build": "shx rm -rf dist && tsc -b && shx cp -r src/templates dist/",
     "docs:api": "typedoc",

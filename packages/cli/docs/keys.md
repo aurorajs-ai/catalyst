@@ -25,4 +25,4 @@ EXAMPLES
   $ catalyst keys --out ./keys
 ```
 
-_See code: [src/commands/keys/index.ts](https://github.com/avvale/aurora-catalyst-cli/blob/v1.0.2/src/commands/keys/index.ts)_
+_See code: [src/commands/keys/index.ts](https://github.com/avvale/aurora-catalyst/blob/main/packages/cli/src/commands/keys/index.ts)_
