@@ -31,4 +31,4 @@ EXAMPLES
   $ catalyst add back --force
 ```
 
-_See code: [src/commands/add/index.ts](https://github.com/avvale/aurora-catalyst-cli/blob/v1.0.2/src/commands/add/index.ts)_
+_See code: [src/commands/add/index.ts](https://github.com/avvale/aurora-catalyst/blob/main/packages/cli/src/commands/add/index.ts)_
