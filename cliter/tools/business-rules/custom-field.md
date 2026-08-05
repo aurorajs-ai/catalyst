@@ -5,14 +5,17 @@ aggregates:
   - tools/custom-field-definition
   - tools/custom-field-group
   - tools/custom-field-option
-last_updated: 2026-07-31
+last_updated: 2026-08-05
 keywords:
   - campos personalizados
   - custom fields
   - custom_field_definition
   - custom_field_group
+  - custom_field_option
   - key inmutable
   - immutable key
+  - code inmutable
+  - immutable code
 paths:
   - cliter/tools/custom-field-definition.aurora.yaml
   - cliter/tools/custom-field-group.aurora.yaml
@@ -98,3 +101,38 @@ La asociación grupo↔entidad se resuelve por array-contains sobre `custom_fiel
 ### Reglas relacionadas
 
 - **BR-TOOLS-CUSTOM-FIELD-001** — la definición pertenece a un grupo; este invariante gobierna a qué entidades aflora ese grupo.
+
+
+## BR-TOOLS-CUSTOM-FIELD-005 — El `code` de una opción es inmutable tras la creación
+
+| Campo     | Valor                                          |
+| --------- | ---------------------------------------------- |
+| Tipo      | `validation`                                   |
+| Estado    | `active`                                       |
+| Severidad | `blocking`                                     |
+| Origen    | retro-documentada desde código existente       |
+
+### Enunciado
+
+El `code` de una `custom_field_option` es su identificador máquina dentro del catálogo de opciones de una definición `select`/`multiselect`: se fija en la creación y es **inmutable** durante toda su vida (los valores ya guardados en las entidades consumidoras lo referencian; reescribirlo los dejaría huérfanos). El update handler rechaza con `BadRequestException` traducida (`translation: 'tools.error.customFieldOptionCodeImmutable'`, con `statusCode` en el cuerpo para que el error llegue al usuario) cualquier payload cuyo `code` difiera del persistido; sólo el resto de atributos (label, orden, flags) son editables.
+
+### Casos exhaustivos
+
+| # | `payload.code`        | `code` persistido | Resultado                                      |
+| - | --------------------- | ----------------- | ---------------------------------------------- |
+| 1 | ausente (`undefined`) | `red`             | Update procede; `code` intacto                 |
+| 2 | `red` (igual)         | `red`             | Update procede                                 |
+| 3 | `red-changed`         | `red`             | `BadRequestException` — `code` es inmutable    |
+
+### Implementa
+
+- `backend/src/@app/tools/custom-field-option/application/update/tools-update-custom-field-option-by-id.handler.ts:63` — guard hand-written (región `#region customizations`, el template del CLI no lo conoce): rechaza con `BadRequestException` traducida si el payload de update trae un `code` distinto al persistido; la creación no ofrece vía para reescribirlo después.
+
+### Tests
+
+- `backend/src/@app/tools/custom-field-option/application/update/tools-update-custom-field-option-by-id.handler.spec.ts:72` — `'rejects a payload that changes the immutable code'`
+- `backend/src/@app/tools/custom-field-option/application/update/tools-update-custom-field-option-by-id.handler.spec.ts:80` — `'throws the FULL translated-error body, statusCode included'`
+
+### Reglas relacionadas
+
+- **BR-TOOLS-CUSTOM-FIELD-001** — el invariante análogo sobre `definition.key`; `main` llegó a citar esa regla en este guard y el change `2026-08-05-align-custom-field-option-i18n` retiró la cita por incorrecta, dejando esta regla como follow-up (tasks 10.3).
