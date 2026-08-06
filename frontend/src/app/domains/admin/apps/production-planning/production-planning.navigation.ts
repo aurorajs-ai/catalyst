@@ -97,20 +97,6 @@ export const productionPlanningNavigation: NavItem[] = [
           },
         ],
       },
-      {
-        title: 'EquipmentFormats',
-        translation: 'navigation.EquipmentFormats',
-        url: '/production-planning/equipment-format',
-        icon: 'lucideFilter',
-        permission: 'productionPlanning.equipmentFormat.access',
-      },
-      {
-        title: 'ProductionOrderPositions',
-        translation: 'navigation.ProductionOrderPositions',
-        url: '/production-planning/production-order-position',
-        icon: 'lucideReceiptText',
-        permission: 'productionPlanning.productionOrderPosition.access',
-      },
     ],
   },
 ];
