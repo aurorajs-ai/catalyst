@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/equipment.aurora.yaml
  */
-import { Component, input, linkedSignal, output } from '@angular/core';
+import { Component, computed, effect, input, linkedSignal, output, untracked } from '@angular/core';
 import { form, FormField, maxLength, minLength, required, submit } from '@angular/forms/signals';
 import { itemLabelOf, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -190,35 +190,37 @@ import {
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-8">
-          <label
-            hlmLabel
-            for="roomId"
-          >
-            {{ t('production-planning.equipment.RoomId') }}
-          </label>
-          <hlm-select
-            [formField]="signalForm.roomId"
-            [itemToString]="roomItemToString"
-          >
-            <hlm-select-trigger
-              class="w-full"
-              buttonId="roomId"
+        @if (filteredRoomOptions().length > 0) {
+          <hlm-field class="col-span-12 md:col-span-8">
+            <label
+              hlmLabel
+              for="roomId"
             >
-              <hlm-select-value placeholder="{{ t('Select') }}" />
-            </hlm-select-trigger>
-            <hlm-select-content *hlmSelectPortal>
-              @for (option of roomOptions(); track option.id) {
-                <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
-              }
-            </hlm-select-content>
-          </hlm-select>
-          @for (error of signalForm.roomId().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
+              {{ t('production-planning.equipment.RoomId') }}
+            </label>
+            <hlm-select
+              [formField]="signalForm.roomId"
+              [itemToString]="roomItemToString"
+            >
+              <hlm-select-trigger
+                class="w-full"
+                buttonId="roomId"
+              >
+                <hlm-select-value placeholder="{{ t('Select') }}" />
+              </hlm-select-trigger>
+              <hlm-select-content *hlmSelectPortal>
+                @for (option of filteredRoomOptions(); track option.id) {
+                  <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
+                }
+              </hlm-select-content>
+            </hlm-select>
+            @for (error of signalForm.roomId().errors(); track error.kind) {
+              <hlm-field-error [validator]="error.kind">
+                {{ error | validationMessage }}
+              </hlm-field-error>
+            }
+          </hlm-field>
+        }
       </form>
     </ng-container>
   `,
@@ -267,6 +269,30 @@ export class EquipmentFormComponent {
     minLength(path.processIds, 1);
     required(path.productionCenterId);
   });
+
+  // #region AI customizations
+  // rooms depend on the selected production center: no center -> no options
+  protected readonly filteredRoomOptions = computed(() => {
+    const productionCenterId = this.signalForm.productionCenterId().value();
+    if (!productionCenterId) return [];
+    return this.roomOptions().filter((room) => room.productionCenterId === productionCenterId);
+  });
+
+  constructor() {
+    // changing the production center invalidates a room that belongs to another center
+    effect(() => {
+      const productionCenterId = this.signalForm.productionCenterId().value();
+      untracked(() => {
+        const roomId = this.model().roomId;
+        if (!roomId || !this.roomOptions().length) return;
+        const room = this.roomOptions().find((option) => option.id === roomId);
+        if (room?.productionCenterId !== productionCenterId) {
+          this.model.update((value) => ({ ...value, roomId: null }));
+        }
+      });
+    });
+  }
+  // #endregion
 
   submit(): void {
     submit(this.signalForm, async () => {
