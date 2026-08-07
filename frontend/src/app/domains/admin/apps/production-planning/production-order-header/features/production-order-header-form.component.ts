@@ -37,7 +37,7 @@ import {
         novalidate
         (submit)="$event.preventDefault(); submit()"
       >
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label
             hlmLabel
             for="productionCenterId"
@@ -75,79 +75,6 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="code"
-          >
-            {{ t('production-planning.production-order-header.Code') }}
-          </label>
-          <input
-            id="code"
-            [formField]="signalForm.code"
-            hlmInput
-          />
-          @for (error of signalForm.code().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="status"
-          >
-            {{ t('production-planning.production-order-header.Status') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
-          </label>
-          <hlm-select [formField]="signalForm.status">
-            <hlm-select-trigger
-              aria-required="true"
-              class="w-full"
-              buttonId="status"
-            >
-              <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
-              <ng-template
-                hlmSelectValueTemplate
-                let-value
-              >
-                {{ t('production-planning.production-order-header.Status.' + value) }}
-              </ng-template>
-            </hlm-select-trigger>
-            <hlm-select-content *hlmSelectPortal>
-              <hlm-select-item value="PENDING">
-                {{ t('production-planning.production-order-header.Status.PENDING') }}
-              </hlm-select-item>
-              <hlm-select-item value="PROVISIONED">
-                {{ t('production-planning.production-order-header.Status.PROVISIONED') }}
-              </hlm-select-item>
-              <hlm-select-item value="CANCELLED">
-                {{ t('production-planning.production-order-header.Status.CANCELLED') }}
-              </hlm-select-item>
-              <hlm-select-item value="IN_PROGRESS">
-                {{ t('production-planning.production-order-header.Status.IN_PROGRESS') }}
-              </hlm-select-item>
-              <hlm-select-item value="ON_HOLD">
-                {{ t('production-planning.production-order-header.Status.ON_HOLD') }}
-              </hlm-select-item>
-              <hlm-select-item value="DONE">
-                {{ t('production-planning.production-order-header.Status.DONE') }}
-              </hlm-select-item>
-            </hlm-select-content>
-          </hlm-select>
-          @for (error of signalForm.status().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-
-        <hlm-field class="col-span-12 md:col-span-4">
           <label
             hlmLabel
             for="productId"
@@ -260,7 +187,7 @@ import {
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-3">
           <label
             hlmLabel
             for="totalEstimatedWeight"
@@ -280,7 +207,7 @@ import {
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-3">
           <label
             hlmLabel
             for="totalWeight"
@@ -300,7 +227,7 @@ import {
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-3">
           <label
             hlmLabel
             for="totalProcessedWeight"
@@ -320,7 +247,7 @@ import {
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12">
+        <hlm-field class="col-span-12 md:col-span-3">
           <label
             hlmLabel
             for="totalDuration"
@@ -401,7 +328,11 @@ export class ProductionOrderHeaderFormComponent {
 
   submit(): void {
     submit(this.signalForm, async () => {
-      this.save.emit(this.model() as unknown as ProductionPlanningProductionOrderHeader);
+      // #region AI customizations
+      // On create, code travels as null so the database trigger generates it (YYYY/NNNN).
+      const payload = this.mode() === 'new' ? { ...this.model(), code: null } : this.model();
+      this.save.emit(payload as unknown as ProductionPlanningProductionOrderHeader);
+      // #endregion
     });
   }
 }
