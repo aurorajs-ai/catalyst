@@ -1,10 +1,13 @@
 import '@angular/compiler';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
+import { toast } from '@spartan-ng/brain/sonner';
 import { auroraGraphqlErrorHandlerFactory } from './aurora-graphql-error.handler';
 
-const { toastError } = vi.hoisted(() => ({ toastError: vi.fn() }));
-vi.mock('@spartan-ng/brain/sonner', () => ({ toast: { error: toastError } }));
+// The unit-test builder runs vitest with isolate:false, so spec files share the
+// module registry: vi.mock() races against earlier real imports of the handler.
+// Spying on the shared toast instance intercepts regardless of load order.
+let toastError: ReturnType<typeof vi.spyOn>;
 
 function setup() {
   const translate = vi.fn().mockReturnValue('Something went wrong');
@@ -16,7 +19,13 @@ function setup() {
 }
 
 describe('auroraGraphqlErrorHandlerFactory', () => {
-  beforeEach(() => toastError.mockClear());
+  beforeEach(() => {
+    toastError = vi.spyOn(toast, 'error').mockImplementation(() => undefined as never);
+  });
+
+  afterEach(() => {
+    toastError.mockRestore();
+  });
 
   it('shows a toast for each GraphQL error message', () => {
     const { handler } = setup();
