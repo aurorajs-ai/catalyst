@@ -1,6 +1,5 @@
 import { businessPartnerPortalNavigation } from './apps/business-partner-portal';
 import { commonNavigation } from './apps/common';
-import { gapFinderWorkbenchNavigation } from './apps/gap-finder/workbench';
 import { hubNavigation } from './apps/hub';
 import { iamNavigation } from './apps/iam';
 import { lacremNavigation } from './apps/lacrem';
@@ -13,7 +12,7 @@ import { toolsNavigation } from './apps/tools';
 import type { NavItem } from './layout/sidebar/types';
 
 export const navigationData = () => ({
-  // "Proyectos": el dashboard y los dominios de negocio (proyectos).
+  // "Projects": the dashboard and business domains (projects).
   projects: [
     {
       title: 'Dashboard',
@@ -24,9 +23,8 @@ export const navigationData = () => ({
     ...businessPartnerPortalNavigation,
     ...lacremNavigation,
     ...productionPlanningNavigation,
-    ...gapFinderWorkbenchNavigation,
   ] satisfies NavItem[],
-  // "Plataforma": módulos transversales de administración de la plataforma.
+  // "Platform": cross-functional modules for platform administration.
   navMain: [
     ...hubNavigation,
     ...reportingNavigation,

@@ -33,7 +33,6 @@ import {
 } from '@app/business-partner-portal/business-partner-portal.relations';
 import { commonRelations, commonSchema } from '@app/common/common.relations';
 import { dashboardRelations, dashboardSchema } from '@app/dashboard/dashboard.relations';
-import { gapFinderRelations, gapFinderSchema } from '@app/gap-finder/gap-finder.relations';
 import { hubRelations, hubSchema } from '@app/hub/hub.relations';
 import { iamRelations, iamSchema } from '@app/iam/iam.relations';
 import { lacremRelations, lacremSchema } from '@app/lacrem/lacrem.relations';
@@ -62,7 +61,6 @@ export const auroraDrizzleSchema = {
   ...lacremSchema,
   ...sapIntegrationSchema,
   ...partnerSchema,
-  ...gapFinderSchema,
   ...businessPartnerPortalSchema,
   ...productionPlanningSchema,
 };
@@ -225,9 +223,6 @@ export const auroraDrizzleRelations = {
   ...lacremRelations,
   ...sapIntegrationRelations,
   ...partnerRelations,
-  // gap-finder: solo relaciones intra-BC (company/study/decision/position/study-run);
-  // ninguna FK cruza de BC, así que no aporta entradas a crossBcRelations.
-  ...gapFinderRelations,
   ...businessPartnerPortalRelations,
   ...productionPlanningRelations,
   // Deep-merge the cross-BC entries: EXTEND the per-BC relations map, never

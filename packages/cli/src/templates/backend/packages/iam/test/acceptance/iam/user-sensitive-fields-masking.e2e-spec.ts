@@ -250,9 +250,8 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-001)', () => {
       // Explicit Content-Type: the e2e harness's `mime` mock (jest-e2e moduleNameMapper) makes
       // superagent's implicit `.type('json')` shorthand resolve to `null`, which breaks its JSON
       // body serialization (`.send({...})` throws a byteLength TypeError). Same documented
-      // constraint as test/acceptance/tools/custom-field-permissions.e2e-spec.ts and
-      // test/acceptance/gap-finder/system-health.e2e-spec.ts — setting the full mime type
-      // explicitly skips the shorthand lookup entirely.
+      // constraint as test/acceptance/tools/custom-field-permissions.e2e-spec.ts — setting the
+      // full mime type explicitly skips the shorthand lookup entirely.
       .set('Content-Type', 'application/json')
       .send({ query: { where: { id: { eq: sentinelUserId } } } })
       .expect(200);

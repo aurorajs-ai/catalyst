@@ -3,7 +3,7 @@ import { defineConfig } from 'drizzle-kit';
 /**
  * drizzle-kit configuration — schema-migration generation for the WHOLE app.
  *
- * Decisions (change add-gap-finder-bc, tarea 7.0):
+ * Decisions:
  *
  * - `schema` is a GLOB over the leaf `*.schema.ts` files (CLI-generated, they
  *   import ONLY `drizzle-orm/pg-core`), NOT the merged assembly point

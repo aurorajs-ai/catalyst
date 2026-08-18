@@ -95,14 +95,14 @@ const APPS_PATH_SEGMENT = /(^|\/)apps(\/|$)/;
  * bounded-context `apps/` directory, and return the local names they bound.
  *
  * Keys off the `apps/` path segment instead of deriving the expected import path from a BC's
- * directory name. A BC with a nested module (e.g. `gap-finder/workbench`) has an import path and
+ * directory name. A BC with a nested module (e.g. `nested-bc/workbench`) has an import path and
  * a bound identifier that don't match the parent BC's name; name-derived removal misses it, this
  * does not. Covers every binding form: named (`{ x }`, with or without `as` alias), default, and
  * namespace (`* as ns`) — for both `import` declarations and `export … from` re-exports.
  *
  * @param {import('ts-morph').SourceFile} sourceFile - File to mutate.
  * @returns {string[]} Local names bound by the removed declarations, e.g.
- *   `['iamNavigation', 'gapFinderWorkbenchNavigation']`. Callers use these to strip the
+ *   `['iamNavigation', 'nestedBcWorkbenchNavigation']`. Callers use these to strip the
  *   corresponding usages (spreads, array items) elsewhere in the file.
  */
 export function removeAppsImports(sourceFile) {
@@ -276,7 +276,7 @@ function recurseIntoChildrenArray(element) {
  * Remove every array element whose OWN `loadChildren`/`loadComponent` (or any other own
  * property — `children` excluded) carries a dynamic `import('./apps/…')` call — the actual
  * signal a bounded-context route entry carries, independent of its `path` value or nesting
- * depth. A route for a nested BC module (e.g. `path: 'gap-finder/workbench'`) has no `path` that
+ * depth. A route for a nested BC module (e.g. `path: 'nested-bc/workbench'`) has no `path` that
  * equals any BC's directory name, so matching on `path` misses it; matching on the import it
  * loads does not.
  *

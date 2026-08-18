@@ -230,9 +230,9 @@ describe('parseFrontendModulePath', () => {
     // modules have no YAML either, but they ARE modules and the nudge is right for them.
     assert.deepEqual(
       parseFrontendModulePath(
-        'frontend/src/app/domains/admin/apps/gap-finder/workbench/features/triage.page.ts',
+        'frontend/src/app/domains/admin/apps/nested-bc/workbench/features/triage.page.ts',
       ),
-      { bc: 'gap-finder', module: 'workbench' },
+      { bc: 'nested-bc', module: 'workbench' },
     );
     assert.deepEqual(
       parseFrontendModulePath(
@@ -263,7 +263,7 @@ describe('isVendoredUiPath', () => {
     // `apps/<bc>/<module>/ui/` is ordinary application code — 9 derive files live
     // in such folders. Only the vendored `frontend/libs/ui/` tree is Spartan's.
     assert.equal(
-      isVendoredUiPath('frontend/src/app/domains/admin/apps/gap-finder/study/ui/delta-card.ts'),
+      isVendoredUiPath('frontend/src/app/domains/admin/apps/nested-bc/study/ui/delta-card.ts'),
       false,
     );
   });
@@ -347,10 +347,10 @@ describe('classifyPath — frontend', () => {
   it('classifies a module WITHOUT a matching YAML as hand-written', () => {
     assert.deepEqual(
       classifyPath(
-        'frontend/src/app/domains/admin/apps/gap-finder/workbench/features/triage.page.ts',
+        'frontend/src/app/domains/admin/apps/nested-bc/workbench/features/triage.page.ts',
         root,
       ),
-      { kind: 'frontend-hand-written', bc: 'gap-finder', module: 'workbench' },
+      { kind: 'frontend-hand-written', bc: 'nested-bc', module: 'workbench' },
     );
   });
 
