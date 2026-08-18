@@ -154,7 +154,6 @@ import {
             {{ t('gap-finder.position.OpenedAt') }}
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.openedAt"
             inputId="openedAt"
           />
@@ -173,7 +172,6 @@ import {
             {{ t('gap-finder.position.ClosedAt') }}
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.closedAt"
             inputId="closedAt"
           />

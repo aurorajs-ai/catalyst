@@ -190,7 +190,6 @@ import { type ReportingReport } from '@src/src/app/aurora.types';
             {{ t('reporting.report.LastRunAt') }}
           </label>
           <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.lastRunAt"
             inputId="lastRunAt"
           />

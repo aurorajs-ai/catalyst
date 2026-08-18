@@ -189,7 +189,6 @@ import {
             {{ t('production-planning.production-order-position-event.StartAt') }}
           </label>
           <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.startAt"
             inputId="startAt"
           />
@@ -208,7 +207,6 @@ import {
             {{ t('production-planning.production-order-position-event.EndAt') }}
           </label>
           <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.endAt"
             inputId="endAt"
           />

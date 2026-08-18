@@ -133,7 +133,6 @@ import { type GapFinderCompany, type GapFinderSpecialSituation } from '@src/src/
             </span>
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.detectedDate"
             inputId="detectedDate"
           />
@@ -152,7 +151,6 @@ import { type GapFinderCompany, type GapFinderSpecialSituation } from '@src/src/
             {{ t('gap-finder.special-situation.EventDate') }}
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.eventDate"
             inputId="eventDate"
           />

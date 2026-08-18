@@ -2,7 +2,6 @@
   <%~ include('/partials/form/field-label', it) %>
   <au-datetime-picker
     inputId="<%= it.propCamel %>"
-    [triggerLabel]="t('SelectDate')"
     [formField]="signalForm.<%= it.propCamel %>"
   />
   <%~ include('/partials/form/field-errors', it) %>

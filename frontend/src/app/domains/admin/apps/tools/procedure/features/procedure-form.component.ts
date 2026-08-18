@@ -262,7 +262,6 @@ import { type ToolsProcedure } from '@src/src/app/aurora.types';
             {{ t('tools.procedure.ExecutedAt') }}
           </label>
           <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.executedAt"
             inputId="executedAt"
           />
@@ -281,7 +280,6 @@ import { type ToolsProcedure } from '@src/src/app/aurora.types';
             {{ t('tools.procedure.CheckedAt') }}
           </label>
           <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.checkedAt"
             inputId="checkedAt"
           />

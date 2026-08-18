@@ -131,7 +131,6 @@ import { type GapFinderPosition, type GapFinderPositionEvent } from '@src/src/ap
             </span>
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.eventDate"
             inputId="eventDate"
           />

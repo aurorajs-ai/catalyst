@@ -158,7 +158,6 @@ import {
             {{ t('gap-finder.watchlist-item.NextEarnings') }}
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.nextEarnings"
             inputId="nextEarnings"
           />

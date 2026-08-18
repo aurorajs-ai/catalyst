@@ -110,7 +110,6 @@ import { type BusinessPartnerPortalSalesInvoiceHeader } from '@src/src/app/auror
             </span>
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.invoiceDate"
             inputId="invoiceDate"
           />
@@ -129,7 +128,6 @@ import { type BusinessPartnerPortalSalesInvoiceHeader } from '@src/src/app/auror
             {{ t('business-partner-portal.sales-invoice-header.DueDate') }}
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.dueDate"
             inputId="dueDate"
           />

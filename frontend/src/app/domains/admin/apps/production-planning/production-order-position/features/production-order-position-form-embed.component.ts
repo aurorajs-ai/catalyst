@@ -127,7 +127,6 @@ import { type ProductionPlanningProductionOrderPosition } from '@src/src/app/aur
             {{ t('production-planning.production-order-position.StartDate') }}
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.startDate"
             inputId="startDate"
           />
@@ -146,7 +145,6 @@ import { type ProductionPlanningProductionOrderPosition } from '@src/src/app/aur
             {{ t('production-planning.production-order-position.EndDate') }}
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.endDate"
             inputId="endDate"
           />

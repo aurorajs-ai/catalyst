@@ -1,6 +1,7 @@
 import { Component, computed, input, model } from '@angular/core';
 import { provideUtcDateAdapter } from '@spartan-ng/brain/date-time';
 import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
+import { formatUtcDate } from './format-utc-date';
 import { utcDatePrefix } from './utc-date-prefix';
 
 /**
@@ -28,8 +29,19 @@ import { utcDatePrefix } from './utc-date-prefix';
  *   that the UTC adapter encoded. Shape is preserved: date-only inputs stay
  *   date-only; timestamp inputs keep their time suffix.
  *
+ * **No placeholder, full-width trigger.** The trigger projects no text: the
+ * field's `<label for>` (wired through `inputId`) already states what the box
+ * does, and a hard-coded placeholder needs a translation key of its own. The
+ * `w-full` class is required because Spartan renders `hlm-popover` and
+ * `hlm-date-picker-trigger` as inline hosts, so the `inline-flex` button would
+ * otherwise shrink to its content instead of filling the field.
+ *
+ * **Display format.** The trigger renders the picked day as `DD-MM-YYYY` via
+ * `formatUtcDate`, replacing Spartan's default `toDateString()` output
+ * (`Tue Aug 04 2026`).
+ *
  * @example
- * <au-date-picker inputId="expiresAt" [triggerLabel]="t('SelectDate')" [formField]="form.expiresAt" />
+ * <au-date-picker inputId="expiresAt" [formField]="form.expiresAt" />
  */
 @Component({
   selector: 'au-date-picker',
@@ -40,11 +52,13 @@ import { utcDatePrefix } from './utc-date-prefix';
     <hlm-date-picker
       [date]="valueAsDate()"
       [disabled]="disabled()"
+      [formatDate]="formatDate"
       (dateChange)="onDateChange($event)"
     >
-      <hlm-date-picker-trigger [buttonId]="inputId()">
-        {{ triggerLabel() }}
-      </hlm-date-picker-trigger>
+      <hlm-date-picker-trigger
+        class="w-full font-normal"
+        [buttonId]="inputId()"
+      />
     </hlm-date-picker>
   `,
 })
@@ -53,8 +67,10 @@ export class DatePicker {
   // `FormValueControl<string | null>` and binds via `[formField]`.
   readonly value = model<string | null>(null);
   readonly inputId = input<string>('');
-  readonly triggerLabel = input<string>('Select date');
   readonly disabled = input<boolean>(false);
+
+  /** Aliased as a class member because a template cannot reference a module-scope function. */
+  protected readonly formatDate = formatUtcDate;
 
   /**
    * Derived `Date` for the picker's `[date]` input. Parses the ISO string from
@@ -94,7 +110,7 @@ export class DatePicker {
    * - Non-canonical / unexpected input → falls back to bare `YYYY-MM-DD`
    *   (safe; does NOT blindly slice(10) which would append garbage).
    */
-  protected onDateChange(date: Date | undefined): void {
+  protected onDateChange(date: Date | null | undefined): void {
     if (!date) {
       this.value.set(null);
       return;

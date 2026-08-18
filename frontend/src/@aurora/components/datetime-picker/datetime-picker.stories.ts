@@ -16,12 +16,7 @@ const meta: Meta<DateTimePicker> = {
     inputId: {
       control: 'text',
       description:
-        'HTML id forwarded to the calendar trigger button so a `<label for="">` can associate with the control.',
-    },
-    triggerLabel: {
-      control: 'text',
-      description:
-        'Text rendered inside the calendar trigger button. Should already be translated by the host (e.g. `t("SelectDate")`).',
+        'HTML id forwarded to the calendar trigger button so a `<label for="">` can associate with the control. Effectively REQUIRED: the trigger projects no text, so that association is the button\'s only accessible name.',
     },
     disabled: {
       control: 'boolean',
@@ -32,13 +27,12 @@ const meta: Meta<DateTimePicker> = {
   args: {
     value: null,
     inputId: 'expiresAt',
-    triggerLabel: 'Select date',
     disabled: false,
   },
   parameters: {
     aurora: {
       category: 'form',
-      when: 'Any field that stores a full date-and-time moment (ISO `YYYY-MM-DDTHH:mm:ssZ`). Runtime target of the YAML `type: dateTime` widget. Composes a calendar date picker with a `<input type="time" step="1">` for second-level precision, both anchored to the UTC frame.',
+      when: 'Any field that stores a full date-and-time moment (ISO `YYYY-MM-DDTHH:mm:ssZ`). Runtime target of the YAML `type: dateTime` widget. Composes a calendar date picker with a `<input type="time" step="1">` for second-level precision, both anchored to the UTC frame. The trigger button spans the full field width, projects no placeholder text (the field `<label>` names the control), and renders the picked day as `DD-MM-YYYY`.',
       whenNot:
         'For date-only fields (`YYYY-MM-DD`) use `<au-date-picker>` — it emits a bare date string without a time suffix and is lighter. Do not use `<au-datetime-picker>` when seconds are irrelevant or the field type is `date`.',
     },
@@ -53,13 +47,12 @@ export const WithPreselectedValue: Story = {
   name: 'With preselected value (edit mode)',
   args: {
     value: '2026-06-13T14:30:45Z',
-    triggerLabel: 'Select date',
   },
   parameters: {
     docs: {
       description: {
         story:
-          'Component initializes with an existing ISO datetime string — the typical edit-mode scenario. The calendar shows June 13 and the time input shows 14:30:45. A future `play` interaction would verify that changing only the calendar day keeps the 14:30:45 suffix, and that changing the time input emits the updated full ISO string.',
+          'Component initializes with an existing ISO datetime string — the typical edit-mode scenario. The trigger button reads `13-06-2026` (never the ISO string, and never Spartan default `Fri Jun 13 2026`), the calendar shows June 13, and the time input shows 14:30:45. A future `play` interaction would verify that changing only the calendar day keeps the 14:30:45 suffix, and that changing the time input emits the updated full ISO string.',
       },
     },
   },
@@ -69,7 +62,6 @@ export const MidnightEdgeCase: Story = {
   name: 'Midnight UTC (00:00:00)',
   args: {
     value: '2026-06-13T00:00:00Z',
-    triggerLabel: 'Select date',
   },
   parameters: {
     docs: {
@@ -86,7 +78,6 @@ export const StradleMidnightUTC: Story = {
   args: {
     value: '2026-06-13T23:30:00Z',
     inputId: 'expiresAt',
-    triggerLabel: 'Select date',
   },
   parameters: {
     docs: {
@@ -102,7 +93,6 @@ export const Disabled: Story = {
   args: {
     disabled: true,
     value: '2026-06-13T10:00:00Z',
-    triggerLabel: 'Select date',
   },
   parameters: {
     docs: {
@@ -118,7 +108,6 @@ export const NoDatePickedYet: Story = {
   name: 'No date picked — time input disabled',
   args: {
     value: null,
-    triggerLabel: 'Select date',
     disabled: false,
   },
   parameters: {
