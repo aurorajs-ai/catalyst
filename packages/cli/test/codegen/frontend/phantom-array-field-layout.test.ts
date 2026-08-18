@@ -70,8 +70,13 @@ describe('frontend codegen — phantom array field does not corrupt form layout'
       const schema = loadSchema('production-planning', 'equipment');
       const out = render(TEMPLATE_FORM, buildTemplateData(schema));
 
-      // The phantom field emits no control: no label bound to it.
-      expect(out).to.not.include('for="processes"');
+      // The phantom field emits no control: nothing binds to it. Assert the
+      // formField binding, not the label for attribute — hlmFieldLabel never emits
+      // one, so a for assertion would pass even if the field DID render.
+      expect(out).to.not.include('signalForm.processes');
+      // Witness: the real fields DO bind, so the assertion above cannot pass
+      // vacuously just because the whole form failed to render.
+      expect(out).to.include('signalForm.name');
     });
   });
 

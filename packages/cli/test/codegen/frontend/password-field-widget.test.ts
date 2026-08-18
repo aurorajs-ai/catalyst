@@ -9,8 +9,10 @@
  *   (d) add `AuroraPasswordInput` to `@Component.imports`.
  *   (e) NOT import `HlmInputImports` solely for the password field (the component
  *       owns its own `hlmInput`).
- *   (f) STILL import `HlmLabelImports` + `ValidationMessagePipe` — password is a
- *       non-boolean field that uses the external `field-label.eta`.
+ *   (f) STILL import `ValidationMessagePipe` — password is a non-boolean field
+ *       that uses the external `field-label.eta`. `HlmLabelImports` is dead:
+ *       `field-label.eta` emits `hlmFieldLabel`, already exported by the
+ *       `HlmFieldImports` this component already imports for `<hlm-field>`.
  *   (g) HlmPasswordStrength imported from `@aurora` when a password field is present.
  *   (h-new) strength meter binds [rules]="passwordRules" (not empty/missing).
  *   (i-new) form component emits a stable `passwordRules` member (OnPush-safe).
@@ -185,13 +187,13 @@ describe('frontend codegen — password-field widget: <aurora-password-input> em
       });
     });
 
-    it('(i) STILL has HlmLabelImports in @Component.imports (password is non-boolean, uses field-label)', () => {
+    it('(i) does NOT have HlmLabelImports in @Component.imports (field-label.eta now emits hlmFieldLabel, covered by HlmFieldImports)', () => {
       withFixturesCwd(() => {
         const schema = loadSchema('iam', 'credential');
         const out = render(TEMPLATE_FORM, buildTemplateData(schema));
 
         const componentImports = extractComponentImports(out);
-        expect(componentImports).to.include('HlmLabelImports');
+        expect(componentImports).to.not.include('HlmLabelImports');
       });
     });
 

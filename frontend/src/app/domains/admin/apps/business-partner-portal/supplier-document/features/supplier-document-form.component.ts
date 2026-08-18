@@ -14,7 +14,6 @@ import {
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
@@ -32,7 +31,6 @@ import {
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmTextareaImports,
     HlmSwitchImports,
     HlmSelectImports,
@@ -51,10 +49,7 @@ import {
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="businessPartnerId"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.BusinessPartnerId') }}
             <span
               aria-hidden="true"
@@ -79,10 +74,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="documentNumber"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.DocumentNumber') }}
           </label>
           <input
@@ -97,10 +89,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="documentType"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.DocumentType') }}
           </label>
           <hlm-select [formField]="signalForm.documentType">
@@ -142,10 +131,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="status"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.Status') }}
             <span
               aria-hidden="true"
@@ -206,10 +192,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="fileHash"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.FileHash') }}
           </label>
           <input
@@ -224,10 +207,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="supplierInvoiceNumber"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.SupplierInvoiceNumber') }}
           </label>
           <input
@@ -242,10 +222,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="supplierInvoiceDate"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.SupplierInvoiceDate') }}
           </label>
           <au-date-picker
@@ -260,10 +237,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="supplierInvoiceAmount"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.SupplierInvoiceAmount') }}
           </label>
           <input
@@ -280,10 +254,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="currencyCode"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.CurrencyCode') }}
           </label>
           <input
@@ -298,10 +269,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="externalDocumentId"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.ExternalDocumentId') }}
           </label>
           <input
@@ -316,10 +284,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="externalCompanyCode"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.ExternalCompanyCode') }}
           </label>
           <input
@@ -334,10 +299,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="externalProcessingStatus"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.ExternalProcessingStatus') }}
           </label>
           <input
@@ -352,10 +314,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="purchaseInvoiceHeaderId"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.PurchaseInvoiceHeaderId') }}
           </label>
           <au-search-select
@@ -373,10 +332,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="ocrConfidenceScore"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.OcrConfidenceScore') }}
           </label>
           <input
@@ -394,10 +350,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="sentForProcessingAt"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.SentForProcessingAt') }}
           </label>
           <au-datetime-picker
@@ -412,10 +365,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="processedAt"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.ProcessedAt') }}
           </label>
           <au-datetime-picker
@@ -430,10 +380,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="linkedAt"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.LinkedAt') }}
           </label>
           <au-datetime-picker
@@ -448,10 +395,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="errorCode"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.ErrorCode') }}
           </label>
           <input
@@ -466,10 +410,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="errorMessage"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.ErrorMessage') }}
           </label>
           <textarea
@@ -484,10 +425,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="retryCount"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.RetryCount') }}
             <span
               aria-hidden="true"
@@ -511,10 +449,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="lastRetryAt"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.LastRetryAt') }}
           </label>
           <au-datetime-picker
@@ -529,10 +464,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="notes"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.Notes') }}
           </label>
           <textarea
@@ -547,10 +479,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="supplierNotes"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.SupplierNotes') }}
           </label>
           <textarea
@@ -565,10 +494,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="rejectionNotes"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.RejectionNotes') }}
           </label>
           <textarea
@@ -584,9 +510,8 @@ import {
         </hlm-field>
         <hlm-field class="col-span-12 pt-9 md:col-span-12">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="isArchived"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"

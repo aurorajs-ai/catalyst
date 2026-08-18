@@ -8,7 +8,6 @@ import { DateTimePicker, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { type ToolsMigration } from '@src/src/app/aurora.types';
@@ -21,7 +20,6 @@ import { type ToolsMigration } from '@src/src/app/aurora.types';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmTextareaImports,
     HlmSwitchImports,
     DateTimePicker,
@@ -36,10 +34,7 @@ import { type ToolsMigration } from '@src/src/app/aurora.types';
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="name"
-          >
+          <label hlmFieldLabel>
             {{ t('tools.migration.Name') }}
             <span
               aria-hidden="true"
@@ -62,9 +57,8 @@ import { type ToolsMigration } from '@src/src/app/aurora.types';
         </hlm-field>
         <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="isActive"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"
@@ -77,9 +71,8 @@ import { type ToolsMigration } from '@src/src/app/aurora.types';
 
         <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="isExecuted"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"
@@ -91,10 +84,7 @@ import { type ToolsMigration } from '@src/src/app/aurora.types';
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="upScript"
-          >
+          <label hlmFieldLabel>
             {{ t('tools.migration.UpScript') }}
           </label>
           <textarea
@@ -109,10 +99,7 @@ import { type ToolsMigration } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="downScript"
-          >
+          <label hlmFieldLabel>
             {{ t('tools.migration.DownScript') }}
           </label>
           <textarea
@@ -127,10 +114,7 @@ import { type ToolsMigration } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="executionOrder"
-          >
+          <label hlmFieldLabel>
             {{ t('tools.migration.ExecutionOrder') }}
           </label>
           <input
@@ -147,10 +131,7 @@ import { type ToolsMigration } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-8">
-          <label
-            hlmLabel
-            for="executedAt"
-          >
+          <label hlmFieldLabel>
             {{ t('tools.migration.ExecutedAt') }}
           </label>
           <au-datetime-picker

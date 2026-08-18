@@ -8,7 +8,6 @@ import { ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { type ProductionPlanningIssueType } from '@src/src/app/aurora.types';
 
 @Component({
@@ -19,7 +18,6 @@ import { type ProductionPlanningIssueType } from '@src/src/app/aurora.types';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
   ],
   providers: [provideTranslocoScope('production-planning')],
   template: `
@@ -31,10 +29,7 @@ import { type ProductionPlanningIssueType } from '@src/src/app/aurora.types';
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="name"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.issue-type.Name') }}
             <span
               aria-hidden="true"

@@ -37,7 +37,6 @@ import {
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import {
@@ -109,7 +108,6 @@ interface AccountFormModel {
     AuroraPasswordInput,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmSelectImports,
     HlmSwitchImports,
     HlmPasswordStrength,
@@ -127,10 +125,7 @@ interface AccountFormModel {
       >
         <!-- #region ACCOUNT block ─────────────────────────────────────────── -->
         <hlm-field class="col-span-12 md:col-span-8">
-          <label
-            hlmLabel
-            for="type"
-          >
+          <label hlmFieldLabel>
             {{ t('iam.account.Type') }}
             <span
               aria-hidden="true"
@@ -169,10 +164,7 @@ interface AccountFormModel {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="code"
-          >
+          <label hlmFieldLabel>
             {{ t('iam.account.Code') }}
           </label>
           <input
@@ -189,10 +181,7 @@ interface AccountFormModel {
 
         @if (showClientSelector()) {
           <hlm-field class="col-span-12 md:col-span-8">
-            <label
-              hlmLabel
-              for="clientId"
-            >
+            <label hlmFieldLabel>
               {{ t('iam.account.Client') }}
               <span
                 aria-hidden="true"
@@ -227,10 +216,7 @@ interface AccountFormModel {
         }
 
         <hlm-field class="col-span-12">
-          <label
-            hlmLabel
-            for="email"
-          >
+          <label hlmFieldLabel>
             {{ t('iam.account.Email') }}
           </label>
           <input
@@ -249,10 +235,7 @@ interface AccountFormModel {
 
         @if (model().type === 'SERVICE') {
           <hlm-field class="col-span-12 md:col-span-6">
-            <label
-              hlmLabel
-              for="username-service"
-            >
+            <label hlmFieldLabel>
               {{ t('iam.account.Username') }}
               <span
                 aria-hidden="true"
@@ -278,10 +261,7 @@ interface AccountFormModel {
 
         @if (showTenantsInput()) {
           <hlm-field class="col-span-12 md:col-span-8">
-            <label
-              hlmLabel
-              for="tenantIds"
-            >
+            <label hlmFieldLabel>
               {{ t('iam.account.Tenants') }}
               <span
                 aria-hidden="true"
@@ -306,9 +286,8 @@ interface AccountFormModel {
 
           <hlm-field class="col-span-12 pt-9 md:col-span-4">
             <label
-              class="flex items-center"
-              hlmLabel
-              for="hasAddChildTenants"
+              class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+              hlmFieldLabel
             >
               <hlm-switch
                 class="mr-2"
@@ -322,10 +301,7 @@ interface AccountFormModel {
 
         @if (tagOptions().length > 0) {
           <hlm-field class="col-span-12 md:col-span-4">
-            <label
-              hlmLabel
-              for="tags"
-            >
+            <label hlmFieldLabel>
               {{ t('iam.account.Tags') }}
             </label>
             <au-multiple-search-select
@@ -340,10 +316,7 @@ interface AccountFormModel {
 
         @if (scopeOptions().length > 0) {
           <hlm-field class="col-span-12 md:col-span-3">
-            <label
-              hlmLabel
-              for="scopes"
-            >
+            <label hlmFieldLabel>
               {{ t('iam.account.Scopes') }}
             </label>
             <au-multiple-search-select
@@ -358,10 +331,7 @@ interface AccountFormModel {
 
         @if (roleOptions().length > 0) {
           <hlm-field class="col-span-12 md:col-span-4">
-            <label
-              hlmLabel
-              for="roleIds"
-            >
+            <label hlmFieldLabel>
               {{ t('iam.account.Roles') }}
             </label>
             <au-multiple-search-select
@@ -376,9 +346,8 @@ interface AccountFormModel {
 
         <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="isActive"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"
@@ -397,10 +366,7 @@ interface AccountFormModel {
           </div>
 
           <hlm-field class="col-span-12 md:col-span-6">
-            <label
-              hlmLabel
-              for="user-name"
-            >
+            <label hlmFieldLabel>
               {{ t('iam.account.Name') }}
               <span
                 aria-hidden="true"
@@ -423,10 +389,7 @@ interface AccountFormModel {
           </hlm-field>
 
           <hlm-field class="col-span-12 md:col-span-6">
-            <label
-              hlmLabel
-              for="user-surname"
-            >
+            <label hlmFieldLabel>
               {{ t('iam.account.Surname') }}
               <span
                 aria-hidden="true"
@@ -449,10 +412,7 @@ interface AccountFormModel {
           </hlm-field>
 
           <hlm-field class="col-span-12 md:col-span-6">
-            <label
-              hlmLabel
-              for="username-user"
-            >
+            <label hlmFieldLabel>
               {{ t('iam.account.Username') }}
               <span
                 aria-hidden="true"
@@ -478,10 +438,7 @@ interface AccountFormModel {
 
           @if (langOptions().length > 0) {
             <hlm-field class="col-span-12 md:col-span-6">
-              <label
-                hlmLabel
-                for="user-langId"
-              >
+              <label hlmFieldLabel>
                 {{ t('iam.account.Language') }}
               </label>
               <hlm-select
@@ -504,10 +461,7 @@ interface AccountFormModel {
           }
 
           <hlm-field class="col-span-12 md:col-span-6">
-            <label
-              hlmLabel
-              for="user-password"
-            >
+            <label hlmFieldLabel>
               {{ t('iam.account.Password') }}
               @if (mode() === 'new') {
                 <span
@@ -541,10 +495,7 @@ interface AccountFormModel {
           </div>
 
           <hlm-field class="col-span-12 md:col-span-6">
-            <label
-              hlmLabel
-              for="user-repeatPassword"
-            >
+            <label hlmFieldLabel>
               {{ t('iam.account.RepeatPassword') }}
             </label>
             <input

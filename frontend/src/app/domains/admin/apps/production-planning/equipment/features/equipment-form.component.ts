@@ -8,7 +8,6 @@ import { itemLabelOf, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import {
   type ProductionPlanningEquipment,
@@ -25,7 +24,6 @@ import {
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmSelectImports,
   ],
   providers: [provideTranslocoScope('production-planning')],
@@ -38,10 +36,7 @@ import {
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-8">
-          <label
-            hlmLabel
-            for="name"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.equipment.Name') }}
             <span
               aria-hidden="true"
@@ -63,10 +58,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="type"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.equipment.Type') }}
             <span
               aria-hidden="true"
@@ -106,10 +98,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="processIds"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.equipment.ProcessIds') }}
             <span
               aria-hidden="true"
@@ -154,10 +143,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="productionCenterId"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.equipment.ProductionCenterId') }}
             <span
               aria-hidden="true"
@@ -192,10 +178,7 @@ import {
 
         @if (filteredRoomOptions().length > 0) {
           <hlm-field class="col-span-12 md:col-span-8">
-            <label
-              hlmLabel
-              for="roomId"
-            >
+            <label hlmFieldLabel>
               {{ t('production-planning.equipment.RoomId') }}
             </label>
             <hlm-select

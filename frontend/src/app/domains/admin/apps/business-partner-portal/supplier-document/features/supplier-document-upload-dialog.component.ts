@@ -36,7 +36,6 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type BusinessPartnerPortalBusinessPartner } from '@src/src/app/aurora.types';
 import { mutateUploadFilesSupplierDocument } from '../data-access/supplier-document-actions.fetcher';
@@ -55,7 +54,6 @@ export interface SupplierDocumentUploadResult {
     HlmDialogImports,
     HlmButtonImports,
     HlmFieldImports,
-    HlmLabelImports,
     HlmSpinnerImports,
     SearchSelect,
     ToOptionsPipe,
@@ -82,10 +80,7 @@ export interface SupplierDocumentUploadResult {
 
           <div class="space-y-4">
             <hlm-field>
-              <label
-                hlmLabel
-                for="uploadBusinessPartnerId"
-              >
+              <label hlmFieldLabel>
                 {{ t('business-partner-portal.supplier-document.BusinessPartnerId') }}
                 <span
                   aria-hidden="true"

@@ -8,7 +8,6 @@ import { DatePicker, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { type GapFinderTickerHistory } from '@src/src/app/aurora.types';
 
 @Component({
@@ -19,7 +18,6 @@ import { type GapFinderTickerHistory } from '@src/src/app/aurora.types';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     DatePicker,
   ],
   providers: [provideTranslocoScope('gap-finder')],
@@ -32,10 +30,7 @@ import { type GapFinderTickerHistory } from '@src/src/app/aurora.types';
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="ticker"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.ticker-history.Ticker') }}
             <span
               aria-hidden="true"
@@ -57,10 +52,7 @@ import { type GapFinderTickerHistory } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="validFrom"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.ticker-history.ValidFrom') }}
             <span
               aria-hidden="true"
@@ -81,10 +73,7 @@ import { type GapFinderTickerHistory } from '@src/src/app/aurora.types';
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-5">
-          <label
-            hlmLabel
-            for="validTo"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.ticker-history.ValidTo') }}
           </label>
           <au-date-picker

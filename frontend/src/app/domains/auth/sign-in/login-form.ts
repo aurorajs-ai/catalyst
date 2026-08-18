@@ -130,7 +130,6 @@ export const resolveContinueNavigationTarget = (
         <hlm-field>
           <label
             hlmFieldLabel
-            for="email"
           >
             {{ t('auth.signIn.EmailLabel') }}
           </label>
@@ -152,7 +151,6 @@ export const resolveContinueNavigationTarget = (
           <div class="flex items-center">
             <label
               hlmFieldLabel
-              for="password"
             >
               {{ t('auth.signIn.PasswordLabel') }}
             </label>

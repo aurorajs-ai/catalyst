@@ -95,7 +95,7 @@ describe('frontend codegen — required-marker on form fields', () => {
         '<span aria-hidden="true" class="text-muted-foreground/70 align-top text-xs">*</span>',
       );
       expect(out).to.include("{{ t('iam.user.Name') }}");
-      expect(out).to.match(/<label[^>]*hlmLabel/);
+      expect(out).to.match(/<label[^>]*hlmFieldLabel/);
     });
 
     it('does NOT append the asterisk when the property is nullable', () => {

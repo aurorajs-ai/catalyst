@@ -13,7 +13,6 @@ import {
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import {
@@ -30,7 +29,6 @@ import {
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmTextareaImports,
     HlmSelectImports,
     DatePicker,
@@ -46,10 +44,7 @@ import {
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="companyId"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.position.CompanyId') }}
             <span
               aria-hidden="true"
@@ -75,10 +70,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="decisionId"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.position.DecisionId') }}
             <span
               aria-hidden="true"
@@ -104,10 +96,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="status"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.position.Status') }}
             <span
               aria-hidden="true"
@@ -147,10 +136,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="openedAt"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.position.OpenedAt') }}
           </label>
           <au-date-picker
@@ -165,10 +151,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="closedAt"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.position.ClosedAt') }}
           </label>
           <au-date-picker
@@ -183,10 +166,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="exitReason"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.position.ExitReason') }}
           </label>
           <hlm-select [formField]="signalForm.exitReason">
@@ -231,10 +211,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="exitKillCriterion"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.position.ExitKillCriterion') }}
           </label>
           <textarea
@@ -249,10 +226,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="realizedPnl"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.position.RealizedPnl') }}
           </label>
           <input
@@ -269,10 +243,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="realizedPnlPct"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.position.RealizedPnlPct') }}
           </label>
           <input
@@ -289,10 +260,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="benchmarkSectorReturnPct"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.position.BenchmarkSectorReturnPct') }}
           </label>
           <input
@@ -309,10 +277,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="benchmarkMarketReturnPct"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.position.BenchmarkMarketReturnPct') }}
           </label>
           <input
@@ -329,10 +294,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="alphaVsSectorPct"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.position.AlphaVsSectorPct') }}
           </label>
           <input
@@ -349,10 +311,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="alphaVsMarketPct"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.position.AlphaVsMarketPct') }}
           </label>
           <input

@@ -8,7 +8,6 @@ import { GridSelectElement, ValidationMessagePipe, type DataTableColumnDef } fro
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { type GapFinderCompany, type GapFinderMarketShare } from '@src/src/app/aurora.types';
 
 @Component({
@@ -19,7 +18,6 @@ import { type GapFinderCompany, type GapFinderMarketShare } from '@src/src/app/a
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     GridSelectElement,
   ],
   providers: [provideTranslocoScope('gap-finder')],
@@ -32,10 +30,7 @@ import { type GapFinderCompany, type GapFinderMarketShare } from '@src/src/app/a
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="companyId"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.market-share.CompanyId') }}
             <span
               aria-hidden="true"
@@ -61,10 +56,7 @@ import { type GapFinderCompany, type GapFinderMarketShare } from '@src/src/app/a
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="peerGroupHash"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.market-share.PeerGroupHash') }}
             <span
               aria-hidden="true"
@@ -86,10 +78,7 @@ import { type GapFinderCompany, type GapFinderMarketShare } from '@src/src/app/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="fiscalYear"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.market-share.FiscalYear') }}
             <span
               aria-hidden="true"
@@ -113,10 +102,7 @@ import { type GapFinderCompany, type GapFinderMarketShare } from '@src/src/app/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="engineVersion"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.market-share.EngineVersion') }}
             <span
               aria-hidden="true"
@@ -138,10 +124,7 @@ import { type GapFinderCompany, type GapFinderMarketShare } from '@src/src/app/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-8">
-          <label
-            hlmLabel
-            for="revenueSharePct"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.market-share.RevenueSharePct') }}
           </label>
           <input
