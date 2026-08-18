@@ -8,7 +8,6 @@ import { DateTimePicker, itemLabelOf, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import {
@@ -27,7 +26,6 @@ import {
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmTextareaImports,
     HlmSelectImports,
     DateTimePicker,
@@ -42,10 +40,7 @@ import {
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="status"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-position-event.Status') }}
             <span
               aria-hidden="true"
@@ -85,10 +80,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="processId"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-position-event.ProcessId') }}
             <span
               aria-hidden="true"
@@ -122,10 +114,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="roomId"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-position-event.RoomId') }}
           </label>
           <hlm-select
@@ -152,10 +141,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="equipmentId"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-position-event.EquipmentId') }}
           </label>
           <hlm-select
@@ -182,10 +168,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="startAt"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-position-event.StartAt') }}
           </label>
           <au-datetime-picker
@@ -200,10 +183,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="endAt"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-position-event.EndAt') }}
           </label>
           <au-datetime-picker
@@ -218,10 +198,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="typeStop"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-position-event.TypeStop') }}
             <span
               aria-hidden="true"
@@ -271,10 +248,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="issueTypeId"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-position-event.IssueTypeId') }}
           </label>
           <hlm-select
@@ -301,10 +275,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="totalDuration"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-position-event.TotalDuration') }}
           </label>
           <input
@@ -321,10 +292,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="observations"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-position-event.Observations') }}
           </label>
           <textarea
@@ -339,10 +307,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="totalWeight"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-position-event.TotalWeight') }}
           </label>
           <input

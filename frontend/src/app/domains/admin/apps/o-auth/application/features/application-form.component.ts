@@ -8,7 +8,6 @@ import { ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { type OAuthApplication } from '@src/src/app/aurora.types';
 
@@ -20,7 +19,6 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmSwitchImports,
   ],
   providers: [provideTranslocoScope('o-auth')],
@@ -33,10 +31,7 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="code"
-          >
+          <label hlmFieldLabel>
             {{ t('o-auth.application.Code') }}
             <span
               aria-hidden="true"
@@ -58,10 +53,7 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="name"
-          >
+          <label hlmFieldLabel>
             {{ t('o-auth.application.Name') }}
             <span
               aria-hidden="true"
@@ -85,10 +77,7 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
         <!-- #region customizations -->
         @if (mode() === 'new') {
           <hlm-field class="col-span-12 md:col-span-12">
-            <label
-              hlmLabel
-              for="secret"
-            >
+            <label hlmFieldLabel>
               {{ t('o-auth.application.Secret') }}
               <span
                 aria-hidden="true"
@@ -113,9 +102,8 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
         <!-- #endregion customizations -->
         <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="isMaster"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"

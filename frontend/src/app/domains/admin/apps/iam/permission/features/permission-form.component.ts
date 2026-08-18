@@ -8,7 +8,6 @@ import { SearchSelect, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.types';
 
 @Component({
@@ -19,7 +18,6 @@ import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     SearchSelect,
     ToOptionsPipe,
   ],
@@ -33,10 +31,7 @@ import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="name"
-          >
+          <label hlmFieldLabel>
             {{ t('iam.permission.Name') }}
             <span
               aria-hidden="true"
@@ -58,10 +53,7 @@ import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="boundedContextId"
-          >
+          <label hlmFieldLabel>
             {{ t('iam.permission.BoundedContextId') }}
             <span
               aria-hidden="true"

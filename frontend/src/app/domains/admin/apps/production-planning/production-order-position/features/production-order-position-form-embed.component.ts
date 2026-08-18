@@ -8,7 +8,6 @@ import { DatePicker, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { type ProductionPlanningProductionOrderPosition } from '@src/src/app/aurora.types';
 
@@ -20,7 +19,6 @@ import { type ProductionPlanningProductionOrderPosition } from '@src/src/app/aur
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmSelectImports,
     DatePicker,
   ],
@@ -34,10 +32,7 @@ import { type ProductionPlanningProductionOrderPosition } from '@src/src/app/aur
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="status"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-position.Status') }}
             <span
               aria-hidden="true"
@@ -83,10 +78,7 @@ import { type ProductionPlanningProductionOrderPosition } from '@src/src/app/aur
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="code"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-position.Code') }}
           </label>
           <input
@@ -101,10 +93,7 @@ import { type ProductionPlanningProductionOrderPosition } from '@src/src/app/aur
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="batch"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-position.Batch') }}
           </label>
           <input
@@ -120,10 +109,7 @@ import { type ProductionPlanningProductionOrderPosition } from '@src/src/app/aur
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="startDate"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-position.StartDate') }}
           </label>
           <au-date-picker
@@ -138,10 +124,7 @@ import { type ProductionPlanningProductionOrderPosition } from '@src/src/app/aur
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="endDate"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-position.EndDate') }}
           </label>
           <au-date-picker
@@ -156,10 +139,7 @@ import { type ProductionPlanningProductionOrderPosition } from '@src/src/app/aur
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="totalEstimatedWeight"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-position.TotalEstimatedWeight') }}
           </label>
           <input
@@ -176,10 +156,7 @@ import { type ProductionPlanningProductionOrderPosition } from '@src/src/app/aur
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="totalWeight"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-position.TotalWeight') }}
           </label>
           <input
@@ -196,10 +173,7 @@ import { type ProductionPlanningProductionOrderPosition } from '@src/src/app/aur
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="totalKilosProcessed"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-position.TotalKilosProcessed') }}
           </label>
           <input
@@ -216,10 +190,7 @@ import { type ProductionPlanningProductionOrderPosition } from '@src/src/app/aur
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="totalDuration"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-position.TotalDuration') }}
           </label>
           <input

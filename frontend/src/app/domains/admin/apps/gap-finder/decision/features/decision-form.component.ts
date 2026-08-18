@@ -8,7 +8,6 @@ import { GridSelectElement, ValidationMessagePipe, type DataTableColumnDef } fro
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import {
@@ -25,7 +24,6 @@ import {
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmTextareaImports,
     HlmSelectImports,
     GridSelectElement,
@@ -40,10 +38,7 @@ import {
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="studyId"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.decision.StudyId') }}
             <span
               aria-hidden="true"
@@ -69,10 +64,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="companyId"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.decision.CompanyId') }}
             <span
               aria-hidden="true"
@@ -98,10 +90,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="outcome"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.decision.Outcome') }}
             <span
               aria-hidden="true"
@@ -144,10 +133,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="comment"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.decision.Comment') }}
             <span
               aria-hidden="true"
@@ -169,10 +155,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="discardCategory"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.decision.DiscardCategory') }}
           </label>
           <hlm-select [formField]="signalForm.discardCategory">
@@ -217,10 +200,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="waitKind"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.decision.WaitKind') }}
           </label>
           <hlm-select [formField]="signalForm.waitKind">
@@ -253,10 +233,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="interestPriceLow"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.decision.InterestPriceLow') }}
           </label>
           <input
@@ -273,10 +250,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="interestPriceHigh"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.decision.InterestPriceHigh') }}
           </label>
           <input
@@ -293,10 +267,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="ownThesis"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.decision.OwnThesis') }}
           </label>
           <textarea
@@ -312,10 +283,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="priceAtDecision"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.decision.PriceAtDecision') }}
             <span
               aria-hidden="true"
@@ -339,10 +307,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="benchmarkSector"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.decision.BenchmarkSector') }}
           </label>
           <input
@@ -357,10 +322,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="benchmarkMarket"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.decision.BenchmarkMarket') }}
           </label>
           <input

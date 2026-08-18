@@ -8,7 +8,6 @@ import { DateTimePicker, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { type ReportingReport } from '@src/src/app/aurora.types';
@@ -21,7 +20,6 @@ import { type ReportingReport } from '@src/src/app/aurora.types';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmTextareaImports,
     HlmSwitchImports,
     DateTimePicker,
@@ -36,10 +34,7 @@ import { type ReportingReport } from '@src/src/app/aurora.types';
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="definitionKey"
-          >
+          <label hlmFieldLabel>
             {{ t('reporting.report.DefinitionKey') }}
             <span
               aria-hidden="true"
@@ -61,10 +56,7 @@ import { type ReportingReport } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="name"
-          >
+          <label hlmFieldLabel>
             {{ t('reporting.report.Name') }}
             <span
               aria-hidden="true"
@@ -86,10 +78,7 @@ import { type ReportingReport } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="description"
-          >
+          <label hlmFieldLabel>
             {{ t('reporting.report.Description') }}
           </label>
           <textarea
@@ -105,10 +94,7 @@ import { type ReportingReport } from '@src/src/app/aurora.types';
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="owner"
-          >
+          <label hlmFieldLabel>
             {{ t('reporting.report.Owner') }}
           </label>
           <input
@@ -123,10 +109,7 @@ import { type ReportingReport } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="updateFrequency"
-          >
+          <label hlmFieldLabel>
             {{ t('reporting.report.UpdateFrequency') }}
           </label>
           <input
@@ -143,9 +126,8 @@ import { type ReportingReport } from '@src/src/app/aurora.types';
 
         <hlm-field class="col-span-12 pt-9 md:col-span-6">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="isSystem"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"
@@ -157,10 +139,7 @@ import { type ReportingReport } from '@src/src/app/aurora.types';
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="visibility"
-          >
+          <label hlmFieldLabel>
             {{ t('reporting.report.Visibility') }}
             <span
               aria-hidden="true"
@@ -183,10 +162,7 @@ import { type ReportingReport } from '@src/src/app/aurora.types';
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="lastRunAt"
-          >
+          <label hlmFieldLabel>
             {{ t('reporting.report.LastRunAt') }}
           </label>
           <au-datetime-picker
@@ -201,10 +177,7 @@ import { type ReportingReport } from '@src/src/app/aurora.types';
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="lastRowCount"
-          >
+          <label hlmFieldLabel>
             {{ t('reporting.report.LastRowCount') }}
           </label>
           <input

@@ -13,7 +13,6 @@ import {
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { type GapFinderAnalystEstimate, type GapFinderCompany } from '@src/src/app/aurora.types';
 
 @Component({
@@ -24,7 +23,6 @@ import { type GapFinderAnalystEstimate, type GapFinderCompany } from '@src/src/a
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     DatePicker,
     GridSelectElement,
   ],
@@ -38,10 +36,7 @@ import { type GapFinderAnalystEstimate, type GapFinderCompany } from '@src/src/a
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="companyId"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.analyst-estimate.CompanyId') }}
             <span
               aria-hidden="true"
@@ -67,10 +62,7 @@ import { type GapFinderAnalystEstimate, type GapFinderCompany } from '@src/src/a
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="targetFiscalYear"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.analyst-estimate.TargetFiscalYear') }}
             <span
               aria-hidden="true"
@@ -94,10 +86,7 @@ import { type GapFinderAnalystEstimate, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="estimateDate"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.analyst-estimate.EstimateDate') }}
             <span
               aria-hidden="true"
@@ -118,10 +107,7 @@ import { type GapFinderAnalystEstimate, type GapFinderCompany } from '@src/src/a
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="revenueEstimate"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.analyst-estimate.RevenueEstimate') }}
           </label>
           <input
@@ -138,10 +124,7 @@ import { type GapFinderAnalystEstimate, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="epsEstimate"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.analyst-estimate.EpsEstimate') }}
           </label>
           <input
@@ -158,10 +141,7 @@ import { type GapFinderAnalystEstimate, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="revenueEstimateHigh"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.analyst-estimate.RevenueEstimateHigh') }}
           </label>
           <input
@@ -178,10 +158,7 @@ import { type GapFinderAnalystEstimate, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="revenueEstimateLow"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.analyst-estimate.RevenueEstimateLow') }}
           </label>
           <input
@@ -198,10 +175,7 @@ import { type GapFinderAnalystEstimate, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="analystCount"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.analyst-estimate.AnalystCount') }}
           </label>
           <input
@@ -218,10 +192,7 @@ import { type GapFinderAnalystEstimate, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-8">
-          <label
-            hlmLabel
-            for="source"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.analyst-estimate.Source') }}
           </label>
           <input

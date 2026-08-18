@@ -8,7 +8,6 @@ import { DateTimePicker, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
@@ -22,7 +21,6 @@ import { type GapFinderInvestmentIdea } from '@src/src/app/aurora.types';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmTextareaImports,
     HlmSwitchImports,
     HlmSelectImports,
@@ -38,10 +36,7 @@ import { type GapFinderInvestmentIdea } from '@src/src/app/aurora.types';
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="ticker"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.investment-idea.Ticker') }}
             <span
               aria-hidden="true"
@@ -63,10 +58,7 @@ import { type GapFinderInvestmentIdea } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="source"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.investment-idea.Source') }}
             <span
               aria-hidden="true"
@@ -88,10 +80,7 @@ import { type GapFinderInvestmentIdea } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="investor"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.investment-idea.Investor') }}
           </label>
           <input
@@ -106,10 +95,7 @@ import { type GapFinderInvestmentIdea } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="action"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.investment-idea.Action') }}
             <span
               aria-hidden="true"
@@ -155,10 +141,7 @@ import { type GapFinderInvestmentIdea } from '@src/src/app/aurora.types';
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="capturedAt"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.investment-idea.CapturedAt') }}
             <span
               aria-hidden="true"
@@ -180,9 +163,8 @@ import { type GapFinderInvestmentIdea } from '@src/src/app/aurora.types';
 
         <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="isStudied"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"
@@ -194,10 +176,7 @@ import { type GapFinderInvestmentIdea } from '@src/src/app/aurora.types';
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="discardCategory"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.investment-idea.DiscardCategory') }}
           </label>
           <hlm-select [formField]="signalForm.discardCategory">
@@ -239,10 +218,7 @@ import { type GapFinderInvestmentIdea } from '@src/src/app/aurora.types';
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="discardComment"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.investment-idea.DiscardComment') }}
           </label>
           <textarea
@@ -257,10 +233,7 @@ import { type GapFinderInvestmentIdea } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="discardedAt"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.investment-idea.DiscardedAt') }}
           </label>
           <au-datetime-picker

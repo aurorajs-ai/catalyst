@@ -15,7 +15,6 @@ import {
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
@@ -33,7 +32,6 @@ import {
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmTextareaImports,
     HlmSwitchImports,
     HlmSelectImports,
@@ -52,10 +50,7 @@ import {
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="businessPartnerId"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.payment-collection-mode.BusinessPartnerId') }}
             <span
               aria-hidden="true"
@@ -80,10 +75,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="paymentModeId"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.payment-collection-mode.PaymentModeId') }}
             <span
               aria-hidden="true"
@@ -117,10 +109,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="label"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.payment-collection-mode.Label') }}
           </label>
           <input
@@ -135,10 +124,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="accountNumber"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.payment-collection-mode.AccountNumber') }}
           </label>
           <input
@@ -153,10 +139,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="accountHolderName"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.payment-collection-mode.AccountHolderName') }}
           </label>
           <input
@@ -171,10 +154,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="bankName"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.payment-collection-mode.BankName') }}
           </label>
           <input
@@ -189,10 +169,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="routingNumber"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.payment-collection-mode.RoutingNumber') }}
           </label>
           <input
@@ -207,10 +184,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="iban"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.payment-collection-mode.Iban') }}
           </label>
           <input
@@ -225,10 +199,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="swiftCode"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.payment-collection-mode.SwiftCode') }}
           </label>
           <input
@@ -243,10 +214,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="currencyCode"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.payment-collection-mode.CurrencyCode') }}
           </label>
           <input
@@ -261,10 +229,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="expirationDate"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.payment-collection-mode.ExpirationDate') }}
           </label>
           <au-date-picker
@@ -280,9 +245,8 @@ import {
 
         <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="isPrimary"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"
@@ -295,9 +259,8 @@ import {
 
         <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="isActive"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"
@@ -309,10 +272,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="notes"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.payment-collection-mode.Notes') }}
           </label>
           <textarea
@@ -327,10 +287,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="lastUsedAt"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.payment-collection-mode.LastUsedAt') }}
           </label>
           <au-datetime-picker

@@ -231,9 +231,6 @@
   if (hasInputField) {
     importsArray.push({ items: ['HlmInputImports'], path: '@spartan-ng/helm/input' });
   }
-  if (hasNonBooleanField) {
-    importsArray.push({ items: ['HlmLabelImports'], path: '@spartan-ng/helm/label' });
-  }
   if (hasTextField) {
     importsArray.push({ items: ['HlmTextareaImports'], path: '@spartan-ng/helm/textarea' });
   }
@@ -258,7 +255,6 @@
   if (hasNonBooleanField) componentImports.push('ValidationMessagePipe');
   if (hasAnyRenderedField) componentImports.push('HlmFieldImports');
   if (hasInputField) componentImports.push('HlmInputImports');
-  if (hasNonBooleanField) componentImports.push('HlmLabelImports');
   if (hasTextField) componentImports.push('HlmTextareaImports');
   if (hasBooleanField) componentImports.push('HlmSwitchImports');
   if (hasEnumField || hasSelectField) {
