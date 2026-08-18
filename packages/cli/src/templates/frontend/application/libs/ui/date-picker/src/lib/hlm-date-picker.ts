@@ -21,7 +21,7 @@ import {
 import { BrnFieldControl, provideBrnLabelable } from '@spartan-ng/brain/field';
 import type { ChangeFn, TouchFn } from '@spartan-ng/brain/forms';
 import type { BrnOverlayState } from '@spartan-ng/brain/overlay';
-import { BrnPopover } from '@spartan-ng/brain/popover';
+import { BrnPopover, type BrnPopoverAlign } from '@spartan-ng/brain/popover';
 import { HlmCalendar } from '@spartan-ng/helm/calendar';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { injectHlmDatePickerConfig } from './hlm-date-picker.token';
@@ -45,6 +45,7 @@ export const HLM_DATE_PICKER_VALUE_ACCESSOR = {
   host: { class: 'block' },
   template: `
     <hlm-popover
+      [align]="align()"
       [state]="_popoverState()"
       sideOffset="5"
       (stateChanged)="_onStateChange($event)"
@@ -61,8 +62,8 @@ export const HLM_DATE_PICKER_VALUE_ACCESSOR = {
           [captionLayout]="captionLayout()"
           [date]="_mutableDate()"
           [defaultFocusedDate]="_mutableDate() ?? defaultFocusedDate()"
-          [min]="min()"
-          [max]="max()"
+          [min]="minDate()"
+          [max]="maxDate()"
           [disabled]="_disabled()"
           (dateChange)="_handleChange($event)"
         />
@@ -78,16 +79,18 @@ export class HlmDatePicker<T> implements BrnDatePickerBase<T>, ControlValueAcces
 
   private readonly _trigger = contentChild(BrnDatePickerTriggerToken);
 
+  public readonly align = input<BrnPopoverAlign>('center');
+
   /** Show dropdowns to navigate between months or years. */
   public readonly captionLayout = input<
     'dropdown' | 'label' | 'dropdown-months' | 'dropdown-years'
   >('label');
 
-  /** The minimum date that can be selected.*/
-  public readonly min = input<T>();
+  /** The minimum date that can be selected. */
+  public readonly minDate = input<T>();
 
   /** The maximum date that can be selected. */
-  public readonly max = input<T>();
+  public readonly maxDate = input<T>();
 
   /** Determine if the date picker is disabled. */
   public readonly disabled = input<boolean, BooleanInput>(false, {
