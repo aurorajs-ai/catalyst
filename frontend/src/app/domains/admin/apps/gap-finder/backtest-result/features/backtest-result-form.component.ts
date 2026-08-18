@@ -13,7 +13,6 @@ import {
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import {
   type GapFinderBacktestResult,
@@ -29,7 +28,6 @@ import {
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmSelectImports,
     DatePicker,
     GridSelectElement,
@@ -44,10 +42,7 @@ import {
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="backtestRunId"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.backtest-result.BacktestRunId') }}
             <span
               aria-hidden="true"
@@ -73,10 +68,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="asOf"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.backtest-result.AsOf') }}
             <span
               aria-hidden="true"
@@ -97,10 +89,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="companyId"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.backtest-result.CompanyId') }}
             <span
               aria-hidden="true"
@@ -126,10 +115,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="verdict"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.backtest-result.Verdict') }}
             <span
               aria-hidden="true"
@@ -178,10 +164,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="compositeScore"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.backtest-result.CompositeScore') }}
             <span
               aria-hidden="true"
@@ -205,10 +188,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="fwdReturn6M"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.backtest-result.FwdReturn6M') }}
           </label>
           <input
@@ -225,10 +205,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="fwdReturn12M"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.backtest-result.FwdReturn12M') }}
           </label>
           <input
@@ -245,10 +222,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="fwdReturn24M"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.backtest-result.FwdReturn24M') }}
           </label>
           <input
@@ -265,10 +239,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="sectorReturn12M"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.backtest-result.SectorReturn12M') }}
           </label>
           <input
@@ -285,10 +256,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="marketReturn12M"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.backtest-result.MarketReturn12M') }}
           </label>
           <input

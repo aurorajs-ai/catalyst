@@ -8,7 +8,6 @@ import { SearchSelect, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { type IamTenant } from '@src/src/app/aurora.types';
 
@@ -20,7 +19,6 @@ import { type IamTenant } from '@src/src/app/aurora.types';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmSwitchImports,
     SearchSelect,
     ToOptionsPipe,
@@ -35,10 +33,7 @@ import { type IamTenant } from '@src/src/app/aurora.types';
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="parentId"
-          >
+          <label hlmFieldLabel>
             {{ t('iam.tenant.ParentId') }}
           </label>
           <au-search-select
@@ -56,10 +51,7 @@ import { type IamTenant } from '@src/src/app/aurora.types';
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="name"
-          >
+          <label hlmFieldLabel>
             {{ t('iam.tenant.Name') }}
             <span
               aria-hidden="true"
@@ -81,10 +73,7 @@ import { type IamTenant } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="code"
-          >
+          <label hlmFieldLabel>
             {{ t('iam.tenant.Code') }}
           </label>
           <input
@@ -101,9 +90,8 @@ import { type IamTenant } from '@src/src/app/aurora.types';
 
         <hlm-field class="col-span-12 pt-9 md:col-span-12">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="isActive"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"

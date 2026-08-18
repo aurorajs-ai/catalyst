@@ -8,7 +8,6 @@ import { DatePicker, itemLabelOf, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import {
   type ProductionPlanningProduct,
@@ -24,7 +23,6 @@ import {
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmSelectImports,
     DatePicker,
   ],
@@ -38,10 +36,7 @@ import {
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="productionCenterId"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-header.ProductionCenterId') }}
             <span
               aria-hidden="true"
@@ -75,10 +70,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="productId"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-header.ProductId') }}
             <span
               aria-hidden="true"
@@ -112,10 +104,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="estimatedStartDate"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-header.EstimatedStartDate') }}
           </label>
           <au-date-picker
@@ -130,10 +119,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="estimatedEndDate"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-header.EstimatedEndDate') }}
           </label>
           <au-date-picker
@@ -148,10 +134,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="startDate"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-header.StartDate') }}
           </label>
           <au-date-picker
@@ -166,10 +149,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="endDate"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-header.EndDate') }}
           </label>
           <au-date-picker
@@ -184,10 +164,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="totalEstimatedWeight"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-header.TotalEstimatedWeight') }}
           </label>
           <input
@@ -204,10 +181,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="totalWeight"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-header.TotalWeight') }}
           </label>
           <input
@@ -224,10 +198,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="totalProcessedWeight"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-header.TotalProcessedWeight') }}
           </label>
           <input
@@ -244,10 +215,7 @@ import {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="totalDuration"
-          >
+          <label hlmFieldLabel>
             {{ t('production-planning.production-order-header.TotalDuration') }}
           </label>
           <input

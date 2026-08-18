@@ -8,7 +8,6 @@ import { GridSelectElement, ValidationMessagePipe, type DataTableColumnDef } fro
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { type GapFinderCompany, type GapFinderPeerGroup } from '@src/src/app/aurora.types';
@@ -21,7 +20,6 @@ import { type GapFinderCompany, type GapFinderPeerGroup } from '@src/src/app/aur
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmSwitchImports,
     HlmSelectImports,
     GridSelectElement,
@@ -36,10 +34,7 @@ import { type GapFinderCompany, type GapFinderPeerGroup } from '@src/src/app/aur
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="companyId"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.peer-group.CompanyId') }}
             <span
               aria-hidden="true"
@@ -65,10 +60,7 @@ import { type GapFinderCompany, type GapFinderPeerGroup } from '@src/src/app/aur
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="peerCompanyId"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.peer-group.PeerCompanyId') }}
             <span
               aria-hidden="true"
@@ -94,10 +86,7 @@ import { type GapFinderCompany, type GapFinderPeerGroup } from '@src/src/app/aur
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="source"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.peer-group.Source') }}
             <span
               aria-hidden="true"
@@ -141,9 +130,8 @@ import { type GapFinderCompany, type GapFinderPeerGroup } from '@src/src/app/aur
 
         <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="isActive"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"
@@ -155,10 +143,7 @@ import { type GapFinderCompany, type GapFinderPeerGroup } from '@src/src/app/aur
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="curationReason"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.peer-group.CurationReason') }}
           </label>
           <input

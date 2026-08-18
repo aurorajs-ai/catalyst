@@ -41,7 +41,6 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
         <hlm-field>
           <label
             hlmFieldLabel
-            for="name"
           >
             Full Name
           </label>
@@ -63,7 +62,6 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
         <hlm-field>
           <label
             hlmFieldLabel
-            for="email"
           >
             Email
           </label>
@@ -93,7 +91,6 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
         <hlm-field>
           <label
             hlmFieldLabel
-            for="password"
           >
             Password
           </label>
@@ -120,7 +117,6 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
         <hlm-field>
           <label
             hlmFieldLabel
-            for="confirmPassword"
           >
             Confirm Password
           </label>

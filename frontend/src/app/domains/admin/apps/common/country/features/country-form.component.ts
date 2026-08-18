@@ -16,7 +16,6 @@ import { ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { type CommonCountry } from '@src/src/app/aurora.types';
 
@@ -28,7 +27,6 @@ import { type CommonCountry } from '@src/src/app/aurora.types';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmSelectImports,
   ],
   providers: [provideTranslocoScope('common')],
@@ -41,10 +39,7 @@ import { type CommonCountry } from '@src/src/app/aurora.types';
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="iso3166Alpha2"
-          >
+          <label hlmFieldLabel>
             {{ t('common.country.Iso3166Alpha2') }}
             <span
               aria-hidden="true"
@@ -66,10 +61,7 @@ import { type CommonCountry } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="iso3166Alpha3"
-          >
+          <label hlmFieldLabel>
             {{ t('common.country.Iso3166Alpha3') }}
             <span
               aria-hidden="true"
@@ -91,10 +83,7 @@ import { type CommonCountry } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="iso3166Numeric"
-          >
+          <label hlmFieldLabel>
             {{ t('common.country.Iso3166Numeric') }}
             <span
               aria-hidden="true"
@@ -116,10 +105,7 @@ import { type CommonCountry } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="customCode"
-          >
+          <label hlmFieldLabel>
             {{ t('common.country.CustomCode') }}
           </label>
           <input
@@ -134,10 +120,7 @@ import { type CommonCountry } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="prefix"
-          >
+          <label hlmFieldLabel>
             {{ t('common.country.Prefix') }}
           </label>
           <input
@@ -152,10 +135,7 @@ import { type CommonCountry } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="image"
-          >
+          <label hlmFieldLabel>
             {{ t('common.country.Image') }}
           </label>
           <input
@@ -170,10 +150,7 @@ import { type CommonCountry } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="sort"
-          >
+          <label hlmFieldLabel>
             {{ t('common.country.Sort') }}
           </label>
           <input
@@ -191,10 +168,7 @@ import { type CommonCountry } from '@src/src/app/aurora.types';
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="latitude"
-          >
+          <label hlmFieldLabel>
             {{ t('common.country.Latitude') }}
           </label>
           <input
@@ -211,10 +185,7 @@ import { type CommonCountry } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="longitude"
-          >
+          <label hlmFieldLabel>
             {{ t('common.country.Longitude') }}
           </label>
           <input
@@ -231,10 +202,7 @@ import { type CommonCountry } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="zoom"
-          >
+          <label hlmFieldLabel>
             {{ t('common.country.Zoom') }}
           </label>
           <input
@@ -251,10 +219,7 @@ import { type CommonCountry } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="mapType"
-          >
+          <label hlmFieldLabel>
             {{ t('common.country.MapType') }}
           </label>
           <hlm-select [formField]="signalForm.mapType">
@@ -293,10 +258,7 @@ import { type CommonCountry } from '@src/src/app/aurora.types';
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="name"
-          >
+          <label hlmFieldLabel>
             {{ t('common.country.Name') }}
             <span
               aria-hidden="true"
@@ -318,10 +280,7 @@ import { type CommonCountry } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="slug"
-          >
+          <label hlmFieldLabel>
             {{ t('common.country.Slug') }}
             <span
               aria-hidden="true"
@@ -343,10 +302,7 @@ import { type CommonCountry } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="administrativeAreaLevel1"
-          >
+          <label hlmFieldLabel>
             {{ t('common.country.AdministrativeAreaLevel1') }}
           </label>
           <input
@@ -361,10 +317,7 @@ import { type CommonCountry } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="administrativeAreaLevel2"
-          >
+          <label hlmFieldLabel>
             {{ t('common.country.AdministrativeAreaLevel2') }}
           </label>
           <input
@@ -379,10 +332,7 @@ import { type CommonCountry } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="administrativeAreaLevel3"
-          >
+          <label hlmFieldLabel>
             {{ t('common.country.AdministrativeAreaLevel3') }}
           </label>
           <input

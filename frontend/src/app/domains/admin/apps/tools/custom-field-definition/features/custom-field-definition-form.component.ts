@@ -8,7 +8,6 @@ import { SearchSelect, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import {
@@ -25,7 +24,6 @@ import { environment } from 'environments/environment';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmSwitchImports,
     HlmSelectImports,
     SearchSelect,
@@ -41,10 +39,7 @@ import { environment } from 'environments/environment';
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="key"
-          >
+          <label hlmFieldLabel>
             {{ t('tools.custom-field-definition.Key') }}
             <span
               aria-hidden="true"
@@ -66,10 +61,7 @@ import { environment } from 'environments/environment';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="groupId"
-          >
+          <label hlmFieldLabel>
             {{ t('tools.custom-field-definition.GroupId') }}
             <span
               aria-hidden="true"
@@ -94,10 +86,7 @@ import { environment } from 'environments/environment';
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="label"
-          >
+          <label hlmFieldLabel>
             {{ t('tools.custom-field-definition.Label') }}
           </label>
           <input
@@ -112,10 +101,7 @@ import { environment } from 'environments/environment';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="type"
-          >
+          <label hlmFieldLabel>
             {{ t('tools.custom-field-definition.Type') }}
             <span
               aria-hidden="true"
@@ -167,10 +153,7 @@ import { environment } from 'environments/environment';
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="scale"
-          >
+          <label hlmFieldLabel>
             {{ t('tools.custom-field-definition.Scale') }}
           </label>
           <input
@@ -188,9 +171,8 @@ import { environment } from 'environments/environment';
         </hlm-field>
         <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="required"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"
@@ -203,9 +185,8 @@ import { environment } from 'environments/environment';
 
         <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="searchable"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"
@@ -218,9 +199,8 @@ import { environment } from 'environments/environment';
 
         <hlm-field class="col-span-12 pt-9 md:col-span-9">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="filterable"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"

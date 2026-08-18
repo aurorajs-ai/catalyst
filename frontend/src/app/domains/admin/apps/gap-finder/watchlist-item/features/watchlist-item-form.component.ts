@@ -12,7 +12,6 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import {
@@ -28,7 +27,6 @@ import {
     TranslocoDirective,
     ValidationMessagePipe,
     HlmFieldImports,
-    HlmLabelImports,
     HlmTextareaImports,
     HlmSelectImports,
     DatePicker,
@@ -44,10 +42,7 @@ import {
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="companyId"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.watchlist-item.CompanyId') }}
             <span
               aria-hidden="true"
@@ -73,10 +68,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="decisionId"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.watchlist-item.DecisionId') }}
             <span
               aria-hidden="true"
@@ -102,10 +94,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="status"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.watchlist-item.Status') }}
             <span
               aria-hidden="true"
@@ -151,10 +140,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="nextEarnings"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.watchlist-item.NextEarnings') }}
           </label>
           <au-date-picker
@@ -169,10 +155,7 @@ import {
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="notes"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.watchlist-item.Notes') }}
           </label>
           <textarea

@@ -8,7 +8,6 @@ import { ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { type GapFinderCompany } from '@src/src/app/aurora.types';
 
 @Component({
@@ -19,7 +18,6 @@ import { type GapFinderCompany } from '@src/src/app/aurora.types';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
   ],
   providers: [provideTranslocoScope('gap-finder')],
   template: `
@@ -31,10 +29,7 @@ import { type GapFinderCompany } from '@src/src/app/aurora.types';
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="ticker"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.company.Ticker') }}
             <span
               aria-hidden="true"
@@ -56,10 +51,7 @@ import { type GapFinderCompany } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="name"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.company.Name') }}
           </label>
           <input
@@ -74,10 +66,7 @@ import { type GapFinderCompany } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="sector"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.company.Sector') }}
           </label>
           <input
@@ -92,10 +81,7 @@ import { type GapFinderCompany } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="industry"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.company.Industry') }}
           </label>
           <input
@@ -110,10 +96,7 @@ import { type GapFinderCompany } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="country"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.company.Country') }}
           </label>
           <input
@@ -128,10 +111,7 @@ import { type GapFinderCompany } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="cik"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.company.Cik') }}
           </label>
           <input
@@ -146,10 +126,7 @@ import { type GapFinderCompany } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="isin"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.company.Isin') }}
           </label>
           <input
@@ -164,10 +141,7 @@ import { type GapFinderCompany } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="fiscalYearEnd"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.company.FiscalYearEnd') }}
           </label>
           <input
@@ -182,10 +156,7 @@ import { type GapFinderCompany } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="reportingCurrency"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.company.ReportingCurrency') }}
           </label>
           <input

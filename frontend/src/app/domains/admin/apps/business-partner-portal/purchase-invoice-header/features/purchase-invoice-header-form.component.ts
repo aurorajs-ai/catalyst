@@ -8,7 +8,6 @@ import { DatePicker, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/aurora.types';
@@ -21,7 +20,6 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmTextareaImports,
     HlmSelectImports,
     DatePicker,
@@ -36,10 +34,7 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="invoiceNumber"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-header.InvoiceNumber') }}
             <span
               aria-hidden="true"
@@ -61,10 +56,7 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="supplierInvoiceNumber"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-header.SupplierInvoiceNumber') }}
           </label>
           <input
@@ -79,10 +71,7 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="externalId"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-header.ExternalId') }}
           </label>
           <input
@@ -97,10 +86,7 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="externalSystemCode"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-header.ExternalSystemCode') }}
           </label>
           <input
@@ -115,10 +101,7 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="invoiceDate"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-header.InvoiceDate') }}
             <span
               aria-hidden="true"
@@ -139,10 +122,7 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="receivedDate"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-header.ReceivedDate') }}
           </label>
           <au-date-picker
@@ -157,10 +137,7 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="dueDate"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-header.DueDate') }}
           </label>
           <au-date-picker
@@ -175,10 +152,7 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="status"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-header.Status') }}
             <span
               aria-hidden="true"
@@ -236,10 +210,7 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="subtotal"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-header.Subtotal') }}
             <span
               aria-hidden="true"
@@ -263,10 +234,7 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="taxAmount"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-header.TaxAmount') }}
             <span
               aria-hidden="true"
@@ -290,10 +258,7 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="discountAmount"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-header.DiscountAmount') }}
             <span
               aria-hidden="true"
@@ -317,10 +282,7 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="totalAmount"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-header.TotalAmount') }}
             <span
               aria-hidden="true"
@@ -344,10 +306,7 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="paidAmount"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-header.PaidAmount') }}
             <span
               aria-hidden="true"
@@ -371,10 +330,7 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="currencyCode"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-header.CurrencyCode') }}
             <span
               aria-hidden="true"
@@ -396,10 +352,7 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="paymentTermDays"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-header.PaymentTermDays') }}
           </label>
           <input
@@ -416,10 +369,7 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="notes"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-header.Notes') }}
           </label>
           <textarea
@@ -434,10 +384,7 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="approvalNotes"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-header.ApprovalNotes') }}
           </label>
           <textarea

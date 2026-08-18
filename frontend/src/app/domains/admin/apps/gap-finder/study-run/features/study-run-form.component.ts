@@ -13,7 +13,6 @@ import {
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { type GapFinderStudy, type GapFinderStudyRun } from '@src/src/app/aurora.types';
@@ -26,7 +25,6 @@ import { type GapFinderStudy, type GapFinderStudyRun } from '@src/src/app/aurora
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmTextareaImports,
     HlmSelectImports,
     DateTimePicker,
@@ -42,10 +40,7 @@ import { type GapFinderStudy, type GapFinderStudyRun } from '@src/src/app/aurora
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="ticker"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study-run.Ticker') }}
             <span
               aria-hidden="true"
@@ -67,10 +62,7 @@ import { type GapFinderStudy, type GapFinderStudyRun } from '@src/src/app/aurora
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="origin"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study-run.Origin') }}
             <span
               aria-hidden="true"
@@ -116,10 +108,7 @@ import { type GapFinderStudy, type GapFinderStudyRun } from '@src/src/app/aurora
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="note"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study-run.Note') }}
           </label>
           <textarea
@@ -134,10 +123,7 @@ import { type GapFinderStudy, type GapFinderStudyRun } from '@src/src/app/aurora
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="status"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study-run.Status') }}
             <span
               aria-hidden="true"
@@ -183,10 +169,7 @@ import { type GapFinderStudy, type GapFinderStudyRun } from '@src/src/app/aurora
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="currentStep"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study-run.CurrentStep') }}
           </label>
           <hlm-select [formField]="signalForm.currentStep">
@@ -231,10 +214,7 @@ import { type GapFinderStudy, type GapFinderStudyRun } from '@src/src/app/aurora
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="studyId"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study-run.StudyId') }}
           </label>
           <aurora-grid-select-element
@@ -253,10 +233,7 @@ import { type GapFinderStudy, type GapFinderStudyRun } from '@src/src/app/aurora
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="error"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study-run.Error') }}
           </label>
           <textarea
@@ -271,10 +248,7 @@ import { type GapFinderStudy, type GapFinderStudyRun } from '@src/src/app/aurora
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="startedAt"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study-run.StartedAt') }}
             <span
               aria-hidden="true"
@@ -295,10 +269,7 @@ import { type GapFinderStudy, type GapFinderStudyRun } from '@src/src/app/aurora
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-9">
-          <label
-            hlmLabel
-            for="finishedAt"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study-run.FinishedAt') }}
           </label>
           <au-datetime-picker

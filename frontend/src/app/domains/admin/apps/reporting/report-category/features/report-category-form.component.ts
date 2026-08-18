@@ -8,7 +8,6 @@ import { ColorPickerImports, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { type ReportingReportCategory } from '@src/src/app/aurora.types';
 
 @Component({
@@ -19,7 +18,6 @@ import { type ReportingReportCategory } from '@src/src/app/aurora.types';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     ColorPickerImports,
   ],
   providers: [provideTranslocoScope('reporting')],
@@ -32,10 +30,7 @@ import { type ReportingReportCategory } from '@src/src/app/aurora.types';
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="name"
-          >
+          <label hlmFieldLabel>
             {{ t('reporting.report-category.Name') }}
             <span
               aria-hidden="true"
@@ -57,10 +52,7 @@ import { type ReportingReportCategory } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="color"
-          >
+          <label hlmFieldLabel>
             {{ t('reporting.report-category.Color') }}
             <span
               aria-hidden="true"

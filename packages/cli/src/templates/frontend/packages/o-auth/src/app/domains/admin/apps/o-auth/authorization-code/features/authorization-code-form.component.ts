@@ -8,7 +8,6 @@ import { DateTimePicker, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
 
@@ -20,7 +19,6 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmSwitchImports,
     DateTimePicker,
   ],
@@ -34,10 +32,7 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="code"
-          >
+          <label hlmFieldLabel>
             {{ t('o-auth.authorization-code.Code') }}
             <span
               aria-hidden="true"
@@ -59,10 +54,7 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="redirectUri"
-          >
+          <label hlmFieldLabel>
             {{ t('o-auth.authorization-code.RedirectUri') }}
             <span
               aria-hidden="true"
@@ -85,10 +77,7 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="codeChallenge"
-          >
+          <label hlmFieldLabel>
             {{ t('o-auth.authorization-code.CodeChallenge') }}
           </label>
           <input
@@ -103,10 +92,7 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="codeChallengeMethod"
-          >
+          <label hlmFieldLabel>
             {{ t('o-auth.authorization-code.CodeChallengeMethod') }}
           </label>
           <input
@@ -121,10 +107,7 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="expiresAt"
-          >
+          <label hlmFieldLabel>
             {{ t('o-auth.authorization-code.ExpiresAt') }}
             <span
               aria-hidden="true"
@@ -146,9 +129,8 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
 
         <hlm-field class="col-span-12 pt-9 md:col-span-5">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="isUsed"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"

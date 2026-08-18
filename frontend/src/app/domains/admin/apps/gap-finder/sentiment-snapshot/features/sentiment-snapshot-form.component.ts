@@ -8,7 +8,6 @@ import { DatePicker, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
 
@@ -20,7 +19,6 @@ import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmSelectImports,
     DatePicker,
   ],
@@ -34,10 +32,7 @@ import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="scope"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.sentiment-snapshot.Scope') }}
             <span
               aria-hidden="true"
@@ -80,10 +75,7 @@ import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="scopeKey"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.sentiment-snapshot.ScopeKey') }}
             <span
               aria-hidden="true"
@@ -105,10 +97,7 @@ import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="snapshotDate"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.sentiment-snapshot.SnapshotDate') }}
             <span
               aria-hidden="true"
@@ -129,10 +118,7 @@ import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="vix"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.sentiment-snapshot.Vix') }}
           </label>
           <input
@@ -149,10 +135,7 @@ import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="vixTermRatio"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.sentiment-snapshot.VixTermRatio') }}
           </label>
           <input
@@ -169,10 +152,7 @@ import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="putCall"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.sentiment-snapshot.PutCall') }}
           </label>
           <input
@@ -189,10 +169,7 @@ import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="aaiiSpread"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.sentiment-snapshot.AaiiSpread') }}
           </label>
           <input
@@ -209,10 +186,7 @@ import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="hySpread"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.sentiment-snapshot.HySpread') }}
           </label>
           <input
@@ -229,10 +203,7 @@ import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="breadthPctAbove200Ma"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.sentiment-snapshot.BreadthPctAbove200Ma') }}
           </label>
           <input
@@ -249,10 +220,7 @@ import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="relStrength3M"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.sentiment-snapshot.RelStrength3M') }}
           </label>
           <input
@@ -269,10 +237,7 @@ import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="etfFlows1M"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.sentiment-snapshot.EtfFlows1M') }}
           </label>
           <input
@@ -289,10 +254,7 @@ import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="newsSentiment"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.sentiment-snapshot.NewsSentiment') }}
           </label>
           <input
@@ -309,10 +271,7 @@ import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="socialBullRatio"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.sentiment-snapshot.SocialBullRatio') }}
           </label>
           <input
@@ -329,10 +288,7 @@ import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="mentionVolume"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.sentiment-snapshot.MentionVolume') }}
           </label>
           <input
@@ -349,10 +305,7 @@ import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="shortInterestPct"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.sentiment-snapshot.ShortInterestPct') }}
           </label>
           <input
@@ -369,10 +322,7 @@ import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="daysToCover"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.sentiment-snapshot.DaysToCover') }}
           </label>
           <input
@@ -389,10 +339,7 @@ import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="ivRank"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.sentiment-snapshot.IvRank') }}
           </label>
           <input
@@ -409,10 +356,7 @@ import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="revisionRatio"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.sentiment-snapshot.RevisionRatio') }}
           </label>
           <input
@@ -429,10 +373,7 @@ import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="insiderNetBuys"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.sentiment-snapshot.InsiderNetBuys') }}
           </label>
           <input
@@ -449,10 +390,7 @@ import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="compositeScore"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.sentiment-snapshot.CompositeScore') }}
           </label>
           <input
@@ -469,10 +407,7 @@ import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="percentile1Y"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.sentiment-snapshot.Percentile1Y') }}
           </label>
           <input

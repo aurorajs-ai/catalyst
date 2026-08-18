@@ -8,7 +8,6 @@ import { DatePicker, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { type GapFinderAiPrice } from '@src/src/app/aurora.types';
 
 @Component({
@@ -19,7 +18,6 @@ import { type GapFinderAiPrice } from '@src/src/app/aurora.types';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     DatePicker,
   ],
   providers: [provideTranslocoScope('gap-finder')],
@@ -32,10 +30,7 @@ import { type GapFinderAiPrice } from '@src/src/app/aurora.types';
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="provider"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.ai-price.Provider') }}
             <span
               aria-hidden="true"
@@ -57,10 +52,7 @@ import { type GapFinderAiPrice } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="model"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.ai-price.Model') }}
             <span
               aria-hidden="true"
@@ -82,10 +74,7 @@ import { type GapFinderAiPrice } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="inputPerMtok"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.ai-price.InputPerMtok') }}
           </label>
           <input
@@ -102,10 +91,7 @@ import { type GapFinderAiPrice } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="outputPerMtok"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.ai-price.OutputPerMtok') }}
           </label>
           <input
@@ -122,10 +108,7 @@ import { type GapFinderAiPrice } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="cachedPerMtok"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.ai-price.CachedPerMtok') }}
           </label>
           <input
@@ -142,10 +125,7 @@ import { type GapFinderAiPrice } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="validFrom"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.ai-price.ValidFrom') }}
             <span
               aria-hidden="true"

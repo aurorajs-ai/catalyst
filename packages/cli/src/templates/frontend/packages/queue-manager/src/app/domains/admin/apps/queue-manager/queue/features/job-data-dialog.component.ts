@@ -8,7 +8,6 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import type { QueueManagerJobJson } from '../../queue-manager.types';
 
@@ -39,7 +38,6 @@ function tryParseJson(value: string): { ok: true; value: unknown } | { ok: false
     HlmButtonImports,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmSpinnerImports,
     HlmAlertImports,
   ],
@@ -86,10 +84,7 @@ function tryParseJson(value: string): { ok: true; value: unknown } | { ok: false
             <!-- Job name (duplicate mode only) -->
             @if (mode() === 'duplicate') {
               <hlm-field>
-                <label
-                  hlmLabel
-                  for="jobName"
-                >
+                <label hlmFieldLabel>
                   {{ t('queue-manager.job.Name') }}
                 </label>
                 <input
@@ -104,10 +99,7 @@ function tryParseJson(value: string): { ok: true; value: unknown } | { ok: false
 
             <!-- Data JSON -->
             <hlm-field>
-              <label
-                hlmLabel
-                for="jobData"
-              >
+              <label hlmFieldLabel>
                 {{ t('queue-manager.job.Data') }}
               </label>
               <textarea
@@ -125,10 +117,7 @@ function tryParseJson(value: string): { ok: true; value: unknown } | { ok: false
             <!-- Options JSON (duplicate mode only) -->
             @if (mode() === 'duplicate') {
               <hlm-field>
-                <label
-                  hlmLabel
-                  for="jobOpts"
-                >
+                <label hlmFieldLabel>
                   {{ t('queue-manager.job.Options') }}
                 </label>
                 <textarea

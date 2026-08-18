@@ -15,7 +15,6 @@ import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -51,7 +50,6 @@ export interface LaunchSubmitEvent {
     HlmButtonImports,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmTextareaImports,
     HlmTooltipImports,
   ],
@@ -63,10 +61,7 @@ export interface LaunchSubmitEvent {
       (submit)="onSubmit($event)"
     >
       <hlm-field>
-        <label
-          hlmLabel
-          for="au-launch-ticker"
-        >
+        <label hlmFieldLabel>
           {{ tickerLabel() }}
         </label>
         <input
@@ -177,10 +172,7 @@ export interface LaunchSubmitEvent {
       </div>
 
       <hlm-field>
-        <label
-          hlmLabel
-          for="au-launch-note"
-        >
+        <label hlmFieldLabel>
           {{ noteLabel() }}
         </label>
         <textarea

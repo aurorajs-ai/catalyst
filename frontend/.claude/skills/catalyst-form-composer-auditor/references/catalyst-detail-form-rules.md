@@ -334,12 +334,7 @@ Every field partial follows the same structure:
 
 ```html
 <hlm-field class="{{ colSpan }}">
-  <label
-    hlmLabel
-    for="{{ fieldId }}"
-  >
-    {{ label }}
-  </label>
+  <label hlmFieldLabel>{{ label }}</label>
   <CONTROL
     formControlName="{{ fieldName }}"
     ...
@@ -347,6 +342,11 @@ Every field partial follows the same structure:
   <hlm-field-error>{{ signalForm.get('fieldName')?.errors | validationMessage }}</hlm-field-error>
 </hlm-field>
 ```
+
+The label authors no `for`. `CONTROL` registers itself as the ancestor `<hlm-field>`'s
+`BrnLabelable`, and `BrnField` resolves the label's `for` from that registration — an authored
+`for` would win over that resolution (template bindings beat directive host bindings) and could
+then silently disagree with the id the control actually renders.
 
 Rules:
 
@@ -628,7 +628,7 @@ A composed form is correct when:
 5. Excluded properties are NOT rendered
 6. `id` is in FormGroup but NOT rendered
 7. Ordering follows: tab → group → detailSort
-8. The partial contract (`hlm-field` → `hlmLabel` → control → `hlm-field-error`) is intact
+8. The partial contract (`hlm-field` → `hlmFieldLabel` → control → `hlm-field-error`) is intact
 9. Switching between dialog/view mode requires only changing `front.detailMode` — no template
    structural changes needed
 10. Tabs are present ONLY in view mode

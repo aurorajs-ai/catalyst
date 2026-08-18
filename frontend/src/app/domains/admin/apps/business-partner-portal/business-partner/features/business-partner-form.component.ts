@@ -20,7 +20,6 @@ import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import {
@@ -62,7 +61,6 @@ interface BusinessPartnerFormModel {
     HlmFieldImports,
     HlmInputGroupImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmSelectImports,
     HlmSwitchImports,
   ],
@@ -80,10 +78,7 @@ interface BusinessPartnerFormModel {
         </div>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="externalId"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.business-partner.ExternalId') }}
           </label>
           <input
@@ -98,10 +93,7 @@ interface BusinessPartnerFormModel {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="tenant-code"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.business-partner.TenantCode') }}
           </label>
           <input
@@ -116,10 +108,7 @@ interface BusinessPartnerFormModel {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="type"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.business-partner.Type') }}
             <span
               aria-hidden="true"
@@ -164,10 +153,7 @@ interface BusinessPartnerFormModel {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-8">
-          <label
-            hlmLabel
-            for="tenant-name"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.business-partner.TenantName') }}
             <span
               aria-hidden="true"
@@ -189,10 +175,7 @@ interface BusinessPartnerFormModel {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="tin"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.business-partner.Tin') }}
           </label>
           <input
@@ -208,10 +191,7 @@ interface BusinessPartnerFormModel {
         </hlm-field>
         <!--
         <hlm-field class="col-span-12 md:col-span-1">
-          <label
-            hlmLabel
-            for="phoneCountryPrefix"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.business-partner.PhoneCountryPrefix') }}
           </label>
           <input
@@ -226,10 +206,7 @@ interface BusinessPartnerFormModel {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-5">
-          <label
-            hlmLabel
-            for="phone"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.business-partner.Phone') }}
           </label>
           <input
@@ -245,10 +222,7 @@ interface BusinessPartnerFormModel {
         </hlm-field>
         -->
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="email"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.business-partner.Email') }}
           </label>
           <input
@@ -263,10 +237,7 @@ interface BusinessPartnerFormModel {
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-9">
-          <label
-            hlmLabel
-            for="website"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.business-partner.Website') }}
           </label>
           <hlm-input-group>
@@ -287,9 +258,8 @@ interface BusinessPartnerFormModel {
         </hlm-field>
         <hlm-field class="col-span-12 pt-9 md:col-span-2">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="tenant-isActive"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"

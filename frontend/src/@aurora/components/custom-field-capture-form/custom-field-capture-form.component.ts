@@ -1,7 +1,6 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import {
   provideValidationMessages,
@@ -13,7 +12,6 @@ import { MultipleSearchSelect } from '../multiple-search-select';
 import { SearchSelect } from '../search-select';
 import type { Option } from '../types';
 import { buildCustomFieldCaptureModel } from './lib/build-custom-field-capture-model';
-import { areCustomFieldCaptureValuesEqual } from './lib/custom-field-capture-value-equality';
 import type {
   CustomFieldCaptureDefinition,
   CustomFieldCaptureGroup,
@@ -21,6 +19,7 @@ import type {
   CustomFieldValueRow,
   CustomFieldValueSubmission,
 } from './lib/custom-field-capture-form.types';
+import { areCustomFieldCaptureValuesEqual } from './lib/custom-field-capture-value-equality';
 import {
   isCustomFieldValueMissing,
   isOptionMember,
@@ -90,7 +89,6 @@ const FIELD_COL_SPAN_CLASS: Record<CustomFieldCaptureDefinition['type'], string>
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmSwitchImports,
     DatePicker,
     SearchSelect,
@@ -116,10 +114,7 @@ const FIELD_COL_SPAN_CLASS: Record<CustomFieldCaptureDefinition['type'], string>
           <div class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
             @for (definition of group.definitions; track definition.definitionId) {
               <hlm-field [class]="fieldColSpanClass(definition.type)">
-                <label
-                  [for]="definition.definitionId"
-                  hlmLabel
-                >
+                <label hlmFieldLabel>
                   {{ definition.label }}
                   @if (definition.required) {
                     <span

@@ -8,7 +8,6 @@ import { ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/aurora.types';
 
@@ -20,7 +19,6 @@ import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmTextareaImports,
   ],
   providers: [provideTranslocoScope('business-partner-portal')],
@@ -33,10 +31,7 @@ import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="positionNumber"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-position.PositionNumber') }}
             <span
               aria-hidden="true"
@@ -60,10 +55,7 @@ import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="description"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-position.Description') }}
             <span
               aria-hidden="true"
@@ -85,10 +77,7 @@ import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="productCode"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-position.ProductCode') }}
           </label>
           <input
@@ -103,10 +92,7 @@ import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="quantity"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-position.Quantity') }}
             <span
               aria-hidden="true"
@@ -130,10 +116,7 @@ import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="unitPrice"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-position.UnitPrice') }}
             <span
               aria-hidden="true"
@@ -157,10 +140,7 @@ import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="discountPercent"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-position.DiscountPercent') }}
             <span
               aria-hidden="true"
@@ -184,10 +164,7 @@ import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="discountAmount"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-position.DiscountAmount') }}
             <span
               aria-hidden="true"
@@ -211,10 +188,7 @@ import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="taxPercent"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-position.TaxPercent') }}
             <span
               aria-hidden="true"
@@ -238,10 +212,7 @@ import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="taxAmount"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-position.TaxAmount') }}
             <span
               aria-hidden="true"
@@ -265,10 +236,7 @@ import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="subtotal"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-position.Subtotal') }}
             <span
               aria-hidden="true"
@@ -292,10 +260,7 @@ import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="positionTotal"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-position.PositionTotal') }}
             <span
               aria-hidden="true"
@@ -319,10 +284,7 @@ import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="expenseCategory"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-position.ExpenseCategory') }}
           </label>
           <input
@@ -337,10 +299,7 @@ import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="notes"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-position.Notes') }}
           </label>
           <textarea

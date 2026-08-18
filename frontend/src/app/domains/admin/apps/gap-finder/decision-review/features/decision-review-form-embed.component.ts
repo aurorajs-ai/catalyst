@@ -8,7 +8,6 @@ import { DateTimePicker, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { type GapFinderDecisionReview } from '@src/src/app/aurora.types';
 
@@ -20,7 +19,6 @@ import { type GapFinderDecisionReview } from '@src/src/app/aurora.types';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmSwitchImports,
     DateTimePicker,
   ],
@@ -34,10 +32,7 @@ import { type GapFinderDecisionReview } from '@src/src/app/aurora.types';
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="horizonMonths"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.decision-review.HorizonMonths') }}
             <span
               aria-hidden="true"
@@ -61,10 +56,7 @@ import { type GapFinderDecisionReview } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="assetReturnPct"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.decision-review.AssetReturnPct') }}
           </label>
           <input
@@ -81,10 +73,7 @@ import { type GapFinderDecisionReview } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="sectorReturnPct"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.decision-review.SectorReturnPct') }}
           </label>
           <input
@@ -101,10 +90,7 @@ import { type GapFinderDecisionReview } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="marketReturnPct"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.decision-review.MarketReturnPct') }}
           </label>
           <input
@@ -121,10 +107,7 @@ import { type GapFinderDecisionReview } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="alphaVsSectorPct"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.decision-review.AlphaVsSectorPct') }}
           </label>
           <input
@@ -141,10 +124,7 @@ import { type GapFinderDecisionReview } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="alphaVsMarketPct"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.decision-review.AlphaVsMarketPct') }}
           </label>
           <input
@@ -162,9 +142,8 @@ import { type GapFinderDecisionReview } from '@src/src/app/aurora.types';
         </hlm-field>
         <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="rangeReached"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"
@@ -176,10 +155,7 @@ import { type GapFinderDecisionReview } from '@src/src/app/aurora.types';
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-9">
-          <label
-            hlmLabel
-            for="computedAt"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.decision-review.ComputedAt') }}
             <span
               aria-hidden="true"

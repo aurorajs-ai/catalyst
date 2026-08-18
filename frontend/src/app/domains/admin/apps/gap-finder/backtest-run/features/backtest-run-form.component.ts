@@ -8,7 +8,6 @@ import { DatePicker, DateTimePicker, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { type GapFinderBacktestRun } from '@src/src/app/aurora.types';
@@ -21,7 +20,6 @@ import { type GapFinderBacktestRun } from '@src/src/app/aurora.types';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmTextareaImports,
     HlmSelectImports,
     DatePicker,
@@ -37,10 +35,7 @@ import { type GapFinderBacktestRun } from '@src/src/app/aurora.types';
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="engineVersion"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.backtest-run.EngineVersion') }}
             <span
               aria-hidden="true"
@@ -62,10 +57,7 @@ import { type GapFinderBacktestRun } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="universe"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.backtest-run.Universe') }}
             <span
               aria-hidden="true"
@@ -87,10 +79,7 @@ import { type GapFinderBacktestRun } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="periodStart"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.backtest-run.PeriodStart') }}
             <span
               aria-hidden="true"
@@ -111,10 +100,7 @@ import { type GapFinderBacktestRun } from '@src/src/app/aurora.types';
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="periodEnd"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.backtest-run.PeriodEnd') }}
             <span
               aria-hidden="true"
@@ -135,10 +121,7 @@ import { type GapFinderBacktestRun } from '@src/src/app/aurora.types';
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="rebalance"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.backtest-run.Rebalance') }}
             <span
               aria-hidden="true"
@@ -161,10 +144,7 @@ import { type GapFinderBacktestRun } from '@src/src/app/aurora.types';
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="status"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.backtest-run.Status') }}
             <span
               aria-hidden="true"
@@ -210,10 +190,7 @@ import { type GapFinderBacktestRun } from '@src/src/app/aurora.types';
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="currentStep"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.backtest-run.CurrentStep') }}
           </label>
           <input
@@ -228,10 +205,7 @@ import { type GapFinderBacktestRun } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="error"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.backtest-run.Error') }}
           </label>
           <textarea
@@ -246,10 +220,7 @@ import { type GapFinderBacktestRun } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="startedAt"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.backtest-run.StartedAt') }}
             <span
               aria-hidden="true"
@@ -270,10 +241,7 @@ import { type GapFinderBacktestRun } from '@src/src/app/aurora.types';
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-9">
-          <label
-            hlmLabel
-            for="finishedAt"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.backtest-run.FinishedAt') }}
           </label>
           <au-datetime-picker

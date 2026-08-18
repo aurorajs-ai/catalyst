@@ -8,7 +8,6 @@ import { MultipleSearchSelect, Option, ToOptionsPipe, ValidationMessagePipe } fr
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.types';
@@ -21,7 +20,6 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmSwitchImports,
     HlmSelectImports,
     MultipleSearchSelect,
@@ -37,10 +35,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="grantType"
-          >
+          <label hlmFieldLabel>
             {{ t('o-auth.client.GrantType') }}
             <span
               aria-hidden="true"
@@ -86,10 +81,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="applicationIds"
-          >
+          <label hlmFieldLabel>
             {{ t('o-auth.client.ApplicationIds') }}
           </label>
           <au-multiple-search-select
@@ -107,10 +99,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="scopeOptions"
-          >
+          <label hlmFieldLabel>
             {{ t('o-auth.client.ScopeOptions') }}
           </label>
           <au-multiple-search-select
@@ -128,10 +117,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-8">
-          <label
-            hlmLabel
-            for="name"
-          >
+          <label hlmFieldLabel>
             {{ t('o-auth.client.Name') }}
             <span
               aria-hidden="true"
@@ -154,9 +140,8 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
         </hlm-field>
         <hlm-field class="col-span-12 pt-9 md:col-span-4">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="isMaster"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"
@@ -168,10 +153,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="authUrl"
-          >
+          <label hlmFieldLabel>
             {{ t('o-auth.client.AuthUrl') }}
           </label>
           <input
@@ -186,10 +168,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="redirect"
-          >
+          <label hlmFieldLabel>
             {{ t('o-auth.client.Redirect') }}
           </label>
           <input
@@ -204,10 +183,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="accessTokenLifetimeSeconds"
-          >
+          <label hlmFieldLabel>
             {{ t('o-auth.client.AccessTokenLifetimeSeconds') }}
           </label>
           <input
@@ -224,10 +200,7 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="refreshTokenLifetimeSeconds"
-          >
+          <label hlmFieldLabel>
             {{ t('o-auth.client.RefreshTokenLifetimeSeconds') }}
           </label>
           <input
@@ -245,9 +218,8 @@ import { type OAuthApplication, type OAuthClient } from '@src/src/app/aurora.typ
         </hlm-field>
         <hlm-field class="col-span-12 pt-9 md:col-span-4">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="isActive"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"
