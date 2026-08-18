@@ -403,7 +403,7 @@ describe('removeBcEntriesFromNavObject (real helper)', () => {
 // ── removeAppsImports / removeAppsReferencingElements ────────────────────────
 //
 // Deriving what to strip from a BC's directory name is not safe: a nested BC
-// (`gap-finder/workbench`) owns a route path and a navigation spread name that do NOT match its
+// (`nested-bc/workbench`) owns a route path and a navigation spread name that do NOT match its
 // parent BC's name, so a name-derived removal leaves them behind and the packager's own
 // `FORBIDDEN_SUBSTRING = 'apps'` guard aborts the run.
 //
@@ -415,13 +415,13 @@ describe('removeAppsImports (real helper)', () => {
   it('removes import declarations whose specifier references an apps/ path, returning their named imports', () => {
     const code =
       "import { iamNavigation } from './apps/iam';\n" +
-      "import { gapFinderWorkbenchNavigation } from './apps/gap-finder/workbench';\n" +
+      "import { nestedBcWorkbenchNavigation } from './apps/nested-bc/workbench';\n" +
       "import type { NavItem } from './layout/sidebar/types';\n";
     const sf = createInMemorySourceFile(code);
 
     const removedNames = removeAppsImports(sf);
 
-    assert.deepEqual(removedNames.sort(), ['gapFinderWorkbenchNavigation', 'iamNavigation'].sort());
+    assert.deepEqual(removedNames.sort(), ['nestedBcWorkbenchNavigation', 'iamNavigation'].sort());
     assert.equal(sf.getImportDeclarations().length, 1, 'only the unrelated import survives');
     assert.ok(sf.getFullText().includes('NavItem'), 'non-apps import must be untouched');
   });
@@ -502,7 +502,7 @@ describe('removeAppsImports (real helper)', () => {
 
   it('removes a re-export declaration referencing apps/, aliased and namespaced', () => {
     const code =
-      "export { iamNavigation, gapFinderNavigation as gfNav } from './apps/iam';\n" +
+      "export { iamNavigation, nestedBcNavigation as nbNav } from './apps/iam';\n" +
       "export * as iamNs from './apps/iam/ns';\n" +
       "export type { NavItem } from './layout/sidebar/types';\n";
     const sf = createInMemorySourceFile(code);
@@ -511,7 +511,7 @@ describe('removeAppsImports (real helper)', () => {
 
     assert.deepEqual(
       removedNames.sort(),
-      ['gfNav', 'iamNavigation', 'iamNs'].sort(),
+      ['nbNav', 'iamNavigation', 'iamNs'].sort(),
     );
     assert.equal(sf.getExportDeclarations().length, 1, 'only the unrelated re-export survives');
     assert.ok(sf.getFullText().includes('NavItem'), 'non-apps re-export must be untouched');
@@ -525,9 +525,9 @@ describe('removeAppsReferencingElements (real helper)', () => {
       "  { path: '', redirectTo: 'hub/launchpad', pathMatch: 'full' },\n" +
       "  { path: 'iam', loadChildren: () => import('./apps/iam/iam.routes').then((m) => m.iamRoutes) },\n" +
       "  {\n" +
-      "    path: 'gap-finder/workbench',\n" +
+      "    path: 'nested-bc/workbench',\n" +
       "    loadChildren: () =>\n" +
-      "      import('./apps/gap-finder/workbench/workbench.routes').then((m) => m.gapFinderWorkbenchRoutes),\n" +
+      "      import('./apps/nested-bc/workbench/workbench.routes').then((m) => m.nestedBcWorkbenchRoutes),\n" +
       "  },\n" +
       "  { path: 'home', loadComponent: () => import('./home/home.component') },\n" +
       '];\n';
