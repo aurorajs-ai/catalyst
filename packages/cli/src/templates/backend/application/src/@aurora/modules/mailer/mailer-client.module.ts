@@ -1,6 +1,6 @@
 import { MailerTransportService } from '@aurorajs.dev/core-back';
 import { MailerTransportModule } from '@config/mailer';
-import { MailerModule } from '@nestjs-modules/mailer';
+import { MailerModule, MailerOptions } from '@nestjs-modules/mailer';
 import { MjmlAdapter } from '@nestjs-modules/mailer/adapters/mjml.adapter';
 import { DynamicModule, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -49,7 +49,7 @@ export class MailerCLientModule {
           useFactory: (
             configService: ConfigService,
             i18nService: I18nService,
-            mailerTransportService: MailerTransportService,
+            mailerTransportService: MailerTransportService<NonNullable<MailerOptions['transport']>>,
           ) => ({
             transport: mailerTransportService.getTransport(),
             defaults: {

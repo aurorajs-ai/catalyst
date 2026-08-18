@@ -28,7 +28,6 @@
     "test:e2e": "jest --config ./test/jest-e2e.json"
   },
   "peerDependencies": {
-    "@nestjs-modules/mailer": "^2.3.4",
     "@nestjs/cache-manager": "^3.1.0",
     "@nestjs/common": "^11.1.13",
     "@nestjs/config": "^4.0.3",
@@ -50,7 +49,6 @@
     "uuid-validate": "*"
   },
   "devDependencies": {
-    "@nestjs-modules/mailer": "*",
     "@nestjs/cache-manager": "^3.1.0",
     "@nestjs/common": "^11.1.13",
     "@nestjs/config": "^4.0.3",
