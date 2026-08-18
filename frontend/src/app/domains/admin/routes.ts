@@ -58,20 +58,6 @@ export default [
           import('./apps/reporting/reporting.routes').then((m) => m.reportingRoutes),
       },
       {
-        // More specific path listed BEFORE the generic 'gap-finder' route below so it is matched
-        // deterministically (not relying on router backtracking into a lazy-loaded sibling).
-        path: 'gap-finder/workbench',
-        loadChildren: () =>
-          import('./apps/gap-finder/workbench/workbench.routes').then(
-            (m) => m.gapFinderWorkbenchRoutes,
-          ),
-      },
-      {
-        path: 'gap-finder',
-        loadChildren: () =>
-          import('./apps/gap-finder/gap-finder.routes').then((m) => m.gapFinderRoutes),
-      },
-      {
         path: 'business-partner-portal',
         loadChildren: () =>
           import('./apps/business-partner-portal/business-partner-portal.routes').then(

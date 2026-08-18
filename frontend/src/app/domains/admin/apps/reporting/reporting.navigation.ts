@@ -16,12 +16,6 @@ export const reportingNavigation: NavItem[] = [
     permission: 'reporting.reportManager.access',
     items: [
       {
-        title: 'Accounts',
-        translation: 'navigation.ReportCategories',
-        url: '/reporting/report-category',
-        icon: 'lucideFileChartColumn',
-      },
-      {
         title: 'Categories',
         translation: 'navigation.ReportCategories',
         url: '/reporting/report-category',

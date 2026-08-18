@@ -9,7 +9,6 @@
 import { businessPartnerPortalSchema } from '@app/business-partner-portal/business-partner-portal.relations';
 import { commonSchema } from '@app/common/common.relations';
 import { dashboardSchema } from '@app/dashboard/dashboard.relations';
-import { gapFinderSchema } from '@app/gap-finder/gap-finder.relations';
 import { hubSchema } from '@app/hub/hub.relations';
 import { iamSchema } from '@app/iam/iam.relations';
 import { northwindSchema } from '@app/northwind/northwind.relations';
@@ -34,7 +33,6 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
     northwindSchema,
     sapIntegrationSchema,
     partnerSchema,
-    gapFinderSchema,
     businessPartnerPortalSchema,
     productionPlanningSchema,
   ];

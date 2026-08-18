@@ -2,7 +2,6 @@ import { AuthorizationCodeModule } from '@api/authorization-code/authorization-c
 import { BusinessPartnerPortalModule } from '@api/business-partner-portal/business-partner-portal.module';
 import { CommonModule } from '@api/common/common.module';
 import { DashboardModule } from '@api/dashboard/dashboard.module';
-import { GapFinderModule } from '@api/gap-finder/gap-finder.module';
 import { HubModule } from '@api/hub/hub.module';
 import { IamModule } from '@api/iam/iam.module';
 import { NorthwindModule } from '@api/northwind/northwind.module';
@@ -53,7 +52,6 @@ import { AppService } from './app.service';
     PartnerModule,
     ToolsModule,
     ReportingModule,
-    GapFinderModule,
     BusinessPartnerPortalModule,
     StorageAccountModule,
     ProductionPlanningModule,
