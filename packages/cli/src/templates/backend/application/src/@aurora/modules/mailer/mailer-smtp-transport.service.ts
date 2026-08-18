@@ -4,12 +4,14 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 @Injectable()
-export class MailerSMTPTransportService extends MailerTransportService {
+export class MailerSMTPTransportService extends MailerTransportService<
+  NonNullable<MailerOptions['transport']>
+> {
   constructor(private readonly configService: ConfigService) {
     super();
   }
 
-  getTransport(): MailerOptions['transport'] {
+  getTransport(): NonNullable<MailerOptions['transport']> {
     return {
       host: this.configService.get<string>('MAILER_HOST'),
       port: +this.configService.get<number>('MAILER_PORT'),
