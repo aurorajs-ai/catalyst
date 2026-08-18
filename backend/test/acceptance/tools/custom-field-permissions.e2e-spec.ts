@@ -19,7 +19,7 @@
  * controllers behind the REAL auth guards. JWT path: OAUTH_STRATEGY=local-provider with
  * LocalProviderAdapter overridden to a deterministic HS256 secret whose `validate()` resolves to
  * one of several fixed accounts based on the token's `sub`, so a real bearer token flows through
- * passport-jwt (same pattern as test/acceptance/gap-finder/engine.e2e-spec.ts).
+ * passport-jwt.
  *
  * GraphQL transport is NOT independently exercised here: wiring up a schema-first GraphQLModule
  * in a minimal test module has no established convention in this codebase yet (would be
@@ -301,8 +301,8 @@ describe('tools custom-fields — per-aggregate permission gate (e2e)', () => {
     // reads the body, so the 403 assertions never need one; and the e2e harness's `mime` mock
     // (jest-e2e moduleNameMapper) breaks superagent's JSON body serialization
     // (`.send({...})` throws a byteLength TypeError). Same constraint documented in
-    // test/acceptance/gap-finder/engine.e2e-spec.ts. The "accepts" cases hit a mocked handler
-    // that ignores the payload, so an empty body still yields the success status.
+    // test/acceptance/iam/user-sensitive-fields-masking.e2e-spec.ts. The "accepts" cases hit a
+    // mocked handler that ignores the payload, so an empty body still yields the success status.
     it('rejects CREATE without any custom-field permission (403)', async () => {
       const res = await request(app.getHttpServer())
         .post(`/${basePath}/create`)

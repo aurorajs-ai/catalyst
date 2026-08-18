@@ -1,6 +1,5 @@
 import { BusinessPartnerPortalModule } from '@api/business-partner-portal/business-partner-portal.module';
 import { CommonModule } from '@api/common/common.module';
-import { GapFinderModule } from '@api/gap-finder/gap-finder.module';
 import { ProductionPlanningModule } from '@api/production-planning/production-planning.module';
 import { ReportingModule } from '@api/reporting/reporting.module';
 import { StorageAccountModule } from '@api/storage-account/storage-account.module';
@@ -33,7 +32,6 @@ import { AppService } from './app.service';
     HandlerRegistryModule,
     HealthModule,
     ReportingModule,
-    GapFinderModule,
     BusinessPartnerPortalModule,
     StorageAccountModule,
     ProductionPlanningModule,

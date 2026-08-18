@@ -1,10 +1,10 @@
 import type { NavItem } from './layout/sidebar/types';
 
 export const navigationData = () => ({
-  // "Proyectos": el dashboard y los dominios de negocio (proyectos).
+  // "Projects": the dashboard and business domains (projects).
   projects: [
   ] satisfies NavItem[],
-  // "Plataforma": módulos transversales de administración de la plataforma.
+  // "Platform": cross-functional modules for platform administration.
   navMain: [
   ] satisfies NavItem[],
   navSecondary: [

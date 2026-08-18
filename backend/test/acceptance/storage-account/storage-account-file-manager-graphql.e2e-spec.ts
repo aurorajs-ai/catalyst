@@ -11,11 +11,11 @@
  * context) and the GraphQL resolvers depend only on the abstract
  * `StorageAccountFileManagerService` token — a minimal module wiring
  * `AuthenticationModule` (real guard chain, `LocalProviderAdapter` overridden
- * to a deterministic HS256 secret) plus `GraphQLModule` mirrors
- * `test/acceptance/gap-finder/engine.e2e-spec.ts` / `ingestion.e2e-spec.ts`
- * (same minimal-module + real-guard-chain precedent) but for a GraphQL
- * transport instead of REST — there is no prior GraphQL e2e precedent in this
- * repo, so this suite establishes the pattern.
+ * to a deterministic HS256 secret) plus `GraphQLModule` follows the same
+ * minimal-module + real-guard-chain setup as
+ * `test/acceptance/tools/custom-field-permissions.e2e-spec.ts` but for a
+ * GraphQL transport instead of REST — there is no prior GraphQL e2e precedent
+ * in this repo, so this suite establishes the pattern.
  *
  * ESM blocker #1 (project memory "Jest + @Auth ESM limitation"): the
  * `aurora-hub-consumer.adapter` pulls in `jwks-rsa` (ESM, untransformed by

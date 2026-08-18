@@ -14,8 +14,6 @@ import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { filter, map } from 'rxjs';
 import { businessPartnerPortalIcons } from '../../apps/business-partner-portal/business-partner-portal-icons.providers';
 import { commonIcons } from '../../apps/common/common-icons.providers';
-import { gapFinderIcons } from '../../apps/gap-finder/gap-finder-icons.providers';
-import { gapFinderWorkbenchIcons } from '../../apps/gap-finder/workbench';
 import { hubIcons } from '../../apps/hub/hub-icons.providers';
 import { iamIcons } from '../../apps/iam/iam-icons.providers';
 import { northwindIcons } from '../../apps/northwind/northwind-icons.providers';
@@ -49,7 +47,6 @@ import type { NavItem, NavSubItem } from './types';
       lucideChevronRight,
       lucideLayoutDashboard,
       // TODO, cambiar iconos: lucideGamepadDirectional llega vía hubIcons (declararlo aquí además duplica la clave: TS2783)
-      // TODO, cambiar iconos: lucideBot llega vía gapFinderIcons (declararlo aquí además duplica la clave: TS2783)
       ...hubIcons,
       ...iamIcons,
       ...oAuthIcons,
@@ -58,8 +55,6 @@ import type { NavItem, NavSubItem } from './types';
       ...sapIntegrationIcons,
       ...queueManagerIcons,
       ...toolsIcons,
-      ...gapFinderIcons,
-      ...gapFinderWorkbenchIcons,
       ...businessPartnerPortalIcons,
       ...productionPlanningIcons,
       ...commonIcons,

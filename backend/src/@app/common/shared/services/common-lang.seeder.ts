@@ -20,10 +20,9 @@ const DIR_MAP: Record<CoreLangDir, CommonLangDirEnum> = {
  * preserving their EXACT ids and metadata — `IamUser.langId` already references these
  * UUIDs without a physical FK, so the ids must never change.
  *
- * Mechanism choice, mirrors `FmpSourceRegistrySeeder`
- * (`@app/gap-finder/ingestion/application/fmp-source-registry.seeder.ts`): the aggregate
- * has no generated `upsert` operation (`lang.aurora.yaml` excludes it), so idempotency is
- * achieved with an application-level find-or-create per row instead of a DB-level upsert.
+ * Mechanism choice: the aggregate has no generated `upsert` operation
+ * (`lang.aurora.yaml` excludes it), so idempotency is achieved with an application-level
+ * find-or-create per row instead of a DB-level upsert.
  * An existing row is never touched or re-created — this survives across every boot and
  * across the two-run idempotency scenario in the spec (design D4 / spec.md "Seed
  * idempotente").
