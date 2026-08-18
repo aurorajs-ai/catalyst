@@ -137,4 +137,45 @@ describe('ReportFilterFormComponent', () => {
       expect(compiled.querySelectorAll('[data-field]').length).toBe(2);
     });
   });
+  // ── Label to control association, resolved by the HlmField system ─────────
+
+  describe('label association', () => {
+    const forOf = (field: string) =>
+      (fixture.nativeElement as HTMLElement)
+        .querySelector(`[data-field="${field}"] label`)
+        ?.getAttribute('for');
+
+    it('associates a text label with its input', () => {
+      host.descriptors.set([{ field: 'name', label: 'Nombre', widget: 'text' }]);
+      fixture.detectChanges();
+
+      expect(forOf('name')).toBe('name');
+    });
+
+    it('associates a select label with its select', () => {
+      host.descriptors.set([
+        {
+          field: 'status',
+          label: 'Estado',
+          widget: 'select',
+          options: [{ value: 'a', label: 'A' }],
+        },
+      ]);
+      fixture.detectChanges();
+
+      expect(forOf('status')).toBe('status');
+    });
+
+    it('points a date-range label at the "from" input, never at a phantom id', () => {
+      host.descriptors.set([{ field: 'date', label: 'Fecha', widget: 'date-range' }]);
+      fixture.detectChanges();
+
+      const compiled = fixture.nativeElement as HTMLElement;
+      const target = forOf('date');
+      // The range renders `date_from` and `date_to`; nothing owns the bare `date`,
+      // so the label must resolve to a control that actually exists.
+      expect(compiled.querySelector(`#${target}`)).toBeTruthy();
+      expect(target).toBe('date_from');
+    });
+  });
 });

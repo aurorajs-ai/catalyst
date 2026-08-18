@@ -2,8 +2,8 @@ import { Component, effect, input, output } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import type { AppliedFilters, FilterDescriptor } from './report-viewer.types';
 
 /**
@@ -23,8 +23,8 @@ import type { AppliedFilters, FilterDescriptor } from './report-viewer.types';
     ReactiveFormsModule,
     TranslocoDirective,
     HlmButtonImports,
+    HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
   ],
   providers: [provideTranslocoScope('reporting')],
   template: `
@@ -35,14 +35,14 @@ import type { AppliedFilters, FilterDescriptor } from './report-viewer.types';
         (ngSubmit)="onApply()"
       >
         @for (desc of filterDescriptors(); track desc.field) {
-          <div
-            class="flex min-w-[160px] flex-col gap-1"
+          <!-- w-auto cancels the w-full of HlmField: this form is a wrapping flex
+               toolbar, and full-width fields would put one filter per row. gap-1
+               keeps the established density instead of the gap-3 default. -->
+          <hlm-field
+            class="w-auto min-w-[160px] gap-1"
             [attr.data-field]="desc.field"
           >
-            <label
-              [for]="desc.field"
-              hlmLabel
-            >
+            <label hlmFieldLabel>
               {{ desc.label }}
             </label>
 
@@ -91,7 +91,7 @@ import type { AppliedFilters, FilterDescriptor } from './report-viewer.types';
                 </div>
               }
             }
-          </div>
+          </hlm-field>
         }
 
         <button
