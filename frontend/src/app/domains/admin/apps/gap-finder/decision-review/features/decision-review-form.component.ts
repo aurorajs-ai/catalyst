@@ -224,7 +224,6 @@ import { type GapFinderDecision, type GapFinderDecisionReview } from '@src/src/a
             </span>
           </label>
           <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.computedAt"
             inputId="computedAt"
           />

@@ -249,7 +249,6 @@ import {
             {{ t('business-partner-portal.supplier-document.SupplierInvoiceDate') }}
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.supplierInvoiceDate"
             inputId="supplierInvoiceDate"
           />
@@ -402,7 +401,6 @@ import {
             {{ t('business-partner-portal.supplier-document.SentForProcessingAt') }}
           </label>
           <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.sentForProcessingAt"
             inputId="sentForProcessingAt"
           />
@@ -421,7 +419,6 @@ import {
             {{ t('business-partner-portal.supplier-document.ProcessedAt') }}
           </label>
           <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.processedAt"
             inputId="processedAt"
           />
@@ -440,7 +437,6 @@ import {
             {{ t('business-partner-portal.supplier-document.LinkedAt') }}
           </label>
           <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.linkedAt"
             inputId="linkedAt"
           />
@@ -522,7 +518,6 @@ import {
             {{ t('business-partner-portal.supplier-document.LastRetryAt') }}
           </label>
           <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.lastRetryAt"
             inputId="lastRetryAt"
           />

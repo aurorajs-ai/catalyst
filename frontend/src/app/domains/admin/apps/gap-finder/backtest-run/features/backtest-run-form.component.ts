@@ -100,7 +100,6 @@ import { type GapFinderBacktestRun } from '@src/src/app/aurora.types';
             </span>
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.periodStart"
             inputId="periodStart"
           />
@@ -125,7 +124,6 @@ import { type GapFinderBacktestRun } from '@src/src/app/aurora.types';
             </span>
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.periodEnd"
             inputId="periodEnd"
           />
@@ -261,7 +259,6 @@ import { type GapFinderBacktestRun } from '@src/src/app/aurora.types';
             </span>
           </label>
           <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.startedAt"
             inputId="startedAt"
           />
@@ -280,7 +277,6 @@ import { type GapFinderBacktestRun } from '@src/src/app/aurora.types';
             {{ t('gap-finder.backtest-run.FinishedAt') }}
           </label>
           <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.finishedAt"
             inputId="finishedAt"
           />

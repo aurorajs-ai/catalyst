@@ -84,7 +84,6 @@ import { type GapFinderSourceRegistry } from '@src/src/app/aurora.types';
             {{ t('gap-finder.source-registry.LastHealthcheck') }}
           </label>
           <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.lastHealthcheck"
             inputId="lastHealthcheck"
           />

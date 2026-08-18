@@ -81,7 +81,6 @@ import { type OAuthRefreshToken } from '@src/src/app/aurora.types';
             {{ t('o-auth.refresh-token.ExpiresAt') }}
           </label>
           <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.expiresAt"
             inputId="expiresAt"
           />

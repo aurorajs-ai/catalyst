@@ -51,7 +51,6 @@ import { type GapFinderAiUsage, type GapFinderStudyRun } from '@src/src/app/auro
             </span>
           </label>
           <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.calledAt"
             inputId="calledAt"
           />

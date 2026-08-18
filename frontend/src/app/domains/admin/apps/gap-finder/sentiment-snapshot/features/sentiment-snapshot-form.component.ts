@@ -118,7 +118,6 @@ import { type GapFinderSentimentSnapshot } from '@src/src/app/aurora.types';
             </span>
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.snapshotDate"
             inputId="snapshotDate"
           />

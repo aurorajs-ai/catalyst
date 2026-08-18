@@ -403,7 +403,6 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
             {{ t('gap-finder.annual-financial.FilingDate') }}
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.filingDate"
             inputId="filingDate"
           />
@@ -422,7 +421,6 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
             {{ t('gap-finder.annual-financial.FiscalPeriodEnd') }}
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.fiscalPeriodEnd"
             inputId="fiscalPeriodEnd"
           />
@@ -483,7 +481,6 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
             </span>
           </label>
           <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.ingestedAt"
             inputId="ingestedAt"
           />

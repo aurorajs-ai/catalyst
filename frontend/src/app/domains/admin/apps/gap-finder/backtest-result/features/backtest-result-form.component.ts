@@ -86,7 +86,6 @@ import {
             </span>
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.asOf"
             inputId="asOf"
           />

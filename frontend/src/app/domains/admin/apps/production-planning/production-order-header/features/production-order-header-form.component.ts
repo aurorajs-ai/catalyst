@@ -119,7 +119,6 @@ import {
             {{ t('production-planning.production-order-header.EstimatedStartDate') }}
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.estimatedStartDate"
             inputId="estimatedStartDate"
           />
@@ -138,7 +137,6 @@ import {
             {{ t('production-planning.production-order-header.EstimatedEndDate') }}
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.estimatedEndDate"
             inputId="estimatedEndDate"
           />
@@ -157,7 +155,6 @@ import {
             {{ t('production-planning.production-order-header.StartDate') }}
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.startDate"
             inputId="startDate"
           />
@@ -176,7 +173,6 @@ import {
             {{ t('production-planning.production-order-header.EndDate') }}
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.endDate"
             inputId="endDate"
           />

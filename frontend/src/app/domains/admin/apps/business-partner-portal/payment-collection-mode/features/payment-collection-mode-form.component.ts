@@ -268,7 +268,6 @@ import {
             {{ t('business-partner-portal.payment-collection-mode.ExpirationDate') }}
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.expirationDate"
             inputId="expirationDate"
           />
@@ -335,7 +334,6 @@ import {
             {{ t('business-partner-portal.payment-collection-mode.LastUsedAt') }}
           </label>
           <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.lastUsedAt"
             inputId="lastUsedAt"
           />

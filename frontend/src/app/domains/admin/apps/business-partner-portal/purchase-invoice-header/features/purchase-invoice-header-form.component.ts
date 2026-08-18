@@ -128,7 +128,6 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
             </span>
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.invoiceDate"
             inputId="invoiceDate"
           />
@@ -147,7 +146,6 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
             {{ t('business-partner-portal.purchase-invoice-header.ReceivedDate') }}
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.receivedDate"
             inputId="receivedDate"
           />
@@ -166,7 +164,6 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
             {{ t('business-partner-portal.purchase-invoice-header.DueDate') }}
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.dueDate"
             inputId="dueDate"
           />

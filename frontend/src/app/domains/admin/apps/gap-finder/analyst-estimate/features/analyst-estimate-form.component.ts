@@ -107,7 +107,6 @@ import { type GapFinderAnalystEstimate, type GapFinderCompany } from '@src/src/a
             </span>
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.estimateDate"
             inputId="estimateDate"
           />

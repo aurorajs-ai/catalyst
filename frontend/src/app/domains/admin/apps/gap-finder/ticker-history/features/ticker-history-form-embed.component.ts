@@ -70,7 +70,6 @@ import { type GapFinderTickerHistory } from '@src/src/app/aurora.types';
             </span>
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.validFrom"
             inputId="validFrom"
           />
@@ -89,7 +88,6 @@ import { type GapFinderTickerHistory } from '@src/src/app/aurora.types';
             {{ t('gap-finder.ticker-history.ValidTo') }}
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.validTo"
             inputId="validTo"
           />

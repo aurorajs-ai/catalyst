@@ -84,7 +84,6 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
             </span>
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.studyDate"
             inputId="studyDate"
           />

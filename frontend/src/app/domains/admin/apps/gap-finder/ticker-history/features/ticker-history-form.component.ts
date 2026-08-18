@@ -105,7 +105,6 @@ import { type GapFinderCompany, type GapFinderTickerHistory } from '@src/src/app
             </span>
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.validFrom"
             inputId="validFrom"
           />
@@ -124,7 +123,6 @@ import { type GapFinderCompany, type GapFinderTickerHistory } from '@src/src/app
             {{ t('gap-finder.ticker-history.ValidTo') }}
           </label>
           <au-date-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.validTo"
             inputId="validTo"
           />

@@ -189,7 +189,6 @@ import { type GapFinderDecisionReview } from '@src/src/app/aurora.types';
             </span>
           </label>
           <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.computedAt"
             inputId="computedAt"
           />

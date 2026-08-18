@@ -2,6 +2,7 @@ import { Component, computed, input, model } from '@angular/core';
 import { provideUtcDateAdapter } from '@spartan-ng/brain/date-time';
 import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
 import { HlmInputImports } from '@spartan-ng/helm/input';
+import { formatUtcDate } from '../date-picker/format-utc-date';
 import { utcDatePrefix } from '../date-picker/utc-date-prefix';
 
 /**
@@ -25,8 +26,19 @@ import { utcDatePrefix } from '../date-picker/utc-date-prefix';
  * `au-date-picker`). The time part is extracted from the ISO string directly —
  * always in UTC notation because the model is always `YYYY-MM-DDTHH:mm:ssZ`.
  *
+ * **No placeholder, full-width trigger.** The trigger projects no text: the
+ * field's `<label for>` (wired through `inputId`) already states what the box
+ * does, and a hard-coded placeholder needs a translation key of its own. The
+ * `w-full` class is required because Spartan renders `hlm-popover` and
+ * `hlm-date-picker-trigger` as inline hosts, so the `inline-flex` button would
+ * otherwise shrink to its content instead of filling the field.
+ *
+ * **Display format.** The trigger renders the picked day as `DD-MM-YYYY` via
+ * `formatUtcDate`, replacing Spartan's default `toDateString()` output
+ * (`Tue Aug 04 2026`).
+ *
  * @example
- * <au-datetime-picker inputId="expiresAt" [triggerLabel]="t('SelectDate')" [formField]="form.expiresAt" />
+ * <au-datetime-picker inputId="expiresAt" [formField]="form.expiresAt" />
  */
 @Component({
   selector: 'au-datetime-picker',
@@ -38,11 +50,13 @@ import { utcDatePrefix } from '../date-picker/utc-date-prefix';
       <hlm-date-picker
         [date]="valueAsDate()"
         [disabled]="disabled()"
+        [formatDate]="formatDate"
         (dateChange)="onDateChange($event)"
       >
-        <hlm-date-picker-trigger [buttonId]="inputId()">
-          {{ triggerLabel() }}
-        </hlm-date-picker-trigger>
+        <hlm-date-picker-trigger
+          class="w-full font-normal"
+          [buttonId]="inputId()"
+        />
       </hlm-date-picker>
 
       <input
@@ -62,8 +76,10 @@ export class DateTimePicker {
   // `FormValueControl<string | null>` and binds via `[formField]`.
   readonly value = model<string | null>(null);
   readonly inputId = input<string>('');
-  readonly triggerLabel = input<string>('Select date');
   readonly disabled = input<boolean>(false);
+
+  /** Aliased as a class member because a template cannot reference a module-scope function. */
+  protected readonly formatDate = formatUtcDate;
 
   /**
    * Derived `Date` for the calendar picker's `[date]` input. Parses the date
@@ -111,7 +127,7 @@ export class DateTimePicker {
    * selection is cleared). Combines the new UTC date prefix with the existing
    * time suffix (defaulting to `T00:00:00Z` when no time was set).
    */
-  protected onDateChange(date: Date | undefined): void {
+  protected onDateChange(date: Date | null | undefined): void {
     if (!date) {
       this.value.set(null);
       return;

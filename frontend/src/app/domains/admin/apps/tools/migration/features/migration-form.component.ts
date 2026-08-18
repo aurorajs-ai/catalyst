@@ -154,7 +154,6 @@ import { type ToolsMigration } from '@src/src/app/aurora.types';
             {{ t('tools.migration.ExecutedAt') }}
           </label>
           <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.executedAt"
             inputId="executedAt"
           />

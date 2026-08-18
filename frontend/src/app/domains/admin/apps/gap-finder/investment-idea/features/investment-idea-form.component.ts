@@ -168,7 +168,6 @@ import { type GapFinderInvestmentIdea } from '@src/src/app/aurora.types';
             </span>
           </label>
           <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.capturedAt"
             inputId="capturedAt"
           />
@@ -265,7 +264,6 @@ import { type GapFinderInvestmentIdea } from '@src/src/app/aurora.types';
             {{ t('gap-finder.investment-idea.DiscardedAt') }}
           </label>
           <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.discardedAt"
             inputId="discardedAt"
           />

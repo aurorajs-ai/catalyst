@@ -284,7 +284,6 @@ import { type GapFinderStudy, type GapFinderStudyRun } from '@src/src/app/aurora
             </span>
           </label>
           <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.startedAt"
             inputId="startedAt"
           />
@@ -303,7 +302,6 @@ import { type GapFinderStudy, type GapFinderStudyRun } from '@src/src/app/aurora
             {{ t('gap-finder.study-run.FinishedAt') }}
           </label>
           <au-datetime-picker
-            [triggerLabel]="t('SelectDate')"
             [formField]="signalForm.finishedAt"
             inputId="finishedAt"
           />
