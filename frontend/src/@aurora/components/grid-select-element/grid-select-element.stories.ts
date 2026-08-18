@@ -44,6 +44,11 @@ const meta: Meta<GridSelectElement<Client>> = {
   component: GridSelectElement<Client>,
   tags: ['autodocs'],
   argTypes: {
+    inputId: {
+      control: 'text',
+      description:
+        "Id applied to the trigger button. Set this to the same id an external `<label hlmFieldLabel>` would target — the component also registers itself as the ancestor `<hlm-field>`'s `BrnLabelable`, so a sibling `<label hlmFieldLabel>` with NO literal `for` resolves it automatically. When left empty, a per-instance generated id is still applied to the button (so it is never id-less), but no `labelableId` is published for the field to resolve.",
+    },
     value: {
       control: 'text',
       description:
@@ -101,6 +106,7 @@ const meta: Meta<GridSelectElement<Client>> = {
     },
   },
   args: {
+    inputId: 'clientId',
     value: null,
     options: clients,
     columns,

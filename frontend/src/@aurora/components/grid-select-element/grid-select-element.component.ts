@@ -1,6 +1,7 @@
 import { Component, computed, input, model, OnInit, output } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown } from '@ng-icons/lucide';
+import { BrnFieldControl, provideBrnLabelable } from '@spartan-ng/brain/field';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
@@ -43,13 +44,16 @@ import type { DataTableColumnDef } from '../data-table/types';
     HlmTableImports,
     TableSearch,
   ],
-  providers: [provideIcons({ lucideChevronDown })],
+  providers: [provideIcons({ lucideChevronDown }), provideBrnLabelable(GridSelectElement)],
+  // `BrnFieldControl` is what actually calls `BrnField.registerLabelable()` on init (see
+  // `provideBrnLabelable` below) — without it the provider above is inert.
+  hostDirectives: [BrnFieldControl],
   host: { class: 'block' },
   template: `
     <hlm-dialog>
       <button
         class="w-full justify-between font-normal"
-        [attr.id]="inputId() || null"
+        [id]="triggerId()"
         [disabled]="disabled()"
         hlmBtn
         hlmDialogTrigger
@@ -160,6 +164,8 @@ import type { DataTableColumnDef } from '../data-table/types';
   `,
 })
 export class GridSelectElement<T extends { id: string }> implements OnInit {
+  private static idSequence = 0;
+
   // `value` is a `model()` so this component satisfies the structural
   // `FormValueControl<string | null>` and binds via `[formField]` (Signal
   // Forms). The legacy `[value]` + `(valueChange)` binding still works.
@@ -178,6 +184,32 @@ export class GridSelectElement<T extends { id: string }> implements OnInit {
   readonly searchChange = output<string>();
 
   protected table!: Table<T>;
+
+  // Fallback id for the trigger button when `inputId` is not supplied. `[id]` below is an
+  // Angular INPUT binding (not `[attr.id]`) on `hlmDialogTrigger`, so once bound it always drives
+  // `BrnDialogTrigger`'s `id` — the directive's own auto-generated default is never reached. An
+  // empty fallback here would render `id=""` instead of a valid id, so this mirrors the same
+  // counter pattern Spartan's own `BrnDialogTrigger` uses for its default.
+  private readonly fallbackTriggerId = `aurora-grid-select-trigger-${++GridSelectElement.idSequence}`;
+
+  protected readonly triggerId = computed<string>(() => this.inputId() || this.fallbackTriggerId);
+
+  /**
+   * Registers this component as the ancestor `<hlm-field>`'s `BrnLabelable` (together with
+   * `provideBrnLabelable(GridSelectElement)` in `providers` and `BrnFieldControl` in
+   * `hostDirectives`). This is what lets a `<label hlmFieldLabel>` inside the SAME `<hlm-field>`
+   * resolve its `for` attribute WITHOUT the author having to write a literal `for="..."`:
+   * `HlmFieldLabel` composes `HlmLabel` via the hostDirectives SHORTHAND (no `inputs`
+   * forwarding), so `BrnLabel.for` is never bindable from that outer selector, and `BrnLabel`
+   * falls back to `this._brnField?.labelableId()` — `undefined` when nothing registered here.
+   *
+   * Publishes `triggerId()` (not just `inputId()`): the trigger button's REAL rendered id is
+   * always `triggerId()` (falling back to the generated per-instance id when `inputId` is
+   * omitted — see above), so a hand-written `<hlm-field>` around this component with no
+   * `inputId` set still gets a label correctly associated to the real button, instead of a
+   * `for` that resolves to nothing (code-review finding #3).
+   */
+  readonly labelableId = computed<string | null>(() => this.triggerId());
 
   protected readonly selectedEntity = computed<T | null>(() => {
     const current = this.value();
