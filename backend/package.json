@@ -31,7 +31,7 @@
     "@aurorajs.dev/core-back": "workspace:*",
     "@azure/storage-blob": "^12.27.0",
     "@bull-board/api": "^8.0.1",
-    "@nestjs-modules/mailer": "^2.3.4",
+    "@nestjs-modules/mailer": "^2.3.7",
     "@nestjs/apollo": "^13.2.4",
     "@nestjs/axios": "^4.0.1",
     "@nestjs/bullmq": "^11.0.4",

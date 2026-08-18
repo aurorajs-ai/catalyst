@@ -30,7 +30,7 @@
     "@as-integrations/express5": "^1.1.2",
     "@aurorajs.dev/core-back": "^2.0.0",
     "@azure/storage-blob": "^12.27.0",
-    "@nestjs-modules/mailer": "^2.3.4",
+    "@nestjs-modules/mailer": "^2.3.7",
     "@nestjs/apollo": "^13.2.4",
     "@nestjs/axios": "^4.0.1",
     "@nestjs/cache-manager": "^3.1.0",

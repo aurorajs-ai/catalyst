@@ -22,6 +22,21 @@ overrides:
   # annotates the return of domain/mailer/mailer-transport.service.ts), so there is no runtime
   # identity to protect — not worth pinning the file watcher of the Angular CLI, the Nest CLI and
   # vite across the whole repository.
+  # UPDATE: mailer stopped measuring SHARED. The Angular 22.1 and Spartan 1.3.1 bumps left three
+  # chokidar majors in the tree, and pnpm satisfied the OPTIONAL `chokidar: ^3.3.0` peer of nunjucks
+  # with 3.6.0 under core-back but with 4.0.3 under backend, where mjml-cli and @nestjs/graphql make
+  # 4.x available. 4.x is OUT of the range nunjucks declares; strict-peer-dependencies=false lets it
+  # link anyway. Two nunjucks copies then forked the mailer above them.
+  # A repo-wide pin stays rejected for the reason above, and it would also be WRONG in either
+  # direction: 4.x breaks the range nunjucks declares, and 3.x breaks mjml-cli and @nestjs/graphql.
+  # Closed by removing the cause instead: the note above already said core-back referenced the
+  # package only in TYPE position, so `MailerTransportService` is now GENERIC over its transport
+  # type and core-back declares no mailer dependency at all. The consumer, which owns that
+  # dependency, parameterises the service with `NonNullable<MailerOptions['transport']>`. One
+  # importer, one resolution, nothing pinned. Two alternatives were tried first and rejected:
+  # `ignoredOptionalDependencies` and `peerDependencyRules.ignoreMissing` do not stop pnpm from
+  # installing an optional peer, and a chokidar entry in core-back would have been a resolution
+  # pin masquerading as an unused dependency.
 allowBuilds:
   "@apollo/protobufjs": true
   "@nestjs/core": true
