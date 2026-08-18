@@ -8,7 +8,6 @@ import { ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { type GapFinderAiTaskConfig } from '@src/src/app/aurora.types';
 
 @Component({
@@ -19,7 +18,6 @@ import { type GapFinderAiTaskConfig } from '@src/src/app/aurora.types';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
   ],
   providers: [provideTranslocoScope('gap-finder')],
   template: `
@@ -31,10 +29,7 @@ import { type GapFinderAiTaskConfig } from '@src/src/app/aurora.types';
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="task"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.ai-task-config.Task') }}
             <span
               aria-hidden="true"
@@ -56,10 +51,7 @@ import { type GapFinderAiTaskConfig } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="provider"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.ai-task-config.Provider') }}
             <span
               aria-hidden="true"
@@ -81,10 +73,7 @@ import { type GapFinderAiTaskConfig } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="model"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.ai-task-config.Model') }}
             <span
               aria-hidden="true"

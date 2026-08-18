@@ -22,7 +22,6 @@ import { AuroraPasswordInput, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { type BusinessPartnerPortalPartnerContact } from '@src/src/app/aurora.types';
@@ -35,7 +34,6 @@ import { type BusinessPartnerPortalPartnerContact } from '@src/src/app/aurora.ty
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmTextareaImports,
     HlmSwitchImports,
     AuroraPasswordInput,
@@ -50,10 +48,7 @@ import { type BusinessPartnerPortalPartnerContact } from '@src/src/app/aurora.ty
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="firstName"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.partner-contact.FirstName') }}
             <span
               aria-hidden="true"
@@ -75,10 +70,7 @@ import { type BusinessPartnerPortalPartnerContact } from '@src/src/app/aurora.ty
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="lastName"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.partner-contact.LastName') }}
             <span
               aria-hidden="true"
@@ -100,10 +92,7 @@ import { type BusinessPartnerPortalPartnerContact } from '@src/src/app/aurora.ty
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="position"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.partner-contact.Position') }}
           </label>
           <input
@@ -118,10 +107,7 @@ import { type BusinessPartnerPortalPartnerContact } from '@src/src/app/aurora.ty
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="department"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.partner-contact.Department') }}
           </label>
           <input
@@ -136,10 +122,7 @@ import { type BusinessPartnerPortalPartnerContact } from '@src/src/app/aurora.ty
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="email"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.partner-contact.Email') }}
             <span
               aria-hidden="true"
@@ -161,10 +144,7 @@ import { type BusinessPartnerPortalPartnerContact } from '@src/src/app/aurora.ty
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="phone"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.partner-contact.Phone') }}
           </label>
           <input
@@ -179,10 +159,7 @@ import { type BusinessPartnerPortalPartnerContact } from '@src/src/app/aurora.ty
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="phoneCountryPrefix"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.partner-contact.PhoneCountryPrefix') }}
           </label>
           <input
@@ -197,10 +174,7 @@ import { type BusinessPartnerPortalPartnerContact } from '@src/src/app/aurora.ty
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="mobile"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.partner-contact.Mobile') }}
           </label>
           <input
@@ -215,10 +189,7 @@ import { type BusinessPartnerPortalPartnerContact } from '@src/src/app/aurora.ty
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="mobileCountryPrefix"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.partner-contact.MobileCountryPrefix') }}
           </label>
           <input
@@ -234,9 +205,8 @@ import { type BusinessPartnerPortalPartnerContact } from '@src/src/app/aurora.ty
         </hlm-field>
         <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="isPrincipal"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"
@@ -249,9 +219,8 @@ import { type BusinessPartnerPortalPartnerContact } from '@src/src/app/aurora.ty
 
         <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="isActive"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"
@@ -264,9 +233,8 @@ import { type BusinessPartnerPortalPartnerContact } from '@src/src/app/aurora.ty
 
         <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="isUser"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"
@@ -284,10 +252,7 @@ import { type BusinessPartnerPortalPartnerContact } from '@src/src/app/aurora.ty
           </div>
 
           <hlm-field class="col-span-12 md:col-span-6">
-            <label
-              hlmLabel
-              for="password"
-            >
+            <label hlmFieldLabel>
               {{ t('business-partner-portal.partner-contact.Password') }}
               @if (!wasUser()) {
                 <span
@@ -315,10 +280,7 @@ import { type BusinessPartnerPortalPartnerContact } from '@src/src/app/aurora.ty
         <!-- #endregion AI customizations -->
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="notes"
-          >
+          <label hlmFieldLabel>
             {{ t('business-partner-portal.partner-contact.Notes') }}
           </label>
           <textarea

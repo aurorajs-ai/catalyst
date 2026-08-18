@@ -13,7 +13,6 @@ import {
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { type GapFinderPosition, type GapFinderPositionEvent } from '@src/src/app/aurora.types';
 
@@ -25,7 +24,6 @@ import { type GapFinderPosition, type GapFinderPositionEvent } from '@src/src/ap
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmSelectImports,
     DatePicker,
     GridSelectElement,
@@ -40,10 +38,7 @@ import { type GapFinderPosition, type GapFinderPositionEvent } from '@src/src/ap
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="positionId"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.position-event.PositionId') }}
             <span
               aria-hidden="true"
@@ -69,10 +64,7 @@ import { type GapFinderPosition, type GapFinderPositionEvent } from '@src/src/ap
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="kind"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.position-event.Kind') }}
             <span
               aria-hidden="true"
@@ -118,10 +110,7 @@ import { type GapFinderPosition, type GapFinderPositionEvent } from '@src/src/ap
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="eventDate"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.position-event.EventDate') }}
             <span
               aria-hidden="true"
@@ -142,10 +131,7 @@ import { type GapFinderPosition, type GapFinderPositionEvent } from '@src/src/ap
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="price"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.position-event.Price') }}
             <span
               aria-hidden="true"
@@ -169,10 +155,7 @@ import { type GapFinderPosition, type GapFinderPositionEvent } from '@src/src/ap
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="quantity"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.position-event.Quantity') }}
             <span
               aria-hidden="true"

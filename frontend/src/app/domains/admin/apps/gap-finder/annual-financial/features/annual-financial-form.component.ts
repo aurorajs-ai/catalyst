@@ -14,7 +14,6 @@ import {
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/app/aurora.types';
 
 @Component({
@@ -25,7 +24,6 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     DatePicker,
     DateTimePicker,
     GridSelectElement,
@@ -40,10 +38,7 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="companyId"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.annual-financial.CompanyId') }}
             <span
               aria-hidden="true"
@@ -69,10 +64,7 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="fiscalYear"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.annual-financial.FiscalYear') }}
             <span
               aria-hidden="true"
@@ -96,10 +88,7 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="revenue"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.annual-financial.Revenue') }}
           </label>
           <input
@@ -116,10 +105,7 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="ebitda"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.annual-financial.Ebitda') }}
           </label>
           <input
@@ -136,10 +122,7 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="ebit"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.annual-financial.Ebit') }}
           </label>
           <input
@@ -156,10 +139,7 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="netIncome"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.annual-financial.NetIncome') }}
           </label>
           <input
@@ -176,10 +156,7 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="fcf"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.annual-financial.Fcf') }}
           </label>
           <input
@@ -196,10 +173,7 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="totalDebt"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.annual-financial.TotalDebt') }}
           </label>
           <input
@@ -216,10 +190,7 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="netDebt"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.annual-financial.NetDebt') }}
           </label>
           <input
@@ -236,10 +207,7 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="cash"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.annual-financial.Cash') }}
           </label>
           <input
@@ -256,10 +224,7 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="equity"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.annual-financial.Equity') }}
           </label>
           <input
@@ -276,10 +241,7 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="sharesOutstanding"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.annual-financial.SharesOutstanding') }}
           </label>
           <input
@@ -296,10 +258,7 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="grossMargin"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.annual-financial.GrossMargin') }}
           </label>
           <input
@@ -316,10 +275,7 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="ebitdaMargin"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.annual-financial.EbitdaMargin') }}
           </label>
           <input
@@ -336,10 +292,7 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="netMargin"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.annual-financial.NetMargin') }}
           </label>
           <input
@@ -356,10 +309,7 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="roic"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.annual-financial.Roic') }}
           </label>
           <input
@@ -376,10 +326,7 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="roe"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.annual-financial.Roe') }}
           </label>
           <input
@@ -396,10 +343,7 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="filingDate"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.annual-financial.FilingDate') }}
           </label>
           <au-date-picker
@@ -414,10 +358,7 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="fiscalPeriodEnd"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.annual-financial.FiscalPeriodEnd') }}
           </label>
           <au-date-picker
@@ -432,10 +373,7 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="reportedCurrency"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.annual-financial.ReportedCurrency') }}
           </label>
           <input
@@ -450,10 +388,7 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="source"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.annual-financial.Source') }}
           </label>
           <input
@@ -468,10 +403,7 @@ import { type GapFinderAnnualFinancial, type GapFinderCompany } from '@src/src/a
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="ingestedAt"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.annual-financial.IngestedAt') }}
             <span
               aria-hidden="true"

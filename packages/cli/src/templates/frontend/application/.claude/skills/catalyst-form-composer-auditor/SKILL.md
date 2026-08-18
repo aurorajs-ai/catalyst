@@ -141,12 +141,7 @@ Has any field with `tab`?
 
 ```html
 <hlm-field class="{{ colSpan }}">
-  <label
-    hlmLabel
-    for="{{ fieldId }}"
-  >
-    {{ label }}
-  </label>
+  <label hlmFieldLabel>{{ label }}</label>
   <CONTROL
     formControlName="{{ fieldName }}"
     ...
@@ -154,6 +149,10 @@ Has any field with `tab`?
   <hlm-field-error>{{ signalForm.get('fieldName')?.errors | validationMessage }}</hlm-field-error>
 </hlm-field>
 ```
+
+No `for` on the label: `CONTROL` registers itself as the ancestor `<hlm-field>`'s `BrnLabelable`
+and `BrnField` resolves `for` from that registration — an authored `for` would win instead and
+could disagree with the id the control actually renders.
 
 ### Exclusions (never rendered in forms)
 
@@ -325,7 +324,7 @@ You are an adversarial reviewer specialized in Aurora Catalyst PRD compliance.
    jsonb, isDetailHidden — none of these should be rendered
 7. id field: included in FormGroup for submit but NOT rendered in template
 8. Ordering: fields sort by detailSort; tabs and groups in order of first field appearance
-9. Partial contract: every field is `<hlm-field class="{colSpan}">` → `<label hlmLabel>` →
+9. Partial contract: every field is `<hlm-field class="{colSpan}">` → `<label hlmFieldLabel>` →
    CONTROL → `<hlm-field-error>`
 10. Dialog-mode tabs: if detailMode is dialog and any field has `tab`, that's a violation
     (tabs are view-mode only)

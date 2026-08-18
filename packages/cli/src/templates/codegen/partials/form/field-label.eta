@@ -9,13 +9,17 @@
   // on the underlying control (input, textarea, hlm-select-trigger, hlm-date-picker)
   // so screen readers announce "required" via ARIA, not "asterisk".
   //
+  // NO `for` attribute here, and do not add one back. Verified in the DOM: a
+  // static `for` WINS over the [attr.for] host binding of BrnLabel and survives
+  // even when no control registers a BrnLabelable (Angular template-over-directive
+  // precedence). That makes an authored id authoritative, so it rots silently when
+  // it does not match the id the control really renders. Omitting it lets BrnLabel
+  // resolve BrnField.labelableId() instead, which is always the real control id.
+  //
   // Boolean fields (rendered as <hlm-switch>) are exempt — boolean-field.eta
   // keeps its own label and does NOT include this partial.
   const isRequired = it.property.nullable === false && it.property.type !== 'boolean';
 -%>
-<label
-  hlmLabel
-  for="<%= it.propCamel %>"
->
+<label hlmFieldLabel>
   {{ t('<%= it.propLabel %>') }}<% if (isRequired) { %><span aria-hidden="true" class="text-muted-foreground/70 align-top text-xs">*</span><% } %>
 </label>

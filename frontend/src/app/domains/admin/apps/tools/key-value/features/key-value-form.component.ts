@@ -19,7 +19,6 @@ import { lucideEye, lucideEyeOff } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
@@ -33,7 +32,6 @@ import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.t
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmTextareaImports,
     HlmSwitchImports,
     HlmSelectImports,
@@ -64,10 +62,7 @@ import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.t
       >
         <!-- key -->
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="key"
-          >
+          <label hlmFieldLabel>
             {{ t('tools.key-value.Key') }}
             <span
               aria-hidden="true"
@@ -91,10 +86,7 @@ import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.t
 
         <!-- type selector with i18n'd options -->
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="type"
-          >
+          <label hlmFieldLabel>
             {{ t('tools.key-value.Type') }}
             <span
               aria-hidden="true"
@@ -160,9 +152,8 @@ import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.t
           @case ('BOOLEAN') {
             <hlm-field class="col-span-12 pt-9 md:col-span-12">
               <label
-                class="flex items-center"
-                hlmLabel
-                for="value-boolean"
+                class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+                hlmFieldLabel
               >
                 <hlm-switch
                   class="mr-2"
@@ -178,10 +169,7 @@ import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.t
           <!-- NUMBER → numeric input -->
           @case ('NUMBER') {
             <hlm-field class="col-span-12 md:col-span-6">
-              <label
-                hlmLabel
-                for="value-number"
-              >
+              <label hlmFieldLabel>
                 {{ t('tools.key-value.Value') }}
               </label>
               <input
@@ -201,10 +189,7 @@ import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.t
           <!-- OBJECT / ARRAY → JSON textarea with inline validation -->
           @case ('OBJECT') {
             <hlm-field class="col-span-12 md:col-span-12">
-              <label
-                hlmLabel
-                for="value-json"
-              >
+              <label hlmFieldLabel>
                 {{ t('tools.key-value.Value') }}
               </label>
               <textarea
@@ -224,10 +209,7 @@ import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.t
 
           @case ('ARRAY') {
             <hlm-field class="col-span-12 md:col-span-12">
-              <label
-                hlmLabel
-                for="value-json-array"
-              >
+              <label hlmFieldLabel>
                 {{ t('tools.key-value.Value') }}
               </label>
               <textarea
@@ -248,10 +230,7 @@ import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.t
           <!-- DATE → date input -->
           @case ('DATE') {
             <hlm-field class="col-span-12 md:col-span-4">
-              <label
-                hlmLabel
-                for="value-date"
-              >
+              <label hlmFieldLabel>
                 {{ t('tools.key-value.Value') }}
               </label>
               <input
@@ -271,10 +250,7 @@ import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.t
           <!-- TIME → time input -->
           @case ('TIME') {
             <hlm-field class="col-span-12 md:col-span-4">
-              <label
-                hlmLabel
-                for="value-time"
-              >
+              <label hlmFieldLabel>
                 {{ t('tools.key-value.Value') }}
               </label>
               <input
@@ -294,10 +270,7 @@ import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.t
           <!-- TIMESTAMP → datetime-local input -->
           @case ('TIMESTAMP') {
             <hlm-field class="col-span-12 md:col-span-6">
-              <label
-                hlmLabel
-                for="value-datetime"
-              >
+              <label hlmFieldLabel>
                 {{ t('tools.key-value.Value') }}
               </label>
               <input
@@ -317,10 +290,7 @@ import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.t
           <!-- SECRET → password input with reveal toggle -->
           @case ('SECRET') {
             <hlm-field class="col-span-12 md:col-span-6">
-              <label
-                hlmLabel
-                for="value-secret"
-              >
+              <label hlmFieldLabel>
                 {{ t('tools.key-value.Value') }}
               </label>
               <div class="relative flex items-center">
@@ -358,10 +328,7 @@ import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.t
           <!-- STRING (default) → text input -->
           @default {
             <hlm-field class="col-span-12 md:col-span-12">
-              <label
-                hlmLabel
-                for="value"
-              >
+              <label hlmFieldLabel>
                 {{ t('tools.key-value.Value') }}
               </label>
               <input
@@ -381,9 +348,8 @@ import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.t
         <!-- isCached -->
         <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="isCached"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"
@@ -397,9 +363,8 @@ import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.t
         <!-- isActive -->
         <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="isActive"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"
@@ -412,10 +377,7 @@ import { type ToolsKeyValue, ToolsKeyValueTypeEnum } from '@src/src/app/aurora.t
 
         <!-- description -->
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="description"
-          >
+          <label hlmFieldLabel>
             {{ t('tools.key-value.Description') }}
           </label>
           <textarea

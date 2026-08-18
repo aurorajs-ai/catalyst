@@ -13,7 +13,6 @@ import {
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { type GapFinderAiUsage, type GapFinderStudyRun } from '@src/src/app/aurora.types';
 
 @Component({
@@ -24,7 +23,6 @@ import { type GapFinderAiUsage, type GapFinderStudyRun } from '@src/src/app/auro
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     DateTimePicker,
     GridSelectElement,
   ],
@@ -38,10 +36,7 @@ import { type GapFinderAiUsage, type GapFinderStudyRun } from '@src/src/app/auro
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="calledAt"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.ai-usage.CalledAt') }}
             <span
               aria-hidden="true"
@@ -62,10 +57,7 @@ import { type GapFinderAiUsage, type GapFinderStudyRun } from '@src/src/app/auro
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="provider"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.ai-usage.Provider') }}
             <span
               aria-hidden="true"
@@ -87,10 +79,7 @@ import { type GapFinderAiUsage, type GapFinderStudyRun } from '@src/src/app/auro
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="model"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.ai-usage.Model') }}
             <span
               aria-hidden="true"
@@ -112,10 +101,7 @@ import { type GapFinderAiUsage, type GapFinderStudyRun } from '@src/src/app/auro
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="task"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.ai-usage.Task') }}
             <span
               aria-hidden="true"
@@ -137,10 +123,7 @@ import { type GapFinderAiUsage, type GapFinderStudyRun } from '@src/src/app/auro
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="inputTokens"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.ai-usage.InputTokens') }}
           </label>
           <input
@@ -157,10 +140,7 @@ import { type GapFinderAiUsage, type GapFinderStudyRun } from '@src/src/app/auro
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="outputTokens"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.ai-usage.OutputTokens') }}
           </label>
           <input
@@ -177,10 +157,7 @@ import { type GapFinderAiUsage, type GapFinderStudyRun } from '@src/src/app/auro
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="cachedTokens"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.ai-usage.CachedTokens') }}
           </label>
           <input
@@ -197,10 +174,7 @@ import { type GapFinderAiUsage, type GapFinderStudyRun } from '@src/src/app/auro
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="costUsd"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.ai-usage.CostUsd') }}
           </label>
           <input
@@ -217,10 +191,7 @@ import { type GapFinderAiUsage, type GapFinderStudyRun } from '@src/src/app/auro
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="studyRunId"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.ai-usage.StudyRunId') }}
           </label>
           <aurora-grid-select-element
@@ -239,10 +210,7 @@ import { type GapFinderAiUsage, type GapFinderStudyRun } from '@src/src/app/auro
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="promptVersion"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.ai-usage.PromptVersion') }}
           </label>
           <input

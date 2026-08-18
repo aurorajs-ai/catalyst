@@ -8,7 +8,6 @@ import { MultipleSearchSelect, Option, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { type ToolsCustomFieldGroup } from '@src/src/app/aurora.types';
 import { environment } from 'environments/environment';
 
@@ -20,7 +19,6 @@ import { environment } from 'environments/environment';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     MultipleSearchSelect,
   ],
   providers: [provideTranslocoScope('tools')],
@@ -33,10 +31,7 @@ import { environment } from 'environments/environment';
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="code"
-          >
+          <label hlmFieldLabel>
             {{ t('tools.custom-field-group.Code') }}
             <span
               aria-hidden="true"
@@ -58,10 +53,7 @@ import { environment } from 'environments/environment';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="label"
-          >
+          <label hlmFieldLabel>
             {{ t('tools.custom-field-group.Label') }}
           </label>
           <input
@@ -76,10 +68,7 @@ import { environment } from 'environments/environment';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="sort"
-          >
+          <label hlmFieldLabel>
             {{ t('tools.custom-field-group.Sort') }}
           </label>
           <input
@@ -96,10 +85,7 @@ import { environment } from 'environments/environment';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
-          <label
-            hlmLabel
-            for="icon"
-          >
+          <label hlmFieldLabel>
             {{ t('tools.custom-field-group.Icon') }}
           </label>
           <input
@@ -114,10 +100,7 @@ import { environment } from 'environments/environment';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="entityTypes"
-          >
+          <label hlmFieldLabel>
             {{ t('tools.custom-field-group.EntityTypes') }}
           </label>
           <au-multiple-search-select

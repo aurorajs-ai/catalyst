@@ -8,7 +8,6 @@ import { DateTimePicker, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { type OAuthAccessToken } from '@src/src/app/aurora.types';
@@ -21,7 +20,6 @@ import { type OAuthAccessToken } from '@src/src/app/aurora.types';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmTextareaImports,
     HlmSwitchImports,
     DateTimePicker,
@@ -36,10 +34,7 @@ import { type OAuthAccessToken } from '@src/src/app/aurora.types';
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="token"
-          >
+          <label hlmFieldLabel>
             {{ t('o-auth.access-token.Token') }}
             <span
               aria-hidden="true"
@@ -61,10 +56,7 @@ import { type OAuthAccessToken } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="name"
-          >
+          <label hlmFieldLabel>
             {{ t('o-auth.access-token.Name') }}
           </label>
           <input
@@ -80,9 +72,8 @@ import { type OAuthAccessToken } from '@src/src/app/aurora.types';
         </hlm-field>
         <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <label
-            class="flex items-center"
-            hlmLabel
-            for="isRevoked"
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
           >
             <hlm-switch
               class="mr-2"
@@ -94,10 +85,7 @@ import { type OAuthAccessToken } from '@src/src/app/aurora.types';
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-9">
-          <label
-            hlmLabel
-            for="expiresAt"
-          >
+          <label hlmFieldLabel>
             {{ t('o-auth.access-token.ExpiresAt') }}
           </label>
           <au-datetime-picker

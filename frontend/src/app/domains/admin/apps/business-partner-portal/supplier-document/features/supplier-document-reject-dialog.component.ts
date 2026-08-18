@@ -14,7 +14,6 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 
 @Component({
@@ -26,7 +25,6 @@ import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
     HlmButtonImports,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmSpinnerImports,
   ],
   providers: [provideTranslocoScope('business-partner-portal')],
@@ -51,10 +49,7 @@ import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
           </hlm-dialog-header>
 
           <hlm-field class="mt-2">
-            <label
-              hlmLabel
-              for="rejectionNotes"
-            >
+            <label hlmFieldLabel>
               {{ t('business-partner-portal.supplier-document.RejectionNotes') }}
               <span
                 aria-hidden="true"

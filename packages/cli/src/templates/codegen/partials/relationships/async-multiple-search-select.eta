@@ -10,8 +10,8 @@
   // with the target aggregate front.displayField.
   //
   // Wrapped in <hlm-field> with the centralized label partial. The
-  // [inputId] binding ties <label for=...> to the internal Spartan
-  // <hlm-combobox-input id=...>.
+  // [inputId] sets the id of the internal Spartan <hlm-combobox-input>; its
+  // BrnLabelable exposes that id and BrnLabel host-binds it as the label attr.for.
   const relSingular = it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(it.property));
   const optionsName = it.property.relationship?.modulePath ? relSingular + 'Options' : it.propCamel;
   // A relational widget can land on a property WITHOUT a relationship (e.g. a

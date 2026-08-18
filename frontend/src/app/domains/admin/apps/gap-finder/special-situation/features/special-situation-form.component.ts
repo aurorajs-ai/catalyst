@@ -13,7 +13,6 @@ import {
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { type GapFinderCompany, type GapFinderSpecialSituation } from '@src/src/app/aurora.types';
@@ -26,7 +25,6 @@ import { type GapFinderCompany, type GapFinderSpecialSituation } from '@src/src/
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmTextareaImports,
     HlmSelectImports,
     DatePicker,
@@ -42,10 +40,7 @@ import { type GapFinderCompany, type GapFinderSpecialSituation } from '@src/src/
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="companyId"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.special-situation.CompanyId') }}
             <span
               aria-hidden="true"
@@ -71,10 +66,7 @@ import { type GapFinderCompany, type GapFinderSpecialSituation } from '@src/src/
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="type"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.special-situation.Type') }}
             <span
               aria-hidden="true"
@@ -120,10 +112,7 @@ import { type GapFinderCompany, type GapFinderSpecialSituation } from '@src/src/
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="detectedDate"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.special-situation.DetectedDate') }}
             <span
               aria-hidden="true"
@@ -144,10 +133,7 @@ import { type GapFinderCompany, type GapFinderSpecialSituation } from '@src/src/
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="eventDate"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.special-situation.EventDate') }}
           </label>
           <au-date-picker
@@ -162,10 +148,7 @@ import { type GapFinderCompany, type GapFinderSpecialSituation } from '@src/src/
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="sourceUrl"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.special-situation.SourceUrl') }}
           </label>
           <input
@@ -180,10 +163,7 @@ import { type GapFinderCompany, type GapFinderSpecialSituation } from '@src/src/
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="summary"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.special-situation.Summary') }}
           </label>
           <textarea
@@ -198,10 +178,7 @@ import { type GapFinderCompany, type GapFinderSpecialSituation } from '@src/src/
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="status"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.special-situation.Status') }}
           </label>
           <input

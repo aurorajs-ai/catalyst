@@ -13,7 +13,6 @@ import {
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.types';
@@ -26,7 +25,6 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    HlmLabelImports,
     HlmTextareaImports,
     HlmSelectImports,
     DatePicker,
@@ -42,10 +40,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
         (submit)="$event.preventDefault(); submit()"
       >
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="companyId"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.CompanyId') }}
             <span
               aria-hidden="true"
@@ -71,10 +66,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="studyDate"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.StudyDate') }}
             <span
               aria-hidden="true"
@@ -95,10 +87,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="price"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.Price') }}
             <span
               aria-hidden="true"
@@ -122,10 +111,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="marketCap"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.MarketCap') }}
           </label>
           <input
@@ -142,10 +128,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="enterpriseValue"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.EnterpriseValue') }}
           </label>
           <input
@@ -162,10 +145,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="peTtm"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.PeTtm') }}
           </label>
           <input
@@ -182,10 +162,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="peFwd"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.PeFwd') }}
           </label>
           <input
@@ -202,10 +179,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="evEbitda"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.EvEbitda') }}
           </label>
           <input
@@ -222,10 +196,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="evSales"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.EvSales') }}
           </label>
           <input
@@ -242,10 +213,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="pFcf"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.PFcf') }}
           </label>
           <input
@@ -262,10 +230,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="peg"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.Peg') }}
           </label>
           <input
@@ -282,10 +247,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="fcfYield"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.FcfYield') }}
           </label>
           <input
@@ -302,10 +264,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="netDebtEbitda"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.NetDebtEbitda') }}
           </label>
           <input
@@ -322,10 +281,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="debtEquity"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.DebtEquity') }}
           </label>
           <input
@@ -342,10 +298,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="interestCoverage"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.InterestCoverage') }}
           </label>
           <input
@@ -362,10 +315,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="peerMedianPeFwd"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.PeerMedianPeFwd') }}
           </label>
           <input
@@ -382,10 +332,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="peerMedianEvEbitda"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.PeerMedianEvEbitda') }}
           </label>
           <input
@@ -402,10 +349,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="peerMedianNetDebtEbitda"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.PeerMedianNetDebtEbitda') }}
           </label>
           <input
@@ -422,10 +366,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="sectorAvgPe"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.SectorAvgPe') }}
           </label>
           <input
@@ -442,10 +383,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="marketAvgPe"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.MarketAvgPe') }}
           </label>
           <input
@@ -462,10 +400,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="marketSentimentPct"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.MarketSentimentPct') }}
           </label>
           <input
@@ -482,10 +417,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="sectorSentimentPct"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.SectorSentimentPct') }}
           </label>
           <input
@@ -502,10 +434,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="assetSentimentPct"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.AssetSentimentPct') }}
           </label>
           <input
@@ -522,10 +451,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="sentimentContext"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.SentimentContext') }}
           </label>
           <textarea
@@ -540,10 +466,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="compositeScore"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.CompositeScore') }}
             <span
               aria-hidden="true"
@@ -567,10 +490,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-3">
-          <label
-            hlmLabel
-            for="verdict"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.Verdict') }}
             <span
               aria-hidden="true"
@@ -619,10 +539,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
         </hlm-field>
 
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="fairValueLow"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.FairValueLow') }}
           </label>
           <input
@@ -639,10 +556,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="fairValueBase"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.FairValueBase') }}
           </label>
           <input
@@ -659,10 +573,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="fairValueHigh"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.FairValueHigh') }}
           </label>
           <input
@@ -679,10 +590,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
-          <label
-            hlmLabel
-            for="upsideBasePct"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.UpsideBasePct') }}
           </label>
           <input
@@ -699,10 +607,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="thesisSummary"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.ThesisSummary') }}
           </label>
           <textarea
@@ -717,10 +622,7 @@ import { type GapFinderCompany, type GapFinderStudy } from '@src/src/app/aurora.
           }
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
-          <label
-            hlmLabel
-            for="sectorOutlook"
-          >
+          <label hlmFieldLabel>
             {{ t('gap-finder.study.SectorOutlook') }}
           </label>
           <textarea
