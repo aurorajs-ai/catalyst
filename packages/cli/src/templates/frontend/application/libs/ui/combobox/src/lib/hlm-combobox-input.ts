@@ -33,6 +33,7 @@ import { classes } from '@spartan-ng/helm/utils';
       @if (showTrigger()) {
         <button
           class="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"
+          [attr.aria-label]="triggerAriaLabel()"
           [disabled]="comboboxInput.disabled()"
           brnComboboxPopoverTrigger
           hlmInputGroupButton
@@ -47,6 +48,7 @@ import { classes } from '@spartan-ng/helm/utils';
       @if (showClear()) {
         <button
           *brnComboboxClear
+          [attr.aria-label]="clearAriaLabel()"
           [disabled]="comboboxInput.disabled()"
           hlmInputGroupButton
           data-slot="combobox-clear"
@@ -72,6 +74,12 @@ export class HlmComboboxInput {
   public readonly forceInvalid = input<boolean, BooleanInput>(false, {
     transform: booleanAttribute,
   });
+
+  /** Accessible name for the icon-only popover trigger button. */
+  public readonly triggerAriaLabel = input<string>('Toggle options');
+
+  /** Accessible name for the icon-only clear button. */
+  public readonly clearAriaLabel = input<string>('Clear selection');
 
   /** Manual override for aria-invalid. When not set, auto-detects from the parent combobox error state. */
   public readonly ariaInvalidOverride = input<boolean | undefined, BooleanInput>(undefined, {
