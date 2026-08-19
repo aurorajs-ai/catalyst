@@ -46,6 +46,43 @@ describe('field-schema .eta render', () => {
     expect(output).to.not.include("type: 'relation'");
   });
 
+  it('emits readonly: true in the entry of a property declaring the flag (non-editable-field-codegen)', () => {
+    const output = render(TEMPLATE, {
+      schema: {
+        aggregateName: 'ProductionPlanningProductionOrderHeader',
+        aggregateProperties: [
+          { maxLength: 36, name: 'id', nullable: false, type: 'id' },
+          {
+            enumOptions: ['PENDING', 'DONE'],
+            name: 'status',
+            nullable: false,
+            readonly: true,
+            type: 'enum',
+          },
+        ],
+        boundedContextName: 'production-planning',
+        moduleName: 'production-order-header',
+      },
+    });
+
+    expect(output).to.match(/name: 'status',[\s\S]*?readonly: true,/);
+  });
+
+  it('does not emit a readonly key for a property without the flag', () => {
+    const output = render(TEMPLATE, {
+      schema: {
+        aggregateName: 'IamTag',
+        aggregateProperties: [
+          { maxLength: 64, name: 'name', nullable: false, type: 'varchar' },
+        ],
+        boundedContextName: 'iam',
+        moduleName: 'tag',
+      },
+    });
+
+    expect(output).to.not.include('readonly:');
+  });
+
   it('emits dual entries for shape 1 many-to-one with @app closest-to-root import', () => {
     const output = render(TEMPLATE, {
       schema: {

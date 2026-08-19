@@ -472,6 +472,74 @@ describe('property-mappers', () => {
       ]);
     });
 
+    it('emits readonly: true on the scalar entry of a property declaring the flag (non-editable-field-codegen)', () => {
+      const properties: Property[] = [
+        makeProperty({
+          enumOptions: ['PENDING', 'DONE'],
+          name: 'status',
+          nullable: false,
+          readonly: true,
+          type: 'enum',
+        }),
+      ];
+      const entries = buildFieldSchemaEntries(properties);
+      expect(entries).to.deep.equal([
+        {
+          enumOptions: ['PENDING', 'DONE'],
+          kind: 'scalar',
+          name: 'status',
+          nullable: false,
+          readonly: true,
+          type: 'enum',
+        },
+      ]);
+    });
+
+    it('does NOT emit a readonly key for a property without the flag — entry stays byte-identical to today', () => {
+      const properties: Property[] = [
+        makeProperty({ maxLength: 128, name: 'email', nullable: true, type: 'varchar' }),
+      ];
+      const entries = buildFieldSchemaEntries(properties);
+      expect(entries[0]).to.not.have.property('readonly');
+    });
+
+    it('does NOT emit a readonly key when the property explicitly declares readonly: false', () => {
+      const properties: Property[] = [
+        makeProperty({ maxLength: 128, name: 'email', nullable: true, readonly: false, type: 'varchar' }),
+      ];
+      const entries = buildFieldSchemaEntries(properties);
+      expect(entries[0]).to.not.have.property('readonly');
+    });
+
+    it('emits readonly: true on the scalar FK entry (shape 1) but NEVER on its sibling relation entry', () => {
+      const properties: Property[] = [
+        makeProperty({
+          name: 'clientId',
+          nullable: false,
+          readonly: true,
+          relationship: {
+            aggregateName: 'OAuthClient',
+            avoidConstraint: true,
+            field: 'client',
+            modulePath: 'o-auth/client',
+            type: 'many-to-one',
+          },
+          type: 'id',
+        }),
+      ];
+      const entries = buildFieldSchemaEntries(properties);
+      expect(entries).to.deep.equal([
+        { kind: 'scalar', name: 'clientId', nullable: false, readonly: true, type: 'id' },
+        {
+          cardinality: 'one',
+          kind: 'relation',
+          name: 'client',
+          targetAggregate: 'OAuthClient',
+          targetModulePath: 'o-auth/client',
+        },
+      ]);
+    });
+
     it('normalizes an acronym-shaped YAML property name (labelI18n) to the SAME casing every other codegen path produces (labelI18N) — regression for the field-schema drift bug', () => {
       const properties: Property[] = [
         makeProperty({ name: 'labelI18n', nullable: true, type: 'jsonb' }),
