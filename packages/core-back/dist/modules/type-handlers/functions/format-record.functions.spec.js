@@ -196,6 +196,22 @@ describe('formatRecord', () => {
         // on the runtime record (options.fieldName passed to a REGISTERED
         // handler's `format()`).
     });
+    describe('readonly entries are ignored on the read path (non-editable-field-codegen)', () => {
+        it('formats and returns a readonly field exactly as it would without the flag — no error, no masking', () => {
+            const schema = [
+                { name: 'id', type: 'id' },
+                {
+                    name: 'status',
+                    type: 'enum',
+                    nullable: false,
+                    enumOptions: ['PENDING', 'DONE'],
+                    readonly: true,
+                },
+            ];
+            const result = (0, format_record_functions_1.formatRecord)({ id: 'a1', status: 'PENDING' }, schema);
+            expect(result.status).toBe('PENDING');
+        });
+    });
     describe('fieldName dot-path propagation into handler.format() (retire-encrypted-type-and-fail-fast-unknown-types, finding: dot-path in format)', () => {
         const FIELD_NAME_PROBE_KEY = '__test_field_name_probe__';
         let capturedFieldNames;
