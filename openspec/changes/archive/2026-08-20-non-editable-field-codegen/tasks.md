@@ -27,12 +27,12 @@
 
 ## 1. Preparación y baseline
 
-- [ ] 1.1 En el worktree, `pnpm --dir packages/cli install` (el CLI no es workspace member; el
+- [x] 1.1 En el worktree, `pnpm --dir packages/cli install` (el CLI no es workspace member; el
       install de la raíz no lo alcanza).
-- [ ] 1.2 Confirmar el baseline verde antes de tocar nada: `pnpm cli:test` (esperado 2155/2155),
+- [x] 1.2 Confirmar el baseline verde antes de tocar nada: `pnpm cli:test` (esperado 2155/2155),
       `pnpm cli:build`, y `cd backend && pnpm build`. Si algo estuviera rojo de partida, aislarlo
       ANTES de empezar para no atribuirlo a este change.
-- [ ] 1.3 `catalyst origin list` debe volver vacío en el punto de partida (si ya hubiera `.origin`
+- [x] 1.3 `catalyst origin list` debe volver vacío en el punto de partida (si ya hubiera `.origin`
       pendientes, resolverlos o aislarlos antes del primer regen).
 
 ## 1.5 Runtime en `core-back` — `FieldSchema.readonly` y rechazo en `sanitizeRecord` (TDD)
@@ -388,19 +388,19 @@ Sin tarea de `/business-rules:promote`: la sección "Business rules affected" de
 todas las reglas como `mantiene`, sin derogaciones, extensiones ni reglas nuevas — no hay nada que
 cristalizar tras el archive.
 
-- [ ] 10.1 Revisar el diff completo contra el historial antes de commitear: un regen puede pisar
+- [x] 10.1 Revisar el diff completo contra el historial antes de commitear: un regen puede pisar
       customizaciones sin avisar (precedente real: el regen masivo `50e71d81` pisó el masking SECRET
       de key-value, restaurado en `fd031284`). Confirmar que no se ha perdido nada que no estuviera
       declarado en este change.
-- [ ] 10.2 **`judgment-day`** (dual review a ciegas → fix → re-juicio) en CONTEXTO FRESCO, ejecutado
+- [x] 10.2 **`judgment-day`** (dual review a ciegas → fix → re-juicio) en CONTEXTO FRESCO, ejecutado
       por alguien que NO haya implementado. Tier Complex: cambia el generador, redefine la semántica
       de un flag del YAML, introduce un artefacto emitido nuevo y rompe un contrato público. El
       juicio debe valorar la CALIDAD de los tests, no su presencia: por cada test nuevo, "¿fallaría
       este test si rompo la lógica que cubre?".
-- [ ] 10.3 Arreglar los hallazgos confirmados y re-juzgar hasta 0 CRITICAL / 0 WARNING (real).
-- [ ] 10.4 PR a `main` siguiendo `superpowers:finishing-a-development-branch`, con el **BREAKING**
+- [x] 10.3 Arreglar los hallazgos confirmados y re-juzgar hasta 0 CRITICAL / 0 WARNING (real).
+- [x] 10.4 PR a `main` siguiendo `superpowers:finishing-a-development-branch`, con el **BREAKING**
       del contrato público de `production-order-header` explícito en el cuerpo del PR.
-- [ ] 10.5 `/opsx:archive` del change.
+- [x] 10.5 `/opsx:archive` del change.
 - [ ] 10.6 Follow-ups declarados, NO parte de este change: adopción del flag en
       `production-order-position`, `sales-invoice-header`, `job-registry` y `message`; máquina de
       estados por valor de `status`; badge de estado hand-written; y actualizar la descripción de
