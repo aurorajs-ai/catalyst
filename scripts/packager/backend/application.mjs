@@ -77,7 +77,10 @@ function stubBullmqConfig() {
 async function editPackageJson() {
   const pkg = await fse.readJson('backend/package.json');
 
-  pkg.dependencies['@aurorajs.dev/core-back'] = '^2.0.0';
+  // Floor, not the workspace link: a scaffolded project resolves the published
+  // package. 2.2.0 is the first release whose FieldSchema accepts `readonly`,
+  // which every generated *.field-schema.ts now emits.
+  pkg.dependencies['@aurorajs.dev/core-back'] = '^2.2.0';
 
   // remove auth-related dependencies
   delete pkg.dependencies['@bull-board/api'];
