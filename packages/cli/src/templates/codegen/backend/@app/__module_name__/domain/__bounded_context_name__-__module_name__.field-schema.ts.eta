@@ -40,6 +40,9 @@ export const <%= it.schema.aggregateName %>FieldSchema: FieldSchema[] = [
 <%     } else if (entry.rules) { -%>
     rules: { minLength: <%= entry.rules.minLength %> },
 <%     } -%>
+<%     if (entry.readonly) { -%>
+    readonly: true,
+<%     } -%>
   },
 <%   } else { -%>
   {

@@ -1,0 +1,41 @@
+boundedContextName: iam
+moduleName: readonly-widget
+moduleNames: readonly-widgets
+aggregateName: IamReadonlyWidget
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+  - name: permissionId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamPermission
+      avoidConstraint: false
+      field: permission
+      modulePath: iam/permission
+    widget:
+      type: search-select
+  - name: status
+    type: enum
+    nullable: false
+    readonly: true
+    enumOptions:
+      - PENDING
+      - DONE
+  - name: code
+    type: varchar
+    nullable: true
+    readonly: true
+    length: 36

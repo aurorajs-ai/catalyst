@@ -2,34 +2,48 @@
 * @aurora-catalyst-generated
 * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
 */
+<%_
+  const bcPascal = it.fmt.toPascalCase(it.schema.boundedContextName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const modsPascal = it.fmt.toPascalCase(it.schema.moduleNames);
+  /* non-editable-field-codegen (design.md D5/D7/D8) — see the matching
+     comment in the bulk-update service (same input SHAPE, same Payload
+     type: design.md D5 shares one type across bulk-update and
+     update-and-increment). */
+  const updateInputName = `${bcPascal}Update${modsPascal}Input`;
+  const hasReadonly = it.readonlyPayload.hasReadonlyProperties(it.schema.aggregateProperties ?? []);
+  const updatePayloadTypeName = hasReadonly ? it.readonlyPayload.getUpdatePayloadTypeName(it.schema) : updateInputName;
+_%>
 <%_ let importsArray = [
   { items: ['Injectable'], path: '@nestjs/common' },
   { items: ['HandlerMeta', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
   {
     items: [
-      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Drizzle${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
-      `${it.fmt.toPascalCase(it.schema.boundedContextName)}${it.fmt.toPascalCase(it.schema.moduleName)}`,
-      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Add${it.fmt.toPascalCase(it.schema.moduleNames)}ContextEvent`,
+      `${bcPascal}Drizzle${modPascal}Repository`,
+      `${bcPascal}${modPascal}`,
+      `${bcPascal}Add${modsPascal}ContextEvent`,
     ],
     path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
   },
-  {
-    items: [
-      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleNames)}Input`,
-    ],
-    path: '@api/graphql',
-  },
 ]; _%>
+<% if (hasReadonly) { -%>
+<%_ importsArray.push({
+  items: [updatePayloadTypeName],
+  path: `../${it.readonlyPayload.getReadonlyPayloadTypesFileBaseName(it.schema)}`,
+}); _%>
+<% } else { -%>
+<%_ importsArray.push({ items: [updateInputName], path: '@api/graphql' }); _%>
+<% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
-export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>UpdateAndIncrement<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service
+export class <%= bcPascal %>UpdateAndIncrement<%= modsPascal %>Service
 {
   constructor(
-    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Drizzle<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+    private readonly repository: <%= bcPascal %>Drizzle<%= modPascal %>Repository,
   ) {}
 
   async main(
-    payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Input,
+    payload: <%= updatePayloadTypeName %>,
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,

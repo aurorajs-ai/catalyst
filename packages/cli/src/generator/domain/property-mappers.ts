@@ -501,6 +501,7 @@ export type FieldSchemaEntry =
       maxLength?: number;
       name: string;
       nullable?: boolean;
+      readonly?: boolean;
       rules?: { minLength: number; translationKey?: string };
       type: string;
     };
@@ -689,6 +690,14 @@ function makeScalarEntry(
       entry.rules = { minLength: 1 };
     }
   }
+
+  // non-editable-field-codegen: the FieldSchema is the only declaration the
+  // backend write pipeline (`sanitizeRecord`) reads on every write, so the
+  // flag has to travel here for the runtime rejection to exist at all — a
+  // compile-time-only exclusion from the write contract was MEASURED not to
+  // stop a write (design.md, measurements 8-10). Emitted only when `true`,
+  // so a property without the flag keeps its entry byte-for-byte identical.
+  if (prop.readonly) entry.readonly = true;
 
   return entry;
 }
