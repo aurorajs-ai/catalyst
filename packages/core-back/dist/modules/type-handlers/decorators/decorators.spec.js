@@ -123,5 +123,41 @@ describe('decorators with nested schemas (integration)', () => {
             }
         });
     });
+    describe('readonly rejection only reaches DECORATED methods (non-editable-field-codegen, design D13/D16)', () => {
+        const statusSchema = [
+            { name: 'name', type: 'varchar' },
+            {
+                name: 'status',
+                type: 'enum',
+                nullable: false,
+                enumOptions: ['PENDING', 'DONE'],
+                readonly: true,
+            },
+        ];
+        class UpdateByIdHandler {
+            // Mirrors the generated HANDLER a client's REST/GraphQL request reaches.
+            main(payload) {
+                return payload;
+            }
+        }
+        __decorate([
+            (0, apply_schema_decorator_1.ApplySchema)(statusSchema),
+            __metadata("design:type", Function),
+            __metadata("design:paramtypes", [Object]),
+            __metadata("design:returntype", Object)
+        ], UpdateByIdHandler.prototype, "main", null);
+        it('the identical payload entering through a decorated handler is REJECTED', async () => {
+            const handler = new UpdateByIdHandler();
+            expect.assertions(2);
+            try {
+                await handler.main({ name: 'x', status: 'DONE' });
+            }
+            catch (error) {
+                expect(error).toBeInstanceOf(common_1.BadRequestException);
+                const response = error.getResponse();
+                expect(response.message[0]).toMatch(/^status: /);
+            }
+        });
+    });
 });
 //# sourceMappingURL=decorators.spec.js.map
