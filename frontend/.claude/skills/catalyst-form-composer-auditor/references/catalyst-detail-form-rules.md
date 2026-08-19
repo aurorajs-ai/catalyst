@@ -432,6 +432,10 @@ Filtered by `getFormGroupFieldsProperties` + `isAllowProperty`:
 - **Always excluded**: `meta` (jsonb metadata, manual only)
 - **Hidden in form**: `id` — included in FormGroup for submit, **NOT rendered**
 - **Excluded by flag**: `widget.isDetailHidden: true`
+- **Excluded by flag**: `readonly: true` — unlike `widget.isDetailHidden`, the property is ALSO
+  absent from the FormGroup model, its default, and its validators (not just the rendered
+  control). The client can never instantiate or modify it; only the database default/trigger or
+  the backend's own write services set it.
 - **Excluded by type**: non-enum `array`, `jsonb` (manual only in Phase 1)
 - **Excluded by relationship**: `one-to-many` (rendered elsewhere, not in form)
 
