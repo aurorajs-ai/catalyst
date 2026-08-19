@@ -6,7 +6,18 @@
  * placeholder-driven Aurora wrappers).
  *
  * Predicate under test (mirrors `property-validators.ts::getValidators`):
- *   property.nullable === false && property.type !== 'boolean'
+ *   property.nullable === false && property.type !== 'boolean' && !property.readonly
+ *
+ * The `!property.readonly` term was added by non-editable-field-codegen: a
+ * readonly property never reaches the form (filtered out upstream), but the
+ * predicate carries the term anyway so it cannot silently drift from the
+ * validator. Coverage note: of the 11 partials that emit `aria-required`,
+ * only `enum-field.eta` carries the `!readonly` term today — the other 10
+ * (`number-field.eta`, `text-field.eta`, `varchar-field.eta` and the 7
+ * relationship partials) do not yet; tracked as a follow-up in `tasks.md`
+ * §10.6 rather than assumed fixed here. See design.md D1/D2 and the
+ * `frontend-module-generator` spec's "Required-marker predicate mirrors the
+ * validator predicate" requirement.
  */
 
 import { expect } from 'chai';
@@ -73,6 +84,22 @@ const REQUIRED_BOOLEAN: Property = {
   type: 'boolean',
 };
 
+const REQUIRED_READONLY_VARCHAR: Property = {
+  length: 36,
+  name: 'code',
+  nullable: false,
+  readonly: true,
+  type: 'varchar',
+};
+
+const REQUIRED_READONLY_ENUM: Property = {
+  enumOptions: ['PENDING', 'DONE'],
+  name: 'status',
+  nullable: false,
+  readonly: true,
+  type: 'enum',
+};
+
 /**
  * Minimal context that the `field-label.eta` partial expects. Field/relationship
  * partials augment `it` with these keys via `form-body.eta::fieldCtx` before
@@ -112,6 +139,14 @@ describe('frontend codegen — required-marker on form fields', () => {
       expect(out).to.not.include('aria-hidden="true"');
       expect(out).to.not.include('>*<');
     });
+
+    it('does NOT append the asterisk for a readonly property even when non-nullable (non-editable-field-codegen)', () => {
+      const out = render('partials/form/field-label.eta', labelCtx(REQUIRED_READONLY_VARCHAR));
+
+      expect(out).to.not.include('aria-hidden="true"');
+      expect(out).to.not.include('>*<');
+      expect(out).to.include("{{ t('iam.user.Code') }}");
+    });
   });
 
   describe('Family A — label-bearing field partials', () => {
@@ -143,6 +178,35 @@ describe('frontend codegen — required-marker on form fields', () => {
 
       expect(out).to.not.include('aria-hidden="true"');
       expect(out).to.not.include('aria-required="true"');
+      expect(out).to.not.include('>*<');
+    });
+  });
+
+  describe('partials/fields/enum-field.eta — readonly omits aria-required (non-editable-field-codegen)', () => {
+    it('emits aria-required="true" on the single-value trigger for a required, non-readonly enum', () => {
+      const REQUIRED_ENUM: Property = {
+        enumOptions: ['PENDING', 'DONE'],
+        name: 'status',
+        nullable: false,
+        type: 'enum',
+      };
+      const out = render('partials/fields/enum-field.eta', {
+        ...labelCtx(REQUIRED_ENUM),
+        colSpan: 'col-span-12 md:col-span-6',
+      });
+
+      expect(out).to.match(/<hlm-select-trigger[\s\S]*aria-required="true"/);
+      expect(out).to.include('aria-hidden="true"');
+    });
+
+    it('does NOT emit aria-required nor the asterisk for a required BUT readonly enum', () => {
+      const out = render('partials/fields/enum-field.eta', {
+        ...labelCtx(REQUIRED_READONLY_ENUM),
+        colSpan: 'col-span-12 md:col-span-6',
+      });
+
+      expect(out).to.not.include('aria-required="true"');
+      expect(out).to.not.include('aria-hidden="true"');
       expect(out).to.not.include('>*<');
     });
   });

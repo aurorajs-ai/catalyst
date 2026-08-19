@@ -19,6 +19,7 @@ import {
   isDrizzleOneRelationInverse,
   isDrizzleOneRelationOwner,
   isPivot,
+  isReadonly,
   isSecretProperty,
 } from './property-predicates.js';
 import { WidgetType } from './widget-type.js';
@@ -424,6 +425,7 @@ export const getFormDetailFieldsProperties = (props: Property[]): Property[] =>
     .filter((p) => p.name !== 'rowId')
     .filter((p) => !p.widget?.isDetailHidden)
     .filter((p) => !isSecretProperty(p))
+    .filter((p) => !isReadonly(p))
     .sort((a, b) => {
       const va = a.widget?.detailSort ?? Number.POSITIVE_INFINITY;
       const vb = b.widget?.detailSort ?? Number.POSITIVE_INFINITY;
@@ -477,7 +479,8 @@ export const getFormGroupFieldsProperties = (props: Property[]): Property[] =>
       (p) =>
         p.name !== 'availableLangs' && p.name !== 'rowId' && p.name !== 'meta',
     )
-    .filter((p) => !isSecretProperty(p));
+    .filter((p) => !isSecretProperty(p))
+    .filter((p) => !isReadonly(p));
 
 export const getFormGroupFieldsIsNotI18nProperties = (
   props: Property[],

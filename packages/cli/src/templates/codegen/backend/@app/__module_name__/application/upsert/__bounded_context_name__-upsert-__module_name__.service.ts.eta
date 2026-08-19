@@ -2,33 +2,45 @@
 * @aurora-catalyst-generated
 * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
 */
+<%_
+  const bcPascal = it.fmt.toPascalCase(it.schema.boundedContextName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  /* non-editable-field-codegen (design.md D5/D7/D8): upsert shares the
+     CREATE input shape, so it shares the create Payload type too — see the
+     matching comment in the create service. */
+  const createInputName = `${bcPascal}Create${modPascal}Input`;
+  const hasReadonly = it.readonlyPayload.hasReadonlyProperties(it.schema.aggregateProperties ?? []);
+  const createPayloadTypeName = hasReadonly ? it.readonlyPayload.getCreatePayloadTypeName(it.schema) : createInputName;
+_%>
 <%_ let importsArray = [
   { items: 'Injectable', path: '@nestjs/common' },
   { items: ['HandlerMeta'], path: it.config.AURORA_CORE_BACK },
   {
     items: [
-      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Drizzle${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
+      `${bcPascal}Drizzle${modPascal}Repository`,
       it.schema.aggregateName,
     ],
     path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
   },
-  {
-    items: [
-      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Create${it.fmt.toPascalCase(it.schema.moduleName)}Input`,
-    ],
-    path: '@api/graphql',
-  },
 ]; _%>
+<% if (hasReadonly) { -%>
+<%_ importsArray.push({
+  items: [createPayloadTypeName],
+  path: `../${it.readonlyPayload.getReadonlyPayloadTypesFileBaseName(it.schema)}`,
+}); _%>
+<% } else { -%>
+<%_ importsArray.push({ items: [createInputName], path: '@api/graphql' }); _%>
+<% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
-export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= it.fmt.toPascalCase(it.schema.moduleName) %>Service
+export class <%= bcPascal %>Upsert<%= modPascal %>Service
 {
   constructor(
-    private readonly repository: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Drizzle<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository,
+    private readonly repository: <%= bcPascal %>Drizzle<%= modPascal %>Repository,
   ) {}
 
   async main(
-    payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Input,
+    payload: <%= createPayloadTypeName %>,
     handlerMeta?: HandlerMeta,
   ): Promise<void>
   {

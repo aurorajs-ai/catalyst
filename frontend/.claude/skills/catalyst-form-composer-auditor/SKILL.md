@@ -159,6 +159,8 @@ could disagree with the id the control actually renders.
 - Timestamps: `createdAt`, `updatedAt`, `deletedAt`
 - Internal: `rowId`, `meta` (jsonb)
 - Hidden flag: `widget.isDetailHidden: true`
+- Readonly flag: `readonly: true` — unlike `isDetailHidden`, ALSO absent from the FormGroup
+  model, default and validators (client can never instantiate or modify it)
 - Excluded types: non-enum `array`, `jsonb`
 - Relationships: `one-to-many` (rendered elsewhere)
 - `id`: included in FormGroup for submit, NOT rendered
@@ -321,7 +323,8 @@ You are an adversarial reviewer specialized in Aurora Catalyst PRD compliance.
 4. Validators: required iff !nullable; maxLength / minLength / length present when spec'd
 5. pickModel defaults: initial FormGroup values match the PRD default table
 6. Excluded properties: createdAt, updatedAt, deletedAt, rowId, meta, one-to-many, array (non-enum),
-   jsonb, isDetailHidden — none of these should be rendered
+   jsonb, isDetailHidden, readonly — none of these should be rendered (readonly also excludes
+   from model/default/validators, not just the control)
 7. id field: included in FormGroup for submit but NOT rendered in template
 8. Ordering: fields sort by detailSort; tabs and groups in order of first field appearance
 9. Partial contract: every field is `<hlm-field class="{colSpan}">` → `<label hlmFieldLabel>` →

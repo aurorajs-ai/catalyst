@@ -27,6 +27,16 @@ describe('property-validators', () => {
       expect(getValidators(prop)).to.deep.equal([]);
     });
 
+    it('returns empty array for a readonly non-nullable property (defense in depth, non-editable-field-codegen)', () => {
+      const prop = makeProperty({ nullable: false, readonly: true });
+      expect(getValidators(prop)).to.deep.equal([]);
+    });
+
+    it('returns empty array for a readonly property with maxLength (defense in depth)', () => {
+      const prop = makeProperty({ maxLength: 36, nullable: false, readonly: true, type: 'varchar' });
+      expect(getValidators(prop)).to.deep.equal([]);
+    });
+
     it('adds Validators.required for non-nullable non-boolean property', () => {
       const prop = makeProperty({ nullable: false });
       expect(getValidators(prop)).to.include('Validators.required');
@@ -167,6 +177,16 @@ describe('property-validators', () => {
   describe('getSignalFormValidators', () => {
     it('returns empty array for id type (PK is opaque to the user)', () => {
       const prop = makeProperty({ maxLength: 36, nullable: false, type: 'id' });
+      expect(getSignalFormValidators(prop)).to.deep.equal([]);
+    });
+
+    it('returns empty array for a readonly non-nullable property (defense in depth, non-editable-field-codegen)', () => {
+      const prop = makeProperty({ nullable: false, readonly: true });
+      expect(getSignalFormValidators(prop)).to.deep.equal([]);
+    });
+
+    it('returns empty array for a readonly property with maxLength (defense in depth)', () => {
+      const prop = makeProperty({ maxLength: 36, nullable: false, readonly: true, type: 'varchar' });
       expect(getSignalFormValidators(prop)).to.deep.equal([]);
     });
 

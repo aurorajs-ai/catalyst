@@ -27,6 +27,7 @@ import {
   getValueObjectsProperties,
   hasI18nProperties,
 } from '../domain/property-filters.js';
+import { getReadonlyPayloadTypesExcludedFiles } from '../domain/readonly-payload-types.js';
 import { saveSchema } from '../domain/schema-loader.js';
 import { CodeWriter } from '../engine/code-writer/code-writer.js';
 import {
@@ -287,6 +288,10 @@ export async function generateAppFiles(
     ...(options.excludedFiles ?? []),
     ...getCustomFieldValueExcludedFiles(schema),
     ...getI18nTableExcludedFiles(schema),
+    // non-editable-field-codegen (design.md D5, tasks.md 3.7): same gate —
+    // the internal service payload-types file is only meaningful for an
+    // aggregate that declares at least one `readonly: true` property.
+    ...getReadonlyPayloadTypesExcludedFiles(schema),
   ];
 
   await generateFromTemplate(
@@ -366,11 +371,13 @@ async function generateAppPivotFiles(
     const pivotOpts = buildOptions(pivotSchema, ctx);
     // hasCustomFields: pivot (many-to-many join) tables never opt in
     // (buildPivotSchema never sets the flag — design.md D2 excludes pivots),
-    // so this is always an exclusion for pivot generation.
+    // so this is always an exclusion for pivot generation. Same reasoning
+    // for readonly (buildPivotSchema never declares the flag either).
     pivotOpts.excludedFiles = [
       ...(pivotOpts.excludedFiles ?? []),
       ...getCustomFieldValueExcludedFiles(pivotSchema),
       ...getI18nTableExcludedFiles(pivotSchema),
+      ...getReadonlyPayloadTypesExcludedFiles(pivotSchema),
     ];
 
     // Pivots only need module-level files; targeting the module subdirectory directly

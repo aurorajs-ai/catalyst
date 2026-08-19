@@ -15,6 +15,15 @@ export { <%= it.customFieldValue.getCustomFieldValueTableSymbol(it.schema) %> } 
 export { <%= it.i18nTable.getI18nTableTableSymbol(it.schema) %> } from './infrastructure/drizzle/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-drizzle-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-i18n.schema';
 export { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Drizzle<%= it.fmt.toPascalCase(it.schema.moduleName) %>I18nRepository } from './infrastructure/drizzle/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-drizzle-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-i18n.repository';
 <% } -%>
+<%_
+  /* non-editable-field-codegen (design.md D7): type-only re-export so a
+     cross-module cascade can name the internal payload types by barrel — no
+     runtime require added to the barrel graph (HR-BARRELS-001). */
+  const hasReadonlyPayloadTypes = it.readonlyPayload.hasReadonlyProperties(it.schema.aggregateProperties ?? []);
+_%>
+<% if (hasReadonlyPayloadTypes) { -%>
+export type { <%= it.readonlyPayload.getCreatePayloadTypeName(it.schema) %>, <%= it.readonlyPayload.getUpdateByIdPayloadTypeName(it.schema) %>, <%= it.readonlyPayload.getUpdatePayloadTypeName(it.schema) %> } from './application/<%= it.readonlyPayload.getReadonlyPayloadTypesFileBaseName(it.schema) %>';
+<% } -%>
 
 // 3 - import services
 <% if (it.filters.isAllowPath(it.schema, 'create', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'create', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-create-${it.fmt.toKebabCase(it.schema.moduleName)}.service.ts`)) { -%>

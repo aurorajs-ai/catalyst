@@ -47,6 +47,15 @@ function sanitizeRecord(payload, schema, timezone, pathPrefix = '', errorSink = 
             }
             continue;
         }
+        // readonly (non-editable-field-codegen): the key is PRESENT (the `continue`
+        // above already skipped absent keys), so reject instead of validating or
+        // sanitizing. Runs BEFORE the type handler lookup — a readonly field with
+        // an otherwise-invalid value must surface the readonly error, not a type
+        // error.
+        if (field.readonly === true) {
+            errorSink.push((0, type_handler_types_1.buildReadonlyFieldRejectedMessage)(fieldPath));
+            continue;
+        }
         const handler = type_handler_mapper_1.typeHandlers[field.type];
         // Unreachable in practice: assertSchemaCoverage (above) already threw for
         // this exact schema if any entry's type had no handler. Kept as a

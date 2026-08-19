@@ -4730,7 +4730,6 @@ export type ProductionPlanningCreateProductionOrderHeaderInput = {
   productId: Scalars['ID']['input'];
   productionCenterId: Scalars['ID']['input'];
   startDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  status: ProductionPlanningProductionOrderHeaderStatusEnum;
   totalDuration?: InputMaybe<Scalars['GraphQLInt']['input']>;
   totalEstimatedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
   totalProcessedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
@@ -4950,7 +4949,7 @@ export type ProductionPlanningProductionOrderHeader = {
   rowId: Scalars['GraphQLInt']['output'];
   /** Actual date and time when production started. NULL indicates production has not yet begun. Set when production order transitions to in-progress status. */
   startDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Current workflow status of the production order. PENDING: Initial state, awaiting approval or provisioning. PROVISIONED: Materials and resources allocated, ready to begin. CANCELLED: Order terminated, no production will occur. IN_PROGRESS: Currently being manufactured. ON_HOLD: Temporarily paused, awaiting resolution. DONE: Production finished and delivered. */
+  /** Current workflow status of the production order. PENDING: Initial state, awaiting approval or provisioning. PROVISIONED: Materials and resources allocated, ready to begin. CANCELLED: Order terminated, no production will occur. IN_PROGRESS: Currently being manufactured. ON_HOLD: Temporarily paused, awaiting resolution. DONE: Production finished and delivered. Informative lifecycle value: no client sets or modifies it. On create the column default fixes it to PENDING; afterwards only the provision action and backend cascades write it (see BR-PROD-HEADER-008), never a client payload. */
   status: ProductionPlanningProductionOrderHeaderStatusEnum;
   /** Total duration of the production process in seconds. NULL indicates not yet calculated or production not started. Calculated as difference between endDate and startDate, accumulated from position-level events. Used for performance analysis and future planning. */
   totalDuration?: Maybe<Scalars['GraphQLInt']['output']>;
@@ -5205,7 +5204,6 @@ export type ProductionPlanningUpdateProductionOrderHeaderByIdInput = {
   productId?: InputMaybe<Scalars['ID']['input']>;
   productionCenterId?: InputMaybe<Scalars['ID']['input']>;
   startDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  status?: InputMaybe<ProductionPlanningProductionOrderHeaderStatusEnum>;
   totalDuration?: InputMaybe<Scalars['GraphQLInt']['input']>;
   totalEstimatedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
   totalProcessedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
@@ -5220,7 +5218,6 @@ export type ProductionPlanningUpdateProductionOrderHeadersInput = {
   productId?: InputMaybe<Scalars['ID']['input']>;
   productionCenterId?: InputMaybe<Scalars['ID']['input']>;
   startDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  status?: InputMaybe<ProductionPlanningProductionOrderHeaderStatusEnum>;
   totalDuration?: InputMaybe<Scalars['GraphQLInt']['input']>;
   totalEstimatedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
   totalProcessedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;

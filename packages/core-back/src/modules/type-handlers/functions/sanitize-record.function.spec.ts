@@ -418,6 +418,87 @@ describe('sanitizeRecord', () => {
     });
   });
 
+  describe('readonly entries (non-editable-field-codegen)', () => {
+    const statusSchema: FieldSchema[] = [
+      { name: 'name', type: 'varchar' },
+      {
+        name: 'status',
+        type: 'enum',
+        nullable: false,
+        enumOptions: ['PENDING', 'DONE'],
+        readonly: true,
+      },
+    ];
+
+    it('rejects the write when the readonly key is PRESENT in the payload', () => {
+      expect.assertions(3);
+      try {
+        sanitizeRecord({ name: 'x', status: 'DONE' }, statusSchema);
+      } catch (error) {
+        expect(error).toBeInstanceOf(BadRequestException);
+        const response = (error as BadRequestException).getResponse() as { message: string[] };
+        expect(response.message).toHaveLength(1);
+        expect(response.message[0]).toMatch(/^status: /);
+      }
+    });
+
+    it('changes nothing when the readonly key is ABSENT from the payload (regression guard: absence must stay silent)', () => {
+      const result = sanitizeRecord({ name: 'x' }, statusSchema);
+
+      expect(result).toEqual({ name: 'x' });
+      expect('status' in result).toBe(false);
+    });
+
+    it('runs the readonly rejection INSTEAD OF handler.validate — a readonly field with an otherwise-invalid value produces the readonly error, not a type error', () => {
+      const validateSpy = jest.spyOn(typeHandlers.enum, 'validate' as never);
+
+      expect.assertions(3);
+      try {
+        // 'CANCELLED' is not in enumOptions, so handler.validate would ALSO
+        // reject this value — the readonly branch must win and validate must
+        // never run.
+        sanitizeRecord({ name: 'x', status: 'CANCELLED' }, statusSchema);
+      } catch (error) {
+        const response = (error as BadRequestException).getResponse() as { message: string[] };
+        expect(response.message).toHaveLength(1);
+        expect(response.message[0]).toMatch(/^status: /);
+        expect(validateSpy).not.toHaveBeenCalled();
+      }
+
+      validateSpy.mockRestore();
+    });
+
+    it('reports the nested dot-path, including the array index, for a readonly field inside a many relation', () => {
+      const positionSchema: FieldSchema[] = [
+        { name: 'name', type: 'varchar' },
+        { name: 'status', type: 'enum', nullable: false, enumOptions: ['DONE'], readonly: true },
+      ];
+      const headerSchema: FieldSchema[] = [
+        { name: 'positions', type: 'relation', cardinality: 'many', target: () => positionSchema },
+      ];
+
+      expect.assertions(2);
+      try {
+        sanitizeRecord(
+          {
+            positions: [{ name: 'a' }, { name: 'b', status: 'DONE' }],
+          },
+          headerSchema,
+        );
+      } catch (error) {
+        const response = (error as BadRequestException).getResponse() as { message: string[] };
+        expect(response.message).toHaveLength(1);
+        expect(response.message[0]).toMatch(/^positions\[1\]\.status: /);
+      }
+    });
+
+    it('leaves an unknown key (absent from the schema) untouched — mass assignment is deliberately NOT closed here', () => {
+      const result = sanitizeRecord({ name: 'x', bogusField: 'v' }, statusSchema);
+
+      expect(result.bogusField).toBe('v');
+    });
+  });
+
   describe('timezone propagation to nested levels', () => {
     const TIMEZONE_PROBE_KEY = '__test_timezone_probe__';
     const probe: TypeHandler = {

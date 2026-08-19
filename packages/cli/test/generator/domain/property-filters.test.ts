@@ -7,6 +7,7 @@ import {
   getEnumProperties,
   getFormDetailFieldsProperties,
   getFormDetailFieldsPropertiesForTab,
+  getFormGroupFieldsProperties,
   getI18nProperties,
   getIndexesProperties,
   getManyToManyRelationshipProperties,
@@ -333,6 +334,50 @@ describe('property-filters', () => {
         ];
         const result = getFormDetailFieldsProperties(props);
         expect(result.map((p) => p.name)).to.deep.equal(['c', 'a', 'b', 'd']);
+      });
+    });
+
+    describe('getFormDetailFieldsProperties — readonly exclusion (non-editable-field-codegen)', () => {
+      it('excludes a readonly property from the RENDER pass', () => {
+        const props: Property[] = [
+          makeProperty({ name: 'name', nullable: false, type: 'varchar' }),
+          makeProperty({
+            enumOptions: ['PENDING', 'DONE'],
+            name: 'status',
+            nullable: false,
+            readonly: true,
+            type: 'enum',
+          }),
+        ];
+        expect(getFormDetailFieldsProperties(props).map((p) => p.name)).to.deep.equal(['name']);
+      });
+
+      it('computes a visible field count of 4 for 7 form-eligible properties of which 3 are readonly', () => {
+        const props: Property[] = [
+          makeProperty({ name: 'a', type: 'varchar' }),
+          makeProperty({ name: 'b', type: 'varchar' }),
+          makeProperty({ name: 'c', type: 'varchar' }),
+          makeProperty({ name: 'd', type: 'varchar' }),
+          makeProperty({ name: 'e', readonly: true, type: 'varchar' }),
+          makeProperty({ name: 'f', readonly: true, type: 'varchar' }),
+          makeProperty({ name: 'g', readonly: true, type: 'varchar' }),
+        ];
+        expect(getFormDetailFieldsProperties(props)).to.have.lengthOf(4);
+      });
+    });
+
+    describe('getFormGroupFieldsProperties — readonly exclusion (non-editable-field-codegen)', () => {
+      it('excludes a readonly property from the MODEL pass (type, default and validators all derive from this list)', () => {
+        const props: Property[] = [
+          makeProperty({ length: 36, name: 'code', nullable: false, readonly: true, type: 'varchar' }),
+          makeProperty({ name: 'name', nullable: false, type: 'varchar' }),
+        ];
+        expect(getFormGroupFieldsProperties(props).map((p) => p.name)).to.deep.equal(['name']);
+      });
+
+      it('keeps a non-readonly property in the MODEL pass', () => {
+        const props: Property[] = [makeProperty({ name: 'name', nullable: false, type: 'varchar' })];
+        expect(getFormGroupFieldsProperties(props).map((p) => p.name)).to.deep.equal(['name']);
       });
     });
 

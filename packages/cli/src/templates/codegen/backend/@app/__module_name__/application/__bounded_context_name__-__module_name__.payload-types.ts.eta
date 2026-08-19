@@ -1,0 +1,53 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  /* Internal service payload types (design.md D5/D6/D7, non-editable-field-codegen):
+     the public write input widened with the readonly properties as OPTIONAL
+     members, so a backend cascade can still write them atomically alongside
+     everything else in a SINGLE write, while the public contract (DTOs,
+     GraphQL inputs) never advertises them as writable. Emitted only when the
+     aggregate declares at least one readonly property — see the sibling
+     excludedFiles gate in back.handler.ts (design.md D5, tasks.md 3.7). */
+  const bcPascal = it.fmt.toPascalCase(it.schema.boundedContextName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const modsPascal = it.fmt.toPascalCase(it.schema.moduleNames);
+  const createInput = `${bcPascal}Create${modPascal}Input`;
+  const updateByIdInput = `${bcPascal}Update${modPascal}ByIdInput`;
+  const updateInput = `${bcPascal}Update${modsPascal}Input`;
+  const fields = it.readonlyPayload.getReadonlyPayloadFields(it.schema);
+  const enumFieldTypes = [...new Set(
+    fields
+      .map((f) => f.type)
+      .filter((t) => t.endsWith('Enum')),
+  )];
+  const importsArray = [
+    { items: [createInput, updateByIdInput, updateInput, ...enumFieldTypes], path: '@api/graphql' },
+  ];
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+
+/**
+ * Internal service payload types for <%= it.schema.aggregateName %> — the public
+ * write input intersected with its readonly properties as optional members.
+ * Only the generated write SERVICES type their payload with these; handlers,
+ * resolvers and controllers keep the narrower public input (design.md D8).
+ */
+export type <%= bcPascal %>Create<%= modPascal %>Payload = <%= createInput %> & {
+<% for (const f of fields) { -%>
+  <%= f.name %>?: <%= f.type %>;
+<% } -%>
+};
+
+export type <%= bcPascal %>Update<%= modPascal %>ByIdPayload = <%= updateByIdInput %> & {
+<% for (const f of fields) { -%>
+  <%= f.name %>?: <%= f.type %>;
+<% } -%>
+};
+
+export type <%= bcPascal %>Update<%= modsPascal %>Payload = <%= updateInput %> & {
+<% for (const f of fields) { -%>
+  <%= f.name %>?: <%= f.type %>;
+<% } -%>
+};
