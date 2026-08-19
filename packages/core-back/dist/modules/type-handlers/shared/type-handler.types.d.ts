@@ -48,6 +48,17 @@ export interface FieldSchemaScalar {
     enumOptions?: string[];
     decimals?: [number, number];
     rules?: Record<string, unknown>;
+    /**
+     * Declares the property as non-instantiable and non-modifiable by any
+     * client (non-editable-field-codegen). OPTIONAL and ADDITIVE: its absence
+     * is exactly today's behavior, so every schema already emitted stays
+     * valid. Only `sanitizeRecord` (the WRITE direction) consumes this flag —
+     * `formatRecordInPlace` (the READ direction) never gains a `readonly`
+     * branch, so a readonly property stays fully readable. A `relation` entry
+     * never carries this flag; relationship membership is governed by its own
+     * write-key sibling entry and `rules`.
+     */
+    readonly?: boolean;
 }
 /**
  * Relation schema entry: triggers recursion over a target schema resolved via a thunk.
@@ -96,4 +107,14 @@ export declare function isStructuredHandlerError(error: unknown): error is Struc
  * uses for its own validation errors.
  */
 export declare function buildUnregisteredTypeErrorMessage(fieldName: string, type: string, registeredTypes: string[]): string;
+/**
+ * Builds the rejection message for a `readonly: true` entry PRESENT in a
+ * write payload (non-editable-field-codegen). Sibling of
+ * `buildUnregisteredTypeErrorMessage` — sharing this module keeps the
+ * pipeline's own error wording from drifting between call sites. Mirrors the
+ * `${fieldName}: ...` shape every type handler already uses for its own
+ * validation errors, including the dot-path (with array index for
+ * `cardinality: 'many'`) `sanitizeRecord` threads through `pathPrefix`.
+ */
+export declare function buildReadonlyFieldRejectedMessage(fieldName: string): string;
 //# sourceMappingURL=type-handler.types.d.ts.map

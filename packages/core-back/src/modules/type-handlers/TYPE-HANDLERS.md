@@ -145,6 +145,7 @@ Each field can have:
 | `enumOptions` | `string[]`          | Valid values for enum type                     |
 | `decimals`    | `[number, number]`  | [precision, scale] for decimal type            |
 | `rules`       | `Record<string, ?>` | Additional rules (minLength, etc.)             |
+| `readonly`    | `boolean`           | Client cannot write it — see "The `readonly` flag" below |
 
 ### TypeHandler
 
@@ -397,6 +398,70 @@ catalyst-cli from the YAML).
   of `formatRecord` breaks circular references before the loop begins.
   `sanitizeRecord` receives HTTP-deserialized payloads, which cannot contain
   cycles by construction.
+
+## The `readonly` flag: a client cannot write it, but it is always readable
+
+`FieldSchemaScalar` has an optional `readonly?: boolean` (non-editable-field-codegen). It declares
+a property the client neither instantiates nor modifies — its value comes from a column default, a
+database trigger/procedure, or an internal backend flow (a lifecycle `status`, a trigger-generated
+`code`).
+
+```typescript
+export const ProductionPlanningProductionOrderHeaderFieldSchema: FieldSchema[] = [
+  { name: 'id', type: 'id', nullable: false },
+  {
+    name: 'status',
+    type: 'enum',
+    nullable: false,
+    enumOptions: ['PENDING', 'PROVISIONED', 'IN_PROGRESS', 'DONE'],
+    readonly: true,
+  },
+];
+```
+
+Only `FieldSchemaScalar` entries carry the flag — a `relation` entry never does; relationship
+membership is governed by its own write-key sibling entry and `rules`.
+
+### Enforcement is confined to `sanitizeRecord` (the WRITE direction)
+
+When `sanitizeRecord` finds an entry with `readonly: true` whose `name` is **PRESENT** in the
+payload, it pushes an error into the same `errorSink` the type handlers already use and **skips**
+that entry's `handler.validate` / `handler.sanitize` — the readonly rejection runs BEFORE the type
+handler lookup, so a readonly field with an otherwise-invalid value surfaces the readonly error, not
+a type error. The accumulated errors surface through the single `BadRequestException` (400) the
+pipeline already throws at the root call, in the established `{"message":["<field>: <reason>"], …}`
+shape. The message is built by `buildReadonlyFieldRejectedMessage`, a sibling of
+`buildUnregisteredTypeErrorMessage` declared in the same module, so the wording of the pipeline's
+own errors never drifts between call sites.
+
+An entry whose `name` is **ABSENT** from the payload is untouched — exactly as if the flag were not
+declared. This is what lets a `create` omit the field and let the database default apply; the
+frontend form generator relies on this by never emitting a control, model entry, or validator for a
+readonly property (never `null` — an explicit `null` counts as PRESENT and is rejected).
+
+Rejecting — never silently dropping the key — is deliberate: GraphQL already refuses such a field
+(it does not exist in the generated input type, so sending it is an unknown-field validation error);
+silently dropping it on REST would leave REST permissive while GraphQL stays strict.
+
+### Two exemptions, both verified, neither incidental
+
+- **The READ direction is untouched.** `formatRecordInPlace` (`format-record.functions.ts`) has NO
+  `readonly` branch at all — its only consumer is `@Format` (and `@ApplySchema`, which composes it).
+  A `readonly` entry is formatted and returned on every read surface (detail, list, and the entity a
+  write operation returns) exactly like the same entry without the flag. `readonly` does NOT mask
+  the value — masking is what `type: 'secret'` and `type: 'password'` already do; `readonly` is
+  orthogonal to it.
+- **A write the backend performs through a generated SERVICE is untouched.** `sanitizeRecord` is only
+  reachable through the `@Sanitize` decorator (and `@ApplySchema`, which composes it) and its own
+  recursion. `@ApplySchema` / `@Sanitize` decorate **handlers**, never services — the backend's own
+  lifecycle cascades call the generated service directly (e.g. a `provision` handler calling
+  `updateByIdService.main({ id, status: targetStatus }, …)`), which bypasses `sanitizeRecord`
+  entirely and keeps writing the field in a single write.
+
+**Do not decorate a generated service with `@ApplySchema` or `@Sanitize` "to make it consistent".**
+That would route every internal cascade write through the same rejection a client payload hits,
+turning every lifecycle transition into a `400`. The boundary this flag defends is the HANDLER —
+where an outside payload enters — not the aggregate.
 
 ## How catalyst-cli generates these
 

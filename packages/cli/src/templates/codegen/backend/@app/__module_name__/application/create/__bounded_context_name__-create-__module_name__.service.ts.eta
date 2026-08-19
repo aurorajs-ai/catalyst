@@ -12,6 +12,13 @@
   const i18nFieldNames = it.filters
     .getI18nProperties(it.schema.aggregateProperties ?? [])
     .map((prop) => it.fmt.toCamelCase(it.mappers.getPropertyName(prop)));
+  /* non-editable-field-codegen (design.md D5/D7/D8): a readonly property drops
+     out of the SDL input, so the public @api/graphql type can no longer carry
+     it — the internal Payload type widens it back so this SERVICE (called
+     directly by backend cascades, never by a client) can still write it. */
+  const createInputName = `${bcPascal}Create${modPascal}Input`;
+  const hasReadonly = it.readonlyPayload.hasReadonlyProperties(it.schema.aggregateProperties ?? []);
+  const createPayloadTypeName = hasReadonly ? it.readonlyPayload.getCreatePayloadTypeName(it.schema) : createInputName;
 _%>
 <%_ let importsArray = [
   { items: isI18nTable ? ['ConflictException', 'Injectable'] : ['Injectable'], path: '@nestjs/common' },
@@ -23,13 +30,16 @@ _%>
     path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
   },
   {
-    items: [
-      it.schema.aggregateName,
-      `${bcPascal}Create${modPascal}Input`,
-    ],
+    items: hasReadonly ? [it.schema.aggregateName] : [it.schema.aggregateName, createInputName],
     path: '@api/graphql',
   },
 ]; _%>
+<% if (hasReadonly) { -%>
+<%_ importsArray.push({
+  items: [createPayloadTypeName],
+  path: `../${it.readonlyPayload.getReadonlyPayloadTypesFileBaseName(it.schema)}`,
+}); _%>
+<% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
 export class <%= bcPascal %>Create<%= modPascal %>Service
@@ -43,7 +53,7 @@ export class <%= bcPascal %>Create<%= modPascal %>Service
 
 <% if (isI18nTable) { -%>
   async main(
-    payload: <%= bcPascal %>Create<%= modPascal %>Input,
+    payload: <%= createPayloadTypeName %>,
     lang: { id: string; iso6392: string },
     handlerMeta?: HandlerMeta,
   ): Promise<void>
@@ -113,7 +123,7 @@ export class <%= bcPascal %>Create<%= modPascal %>Service
   }
 <% } else { -%>
   async main(
-    payload: <%= bcPascal %>Create<%= modPascal %>Input,
+    payload: <%= createPayloadTypeName %>,
     handlerMeta?: HandlerMeta,
   ): Promise<void>
   {

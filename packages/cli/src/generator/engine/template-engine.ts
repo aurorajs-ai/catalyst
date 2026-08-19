@@ -20,6 +20,7 @@ import * as pickModel from '../domain/property-pick-model.js';
 import * as predicates from '../domain/property-predicates.js';
 import * as validators from '../domain/property-validators.js';
 import * as width from '../domain/property-width.js';
+import * as readonlyPayload from '../domain/readonly-payload-types.js';
 import * as additionalApi from '../utils/additional-api.js';
 import * as gen from '../utils/code-gen.js';
 import * as mock from '../utils/mocker.js';
@@ -97,6 +98,7 @@ function buildTemplateContext(data: TemplateData): Record<string, unknown> {
     mock,
     pickModel,
     predicates,
+    readonlyPayload,
     uuid,
     validators,
     width,

@@ -10,6 +10,14 @@
   const i18nFieldNames = it.filters
     .getI18nProperties(it.schema.aggregateProperties ?? [])
     .map((prop) => it.fmt.toCamelCase(it.mappers.getPropertyName(prop)));
+  /* non-editable-field-codegen (design.md D5/D7/D8): a readonly property
+     drops out of the SDL input, so the public @api/graphql type can no
+     longer carry it — the internal Payload type widens it back so this
+     SERVICE (called directly by backend cascades, never by a client) can
+     still write it in the same update. */
+  const updateByIdInputName = `${bcPascal}Update${modPascal}ByIdInput`;
+  const hasReadonly = it.readonlyPayload.hasReadonlyProperties(it.schema.aggregateProperties ?? []);
+  const updateByIdPayloadTypeName = hasReadonly ? it.readonlyPayload.getUpdateByIdPayloadTypeName(it.schema) : updateByIdInputName;
 _%>
 <%_ let importsArray = [
   { items: 'Injectable', path: '@nestjs/common' },
@@ -20,13 +28,15 @@ _%>
       : [`${bcPascal}Drizzle${modPascal}Repository`],
     path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
   },
-  {
-    items: [
-      `${bcPascal}Update${modPascal}ByIdInput`,
-    ],
-    path: '@api/graphql',
-  },
 ]; _%>
+<% if (hasReadonly) { -%>
+<%_ importsArray.push({
+  items: [updateByIdPayloadTypeName],
+  path: `../${it.readonlyPayload.getReadonlyPayloadTypesFileBaseName(it.schema)}`,
+}); _%>
+<% } else { -%>
+<%_ importsArray.push({ items: [updateByIdInputName], path: '@api/graphql' }); _%>
+<% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
 export class <%= bcPascal %>Update<%= modPascal %>ByIdService
@@ -40,7 +50,7 @@ export class <%= bcPascal %>Update<%= modPascal %>ByIdService
 
 <% if (isI18nTable) { -%>
   async main(
-    payload: <%= bcPascal %>Update<%= modPascal %>ByIdInput,
+    payload: <%= updateByIdPayloadTypeName %>,
     lang: { id: string; iso6392: string },
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
@@ -78,7 +88,7 @@ export class <%= bcPascal %>Update<%= modPascal %>ByIdService
   }
 <% } else { -%>
   async main(
-    payload: <%= bcPascal %>Update<%= modPascal %>ByIdInput,
+    payload: <%= updateByIdPayloadTypeName %>,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<void>

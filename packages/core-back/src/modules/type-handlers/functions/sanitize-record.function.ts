@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import { assertSchemaCoverage } from '../shared/assert-schema-coverage.function';
 import { typeHandlers } from '../shared/type-handler.mapper';
 import {
+  buildReadonlyFieldRejectedMessage,
   FieldSchema,
   isFieldSchemaRelation,
   isStructuredHandlerError,
@@ -73,6 +74,16 @@ export function sanitizeRecord(
         );
       }
 
+      continue;
+    }
+
+    // readonly (non-editable-field-codegen): the key is PRESENT (the `continue`
+    // above already skipped absent keys), so reject instead of validating or
+    // sanitizing. Runs BEFORE the type handler lookup — a readonly field with
+    // an otherwise-invalid value must surface the readonly error, not a type
+    // error.
+    if (field.readonly === true) {
+      errorSink.push(buildReadonlyFieldRejectedMessage(fieldPath));
       continue;
     }
 

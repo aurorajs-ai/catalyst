@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.isFieldSchemaRelation = isFieldSchemaRelation;
 exports.isStructuredHandlerError = isStructuredHandlerError;
 exports.buildUnregisteredTypeErrorMessage = buildUnregisteredTypeErrorMessage;
+exports.buildReadonlyFieldRejectedMessage = buildReadonlyFieldRejectedMessage;
 /**
  * Type guard: narrows a FieldSchema to its relation variant.
  * Needed because `FieldSchemaScalar.type` is `string`, which syntactically
@@ -32,5 +33,17 @@ function isStructuredHandlerError(error) {
  */
 function buildUnregisteredTypeErrorMessage(fieldName, type, registeredTypes) {
     return `${fieldName}: no type handler registered for type "${type}". Registered types: ${registeredTypes.join(', ')}.`;
+}
+/**
+ * Builds the rejection message for a `readonly: true` entry PRESENT in a
+ * write payload (non-editable-field-codegen). Sibling of
+ * `buildUnregisteredTypeErrorMessage` — sharing this module keeps the
+ * pipeline's own error wording from drifting between call sites. Mirrors the
+ * `${fieldName}: ...` shape every type handler already uses for its own
+ * validation errors, including the dot-path (with array index for
+ * `cardinality: 'many'`) `sanitizeRecord` threads through `pathPrefix`.
+ */
+function buildReadonlyFieldRejectedMessage(fieldName) {
+    return `${fieldName}: property is readonly and cannot be written by a client.`;
 }
 //# sourceMappingURL=type-handler.types.js.map
