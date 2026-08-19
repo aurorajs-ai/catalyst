@@ -3,7 +3,7 @@
  * @source cliter/production-planning/production-order-header.aurora.yaml
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
-import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
+import { form, FormField, required, submit } from '@angular/forms/signals';
 import { DatePicker, itemLabelOf, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -35,7 +35,7 @@ import {
         novalidate
         (submit)="$event.preventDefault(); submit()"
       >
-        <hlm-field class="col-span-12 md:col-span-6">
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-header.ProductionCenterId') }}
             <span
@@ -69,7 +69,7 @@ import {
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-6">
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-header.ProductId') }}
             <span
@@ -163,7 +163,7 @@ import {
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-header.TotalEstimatedWeight') }}
           </label>
@@ -180,7 +180,7 @@ import {
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-header.TotalWeight') }}
           </label>
@@ -197,7 +197,7 @@ import {
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-header.TotalProcessedWeight') }}
           </label>
@@ -214,7 +214,7 @@ import {
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field class="col-span-12 md:col-span-12">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-header.TotalDuration') }}
           </label>
@@ -253,8 +253,6 @@ export class ProductionOrderHeaderFormComponent {
   protected readonly model = linkedSignal<{
     id: string | null;
     productionCenterId: string | null;
-    code: string;
-    status: string | null;
     productId: string | null;
     estimatedStartDate: string | null;
     estimatedEndDate: string | null;
@@ -269,8 +267,6 @@ export class ProductionOrderHeaderFormComponent {
     return {
       id: init?.id ?? null,
       productionCenterId: init?.productionCenterId ?? null,
-      code: init?.code ?? '',
-      status: init?.status ?? null,
       productId: init?.productId ?? null,
       estimatedStartDate: init?.estimatedStartDate ?? null,
       estimatedEndDate: init?.estimatedEndDate ?? null,
@@ -285,18 +281,12 @@ export class ProductionOrderHeaderFormComponent {
 
   readonly signalForm = form(this.model, (path) => {
     required(path.productionCenterId);
-    maxLength(path.code, 36);
-    required(path.status);
     required(path.productId);
   });
 
   submit(): void {
     submit(this.signalForm, async () => {
-      // #region AI customizations
-      // On create, code travels as null so the database trigger generates it (YYYY/NNNN).
-      const payload = this.mode() === 'new' ? { ...this.model(), code: null } : this.model();
-      this.save.emit(payload as unknown as ProductionPlanningProductionOrderHeader);
-      // #endregion
+      this.save.emit(this.model() as unknown as ProductionPlanningProductionOrderHeader);
     });
   }
 }

@@ -47,7 +47,7 @@ export class ProductionPlanningProductionOrderHeaderDto {
   @ApiProperty({
     enum: ProductionPlanningProductionOrderHeaderStatusEnum,
     description:
-      'Current workflow status of the production order. PENDING: Initial state, awaiting approval or provisioning. PROVISIONED: Materials and resources allocated, ready to begin. CANCELLED: Order terminated, no production will occur. IN_PROGRESS: Currently being manufactured. ON_HOLD: Temporarily paused, awaiting resolution. DONE: Production finished and delivered.',
+      'Current workflow status of the production order. PENDING: Initial state, awaiting approval or provisioning. PROVISIONED: Materials and resources allocated, ready to begin. CANCELLED: Order terminated, no production will occur. IN_PROGRESS: Currently being manufactured. ON_HOLD: Temporarily paused, awaiting resolution. DONE: Production finished and delivered. Informative lifecycle value: no client sets or modifies it. On create the column default fixes it to PENDING; afterwards only the provision action and backend cascades write it (see BR-PROD-HEADER-008), never a client payload.',
   })
   status: ProductionPlanningProductionOrderHeaderStatusEnum;
 

@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-header.aurora.yaml
  */
-import { ProductionPlanningCreateProductionOrderHeaderInput } from '@api/graphql';
 import { ProductionPlanningDrizzleProductionOrderHeaderRepository } from '@app/production-planning/production-order-header/infrastructure/drizzle/production-planning-drizzle-production-order-header.repository';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
+import { ProductionPlanningCreateProductionOrderHeaderPayload } from '../production-planning-production-order-header.payload-types';
 
 @Injectable()
 export class ProductionPlanningCreateProductionOrderHeaderService {
@@ -14,7 +14,7 @@ export class ProductionPlanningCreateProductionOrderHeaderService {
   ) {}
 
   async main(
-    payload: ProductionPlanningCreateProductionOrderHeaderInput,
+    payload: ProductionPlanningCreateProductionOrderHeaderPayload,
     handlerMeta?: HandlerMeta,
   ): Promise<void> {
     await this.repository.create(payload, {
