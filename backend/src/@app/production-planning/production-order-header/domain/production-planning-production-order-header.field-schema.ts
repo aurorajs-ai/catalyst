@@ -35,12 +35,14 @@ export const ProductionPlanningProductionOrderHeaderFieldSchema: FieldSchema[] =
     type: 'varchar',
     nullable: true,
     maxLength: 36,
+    readonly: true,
   },
   {
     name: 'status',
     type: 'enum',
     nullable: false,
     enumOptions: ['PENDING', 'PROVISIONED', 'CANCELLED', 'IN_PROGRESS', 'ON_HOLD', 'DONE'],
+    readonly: true,
   },
   {
     name: 'productId',

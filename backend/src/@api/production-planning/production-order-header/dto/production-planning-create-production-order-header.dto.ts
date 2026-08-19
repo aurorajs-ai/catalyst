@@ -2,7 +2,6 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-header.aurora.yaml
  */
-import { ProductionPlanningProductionOrderHeaderStatusEnum } from '@api/graphql';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ProductionPlanningCreateProductionOrderHeaderDto {
@@ -20,13 +19,6 @@ export class ProductionPlanningCreateProductionOrderHeaderDto {
     example: 'ab29e897-5286-56a9-b9be-125c0c7060f1',
   })
   productionCenterId: string;
-
-  @ApiProperty({
-    enum: ProductionPlanningProductionOrderHeaderStatusEnum,
-    description:
-      'Current workflow status of the production order. PENDING: Initial state, awaiting approval or provisioning. PROVISIONED: Materials and resources allocated, ready to begin. CANCELLED: Order terminated, no production will occur. IN_PROGRESS: Currently being manufactured. ON_HOLD: Temporarily paused, awaiting resolution. DONE: Production finished and delivered.',
-  })
-  status: ProductionPlanningProductionOrderHeaderStatusEnum;
 
   @ApiProperty({
     type: String,

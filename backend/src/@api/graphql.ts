@@ -1715,7 +1715,6 @@ export interface ProductionPlanningUpdateProductionCentersInput {
 export interface ProductionPlanningCreateProductionOrderHeaderInput {
     id: string;
     productionCenterId: string;
-    status: ProductionPlanningProductionOrderHeaderStatusEnum;
     productId: string;
     estimatedStartDate?: Nullable<GraphQLISODateTime>;
     estimatedEndDate?: Nullable<GraphQLISODateTime>;
@@ -1730,7 +1729,6 @@ export interface ProductionPlanningCreateProductionOrderHeaderInput {
 export interface ProductionPlanningUpdateProductionOrderHeaderByIdInput {
     id: string;
     productionCenterId?: Nullable<string>;
-    status?: Nullable<ProductionPlanningProductionOrderHeaderStatusEnum>;
     productId?: Nullable<string>;
     estimatedStartDate?: Nullable<GraphQLISODateTime>;
     estimatedEndDate?: Nullable<GraphQLISODateTime>;
@@ -1745,7 +1743,6 @@ export interface ProductionPlanningUpdateProductionOrderHeaderByIdInput {
 export interface ProductionPlanningUpdateProductionOrderHeadersInput {
     id?: Nullable<string>;
     productionCenterId?: Nullable<string>;
-    status?: Nullable<ProductionPlanningProductionOrderHeaderStatusEnum>;
     productId?: Nullable<string>;
     estimatedStartDate?: Nullable<GraphQLISODateTime>;
     estimatedEndDate?: Nullable<GraphQLISODateTime>;
