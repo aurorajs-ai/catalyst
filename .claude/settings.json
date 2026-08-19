@@ -142,10 +142,7 @@
       "Bash(npm run format:*)",
       "Bash(npm test:*)",
       "Bash(npx prettier:*)",
-      "Bash(npx tsc:*)",
-      "Skill(conventional-commits)",
-      "Skill(commit)",
-      "Skill(commit-pr)"
+      "Bash(npx tsc:*)"
     ]
   }
 }
