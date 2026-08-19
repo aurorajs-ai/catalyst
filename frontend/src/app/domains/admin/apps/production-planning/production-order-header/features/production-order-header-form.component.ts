@@ -35,7 +35,7 @@ import {
         novalidate
         (submit)="$event.preventDefault(); submit()"
       >
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-header.ProductionCenterId') }}
             <span
@@ -69,7 +69,7 @@ import {
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-header.ProductId') }}
             <span
@@ -163,7 +163,7 @@ import {
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-3">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-header.TotalEstimatedWeight') }}
           </label>
@@ -180,7 +180,7 @@ import {
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-3">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-header.TotalWeight') }}
           </label>
@@ -197,7 +197,7 @@ import {
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-3">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-header.TotalProcessedWeight') }}
           </label>
@@ -214,7 +214,7 @@ import {
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12">
+        <hlm-field class="col-span-12 md:col-span-3">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-header.TotalDuration') }}
           </label>
