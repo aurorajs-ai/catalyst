@@ -2,9 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/migration.aurora.yaml
  */
-import { type DataTableColumnDef } from '@aurora';
+import { DateCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ToolsMigration } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
 
 // #region AI customizations — status badge helpers
 
@@ -130,12 +131,12 @@ export const getMigrationStandaloneColumns = (properties?: {
     {
       accessorKey: 'executedAt',
       id: 'executedAt',
-      size: 140,
+      size: 165,
       label: () => translator?.translate('tools.migration.ExecutedAt') ?? 'ExecutedAt',
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () => flexRenderComponent(DateCell, { inputs: { withTime: true } }),
     },
   ];
 };

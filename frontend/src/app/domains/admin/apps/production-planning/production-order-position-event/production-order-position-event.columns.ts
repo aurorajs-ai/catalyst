@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position-event.aurora.yaml
  */
-import { EnumCell, type DataTableColumnDef } from '@aurora';
+import { DateCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ProductionPlanningProductionOrderPositionEvent } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -118,26 +118,26 @@ export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
     {
       accessorKey: 'startAt',
       id: 'startAt',
-      size: 140,
+      size: 165,
       label: () =>
         translator?.translate('production-planning.production-order-position-event.StartAt') ??
         'StartAt',
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () => flexRenderComponent(DateCell, { inputs: { withTime: true } }),
     },
     {
       accessorKey: 'endAt',
       id: 'endAt',
-      size: 140,
+      size: 165,
       label: () =>
         translator?.translate('production-planning.production-order-position-event.EndAt') ??
         'EndAt',
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () => flexRenderComponent(DateCell, { inputs: { withTime: true } }),
     },
     {
       accessorKey: 'typeStop',

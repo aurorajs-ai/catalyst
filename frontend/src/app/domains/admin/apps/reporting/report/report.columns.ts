@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/reporting/report.aurora.yaml
  */
-import { BooleanCell, type DataTableColumnDef } from '@aurora';
+import { BooleanCell, DateCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ReportingReport } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -133,12 +133,12 @@ export const getReportStandaloneColumns = (properties?: {
     {
       accessorKey: 'lastRunAt',
       id: 'lastRunAt',
-      size: 140,
+      size: 165,
       label: () => translator?.translate('reporting.report.LastRunAt') ?? 'LastRunAt',
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () => flexRenderComponent(DateCell, { inputs: { withTime: true } }),
     },
     {
       accessorKey: 'lastRowCount',

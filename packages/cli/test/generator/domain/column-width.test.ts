@@ -26,6 +26,12 @@ describe('getColumnSizingForProperty', () => {
       });
     });
 
+    it('dateTime → size 165, no minSize (wider than date: DateCell appends HH:mm)', () => {
+      expect(
+        getColumnSizingForProperty(prop({ type: 'dateTime' })),
+      ).to.deep.equal({ size: 165 });
+    });
+
     it('timestamp → size 100, no minSize (re-modeled to numeric group)', () => {
       expect(
         getColumnSizingForProperty(prop({ type: 'timestamp' })),

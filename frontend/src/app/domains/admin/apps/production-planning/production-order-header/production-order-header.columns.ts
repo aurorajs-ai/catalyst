@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-header.aurora.yaml
  */
-import { EnumCell, type DataTableColumnDef } from '@aurora';
+import { DateCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ProductionPlanningProductionOrderHeader } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -90,7 +90,7 @@ export const getProductionOrderHeaderStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () => flexRenderComponent(DateCell, { inputs: {} }),
     },
     {
       accessorKey: 'estimatedEndDate',
@@ -102,7 +102,7 @@ export const getProductionOrderHeaderStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () => flexRenderComponent(DateCell, { inputs: {} }),
     },
     {
       accessorKey: 'startDate',
@@ -114,7 +114,7 @@ export const getProductionOrderHeaderStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () => flexRenderComponent(DateCell, { inputs: {} }),
     },
     {
       accessorKey: 'endDate',
@@ -125,7 +125,7 @@ export const getProductionOrderHeaderStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () => flexRenderComponent(DateCell, { inputs: {} }),
     },
     {
       accessorKey: 'totalEstimatedWeight',

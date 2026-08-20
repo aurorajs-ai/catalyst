@@ -85,9 +85,13 @@ export function getColumnSizingForProperty(
       return VARCHAR_SHORT;
     }
 
-    case 'date':
-    case 'dateTime': {
+    case 'date': {
       return { size: 140 };
+    }
+
+    case 'dateTime': {
+      // Wider than `date`: DateCell appends the UTC time as HH:mm.
+      return { size: 165 };
     }
 
     case 'enum': {

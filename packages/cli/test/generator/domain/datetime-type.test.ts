@@ -16,7 +16,8 @@
  *  - getControlValueType for timestamp / dateTime
  *  - getPickModelDefault for dateTime
  *  - mocker mockRandom/mockFixed for dateTime / timestamp
- *  - column-width grouping for dateTime / timestamp
+ *  - column-width grouping for dateTime / timestamp (dateTime later split
+ *    into its own 165 group when DateCell began appending HH:mm)
  *  - property-width span for dateTime / timestamp
  */
 
@@ -256,8 +257,12 @@ describe("dateTime / timestamp type model", () => {
   // 15. column-width grouping
   // ─────────────────────────────────────────────
   describe('getColumnSizingForProperty', () => {
-    it('dateTime → size 140, no minSize (date group)', () => {
-      expect(getColumnSizingForProperty(makeProperty('dateTime'))).to.deep.equal({ size: 140 });
+    it('dateTime → size 165, no minSize (own group: DateCell appends HH:mm)', () => {
+      expect(getColumnSizingForProperty(makeProperty('dateTime'))).to.deep.equal({ size: 165 });
+    });
+
+    it('date → size 140, no minSize (narrower: no time to fit)', () => {
+      expect(getColumnSizingForProperty(makeProperty('date'))).to.deep.equal({ size: 140 });
     });
 
     it('timestamp → size 100, no minSize (numeric group, re-modeled from date group)', () => {
