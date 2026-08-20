@@ -81,8 +81,14 @@
     ? `${it.fmt.toCamelCase(ownFkProp.relationship.field)}.${ownFkTargetInfo.isEmbeddedI18n ? ownFkTargetInfo.searchTextName : ownFkTargetInfo.name}`
     : null;
 
+  /* Gated on allowedProperties, not on the raw aggregateProperties the
+     boolean/enum gates above scan: a date property filtered out of the grid
+     would otherwise import DateCell without emitting a column that uses it. */
+  const hasDateProperty = allowedProperties.some(p => p.type === it.propertyType.DATE || p.type === it.propertyType.DATE_TIME);
+
   const auroraItems = ['type DataTableColumnDef'];
   if (hasBooleanProperty) auroraItems.push('BooleanCell');
+  if (hasDateProperty) auroraItems.push('DateCell');
   if (hasEnumProperty) auroraItems.push('EnumCell');
   if (hasEmbeddedI18nColumns) auroraItems.push('resolveI18nValue');
 
@@ -91,7 +97,7 @@
     { items: ['TranslocoService'], path: '@jsverse/transloco' },
     { items: ['type ' + aggregate], path: '@src/src/app/aurora.types' },
   ];
-  if (hasBooleanProperty || hasEnumProperty) {
+  if (hasBooleanProperty || hasEnumProperty || hasDateProperty) {
     importsArray.push({ items: ['flexRenderComponent'], path: '@tanstack/angular-table' });
   }
 _%>
@@ -266,6 +272,26 @@ _%>
       filterable: true,
       exportable: true,
       cell: () => flexRenderComponent(EnumCell, { inputs: { prefix: '<%= bcKebab %>.<%= modKebab %>.<%= enumPascal %>' } }),
+    },
+<% } else if (property.type === it.propertyType.DATE || property.type === it.propertyType.DATE_TIME) { -%>
+<%_
+  /* DateCell renders the ISO scalar as DD-MM-YYYY, and dateTime also carries
+     the UTC time as HH:mm. type timestamp is deliberately NOT routed here: its
+     runtime value is an epoch number, not an ISO string. */
+  const dateSizing = it.filters.getColumnSizingForProperty(property);
+  const dateCamel = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
+  const datePascal = it.fmt.toPascalCase(it.mappers.getPropertyName(property));
+  const dateInputs = property.type === it.propertyType.DATE_TIME ? '{ withTime: true }' : '{}';
+_%>
+    {
+      accessorKey: '<%= dateCamel %>',
+      id: '<%= dateCamel %>',
+      size: <%= dateSizing.size %>,
+      label: () => translator?.translate('<%= bcKebab %>.<%= modKebab %>.<%= datePascal %>') ?? '<%= datePascal %>',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: () => flexRenderComponent(DateCell, { inputs: <%= dateInputs %> }),
     },
 <% } else if (property.type !== it.propertyType.ID) { -%>
 <%_ const scalarSizing = it.filters.getColumnSizingForProperty(property); _%>

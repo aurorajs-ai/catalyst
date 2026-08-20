@@ -2,9 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/procedure.aurora.yaml
  */
-import { type DataTableColumnDef } from '@aurora';
+import { DateCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ToolsProcedure } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
 
 // #region AI customizations — status badge helpers
 
@@ -122,22 +123,22 @@ export const getProcedureStandaloneColumns = (properties?: {
     {
       accessorKey: 'executedAt',
       id: 'executedAt',
-      size: 140,
+      size: 165,
       label: () => translator?.translate('tools.procedure.ExecutedAt') ?? 'Executed At',
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () => flexRenderComponent(DateCell, { inputs: { withTime: true } }),
     },
     {
       accessorKey: 'checkedAt',
       id: 'checkedAt',
-      size: 140,
+      size: 165,
       label: () => translator?.translate('tools.procedure.CheckedAt') ?? 'Checked At',
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () => flexRenderComponent(DateCell, { inputs: { withTime: true } }),
     },
     {
       accessorKey: 'rowId',

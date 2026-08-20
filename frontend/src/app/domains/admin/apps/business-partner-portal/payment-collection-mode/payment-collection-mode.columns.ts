@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/payment-collection-mode.aurora.yaml
  */
-import { BooleanCell, type DataTableColumnDef } from '@aurora';
+import { BooleanCell, DateCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type BusinessPartnerPortalPaymentCollectionMode } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -175,7 +175,7 @@ export const getPaymentCollectionModeStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () => flexRenderComponent(DateCell, { inputs: {} }),
     },
     {
       accessorKey: 'isPrimary',
@@ -217,14 +217,14 @@ export const getPaymentCollectionModeStandaloneColumns = (properties?: {
     {
       accessorKey: 'lastUsedAt',
       id: 'lastUsedAt',
-      size: 140,
+      size: 165,
       label: () =>
         translator?.translate('business-partner-portal.payment-collection-mode.LastUsedAt') ??
         'LastUsedAt',
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () => flexRenderComponent(DateCell, { inputs: { withTime: true } }),
     },
   ];
 };

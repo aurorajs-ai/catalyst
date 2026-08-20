@@ -224,7 +224,7 @@ The `<form>` element carries `id="<mod>-form"` (embed variant: `<mod>-form-embed
 
 | Folder | Role |
 |--------|------|
-| `cells/` | Read-only data formatting/visualization (injected via `flexRenderComponent`, derive render from `CellContext`/`HeaderContext`, no side effects on table state). Examples: `BooleanCell`, future `DateCell`, `BadgeCell`, `CurrencyCell`, `EnumCell`. |
+| `cells/` | Read-only data formatting/visualization (injected via `flexRenderComponent`, derive render from `CellContext`/`HeaderContext`, no side effects on table state). Examples: `BooleanCell`, `DateCell`, `EnumCell`; future `BadgeCell`, `CurrencyCell`. |
 | `components/` | Table chrome and state-mutating interactions (`column-toggle`, `sort-button`, `table-pagination`, `table-search`, `table-export`, `table-filters`, `row-selection`, `head-selection`). |
 
 **Cell reactivity rule (CRITICAL GOTCHA).** Cell components in `cells/` MUST expose values from `CellContext` via a getter (`get value()`), NOT via `computed(() => context.getValue())`. `injectFlexRenderContext()` returns a Proxy that delegates `.getValue()` to the directive's current props — but `getValue()` is a method, not a signal. `computed()` tracks no dependencies and caches forever; the cell never re-renders. Same rule applies to all future cells.

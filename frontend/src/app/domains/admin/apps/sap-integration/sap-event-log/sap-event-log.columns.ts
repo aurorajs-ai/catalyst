@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-event-log.aurora.yaml
  */
-import { EnumCell, type DataTableColumnDef } from '@aurora';
+import { DateCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type SapIntegrationSapEventLog } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -50,12 +50,12 @@ export const getSapEventLogStandaloneColumns = (properties?: {
     {
       accessorKey: 'time',
       id: 'time',
-      size: 140,
+      size: 165,
       label: () => translator?.translate('sap-integration.sap-event-log.Time') ?? 'Time',
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () => flexRenderComponent(DateCell, { inputs: { withTime: true } }),
     },
     {
       accessorKey: 'source',
@@ -107,13 +107,13 @@ export const getSapEventLogStandaloneColumns = (properties?: {
     {
       accessorKey: 'lastAttemptAt',
       id: 'lastAttemptAt',
-      size: 140,
+      size: 165,
       label: () =>
         translator?.translate('sap-integration.sap-event-log.LastAttemptAt') ?? 'LastAttemptAt',
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () => flexRenderComponent(DateCell, { inputs: { withTime: true } }),
     },
     {
       accessorKey: 'connectionId',

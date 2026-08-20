@@ -2,8 +2,8 @@ import { Component, computed, input, model } from '@angular/core';
 import { provideUtcDateAdapter } from '@spartan-ng/brain/date-time';
 import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { formatUtcDate } from '../date-picker/format-utc-date';
-import { utcDatePrefix } from '../date-picker/utc-date-prefix';
+import { formatUtcDate } from '../../lib/format-utc-date';
+import { utcDatePrefix } from '../../lib/utc-date-prefix';
 
 /**
  * Date-time field for Angular 22 Signal Forms. Composes Spartan's

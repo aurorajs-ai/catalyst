@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/authorization-code.aurora.yaml
  */
-import { BooleanCell, type DataTableColumnDef } from '@aurora';
+import { BooleanCell, DateCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -102,12 +102,12 @@ export const getAuthorizationCodeStandaloneColumns = (properties?: {
     {
       accessorKey: 'expiresAt',
       id: 'expiresAt',
-      size: 140,
+      size: 165,
       label: () => translator?.translate('o-auth.authorization-code.ExpiresAt') ?? 'ExpiresAt',
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () => flexRenderComponent(DateCell, { inputs: { withTime: true } }),
     },
     {
       accessorKey: 'isUsed',

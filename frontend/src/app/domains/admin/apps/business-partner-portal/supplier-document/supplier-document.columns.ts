@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/supplier-document.aurora.yaml
  */
-import { BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
+import { BooleanCell, DateCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type BusinessPartnerPortalSupplierDocument } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -146,7 +146,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () => flexRenderComponent(DateCell, { inputs: {} }),
     },
     {
       accessorKey: 'supplierInvoiceAmount',
@@ -260,37 +260,37 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorKey: 'sentForProcessingAt',
       id: 'sentForProcessingAt',
-      size: 140,
+      size: 165,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.SentForProcessingAt') ??
         'SentForProcessingAt',
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () => flexRenderComponent(DateCell, { inputs: { withTime: true } }),
     },
     {
       accessorKey: 'processedAt',
       id: 'processedAt',
-      size: 140,
+      size: 165,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.ProcessedAt') ??
         'ProcessedAt',
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () => flexRenderComponent(DateCell, { inputs: { withTime: true } }),
     },
     {
       accessorKey: 'linkedAt',
       id: 'linkedAt',
-      size: 140,
+      size: 165,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.LinkedAt') ?? 'LinkedAt',
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () => flexRenderComponent(DateCell, { inputs: { withTime: true } }),
     },
     {
       accessorKey: 'errorCode',
@@ -334,14 +334,14 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
     {
       accessorKey: 'lastRetryAt',
       id: 'lastRetryAt',
-      size: 140,
+      size: 165,
       label: () =>
         translator?.translate('business-partner-portal.supplier-document.LastRetryAt') ??
         'LastRetryAt',
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: () => flexRenderComponent(DateCell, { inputs: { withTime: true } }),
     },
     {
       accessorKey: 'notes',
