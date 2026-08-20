@@ -1,6 +1,5 @@
-import { Component, inject, input } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, input } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBookOpen,
@@ -10,9 +9,9 @@ import {
 } from '@ng-icons/lucide';
 import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
-import { filter, map } from 'rxjs';
+import { hasActiveNavDescendant, injectCurrentUrl } from './nav-active';
 import { NavSubItems } from './nav-sub-items';
-import type { NavItem, NavSubItem } from './types';
+import type { NavItem } from './types';
 
 @Component({
   selector: 'app-nav-main',
@@ -86,28 +85,14 @@ import type { NavItem, NavSubItem } from './types';
   `,
 })
 export class NavMain {
-  // injections
-  private readonly router = inject(Router);
-
   // inputs
   readonly label = input.required<string>();
   readonly items = input.required<NavItem[]>();
 
   // signals
-  private readonly url = toSignal(
-    this.router.events.pipe(
-      filter((e) => e instanceof NavigationEnd),
-      map(() => this.router.url),
-    ),
-    { initialValue: this.router.url },
-  );
+  private readonly url = injectCurrentUrl();
 
   isExpanded(item: NavItem): boolean {
-    return this.hasActiveChild(item);
-  }
-
-  private hasActiveChild(item: NavItem | NavSubItem): boolean {
-    if (this.url().startsWith(item.url)) return true;
-    return item.items?.some((child) => this.hasActiveChild(child)) ?? false;
+    return hasActiveNavDescendant(this.url(), item);
   }
 }
