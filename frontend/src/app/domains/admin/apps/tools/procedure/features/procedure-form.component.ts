@@ -4,7 +4,7 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import { DateTimePicker, ValidationMessagePipe } from '@aurora';
+import { DateTimePicker, toWireDateTime, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -299,8 +299,8 @@ export class ProcedureFormComponent {
       downScript: init?.downScript ?? '',
       sort: init?.sort ?? null,
       hash: init?.hash ?? '',
-      executedAt: init?.executedAt ?? null,
-      checkedAt: init?.checkedAt ?? null,
+      executedAt: toWireDateTime(init?.executedAt),
+      checkedAt: toWireDateTime(init?.checkedAt),
     };
   });
 

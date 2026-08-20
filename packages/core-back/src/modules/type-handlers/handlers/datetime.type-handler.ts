@@ -9,6 +9,18 @@ import { TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types';
  * `timestamp` denotes a numeric Unix epoch. The two are intentionally distinct
  * handlers so the numeric `timestamp` handler can evolve without affecting
  * `dateTime`.
+ *
+ * **The server applies no timezone to a date field.** Values are stored in UTC
+ * and handed to the consumer exactly as stored; converting an instant for
+ * display belongs to the consumer, which knows the viewer's zone. This handler
+ * therefore declares NO `format()`.
+ *
+ * The retired `format()` returned `toLocaleString('en-US', { timeZone })` — a
+ * localized presentation string rather than a corrected instant. `sanitize()`
+ * reversed it with `new Date()`, which reads a zone-less string in the SERVER's
+ * timezone, so a value read and re-saved unchanged drifted by the server's own
+ * offset (0h from Madrid, +2h from UTC, +6h from New York) and accumulated on
+ * every save.
  */
 export const DateTimeTypeHandler: TypeHandler = {
   validate(value: unknown, options?: TypeHandlerOptions): void {
@@ -29,22 +41,6 @@ export const DateTimeTypeHandler: TypeHandler = {
       const date = new Date(value as string | number);
       if (isNaN(date.getTime())) return value;
       return date.toISOString();
-    }
-
-    return value;
-  },
-
-  /**
-   * Format: apply timezone when returning data to the consumer.
-   */
-  format(value: unknown, options?: TypeHandlerOptions): unknown {
-    if (value === null || value === undefined) return value;
-    if (!options?.timezone) return value;
-
-    if (typeof value === 'string' || value instanceof Date) {
-      const date = new Date(value as string | number);
-      if (isNaN(date.getTime())) return value;
-      return date.toLocaleString('en-US', { timeZone: options.timezone });
     }
 
     return value;

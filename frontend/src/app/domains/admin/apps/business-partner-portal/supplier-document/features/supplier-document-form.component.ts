@@ -4,13 +4,7 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, minLength, required, submit } from '@angular/forms/signals';
-import {
-  DatePicker,
-  DateTimePicker,
-  SearchSelect,
-  ToOptionsPipe,
-  ValidationMessagePipe,
-} from '@aurora';
+import { DatePicker, DateTimePicker, SearchSelect, ToOptionsPipe, toWireDate, toWireDateTime, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -579,7 +573,7 @@ export class SupplierDocumentFormComponent {
       file: init?.file ?? null,
       fileHash: init?.fileHash ?? '',
       supplierInvoiceNumber: init?.supplierInvoiceNumber ?? '',
-      supplierInvoiceDate: init?.supplierInvoiceDate ?? null,
+      supplierInvoiceDate: toWireDate(init?.supplierInvoiceDate),
       supplierInvoiceAmount: init?.supplierInvoiceAmount ?? null,
       currencyCode: init?.currencyCode ?? '',
       externalDocumentId: init?.externalDocumentId ?? '',
@@ -588,13 +582,13 @@ export class SupplierDocumentFormComponent {
       purchaseInvoiceHeaderId: init?.purchaseInvoiceHeaderId ?? null,
       ocrConfidenceScore: init?.ocrConfidenceScore ?? null,
       ocrData: init?.ocrData ?? null,
-      sentForProcessingAt: init?.sentForProcessingAt ?? null,
-      processedAt: init?.processedAt ?? null,
-      linkedAt: init?.linkedAt ?? null,
+      sentForProcessingAt: toWireDateTime(init?.sentForProcessingAt),
+      processedAt: toWireDateTime(init?.processedAt),
+      linkedAt: toWireDateTime(init?.linkedAt),
       errorCode: init?.errorCode ?? '',
       errorMessage: init?.errorMessage ?? '',
       retryCount: init?.retryCount ?? null,
-      lastRetryAt: init?.lastRetryAt ?? null,
+      lastRetryAt: toWireDateTime(init?.lastRetryAt),
       notes: init?.notes ?? '',
       supplierNotes: init?.supplierNotes ?? '',
       rejectionNotes: init?.rejectionNotes ?? '',

@@ -7,6 +7,7 @@ export * from './pick-model';
 export * from './resolve-i18n-value';
 export * from './resolve-storage-file-url';
 export * from './scroll-fade';
+export * from './to-wire-date';
 export * from './use-async-search-list';
 export * from './utc-date-prefix';
 export * from './utc-time-hhmm';

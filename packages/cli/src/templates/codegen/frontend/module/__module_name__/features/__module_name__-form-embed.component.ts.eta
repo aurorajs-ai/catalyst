@@ -200,6 +200,12 @@
   if (hasDateField) auroraImports.push('DatePicker');
   // DateTime fields render via <au-datetime-picker> (@aurora).
   if (hasDateTimeField) auroraImports.push('DateTimePicker');
+  /* The server applies no formatting to a date field, so a read yields the raw
+     Postgres timestamptz text while the write side demands the canonical shape.
+     The model is seeded through these normalizers so an untouched field still
+     round-trips something the server accepts. */
+  if (hasDateField) auroraImports.push('toWireDate');
+  if (hasDateTimeField) auroraImports.push('toWireDateTime');
   if (needsDataTableColumnDef) auroraImports.push('type DataTableColumnDef');
   if (hasScalarArrayRelFields && !auroraImports.includes('Option')) auroraImports.push('Option');
 
@@ -390,6 +396,10 @@ export class <%= modPascal %>FormEmbedComponent {
       <%= f.name %>: <%= embeddedI18nByName.get(f.name).mapConst %>[this.editLang()] ?? <%= embeddedI18nByName.get(f.name).mapConst %>[environment.lang.base] ?? <%= f.default %>,
 <% } else if (f.property.type === it.propertyType.ARRAY && !f.property.relationship && RELATIONAL_TYPES.has(f.property.widget?.type)) { -%>
       <%= f.name %>: (init?.<%= f.name %> ?? []).flatMap((v) => (v != null ? [v] : [])),
+<% } else if (f.property.type === it.propertyType.DATE) { -%>
+      <%= f.name %>: toWireDate(init?.<%= f.name %>),
+<% } else if (f.property.type === it.propertyType.DATE_TIME) { -%>
+      <%= f.name %>: toWireDateTime(init?.<%= f.name %>),
 <% } else { -%>
       <%= f.name %>: init?.<%= f.name %> ?? <%= f.default %>,
 <% } -%>

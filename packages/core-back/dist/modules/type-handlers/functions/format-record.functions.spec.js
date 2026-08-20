@@ -5,7 +5,7 @@ const type_handler_mapper_1 = require("../shared/type-handler.mapper");
 const format_record_functions_1 = require("./format-record.functions");
 describe('formatRecord', () => {
     describe('baseline (scalar-only schemas)', () => {
-        it('masks password and applies timezone to timestamp — identical to previous behaviour', () => {
+        it('masks password and leaves a timestamp untouched even when a timezone is given', () => {
             const schema = [
                 { name: 'id', type: 'id' },
                 { name: 'password', type: 'password' },
@@ -18,7 +18,8 @@ describe('formatRecord', () => {
             }, schema, 'America/Mexico_City');
             expect(result.id).toBe('7d2e30c8-1df1-4d90-af44-5e5e9d5e7d11');
             expect(result.password).toBeUndefined();
-            expect(result.createdAt).toContain('2026');
+            // The server applies NO timezone to a date field: byte-identical to input.
+            expect(result.createdAt).toBe('2026-04-05T12:00:00.000Z');
         });
     });
     describe('one-to-one relations', () => {
@@ -88,20 +89,21 @@ describe('formatRecord', () => {
             expect(result.user).toBeNull();
         });
     });
-    describe('timezone propagation to nested timestamps', () => {
+    describe('timestamps are left untouched at every nesting level', () => {
         const childSchema = [{ name: 'createdAt', type: 'timestamp' }];
         const parentSchema = [
             { name: 'createdAt', type: 'timestamp' },
             { name: 'child', type: 'relation', cardinality: 'one', target: () => childSchema },
         ];
-        it('applies the same timezone to both levels', () => {
+        it('applies no timezone at either level', () => {
             const result = (0, format_record_functions_1.formatRecord)({
                 createdAt: '2026-04-05T12:00:00.000Z',
                 child: { createdAt: '2026-04-05T12:00:00.000Z' },
             }, parentSchema, 'America/Mexico_City');
-            const parentValue = result.createdAt;
-            const childValue = result.child.createdAt;
-            expect(parentValue).toBe(childValue);
+            // Asserting equality alone would pass even if BOTH levels were shifted —
+            // pin the literal input instead.
+            expect(result.createdAt).toBe('2026-04-05T12:00:00.000Z');
+            expect(result.child.createdAt).toBe('2026-04-05T12:00:00.000Z');
         });
     });
     describe('coexistence of scalar FK and loaded relation', () => {
