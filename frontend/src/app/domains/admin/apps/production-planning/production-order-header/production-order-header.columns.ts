@@ -27,8 +27,8 @@ export const getProductionOrderHeaderStandaloneColumns = (properties?: {
     {
       accessorFn: (row) => row.productionCenter?.name ?? '',
       id: 'productionCenter.name',
-      size: 220,
-      minSize: 140,
+      size: 450,
+      minSize: 300,
       relation: { association: 'productionCenter' },
       label: () =>
         translator?.translate('production-planning.production-order-header.ProductionCenter') ??
@@ -69,8 +69,8 @@ export const getProductionOrderHeaderStandaloneColumns = (properties?: {
     {
       accessorFn: (row) => row.product?.name ?? '',
       id: 'product.name',
-      size: 220,
-      minSize: 140,
+      size: 400,
+      minSize: 300,
       relation: { association: 'product' },
       label: () =>
         translator?.translate('production-planning.production-order-header.Product') ?? 'Product',
@@ -83,7 +83,7 @@ export const getProductionOrderHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'estimatedStartDate',
       id: 'estimatedStartDate',
-      size: 140,
+      size: 200,
       label: () =>
         translator?.translate('production-planning.production-order-header.EstimatedStartDate') ??
         'EstimatedStartDate',
@@ -95,7 +95,7 @@ export const getProductionOrderHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'estimatedEndDate',
       id: 'estimatedEndDate',
-      size: 140,
+      size: 200,
       label: () =>
         translator?.translate('production-planning.production-order-header.EstimatedEndDate') ??
         'EstimatedEndDate',
@@ -107,7 +107,7 @@ export const getProductionOrderHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'startDate',
       id: 'startDate',
-      size: 140,
+      size: 200,
       label: () =>
         translator?.translate('production-planning.production-order-header.StartDate') ??
         'StartDate',
@@ -119,7 +119,7 @@ export const getProductionOrderHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'endDate',
       id: 'endDate',
-      size: 140,
+      size: 200,
       label: () =>
         translator?.translate('production-planning.production-order-header.EndDate') ?? 'EndDate',
       sortable: true,
@@ -130,7 +130,7 @@ export const getProductionOrderHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'totalEstimatedWeight',
       id: 'totalEstimatedWeight',
-      size: 100,
+      size: 200,
       label: () =>
         translator?.translate('production-planning.production-order-header.TotalEstimatedWeight') ??
         'TotalEstimatedWeight',
@@ -142,7 +142,7 @@ export const getProductionOrderHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'totalWeight',
       id: 'totalWeight',
-      size: 100,
+      size: 200,
       label: () =>
         translator?.translate('production-planning.production-order-header.TotalWeight') ??
         'TotalWeight',
@@ -154,7 +154,7 @@ export const getProductionOrderHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'totalProcessedWeight',
       id: 'totalProcessedWeight',
-      size: 100,
+      size: 200,
       label: () =>
         translator?.translate('production-planning.production-order-header.TotalProcessedWeight') ??
         'TotalProcessedWeight',
@@ -166,7 +166,7 @@ export const getProductionOrderHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'totalDuration',
       id: 'totalDuration',
-      size: 100,
+      size: 150,
       label: () =>
         translator?.translate('production-planning.production-order-header.TotalDuration') ??
         'TotalDuration',
