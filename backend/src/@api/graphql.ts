@@ -1721,9 +1721,6 @@ export interface ProductionPlanningCreateProductionOrderHeaderInput {
     startDate?: Nullable<GraphQLISODateTime>;
     endDate?: Nullable<GraphQLISODateTime>;
     totalEstimatedWeight?: Nullable<GraphQLInt>;
-    totalWeight?: Nullable<GraphQLInt>;
-    totalProcessedWeight?: Nullable<GraphQLInt>;
-    totalDuration?: Nullable<GraphQLInt>;
 }
 
 export interface ProductionPlanningUpdateProductionOrderHeaderByIdInput {
@@ -1735,9 +1732,6 @@ export interface ProductionPlanningUpdateProductionOrderHeaderByIdInput {
     startDate?: Nullable<GraphQLISODateTime>;
     endDate?: Nullable<GraphQLISODateTime>;
     totalEstimatedWeight?: Nullable<GraphQLInt>;
-    totalWeight?: Nullable<GraphQLInt>;
-    totalProcessedWeight?: Nullable<GraphQLInt>;
-    totalDuration?: Nullable<GraphQLInt>;
 }
 
 export interface ProductionPlanningUpdateProductionOrderHeadersInput {
@@ -1749,9 +1743,6 @@ export interface ProductionPlanningUpdateProductionOrderHeadersInput {
     startDate?: Nullable<GraphQLISODateTime>;
     endDate?: Nullable<GraphQLISODateTime>;
     totalEstimatedWeight?: Nullable<GraphQLInt>;
-    totalWeight?: Nullable<GraphQLInt>;
-    totalProcessedWeight?: Nullable<GraphQLInt>;
-    totalDuration?: Nullable<GraphQLInt>;
 }
 
 export interface ProductionPlanningCreateProductionOrderPositionEventInput {

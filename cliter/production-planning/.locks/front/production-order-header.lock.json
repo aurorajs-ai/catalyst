@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-header/data-access/index.ts"
     },
     {
-      "integrity": "sha1:a0084c450a6efeea8e50b8f556ef1164d7b5b78a",
+      "integrity": "sha1:9c3f50fbc6bf7a951c27699bfb5b5254597a3a3d",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-header/features/production-order-header-detail.component.ts"
     },
     {
-      "integrity": "sha1:3b9035f39d7b5c64b815f7b7760451eecfd21547",
+      "integrity": "sha1:21a98c4a825278419eb4772487422e9e668dbd46",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-header/features/production-order-header-form.component.ts"
     },
     {
