@@ -281,7 +281,9 @@ _%>
   const dateSizing = it.filters.getColumnSizingForProperty(property);
   const dateCamel = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
   const datePascal = it.fmt.toPascalCase(it.mappers.getPropertyName(property));
-  const dateInputs = property.type === it.propertyType.DATE_TIME ? '{ withTime: true }' : '{}';
+  /* kind is the column TYPE, not a preference: date is read in the UTC frame and
+     never converted, dateTime is converted to the viewer timezone. */
+  const dateInputs = property.type === it.propertyType.DATE_TIME ? "{ kind: 'dateTime' }" : '{}';
 _%>
     {
       accessorKey: '<%= dateCamel %>',

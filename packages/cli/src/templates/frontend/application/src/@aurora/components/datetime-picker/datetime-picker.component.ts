@@ -1,41 +1,60 @@
 import { Component, computed, input, model } from '@angular/core';
-import { provideUtcDateAdapter } from '@spartan-ng/brain/date-time';
+import { provideNativeDateAdapter } from '@spartan-ng/brain/date-time';
 import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { formatUtcDate } from '../../lib/format-utc-date';
-import { utcDatePrefix } from '../../lib/utc-date-prefix';
+import { formatLocalDate } from '../../lib/format-local-date';
+import { localTimeHhMmSs } from '../../lib/local-time';
+
+/** Whether `value` is an integer in `[0, max]` — a real time-of-day component. */
+function inRange(value: number, max: number): boolean {
+  return Number.isInteger(value) && value >= 0 && value <= max;
+}
 
 /**
  * Date-time field for Angular 22 Signal Forms. Composes Spartan's
- * `hlm-date-picker` (calendar date) with a native `<input type="time"
- * step="1">` (HH:mm:ss) into a single component that exposes `value` as a
- * `model()` carrying a full ISO 8601 datetime string `YYYY-MM-DDTHH:mm:ssZ`.
+ * `hlm-date-picker` (calendar day) with a native `<input type="time" step="1">`
+ * (HH:mm:ss) into one component whose `value` is a UTC ISO 8601 string.
  *
  * **Contract**
  * - `value`: `model<string | null>(null)` — satisfies the structural
- *   `FormValueControl<string | null>` so it binds via `[formField]` in
- *   Signal Forms without a CVA wrapper.
- * - The date adapter (`provideUtcDateAdapter()`) is provided locally so the
- *   calendar operates entirely in the UTC frame — no local-timezone drift.
- * - The time input is disabled until a date is picked (`timeInputDisabled()`).
- * - When a date is picked without a prior time, midnight UTC (`T00:00:00Z`) is
- *   used as the default time suffix.
+ *   `FormValueControl<string | null>`, so it binds via `[formField]` without a
+ *   `ControlValueAccessor` wrapper.
+ * - The time input stays disabled until a day is picked.
+ * - Picking a day with no prior time uses local midnight.
  *
- * **UTC correctness**
- * `utcDatePrefix()` builds the date part from UTC getters (same helper used by
- * `au-date-picker`). The time part is extracted from the ISO string directly —
- * always in UTC notation because the model is always `YYYY-MM-DDTHH:mm:ssZ`.
+ * **The model is UTC, the editing surface is local.** A `dateTime` is an
+ * INSTANT, so the user reads and edits it on their own clock while the wire
+ * value stays UTC — the shape the server stores. The server deliberately
+ * applies no timezone of its own, so this conversion belongs here: only the
+ * browser knows the viewer's zone.
+ *
+ * `provideNativeDateAdapter()` is provided locally to make that explicit: the
+ * calendar reads and writes LOCAL date components. Every conversion goes
+ * through a real `Date` rather than splicing the ISO string, because textual
+ * splicing is only correct when both ends are the same frame.
+ *
+ * **Contrast with `au-date-picker`**, which is UTC end to end. A `type: date`
+ * is a calendar day with no instant, so converting it by an offset would move
+ * it to the neighbouring day. Do not align the two components.
+ *
+ * **Known limitation: DST boundaries.** Composing a local wall clock into an
+ * instant is ambiguous twice a year. A time inside a spring-forward gap does not
+ * exist, and one inside a fall-back overlap denotes two instants; `new Date(y,
+ * m, d, h, mi, s)` resolves both however the engine chooses, which need not be
+ * what the user meant. Closing this properly requires a timezone-aware library
+ * (Luxon, date-fns-tz) rather than the platform `Date`, so it is a deliberate,
+ * documented gap. It cannot arise in `au-date-picker`, which has no time and no
+ * local frame.
  *
  * **No placeholder, full-width trigger.** The trigger projects no text: the
- * field's `<label for>` (wired through `inputId`) already states what the box
- * does, and a hard-coded placeholder needs a translation key of its own. The
- * `w-full` class is required because Spartan renders `hlm-popover` and
- * `hlm-date-picker-trigger` as inline hosts, so the `inline-flex` button would
- * otherwise shrink to its content instead of filling the field.
+ * field's `<label>` already names the control, and a hard-coded placeholder
+ * needs a translation key of its own. The `w-full` class is required because
+ * Spartan renders `hlm-popover` and `hlm-date-picker-trigger` as inline hosts,
+ * so the `inline-flex` button would otherwise shrink to its content.
  *
- * **Display format.** The trigger renders the picked day as `DD-MM-YYYY` via
- * `formatUtcDate`, replacing Spartan's default `toDateString()` output
- * (`Tue Aug 04 2026`).
+ * **Display format.** The trigger renders the picked day as `DD-MM-YYYY` in the
+ * local frame via `formatLocalDate`, replacing Spartan's default
+ * `toDateString()` output (`Tue Aug 04 2026`).
  *
  * @example
  * <au-datetime-picker inputId="expiresAt" [formField]="form.expiresAt" />
@@ -43,7 +62,7 @@ import { utcDatePrefix } from '../../lib/utc-date-prefix';
 @Component({
   selector: 'au-datetime-picker',
   imports: [HlmDatePickerImports, HlmInputImports],
-  providers: [provideUtcDateAdapter()],
+  providers: [provideNativeDateAdapter()],
   host: { class: 'block' },
   template: `
     <div class="flex flex-col gap-2">
@@ -79,12 +98,15 @@ export class DateTimePicker {
   readonly disabled = input<boolean>(false);
 
   /** Aliased as a class member because a template cannot reference a module-scope function. */
-  protected readonly formatDate = formatUtcDate;
+  protected readonly formatDate = formatLocalDate;
 
   /**
-   * Derived `Date` for the calendar picker's `[date]` input. Parses the date
-   * portion of the ISO string; returns `undefined` when value is null so the
-   * picker shows no selection.
+   * The stored instant as a `Date`, or `undefined` when there is no value so
+   * the calendar shows no selection.
+   *
+   * Any shape the server can serve parses correctly here — a UTC ISO timestamp
+   * or the raw Postgres timestamptz text — because both carry an explicit
+   * offset.
    */
   protected readonly valueAsDate = computed<Date | undefined>(() => {
     const iso = this.value();
@@ -95,37 +117,31 @@ export class DateTimePicker {
   });
 
   /**
-   * Derived time string `HH:mm:ss` for the native time input's `[value]`.
-   * Returns `''` when value is null (no date picked yet).
+   * The LOCAL wall-clock time of the stored instant, as `HH:mm:ss` for the time
+   * input. Seconds are included because the input declares `step="1"`.
    *
-   * The model is always `YYYY-MM-DDTHH:mm:ssZ` so the time portion lives at
-   * characters 11–19 of the ISO string.
+   * Derived from local getters, never sliced out of the ISO string: the string
+   * carries UTC, and showing the user UTC while they think in their own zone is
+   * the drift this design exists to prevent.
    */
   protected readonly timeString = computed<string>(() => {
-    const iso = this.value();
-    if (!iso) return '';
-
-    // ISO: 2026-06-13T14:30:45Z → slice(11, 19) → '14:30:45'
-    const tIndex = iso.indexOf('T');
-    if (tIndex === -1) return '';
-    return iso.slice(tIndex + 1, tIndex + 9);
+    const date = this.valueAsDate();
+    return date ? localTimeHhMmSs(date) : '';
   });
 
   /**
-   * Whether the time input should be disabled. Disabled when:
-   * - The component itself is disabled (`disabled()` is true), OR
-   * - No date has been picked yet (`value()` is null).
-   *
-   * This prevents the user from entering a time before selecting a date.
+   * Whether the time input is disabled: when the component itself is disabled,
+   * or while no day has been picked. Prevents entering a time with no date.
    */
   protected readonly timeInputDisabled = computed<boolean>(
     () => this.disabled() || !this.valueAsDate(),
   );
 
   /**
-   * Called when the calendar picker emits a new date (or `undefined` when the
-   * selection is cleared). Combines the new UTC date prefix with the existing
-   * time suffix (defaulting to `T00:00:00Z` when no time was set).
+   * Called when the calendar emits a day, or `null` when the selection is
+   * cleared. The day arrives in LOCAL components (native adapter); it is
+   * combined with the local time already held, or local midnight when there is
+   * none yet.
    */
   protected onDateChange(date: Date | null | undefined): void {
     if (!date) {
@@ -133,47 +149,60 @@ export class DateTimePicker {
       return;
     }
 
-    const pickedDatePrefix = utcDatePrefix(date);
-    const currentValue = this.value();
-
-    // Extract the existing time suffix or fall back to midnight UTC.
-    const tIndex = currentValue?.indexOf('T') ?? -1;
-    const timeSuffix =
-      currentValue !== null && tIndex !== -1
-        ? currentValue.slice(tIndex) // e.g. 'T15:30:45Z'
-        : 'T00:00:00Z';
-
-    this.value.set(`${pickedDatePrefix}${timeSuffix}`);
+    const current = this.valueAsDate();
+    this.commit(
+      date,
+      current?.getHours() ?? 0,
+      current?.getMinutes() ?? 0,
+      current?.getSeconds() ?? 0,
+    );
   }
 
   /**
-   * Called on `(input)` of the native time element. Updates only the time
-   * portion of the model while preserving the date prefix.
+   * Called on `(input)` of the native time element. Applies the new local time
+   * to the day already held.
    *
-   * Does nothing when no date has been picked yet (guards against the disabled
-   * state being bypassed programmatically).
+   * Does nothing when no day has been picked, guarding against the disabled
+   * state being bypassed programmatically. A cleared input (browsers emit `''`)
+   * becomes local midnight, and a partial `HH:mm` (browsers that ignore
+   * `step="1"`) gains `:00`.
    *
-   * Pads partial HH:mm input (emitted by browsers that ignore `step="1"`) to
-   * HH:mm:ss by appending `:00`.
+   * Anything outside a real time of day is ignored rather than allowed to
+   * corrupt the model. Rejecting only non-numeric input is not enough: `99:99`
+   * and `24:00` are numeric, and `new Date(y, m, d, 99, 99)` rolls silently
+   * forward — four days, for that example. A conformant `<input type="time">`
+   * clamps before emitting, but nothing else on this path does.
    *
-   * @param timeValue The raw value from `event.target.value`, e.g. `'14:30:45'`
-   *   or `'09:15'` from browsers that strip the seconds portion.
+   * @param timeValue The raw `event.target.value`, e.g. `'14:30:45'` or `'09:15'`.
    */
   protected onTimeChange(timeValue: string): void {
-    const currentValue = this.value();
-    if (!currentValue) return; // no date picked — guard
+    const current = this.valueAsDate();
+    if (!current) return;
 
-    // When the user clears the time input, browsers emit '' as the value.
-    // Treat an empty time as midnight UTC so the model stays a valid ISO string
-    // (YYYY-MM-DDT00:00:00Z) rather than the malformed YYYY-MM-DDTZ.
-    const safeTimeValue = timeValue === '' ? '00:00:00' : timeValue;
+    const [hours, minutes, seconds = 0] = (timeValue === '' ? '00:00:00' : timeValue)
+      .split(':')
+      .map(Number);
 
-    // Pad HH:mm → HH:mm:ss
-    const normalized = safeTimeValue.length === 5 ? `${safeTimeValue}:00` : safeTimeValue;
+    if (!inRange(hours, 23) || !inRange(minutes, 59) || !inRange(seconds, 59)) return;
 
-    const tIndex = currentValue.indexOf('T');
-    const datePrefix = tIndex !== -1 ? currentValue.slice(0, tIndex) : currentValue;
+    this.commit(current, hours, minutes, seconds);
+  }
 
-    this.value.set(`${datePrefix}T${normalized}Z`);
+  /**
+   * Writes a local calendar day plus a local time to the model as the UTC
+   * instant they denote. The single place the local editing surface crosses back
+   * to the UTC wire shape.
+   */
+  private commit(day: Date, hours: number, minutes: number, seconds: number): void {
+    const local = new Date(
+      day.getFullYear(),
+      day.getMonth(),
+      day.getDate(),
+      hours,
+      minutes,
+      seconds,
+      0,
+    );
+    this.value.set(local.toISOString());
   }
 }

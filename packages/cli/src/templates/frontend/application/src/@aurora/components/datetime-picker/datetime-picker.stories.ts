@@ -32,9 +32,9 @@ const meta: Meta<DateTimePicker> = {
   parameters: {
     aurora: {
       category: 'form',
-      when: 'Any field that stores a full date-and-time moment (ISO `YYYY-MM-DDTHH:mm:ssZ`). Runtime target of the YAML `type: dateTime` widget. Composes a calendar date picker with a `<input type="time" step="1">` for second-level precision, both anchored to the UTC frame. The trigger button spans the full field width, projects no placeholder text (the field `<label>` names the control), and renders the picked day as `DD-MM-YYYY`.',
+      when: 'Any field that stores a full date-and-time moment. Runtime target of the YAML `type: dateTime` widget. Composes a calendar day picker with an `<input type="time" step="1">` for second-level precision. The MODEL is a UTC ISO string — the shape the server stores — while the EDITING SURFACE is the reader own timezone, because a dateTime is an instant and the server applies no timezone of its own. The trigger spans the full field width, projects no placeholder text (the field `<label>` names the control), and renders the picked day as `DD-MM-YYYY`.',
       whenNot:
-        'For date-only fields (`YYYY-MM-DD`) use `<au-date-picker>` — it emits a bare date string without a time suffix and is lighter. Do not use `<au-datetime-picker>` when seconds are irrelevant or the field type is `date`.',
+        'For date-only fields (`YYYY-MM-DD`) use `<au-date-picker>`, which is UTC end to end and emits a bare day. Do NOT align the two components: a `type: date` is a calendar day with no instant, so converting it to a local frame would move it to the neighbouring day for any reader whose offset crosses midnight.',
     },
   },
 };
@@ -52,14 +52,14 @@ export const WithPreselectedValue: Story = {
     docs: {
       description: {
         story:
-          'Component initializes with an existing ISO datetime string — the typical edit-mode scenario. The trigger button reads `13-06-2026` (never the ISO string, and never Spartan default `Fri Jun 13 2026`), the calendar shows June 13, and the time input shows 14:30:45. A future `play` interaction would verify that changing only the calendar day keeps the 14:30:45 suffix, and that changing the time input emits the updated full ISO string.',
+          'Component initializes with an existing ISO datetime string — the typical edit-mode scenario. Trigger, calendar and time input all show the instant on the READER clock, never the raw ISO and never Spartan default `Fri Jun 13 2026`: a viewer in UTC+2 sees `13-06-2026` and `16:30:45`. Changing only the calendar day keeps the local time; changing the time re-emits the corresponding UTC instant.',
       },
     },
   },
 };
 
 export const MidnightEdgeCase: Story = {
-  name: 'Midnight UTC (00:00:00)',
+  name: 'Midnight UTC (00:00:00) — a different day for some readers',
   args: {
     value: '2026-06-13T00:00:00Z',
   },
@@ -67,14 +67,14 @@ export const MidnightEdgeCase: Story = {
     docs: {
       description: {
         story:
-          'Midnight UTC — the default time when a user first picks a date without having set a time. Validates that the time input displays 00:00:00 and that the UTC adapter does not off-by-one the calendar day for machines running behind UTC (e.g. UTC-3).',
+          'Midnight UTC. A viewer in UTC+2 sees `13-06-2026 02:00:00`; one in UTC-3 sees `12-06-2026 21:00:00` — the same instant on each reader clock. Note that picking a fresh day with no time set yields LOCAL midnight, which is a different instant per reader.',
       },
     },
   },
 };
 
 export const StradleMidnightUTC: Story = {
-  name: 'Straddle-midnight UTC (23:30:00)',
+  name: 'Straddle-midnight (23:30:00 UTC)',
   args: {
     value: '2026-06-13T23:30:00Z',
     inputId: 'expiresAt',
@@ -83,7 +83,7 @@ export const StradleMidnightUTC: Story = {
     docs: {
       description: {
         story:
-          '23:30 UTC is Jun 13 in UTC but Jun 14 in UTC+2. The UTC date adapter ensures the calendar always shows June 13, not June 14. This variant is the canonical regression guard for local-timezone drift.',
+          '23:30 UTC is Jun 13 in UTC but already Jun 14 in UTC+2, and the calendar shows the READER day: June 14 for that viewer, June 13 for one at UTC+0. The day and the time shown must always agree with each other, which is exactly why the day is read in the local frame rather than sliced out of the UTC string. Editing the time here can move the day, and that is correct. Contrast `au-date-picker`, which must NEVER do this: a calendar date has no instant to shift.',
       },
     },
   },
