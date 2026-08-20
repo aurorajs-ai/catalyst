@@ -133,35 +133,37 @@ import {
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-3">
-          <label hlmFieldLabel>
-            {{ t('production-planning.production-order-header.StartDate') }}
-          </label>
-          <au-date-picker
-            [formField]="signalForm.startDate"
-            inputId="startDate"
-          />
-          @for (error of signalForm.startDate().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
+        @if (mode() === 'edit') {
+          <hlm-field class="col-span-12 md:col-span-3">
+            <label hlmFieldLabel>
+              {{ t('production-planning.production-order-header.StartDate') }}
+            </label>
+            <au-date-picker
+              [formField]="signalForm.startDate"
+              inputId="startDate"
+            />
+            @for (error of signalForm.startDate().errors(); track error.kind) {
+              <hlm-field-error [validator]="error.kind">
+                {{ error | validationMessage }}
+              </hlm-field-error>
+            }
+          </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-3">
-          <label hlmFieldLabel>
-            {{ t('production-planning.production-order-header.EndDate') }}
-          </label>
-          <au-date-picker
-            [formField]="signalForm.endDate"
-            inputId="endDate"
-          />
-          @for (error of signalForm.endDate().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
+          <hlm-field class="col-span-12 md:col-span-3">
+            <label hlmFieldLabel>
+              {{ t('production-planning.production-order-header.EndDate') }}
+            </label>
+            <au-date-picker
+              [formField]="signalForm.endDate"
+              inputId="endDate"
+            />
+            @for (error of signalForm.endDate().errors(); track error.kind) {
+              <hlm-field-error [validator]="error.kind">
+                {{ error | validationMessage }}
+              </hlm-field-error>
+            }
+          </hlm-field>
+        }
 
         <hlm-field class="col-span-12 md:col-span-3">
           <label hlmFieldLabel>
@@ -180,57 +182,60 @@ import {
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-3">
-          <label hlmFieldLabel>
-            {{ t('production-planning.production-order-header.TotalWeight') }}
-          </label>
-          <input
-            id="totalWeight"
-            type="number"
-            [formField]="signalForm.totalWeight"
-            step="1"
-            hlmInput
-          />
-          @for (error of signalForm.totalWeight().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-3">
-          <label hlmFieldLabel>
-            {{ t('production-planning.production-order-header.TotalProcessedWeight') }}
-          </label>
-          <input
-            id="totalProcessedWeight"
-            type="number"
-            [formField]="signalForm.totalProcessedWeight"
-            step="1"
-            hlmInput
-          />
-          @for (error of signalForm.totalProcessedWeight().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-3">
-          <label hlmFieldLabel>
-            {{ t('production-planning.production-order-header.TotalDuration') }}
-          </label>
-          <input
-            id="totalDuration"
-            type="number"
-            [formField]="signalForm.totalDuration"
-            step="1"
-            hlmInput
-          />
-          @for (error of signalForm.totalDuration().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
+
+        @if (mode() === 'edit') {
+          <hlm-field class="col-span-12 md:col-span-3">
+            <label hlmFieldLabel>
+              {{ t('production-planning.production-order-header.TotalWeight') }}
+            </label>
+            <input
+              id="totalWeight"
+              type="number"
+              [formField]="signalForm.totalWeight"
+              step="1"
+              hlmInput
+            />
+            @for (error of signalForm.totalWeight().errors(); track error.kind) {
+              <hlm-field-error [validator]="error.kind">
+                {{ error | validationMessage }}
+              </hlm-field-error>
+            }
+          </hlm-field>
+          <hlm-field class="col-span-12 md:col-span-3">
+            <label hlmFieldLabel>
+              {{ t('production-planning.production-order-header.TotalProcessedWeight') }}
+            </label>
+            <input
+              id="totalProcessedWeight"
+              type="number"
+              [formField]="signalForm.totalProcessedWeight"
+              step="1"
+              hlmInput
+            />
+            @for (error of signalForm.totalProcessedWeight().errors(); track error.kind) {
+              <hlm-field-error [validator]="error.kind">
+                {{ error | validationMessage }}
+              </hlm-field-error>
+            }
+          </hlm-field>
+          <hlm-field class="col-span-12 md:col-span-3">
+            <label hlmFieldLabel>
+              {{ t('production-planning.production-order-header.TotalDuration') }}
+            </label>
+            <input
+              id="totalDuration"
+              type="number"
+              [formField]="signalForm.totalDuration"
+              step="1"
+              hlmInput
+            />
+            @for (error of signalForm.totalDuration().errors(); track error.kind) {
+              <hlm-field-error [validator]="error.kind">
+                {{ error | validationMessage }}
+              </hlm-field-error>
+            }
+          </hlm-field>
+        }
       </form>
     </ng-container>
   `,
