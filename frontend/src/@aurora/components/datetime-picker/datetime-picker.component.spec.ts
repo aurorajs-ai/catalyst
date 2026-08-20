@@ -9,7 +9,25 @@ function priv(component: DateTimePicker): any {
   return component as unknown as Record<string, unknown>;
 }
 
-// ─── Suite ────────────────────────────────────────────────────────────────────
+/**
+ * The model is a UTC instant while the user edits in their own zone, so every
+ * expectation is built with the SAME primitives the component uses
+ * (`new Date(y, m, d, …)` for local, `toISOString()` for the wire). That keeps
+ * the suite valid in any timezone instead of hard-coding one offset.
+ *
+ * The local-vs-UTC frame itself is guarded where it can be: `local-time.spec.ts`
+ * and `format-local-date.spec.ts` use `Date` stand-ins whose local and UTC
+ * getters diverge by construction, because a real `Date` cannot distinguish the
+ * two at offset 0 — and CI runs at UTC.
+ */
+function isoOfLocal(y: number, m: number, d: number, h: number, mi: number, s: number): string {
+  return new Date(y, m - 1, d, h, mi, s, 0).toISOString();
+}
+
+/** A local calendar day, as the native date adapter hands it to `onDateChange`. */
+function localDay(y: number, m: number, d: number): Date {
+  return new Date(y, m - 1, d);
+}
 
 describe('DateTimePicker', () => {
   let fixture: ComponentFixture<DateTimePicker>;
@@ -17,9 +35,7 @@ describe('DateTimePicker', () => {
   let componentRef: ComponentRef<DateTimePicker>;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      imports: [DateTimePicker],
-    });
+    TestBed.configureTestingModule({ imports: [DateTimePicker] });
 
     fixture = TestBed.createComponent(DateTimePicker);
     component = fixture.componentInstance;
@@ -27,7 +43,7 @@ describe('DateTimePicker', () => {
     fixture.detectChanges();
   });
 
-  // ─── API surface: inputs ──────────────────────────────────────────────────
+  // ─── API surface ──────────────────────────────────────────────────────────
 
   it('should default value to null', () => {
     expect(component.value()).toBeNull();
@@ -35,10 +51,10 @@ describe('DateTimePicker', () => {
 
   it('should accept a full ISO datetime string via setInput without throwing', () => {
     expect(() => {
-      componentRef.setInput('value', '2024-06-15T10:30:00Z');
+      componentRef.setInput('value', '2026-06-13T14:30:45Z');
       fixture.detectChanges();
     }).not.toThrow();
-    expect(component.value()).toBe('2024-06-15T10:30:00Z');
+    expect(component.value()).toBe('2026-06-13T14:30:45Z');
   });
 
   it('should accept null via setInput without throwing', () => {
@@ -49,7 +65,7 @@ describe('DateTimePicker', () => {
     expect(component.value()).toBeNull();
   });
 
-  // ─── valueAsDate: derived Date from model ────────────────────────────────
+  // ─── valueAsDate ──────────────────────────────────────────────────────────
 
   it('valueAsDate() returns undefined when value is null', () => {
     componentRef.setInput('value', null);
@@ -57,183 +73,202 @@ describe('DateTimePicker', () => {
     expect(priv(component).valueAsDate()).toBeUndefined();
   });
 
-  it('valueAsDate() parses a full ISO datetime string to a Date with correct UTC components', () => {
-    componentRef.setInput('value', '2026-06-13T14:30:00Z');
+  it('valueAsDate() parses the ISO string to the exact instant', () => {
+    componentRef.setInput('value', '2026-06-13T14:30:45Z');
     fixture.detectChanges();
-
-    const d = priv(component).valueAsDate() as Date;
-    expect(d).toBeInstanceOf(Date);
-    expect(d.getUTCFullYear()).toBe(2026);
-    expect(d.getUTCMonth()).toBe(5); // 0-indexed → June
-    expect(d.getUTCDate()).toBe(13);
+    expect((priv(component).valueAsDate() as Date).getTime()).toBe(
+      new Date('2026-06-13T14:30:45Z').getTime(),
+    );
   });
 
-  // ─── timeString: derived HH:mm:ss from model ─────────────────────────────
+  it('valueAsDate() accepts the raw Postgres timestamptz text the server serves', () => {
+    componentRef.setInput('value', '2026-06-13 14:30:45+00');
+    fixture.detectChanges();
+    expect((priv(component).valueAsDate() as Date).getTime()).toBe(
+      new Date('2026-06-13T14:30:45Z').getTime(),
+    );
+  });
 
-  it('timeString() returns empty string when value is null', () => {
+  // ─── timeString: the LOCAL wall clock, not the UTC substring ──────────────
+
+  it('timeString() returns an empty string when value is null', () => {
     componentRef.setInput('value', null);
     fixture.detectChanges();
     expect(priv(component).timeString()).toBe('');
   });
 
-  it('timeString() extracts HH:mm:ss from a full ISO datetime string', () => {
-    componentRef.setInput('value', '2026-06-13T14:30:45Z');
+  it('timeString() shows the local wall-clock time of the stored instant', () => {
+    const iso = '2026-06-13T14:30:45Z';
+    componentRef.setInput('value', iso);
     fixture.detectChanges();
-    expect(priv(component).timeString()).toBe('14:30:45');
+
+    const local = new Date(iso);
+    const expected = [local.getHours(), local.getMinutes(), local.getSeconds()]
+      .map((n) => String(n).padStart(2, '0'))
+      .join(':');
+    expect(priv(component).timeString()).toBe(expected);
   });
 
-  it('timeString() handles midnight (00:00:00) correctly', () => {
-    componentRef.setInput('value', '2026-06-13T00:00:00Z');
+  it('timeString() renders a local midnight instant as 00:00:00', () => {
+    componentRef.setInput('value', isoOfLocal(2026, 6, 13, 0, 0, 0));
     fixture.detectChanges();
     expect(priv(component).timeString()).toBe('00:00:00');
   });
 
-  // ─── onDateChange: date portion changes ──────────────────────────────────
+  // ─── onDateChange ─────────────────────────────────────────────────────────
 
-  it('onDateChange sets null when date is undefined', () => {
-    componentRef.setInput('value', '2026-06-13T10:00:00Z');
+  it('onDateChange sets null when the selection is cleared', () => {
+    componentRef.setInput('value', '2026-06-13T14:30:45Z');
     fixture.detectChanges();
-
-    priv(component).onDateChange(undefined);
-
+    priv(component).onDateChange(null);
     expect(component.value()).toBeNull();
   });
 
   it('onDateChange stores a string, never a Date', () => {
-    const pickedDate = new Date(Date.UTC(2026, 5, 15)); // 2026-06-15 UTC midnight
-    priv(component).onDateChange(pickedDate);
-
+    priv(component).onDateChange(localDay(2026, 6, 13));
     expect(typeof component.value()).toBe('string');
   });
 
-  it('onDateChange combines new UTC date prefix with existing time suffix', () => {
-    componentRef.setInput('value', '2026-06-13T15:30:45Z');
+  it('onDateChange keeps the existing local time on the newly picked day', () => {
+    componentRef.setInput('value', isoOfLocal(2026, 6, 13, 15, 30, 45));
     fixture.detectChanges();
 
-    const pickedDate = new Date(Date.UTC(2026, 5, 20)); // 2026-06-20
-    priv(component).onDateChange(pickedDate);
+    priv(component).onDateChange(localDay(2026, 7, 20));
 
-    expect(component.value()).toBe('2026-06-20T15:30:45Z');
+    expect(component.value()).toBe(isoOfLocal(2026, 7, 20, 15, 30, 45));
   });
 
-  it('onDateChange emits YYYY-MM-DDTHH:mm:ssZ using 00:00:00 when no time was set', () => {
-    // value is null — first date pick, no time set yet
-    priv(component).onDateChange(new Date(Date.UTC(2026, 5, 13)));
-
-    // value should be 2026-06-13T00:00:00Z (default time = midnight UTC)
-    expect(component.value()).toBe('2026-06-13T00:00:00Z');
+  it('onDateChange uses local midnight when no time was set yet', () => {
+    priv(component).onDateChange(localDay(2026, 6, 13));
+    expect(component.value()).toBe(isoOfLocal(2026, 6, 13, 0, 0, 0));
   });
 
-  it('onDateChange uses UTC date getters (no local-timezone drift)', () => {
-    // 2026-06-13T23:30:00Z is Jun 13 UTC but Jun 14 in UTC+2.
-    // The UTC adapter encodes the picked day as UTC midnight.
-    componentRef.setInput('value', '2026-06-13T23:30:00Z');
-    fixture.detectChanges();
-
-    const pickerDate = priv(component).valueAsDate() as Date;
-    expect(pickerDate.getUTCDate()).toBe(13);
-
-    priv(component).onDateChange(pickerDate);
-
-    // Result must start with 2026-06-13, not 2026-06-14
-    expect((component.value() as string).startsWith('2026-06-13')).toBe(true);
+  it('onDateChange emits a UTC ISO string, which is what the server stores', () => {
+    priv(component).onDateChange(localDay(2026, 6, 13));
+    expect(component.value()).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
   });
 
-  // ─── onTimeChange: time portion changes ──────────────────────────────────
+  // ─── onTimeChange ─────────────────────────────────────────────────────────
 
-  it('onTimeChange does nothing when value (date portion) is null', () => {
-    // No date picked yet — time input should be disabled, but guard anyway
+  it('onTimeChange does nothing when no date has been picked', () => {
     componentRef.setInput('value', null);
     fixture.detectChanges();
-
-    priv(component).onTimeChange('10:30:00');
-
+    priv(component).onTimeChange('14:30:45');
     expect(component.value()).toBeNull();
   });
 
-  it('onTimeChange updates the time suffix while keeping the date prefix', () => {
-    componentRef.setInput('value', '2026-06-13T10:00:00Z');
+  it('onTimeChange sets the new local time on the existing local day', () => {
+    componentRef.setInput('value', isoOfLocal(2026, 6, 13, 8, 0, 0));
     fixture.detectChanges();
 
-    priv(component).onTimeChange('14:30:45');
+    priv(component).onTimeChange('18:45:30');
 
-    expect(component.value()).toBe('2026-06-13T14:30:45Z');
+    expect(component.value()).toBe(isoOfLocal(2026, 6, 13, 18, 45, 30));
   });
 
-  it('onTimeChange pads partial time input to HH:mm:ss', () => {
-    // Native <input type="time"> emits HH:mm when step is not set,
-    // but step="1" makes it emit HH:mm:ss. Guard: if only HH:mm arrives
-    // pad seconds to :00.
-    componentRef.setInput('value', '2026-06-13T10:00:00Z');
+  it('onTimeChange pads partial HH:mm input to HH:mm:ss', () => {
+    componentRef.setInput('value', isoOfLocal(2026, 6, 13, 8, 0, 0));
     fixture.detectChanges();
 
     priv(component).onTimeChange('09:15');
 
-    const result = component.value() as string;
-    expect(result).toBe('2026-06-13T09:15:00Z');
+    expect(component.value()).toBe(isoOfLocal(2026, 6, 13, 9, 15, 0));
   });
 
-  it('onTimeChange with empty string keeps a valid ISO using 00:00:00 (not Invalid Date)', () => {
-    // When the user CLEARS the enabled time input, browsers emit '' as the value.
-    // The model must keep a valid ISO string (YYYY-MM-DDT00:00:00Z) instead of
-    // producing the malformed YYYY-MM-DDTZ that causes `new Date(value)` → Invalid Date.
-    componentRef.setInput('value', '2026-06-13T14:30:45Z');
+  it('onTimeChange treats a cleared input as local midnight, never an invalid date', () => {
+    componentRef.setInput('value', isoOfLocal(2026, 6, 13, 8, 0, 0));
     fixture.detectChanges();
 
     priv(component).onTimeChange('');
 
-    const result = component.value() as string;
-    expect(result).toBe('2026-06-13T00:00:00Z');
-    expect(new Date(result).getTime()).not.toBeNaN();
+    expect(component.value()).toBe(isoOfLocal(2026, 6, 13, 0, 0, 0));
+    expect(new Date(component.value() as string).getTime()).not.toBeNaN();
   });
 
-  // ─── ISO round-trip: full datetime (UTC correctness) ─────────────────────
+  it('onTimeChange ignores a non-numeric time instead of corrupting the model', () => {
+    const original = isoOfLocal(2026, 6, 13, 8, 0, 0);
+    componentRef.setInput('value', original);
+    fixture.detectChanges();
 
-  it('full ISO round-trip identity: set then pick same date+time → identical string', () => {
-    const iso = '2026-06-13T14:30:00Z';
+    priv(component).onTimeChange('ab:cd:ef');
+
+    expect(component.value()).toBe(original);
+  });
+
+  // An out-of-range value is numeric, so an isNaN-only guard lets it through and
+  // `new Date(y, m, d, 99, 99)` rolls silently into another day. A conformant
+  // `<input type="time">` clamps before emitting, but nothing else does.
+  it('onTimeChange ignores an out-of-range time instead of rolling into another day', () => {
+    const original = isoOfLocal(2026, 6, 13, 8, 0, 0);
+    componentRef.setInput('value', original);
+    fixture.detectChanges();
+
+    priv(component).onTimeChange('99:99:99');
+
+    expect(component.value()).toBe(original);
+  });
+
+  it('onTimeChange rejects hour 24, which is not a valid time of day', () => {
+    const original = isoOfLocal(2026, 6, 13, 8, 0, 0);
+    componentRef.setInput('value', original);
+    fixture.detectChanges();
+
+    priv(component).onTimeChange('24:00:00');
+
+    expect(component.value()).toBe(original);
+  });
+
+  it('onTimeChange accepts the boundary value 23:59:59', () => {
+    componentRef.setInput('value', isoOfLocal(2026, 6, 13, 8, 0, 0));
+    fixture.detectChanges();
+
+    priv(component).onTimeChange('23:59:59');
+
+    expect(component.value()).toBe(isoOfLocal(2026, 6, 13, 23, 59, 59));
+  });
+
+  // ─── Round trip ───────────────────────────────────────────────────────────
+
+  it('round-trips: picking the same day and time reproduces the identical string', () => {
+    const iso = isoOfLocal(2026, 6, 13, 14, 30, 45);
     componentRef.setInput('value', iso);
     fixture.detectChanges();
 
-    // Simulate: picker shows the same date → no change, time stays
-    const pickerDate = priv(component).valueAsDate() as Date;
-    priv(component).onDateChange(pickerDate);
+    priv(component).onDateChange(localDay(2026, 6, 13));
 
     expect(component.value()).toBe(iso);
   });
 
-  it('null handling: date then time → full ISO string', () => {
-    // 1. Pick a date (value starts as null)
-    priv(component).onDateChange(new Date(Date.UTC(2026, 5, 13)));
-    expect(component.value()).toBe('2026-06-13T00:00:00Z');
+  it('normalizes the raw Postgres text on the first edit', () => {
+    componentRef.setInput('value', '2026-06-13 14:30:45+00');
+    fixture.detectChanges();
 
-    // 2. Pick a time
-    priv(component).onTimeChange('09:00:00');
-    expect(component.value()).toBe('2026-06-13T09:00:00Z');
+    const local = new Date('2026-06-13T14:30:45Z');
+    priv(component).onDateChange(localDay(local.getFullYear(), local.getMonth() + 1, local.getDate()));
+
+    expect(component.value()).toBe('2026-06-13T14:30:45.000Z');
   });
 
-  // ─── Disabled state: time input disabled until date is picked ────────────
+  // ─── timeInputDisabled ────────────────────────────────────────────────────
 
-  it('timeInputDisabled() is true when value is null and disabled is false', () => {
+  it('timeInputDisabled() is true when value is null and the component is enabled', () => {
     componentRef.setInput('value', null);
     componentRef.setInput('disabled', false);
     fixture.detectChanges();
-
     expect(priv(component).timeInputDisabled()).toBe(true);
   });
 
-  it('timeInputDisabled() is true when component is disabled (even with a value)', () => {
-    componentRef.setInput('value', '2026-06-13T10:00:00Z');
+  it('timeInputDisabled() is true when the component is disabled even with a value', () => {
+    componentRef.setInput('value', '2026-06-13T14:30:45Z');
     componentRef.setInput('disabled', true);
     fixture.detectChanges();
-
     expect(priv(component).timeInputDisabled()).toBe(true);
   });
 
-  it('timeInputDisabled() is false when value is set and component is not disabled', () => {
-    componentRef.setInput('value', '2026-06-13T10:00:00Z');
+  it('timeInputDisabled() is false when a value is set and the component is enabled', () => {
+    componentRef.setInput('value', '2026-06-13T14:30:45Z');
     componentRef.setInput('disabled', false);
     fixture.detectChanges();
-
     expect(priv(component).timeInputDisabled()).toBe(false);
   });
 });

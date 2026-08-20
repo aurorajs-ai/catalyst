@@ -8,26 +8,26 @@ const meta: Meta<DateCell> = {
   component: DateCell,
   tags: ['autodocs'],
   argTypes: {
-    withTime: {
-      control: 'boolean',
+    kind: {
+      control: { type: 'select', options: ['date', 'dateTime'] },
       description:
-        'Append the UTC time as `HH:mm`. The codegen sets it from the YAML property type: off for `type: date`, on for `type: dateTime`.',
+        "The column's Aurora type, which decides the timezone frame — not a formatting preference. The codegen sets it from the YAML: omitted for `type: date`, `'dateTime'` for `type: dateTime`.",
     },
   },
   args: {
-    withTime: false,
+    kind: 'date',
   },
   parameters: {
     aurora: {
       category: 'data-table',
-      when: 'Rendering an Aurora ISO date scalar inside a data-table column. Runtime target of the `date` and `dateTime` YAML types in a generated `<mod>.columns.ts`, wired as `cell: () => flexRenderComponent(DateCell, { inputs: { withTime: true } })`. Reads its value from the TanStack `CellContext`, not from an input, and formats it as `DD-MM-YYYY` in the UTC frame so a value shown in the table matches the same value opened in the form.',
+      when: "Rendering an Aurora date scalar inside a data-table column. Runtime target of the `date` and `dateTime` YAML types in a generated `<mod>.columns.ts`, wired as `cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } })`. Reads its value from the TanStack `CellContext`, not from an input. A `date` renders `DD-MM-YYYY` in the UTC frame and is never converted; a `dateTime` renders `DD-MM-YYYY HH:mm` converted to the viewer own timezone.",
       whenNot:
-        'Not for `type: timestamp` — that value is an epoch NUMBER, not an ISO string, so it cannot be parsed here; it keeps the generic raw cell. Not for a form field: `<au-date-picker>` / `<au-datetime-picker>` own the editable surface. Not for formatting a date outside a table — call `formatIsoDate()` from `@aurora/lib` directly instead of instantiating a cell.',
+        'Not for `type: timestamp` — that value is an epoch NUMBER, not an ISO string, so it cannot be parsed here; it keeps the generic raw cell. Not for a form field: `<au-date-picker>` / `<au-datetime-picker>` own the editable surface. Not for formatting a date outside a table — call `formatIsoDate()` or `formatIsoDateTime()` from `@aurora/lib` directly instead of instantiating a cell.',
     },
     docs: {
       description: {
         component:
-          'The displayed value comes from `injectFlexRenderContext()`, so it cannot be driven by an arg — the stories below describe the value the surrounding column supplies and the text this cell renders for it. Value access uses a getter (`get display()`), never a `computed()`: the flexRender context exposes `getValue()` as a plain method, so a `computed()` would track nothing, cache forever, and the cell would never re-render.',
+          'The displayed value comes from `injectFlexRenderContext()`, so it cannot be driven by an arg — the stories below describe the value the surrounding column supplies and the text this cell renders for it. Value access uses a getter (`get display()`), never a `computed()`: the flexRender context exposes `getValue()` as a plain method, so a `computed()` would track nothing and cache the first value forever — and `kind` never changes for a given column, so making it a computed would not help either.',
       },
     },
   },
@@ -36,9 +36,9 @@ const meta: Meta<DateCell> = {
 export default meta;
 
 export const DateOnly: Story = {
-  name: 'type: date (withTime off)',
+  name: 'type: date (kind omitted)',
   args: {
-    withTime: false,
+    kind: 'date',
   },
   parameters: {
     docs: {
@@ -51,30 +51,30 @@ export const DateOnly: Story = {
 };
 
 export const TimestampWithTime: Story = {
-  name: 'type: dateTime (withTime on)',
+  name: "type: dateTime (kind: 'dateTime')",
   args: {
-    withTime: true,
+    kind: 'dateTime',
   },
   parameters: {
     docs: {
       description: {
         story:
-          'Column value `2026-08-18T14:23:45Z` renders as `18-08-2026 14:23`. Seconds are dropped on purpose: they add noise to a column without adding information a reader acts on. The time is the UTC one, matching `au-datetime-picker`.',
+          'Column value `2026-08-18T14:23:45Z` renders as `18-08-2026 16:23` for a reader in UTC+2 — the instant on their own clock, matching what `au-datetime-picker` shows for the same field. Seconds are dropped on purpose: they add noise without adding information a reader acts on.',
       },
     },
   },
 };
 
-export const OffsetNormalisedToUtc: Story = {
-  name: 'Offset-bearing value normalised to UTC',
+export const OffsetNormalisedToLocal: Story = {
+  name: 'Offset-bearing value resolved to the same instant',
   args: {
-    withTime: true,
+    kind: 'dateTime',
   },
   parameters: {
     docs: {
       description: {
         story:
-          'Column value `2026-08-18T14:23:00+05:00` renders as `18-08-2026 09:23`, not `14:23`. The whole Aurora date stack is UTC, so the cell converts rather than echoing the local wall clock of whoever wrote the row.',
+          'Column value `2026-08-18T14:23:00+05:00` denotes 09:23 UTC and renders identically to `2026-08-18T09:23:00Z`. The cell resolves the instant rather than echoing the wall clock of whoever wrote the row, then shows it on the reader clock.',
       },
     },
   },

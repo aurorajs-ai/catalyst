@@ -267,7 +267,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: { withTime: true } }),
+      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
     {
       accessorKey: 'processedAt',
@@ -279,7 +279,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: { withTime: true } }),
+      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
     {
       accessorKey: 'linkedAt',
@@ -290,7 +290,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: { withTime: true } }),
+      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
     {
       accessorKey: 'errorCode',
@@ -341,7 +341,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: { withTime: true } }),
+      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
     {
       accessorKey: 'notes',

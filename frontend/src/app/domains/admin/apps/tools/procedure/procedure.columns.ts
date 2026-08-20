@@ -128,7 +128,7 @@ export const getProcedureStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: { withTime: true } }),
+      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
     {
       accessorKey: 'checkedAt',
@@ -138,7 +138,7 @@ export const getProcedureStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: { withTime: true } }),
+      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
     {
       accessorKey: 'rowId',

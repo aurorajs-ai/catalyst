@@ -103,7 +103,7 @@ export const getSapSyncErrorStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: { withTime: true } }),
+      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
   ];
 };

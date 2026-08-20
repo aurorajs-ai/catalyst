@@ -93,11 +93,11 @@ function renderDateColumnsFixture(): string {
 
 describe('frontend codegen — date list columns (DateCell dispatch)', () => {
   describe('type: date', () => {
-    it('routes to DateCell with no inputs — a date value carries no time', () => {
+    it('routes to DateCell with no inputs — kind defaults to the non-converting date frame', () => {
       const column = captureColumn(renderDateColumnsFixture(), 'startDate');
 
       expect(column).to.include('cell: () => flexRenderComponent(DateCell, { inputs: {} })');
-      expect(column).to.not.include('withTime');
+      expect(column).to.not.include('kind');
     });
 
     it('keeps size 140 and stays sortable/filterable/exportable', () => {
@@ -117,11 +117,11 @@ describe('frontend codegen — date list columns (DateCell dispatch)', () => {
   });
 
   describe('type: dateTime', () => {
-    it('routes to DateCell with withTime: true — the time carries meaning', () => {
+    it("routes to DateCell with kind: 'dateTime' — an instant shown in the viewer timezone", () => {
       const column = captureColumn(renderDateColumnsFixture(), 'issuedAt');
 
       expect(column).to.include(
-        'cell: () => flexRenderComponent(DateCell, { inputs: { withTime: true } })',
+        "cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } })",
       );
     });
 

@@ -9,21 +9,10 @@ describe('formatIsoDate', () => {
 
   // ─── Timestamp values (Aurora `type: dateTime` → full ISO) ────────────────
 
-  it('should drop the time by default, even for a full timestamp', () => {
+  // A `type: date` value never shows a time: it has no instant. Rendering an
+  // instant in the local frame is `formatIsoDateTime`'s job.
+  it('should always drop the time, even for a full timestamp', () => {
     expect(formatIsoDate('2026-08-18T14:23:45Z')).toBe('18-08-2026');
-  });
-
-  it('should append UTC HH:mm when withTime is set', () => {
-    expect(formatIsoDate('2026-08-18T14:23:45Z', { withTime: true })).toBe('18-08-2026 14:23');
-  });
-
-  // A value carrying its own offset must be normalised to UTC, not echoed.
-  it('should convert an offset-bearing timestamp to the UTC instant', () => {
-    expect(formatIsoDate('2026-08-18T14:23:00+05:00', { withTime: true })).toBe('18-08-2026 09:23');
-  });
-
-  it('should render 00:00 when withTime is set on a date-only value', () => {
-    expect(formatIsoDate('2026-08-18', { withTime: true })).toBe('18-08-2026 00:00');
   });
 
   // ─── Absent values ───────────────────────────────────────────────────────
