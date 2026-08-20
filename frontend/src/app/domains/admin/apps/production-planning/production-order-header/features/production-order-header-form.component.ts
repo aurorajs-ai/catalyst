@@ -8,7 +8,9 @@ import { DatePicker, itemLabelOf, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { KilogramsInputDirective } from '../../shared/directives/kilograms-input.directive';
 import {
   type ProductionPlanningProduct,
   type ProductionPlanningProductionCenter,
@@ -22,9 +24,11 @@ import {
     TranslocoDirective,
     ValidationMessagePipe,
     HlmFieldImports,
+    HlmInputGroupImports,
     HlmInputImports,
     HlmSelectImports,
     DatePicker,
+    KilogramsInputDirective,
   ],
   providers: [provideTranslocoScope('production-planning')],
   template: `
@@ -169,13 +173,19 @@ import {
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-header.TotalEstimatedWeight') }}
           </label>
-          <input
-            id="totalEstimatedWeight"
-            type="number"
-            [formField]="signalForm.totalEstimatedWeight"
-            step="1"
-            hlmInput
-          />
+          <hlm-input-group>
+            <input
+              id="totalEstimatedWeight"
+              type="number"
+              [formField]="signalForm.totalEstimatedWeight"
+              step="0.001"
+              auKilogramsInput
+              hlmInputGroupInput
+            />
+            <hlm-input-group-addon align="inline-end">
+              <hlm-input-group-text>Kg</hlm-input-group-text>
+            </hlm-input-group-addon>
+          </hlm-input-group>
           @for (error of signalForm.totalEstimatedWeight().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
@@ -188,13 +198,19 @@ import {
             <label hlmFieldLabel>
               {{ t('production-planning.production-order-header.TotalWeight') }}
             </label>
-            <input
-              id="totalWeight"
-              type="number"
-              [formField]="signalForm.totalWeight"
-              step="1"
-              hlmInput
-            />
+            <hlm-input-group>
+              <input
+                id="totalWeight"
+                type="number"
+                [formField]="signalForm.totalWeight"
+                step="0.001"
+                auKilogramsInput
+                hlmInputGroupInput
+              />
+              <hlm-input-group-addon align="inline-end">
+                <hlm-input-group-text>Kg</hlm-input-group-text>
+              </hlm-input-group-addon>
+            </hlm-input-group>
             @for (error of signalForm.totalWeight().errors(); track error.kind) {
               <hlm-field-error [validator]="error.kind">
                 {{ error | validationMessage }}
@@ -205,13 +221,19 @@ import {
             <label hlmFieldLabel>
               {{ t('production-planning.production-order-header.TotalProcessedWeight') }}
             </label>
-            <input
-              id="totalProcessedWeight"
-              type="number"
-              [formField]="signalForm.totalProcessedWeight"
-              step="1"
-              hlmInput
-            />
+            <hlm-input-group>
+              <input
+                id="totalProcessedWeight"
+                type="number"
+                [formField]="signalForm.totalProcessedWeight"
+                step="0.001"
+                auKilogramsInput
+                hlmInputGroupInput
+              />
+              <hlm-input-group-addon align="inline-end">
+                <hlm-input-group-text>Kg</hlm-input-group-text>
+              </hlm-input-group-addon>
+            </hlm-input-group>
             @for (error of signalForm.totalProcessedWeight().errors(); track error.kind) {
               <hlm-field-error [validator]="error.kind">
                 {{ error | validationMessage }}
