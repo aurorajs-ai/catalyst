@@ -7,7 +7,6 @@ import { form, FormField, required, submit } from '@angular/forms/signals';
 import { DatePicker, itemLabelOf, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
-import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { KilogramsInputDirective } from '../../shared/directives/kilograms-input.directive';
@@ -25,7 +24,6 @@ import {
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputGroupImports,
-    HlmInputImports,
     HlmSelectImports,
     DatePicker,
     KilogramsInputDirective,
@@ -193,71 +191,6 @@ import {
           }
         </hlm-field>
 
-        @if (mode() === 'edit') {
-          <hlm-field class="col-span-12 md:col-span-3">
-            <label hlmFieldLabel>
-              {{ t('production-planning.production-order-header.TotalWeight') }}
-            </label>
-            <hlm-input-group>
-              <input
-                id="totalWeight"
-                type="number"
-                [formField]="signalForm.totalWeight"
-                step="0.001"
-                auKilogramsInput
-                hlmInputGroupInput
-              />
-              <hlm-input-group-addon align="inline-end">
-                <hlm-input-group-text>Kg</hlm-input-group-text>
-              </hlm-input-group-addon>
-            </hlm-input-group>
-            @for (error of signalForm.totalWeight().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-3">
-            <label hlmFieldLabel>
-              {{ t('production-planning.production-order-header.TotalProcessedWeight') }}
-            </label>
-            <hlm-input-group>
-              <input
-                id="totalProcessedWeight"
-                type="number"
-                [formField]="signalForm.totalProcessedWeight"
-                step="0.001"
-                auKilogramsInput
-                hlmInputGroupInput
-              />
-              <hlm-input-group-addon align="inline-end">
-                <hlm-input-group-text>Kg</hlm-input-group-text>
-              </hlm-input-group-addon>
-            </hlm-input-group>
-            @for (error of signalForm.totalProcessedWeight().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <hlm-field class="col-span-12 md:col-span-3">
-            <label hlmFieldLabel>
-              {{ t('production-planning.production-order-header.TotalDuration') }}
-            </label>
-            <input
-              id="totalDuration"
-              type="number"
-              [formField]="signalForm.totalDuration"
-              step="1"
-              hlmInput
-            />
-            @for (error of signalForm.totalDuration().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-        }
       </form>
     </ng-container>
   `,
@@ -286,9 +219,6 @@ export class ProductionOrderHeaderFormComponent {
     startDate: string | null;
     endDate: string | null;
     totalEstimatedWeight: number | null;
-    totalWeight: number | null;
-    totalProcessedWeight: number | null;
-    totalDuration: number | null;
   }>(() => {
     const init = this.initial();
     return {
@@ -300,9 +230,6 @@ export class ProductionOrderHeaderFormComponent {
       startDate: init?.startDate ?? null,
       endDate: init?.endDate ?? null,
       totalEstimatedWeight: init?.totalEstimatedWeight ?? null,
-      totalWeight: init?.totalWeight ?? null,
-      totalProcessedWeight: init?.totalProcessedWeight ?? null,
-      totalDuration: init?.totalDuration ?? null,
     };
   });
 

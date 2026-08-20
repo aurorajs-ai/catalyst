@@ -101,9 +101,6 @@ input ProductionPlanningCreateProductionOrderHeaderInput {
   startDate: GraphQLISODateTime
   endDate: GraphQLISODateTime
   totalEstimatedWeight: GraphQLInt
-  totalWeight: GraphQLInt
-  totalProcessedWeight: GraphQLInt
-  totalDuration: GraphQLInt
 }
 
 input ProductionPlanningUpdateProductionOrderHeaderByIdInput {
@@ -115,9 +112,6 @@ input ProductionPlanningUpdateProductionOrderHeaderByIdInput {
   startDate: GraphQLISODateTime
   endDate: GraphQLISODateTime
   totalEstimatedWeight: GraphQLInt
-  totalWeight: GraphQLInt
-  totalProcessedWeight: GraphQLInt
-  totalDuration: GraphQLInt
 }
 
 input ProductionPlanningUpdateProductionOrderHeadersInput {
@@ -129,9 +123,6 @@ input ProductionPlanningUpdateProductionOrderHeadersInput {
   startDate: GraphQLISODateTime
   endDate: GraphQLISODateTime
   totalEstimatedWeight: GraphQLInt
-  totalWeight: GraphQLInt
-  totalProcessedWeight: GraphQLInt
-  totalDuration: GraphQLInt
 }
 type Query {
   productionPlanningFindProductionOrderHeader(

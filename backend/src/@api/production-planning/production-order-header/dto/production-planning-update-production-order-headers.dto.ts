@@ -62,25 +62,4 @@ export class ProductionPlanningUpdateProductionOrderHeadersDto {
       'Total estimated weight for this production order in the smallest unit (e.g., grams). NULL indicates weight has not been estimated yet. Used for material planning and logistics preparation.',
   })
   totalEstimatedWeight?: number;
-
-  @ApiProperty({
-    type: Number,
-    description:
-      'Actual total weight produced in the smallest unit (e.g., grams). NULL indicates production has not been completed or weighed. Updated upon completion or during production progress tracking.',
-  })
-  totalWeight?: number;
-
-  @ApiProperty({
-    type: Number,
-    description:
-      'Weight produced during the compacting/granulating processing stage, accumulated across all positions of this order, in the smallest unit (e.g., grams). NULL indicates this processing stage has not yet produced output. Accumulated from position-level events during finish-production, distinct from totalWeight (initial weighing stage).',
-  })
-  totalProcessedWeight?: number;
-
-  @ApiProperty({
-    type: Number,
-    description:
-      'Total duration of the production process in seconds. NULL indicates not yet calculated or production not started. Calculated as difference between endDate and startDate, accumulated from position-level events. Used for performance analysis and future planning.',
-  })
-  totalDuration?: number;
 }

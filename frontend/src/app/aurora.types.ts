@@ -4730,10 +4730,7 @@ export type ProductionPlanningCreateProductionOrderHeaderInput = {
   productId: Scalars['ID']['input'];
   productionCenterId: Scalars['ID']['input'];
   startDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  totalDuration?: InputMaybe<Scalars['GraphQLInt']['input']>;
   totalEstimatedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  totalProcessedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  totalWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
 export type ProductionPlanningCreateProductionOrderPositionEventInput = {
@@ -5204,10 +5201,7 @@ export type ProductionPlanningUpdateProductionOrderHeaderByIdInput = {
   productId?: InputMaybe<Scalars['ID']['input']>;
   productionCenterId?: InputMaybe<Scalars['ID']['input']>;
   startDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  totalDuration?: InputMaybe<Scalars['GraphQLInt']['input']>;
   totalEstimatedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  totalProcessedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  totalWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
 export type ProductionPlanningUpdateProductionOrderHeadersInput = {
@@ -5218,10 +5212,7 @@ export type ProductionPlanningUpdateProductionOrderHeadersInput = {
   productId?: InputMaybe<Scalars['ID']['input']>;
   productionCenterId?: InputMaybe<Scalars['ID']['input']>;
   startDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  totalDuration?: InputMaybe<Scalars['GraphQLInt']['input']>;
   totalEstimatedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  totalProcessedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  totalWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
 export type ProductionPlanningUpdateProductionOrderPositionByIdInput = {

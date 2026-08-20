@@ -19,16 +19,25 @@ export type ProductionPlanningCreateProductionOrderHeaderPayload =
   ProductionPlanningCreateProductionOrderHeaderInput & {
     code?: string;
     status?: ProductionPlanningProductionOrderHeaderStatusEnum;
+    totalWeight?: number;
+    totalProcessedWeight?: number;
+    totalDuration?: number;
   };
 
 export type ProductionPlanningUpdateProductionOrderHeaderByIdPayload =
   ProductionPlanningUpdateProductionOrderHeaderByIdInput & {
     code?: string;
     status?: ProductionPlanningProductionOrderHeaderStatusEnum;
+    totalWeight?: number;
+    totalProcessedWeight?: number;
+    totalDuration?: number;
   };
 
 export type ProductionPlanningUpdateProductionOrderHeadersPayload =
   ProductionPlanningUpdateProductionOrderHeadersInput & {
     code?: string;
     status?: ProductionPlanningProductionOrderHeaderStatusEnum;
+    totalWeight?: number;
+    totalProcessedWeight?: number;
+    totalDuration?: number;
   };

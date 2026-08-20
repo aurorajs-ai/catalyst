@@ -85,16 +85,19 @@ export const ProductionPlanningProductionOrderHeaderFieldSchema: FieldSchema[] =
     name: 'totalWeight',
     type: 'int',
     nullable: true,
+    readonly: true,
   },
   {
     name: 'totalProcessedWeight',
     type: 'int',
     nullable: true,
+    readonly: true,
   },
   {
     name: 'totalDuration',
     type: 'int',
     nullable: true,
+    readonly: true,
   },
   {
     name: 'positions',
