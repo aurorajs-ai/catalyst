@@ -30,19 +30,21 @@ describe('DateTimeTypeHandler', () => {
             expect(datetime_type_handler_1.DateTimeTypeHandler.sanitize('garbage')).toBe('garbage');
         });
     });
+    /**
+     * The server never adds or subtracts a timezone on a date field. The value
+     * is stored in UTC and handed to the consumer exactly as stored; converting
+     * it for display is the consumer's job.
+     *
+     * The retired `format()` returned `toLocaleString('en-US', { timeZone })` — a
+     * localized presentation string, not a corrected instant. Because `sanitize()`
+     * reversed it with `new Date()`, which interprets a zone-less string in the
+     * SERVER's timezone, a value read and re-saved unchanged drifted by the
+     * server's own offset: 0h on a Madrid server, +2h on a UTC one, +6h from
+     * New York. Removing `format()` is what closes that.
+     */
     describe('format', () => {
-        it('returns the value unchanged when no timezone is given', () => {
-            expect(datetime_type_handler_1.DateTimeTypeHandler.format('2026-06-16T10:30:00.000Z')).toBe('2026-06-16T10:30:00.000Z');
-        });
-        it('applies the timezone when provided', () => {
-            const out = datetime_type_handler_1.DateTimeTypeHandler.format('2026-06-16T10:30:00.000Z', {
-                timezone: 'America/New_York',
-            });
-            expect(typeof out).toBe('string');
-            expect(out).not.toBe('2026-06-16T10:30:00.000Z');
-        });
-        it('returns null untouched', () => {
-            expect(datetime_type_handler_1.DateTimeTypeHandler.format(null, { timezone: 'UTC' })).toBeNull();
+        it('declares no format(): the server applies no timezone to a dateTime', () => {
+            expect(datetime_type_handler_1.DateTimeTypeHandler.format).toBeUndefined();
         });
     });
 });

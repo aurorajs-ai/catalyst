@@ -4,7 +4,7 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';
-import { DateTimePicker, ValidationMessagePipe } from '@aurora';
+import { DateTimePicker, toWireDateTime, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
@@ -108,7 +108,7 @@ export class RefreshTokenFormComponent {
       accessTokenId: init?.accessTokenId ?? null,
       token: init?.token ?? '',
       isRevoked: init?.isRevoked ?? false,
-      expiresAt: init?.expiresAt ?? null,
+      expiresAt: toWireDateTime(init?.expiresAt),
     };
   });
 

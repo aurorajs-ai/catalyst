@@ -4,7 +4,7 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import { DateTimePicker, ValidationMessagePipe } from '@aurora';
+import { DateTimePicker, toWireDateTime, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -129,7 +129,7 @@ export class AccessTokenFormComponent {
       token: init?.token ?? '',
       name: init?.name ?? '',
       isRevoked: init?.isRevoked ?? false,
-      expiresAt: init?.expiresAt ?? null,
+      expiresAt: toWireDateTime(init?.expiresAt),
     };
   });
 

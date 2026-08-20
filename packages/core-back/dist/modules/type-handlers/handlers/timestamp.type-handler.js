@@ -1,6 +1,16 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.TimestampTypeHandler = void 0;
+/**
+ * Handler for the `timestamp` Aurora type: a numeric Unix epoch, which carries
+ * no timezone by construction.
+ *
+ * **The server applies no timezone to a date field.** This handler declares NO
+ * `format()`. The retired one was a copy of the `dateTime` handler's —
+ * `toLocaleString('en-US', { timeZone })` — and was already inert here, because
+ * its `string | Date` branch never sees a number. It is gone so it cannot wake
+ * up if a caller ever passes a string.
+ */
 exports.TimestampTypeHandler = {
     validate(value, options) {
         if (options?.nullable && (value === null || value === undefined))
@@ -20,22 +30,6 @@ exports.TimestampTypeHandler = {
             if (isNaN(date.getTime()))
                 return value;
             return date.toISOString();
-        }
-        return value;
-    },
-    /**
-     * Format: apply timezone when returning data to the consumer.
-     */
-    format(value, options) {
-        if (value === null || value === undefined)
-            return value;
-        if (!options?.timezone)
-            return value;
-        if (typeof value === 'string' || value instanceof Date) {
-            const date = new Date(value);
-            if (isNaN(date.getTime()))
-                return value;
-            return date.toLocaleString('en-US', { timeZone: options.timezone });
         }
         return value;
     },

@@ -4,7 +4,7 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';
-import { DatePicker, itemLabelOf, ValidationMessagePipe } from '@aurora';
+import { DatePicker, itemLabelOf, toWireDate, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
@@ -225,10 +225,10 @@ export class ProductionOrderHeaderFormComponent {
       id: init?.id ?? null,
       productionCenterId: init?.productionCenterId ?? null,
       productId: init?.productId ?? null,
-      estimatedStartDate: init?.estimatedStartDate ?? null,
-      estimatedEndDate: init?.estimatedEndDate ?? null,
-      startDate: init?.startDate ?? null,
-      endDate: init?.endDate ?? null,
+      estimatedStartDate: toWireDate(init?.estimatedStartDate),
+      estimatedEndDate: toWireDate(init?.estimatedEndDate),
+      startDate: toWireDate(init?.startDate),
+      endDate: toWireDate(init?.endDate),
       totalEstimatedWeight: init?.totalEstimatedWeight ?? null,
     };
   });
