@@ -7,7 +7,10 @@
  * "Maestros" group active on the "Campañas" route. Matching must respect segment
  * boundaries.
  *
- * Every row must FAIL if the boundary check is removed.
+ * Two rows are the discriminating ones — they FAIL if the boundary check degrades back to a
+ * plain `startsWith`: "text prefix on a different segment" here and "keeps a sibling group
+ * closed" below. The rest pin the shapes that must keep working (exact match, descendant
+ * route, query string, fragment, unrelated route).
  */
 import '@angular/compiler';
 import { hasActiveNavDescendant, isNavItemActive } from './nav-active';
