@@ -133,6 +133,7 @@
     "ProductionOrderHeader": "Production Order Header",
     "ProductionOrderHeaderDetails": "Production order header details",
     "ProductionOrderHeaderDetailsDescription": "Fill in the production order header information.",
+    "ProductionResults": "Production results",
     "RowId": "RowId",
     "StartDate": "Start Date",
     "Status": "Status",

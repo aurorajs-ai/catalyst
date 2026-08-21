@@ -2,19 +2,28 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-header.aurora.yaml
  */
-import { Component, input, linkedSignal, output } from '@angular/core';
+import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';
 import { DatePicker, itemLabelOf, toWireDate, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-import { KilogramsInputDirective } from '../../shared/directives/kilograms-input.directive';
 import {
   type ProductionPlanningProduct,
   type ProductionPlanningProductionCenter,
   type ProductionPlanningProductionOrderHeader,
 } from '@src/src/app/aurora.types';
+import { formatGramsAsKilograms, formatSecondsAsHms, KilogramsInputDirective } from '../../shared';
+
+// #region customizations — production results, read-only
+/** Shown when the backend has not written the value yet; a zero would read as a real measurement. */
+const EMPTY_RESULT = '\u2014';
+
+function kilogramsLabel(grams: number | null | undefined): string {
+  return grams == null ? EMPTY_RESULT : `${formatGramsAsKilograms(grams)} Kg`;
+}
+// #endregion customizations
 
 @Component({
   selector: 'au-production-order-header-form',
@@ -191,6 +200,52 @@ import {
           }
         </hlm-field>
 
+        <!-- #region customizations -->
+        @if (mode() === 'edit') {
+          <div class="col-span-12 mt-1 flex items-center gap-3">
+            <span class="text-muted-foreground shrink-0 text-xs font-medium">
+              {{ t('production-planning.production-order-header.ProductionResults') }}
+            </span>
+            <span class="bg-border h-px flex-1"></span>
+          </div>
+
+          <div class="col-span-12 flex flex-col gap-1 md:col-span-4">
+            <span class="text-muted-foreground text-xs">
+              {{ t('production-planning.production-order-header.TotalWeight') }}
+            </span>
+            <span
+              data-testid="total-weight"
+              class="text-sm font-medium"
+            >
+              {{ totalWeightLabel() }}
+            </span>
+          </div>
+
+          <div class="col-span-12 flex flex-col gap-1 md:col-span-4">
+            <span class="text-muted-foreground text-xs">
+              {{ t('production-planning.production-order-header.TotalProcessedWeight') }}
+            </span>
+            <span
+              data-testid="total-processed-weight"
+              class="text-sm font-medium"
+            >
+              {{ totalProcessedWeightLabel() }}
+            </span>
+          </div>
+
+          <div class="col-span-12 flex flex-col gap-1 md:col-span-4">
+            <span class="text-muted-foreground text-xs">
+              {{ t('production-planning.production-order-header.TotalDuration') }}
+            </span>
+            <span
+              data-testid="total-duration"
+              class="text-sm font-medium"
+            >
+              {{ totalDurationLabel() }}
+            </span>
+          </div>
+        }
+        <!-- #endregion customizations -->
       </form>
     </ng-container>
   `,
@@ -205,6 +260,17 @@ export class ProductionOrderHeaderFormComponent {
   readonly cancel = output<void>();
   readonly productionCenterOptions = input<ProductionPlanningProductionCenter[]>([]);
   readonly productOptions = input<ProductionPlanningProduct[]>([]);
+
+  // #region customizations — the three results are `readonly` in the schema: displayed, never edited
+  protected readonly totalWeightLabel = computed(() => kilogramsLabel(this.initial()?.totalWeight));
+  protected readonly totalProcessedWeightLabel = computed(() =>
+    kilogramsLabel(this.initial()?.totalProcessedWeight),
+  );
+  protected readonly totalDurationLabel = computed(() => {
+    const seconds = this.initial()?.totalDuration;
+    return seconds == null ? EMPTY_RESULT : formatSecondsAsHms(seconds);
+  });
+  // #endregion customizations
 
   protected readonly productionCenterItemToString = itemLabelOf(this.productionCenterOptions);
   protected readonly productItemToString = itemLabelOf(this.productOptions);
