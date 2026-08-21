@@ -6,16 +6,17 @@
  * SapEventLog es log inmutable (notification-only desde SAP). Sin form(), validadores ni submit.
  */
 import { Component, computed, input, signal } from '@angular/core';
+import { StatusBadge } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideCopy } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type SapIntegrationSapEventLog } from '@src/src/app/aurora.types';
-import { SapEventLogStatusBadge } from './sap-event-log-status-badge.component';
+import { SAP_EVENT_LOG_STATUS_COLORS } from '../sap-event-log.status-colors';
 
 @Component({
   selector: 'au-sap-event-log-form',
-  imports: [TranslocoDirective, NgIcon, HlmButtonImports, SapEventLogStatusBadge],
+  imports: [TranslocoDirective, NgIcon, HlmButtonImports, StatusBadge],
   providers: [provideTranslocoScope('sap-integration'), provideIcons({ lucideCopy, lucideCheck })],
   template: `
     <ng-container *transloco="let t; scope: 'sap-integration'">
@@ -57,7 +58,11 @@ import { SapEventLogStatusBadge } from './sap-event-log-status-badge.component';
           <span class="text-muted-foreground text-xs">
             {{ t('sap-integration.sap-event-log.StatusLabel') }}
           </span>
-          <au-sap-event-log-status-badge [status]="initial()?.status" />
+          <au-status-badge
+            [status]="initial()?.status"
+            [colors]="statusColors"
+            prefix="sap-integration.sap-event-log.Status"
+          />
         </div>
 
         <!-- Attempts -->
@@ -122,6 +127,8 @@ import { SapEventLogStatusBadge } from './sap-event-log-status-badge.component';
 export class SapEventLogFormComponent {
   // inputs
   readonly initial = input<SapIntegrationSapEventLog | null>(null);
+
+  protected readonly statusColors = SAP_EVENT_LOG_STATUS_COLORS;
 
   // computed
 

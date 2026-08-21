@@ -27,19 +27,13 @@
     "EventCreated": "Event created",
     "EventFinished": "Event finished",
     "EventDeleted": "Event deleted",
-    "InProgress": "In progress",
-    "Finished": "Finished",
     "Finish": "Finish",
     "Weight": "Weight",
     "End": "End",
     "NoEvents": "No events",
     "NoEventsHint": "Select a batch and create a new event",
     "DeleteEventTitle": "Delete event",
-    "DeleteEventMessage": "This will permanently delete the event. Continue?",
-    "TypeStopPROCESS_COMPLETED": "Process completed",
-    "TypeStopWORK_STOP": "Work stop",
-    "TypeStopISSUE": "Issue",
-    "TypeStopOTHER": "Other"
+    "DeleteEventMessage": "This will permanently delete the event. Continue?"
   },
   "equipment": {
     "Equipment": "Equipment",

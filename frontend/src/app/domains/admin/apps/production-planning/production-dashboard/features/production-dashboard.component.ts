@@ -8,7 +8,7 @@ import {
   type OnInit,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { listContainerClass, useBreadcrumbs } from '@aurora';
+import { listContainerClass, StatusBadge, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -26,9 +26,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import {
   FinishEventFlowService,
-  GetColorStatusPipe,
   GramsToKgPipe,
-  StatusBadge,
+  PRODUCTION_ORDER_STATUS_COLORS,
 } from '../../shared';
 import { parsePositionEquipments } from '../data-access/event-form.derive';
 import { ProductionDashboardSocketService } from '../data-access/production-dashboard-socket.service';
@@ -64,7 +63,6 @@ import { EventListComponent } from './event-list.component';
     HlmInputImports,
     HlmAlertDialogImports,
     GramsToKgPipe,
-    GetColorStatusPipe,
     StatusBadge,
     BatchDetailSheetComponent,
     EventFormSheetComponent,
@@ -170,9 +168,11 @@ import { EventListComponent } from './event-list.component';
                     }
                   </span>
                   @if (position.status) {
-                    <production-planning-status-badge [color]="position.status | getColorStatus">
-                      {{ position.status }}
-                    </production-planning-status-badge>
+                    <au-status-badge
+                      [status]="position.status"
+                      [colors]="statusColors"
+                      prefix="production-planning.production-order-position.Status"
+                    />
                   }
                 </button>
               } @empty {
@@ -268,6 +268,7 @@ export default class ProductionDashboardComponent implements OnInit, OnDestroy {
   protected readonly socket = inject(ProductionDashboardSocketService);
 
   protected readonly containerClass = listContainerClass('standalone');
+  protected readonly statusColors = PRODUCTION_ORDER_STATUS_COLORS;
   protected readonly resolvedData = this.route.snapshot.data[
     'data'
   ] as ProductionDashboardResolvedData;
