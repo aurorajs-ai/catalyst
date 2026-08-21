@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-header.aurora.yaml
  */
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { useAggregateShell, useBreadcrumbs } from '@aurora';
+import { StatusBadge, useAggregateShell, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideReceipt } from '@ng-icons/lucide';
@@ -18,6 +18,7 @@ import {
   type ProductionPlanningProductionOrderHeader,
 } from '@src/src/app/aurora.types';
 import { ProductionOrderPositionListComponent } from '../../production-order-position/features';
+import { PRODUCTION_ORDER_STATUS_COLORS } from '../../shared';
 import { PRODUCTION_ORDER_HEADER_DETAIL_CONFIG } from '../data-access/production-order-header.detail-config';
 import { PRODUCTION_ORDER_HEADER_LIST_CONFIG } from '../data-access/production-order-header.list-config';
 import { ProductionOrderHeaderFormComponent } from './production-order-header-form.component';
@@ -29,6 +30,7 @@ import { ProductionOrderHeaderFormComponent } from './production-order-header-fo
     HlmButtonImports,
     HlmCardImports,
     HlmSpinnerImports,
+    StatusBadge,
     ProductionOrderHeaderFormComponent,
     ProductionOrderPositionListComponent,
   ],
@@ -49,29 +51,45 @@ import { ProductionOrderHeaderFormComponent } from './production-order-header-fo
         </div>
 
         <!-- Toolbar -->
-        <div class="flex items-center justify-end gap-2">
-          <button
-            hlmBtn
-            variant="outline"
-            size="sm"
-            (click)="onCancel()"
-          >
-            {{ t('Cancel') }}
-          </button>
-          <button
-            type="submit"
-            [disabled]="
-              form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
-            "
-            hlmBtn
-            size="sm"
-            form="production-order-header-form"
-          >
-            @if (shell.loading()) {
-              <hlm-spinner class="text-sm" />
-            }
-            {{ mode() === 'new' ? t('Create') : t('Save') }}
-          </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- #region customizations — campaign identity, at the height of the actions so the header keeps its height -->
+          @if (campaign(); as current) {
+            <div class="flex min-w-0 items-center gap-2">
+              @if (current.code) {
+                <span class="truncate font-mono text-sm font-medium">{{ current.code }}</span>
+              }
+              <au-status-badge
+                [status]="current.status"
+                [colors]="statusColors"
+                prefix="production-planning.production-order-header.Status"
+              />
+            </div>
+          }
+          <!-- #endregion customizations -->
+          <div class="ml-auto flex shrink-0 items-center gap-2">
+            <button
+              hlmBtn
+              variant="outline"
+              size="sm"
+              (click)="onCancel()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              type="submit"
+              [disabled]="
+                form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
+              "
+              hlmBtn
+              size="sm"
+              form="production-order-header-form"
+            >
+              @if (shell.loading()) {
+                <hlm-spinner class="text-sm" />
+              }
+              {{ mode() === 'new' ? t('Create') : t('Save') }}
+            </button>
+          </div>
         </div>
 
         <!-- Form card -->
@@ -136,6 +154,13 @@ export default class ProductionOrderHeaderDetailComponent {
     listConfig: PRODUCTION_ORDER_HEADER_LIST_CONFIG,
     detailConfig: PRODUCTION_ORDER_HEADER_DETAIL_CONFIG,
   });
+
+  // #region customizations — identity shown next to the actions; absent while creating
+  protected readonly statusColors = PRODUCTION_ORDER_STATUS_COLORS;
+  protected readonly campaign = computed(() =>
+    this.mode() === 'edit' ? this.shell.initial() : null,
+  );
+  // #endregion customizations
 
   readonly productionCenterOptions = signal<ProductionPlanningProductionCenter[]>([]);
   readonly productOptions = signal<ProductionPlanningProduct[]>([]);
