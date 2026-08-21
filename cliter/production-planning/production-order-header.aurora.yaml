@@ -114,7 +114,7 @@ aggregateProperties:
     unsigned: true
     readonly: true
     description: |
-      Actual total weight produced in the smallest unit (e.g., grams). NULL indicates production has not been completed or weighed. Updated upon completion or during production progress tracking.
+      Weight registered at the initial weighing stage (`Pesada inicial` process), accumulated across all positions of this order, in the smallest unit (e.g., grams). NULL indicates nothing has been weighed in yet. Accumulated from position-level events during finish-production, distinct from totalProcessedWeight (primary conditioning stage): the gap between the two is the loss of the process. Inherited the legacy name `totalInitialWeight`, which said this out loud.
   - name: totalProcessedWeight
     type: int
     nullable: true

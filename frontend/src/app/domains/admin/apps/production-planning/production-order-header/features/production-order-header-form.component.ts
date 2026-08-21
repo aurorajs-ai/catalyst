@@ -6,9 +6,12 @@ import { Component, computed, input, linkedSignal, output } from '@angular/core'
 import { form, FormField, required, submit } from '@angular/forms/signals';
 import { DatePicker, itemLabelOf, toWireDate, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideInfo } from '@ng-icons/lucide';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import {
   type ProductionPlanningProduct,
   type ProductionPlanningProductionCenter,
@@ -36,8 +39,10 @@ function kilogramsLabel(grams: number | null | undefined): string {
     HlmSelectImports,
     DatePicker,
     KilogramsInputDirective,
+    NgIcon,
+    HlmTooltipImports,
   ],
-  providers: [provideTranslocoScope('production-planning')],
+  providers: [provideTranslocoScope('production-planning'), provideIcons({ lucideInfo })],
   template: `
     <ng-container *transloco="let t; scope: 'production-planning'">
       <form
@@ -210,8 +215,21 @@ function kilogramsLabel(grams: number | null | undefined): string {
           </div>
 
           <div class="col-span-12 flex flex-col gap-1 md:col-span-4">
-            <span class="text-muted-foreground text-xs">
+            <span class="text-muted-foreground flex items-center gap-1 text-xs">
               {{ t('production-planning.production-order-header.TotalWeight') }}
+              <!-- tabindex + aria-label: the explanation must reach the keyboard and the screen
+                   reader, not the mouse pointer alone. -->
+              <span
+                tabindex="0"
+                class="inline-flex cursor-help"
+                [attr.aria-label]="t('production-planning.production-order-header.TotalWeightHint')"
+                [hlmTooltip]="t('production-planning.production-order-header.TotalWeightHint')"
+              >
+                <ng-icon
+                  name="lucideInfo"
+                  class="text-[length:--spacing(3.5)]"
+                />
+              </span>
             </span>
             <span
               data-testid="total-weight"
@@ -222,8 +240,25 @@ function kilogramsLabel(grams: number | null | undefined): string {
           </div>
 
           <div class="col-span-12 flex flex-col gap-1 md:col-span-4">
-            <span class="text-muted-foreground text-xs">
+            <span class="text-muted-foreground flex items-center gap-1 text-xs">
               {{ t('production-planning.production-order-header.TotalProcessedWeight') }}
+              <!-- tabindex + aria-label: the explanation must reach the keyboard and the screen
+                   reader, not the mouse pointer alone. -->
+              <span
+                tabindex="0"
+                class="inline-flex cursor-help"
+                [attr.aria-label]="
+                  t('production-planning.production-order-header.TotalProcessedWeightHint')
+                "
+                [hlmTooltip]="
+                  t('production-planning.production-order-header.TotalProcessedWeightHint')
+                "
+              >
+                <ng-icon
+                  name="lucideInfo"
+                  class="text-[length:--spacing(3.5)]"
+                />
+              </span>
             </span>
             <span
               data-testid="total-processed-weight"

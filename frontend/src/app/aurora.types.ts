@@ -4954,7 +4954,7 @@ export type ProductionPlanningProductionOrderHeader = {
   totalEstimatedWeight?: Maybe<Scalars['GraphQLInt']['output']>;
   /** Weight produced during the compacting/granulating processing stage, accumulated across all positions of this order, in the smallest unit (e.g., grams). NULL indicates this processing stage has not yet produced output. Accumulated from position-level events during finish-production, distinct from totalWeight (initial weighing stage). */
   totalProcessedWeight?: Maybe<Scalars['GraphQLInt']['output']>;
-  /** Actual total weight produced in the smallest unit (e.g., grams). NULL indicates production has not been completed or weighed. Updated upon completion or during production progress tracking. */
+  /** Weight registered at the initial weighing stage (`Pesada inicial` process), accumulated across all positions of this order, in the smallest unit (e.g., grams). NULL indicates nothing has been weighed in yet. Accumulated from position-level events during finish-production, distinct from totalProcessedWeight (primary conditioning stage): the gap between the two is the loss of the process. Inherited the legacy name `totalInitialWeight`, which said this out loud. */
   totalWeight?: Maybe<Scalars['GraphQLInt']['output']>;
   /** Timestamp of the last update to the production order header. Automatically updated by the system on any field modification. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;

@@ -147,7 +147,9 @@
     "TotalDuration": "Duración total",
     "TotalEstimatedWeight": "Peso objetivo total",
     "TotalProcessedWeight": "Peso procesado total",
-    "TotalWeight": "Peso total"
+    "TotalProcessedWeightHint": "Peso total registrado en el acondicionamiento primario",
+    "TotalWeight": "Peso inicial total",
+    "TotalWeightHint": "Peso total registrado en la pesada inicial"
   },
   "production-order-position": {
     "Accounts": "Operarios",
