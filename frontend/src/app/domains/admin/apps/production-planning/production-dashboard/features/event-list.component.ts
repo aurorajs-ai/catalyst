@@ -1,19 +1,17 @@
 import { DatePipe } from '@angular/common';
-import {
-  Component,
-  computed,
-  effect,
-  input,
-  output,
-  signal,
-  type OnDestroy,
-} from '@angular/core';
+import { Component, computed, effect, input, output, signal, type OnDestroy } from '@angular/core';
+import { StatusBadge } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideClipboardList, lucideOctagonX, lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { GramsToKgPipe, SecondsToHmsPipe, StatusBadge, GetColorTypeStopPipe } from '../../shared';
-import { formatSecondsAsHms } from '../../shared/pipes/seconds-to-hms.pipe';
+import {
+  formatSecondsAsHms,
+  GramsToKgPipe,
+  PRODUCTION_EVENT_STATUS_COLORS,
+  PRODUCTION_EVENT_TYPE_STOP_COLORS,
+  SecondsToHmsPipe,
+} from '../../shared';
 import {
   computeLiveCounters,
   sortDashboardEvents,
@@ -39,7 +37,6 @@ import type { DashboardPositionEvent } from '../data-access/production-dashboard
     GramsToKgPipe,
     SecondsToHmsPipe,
     StatusBadge,
-    GetColorTypeStopPipe,
   ],
   host: { class: 'block h-full overflow-y-auto' },
   template: `
@@ -51,7 +48,9 @@ import type { DashboardPositionEvent } from '../data-access/production-dashboard
         @for (event of sortedEvents(); track event.id) {
           @if (event.status === 'IN_PROGRESS') {
             <!-- Live event card -->
-            <div class="border-primary bg-card flex flex-col gap-3 rounded-xl border-2 p-5 shadow-sm">
+            <div
+              class="border-primary bg-card flex flex-col gap-3 rounded-xl border-2 p-5 shadow-sm"
+            >
               <div class="flex items-start justify-between gap-2 border-b pb-2">
                 <div class="flex min-w-0 flex-col">
                   <span class="text-lg font-bold">{{ event.process?.name }}</span>
@@ -67,9 +66,11 @@ import type { DashboardPositionEvent } from '../data-access/production-dashboard
                   }
                 </div>
                 <div class="flex flex-col items-end gap-1">
-                  <production-planning-status-badge color="purple">
-                    {{ t('production-planning.dashboard.InProgress') }}
-                  </production-planning-status-badge>
+                  <au-status-badge
+                    [status]="event.status"
+                    [colors]="statusColors"
+                    prefix="production-planning.production-order-position-event.Status"
+                  />
                   <span class="text-primary font-mono text-2xl font-bold">
                     {{ counterDisplay()[event.id] || '00:00:00' }}
                   </span>
@@ -118,19 +119,25 @@ import type { DashboardPositionEvent } from '../data-access/production-dashboard
                   }
                 </div>
                 <div class="flex flex-col items-end gap-1">
-                  <production-planning-status-badge color="gray">
-                    {{ t('production-planning.dashboard.Finished') }}
-                  </production-planning-status-badge>
+                  <au-status-badge
+                    [status]="event.status"
+                    [colors]="statusColors"
+                    prefix="production-planning.production-order-position-event.Status"
+                  />
                   <span class="text-muted-foreground font-mono text-lg">
                     {{ event.totalDuration | secondsToHms }}
                   </span>
                 </div>
               </div>
-              <div class="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+              <div
+                class="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-sm"
+              >
                 @if (event.typeStop) {
-                  <production-planning-status-badge [color]="event.typeStop | getColorTypeStop">
-                    {{ t('production-planning.dashboard.TypeStop' + event.typeStop) }}
-                  </production-planning-status-badge>
+                  <au-status-badge
+                    [status]="event.typeStop"
+                    [colors]="typeStopColors"
+                    prefix="production-planning.production-order-position-event.TypeStop"
+                  />
                 }
                 @if (event.totalWeight) {
                   <span>
@@ -172,6 +179,9 @@ export class EventListComponent implements OnDestroy {
   readonly events = input<DashboardPositionEvent[]>([]);
   readonly finishRequested = output<DashboardPositionEvent>();
   readonly deleteRequested = output<DashboardPositionEvent>();
+
+  protected readonly statusColors = PRODUCTION_EVENT_STATUS_COLORS;
+  protected readonly typeStopColors = PRODUCTION_EVENT_TYPE_STOP_COLORS;
 
   protected readonly sortedEvents = computed(() => sortDashboardEvents(this.events()));
 

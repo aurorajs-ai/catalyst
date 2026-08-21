@@ -2,11 +2,11 @@
  * @aurora-catalyst-generated
  * @source cliter/lacrem/shipment.aurora.yaml
  */
-import { DateCell, type DataTableColumnDef } from '@aurora';
+import { DateCell, StatusBadgeCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type LacremShipment } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
-import { ShipmentStatusBadge } from './features/shipment-status-badge.component';
+import { SHIPMENT_STATUS_COLORS } from './shipment.status-colors';
 
 export const getShipmentStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -42,9 +42,12 @@ export const getShipmentStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: (info) =>
-        flexRenderComponent(ShipmentStatusBadge, {
-          inputs: { status: info.getValue<string>() },
+      cell: () =>
+        flexRenderComponent(StatusBadgeCell, {
+          inputs: {
+            colors: SHIPMENT_STATUS_COLORS,
+            prefix: 'lacrem.shipment.Status',
+          },
         }),
     },
     {

@@ -2,10 +2,11 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-header.aurora.yaml
  */
-import { DateCell, EnumCell, type DataTableColumnDef } from '@aurora';
+import { DateCell, StatusBadgeCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ProductionPlanningProductionOrderHeader } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { PRODUCTION_ORDER_STATUS_COLORS } from '../shared/status-colors';
 
 export const getProductionOrderHeaderStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -62,8 +63,11 @@ export const getProductionOrderHeaderStandaloneColumns = (properties?: {
       filterable: true,
       exportable: true,
       cell: () =>
-        flexRenderComponent(EnumCell, {
-          inputs: { prefix: 'production-planning.production-order-header.Status' },
+        flexRenderComponent(StatusBadgeCell, {
+          inputs: {
+            colors: PRODUCTION_ORDER_STATUS_COLORS,
+            prefix: 'production-planning.production-order-header.Status',
+          },
         }),
     },
     {

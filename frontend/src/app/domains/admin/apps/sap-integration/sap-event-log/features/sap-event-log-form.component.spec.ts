@@ -46,8 +46,14 @@ describe('SapEventLogFormComponent (pure display)', () => {
       imports: [
         SapEventLogFormComponent,
         TranslocoTestingModule.forRoot({
-          langs: { en: {}, es: {} },
-          translocoConfig: { defaultLang: 'en' },
+          // Flat keys, as TranslocoService stores them once a scope is merged — the status badge
+          // resolves its label through one of them. `availableLangs` is mandatory: without it
+          // Transloco reads 'en' as a scope, prefixes every key with 'en.' and all lookups miss.
+          langs: {
+            en: { 'sap-integration.sap-event-log.Status.PROCESSED': 'Processed' },
+            es: {},
+          },
+          translocoConfig: { defaultLang: 'en', availableLangs: ['en', 'es'] },
         }),
       ],
     });
@@ -88,9 +94,11 @@ describe('SapEventLogFormComponent (pure display)', () => {
       expect(text).toContain('3');
     });
 
-    it('renders the status badge component', () => {
-      const badge = fixture.nativeElement.querySelector('au-sap-event-log-status-badge');
-      expect(badge).not.toBeNull();
+    it('renders the status inside a badge, colored by the module policy', () => {
+      const badge: HTMLElement = fixture.nativeElement.querySelector('[data-slot="badge"]');
+
+      expect(badge.textContent?.trim()).toBe('Processed');
+      expect(badge.className).toContain('bg-green-100');
     });
   });
 

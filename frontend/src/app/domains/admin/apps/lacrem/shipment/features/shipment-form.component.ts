@@ -7,16 +7,17 @@
  * Sin form(), validadores, submit ni output save.
  */
 import { Component, computed, input, signal } from '@angular/core';
+import { StatusBadge } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideCopy } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type LacremShipment } from '@src/src/app/aurora.types';
-import { ShipmentStatusBadge } from './shipment-status-badge.component';
+import { SHIPMENT_STATUS_COLORS } from '../shipment.status-colors';
 
 @Component({
   selector: 'au-shipment-form',
-  imports: [TranslocoDirective, NgIcon, HlmButtonImports, ShipmentStatusBadge],
+  imports: [TranslocoDirective, NgIcon, HlmButtonImports, StatusBadge],
   providers: [provideTranslocoScope('lacrem'), provideIcons({ lucideCopy, lucideCheck })],
   template: `
     <ng-container *transloco="let t; scope: 'lacrem'">
@@ -30,7 +31,11 @@ import { ShipmentStatusBadge } from './shipment-status-badge.component';
         <!-- Status -->
         <div class="flex flex-col items-start gap-1">
           <span class="text-muted-foreground text-xs">{{ t('lacrem.shipment.Status') }}</span>
-          <au-shipment-status-badge [status]="initial()?.status" />
+          <au-status-badge
+            [status]="initial()?.status"
+            [colors]="statusColors"
+            prefix="lacrem.shipment.Status"
+          />
         </div>
 
         <!-- AttemptNumber -->
@@ -81,6 +86,8 @@ import { ShipmentStatusBadge } from './shipment-status-badge.component';
 export class ShipmentFormComponent {
   // inputs
   readonly initial = input<LacremShipment | null>(null);
+
+  protected readonly statusColors = SHIPMENT_STATUS_COLORS;
 
   // computed
 

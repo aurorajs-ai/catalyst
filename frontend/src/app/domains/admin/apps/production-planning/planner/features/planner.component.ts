@@ -6,10 +6,10 @@ import {
   transferArrayItem,
   type CdkDragDrop,
 } from '@angular/cdk/drag-drop';
-import { ActivatedRoute } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { listContainerClass, useBreadcrumbs } from '@aurora';
+import { ActivatedRoute } from '@angular/router';
+import { listContainerClass, StatusBadge, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -25,12 +25,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
-import {
-  ProgressArc,
-  StatusBadge,
-  GetColorStatusPipe,
-  GramsToKgPipe,
-} from '../../shared';
+import { GramsToKgPipe, PRODUCTION_ORDER_STATUS_COLORS, ProgressArc } from '../../shared';
 import { PlannerAssignmentService } from '../data-access/planner-assignment.service';
 import {
   computeCampaignProgress,
@@ -54,14 +49,17 @@ function initials(name: string | null, surname: string | null, fallback: string)
 
 @Component({
   selector: 'production-planning-planner',
-  providers: [provideTranslocoScope('production-planning'), provideIcons({
-    lucideCalendarClock,
-    lucideChevronDown,
-    lucideFactory,
-    lucideSearch,
-    lucideUserPlus,
-    lucideX,
-  })],
+  providers: [
+    provideTranslocoScope('production-planning'),
+    provideIcons({
+      lucideCalendarClock,
+      lucideChevronDown,
+      lucideFactory,
+      lucideSearch,
+      lucideUserPlus,
+      lucideX,
+    }),
+  ],
   imports: [
     CdkDropListGroup,
     CdkDropList,
@@ -76,7 +74,6 @@ function initials(name: string | null, surname: string | null, fallback: string)
     HlmCheckboxImports,
     ProgressArc,
     StatusBadge,
-    GetColorStatusPipe,
     GramsToKgPipe,
   ],
   host: { class: 'block' },
@@ -243,7 +240,7 @@ function initials(name: string | null, surname: string | null, fallback: string)
             </hlm-popover>
           </div>
 
-          <div class="columns-[300px] gap-4 overflow-y-auto p-4 [column-gap:1rem]">
+          <div class="columns-[300px] gap-4 [column-gap:1rem] overflow-y-auto p-4">
             @for (position of filteredPositions(); track position.id) {
               <div class="bg-card mb-4 break-inside-avoid rounded-xl border p-4">
                 <div class="mb-3 flex items-start justify-between gap-2">
@@ -255,9 +252,11 @@ function initials(name: string | null, surname: string | null, fallback: string)
                       </div>
                     }
                   </div>
-                  <production-planning-status-badge [color]="position.status | getColorStatus">
-                    {{ position.status }}
-                  </production-planning-status-badge>
+                  <au-status-badge
+                    [status]="position.status"
+                    [colors]="statusColors"
+                    prefix="production-planning.production-order-position.Status"
+                  />
                 </div>
 
                 <div class="mb-3 flex items-center justify-between gap-3">
@@ -266,12 +265,17 @@ function initials(name: string | null, surname: string | null, fallback: string)
                       <div class="mb-1 truncate text-sm font-medium">
                         {{ product.name }}
                         @if (product.reference) {
-                          <span class="text-muted-foreground font-normal">({{ product.reference }})</span>
+                          <span class="text-muted-foreground font-normal">
+                            ({{ product.reference }})
+                          </span>
                         }
                       </div>
                     }
                     <div class="text-muted-foreground space-y-0.5">
-                      <div>{{ t('production-planning.production-order-position.Batch') }}: {{ position.batch }}</div>
+                      <div>
+                        {{ t('production-planning.production-order-position.Batch') }}:
+                        {{ position.batch }}
+                      </div>
                       <div>{{ position.totalWeight | gramsToKg }} kg</div>
                       <div>{{ position.productionOrderHeader.productionCenter?.name }}</div>
                     </div>
@@ -317,7 +321,9 @@ function initials(name: string | null, surname: string | null, fallback: string)
                       }
                     </div>
                   } @else {
-                    <div class="text-muted-foreground flex items-center justify-center gap-1.5 p-1.5 text-xs">
+                    <div
+                      class="text-muted-foreground flex items-center justify-center gap-1.5 p-1.5 text-xs"
+                    >
                       <ng-icon name="lucideUserPlus" />
                       {{ t('production-planning.planner.DropOperatorsHere') }}
                     </div>
@@ -344,6 +350,7 @@ export default class PlannerComponent {
 
   protected readonly containerClass = listContainerClass('standalone');
   protected readonly poolContainerId = POOL_CONTAINER_ID;
+  protected readonly statusColors = PRODUCTION_ORDER_STATUS_COLORS;
   protected readonly emptySet = new Set<string>();
 
   private readonly initialData = this.route.snapshot.data['data'] as PlannerData;
@@ -442,18 +449,14 @@ export default class PlannerComponent {
         );
         break;
       case 'unassign':
-        this.assignment
-          .unassign(outcome.accountId, outcome.productionOrderPositionId)
-          .subscribe();
+        this.assignment.unassign(outcome.accountId, outcome.productionOrderPositionId).subscribe();
         event.previousContainer.data.splice(event.previousIndex, 1);
         break;
       case 'move':
         this.assignment
           .unassign(outcome.accountId, outcome.fromProductionOrderPositionId)
           .subscribe();
-        this.assignment
-          .assign(outcome.accountId, outcome.toProductionOrderPositionId)
-          .subscribe();
+        this.assignment.assign(outcome.accountId, outcome.toProductionOrderPositionId).subscribe();
         transferArrayItem(
           event.previousContainer.data,
           event.container.data,

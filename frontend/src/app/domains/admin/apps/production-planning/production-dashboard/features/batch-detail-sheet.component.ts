@@ -1,10 +1,11 @@
 import { Component, computed, input, output } from '@angular/core';
+import { StatusBadge } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideDoorOpen, lucidePackage, lucidePlus, lucideScale } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
-import { GetColorStatusPipe, GramsToKgPipe, StatusBadge } from '../../shared';
+import { GramsToKgPipe, PRODUCTION_ORDER_STATUS_COLORS } from '../../shared';
 import type { DashboardPosition, DashboardRoom } from '../data-access/production-dashboard.types';
 
 /** Read-only batch card (code, product, rooms, target weight, status) + "new event" CTA, in a left sheet. */
@@ -20,7 +21,6 @@ import type { DashboardPosition, DashboardRoom } from '../data-access/production
     HlmButtonImports,
     HlmSheetImports,
     GramsToKgPipe,
-    GetColorStatusPipe,
     StatusBadge,
   ],
   template: `
@@ -99,9 +99,11 @@ import type { DashboardPosition, DashboardRoom } from '../data-access/production
                   <p class="text-muted-foreground mb-1 text-sm">
                     {{ t('production-planning.dashboard.Status') }}
                   </p>
-                  <production-planning-status-badge [color]="batch.status | getColorStatus">
-                    {{ batch.status }}
-                  </production-planning-status-badge>
+                  <au-status-badge
+                    [status]="batch.status"
+                    [colors]="statusColors"
+                    prefix="production-planning.production-order-position.Status"
+                  />
                 </div>
               </div>
             </div>
@@ -129,6 +131,8 @@ export class BatchDetailSheetComponent {
   readonly open = input(false);
   readonly batch = input<DashboardPosition | null>(null);
   readonly rooms = input<DashboardRoom[]>([]);
+
+  protected readonly statusColors = PRODUCTION_ORDER_STATUS_COLORS;
 
   readonly closed = output<void>();
   readonly newEventRequested = output<void>();
