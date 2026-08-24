@@ -155,13 +155,13 @@ export const getProductionOrderPositionStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorKey: 'totalKilosProcessed',
-      id: 'totalKilosProcessed',
+      accessorKey: 'totalProcessedWeight',
+      id: 'totalProcessedWeight',
       size: 100,
       label: () =>
         translator?.translate(
-          'production-planning.production-order-position.TotalKilosProcessed',
-        ) ?? 'TotalKilosProcessed',
+          'production-planning.production-order-position.TotalProcessedWeight',
+        ) ?? 'TotalProcessedWeight',
       sortable: true,
       filterable: true,
       exportable: true,

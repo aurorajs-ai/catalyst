@@ -175,7 +175,7 @@
     "Title": "Lotes de producción",
     "TotalDuration": "Duración total",
     "TotalEstimatedWeight": "Peso objetivo total",
-    "TotalKilosProcessed": "Kilos procesados",
+    "TotalProcessedWeight": "Peso procesado total",
     "TotalWeight": "Peso total"
   },
   "production-order-position-event": {

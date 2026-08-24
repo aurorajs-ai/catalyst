@@ -6,6 +6,11 @@
 export * from './domain';
 
 // 2 - export infrastructure
+export type {
+  ProductionPlanningCreateProductionOrderPositionPayload,
+  ProductionPlanningUpdateProductionOrderPositionByIdPayload,
+  ProductionPlanningUpdateProductionOrderPositionsPayload,
+} from './application/production-planning-production-order-position.payload-types';
 export { ProductionPlanningDrizzleProductionOrderPositionRepository } from './infrastructure/drizzle/production-planning-drizzle-production-order-position.repository';
 export { productionPlanningProductionOrderPositionTable } from './infrastructure/drizzle/production-planning-drizzle-production-order-position.schema';
 

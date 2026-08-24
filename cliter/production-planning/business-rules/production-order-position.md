@@ -38,7 +38,7 @@ paths:
 >   `totalWeight`.
 > - **processedWeight**: peso tras condicionado primario (proceso
 >   `PRIMARY_CONDITIONING`). En el esquema catalyst el campo se llama
->   `totalKilosProcessed`.
+>   `totalProcessedWeight`.
 
 ---
 
@@ -88,7 +88,7 @@ peso del evento, escribe.
 
 > **[NOTA DE MIGRACIÓN 2026-07-13 — import a catalyst]**: los campos del
 > esquema catalyst se renombraron respecto al legacy manteniendo la semántica:
-> `initialWeight` → `totalWeight` y `processedWeight` → `totalKilosProcessed`
+> `initialWeight` → `totalWeight` y `processedWeight` → `totalProcessedWeight`
 > (position), y el peso del evento vive en `event.totalWeight`. La regla y su
 > tabla se conservan con los nombres semánticos originales; el mapeo vive aquí
 > y en el JSDoc del handler.

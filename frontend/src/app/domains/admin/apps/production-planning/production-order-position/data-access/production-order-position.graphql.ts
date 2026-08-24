@@ -56,7 +56,7 @@ export const productionPlanningProductionOrderPositionFields: TypedDocumentNode<
     endDate
     totalEstimatedWeight
     totalWeight
-    totalKilosProcessed
+    totalProcessedWeight
     totalDuration
     accounts {
       id

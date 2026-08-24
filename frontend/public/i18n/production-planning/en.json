@@ -175,7 +175,7 @@
     "Title": "Production Order Positions",
     "TotalDuration": "Total Duration",
     "TotalEstimatedWeight": "Total Estimated Weight",
-    "TotalKilosProcessed": "Total Kilos Processed",
+    "TotalProcessedWeight": "Total Processed Weight",
     "TotalWeight": "Total Weight"
   },
   "production-order-position-event": {

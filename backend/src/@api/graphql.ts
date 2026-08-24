@@ -1799,48 +1799,36 @@ export interface ProductionPlanningUpdateProductionOrderPositionEventsInput {
 export interface ProductionPlanningCreateProductionOrderPositionInput {
     id: string;
     productionOrderHeaderId: string;
-    status: ProductionPlanningProductionOrderPositionStatusEnum;
     batch?: Nullable<GraphQLString>;
     roomIds?: Nullable<string[]>;
     equipments?: Nullable<JSON>;
     startDate?: Nullable<GraphQLISODateTime>;
     endDate?: Nullable<GraphQLISODateTime>;
     totalEstimatedWeight?: Nullable<GraphQLInt>;
-    totalWeight?: Nullable<GraphQLInt>;
-    totalKilosProcessed?: Nullable<GraphQLInt>;
-    totalDuration?: Nullable<GraphQLInt>;
     accountIds?: Nullable<string[]>;
 }
 
 export interface ProductionPlanningUpdateProductionOrderPositionByIdInput {
     id: string;
     productionOrderHeaderId?: Nullable<string>;
-    status?: Nullable<ProductionPlanningProductionOrderPositionStatusEnum>;
     batch?: Nullable<GraphQLString>;
     roomIds?: Nullable<string[]>;
     equipments?: Nullable<JSON>;
     startDate?: Nullable<GraphQLISODateTime>;
     endDate?: Nullable<GraphQLISODateTime>;
     totalEstimatedWeight?: Nullable<GraphQLInt>;
-    totalWeight?: Nullable<GraphQLInt>;
-    totalKilosProcessed?: Nullable<GraphQLInt>;
-    totalDuration?: Nullable<GraphQLInt>;
     accountIds?: Nullable<string[]>;
 }
 
 export interface ProductionPlanningUpdateProductionOrderPositionsInput {
     id?: Nullable<string>;
     productionOrderHeaderId?: Nullable<string>;
-    status?: Nullable<ProductionPlanningProductionOrderPositionStatusEnum>;
     batch?: Nullable<GraphQLString>;
     roomIds?: Nullable<string[]>;
     equipments?: Nullable<JSON>;
     startDate?: Nullable<GraphQLISODateTime>;
     endDate?: Nullable<GraphQLISODateTime>;
     totalEstimatedWeight?: Nullable<GraphQLInt>;
-    totalWeight?: Nullable<GraphQLInt>;
-    totalKilosProcessed?: Nullable<GraphQLInt>;
-    totalDuration?: Nullable<GraphQLInt>;
     accountIds?: Nullable<string[]>;
 }
 
@@ -3621,7 +3609,7 @@ export interface ProductionPlanningProductionOrderPosition {
     endDate?: Nullable<GraphQLISODateTime>;
     totalEstimatedWeight?: Nullable<GraphQLInt>;
     totalWeight?: Nullable<GraphQLInt>;
-    totalKilosProcessed?: Nullable<GraphQLInt>;
+    totalProcessedWeight?: Nullable<GraphQLInt>;
     totalDuration?: Nullable<GraphQLInt>;
     accounts?: Nullable<Nullable<IamAccount>[]>;
     events?: Nullable<Nullable<ProductionPlanningProductionOrderPositionEvent>[]>;

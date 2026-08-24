@@ -35,12 +35,14 @@ export const ProductionPlanningProductionOrderPositionFieldSchema: FieldSchema[]
     type: 'enum',
     nullable: false,
     enumOptions: ['PENDING', 'IN_PROGRESS', 'ON_HOLD', 'DONE'],
+    readonly: true,
   },
   {
     name: 'code',
     type: 'varchar',
     nullable: true,
     maxLength: 36,
+    readonly: true,
   },
   {
     name: 'batch',
@@ -77,16 +79,19 @@ export const ProductionPlanningProductionOrderPositionFieldSchema: FieldSchema[]
     name: 'totalWeight',
     type: 'int',
     nullable: true,
+    readonly: true,
   },
   {
-    name: 'totalKilosProcessed',
+    name: 'totalProcessedWeight',
     type: 'int',
     nullable: true,
+    readonly: true,
   },
   {
     name: 'totalDuration',
     type: 'int',
     nullable: true,
+    readonly: true,
   },
   {
     name: 'accounts',

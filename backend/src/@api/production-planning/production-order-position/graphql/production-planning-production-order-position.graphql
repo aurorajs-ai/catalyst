@@ -61,9 +61,9 @@ type ProductionPlanningProductionOrderPosition {
   """
   totalWeight: GraphQLInt
   """
-  Total weight processed in kilograms for this position. NULL indicates processing has not been completed or measured. Used for calculating processing efficiency and yield rates.
+  Total weight processed for this position in the smallest unit (e.g., grams). NULL indicates processing has not been completed or measured. Used for calculating processing efficiency and yield rates.
   """
-  totalKilosProcessed: GraphQLInt
+  totalProcessedWeight: GraphQLInt
   """
   Total duration of the production process for this position in seconds. NULL indicates not yet calculated or production not started. Calculated as difference between endAt and startAt at finalize time, accumulated across events. Used for performance analysis and future batch planning.
   """
@@ -93,48 +93,36 @@ type ProductionPlanningProductionOrderPosition {
 input ProductionPlanningCreateProductionOrderPositionInput {
   id: ID!
   productionOrderHeaderId: ID!
-  status: ProductionPlanningProductionOrderPositionStatusEnum!
   batch: GraphQLString
   roomIds: [ID!]
   equipments: JSON
   startDate: GraphQLISODateTime
   endDate: GraphQLISODateTime
   totalEstimatedWeight: GraphQLInt
-  totalWeight: GraphQLInt
-  totalKilosProcessed: GraphQLInt
-  totalDuration: GraphQLInt
   accountIds: [ID!]
 }
 
 input ProductionPlanningUpdateProductionOrderPositionByIdInput {
   id: ID!
   productionOrderHeaderId: ID
-  status: ProductionPlanningProductionOrderPositionStatusEnum
   batch: GraphQLString
   roomIds: [ID!]
   equipments: JSON
   startDate: GraphQLISODateTime
   endDate: GraphQLISODateTime
   totalEstimatedWeight: GraphQLInt
-  totalWeight: GraphQLInt
-  totalKilosProcessed: GraphQLInt
-  totalDuration: GraphQLInt
   accountIds: [ID!]
 }
 
 input ProductionPlanningUpdateProductionOrderPositionsInput {
   id: ID
   productionOrderHeaderId: ID
-  status: ProductionPlanningProductionOrderPositionStatusEnum
   batch: GraphQLString
   roomIds: [ID!]
   equipments: JSON
   startDate: GraphQLISODateTime
   endDate: GraphQLISODateTime
   totalEstimatedWeight: GraphQLInt
-  totalWeight: GraphQLInt
-  totalKilosProcessed: GraphQLInt
-  totalDuration: GraphQLInt
   accountIds: [ID!]
 }
 

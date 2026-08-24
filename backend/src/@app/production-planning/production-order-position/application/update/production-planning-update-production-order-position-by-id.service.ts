@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position.aurora.yaml
  */
-import { ProductionPlanningUpdateProductionOrderPositionByIdInput } from '@api/graphql';
 import { ProductionPlanningDrizzleProductionOrderPositionRepository } from '@app/production-planning/production-order-position/infrastructure/drizzle/production-planning-drizzle-production-order-position.repository';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
+import { ProductionPlanningUpdateProductionOrderPositionByIdPayload } from '../production-planning-production-order-position.payload-types';
 
 @Injectable()
 export class ProductionPlanningUpdateProductionOrderPositionByIdService {
@@ -14,7 +14,7 @@ export class ProductionPlanningUpdateProductionOrderPositionByIdService {
   ) {}
 
   async main(
-    payload: ProductionPlanningUpdateProductionOrderPositionByIdInput,
+    payload: ProductionPlanningUpdateProductionOrderPositionByIdPayload,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<void> {
