@@ -32,7 +32,7 @@ export const productionPlanningProductionOrderPositionTable = pgTable(
     endDate: timestamp('end_date', { mode: 'string', withTimezone: true }),
     totalEstimatedWeight: integer('total_estimated_weight'),
     totalWeight: integer('total_weight'),
-    totalKilosProcessed: integer('total_kilos_processed'),
+    totalProcessedWeight: integer('total_processed_weight'),
     totalDuration: integer('total_duration'),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
@@ -44,6 +44,9 @@ export const productionPlanningProductionOrderPositionTable = pgTable(
     index('production_planning_production_order_position_status').on(table.status),
     uniqueIndex('production_planning_production_order_position_code').on(table.code),
     index('production_planning_production_order_position_room_ids').using('GIN', table.roomIds),
-    index('production_planning_production_order_position_equipments').using('GIN', table.equipments),
+    index('production_planning_production_order_position_equipments').using(
+      'GIN',
+      table.equipments,
+    ),
   ],
 );

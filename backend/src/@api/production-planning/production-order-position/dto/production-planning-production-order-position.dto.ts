@@ -103,9 +103,9 @@ export class ProductionPlanningProductionOrderPositionDto {
   @ApiProperty({
     type: Number,
     description:
-      'Total weight processed in kilograms for this position. NULL indicates processing has not been completed or measured. Used for calculating processing efficiency and yield rates.',
+      'Total weight processed for this position in the smallest unit (e.g., grams). NULL indicates processing has not been completed or measured. Used for calculating processing efficiency and yield rates.',
   })
-  totalKilosProcessed?: number;
+  totalProcessedWeight?: number;
 
   @ApiProperty({
     type: Number,

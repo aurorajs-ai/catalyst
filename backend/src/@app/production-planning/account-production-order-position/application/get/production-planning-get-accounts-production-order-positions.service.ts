@@ -18,10 +18,12 @@ export class ProductionPlanningGetAccountsProductionOrderPositionsService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<ProductionPlanningAccountProductionOrderPosition[]> {
-    return await this.repository.get({
+    const rows = await this.repository.get({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return rows;
   }
 }

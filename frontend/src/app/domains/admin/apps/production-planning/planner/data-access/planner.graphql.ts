@@ -20,7 +20,7 @@ export const getPositionsForPlannerQuery = gql`
       status
       batch
       totalWeight
-      totalKilosProcessed
+      totalProcessedWeight
       accounts {
         id
         username

@@ -2,7 +2,6 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position.aurora.yaml
  */
-import { ProductionPlanningProductionOrderPositionStatusEnum } from '@api/graphql';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ProductionPlanningUpdateProductionOrderPositionByIdDto {
@@ -20,13 +19,6 @@ export class ProductionPlanningUpdateProductionOrderPositionByIdDto {
     example: '35fb65d6-8bb0-51ac-b78b-323de64b539b',
   })
   productionOrderHeaderId?: string;
-
-  @ApiProperty({
-    enum: ProductionPlanningProductionOrderPositionStatusEnum,
-    description:
-      'Current workflow status of the production order position. PENDING: Initial state, awaiting resource allocation. IN_PROGRESS: Currently being manufactured. ON_HOLD: Temporarily paused due to issues or resource constraints. DONE: Production completed for this batch. Note: Position status is a subset of header status; provisioning and cancellation are managed at parent order level.',
-  })
-  status?: ProductionPlanningProductionOrderPositionStatusEnum;
 
   @ApiProperty({
     type: String,
@@ -69,27 +61,6 @@ export class ProductionPlanningUpdateProductionOrderPositionByIdDto {
       'Total estimated weight for this position in the smallest unit (e.g., grams). NULL indicates weight has not been estimated yet. Used for material planning specific to this batch.',
   })
   totalEstimatedWeight?: number;
-
-  @ApiProperty({
-    type: Number,
-    description:
-      'Actual total weight produced for this position in the smallest unit (e.g., grams). NULL indicates production has not been completed or weighed. Updated upon completion or during production progress tracking.',
-  })
-  totalWeight?: number;
-
-  @ApiProperty({
-    type: Number,
-    description:
-      'Total weight processed in kilograms for this position. NULL indicates processing has not been completed or measured. Used for calculating processing efficiency and yield rates.',
-  })
-  totalKilosProcessed?: number;
-
-  @ApiProperty({
-    type: Number,
-    description:
-      'Total duration of the production process for this position in seconds. NULL indicates not yet calculated or production not started. Calculated as difference between endAt and startAt at finalize time, accumulated across events. Used for performance analysis and future batch planning.',
-  })
-  totalDuration?: number;
 
   @ApiProperty({
     type: [String],

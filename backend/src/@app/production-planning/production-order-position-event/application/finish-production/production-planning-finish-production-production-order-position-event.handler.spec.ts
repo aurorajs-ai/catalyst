@@ -169,7 +169,7 @@ describe('ProductionPlanningFinishProductionProductionOrderPositionEventHandler'
     );
   });
 
-  it('BR-PROD-POSITION accumulation: primary conditioning process accumulates totalKilosProcessed/totalProcessedWeight instead', async () => {
+  it('BR-PROD-POSITION accumulation: primary conditioning process accumulates totalProcessedWeight instead', async () => {
     findEventByIdService.main.mockResolvedValue({
       id: 'event-1',
       productionOrderPositionId: 'pos-1',
@@ -180,7 +180,7 @@ describe('ProductionPlanningFinishProductionProductionOrderPositionEventHandler'
     findPositionByIdService.main.mockResolvedValue({
       id: 'pos-1',
       productionOrderHeaderId: 'header-1',
-      totalKilosProcessed: 300,
+      totalProcessedWeight: 300,
       totalDuration: 0,
     });
     findHeaderByIdService.main.mockResolvedValue({
@@ -193,7 +193,7 @@ describe('ProductionPlanningFinishProductionProductionOrderPositionEventHandler'
     await handler.main({ id: 'event-1', totalWeight: 200, typeStop: 'PROCESS_COMPLETED' as never });
 
     expect(updatePositionByIdService.main).toHaveBeenCalledWith(
-      expect.objectContaining({ totalKilosProcessed: 500 }),
+      expect.objectContaining({ totalProcessedWeight: 500 }),
       undefined,
       undefined,
     );

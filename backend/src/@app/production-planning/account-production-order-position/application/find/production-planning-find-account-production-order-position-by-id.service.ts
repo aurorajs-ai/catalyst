@@ -19,7 +19,7 @@ export class ProductionPlanningFindAccountProductionOrderPositionByIdService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<ProductionPlanningAccountProductionOrderPosition> {
-    return await this.repository.findById(undefined, {
+    const accountProductionOrderPosition = await this.repository.findById(undefined, {
       constraint,
       handlerMeta,
       findArguments: {
@@ -27,5 +27,7 @@ export class ProductionPlanningFindAccountProductionOrderPositionByIdService {
         productionOrderPositionId: productionOrderPositionId,
       },
     });
+
+    return accountProductionOrderPosition;
   }
 }

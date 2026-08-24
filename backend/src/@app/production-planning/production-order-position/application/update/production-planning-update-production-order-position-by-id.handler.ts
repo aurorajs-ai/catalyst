@@ -46,7 +46,6 @@ export class ProductionPlanningUpdateProductionOrderPositionByIdHandler {
     // data loss, reproduced twice in production) — see
     // cliter/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, productionOrderPosition);
-
     await this.updateByIdService.main(
       {
         ...dataToUpdate,

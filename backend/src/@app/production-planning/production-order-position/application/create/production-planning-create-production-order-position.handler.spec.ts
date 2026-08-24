@@ -23,10 +23,11 @@ describe('ProductionPlanningCreateProductionOrderPositionHandler', () => {
   const POSITION_ID = 'c1e2c3d4-0000-4000-8000-000000000001';
   const HEADER_ID = 'c1e2c3d4-0000-4000-8000-000000000002';
 
+  // `status` NO viaja en el payload: es readonly, y @ApplySchema rechaza el campo.
+  // El handler es quien lo fuerza a PENDING al llamar al servicio.
   const basePayload = {
     id: POSITION_ID,
     productionOrderHeaderId: HEADER_ID,
-    status: 'PENDING',
   } as never;
 
   beforeEach(async () => {

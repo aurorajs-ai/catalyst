@@ -14,7 +14,7 @@ export interface PlannerPositionRaw {
   status: string;
   batch: string | null;
   totalWeight: number | null;
-  totalKilosProcessed: number | null;
+  totalProcessedWeight: number | null;
   accounts: Array<{ id: string; username: string; email: string | null }>;
   productionOrderHeaderId: string;
   productionOrderHeader: {

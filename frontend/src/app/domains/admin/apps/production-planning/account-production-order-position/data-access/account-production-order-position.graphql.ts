@@ -32,7 +32,7 @@ export const fields = `
     endDate
     totalEstimatedWeight
     totalWeight
-    totalKilosProcessed
+    totalProcessedWeight
     totalDuration
   }
 `;

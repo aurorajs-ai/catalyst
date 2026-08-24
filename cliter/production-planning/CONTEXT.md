@@ -141,9 +141,9 @@ Catálogo completo con casos exhaustivos, diagramas de cascada e implementación
 - `duration` / `totalDuration` (header, position, event): **segundos**, no minutos. Calculado como
   `Math.round((endAt - startAt) / 1000)`; corregido en la descripción del YAML durante este change
   (D2), sin cambio de tipo ni comportamiento.
-- Pesos (`totalWeight`, `initialWeight`/`totalKilosProcessed`, `totalProcessedWeight`,
-  `totalEstimatedWeight`): unidad mínima (gramos); el frontend de operario los presenta en
-  kilogramos vía el pipe `grams-to-kg` y la directiva `kilograms-input` (redondeo al gramo).
+- Pesos (`totalWeight`, `totalProcessedWeight`, `totalEstimatedWeight`): unidad mínima (gramos);
+  el frontend de operario los presenta en kilogramos vía el pipe `grams-to-kg` y la directiva
+  `kilograms-input` (redondeo al gramo).
 
 ### Snapshot `production-order-position.equipments` (jsonb)
 

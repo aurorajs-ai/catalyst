@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-planning.types.ts"
     },
     {
-      "integrity": "sha1:ab63083ca17a851fa35c35eb42df1a9df5e8a468",
+      "integrity": "sha1:5ffa7859abd04f5477b2ff1ec086f530495adc94",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/production-order-position.columns.ts"
     },
     {
@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.detail-config.ts"
     },
     {
-      "integrity": "sha1:d695a6ed449280b5ace6330fb416d5486656aac7",
+      "integrity": "sha1:9665339ce85c204823504c8df7fd63aaf20f35f2",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.graphql.ts"
     },
     {
@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/index.ts"
     },
     {
-      "integrity": "sha1:55578b75852844d559c10ce88e5f145d2df750fa",
+      "integrity": "sha1:1265eecbd57cbbebf2dad9c74e04460f5790a0cb",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/features/production-order-position-form-embed.component.ts"
     },
     {
-      "integrity": "sha1:2e4bbba9ec7a075ee0c899a7d5f954f6efefa96a",
+      "integrity": "sha1:906d01b0a5f3a6945a5cf70f6175253ac85c74f4",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/features/production-order-position-form.component.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/features/production-order-position-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:ef3eb4c0180ad01868da01c59b66793a4b4d5276",
+      "integrity": "sha1:cde9c72acc3caed7c1694bc6aabfeb05d9a3f9c3",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/features/production-order-position-list.component.ts"
     },
     {

@@ -54,7 +54,7 @@ export class ProductionPlanningFinishProductionProductionOrderPositionEventHandl
   /**
    * Finishes an in-progress production event. Ported from legacy 7-step flow, adapted to
    * catalyst's plain services (no command/query bus) and renamed fields (weight→totalWeight,
-   * duration→totalDuration, initialWeight→totalWeight, processedWeight→totalKilosProcessed).
+   * duration→totalDuration, initialWeight→totalWeight, processedWeight→totalProcessedWeight).
    *
    * 1. BR-PROD-EVENT-001: validates that typeStop=ISSUE carries issueTypeId or non-empty
    *    observations — rejects before any cascade runs.
@@ -62,7 +62,7 @@ export class ProductionPlanningFinishProductionProductionOrderPositionEventHandl
    * 3. Closes the event: status=DONE + totalWeight/typeStop/observations/endAt + totalDuration
    *    (seconds, computed server-side).
    * 4. Resolves the header via the position.
-   * 5-6. Accumulates weight into position.totalWeight or .totalKilosProcessed depending on
+   * 5-6. Accumulates weight into position.totalWeight or .totalProcessedWeight depending on
    *    whether processId is INITIAL_WEIGHING_PROCESS_ID or PRIMARY_CONDITIONING_PROCESS_ID;
    *    transitions the position to ON_HOLD; sums totalDuration.
    * 7. Repeats the accumulation at header level (totalWeight/totalProcessedWeight,
@@ -196,15 +196,15 @@ export class ProductionPlanningFinishProductionProductionOrderPositionEventHandl
   private buildPositionWeightPayload(
     processId: string,
     weight: number | undefined | null,
-    position: { totalWeight?: number | null; totalKilosProcessed?: number | null },
-  ): { totalWeight: number } | { totalKilosProcessed: number } | Record<string, never> {
+    position: { totalWeight?: number | null; totalProcessedWeight?: number | null },
+  ): { totalWeight: number } | { totalProcessedWeight: number } | Record<string, never> {
     if (weight == null) return {};
     // TODO: replace these read-modify-write sums with an atomic-sum API once available.
     if (processId === INITIAL_WEIGHING_PROCESS_ID) {
       return { totalWeight: (position.totalWeight ?? 0) + weight };
     }
     if (processId === PRIMARY_CONDITIONING_PROCESS_ID) {
-      return { totalKilosProcessed: (position.totalKilosProcessed ?? 0) + weight };
+      return { totalProcessedWeight: (position.totalProcessedWeight ?? 0) + weight };
     }
     return {};
   }
