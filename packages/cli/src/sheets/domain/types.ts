@@ -29,8 +29,16 @@ export interface AuroraArrayOptions {
   type: string;
 }
 
+/**
+ * UI widget for a property. Only `type` has a column in the sheet; the layout
+ * keys live in the YAML alone — 31 properties carry a widget with no `type` at
+ * all, just a `span`. The full shape is `widgetDefinition` in aurora-2.0.json;
+ * keys absent here still survive a merge, because the object is spread whole.
+ */
 export interface AuroraWidget {
-  type: string;
+  isDetailHidden?: boolean;
+  span?: number;
+  type?: string;
 }
 
 export interface AuroraProperty {
@@ -115,7 +123,6 @@ export interface SheetPropertyRow {
   indexUsing: string;
   isI18n: string;
   length: string;
-  master: string;
   /** Legacy name of the `length` column, still read from sheets not yet renamed. */
   'maxLength/length': string;
   name: string;
@@ -134,6 +141,7 @@ export interface SheetPropertyRow {
   type: string;
   unsigned: string;
   values: string;
+  'widget.type': string;
 }
 
 export interface SheetMetadata {
@@ -188,7 +196,6 @@ export const PROPERTY_HEADERS: (keyof SheetPropertyRow)[] = [
   'indexName',
   'indexFields',
   'length',
-  'master',
   'rel.type',
   'rel.aggregateName',
   'rel.field',
@@ -196,6 +203,7 @@ export const PROPERTY_HEADERS: (keyof SheetPropertyRow)[] = [
   'rel.singularName',
   'rel.key',
   'isI18n',
+  'widget.type',
   'example',
   'description',
 ];
@@ -262,6 +270,9 @@ export const RENAMED_PROPERTY_COLUMNS: Record<string, string> = {
   // pull converts either form (`sheetToRelationshipType` passes the long one
   // through), so a sheet mid-migration keeps working.
   relationship: 'rel.type',
+  // Never part of the contract: a column added to the sheets by hand. Under its
+  // new name it carries a real YAML key, so it stops arriving blank.
+  webComponent: 'widget.type',
 };
 
 export interface HeaderRename {
@@ -325,6 +336,14 @@ export const REMOVED_PROPERTY_COLUMNS: readonly string[] = [
   'arrayOptions.enumOptions',
   'arrayOptions.maxLength',
   'rel.avoidConstraint',
+  // The hyperlink to the related module's sheet. `rel.modulePath` and
+  // `rel.aggregateName` already name that module; this column only made it
+  // clickable, and with it goes the cross-sheet link machinery.
+  'master',
+  // Never part of the contract: columns added to the sheets by hand. The push
+  // blanked their cells on every run anyway, having nothing to write there.
+  'observations',
+  'label',
 ];
 
 /**
@@ -344,10 +363,9 @@ export function retiredHeaderIndexes(headers: string[]): number[] {
 }
 
 /**
- * Columns the push guarantees on every sheet. NOT `PROPERTY_HEADERS`: several of
- * those have a twin the transformer fills just as well (`master` and
- * `relationship` both state the relation), so appending one on top of the other
- * would duplicate a single YAML key across two columns. Every column here is the
+ * Columns the push guarantees on every sheet. NOT `PROPERTY_HEADERS`: a column
+ * whose key another column also states does not belong here, or appending one on
+ * top of the other would duplicate a single YAML key. Every column here is the
  * ONLY carrier of its key, so a sheet without it cannot show the key at all —
  * `values` and `subtype` included, now that `enumOptions`, `decimals` and
  * `arrayOptions.type` are retired (see `REMOVED_PROPERTY_COLUMNS`).
@@ -362,6 +380,7 @@ export const REQUIRED_PROPERTY_COLUMNS: readonly string[] = [
   'values',
   'subtype',
   'length',
+  'widget.type',
 ];
 
 /**
@@ -428,20 +447,20 @@ const COLUMN_WIDTHS: Record<string, number> = {
   indexUsing: 100,
   isI18n: 75,
   length: 80,
-  master: 150,
   name: 190,
   nullable: 80,
   readonly: 85,
   'rel.aggregateName': 170,
   'rel.field': 120,
-  'rel.key': 120,
-  'rel.modulePath': 180,
+  'rel.key': 75,
+  'rel.modulePath': 200,
   'rel.singularName': 150,
-  'rel.type': 85,
+  'rel.type': 125,
   subtype: 100,
   type: 110,
   unsigned: 90,
   values: 220,
+  'widget.type': 75,
 };
 
 const DEFAULT_COLUMN_WIDTH = 120;

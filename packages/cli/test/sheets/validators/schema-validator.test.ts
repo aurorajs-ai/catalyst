@@ -59,7 +59,6 @@ function makeEmptySheetRow(overrides?: Partial<SheetPropertyRow>): SheetProperty
     indexUsing: '',
     isI18n: '',
     length: '',
-    master: '',
     'maxLength/length': '',
     name: '',
     nullable: '',
@@ -77,6 +76,7 @@ function makeEmptySheetRow(overrides?: Partial<SheetPropertyRow>): SheetProperty
     type: '',
     unsigned: '',
     values: '',
+    'widget.type': '',
     ...overrides,
   };
 }

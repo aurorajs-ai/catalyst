@@ -100,10 +100,11 @@ describe('types', () => {
       expect(merged.slice(0, existing.length)).to.deep.equal(existing);
     });
 
-    // A sheet that uses the friendly aliases (`master`, `values`, `relationship`,
-    // `subtype`) carries the same YAML keys as the canonical `rel.*` columns. The
-    // merge MUST NOT append the canonical twins on top: that duplicates one key
-    // across two columns and pushes the grid past Z for nothing.
+    // A sheet may carry a column whose YAML key another column also states
+    // (`relationship` beside `rel.type`, say). The merge MUST NOT append a twin
+    // on top: that duplicates one key across two columns and pushes the grid
+    // past Z for nothing. `master` and `relationship` below are retired names a
+    // live sheet still has when the push starts.
     it('appends nothing but the required columns', () => {
       const aliasSheet = [
         'name', 'type', 'primaryKey', 'nullable', 'index', 'indexUsing',
@@ -247,11 +248,16 @@ describe('types', () => {
   });
 
   describe('RENAMED_PROPERTY_COLUMNS', () => {
-    it('renames the length and relation-type columns', () => {
+    it('renames the length, relation-type and widget columns', () => {
       expect(RENAMED_PROPERTY_COLUMNS).to.deep.equal({
         'maxLength/length': 'length',
         relationship: 'rel.type',
+        webComponent: 'widget.type',
       });
+    });
+
+    it('guarantees the widget column, its only carrier', () => {
+      expect(REQUIRED_PROPERTY_COLUMNS).to.include('widget.type');
     });
 
     it('uses the new name in the canonical list, never the old one', () => {

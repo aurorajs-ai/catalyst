@@ -197,32 +197,17 @@ async function readModuleSheet(
     return null;
   }
 
-  // Which columns this sheet actually speaks for. A required column that no push
-  // has filled yet must not be read as "the user cleared these keys".
-  const controlledHeaders = sheetControlledHeaders(headers, rows.slice(1));
+  const { pivots, propertyRows } = splitSheetRows(rows);
+
+  // Which columns this sheet actually speaks for. Only the module's OWN rows
+  // count: a pivot block has its own header row, in a different column order, so
+  // a cell there says nothing about this sheet's row 1. And a required column no
+  // push has filled yet must not read as "the user cleared these keys".
+  const controlledHeaders = sheetControlledHeaders(headers, propertyRows);
 
   const properties: AuroraProperty[] = [];
-  const pivots = new Map<string, AuroraPivot>();
 
-  for (let i = 1; i < rows.length; i++) {
-    const row = rows[i];
-
-    if (!row[0]?.trim()) continue;
-
-    if (isPivotSeparator(row)) {
-      const pivotName = extractPivotNameFromSeparator(row);
-      if (pivotName) {
-        const { endIdx, pivot } = parsePivotSection(rows, i);
-        if (pivot) {
-          pivots.set(pivotName, pivot);
-        }
-
-        i = endIdx - 1;
-      }
-
-      continue;
-    }
-
+  for (const row of propertyRows) {
     const propObj: Record<string, string> = {};
     for (const [j, header] of headers.entries()) {
       propObj[header] = row[j] || '';
@@ -276,6 +261,46 @@ async function readModuleSheet(
   mergePivotsIntoProperties(schema.aggregateProperties, pivots);
 
   return schema;
+}
+
+/**
+ * Split a sheet's grid into the module's own property rows and its pivot blocks.
+ *
+ * A pivot block carries its own header row, in `PROPERTY_HEADERS` order rather
+ * than this sheet's row 1, so its cells line up with different columns. Mixing
+ * them into a positional read of row 1 makes a pivot cell speak for a column it
+ * has nothing to do with.
+ */
+export function splitSheetRows(rows: string[][]): {
+  pivots: Map<string, AuroraPivot>;
+  propertyRows: string[][];
+} {
+  const pivots = new Map<string, AuroraPivot>();
+  const propertyRows: string[][] = [];
+
+  for (let i = 1; i < rows.length; i++) {
+    const row = rows[i];
+
+    if (!row[0]?.trim()) continue;
+
+    if (isPivotSeparator(row)) {
+      const pivotName = extractPivotNameFromSeparator(row);
+      if (pivotName) {
+        const { endIdx, pivot } = parsePivotSection(rows, i);
+        if (pivot) {
+          pivots.set(pivotName, pivot);
+        }
+
+        i = endIdx - 1;
+      }
+
+      continue;
+    }
+
+    propertyRows.push(row);
+  }
+
+  return { pivots, propertyRows };
 }
 
 /** Convert multiline arrays to inline format for `enumOptions`, `decimals`, `defaultValue`. */
@@ -567,7 +592,6 @@ const HEADER_TO_PROPERTY_FIELDS: Record<string, (keyof AuroraProperty)[]> = {
   indexUsing: ['indexUsing'],
   isI18n: ['isI18n'],
   length: ['maxLength', 'length', 'arrayOptions'],
-  master: ['relationship'],
   // Old name of the `length` column, kept so a pull still works on a sheet the
   // push has not renamed yet.
   'maxLength/length': ['maxLength', 'length', 'arrayOptions'],
@@ -587,6 +611,7 @@ const HEADER_TO_PROPERTY_FIELDS: Record<string, (keyof AuroraProperty)[]> = {
   type: ['type'],
   unsigned: ['unsigned'],
   values: ['enumOptions', 'decimals'],
+  'widget.type': ['widget'],
 };
 
 function normalizeText(text: string | undefined): string {
@@ -709,6 +734,28 @@ export function mergeProperties(
         }
     
     break;
+    }
+
+    case 'widget': {
+      // Fold, never replace: 31 properties carry a widget whose only key is
+      // `span`, a layout hint with no column. An empty cell drops the TYPE and
+      // leaves the rest; a widget left with nothing goes away entirely.
+      const sheetType = fromSheet.widget?.type;
+      const widget = { ...existing.widget };
+
+      if (sheetType) {
+        widget.type = sheetType;
+      } else {
+        delete widget.type;
+      }
+
+      if (Object.keys(widget).length > 0) {
+        merged.widget = widget;
+      } else {
+        delete merged.widget;
+      }
+
+      break;
     }
 
     default: {

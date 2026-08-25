@@ -73,11 +73,13 @@ describe('diff-engine', () => {
     });
 
     it('ignores keys the sheet cannot express', () => {
+      // `widget` used to sit here too. It no longer does: the sheet has a column
+      // for `widget.type`, so a difference there is real — see the widget tests
+      // below.
       const fromYaml: AuroraProperty = {
         name: 'id',
         primaryKey: true,
         type: 'id',
-        widget: { type: 'select' },
       };
       const fromSheet: AuroraProperty = { name: 'id', type: 'id' };
       expect(hashProperty(fromYaml)).to.equal(hashProperty(fromSheet));
@@ -108,6 +110,36 @@ describe('diff-engine', () => {
 
     // A pivot lives in its own sheet section, never inside the relationship cell,
     // so a sheet-derived relationship can never carry `pivot`.
+    // The sheet has a column for the widget TYPE now, so a difference there is
+    // real. Everything else inside the widget stays invisible to it.
+    it('sees a changed widget type', () => {
+      const fromYaml: AuroraProperty = {
+        name: 'status',
+        type: 'enum',
+        widget: { type: 'select' },
+      };
+      const fromSheet: AuroraProperty = {
+        name: 'status',
+        type: 'enum',
+        widget: { type: 'search-select' },
+      };
+      expect(hashProperty(fromYaml)).to.not.equal(hashProperty(fromSheet));
+    });
+
+    it('ignores the widget keys the sheet cannot state', () => {
+      const fromYaml: AuroraProperty = {
+        name: 'status',
+        type: 'enum',
+        widget: { isDetailHidden: true, span: 4, type: 'select' },
+      };
+      const fromSheet: AuroraProperty = {
+        name: 'status',
+        type: 'enum',
+        widget: { type: 'select' },
+      };
+      expect(hashProperty(fromYaml)).to.equal(hashProperty(fromSheet));
+    });
+
     it('ignores the pivot block inside the relationship', () => {
       const fromYaml: AuroraProperty = {
         name: 'permissions',
