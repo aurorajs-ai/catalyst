@@ -42,6 +42,9 @@ export interface AuroraProperty {
   enumOptions?: string[];
   example?: unknown;
   index?: string;
+  /** Composite index columns when this property owns a multi-column index. */
+  indexFields?: string[];
+  indexName?: string;
   indexUsing?: string;
   isI18n?: boolean;
   length?: number;
@@ -49,8 +52,11 @@ export interface AuroraProperty {
   name: string;
   nullable?: boolean;
   primaryKey?: boolean;
+  readonly?: boolean;
   relationship?: AuroraRelationship;
   type: string;
+  /** Integer-only: unsigned column when true. */
+  unsigned?: boolean;
   widget?: AuroraWidget;
 }
 
@@ -104,13 +110,18 @@ export interface SheetPropertyRow {
   enumOptions: string;
   example: string;
   index: string;
+  indexFields: string;
+  indexName: string;
   indexUsing: string;
   isI18n: string;
+  length: string;
   master: string;
+  /** Legacy name of the `length` column, still read from sheets not yet renamed. */
   'maxLength/length': string;
   name: string;
   nullable: string;
   primaryKey: string;
+  readonly: string;
   'rel.aggregateName': string;
   'rel.avoidConstraint': string;
   'rel.field': string;
@@ -121,6 +132,7 @@ export interface SheetPropertyRow {
   relationship: string;
   subtype: string;
   type: string;
+  unsigned: string;
   values: string;
 }
 
@@ -164,25 +176,25 @@ export interface ModuleSheetData {
 export const PROPERTY_HEADERS: (keyof SheetPropertyRow)[] = [
   'name',
   'type',
-  'primaryKey',
+  'subtype',
+  'values',
+  'defaultValue',
   'nullable',
+  'unsigned',
+  'autoIncrement',
+  'readonly',
   'index',
   'indexUsing',
-  'maxLength/length',
-  'decimals',
-  'defaultValue',
-  'enumOptions',
-  'arrayOptions.type',
-  'arrayOptions.maxLength',
-  'arrayOptions.enumOptions',
+  'indexName',
+  'indexFields',
+  'length',
+  'master',
   'rel.type',
-  'rel.singularName',
   'rel.aggregateName',
-  'rel.modulePath',
-  'rel.key',
   'rel.field',
-  'rel.avoidConstraint',
-  'autoIncrement',
+  'rel.modulePath',
+  'rel.singularName',
+  'rel.key',
   'isI18n',
   'example',
   'description',
@@ -209,6 +221,278 @@ export const HEADER_TO_SCHEMA_MAP: Record<string, string> = {
 
 export function getSchemaPath(header: string): string {
   return HEADER_TO_SCHEMA_MAP[header] || header;
+}
+
+/**
+ * 1-based column count -> A1 column letter (28 becomes "AB"). The grid outgrew a
+ * single letter when the property sheet passed 26 columns: the previous
+ * `String.fromCodePoint(64 + count)` returned a punctuation character for 28,
+ * and a range built from it is not a range the Sheets API accepts.
+ */
+export function toA1Column(count: number): string {
+  let letters = '';
+  let remaining = count;
+
+  while (remaining > 0) {
+    const remainder = (remaining - 1) % 26;
+    letters = String.fromCodePoint(65 + remainder) + letters;
+    remaining = Math.trunc((remaining - 1) / 26);
+  }
+
+  return letters;
+}
+
+/**
+ * Columns renamed in place: old header text -> new header text.
+ *
+ * A rename is NOT a retirement. The column keeps its position, its width and its
+ * formatting, and only the header cell is rewritten — so `length` stays where
+ * `maxLength/length` was instead of reappearing at the far right.
+ *
+ * `maxLength/length` named three different things at once, and the map that
+ * feeds the pull keyed it as plain `maxLength`, which matched no header. `length`
+ * says what the column holds: the length of the value, whatever the type — a
+ * varchar's `maxLength`, a char's `length`, an array element's `maxLength`.
+ */
+export const RENAMED_PROPERTY_COLUMNS: Record<string, string> = {
+  'maxLength/length': 'length',
+  // The short form wins: `N:1` reads at a glance where `many-to-one` does not,
+  // and one column for the relation type beats two saying the same thing. The
+  // column that used to hold the long form under this name is deleted, and the
+  // pull converts either form (`sheetToRelationshipType` passes the long one
+  // through), so a sheet mid-migration keeps working.
+  relationship: 'rel.type',
+};
+
+export interface HeaderRename {
+  /** Index of the column being renamed. */
+  column: number;
+  from: string;
+  /** Index of the column already holding `to`, or -1. It must be deleted first. */
+  takenBy: number;
+  to: string;
+}
+
+/**
+ * Where a sheet still carries an old header name, with the name it becomes.
+ *
+ * A rename CLAIMS its target name: if another column already answers to it, that
+ * column is reported in `takenBy` so the caller deletes it before renaming.
+ * Without that the sheet would end up with two columns of the same name, and
+ * every lookup by header would silently pick whichever came first.
+ */
+export function renamedHeaders(headers: string[]): HeaderRename[] {
+  const renames: HeaderRename[] = [];
+
+  for (const [column, header] of headers.entries()) {
+    const to = RENAMED_PROPERTY_COLUMNS[header];
+    if (!to) continue;
+
+    renames.push({
+      column,
+      from: header,
+      takenBy: headers.indexOf(to),
+      to,
+    });
+  }
+
+  return renames;
+}
+
+/**
+ * Columns retired from the sheet, deleted from row 1 on the next push.
+ *
+ * The sheet is a DATABASE view, not a form: each of these either duplicated a
+ * key another column already carries in both directions, or holds a key the
+ * YAML owns alone.
+ *
+ * - `primaryKey` — the YAML owns it; no column, so the pull leaves it alone
+ * - `decimals` — `values` carries precision and scale (`10, 2`)
+ * - `enumOptions` — `values` carries the options
+ * - `arrayOptions.type` — `subtype` carries the element type
+ * - `arrayOptions.enumOptions` — `subtype: enum` plus `values` carry the options
+ * - `arrayOptions.maxLength` — `maxLength/length` carries it when `type: array`
+ * - `rel.avoidConstraint` — the YAML owns it
+ *
+ * `diff-engine.ts` is blind to the two the sheet can no longer state, or every
+ * one of them would read as a permanent difference.
+ */
+export const REMOVED_PROPERTY_COLUMNS: readonly string[] = [
+  'primaryKey',
+  'decimals',
+  'enumOptions',
+  'arrayOptions.type',
+  'arrayOptions.enumOptions',
+  'arrayOptions.maxLength',
+  'rel.avoidConstraint',
+];
+
+/**
+ * Where the retired columns sit in a sheet's row 1, HIGHEST INDEX FIRST.
+ *
+ * Deleting a column shifts every column to its right, so a caller that walks
+ * this list in order deletes exactly the intended ones. Ascending order would
+ * delete the wrong column from the second deletion onwards.
+ */
+export function retiredHeaderIndexes(headers: string[]): number[] {
+  const retired = new Set<string>(REMOVED_PROPERTY_COLUMNS);
+
+  return headers
+    .map((header, index) => (retired.has(header) ? index : -1))
+    .filter((index) => index !== -1)
+    .reverse();
+}
+
+/**
+ * Columns the push guarantees on every sheet. NOT `PROPERTY_HEADERS`: several of
+ * those have a twin the transformer fills just as well (`master` and
+ * `relationship` both state the relation), so appending one on top of the other
+ * would duplicate a single YAML key across two columns. Every column here is the
+ * ONLY carrier of its key, so a sheet without it cannot show the key at all —
+ * `values` and `subtype` included, now that `enumOptions`, `decimals` and
+ * `arrayOptions.type` are retired (see `REMOVED_PROPERTY_COLUMNS`).
+ *
+ * Add a column here when a new YAML key must reach every existing sheet.
+ */
+export const REQUIRED_PROPERTY_COLUMNS: readonly string[] = [
+  'readonly',
+  'unsigned',
+  'indexName',
+  'indexFields',
+  'values',
+  'subtype',
+  'length',
+];
+
+/**
+ * A sheet's own row 1 is what the push writes into, not `PROPERTY_HEADERS` — so a
+ * column absent from row 1 makes its YAML key invisible, whatever the
+ * transformer emits. This APPENDS the required columns a sheet lacks and never
+ * reorders or removes what is already there: a live sheet carries columns of its
+ * own plus the users' filters and formatting, and shifting a column breaks both.
+ *
+ * Presence is EXACT-match, deliberately. Every consumer resolves a header by its
+ * literal string (`propRow[header]` on push, `HEADER_TO_PROPERTY_FIELD[header]`
+ * on pull), so a near-miss like ' Readonly ' names a column nothing can read.
+ * Accepting it as present would leave the key invisible AND let the push blank
+ * the cell on every run; adding the canonical column beside it does neither.
+ */
+export function mergeRequiredHeaders(existing: string[]): string[] {
+  const present = new Set(existing);
+  const missing = REQUIRED_PROPERTY_COLUMNS.filter(
+    (header) => !present.has(header),
+  );
+  return [...existing, ...missing];
+}
+
+/**
+ * The headers this sheet actually speaks for, given its data.
+ *
+ * A required column that is empty in every row is NOT the user clearing those
+ * keys — it is a column that no push has filled yet, typically added to row 1 by
+ * hand. Since an empty cell in a required column means "remove the key" (see
+ * `CLEARABLE_PROPERTY_FIELDS` in `sheet-to-yaml.ts`), treating such a column as
+ * sheet-controlled would silently delete every `indexName`, `readonly`,
+ * `unsigned` and `indexFields` in the module's YAML on the first pull.
+ *
+ * The cost of this guard: the LAST value in a module cannot be cleared from the
+ * sheet, because clearing it empties the column. Removing it from the YAML is
+ * then the way. Protecting the keys is worth that.
+ */
+export function sheetControlledHeaders(
+  headers: string[],
+  rows: string[][],
+): string[] {
+  const required = new Set<string>(REQUIRED_PROPERTY_COLUMNS);
+
+  return headers.filter((header, column) => {
+    if (!required.has(header)) return true;
+    return rows.some((row) => Boolean(row[column]?.trim()));
+  });
+}
+
+/**
+ * Width in pixels per column, and the fallback for a column the sheet added on
+ * its own. Sized for what the column HOLDS: a checkmark needs no room, an index
+ * name or a description needs plenty. Google defaults every column to 100, which
+ * truncates the long ones and wastes half the screen on the flags.
+ */
+const COLUMN_WIDTHS: Record<string, number> = {
+  autoIncrement: 110,
+  defaultValue: 130,
+  description: 520,
+  example: 130,
+  index: 90,
+  indexFields: 160,
+  indexName: 220,
+  indexUsing: 100,
+  isI18n: 75,
+  length: 80,
+  master: 150,
+  name: 190,
+  nullable: 80,
+  readonly: 85,
+  'rel.aggregateName': 170,
+  'rel.field': 120,
+  'rel.key': 120,
+  'rel.modulePath': 180,
+  'rel.singularName': 150,
+  'rel.type': 85,
+  subtype: 100,
+  type: 110,
+  unsigned: 90,
+  values: 220,
+};
+
+const DEFAULT_COLUMN_WIDTH = 120;
+
+export function columnWidth(header: string): number {
+  return COLUMN_WIDTHS[header] ?? DEFAULT_COLUMN_WIDTH;
+}
+
+export interface ColumnMove {
+  /** Index the column sits at when the move is issued. */
+  from: number;
+  /** Index it must end up at. */
+  to: number;
+}
+
+/**
+ * Moves that turn `current` into `desired`, one column at a time.
+ *
+ * A column `desired` does not name keeps its relative position AFTER the named
+ * ones: it belongs to whoever added it, and dropping or interleaving it would be
+ * rude. Each move is expressed against the order left by the previous move, so a
+ * caller must apply them in sequence — see `applyMoves`.
+ */
+export function columnMoves(
+  current: string[],
+  desired: string[],
+): ColumnMove[] {
+  const moves: ColumnMove[] = [];
+  const working = [...current];
+  const target = desired.filter((header) => working.includes(header));
+
+  for (const [to, header] of target.entries()) {
+    const from = working.indexOf(header);
+    if (from === to) continue;
+
+    moves.push({ from, to });
+    working.splice(to, 0, ...working.splice(from, 1));
+  }
+
+  return moves;
+}
+
+/** Replay a move list. Mirrors what the Sheets grid does, for tests and checks. */
+export function applyMoves(headers: string[], moves: ColumnMove[]): string[] {
+  const working = [...headers];
+
+  for (const { from, to } of moves) {
+    working.splice(to, 0, ...working.splice(from, 1));
+  }
+
+  return working;
 }
 
 // Checkmark used as boolean TRUE in the spreadsheet (CHAR 9989).
