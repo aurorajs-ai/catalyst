@@ -9,11 +9,12 @@
     { items: isI18nTable ? ['Format', 'CoreGetContentLanguageObjectService', 'CoreGetFallbackLangService', 'EmitEvent', 'HandlerMeta', 'QueryStatement'] : ['Format', 'EmitEvent', 'HandlerMeta', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
     { items: it.schema.aggregateName, path: '@api/graphql' },
     {
-      items: [
-        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Delete${it.fmt.toPascalCase(it.schema.moduleName)}ByIdService`,
-        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Find${it.fmt.toPascalCase(it.schema.moduleName)}ByIdService`,
-      ],
-      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+      items: [`${it.fmt.toPascalCase(it.schema.boundedContextName)}Delete${it.fmt.toPascalCase(it.schema.moduleName)}ByIdService`],
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/application/delete/${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.service`,
+    },
+    {
+      items: [`${it.fmt.toPascalCase(it.schema.boundedContextName)}Find${it.fmt.toPascalCase(it.schema.moduleName)}ByIdService`],
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/application/find/${it.fmt.toKebabCase(it.schema.boundedContextName)}-find-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.service`,
     },
     {
       items: ['EventEmitter2'],

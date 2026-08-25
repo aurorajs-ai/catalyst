@@ -7,8 +7,8 @@
     { items: ['Injectable'], path: '@nestjs/common' },
     { items: ['HandlerMeta', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
     {
-      items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Max${it.fmt.toPascalCase(it.schema.moduleName)}Service`,
-      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+      items: [`${it.fmt.toPascalCase(it.schema.boundedContextName)}Max${it.fmt.toPascalCase(it.schema.moduleName)}Service`],
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/application/max/${it.fmt.toKebabCase(it.schema.boundedContextName)}-max-${it.fmt.toKebabCase(it.schema.moduleName)}.service`,
     },
   ];
 _%>

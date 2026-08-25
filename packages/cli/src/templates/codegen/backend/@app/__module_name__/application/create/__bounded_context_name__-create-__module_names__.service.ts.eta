@@ -22,11 +22,17 @@ _%>
   { items: isI18nTable ? ['ConflictException', 'Injectable'] : ['Injectable'], path: '@nestjs/common' },
   { items: isI18nTable ? ['HandlerMeta', 'Uuid'] : ['HandlerMeta'], path: it.config.AURORA_CORE_BACK },
   {
-    items: isI18nTable
-      ? [`${bcPascal}Drizzle${modPascal}Repository`, `${bcPascal}Drizzle${modPascal}I18nRepository`, `${bcPascal}Add${it.fmt.toPascalCase(it.schema.moduleNames)}ContextEvent`]
-      : [`${bcPascal}Drizzle${modPascal}Repository`, `${bcPascal}Add${it.fmt.toPascalCase(it.schema.moduleNames)}ContextEvent`],
-    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+    items: [`${bcPascal}Drizzle${modPascal}Repository`],
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/infrastructure/drizzle/${it.fmt.toKebabCase(it.schema.boundedContextName)}-drizzle-${it.fmt.toKebabCase(it.schema.moduleName)}.repository`,
   },
+  ...(isI18nTable
+    ? [
+        {
+          items: [`${bcPascal}Drizzle${modPascal}I18nRepository`],
+          path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/infrastructure/drizzle/${it.fmt.toKebabCase(it.schema.boundedContextName)}-drizzle-${it.fmt.toKebabCase(it.schema.moduleName)}-i18n.repository`,
+        },
+      ]
+    : []),
 ]; _%>
 <% if (isI18nTable) { -%>
 <%_ importsArray.push({ items: [it.schema.aggregateName], path: '@api/graphql' }); _%>

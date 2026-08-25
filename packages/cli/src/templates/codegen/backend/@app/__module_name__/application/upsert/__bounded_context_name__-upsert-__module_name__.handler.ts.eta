@@ -8,11 +8,12 @@
     { items: ['Injectable'], path: '@nestjs/common' },
     { items: [it.schema.aggregateName, `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleName)}ByIdInput`], path: '@api/graphql' },
     {
-      items: [
-        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Upsert${it.fmt.toPascalCase(it.schema.moduleName)}Service`,
-        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Find${it.fmt.toPascalCase(it.schema.moduleName)}ByIdService`,
-      ],
-      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+      items: [`${it.fmt.toPascalCase(it.schema.boundedContextName)}Upsert${it.fmt.toPascalCase(it.schema.moduleName)}Service`],
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/application/upsert/${it.fmt.toKebabCase(it.schema.boundedContextName)}-upsert-${it.fmt.toKebabCase(it.schema.moduleName)}.service`,
+    },
+    {
+      items: [`${it.fmt.toPascalCase(it.schema.boundedContextName)}Find${it.fmt.toPascalCase(it.schema.moduleName)}ByIdService`],
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/application/find/${it.fmt.toKebabCase(it.schema.boundedContextName)}-find-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.service`,
     },
     {
       items: ['EventEmitter2'],
