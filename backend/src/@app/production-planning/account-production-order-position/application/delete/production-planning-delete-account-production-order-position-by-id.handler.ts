@@ -3,10 +3,8 @@
  * @source cliter/production-planning/account-production-order-position.aurora.yaml
  */
 import { ProductionPlanningAccountProductionOrderPosition } from '@api/graphql';
-import {
-  ProductionPlanningDeleteAccountProductionOrderPositionByIdService,
-  ProductionPlanningFindAccountProductionOrderPositionByIdService,
-} from '@app/production-planning/account-production-order-position';
+import { ProductionPlanningDeleteAccountProductionOrderPositionByIdService } from '@app/production-planning/account-production-order-position/application/delete/production-planning-delete-account-production-order-position-by-id.service';
+import { ProductionPlanningFindAccountProductionOrderPositionByIdService } from '@app/production-planning/account-production-order-position/application/find/production-planning-find-account-production-order-position-by-id.service';
 import { ProductionPlanningAccountProductionOrderPositionFieldSchema } from '@app/production-planning/account-production-order-position/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

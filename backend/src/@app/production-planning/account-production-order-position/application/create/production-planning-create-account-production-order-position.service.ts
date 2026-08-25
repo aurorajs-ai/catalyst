@@ -6,7 +6,7 @@ import {
   ProductionPlanningAccountProductionOrderPosition,
   ProductionPlanningCreateAccountProductionOrderPositionInput,
 } from '@api/graphql';
-import { ProductionPlanningDrizzleAccountProductionOrderPositionRepository } from '@app/production-planning/account-production-order-position';
+import { ProductionPlanningDrizzleAccountProductionOrderPositionRepository } from '@app/production-planning/account-production-order-position/infrastructure/drizzle/production-planning-drizzle-account-production-order-position.repository';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

@@ -3,7 +3,7 @@
  * @source cliter/production-planning/account-production-order-position.aurora.yaml
  */
 import { Pagination } from '@api/graphql';
-import { ProductionPlanningPaginateAccountsProductionOrderPositionsService } from '@app/production-planning/account-production-order-position';
+import { ProductionPlanningPaginateAccountsProductionOrderPositionsService } from '@app/production-planning/account-production-order-position/application/paginate/production-planning-paginate-accounts-production-order-positions.service';
 import { ProductionPlanningAccountProductionOrderPositionFieldSchema } from '@app/production-planning/account-production-order-position/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
