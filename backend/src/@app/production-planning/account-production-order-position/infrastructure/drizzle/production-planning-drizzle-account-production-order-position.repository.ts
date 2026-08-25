@@ -8,7 +8,7 @@ import {
   ProductionPlanningUpdateAccountProductionOrderPositionByIdInput,
   ProductionPlanningUpdateAccountsProductionOrderPositionsInput,
 } from '@api/graphql';
-import { productionPlanningAccountProductionOrderPositionTable } from '@app/production-planning/account-production-order-position';
+import { productionPlanningAccountProductionOrderPositionTable } from '@app/production-planning/account-production-order-position/infrastructure/drizzle/production-planning-drizzle-account-production-order-position.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

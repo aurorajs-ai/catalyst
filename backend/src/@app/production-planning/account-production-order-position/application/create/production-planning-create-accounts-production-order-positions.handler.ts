@@ -3,7 +3,7 @@
  * @source cliter/production-planning/account-production-order-position.aurora.yaml
  */
 import { ProductionPlanningCreateAccountProductionOrderPositionInput } from '@api/graphql';
-import { ProductionPlanningCreateAccountsProductionOrderPositionsService } from '@app/production-planning/account-production-order-position';
+import { ProductionPlanningCreateAccountsProductionOrderPositionsService } from '@app/production-planning/account-production-order-position/application/create/production-planning-create-accounts-production-order-positions.service';
 import { ProductionPlanningAccountProductionOrderPositionFieldSchema } from '@app/production-planning/account-production-order-position/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
