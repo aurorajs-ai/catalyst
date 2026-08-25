@@ -103,8 +103,8 @@ When you (the AI) face an `.origin` file in a session that you also generated co
 Authorship is the SECOND question. The first, per hunk, is **relevance**: does this hunk exist
 because of the change you are making? Drift — template evolution unrelated to your task — never
 enters as a rider on your change, whoever wrote it; if it looks like a genuine improvement, adopt
-it as its own change, and if it is harmful, it is a template bug for `packages/cli`, not a
-reconciliation problem. The full two-axis algorithm and the per-hunk decision matrix live in
+it deliberately — align the block, verify it, own commit when substantial — and if it is harmful,
+it is a template bug for `packages/cli`, not a reconciliation problem. The full two-axis algorithm and the per-hunk decision matrix live in
 [`references/origin-conciliation.md`](references/origin-conciliation.md). Read it before acting
 on `.origin` files in a non-trivial regen.
 
@@ -317,8 +317,8 @@ restructured the file and hand-applying would mean rewriting most of it — and 
 too, so re-read the diff against HEAD afterwards.
 
 Rejected drift is parked, not resolved: the `.origin` will recur on every future regen. Triage it
-once — genuine improvement → adopt as its own change; harmful → template bug in `packages/cli`;
-unclear → live with the recurrence. Full algorithm, the two-axis decision matrix and the drift
+once — genuine improvement → adopt deliberately and verified; harmful → template bug in
+`packages/cli`; unclear → live with the recurrence. Full algorithm, the two-axis decision matrix and the drift
 triage in [`references/origin-conciliation.md`](references/origin-conciliation.md).
 
 ---

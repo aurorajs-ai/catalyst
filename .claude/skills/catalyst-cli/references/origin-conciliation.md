@@ -152,8 +152,8 @@ resolve it. Triage it once, into one of three destinations:
 
 | The drift is… | Destination |
 |---|---|
-| A genuine improvement (e.g. the `throw error` added to the repository catch blocks, 2026-08-24 — kept, and correct to keep) | Adopt it **as its own change**: separate commit, its own verification. The rule was never "improvements are forbidden"; it is "nothing rides along unseen". |
-| Actively harmful (e.g. the own-barrel imports that break NestJS DI at boot) | That is a **template bug**, not a reconciliation problem. Rejecting it here cures this module only — the next `generate` emits it again, in every module. File it against `packages/cli` (framework mode owns the fix). |
+| A genuine improvement (e.g. the `throw error` added to the repository catch blocks, 2026-08-24 — kept, and correct to keep) | Adopt it **deliberately**: align the block with the proposal, verify it, and give it its own commit when it is substantial (two obvious lines need no ceremony). The rule was never "improvements are forbidden"; it is "nothing rides along unseen". |
+| Actively harmful (e.g. the own-barrel imports that broke NestJS DI at boot — fixed in the templates on 2026-08-25) | That is a **template bug**, not a reconciliation problem. Rejecting it here cures this module only — the next `generate` emits it again, in every module. File it against `packages/cli` (framework mode owns the fix). |
 | Unclear | Reject and move on, knowing the `.origin` will recur. Recurrence is the cost of an unresolved divergence, not a malfunction. |
 
 ---
@@ -185,6 +185,37 @@ The most common mistake: blindly running `catalyst origin accept` on a subtree a
 - You have decided to fork this file permanently from the template.
 
 **Do not** use `ignore` to escape from a reconciliation you found inconvenient. If the divergence is "the user changed the icon by hand", the right answer is to put the icon in the YAML and regenerate — not to ignore the file forever.
+
+### The threshold: anchor mapping, not a similarity percentage
+
+Align-vs-ignore is not decided by how many lines diverge. Run four tests over the CUSTOM hunks:
+
+1. **Anchor test.** For EVERY custom hunk: can you point at the exact place in the proposal where
+   its intent belongs? What transplants is the hunk's INTENT, not its text — a variable rename
+   does not remove an anchor (`payload.displayName = ...` before the create call becomes
+   `customer.displayName = ...` when the proposal renames `payload` to `customer`). All hunks
+   anchored → align, verify, delete the `.origin`. An anchor whose mapping you cannot state with
+   confidence → stop and ask; never guess.
+2. **Ownership test.** Is the file still "template skeleton + custom insertions", or has it become
+   "a custom program that once started from a template"? Only the second is `ignore` territory.
+3. **Verification test.** Align only with a net under you: a typecheck or test that fails if the
+   transplant drops or mangles a custom hunk. No net + non-trivial custom logic → write the test
+   first, or ask.
+4. **Schema-coupling test — the hidden cost of `ignore`.** `ignore` disconnects the file from
+   template improvements AND from schema-driven changes: rename a property in the YAML and the
+   ignored file keeps the old name, silently. If the file's shape still tracks the aggregate,
+   `ignore` is wrong almost by definition.
+
+Between align and ignore sits a third state the dichotomy hides: **reject and live with the
+recurrence** — the file stays custom, the `.origin` returns each regen, and you keep SEEING what
+the template would propose. Prefer it over `ignore` whenever the file still tracks the schema.
+
+And before settling for any of the three, try to DISSOLVE the divergence instead of managing it:
+move the custom logic into an `AURORA:*` preservation region when the template offers one (the
+merge engine then carries it and the `.origin` stops appearing), extract it into a hand-written
+collaborator the generated file calls, or — when the customization is expressible declaratively,
+like a derived display field — file it as a generator gap: a template feature beats an eternal
+hand-merge.
 
 ---
 
