@@ -23,6 +23,9 @@ sheets:
     o-auth:
       spreadsheet_id: "1jeUs5TcOMSMVtRZcRkaM1Vp6UoGGhVkm5GgHEVBObOU"
       description: "OAuth"
+    production-planning:
+      spreadsheet_id: "1z7NFzl2kjO3Xmo5jvBvY692_vZyB-8VrZSAr3zNdVC4"
+      description: "Production Planning"
     queue-manager:
       spreadsheet_id: "1yUDaQ82SndQy4TsbIOMiRTz25RyORbBcCXfE7LDzek4"
       description: "Queue Manager"

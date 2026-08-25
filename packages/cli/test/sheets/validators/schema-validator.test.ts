@@ -7,6 +7,7 @@ import type {
   SheetPropertyRow,
 } from '../../../src/sheets/domain/types.js';
 
+import { VALID_PROPERTY_TYPES } from '../../../src/generator/domain/config.js';
 import { CHECKMARK } from '../../../src/sheets/domain/types.js';
 import {
   formatValidationResult,
@@ -15,6 +16,16 @@ import {
   validateSchema,
   validateSheetData,
 } from '../../../src/sheets/validators/schema-validator.js';
+
+// Hard-coded on purpose: this list IS the contract (the `type` enum of
+// aurora-2.0.json minus `manyToMany`). Deriving it from the validator's own
+// source would make the test pass whatever the validator accepts.
+const CANONICAL_TYPES = [
+  'array', 'bigint', 'blob', 'blob.long', 'blob.medium', 'blob.tiny',
+  'boolean', 'char', 'date', 'dateTime', 'decimal', 'enum', 'float', 'id',
+  'int', 'json', 'jsonb', 'password', 'relationship', 'secret', 'smallint',
+  'text', 'timestamp', 'varchar',
+];
 
 function makeSchema(overrides?: Partial<AuroraSchema>): AuroraSchema {
   return {
@@ -133,6 +144,46 @@ describe('schema-validator', () => {
     it('errors for invalid type', () => {
       const errors = validateProperty({ name: 'field', type: 'notAType' });
       expect(errors.some((e) => e.message.includes('Invalid type'))).to.equal(true);
+    });
+
+    for (const type of CANONICAL_TYPES) {
+      it(`accepts type "${type}"`, () => {
+        const errors = validateProperty({ name: 'field', type });
+        expect(errors.some((e) => e.message.includes('Invalid type'))).to.equal(false);
+      });
+    }
+
+    // `manyToMany` survives in aurora-2.0.json but is NOT a Drizzle column
+    // builder, so `catalyst generate` rejects it at load time. Accepting it here
+    // would let a sheet author push a YAML that only breaks on the next generate.
+    it('errors for manyToMany, which the generator rejects', () => {
+      const errors = validateProperty({ name: 'roles', type: 'manyToMany' });
+      expect(errors.some((e) => e.message.includes('Invalid type'))).to.equal(true);
+    });
+
+    // Guards the OTHER direction: a test that only checks acceptance stays green
+    // if a non-PropertyType key ever lands in DRIZZLE_COLUMNS and silently
+    // widens the gate. This pins the vocabulary to exactly the contract.
+    it('accepts exactly the canonical vocabulary, nothing more', () => {
+      expect([...VALID_PROPERTY_TYPES].sort()).to.deep.equal([...CANONICAL_TYPES].sort());
+    });
+
+    it('errors for an invalid array element type', () => {
+      const errors = validateProperty({
+        arrayOptions: { type: 'relatonship' },
+        name: 'tags',
+        type: 'array',
+      });
+      expect(errors.some((e) => e.message.includes('Invalid array element type'))).to.equal(true);
+    });
+
+    it('accepts a valid array element type', () => {
+      const errors = validateProperty({
+        arrayOptions: { type: 'dateTime' },
+        name: 'milestones',
+        type: 'array',
+      });
+      expect(errors.some((e) => e.message.includes('Invalid array element type'))).to.equal(false);
     });
 
     it('errors when enum has no options', () => {
@@ -289,6 +340,28 @@ describe('schema-validator', () => {
         makeEmptySheetRow({ name: 'field' }),
       );
       expect(errors.some((e) => e.message.includes('Type is required'))).to.equal(true);
+    });
+
+    it('accepts every canonical type in a row', () => {
+      for (const type of CANONICAL_TYPES) {
+        const errors = validatePropertyRow(makeEmptySheetRow({ name: 'field', type }));
+        expect(
+          errors.some((e) => e.message.includes('Invalid type')),
+          `row type "${type}" should be accepted`,
+        ).to.equal(false);
+      }
+    });
+
+    it('errors for an invalid row type', () => {
+      const errors = validatePropertyRow(makeEmptySheetRow({ name: 'field', type: 'notAType' }));
+      expect(errors.some((e) => e.message.includes('Invalid type'))).to.equal(true);
+    });
+
+    it('errors for an invalid array element type in a row', () => {
+      const errors = validatePropertyRow(
+        makeEmptySheetRow({ 'arrayOptions.type': 'notAType', name: 'tags', type: 'array' }),
+      );
+      expect(errors.some((e) => e.message.includes('Invalid array element type'))).to.equal(true);
     });
 
     it('warns for non-camelCase name', () => {
