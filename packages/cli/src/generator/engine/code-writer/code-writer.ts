@@ -148,7 +148,15 @@ export class CodeWriter {
     const sourceFile = this.project.addSourceFileAtPath(seedFilePath);
     const regionTag = `${bcCamel}.${modCamel}`;
 
-    if (sourceFile.getFullText().includes(`'${regionTag}.access'`)) {
+    // Idempotence by module natural key: ANY permission of this module counts,
+    // not one specific action. A hand-kept block may deliberately omit
+    // `.access`/`.upsert` (nobody consumes them), and probing for `.access`
+    // alone appended a full duplicate block — duplicate names break the boot
+    // (Postgres 21000, single INSERT with ON CONFLICT on name). The leading
+    // quote anchors the string literal; the trailing dot avoids prefix
+    // collisions between camelCase siblings (`productionOrder` vs
+    // `productionOrderHeader`).
+    if (sourceFile.getFullText().includes(`'${regionTag}.`)) {
       return;
     }
 
