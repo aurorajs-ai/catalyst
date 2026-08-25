@@ -356,6 +356,27 @@ export const DRIZZLE_COLUMNS: Record<string, DrizzleColumnBuilder> = {
   },
 };
 
+/**
+ * Canonical runtime vocabulary of `PropertyType`. Derived from
+ * `DRIZZLE_COLUMNS` (which carries exactly the scalar/array types — no
+ * `relation`-owning, vestigial `manyToMany`-style keys some OTHER type-keyed
+ * maps still carry for historical reasons) plus `'relationship'`, the one
+ * `PropertyType` member that never gets a Drizzle column (it IS the relation).
+ * `PropertyType` itself is a compile-time-only union — it has no runtime
+ * representation — so this Set is the load-bearing single source of truth any
+ * externally authored `type` string is checked against.
+ *
+ * EVERY gate that accepts a `type` from outside the generator MUST consume this
+ * Set — `schema-loader.ts` when loading a YAML, `sheets/validators` when
+ * pushing to or pulling from Google Sheets. A hand-written copy of the list
+ * silently drifts: the sheets one went 5 types stale (`dateTime`, `secret`,
+ * `blob.*`) and rejected every module carrying an audit field.
+ */
+export const VALID_PROPERTY_TYPES: ReadonlySet<string> = new Set([
+  'relationship',
+  ...Object.keys(DRIZZLE_COLUMNS),
+]);
+
 type DtoTypeBuilder = (property?: Property) => string;
 
 export const DTO_TYPES: Record<string, DtoTypeBuilder> = {

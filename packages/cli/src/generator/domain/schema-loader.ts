@@ -9,25 +9,10 @@ import type { ModuleDefinitionSchema, Property } from './model.js';
 import {
   DETAIL_MODE,
   DIALOG_WIDTH,
-  DRIZZLE_COLUMNS,
   GENDER,
   SCHEMA_DEFINITION_EXTENSION,
+  VALID_PROPERTY_TYPES,
 } from './config.js';
-
-/**
- * Canonical runtime vocabulary of `PropertyType`. Derived from
- * `DRIZZLE_COLUMNS` (which carries exactly the scalar/array types — no
- * `relation`-owning, vestigial `manyToMany`-style keys some OTHER type-keyed
- * maps still carry for historical reasons) plus `'relationship'`, the one
- * `PropertyType` member that never gets a Drizzle column (it IS the relation).
- * `PropertyType` itself is a compile-time-only union — it has no runtime
- * representation — so this Set is the load-bearing single source of truth a
- * loaded YAML's `type` string is checked against.
- */
-const VALID_PROPERTY_TYPES: ReadonlySet<string> = new Set([
-  'relationship',
-  ...Object.keys(DRIZZLE_COLUMNS),
-]);
 
 /**
  * Load a module definition schema from a YAML file.

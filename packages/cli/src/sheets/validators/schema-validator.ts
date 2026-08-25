@@ -5,6 +5,7 @@ import type {
   SheetPropertyRow,
 } from '../domain/types.js';
 
+import { VALID_PROPERTY_TYPES } from '../../generator/domain/config.js';
 import { parseBooleanValue } from '../domain/types.js';
 
 export interface ValidationError {
@@ -19,28 +20,13 @@ export interface ValidationResult {
   warnings: ValidationError[];
 }
 
-const VALID_TYPES = [
-  'id',
-  'varchar',
-  'char',
-  'text',
-  'int',
-  'bigint',
-  'smallint',
-  'decimal',
-  'float',
-  'boolean',
-  'date',
-  'timestamp',
-  'json',
-  'jsonb',
-  'enum',
-  'array',
-  'relationship',
-  'blob',
-  'password',
-  'manyToMany',
-];
+/**
+ * Human-readable rendering of the canonical type vocabulary, for error
+ * messages only. The check itself goes against `VALID_PROPERTY_TYPES`: sheets
+ * MUST accept exactly what `catalyst generate` accepts, or a push lets through
+ * a YAML that only breaks on the next generate.
+ */
+const VALID_TYPES_LIST = [...VALID_PROPERTY_TYPES].sort().join(', ');
 
 const VALID_INDEX_TYPES = ['index', 'unique'];
 
@@ -115,6 +101,46 @@ export function validateSchema(schema: AuroraSchema): ValidationResult {
   };
 }
 
+/**
+ * Checks the property's own `type` AND its array element type against the
+ * canonical vocabulary. `schema-loader.ts` checks both too (and throws
+ * `unknown property type "…[]"` for the element one), so leaving either ungated
+ * here would let a typo survive the push and break the next generate — the exact
+ * failure this validator exists to prevent.
+ */
+function validatePropertyType(prop: AuroraProperty): ValidationError[] {
+  if (!prop.type) {
+    return [
+      {
+        field: `property.${prop.name}.type`,
+        message: 'Property type is required',
+        severity: 'error',
+      },
+    ];
+  }
+
+  const errors: ValidationError[] = [];
+
+  if (!VALID_PROPERTY_TYPES.has(prop.type)) {
+    errors.push({
+      field: `property.${prop.name}.type`,
+      message: `Invalid type "${prop.type}". Valid types: ${VALID_TYPES_LIST}`,
+      severity: 'error',
+    });
+  }
+
+  const elementType = prop.arrayOptions?.type;
+  if (elementType && !VALID_PROPERTY_TYPES.has(elementType)) {
+    errors.push({
+      field: `property.${prop.name}.arrayOptions.type`,
+      message: `Invalid array element type "${elementType}". Valid types: ${VALID_TYPES_LIST}`,
+      severity: 'error',
+    });
+  }
+
+  return errors;
+}
+
 export function validateProperty(
   prop: AuroraProperty,
   existingProperties?: Map<string, boolean>,
@@ -150,19 +176,7 @@ export function validateProperty(
     });
   }
 
-  if (!prop.type) {
-    errors.push({
-      field: `property.${prop.name}.type`,
-      message: 'Property type is required',
-      severity: 'error',
-    });
-  } else if (!VALID_TYPES.includes(prop.type)) {
-    errors.push({
-      field: `property.${prop.name}.type`,
-      message: `Invalid type "${prop.type}". Valid types: ${VALID_TYPES.join(', ')}`,
-      severity: 'error',
-    });
-  }
+  errors.push(...validatePropertyType(prop));
 
   if (
     prop.type === 'enum' &&
@@ -330,10 +344,10 @@ export function validatePropertyRow(
       message: 'Type is required',
       severity: 'error',
     });
-  } else if (!VALID_TYPES.includes(row.type)) {
+  } else if (!VALID_PROPERTY_TYPES.has(row.type)) {
     errors.push({
       field: `row.${row.name}.type`,
-      message: `Invalid type "${row.type}"`,
+      message: `Invalid type "${row.type}". Valid types: ${VALID_TYPES_LIST}`,
       severity: 'error',
     });
   }
@@ -350,6 +364,15 @@ export function validatePropertyRow(
     errors.push({
       field: `row.${row.name}.arrayOptions`,
       message: 'Array requires arrayOptions.type',
+      severity: 'error',
+    });
+  }
+
+  const elementType = row.subtype || row['arrayOptions.type'];
+  if (elementType && !VALID_PROPERTY_TYPES.has(elementType)) {
+    errors.push({
+      field: `row.${row.name}.arrayOptions.type`,
+      message: `Invalid array element type "${elementType}". Valid types: ${VALID_TYPES_LIST}`,
       severity: 'error',
     });
   }
