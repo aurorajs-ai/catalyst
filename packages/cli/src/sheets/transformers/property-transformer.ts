@@ -19,10 +19,6 @@ function getValuesField(property: AuroraProperty): string {
     return property.arrayOptions.enumOptions.join(', ');
   }
 
-  if (property.type === 'decimal' && property.decimals) {
-    return property.decimals.join(', ');
-  }
-
   return '';
 }
 
@@ -51,6 +47,13 @@ function sheetToRelationshipType(type?: string): string {
 }
 
 function getLengthValue(property: AuroraProperty): string {
+  // Precision and scale ARE a length: how many digits the column holds and how
+  // many of them are decimals. `values` lists allowed values, which a decimal
+  // has none of.
+  if (property.type === 'decimal') {
+    return formatDecimals(property.decimals);
+  }
+
   // For an array the length belongs to the ELEMENT: the property's own
   // `maxLength` never reaches the column, because `DRIZZLE_COLUMNS.array` builds
   // the inner column with `maxLength: opts.maxLength`. One column, no ambiguity —
@@ -141,6 +144,8 @@ export function sheetRowToProperty(row: SheetPropertyRow): AuroraProperty {
   if (lengthValue && row.type !== 'array') {
     if (row.type === 'char') {
       property.length = Number.parseInt(lengthValue, 10);
+    } else if (row.type === 'decimal') {
+      property.decimals = parseDecimals(lengthValue);
     } else {
       property.maxLength = Number.parseInt(lengthValue, 10);
     }
@@ -152,10 +157,12 @@ export function sheetRowToProperty(row: SheetPropertyRow): AuroraProperty {
     property.enumOptions = parseEnumOptions(row.enumOptions);
   }
 
-  if (row.type === 'decimal' && row.values) {
-    property.decimals = parseDecimals(row.values);
-  } else if (row.decimals) {
-    property.decimals = parseDecimals(row.decimals);
+  if (!property.decimals) {
+    if (row.type === 'decimal' && row.values) {
+      property.decimals = parseDecimals(row.values);
+    } else if (row.decimals) {
+      property.decimals = parseDecimals(row.decimals);
+    }
   }
 
   if (row.defaultValue) {

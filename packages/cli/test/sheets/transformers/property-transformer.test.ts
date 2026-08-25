@@ -220,6 +220,48 @@ describe('property-transformer', () => {
       expect(back.relationship?.type).to.equal('many-to-many');
     });
 
+    // Precision and scale ARE a length: how many digits the SQL column holds and
+    // how many of them are decimals. `values` is for a list of allowed values.
+    it('writes precision and scale in the length column', () => {
+      const row = propertyToSheetRow({
+        decimals: [10, 4],
+        name: 'quantity',
+        type: 'decimal',
+      });
+      expect(row.length).to.equal('10,4');
+      expect(row.values).to.equal('');
+    });
+
+    it('reads precision and scale back from the length column', () => {
+      const back = sheetRowToProperty(
+        makeRow({ length: '10,4', name: 'quantity', type: 'decimal' }),
+      );
+      expect(back.decimals).to.deep.equal([10, 4]);
+      expect(back.maxLength).to.equal(undefined);
+    });
+
+    it('round-trips a decimal', () => {
+      const prop: AuroraProperty = {
+        decimals: [12, 2],
+        name: 'unitPrice',
+        nullable: false,
+        type: 'decimal',
+      };
+      const row = propertyToSheetRow(prop);
+      const back = sheetRowToProperty(
+        makeRow({ length: row.length, name: 'unitPrice', type: 'decimal' }),
+      );
+      expect(back.decimals).to.deep.equal([12, 2]);
+    });
+
+    // A sheet the push has not migrated yet still holds the pair in `values`.
+    it('still reads precision and scale from the values column', () => {
+      const back = sheetRowToProperty(
+        makeRow({ name: 'quantity', type: 'decimal', values: '10, 4' }),
+      );
+      expect(back.decimals).to.deep.equal([10, 4]);
+    });
+
     it('writes the widget type', () => {
       const row = propertyToSheetRow({
         name: 'status',
@@ -335,8 +377,11 @@ describe('property-transformer', () => {
       };
       const row = propertyToSheetRow(prop);
       expect(row.type).to.equal('decimal');
+      // The pair lives in the length column now. `decimals` is the retired
+      // column, still written for a sheet the push has not migrated yet.
+      expect(row.length).to.equal('10,2');
       expect(row.decimals).to.equal('10,2');
-      expect(row.values).to.equal('10, 2');
+      expect(row.values).to.equal('');
     });
 
     it('converts a relationship property', () => {
