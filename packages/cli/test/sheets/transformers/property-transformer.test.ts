@@ -1,8 +1,8 @@
 import { expect } from 'chai';
 
-import type { AuroraProperty } from '../../../src/sheets/domain/types.js';
+import type { AuroraProperty, SheetPropertyRow } from '../../../src/sheets/domain/types.js';
 
-import { CHECKMARK } from '../../../src/sheets/domain/types.js';
+import { CHECKMARK, PROPERTY_HEADERS } from '../../../src/sheets/domain/types.js';
 import {
   propertiesToSheetValues,
   propertyToSheetRow,
@@ -10,7 +10,234 @@ import {
   sheetValuesToProperties,
 } from '../../../src/sheets/transformers/property-transformer.js';
 
+
+function makeRow(overrides: Partial<SheetPropertyRow>): SheetPropertyRow {
+  const empty = Object.fromEntries(
+    PROPERTY_HEADERS.map((header) => [header, '']),
+  ) as unknown as SheetPropertyRow;
+  return { ...empty, ...overrides };
+}
+
 describe('property-transformer', () => {
+  // These four keys are part of the YAML property contract (aurora-2.0.json) and
+  // were missing from the sheet: 14 `readonly`, 43 `unsigned`, 67 `indexName` and
+  // 3 `indexFields` declarations across the repo were invisible in the spreadsheet.
+  describe('columns that carry the whole property contract', () => {
+    it('declares the four keys as sheet columns', () => {
+      for (const header of ['readonly', 'unsigned', 'indexName', 'indexFields']) {
+        expect(PROPERTY_HEADERS, `missing header "${header}"`).to.include(header);
+      }
+    });
+
+    it('writes readonly and unsigned as checkmarks', () => {
+      const row = propertyToSheetRow({
+        name: 'code',
+        readonly: true,
+        type: 'varchar',
+        unsigned: true,
+      });
+      expect(row.readonly).to.equal(CHECKMARK);
+      expect(row.unsigned).to.equal(CHECKMARK);
+    });
+
+    it('leaves readonly and unsigned empty when absent', () => {
+      const row = propertyToSheetRow({ name: 'code', type: 'varchar' });
+      expect(row.readonly).to.equal('');
+      expect(row.unsigned).to.equal('');
+    });
+
+    it('writes indexName and indexFields', () => {
+      const row = propertyToSheetRow({
+        index: 'unique',
+        indexFields: ['tenantId', 'code'],
+        indexName: 'production_order_code_uq',
+        name: 'code',
+        type: 'varchar',
+      });
+      expect(row.indexName).to.equal('production_order_code_uq');
+      expect(row.indexFields).to.equal('tenantId,code');
+    });
+
+    it('reads the four keys back from a row', () => {
+      const prop = sheetRowToProperty(
+        makeRow({
+          indexFields: 'tenantId,code',
+          indexName: 'production_order_code_uq',
+          name: 'code',
+          readonly: CHECKMARK,
+          type: 'varchar',
+          unsigned: CHECKMARK,
+        }),
+      );
+      expect(prop.readonly).to.equal(true);
+      expect(prop.unsigned).to.equal(true);
+      expect(prop.indexName).to.equal('production_order_code_uq');
+      expect(prop.indexFields).to.deep.equal(['tenantId', 'code']);
+    });
+
+    it('omits the four keys when the cells are empty', () => {
+      const prop = sheetRowToProperty(makeRow({ name: 'code', type: 'varchar' }));
+      expect(prop.readonly).to.equal(undefined);
+      expect(prop.unsigned).to.equal(undefined);
+      expect(prop.indexName).to.equal(undefined);
+      expect(prop.indexFields).to.equal(undefined);
+    });
+
+    // An array of enums needs no column of its own: `type` says array, `subtype`
+    // says enum, and `values` carries the options — the same column an ordinary
+    // enum uses. Only 2 of the 26 arrays in the repo declare the options at all.
+    it('round-trips an array of enums without an arrayOptions.enumOptions column', () => {
+      const prop: AuroraProperty = {
+        arrayOptions: { enumOptions: ['READ', 'WRITE'], type: 'enum' },
+        name: 'permissions',
+        nullable: false,
+        type: 'array',
+      };
+      const row = propertyToSheetRow(prop);
+      expect(row.subtype).to.equal('enum');
+      expect(row.values).to.equal('READ, WRITE');
+
+      // Exactly the cells a pruned sheet has: no arrayOptions.* enum column.
+      const back = sheetRowToProperty(
+        makeRow({
+          name: 'permissions',
+          subtype: 'enum',
+          type: 'array',
+          values: 'READ, WRITE',
+        }),
+      );
+      expect(back.arrayOptions).to.deep.equal({
+        enumOptions: ['READ', 'WRITE'],
+        type: 'enum',
+      });
+    });
+
+    // For an array the length column belongs to the ELEMENT: the property's own
+    // `maxLength` never reaches the column anyway, because `DRIZZLE_COLUMNS.array`
+    // builds the inner column with `maxLength: opts.maxLength`. No array in the
+    // repo declares both, so one column carries it without ambiguity.
+    it('carries the array element maxLength in the length column', () => {
+      const row = propertyToSheetRow({
+        arrayOptions: { maxLength: 64, type: 'varchar' },
+        name: 'codes',
+        type: 'array',
+      });
+      expect(row['maxLength/length']).to.equal('64');
+    });
+
+    it('reads the array element maxLength from the length column', () => {
+      const back = sheetRowToProperty(
+        makeRow({
+          'maxLength/length': '64',
+          name: 'codes',
+          subtype: 'varchar',
+          type: 'array',
+        }),
+      );
+      expect(back.arrayOptions).to.deep.equal({ maxLength: 64, type: 'varchar' });
+      expect(back.maxLength).to.equal(undefined);
+    });
+
+    it('round-trips an array of sized varchars', () => {
+      const prop: AuroraProperty = {
+        arrayOptions: { maxLength: 64, type: 'varchar' },
+        name: 'tags',
+        nullable: true,
+        type: 'array',
+      };
+      const row = propertyToSheetRow(prop);
+      const back = sheetRowToProperty(
+        makeRow({
+          'maxLength/length': row['maxLength/length'],
+          name: 'tags',
+          nullable: row.nullable,
+          subtype: row.subtype,
+          type: 'array',
+        }),
+      );
+      expect(back.arrayOptions).to.deep.equal(prop.arrayOptions);
+    });
+
+    it('leaves the length column to the property itself when it is not an array', () => {
+      expect(
+        propertyToSheetRow({ maxLength: 255, name: 'email', type: 'varchar' })[
+          'maxLength/length'
+        ],
+      ).to.equal('255');
+      expect(
+        propertyToSheetRow({ length: 2, name: 'iso', type: 'char' })['maxLength/length'],
+      ).to.equal('2');
+
+      const varchar = sheetRowToProperty(
+        makeRow({ 'maxLength/length': '255', name: 'email', type: 'varchar' }),
+      );
+      expect(varchar.maxLength).to.equal(255);
+
+      const char = sheetRowToProperty(
+        makeRow({ 'maxLength/length': '2', name: 'iso', type: 'char' }),
+      );
+      expect(char.length).to.equal(2);
+    });
+
+    // `rel.type` is the renamed `relationship` column, so it holds the short form.
+    it('writes the short form of the relation type', () => {
+      const row = propertyToSheetRow({
+        name: 'roleId',
+        relationship: {
+          aggregateName: 'IamRole',
+          modulePath: 'iam/role',
+          type: 'many-to-one',
+        },
+        type: 'relationship',
+      });
+      expect(row['rel.type']).to.equal('N:1');
+    });
+
+    it('reads the short form from the renamed column', () => {
+      const back = sheetRowToProperty(
+        makeRow({
+          name: 'roleId',
+          'rel.aggregateName': 'IamRole',
+          'rel.modulePath': 'iam/role',
+          'rel.type': 'N:1',
+          type: 'relationship',
+        }),
+      );
+      expect(back.relationship?.type).to.equal('many-to-one');
+    });
+
+    // A sheet the push has not renamed yet still holds the long form there.
+    it('still reads the long form from an un-renamed sheet', () => {
+      const back = sheetRowToProperty(
+        makeRow({
+          name: 'roleId',
+          'rel.aggregateName': 'IamRole',
+          'rel.modulePath': 'iam/role',
+          'rel.type': 'many-to-many',
+          type: 'relationship',
+        }),
+      );
+      expect(back.relationship?.type).to.equal('many-to-many');
+    });
+
+    it('survives a full round trip', () => {
+      const prop: AuroraProperty = {
+        indexFields: ['tenantId', 'code'],
+        indexName: 'production_order_code_uq',
+        name: 'code',
+        nullable: false,
+        readonly: true,
+        type: 'varchar',
+        unsigned: true,
+      };
+      const back = sheetRowToProperty(propertyToSheetRow(prop));
+      expect(back.readonly).to.equal(true);
+      expect(back.unsigned).to.equal(true);
+      expect(back.indexName).to.equal(prop.indexName);
+      expect(back.indexFields).to.deep.equal(prop.indexFields);
+    });
+  });
+
   describe('propertyToSheetRow', () => {
     it('converts a simple id property', () => {
       const prop: AuroraProperty = {
@@ -90,8 +317,10 @@ describe('property-transformer', () => {
         type: 'id',
       };
       const row = propertyToSheetRow(prop);
+      // Both hold the short form now: `rel.type` is the renamed `relationship`
+      // column, and the old name stays filled for sheets not yet renamed.
       expect(row.relationship).to.equal('N:1');
-      expect(row['rel.type']).to.equal('many-to-one');
+      expect(row['rel.type']).to.equal('N:1');
       expect(row['rel.aggregateName']).to.equal('User');
       expect(row['rel.modulePath']).to.equal('iam/user');
       expect(row.master).to.equal('user');

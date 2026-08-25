@@ -43,6 +43,123 @@ describe('diff-engine', () => {
       expect(hashProperty(prop1)).to.not.equal(hashProperty(prop2));
     });
 
+    // These keys have no column and no alias in the spreadsheet, so a sheet can
+    // never carry them. Comparing them would report a difference on every
+    // primaryKey (76), avoidConstraint (85) and widget (69) in the repo, forever,
+    // and a diff that always fires tells you nothing.
+    // `JSON.stringify(obj, keys)` treats its second argument as an allowlist at
+    // EVERY level, so passing the top-level keys silently dropped every nested
+    // key that did not happen to share a name with a top-level one. The diff
+    // never saw a changed `aggregateName` or `modulePath`.
+    it('sees a nested change the key allowlist used to hide', () => {
+      const base: AuroraProperty = {
+        name: 'roleId',
+        relationship: {
+          aggregateName: 'Role',
+          modulePath: 'iam/role',
+          type: 'many-to-one',
+        },
+        type: 'relationship',
+      };
+      const changed: AuroraProperty = {
+        ...base,
+        relationship: {
+          aggregateName: 'Permission',
+          modulePath: 'iam/permission',
+          type: 'many-to-one',
+        },
+      };
+      expect(hashProperty(base)).to.not.equal(hashProperty(changed));
+    });
+
+    it('ignores keys the sheet cannot express', () => {
+      const fromYaml: AuroraProperty = {
+        name: 'id',
+        primaryKey: true,
+        type: 'id',
+        widget: { type: 'select' },
+      };
+      const fromSheet: AuroraProperty = { name: 'id', type: 'id' };
+      expect(hashProperty(fromYaml)).to.equal(hashProperty(fromSheet));
+    });
+
+    it('ignores avoidConstraint inside the relationship', () => {
+      const fromYaml: AuroraProperty = {
+        name: 'roleId',
+        relationship: {
+          aggregateName: 'Role',
+          avoidConstraint: true,
+          modulePath: 'iam/role',
+          type: 'many-to-one',
+        },
+        type: 'relationship',
+      };
+      const fromSheet: AuroraProperty = {
+        name: 'roleId',
+        relationship: {
+          aggregateName: 'Role',
+          modulePath: 'iam/role',
+          type: 'many-to-one',
+        },
+        type: 'relationship',
+      };
+      expect(hashProperty(fromYaml)).to.equal(hashProperty(fromSheet));
+    });
+
+    // A pivot lives in its own sheet section, never inside the relationship cell,
+    // so a sheet-derived relationship can never carry `pivot`.
+    it('ignores the pivot block inside the relationship', () => {
+      const fromYaml: AuroraProperty = {
+        name: 'permissions',
+        relationship: {
+          aggregateName: 'IamPermission',
+          modulePath: 'iam/permission',
+          pivot: {
+            aggregateName: 'IamPermissionRole',
+            aggregateProperties: [],
+            boundedContextName: 'iam',
+            moduleName: 'permission-role',
+            moduleNames: 'permissions-roles',
+          },
+          type: 'many-to-many',
+        },
+        type: 'relationship',
+      };
+      const fromSheet: AuroraProperty = {
+        name: 'permissions',
+        relationship: {
+          aggregateName: 'IamPermission',
+          modulePath: 'iam/permission',
+          type: 'many-to-many',
+        },
+        type: 'relationship',
+      };
+      expect(hashProperty(fromYaml)).to.equal(hashProperty(fromSheet));
+    });
+
+    it('still sees a real change on a relationship', () => {
+      const fromYaml: AuroraProperty = {
+        name: 'roleId',
+        relationship: {
+          aggregateName: 'Role',
+          avoidConstraint: true,
+          modulePath: 'iam/role',
+          type: 'many-to-one',
+        },
+        type: 'relationship',
+      };
+      const fromSheet: AuroraProperty = {
+        name: 'roleId',
+        relationship: {
+          aggregateName: 'Permission',
+          modulePath: 'iam/permission',
+          type: 'many-to-one',
+        },
+        type: 'relationship',
+      };
+      expect(hashProperty(fromYaml)).to.not.equal(hashProperty(fromSheet));
+    });
+
     it('ignores undefined/null/empty values', () => {
       const prop1: AuroraProperty = { name: 'id', type: 'id' };
       const prop2: AuroraProperty = {
@@ -56,6 +173,18 @@ describe('diff-engine', () => {
   });
 
   describe('diffSchemas', () => {
+    it('reports no change when the only difference is a sheet-blind key', () => {
+      const yamlSchema = makeSchema({
+        aggregateProperties: [{ name: 'id', primaryKey: true, type: 'id' }],
+      });
+      const sheetSchema = makeSchema({
+        aggregateProperties: [{ name: 'id', type: 'id' }],
+      });
+      const diff = diffSchemas(yamlSchema, sheetSchema);
+      expect(diff.hasChanges).to.equal(false);
+      expect(diff.propertiesModified).to.have.length(0);
+    });
+
     it('returns hasChanges: false when schemas are identical', () => {
       const schema = makeSchema();
       const diff = diffSchemas(schema, schema);

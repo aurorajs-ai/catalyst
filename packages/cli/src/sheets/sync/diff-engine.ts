@@ -22,19 +22,59 @@ export interface SchemaDiff {
 
 export function hashProperty(property: AuroraProperty): string {
   const normalized = normalizeProperty(property);
-  const json = JSON.stringify(normalized, Object.keys(normalized).sort());
+  // Sort the keys, do NOT pass them to `JSON.stringify`: its second argument is
+  // an allowlist applied at EVERY level, so the top-level key list was silently
+  // dropping every nested key with a different name — a changed
+  // `relationship.aggregateName` hashed the same as the original.
+  const json = JSON.stringify(sortKeysDeep(normalized));
   return createHash('md5').update(json).digest('hex');
 }
+
+/** Stable key order at every level, so the hash depends on values, not on order. */
+function sortKeysDeep(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((item) => sortKeysDeep(item));
+
+  if (value !== null && typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>).sort(
+      ([a], [b]) => a.localeCompare(b),
+    );
+    return Object.fromEntries(
+      entries.map(([key, nested]) => [key, sortKeysDeep(nested)]),
+    );
+  }
+
+  return value;
+}
+
+/**
+ * Keys no spreadsheet column carries, so a sheet can never state them.
+ * Comparing them would report a difference on every one of the 76 `primaryKey`,
+ * 85 `relationship.avoidConstraint` and 69 `widget` declarations in `cliter/`,
+ * on every run — and a diff that always fires carries no information. The YAML
+ * stays the only source for these: the pull leaves them alone too, because a
+ * field with no column is not sheet-controlled.
+ */
+const SHEET_BLIND_KEYS = new Set(['primaryKey', 'widget']);
+
+const SHEET_BLIND_NESTED_KEYS: Record<string, Set<string>> = {
+  // A pivot lives in its own section of the sheet, parsed into `schema.pivots`,
+  // never inside the relationship cell — so a sheet-derived relationship cannot
+  // carry one, and comparing it would flag every many-to-many forever.
+  relationship: new Set(['avoidConstraint', 'pivot']),
+};
 
 function normalizeProperty(property: AuroraProperty): Record<string, unknown> {
   const normalized: Record<string, unknown> = {};
 
   for (const [key, value] of Object.entries(property)) {
     if (value === undefined || value === null || value === '') continue;
+    if (SHEET_BLIND_KEYS.has(key)) continue;
 
     if (typeof value === 'object' && !Array.isArray(value)) {
+      const blindNested = SHEET_BLIND_NESTED_KEYS[key];
       const nestedNormalized: Record<string, unknown> = {};
       for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+        if (blindNested?.has(k)) continue;
         if (v !== undefined && v !== null && v !== '') {
           nestedNormalized[k] = v;
         }
@@ -161,10 +201,15 @@ function findPropertyChanges(
   ]);
 
   for (const key of allKeys) {
+    if (SHEET_BLIND_KEYS.has(key)) continue;
+
     const yamlVal = (yamlProp as unknown as Record<string, unknown>)[key];
     const sheetVal = (sheetProp as unknown as Record<string, unknown>)[key];
 
-    if (normalizeValue(yamlVal) !== normalizeValue(sheetVal)) {
+    // Strip the nested keys the sheet cannot state, or a relationship with a real
+    // change also reports a phantom one dumping its whole pivot block.
+    const blindNested = SHEET_BLIND_NESTED_KEYS[key];
+    if (normalizeValue(yamlVal, blindNested) !== normalizeValue(sheetVal, blindNested)) {
       changes[key] = { sheet: sheetVal, yaml: yamlVal };
     }
   }
@@ -172,9 +217,23 @@ function findPropertyChanges(
   return changes;
 }
 
-function normalizeValue(value: unknown): string {
+function normalizeValue(value: unknown, blindNested?: Set<string>): string {
   if (value === undefined || value === null || value === '') return '';
-  if (typeof value === 'object') return JSON.stringify(value);
+
+  if (typeof value === 'object') {
+    const visible =
+      blindNested && !Array.isArray(value)
+        ? Object.fromEntries(
+            Object.entries(value as Record<string, unknown>).filter(
+              ([key]) => !blindNested.has(key),
+            ),
+          )
+        : value;
+    // Deep-sorted, same as `hashProperty`: without it a key-order difference
+    // alone reads as a change.
+    return JSON.stringify(sortKeysDeep(visible));
+  }
+
   return String(value);
 }
 

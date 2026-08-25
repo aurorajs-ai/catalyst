@@ -57,6 +57,14 @@ function getModuleNameFromPath(modulePath?: string): string {
 }
 
 function getLengthValue(property: AuroraProperty): string {
+  // For an array the length belongs to the ELEMENT: the property's own
+  // `maxLength` never reaches the column, because `DRIZZLE_COLUMNS.array` builds
+  // the inner column with `maxLength: opts.maxLength`. One column, no ambiguity —
+  // no array in the repo declares both.
+  if (property.type === 'array') {
+    return property.arrayOptions?.maxLength?.toString() ?? '';
+  }
+
   if (property.type === 'char' && property.length !== undefined) {
     return property.length.toString();
   }
@@ -83,24 +91,31 @@ export function propertyToSheetRow(property: AuroraProperty): SheetPropertyRow {
     enumOptions: formatEnumOptions(property.enumOptions),
     example: formatExample(property.example),
     index: property.index || '',
+    indexFields: formatEnumOptions(property.indexFields),
+    indexName: property.indexName || '',
     indexUsing: property.indexUsing || '',
     isI18n: boolToString(property.isI18n),
+    length: getLengthValue(property),
     master: getModuleNameFromPath(property.relationship?.modulePath),
+    // Written too, so a sheet not yet renamed keeps showing the value.
     'maxLength/length': getLengthValue(property),
     name: property.name || '',
     nullable: boolToString(property.nullable),
     primaryKey: boolToString(property.primaryKey),
+    readonly: boolToString(property.readonly),
     'rel.aggregateName': property.relationship?.aggregateName || '',
     'rel.avoidConstraint': boolToString(property.relationship?.avoidConstraint),
     'rel.field': property.relationship?.field || '',
     'rel.key': property.relationship?.key || '',
     'rel.modulePath': property.relationship?.modulePath || '',
     'rel.singularName': property.relationship?.singularName || '',
-    'rel.type': property.relationship?.type || '',
+    // `rel.type` IS the renamed `relationship` column: short form (`N:1`).
+    'rel.type': relationshipTypeToSheet(property.relationship?.type),
     relationship: relationshipTypeToSheet(property.relationship?.type),
     subtype:
       property.type === 'array' ? property.arrayOptions?.type || '' : '',
     type: property.type || '',
+    unsigned: boolToString(property.unsigned),
     values: getValuesField(property),
   };
 }
@@ -116,9 +131,20 @@ export function sheetRowToProperty(row: SheetPropertyRow): AuroraProperty {
 
   if (row.index) property.index = row.index;
   if (row.indexUsing) property.indexUsing = row.indexUsing;
+  if (row.indexName) property.indexName = row.indexName;
+  if (row.indexFields) property.indexFields = parseEnumOptions(row.indexFields);
+  if (parseBooleanValue(row.readonly)) property.readonly = true;
+  if (parseBooleanValue(row.unsigned)) property.unsigned = true;
 
-  const lengthValue = row['maxLength/length'];
-  if (lengthValue) {
+  // `length` is the column; `maxLength/length` is its old name, still read from a
+  // sheet the push has not renamed yet.
+  // `row.length` is the CELL named `length`, not the length of anything — the
+  // rule cannot tell, and `dot-notation` rejects the bracketed form.
+  // eslint-disable-next-line unicorn/explicit-length-check
+  const lengthValue = row.length || row['maxLength/length'];
+  // An array's length column feeds `arrayOptions.maxLength` below, not the
+  // property — see `getLengthValue`.
+  if (lengthValue && row.type !== 'array') {
     if (row.type === 'char') {
       property.length = Number.parseInt(lengthValue, 10);
     } else {
@@ -153,11 +179,9 @@ export function sheetRowToProperty(row: SheetPropertyRow): AuroraProperty {
     property.arrayOptions = {
       type: arrayType,
     };
-    if (row['arrayOptions.maxLength']) {
-      property.arrayOptions.maxLength = Number.parseInt(
-        row['arrayOptions.maxLength'],
-        10,
-      );
+    const elementLength = lengthValue || row['arrayOptions.maxLength'];
+    if (elementLength) {
+      property.arrayOptions.maxLength = Number.parseInt(elementLength, 10);
     }
 
     if (arrayType === 'enum' && row.values) {
@@ -169,9 +193,12 @@ export function sheetRowToProperty(row: SheetPropertyRow): AuroraProperty {
     }
   }
 
-  const relType = row.relationship
-    ? sheetToRelationshipType(row.relationship)
-    : row['rel.type'];
+  // Either column, either form: `sheetToRelationshipType` maps `N:1` and passes
+  // an already-long `many-to-one` straight through, so a sheet mid-migration and
+  // a renamed one both read correctly.
+  const relType = sheetToRelationshipType(
+    row.relationship || row['rel.type'],
+  );
   if (relType) {
     property.relationship = {
       aggregateName: row['rel.aggregateName'],

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 
 import type { AuroraPivot, AuroraProperty, AuroraSchema, SheetPropertyRow } from '../domain/types.js';
 
+import { sheetControlledHeaders } from '../domain/types.js';
 import {
   extractPivotNameFromSeparator,
   isPivotSeparator,
@@ -180,7 +181,10 @@ async function readModuleSheet(
   existingSchema?: AuroraSchema,
 ): Promise<AuroraSchema | null> {
   const response = await api.spreadsheets.values.get({
-    range: `'${sheetName}'!A:Z`,
+    // The sheet name alone means "every populated cell". An `A:Z` cap silently
+    // hid every column past the 26th, so a key whose column sits beyond Z was
+    // written by the push and never read back by the pull.
+    range: `'${sheetName}'`,
     spreadsheetId,
   });
 
@@ -192,6 +196,10 @@ async function readModuleSheet(
   if (!headers.includes('name') || !headers.includes('type')) {
     return null;
   }
+
+  // Which columns this sheet actually speaks for. A required column that no push
+  // has filled yet must not be read as "the user cleared these keys".
+  const controlledHeaders = sheetControlledHeaders(headers, rows.slice(1));
 
   const properties: AuroraProperty[] = [];
   const pivots = new Map<string, AuroraPivot>();
@@ -229,7 +237,11 @@ async function readModuleSheet(
         (p) => p.name === sheetProperty.name,
       );
       if (existingProp) {
-        const merged = mergeProperties(existingProp, sheetProperty, headers);
+        const merged = mergeProperties(
+          existingProp,
+          sheetProperty,
+          controlledHeaders,
+        );
         properties.push(merged);
       } else {
         properties.push(sheetProperty);
@@ -510,35 +522,71 @@ function toPascalCase(str: string): string {
     .join('');
 }
 
-const HEADER_TO_PROPERTY_FIELD: Record<string, keyof AuroraProperty> = {
-  'arrayOptions.enumOptions': 'arrayOptions',
-  'arrayOptions.maxLength': 'arrayOptions',
-  'arrayOptions.type': 'arrayOptions',
-  autoIncrement: 'autoIncrement',
-  decimals: 'decimals',
-  defaultValue: 'defaultValue',
-  description: 'description',
-  enumOptions: 'enumOptions',
-  example: 'example',
-  index: 'index',
-  indexUsing: 'indexUsing',
-  isI18n: 'isI18n',
-  master: 'relationship',
-  maxLength: 'maxLength',
-  name: 'name',
-  nullable: 'nullable',
-  primaryKey: 'primaryKey',
-  'rel.aggregateName': 'relationship',
-  'rel.avoidConstraint': 'relationship',
-  'rel.field': 'relationship',
-  'rel.key': 'relationship',
-  'rel.modulePath': 'relationship',
-  'rel.singularName': 'relationship',
-  'rel.type': 'relationship',
-  relationship: 'relationship',
-  subtype: 'arrayOptions',
-  type: 'type',
-  values: 'enumOptions',
+/**
+ * Fields whose EMPTY cell means "remove it", not "no opinion". A cleared
+ * checkbox or a blanked name is a deliberate edit, so the YAML must follow —
+ * otherwise the sheet can only ever add these keys. Restricted to the columns
+ * the push guarantees (`REQUIRED_PROPERTY_COLUMNS`): for the older columns an
+ * empty cell has always meant "leave it alone", and widening that now would let
+ * a blank cell silently drop a description or a default value.
+ */
+const CLEARABLE_PROPERTY_FIELDS = new Set<keyof AuroraProperty>([
+  'indexFields',
+  'indexName',
+  'readonly',
+  'unsigned',
+]);
+
+/**
+ * Column -> every property field that column can carry.
+ *
+ * A column MUST list every field it feeds, or an edit to that cell is parsed and
+ * then silently dropped: `mergeProperties` only touches fields some present
+ * column names. Two columns carry more than one field — `values` holds enum
+ * options AND a decimal's precision/scale, and the length column holds a
+ * varchar's `maxLength`, a char's `length` and an array element's `maxLength`
+ * (the last one lands inside `arrayOptions`).
+ *
+ * Keys are the LITERAL header text. The length column is `maxLength/length`; a
+ * key of `maxLength` matched no header at all, which is why no length edit ever
+ * reached the YAML.
+ */
+const HEADER_TO_PROPERTY_FIELDS: Record<string, (keyof AuroraProperty)[]> = {
+  'arrayOptions.enumOptions': ['arrayOptions'],
+  'arrayOptions.maxLength': ['arrayOptions'],
+  'arrayOptions.type': ['arrayOptions'],
+  autoIncrement: ['autoIncrement'],
+  decimals: ['decimals'],
+  defaultValue: ['defaultValue'],
+  description: ['description'],
+  enumOptions: ['enumOptions'],
+  example: ['example'],
+  index: ['index'],
+  indexFields: ['indexFields'],
+  indexName: ['indexName'],
+  indexUsing: ['indexUsing'],
+  isI18n: ['isI18n'],
+  length: ['maxLength', 'length', 'arrayOptions'],
+  master: ['relationship'],
+  // Old name of the `length` column, kept so a pull still works on a sheet the
+  // push has not renamed yet.
+  'maxLength/length': ['maxLength', 'length', 'arrayOptions'],
+  name: ['name'],
+  nullable: ['nullable'],
+  primaryKey: ['primaryKey'],
+  readonly: ['readonly'],
+  'rel.aggregateName': ['relationship'],
+  'rel.avoidConstraint': ['relationship'],
+  'rel.field': ['relationship'],
+  'rel.key': ['relationship'],
+  'rel.modulePath': ['relationship'],
+  'rel.singularName': ['relationship'],
+  'rel.type': ['relationship'],
+  relationship: ['relationship'],
+  subtype: ['arrayOptions'],
+  type: ['type'],
+  unsigned: ['unsigned'],
+  values: ['enumOptions', 'decimals'],
 };
 
 function normalizeText(text: string | undefined): string {
@@ -581,7 +629,12 @@ function areDefaultValuesEquivalent(
 }
 
 /** Merge a YAML property with the same property pulled from the sheet, honoring sheet-controlled fields. */
-function mergeProperties(
+/**
+ * Fold one sheet row over the property as it stands in the YAML. Only the fields
+ * the sheet actually carries a column for are up for change — a key with no
+ * column keeps its YAML value, because the sheet says nothing about it.
+ */
+export function mergeProperties(
   existing: AuroraProperty,
   fromSheet: AuroraProperty,
   headers: string[],
@@ -590,8 +643,7 @@ function mergeProperties(
 
   const sheetControlledFields = new Set<keyof AuroraProperty>();
   for (const header of headers) {
-    const field = HEADER_TO_PROPERTY_FIELD[header];
-    if (field) {
+    for (const field of HEADER_TO_PROPERTY_FIELDS[header] ?? []) {
       sheetControlledFields.add(field);
     }
   }
@@ -661,7 +713,9 @@ function mergeProperties(
 
     default: {
       const sheetValue = fromSheet[field];
-      if (sheetValue !== undefined) {
+      if (sheetValue === undefined) {
+        if (CLEARABLE_PROPERTY_FIELDS.has(field)) delete merged[field];
+      } else {
         (merged as unknown as Record<string, unknown>)[field] = sheetValue;
       }
     }
