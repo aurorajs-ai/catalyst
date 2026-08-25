@@ -50,12 +50,6 @@ function sheetToRelationshipType(type?: string): string {
   return RELATIONSHIP_TYPE_REVERSE_MAP[type] || type;
 }
 
-function getModuleNameFromPath(modulePath?: string): string {
-  if (!modulePath) return '';
-  const parts = modulePath.split('/');
-  return parts.at(-1) || '';
-}
-
 function getLengthValue(property: AuroraProperty): string {
   // For an array the length belongs to the ELEMENT: the property's own
   // `maxLength` never reaches the column, because `DRIZZLE_COLUMNS.array` builds
@@ -96,7 +90,6 @@ export function propertyToSheetRow(property: AuroraProperty): SheetPropertyRow {
     indexUsing: property.indexUsing || '',
     isI18n: boolToString(property.isI18n),
     length: getLengthValue(property),
-    master: getModuleNameFromPath(property.relationship?.modulePath),
     // Written too, so a sheet not yet renamed keeps showing the value.
     'maxLength/length': getLengthValue(property),
     name: property.name || '',
@@ -117,6 +110,7 @@ export function propertyToSheetRow(property: AuroraProperty): SheetPropertyRow {
     type: property.type || '',
     unsigned: boolToString(property.unsigned),
     values: getValuesField(property),
+    'widget.type': property.widget?.type || '',
   };
 }
 
@@ -168,6 +162,10 @@ export function sheetRowToProperty(row: SheetPropertyRow): AuroraProperty {
     const parsedDefault = parseDefaultValue(row.defaultValue);
     property.defaultValue = row.type === 'array' && !Array.isArray(parsedDefault) ? [parsedDefault] : parsedDefault;
   }
+
+  // Only the type: the widget's layout keys have no column, and `mergeProperties`
+  // folds this into the widget the YAML already carries.
+  if (row['widget.type']) property.widget = { type: row['widget.type'] };
 
   if (parseBooleanValue(row.autoIncrement)) property.autoIncrement = true;
   if (parseBooleanValue(row.isI18n)) property.isI18n = true;

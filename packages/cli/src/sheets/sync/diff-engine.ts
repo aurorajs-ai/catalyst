@@ -54,7 +54,17 @@ function sortKeysDeep(value: unknown): unknown {
  * stays the only source for these: the pull leaves them alone too, because a
  * field with no column is not sheet-controlled.
  */
-const SHEET_BLIND_KEYS = new Set(['primaryKey', 'widget']);
+const SHEET_BLIND_KEYS = new Set(['primaryKey']);
+
+/**
+ * Nested keys the sheet CAN state. Everything else under that key is blind.
+ * Inverted on purpose for `widget`: it has a column for `type` only, and listing
+ * the invisible ones instead would go stale the moment the YAML grows another
+ * layout key.
+ */
+const SHEET_VISIBLE_NESTED_KEYS: Record<string, Set<string>> = {
+  widget: new Set(['type']),
+};
 
 const SHEET_BLIND_NESTED_KEYS: Record<string, Set<string>> = {
   // A pivot lives in its own section of the sheet, parsed into `schema.pivots`,
@@ -72,9 +82,11 @@ function normalizeProperty(property: AuroraProperty): Record<string, unknown> {
 
     if (typeof value === 'object' && !Array.isArray(value)) {
       const blindNested = SHEET_BLIND_NESTED_KEYS[key];
+      const visibleNested = SHEET_VISIBLE_NESTED_KEYS[key];
       const nestedNormalized: Record<string, unknown> = {};
       for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
         if (blindNested?.has(k)) continue;
+        if (visibleNested && !visibleNested.has(k)) continue;
         if (v !== undefined && v !== null && v !== '') {
           nestedNormalized[k] = v;
         }

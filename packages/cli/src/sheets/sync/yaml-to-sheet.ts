@@ -47,7 +47,8 @@ export interface PushContext {
   spreadsheetId: string;
 }
 
-interface HyperlinkContext {
+/** What the relation hyperlink needs to resolve a sheet, here or in another BC. */
+export interface HyperlinkContext {
   allBcConfigs: Record<string, { spreadsheetId: string }>;
   currentBcName: string;
   externalSheetIdsCache: Map<string, Map<string, number>>;
@@ -107,7 +108,7 @@ export async function pushBoundedContext(
 
     const { sheetsApi, spreadsheetId } = context;
 
-    // Module sheets must exist BEFORE we collect IDs for hyperlinks.
+    // Module sheets must exist BEFORE we collect IDs for the relation links.
     for (const schema of schemas) {
       await ensureSheetExists(sheetsApi, spreadsheetId, schema.moduleName);
     }
@@ -351,7 +352,22 @@ async function readModuleHeaders(
   return (response.data.values?.[0] || []) as string[];
 }
 
-async function mapPropertyToRow(
+/** Last segment of a module path: `iam/user` -> `user`, the name of its sheet. */
+function getModuleNameFromPath(modulePath: string): string {
+  const parts = modulePath.split('/');
+  return parts.at(-1) || '';
+}
+
+/**
+ * Build one property's row.
+ *
+ * `rel.aggregateName` carries the link to the related module's sheet, inherited
+ * from the retired `master` column. The two names differ and both are needed: a
+ * sheet is named after the MODULE (`user`), while the cell shows the AGGREGATE
+ * (`IamUser`), so the lookup goes through `rel.modulePath` and the aggregate is
+ * only the label. Looking the sheet up by the displayed text would never hit.
+ */
+export async function mapPropertyToRow(
   prop: AuroraProperty,
   headers: string[],
   moduleSheetIds: Map<string, number>,
@@ -363,42 +379,41 @@ async function mapPropertyToRow(
   for (const header of headers) {
     const value = propRow[header as keyof SheetPropertyRow];
 
-    // `master` column → hyperlink (internal `#gid=` or cross-BC external URL)
-    if (header === 'master' && value) {
-      const internalSheetId = moduleSheetIds.get(value);
+    if (header === 'rel.aggregateName' && value && prop.relationship?.modulePath) {
+      const { modulePath } = prop.relationship;
+      const moduleName = getModuleNameFromPath(modulePath);
+
+      const internalSheetId = moduleSheetIds.get(moduleName);
       if (internalSheetId !== undefined) {
         row.push(`=HYPERLINK("#gid=${internalSheetId}", "${value}")`);
         continue;
       }
 
-      const modulePath = prop.relationship?.modulePath;
-      if (modulePath) {
-        const externalBcName = getBoundedContextFromPath(modulePath);
-        const externalBcConfig = hyperlinkContext.allBcConfigs[externalBcName];
+      const externalBcName = getBoundedContextFromPath(modulePath);
+      const externalBcConfig = hyperlinkContext.allBcConfigs[externalBcName];
 
-        if (
-          externalBcConfig &&
-          externalBcName !== hyperlinkContext.currentBcName
-        ) {
-          let externalSheetIds =
-            hyperlinkContext.externalSheetIdsCache.get(externalBcName);
-          if (!externalSheetIds) {
-            externalSheetIds = await getSheetIdMap(
-              hyperlinkContext.sheetsApi,
-              externalBcConfig.spreadsheetId,
-            );
-            hyperlinkContext.externalSheetIdsCache.set(
-              externalBcName,
-              externalSheetIds,
-            );
-          }
+      if (
+        externalBcConfig &&
+        externalBcName !== hyperlinkContext.currentBcName
+      ) {
+        let externalSheetIds =
+          hyperlinkContext.externalSheetIdsCache.get(externalBcName);
+        if (!externalSheetIds) {
+          externalSheetIds = await getSheetIdMap(
+            hyperlinkContext.sheetsApi,
+            externalBcConfig.spreadsheetId,
+          );
+          hyperlinkContext.externalSheetIdsCache.set(
+            externalBcName,
+            externalSheetIds,
+          );
+        }
 
-          const externalSheetId = externalSheetIds.get(value);
-          if (externalSheetId !== undefined) {
-            const externalUrl = `https://docs.google.com/spreadsheets/d/${externalBcConfig.spreadsheetId}/edit#gid=${externalSheetId}`;
-            row.push(`=HYPERLINK("${externalUrl}", "${value}")`);
-            continue;
-          }
+        const externalSheetId = externalSheetIds.get(moduleName);
+        if (externalSheetId !== undefined) {
+          const externalUrl = `https://docs.google.com/spreadsheets/d/${externalBcConfig.spreadsheetId}/edit#gid=${externalSheetId}`;
+          row.push(`=HYPERLINK("${externalUrl}", "${value}")`);
+          continue;
         }
       }
 
@@ -412,6 +427,7 @@ async function mapPropertyToRow(
   return row;
 }
 
+/** Sheet title -> sheet id, for the relation links. */
 async function getSheetIdMap(
   api: sheets_v4.Sheets,
   spreadsheetId: string,
@@ -493,10 +509,10 @@ async function updateModuleSheet(
   const dataRows: string[][] = [];
 
   for (const prop of schema.aggregateProperties || []) {
-    const processedProp = createPropertyWithoutPivot(prop);
     dataRows.push(
+       
       await mapPropertyToRow(
-        processedProp,
+        createPropertyWithoutPivot(prop),
         headers,
         moduleSheetIds,
         hyperlinkContext,

@@ -220,6 +220,39 @@ describe('property-transformer', () => {
       expect(back.relationship?.type).to.equal('many-to-many');
     });
 
+    it('writes the widget type', () => {
+      const row = propertyToSheetRow({
+        name: 'status',
+        type: 'enum',
+        widget: { type: 'select' },
+      });
+      expect(row['widget.type']).to.equal('select');
+    });
+
+    // A free-text cell on purpose: `monaco-editor` and
+    // `async-search-multiple-select` are in use and are NOT in the enum the
+    // published JSON schema lists.
+    it('writes a widget type the published enum does not list', () => {
+      const row = propertyToSheetRow({
+        name: 'script',
+        type: 'text',
+        widget: { type: 'monaco-editor' },
+      });
+      expect(row['widget.type']).to.equal('monaco-editor');
+    });
+
+    it('reads the widget type back', () => {
+      const back = sheetRowToProperty(
+        makeRow({ name: 'status', type: 'enum', 'widget.type': 'select' }),
+      );
+      expect(back.widget).to.deep.equal({ type: 'select' });
+    });
+
+    it('builds no widget from an empty cell', () => {
+      const back = sheetRowToProperty(makeRow({ name: 'status', type: 'enum' }));
+      expect(back.widget).to.equal(undefined);
+    });
+
     it('survives a full round trip', () => {
       const prop: AuroraProperty = {
         indexFields: ['tenantId', 'code'],
@@ -323,7 +356,6 @@ describe('property-transformer', () => {
       expect(row['rel.type']).to.equal('N:1');
       expect(row['rel.aggregateName']).to.equal('User');
       expect(row['rel.modulePath']).to.equal('iam/user');
-      expect(row.master).to.equal('user');
     });
 
     it('converts boolean fields correctly', () => {

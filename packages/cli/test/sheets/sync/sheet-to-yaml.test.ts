@@ -2,8 +2,15 @@ import { expect } from 'chai';
 
 import type { AuroraProperty } from '../../../src/sheets/domain/types.js';
 
-import { CHECKMARK } from '../../../src/sheets/domain/types.js';
-import { mergeProperties } from '../../../src/sheets/sync/sheet-to-yaml.js';
+import {
+  CHECKMARK,
+  sheetControlledHeaders,
+} from '../../../src/sheets/domain/types.js';
+import {
+  mergeProperties,
+  splitSheetRows,
+} from '../../../src/sheets/sync/sheet-to-yaml.js';
+import { createPivotSeparator } from '../../../src/sheets/transformers/pivot-transformer.js';
 import { sheetRowToProperty } from '../../../src/sheets/transformers/property-transformer.js';
 
 function fromSheet(cells: Record<string, string>): AuroraProperty {
@@ -120,6 +127,44 @@ describe('sheet-to-yaml', () => {
       expect(merged.arrayOptions).to.deep.equal({ maxLength: 128, type: 'varchar' });
     });
 
+    // 31 properties carry a widget with NO type — only `span`, a layout hint the
+    // sheet has no column for. Replacing the whole object would delete it.
+    it('sets the widget type without touching the rest of the widget', () => {
+      const merged = mergeProperties(
+        { name: 'status', type: 'enum', widget: { span: 4 } },
+        fromSheet({ name: 'status', type: 'enum', 'widget.type': 'select' }),
+        ['name', 'type', 'widget.type'],
+      );
+      expect(merged.widget).to.deep.equal({ span: 4, type: 'select' });
+    });
+
+    it('drops only the type when the cell is cleared', () => {
+      const merged = mergeProperties(
+        { name: 'status', type: 'enum', widget: { span: 4, type: 'select' } },
+        fromSheet({ name: 'status', type: 'enum' }),
+        ['name', 'type', 'widget.type'],
+      );
+      expect(merged.widget).to.deep.equal({ span: 4 });
+    });
+
+    it('removes the widget when clearing the type empties it', () => {
+      const merged = mergeProperties(
+        { name: 'status', type: 'enum', widget: { type: 'select' } },
+        fromSheet({ name: 'status', type: 'enum' }),
+        ['name', 'type', 'widget.type'],
+      );
+      expect(merged.widget).to.equal(undefined);
+    });
+
+    it('leaves the widget alone when the sheet has no column for it', () => {
+      const merged = mergeProperties(
+        { name: 'status', type: 'enum', widget: { span: 4, type: 'select' } },
+        fromSheet({ name: 'status', type: 'enum' }),
+        ['name', 'type'],
+      );
+      expect(merged.widget).to.deep.equal({ span: 4, type: 'select' });
+    });
+
     it('takes a new indexFields list from the sheet', () => {
       const merged = mergeProperties(
         existing,
@@ -127,6 +172,62 @@ describe('sheet-to-yaml', () => {
         ['name', 'type', 'indexFields'],
       );
       expect(merged.indexFields).to.deep.equal(['tenantId', 'code']);
+    });
+  });
+
+  describe('splitSheetRows', () => {
+    const headers = ['name', 'type', 'readonly'];
+
+    function sheet(): string[][] {
+      const separator = createPivotSeparator('permission-role');
+      return [
+        headers,
+        ['code', 'varchar', ''],
+        ['status', 'enum', ''],
+        separator,
+        ['Bounded Context', 'iam', ''],
+        ['Module Name', 'permission-role', ''],
+        ['Aggregate Name', 'IamPermissionRole', ''],
+        ['name', 'type', 'readonly'],
+        ['permissionId', 'id', '\u2713'],
+        ['roleId', 'id', ''],
+      ];
+    }
+
+    it('returns the module rows, without the pivot section', () => {
+      const { propertyRows } = splitSheetRows(sheet());
+      expect(propertyRows.map((row: string[]) => row[0])).to.deep.equal(['code', 'status']);
+    });
+
+    it('still collects the pivots', () => {
+      const { pivots } = splitSheetRows(sheet());
+      expect([...pivots.keys()]).to.deep.equal(['permission-role']);
+      expect(pivots.get('permission-role')?.aggregateName).to.equal('IamPermissionRole');
+    });
+
+    // The heart of it: a pivot block has its own header row, in a DIFFERENT
+    // column order, so a cell there says nothing about this sheet's row 1.
+    // Counting it would mark `readonly` as sheet-controlled, and an empty cell in
+    // a controlled required column deletes the key from every property's YAML.
+    it('keeps a pivot cell from speaking for a column of row 1', () => {
+      const { propertyRows } = splitSheetRows(sheet());
+      expect(sheetControlledHeaders(headers, propertyRows)).to.not.include('readonly');
+    });
+
+    it('counts a value in the module rows themselves', () => {
+      const rows = sheet();
+      rows[1][2] = '\u2713';
+      const { propertyRows } = splitSheetRows(rows);
+      expect(sheetControlledHeaders(headers, propertyRows)).to.include('readonly');
+    });
+
+    it('handles a sheet with no pivots', () => {
+      const { pivots, propertyRows } = splitSheetRows([
+        headers,
+        ['code', 'varchar', ''],
+      ]);
+      expect(propertyRows).to.have.length(1);
+      expect(pivots.size).to.equal(0);
     });
   });
 });
