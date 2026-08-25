@@ -591,10 +591,10 @@ const HEADER_TO_PROPERTY_FIELDS: Record<string, (keyof AuroraProperty)[]> = {
   indexName: ['indexName'],
   indexUsing: ['indexUsing'],
   isI18n: ['isI18n'],
-  length: ['maxLength', 'length', 'arrayOptions'],
+  length: ['maxLength', 'length', 'arrayOptions', 'decimals'],
   // Old name of the `length` column, kept so a pull still works on a sheet the
   // push has not renamed yet.
-  'maxLength/length': ['maxLength', 'length', 'arrayOptions'],
+  'maxLength/length': ['maxLength', 'length', 'arrayOptions', 'decimals'],
   name: ['name'],
   nullable: ['nullable'],
   primaryKey: ['primaryKey'],

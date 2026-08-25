@@ -460,7 +460,7 @@ const COLUMN_WIDTHS: Record<string, number> = {
   type: 110,
   unsigned: 90,
   values: 220,
-  'widget.type': 75,
+  'widget.type': 150,
 };
 
 const DEFAULT_COLUMN_WIDTH = 120;
