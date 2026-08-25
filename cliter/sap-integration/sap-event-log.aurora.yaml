@@ -62,7 +62,7 @@ aggregateProperties:
       - DEAD_LETTERED
     nullable: false
     defaultValue: RECEIVED
-    index: true
+    index: index
     description: |
       Estado del ciclo de vida del evento en la tubería de integración. RECEIVED: almacenado en el log, pendiente de procesar por el worker. PROCESSED: el projector completó la proyección a la réplica local con éxito. DEAD_LETTERED: BullMQ agotó los reintentos; requiere intervención manual o replay. Es el único discriminador del resultado (procesado vs dead-letter); no existe columna booleana redundante. Indexado para los filtros del panel de monitorización.
   - name: attempts
