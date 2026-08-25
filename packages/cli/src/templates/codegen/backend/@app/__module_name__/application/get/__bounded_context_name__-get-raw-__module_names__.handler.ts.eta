@@ -7,7 +7,10 @@
     { items: ['Injectable'], path: '@nestjs/common' },
     { items: ['HandlerMeta', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
     { items: it.schema.aggregateName, path: '@api/graphql' },
-    { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}GetRaw${it.fmt.toPascalCase(it.schema.moduleNames)}Service`, path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}` },
+    {
+      items: [`${it.fmt.toPascalCase(it.schema.boundedContextName)}GetRaw${it.fmt.toPascalCase(it.schema.moduleNames)}Service`],
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/application/get/${it.fmt.toKebabCase(it.schema.boundedContextName)}-get-raw-${it.fmt.toKebabCase(it.schema.moduleNames)}.service`,
+    },
   ];
 _%>
 <% if (it.schema.hasTenant) { -%>

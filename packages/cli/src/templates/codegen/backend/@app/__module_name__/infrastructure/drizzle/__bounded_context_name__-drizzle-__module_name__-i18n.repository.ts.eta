@@ -26,7 +26,7 @@
     },
     {
       items: [tableSymbol],
-      path: `${it.config.APP_CONTAINER}/${bcKebab}/${modKebab}`,
+      path: `${it.config.APP_CONTAINER}/${bcKebab}/${modKebab}/infrastructure/drizzle/${bcKebab}-drizzle-${modKebab}-i18n.schema`,
     },
   ];
 _%>

@@ -171,6 +171,7 @@ export function buildAppModuleAmbient(
 ): string {
   const bcKebab = toKebabCase(schema.boundedContextName);
   const modKebab = toKebabCase(schema.moduleName);
+  const modNamesKebab = toKebabCase(schema.moduleNames);
   const bcPascal = toPascalCase(schema.boundedContextName);
   const modPascal = toPascalCase(schema.moduleName);
   const modNamesPascal = toPascalCase(schema.moduleNames);
@@ -217,9 +218,6 @@ declare module '@app/${bcKebab}/${modKebab}' {
       : ''
   }
 
-  export declare class ${bcPascal}Add${modNamesPascal}ContextEvent {
-    constructor(...args: unknown[]);
-  }
 
   /**
    * Peer application-layer services, stubbed permissively (\`...args: unknown[]\`)
@@ -252,6 +250,42 @@ declare module '@app/${bcKebab}/${modKebab}' {
 
 declare module '@app/${bcKebab}/${modKebab}/domain' {
   export declare const ${schema.aggregateName}FieldSchema: unknown;
+}
+
+/*
+ * Leaf modules — mirrors the no-own-barrel emission (own-barrel imports close a
+ * require cycle and break NestJS DI at boot, measured 2026-08-24): generated
+ * services/handlers import these paths, never the module barrel. Each leaf
+ * re-exports from the ambient barrel above so the class shapes stay declared
+ * in exactly one place.
+ */
+declare module '@app/${bcKebab}/${modKebab}/infrastructure/drizzle/${bcKebab}-drizzle-${modKebab}.repository' {
+  export { ${bcPascal}Drizzle${modPascal}Repository } from '@app/${bcKebab}/${modKebab}';
+}
+${
+  isI18nTable
+    ? `declare module '@app/${bcKebab}/${modKebab}/infrastructure/drizzle/${bcKebab}-drizzle-${modKebab}-i18n.repository' {
+  export { ${bcPascal}Drizzle${modPascal}I18nRepository } from '@app/${bcKebab}/${modKebab}';
+}`
+    : ''
+}
+declare module '@app/${bcKebab}/${modKebab}/application/create/${bcKebab}-create-${modKebab}.service' {
+  export { ${bcPascal}Create${modPascal}Service } from '@app/${bcKebab}/${modKebab}';
+}
+declare module '@app/${bcKebab}/${modKebab}/application/create/${bcKebab}-create-${modNamesKebab}.service' {
+  export { ${bcPascal}Create${modNamesPascal}Service } from '@app/${bcKebab}/${modKebab}';
+}
+declare module '@app/${bcKebab}/${modKebab}/application/update/${bcKebab}-update-${modKebab}-by-id.service' {
+  export { ${bcPascal}Update${modPascal}ByIdService } from '@app/${bcKebab}/${modKebab}';
+}
+declare module '@app/${bcKebab}/${modKebab}/application/delete/${bcKebab}-delete-${modKebab}-by-id.service' {
+  export { ${bcPascal}Delete${modPascal}ByIdService } from '@app/${bcKebab}/${modKebab}';
+}
+declare module '@app/${bcKebab}/${modKebab}/application/find/${bcKebab}-find-${modKebab}.service' {
+  export { ${bcPascal}Find${modPascal}Service } from '@app/${bcKebab}/${modKebab}';
+}
+declare module '@app/${bcKebab}/${modKebab}/application/find/${bcKebab}-find-${modKebab}-by-id.service' {
+  export { ${bcPascal}Find${modPascal}ByIdService } from '@app/${bcKebab}/${modKebab}';
 }
 `;
 }

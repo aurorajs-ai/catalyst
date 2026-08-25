@@ -14,11 +14,9 @@ _%>
   { items: ['HandlerMeta', 'LiteralObject', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
   { items: it.schema.aggregateName, path: '@api/graphql' },
   {
-    items: [
-      `${it.fmt.toPascalCase(it.schema.boundedContextName)}Drizzle${it.fmt.toPascalCase(it.schema.moduleName)}Repository`,
-    ],
-    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
-  },
+      items: [`${it.fmt.toPascalCase(it.schema.boundedContextName)}Drizzle${it.fmt.toPascalCase(it.schema.moduleName)}Repository`],
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/infrastructure/drizzle/${it.fmt.toKebabCase(it.schema.boundedContextName)}-drizzle-${it.fmt.toKebabCase(it.schema.moduleName)}.repository`,
+    },
 ]; _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()

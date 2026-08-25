@@ -19,13 +19,9 @@ _%>
   { items: ['Injectable'], path: '@nestjs/common' },
   { items: ['HandlerMeta', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
   {
-    items: [
-      `${bcPascal}Drizzle${modPascal}Repository`,
-      `${bcPascal}${modPascal}`,
-      `${bcPascal}Add${modsPascal}ContextEvent`,
-    ],
-    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
-  },
+      items: [`${bcPascal}Drizzle${modPascal}Repository`],
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/infrastructure/drizzle/${it.fmt.toKebabCase(it.schema.boundedContextName)}-drizzle-${it.fmt.toKebabCase(it.schema.moduleName)}.repository`,
+    },
 ]; _%>
 <% if (hasReadonly) { -%>
 <%_ importsArray.push({
