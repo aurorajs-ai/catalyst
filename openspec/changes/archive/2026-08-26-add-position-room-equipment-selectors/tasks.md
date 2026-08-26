@@ -173,8 +173,8 @@
       `#region AI customizations` (`design.md` D13). La columna `roomIds` usa el mismo cell
       genérico y muestra UUID crudos, no nombres — reportado, NO corregido: el fragmento del lote
       no trae la relación `rooms`, solo el FK escalar.
-- [ ] 8.2 `/opsx:archive` del change.
-- [ ] 8.3 Tras el archive, `/business-rules:promote` para cristalizar las dos reglas nuevas
+- [x] 8.2 `/opsx:archive` del change.
+- [x] 8.3 Tras el archive, `/business-rules:promote` para cristalizar las dos reglas nuevas
       declaradas en `proposal.md` (oferta de combinaciones equipo × formato asignables; refresco del
       snapshot solo en reasignación, con normalización del shape). El script crea los scaffolds con
       `state=proposed` y marcadores `[VERIFICAR]`: el enunciado y la tabla de casos los rellena una
