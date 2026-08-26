@@ -92,7 +92,7 @@ aggregateProperties:
       Can be absolute URL (CDN) or relative path. Used for direct file access in
       frontend. Maximum 2046 characters for long URLs.
   - name: meta
-    type: json
+    type: jsonb
     nullable: true
     description: >
       Additional metadata about the file in JSON format (e.g., EXIF data for images,

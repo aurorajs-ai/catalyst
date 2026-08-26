@@ -192,7 +192,7 @@ aggregateProperties:
       Generated based on attachment family's sizes configuration. Used for responsive
       images.
   - name: meta
-    type: json
+    type: jsonb
     nullable: true
     description: >
       Additional metadata about the file in JSON format (e.g., EXIF data for
