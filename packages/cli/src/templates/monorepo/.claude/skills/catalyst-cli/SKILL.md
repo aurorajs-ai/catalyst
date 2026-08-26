@@ -3,8 +3,10 @@ name: catalyst-cli
 description: >
   Aurora Catalyst CLI usage for AI agents. Covers the `catalyst generate` and
   `catalyst origin` workflow, the schema-first principle (always express
-  intent in `*.aurora.yaml` when possible), and the three-way reconciliation
-  of `.origin` files (codegen output vs user customization vs AI session
+  intent in `*.aurora.yaml` when possible), and the reconciliation of
+  `.origin` files. Reconciliation weighs TWO axes, and relevance decides
+  first: whether a hunk exists because of the change in progress, and only
+  then who wrote it (codegen output vs user customization vs AI session
   edits). Trigger: When running `catalyst …`, regenerating a module after
   schema or `aurora.yaml` changes, reconciling `.origin` files left behind
   by a regen, deciding whether a change belongs in YAML or in code, or
@@ -90,7 +92,7 @@ Concretely:
 
 The `.origin` file is **not** the user's old version. It is the **codegen's proposed new content**, already merged with whatever bodies the user had inside `AURORA:*-START/END` regions. The reconciliation task is therefore: should I adopt the proposal, keep my current file, or take the proposal and re-apply the diverged parts on top?
 
-### Three-way reconciliation: who wrote which hunk?
+### Reconciliation: relevance first, then authorship
 
 When you (the AI) face an `.origin` file in a session that you also generated code in, three sources can contribute to the divergent content:
 
@@ -98,7 +100,13 @@ When you (the AI) face an `.origin` file in a session that you also generated co
 2. **User customization** — the human developer wrote this. Often outside preservation regions because they had no better place to put it. Must be preserved unless the user explicitly says otherwise.
 3. **AI session work** — code the AI agent wrote during the current conversation, before the regen ran. The AI knows what it wrote because it sees the conversation; it can also check `git diff` against the last commit.
 
-The reconciliation algorithm and the per-hunk decision tree live in [`references/origin-conciliation.md`](references/origin-conciliation.md). Read it before acting on `.origin` files in a non-trivial regen.
+Authorship is the SECOND question. The first, per hunk, is **relevance**: does this hunk exist
+because of the change you are making? Drift — template evolution unrelated to your task — never
+enters as a rider on your change, whoever wrote it; if it looks like a genuine improvement, adopt
+it deliberately — align the block, verify it, own commit when substantial — and if it is harmful,
+it is a template bug for `packages/cli`, not a reconciliation problem. The full two-axis algorithm and the per-hunk decision matrix live in
+[`references/origin-conciliation.md`](references/origin-conciliation.md). Read it before acting
+on `.origin` files in a non-trivial regen.
 
 **Default to safety.** When in doubt about a hunk: leave the user's version, run `catalyst origin diff <path>` for the human, and ask. Do not adopt the proposal and re-apply on top blindly.
 
@@ -130,6 +138,8 @@ catalyst generate back module --name=<bc>/<module>
 catalyst generate front module --name=<bc>/<module>
 
 # Force overwrite of files even if user-modified (creates .origin pairs)
+# REQUIRED to propagate a YAML change to any module that has been edited: without
+# it those files are skipped silently ("[INFO] <file> exist").
 catalyst generate <scope> module --name=<bc>/<module> --force
 
 # Generate e2e tests alongside the module
@@ -160,9 +170,13 @@ catalyst origin diff <path>
 catalyst origin diff --json
 
 # Adopt the codegen proposal (atomic rename of .origin over current)
-catalyst origin accept <path>              # one file
-catalyst origin accept backend/iam/        # subtree
-catalyst origin accept                     # everything under cwd
+catalyst origin accept <path>              # one file — THE ONLY FORM TO USE
+catalyst origin accept backend/iam/        # subtree — DO NOT: adopts drift wholesale
+catalyst origin accept                     # everything under cwd — DO NOT, same reason
+#
+# The CLI supports the subtree and bare forms; reconciliation does not. Both make the
+# per-hunk relevance decision impossible. The PostToolUse hook
+# (.claude/hooks/catalyst-regen-review.ts) blocks them.
 
 # Reject the proposal (delete .origin, keep current as-is)
 catalyst origin reject <path>
@@ -264,49 +278,103 @@ The decision tree the AI should run before touching any file under `backend/src/
                             ▼
                 catalyst origin list --json
                             │
-              for each entry in the list:
+              ONE FILE AT A TIME. Never a directory.
                             │
                             ▼
                 catalyst origin diff <path>
                             │
-                  inspect the patch
+                  read the patch, hunk by hunk
                             │
-              ┌─────────────┼─────────────────────────────┐
-              ▼             ▼                             ▼
-       hunk looks      hunk looks                  hunk looks like a
-       like template   like user                   change YOU wrote
-       improvement     custom logic                this session
-       (new wrapper,   (business rule,             (check `git diff`
-       new import,     custom validator,           since last commit;
-       new shape)      hand-written copy)          confer with the
-              │             │                     conversation log)
-              ▼             ▼                             ▼
-       accept the      reject the                  Three options, see
-       proposal IF     proposal: keep              `references/origin-
-       no user/AI      what the user               conciliation.md`
-       hunks are in    already had.                §"Session-aware
-       the same file.                              merge"
-       Otherwise:
-       three-way
-       merge (see
-       references/).
+                            ▼
+       ┌──── FIRST QUESTION, per hunk ─────────────┐
+       │  Does this hunk exist BECAUSE of the      │
+       │  change I am making?                      │
+       └───────────────────────────────────────────┘
+              │ no                       │ yes
+              ▼                          ▼
+       DRIFT — leave it out.      Who wrote it?
+       The template moved for            │
+       reasons unrelated to        ┌─────┴───────────┐
+       your task. Adopting it      ▼                 ▼
+       changes behaviour you   only codegen      codegen + user/AI
+       never asked to change.  in this file      in this file
+              │                     │                 │
+              ▼                     ▼                 ▼
+       reject, or hand-apply   accept the        three-way merge,
+       only the relevant       proposal          see `references/
+       lines                                     origin-conciliation.md`
 ```
 
-When `accept`-ing because the proposal carries genuine template improvements but the file also contains user/AI customization, the correct sequence is:
+**Relevance decides before authorship.** A hunk can be pure template output, carry no user code,
+and still be the wrong thing to adopt. That is not hypothetical: on 2026-08-24 a bulk accept of 27
+all-codegen files adopted, alongside the wanted rename, a rewrite of every intra-module import to
+the module's own barrel. It closed a require cycle and broke NestJS DI at boot, while `tsc`
+compiled clean.
 
-1. `git stash` (or commit) the user/AI work in this file.
-2. `catalyst origin accept <path>` — adopt the new scaffolding.
-3. Re-apply the user/AI hunks on top of the new scaffolding manually (or via `git stash pop` and resolve).
+For a mixed file, try the cheap path first: reject the proposal, then hand-apply only the relevant
+lines. The `git stash` → adopt → `git stash pop` swap is for the case where the template
+restructured the file and hand-applying would mean rewriting most of it — and it imports the drift
+too, so re-read the diff against HEAD afterwards.
 
-This is the **three-way reconciliation** mentioned above. Read [`references/origin-conciliation.md`](references/origin-conciliation.md) before doing it on a complex file — there are pitfalls.
+Rejected drift is parked, not resolved: the `.origin` will recur on every future regen. Triage it
+once — genuine improvement → adopt deliberately and verified; harmful → template bug in
+`packages/cli`; unclear → live with the recurrence. Full algorithm, the two-axis decision matrix and the drift
+triage in [`references/origin-conciliation.md`](references/origin-conciliation.md).
 
 ---
+
+## The blind spot: files the regen rewrites with NO `.origin`
+
+The whole `.origin` workflow above rests on the integrity lock, and **the lock is
+per-module** (`cliter/<bc>/.locks/`). Three files do not belong to a module — they belong to
+the **whole bounded context**:
+
+| File | Holds |
+| --- | --- |
+| `backend/src/@app/<bc>/<bc>.seed.ts` | permissions of every module in the BC |
+| `frontend/.../apps/<bc>/<bc>.navigation.ts` | sidebar entries of every module in the BC |
+| `frontend/.../apps/<bc>/<bc>-icons.providers.ts` | icons of every module in the BC |
+
+Regenerating **one** module rewrites all three from a partial view — the generator only knows
+about the module you asked for. No lock protects them, so **no `.origin` is produced and no
+warning is printed**. They never appear in `catalyst origin list`. The only place they show up
+is `git status`.
+
+Measured on 2026-08-24, regenerating `production-planning/production-order-position`:
+
+- `navigation.ts` restored the `ProductionOrderPositions` sidebar entry that commit
+  `615f14128` had deliberately deleted.
+- `icons.providers.ts` dropped `lucideFilter`, used by the `equipment-format` module.
+- `seed.ts` appended a permissions block for a module that already had one sixty lines above.
+  Four names ended up duplicated with different ids, and the backend died at boot:
+  `ON CONFLICT DO UPDATE command cannot affect row a second time` (Postgres 21000). Every
+  permission is inserted in ONE statement with `ON CONFLICT` on `name`, so two rows sharing a
+  name in the same statement is fatal.
+
+**Rule: revert these three unless you can prove the change belongs to your work.** Check the
+history (`git log -S '<the added line>'`) before accepting a revived entry — a deleted sidebar
+entry comes back on every regen.
+
+To find duplicate permissions, scope the search to the `permissions` array. A plain
+`grep 'name:'` over the seed is useless: `common.seed.ts` legitimately repeats hundreds of
+country and region names in other tables.
+
+### The hook that enforces this
+
+`.claude/hooks/catalyst-regen-review.ts` (PostToolUse on `Bash`) runs after every
+`catalyst generate` and reports, from a single `git status`, the pending `.origin` files and
+which of the three BC-scope files changed. It **blocks** on duplicate permissions (breaks the
+boot, no judgment involved) and on `catalyst origin accept` over a directory. Detection is
+mechanical; deciding whether a revived navigation entry is legitimate stays with you.
+
+The decision logic lives in `scripts/catalyst/regen-review.ts` with its own unit test
+(`pnpm test:catalyst-regen`); the hook only gathers data.
 
 ## Anti-patterns to call out
 
 - **Editing a file the codegen owns to change an icon, label, or display field.** Refuse and edit the YAML.
-- **Running `catalyst origin accept` blindly across an entire subtree after a regen that touched files the AI edited this session.** This silently overwrites session work. Always `diff` first or check `git status`.
-- **Adding `--force` to `catalyst generate` without intent.** `--force` turns *every* user-modified file into an `.origin` pair to triage; without it, modified files are left as-is. Reach for `--force` only when you have a concrete reason to inspect divergence on multiple files.
+- **Running `catalyst origin accept` over a directory, ever.** A `.origin` is not a binary choice: evaluate the diff hunk by hunk and apply ONLY the lines that belong to the change in progress, preserving earlier customizations. A bulk accept makes that impossible — on 2026-08-24 it adopted, alongside the wanted rename, a barrel-import refactor that closed a require cycle and broke NestJS DI at boot. The PostToolUse hook now blocks this form.
+- **Expecting a regen WITHOUT `--force` to propagate a YAML change.** It will not. A regen skips every file whose hash diverged, printing `[INFO] <file> exist` and no warning — on an existing module that is most of it. Measured 2026-08-24: the first pass left the DTOs, the `field-schema` and the Drizzle schema untouched, still carrying the old property name. To propagate a YAML edit to a module anyone has ever touched, `--force` is not optional, it is the only path. What `--force` costs is the triage: *every* diverged file becomes an `.origin` pair you must reconcile one by one. Budget for that, do not avoid the flag.
 - **Treating `.origin` files as backups.** They are not. They are *proposals* that disappear once you decide. Never let them accumulate across many regens — they get stale and confusing.
 - **Ignoring (`origin ignore`) a file that should instead be expressed in YAML.** `ignore` is for genuinely hand-written files that no longer belong to the codegen. If the customization is YAML-expressible, fix the YAML, do not opt out of regens.
 
