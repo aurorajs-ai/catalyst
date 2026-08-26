@@ -131,7 +131,7 @@ aggregateProperties:
     description: |
       One-to-many relationship with payment collection modes. Represents all configured payment collection methods for this business partner (bank accounts, credit cards, payment gateways). Each partner can have multiple payment collection modes for different payment scenarios. NULL or empty indicates no payment collection modes configured. Used during payment processing and invoice generation.
   - name: meta
-    type: json
+    type: jsonb
     nullable: true
   - name: createdAt
     type: dateTime

@@ -1,0 +1,234 @@
+version: 0.0.1
+boundedContextName: business-partner-portal
+moduleName: legal-entity
+moduleNames: legal-entities
+aggregateName: BusinessPartnerPortalLegalEntity
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideLandmark
+  solidIcon: lucideLandmark
+  displayField: name
+description: |
+  Master data module representing the legal entities (companies) of the organization that issue and
+  receive invoices, equivalent to a company code in SAP or a legal entity in Dynamics/Oracle. Each
+  legal entity acts as the receiving/issuing party of commercial documents in the portal, holding its
+  own fiscal identity (TIN, registration), base currency, and legal address. Related modules:
+  sales-invoice-header and purchase-invoice-header (future legalEntityId link), business-partner
+  (counterparty). Supports ERP synchronization via the externalId pattern shared across the bounded
+  context.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the legal entity. UUID v4 format, generated automatically on creation.
+      Used as primary key for referencing this legal entity across the system, notably from invoice
+      headers as the issuing/receiving company.
+  - name: rowId
+    type: bigint
+    index: unique
+    indexName: bpp_legal_entity_row_id
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing sequential identifier for the legal entity. Used for internal ordering,
+      human-readable reference numbers, and optimized queries. Not exposed in external APIs.
+  - name: code
+    type: varchar
+    maxLength: 64
+    nullable: false
+    index: unique
+    indexName: bpp_legal_entity_code
+    description: |
+      Unique business code of the legal entity, equivalent to the company code in SAP (e.g., "1000")
+      or the legal entity code in Dynamics (e.g., "USMF"). Immutable once assigned because external
+      documents and ERP synchronization reference it. Used as the human-facing key in listings and
+      document assignment.
+  - name: externalId
+    type: varchar
+    maxLength: 64
+    nullable: true
+    index: index
+    indexName: bpp_legal_entity_external_id
+    description: |
+      External system identifier of the legal entity in the source ERP (e.g., company code "1000" in
+      SAP, legal entity id in Dynamics). Enables bidirectional synchronization following the
+      externalId pattern of this bounded context. NULL indicates standalone operation without ERP
+      integration.
+  - name: name
+    type: varchar
+    maxLength: 128
+    nullable: false
+    index: index
+    indexName: bpp_legal_entity_name
+    description: |
+      Trade or short name of the legal entity used in listings, selectors, and document headers.
+      May differ from the registered legal name (e.g., "Acme Iberia" vs "Acme Iberia S.L.U.").
+      Indexed to support search by name.
+  - name: legalName
+    type: varchar
+    maxLength: 255
+    nullable: true
+    description: |
+      Full registered name of the company as it appears in the commercial registry and on legal
+      documents (e.g., "Acme Iberia Sociedad Limitada Unipersonal"). Used for invoice printing and
+      legal compliance. NULL indicates the trade name is also the legal name.
+  - name: tin
+    type: varchar
+    maxLength: 64
+    nullable: false
+    index: index
+    indexName: bpp_legal_entity_tin
+    description: |
+      Tax identification number of the legal entity (e.g., NIF/CIF in Spain, VAT number in EU, EIN
+      in US). Required because the legal entity is the fiscal party on every invoice it issues or
+      receives. Format varies by country; must be validated against country-specific formats where
+      applicable.
+  - name: registrationNumber
+    type: varchar
+    maxLength: 64
+    nullable: true
+    description: |
+      Commercial registry identification of the company (e.g., registro mercantil entry in Spain,
+      company number in UK). Used on legal documents and for due diligence. NULL indicates the
+      registration reference is not recorded.
+  - name: addressLine1
+    type: varchar
+    maxLength: 255
+    nullable: true
+    description: |
+      First line of the registered legal address (street and number). Printed on invoices as the
+      fiscal address of the entity. Kept as embedded fields instead of a relationship because
+      partner-address and the common bounded context are deferred to phase 2.
+  - name: addressLine2
+    type: varchar
+    maxLength: 255
+    nullable: true
+    description: |
+      Second line of the registered legal address (floor, suite, building). Complements addressLine1
+      on printed documents. NULL when a single line is sufficient.
+  - name: city
+    type: varchar
+    maxLength: 128
+    nullable: true
+    description: |
+      City or locality of the registered legal address. Used for document printing and fiscal
+      reporting.
+  - name: postalCode
+    type: varchar
+    maxLength: 64
+    nullable: true
+    description: |
+      Postal code of the registered legal address. Format varies by country. Used for document
+      printing and fiscal reporting.
+  - name: countryId
+    type: id
+    nullable: false
+    index: index
+    indexName: bpp_partner_addr_country_id
+    relationship:
+      type: many-to-one
+      aggregateName: CommonCountry
+      modulePath: common/country
+      key: id
+      field: country
+      avoidConstraint: true
+    description: |
+      Foreign key reference to the country from the common bounded context. Required field specifying which country this address is located in. Used for international shipping, tax calculations, and geographic reporting. Links to common/country module for standardized country data. Constraint avoided to prevent circular dependencies across bounded contexts.
+    widget:
+      type: select
+  - name: administrativeAreaLevel1Id
+    type: id
+    nullable: true
+    index: index
+    indexName: bpp_partner_addr_admin_area_lvl1_id
+    relationship:
+      type: many-to-one
+      aggregateName: CommonAdministrativeAreaLevel1
+      modulePath: common/administrative-area-level-1
+      key: id
+      field: administrativeAreaLevel1
+      avoidConstraint: true
+    description: |
+      Foreign key reference to the first-level administrative division (state, province, region) from the common bounded context. NULL indicates not specified or not applicable. Used for regional analysis, shipping zones, and tax calculations. Examples: California (US state), Ontario (Canadian province), Cataluña (Spanish autonomous community). Links to common/administrative-area-level-1 module.
+    widget:
+      type: select
+  - name: administrativeAreaLevel2Id
+    type: id
+    nullable: true
+    index: index
+    indexName: bpp_partner_addr_admin_area_lvl2_id
+    relationship:
+      type: many-to-one
+      aggregateName: CommonAdministrativeAreaLevel2
+      modulePath: common/administrative-area-level-2
+      key: id
+      field: administrativeAreaLevel2
+      avoidConstraint: true
+    description: |
+      Foreign key reference to the second-level administrative division (county, district, comarca) from the common bounded context. NULL indicates not specified or not applicable. Used for detailed regional analysis and local regulations. Examples: Los Angeles County (US), Greater London (UK). Links to common/administrative-area-level-2 module.
+    widget:
+      type: select
+  - name: administrativeAreaLevel3Id
+    type: id
+    nullable: true
+    index: index
+    indexName: bpp_partner_addr_admin_area_lvl3_id
+    relationship:
+      type: many-to-one
+      aggregateName: CommonAdministrativeAreaLevel3
+      modulePath: common/administrative-area-level-3
+      key: id
+      field: administrativeAreaLevel3
+      avoidConstraint: true
+    description: |
+      Foreign key reference to the third-level administrative division (municipality, township, city district) from the common bounded context. NULL indicates not specified or not applicable. Used for precise local identification and municipal-level regulations. Examples: Manhattan (NYC borough), Coyoacán (Mexico City borough). Links to common/administrative-area-level-3 module.
+    widget:
+      type: select
+  - name: isActive
+    type: boolean
+    nullable: false
+    defaultValue: true
+    description: |
+      Indicates whether the legal entity is operational. Inactive entities are preserved for
+      historical documents but cannot be assigned to new invoices or configurations. Used to retire
+      companies after mergers or closures without losing document history.
+  - name: meta
+    type: jsonb
+    nullable: true
+    description: |
+      Free-form extension attributes for customer-specific or ERP-specific data that does not
+      warrant a dedicated column (e.g., fiscal year variant, chart of accounts code). Not queryable
+      through indexed filters; promote a key to a real column when it becomes load-bearing.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the legal entity record was created. Automatically set on record creation.
+      Part of the audit trail of master data.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last modification to this legal entity record. Automatically updated on any
+      field change. Used for audit compliance and ERP synchronization deltas.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Soft delete timestamp. NULL indicates an active record. When set, the legal entity is hidden
+      from normal queries but preserved because historical invoices must keep referencing it.
+excludedOperations:
+  - count
+  - createBatch
+  - delete
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - updateAndIncrement
+  - upsert

@@ -99,7 +99,7 @@ aggregateProperties:
     description: |
       Indicates whether the payment mode is currently available for use. When false, the payment mode is disabled and should not appear in selection lists or be available for new payment-collection-mode configurations. Inactive modes are preserved for historical records. Use instead of hard deletion to maintain referential integrity. Required field, defaults to true.
   - name: meta
-    type: json
+    type: jsonb
     nullable: true
   - name: createdAt
     type: dateTime
