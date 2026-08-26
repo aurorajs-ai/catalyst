@@ -30,6 +30,7 @@
     "hr:check": "tsx scripts/harness-rules/check.ts",
     "hr:lint-barrels": "tsx scripts/harness-rules/lint-barrels.ts",
     "test:hooks": "tsx --test \".claude/hooks/**/*.test.ts\"",
+    "test:catalyst-regen": "node --import tsx --test \"scripts/catalyst/**/*.test.ts\"",
     "test:skills-index": "node --import tsx --test \".claude/scripts/**/*.test.ts\"",
     "test:catalog": "node --import tsx --test \"scripts/_catalog-runtime/**/*.test.ts\" \"scripts/harness-rules/**/*.test.ts\""
   },
