@@ -128,11 +128,14 @@ import { ProductionOrderHeaderFormComponent } from './production-order-header-fo
               <h3 hlmCardTitle>{{ t('production-planning.production-order-position.Title') }}</h3>
             </div>
             <div hlmCardContent>
+              <!-- #region customizations — resource-assignment selectors need the campaign's production center (design.md D5) -->
               <au-production-order-position-list
                 [parentFilter]="{ field: 'productionOrderHeaderId', value: parentId() ?? '' }"
                 mode="embed"
                 surface="card"
+                [productionCenterId]="campaign()?.productionCenterId ?? null"
               />
+              <!-- #endregion customizations -->
             </div>
           </section>
         }

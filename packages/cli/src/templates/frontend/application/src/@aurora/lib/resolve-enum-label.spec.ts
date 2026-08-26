@@ -2,7 +2,7 @@ import '@angular/compiler';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { deriveLanguageLoadedSignal, resolveEnumLabel } from './enum-cell.component';
+import { deriveLanguageLoadedSignal, resolveEnumLabel } from './resolve-enum-label';
 
 describe('resolveEnumLabel', () => {
   const prefix = 'production-planning.equipment.Type';

@@ -2,13 +2,22 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position.aurora.yaml
  */
-import { Component, input, linkedSignal, output } from '@angular/core';
+import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, submit } from '@angular/forms/signals';
-import { DatePicker, toWireDate, ValidationMessagePipe } from '@aurora';
+import { DatePicker, MultipleSearchSelect, toWireDate, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { type ProductionPlanningProductionOrderPosition } from '@src/src/app/aurora.types';
+import {
+  type ProductionPlanningEquipment,
+  type ProductionPlanningProductionOrderPosition,
+  type ProductionPlanningRoom,
+} from '@src/src/app/aurora.types';
+// #region AI customizations — pure combination/snapshot logic (design.md D4) + shared
+// equipment-selection wiring (design.md D12, review finding 3)
+import { initialEquipmentSelectionKeys, type PositionEquipments } from '../data-access/production-order-position.derive';
+import { useEquipmentSelection } from '../data-access/use-equipment-selection';
+// #endregion
 
 @Component({
   selector: 'au-production-order-position-form',
@@ -19,6 +28,8 @@ import { type ProductionPlanningProductionOrderPosition } from '@src/src/app/aur
     HlmFieldImports,
     HlmInputImports,
     DatePicker,
+    MultipleSearchSelect,
+    ToOptionsPipe,
   ],
   providers: [provideTranslocoScope('production-planning')],
   template: `
@@ -92,6 +103,51 @@ import { type ProductionPlanningProductionOrderPosition } from '@src/src/app/aur
             </hlm-field-error>
           }
         </hlm-field>
+
+        <!-- #region AI customizations — room / equipment × format selectors (design.md, spec.md) -->
+        <!-- no known production center -> roomOptions() stays empty and the selector is omitted
+             entirely (requirement "Sin centro de producción conocido no se ofrecen asignaciones"),
+             mirroring the roomOptions gate in equipment-form.component.ts -->
+        @if (roomOptions().length > 0) {
+          <hlm-field class="col-span-12 md:col-span-6">
+            <label hlmFieldLabel>
+              {{ t('production-planning.production-order-position.RoomIds') }}
+            </label>
+            <au-multiple-search-select
+              inputId="roomIds"
+              [formField]="signalForm.roomIds"
+              [options]="roomOptions() | toOptions: '{name}'"
+              [placeholder]="t('Select')"
+              [emptyMessage]="t('NoResults')"
+            />
+            @for (error of signalForm.roomIds().errors(); track error.kind) {
+              <hlm-field-error [validator]="error.kind">
+                {{ error | validationMessage }}
+              </hlm-field-error>
+            }
+          </hlm-field>
+        }
+
+        @if (signalForm.roomIds().value().length > 0) {
+          <hlm-field class="col-span-12 md:col-span-6">
+            <label hlmFieldLabel>
+              {{ t('production-planning.production-order-position.Equipments') }}
+            </label>
+            <au-multiple-search-select
+              inputId="equipmentSelectionKeys"
+              [formField]="signalForm.equipmentSelectionKeys"
+              [options]="assignableEquipmentOptionsList()"
+              [placeholder]="t('Select')"
+              [emptyMessage]="t('NoResults')"
+            />
+            @for (error of signalForm.equipmentSelectionKeys().errors(); track error.kind) {
+              <hlm-field-error [validator]="error.kind">
+                {{ error | validationMessage }}
+              </hlm-field-error>
+            }
+          </hlm-field>
+        }
+        <!-- #endregion -->
       </form>
     </ng-container>
   `,
@@ -100,6 +156,10 @@ export class ProductionOrderPositionFormComponent {
   // inputs
   readonly initial = input<ProductionPlanningProductionOrderPosition | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
+  // #region AI customizations — option sources loaded by the owning list (design.md D2)
+  readonly roomOptions = input<ProductionPlanningRoom[]>([]);
+  readonly equipmentOptions = input<ProductionPlanningEquipment[]>([]);
+  // #endregion
 
   // outputs
   readonly save = output<ProductionPlanningProductionOrderPosition>();
@@ -111,18 +171,24 @@ export class ProductionOrderPositionFormComponent {
     productionOrderHeaderId: string | null;
     batch: string;
     roomIds: string[];
-    equipments: string | null;
+    // #region AI customizations — equipmentSelectionKeys is an auxiliary field (design.md D3): it
+    // is what the selector binds to; `equipments` keeps the real jsonb snapshot type.
+    equipmentSelectionKeys: string[];
+    equipments: PositionEquipments | null;
+    // #endregion
     startDate: string | null;
     endDate: string | null;
     totalEstimatedWeight: number | null;
   }>(() => {
     const init = this.initial();
+    const equipments = (init?.equipments as PositionEquipments | null | undefined) ?? null;
     return {
       id: init?.id ?? null,
       productionOrderHeaderId: init?.productionOrderHeaderId ?? null,
       batch: init?.batch ?? '',
       roomIds: init?.roomIds ?? [],
-      equipments: init?.equipments ?? null,
+      equipmentSelectionKeys: initialEquipmentSelectionKeys(equipments),
+      equipments,
       startDate: toWireDate(init?.startDate),
       endDate: toWireDate(init?.endDate),
       totalEstimatedWeight: init?.totalEstimatedWeight ?? null,
@@ -133,9 +199,30 @@ export class ProductionOrderPositionFormComponent {
     maxLength(path.batch, 64);
   });
 
+  // #region AI customizations — combination offer + invalidation cascade, shared with the
+  // embedded form (design.md D4, D7, D12)
+  private readonly equipmentSelection = useEquipmentSelection({
+    model: this.model,
+    roomIds: computed(() => this.signalForm.roomIds().value()),
+    equipmentOptions: this.equipmentOptions,
+  });
+  protected readonly assignableEquipmentOptionsList =
+    this.equipmentSelection.assignableEquipmentOptionsList;
+  // #endregion
+
   submit(): void {
     submit(this.signalForm, async () => {
-      this.save.emit(this.model() as unknown as ProductionPlanningProductionOrderPosition);
+      // #region AI customizations — compose the equipments snapshot, drop the auxiliary key (design.md D3)
+      const { equipmentSelectionKeys, ...rest } = this.model();
+      const payload = {
+        ...rest,
+        equipments: this.equipmentSelection.buildEquipmentsSnapshot({
+          selectedKeys: equipmentSelectionKeys,
+          previous: rest.equipments,
+        }),
+      } as unknown as ProductionPlanningProductionOrderPosition;
+      // #endregion
+      this.save.emit(payload);
     });
   }
 }
