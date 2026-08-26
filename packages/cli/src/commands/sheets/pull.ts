@@ -4,7 +4,7 @@ import chalk from 'chalk';
 import ora from 'ora';
 
 import { loadConfig } from '../../deploy/domain/config.js';
-import { initializeSheetsApi } from '../../sheets/domain/auth.js';
+import { authenticateSheetsApi } from '../../sheets/domain/auth.js';
 import { pullBoundedContext } from '../../sheets/sync/sheet-to-yaml.js';
 
 export default class Pull extends Command {
@@ -83,7 +83,7 @@ export default class Pull extends Command {
     }
 
     const spinner = ora();
-    const sheetsApi = await this.initAuth(spinner);
+    const sheetsApi = await authenticateSheetsApi(spinner);
 
     let hasErrors = false;
 
@@ -124,17 +124,5 @@ export default class Pull extends Command {
     }
 
     this.log(chalk.green('\nPull completed successfully!'));
-  }
-
-  private async initAuth(spinner: ReturnType<typeof ora>) {
-    spinner.start('Authenticating with Google Sheets...');
-    try {
-      const api = await initializeSheetsApi();
-      spinner.succeed('Authenticated with Google Sheets');
-      return api;
-    } catch (error) {
-      spinner.fail('Authentication failed');
-      throw error;
-    }
   }
 }

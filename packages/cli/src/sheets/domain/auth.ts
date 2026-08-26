@@ -2,10 +2,42 @@ import { config as dotenvConfig } from 'dotenv';
 import { GoogleAuth } from 'google-auth-library';
 import { google, sheets_v4 } from 'googleapis';
 
+import { createRateLimitSpinnerNotifier, createSheetsRetryConfig, type SheetsRetryOptions } from './retry.js';
+
 const SCOPES = ['https://www.googleapis.com/auth/spreadsheets'];
 
+/** What the auth flow needs from `ora`, without coupling this module to it. */
+interface AuthSpinner {
+  fail(text?: string): unknown;
+  start(text?: string): unknown;
+  succeed(text?: string): unknown;
+  text: string;
+}
+
+/**
+ * The one auth sequence every sheets command shares: spinner feedback,
+ * rate-limit notifier wiring, and consistent failure reporting.
+ */
+export async function authenticateSheetsApi(
+  spinner: AuthSpinner,
+): Promise<sheets_v4.Sheets> {
+  spinner.start('Authenticating with Google Sheets...');
+  try {
+    const api = await initializeSheetsApi(
+      createRateLimitSpinnerNotifier(spinner),
+    );
+    spinner.succeed('Authenticated with Google Sheets');
+    return api;
+  } catch (error) {
+    spinner.fail('Authentication failed');
+    throw error;
+  }
+}
+
 /** Initialize the Google Sheets API client from base64-encoded service account credentials in `GOOGLE_SERVICE_ACCOUNT`. */
-export async function initializeSheetsApi(): Promise<sheets_v4.Sheets> {
+export async function initializeSheetsApi(
+  onRateLimitWait?: SheetsRetryOptions['onRateLimitWait'],
+): Promise<sheets_v4.Sheets> {
   dotenvConfig();
 
   const base64Credentials = process.env.GOOGLE_SERVICE_ACCOUNT;
@@ -26,7 +58,13 @@ export async function initializeSheetsApi(): Promise<sheets_v4.Sheets> {
     scopes: SCOPES,
   });
 
-  return google.sheets({ auth, version: 'v4' });
+  // The retry policy rides on the client options, so EVERY call of every
+  // sheets command inherits it — no per-call wrapping in the sync layer.
+  return google.sheets({
+    auth,
+    retryConfig: createSheetsRetryConfig({ onRateLimitWait }),
+    version: 'v4',
+  });
 }
 
 /** Test connection to a spreadsheet by fetching its title. */

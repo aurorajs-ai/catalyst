@@ -8,7 +8,7 @@ import ora from 'ora';
 import type { AuroraSchema } from '../../sheets/domain/types.js';
 
 import { loadConfig } from '../../deploy/domain/config.js';
-import { initializeSheetsApi } from '../../sheets/domain/auth.js';
+import { authenticateSheetsApi } from '../../sheets/domain/auth.js';
 import {
   formatDiff,
   formatDiffSummary,
@@ -84,9 +84,7 @@ export default class Diff extends Command {
     }
 
     const spinner = ora();
-    spinner.start('Authenticating with Google Sheets...');
-    const sheetsApi = await initializeSheetsApi();
-    spinner.succeed('Authenticated with Google Sheets');
+    const sheetsApi = await authenticateSheetsApi(spinner);
 
     const allDiffs: SchemaDiff[] = [];
 
@@ -116,9 +114,7 @@ export default class Diff extends Command {
   }
 
   private async diffBoundedContext(
-    sheetsApi: ReturnType<typeof initializeSheetsApi> extends Promise<infer T>
-      ? T
-      : never,
+    sheetsApi: Awaited<ReturnType<typeof authenticateSheetsApi>>,
     spreadsheetId: string,
     boundedContextName: string,
   ): Promise<SchemaDiff[]> {
