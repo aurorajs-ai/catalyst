@@ -116,12 +116,19 @@ en lo listado, el coste es parametrización y datos, no desarrollo.
 - Modelo application/client/scope (un scope mapea a roles IAM), tokens JWT RS256 revocables e
   inmutables, TTLs configurables por cliente. UI de administración completa.
 
-### Tools — configuración y base de datos
+### Tools — configuración, base de datos y campos personalizados
 
 - **key-value**: configuración runtime sin redeploy, 9 tipos incluido SECRET (cifrado asimétrico,
   nunca cacheado), activable/desactivable.
 - **procedures**: funciones y triggers de Postgres versionados con detección de drift por hash.
 - **migrations**: migraciones SQL declarativas con orden de ejecución y estado.
+- **custom fields**: campos personalizados definibles en runtime, sin redeploy ni cambio de
+  esquema. Modelo de cuatro piezas: **grupos** (secciones visuales reutilizables entre
+  entidades), **definiciones** tipadas (TEXT, NUMBER, DATE, BOOLEAN, SELECT, MULTISELECT; flags
+  required/searchable/filterable, escala decimal, `key` inmutable), **opciones** de catálogo
+  para los selects (código inmutable) e **inventario de entidades** habilitadas. Etiquetas
+  traducibles (i18n embebido) y UI de administración completa para las cuatro piezas.
+  **La captura de valores en entidades de negocio no está operativa hoy — ver avisos.**
 
 ### Dashboard — cuadros de mando
 
@@ -227,6 +234,12 @@ reales cuando existan.
 
 - **Webhooks**: el módulo está declarado en el esquema pero **no implementado**; cualquier
   requisito de webhooks salientes es desarrollo nuevo (bucket C), no configuración.
+- **Custom fields**: la mitad administrativa (grupos, definiciones, opciones, entidades) es
+  funcional y estable; la captura de valores extremo a extremo **no está activa**. El generador
+  ya emite la tabla satélite de valores (flag `hasCustomFields`) y existe un formulario genérico
+  de captura, pero falta el handler de lectura de valores y hoy ninguna entidad del producto los
+  captura (el piloto sobre IamTag se revirtió). Habilitar custom fields en una entidad real es
+  desarrollo acotado (bucket C), no configuración.
 - **Idiomas**: hoy se distribuyen inglés y español; añadir un idioma es trabajo de traducción +
   alta, no de arquitectura.
 - **OIDC Discovery**: el SSO del Hub usa configuración explícita por variables de entorno; no hay

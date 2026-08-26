@@ -4,7 +4,13 @@
  */
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, submit } from '@angular/forms/signals';
-import { DatePicker, MultipleSearchSelect, toWireDate, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
+import {
+  DatePicker,
+  MultipleSearchSelect,
+  ToOptionsPipe,
+  toWireDate,
+  ValidationMessagePipe,
+} from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -15,7 +21,10 @@ import {
 } from '@src/src/app/aurora.types';
 // #region AI customizations — pure combination/snapshot logic (design.md D4) + shared
 // equipment-selection wiring (design.md D12, review finding 3)
-import { initialEquipmentSelectionKeys, type PositionEquipments } from '../data-access/production-order-position.derive';
+import {
+  initialEquipmentSelectionKeys,
+  type PositionEquipments,
+} from '../data-access/production-order-position.derive';
 import { useEquipmentSelection } from '../data-access/use-equipment-selection';
 // #endregion
 
@@ -40,7 +49,7 @@ import { useEquipmentSelection } from '../data-access/use-equipment-selection';
         novalidate
         (submit)="$event.preventDefault(); submit()"
       >
-        <hlm-field class="col-span-12 md:col-span-6">
+        <hlm-field class="col-span-12 md:col-span-5">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-position.Batch') }}
           </label>
@@ -114,11 +123,11 @@ import { useEquipmentSelection } from '../data-access/use-equipment-selection';
               {{ t('production-planning.production-order-position.RoomIds') }}
             </label>
             <au-multiple-search-select
-              inputId="roomIds"
               [formField]="signalForm.roomIds"
               [options]="roomOptions() | toOptions: '{name}'"
               [placeholder]="t('Select')"
               [emptyMessage]="t('NoResults')"
+              inputId="roomIds"
             />
             @for (error of signalForm.roomIds().errors(); track error.kind) {
               <hlm-field-error [validator]="error.kind">
@@ -134,11 +143,11 @@ import { useEquipmentSelection } from '../data-access/use-equipment-selection';
               {{ t('production-planning.production-order-position.Equipments') }}
             </label>
             <au-multiple-search-select
-              inputId="equipmentSelectionKeys"
               [formField]="signalForm.equipmentSelectionKeys"
               [options]="assignableEquipmentOptionsList()"
               [placeholder]="t('Select')"
               [emptyMessage]="t('NoResults')"
+              inputId="equipmentSelectionKeys"
             />
             @for (error of signalForm.equipmentSelectionKeys().errors(); track error.kind) {
               <hlm-field-error [validator]="error.kind">

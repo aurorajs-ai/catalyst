@@ -48,7 +48,10 @@ import { EQUIPMENT_LIST_CONFIG } from '../../equipment';
 import { ROOM_LIST_CONFIG } from '../../room';
 // #endregion
 // #region AI customizations — dialog-options loading decisions (design.md D12, review findings 2/4)
-import { dialogOptionsFor, shouldLoadDialogOptions } from '../data-access/production-order-position.derive';
+import {
+  dialogOptionsFor,
+  shouldLoadDialogOptions,
+} from '../data-access/production-order-position.derive';
 // #endregion
 import { PRODUCTION_ORDER_POSITION_DETAIL_CONFIG } from '../data-access/production-order-position.detail-config';
 import { PRODUCTION_ORDER_POSITION_LIST_CONFIG } from '../data-access/production-order-position.list-config';
@@ -158,7 +161,7 @@ import { ProductionOrderPositionListActionsCell } from './production-order-posit
       >
         <hlm-dialog-content
           *hlmDialogPortal="let ctx"
-          class="max-h-[90vh] w-[min(92vw,42rem)] overflow-y-auto sm:max-w-none"
+          class="max-h-[90vh] w-[92vw] overflow-y-auto sm:w-[80vw] sm:max-w-none"
         >
           <hlm-dialog-header>
             <h3 hlmDialogTitle>
@@ -368,7 +371,10 @@ export default class ProductionOrderPositionListComponent implements OnInit {
   // resolvedCenterId cascades two sources: the embed input (real usage path) and the
   // standalone dialog's own loaded campaign relation (edit mode only, D5).
   protected readonly resolvedCenterId = computed(
-    () => this.productionCenterId() ?? this.dialogInitial()?.productionOrderHeader?.productionCenterId ?? null,
+    () =>
+      this.productionCenterId() ??
+      this.dialogInitial()?.productionOrderHeader?.productionCenterId ??
+      null,
   );
   protected readonly roomOptionsFetch = useGraphqlGet<ProductionPlanningRoom>(
     ROOM_LIST_CONFIG.queryGet,
@@ -415,7 +421,9 @@ export default class ProductionOrderPositionListComponent implements OnInit {
     }
     this.lastLoadedDialogOptionsCenterId.set(centerId);
     this.roomOptionsFetch
-      .get({ query: { where: { productionCenterId: { eq: centerId } }, order: buildSortOrder([]) } })
+      .get({
+        query: { where: { productionCenterId: { eq: centerId } }, order: buildSortOrder([]) },
+      })
       .subscribe();
     this.equipmentOptionsFetch
       .get({
@@ -429,8 +437,7 @@ export default class ProductionOrderPositionListComponent implements OnInit {
   constructor() {
     if (this.mode() !== 'embed') {
       const seed = this.route.snapshot.data['pagination'] as
-        | DataTableData<ProductionPlanningProductionOrderPosition>
-        | undefined;
+        DataTableData<ProductionPlanningProductionOrderPosition> | undefined;
       if (seed) this.paginated.seed(seed);
     }
   }
