@@ -5,6 +5,7 @@
 import { Component, computed, inject, input, signal, viewChild, type OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  buildSortOrder,
   ColumnToggle,
   DataTable,
   DEFAULT_PAGE_SIZE,
@@ -22,6 +23,7 @@ import {
   TableSearch,
   useAggregateShell,
   useBreadcrumbs,
+  useGraphqlGet,
   usePaginatedDataTable,
   type DataTableColumnDef,
   type DataTableData,
@@ -34,9 +36,20 @@ import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-di
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { type ProductionPlanningProductionOrderPosition } from '@src/src/app/aurora.types';
+import {
+  type ProductionPlanningEquipment,
+  type ProductionPlanningProductionOrderPosition,
+  type ProductionPlanningRoom,
+} from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+// #region AI customizations — barrel imports for the room/equipment option sources (HR-BARRELS-001)
+import { EQUIPMENT_LIST_CONFIG } from '../../equipment';
+import { ROOM_LIST_CONFIG } from '../../room';
+// #endregion
+// #region AI customizations — dialog-options loading decisions (design.md D12, review findings 2/4)
+import { dialogOptionsFor, shouldLoadDialogOptions } from '../data-access/production-order-position.derive';
+// #endregion
 import { PRODUCTION_ORDER_POSITION_DETAIL_CONFIG } from '../data-access/production-order-position.detail-config';
 import { PRODUCTION_ORDER_POSITION_LIST_CONFIG } from '../data-access/production-order-position.list-config';
 import {
@@ -166,6 +179,8 @@ import { ProductionOrderPositionListActionsCell } from './production-order-posit
               [initial]="dialogInitial()"
               [mode]="dialogMode()"
               [parentValue]="parentFilter()?.value ?? ''"
+              [roomOptions]="roomOptionsForDialog()"
+              [equipmentOptions]="equipmentOptionsForDialog()"
               (save)="onDialogSave($event)"
               (cancel)="ctx.close()"
             />
@@ -197,6 +212,8 @@ import { ProductionOrderPositionListActionsCell } from './production-order-posit
               #form
               [initial]="dialogInitial()"
               [mode]="dialogMode()"
+              [roomOptions]="roomOptionsForDialog()"
+              [equipmentOptions]="equipmentOptionsForDialog()"
               (save)="onDialogSave($event)"
               (cancel)="ctx.close()"
             />
@@ -263,6 +280,9 @@ export default class ProductionOrderPositionListComponent implements OnInit {
   readonly mode = input<'standalone' | 'embed'>('standalone');
   readonly parentFilter = input<{ field: string; value: string } | null>(null);
   readonly surface = input<'background' | 'card' | 'popover' | 'muted'>('background');
+  // #region AI customizations — production center propagation (design.md D5)
+  readonly productionCenterId = input<string | null>(null);
+  // #endregion
 
   // injections
   private readonly route = inject(ActivatedRoute);
@@ -344,6 +364,68 @@ export default class ProductionOrderPositionListComponent implements OnInit {
     relations: () => this.relations,
   });
 
+  // #region AI customizations — resource-assignment selectors (design.md D1, D2, D5)
+  // resolvedCenterId cascades two sources: the embed input (real usage path) and the
+  // standalone dialog's own loaded campaign relation (edit mode only, D5).
+  protected readonly resolvedCenterId = computed(
+    () => this.productionCenterId() ?? this.dialogInitial()?.productionOrderHeader?.productionCenterId ?? null,
+  );
+  protected readonly roomOptionsFetch = useGraphqlGet<ProductionPlanningRoom>(
+    ROOM_LIST_CONFIG.queryGet,
+    ROOM_LIST_CONFIG.getKey,
+  );
+  protected readonly equipmentOptionsFetch = useGraphqlGet<ProductionPlanningEquipment>(
+    EQUIPMENT_LIST_CONFIG.queryGet,
+    EQUIPMENT_LIST_CONFIG.getKey,
+  );
+  // Options actually offered to the dialog: `[]` whenever the center cannot be resolved, even if
+  // a PRIOR center's fetch left `items` populated (review finding 2 — `loadDialogOptions()`
+  // early-returns on a null center without firing a fetch, so nothing would otherwise clear the
+  // previous center's catalog).
+  protected readonly roomOptionsForDialog = computed(() =>
+    dialogOptionsFor({ centerId: this.resolvedCenterId(), items: this.roomOptionsFetch.items() }),
+  );
+  protected readonly equipmentOptionsForDialog = computed(() =>
+    dialogOptionsFor({
+      centerId: this.resolvedCenterId(),
+      items: this.equipmentOptionsFetch.items(),
+    }),
+  );
+  // Center of the last successful catalog load (review finding 4 — reopening the dialog for the
+  // SAME center must not refetch). Reset to `null` whenever the center becomes unresolvable: once
+  // it is unknown we can no longer vouch for the freshness of what was last loaded, so the next
+  // resolvable center — even if it is the same one as before — gets a real fetch again.
+  private readonly lastLoadedDialogOptionsCenterId = signal<string | null>(null);
+
+  // One query per catalog per dialog opening for a NEW center (D1) — no refetch when the center
+  // did not change (finding 4); the room -> combination cascade is resolved in memory downstream.
+  private loadDialogOptions(): void {
+    const centerId = this.resolvedCenterId();
+    if (centerId == null) {
+      this.lastLoadedDialogOptionsCenterId.set(null);
+      return;
+    }
+    if (
+      !shouldLoadDialogOptions({
+        centerId,
+        lastLoadedCenterId: this.lastLoadedDialogOptionsCenterId(),
+      })
+    ) {
+      return;
+    }
+    this.lastLoadedDialogOptionsCenterId.set(centerId);
+    this.roomOptionsFetch
+      .get({ query: { where: { productionCenterId: { eq: centerId } }, order: buildSortOrder([]) } })
+      .subscribe();
+    this.equipmentOptionsFetch
+      .get({
+        query: { where: { productionCenterId: { eq: centerId } }, order: buildSortOrder([]) },
+        constraint: { relations: { processes: true, equipmentFormats: true } },
+      })
+      .subscribe();
+  }
+  // #endregion
+
   constructor() {
     if (this.mode() !== 'embed') {
       const seed = this.route.snapshot.data['pagination'] as
@@ -366,13 +448,24 @@ export default class ProductionOrderPositionListComponent implements OnInit {
     this.dialogMode.set('new');
     this.dialogInitial.set(null);
     this.dialogOpen.set(true);
+    // #region AI customizations — load room/equipment options when a center is known (design.md D5)
+    this.loadDialogOptions();
+    // #endregion
   }
 
   async onEdit(productionOrderPosition: ProductionPlanningProductionOrderPosition) {
-    const obj = await this.shell.fetchForEdit(productionOrderPosition.id);
+    // #region AI customizations — the productionOrderHeader relation constraint is required to
+    // resolve the standalone form's center (design.md D5.2); without it the relation is `null`.
+    const obj = await this.shell.fetchForEdit(productionOrderPosition.id, {
+      constraint: { relations: { productionOrderHeader: true } },
+    });
+    // #endregion
     this.dialogInitial.set(obj);
     this.dialogMode.set('edit');
     this.dialogOpen.set(true);
+    // #region AI customizations — load room/equipment options when a center is known (design.md D5)
+    this.loadDialogOptions();
+    // #endregion
   }
 
   async onDialogSave(value: ProductionPlanningProductionOrderPosition) {
