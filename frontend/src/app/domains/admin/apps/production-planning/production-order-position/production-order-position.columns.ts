@@ -6,6 +6,9 @@ import { DateCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ProductionPlanningProductionOrderPosition } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+// #region AI customizations — equipments column formatting (design.md D13)
+import { formatPositionEquipmentsLabel, type PositionEquipments } from './data-access/production-order-position.derive';
+// #endregion
 
 export const getProductionOrderPositionStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -104,7 +107,11 @@ export const getProductionOrderPositionStandaloneColumns = (properties?: {
       searchable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      // #region AI customizations — human-readable "equipo (formato)" text instead of the raw
+      // jsonb array (design.md D13); the generated `${info.getValue()}` cell rendered
+      // "[object Object]" for this column.
+      cell: (info) => formatPositionEquipmentsLabel(info.getValue<PositionEquipments>()),
+      // #endregion
     },
     {
       accessorKey: 'startDate',

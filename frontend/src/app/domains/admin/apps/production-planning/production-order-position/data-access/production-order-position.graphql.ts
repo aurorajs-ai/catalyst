@@ -46,6 +46,9 @@ export const productionPlanningProductionOrderPositionFields: TypedDocumentNode<
       totalWeight
       totalProcessedWeight
       totalDuration
+      # region AI customizations — resolves the production center for the standalone form's edit mode (design.md D5.2)
+      productionCenterId
+      # endregion
     }
     status
     code

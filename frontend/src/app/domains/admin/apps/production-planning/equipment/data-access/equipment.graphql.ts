@@ -49,6 +49,13 @@ export const productionPlanningEquipmentFields: TypedDocumentNode<
       rowId
       name
     }
+    # region AI customizations — feeds the equipment × format selector offer (design.md D10)
+    equipmentFormats {
+      id
+      rowId
+      name
+    }
+    # endregion
     createdAt
     updatedAt
   }
