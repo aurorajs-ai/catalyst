@@ -481,3 +481,105 @@ WHERE
 - **BR-PROD-POSITION-002** (`derogated`) — antecesora. Devolvía el catálogo completo cuando había eventos previos, sin filtrar por equipos. Esta regla la sucede aplicando el filtro `P ∪ N ∪ E`.
 - **BR-PROD-POSITION-001** — Acumulación de pesos. Comparte la constante `INITIAL_WEIGHING_PROCESS_ID` (definida junto a `P` en `shared/process.ts`) pero opera sobre la dimensión "acumulación", no "composición del catálogo".
 - **BR-PROD-HEADER-001 / 002 / 003** — Cascadas que mueven `position.status` y `header.status`. Esta regla deliberadamente no depende del status para no acoplarse a esas cascadas.
+
+---
+
+## BR-PROD-POSITION-007 — Oferta de combinaciones de equipos asignables
+
+| Campo      | Valor                                                                                   |
+| ---------- | ---------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                 |
+| Severidad  | `blocking`                                                                               |
+| Origen     | `openspec/changes/archive/2026-08-26-add-position-room-equipment-selectors/proposal.md`  |
+| Trigger en | `production-planning/production-order-position` (asignación de recursos en el formulario) |
+| Efecto en  | `production-order-position.{roomIds, equipments}`                                        |
+
+### Enunciado
+
+Los equipos se asignan a un position como **combinaciones equipo × formato**, restringidas
+por el centro de producción del header: equipos `STATIONARY` cuyo `roomId` pertenece a las
+salas seleccionadas, más equipos `MOBILE` del centro. Sin salas seleccionadas no hay oferta.
+La selección es siempre subconjunto de la oferta: quitar salas elimina las combinaciones que
+dejan de ser ofertables, y quitar la última sala vacía toda la selección, MOBILE incluida
+(una selección invisible para el usuario no debe persistirse).
+
+### Casos exhaustivos
+
+| # | Estado de salas / centro                                   | Oferta / efecto sobre la selección                                              |
+| - | ----------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 1 | Sin salas seleccionadas                                     | Sin oferta; el selector de equipos no se muestra                                 |
+| 2 | Sala X seleccionada                                         | STATIONARY de X expandido por formato + MOBILE del centro expandido por formato  |
+| 3 | Equipo con 2 formatos                                       | 2 opciones distinguibles ("equipo (formato)")                                    |
+| 4 | Equipo sin formatos                                         | 1 opción sin sufijo (formato `null` en el snapshot)                              |
+| 5 | Se quita la sala de un STATIONARY seleccionado (queda otra) | Caen sus combinaciones; las MOBILE sobreviven                                    |
+| 6 | Se quita la última sala                                     | Selección completa vacía, MOBILE incluida                                        |
+| 7 | Centro no resoluble (`null`)                                | Oferta vacía, aunque exista catálogo cargado de un centro anterior               |
+
+### Implementa
+
+- `frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.derive.ts:99` — `assignableEquipmentOptions`: composición de la oferta (STATIONARY de las salas ∪ MOBILE del centro, expansión por formato).
+- `frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.derive.ts:135` — `retainAssignableSelection`: invariante selección ⊆ oferta.
+- `frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.derive.ts:267` — `dialogOptionsFor`: oferta vacía sin centro resoluble (caso 7).
+- `frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/use-equipment-selection.ts:108` — effect de invalidación con guard de catálogo cargado (`equipmentOptions().length > 0`): la invalidación no se ejecuta antes de que la oferta exista, para no borrar selecciones persistidas por carrera.
+- `frontend/src/app/domains/admin/apps/production-planning/production-order-position/features/production-order-position-list.component.ts` — `loadDialogOptions`: carga de catálogos filtrada server-side por `productionCenterId`.
+
+La regla se aplica solo en el cliente: el backend acepta el jsonb tal cual llega. El
+formulario es hoy el único productor del campo.
+
+### Tests
+
+- `frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.derive.spec.ts` — describes `assignableEquipmentOptions` (casos 1-4 y no-oferta de STATIONARY de salas no seleccionadas), `retainAssignableSelection` (casos 5-6) y `dialogOptionsFor` (caso 7).
+- `frontend/src/app/domains/admin/apps/production-planning/production-order-position/features/production-order-position-form-embed.component.spec.ts` — test de la carrera: la selección hidratada sobrevive con el catálogo aún vacío.
+
+### Reglas relacionadas
+
+- **BR-PROD-POSITION-008** — Refresco del snapshot: gobierna QUÉ se copia al confirmar la combinación que esta regla ofrece.
+
+---
+
+## BR-PROD-POSITION-008 — Refresco del snapshot solo en reasignación
+
+| Campo      | Valor                                                                                   |
+| ---------- | ---------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                 |
+| Severidad  | `blocking`                                                                               |
+| Origen     | `openspec/changes/archive/2026-08-26-add-position-room-equipment-selectors/proposal.md`  |
+| Trigger en | `production-planning/production-order-position` (submit del formulario)                  |
+| Efecto en  | `production-order-position.equipments` (jsonb)                                           |
+
+### Enunciado
+
+`equipments` es un **snapshot del momento de asignación**: cada entrada copia
+`equipmentId`/`equipmentName`, el formato de la combinación y `equipmentProcesses` desde
+`equipment.processes` al asignar. Una combinación que permanece seleccionada conserva sus
+valores aunque el equipo cambie después; refrescar exige quitar y volver a añadir la
+combinación (reasignación). Toda entrada — preservada incluida — se reescribe por
+**proyección campo a campo** del contrato documentado en el YAML, descartando claves ajenas
+(p. ej. el `__typename` de Apollo presente en filas legacy).
+
+### Casos exhaustivos
+
+| # | Operación en el formulario                                    | Resultado en el snapshot                                                        |
+| - | -------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 1 | Añadir una combinación nueva                                   | Entrada fresca copiada del catálogo vigente                                      |
+| 2 | Mantener una combinación; los procesos del equipo cambiaron    | Valores previos intactos (sin sincronización)                                    |
+| 3 | Quitar y volver a añadir la misma combinación                  | Entrada refrescada con el catálogo vigente                                       |
+| 4 | Editar y guardar una fila legacy con `__typename`              | Claves normalizadas al contrato; valores preservados                             |
+| 5 | Guardar sin combinaciones seleccionadas                        | `[]`                                                                             |
+| 6 | Combinación de un equipo sin formatos                          | `equipmentFormatId` y `equipmentFormatName` a `null`                             |
+
+### Implementa
+
+- `frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.derive.ts:195` — `buildPositionEquipments`: composición por proyección lista-blanca (cita `@rule BR-PROD-POSITION-006`), preservación de valores de entradas que permanecen.
+- `frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.derive.ts:236` — `initialEquipmentSelectionKeys`: hidratación de la selección en edición desde el snapshot persistido.
+- `cliter/production-planning/production-order-position.aurora.yaml` — campo `equipments`: nota de dominio y shape TypeScript del contrato (`PositionEquipments`).
+
+### Tests
+
+- `frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.derive.spec.ts` — describes `buildPositionEquipments` (casos 1-6, incluida la normalización de `__typename`) e `initialEquipmentSelectionKeys`.
+
+### Reglas relacionadas
+
+- **BR-PROD-POSITION-006** — consume `equipments[*].equipmentProcesses[*].id` para componer el catálogo de procesos de eventos; este snapshot es su productor.
+- **BR-PROD-POSITION-007** — Oferta de combinaciones: gobierna QUÉ combinaciones pueden llegar a este snapshot.
+
