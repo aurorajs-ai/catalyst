@@ -20,7 +20,7 @@ After a regen with `--force` (or after any regen that ran on a file with a hash 
                           <file>, but the skeleton is the new template output.
 ```
 
-Your job is to decide which version wins, possibly per hunk. The right answer depends on which of the three potential authors contributed which hunk.
+Your job is to decide which version wins, hunk by hunk. Two questions decide it, in this order: does the hunk exist *because of* the change you are making (relevance), and only then, who wrote it (authorship).
 
 ### Why `.origin` exists at all
 
@@ -50,52 +50,111 @@ The three are not always cleanly separable. A user might have edited code that t
 
 For each `.origin` file:
 
-### Step 1 — Categorize the divergence
+### Step 1 — Categorize the divergence on TWO axes
 
-Run `catalyst origin diff <path>` and read the unified patch end-to-end. Mentally tag each hunk:
+Run `catalyst origin diff <path>` and read the unified patch end-to-end. Tag each hunk twice.
+
+**Axis 1 — who wrote it:**
 
 - **(C) Codegen-style** — looks like template output: imports, type annotations, scaffolding boilerplate, new shape introduced because the template evolved.
 - **(U) User-custom** — looks like hand-written domain logic, custom labels, business rule code, comments authored by a human.
 - **(A) AI-this-session** — recognise content you wrote during this conversation.
 - **(?) Unknown** — cannot tell.
 
+**Axis 2 — does it belong to the change you are making?**
+
+- **(R) Relevant** — this hunk exists *because of* the YAML edit or the task that triggered this regen. A renamed property, a field leaving the write contract, a new payload type.
+- **(D) Drift** — template evolution unrelated to your change. It rode along because the template moved since this file was last generated.
+
+**The second axis is not optional, and it is the one that bites.** A hunk can be pure codegen,
+carry zero user code, and still be wrong to adopt: it changes behaviour you did not ask to change,
+in a file you only opened to rename a field. Apply ONLY the lines that belong to the change in
+progress; leave everything else exactly as it is.
+
 ### Step 2 — Apply the decision matrix
 
-| Composition of hunks | Recommended action |
-|---|---|
-| All (C) | `catalyst origin accept <path>` — pure template improvement, adopt outright |
-| All (U) | `catalyst origin reject <path>` — user code that the new template would clobber; keep current |
-| All (A) | If the AI hunks belong inside a preservation region that exists in the new proposal → `accept` (the merge already preserved them). If they live OUTSIDE preservation regions and the new template overlaps them → do the three-way merge (Step 3). If the AI work is no longer needed → `reject`. |
-| Mix of (C) and (U) | Three-way merge (Step 3). Default to safety: rather lose the template improvement than lose user code. |
-| Mix of (C) and (A) | Three-way merge (Step 3). The AI knows what it wrote, so re-applying is feasible. |
-| Mix of (U) and (A) | Three-way merge (Step 3). |
-| Contains any (?) | **Stop. Ask the user.** Do not guess. |
+Read authorship DOWN and relevance ACROSS. Relevance decides first: drift never enters as a
+rider on your change, whoever wrote it — what to do with it instead is the next section.
+
+The axes are per hunk; the verbs (`accept`/`reject`) are per file. Bridge them like this: the
+**(R) column applies only when EVERY hunk in the file is relevant**. One single drift hunk sends
+the whole file to the (D) column — which is exactly the common case: on 2026-08-24 the `create` service
+carried the wanted `payload-types` import AND the barrel rewrite in the same file.
+
+| Authorship | (R) Every hunk relevant | (D) Any drift present |
+|---|---|---|
+| All (C) | `catalyst origin accept <path>` — the proposal *is* your change | **`reject`, or hand-apply only the relevant lines.** Do NOT adopt outright. |
+| All (U) | `reject` — user code the new template would clobber; keep current | `reject` |
+| All (A) | Inside a preservation region present in the proposal → `accept` (the merge already preserved it). Outside, and the template overlaps → Step 3. No longer needed → `reject`. | `reject` |
+| Mix of (C) and (U) | Step 3, taking only the relevant (C) hunks | `reject` |
+| Mix of (C) and (A) | Step 3. You know what you wrote, so re-applying is feasible. | `reject` |
+| Mix of (U) and (A) | Step 3 | `reject` |
+| Contains any (?) | **Stop. Ask the user.** Do not guess. | Same: stop and ask. |
+
+> **Why the (D) column exists — measured, 2026-08-24.** Regenerating
+> `production-planning/production-order-position` after making four fields `readonly` produced 45
+> `.origin` files. Twenty-seven of them were all-(C) with no user code, so the old single-axis
+> matrix said "adopt outright", and `catalyst origin accept backend/` did exactly that. Alongside
+> the wanted change (three `payload-types` imports) it adopted a rewrite of every intra-module
+> import from the leaf file to the module's own barrel. That closed a require cycle, left the
+> repository `undefined` in `design:paramtypes`, and broke NestJS DI at boot:
+> `Nest can't resolve dependencies of the …Service (?)`. `tsc` compiled it clean — the failure was
+> runtime only. Under the (D) column those hunks are rejected and the incident does not happen.
 
 ### Step 3 — The three-way merge
 
-When the divergence mixes authorship, the correct procedure is:
+**Try the cheap path first.** In most mixed files the relevant (C) hunks are a handful of lines —
+a renamed property, an import, a type. Then the whole procedure is:
+
+```
+1. catalyst origin reject <path>        # keep the current file
+2. Hand-apply ONLY the relevant lines   # Edit the current file
+3. Verify (typecheck or the module's test)
+```
+
+No stash, no adoption, nothing to unwind. Prefer this whenever you can enumerate the relevant
+lines. It is also the only path that keeps drift out by construction.
+
+**Reach for the swap only when the proposal restructures the file** — the template moved the
+scaffolding around and hand-applying would mean rewriting most of it:
 
 ```
 1. Save what you have:
      git stash push <path>         # or commit to a wip branch
-     # this saves the current modified state, leaving HEAD content on disk
 
 2. Adopt the codegen proposal:
      catalyst origin accept <path>
-     # <file>.origin.<ext> is renamed over <file>; you now have the fresh
-     # template output as your starting point
+     # <file>.origin.<ext> is renamed over <file>
 
 3. Re-apply the saved hunks on top of the new scaffolding:
      git stash pop                  # or git checkout wip-branch -- <path>
-     # this attempts the merge; resolve conflicts manually
+     # resolve conflicts manually
 
 4. Verify the result:
      - The user/AI hunks are preserved
-     - The codegen improvements are present
+     - The RELEVANT codegen changes are present
+     - The drift you did not want is NOT present — re-read the diff vs HEAD
      - The file compiles (run the typecheck or test for the touched module)
 ```
 
-If step 3 produces merge conflicts you cannot confidently resolve, stop and ask the user. A bad three-way merge is worse than a missed template improvement — the latter is recoverable on the next regen, the former destroys work.
+Step 4's third bullet is the one people skip. Adopting the proposal imports its drift too; the
+stash only protects the hunks git knows about.
+
+If the merge produces conflicts you cannot confidently resolve, stop and ask the user. A bad
+three-way merge is worse than a missed template improvement — the latter is recoverable on the
+next regen, the former destroys work.
+
+### Step 4 — Give the rejected drift a destination
+
+Rejecting drift is not free: the file's skeleton stays diverged from the template, so **the same
+`.origin` reappears on every future regen**, forever. "Reject" parks the drift; it does not
+resolve it. Triage it once, into one of three destinations:
+
+| The drift is… | Destination |
+|---|---|
+| A genuine improvement (e.g. the `throw error` added to the repository catch blocks, 2026-08-24 — kept, and correct to keep) | Adopt it **deliberately**: align the block with the proposal, verify it, and give it its own commit when it is substantial (two obvious lines need no ceremony). The rule was never "improvements are forbidden"; it is "nothing rides along unseen". |
+| Actively harmful (e.g. the own-barrel imports that broke NestJS DI at boot — fixed in the templates on 2026-08-25) | That is a **template bug**, not a reconciliation problem. Rejecting it here cures this module only — the next `generate` emits it again, in every module. File it against `packages/cli` (framework mode owns the fix). |
+| Unclear | Reject and move on, knowing the `.origin` will recur. Recurrence is the cost of an unresolved divergence, not a malfunction. |
 
 ---
 
@@ -113,7 +172,7 @@ If the AI made changes to a file during the current conversation and then regene
      - **C**: a fix for a bug in the previous codegen output that the new template also fixes? → just `accept`. Your fix was made redundant by the template improvement.
 3. **Document** in the conversation what you concluded for each file, so the user can audit.
 
-The most common mistake: blindly running `catalyst origin accept` on a subtree after a regen, thereby erasing edits the AI itself made minutes earlier. **Never bulk-accept** in a session that included edits to generated files. Run `git status` first; if files you edited appear among the `.origin` companions, treat them individually.
+The most common mistake: blindly running `catalyst origin accept` on a subtree after a regen, thereby erasing edits the AI itself made minutes earlier. **Never bulk-accept — in any session.** The per-hunk relevance decision needs one file at a time, whether or not you edited anything; the PostToolUse hook blocks the directory forms. Run `git status` first and treat every file individually.
 
 ---
 
@@ -127,6 +186,37 @@ The most common mistake: blindly running `catalyst origin accept` on a subtree a
 
 **Do not** use `ignore` to escape from a reconciliation you found inconvenient. If the divergence is "the user changed the icon by hand", the right answer is to put the icon in the YAML and regenerate — not to ignore the file forever.
 
+### The threshold: anchor mapping, not a similarity percentage
+
+Align-vs-ignore is not decided by how many lines diverge. Run four tests over the CUSTOM hunks:
+
+1. **Anchor test.** For EVERY custom hunk: can you point at the exact place in the proposal where
+   its intent belongs? What transplants is the hunk's INTENT, not its text — a variable rename
+   does not remove an anchor (`payload.displayName = ...` before the create call becomes
+   `customer.displayName = ...` when the proposal renames `payload` to `customer`). All hunks
+   anchored → align, verify, delete the `.origin`. An anchor whose mapping you cannot state with
+   confidence → stop and ask; never guess.
+2. **Ownership test.** Is the file still "template skeleton + custom insertions", or has it become
+   "a custom program that once started from a template"? Only the second is `ignore` territory.
+3. **Verification test.** Align only with a net under you: a typecheck or test that fails if the
+   transplant drops or mangles a custom hunk. No net + non-trivial custom logic → write the test
+   first, or ask.
+4. **Schema-coupling test — the hidden cost of `ignore`.** `ignore` disconnects the file from
+   template improvements AND from schema-driven changes: rename a property in the YAML and the
+   ignored file keeps the old name, silently. If the file's shape still tracks the aggregate,
+   `ignore` is wrong almost by definition.
+
+Between align and ignore sits a third state the dichotomy hides: **reject and live with the
+recurrence** — the file stays custom, the `.origin` returns each regen, and you keep SEEING what
+the template would propose. Prefer it over `ignore` whenever the file still tracks the schema.
+
+And before settling for any of the three, try to DISSOLVE the divergence instead of managing it:
+move the custom logic into an `AURORA:*` preservation region when the template offers one (the
+merge engine then carries it and the `.origin` stops appearing), extract it into a hand-written
+collaborator the generated file calls, or — when the customization is expressible declaratively,
+like a derived display field — file it as a generator gap: a template feature beats an eternal
+hand-merge.
+
 ---
 
 ## Pitfalls
@@ -135,6 +225,12 @@ The most common mistake: blindly running `catalyst origin accept` on a subtree a
 - **`accept` is atomic on POSIX**, non-atomic on Windows (`fs.renameSync` does not overwrite there; the implementation falls back to `unlink` + `rename`). If you are on Windows and the host crashes mid-`accept`, the current file may be missing for a millisecond. Acceptable; documented.
 - **A `noop` from `accept`/`reject`/`ignore` is not an error**, it means there was no `.origin` at the path (idempotent). If you expected one and got `noop`, the file was already reconciled or never had divergence.
 - **`origin review` (interactive) and `origin <verb>` call the same domain functions.** A bug fix in one applies to both. They are not parallel implementations.
+- **A pending `.origin.graphql` breaks GraphQL type generation.** The NestJS type loader globs the
+  schema directory and reads the `.origin.graphql` as a second, duplicate schema, so
+  `pnpm back:graphql:types` fails with a merge error from `@graphql-tools/merge` that names the
+  duplicated type, not the `.origin` file. `catalyst generate` prints only
+  `Warning: GraphQL type generation failed`. Reconcile the `.graphql` origins first, then re-run
+  the type generation by hand. Verified 2026-08-24.
 
 ---
 
