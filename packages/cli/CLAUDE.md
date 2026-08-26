@@ -138,6 +138,8 @@ src/sheets/
 
 **Authentication:** Base64-encoded Google service account JSON in `GOOGLE_SERVICE_ACCOUNT` env var. The `auth.ts` module decodes it and initializes `googleapis` with `sheets` scope.
 
+**Rate-limit handling:** The client carries a gaxios `retryConfig` (`domain/retry.ts`, wired in `auth.ts`), so every call of every sheets command inherits it. Its custom `shouldRetry` is the single authority (it REPLACES the gaxios defaults): 429 retries on ANY method, POST included (gaxios excludes POST by default, and Sheets writes travel as POST) — waiting a full quota window (61s, quota is 60 reads + 60 writes/min/user); 408/5xx retry only on idempotent methods, with the short default backoff (on a POST like `deleteDimension` a 5xx is ambiguous and a retry could apply it twice); connection errors with no HTTP response never retry. Cap: 5 attempts. Commands authenticate through the shared `authenticateSheetsApi(spinner)`, which wires `createRateLimitSpinnerNotifier` so the 429 wait is visible on the spinner.
+
 **Configuration:** Optional `sheets:` section in `aurora.yaml` with `bounded_contexts:` mapping BC name → `{ spreadsheet_id, description? }`. Parsed in `config.ts` as `SheetsConfig` with `boundedContexts` (camelCase).
 
 **Sync functions accept context objects** (`PushContext`, `PullContext`) — no class dependencies. Sequential Google Sheets API calls are intentional (`no-await-in-loop` disabled). `js-yaml` used for YAML serialization (specific formatting: `lineWidth: -1`, `quotingType: '"'`). Property rows include hyperlinks for `master` column (relationship references). Pivot sections use Unicode separator rows (`══════ PIVOT: name ══════`). Pull creates backup in `./backups/aurora-schemas/` before writing.
