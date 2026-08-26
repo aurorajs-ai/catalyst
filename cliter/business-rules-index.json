@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-08-24T10:29:09.683Z",
+  "generatedAt": "2026-08-26T16:55:56.754Z",
   "totalFiles": 22,
-  "totalRules": 71,
-  "activeRules": 61,
+  "totalRules": 73,
+  "activeRules": 63,
   "derogatedRules": 10,
   "proposedRules": 0,
   "byId": {
@@ -3406,6 +3406,70 @@
       "severity": "blocking",
       "last_updated": "2026-07-13"
     },
+    "BR-PROD-POSITION-007": {
+      "id": "BR-PROD-POSITION-007",
+      "title": "Oferta de combinaciones de equipos asignables",
+      "filePath": "cliter/production-planning/business-rules/production-order-position.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/production-order-position"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/production-order-position/**",
+        "backend/src/@api/production-planning/production-order-position/**",
+        "backend/src/@app/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position/**"
+      ],
+      "keywords": [
+        "production order position",
+        "position de orden de producción",
+        "lote",
+        "position status",
+        "cascada de estado del position",
+        "acumulación de pesos",
+        "weight accumulation",
+        "initial weighing",
+        "primary conditioning"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-13"
+    },
+    "BR-PROD-POSITION-008": {
+      "id": "BR-PROD-POSITION-008",
+      "title": "Refresco del snapshot solo en reasignación",
+      "filePath": "cliter/production-planning/business-rules/production-order-position.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/production-order-position"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/production-order-position/**",
+        "backend/src/@api/production-planning/production-order-position/**",
+        "backend/src/@app/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position/**"
+      ],
+      "keywords": [
+        "production order position",
+        "position de orden de producción",
+        "lote",
+        "position status",
+        "cascada de estado del position",
+        "acumulación de pesos",
+        "weight accumulation",
+        "initial weighing",
+        "primary conditioning"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-13"
+    },
     "BR-REPORT-CATEGORY-001": {
       "id": "BR-REPORT-CATEGORY-001",
       "title": "El color de una categoría debe ser un hex RGB válido (#rrggbb)",
@@ -3912,7 +3976,9 @@
       "BR-PROD-POSITION-003",
       "BR-PROD-POSITION-004",
       "BR-PROD-POSITION-005",
-      "BR-PROD-POSITION-006"
+      "BR-PROD-POSITION-006",
+      "BR-PROD-POSITION-007",
+      "BR-PROD-POSITION-008"
     ],
     "reporting": [
       "BR-REPORT-CATEGORY-001",
@@ -4131,7 +4197,9 @@
       "BR-PROD-POSITION-003",
       "BR-PROD-POSITION-004",
       "BR-PROD-POSITION-005",
-      "BR-PROD-POSITION-006"
+      "BR-PROD-POSITION-006",
+      "BR-PROD-POSITION-007",
+      "BR-PROD-POSITION-008"
     ],
     "production-planning/production-order-position-event": [
       "BR-PROD-HEADER-001",
@@ -6150,7 +6218,9 @@
       "BR-PROD-POSITION-003",
       "BR-PROD-POSITION-004",
       "BR-PROD-POSITION-005",
-      "BR-PROD-POSITION-006"
+      "BR-PROD-POSITION-006",
+      "BR-PROD-POSITION-007",
+      "BR-PROD-POSITION-008"
     ],
     "position de orden de producción": [
       "BR-PROD-POSITION-001",
@@ -6158,7 +6228,9 @@
       "BR-PROD-POSITION-003",
       "BR-PROD-POSITION-004",
       "BR-PROD-POSITION-005",
-      "BR-PROD-POSITION-006"
+      "BR-PROD-POSITION-006",
+      "BR-PROD-POSITION-007",
+      "BR-PROD-POSITION-008"
     ],
     "lote": [
       "BR-PROD-POSITION-001",
@@ -6166,7 +6238,9 @@
       "BR-PROD-POSITION-003",
       "BR-PROD-POSITION-004",
       "BR-PROD-POSITION-005",
-      "BR-PROD-POSITION-006"
+      "BR-PROD-POSITION-006",
+      "BR-PROD-POSITION-007",
+      "BR-PROD-POSITION-008"
     ],
     "position status": [
       "BR-PROD-POSITION-001",
@@ -6174,7 +6248,9 @@
       "BR-PROD-POSITION-003",
       "BR-PROD-POSITION-004",
       "BR-PROD-POSITION-005",
-      "BR-PROD-POSITION-006"
+      "BR-PROD-POSITION-006",
+      "BR-PROD-POSITION-007",
+      "BR-PROD-POSITION-008"
     ],
     "cascada de estado del position": [
       "BR-PROD-POSITION-001",
@@ -6182,7 +6258,9 @@
       "BR-PROD-POSITION-003",
       "BR-PROD-POSITION-004",
       "BR-PROD-POSITION-005",
-      "BR-PROD-POSITION-006"
+      "BR-PROD-POSITION-006",
+      "BR-PROD-POSITION-007",
+      "BR-PROD-POSITION-008"
     ],
     "acumulación de pesos": [
       "BR-PROD-POSITION-001",
@@ -6190,7 +6268,9 @@
       "BR-PROD-POSITION-003",
       "BR-PROD-POSITION-004",
       "BR-PROD-POSITION-005",
-      "BR-PROD-POSITION-006"
+      "BR-PROD-POSITION-006",
+      "BR-PROD-POSITION-007",
+      "BR-PROD-POSITION-008"
     ],
     "weight accumulation": [
       "BR-PROD-POSITION-001",
@@ -6198,7 +6278,9 @@
       "BR-PROD-POSITION-003",
       "BR-PROD-POSITION-004",
       "BR-PROD-POSITION-005",
-      "BR-PROD-POSITION-006"
+      "BR-PROD-POSITION-006",
+      "BR-PROD-POSITION-007",
+      "BR-PROD-POSITION-008"
     ],
     "initial weighing": [
       "BR-PROD-POSITION-001",
@@ -6206,7 +6288,9 @@
       "BR-PROD-POSITION-003",
       "BR-PROD-POSITION-004",
       "BR-PROD-POSITION-005",
-      "BR-PROD-POSITION-006"
+      "BR-PROD-POSITION-006",
+      "BR-PROD-POSITION-007",
+      "BR-PROD-POSITION-008"
     ],
     "primary conditioning": [
       "BR-PROD-POSITION-001",
@@ -6214,7 +6298,9 @@
       "BR-PROD-POSITION-003",
       "BR-PROD-POSITION-004",
       "BR-PROD-POSITION-005",
-      "BR-PROD-POSITION-006"
+      "BR-PROD-POSITION-006",
+      "BR-PROD-POSITION-007",
+      "BR-PROD-POSITION-008"
     ],
     "color hex": [
       "BR-REPORT-CATEGORY-001",
@@ -7505,7 +7591,9 @@
         "BR-PROD-POSITION-003",
         "BR-PROD-POSITION-004",
         "BR-PROD-POSITION-005",
-        "BR-PROD-POSITION-006"
+        "BR-PROD-POSITION-006",
+        "BR-PROD-POSITION-007",
+        "BR-PROD-POSITION-008"
       ]
     },
     {
@@ -7524,7 +7612,9 @@
         "BR-PROD-POSITION-003",
         "BR-PROD-POSITION-004",
         "BR-PROD-POSITION-005",
-        "BR-PROD-POSITION-006"
+        "BR-PROD-POSITION-006",
+        "BR-PROD-POSITION-007",
+        "BR-PROD-POSITION-008"
       ]
     },
     {
@@ -7544,7 +7634,9 @@
         "BR-PROD-POSITION-003",
         "BR-PROD-POSITION-004",
         "BR-PROD-POSITION-005",
-        "BR-PROD-POSITION-006"
+        "BR-PROD-POSITION-006",
+        "BR-PROD-POSITION-007",
+        "BR-PROD-POSITION-008"
       ]
     },
     {
@@ -7564,7 +7656,9 @@
         "BR-PROD-POSITION-003",
         "BR-PROD-POSITION-004",
         "BR-PROD-POSITION-005",
-        "BR-PROD-POSITION-006"
+        "BR-PROD-POSITION-006",
+        "BR-PROD-POSITION-007",
+        "BR-PROD-POSITION-008"
       ]
     },
     {
@@ -7596,7 +7690,9 @@
         "BR-PROD-POSITION-003",
         "BR-PROD-POSITION-004",
         "BR-PROD-POSITION-005",
-        "BR-PROD-POSITION-006"
+        "BR-PROD-POSITION-006",
+        "BR-PROD-POSITION-007",
+        "BR-PROD-POSITION-008"
       ]
     },
     {
