@@ -206,8 +206,8 @@
       guarda D12 la omite deliberadamente; (c) que la etiqueta de la opción se componga en el
       `derive` y no en la plantilla de ninguno de los dos gemelos. Arreglar los hallazgos
       confirmados.
-- [ ] 8.2 `/opsx:archive` del change.
-- [ ] 8.3 Tras el archive, `/business-rules:promote` para cristalizar la regla nueva declarada en
+- [x] 8.2 `/opsx:archive` del change.
+- [x] 8.3 Tras el archive, `/business-rules:promote` para cristalizar la regla nueva declarada en
       `proposal.md` (oferta de operarios asignables por el rol configurado, con catálogo vacío
       cuando la clave falta o está inactiva, y el límite de que la validación cubre la oferta y no la
       entrada). El script crea el scaffold con `state=proposed` y marcadores `[VERIFICAR]`: el
