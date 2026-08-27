@@ -2,9 +2,9 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-08-26T16:55:56.754Z`
-- Reglas totales: **73**
-  - Activas: 63
+- Generado: `2026-08-27T15:23:23.854Z`
+- Reglas totales: **74**
+  - Activas: 64
   - Derogadas: 10
   - Propuestas: 0
 - Archivos: 22
@@ -75,6 +75,7 @@
 | `BR-PROD-POSITION-006` | Composición de procesos disponibles para crear evento, filtrada por equipos asignados al position | production-planning | production-order-position | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-position.md) |
 | `BR-PROD-POSITION-007` | Oferta de combinaciones de equipos asignables | production-planning | production-order-position | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-position.md) |
 | `BR-PROD-POSITION-008` | Refresco del snapshot solo en reasignación | production-planning | production-order-position | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-position.md) |
+| `BR-PROD-POSITION-009` | Oferta de operarios asignables por el role configurado | production-planning | production-order-position | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-position.md) |
 | `BR-REPORT-001` | El motor SIEMPRE scopea por tenant en cada tabla del cubo | reporting | report | `active` | `blocking` | 2026-07-02 | [link](../../cliter/reporting/business-rules/report.md) |
 | `BR-REPORT-002` | La selección solo es válida contra la whitelist del cubo | reporting | report | `active` | `blocking` | 2026-07-02 | [link](../../cliter/reporting/business-rules/report.md) |
 | `BR-REPORT-003` | El resultado de un reporte en modo cliente tiene un cap duro de filas | reporting | report | `active` | `blocking` | 2026-07-02 | [link](../../cliter/reporting/business-rules/report.md) |

@@ -583,3 +583,62 @@ combinación (reasignación). Toda entrada — preservada incluida — se reescr
 - **BR-PROD-POSITION-006** — consume `equipments[*].equipmentProcesses[*].id` para componer el catálogo de procesos de eventos; este snapshot es su productor.
 - **BR-PROD-POSITION-007** — Oferta de combinaciones: gobierna QUÉ combinaciones pueden llegar a este snapshot.
 
+---
+
+## BR-PROD-POSITION-009 — Oferta de operarios asignables por el role configurado
+
+| Campo      | Valor                                                                                   |
+| ---------- | ---------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                 |
+| Severidad  | `blocking`                                                                               |
+| Origen     | `openspec/changes/archive/2026-08-27-add-position-operator-selector/proposal.md`         |
+| Trigger en | `production-planning/production-order-position` (asignación de operarios en el formulario) |
+| Efecto en  | pivot `account-production-order-position` (relación m2m `accounts`)                      |
+
+### Enunciado
+
+Los operarios de un position se eligen entre las cuentas IAM que tienen el role identificado
+por la clave-valor `PRODUCTION_PLANNING_OPERATOR_ROLE_ID` (tools). El backend compone la
+oferta; si la clave falta, está inactiva o no hay cuentas con el role, devuelve lista vacía
+sin error, el selector no se muestra y el payload omite `accountIds` (campo ausente = no
+tocar el pivot). El filtro por role acota la **oferta**, no valida la entrada: un payload con
+cuentas sin el role se acepta (límite conocido, declarado en el proposal del change).
+
+### Casos exhaustivos
+
+| # | Situación                                                       | Resultado                                                                  |
+| - | ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 1 | Clave activa con valor y cuentas con el role                     | Oferta con esas cuentas, etiqueta "nombre apellidos (username)"              |
+| 2 | Clave ausente, inactiva o sin cuentas con el role                | Oferta `[]`; selector oculto; el payload omite `accountIds` (sin borrado)    |
+| 3 | Primer fetch del catálogo falla (error de red)                   | El flag de memoización se resetea; la siguiente apertura del dialog reintenta |
+| 4 | Edición de un position con operarios asignados                   | Selector inicializado desde la relación `accounts` (eager-load por constraint) |
+| 5 | `accountIds` ausente en el update                                | Pivot intacto (semántica "no tocar")                                          |
+| 6 | `accountIds` presente en create/update                           | Pivot reconciliado por diferencia de conjuntos (altas y bajas)                |
+| 7 | Payload con `accountId` de una cuenta SIN el role                | Aceptado — la validación cubre la oferta, no la entrada (límite conocido)     |
+
+### Nota de implementación
+
+La caché del key-value (`ToolsKeyValueConfigService`) es cache-first con TTL infinito y la
+mutación del panel de administración no la invalida: cambiar la clave en runtime no surte
+efecto hasta reiniciar el proceso backend.
+
+### Implementa
+
+- `backend/src/@app/production-planning/production-order-position/application/get-operator-accounts/production-planning-get-operator-accounts-production-order-position.handler.ts:29-39` — lee la clave vía `TOOLS_KEY_VALUE_CONFIG` y delega en el puerto lector; `[]` si la clave falta o está inactiva.
+- `backend/src/@bridges/iam/account/adapters/iam-operator-account-reader.adapter.ts:25-29` — filtra cuentas con `where: { roles: { id: { eq: roleId } } }` y eager-load de `user` para las etiquetas.
+- `backend/src/@app/production-planning/production-planning.seed.ts:593` — siembra de la clave `PRODUCTION_PLANNING_OPERATOR_ROLE_ID`.
+- `backend/src/@app/production-planning/production-order-position/infrastructure/drizzle/production-planning-drizzle-production-order-position.repository.ts:48-121` — hooks `createdAggregateHook`/`updatedByIdAggregateHook`: reconciliación del pivot por diferencia de conjuntos.
+- `frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.derive.ts:305` (`operatorAccountOptions`), `:318` (`initialAccountIds`), `:334` (`accountIdsPayloadPatch` — la guarda omit-when-hidden).
+- `frontend/src/app/domains/admin/apps/production-planning/production-order-position/features/production-order-position-list.component.ts:460` — `loadOperatorAccounts`: carga única memoizada con reset del flag en error.
+
+### Tests
+
+- `frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.derive.spec.ts:594` (`operatorAccountOptions`), `:655` (`initialAccountIds`), `:673` (`accountIdsPayloadPatch`, los cuadrantes catálogo × modo × selección).
+- `frontend/src/app/domains/admin/apps/production-planning/production-order-position/features/production-order-position-list.component.spec.ts` — reintento tras error del fetch (caso 3).
+- `frontend/src/app/domains/admin/apps/production-planning/production-order-position/features/production-order-position-form-embed.component.spec.ts` — inicialización y payload en edición.
+
+### Reglas relacionadas
+
+- **BR-PROD-POSITION-007** — mismo patrón de oferta acotada para las combinaciones equipo × formato; los operarios son el tercer recurso del mismo dialog.
+- **BR-PROD-POSITION-008** — a diferencia del snapshot de equipos, `accounts` es una relación real (pivot), no una copia: no hay semántica de "refresco".
+
