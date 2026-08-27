@@ -75,7 +75,13 @@ describe('ProductionOrderPositionFormEmbedComponent (resource-assignment selecto
         roomId: 'room-1',
         equipmentFormats: [],
         processes: [
-          { id: 'process-1', name: 'Sieving', rowId: 1, isWeightRequired: false, isEquipmentRequired: true },
+          {
+            id: 'process-1',
+            name: 'Sieving',
+            rowId: 1,
+            isWeightRequired: false,
+            isEquipmentRequired: true,
+          },
         ],
       },
     ]);
@@ -97,7 +103,13 @@ describe('ProductionOrderPositionFormEmbedComponent (resource-assignment selecto
         equipmentFormatId: null,
         equipmentFormatName: null,
         equipmentProcesses: [
-          { id: 'process-1', name: 'Sieving', rowId: 1, isWeightRequired: false, isEquipmentRequired: true },
+          {
+            id: 'process-1',
+            name: 'Sieving',
+            rowId: 1,
+            isWeightRequired: false,
+            isEquipmentRequired: true,
+          },
         ],
       },
     ]);
@@ -110,6 +122,84 @@ describe('ProductionOrderPositionFormEmbedComponent (resource-assignment selecto
 
     expect(saved).toHaveLength(1);
     expect(saved[0].equipments).toEqual([]);
+  });
+
+  it('hydrates accountIds from initial.accounts in edit mode', () => {
+    fixture.componentRef.setInput('mode', 'edit');
+    fixture.componentRef.setInput('initial', {
+      id: 'position-1',
+      accounts: [{ id: 'account-1' }, { id: 'account-2' }],
+    } as unknown as ProductionPlanningProductionOrderPosition);
+
+    expect(component.signalForm.accountIds().value()).toEqual(['account-1', 'account-2']);
+  });
+
+  it('save payload contains accountIds when the operator catalog is available and never carries equipmentSelectionKeys', () => {
+    fixture.componentRef.setInput('mode', 'edit');
+    fixture.componentRef.setInput('initial', {
+      id: 'position-1',
+      accounts: [{ id: 'account-1' }],
+    } as unknown as ProductionPlanningProductionOrderPosition);
+    // Catalog present -> the selector is rendered and the field is representable.
+    fixture.componentRef.setInput('operatorOptions', [{ value: 'account-1', label: 'Op One' }]);
+
+    const saved: ProductionPlanningProductionOrderPosition[] = [];
+    component.save.subscribe((value) => saved.push(value));
+    component.submit();
+
+    expect(saved).toHaveLength(1);
+    expect(saved[0]).toHaveProperty('accountIds', ['account-1']);
+    expect(saved[0]).not.toHaveProperty('equipmentSelectionKeys');
+  });
+
+  it('omits accountIds from the save payload when the operator catalog is empty (edit mode) — the pivot is left untouched', () => {
+    // Mirrors the real dialog opening: `initial` (with a persisted operator selection) arrives
+    // synchronously, but `operatorOptions` stays at its `input([])` default — either because the
+    // catalog is global and loaded once by the owning list and hasn't resolved yet, or because
+    // `PRODUCTION_PLANNING_OPERATOR_ROLE_ID` is missing/inactive and the backend always returns
+    // `[]` (tasks.md 6.5). Either way the selector is not rendered (`operatorOptions().length > 0`
+    // template gate), so the user could not have touched `accountIds` in this submission, and the
+    // guard must omit the key rather than resend it — "absent field = do not touch the pivot".
+    fixture.componentRef.setInput('mode', 'edit');
+    fixture.componentRef.setInput('initial', {
+      id: 'position-1',
+      accounts: [{ id: 'account-1' }],
+    } as unknown as ProductionPlanningProductionOrderPosition);
+
+    TestBed.tick();
+
+    // D5: no invalidation effect prunes the model — the hydrated selection survives in the form.
+    expect(component.signalForm.accountIds().value()).toEqual(['account-1']);
+
+    const saved: ProductionPlanningProductionOrderPosition[] = [];
+    component.save.subscribe((value) => saved.push(value));
+    component.submit();
+
+    expect(saved).toHaveLength(1);
+    expect(saved[0]).not.toHaveProperty('accountIds');
+  });
+
+  it('create mode: omits accountIds from the save payload when there is no selection, even with a non-empty catalog', () => {
+    fixture.componentRef.setInput('operatorOptions', [{ value: 'account-1', label: 'Op One' }]);
+
+    const saved: ProductionPlanningProductionOrderPosition[] = [];
+    component.save.subscribe((value) => saved.push(value));
+    component.submit();
+
+    expect(saved).toHaveLength(1);
+    expect(saved[0]).not.toHaveProperty('accountIds');
+  });
+
+  it('create mode: includes accountIds in the save payload when there is a selection', () => {
+    fixture.componentRef.setInput('operatorOptions', [{ value: 'account-1', label: 'Op One' }]);
+    component.signalForm.accountIds().value.set(['account-1']);
+
+    const saved: ProductionPlanningProductionOrderPosition[] = [];
+    component.save.subscribe((value) => saved.push(value));
+    component.submit();
+
+    expect(saved).toHaveLength(1);
+    expect(saved[0]).toHaveProperty('accountIds', ['account-1']);
   });
 
   it('preserves a persisted equipment selection through the async room/equipment catalog load (data-loss race)', () => {

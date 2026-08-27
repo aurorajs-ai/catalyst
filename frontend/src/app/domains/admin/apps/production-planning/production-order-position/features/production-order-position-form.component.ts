@@ -14,15 +14,20 @@ import {
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import {
   type ProductionPlanningEquipment,
   type ProductionPlanningProductionOrderPosition,
   type ProductionPlanningRoom,
 } from '@src/src/app/aurora.types';
+import { KilogramsInputDirective } from '../../shared';
 // #region AI customizations — pure combination/snapshot logic (design.md D4) + shared
 // equipment-selection wiring (design.md D12, review finding 3)
 import {
+  accountIdsPayloadPatch,
+  initialAccountIds,
   initialEquipmentSelectionKeys,
+  type OperatorAccountOption,
   type PositionEquipments,
 } from '../data-access/production-order-position.derive';
 import { useEquipmentSelection } from '../data-access/use-equipment-selection';
@@ -36,6 +41,8 @@ import { useEquipmentSelection } from '../data-access/use-equipment-selection';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
+    HlmInputGroupImports,
+    KilogramsInputDirective,
     DatePicker,
     MultipleSearchSelect,
     ToOptionsPipe,
@@ -99,13 +106,19 @@ import { useEquipmentSelection } from '../data-access/use-equipment-selection';
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-position.TotalEstimatedWeight') }}
           </label>
-          <input
-            id="totalEstimatedWeight"
-            type="number"
-            [formField]="signalForm.totalEstimatedWeight"
-            step="1"
-            hlmInput
-          />
+          <hlm-input-group>
+            <input
+              id="totalEstimatedWeight"
+              type="number"
+              [formField]="signalForm.totalEstimatedWeight"
+              step="0.001"
+              auKilogramsInput
+              hlmInputGroupInput
+            />
+            <hlm-input-group-addon align="inline-end">
+              <hlm-input-group-text>Kg</hlm-input-group-text>
+            </hlm-input-group-addon>
+          </hlm-input-group>
           @for (error of signalForm.totalEstimatedWeight().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
@@ -157,6 +170,30 @@ import { useEquipmentSelection } from '../data-access/use-equipment-selection';
           </hlm-field>
         }
         <!-- #endregion -->
+
+        <!-- #region AI customizations — operator selector (add-position-operator-selector, design.md D6, D8) -->
+        <!-- empty operator catalog -> operatorOptions() stays empty and the selector is omitted
+             entirely (requirement "Sin catálogo de operarios no se ofrece la selección") -->
+        @if (operatorOptions().length > 0) {
+          <hlm-field class="col-span-12 md:col-span-3">
+            <label hlmFieldLabel>
+              {{ t('production-planning.production-order-position.Accounts') }}
+            </label>
+            <au-multiple-search-select
+              [formField]="signalForm.accountIds"
+              [options]="operatorOptions()"
+              [placeholder]="t('Select')"
+              [emptyMessage]="t('NoResults')"
+              inputId="accountIds"
+            />
+            @for (error of signalForm.accountIds().errors(); track error.kind) {
+              <hlm-field-error [validator]="error.kind">
+                {{ error | validationMessage }}
+              </hlm-field-error>
+            }
+          </hlm-field>
+        }
+        <!-- #endregion -->
       </form>
     </ng-container>
   `,
@@ -168,6 +205,9 @@ export class ProductionOrderPositionFormComponent {
   // #region AI customizations — option sources loaded by the owning list (design.md D2)
   readonly roomOptions = input<ProductionPlanningRoom[]>([]);
   readonly equipmentOptions = input<ProductionPlanningEquipment[]>([]);
+  // #endregion
+  // #region AI customizations — operator options loaded by the owning list (add-position-operator-selector, design.md D2)
+  readonly operatorOptions = input<OperatorAccountOption[]>([]);
   // #endregion
 
   // outputs
@@ -188,6 +228,11 @@ export class ProductionOrderPositionFormComponent {
     startDate: string | null;
     endDate: string | null;
     totalEstimatedWeight: number | null;
+    // #region AI customizations — accountIds IS a contract field (design.md D3), unlike the
+    // auxiliary equipmentSelectionKeys: it's sent to the API when the form can represent it, and
+    // omitted otherwise (design.md D3.1 — empty-catalog guard, see submit()).
+    accountIds: string[];
+    // #endregion
   }>(() => {
     const init = this.initial();
     const equipments = (init?.equipments as PositionEquipments | null | undefined) ?? null;
@@ -201,6 +246,7 @@ export class ProductionOrderPositionFormComponent {
       startDate: toWireDate(init?.startDate),
       endDate: toWireDate(init?.endDate),
       totalEstimatedWeight: init?.totalEstimatedWeight ?? null,
+      accountIds: initialAccountIds(init?.accounts),
     };
   });
 
@@ -222,12 +268,20 @@ export class ProductionOrderPositionFormComponent {
   submit(): void {
     submit(this.signalForm, async () => {
       // #region AI customizations — compose the equipments snapshot, drop the auxiliary key (design.md D3)
-      const { equipmentSelectionKeys, ...rest } = this.model();
+      const { equipmentSelectionKeys, accountIds, ...rest } = this.model();
       const payload = {
         ...rest,
         equipments: this.equipmentSelection.buildEquipmentsSnapshot({
           selectedKeys: equipmentSelectionKeys,
           previous: rest.equipments,
+        }),
+        // Payload-shaping guard extracted to `production-order-position.derive.ts` (review finding
+        // 2) — same rule as the embedded twin, kept in lockstep (design.md D10); the justification
+        // now lives once, on `accountIdsPayloadPatch`.
+        ...accountIdsPayloadPatch({
+          catalogAvailable: this.operatorOptions().length > 0,
+          mode: this.mode(),
+          accountIds,
         }),
       } as unknown as ProductionPlanningProductionOrderPosition;
       // #endregion

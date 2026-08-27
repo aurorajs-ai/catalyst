@@ -38,6 +38,7 @@ import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import {
   type ProductionPlanningEquipment,
+  type ProductionPlanningOperatorAccount,
   type ProductionPlanningProductionOrderPosition,
   type ProductionPlanningRoom,
 } from '@src/src/app/aurora.types';
@@ -52,6 +53,10 @@ import {
   dialogOptionsFor,
   shouldLoadDialogOptions,
 } from '../data-access/production-order-position.derive';
+// #endregion
+// #region AI customizations — operator options catalog (add-position-operator-selector, design.md D2, D4)
+import { operatorAccountOptions } from '../data-access/production-order-position.derive';
+import { getOperatorAccountsForProductionOrderPositionQuery } from '../data-access/production-order-position.graphql';
 // #endregion
 import { PRODUCTION_ORDER_POSITION_DETAIL_CONFIG } from '../data-access/production-order-position.detail-config';
 import { PRODUCTION_ORDER_POSITION_LIST_CONFIG } from '../data-access/production-order-position.list-config';
@@ -184,6 +189,7 @@ import { ProductionOrderPositionListActionsCell } from './production-order-posit
               [parentValue]="parentFilter()?.value ?? ''"
               [roomOptions]="roomOptionsForDialog()"
               [equipmentOptions]="equipmentOptionsForDialog()"
+              [operatorOptions]="operatorOptionsForDialog()"
               (save)="onDialogSave($event)"
               (cancel)="ctx.close()"
             />
@@ -217,6 +223,7 @@ import { ProductionOrderPositionListActionsCell } from './production-order-posit
               [mode]="dialogMode()"
               [roomOptions]="roomOptionsForDialog()"
               [equipmentOptions]="equipmentOptionsForDialog()"
+              [operatorOptions]="operatorOptionsForDialog()"
               (save)="onDialogSave($event)"
               (cancel)="ctx.close()"
             />
@@ -434,6 +441,31 @@ export default class ProductionOrderPositionListComponent implements OnInit {
   }
   // #endregion
 
+  // #region AI customizations — operator accounts catalog (add-position-operator-selector,
+  // design.md D2): global, NOT scoped by production center, loaded once per session and reused —
+  // unlike rooms/equipment above, which are re-fetched per center.
+  protected readonly operatorAccountsFetch = useGraphqlGet<ProductionPlanningOperatorAccount>(
+    getOperatorAccountsForProductionOrderPositionQuery,
+    'productionPlanningGetOperatorAccountsProductionOrderPosition',
+  );
+  protected readonly operatorOptionsForDialog = computed(() =>
+    operatorAccountOptions(this.operatorAccountsFetch.items()),
+  );
+  private readonly operatorAccountsLoaded = signal(false);
+
+  // Set BEFORE subscribing on purpose (design.md D2): two quick dialog openings must not fire two
+  // queries. No center parameterization — the operator catalog does not depend on it. Reset on
+  // error (review finding 1) — otherwise a single failed fetch blanks the catalog for the rest of
+  // the component's lifetime, since the once-flag would never allow a retry on a later open.
+  private loadOperatorAccounts(): void {
+    if (this.operatorAccountsLoaded()) return;
+    this.operatorAccountsLoaded.set(true);
+    this.operatorAccountsFetch.get().subscribe({
+      error: () => this.operatorAccountsLoaded.set(false),
+    });
+  }
+  // #endregion
+
   constructor() {
     if (this.mode() !== 'embed') {
       const seed = this.route.snapshot.data['pagination'] as
@@ -458,13 +490,19 @@ export default class ProductionOrderPositionListComponent implements OnInit {
     // #region AI customizations — load room/equipment options when a center is known (design.md D5)
     this.loadDialogOptions();
     // #endregion
+    // #region AI customizations — load the operator catalog (add-position-operator-selector, design.md D2)
+    this.loadOperatorAccounts();
+    // #endregion
   }
 
   async onEdit(productionOrderPosition: ProductionPlanningProductionOrderPosition) {
-    // #region AI customizations — the productionOrderHeader relation constraint is required to
-    // resolve the standalone form's center (design.md D5.2); without it the relation is `null`.
+    // #region AI customizations — relation constraints are required for GraphQL field selection
+    // alone does NOT trigger eager-loading (skill catalyst-field-schema, references/query-statement.md):
+    // `productionOrderHeader` resolves the standalone form's center (design.md D5.2), and `accounts`
+    // hydrates the operator selector in edit mode (add-position-operator-selector, design.md D3) —
+    // without either entry here that relation comes back `null` even though the fragment selects it.
     const obj = await this.shell.fetchForEdit(productionOrderPosition.id, {
-      constraint: { relations: { productionOrderHeader: true } },
+      constraint: { relations: { productionOrderHeader: true, accounts: true } },
     });
     // #endregion
     this.dialogInitial.set(obj);
@@ -472,6 +510,9 @@ export default class ProductionOrderPositionListComponent implements OnInit {
     this.dialogOpen.set(true);
     // #region AI customizations — load room/equipment options when a center is known (design.md D5)
     this.loadDialogOptions();
+    // #endregion
+    // #region AI customizations — load the operator catalog (add-position-operator-selector, design.md D2)
+    this.loadOperatorAccounts();
     // #endregion
   }
 
