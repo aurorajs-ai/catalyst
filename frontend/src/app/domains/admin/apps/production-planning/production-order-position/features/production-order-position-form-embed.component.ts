@@ -20,7 +20,7 @@ import {
   type ProductionPlanningProductionOrderPosition,
   type ProductionPlanningRoom,
 } from '@src/src/app/aurora.types';
-import { KilogramsInputDirective } from '../../shared';
+import { KilogramsInputDirective, ProductionResultsComponent } from '../../shared';
 // #region AI customizations — pure combination/snapshot logic (design.md D4) + shared
 // equipment-selection wiring (design.md D12, review finding 3)
 import {
@@ -46,6 +46,7 @@ import { useEquipmentSelection } from '../data-access/use-equipment-selection';
     DatePicker,
     MultipleSearchSelect,
     ToOptionsPipe,
+    ProductionResultsComponent,
   ],
   providers: [provideTranslocoScope('production-planning')],
   template: `
@@ -193,6 +194,17 @@ import { useEquipmentSelection } from '../data-access/use-equipment-selection';
             }
           </hlm-field>
         }
+        <!-- #endregion -->
+
+        <!-- #region AI customizations — production results, read-only (shared block, also consumed
+             by production-order-header-form.component.ts) -->
+        <production-planning-production-results
+          [mode]="mode()"
+          [totalWeight]="initial()?.totalWeight ?? null"
+          [totalProcessedWeight]="initial()?.totalProcessedWeight ?? null"
+          [totalDuration]="initial()?.totalDuration ?? null"
+          translationKeyPrefix="production-planning.production-order-position"
+        />
         <!-- #endregion -->
       </form>
     </ng-container>

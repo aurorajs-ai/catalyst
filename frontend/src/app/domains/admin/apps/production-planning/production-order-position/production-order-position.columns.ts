@@ -2,12 +2,21 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position.aurora.yaml
  */
-import { DateCell, EnumCell, type DataTableColumnDef } from '@aurora';
+import { DateCell, StatusBadgeCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ProductionPlanningProductionOrderPosition } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+// #region AI customizations — weight columns render in kilograms, reusing the single kg-label
+// helper the results block and the `gramsToKg` pipe also consume (`@rule BR-PROD` domain unit
+// convention)
+import { kilogramsLabel } from '../shared';
+// #endregion
+import { PRODUCTION_ORDER_STATUS_COLORS } from '../shared/status-colors';
 // #region AI customizations — equipments column formatting (design.md D13)
-import { formatPositionEquipmentsLabel, type PositionEquipments } from './data-access/production-order-position.derive';
+import {
+  formatPositionEquipmentsLabel,
+  type PositionEquipments,
+} from './data-access/production-order-position.derive';
 // #endregion
 
 export const getProductionOrderPositionStandaloneColumns = (properties?: {
@@ -15,7 +24,9 @@ export const getProductionOrderPositionStandaloneColumns = (properties?: {
 }): DataTableColumnDef<ProductionPlanningProductionOrderPosition>[] => {
   const { translator = null } = properties ?? {};
 
-  return [
+  // Explicitly typed so the array literal keeps contextual typing (`info`/`row` parameter types)
+  // once it flows through `.filter(...)` below — an inline `return [...].filter(...)` loses it.
+  const columns: DataTableColumnDef<ProductionPlanningProductionOrderPosition>[] = [
     {
       accessorKey: 'rowId',
       id: 'rowId',
@@ -52,10 +63,15 @@ export const getProductionOrderPositionStandaloneColumns = (properties?: {
       sortable: true,
       filterable: true,
       exportable: true,
+      // #region AI customizations — status badge, colored (mirrors production-order-header.columns.ts)
       cell: () =>
-        flexRenderComponent(EnumCell, {
-          inputs: { prefix: 'production-planning.production-order-position.Status' },
+        flexRenderComponent(StatusBadgeCell, {
+          inputs: {
+            colors: PRODUCTION_ORDER_STATUS_COLORS,
+            prefix: 'production-planning.production-order-position.Status',
+          },
         }),
+      // #endregion
     },
     {
       accessorKey: 'code',
@@ -137,47 +153,61 @@ export const getProductionOrderPositionStandaloneColumns = (properties?: {
       cell: () => flexRenderComponent(DateCell, { inputs: {} }),
     },
     {
-      accessorKey: 'totalEstimatedWeight',
+      // #region AI customizations — the accessor itself resolves to the kg label (not the raw
+      // grams) so screen and export (`TableExport`/`useTableExport` read `getValue()` on this
+      // same id) always agree on the unit; the cell prints the accessor's value verbatim.
+      accessorFn: (row) => kilogramsLabel(row.totalEstimatedWeight),
       id: 'totalEstimatedWeight',
-      size: 100,
+      size: 170,
       label: () =>
         translator?.translate(
           'production-planning.production-order-position.TotalEstimatedWeight',
         ) ?? 'TotalEstimatedWeight',
       sortable: true,
-      filterable: true,
+      // unit mismatch: the backend column stores grams, this label displays kg — a text filter
+      // typed against the kg label would never match the stored value
+      filterable: false,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
+      // #endregion
     },
     {
-      accessorKey: 'totalWeight',
+      // #region AI customizations — see totalEstimatedWeight above
+      accessorFn: (row) => kilogramsLabel(row.totalWeight),
       id: 'totalWeight',
-      size: 100,
+      size: 120,
       label: () =>
         translator?.translate('production-planning.production-order-position.TotalWeight') ??
         'TotalWeight',
       sortable: true,
-      filterable: true,
+      // unit mismatch: the backend column stores grams, this label displays kg — a text filter
+      // typed against the kg label would never match the stored value
+      filterable: false,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
+      // #endregion
     },
     {
-      accessorKey: 'totalProcessedWeight',
+      // #region AI customizations — see totalEstimatedWeight above
+      accessorFn: (row) => kilogramsLabel(row.totalProcessedWeight),
       id: 'totalProcessedWeight',
-      size: 100,
+      size: 180,
       label: () =>
         translator?.translate(
           'production-planning.production-order-position.TotalProcessedWeight',
         ) ?? 'TotalProcessedWeight',
       sortable: true,
-      filterable: true,
+      // unit mismatch: the backend column stores grams, this label displays kg — a text filter
+      // typed against the kg label would never match the stored value
+      filterable: false,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
+      // #endregion
     },
     {
       accessorKey: 'totalDuration',
       id: 'totalDuration',
-      size: 100,
+      size: 150,
       label: () =>
         translator?.translate('production-planning.production-order-position.TotalDuration') ??
         'TotalDuration',
@@ -208,6 +238,16 @@ export const getProductionOrderPositionStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
   ];
+
+  // #region AI customizations — hide dialog-only assignment fields from the listing: rooms,
+  // equipment and operators are edited via the position dialog, not scanned in the list (keeps
+  // the table focused on identity + progress columns). Only `accounts.email` carries a `relation`
+  // declaration, so of the three exclusions only that one changes what `getRelationsNode` requests
+  // for the list — `roomIds`/`equipments` are plain columns with no relation to drop.
+  return columns.filter(
+    (c) => c.id !== 'roomIds' && c.id !== 'equipments' && c.id !== 'accounts.email',
+  );
+  // #endregion
 };
 
 export const getProductionOrderPositionEmbedColumns = (properties?: {

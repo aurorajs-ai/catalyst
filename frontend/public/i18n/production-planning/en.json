@@ -164,6 +164,7 @@
     "ProductionOrderPosition": "Production Order Position",
     "ProductionOrderPositionDetails": "Production order position details",
     "ProductionOrderPositionDetailsDescription": "Fill in the production order position information.",
+    "ProductionResults": "Production results",
     "RoomIds": "Rooms",
     "RowId": "RowId",
     "StartDate": "Start Date",
@@ -176,7 +177,9 @@
     "TotalDuration": "Total Duration",
     "TotalEstimatedWeight": "Total Estimated Weight",
     "TotalProcessedWeight": "Total Processed Weight",
-    "TotalWeight": "Total Weight"
+    "TotalProcessedWeightHint": "Total weight registered at the primary conditioning",
+    "TotalWeight": "Total Weight",
+    "TotalWeightHint": "Total weight registered at the initial weighing"
   },
   "production-order-position-event": {
     "Account": "Operator",

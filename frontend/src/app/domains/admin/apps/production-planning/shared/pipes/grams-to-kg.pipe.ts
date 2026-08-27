@@ -32,6 +32,22 @@ export function formatGramsAsKilograms(
 }
 
 /**
+ * Formats a grams integer as a `"<kg> Kg"` label — the single source of truth for every
+ * grams-to-kilograms label in the module (table cells, results blocks, form summaries). Callers
+ * differ only in the empty-value marker: table cells pass `''` (default), read-only result blocks
+ * pass an em dash. The unit renders as `Kg` — explicit product preference, matching the form
+ * input addons.
+ */
+export function kilogramsLabel(
+  grams: number | null | undefined,
+  options?: { empty?: string },
+): string {
+  const { empty = '' } = options ?? {};
+  const kg = formatGramsAsKilograms(grams);
+  return kg ? `${kg} Kg` : empty;
+}
+
+/**
  * @rule BR-PROD (domain unit convention) — weights are persisted in grams
  * (int) end to end; kilograms only exist in the presentation layer.
  */

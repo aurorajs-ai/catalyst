@@ -164,6 +164,7 @@
     "ProductionOrderPosition": "Lote de producción",
     "ProductionOrderPositionDetails": "Detalles del lote de producción",
     "ProductionOrderPositionDetailsDescription": "Completa la información del lote de producción.",
+    "ProductionResults": "Resultados de producción",
     "RoomIds": "Salas",
     "RowId": "ID de fila",
     "StartDate": "Fecha de inicio",
@@ -176,7 +177,9 @@
     "TotalDuration": "Duración total",
     "TotalEstimatedWeight": "Peso objetivo total",
     "TotalProcessedWeight": "Peso procesado total",
-    "TotalWeight": "Peso total"
+    "TotalProcessedWeightHint": "Peso total registrado en el acondicionamiento primario",
+    "TotalWeight": "Peso total",
+    "TotalWeightHint": "Peso total registrado en la pesada inicial"
   },
   "production-order-position-event": {
     "Account": "Operario",
