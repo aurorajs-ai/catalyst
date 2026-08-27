@@ -14,6 +14,10 @@ import {
   type ProductionPlanningFindProductionOrderPositionByIdQueryVariables,
   type ProductionPlanningFindProductionOrderPositionQuery,
   type ProductionPlanningFindProductionOrderPositionQueryVariables,
+  // #region AI customizations — operator accounts catalog document (design.md D1)
+  type ProductionPlanningGetOperatorAccountsForProductionOrderPositionQuery,
+  type ProductionPlanningGetOperatorAccountsForProductionOrderPositionQueryVariables,
+  // #endregion
   type ProductionPlanningGetProcessesProductionOrderPositionQuery,
   type ProductionPlanningGetProcessesProductionOrderPositionQueryVariables,
   type ProductionPlanningGetProductionOrderPositionsQuery,
@@ -212,9 +216,14 @@ export const deleteByIdMutation: TypedDocumentNode<
 // - `get-operator-accounts` (generated as `getOperatorAccountsProductionOrderPositionQuery`) had
 //   NO caller anywhere (verified) and the real schema field takes NO arguments at all
 //   (`productionPlanningGetOperatorAccountsProductionOrderPosition: [ProductionPlanningOperatorAccount]!`)
-//   — removed. `production-planning/planner/data-access/planner.graphql.ts`'s hand-written
-//   `getOperatorAccountsQuery` already covers this need for the one real consumer (the planner
-//   board), with the correct (argument-less) shape.
+//   — removed. At the time, `planner.graphql.ts`'s hand-written `getOperatorAccountsQuery` was the
+//   only consumer of that field.
+//   #region AI customizations — add-position-operator-selector (design.md D1): the position dialog
+//   now has its own consumer too — the operator selector below, with its own document. It does NOT
+//   import `getOperatorAccountsQuery` from `planner`: that module owns its query and its DTO
+//   independently, and coupling the two sibling modules through an internal surface is exactly what
+//   `design.md` D1 rejects. Duplicating the ~8-line document is cheaper than that coupling.
+//   #endregion
 // - `close` (generated as `closeProductionOrderPositionMutation`) had NO caller anywhere and used
 //   a fictitious `ProductionPlanningUpdateProductionOrderPositionByIdInput!` payload + phantom
 //   `constraint` arg against a real schema of `(id: ID!): Boolean!` — removed, no replacement
@@ -240,3 +249,23 @@ export const getProcessesProductionOrderPositionQuery: TypedDocumentNode<
     }
   }
 `;
+
+// #region AI customizations — operator accounts catalog for the position dialog (design.md D1)
+// Hand-written, sin argumentos (forma real del schema, `aurora.types.ts:5476`). Nombre de
+// operación único en el frontend: `ProductionPlanningGetOperatorAccountsForPlanner` ya está tomado
+// por `planner/data-access/planner.graphql.ts`.
+export const getOperatorAccountsForProductionOrderPositionQuery: TypedDocumentNode<
+  ProductionPlanningGetOperatorAccountsForProductionOrderPositionQuery,
+  ProductionPlanningGetOperatorAccountsForProductionOrderPositionQueryVariables
+> = gql`
+  query ProductionPlanningGetOperatorAccountsForProductionOrderPosition {
+    productionPlanningGetOperatorAccountsProductionOrderPosition {
+      id
+      username
+      email
+      name
+      surname
+    }
+  }
+`;
+// #endregion

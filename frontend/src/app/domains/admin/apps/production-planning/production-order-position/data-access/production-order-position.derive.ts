@@ -115,13 +115,19 @@ export function assignableEquipmentOptions(params: {
     if (formats.length === 0) {
       return [
         {
-          value: encodeEquipmentSelectionKey({ equipmentId: equipment.id, equipmentFormatId: null }),
+          value: encodeEquipmentSelectionKey({
+            equipmentId: equipment.id,
+            equipmentFormatId: null,
+          }),
           label: equipment.name,
         },
       ];
     }
     return formats.map((format) => ({
-      value: encodeEquipmentSelectionKey({ equipmentId: equipment.id, equipmentFormatId: format.id }),
+      value: encodeEquipmentSelectionKey({
+        equipmentId: equipment.id,
+        equipmentFormatId: format.id,
+      }),
       label: `${equipment.name} (${format.name})`,
     }));
   });
@@ -233,7 +239,9 @@ export function buildPositionEquipments(params: {
 }
 
 /** Hydrates the selector's initial selection from a persisted snapshot (edit mode). */
-export function initialEquipmentSelectionKeys(equipments: PositionEquipments | null | undefined): string[] {
+export function initialEquipmentSelectionKeys(
+  equipments: PositionEquipments | null | undefined,
+): string[] {
   return (equipments ?? []).map((entry) =>
     encodeEquipmentSelectionKey({
       equipmentId: entry.equipmentId,
@@ -266,6 +274,71 @@ export function shouldLoadDialogOptions(params: {
  */
 export function dialogOptionsFor<T>(params: { centerId: string | null; items: T[] }): T[] {
   return params.centerId != null ? params.items : [];
+}
+
+/**
+ * One operator account as returned by the operator-accounts catalog query (design.md D1). The
+ * optional fields mirror the generated GraphQL type exactly (`email?`/`name?`/`surname?`, i.e.
+ * `string | null | undefined`) — the schema declares them nullable, and the codegen renders a
+ * nullable non-list field as an optional property rather than `T | null`.
+ */
+export interface OperatorAccount {
+  id: string;
+  username: string;
+  email?: string | null;
+  name?: string | null;
+  surname?: string | null;
+}
+
+/** One selectable option of the operator multi-select. */
+export interface OperatorAccountOption {
+  value: string;
+  label: string;
+}
+
+/**
+ * Maps the operator-accounts catalog to `{ value, label }[]`: `value` is the account `id`,
+ * `label` is `name surname (username)` with absent segments collapsed and no double spaces — an
+ * account without `name` nor `surname` still gets a non-empty, selectable label, `(username)`
+ * (`design.md` D4). Null elements are discarded (the schema declares the array `Maybe`).
+ */
+export function operatorAccountOptions(
+  accounts: (OperatorAccount | null)[],
+): OperatorAccountOption[] {
+  return accounts
+    .filter((account) => account != null)
+    .map((account) => {
+      const fullName = [account.name, account.surname].filter((part) => part).join(' ');
+      const label = fullName ? `${fullName} (${account.username})` : `(${account.username})`;
+      return { value: account.id, label };
+    });
+}
+
+/** Hydrates the operator selector's initial selection from `initial.accounts` (edit mode). */
+export function initialAccountIds(
+  accounts: ({ id: string } | null)[] | null | undefined,
+): string[] {
+  return (accounts ?? []).filter((account) => account != null).map((account) => account.id);
+}
+
+/**
+ * Whether the submit payload should carry `accountIds`, and with what value — the guard shared by
+ * both twin forms' `submit()` (review finding 2: previously duplicated verbatim in each). Omit
+ * when the operator catalog cannot be represented: an empty catalog hides the selector
+ * (`design.md` D6), so the user could not have touched this field in this submission. Hook
+ * semantics treat an absent field as "do not touch the pivot" — resending a hydrated-but-
+ * unverifiable selection, or an empty create-mode default, would be a silent write the user never
+ * made. In create mode an empty selection is likewise omitted; in edit mode a real (possibly
+ * empty, i.e. "deselect all") selection is always sent once the catalog is available.
+ */
+export function accountIdsPayloadPatch(params: {
+  catalogAvailable: boolean;
+  mode: 'new' | 'edit';
+  accountIds: string[];
+}): { accountIds?: string[] } {
+  const shouldInclude =
+    params.catalogAvailable && (params.mode === 'edit' || params.accountIds.length > 0);
+  return shouldInclude ? { accountIds: params.accountIds } : {};
 }
 
 /**

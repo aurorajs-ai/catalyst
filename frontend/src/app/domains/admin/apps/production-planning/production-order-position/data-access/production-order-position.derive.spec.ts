@@ -1,14 +1,18 @@
 import {
+  accountIdsPayloadPatch,
   assignableEquipmentOptions,
   buildPositionEquipments,
   decodeEquipmentSelectionKey,
   dialogOptionsFor,
   encodeEquipmentSelectionKey,
   formatPositionEquipmentsLabel,
+  initialAccountIds,
   initialEquipmentSelectionKeys,
+  operatorAccountOptions,
   retainAssignableSelection,
   shouldLoadDialogOptions,
   type AssignableEquipment,
+  type OperatorAccount,
   type PositionEquipments,
 } from './production-order-position.derive';
 
@@ -19,7 +23,13 @@ const MOBILE_MIXER: AssignableEquipment = {
   roomId: null,
   equipmentFormats: null,
   processes: [
-    { id: 'process-1', name: 'Mixing', rowId: 1, isWeightRequired: true, isEquipmentRequired: false },
+    {
+      id: 'process-1',
+      name: 'Mixing',
+      rowId: 1,
+      isWeightRequired: true,
+      isEquipmentRequired: false,
+    },
   ],
 };
 
@@ -33,7 +43,13 @@ const STATIONARY_SIEVE_ROOM_1: AssignableEquipment = {
     { id: 'format-coarse', name: 'Coarse mesh' },
   ],
   processes: [
-    { id: 'process-2', name: 'Sieving', rowId: 2, isWeightRequired: false, isEquipmentRequired: true },
+    {
+      id: 'process-2',
+      name: 'Sieving',
+      rowId: 2,
+      isWeightRequired: false,
+      isEquipmentRequired: true,
+    },
   ],
 };
 
@@ -44,7 +60,13 @@ const STATIONARY_DRYER_ROOM_2: AssignableEquipment = {
   roomId: 'room-2',
   equipmentFormats: null,
   processes: [
-    { id: 'process-3', name: 'Drying', rowId: 3, isWeightRequired: true, isEquipmentRequired: true },
+    {
+      id: 'process-3',
+      name: 'Drying',
+      rowId: 3,
+      isWeightRequired: true,
+      isEquipmentRequired: true,
+    },
   ],
 };
 
@@ -203,7 +225,13 @@ describe('buildPositionEquipments', () => {
         equipmentFormatId: 'format-fine',
         equipmentFormatName: 'Fine mesh',
         equipmentProcesses: [
-          { id: 'process-2', name: 'Sieving', rowId: 2, isWeightRequired: false, isEquipmentRequired: true },
+          {
+            id: 'process-2',
+            name: 'Sieving',
+            rowId: 2,
+            isWeightRequired: false,
+            isEquipmentRequired: true,
+          },
         ],
       },
     ]);
@@ -223,7 +251,13 @@ describe('buildPositionEquipments', () => {
         equipmentFormatId: 'format-fine',
         equipmentFormatName: 'Fine mesh',
         equipmentProcesses: [
-          { id: 'process-2', name: 'Sieving', rowId: 2, isWeightRequired: false, isEquipmentRequired: true },
+          {
+            id: 'process-2',
+            name: 'Sieving',
+            rowId: 2,
+            isWeightRequired: false,
+            isEquipmentRequired: true,
+          },
         ],
       },
       {
@@ -232,7 +266,13 @@ describe('buildPositionEquipments', () => {
         equipmentFormatId: 'format-coarse',
         equipmentFormatName: 'Coarse mesh',
         equipmentProcesses: [
-          { id: 'process-2', name: 'Sieving', rowId: 2, isWeightRequired: false, isEquipmentRequired: true },
+          {
+            id: 'process-2',
+            name: 'Sieving',
+            rowId: 2,
+            isWeightRequired: false,
+            isEquipmentRequired: true,
+          },
         ],
       },
     ]);
@@ -252,7 +292,13 @@ describe('buildPositionEquipments', () => {
         equipmentFormatId: null,
         equipmentFormatName: null,
         equipmentProcesses: [
-          { id: 'process-3', name: 'Drying', rowId: 3, isWeightRequired: true, isEquipmentRequired: true },
+          {
+            id: 'process-3',
+            name: 'Drying',
+            rowId: 3,
+            isWeightRequired: true,
+            isEquipmentRequired: true,
+          },
         ],
       },
     ]);
@@ -295,7 +341,13 @@ describe('buildPositionEquipments', () => {
         equipmentFormatId: 'format-fine',
         equipmentFormatName: 'Fine mesh',
         equipmentProcesses: [
-          { id: 'process-2', name: 'Sieving', rowId: 2, isWeightRequired: false, isEquipmentRequired: true },
+          {
+            id: 'process-2',
+            name: 'Sieving',
+            rowId: 2,
+            isWeightRequired: false,
+            isEquipmentRequired: true,
+          },
         ],
       },
     ];
@@ -314,7 +366,13 @@ describe('buildPositionEquipments', () => {
         equipmentFormatId: null,
         equipmentFormatName: null,
         equipmentProcesses: [
-          { id: 'process-3', name: 'Drying', rowId: 3, isWeightRequired: true, isEquipmentRequired: true },
+          {
+            id: 'process-3',
+            name: 'Drying',
+            rowId: 3,
+            isWeightRequired: true,
+            isEquipmentRequired: true,
+          },
         ],
       },
     ]);
@@ -353,7 +411,13 @@ describe('buildPositionEquipments', () => {
         equipmentFormatId: 'format-fine',
         equipmentFormatName: 'Fine mesh',
         equipmentProcesses: [
-          { id: 'process-2', name: 'Sieving', rowId: 2, isWeightRequired: false, isEquipmentRequired: true },
+          {
+            id: 'process-2',
+            name: 'Sieving',
+            rowId: 2,
+            isWeightRequired: false,
+            isEquipmentRequired: true,
+          },
         ],
       },
     ]);
@@ -364,7 +428,11 @@ describe('buildPositionEquipments', () => {
 
   it('should produce an empty snapshot when nothing is selected', () => {
     expect(
-      buildPositionEquipments({ selectedKeys: [], equipments: [STATIONARY_SIEVE_ROOM_1], previous: null }),
+      buildPositionEquipments({
+        selectedKeys: [],
+        equipments: [STATIONARY_SIEVE_ROOM_1],
+        previous: null,
+      }),
     ).toEqual([]);
   });
 });
@@ -520,5 +588,135 @@ describe('formatPositionEquipmentsLabel', () => {
     expect(formatPositionEquipmentsLabel(null)).toBe('');
     expect(formatPositionEquipmentsLabel(undefined)).toBe('');
     expect(formatPositionEquipmentsLabel([])).toBe('');
+  });
+});
+
+describe('operatorAccountOptions', () => {
+  it('should compose the label as "name surname (username)"', () => {
+    const accounts: (OperatorAccount | null)[] = [
+      {
+        id: 'account-1',
+        username: 'jdoe',
+        email: 'jdoe@example.com',
+        name: 'Jane',
+        surname: 'Doe',
+      },
+    ];
+    expect(operatorAccountOptions(accounts)).toEqual([
+      { value: 'account-1', label: 'Jane Doe (jdoe)' },
+    ]);
+  });
+
+  it('should produce a non-empty label with just the username for an account without name nor surname', () => {
+    const accounts: (OperatorAccount | null)[] = [
+      { id: 'account-1', username: 'jdoe', email: null, name: null, surname: null },
+    ];
+    expect(operatorAccountOptions(accounts)).toEqual([{ value: 'account-1', label: '(jdoe)' }]);
+  });
+
+  it('should not leave double or trailing spaces for an account with only name or only surname', () => {
+    const onlyName: (OperatorAccount | null)[] = [
+      { id: 'account-1', username: 'jdoe', email: null, name: 'Jane', surname: null },
+    ];
+    const onlySurname: (OperatorAccount | null)[] = [
+      { id: 'account-2', username: 'dsmith', email: null, name: null, surname: 'Smith' },
+    ];
+    expect(operatorAccountOptions(onlyName)).toEqual([
+      { value: 'account-1', label: 'Jane (jdoe)' },
+    ]);
+    expect(operatorAccountOptions(onlySurname)).toEqual([
+      { value: 'account-2', label: 'Smith (dsmith)' },
+    ]);
+  });
+
+  it('should produce distinct labels for two homonymous accounts with different usernames', () => {
+    const accounts: (OperatorAccount | null)[] = [
+      { id: 'account-1', username: 'jdoe1', email: null, name: 'Jane', surname: 'Doe' },
+      { id: 'account-2', username: 'jdoe2', email: null, name: 'Jane', surname: 'Doe' },
+    ];
+    expect(operatorAccountOptions(accounts)).toEqual([
+      { value: 'account-1', label: 'Jane Doe (jdoe1)' },
+      { value: 'account-2', label: 'Jane Doe (jdoe2)' },
+    ]);
+  });
+
+  it('should discard null elements of the input array', () => {
+    const accounts: (OperatorAccount | null)[] = [
+      null,
+      { id: 'account-1', username: 'jdoe', email: null, name: 'Jane', surname: 'Doe' },
+      null,
+    ];
+    expect(operatorAccountOptions(accounts)).toEqual([
+      { value: 'account-1', label: 'Jane Doe (jdoe)' },
+    ]);
+  });
+});
+
+describe('initialAccountIds', () => {
+  it('should extract the id of each account of initial.accounts', () => {
+    const accounts = [{ id: 'account-1' }, { id: 'account-2' }];
+    expect(initialAccountIds(accounts)).toEqual(['account-1', 'account-2']);
+  });
+
+  it('should return an empty list for null, undefined, or an empty array', () => {
+    expect(initialAccountIds(null)).toEqual([]);
+    expect(initialAccountIds(undefined)).toEqual([]);
+    expect(initialAccountIds([])).toEqual([]);
+  });
+
+  it('should discard null elements of the accounts array', () => {
+    const accounts = [null, { id: 'account-1' }, null];
+    expect(initialAccountIds(accounts)).toEqual(['account-1']);
+  });
+});
+
+describe('accountIdsPayloadPatch', () => {
+  // catalogAvailable × mode × selection — the 8 quadrants of the twin submits' guard.
+  it('catalog available, edit mode, with selection -> includes accountIds', () => {
+    expect(
+      accountIdsPayloadPatch({ catalogAvailable: true, mode: 'edit', accountIds: ['account-1'] }),
+    ).toEqual({ accountIds: ['account-1'] });
+  });
+
+  it('catalog available, edit mode, no selection -> includes accountIds empty (explicit "deselect all")', () => {
+    expect(
+      accountIdsPayloadPatch({ catalogAvailable: true, mode: 'edit', accountIds: [] }),
+    ).toEqual({ accountIds: [] });
+  });
+
+  it('catalog available, new mode, with selection -> includes accountIds', () => {
+    expect(
+      accountIdsPayloadPatch({ catalogAvailable: true, mode: 'new', accountIds: ['account-1'] }),
+    ).toEqual({ accountIds: ['account-1'] });
+  });
+
+  it('catalog available, new mode, no selection -> omits accountIds (nothing to touch on create)', () => {
+    expect(accountIdsPayloadPatch({ catalogAvailable: true, mode: 'new', accountIds: [] })).toEqual(
+      {},
+    );
+  });
+
+  it('catalog unavailable, edit mode, with selection -> omits accountIds (pivot left untouched)', () => {
+    expect(
+      accountIdsPayloadPatch({ catalogAvailable: false, mode: 'edit', accountIds: ['account-1'] }),
+    ).toEqual({});
+  });
+
+  it('catalog unavailable, edit mode, no selection -> omits accountIds', () => {
+    expect(
+      accountIdsPayloadPatch({ catalogAvailable: false, mode: 'edit', accountIds: [] }),
+    ).toEqual({});
+  });
+
+  it('catalog unavailable, new mode, with selection -> omits accountIds', () => {
+    expect(
+      accountIdsPayloadPatch({ catalogAvailable: false, mode: 'new', accountIds: ['account-1'] }),
+    ).toEqual({});
+  });
+
+  it('catalog unavailable, new mode, no selection -> omits accountIds', () => {
+    expect(
+      accountIdsPayloadPatch({ catalogAvailable: false, mode: 'new', accountIds: [] }),
+    ).toEqual({});
   });
 });
