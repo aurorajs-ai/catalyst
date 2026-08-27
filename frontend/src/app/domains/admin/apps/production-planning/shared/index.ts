@@ -8,4 +8,5 @@ export * from './pipes/grams-to-kg.pipe';
 export * from './pipes/kilos-per-hour.pipe';
 export * from './pipes/seconds-to-hms.pipe';
 export * from './status-colors';
+export * from './ui/production-results.component';
 export * from './ui/progress-arc.component';

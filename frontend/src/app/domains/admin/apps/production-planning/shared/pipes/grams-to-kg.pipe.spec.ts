@@ -1,4 +1,23 @@
-import { formatGramsAsKilograms } from './grams-to-kg.pipe';
+import { formatGramsAsKilograms, kilogramsLabel } from './grams-to-kg.pipe';
+
+describe('kilogramsLabel', () => {
+  it('appends the "Kg" unit', () => {
+    expect(kilogramsLabel(1500)).toBe('1,5 Kg');
+  });
+
+  it('treats zero as a real measurement, not as missing data', () => {
+    expect(kilogramsLabel(0)).toBe('0 Kg');
+  });
+
+  it('falls back to the empty string by default for null/undefined', () => {
+    expect(kilogramsLabel(null)).toBe('');
+    expect(kilogramsLabel(undefined)).toBe('');
+  });
+
+  it('uses the caller-provided empty marker', () => {
+    expect(kilogramsLabel(null, { empty: '—' })).toBe('—');
+  });
+});
 
 describe('formatGramsAsKilograms', () => {
   it('should return empty string for null/undefined/NaN', () => {

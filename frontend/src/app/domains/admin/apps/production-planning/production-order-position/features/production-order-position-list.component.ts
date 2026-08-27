@@ -17,6 +17,7 @@ import {
   HeadSelection,
   listContainerClass,
   RowSelection,
+  StatusBadge,
   TableExport,
   TableFilters,
   TablePagination,
@@ -60,6 +61,9 @@ import { getOperatorAccountsForProductionOrderPositionQuery } from '../data-acce
 // #endregion
 import { PRODUCTION_ORDER_POSITION_DETAIL_CONFIG } from '../data-access/production-order-position.detail-config';
 import { PRODUCTION_ORDER_POSITION_LIST_CONFIG } from '../data-access/production-order-position.list-config';
+// #region AI customizations — position identity in the dialog header (mirrors header-detail.component.ts)
+import { PRODUCTION_ORDER_STATUS_COLORS } from '../../shared';
+// #endregion
 import {
   getProductionOrderPositionEmbedColumns,
   getProductionOrderPositionStandaloneColumns,
@@ -83,6 +87,7 @@ import { ProductionOrderPositionListActionsCell } from './production-order-posit
     HlmButtonImports,
     HlmDialogImports,
     HlmSpinnerImports,
+    StatusBadge,
     ProductionOrderPositionFormComponent,
     ProductionOrderPositionFormEmbedComponent,
   ],
@@ -180,6 +185,20 @@ import { ProductionOrderPositionListActionsCell } from './production-order-posit
                 )
               }}
             </p>
+            <!-- #region AI customizations — position identity, shown only in edit mode (mirrors production-order-header-detail.component.ts) -->
+            @if (dialogMode() === 'edit' && dialogInitial(); as current) {
+              <div class="flex items-center gap-2">
+                @if (current.code) {
+                  <span class="truncate font-mono text-sm font-medium">{{ current.code }}</span>
+                }
+                <au-status-badge
+                  [status]="current.status"
+                  [colors]="statusColors"
+                  prefix="production-planning.production-order-position.Status"
+                />
+              </div>
+            }
+            <!-- #endregion -->
           </hlm-dialog-header>
           @if (mode() === 'embed') {
             <au-production-order-position-form-embed
@@ -310,6 +329,9 @@ export default class ProductionOrderPositionListComponent implements OnInit {
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<ProductionPlanningProductionOrderPosition | null>(null);
+  // #region AI customizations — position identity in the dialog header
+  protected readonly statusColors = PRODUCTION_ORDER_STATUS_COLORS;
+  // #endregion
 
   // columns
   // Mode is read at construction time — Aurora does not switch modes dynamically.
