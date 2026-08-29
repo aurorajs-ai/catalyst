@@ -238,6 +238,17 @@ rules:
       tasks that only touch CLI-generated code (`@aurora-catalyst-generated`) —
       those are tested at the `.eta` template level (Framework mode), never over
       the regenerable output.
+    - Include a SPEC CONFORMITY verification task placed AFTER the last
+      implementation task and BEFORE the security-review task (when present) and
+      the final verification task. Run it in FRESH context, NOT by the
+      implementer, with a READ-ONLY verifier (Read/Grep/Glob plus Bash for
+      scoped tests — it never edits code). The verifier walks EVERY requirement
+      and scenario in the change's delta specs and classifies each one as
+      implemented, partial, or missing, citing evidence (file:line and the
+      covering test). Checked boxes in `tasks.md` are self-reported and do NOT
+      count as evidence. Any partial or missing requirement goes back to
+      implementation BEFORE the defect-review gate runs — completeness first,
+      then defect review. Skip only for Minor (trivial diff).
     - Include a FINAL verification task (after implementation, before archive) to
       be run in FRESH context, NOT by the implementer — `judgment-day` for a
       Complex change (blind dual review → fix → re-judge), `/code-review` for a
