@@ -47,6 +47,7 @@ Apply to the whole project, stack-agnostic.
 | `openspec-archive-change` | Finalize and archive a change after implementation                 | `.claude/skills/openspec-archive-change/SKILL.md` |
 | `openspec-explore`        | Think through an idea or investigate before committing to a change | `.claude/skills/openspec-explore/SKILL.md`        |
 | `openspec-propose`        | Create a new change proposal with all artifacts in one step        | `.claude/skills/openspec-propose/SKILL.md`        |
+| `openspec-sync-specs`     | Sync delta specs from a change into main specs without archiving   | `.claude/skills/openspec-sync-specs/SKILL.md`     |
 
 ### Meta
 
