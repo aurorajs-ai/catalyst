@@ -7,6 +7,11 @@
         "hooks": [
           {
             "type": "command",
+            "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-required-setup.ts\"",
+            "timeout": 15
+          },
+          {
+            "type": "command",
             "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/scripts/generate-skills-index.ts\"",
             "timeout": 30
           },
@@ -19,11 +24,6 @@
             "type": "command",
             "command": "$CLAUDE_PROJECT_DIR/.claude/scripts/catalyst-dev-mode.sh",
             "timeout": 5
-          },
-          {
-            "type": "command",
-            "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-required-setup.ts\"",
-            "timeout": 15
           }
         ]
       },
@@ -32,7 +32,17 @@
         "hooks": [
           {
             "type": "command",
-            "command": "rm -f \"$CLAUDE_PROJECT_DIR/.claude/.cache/architecture-checkpoint.txt\" \"$CLAUDE_PROJECT_DIR/.claude/.cache/instructions-loaded.log\"",
+            "command": "rm -f \"$CLAUDE_PROJECT_DIR/.claude/.cache/architecture-checkpoint.txt\" \"$CLAUDE_PROJECT_DIR/.claude/.cache/instructions-loaded.log\" \"$CLAUDE_PROJECT_DIR/.claude/.cache/active-change.json\" \"$CLAUDE_PROJECT_DIR/.claude/.cache/stop-guard-nudge.json\" \"$CLAUDE_PROJECT_DIR/.claude/.cache/br-injected.json\"",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "rm -f \"$CLAUDE_PROJECT_DIR/.claude/.cache/br-injected.json\"",
             "timeout": 5
           }
         ]
@@ -80,6 +90,11 @@
             "type": "command",
             "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/harness-rules-content-guard.ts\"",
             "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/business-rules-injector.ts\"",
+            "timeout": 15
           }
         ]
       }
@@ -99,6 +114,11 @@
             "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/lint-barrels.ts\"",
             "timeout": 30,
             "statusMessage": "Lint de barrels (HR-BARRELS)…"
+          },
+          {
+            "type": "command",
+            "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/track-active-change.ts\"",
+            "timeout": 15
           }
         ]
       },
@@ -110,6 +130,18 @@
             "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/catalyst-regen-review.ts\"",
             "timeout": 30,
             "statusMessage": "Revisión post-regen (catalyst)…"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-completion-guard.ts\"",
+            "timeout": 15
           }
         ]
       }
