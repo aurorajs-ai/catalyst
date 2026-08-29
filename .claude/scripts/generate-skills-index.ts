@@ -127,7 +127,7 @@ export function discoverProjects(
 
 // ─── Scanning functions ───────────────────────────────────────
 
-/** Recursively find .md files, ignoring logs/ and scripts/ */
+/** Recursively find .md files, ignoring logs/, scripts/, worktrees/, and node_modules/ */
 function scanMdFiles(dir: string, baseDir: string): string[] {
   const results: string[] = [];
   if (!fs.existsSync(dir)) return results;
@@ -137,8 +137,18 @@ function scanMdFiles(dir: string, baseDir: string): string[] {
     const fullPath = path.join(dir, entry.name);
     const rel = path.relative(baseDir, fullPath);
 
-    // Skip logs and scripts directories
-    if (rel.startsWith('logs') || rel.startsWith('scripts')) continue;
+    // Skip logs, scripts, worktrees, and node_modules directories. Without
+    // pruning `worktrees`, this recurses into .claude/worktrees/<branch>/node_modules
+    // whenever a worktree exists, repolluting the generated
+    // skills-triggers-index.json and CLAUDE.md footer on every SessionStart.
+    if (
+      rel.startsWith('logs') ||
+      rel.startsWith('scripts') ||
+      rel.startsWith('worktrees') ||
+      rel.startsWith('node_modules')
+    ) {
+      continue;
+    }
 
     if (entry.isDirectory()) {
       results.push(...scanMdFiles(fullPath, baseDir));
