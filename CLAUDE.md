@@ -220,6 +220,23 @@ On the FIRST opsx invocation of a session (command or equivalent natural-languag
 **Explore discipline.** When `/opsx:explore` runs and the approach is genuinely open (more than one reasonable design — typical of Complex changes), shape the solution before converging: restate the real goal, list the load-bearing assumptions, and lay ≥2 approaches on the table with tradeoffs, then recommend one with the reason. Shape it with the user in the coordinator thread; delegate the grounding investigation per the Delegation Rules. If the approach is predetermined (standard module shape, one obvious design), say so in one line and skip — never manufacture alternatives.
 <!-- /catalyst-ai:sdd -->
 
+## Engram Memory — project conventions
+
+The Engram plugin injects the base protocol every session (proactive saving, search, session
+close). These conventions apply ON TOP of that protocol:
+
+- **Saving is not replying**: the complete user-facing answer is always the last message of the
+  turn, with no tool calls after it; a `mem_save` never replaces it nor collapses it into a
+  "saved" acknowledgement. If a memory call fails or runs late, deliver the full answer anyway.
+- **`mem_save` format**: `title` = verb + what (short, searchable); `content` = What / Why /
+  Where / Learned. Use a stable `topic_key` for evolving topics: same topic → upsert with the
+  same key; different topics NEVER overwrite each other; unsure → `mem_suggest_topic_key`.
+- **After a compaction**: FIRST `mem_session_summary` with the compacted content, then
+  `mem_context`, and only then continue. Without that first step, everything before the
+  compaction is lost from memory.
+- A memory marked `needs_review` is stale context, not a fact: verify it against the current
+  code before relying on it.
+
 ## Technology Stack
 
 | Layer    | Stack                                                              |
