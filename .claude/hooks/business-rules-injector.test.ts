@@ -6,8 +6,7 @@
  * "no matches" degrades to a silent exit 0.
  *
  * Runner: Node's built-in test runner through `tsx`, same subprocess pattern
- * as `.claude/hooks/inject-prompt-context.test.ts` and
- * `.claude/hooks/stop-completion-guard.test.ts`. Invoke via
+ * as `.claude/hooks/inject-prompt-context.test.ts`. Invoke via
  * `npx tsx --test .claude/hooks/business-rules-injector.test.ts`.
  *
  * Two testing strategies:
