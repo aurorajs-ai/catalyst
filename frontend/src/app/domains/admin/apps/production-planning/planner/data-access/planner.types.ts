@@ -7,7 +7,15 @@ export interface PlannerOperatorAccount {
   surname: string | null;
 }
 
-/** Raw position shape as selected by `getPositionsForPlannerQuery` — a deliberate subset of `ProductionPlanningProductionOrderPosition`. */
+/** Wire shape of an assigned account row — `name`/`surname` live on the eager-loaded `user` relation; the resolver flattens them into `PlannerOperatorAccount`. */
+export interface PlannerPositionAccountWire {
+  id: string;
+  username: string;
+  email: string | null;
+  user: { name: string | null; surname: string | null } | null;
+}
+
+/** Position shape the planner board consumes — `getPositionsForPlannerQuery` rows after the resolver flattens `accounts[].user`. */
 export interface PlannerPositionRaw {
   id: string;
   code: string | null;
@@ -15,7 +23,7 @@ export interface PlannerPositionRaw {
   batch: string | null;
   totalWeight: number | null;
   totalProcessedWeight: number | null;
-  accounts: Array<{ id: string; username: string; email: string | null }>;
+  accounts: PlannerOperatorAccount[];
   productionOrderHeaderId: string;
   productionOrderHeader: {
     id: string;
