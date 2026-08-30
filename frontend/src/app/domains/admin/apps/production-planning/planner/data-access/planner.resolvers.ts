@@ -7,9 +7,15 @@ import { getOperatorAccountsQuery, getPositionsForPlannerQuery } from './planner
 import type {
   PlannerData,
   PlannerOperatorAccount,
+  PlannerPositionAccountWire,
   PlannerPositionRaw,
   PlannerProductionCenter,
 } from './planner.types';
+
+/** `getPositionsForPlannerQuery` row as it arrives on the wire, before `accounts[].user` is flattened. */
+type PlannerPositionWire = Omit<PlannerPositionRaw, 'accounts'> & {
+  accounts: PlannerPositionAccountWire[];
+};
 
 /**
  * static-graphql-documents (D3): these 2 documents are hand-written (not codegen-emitted, no
@@ -24,12 +30,33 @@ import type {
  */
 export const plannerResolver: ResolveFn<PlannerData> = () =>
   forkJoin({
-    positions: queryGet<Record<string, PlannerPositionRaw[]>>(
+    positions: queryGet<Record<string, PlannerPositionWire[]>>(
       getPositionsForPlannerQuery as TypedDocumentNode<
-        Record<string, PlannerPositionRaw[]>,
+        Record<string, PlannerPositionWire[]>,
         FetchVariables
       >,
       'objects',
+      {
+        // The server eager-loads ONLY the relations declared here — the GraphQL
+        // selection set does not trigger the load (they come back null/empty).
+        constraint: {
+          relations: {
+            productionOrderHeader: { relations: { productionCenter: true, product: true } },
+            accounts: { relations: { user: true } },
+          },
+        },
+      },
+    ).pipe(
+      map((rows) =>
+        rows.map((row): PlannerPositionRaw => ({
+          ...row,
+          accounts: row.accounts.map(({ user, ...account }) => ({
+            ...account,
+            name: user?.name ?? null,
+            surname: user?.surname ?? null,
+          })),
+        })),
+      ),
     ),
     operatorAccounts: queryGet<Record<string, PlannerOperatorAccount[]>>(
       getOperatorAccountsQuery as TypedDocumentNode<

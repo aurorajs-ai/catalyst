@@ -305,9 +305,11 @@ function initials(name: string | null, surname: string | null, fallback: string)
                           <span
                             class="bg-primary text-primary-foreground inline-flex size-5 items-center justify-center rounded-full text-[10px] font-semibold"
                           >
-                            {{ account.username.charAt(0).toUpperCase() }}
+                            {{ initialsOf(account) }}
                           </span>
-                          <span class="text-xs">{{ account.username }}</span>
+                          <span class="text-xs">
+                            {{ account.name ?? account.username }} {{ account.surname ?? '' }}
+                          </span>
                           <button
                             class="hover:bg-background rounded-full p-0.5"
                             (click)="removeUserFromPosition(position.id, account.id)"
