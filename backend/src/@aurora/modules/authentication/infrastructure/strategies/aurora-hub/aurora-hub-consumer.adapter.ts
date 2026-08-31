@@ -6,7 +6,7 @@ import type { Cache } from 'cache-manager';
 import type { Request } from 'express';
 import { passportJwtSecret } from 'jwks-rsa';
 import { ExtractJwt, type StrategyOptionsWithRequest } from 'passport-jwt';
-import type { IAuthenticationStrategy } from '../../../domain/ports';
+import type { AuthenticatedAccount, IAuthenticationStrategy } from '../../../domain/ports';
 import { buildJwtAccountCacheKey } from '../cache-key';
 
 @Injectable()
@@ -36,11 +36,11 @@ export class AuroraHubConsumerAdapter implements IAuthenticationStrategy {
     };
   }
 
-  async validate(req: Request, payload: Record<string, unknown>): Promise<object> {
+  async validate(req: Request, payload: Record<string, unknown>): Promise<AuthenticatedAccount> {
     const accountId = payload.aci as string;
     const cacheKey = buildJwtAccountCacheKey(accountId);
 
-    const cached = await this.cacheManager.get<object>(cacheKey);
+    const cached = await this.cacheManager.get<AuthenticatedAccount>(cacheKey);
     if (cached) return cached;
 
     const authorization = req.headers.authorization;
@@ -94,7 +94,18 @@ export class AuroraHubConsumerAdapter implements IAuthenticationStrategy {
       throw new Error(response.data.errors[0]?.message || 'Failed to fetch user data.');
     }
 
-    const account = response.data.data.iamMeAccount;
+    // F4 fix (security review, gate 12.2): the hub's `iamMeAccount` GraphQL query has no
+    // `impersonatedBy` field (hub/satellite impersonation is explicitly out of scope for this
+    // change — design.md Non-Goals: "Impersonation across the hub / authorization-code flow, or
+    // from a satellite app"), so the raw response never carries it. Normalizing it to
+    // `null` here — rather than leaving it `undefined` — matters downstream: the impersonation
+    // flow's V2 veto reads `AuthenticatedAccount.impersonatedBy`, and an `undefined` value would
+    // fail the `!== null` / truthiness check identically to a real actor claim, refusing every
+    // impersonation request under hub mode with no way to tell the two apart.
+    const account: AuthenticatedAccount = {
+      ...response.data.data.iamMeAccount,
+      impersonatedBy: null,
+    };
 
     await this.cacheManager.set(cacheKey, account, 300_000);
 

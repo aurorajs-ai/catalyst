@@ -32,5 +32,6 @@ export function createAnonymousAccount(): AuthenticatedAccount {
     createdAt: null,
     updatedAt: null,
     deletedAt: null,
+    impersonatedBy: null,
   };
 }

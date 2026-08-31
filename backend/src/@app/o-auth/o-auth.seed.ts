@@ -3,6 +3,9 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth
  */
+import { ToolsKeyValueTypeEnum } from '@api/graphql';
+import { IMPERSONATION_PRIVILEGE_DENYLIST_KEY } from './flows/domain/impersonation-privilege-denylist';
+
 export const boundedContexts = [
   {
     id: 'f7c1bba0-4c45-5671-80e7-e8d76566ca33',
@@ -292,5 +295,37 @@ export const permissions = [
     boundedContextId: 'f7c1bba0-4c45-5671-80e7-e8d76566ca33',
     roleIds: [],
   },
+  {
+    // uuidv5('oAuth.credential.impersonalize', '3eb6ecd7-2f06-4d41-934c-3f813c96982a') — design D7.
+    // roleIds: [] is deliberate — the capability ships inert until an administrator assigns it
+    // to a role in the IAM panel (proposal "New permission seed").
+    id: '8a127674-76da-5936-bfbd-b4b98df43a6a',
+    name: 'oAuth.credential.impersonalize',
+    boundedContextId: 'f7c1bba0-4c45-5671-80e7-e8d76566ca33',
+    roleIds: [],
+  },
   /* #endregion oAuth.credential */
+];
+
+/**
+ * F2 fix (security review, gate 12.2): the impersonation V1 veto's deny-list is
+ * operator-tunable at runtime via the `tools` key-value store — see
+ * `flows/domain/impersonation-privilege-denylist.ts`. Seeded with `value: null` (not the actual
+ * default list): the DEFAULT deny-list lives in code as the fail-closed fallback, so leaving the
+ * seeded value null is exactly "use the default" — an operator only needs to set this key when
+ * deliberately OVERRIDING the default, never to activate the veto in the first place.
+ */
+export const keyValues = [
+  {
+    id: 'fb41e5a3-898a-47cc-a02d-599720fce572',
+    key: IMPERSONATION_PRIVILEGE_DENYLIST_KEY,
+    type: ToolsKeyValueTypeEnum.ARRAY,
+    value: null,
+    isCached: true,
+    isActive: true,
+    description:
+      'Deny-list of permission names/prefixes that refuse an impersonation target (V1 veto). ' +
+      'JSON array of strings; a trailing "." on an entry matches every permission under that ' +
+      'module except .access/.get. Leave unset (null) to use the built-in default deny-list.',
+  },
 ];

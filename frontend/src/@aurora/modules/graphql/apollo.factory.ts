@@ -25,6 +25,21 @@ import { GRAPHQL_AUTH_HANDLER, GRAPHQL_ERROR_HANDLER } from './handlers/graphql.
 // ---------------------------------------------------------------------------
 
 /**
+ * Operation-context key stamped by `headersLink` with the identity the request was actually SENT
+ * under: `true` when the session was impersonated at send time, `false` otherwise.
+ *
+ * It exists because the impersonation decision MUST travel with the operation instead of being
+ * re-read from `TokenStore` inside the error-link callback. `stopImpersonation()` swaps the active
+ * credential SYNCHRONOUSLY (no network call — design D4), so with two or more operations in flight
+ * the first rollback makes `isImpersonating()` answer `false` for every remaining callback: they
+ * would take the normal refresh path and be re-sent with the OPERATOR's Bearer, executing a
+ * request the user authored inside the TARGET's session under the operator's identity, with no
+ * `act` claim and no impersonation audit trail. A per-operation fact cannot be invalidated by
+ * another operation's rollback.
+ */
+export const IMPERSONATED_REQUEST_CONTEXT_KEY = '__impersonatedRequest';
+
+/**
  * Dependencies accepted by createAuroraGraphqlLinks.
  * Splitting them out allows unit tests to pass a terminating mock link
  * instead of a real UploadHttpLink that would require a network and a URI.
@@ -33,7 +48,7 @@ export interface AuroraGraphqlLinksDeps {
   translocoService: TranslocoService;
   errorHandler: GraphQLErrorHandler;
   authHandler: GraphQLAuthHandler;
-  tokenStore: Pick<TokenStore, 'accessToken' | 'refreshToken'>;
+  tokenStore: Pick<TokenStore, 'accessToken' | 'refreshToken' | 'isImpersonating'>;
   /** The terminating link. Production code passes a real UploadHttpLink. */
   httpLink: ApolloLink;
 }
@@ -78,14 +93,20 @@ export const createAuroraGraphqlLinks = ({
     const handlerHeader = await authHandler.getAuthorizationHeader(operation.operationName ?? null);
     if (handlerHeader) {
       headers['Authorization'] = handlerHeader;
-    } else {
-      const token = tokenStore.accessToken();
-      if (token && !isTokenExpired(token)) {
-        headers['Authorization'] = `Bearer ${token}`;
-      }
+      // Client-authenticated (HTTP Basic) operation: no user identity is involved, so it can never
+      // be an impersonated request even while an impersonated session is active.
+      return { headers, [IMPERSONATED_REQUEST_CONTEXT_KEY]: false };
     }
 
-    return { headers };
+    const token = tokenStore.accessToken();
+    if (token && !isTokenExpired(token)) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    // Stamped on EVERY user/Bearer operation — including one whose token was already locally
+    // expired (no header attached) — so the error link can always tell which identity the request
+    // was issued under. See IMPERSONATED_REQUEST_CONTEXT_KEY.
+    return { headers, [IMPERSONATED_REQUEST_CONTEXT_KEY]: tokenStore.isImpersonating() };
   });
 
   const errorLink = new ErrorLink(({ error, operation, forward }) => {
@@ -109,6 +130,33 @@ export const createAuroraGraphqlLinks = ({
       if (isAccessExpiry) {
         const operationName = operation.operationName ?? null;
         const context = operation.getContext() as Record<string, unknown>;
+
+        // Impersonation branch (design D8) — checked BEFORE the normal refresh path. The
+        // impersonation access token has no refresh token, so falling through to the normal
+        // path below would immediately hit `!tokenStore.refreshToken()` and call
+        // `handleUnauthorized()`, signing the OPERATOR out of their own stacked session instead
+        // of just ending the impersonation. `handleImpersonationExpiry()` ends the impersonation,
+        // restores the operator's session, and notifies — never signs out.
+        //
+        // The branch is decided by the stamp headersLink left on THIS operation, never by a live
+        // read of `tokenStore.isImpersonating()`: with N operations in flight the first rollback
+        // is synchronous, so a live read answers `false` for operations #2..N and would re-forward
+        // them under the operator's identity (see IMPERSONATED_REQUEST_CONTEXT_KEY). Returning
+        // without an Observable terminates the operation, surfacing the 401 to its caller — an
+        // operation issued inside the target's session is never retried under another identity.
+        if (context[IMPERSONATED_REQUEST_CONTEXT_KEY] === true) {
+          authHandler.handleImpersonationExpiry();
+          return;
+        }
+
+        // Mirror of the same hazard: this operation was issued as the account's OWN session, but
+        // an impersonation has become active since. `forward(operation)` re-runs headersLink and
+        // would attach the TARGET's Bearer, replaying the operator's own request under the
+        // impersonated identity. Terminate instead — and do NOT unwind the (valid, brand-new)
+        // impersonation, whose credential is not the one that expired.
+        if (tokenStore.isImpersonating()) {
+          return;
+        }
 
         // Scope guard (D6): only user/Bearer ops with a refresh token may refresh; exclude the
         // client-Basic ops so the refresh grant itself cannot re-enter this path. Retry-once

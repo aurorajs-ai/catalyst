@@ -18,5 +18,9 @@ export interface CreateTokenInput {
 
 export interface OAuthTokens {
   accessToken: string;
-  refreshToken: string;
+  /**
+   * Absent for an impersonation credential (design D4): the impersonation flow issues an
+   * access-token-only, non-renewable credential — there is no refresh token to stack.
+   */
+  refreshToken?: string;
 }

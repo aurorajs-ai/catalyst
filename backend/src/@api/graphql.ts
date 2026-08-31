@@ -101,7 +101,8 @@ export enum OAuthClientGrantTypeEnum {
 export enum OAuthCredentialGrantTypeEnum {
     PASSWORD = "PASSWORD",
     REFRESH_TOKEN = "REFRESH_TOKEN",
-    AUTHORIZATION_CODE = "AUTHORIZATION_CODE"
+    AUTHORIZATION_CODE = "AUTHORIZATION_CODE",
+    IMPERSONATION = "IMPERSONATION"
 }
 
 export enum ProductionPlanningEquipmentTypeEnum {
@@ -1493,6 +1494,10 @@ export interface OAuthRevokeTokenInput {
     tokenTypeHint?: Nullable<string>;
 }
 
+export interface OAuthCreateImpersonateTokenInput {
+    targetAccountId: string;
+}
+
 export interface OAuthCreateRefreshTokenInput {
     id: string;
     accessTokenId: string;
@@ -2707,6 +2712,7 @@ export interface IMutation {
     oAuthDeleteClientById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthClient> | Promise<Nullable<OAuthClient>>;
     oAuthCreateToken(payload: OAuthCreateTokenInput): OAuthTokens | Promise<OAuthTokens>;
     oAuthRevokeToken(payload: OAuthRevokeTokenInput): boolean | Promise<boolean>;
+    oAuthCreateImpersonateToken(payload: OAuthCreateImpersonateTokenInput): OAuthImpersonateTokens | Promise<OAuthImpersonateTokens>;
     oAuthDeleteRefreshTokenById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthRefreshToken> | Promise<Nullable<OAuthRefreshToken>>;
     oAuthCreateScope(payload: OAuthCreateScopeInput): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
     oAuthUpdateScopeById(payload: OAuthUpdateScopeByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthScope> | Promise<Nullable<OAuthScope>>;
@@ -3409,6 +3415,8 @@ export interface OAuthCredential {
     grantType: OAuthCredentialGrantTypeEnum;
     accountId: string;
     account?: Nullable<IamAccount>;
+    impersonatorAccountId?: Nullable<string>;
+    impersonatorAccount?: Nullable<IamAccount>;
     accessTokenId?: Nullable<string>;
     accessToken?: Nullable<OAuthAccessToken>;
     refreshTokenId?: Nullable<string>;
@@ -3423,6 +3431,12 @@ export interface OAuthCredential {
 export interface OAuthTokens {
     accessToken: string;
     refreshToken: string;
+    tokenType: string;
+    expiresIn: number;
+}
+
+export interface OAuthImpersonateTokens {
+    accessToken: string;
     tokenType: string;
     expiresIn: number;
 }

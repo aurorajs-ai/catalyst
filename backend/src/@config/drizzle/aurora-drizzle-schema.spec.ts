@@ -139,6 +139,7 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
     ['dashboardLayout', 'account', 'iamAccount'],
     ['dashboardLayout', 'role', 'iamRole'],
     ['oAuthCredential', 'account', 'iamAccount'],
+    ['oAuthCredential', 'impersonatorAccount', 'iamAccount'],
     ['hubAppAccount', 'account', 'iamAccount'],
     ['reportingReport', 'favorites', 'iamAccount'],
     ['businessPartnerPortalBusinessPartner', 'tenant', 'iamTenant'],

@@ -64,6 +64,28 @@ input OAuthRevokeTokenInput {
   tokenTypeHint: String
 }
 
+"""
+Input for the impersonate-token flow. The requester is NEVER a client-supplied field — it is
+resolved from the JWT-authenticated caller behind `@Auth('oAuth.credential.impersonalize')`.
+"""
+input OAuthCreateImpersonateTokenInput {
+  """
+  The account to impersonate.
+  """
+  targetAccountId: String!
+}
+
+"""
+Response for a successful impersonation. Deliberately NOT `OAuthTokens`: an impersonation
+credential is access-token-only and non-renewable — this type has no `refreshToken` field at all,
+so no client can ever expect one.
+"""
+type OAuthImpersonateTokens {
+  accessToken: String!
+  tokenType: String!
+  expiresIn: Int!
+}
+
 type Mutation {
   """
   GraphQL twin of `POST /api/o-auth/token`. Delegates to the same Phase 2 handlers
@@ -80,4 +102,14 @@ type Mutation {
   missing token. External clients should prefer the REST endpoint with HTTP Basic auth.
   """
   oAuthRevokeToken(payload: OAuthRevokeTokenInput!): Boolean!
+  """
+  Issues a short-lived, non-renewable access token that acts as the target account, on behalf of
+  the JWT-authenticated caller. Guarded by `@Auth('oAuth.credential.impersonalize')`. Refuses
+  (403 Forbidden) impersonating a peer permission holder, chaining impersonations, or
+  self-impersonation; refuses (404/400) an unusable target. Delegates to the same composite
+  handler as `POST /api/o-auth/impersonate`.
+  """
+  oAuthCreateImpersonateToken(
+    payload: OAuthCreateImpersonateTokenInput!
+  ): OAuthImpersonateTokens!
 }

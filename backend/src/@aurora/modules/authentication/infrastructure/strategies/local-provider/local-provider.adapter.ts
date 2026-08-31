@@ -67,9 +67,27 @@ export class LocalProviderAdapter implements IAuthenticationStrategy {
       });
     }
 
+    // Optional actor claim (D2 — RFC 8693-inspired `act`), present only on an impersonation
+    // token. Read BEFORE the cache lookup: the cache is keyed by account id alone (shared across
+    // every session for that account), so the actor identity can never live inside it — see the
+    // cache-purity note below.
+    const actorId =
+      typeof payload.act === 'object' &&
+      payload.act !== null &&
+      typeof (payload.act as { aci?: unknown }).aci === 'string'
+        ? (payload.act as { aci: string }).aci
+        : null;
+
     const cacheKey = buildJwtAccountCacheKey(accountId);
     const cached = await this.cacheManager.get<AuthenticatedAccount>(cacheKey);
-    if (cached) return cached;
+    if (cached) {
+      // F5 fix (security review, gate 12.2): ALWAYS return a copy, on every path — never the
+      // cached object by reference. Handing out the cached instance itself means any downstream
+      // mutation of `req.user` (e.g. enrichment middleware) would corrupt the SAME object sitting
+      // in the cache for every future request for this account, a different vector to the same
+      // class of bug D3 already guards against for `impersonatedBy` specifically.
+      return { ...cached, impersonatedBy: actorId ?? null };
+    }
 
     const account = await this.accountLoader.loadById(accountId);
     if (!account) {
@@ -79,7 +97,13 @@ export class LocalProviderAdapter implements IAuthenticationStrategy {
       });
     }
 
+    // Cache purity (D3): the PLAIN, undecorated account is what gets cached — never a copy
+    // carrying `impersonatedBy`. Writing the decorated object here would mark every subsequent
+    // request for this account (including the real user's own session) as impersonated for the
+    // remainder of the 5-minute TTL.
     await this.cacheManager.set(cacheKey, account, CACHE_TTL_MS);
-    return account;
+
+    // F5: same reasoning as the cache-hit branch above — always a fresh copy.
+    return { ...account, impersonatedBy: actorId ?? null };
   }
 }

@@ -40,6 +40,10 @@ describe('JwtSignerAdapter', () => {
         if (key === 'OAUTH_PRIVATE_KEY_PATH') return privateKeyPath;
         if (key === 'JWT_ACCESS_TTL_SECONDS') return 3600;
         if (key === 'JWT_REFRESH_TTL_SECONDS') return 2592000;
+        // Distinct from the port's own default (900) so the "defaults to
+        // JWT_IMPERSONATION_TTL_SECONDS" test is discriminating: it would fail if the adapter
+        // read a misspelled key and silently fell through to `fallback` instead.
+        if (key === 'JWT_IMPERSONATION_TTL_SECONDS') return 120;
         return fallback;
       }),
     };
@@ -81,6 +85,147 @@ describe('JwtSignerAdapter', () => {
     it('respects JWT_ACCESS_TTL_SECONDS: exp - iat equals configured value', async () => {
       const { token } = await adapter.signAccess({ aci: randomUUID() });
 
+      const decoded = verifier.verify<Record<string, number>>(token, { algorithms: ['RS256'] });
+
+      expect(decoded.exp - decoded.iat).toBe(3600);
+    });
+
+    it('emits a fifth claim act:{aci} when an actor is supplied', async () => {
+      const aci = randomUUID();
+      const actorAci = randomUUID();
+
+      const { token } = await adapter.signAccess({ aci, act: { aci: actorAci } });
+
+      const decoded = verifier.verify<Record<string, unknown>>(token, { algorithms: ['RS256'] });
+
+      expect(Object.keys(decoded).sort()).toEqual(['aci', 'act', 'exp', 'iat', 'iss']);
+      expect(decoded.aci).toBe(aci);
+      expect(decoded.act).toEqual({ aci: actorAci });
+    });
+
+    it('never emits act:undefined when no actor is supplied — exactly four claims', async () => {
+      const { token } = await adapter.signAccess({ aci: randomUUID() });
+
+      const decoded = verifier.verify<Record<string, unknown>>(token, { algorithms: ['RS256'] });
+
+      expect(Object.keys(decoded).sort()).toEqual(['aci', 'exp', 'iat', 'iss']);
+      expect('act' in decoded).toBe(false);
+    });
+
+    it('honors a ttlSeconds override without disturbing JWT_ACCESS_TTL_SECONDS', async () => {
+      const aci = randomUUID();
+
+      const overridden = await adapter.signAccess({ aci }, { ttlSeconds: 900 });
+      const normal = await adapter.signAccess({ aci });
+
+      const decodedOverridden = verifier.verify<Record<string, number>>(overridden.token, {
+        algorithms: ['RS256'],
+      });
+      const decodedNormal = verifier.verify<Record<string, number>>(normal.token, {
+        algorithms: ['RS256'],
+      });
+
+      expect(decodedOverridden.exp - decodedOverridden.iat).toBe(900);
+      expect(decodedNormal.exp - decodedNormal.iat).toBe(3600);
+    });
+
+    it('defaults an impersonation token (act present, no explicit ttlSeconds) to JWT_IMPERSONATION_TTL_SECONDS', async () => {
+      const { token } = await adapter.signAccess({ aci: randomUUID(), act: { aci: randomUUID() } });
+
+      const decoded = verifier.verify<Record<string, number>>(token, { algorithms: ['RS256'] });
+
+      // Config mock returns 120 for JWT_IMPERSONATION_TTL_SECONDS (see beforeEach) — a value
+      // distinct from the port's own default (900) and from every other TTL in this suite, so
+      // this assertion would fail if the adapter read the wrong key or fell through to a
+      // fallback instead of this config value.
+      expect(decoded.exp - decoded.iat).toBe(120);
+    });
+  });
+
+  // ─── F12 — JWT_IMPERSONATION_TTL_SECONDS validated at read (security review, gate 12.2) ──
+  //
+  // Unlike the pre-existing JWT_ACCESS_TTL_SECONDS / JWT_REFRESH_TTL_SECONDS parsing (untouched,
+  // out of this change's lane), the impersonation TTL is validated: non-numeric, non-positive, or
+  // implausibly large values fall back to the safe 900s default instead of producing a token with
+  // a nonsensical (NaN, negative, or hours-long) lifetime.
+
+  describe('JWT_IMPERSONATION_TTL_SECONDS validation', () => {
+    const buildAdapterWithImpersonationTtl = async (
+      rawValue: unknown,
+    ): Promise<JwtSignerAdapter> => {
+      const config = {
+        get: jest.fn((key: string, fallback?: unknown) => {
+          if (key === 'OAUTH_STRATEGY') return 'local-provider';
+          if (key === 'OAUTH_PRIVATE_KEY_PATH') return privateKeyPath;
+          if (key === 'JWT_ACCESS_TTL_SECONDS') return 3600;
+          if (key === 'JWT_REFRESH_TTL_SECONDS') return 2592000;
+          if (key === 'JWT_IMPERSONATION_TTL_SECONDS') return rawValue;
+          return fallback;
+        }),
+      };
+
+      const module: TestingModule = await Test.createTestingModule({
+        providers: [JwtSignerAdapter, { provide: ConfigService, useValue: config }],
+      }).compile();
+
+      return module.get(JwtSignerAdapter);
+    };
+
+    it('falls back to the 900s default when the configured value is non-numeric', async () => {
+      const badAdapter = await buildAdapterWithImpersonationTtl('not-a-number');
+
+      const { token } = await badAdapter.signAccess({
+        aci: randomUUID(),
+        act: { aci: randomUUID() },
+      });
+      const decoded = verifier.verify<Record<string, number>>(token, { algorithms: ['RS256'] });
+
+      expect(decoded.exp - decoded.iat).toBe(900);
+    });
+
+    it('falls back to the 900s default when the configured value is negative', async () => {
+      const badAdapter = await buildAdapterWithImpersonationTtl(-100);
+
+      const { token } = await badAdapter.signAccess({
+        aci: randomUUID(),
+        act: { aci: randomUUID() },
+      });
+      const decoded = verifier.verify<Record<string, number>>(token, { algorithms: ['RS256'] });
+
+      expect(decoded.exp - decoded.iat).toBe(900);
+    });
+
+    it('falls back to the 900s default when the configured value is zero', async () => {
+      const badAdapter = await buildAdapterWithImpersonationTtl(0);
+
+      const { token } = await badAdapter.signAccess({
+        aci: randomUUID(),
+        act: { aci: randomUUID() },
+      });
+      const decoded = verifier.verify<Record<string, number>>(token, { algorithms: ['RS256'] });
+
+      expect(decoded.exp - decoded.iat).toBe(900);
+    });
+
+    it('falls back to the 900s default when the configured value exceeds the sane upper clamp (3600s)', async () => {
+      const badAdapter = await buildAdapterWithImpersonationTtl(999_999);
+
+      const { token } = await badAdapter.signAccess({
+        aci: randomUUID(),
+        act: { aci: randomUUID() },
+      });
+      const decoded = verifier.verify<Record<string, number>>(token, { algorithms: ['RS256'] });
+
+      expect(decoded.exp - decoded.iat).toBe(900);
+    });
+
+    it('accepts a valid value at the upper boundary (3600s exactly)', async () => {
+      const boundaryAdapter = await buildAdapterWithImpersonationTtl(3600);
+
+      const { token } = await boundaryAdapter.signAccess({
+        aci: randomUUID(),
+        act: { aci: randomUUID() },
+      });
       const decoded = verifier.verify<Record<string, number>>(token, { algorithms: ['RS256'] });
 
       expect(decoded.exp - decoded.iat).toBe(3600);
