@@ -13,10 +13,16 @@
 #   • `test:peer-singleton`  → cli-tests.yml, core-back-tests.yml, core-front-tests.yml
 #
 # Path-filtered, same convention as the sibling workflows: an unrelated product PR has no reason to
-# run these. The filter is the UNION of what the six suites cover — `.claude/hooks/**` and
+# run these. The filter is the UNION of what the seven suites cover — `.claude/hooks/**` and
 # `.claude/scripts/**` for the harness ones, `scripts/**` for packager/catalog/theme/release-helpers
 # — plus the lockfile and `package.json`, because a resolution change or a renamed script breaks
 # them without touching a single test file.
+#
+# `test:contracts` widens the filter beyond `scripts/**` on purpose. A contract suite must run when
+# the files it GUARDS change, not only when the suite itself changes — otherwise the one PR that
+# breaks the contract is the one PR that never runs it. Today it cross-checks the impersonation
+# refusal i18n keys, so the filter also carries the backend error classes that throw them and the
+# `navigation` catalogs that must resolve them.
 #
 # Steps are kept separate rather than chained with `&&` so a failure names the suite that broke in
 # the Actions UI, instead of a single opaque red step.
@@ -31,6 +37,9 @@ on:
       - 'package.json'
       - 'pnpm-lock.yaml'
       - '.github/workflows/tooling-tests.yml'
+      # Guarded by test:contracts — see the note above.
+      - 'backend/src/@app/o-auth/flows/domain/errors/**'
+      - 'frontend/public/i18n/navigation/**'
 
 env:
   NODE_VERSION: 24
@@ -71,3 +80,6 @@ jobs:
 
       - name: Release helpers
         run: pnpm test:release-helpers
+
+      - name: Cross-side contracts
+        run: pnpm test:contracts

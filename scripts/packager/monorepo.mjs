@@ -142,6 +142,9 @@ export async function editPackageJson(publishDir = PUBLISH) {
   // this repository's machinery rather than a scaffolded app's. The `hr:*` scripts, `test:catalog`
   // and `test:catalyst-regen` are deliberately NOT here: their subtrees (`scripts/harness-rules/**`,
   // `scripts/_catalog-runtime/**`, `scripts/catalyst/**`) now ship, so a scaffolded app can run them.
+  // `test:contracts` (`scripts/contracts/**`) IS here on purpose: it pins this reference app's own
+  // impersonation feature (a hardcoded backend error-class directory and a "must be exactly seven"
+  // assertion) against its own i18n catalog — not a generic contract a scaffolded app could reuse.
   //
   // Found by `monorepo-script-paths.test.mjs`, which resolves every emitted script's referenced
   // path against the template tree instead of relying on this list staying in sync by hand — keep
@@ -149,6 +152,7 @@ export async function editPackageJson(publishDir = PUBLISH) {
   delete pkg.scripts['dev:wt'];
   delete pkg.scripts['release'];
   delete pkg.scripts['test:bump-version'];
+  delete pkg.scripts['test:contracts'];
   delete pkg.scripts['test:packager'];
   delete pkg.scripts['test:theme'];
   delete pkg.scripts['theme:adapt'];
