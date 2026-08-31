@@ -122,6 +122,17 @@ If any of these changes happens, the affected module(s) must be regenerated:
 
 The regen is the contract: schema is the source of truth, and the only way for the code to reflect a YAML change is to run the codegen. Editing by hand defeats the model.
 
+### Execution contexts: prepare the CLI binary BEFORE any `generate`
+
+The `catalyst` binary reaches the PATH in two different ways, and the pre-generate check is DIFFERENT in each context. Detect the context first: `packages/cli/` with the root scripts `cli:build`/`cli:test` exists only in the `aurora-catalyst` monorepo.
+
+| Context | How `catalyst` is installed | Stale risk | Pre-generate step |
+| --- | --- | --- | --- |
+| `aurora-catalyst` monorepo | Global symlink to `packages/cli` of THIS repo — it runs `packages/cli/dist/` | `dist/` older than `src/` (a regen then silently REVERTS recent generator features) | `pnpm cli:build`, always. "dist exists" is NOT "dist is current". |
+| Ad-hoc solution repo | Global package from the registry (`@aurorajs.dev/catalyst-cli`) — no `packages/cli`, no `cli:build` script | Installed version older than the latest published | Check `catalyst --version` against the latest published version; update the global package if behind. |
+
+Corollary for solution repos: a generator bug cannot be fixed locally — the fix lands in the monorepo (Framework mode) and requires PUBLISHING a new CLI version before the solution repo can consume it.
+
 ---
 
 ## Commands
