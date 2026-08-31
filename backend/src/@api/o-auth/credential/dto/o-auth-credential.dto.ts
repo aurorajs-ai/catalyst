@@ -26,14 +26,14 @@ export class OAuthCredentialDto {
   @ApiProperty({
     enum: OAuthCredentialGrantTypeEnum,
     description:
-      'OAuth2 grant type used in this issuance. PASSWORD = Resource Owner Password Credentials Grant (RFC 6749 §4.3). REFRESH_TOKEN = Refresh Token Grant (RFC 6749 §6). AUTHORIZATION_CODE is reserved for future Authorization Code Grant support; not used in the current MVP. Indexed for filtering audit queries by grant type.',
+      'OAuth2 grant type used in this issuance. PASSWORD = Resource Owner Password Credentials Grant (RFC 6749 §4.3). REFRESH_TOKEN = Refresh Token Grant (RFC 6749 §6). AUTHORIZATION_CODE = Authorization Code Grant (RFC 6749 §4.1), used by the hub/satellite login flow. IMPERSONATION = a support/admin session acting as another account via the dedicated impersonate-token flow, never through POST /api/oauth/token. Indexed for filtering audit queries by grant type.',
   })
   grantType: OAuthCredentialGrantTypeEnum;
 
   @ApiProperty({
     type: String,
     description:
-      'Reference to the IamAccount whose credentials produced this issuance. Indexed for "all logins for this account" forensic queries. Many-to-one because a single account can have many issuance events over time.',
+      'Reference to the IamAccount whose credentials produced this issuance. For IMPERSONATION rows this is the TARGET account (the one being impersonated), not the actor. Indexed for "all logins for this account" forensic queries. Many-to-one because a single account can have many issuance events over time.',
     example: '2416bff4-0667-5c51-bfa8-728f9a07454f',
   })
   accountId: string;
@@ -43,6 +43,20 @@ export class OAuthCredentialDto {
     description: 'IamAccount [input here api field description]',
   })
   account?: IamAccountDto;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Reference to the IamAccount that requested an impersonation, i.e. the real actor behind the session. Null for every grant type except IMPERSONATION. Indexed and kept separate from accountId (the target) so "every impersonation performed by this account" and "every impersonation suffered by this account" are both direct, non-decoding queries against this audit log.',
+    example: 'b4c6577f-19f8-5b4c-8d7a-63870bc1e2f6',
+  })
+  impersonatorAccountId?: string;
+
+  @ApiProperty({
+    type: () => IamAccountDto,
+    description: 'IamAccount [input here api field description]',
+  })
+  impersonatorAccount?: IamAccountDto;
 
   @ApiProperty({
     type: String,

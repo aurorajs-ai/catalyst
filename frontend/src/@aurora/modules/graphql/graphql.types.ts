@@ -54,6 +54,14 @@ export interface GraphQLAuthHandler {
    */
   tryRefresh(): Promise<boolean>;
   handleUnauthorized(): void;
+  /**
+   * Called instead of `tryRefresh`/`handleUnauthorized` when an access-expiry 401 happens during
+   * an IMPERSONATED session. The impersonation token has no refresh token, so the transparent
+   * refresh path cannot apply to it, and routing to `handleUnauthorized()` would sign the
+   * operator out of their own stacked session — not just end the impersonation. Implementations
+   * end the impersonation, restore the operator's own session, and inform the operator.
+   */
+  handleImpersonationExpiry(): void;
 }
 
 export interface GraphQLStatements {

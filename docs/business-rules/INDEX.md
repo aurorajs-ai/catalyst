@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-08-27T15:23:23.854Z`
-- Reglas totales: **74**
+- Generado: `2026-08-31T19:01:36.405Z`
+- Reglas totales: **77**
   - Activas: 64
   - Derogadas: 10
-  - Propuestas: 0
-- Archivos: 22
+  - Propuestas: 3
+- Archivos: 23
 
 ## Catálogo
 
@@ -55,6 +55,9 @@
 | `BR-OAUTH-AUTHCODE-003` | Binding exacto de clientId y redirect_uri en el canje | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-AUTHCODE-004` | Verificación PKCE S256 obligatoria en el canje | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-AUTHCODE-005` | `/authorize`: validación de petición y redirect_uri sin open-redirect | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
+| `BR-OAUTH-CREDENTIAL-001` | Vetos anti-escalada de la impersonación (objetivo con | o-auth | credential | `proposed` | `blocking` | 2026-08-31 | [link](../../cliter/o-auth/business-rules/credential.md) |
+| `BR-OAUTH-CREDENTIAL-002` | El token de impersonación es solo access token, de TTL | o-auth | credential | `proposed` | `blocking` | 2026-08-31 | [link](../../cliter/o-auth/business-rules/credential.md) |
+| `BR-OAUTH-CREDENTIAL-003` | Toda impersonación deja fila de auditoría con | o-auth | credential | `proposed` | `blocking` | 2026-08-31 | [link](../../cliter/o-auth/business-rules/credential.md) |
 | `BR-OAUTH-HUBSESSION-001` | El logout RP-initiated termina la sesión del hub | o-auth | hub-session | `active` | `blocking` | 2026-06-09 | [link](../../cliter/o-auth/business-rules/hub-session.md) |
 | `BR-OAUTH-HUBSESSION-002` | Validación same-origin de `post_logout_redirect_uri` (anti open-redirect) | o-auth | hub-session | `active` | `blocking` | 2026-06-09 | [link](../../cliter/o-auth/business-rules/hub-session.md) |
 | `BR-PROD-EQUIPMENT-001` | Un equipment debe tener al menos un proceso asignado | production-planning | equipment | `active` | `blocking` | 2026-07-16 | [link](../../cliter/production-planning/business-rules/equipment.md) |

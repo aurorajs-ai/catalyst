@@ -259,6 +259,70 @@ describe('IamAccountLoaderAdapter', () => {
     });
   });
 
+  // ─── (f) refreshPermissions: 'strict' — fail CLOSED (F3 fix) ──────────────
+  //
+  // The default `refreshPermissions: true` stays fail-soft (D3, unchanged — the token-issuance
+  // grants' documented rationale). `'strict'` is a NEW opt-in value for callers whose caller-side
+  // logic (e.g. the impersonation V1 veto) depends on the refresh having actually happened: it
+  // must NOT silently serve a stale snapshot on failure, so the adapter rethrows instead of
+  // falling through.
+
+  describe("refreshPermissions: 'strict' — rethrows on getRoles failure instead of falling back", () => {
+    it('rejects with the original error and does NOT return the stale snapshot', async () => {
+      const account = buildFakeAccount({ dPermissions: STORED_D_PERMISSIONS_STALE });
+      findAccount.main.mockResolvedValue(account);
+      getRoles.main.mockRejectedValue(new Error('Roles DB error — simulated failure'));
+
+      await expect(adapter.loadById(ACCOUNT_ID, { refreshPermissions: 'strict' })).rejects.toThrow(
+        'Roles DB error — simulated failure',
+      );
+
+      // Never persisted anything either — the failure happened before any write decision.
+      expect(updateAccountById.main).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("refreshPermissions: 'strict' — rethrows on updateAccountById failure instead of falling back", () => {
+    it('rejects with the original error even though a write was attempted', async () => {
+      const account = buildFakeAccount({ dPermissions: STORED_D_PERMISSIONS_STALE });
+      findAccount.main.mockResolvedValue(account);
+      getRoles.main.mockResolvedValue(buildRolesWithPermissions());
+      updateAccountById.main.mockRejectedValue(new Error('DB write error — simulated failure'));
+
+      await expect(adapter.loadById(ACCOUNT_ID, { refreshPermissions: 'strict' })).rejects.toThrow(
+        'DB write error — simulated failure',
+      );
+    });
+  });
+
+  describe("refreshPermissions: 'strict' — happy path is unaffected", () => {
+    it('returns the freshened snapshot exactly like refreshPermissions: true when nothing fails', async () => {
+      const account = buildFakeAccount({ dPermissions: STORED_D_PERMISSIONS_STALE });
+      findAccount.main.mockResolvedValue(account);
+      getRoles.main.mockResolvedValue(buildRolesWithPermissions());
+
+      const result = await adapter.loadById(ACCOUNT_ID, { refreshPermissions: 'strict' });
+
+      expect(updateAccountById.main).toHaveBeenCalledTimes(1);
+      expect(result).not.toBeNull();
+      expect(result!.dPermissions.all).toEqual(
+        expect.arrayContaining(['iam.account.get', 'iam.role.get']),
+      );
+    });
+  });
+
+  describe("refreshPermissions: true (boolean) stays fail-soft even after adding 'strict' (regression guard)", () => {
+    it('does NOT reject when getRoles throws and refreshPermissions is the boolean true, not the string strict', async () => {
+      const account = buildFakeAccount({ dPermissions: STORED_D_PERMISSIONS_STALE });
+      findAccount.main.mockResolvedValue(account);
+      getRoles.main.mockRejectedValue(new Error('Roles DB error — simulated failure'));
+
+      await expect(
+        adapter.loadById(ACCOUNT_ID, { refreshPermissions: true }),
+      ).resolves.not.toBeNull();
+    });
+  });
+
   // ─── (e3) refreshPermissions: true — updateAccountById throws → fail-soft ──
 
   describe('refreshPermissions: true — fail-soft on updateAccountById error (D3)', () => {

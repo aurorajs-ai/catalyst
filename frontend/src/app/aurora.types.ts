@@ -2346,6 +2346,14 @@ export type Mutation = {
   oAuthCreateApplicationsClients: Scalars['Boolean']['output'];
   oAuthCreateAuthorizationCode?: Maybe<OAuthAuthorizationCode>;
   oAuthCreateClient?: Maybe<OAuthClient>;
+  /**
+   * Issues a short-lived, non-renewable access token that acts as the target account, on behalf of
+   * the JWT-authenticated caller. Guarded by `@Auth('oAuth.credential.impersonalize')`. Refuses
+   * (403 Forbidden) impersonating a peer permission holder, chaining impersonations, or
+   * self-impersonation; refuses (404/400) an unusable target. Delegates to the same composite
+   * handler as `POST /api/o-auth/impersonate`.
+   */
+  oAuthCreateImpersonateToken: OAuthImpersonateTokens;
   oAuthCreateScope?: Maybe<OAuthScope>;
   /**
    * GraphQL twin of `POST /api/o-auth/token`. Delegates to the same Phase 2 handlers
@@ -3227,6 +3235,11 @@ export type MutationOAuthCreateAuthorizationCodeArgs = {
 
 export type MutationOAuthCreateClientArgs = {
   payload: OAuthCreateClientInput;
+};
+
+
+export type MutationOAuthCreateImpersonateTokenArgs = {
+  payload: OAuthCreateImpersonateTokenInput;
 };
 
 
@@ -4332,6 +4345,15 @@ export type OAuthCreateClientInput = {
   scopeOptions?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
 };
 
+/**
+ * Input for the impersonate-token flow. The requester is NEVER a client-supplied field — it is
+ * resolved from the JWT-authenticated caller behind `@Auth('oAuth.credential.impersonalize')`.
+ */
+export type OAuthCreateImpersonateTokenInput = {
+  /** The account to impersonate. */
+  targetAccountId: Scalars['String']['input'];
+};
+
 export type OAuthCreateRefreshTokenInput = {
   accessTokenId: Scalars['ID']['input'];
   expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
@@ -4373,16 +4395,19 @@ export type OAuthCredential = {
   /** Foreign key to the OAuthAccessToken row created by this issuance. One-to-one because each issuance creates exactly one access token. Nullable for safety (in degraded paths where access token persistence might fail after credential is logged), though current flow always persists both. */
   accessTokenId?: Maybe<Scalars['ID']['output']>;
   account?: Maybe<IamAccount>;
-  /** Reference to the IamAccount whose credentials produced this issuance. Indexed for "all logins for this account" forensic queries. Many-to-one because a single account can have many issuance events over time. */
+  /** Reference to the IamAccount whose credentials produced this issuance. For IMPERSONATION rows this is the TARGET account (the one being impersonated), not the actor. Indexed for "all logins for this account" forensic queries. Many-to-one because a single account can have many issuance events over time. */
   accountId: Scalars['ID']['output'];
   /** Timestamp when the credential row was created. Equivalent to the moment the token was issued. Indexed for time-range audit queries and for the retention purge job. */
   createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
   /** Soft-delete timestamp. NULL means active row. The retention job uses hard DELETE (not soft) for storage efficiency, but the column exists to allow ad-hoc soft-deletes by operators if needed before the retention window. */
   deletedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
-  /** OAuth2 grant type used in this issuance. PASSWORD = Resource Owner Password Credentials Grant (RFC 6749 §4.3). REFRESH_TOKEN = Refresh Token Grant (RFC 6749 §6). AUTHORIZATION_CODE is reserved for future Authorization Code Grant support; not used in the current MVP. Indexed for filtering audit queries by grant type. */
+  /** OAuth2 grant type used in this issuance. PASSWORD = Resource Owner Password Credentials Grant (RFC 6749 §4.3). REFRESH_TOKEN = Refresh Token Grant (RFC 6749 §6). AUTHORIZATION_CODE = Authorization Code Grant (RFC 6749 §4.1), used by the hub/satellite login flow. IMPERSONATION = a support/admin session acting as another account via the dedicated impersonate-token flow, never through POST /api/oauth/token. Indexed for filtering audit queries by grant type. */
   grantType: OAuthCredentialGrantTypeEnum;
   /** Unique identifier for the credential log entry. UUID v4 format, generated automatically on creation. Primary key. */
   id: Scalars['ID']['output'];
+  impersonatorAccount?: Maybe<IamAccount>;
+  /** Reference to the IamAccount that requested an impersonation, i.e. the real actor behind the session. Null for every grant type except IMPERSONATION. Indexed and kept separate from accountId (the target) so "every impersonation performed by this account" and "every impersonation suffered by this account" are both direct, non-decoding queries against this audit log. */
+  impersonatorAccountId?: Maybe<Scalars['ID']['output']>;
   /** IP address of the client that sent the POST /api/oauth/token request. Stored as a string (not as inet) to keep cross-DB portability and to allow IPv6 representations. Maximum 45 characters covers IPv6 (max 39 chars) plus zone id suffix. */
   ipAddress?: Maybe<Scalars['GraphQLString']['output']>;
   refreshToken?: Maybe<OAuthRefreshToken>;
@@ -4398,9 +4423,22 @@ export type OAuthCredential = {
 
 export enum OAuthCredentialGrantTypeEnum {
   AUTHORIZATION_CODE = 'AUTHORIZATION_CODE',
+  IMPERSONATION = 'IMPERSONATION',
   PASSWORD = 'PASSWORD',
   REFRESH_TOKEN = 'REFRESH_TOKEN'
 }
+
+/**
+ * Response for a successful impersonation. Deliberately NOT `OAuthTokens`: an impersonation
+ * credential is access-token-only and non-renewable — this type has no `refreshToken` field at all,
+ * so no client can ever expect one.
+ */
+export type OAuthImpersonateTokens = {
+  __typename?: 'OAuthImpersonateTokens';
+  accessToken: Scalars['String']['output'];
+  expiresIn: Scalars['Int']['output'];
+  tokenType: Scalars['String']['output'];
+};
 
 export type OAuthRefreshToken = {
   __typename?: 'OAuthRefreshToken';
@@ -8464,6 +8502,13 @@ export type OAuthRevokeTokenMutationVariables = Exact<{
 
 export type OAuthRevokeTokenMutation = { __typename?: 'Mutation', oAuthRevokeToken: boolean };
 
+export type OAuthCreateImpersonateTokenMutationVariables = Exact<{
+  payload: OAuthCreateImpersonateTokenInput;
+}>;
+
+
+export type OAuthCreateImpersonateTokenMutation = { __typename?: 'Mutation', oAuthCreateImpersonateToken: { __typename?: 'OAuthImpersonateTokens', accessToken: string, tokenType: string, expiresIn: number } };
+
 export type CoreGetLangsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -10843,7 +10888,7 @@ export type ProductionPlanningGetPositionsForPlannerQueryVariables = Exact<{
 }>;
 
 
-export type ProductionPlanningGetPositionsForPlannerQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningProductionOrderPosition', id: string, code?: string | null, status: ProductionPlanningProductionOrderPositionStatusEnum, batch?: string | null, totalWeight?: number | null, totalProcessedWeight?: number | null, productionOrderHeaderId: string, accounts?: Array<{ __typename?: 'IamAccount', id: string, username: string, email?: string | null } | null> | null, productionOrderHeader?: { __typename?: 'ProductionPlanningProductionOrderHeader', id: string, productionCenterId: string, totalEstimatedWeight?: number | null, totalProcessedWeight?: number | null, estimatedEndDate?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, name: string } | null, product?: { __typename?: 'ProductionPlanningProduct', id: string, name: string, reference: string } | null } | null } | null> };
+export type ProductionPlanningGetPositionsForPlannerQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningProductionOrderPosition', id: string, code?: string | null, status: ProductionPlanningProductionOrderPositionStatusEnum, batch?: string | null, totalWeight?: number | null, totalProcessedWeight?: number | null, productionOrderHeaderId: string, accounts?: Array<{ __typename?: 'IamAccount', id: string, username: string, email?: string | null, user?: { __typename?: 'IamUser', name: string, surname?: string | null } | null } | null> | null, productionOrderHeader?: { __typename?: 'ProductionPlanningProductionOrderHeader', id: string, productionCenterId: string, totalEstimatedWeight?: number | null, totalProcessedWeight?: number | null, estimatedEndDate?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, name: string } | null, product?: { __typename?: 'ProductionPlanningProduct', id: string, name: string, reference: string } | null } | null } | null> };
 
 export type ProductionPlanningGetOperatorAccountsForPlannerQueryVariables = Exact<{ [key: string]: never; }>;
 

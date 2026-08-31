@@ -3,7 +3,7 @@
  * @source cliter/o-auth/credential.aurora.yaml
  */
 import { OAuthCredential } from '@api/graphql';
-import { OAuthGetCredentialsService } from '@app/o-auth/credential';
+import { OAuthGetCredentialsService } from '@app/o-auth/credential/application/get/o-auth-get-credentials.service';
 import { OAuthCredentialFieldSchema } from '@app/o-auth/credential/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
