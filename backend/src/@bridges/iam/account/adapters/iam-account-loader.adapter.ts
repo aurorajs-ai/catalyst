@@ -20,7 +20,9 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
     accountId: string,
     options?: IAccountLoaderOptions,
   ): Promise<AuthenticatedAccount | null> {
-    const refreshPermissions = options?.refreshPermissions === true;
+    const refreshPermissions =
+      options?.refreshPermissions === true || options?.refreshPermissions === 'strict';
+    const strict = options?.refreshPermissions === 'strict';
 
     // Main query: always shallow roles (no nested permissions include).
     // Sibling collection includes (roles × tenants) produce a cartesian product;
@@ -90,12 +92,19 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
           return mapToAuthenticatedAccount({ ...plain, dPermissions: recomputed });
         }
       } catch (error) {
-        // D3: fail-soft. Log the error and fall through to return the stored snapshot.
-        // Token issuance MUST NOT fail because the denormalization refresh failed.
         this.logger.error(
-          `[IamAccountLoaderAdapter] dPermissions refresh failed for account ${accountId} — falling back to stored snapshot`,
+          strict
+            ? `[IamAccountLoaderAdapter] dPermissions refresh failed for account ${accountId} — 'strict' mode: rejecting instead of serving a possibly-stale snapshot`
+            : `[IamAccountLoaderAdapter] dPermissions refresh failed for account ${accountId} — falling back to stored snapshot`,
           error instanceof Error ? error.stack : String(error),
         );
+
+        // 'strict': the caller demanded proof the refresh happened (e.g. a security veto about
+        // to read dPermissions). Rethrow rather than risk evaluating stale data.
+        if (strict) throw error;
+
+        // D3: fail-soft (the default `true` mode). Fall through to return the stored snapshot.
+        // Token issuance MUST NOT fail because the denormalization refresh failed.
       }
     }
 
@@ -140,6 +149,10 @@ function mapToAuthenticatedAccount(account: IamAccount): AuthenticatedAccount {
     createdAt: serializeDate(account.createdAt),
     updatedAt: serializeDate(account.updatedAt),
     deletedAt: serializeDate(account.deletedAt),
+    // Every account loaded from IAM starts as a normal (non-impersonated) principal.
+    // `impersonatedBy` is populated only per-request, downstream, by LocalProviderAdapter.validate
+    // when the presented token carries an `act` claim (design D3) — never here.
+    impersonatedBy: null,
   };
 }
 

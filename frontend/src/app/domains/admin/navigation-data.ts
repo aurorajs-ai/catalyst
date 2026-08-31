@@ -19,6 +19,7 @@ export const navigationData = () => ({
       translation: 'navigation.Dashboard',
       url: '/dashboard',
       icon: 'lucideLayoutDashboard',
+      permission: 'dashboard.layout.access',
     },
     ...businessPartnerPortalNavigation,
     ...northwindNavigation,

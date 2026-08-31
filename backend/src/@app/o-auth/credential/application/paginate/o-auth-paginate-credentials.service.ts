@@ -3,7 +3,7 @@
  * @source cliter/o-auth/credential.aurora.yaml
  */
 import { OAuthCredential } from '@api/graphql';
-import { OAuthDrizzleCredentialRepository } from '@app/o-auth/credential';
+import { OAuthDrizzleCredentialRepository } from '@app/o-auth/credential/infrastructure/drizzle/o-auth-drizzle-credential.repository';
 import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
@@ -16,10 +16,12 @@ export class OAuthPaginateCredentialsService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<Pagination<OAuthCredential>> {
-    return await this.repository.paginate({
+    const pagination = await this.repository.paginate({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return pagination;
   }
 }

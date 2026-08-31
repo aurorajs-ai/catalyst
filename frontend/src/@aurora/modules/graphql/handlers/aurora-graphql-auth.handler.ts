@@ -1,5 +1,7 @@
 import { inject, Injector } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoService } from '@jsverse/transloco';
+import { toast } from '@spartan-ng/brain/sonner';
 import { environment } from 'environments/environment';
 import { finalize, firstValueFrom } from 'rxjs';
 import { AuthenticationService } from '../../authentication/shared/authentication.service';
@@ -36,6 +38,9 @@ export const auroraGraphqlAuthHandler: GraphQLAuthHandler = {
   handleUnauthorized(): void {
     console.warn('[GraphQL] Unauthorized request — no auth handler configured');
   },
+  handleImpersonationExpiry(): void {
+    console.warn('[GraphQL] Impersonation expired — no auth handler configured');
+  },
 };
 
 /**
@@ -60,6 +65,23 @@ export function auroraGraphqlAuthHandlerFactory(): GraphQLAuthHandler {
   // signOut + redirect, not N (which would fire N oAuthRevokeToken mutations + N navigations).
   // Reset on settle so a later session can still sign out.
   let signingOut = false;
+
+  // Ends the session and bounces to sign-in. Shared by `handleUnauthorized` and by the
+  // impersonation-expiry path when there is no stashed session left to restore; extracted so the
+  // latter cannot depend on `this` (Apollo may invoke handler methods detached from the object).
+  const signOutAndRedirect = (): void => {
+    if (signingOut) return;
+    signingOut = true;
+    const router = injector.get(Router);
+    injector
+      .get(AuthenticationService)
+      .signOut()
+      .pipe(finalize(() => (signingOut = false)))
+      .subscribe({
+        next: () => void router.navigate(['/auth/sign-in']),
+        error: () => void router.navigate(['/auth/sign-in']),
+      });
+  };
 
   return {
     async getAuthorizationHeader(operationName: string | null): Promise<string | null> {
@@ -89,16 +111,42 @@ export function auroraGraphqlAuthHandlerFactory(): GraphQLAuthHandler {
       // Refresh failed or unavailable: end the session and bounce to sign-in. signOut() guarantees
       // a local credential clear (best-effort server revoke via finalize); navigate regardless.
       // Coalesce concurrent callers (N failed ops) into a single signOut + redirect.
-      if (signingOut) return;
-      signingOut = true;
-      const router = injector.get(Router);
+      signOutAndRedirect();
+    },
+
+    handleImpersonationExpiry(): void {
+      // The impersonation token has no refresh token (design D4), so a normal refresh/sign-out
+      // must never run here — it would sign the OPERATOR out of their own stacked session, not
+      // just end the impersonation. `stopImpersonation()` restores the operator's session and
+      // navigates; the toast informs them the impersonation ended (frontend-account-impersonation
+      // delta spec, "Expiry of the impersonation credential" requirement).
+      //
+      // Coalesce concurrent expiries — N operations failing at once against the same impersonated
+      // session must produce ONE rollback and ONE notice. The state itself is the latch: the
+      // rollback below is SYNCHRONOUS (no network call — design D4), so by the time the second
+      // callback arrives the active credential is already the operator's own and there is nothing
+      // left to unwind. Timing-independent (unlike a boolean reset in `finalize()`, which is back
+      // to `false` before the next callback runs) and self-resetting (a LATER impersonation flips
+      // it true again, so its own expiry still rolls back). It also covers the operator ending the
+      // impersonation by hand while an operation was in flight: no spurious second notice.
+      if (!tokenStore.isImpersonating()) return;
+
+      // No stash left to restore (another tab signed out, or the entry was removed by hand):
+      // rolling back would dead-end — `endImpersonation()` no-ops, the expired token stays active,
+      // `isImpersonating()` stays true (the expired token still carries the actor claim), and
+      // every later operation would re-enter here. With no operator session to return to, this IS
+      // the end of the session, so take the normal unauthorized path.
+      if (!tokenStore.hasStashedSession()) {
+        signOutAndRedirect();
+        return;
+      }
+
+      const transloco = injector.get(TranslocoService);
       injector
         .get(AuthenticationService)
-        .signOut()
-        .pipe(finalize(() => (signingOut = false)))
-        .subscribe({
-          next: () => void router.navigate(['/auth/sign-in']),
-          error: () => void router.navigate(['/auth/sign-in']),
+        .stopImpersonation()
+        .subscribe(() => {
+          toast.info(transloco.translate('navigation.Impersonation.ExpiredNotice'));
         });
     },
   };

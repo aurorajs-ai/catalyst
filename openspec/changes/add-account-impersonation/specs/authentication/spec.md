@@ -96,6 +96,23 @@ The `AuthenticationService` abstract class under `@aurora/modules/authentication
 
 `check()` SHALL read the tokens from the injected `TokenStore` and return an observable of `boolean`. For a NON-impersonated session it SHALL call `signInUsingRefreshToken()` when the access token is expired but a refresh token is present, and `tokenStore.clear()` when either token is absent. For an impersonated session — recognized through `TokenStore.isImpersonating()` — the missing refresh token MUST NOT be treated as the absence of a session: the impersonation credential is access-token-only and non-renewable by design, so `check()` SHALL report the session as authenticated while that access token is unexpired, and MUST NOT clear the credentials (clearing empties BOTH slots and would destroy the operator's stashed session, making the rollback impossible). When the impersonation access token IS expired, `check()` SHALL unwind to the operator's stashed session and report it as authenticated, and SHALL clear only when there is no stashed session left to restore.
 
+`stopImpersonation()` SHALL report whether the rollback actually happened: `true` when the stashed session was restored, and `false` when no stash remained and therefore NOTHING changed — the active credential is still the impersonation token and the session is still impersonated. Callers MUST check it before announcing a return to the operator's own session; a hardcoded success turns every unwind attempt into a claim the client cannot honour.
+
+Every unwind SHALL re-materialize the session-scoped state (the current account and its permissions) for the restored session, including the unwind `check()` performs when it detects the expiry itself — otherwise the credential is the operator's while the shell still renders the target's identity and a navigation filtered by the target's permissions. On that guard-detected path the client MUST NOT redirect: `check()` runs while a navigation is being resolved, so forcing a route would cancel the navigation the guard is about to allow.
+
+#### Scenario: stopImpersonation reports a rollback that did not happen
+
+- **WHEN** `authenticationService.stopImpersonation()` runs while no stashed session remains
+- **THEN** the returned observable emits `false`
+- **AND** the active credential is unchanged and still impersonated
+- **AND** the session-scoped state is NOT reloaded and no navigation is performed
+
+#### Scenario: A guard-detected rollback re-materializes the session state
+
+- **WHEN** `authenticationService.check()` unwinds an expired impersonation
+- **THEN** the current account and its permissions are reloaded for the restored session
+- **AND** the navigation the guard is resolving is not redirected
+
 #### Scenario: signIn delegates state writes to TokenStore
 
 - **WHEN** `authenticationService.signIn({ email, password })` succeeds and the OAuth mutation returns credentials

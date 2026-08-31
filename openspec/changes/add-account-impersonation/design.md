@@ -314,6 +314,37 @@ not a full comparison) but stable and legible — the trade-off recorded here ra
 per review. The strict subset check remains recorded as future hardening, in its own change with its
 own rule.
 
+**Frontend toast requires `message` + `translation` (live bug, fixed post-implementation).** All
+seven refusal classes above (`ImpersonationTargetPrivilegedError`, `ImpersonationChainError`,
+`ImpersonationSelfError`, `ImpersonationTargetNotFoundError`, `ImpersonationTargetNoClientError`,
+`ImpersonationPermissionRefreshFailedError`, `ImpersonationUnavailableError`) originally threw a
+body of `{ statusCode, error }` ONLY — the same shape their `/token`-only siblings
+(`invalid-client.error.ts`, `invalid-grant.error.ts`, etc.) use. That shape is fine for the
+`/token` siblings because the sign-in flow wraps its request context with
+`context.skipGlobalErrors`, so those errors never reach the global toast — they render inline
+instead. The impersonation mutation is fired from an ordinary UI action (the IAM account list), NOT
+the sign-in flow, so it carries no such opt-out: its errors DO reach the global GraphQL error
+handler (`aurora-graphql-error.handler.ts` in `frontend/src/@aurora/modules/graphql/`), which calls
+`toast.error(error.message)`. `extractGraphqlErrorTranslations` resolves the toast text from
+`translation` (via Transloco) and falls back to the structured entry's `.message` — with neither
+field present on the thrown body, the toast rendered `undefined`.
+
+**Fix.** Each of the seven classes now ALSO sets `message` (a concise, distinct, English
+developer-facing sentence) and `translation` (a `navigation.Impersonation.Errors.*` key, added to
+`frontend/public/i18n/navigation/{en,es}.json` in the same change). `statusCode` and `error` are
+KEPT unchanged — the NestJS Apollo driver's `createTransformHttpErrorFn` and any programmatic
+consumer still rely on them. `ImpersonationTargetNotFoundError`'s message stays worded neutrally,
+preserving the not-found/inactive collapse this class exists to enforce (see its own scenario
+above): ONE message, ONE translation key, no wording that would let a caller distinguish "unknown
+account" from "inactive account".
+
+**The general lesson for future hand-written errors in this flow (or any flow):** whether a thrown
+body needs `message`/`translation` is NOT a property of the error class itself — it depends on
+whether the TRANSPORT that surfaces it is wrapped with `skipGlobalErrors`. An error reachable only
+through a context that opts out of the global toast can stay bare; an error reachable from an
+ordinary UI action cannot. Check the caller's context, not just the error's shape, before assuming
+the bare `{ statusCode, error }` pattern is safe to copy.
+
 ### D6 — Schema-first: two YAML properties, one migration
 
 `cliter/o-auth/credential.aurora.yaml` is the source of truth, so both changes go there first
@@ -422,10 +453,23 @@ same helper file gains a claim reader.
 
 **Automatic rollback on expiry.** The impersonation token has no refresh token, so the existing
 Apollo `errorLink` path — access-expiry 401 → `tryRefresh()` → `handleUnauthorized()` → sign-out —
-would log the operator out of their *own* session too. The error handler must therefore check
-`isImpersonating` first: when impersonating, `endImpersonation()` + notify + navigate, instead of
-signing out. This is the one place where the impersonation feature reaches into shared auth
-plumbing, and it is specified with its own scenario.
+would log the operator out of their *own* session too. The error handler must therefore take a
+dedicated branch first: when the failed operation was made under impersonation, `endImpersonation()`
++ notify + navigate, instead of signing out. This is the one place where the impersonation feature
+reaches into shared auth plumbing, and it is specified with its own scenario.
+
+That branch is chosen from a fact `headersLink` STAMPS on each operation's context at send time (a
+boolean "this request went out under impersonation"), never from reading `isImpersonating()` inside
+the error callback. Reading it live is unsound with more than one operation in flight: the rollback
+is synchronous (no network — D4), so the first failure restores the operator before the second
+callback runs, and the second operation then reads `isImpersonating() === false`, takes the normal
+refresh path, rotates the OPERATOR's tokens and re-sends a request the user authored inside the
+target's session under the operator's identity — no `act` claim, no impersonation audit trail. A
+per-operation fact cannot be invalidated by another operation's rollback. Consequences: an
+impersonated operation is never re-forwarded (it terminates and surfaces its error), the mirror case
+is guarded too (an operator-issued operation is not re-sent once an impersonation became active),
+and coalescing needs no latch variable — `handleImpersonationExpiry()` returns early when the
+session is no longer impersonated, which is both timing-independent and self-resetting.
 
 **Navigation after swap and after rollback.** Both swap and rollback change who the session is, so
 the account-scoped state (`CurrentAccountService.permissions`, the sidebar, any resolver data) must
@@ -437,6 +481,13 @@ value) are observed by the effect as one final state and the transient `false` i
 `impersonate()`/`stopImpersonation()` therefore call `CurrentAccountService.load()` directly
 (already co-located in `authentication/shared/`) and navigate to `/` — no
 `window.location.reload()`, which appears nowhere in `frontend/src` today.
+
+The rollback `check()` performs when IT detects the expiry reloads the account the same way but
+deliberately does NOT navigate: `check()` runs while a route guard is resolving a navigation, so
+redirecting there would cancel the very navigation the guard is about to allow. `stopImpersonation()`
+also reports whether it actually unwound (`false` when no stash remained), so a caller never
+announces a rollback that did not happen — the header, with a live impersonation credential and
+nothing behind it, signs out instead.
 
 **Entry point and indicator.** The "Impersonate" item is added to the existing dropdown in
 `account-list-actions-cell.component.ts` (a generated file, edited in place per **HR-CODEGEN-001**),

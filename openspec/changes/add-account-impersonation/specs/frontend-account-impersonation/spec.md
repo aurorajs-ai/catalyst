@@ -83,6 +83,13 @@ be derived from the active access token's actor claim, not from the presence of 
 or hand-edited stash can never make the indicator lie. The indicator MUST NOT be displayed for a
 normal session.
 
+Activating the indicator MUST NOT report a success the client did not achieve. When there is no
+stashed session to return to, the unwind does not happen — the active credential is still the
+impersonation credential and the indicator is still visible — so the client MUST NOT tell the
+operator they are back in their own session. With a live impersonation credential and nothing behind
+it, the client SHALL end the session and return to sign-in, informing the operator why, exactly as
+the expiry path does.
+
 #### Scenario: Indicator appears while impersonating
 
 - **WHEN** the active access token identifies an acting party other than its subject
@@ -97,6 +104,13 @@ normal session.
 
 - **WHEN** the operator activates the indicator
 - **THEN** the impersonation ends and the operator's own session is restored
+- **AND** the operator is told the impersonation ended
+
+#### Scenario: Activating the indicator with no session to return to ends the session
+
+- **WHEN** the operator activates the indicator while no stashed session remains
+- **THEN** the client does NOT claim the operator is back in their own session
+- **AND** the client signs out and returns to the sign-in screen, informing the operator why
 
 ### Requirement: Ending an impersonation restores the operator's session
 
@@ -135,12 +149,25 @@ a transparent refresh, and sign out only if it fails — MUST be unchanged.
 
 The same rollback SHALL apply when the expiry is detected by a route guard rather than by a failed
 operation, so navigating during an expired impersonated session returns the operator to their own
-session instead of the sign-in screen. Several operations failing at once with the same expired
-credential MUST produce ONE rollback and ONE notice, not one per failed operation. If no stashed
-session remains to restore — another tab ended the session, or the stash was removed — the client
-MUST NOT keep retrying the rollback: it SHALL take the normal unauthorized path (sign out and return
-to sign-in), because an impersonation that cannot be unwound would otherwise re-notify on every
-subsequent operation and never recover.
+session instead of the sign-in screen. On that path the session-scoped state SHALL be re-materialized
+too, and the navigation the guard is resolving SHALL be allowed to proceed. Several operations failing
+at once with the same expired credential MUST produce ONE rollback and ONE notice, not one per failed
+operation. If no stashed session remains to restore — another tab ended the session, or the stash was
+removed — the client MUST NOT keep retrying the rollback: it SHALL take the normal unauthorized path
+(sign out and return to sign-in), because an impersonation that cannot be unwound would otherwise
+re-notify on every subsequent operation and never recover.
+
+Which identity a failed operation belongs to MUST be decided from a fact recorded when that operation
+was SENT, never from the session state read at the moment the failure is handled. The rollback swaps
+the active credential with no network round trip, so with two or more operations in flight the state
+read by the second failure already describes the operator, not the impersonated session the operation
+was issued under. Consequently: an operation issued under an impersonated session MUST NEVER be
+re-sent once the rollback has happened — it SHALL fail and surface its error to its caller, because
+re-sending it would execute, under the operator's identity and privileges, a request the user
+authored inside the target's session, with no actor claim and no impersonation audit trail. The
+mirror case is equally forbidden: an operation issued as the operator's own session MUST NOT be
+re-sent after an impersonation has become active, and its failure MUST NOT be mistaken for the expiry
+of that impersonation credential.
 
 #### Scenario: Expiry inside an impersonated session rolls back instead of signing out
 
@@ -159,6 +186,7 @@ subsequent operation and never recover.
 
 - **WHEN** the operator navigates during an impersonated session whose credential has expired
 - **THEN** the impersonation is ended and the operator's own session is restored
+- **AND** the current account and its permissions are reloaded for the restored session
 - **AND** the navigation is allowed to proceed
 - **AND** the operator is not sent to the sign-in screen
 
@@ -167,6 +195,19 @@ subsequent operation and never recover.
 - **WHEN** several in-flight operations fail with access expiry against the same impersonation credential
 - **THEN** exactly one rollback is performed
 - **AND** exactly one expiry notice is shown
+
+#### Scenario: A failed operation is never re-sent under a different identity
+
+- **WHEN** several in-flight operations fail with access expiry against the same impersonation credential
+- **THEN** none of them is re-sent after the rollback
+- **AND** no request carries the operator's credential for an operation issued inside the target's session
+- **AND** the operator's own tokens are not renewed on their behalf
+
+#### Scenario: An operation issued as the operator is not re-sent under a new impersonation
+
+- **WHEN** an operation issued as the operator's own session fails with access expiry after an impersonation has become active
+- **THEN** the operation is not re-sent
+- **AND** the active impersonation is not unwound, since its credential is not the one that expired
 
 #### Scenario: An impersonation with no session to restore ends as a normal sign-out
 
@@ -182,12 +223,32 @@ subsequent operation and never recover.
 ### Requirement: Impersonation copy is fully translated
 
 Every string this capability introduces — the list action, the indicator label and tooltip, the
-rollback confirmation, and the expiry notice — MUST be resolved through the translation system in
-every language the panel ships, and MUST NOT appear as a raw key or an untranslated literal in any
-of them.
+rollback confirmation, the expiry notice, the notice shown when there is no session left to return
+to, and the copy for EVERY refusal the backend can answer with
+(privileged target, chained impersonation, own account, target that cannot be impersonated, target
+without a client, permission refresh failure, capability unavailable) — MUST be resolved through the
+translation system in every language the panel ships, and MUST NOT appear as a raw key or an
+untranslated literal in any of them.
+
+A refusal MUST carry a translation key that the panel's catalog actually resolves: a refusal whose
+key is absent surfaces the raw key, and one with neither a key nor a message surfaces `undefined` —
+both are defects, not degraded modes. Refusal copy MUST NOT reveal whether a target account exists,
+so the unknown and inactive cases MUST share one neutral message. The refusal keys MUST live in a
+scope that is already loaded when the refusal can occur, so no refusal can race its own catalog.
 
 #### Scenario: Copy resolves in every shipped language
 
 - **WHEN** the panel is displayed in any language it ships
 - **THEN** every impersonation string renders as translated text
 - **AND** no raw translation key is displayed
+
+#### Scenario: A refused impersonation is shown as translated copy
+
+- **WHEN** the backend refuses an impersonation and the client surfaces the refusal
+- **THEN** the operator reads the translated refusal for that specific cause
+- **AND** neither a raw translation key nor `undefined` is displayed
+
+#### Scenario: Refusal copy is not an account-existence oracle
+
+- **WHEN** the refusal is that the target account cannot be impersonated
+- **THEN** the message does not disclose whether the account exists or is merely inactive
