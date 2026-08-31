@@ -60,7 +60,9 @@ paths:
 
 <!-- [VERIFICAR] Cita paths reales del código que implementan esta regla. -->
 
-- `backend/src/@app/<bc>/<agg>/.../<file>.ts:<line>` — <qué hace en el flujo>
+- `backend/src/@app/o-auth/flows/application/impersonate-token/o-auth-create-impersonate-token.handler.ts` — evalúa los tres vetos (cadena, auto, objetivo privilegiado) antes de delegar en el servicio
+- `backend/src/@app/o-auth/flows/domain/impersonation-privilege-denylist.ts` — la deny-list, su FLOOR no anulable y el predicado `permissionGrantsPrivilege`
+- `backend/src/@app/o-auth/flows/domain/errors/impersonation-target-privileged.error.ts` — el rechazo del veto V1
 
 ### Tests
 
@@ -94,7 +96,8 @@ paths:
 
 <!-- [VERIFICAR] Cita paths reales del código que implementan esta regla. -->
 
-- `backend/src/@app/<bc>/<agg>/.../<file>.ts:<line>` — <qué hace en el flujo>
+- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts` — emite un único access token y no persiste refresh token
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/jwt-signer.adapter.ts` — aplica `JWT_IMPERSONATION_TTL_SECONDS` a los tokens con claim `act`
 
 ### Tests
 
@@ -128,7 +131,8 @@ paths:
 
 <!-- [VERIFICAR] Cita paths reales del código que implementan esta regla. -->
 
-- `backend/src/@app/<bc>/<agg>/.../<file>.ts:<line>` — <qué hace en el flujo>
+- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts` — escribe la fila con `grantType: 'IMPERSONATION'`, ambas cuentas, ip y user-agent truncados
+- `backend/src/@app/o-auth/credential/domain/o-auth-credential.field-schema.ts` — declara el enum con `IMPERSONATION` y la columna `impersonatorAccountId`
 
 ### Tests
 
