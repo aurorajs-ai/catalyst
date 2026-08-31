@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-08-31T19:01:36.405Z",
+  "generatedAt": "2026-08-31T19:09:01.820Z",
   "totalFiles": 23,
   "totalRules": 77,
-  "activeRules": 64,
+  "activeRules": 67,
   "derogatedRules": 10,
-  "proposedRules": 3,
+  "proposedRules": 0,
   "byId": {
     "BR-BPP-001": {
       "id": "BR-BPP-001",
@@ -2798,7 +2798,7 @@
     },
     "BR-OAUTH-CREDENTIAL-001": {
       "id": "BR-OAUTH-CREDENTIAL-001",
-      "title": "Vetos anti-escalada de la impersonación (objetivo con",
+      "title": "Vetos anti-escalada de la impersonación (cadena, auto-impersonación y objetivo privilegiado)",
       "filePath": "cliter/o-auth/business-rules/credential.md",
       "bounded_contexts": [
         "o-auth"
@@ -2825,13 +2825,13 @@
         "credential audit trail",
         "impersonatorAccountId"
       ],
-      "state": "proposed",
+      "state": "active",
       "severity": "blocking",
       "last_updated": "2026-08-31"
     },
     "BR-OAUTH-CREDENTIAL-002": {
       "id": "BR-OAUTH-CREDENTIAL-002",
-      "title": "El token de impersonación es solo access token, de TTL",
+      "title": "El token de impersonación es solo access token, de TTL corto y no renovable",
       "filePath": "cliter/o-auth/business-rules/credential.md",
       "bounded_contexts": [
         "o-auth"
@@ -2858,13 +2858,13 @@
         "credential audit trail",
         "impersonatorAccountId"
       ],
-      "state": "proposed",
+      "state": "active",
       "severity": "blocking",
       "last_updated": "2026-08-31"
     },
     "BR-OAUTH-CREDENTIAL-003": {
       "id": "BR-OAUTH-CREDENTIAL-003",
-      "title": "Toda impersonación deja fila de auditoría con",
+      "title": "Toda impersonación deja fila de auditoría con grantType IMPERSONATION y las dos cuentas",
       "filePath": "cliter/o-auth/business-rules/credential.md",
       "bounded_contexts": [
         "o-auth"
@@ -2891,7 +2891,7 @@
         "credential audit trail",
         "impersonatorAccountId"
       ],
-      "state": "proposed",
+      "state": "active",
       "severity": "blocking",
       "last_updated": "2026-08-31"
     },

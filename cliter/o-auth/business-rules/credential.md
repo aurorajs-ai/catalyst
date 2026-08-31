@@ -32,109 +32,157 @@ paths:
 
 ---
 
----
+## BR-OAUTH-CREDENTIAL-001 — Vetos anti-escalada de la impersonación (cadena, auto-impersonación y objetivo privilegiado)
 
-## BR-OAUTH-CREDENTIAL-001 — Vetos anti-escalada de la impersonación (objetivo con
-
-| Campo     | Valor                                                                  |
-| --------- | ---------------------------------------------------------------------- |
-| Estado    | `proposed`                                                             |
-| Severidad | `blocking`                                                             |
-<!-- [VERIFICAR] ajustar Severidad a `informational` si aplica -->
-
-| Origen    | `openspec/changes/archive/2026-08-31-add-account-impersonation/proposal.md`                |
+| Campo     | Valor                                                                    |
+| --------- | ------------------------------------------------------------------------ |
+| Estado    | `active`                                                                 |
+| Severidad | `blocking`                                                               |
+| Origen    | openspec/changes/archive/2026-08-31-add-account-impersonation/proposal.md |
 
 ### Enunciado
 
-<!-- [VERIFICAR] Redacta una o dos frases en español describiendo la regla. -->
+La emisión de un token de impersonación se rechaza si se cumple cualquiera de tres vetos: el solicitante ya actúa impersonado (V2, cadena), el objetivo es el propio solicitante (V3, auto-impersonación), o el objetivo posee alguna permission de la lista de denegación de privilegios (V1). V1 se evalúa siempre contra un snapshot de permisos refrescado en modo `strict`: si el refresco falla, la petición **falla cerrada** en vez de decidir sobre datos posiblemente obsoletos.
 
 ### Casos exhaustivos
 
-<!-- [VERIFICAR] Define las columnas y enumera los casos relevantes. -->
-
-| #   | <columna 1> | Resultado |
-| --- | ----------- | --------- |
-| 1   | ...         | ...       |
+| #   | Situación                                                                                                                   | Resultado                                                                                            |
+| --- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| 1   | El token del solicitante ya lleva `act` (`requesterImpersonatedBy` con valor)                                                | `ImpersonationChainError` (V2), sin cargar ninguna cuenta                                             |
+| 2   | `requesterImpersonatedBy` es `null` o `undefined`                                                                           | V2 no aplica; continúa la evaluación (comprobación por truthiness, no `!== null`)                     |
+| 3   | `targetAccountId === requesterAccountId`                                                                                     | `ImpersonationSelfError` (V3), sin cargar ninguna cuenta                                              |
+| 4   | El refresco `strict` del snapshot de permisos del objetivo falla                                                            | `ImpersonationPermissionRefreshFailedError` (503); V1 no se evalúa nunca                              |
+| 5   | El objetivo no existe, o existe con `isActive === false`                                                                     | `ImpersonationTargetNotFoundError` en ambos casos: la negativa no revela cuál de los dos aplicó       |
+| 6   | El objetivo no tiene `clientId`                                                                                              | `ImpersonationTargetNoClientError`                                                                    |
+| 7   | El objetivo posee una permission del suelo (`iam.role.create`, `tools.keyValue.update`, `oAuth.authorizationCode.create`, …) | `ImpersonationTargetPrivilegedError` (V1); el servicio de emisión no se ejecuta                       |
+| 8   | El objetivo solo posee permissions de solo lectura (`.access` / `.get`) de módulos con prefijo denegado                      | Se permite: el prefijo de módulo no cubre el par de solo lectura                                      |
+| 9   | El objetivo posee `oAuth.accessToken.get`, `oAuth.refreshToken.get` o `oAuth.authorizationCode.get`                          | `ImpersonationTargetPrivilegedError`: entradas exactas que sí cubren el verbo de lectura              |
+| 10  | El key-value `oAuth.impersonation.privilegeDenylist` declara entradas adicionales                                            | La lista efectiva es `SUELO ∪ configurado`: la configuración amplía cobertura, nunca la reduce        |
+| 11  | Ese key-value está ausente, es ilegible, está malformado o vale `[]`                                                        | La lista efectiva es exactamente el suelo; V1 no se puede desactivar desde dentro de una impersonación |
 
 ### Implementa
 
-<!-- [VERIFICAR] Cita paths reales del código que implementan esta regla. -->
-
-- `backend/src/@app/o-auth/flows/application/impersonate-token/o-auth-create-impersonate-token.handler.ts` — evalúa los tres vetos (cadena, auto, objetivo privilegiado) antes de delegar en el servicio
-- `backend/src/@app/o-auth/flows/domain/impersonation-privilege-denylist.ts` — la deny-list, su FLOOR no anulable y el predicado `permissionGrantsPrivilege`
-- `backend/src/@app/o-auth/flows/domain/errors/impersonation-target-privileged.error.ts` — el rechazo del veto V1
+- `backend/src/@app/o-auth/flows/application/impersonate-token/o-auth-create-impersonate-token.handler.ts:73` — V2, veto de cadena.
+- `backend/src/@app/o-auth/flows/application/impersonate-token/o-auth-create-impersonate-token.handler.ts:78` — V3, veto de auto-impersonación.
+- `backend/src/@app/o-auth/flows/application/impersonate-token/o-auth-create-impersonate-token.handler.ts:89` — carga del objetivo con `refreshPermissions: 'strict'`; el fallo se traduce a `ImpersonationPermissionRefreshFailedError`.
+- `backend/src/@app/o-auth/flows/application/impersonate-token/o-auth-create-impersonate-token.handler.ts:97-101` — objetivo inexistente o inactivo (mismo error) y objetivo sin `clientId`.
+- `backend/src/@app/o-auth/flows/application/impersonate-token/o-auth-create-impersonate-token.handler.ts:108-112` — V1: resuelve la lista y la aplica sobre `target.dPermissions.all`.
+- `backend/src/@app/o-auth/flows/domain/impersonation-privilege-denylist.ts:141` — `DEFAULT_IMPERSONATION_PRIVILEGE_DENYLIST`, el suelo no anulable.
+- `backend/src/@app/o-auth/flows/domain/impersonation-privilege-denylist.ts:178` — `permissionGrantsPrivilege`: prefijo de módulo salvo `.access`/`.get`, o igualdad exacta.
+- `backend/src/@app/o-auth/flows/domain/impersonation-privilege-denylist.ts:206-238` — `resolveImpersonationPrivilegeDenylist`: `SUELO ∪ configurado`, con fallback al suelo ante ausencia, error o malformación.
+- `backend/src/@app/o-auth/flows/domain/errors/impersonation-target-privileged.error.ts` — el rechazo tipado de V1.
 
 ### Tests
 
-<!-- [VERIFICAR] Cita los tests linkeables. -->
+- `backend/src/@app/o-auth/flows/application/impersonate-token/o-auth-create-impersonate-token.handler.spec.ts:'throws ImpersonationChainError regardless of the target, without loading any account'`
+- `backend/src/@app/o-auth/flows/application/impersonate-token/o-auth-create-impersonate-token.handler.spec.ts:'F4 — does NOT throw when requesterImpersonatedBy is undefined (defensive truthiness check, not strict !== null)'`
+- `backend/src/@app/o-auth/flows/application/impersonate-token/o-auth-create-impersonate-token.handler.spec.ts:'throws ImpersonationSelfError without loading any account'`
+- `backend/src/@app/o-auth/flows/application/impersonate-token/o-auth-create-impersonate-token.handler.spec.ts:'throws ImpersonationPermissionRefreshFailedError and never calls the service — V1 must not evaluate a possibly-stale snapshot'`
+- `backend/src/@app/o-auth/flows/application/impersonate-token/o-auth-create-impersonate-token.handler.spec.ts:'throws ImpersonationTargetNotFoundError when the target is inactive'`
+- `backend/src/@app/o-auth/flows/application/impersonate-token/o-auth-create-impersonate-token.handler.spec.ts:'throws ImpersonationTargetNoClientError when the target has no clientId'`
+- `backend/src/@app/o-auth/flows/application/impersonate-token/o-auth-create-impersonate-token.handler.spec.ts:'refuses a target holding a deny-listed WRITE permission (iam.role.create), not just the founding literal'`
+- `backend/src/@app/o-auth/flows/application/impersonate-token/o-auth-create-impersonate-token.handler.spec.ts:'allows a target holding only genuinely read-only permissions (tools.keyValue.access, iam.role.get)'`
+- `backend/src/@app/o-auth/flows/application/impersonate-token/o-auth-create-impersonate-token.handler.spec.ts:'an explicit empty-array override still refuses a floor permission — the floor cannot be zeroed out from inside an impersonated session (NEW-1)'`
+- `backend/src/@app/o-auth/flows/domain/impersonation-privilege-denylist.spec.ts:'unions the configured array with the floor — it can ADD entries, never replace them'`
+- `backend/src/@app/o-auth/flows/domain/impersonation-privilege-denylist.spec.ts:'falls back to the DEFAULT deny-list — never an empty list — when the key is absent (null)'`
+
+### Reglas relacionadas
+
+- **BR-IAM-ACCOUNT-001** — la impersonación es la cuarta vía de emisión que recalcula `dPermissions` en la carga; aquí, además, en modo `strict`.
+- **BR-OAUTH-CREDENTIAL-002** — solo tras pasar los tres vetos se firma el token de impersonación.
+- **BR-OAUTH-CREDENTIAL-003** — solo una emisión que pasa los vetos deja fila de auditoría.
 
 ---
 
-## BR-OAUTH-CREDENTIAL-002 — El token de impersonación es solo access token, de TTL
+## BR-OAUTH-CREDENTIAL-002 — El token de impersonación es solo access token, de TTL corto y no renovable
 
-| Campo     | Valor                                                                  |
-| --------- | ---------------------------------------------------------------------- |
-| Estado    | `proposed`                                                             |
-| Severidad | `blocking`                                                             |
-<!-- [VERIFICAR] ajustar Severidad a `informational` si aplica -->
-
-| Origen    | `openspec/changes/archive/2026-08-31-add-account-impersonation/proposal.md`                |
+| Campo     | Valor                                                                    |
+| --------- | ------------------------------------------------------------------------ |
+| Estado    | `active`                                                                 |
+| Severidad | `blocking`                                                               |
+| Origen    | openspec/changes/archive/2026-08-31-add-account-impersonation/proposal.md |
 
 ### Enunciado
 
-<!-- [VERIFICAR] Redacta una o dos frases en español describiendo la regla. -->
+Una impersonación emite **un único access token** que lleva el claim `act`; no se firma ni se persiste refresh token, así que la sesión impersonada no se puede renovar y muere con su TTL. Ese TTL es de 900 s por defecto y se configura con `JWT_IMPERSONATION_TTL_SECONDS` dentro del rango `(0, 3600]`; cualquier valor fuera de rango o no numérico cae al default y registra el motivo.
 
 ### Casos exhaustivos
 
-<!-- [VERIFICAR] Define las columnas y enumera los casos relevantes. -->
-
-| #   | <columna 1> | Resultado |
-| --- | ----------- | --------- |
-| 1   | ...         | ...       |
+| #   | Situación en la firma                                              | Resultado                                                              |
+| --- | ------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 1   | Carga con `act` y sin `ttlSeconds` explícito                        | TTL = `JWT_IMPERSONATION_TTL_SECONDS` (default 900 s)                   |
+| 2   | Carga sin `act`                                                     | TTL = `JWT_ACCESS_TTL_SECONDS` (default 3600 s), sin cambios            |
+| 3   | `ttlSeconds` explícito en la llamada, con `act` presente            | Gana el override explícito                                              |
+| 4   | `JWT_IMPERSONATION_TTL_SECONDS` no finito, `<= 0` o `> 3600`        | Cae a 900 s y deja traza del motivo                                     |
+| 5   | `JWT_IMPERSONATION_TTL_SECONDS = 3600` (límite superior exacto)     | Se acepta                                                               |
+| 6   | Emisión de impersonación completa                                   | Una fila `OAuthAccessToken` y cero filas de refresh                     |
+| 7   | Respuesta al cliente                                                | `{ accessToken, tokenType, expiresIn }`; no existe el campo `refreshToken` |
 
 ### Implementa
 
-<!-- [VERIFICAR] Cita paths reales del código que implementan esta regla. -->
-
-- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts` — emite un único access token y no persiste refresh token
-- `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/jwt-signer.adapter.ts` — aplica `JWT_IMPERSONATION_TTL_SECONDS` a los tokens con claim `act`
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/jwt-signer.adapter.ts:134` — un token con `act` toma el TTL de impersonación; sin `act` toma el de access.
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/jwt-signer.adapter.ts:16-41` — default de 900 s, tope de 3600 s y fallback ante configuración inválida.
+- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:93-96` — firma un solo access token con `act`, sin pasar `ttlSeconds`.
+- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:111-119` — persiste solo la fila de access token; no hay servicio de refresh inyectado.
 
 ### Tests
 
-<!-- [VERIFICAR] Cita los tests linkeables. -->
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/jwt-signer.adapter.spec.ts:'defaults an impersonation token (act present, no explicit ttlSeconds) to JWT_IMPERSONATION_TTL_SECONDS'`
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/jwt-signer.adapter.spec.ts:'honors a ttlSeconds override without disturbing JWT_ACCESS_TTL_SECONDS'`
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/jwt-signer.adapter.spec.ts:'accepts a valid value at the upper boundary (3600s exactly)'`
+- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.spec.ts:'signs ONE access token carrying act and relies on the signer for the impersonation TTL'`
+- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.spec.ts:'persists NO refresh token — no refresh-token service is even injected'`
+- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.spec.ts:'returns { accessToken, tokenType, expiresIn } — no refreshToken field at all'`
+
+### Reglas relacionadas
+
+- **BR-OAUTH-CREDENTIAL-001** — los tres vetos deciden si se llega siquiera a firmar este token.
+- **BR-OAUTH-CREDENTIAL-003** — la misma emisión escribe la fila de auditoría con `refreshTokenId: null`.
 
 ---
 
-## BR-OAUTH-CREDENTIAL-003 — Toda impersonación deja fila de auditoría con
+## BR-OAUTH-CREDENTIAL-003 — Toda impersonación deja fila de auditoría con grantType IMPERSONATION y las dos cuentas
 
-| Campo     | Valor                                                                  |
-| --------- | ---------------------------------------------------------------------- |
-| Estado    | `proposed`                                                             |
-| Severidad | `blocking`                                                             |
-<!-- [VERIFICAR] ajustar Severidad a `informational` si aplica -->
-
-| Origen    | `openspec/changes/archive/2026-08-31-add-account-impersonation/proposal.md`                |
+| Campo     | Valor                                                                    |
+| --------- | ------------------------------------------------------------------------ |
+| Estado    | `active`                                                                 |
+| Severidad | `blocking`                                                               |
+| Origen    | openspec/changes/archive/2026-08-31-add-account-impersonation/proposal.md |
 
 ### Enunciado
 
-<!-- [VERIFICAR] Redacta una o dos frases en español describiendo la regla. -->
+Cada impersonación con éxito escribe **exactamente una** fila `OAuthCredential` con `grantType: 'IMPERSONATION'`, `accountId` igual a la cuenta objetivo, `impersonatorAccountId` igual al operador real y `refreshTokenId: null`. `ipAddress` y `userAgent` se truncan a 45 y 255 caracteres antes de insertar, para degradar el dato en vez de romper la inserción.
 
 ### Casos exhaustivos
 
-<!-- [VERIFICAR] Define las columnas y enumera los casos relevantes. -->
-
-| #   | <columna 1> | Resultado |
-| --- | ----------- | --------- |
-| 1   | ...         | ...       |
+| #   | Situación                                                          | Fila de auditoría                                                                                             |
+| --- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 1   | Impersonación con éxito                                             | 1 fila: `IMPERSONATION`, `accountId` = objetivo, `impersonatorAccountId` = solicitante, `refreshTokenId` = null |
+| 2   | Cualquiera de los tres vetos, o un objetivo rechazado               | 0 filas: el servicio de emisión no llega a ejecutarse                                                           |
+| 3   | El objetivo desaparece o se desactiva entre el veto y la emisión    | 0 filas: la re-comprobación defensiva rechaza antes de escribir                                                 |
+| 4   | `userAgent` de más de 255 caracteres                                | Se trunca a 255                                                                                                 |
+| 5   | `ipAddress` de más de 45 caracteres                                 | Se trunca a 45 (`varchar(45)`, cubre IPv6 con sufijo de zona)                                                   |
+| 6   | `ipAddress` o `userAgent` nulos                                     | Se persisten como `null`, sin truncado                                                                          |
+| 7   | Consulta `oAuthGetCredentials` sobre la cuenta que actúa            | Devuelve la fila con el actor seleccionable, sin error de enum                                                  |
 
 ### Implementa
 
-<!-- [VERIFICAR] Cita paths reales del código que implementan esta regla. -->
-
-- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts` — escribe la fila con `grantType: 'IMPERSONATION'`, ambas cuentas, ip y user-agent truncados
-- `backend/src/@app/o-auth/credential/domain/o-auth-credential.field-schema.ts` — declara el enum con `IMPERSONATION` y la columna `impersonatorAccountId`
+- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:123-135` — escribe la fila con ambas cuentas, `refreshTokenId: null` e `ip`/`user-agent` truncados.
+- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:66-72` — re-comprobación defensiva: un objetivo que desaparece o se desactiva no deja fila.
+- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:145-148` — `truncate`: respeta `null` y recorta por longitud.
+- `backend/src/@app/o-auth/credential/domain/o-auth-credential.field-schema.ts:25` — el enum de `grantType` incluye `IMPERSONATION`.
+- `backend/src/@app/o-auth/credential/domain/o-auth-credential.field-schema.ts:40` — la columna `impersonatorAccountId`.
 
 ### Tests
 
-<!-- [VERIFICAR] Cita los tests linkeables. -->
+- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.spec.ts:'persists exactly one OAuthCredential row: grantType IMPERSONATION, target as accountId, requester as impersonatorAccountId, null refreshTokenId'`
+- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.spec.ts:'truncates userAgent longer than 255 chars on the credential row'`
+- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.spec.ts:'F11 — truncates ipAddress longer than 45 chars on the credential row (symmetric with userAgent)'`
+- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.spec.ts:'S3 — throws ImpersonationTargetNotFoundError if the target became inactive between the handler check and this load (race condition)'`
+- `backend/test/acceptance/o-auth/impersonate-token-guarded-transports.e2e-spec.ts:'issues an access-token-only credential with five JWT claims including act, and writes one audit row'`
+- `backend/test/acceptance/o-auth/impersonate-token-guarded-transports.e2e-spec.ts:'is queryable by acting account via oAuthGetCredentials, with the actor selectable — no enum error'`
 
+### Reglas relacionadas
+
+- **BR-OAUTH-CREDENTIAL-001** — sin pasar los vetos no hay emisión y, por tanto, no hay fila.
+- **BR-OAUTH-CREDENTIAL-002** — la ausencia de refresh token es lo que hace que `refreshTokenId` sea siempre `null` aquí.
