@@ -38,6 +38,7 @@
     "test:packager": "node --test \"scripts/packager/**/*.test.mjs\"",
     "test:hooks": "tsx --test \".claude/hooks/**/*.test.ts\"",
     "test:catalyst-regen": "node --import tsx --test \"scripts/catalyst/**/*.test.ts\"",
+    "test:contracts": "node --import tsx --test \"scripts/contracts/**/*.test.ts\"",
     "test:skills-index": "node --import tsx --test \".claude/scripts/**/*.test.ts\"",
     "test:theme": "node --import tsx --test \"scripts/theme/**/*.test.ts\"",
     "test:catalog": "node --import tsx --test \"scripts/_catalog-runtime/**/*.test.ts\" \"scripts/harness-rules/**/*.test.ts\"",

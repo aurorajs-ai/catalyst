@@ -46,6 +46,7 @@ const MONOREPO_ONLY_SCRIPTS = [
   'dev:wt',
   'release',
   'test:bump-version',
+  'test:contracts',
   'test:packager',
   'test:theme',
   'theme:adapt',
