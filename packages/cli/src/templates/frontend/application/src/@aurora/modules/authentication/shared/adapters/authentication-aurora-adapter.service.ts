@@ -89,6 +89,16 @@ export class AuthenticationAuroraAdapterService extends AuthenticationService {
   }
 
   signOut(): Observable<boolean> {
+    // Signing out DURING an impersonated session must revoke the OPERATOR's refresh token: the
+    // active impersonation credential has none (design D4), and the operator's own token is
+    // reachable only through the stash that `clear()` is about to delete — so reading
+    // `refreshToken()` straight off the active credential would silently skip the revocation and
+    // leave a session the user believes they ended valid until it expires. Unwinding the stack
+    // first keeps ONE revocation path instead of two.
+    if (this.tokenStore.isImpersonating() && this.tokenStore.hasStashedSession()) {
+      this.tokenStore.endImpersonation();
+    }
+
     const refreshToken = this.tokenStore.refreshToken();
 
     // No session to revoke server-side — just clear locally.
@@ -130,9 +140,57 @@ export class AuthenticationAuroraAdapterService extends AuthenticationService {
 
   check(): Observable<boolean> {
     const access = this.tokenStore.accessToken();
+
+    if (!access) {
+      this.tokenStore.clear();
+      return of(false);
+    }
+
+    // An impersonation credential is access-token-only and non-renewable by design (D4), so the
+    // "no refresh token ⇒ no session" rule below MUST NOT apply to it: applying it would clear()
+    // on the first navigation of an impersonated session, and clear() wipes BOTH slots — signing
+    // the operator out and destroying the only copy of their own stashed session.
+    if (this.tokenStore.isImpersonating()) {
+      // Still valid: an impersonated session lives exactly as long as its access token.
+      if (!isTokenExpired(access)) return of(true);
+
+      // Expired with nothing to roll back to (another tab signed out, or the stash entry was
+      // removed by hand): there is no operator session to restore, so this IS the end of the
+      // session — clear and let the guard bounce to sign-in.
+      if (!this.tokenStore.hasStashedSession()) {
+        this.tokenStore.clear();
+        return of(false);
+      }
+
+      // Expired: unwind to the operator's own session instead of ending the session altogether
+      // (frontend-account-impersonation delta spec, "Expiry of the impersonation credential").
+      // The GraphQL error link covers expiry detected on a failed operation; this covers expiry
+      // detected by a route guard, where no request has failed yet.
+      //
+      // C9: reloading the current account is as mandatory here as on the `stopImpersonation()`
+      // path. Without it the credential is the operator's while `CurrentAccountService` still
+      // holds the TARGET's account (displayName, email, permissions) and the header badge has
+      // disappeared (`isImpersonating()` is now false) — the operator would browse with the
+      // target's identity rendered in the shell and a sidebar filtered by the target's
+      // permissions, unwarned, until a full reload.
+      //
+      // This path deliberately reloads WITHOUT the `router.navigate(['/'])` that
+      // `reMaterializeSession()` performs: `check()` runs inside a route guard, so navigating here
+      // would cancel the very navigation the guard is resolving. The delta spec requires that
+      // navigation to proceed ("Expiry detected while navigating rolls back instead of bouncing to
+      // sign-in"); the explicit start/stop transitions have no in-flight navigation to respect.
+      this.tokenStore.endImpersonation();
+      this.currentAccount.load();
+      toast.info(this.transloco.translate('navigation.Impersonation.ExpiredNotice'));
+      // Re-entrant by design and provably bounded: `endImpersonation` CONSUMES the single stash
+      // slot, and refilling it requires a new impersonation (a network call), so the recursive
+      // pass either evaluates a normal session or finds no stash and stops.
+      return this.check();
+    }
+
     const refresh = this.tokenStore.refreshToken();
 
-    if (!access || !refresh) {
+    if (!refresh) {
       this.tokenStore.clear();
       return of(false);
     }
@@ -183,6 +241,12 @@ export class AuthenticationAuroraAdapterService extends AuthenticationService {
   }
 
   stopImpersonation(): Observable<boolean> {
+    // Reports whether the rollback ACTUALLY happened, mirroring `beginImpersonation`'s boolean
+    // (security finding F7 / C10). `endImpersonation()` is a silent no-op with an empty stash, so a
+    // hardcoded `true` made every caller announce a return to the operator's own session while the
+    // active credential was still the impersonation token and the indicator was still visible.
+    if (!this.tokenStore.hasStashedSession()) return of(false);
+
     // No network call: an impersonation access token cannot be revoked server-side before it
     // expires (design D4) — rollback is purely a client-side credential swap.
     this.tokenStore.endImpersonation();

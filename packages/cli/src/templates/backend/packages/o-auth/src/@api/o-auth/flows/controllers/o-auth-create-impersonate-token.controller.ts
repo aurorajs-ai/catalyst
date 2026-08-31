@@ -8,7 +8,16 @@ import { Auth } from '@aurora/decorators';
 // authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
 import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports';
 import { CurrentAccount } from '@aurorajs.dev/core-back';
-import { Body, Controller, Headers, ParseUUIDPipe, Post, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Headers,
+  HttpCode,
+  HttpStatus,
+  ParseUUIDPipe,
+  Post,
+  Req,
+} from '@nestjs/common';
 import type { Request } from 'express';
 
 /**
@@ -37,6 +46,12 @@ import type { Request } from 'express';
 export class OAuthCreateImpersonateTokenController {
   constructor(private readonly handler: OAuthCreateImpersonateTokenHandler) {}
 
+  // S2 fix (judgment day, round 1): NestJS answers 201 by default for a bare @Post, but the
+  // delta spec scenario "REST endpoint delegates to the same composite handler" requires HTTP
+  // 200 for this flow — impersonation issues a credential over an existing, already-authorized
+  // session rather than creating a new resource, matching the semantics of the other o-auth
+  // flow endpoints. Code and spec must agree; the spec was correct, the code was not.
+  @HttpCode(HttpStatus.OK)
   @Post('impersonate')
   async main(
     @CurrentAccount() currentAccount: AuthenticatedAccount,

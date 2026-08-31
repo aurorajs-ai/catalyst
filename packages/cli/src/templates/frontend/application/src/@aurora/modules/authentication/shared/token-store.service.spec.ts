@@ -39,8 +39,19 @@ function impersonationToken(targetAci: string, actorAci: string): string {
   });
 }
 
+/** A normal session credential: access + refresh token, the shape the password grant returns. */
 function credentials(accessToken: string, refreshToken = 'refresh'): OAuthTokens {
   return { accessToken, refreshToken };
+}
+
+/**
+ * An impersonation credential as PRODUCTION creates it: access token only, no refresh token
+ * (design D4 — the impersonation grant issues a short-lived, non-renewable credential). Load
+ * bearing for these tests: a fixture that invented a refresh token here would hide every bug that
+ * only appears when `refreshToken()` is `''` while impersonating.
+ */
+function impersonationCredentials(accessToken: string): OAuthTokens {
+  return { accessToken };
 }
 
 describe('TokenStore — credential stacking', () => {
@@ -58,12 +69,15 @@ describe('TokenStore — credential stacking', () => {
       const original = credentials(normalToken('actor-1'), 'original-refresh');
       store.setCredentials(original);
 
-      const impersonated = credentials(impersonationToken('target-1', 'actor-1'));
+      const impersonated = impersonationCredentials(impersonationToken('target-1', 'actor-1'));
       const started = store.beginImpersonation(impersonated);
 
       expect(started).toBe(true);
       expect(store.accessToken()).toBe(impersonated.accessToken);
       expect(localStorage.getItem(ORIGIN_CREDENTIALS_KEY)).toBe(btoa(JSON.stringify(original)));
+      // The active impersonation credential carries NO refresh token — this is the state every
+      // consumer of `refreshToken()` must tolerate while impersonating.
+      expect(store.refreshToken()).toBe('');
     });
 
     it('refuses to nest: a second beginImpersonation leaves both slots untouched AND reports refusal', () => {
@@ -71,10 +85,14 @@ describe('TokenStore — credential stacking', () => {
       const original = credentials(normalToken('actor-1'), 'original-refresh');
       store.setCredentials(original);
 
-      const firstImpersonation = credentials(impersonationToken('target-1', 'actor-1'));
+      const firstImpersonation = impersonationCredentials(
+        impersonationToken('target-1', 'actor-1'),
+      );
       const firstStarted = store.beginImpersonation(firstImpersonation);
 
-      const secondImpersonation = credentials(impersonationToken('target-2', 'actor-1'));
+      const secondImpersonation = impersonationCredentials(
+        impersonationToken('target-2', 'actor-1'),
+      );
       const secondStarted = store.beginImpersonation(secondImpersonation);
 
       expect(firstStarted).toBe(true);
@@ -93,7 +111,7 @@ describe('TokenStore — credential stacking', () => {
       const store = new TokenStore();
       const original = credentials(normalToken('actor-1'), 'original-refresh');
       store.setCredentials(original);
-      store.beginImpersonation(credentials(impersonationToken('target-1', 'actor-1')));
+      store.beginImpersonation(impersonationCredentials(impersonationToken('target-1', 'actor-1')));
 
       store.endImpersonation();
 
@@ -116,7 +134,7 @@ describe('TokenStore — credential stacking', () => {
     it('empties BOTH the active and origin slots', () => {
       const store = new TokenStore();
       store.setCredentials(credentials(normalToken('actor-1')));
-      store.beginImpersonation(credentials(impersonationToken('target-1', 'actor-1')));
+      store.beginImpersonation(impersonationCredentials(impersonationToken('target-1', 'actor-1')));
 
       store.clear();
 
@@ -130,11 +148,36 @@ describe('TokenStore — credential stacking', () => {
     });
   });
 
+  describe('hasStashedSession', () => {
+    it('reports whether the origin slot holds a session to roll back to', () => {
+      const store = new TokenStore();
+      store.setCredentials(credentials(normalToken('actor-1'), 'original-refresh'));
+
+      expect(store.hasStashedSession()).toBe(false);
+
+      store.beginImpersonation(impersonationCredentials(impersonationToken('target-1', 'actor-1')));
+      expect(store.hasStashedSession()).toBe(true);
+
+      store.endImpersonation();
+      expect(store.hasStashedSession()).toBe(false);
+    });
+
+    it('is false after clear(), so a caller can tell there is nothing left to restore', () => {
+      const store = new TokenStore();
+      store.setCredentials(credentials(normalToken('actor-1'), 'original-refresh'));
+      store.beginImpersonation(impersonationCredentials(impersonationToken('target-1', 'actor-1')));
+
+      store.clear();
+
+      expect(store.hasStashedSession()).toBe(false);
+    });
+  });
+
   describe('isImpersonating', () => {
     it('is true when the ACTIVE token carries an actor claim', () => {
       const store = new TokenStore();
       store.setCredentials(credentials(normalToken('actor-1')));
-      store.beginImpersonation(credentials(impersonationToken('target-1', 'actor-1')));
+      store.beginImpersonation(impersonationCredentials(impersonationToken('target-1', 'actor-1')));
 
       expect(store.isImpersonating()).toBe(true);
     });
@@ -166,7 +209,7 @@ describe('TokenStore — credential stacking', () => {
       const store = new TokenStore();
       const original = credentials(normalToken('actor-1'), 'original-refresh');
       store.setCredentials(original);
-      const impersonated = credentials(impersonationToken('target-1', 'actor-1'));
+      const impersonated = impersonationCredentials(impersonationToken('target-1', 'actor-1'));
       store.beginImpersonation(impersonated);
 
       // Simulate a page reload: a brand-new TokenStore instance hydrates from localStorage.

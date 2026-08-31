@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { createPublicKey, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { TokenIssuanceDisabledError } from '../../../domain/errors';
 import type { IHubSessionManager, IJwtSigner, SignedToken } from '../../../domain/ports';
 import { resolveAuthenticationMode } from '../../../domain/resolve-authentication-mode';
 
@@ -122,7 +123,9 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
     options?: { ttlSeconds?: number },
   ): Promise<SignedToken> {
     if (!this.jwtService) {
-      throw new Error(`token issuance disabled while OAUTH_STRATEGY=${this.mode}`);
+      // Typed (C12) so a caller can tell the MODE LIMITATION from a genuine signing failure below
+      // and stop reporting both as the same thing. Message unchanged.
+      throw new TokenIssuanceDisabledError(this.mode);
     }
 
     // Explicit override wins; absent one, an impersonation token (act present) defaults to its

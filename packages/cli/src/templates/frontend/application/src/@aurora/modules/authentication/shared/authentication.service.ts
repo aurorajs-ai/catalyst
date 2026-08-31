@@ -29,6 +29,12 @@ export abstract class AuthenticationService {
    * (`TokenStore.endImpersonation`) and re-materializes session-scoped state. No network call —
    * an impersonation access token cannot be revoked server-side before it expires (design D4).
    * Safe to call when no impersonation is active (idempotent, mirrors `TokenStore.endImpersonation`).
+   *
+   * Emits `true` only when the rollback ACTUALLY happened, and `false` when there was no stashed
+   * session to restore — in which case nothing changed: the active credential is still the
+   * impersonation token. Callers MUST check it before announcing a return to the operator's own
+   * session (finding C10); with no session to return to, ending the session is the coherent
+   * outcome.
    */
   abstract stopImpersonation(): Observable<boolean>;
 }

@@ -192,7 +192,10 @@ describe('impersonate-token — guarded transports (e2e)', () => {
         .set('Authorization', `Bearer ${requesterToken}`)
         .set('Content-Type', 'application/json')
         .send({ targetAccountId: TARGET_ID_REST })
-        .expect(201); // REST default success status for a POST with no explicit @HttpCode
+        // S2 fix (judgment day, round 1): the controller now declares @HttpCode(HttpStatus.OK) —
+        // 201 was NestJS's default for a bare @Post with no explicit @HttpCode, but it contradicted
+        // this flow's own delta spec scenario, which requires 200.
+        .expect(200);
 
       expect(res.body).toEqual({
         accessToken: expect.any(String),
@@ -275,6 +278,24 @@ describe('impersonate-token — guarded transports (e2e)', () => {
 
       expect(res.body.data?.oAuthCreateImpersonateToken).toBeFalsy();
       expect(res.body.errors?.[0]?.extensions?.originalError?.statusCode).toBe(403);
+    });
+
+    // S1 (judgment day, round 1) — GraphQL validation parity with the REST F9 fix above. Before
+    // this fix, `payload.targetAccountId` passed straight through to the loader with no
+    // validation; a malformed id reached Postgres as `WHERE id = '<value>'` on a `uuid` column,
+    // raised 22P02 invalid-uuid, and the handler's bare `catch` around the strict permission
+    // load (F3, fail-closed) reported it as 503 impersonation_permission_refresh_failed instead
+    // of the 400 a client-input error deserves.
+    it('S1 — rejects a malformed targetAccountId with 400, not 503', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/graphql')
+        .set('Authorization', `Bearer ${requesterToken}`)
+        .set('Content-Type', 'application/json')
+        .send({ query: MUTATION, variables: { payload: { targetAccountId: 'not-a-uuid' } } })
+        .expect(200);
+
+      expect(res.body.data?.oAuthCreateImpersonateToken).toBeFalsy();
+      expect(res.body.errors?.[0]?.extensions?.originalError?.statusCode).toBe(400);
     });
 
     it('issues an access-token-only credential with five JWT claims including act, and writes one audit row — identical outcome to REST', async () => {

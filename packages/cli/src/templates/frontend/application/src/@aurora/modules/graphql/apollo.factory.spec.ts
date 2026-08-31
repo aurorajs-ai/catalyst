@@ -29,14 +29,29 @@
  */
 
 import '@angular/compiler';
-import { signal } from '@angular/core';
+import { Injector, runInInjectionContext, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { ApolloLink } from '@apollo/client/core';
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { SetContextLink } from '@apollo/client/link/context';
 import { ErrorLink } from '@apollo/client/link/error';
-import { Observable } from 'rxjs';
+import {
+  provideTransloco,
+  TranslocoService,
+  type Translation,
+  type TranslocoLoader,
+} from '@jsverse/transloco';
+import { toast } from '@spartan-ng/brain/sonner';
+import { forkJoin, lastValueFrom, Observable, of } from 'rxjs';
+import navigationEn from '../../../../public/i18n/navigation/en.json';
+import navigationEs from '../../../../public/i18n/navigation/es.json';
+import { AuthenticationService } from '../authentication/shared/authentication.service';
+import { TokenStore } from '../authentication/shared/token-store.service';
 import { createAuroraGraphqlLinks } from './apollo.factory';
 import type { GraphQLAuthHandler, GraphQLErrorHandler } from './graphql.types';
+import { auroraGraphqlAuthHandlerFactory } from './handlers/aurora-graphql-auth.handler';
+import { auroraGraphqlErrorHandlerFactory } from './handlers/aurora-graphql-error.handler';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -839,5 +854,393 @@ describe('createAuroraGraphqlLinks — link chain order', () => {
       // the impersonation branch swallowing the normal path.
       expect(authHandler.handleUnauthorizedSpy).not.toHaveBeenCalled();
     });
+  });
+});
+
+// ── Concurrent impersonation expiry (C7) ─────────────────────────────────────
+//
+// This block deliberately drives the REAL error link, the REAL auth handler and the REAL
+// `TokenStore`, with N operations in flight at once. The previous coverage called
+// `handleImpersonationExpiry()` directly against a TokenStore stub whose `accessToken` was a
+// CONSTANT and whose `stopImpersonation` did not mutate anything (C8) — so it could not fail for
+// the production reason: `stopImpersonation()` swaps the ACTIVE credential SYNCHRONOUSLY, which
+// means every read of global state made AFTER the first rollback (`isImpersonating()`,
+// `accessToken()`, `refreshToken()`) already describes the OPERATOR, not the impersonated session
+// the failing operation was issued under.
+describe('createAuroraGraphqlLinks — concurrent impersonation expiry', () => {
+  /** A structurally valid JWT with a future `exp`. Header/signature are placeholders. */
+  function jwt(payload: Record<string, unknown>): string {
+    const exp = Math.floor(Date.now() / 1000) + 3600;
+    return `${btoa(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))}.${btoa(
+      JSON.stringify({ exp, ...payload }),
+    )}.fake-signature`;
+  }
+
+  const OPERATOR_ACCESS = jwt({ aci: 'actor-1' });
+  const OPERATOR_ACCESS_ROTATED = jwt({ aci: 'actor-1', jti: 'rotated' });
+  const IMPERSONATION_ACCESS = jwt({ aci: 'target-1', act: { aci: 'actor-1' } });
+
+  const ACCESS_EXPIRY_RESULT = {
+    errors: [
+      {
+        message: 'Unauthorized',
+        extensions: {
+          originalError: {
+            statusCode: 401,
+            message: 'OAuthAccessToken not allowed for this operation',
+          },
+        },
+      },
+    ],
+  } as import('@apollo/client/core').ApolloLink.Result;
+
+  /**
+   * Terminating link that answers the FIRST `concurrency` calls with a gated access-expiry 401
+   * (released by hand, so all of them are genuinely in flight at the same time) and every LATER
+   * call — i.e. any retry the error link decides to forward — with an immediate success. Recording
+   * the Authorization header of every call is what makes the harm observable: a retried operation
+   * shows up as an extra entry carrying a DIFFERENT Bearer than the one it was issued with.
+   */
+  function makeGatedExpiryLink(concurrency: number): {
+    link: ApolloLink;
+    recorded: Array<string | undefined>;
+    release: () => void;
+  } {
+    const recorded: Array<string | undefined> = [];
+    const gate: Array<() => void> = [];
+    let calls = 0;
+
+    const link = new ApolloLink((operation) => {
+      const headers =
+        (operation.getContext() as { headers?: Record<string, string> }).headers ?? {};
+      recorded.push(headers['Authorization']);
+      const isInitial = calls++ < concurrency;
+
+      return new Observable((observer) => {
+        if (!isInitial) {
+          observer.next(SUCCESS_RESULT);
+          observer.complete();
+          return;
+        }
+        gate.push(() => {
+          observer.next(ACCESS_EXPIRY_RESULT);
+          observer.complete();
+        });
+      });
+    });
+
+    return { link, recorded, release: () => gate.splice(0).forEach((emit) => emit()) };
+  }
+
+  /** `SetContextLink` resolves its setter on a microtask, so dispatch needs a macrotask flush. */
+  const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+
+  /**
+   * Wires the REAL handler factory around the REAL `TokenStore`. The `AuthenticationService` stub
+   * performs the SAME state transitions production performs: `stopImpersonation()` is a synchronous
+   * credential swap with no network call (design D4), and `signInUsingRefreshToken()` rotates the
+   * operator's access token — so a wrong retry is visible as the rotated operator Bearer on the wire.
+   */
+  function wire(options: { impersonating: boolean }): {
+    store: TokenStore;
+    handler: GraphQLAuthHandler;
+    stopImpersonation: ReturnType<typeof vi.fn>;
+    signInUsingRefreshToken: ReturnType<typeof vi.fn>;
+    signOut: ReturnType<typeof vi.fn>;
+  } {
+    const store = new TokenStore();
+    store.setCredentials({ accessToken: OPERATOR_ACCESS, refreshToken: 'operator-refresh' });
+    if (options.impersonating) {
+      store.beginImpersonation({ accessToken: IMPERSONATION_ACCESS });
+    }
+
+    const stopImpersonation = vi.fn().mockImplementation(() => {
+      store.endImpersonation();
+      return of(true);
+    });
+    const signInUsingRefreshToken = vi.fn().mockImplementation(() => {
+      store.setCredentials({
+        accessToken: OPERATOR_ACCESS_ROTATED,
+        refreshToken: 'operator-refresh-rotated',
+      });
+      return of(true);
+    });
+    const signOut = vi.fn().mockImplementation(() => {
+      store.clear();
+      return of(true);
+    });
+
+    const injector = Injector.create({
+      providers: [
+        { provide: TokenStore, useValue: store },
+        {
+          provide: AuthenticationService,
+          useValue: { stopImpersonation, signInUsingRefreshToken, signOut },
+        },
+        { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
+        { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+      ],
+    });
+
+    const handler = runInInjectionContext(injector, () => auroraGraphqlAuthHandlerFactory());
+    return { store, handler, stopImpersonation, signInUsingRefreshToken, signOut };
+  }
+
+  let toastInfo: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    localStorage.clear();
+    toastInfo = vi.spyOn(toast, 'info').mockImplementation(() => undefined as never);
+  });
+
+  afterEach(() => {
+    toastInfo.mockRestore();
+    localStorage.clear();
+  });
+
+  it('rolls back ONCE for three concurrent expiries and never replays any of them under the operator identity', async () => {
+    const { store, handler, stopImpersonation, signInUsingRefreshToken } = wire({
+      impersonating: true,
+    });
+    const { link: httpLink, recorded, release } = makeGatedExpiryLink(3);
+
+    const link = createAuroraGraphqlLinks({
+      translocoService: { translate: (key: string) => key } as unknown as TranslocoService,
+      errorHandler: makeErrorHandler(),
+      authHandler: handler,
+      tokenStore: store,
+      httpLink,
+    });
+
+    const inFlight = [
+      executeLink(link, DUMMY_QUERY),
+      executeLink(link, DUMMY_QUERY),
+      executeLink(link, DUMMY_QUERY),
+    ];
+    await flush();
+
+    // All three operations were dispatched under the IMPERSONATION credential before any failed.
+    expect(recorded).toEqual([
+      `Bearer ${IMPERSONATION_ACCESS}`,
+      `Bearer ${IMPERSONATION_ACCESS}`,
+      `Bearer ${IMPERSONATION_ACCESS}`,
+    ]);
+
+    release();
+    await Promise.all(inFlight);
+
+    // ONE rollback and ONE notice, however many operations failed.
+    expect(stopImpersonation).toHaveBeenCalledTimes(1);
+    expect(toastInfo).toHaveBeenCalledTimes(1);
+
+    // THE identity-confusion assertion: no FOURTH call reached the transport. Reading
+    // `isImpersonating()` per-operation inside the error-link callback makes operations #2 and #3
+    // see `false` (the first rollback already restored the operator synchronously) and take the
+    // normal refresh path — rotating the operator's tokens and re-sending the target's operation
+    // with the OPERATOR's Bearer, with no `act` claim and no impersonation audit trail.
+    expect(recorded).toHaveLength(3);
+    expect(signInUsingRefreshToken).not.toHaveBeenCalled();
+    expect(recorded).not.toContain(`Bearer ${OPERATOR_ACCESS_ROTATED}`);
+
+    // The operator is back in their own session (the rollback did happen).
+    expect(store.accessToken()).toBe(OPERATOR_ACCESS);
+    expect(store.isImpersonating()).toBe(false);
+  });
+
+  it('does NOT replay an operator-issued operation once an impersonation has become active mid-flight', async () => {
+    const { store, handler, signInUsingRefreshToken, stopImpersonation } = wire({
+      impersonating: false,
+    });
+    const { link: httpLink, recorded, release } = makeGatedExpiryLink(1);
+
+    const link = createAuroraGraphqlLinks({
+      translocoService: { translate: (key: string) => key } as unknown as TranslocoService,
+      errorHandler: makeErrorHandler(),
+      authHandler: handler,
+      tokenStore: store,
+      httpLink,
+    });
+
+    const inFlight = executeLink(link, DUMMY_QUERY);
+    await flush();
+    expect(recorded).toEqual([`Bearer ${OPERATOR_ACCESS}`]);
+
+    // The operator starts an impersonation while their own operation is still in flight.
+    store.beginImpersonation({ accessToken: IMPERSONATION_ACCESS });
+
+    release();
+    await inFlight;
+
+    // The mirror of the harm above: `forward(operation)` re-runs headersLink, which would attach
+    // the TARGET's Bearer — replaying an operation the operator authored as themselves under the
+    // impersonated identity. It must terminate instead of retrying.
+    expect(recorded).toHaveLength(1);
+    expect(signInUsingRefreshToken).not.toHaveBeenCalled();
+    // Nor may it unwind the impersonation the operator just started: that expiry belongs to the
+    // operator's OWN credential, which reading `isImpersonating()` at callback time mistakes for
+    // an expiry of the (brand new, perfectly valid) impersonation credential.
+    expect(stopImpersonation).not.toHaveBeenCalled();
+    expect(store.isImpersonating()).toBe(true);
+    expect(store.accessToken()).toBe(IMPERSONATION_ACCESS);
+  });
+});
+
+// ── Refused impersonation reaches the operator as translated copy ────────────
+//
+// A refusal (backend veto) travels as a GraphQL error → error link →
+// extractGraphqlErrorTranslations(translator) → GRAPHQL_ERROR_HANDLER → toast. The account list
+// deliberately adds no `skipGlobalErrors` context, so this global toast IS the operator's feedback.
+//
+// These tests deliberately avoid `TranslocoTestingModule` (which preloads catalogs synchronously
+// and would bypass the very mechanism under test). They use the REAL `TranslocoService`, the REAL
+// shipped `public/i18n/navigation/*.json`, and the SAME eager scope load that
+// `app.config.ts` performs in a blocking `provideAppInitializer`:
+//   forkJoin([transloco.load(lang), transloco.load(`navigation/${lang}`)])
+// so the keys are proven to resolve exactly the way they will at runtime.
+describe('refused impersonation → translated toast (navigation scope)', () => {
+  /** Serves the catalogs the app really ships, under the paths the real loader would resolve. */
+  class ShippedCatalogLoader implements TranslocoLoader {
+    getTranslation(path: string): Observable<Translation> {
+      const catalogs: Record<string, Translation> = {
+        en: {},
+        es: {},
+        'navigation/en': navigationEn as unknown as Translation,
+        'navigation/es': navigationEs as unknown as Translation,
+      };
+      return of(catalogs[path] ?? {});
+    }
+  }
+
+  /** Mirrors `app.config.ts`: same transloco config, same blocking eager load of the scope. */
+  async function bootstrapTranslocoLikeTheApp(lang: 'en' | 'es'): Promise<TranslocoService> {
+    TestBed.configureTestingModule({
+      providers: [
+        provideTransloco({
+          config: {
+            availableLangs: ['en', 'es'],
+            defaultLang: lang,
+            fallbackLang: lang,
+            reRenderOnLangChange: true,
+            prodMode: false,
+            scopes: { keepCasing: true },
+          },
+          loader: ShippedCatalogLoader,
+        }),
+      ],
+    });
+
+    const transloco = TestBed.inject(TranslocoService);
+    await lastValueFrom(forkJoin([transloco.load(lang), transloco.load(`navigation/${lang}`)]));
+    return transloco;
+  }
+
+  /** A terminating link that answers with a backend refusal carrying a translation key. */
+  function refusalLink(translation: string, message: string): ApolloLink {
+    return new ApolloLink(
+      () =>
+        new Observable((observer) => {
+          observer.next({
+            errors: [
+              {
+                message: 'Forbidden',
+                extensions: { originalError: { statusCode: 403, message, translation } },
+              },
+            ],
+          } as import('@apollo/client/core').ApolloLink.Result);
+          observer.complete();
+        }),
+    );
+  }
+
+  const REFUSAL_KEYS = Object.keys(navigationEn.Impersonation.Errors);
+
+  let toastError: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    TestBed.resetTestingModule();
+    toastError = vi.spyOn(toast, 'error').mockImplementation(() => undefined as never);
+  });
+
+  afterEach(() => {
+    toastError.mockRestore();
+  });
+
+  it('shows the TRANSLATED refusal — not the raw key, not "undefined" — for a payload the backend veto produces', async () => {
+    const transloco = await bootstrapTranslocoLikeTheApp('en');
+    // The REAL error handler, so the assertion covers the actual toast call, not a mock of it.
+    const errorHandler = TestBed.runInInjectionContext(() => auroraGraphqlErrorHandlerFactory());
+    const tokenStore = makeTokenStore({ access: '', refresh: 'refresh' });
+
+    const link = createAuroraGraphqlLinks({
+      translocoService: transloco,
+      errorHandler,
+      authHandler: makeAuthHandler(tokenStore, 'unused'),
+      tokenStore:
+        tokenStore as unknown as import('../authentication/shared/token-store.service').TokenStore,
+      httpLink: refusalLink(
+        'navigation.Impersonation.Errors.TargetPrivileged',
+        'The target account is privileged',
+      ),
+    });
+
+    await executeLink(link, DUMMY_QUERY);
+
+    const shown = toastError.mock.calls[0]?.[0];
+    // Non-tautological on three counts: transloco echoes the key back when the catalog lacks it,
+    // an untranslated payload with no message stringifies to 'undefined' (the reported symptom),
+    // and the English `message` fallback would win if the translation were ignored.
+    expect(shown).toBe(navigationEn.Impersonation.Errors.TargetPrivileged);
+    expect(shown).not.toBe('navigation.Impersonation.Errors.TargetPrivileged');
+    expect(String(shown)).not.toContain('undefined');
+    expect(shown).not.toBe('The target account is privileged');
+  });
+
+  it.each(['en', 'es'] as const)(
+    'resolves every impersonation refusal key in %s through the eagerly loaded navigation scope',
+    async (lang) => {
+      const transloco = await bootstrapTranslocoLikeTheApp(lang);
+
+      expect(REFUSAL_KEYS.length).toBeGreaterThan(0);
+      for (const key of REFUSAL_KEYS) {
+        const fullKey = `navigation.Impersonation.Errors.${key}`;
+        const translated = transloco.translate(fullKey);
+
+        // A missing catalog entry makes transloco return the key itself — so this both proves
+        // the scope prefix resolves AND that en/es stay in parity (a key present in only one
+        // language fails on the other run).
+        expect(translated).not.toBe(fullKey);
+        expect(typeof translated).toBe('string');
+        expect((translated as string).length).toBeGreaterThan(0);
+      }
+    },
+  );
+
+  it('depends on the eager scope load: the same key does NOT resolve before it', async () => {
+    // Guard against a false sense of safety: if these keys resolved without the scope load, the
+    // test above would prove nothing about `app.config.ts`'s initializer being required.
+    TestBed.configureTestingModule({
+      providers: [
+        provideTransloco({
+          config: {
+            availableLangs: ['en', 'es'],
+            defaultLang: 'en',
+            fallbackLang: 'en',
+            prodMode: false,
+            scopes: { keepCasing: true },
+          },
+          loader: ShippedCatalogLoader,
+        }),
+      ],
+    });
+    const transloco = TestBed.inject(TranslocoService);
+    await lastValueFrom(transloco.load('en')); // global scope only — no `navigation/en`
+
+    const fullKey = 'navigation.Impersonation.Errors.TargetPrivileged';
+    expect(transloco.translate(fullKey)).toBe(fullKey);
+
+    // …and it starts resolving as soon as the scope is loaded, which is what the app does before
+    // the first route (and therefore before any account-list toast) can render.
+    await lastValueFrom(transloco.load('navigation/en'));
+    expect(transloco.translate(fullKey)).toBe(navigationEn.Impersonation.Errors.TargetPrivileged);
   });
 });

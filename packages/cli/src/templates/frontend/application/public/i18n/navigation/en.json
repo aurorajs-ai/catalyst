@@ -4,7 +4,17 @@
     "Tooltip": "You are impersonating this account — click to return to your own session",
     "EndedNotice": "Impersonation ended. You are back in your own session.",
     "ExpiredNotice": "The impersonation session expired. You are back in your own session.",
-    "SwapRefusedNotice": "Impersonation could not start: another impersonated session is already active. You are still in your own session."
+    "SwapRefusedNotice": "Impersonation could not start: another impersonated session is already active. You are still in your own session.",
+    "NoStashedSessionNotice": "There is no session left to return to, so you have been signed out. Please sign in again.",
+    "Errors": {
+      "Chain": "Impersonation could not start: you are already impersonating an account. End the current impersonation first.",
+      "PermissionRefreshFailed": "Impersonation could not start: this account's permissions could not be refreshed. Please try again in a moment.",
+      "Self": "You cannot impersonate your own account.",
+      "TargetNoClient": "Impersonation could not start: this account has no client application configured, so no session can be issued for it.",
+      "TargetNotFound": "Impersonation could not start: this account cannot be impersonated.",
+      "TargetPrivileged": "Impersonation could not start: this account holds privileged permissions, so it cannot be impersonated.",
+      "Unavailable": "Impersonation is not available with the current authentication mode."
+    }
   },
   "Platform": "Platform",
   "Projects": "Projects",

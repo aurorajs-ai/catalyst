@@ -96,7 +96,8 @@ export class AuroraHubConsumerAdapter implements IAuthenticationStrategy {
 
     // F4 fix (security review, gate 12.2): the hub's `iamMeAccount` GraphQL query has no
     // `impersonatedBy` field (hub/satellite impersonation is explicitly out of scope for this
-    // change — proposal.md non-goals), so the raw response never carries it. Normalizing it to
+    // change — design.md Non-Goals: "Impersonation across the hub / authorization-code flow, or
+    // from a satellite app"), so the raw response never carries it. Normalizing it to
     // `null` here — rather than leaving it `undefined` — matters downstream: the impersonation
     // flow's V2 veto reads `AuthenticatedAccount.impersonatedBy`, and an `undefined` value would
     // fail the `!== null` / truthiness check identically to a real actor claim, refusing every

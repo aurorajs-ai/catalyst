@@ -12,7 +12,7 @@ import { Auth } from '@aurora/decorators';
 // authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
 import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports';
 import { CurrentAccount } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import { Injectable, ParseUUIDPipe, type ArgumentMetadata } from '@nestjs/common';
 import { Args, Context, Mutation, Resolver } from '@nestjs/graphql';
 import type { Request } from 'express';
 
@@ -42,8 +42,20 @@ export class OAuthCreateImpersonateTokenResolver {
     @Args('payload') payload: OAuthCreateImpersonateTokenGraphQLInput,
     @Context() context: { req: Request },
   ): Promise<OAuthImpersonateTokens> {
+    // S1 fix (judgment day, round 1): validate targetAccountId with the SAME pipe the REST
+    // controller uses (`@Body('targetAccountId', ParseUUIDPipe)`, the F9 fix) — GraphQL has no
+    // per-nested-field pipe wiring (`@Args('payload')` binds the whole input object, not
+    // `payload.targetAccountId`), so the pipe is invoked programmatically instead. Without this,
+    // a malformed id reached the loader, Postgres raised 22P02 invalid-uuid, and the handler's
+    // bare `catch` around the strict permission load (F3, fail-closed) reported it as 503
+    // impersonation_permission_refresh_failed instead of the 400 a client-input error deserves.
+    const targetAccountId = await new ParseUUIDPipe().transform(
+      payload.targetAccountId,
+      {} as ArgumentMetadata,
+    );
+
     const input: OAuthCreateImpersonateTokenInput = {
-      targetAccountId: payload.targetAccountId,
+      targetAccountId,
       requesterAccountId: currentAccount.id,
       requesterImpersonatedBy: currentAccount.impersonatedBy,
       ipAddress: extractIp(context.req),
