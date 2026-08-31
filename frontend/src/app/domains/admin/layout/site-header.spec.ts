@@ -1,0 +1,153 @@
+/**
+ * Tests for the impersonation indicator in `SiteHeader` (design D8, `frontend-account-impersonation`
+ * delta spec, "An indicator is visible for the whole impersonated session"). Focus:
+ *   - the badge renders ONLY while `TokenStore.isImpersonating()` is true,
+ *   - activating it calls `AuthenticationService.stopImpersonation()` (the rollback),
+ *   - the header only claims success when the rollback really happened (finding C10).
+ */
+import '@angular/compiler';
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import {
+  AuthenticationService,
+  BreadcrumbService,
+  LangService,
+  ThemePaletteService,
+  TokenStore,
+} from '@aurora';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { toast } from '@spartan-ng/brain/sonner';
+import { of } from 'rxjs';
+import { SiteHeader } from './site-header';
+
+beforeEach(() => {
+  // The constructor calls applyTheme('system') by default, which reads window.matchMedia —
+  // not implemented in this project's vitest/jsdom environment. Stub a neutral response.
+  vi.stubGlobal(
+    'matchMedia',
+    vi
+      .fn()
+      .mockReturnValue({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }),
+  );
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+function configureTestBed(
+  isImpersonating: boolean,
+  overrides: {
+    stopImpersonation?: ReturnType<typeof vi.fn>;
+    signOut?: ReturnType<typeof vi.fn>;
+    navigate?: ReturnType<typeof vi.fn>;
+  } = {},
+) {
+  const stopImpersonation = overrides.stopImpersonation ?? vi.fn().mockReturnValue(of(true));
+  const signOut = overrides.signOut ?? vi.fn().mockReturnValue(of(true));
+  const navigate = overrides.navigate ?? vi.fn().mockResolvedValue(true);
+
+  TestBed.configureTestingModule({
+    imports: [
+      SiteHeader,
+      TranslocoTestingModule.forRoot({
+        langs: {
+          en: {
+            navigation: {
+              Impersonation: {
+                Tooltip: 'End impersonation',
+                EndedNotice: 'Ended',
+                NoStashedSessionNotice: 'Nothing to return to',
+              },
+            },
+          },
+        },
+        translocoConfig: { defaultLang: 'en' },
+      }),
+    ],
+    providers: [
+      { provide: BreadcrumbService, useValue: { items: signal([]) } },
+      { provide: LangService, useValue: { panel: signal([]) } },
+      {
+        provide: ThemePaletteService,
+        useValue: { palettes: [], palette: signal('default'), set: vi.fn() },
+      },
+      { provide: TokenStore, useValue: { isImpersonating: signal(isImpersonating) } },
+      { provide: AuthenticationService, useValue: { stopImpersonation, signOut } },
+      { provide: Router, useValue: { navigate } },
+    ],
+  });
+
+  const fixture = TestBed.createComponent(SiteHeader);
+  fixture.detectChanges();
+  return { fixture, stopImpersonation, signOut, navigate };
+}
+
+function clickIndicator(fixture: ReturnType<typeof configureTestBed>['fixture']): void {
+  const icon = fixture.nativeElement.querySelector('ng-icon[name="lucideVenetianMask"]');
+  (icon.closest('button') as HTMLButtonElement).click();
+}
+
+describe('SiteHeader — impersonation indicator', () => {
+  let toastSuccess: ReturnType<typeof vi.spyOn>;
+  let toastInfo: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    toastSuccess = vi.spyOn(toast, 'success').mockImplementation(() => undefined as never);
+    toastInfo = vi.spyOn(toast, 'info').mockImplementation(() => undefined as never);
+  });
+
+  afterEach(() => {
+    toastSuccess.mockRestore();
+    toastInfo.mockRestore();
+  });
+
+  it('renders the indicator while the session is impersonated', () => {
+    const { fixture } = configureTestBed(true);
+    const rendered = fixture.nativeElement.querySelector('ng-icon[name="lucideVenetianMask"]');
+    expect(rendered).toBeTruthy();
+  });
+
+  it('does NOT render the indicator in a normal (non-impersonated) session', () => {
+    const { fixture } = configureTestBed(false);
+    const rendered = fixture.nativeElement.querySelector('ng-icon[name="lucideVenetianMask"]');
+    expect(rendered).toBeFalsy();
+  });
+
+  it('calls stopImpersonation() when the indicator is activated (the rollback)', () => {
+    const { fixture, stopImpersonation } = configureTestBed(true);
+
+    clickIndicator(fixture);
+
+    expect(stopImpersonation).toHaveBeenCalledOnce();
+  });
+
+  it('announces success only when the rollback actually happened', () => {
+    const { fixture, signOut } = configureTestBed(true);
+
+    clickIndicator(fixture);
+
+    expect(toastSuccess).toHaveBeenCalledOnce();
+    expect(signOut).not.toHaveBeenCalled();
+  });
+
+  it('does NOT claim success, and signs out, when there was nothing to roll back to (C10)', () => {
+    // `stopImpersonation()` reports `false`: no stashed session, so the active credential is STILL
+    // the impersonation token and the indicator is still visible.
+    const { fixture, signOut, navigate } = configureTestBed(true, {
+      stopImpersonation: vi.fn().mockReturnValue(of(false)),
+    });
+
+    clickIndicator(fixture);
+
+    // Non-tautological: the header used to toast "you are back in your own session" while the
+    // session had not changed at all — a success message for a no-op.
+    expect(toastSuccess).not.toHaveBeenCalled();
+    // A live impersonation credential with nothing behind it IS the end of the session — the same
+    // outcome the expiry path takes, rather than leaving the operator stuck as the target.
+    expect(toastInfo).toHaveBeenCalledOnce();
+    expect(signOut).toHaveBeenCalledOnce();
+    expect(navigate).toHaveBeenCalledWith(['/auth/sign-in']);
+  });
+});

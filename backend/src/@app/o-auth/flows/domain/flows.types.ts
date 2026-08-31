@@ -178,3 +178,40 @@ export interface OAuthRevokeTokenInput {
 export interface OAuthRevokeTokenResponse {
   revoked: boolean;
 }
+
+/**
+ * Canonical input accepted by the composite `OAuthCreateImpersonateTokenHandler`. Both transports
+ * (REST `POST /api/o-auth/impersonate` + GraphQL `oAuthCreateImpersonateToken`) parse their
+ * on-wire shape into THIS shape and call `handler.main(input)`. Both transports are already
+ * guarded by `@Auth('oAuth.credential.impersonalize')`, so `requesterAccountId` here is always the
+ * JWT-authenticated caller — NOT a client-supplied value.
+ *
+ * The handler owns the three anti-escalation vetoes (D5) and the not-found/inactive/no-client
+ * refusal; the service owns the permission-refreshing load, issuance, and the audit write.
+ */
+export interface OAuthCreateImpersonateTokenInput {
+  /** The account to impersonate. */
+  targetAccountId: string;
+  /** The JWT-authenticated caller — the real actor requesting the impersonation. */
+  requesterAccountId: string;
+  /**
+   * V2's source of truth: the requester's OWN principal's `impersonatedBy`
+   * (`AuthenticatedAccount.impersonatedBy`, propagated by `LocalProviderAdapter.validate`).
+   * Non-null means the requester is themselves inside an impersonated session — no
+   * impersonation chains (design D5, V2).
+   */
+  requesterImpersonatedBy: string | null;
+  ipAddress: string | null;
+  userAgent: string | null;
+}
+
+/**
+ * Response for a successful impersonation (design D4). Deliberately NOT `OAuthCreateTokenResponse`
+ * / `OAuthTokens`: an impersonation credential is access-token-only, non-renewable, and carries no
+ * `refresh_token` field at all — a distinct shape prevents a client from ever expecting one.
+ */
+export interface OAuthCreateImpersonateTokenResponse {
+  accessToken: string;
+  tokenType: 'Bearer';
+  expiresIn: number;
+}

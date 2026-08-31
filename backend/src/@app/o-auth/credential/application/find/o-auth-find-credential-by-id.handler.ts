@@ -3,7 +3,7 @@
  * @source cliter/o-auth/credential.aurora.yaml
  */
 import { OAuthCredential } from '@api/graphql';
-import { OAuthFindCredentialByIdService } from '@app/o-auth/credential';
+import { OAuthFindCredentialByIdService } from '@app/o-auth/credential/application/find/o-auth-find-credential-by-id.service';
 import { OAuthCredentialFieldSchema } from '@app/o-auth/credential/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

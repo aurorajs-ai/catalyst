@@ -93,6 +93,9 @@ export const auroraDrizzleSchema = {
  *  - `dashboardLayout.account` / `dashboardLayout.role` — dashboard-layout.graphql
  *    exposes both.
  *  - `oAuthCredential.account` — o-auth-credential.graphql exposes it.
+ *  - `oAuthCredential.impersonatorAccount` — o-auth-credential.graphql exposes it (add-account-
+ *    impersonation, D6): the real actor behind an IMPERSONATION row, distinct from `account`
+ *    (the target). Null for every other grant type.
  *  - `hubAppAccount.account` — hub-app-account.graphql exposes it (pivot side
  *    of hub/app's `accounts` many-to-many; the m2m itself is NOT in the
  *    GraphQL type, so no through-relation is declared for hubApp).
@@ -153,6 +156,10 @@ const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
   oAuthCredential: {
     account: r.one.iamAccount({
       from: r.oAuthCredential.accountId,
+      to: r.iamAccount.id,
+    }),
+    impersonatorAccount: r.one.iamAccount({
+      from: r.oAuthCredential.impersonatorAccountId,
       to: r.iamAccount.id,
     }),
   },

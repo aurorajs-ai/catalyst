@@ -32,4 +32,12 @@ export class AuthenticationDisabledService extends AuthenticationService {
   check(): Observable<boolean> {
     return of(true);
   }
+
+  impersonate(): Observable<boolean> {
+    return of(true);
+  }
+
+  stopImpersonation(): Observable<boolean> {
+    return of(true);
+  }
 }
