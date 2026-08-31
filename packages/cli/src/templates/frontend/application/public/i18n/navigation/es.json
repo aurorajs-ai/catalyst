@@ -4,7 +4,17 @@
     "Tooltip": "Estás suplantando esta cuenta — haz clic para volver a tu propia sesión",
     "EndedNotice": "Suplantación finalizada. Has vuelto a tu propia sesión.",
     "ExpiredNotice": "La sesión de suplantación ha caducado. Has vuelto a tu propia sesión.",
-    "SwapRefusedNotice": "No se pudo iniciar la suplantación: ya hay otra sesión suplantada activa. Sigues en tu propia sesión."
+    "SwapRefusedNotice": "No se pudo iniciar la suplantación: ya hay otra sesión suplantada activa. Sigues en tu propia sesión.",
+    "NoStashedSessionNotice": "No queda ninguna sesión a la que volver, así que se ha cerrado tu sesión. Vuelve a iniciar sesión.",
+    "Errors": {
+      "Chain": "No se pudo iniciar la suplantación: ya estás suplantando una cuenta. Finaliza la suplantación actual antes de iniciar otra.",
+      "PermissionRefreshFailed": "No se pudo iniciar la suplantación: no se han podido actualizar los permisos de esta cuenta. Vuelve a intentarlo en unos instantes.",
+      "Self": "No puedes suplantar tu propia cuenta.",
+      "TargetNoClient": "No se pudo iniciar la suplantación: esta cuenta no tiene una aplicación cliente configurada, así que no se puede emitir una sesión para ella.",
+      "TargetNotFound": "No se pudo iniciar la suplantación: esta cuenta no se puede suplantar.",
+      "TargetPrivileged": "No se pudo iniciar la suplantación: esta cuenta tiene permisos privilegiados, así que no se puede suplantar.",
+      "Unavailable": "La suplantación no está disponible con el modo de autenticación actual."
+    }
   },
   "Platform": "Plataforma",
   "Projects": "Proyectos",

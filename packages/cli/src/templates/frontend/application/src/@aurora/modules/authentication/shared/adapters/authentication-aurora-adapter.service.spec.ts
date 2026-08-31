@@ -15,6 +15,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
 import { Apollo } from 'apollo-angular';
 import { firstValueFrom, of, throwError } from 'rxjs';
+import { CREDENTIALS_KEY, ORIGIN_CREDENTIALS_KEY } from '../authentication';
 import { CurrentAccountService } from '../current-account.service';
 import { TokenStore } from '../token-store.service';
 import { AuthenticationAuroraAdapterService } from './authentication-aurora-adapter.service';
@@ -24,13 +25,16 @@ import { AuthenticationAuroraAdapterService } from './authentication-aurora-adap
 // aurora-graphql-error.handler.spec.ts) rather than vi.mock(), which races against earlier
 // real imports of the handler under isolate:false.
 let toastError: ReturnType<typeof vi.spyOn>;
+let toastInfo: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
   toastError = vi.spyOn(toast, 'error').mockImplementation(() => undefined as never);
+  toastInfo = vi.spyOn(toast, 'info').mockImplementation(() => undefined as never);
 });
 
 afterEach(() => {
   toastError.mockRestore();
+  toastInfo.mockRestore();
 });
 
 function makeInjector(deps: {
@@ -92,9 +96,9 @@ describe('AuthenticationAuroraAdapterService — impersonate', () => {
         variables: { payload: { targetAccountId: 'target-account-id' } },
       }),
     );
-    expect(beginImpersonation).toHaveBeenCalledWith(
-      expect.objectContaining({ accessToken: 'impersonation-access-token' }),
-    );
+    // Exact shape, not objectContaining: the stacked credential is access-token-only (design D4).
+    // A stray refreshToken here would be a fiction the rest of the session then relies on.
+    expect(beginImpersonation).toHaveBeenCalledWith({ accessToken: 'impersonation-access-token' });
     // Session-scoped state (current account + permissions) is re-materialized for the new session.
     expect(load).toHaveBeenCalled();
     // The operator lands on a route the new session is permitted to open.
@@ -170,23 +174,230 @@ describe('AuthenticationAuroraAdapterService — impersonate', () => {
   });
 });
 
+/**
+ * These use the REAL `TokenStore` (see `makeServiceWithStore` below) so the "nothing to unwind"
+ * case is the state production actually reaches, not a stub's constant. `stopImpersonation()` MUST
+ * report whether it really unwound (finding C10) — a caller that always hears `true` announces a
+ * success that did not happen.
+ */
 describe('AuthenticationAuroraAdapterService — stopImpersonation', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => localStorage.clear());
+
   it('unwinds the stack via the token store, reloads the current account, and navigates to a permitted route, with NO network call', async () => {
-    const mutate = vi.fn();
-    const beginImpersonation = vi.fn();
-    const endImpersonation = vi.fn();
-    const load = vi.fn();
-    const navigate = vi.fn();
-    const injector = makeInjector({ mutate, beginImpersonation, endImpersonation, load, navigate });
-    const service = makeService(injector);
+    const store = new TokenStore();
+    const operator = { accessToken: normalToken(), refreshToken: 'operator-refresh' };
+    store.setCredentials(operator);
+    store.beginImpersonation({ accessToken: impersonationToken() });
+    const { service, mutate, navigate, load } = makeServiceWithStore(store);
 
     const result = await firstValueFrom(service.stopImpersonation());
 
     expect(result).toBe(true);
-    expect(endImpersonation).toHaveBeenCalled();
+    expect(store.accessToken()).toBe(operator.accessToken);
+    expect(store.isImpersonating()).toBe(false);
     expect(load).toHaveBeenCalled();
     expect(navigate).toHaveBeenCalledWith(['/']);
     // An impersonation token cannot be revoked server-side (design D4) — rollback is purely local.
     expect(mutate).not.toHaveBeenCalled();
+  });
+
+  it('reports FALSE and changes nothing when there is no stashed session to restore', async () => {
+    const store = new TokenStore();
+    // A live impersonation credential with nothing behind it (another tab signed out, or the
+    // stash entry was removed by hand).
+    const impersonation = { accessToken: impersonationToken() };
+    store.setCredentials(impersonation);
+    const { service, navigate, load } = makeServiceWithStore(store);
+
+    const result = await firstValueFrom(service.stopImpersonation());
+
+    // Non-tautological: `endImpersonation()` is a silent no-op with an empty stash, so returning
+    // `true` here makes every caller announce a rollback that never happened — the active
+    // credential is still the impersonation token and the indicator is still visible.
+    expect(result).toBe(false);
+    expect(store.accessToken()).toBe(impersonation.accessToken);
+    expect(store.isImpersonating()).toBe(true);
+    expect(load).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * `check()` is what every route guard calls (`authenticationPasswordGuard` → `check()` → redirect
+ * to `/auth/sign-in` when false). These tests use the REAL `TokenStore` on purpose: a stub that
+ * answers `refreshToken: () => 'refresh'` invents a shape production never creates for an
+ * impersonation credential (access-token-only, design D4) and would hide the whole class of bugs
+ * where `check()` treats a missing refresh token as "no session".
+ */
+function makeJwt(payload: Record<string, unknown>): string {
+  return `${btoa(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))}.${btoa(JSON.stringify(payload))}.fake-signature`;
+}
+
+function normalToken(aci = 'actor-1', expOffsetSeconds = 3600): string {
+  return makeJwt({ aci, exp: Math.floor(Date.now() / 1000) + expOffsetSeconds });
+}
+
+function impersonationToken(expOffsetSeconds = 900): string {
+  return makeJwt({
+    aci: 'target-1',
+    act: { aci: 'actor-1' },
+    exp: Math.floor(Date.now() / 1000) + expOffsetSeconds,
+  });
+}
+
+/** Wires the service around a REAL `TokenStore`, so the credential stack behaves as in production. */
+function makeServiceWithStore(
+  store: TokenStore,
+  mutate: ReturnType<typeof vi.fn> = vi.fn(),
+): {
+  service: AuthenticationAuroraAdapterService;
+  mutate: ReturnType<typeof vi.fn>;
+  navigate: ReturnType<typeof vi.fn>;
+  load: ReturnType<typeof vi.fn>;
+} {
+  const navigate = vi.fn();
+  const load = vi.fn();
+  const injector = Injector.create({
+    providers: [
+      { provide: Apollo, useValue: { mutate } },
+      { provide: Router, useValue: { navigate } },
+      { provide: TokenStore, useValue: store },
+      { provide: CurrentAccountService, useValue: { load } },
+      { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+    ],
+  });
+
+  return { service: makeService(injector), mutate, navigate, load };
+}
+
+describe('AuthenticationAuroraAdapterService — check() during an impersonated session', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => localStorage.clear());
+
+  it('keeps an impersonated session authenticated and its stash intact, even though the impersonation credential has no refresh token', async () => {
+    const store = new TokenStore();
+    const operator = { accessToken: normalToken(), refreshToken: 'operator-refresh' };
+    store.setCredentials(operator);
+    // Exactly what `impersonate()` stacks in production: access token only, no refresh token.
+    store.beginImpersonation({ accessToken: impersonationToken() });
+    const { service } = makeServiceWithStore(store);
+
+    const authenticated = await firstValueFrom(service.check());
+
+    // Non-tautological: with the "no refresh token ⇒ no session" rule applied to impersonated
+    // sessions, this is `false` AND the assertions below fail — the guard would bounce the
+    // operator to /auth/sign-in on the very first navigation after starting an impersonation.
+    expect(authenticated).toBe(true);
+    expect(store.isImpersonating()).toBe(true);
+    // The stash is the ONLY way back to the operator's own session: it must survive `check()`.
+    expect(localStorage.getItem(ORIGIN_CREDENTIALS_KEY)).toBe(btoa(JSON.stringify(operator)));
+  });
+
+  it('rolls the operator back into their own session — never signs them out — when the impersonation credential has expired', async () => {
+    const store = new TokenStore();
+    const operator = { accessToken: normalToken(), refreshToken: 'operator-refresh' };
+    store.setCredentials(operator);
+    store.beginImpersonation({ accessToken: impersonationToken(-60) });
+    const { service, load, navigate } = makeServiceWithStore(store);
+
+    const authenticated = await firstValueFrom(service.check());
+
+    // The operator stays authenticated AS THEMSELVES; an expired impersonation credential must
+    // never strand them at the sign-in screen with a live stash in localStorage.
+    expect(authenticated).toBe(true);
+    expect(store.accessToken()).toBe(operator.accessToken);
+    expect(store.isImpersonating()).toBe(false);
+    expect(localStorage.getItem(ORIGIN_CREDENTIALS_KEY)).toBeNull();
+    expect(toastInfo).toHaveBeenCalledOnce();
+    // Session-scoped state MUST be re-materialized on this path too (C9). Without it the
+    // credential is the operator's while `CurrentAccountService` still holds the TARGET's
+    // displayName/email/permissions and the header badge is gone (`isImpersonating()` is now
+    // false): the operator browses with the target's identity rendered in the shell and a sidebar
+    // filtered by the target's permission set, with no warning, until a full reload.
+    expect(load).toHaveBeenCalledTimes(1);
+    // …but NOT the redirect: `check()` runs inside a route guard, and navigating here would cancel
+    // the navigation the guard is resolving. The delta spec requires that navigation to proceed.
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('still clears and reports false for a NON-impersonated session with no refresh token', async () => {
+    const store = new TokenStore();
+    store.setCredentials({ accessToken: normalToken() });
+    const { service } = makeServiceWithStore(store);
+
+    const authenticated = await firstValueFrom(service.check());
+
+    // The relaxation is scoped to impersonation: a normal session without a refresh token is
+    // unrecoverable and must still be cleared.
+    expect(authenticated).toBe(false);
+    expect(store.authenticated()).toBe(false);
+  });
+});
+
+/**
+ * `signOut()` must revoke server-side (RFC 7009) whatever refresh token the session actually owns.
+ * During an impersonated session the ACTIVE credential has none (design D4) and the operator's real
+ * refresh token is reachable only through the stash — which `clear()` then deletes. These tests use
+ * the REAL `TokenStore` so that asymmetry is visible.
+ */
+describe('AuthenticationAuroraAdapterService — signOut() during an impersonated session', () => {
+  function revokeOk(): ReturnType<typeof vi.fn> {
+    return vi.fn().mockReturnValue(of({ data: { oAuthRevokeToken: true } }));
+  }
+
+  beforeEach(() => localStorage.clear());
+  afterEach(() => localStorage.clear());
+
+  it("revokes the OPERATOR's refresh token, not the impersonation credential's missing one", async () => {
+    const store = new TokenStore();
+    store.setCredentials({ accessToken: normalToken(), refreshToken: 'operator-refresh' });
+    store.beginImpersonation({ accessToken: impersonationToken() });
+    const mutate = revokeOk();
+    const { service } = makeServiceWithStore(store, mutate);
+
+    const result = await firstValueFrom(service.signOut());
+
+    expect(result).toBe(true);
+    // Non-tautological: reading `refreshToken()` off the ACTIVE (impersonation) credential yields
+    // '', which either skips the revocation entirely or sends an empty token — the operator would
+    // believe they revoked a session that stays valid server-side until it expires.
+    expect(mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ variables: { payload: { token: 'operator-refresh' } } }),
+    );
+    // Signing out is still a full sign-out: no session left behind in either slot.
+    expect(store.authenticated()).toBe(false);
+    expect(localStorage.getItem(CREDENTIALS_KEY)).toBeNull();
+    expect(localStorage.getItem(ORIGIN_CREDENTIALS_KEY)).toBeNull();
+  });
+
+  it('clears locally without a bogus revocation when the impersonated session has no stash', async () => {
+    const store = new TokenStore();
+    // No stash: the operator's session is gone (another tab signed out, or a hand-edited entry).
+    store.setCredentials({ accessToken: impersonationToken() });
+    const mutate = revokeOk();
+    const { service } = makeServiceWithStore(store, mutate);
+
+    const result = await firstValueFrom(service.signOut());
+
+    expect(result).toBe(true);
+    // There is no refresh token anywhere to revoke — calling the mutation with '' would be noise.
+    expect(mutate).not.toHaveBeenCalled();
+    expect(store.authenticated()).toBe(false);
+  });
+
+  it('is unchanged for a normal session: revokes the active refresh token and clears', async () => {
+    const store = new TokenStore();
+    store.setCredentials({ accessToken: normalToken(), refreshToken: 'own-refresh' });
+    const mutate = revokeOk();
+    const { service } = makeServiceWithStore(store, mutate);
+
+    const result = await firstValueFrom(service.signOut());
+
+    expect(result).toBe(true);
+    expect(mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ variables: { payload: { token: 'own-refresh' } } }),
+    );
+    expect(store.authenticated()).toBe(false);
   });
 });

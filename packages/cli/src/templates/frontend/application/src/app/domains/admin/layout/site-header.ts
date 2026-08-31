@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   AuthenticationService,
   BreadcrumbService,
@@ -256,6 +256,7 @@ export class SiteHeader {
   private readonly themePaletteService = inject(ThemePaletteService);
   private readonly tokenStore = inject(TokenStore);
   private readonly authentication = inject(AuthenticationService);
+  private readonly router = inject(Router);
 
   // signals
   readonly currentLang = signal(this.transloco.getActiveLang());
@@ -318,8 +319,22 @@ export class SiteHeader {
   }
 
   endImpersonation(): void {
-    this.authentication.stopImpersonation().subscribe(() => {
-      toast.success(this.transloco.translate('navigation.Impersonation.EndedNotice'));
+    this.authentication.stopImpersonation().subscribe((ended) => {
+      if (ended) {
+        toast.success(this.transloco.translate('navigation.Impersonation.EndedNotice'));
+        return;
+      }
+
+      // C10: the rollback did NOT happen — there is no stashed operator session behind the live
+      // impersonation credential (another tab signed out, or the stash entry was removed). Claiming
+      // "you are back in your own session" here would be a success message for a no-op, with the
+      // indicator still visible and every request still carrying the target's token. With nothing
+      // to return to, this IS the end of the session — the same outcome the expiry path takes.
+      toast.info(this.transloco.translate('navigation.Impersonation.NoStashedSessionNotice'));
+      this.authentication.signOut().subscribe({
+        next: () => void this.router.navigate(['/auth/sign-in']),
+        error: () => void this.router.navigate(['/auth/sign-in']),
+      });
     });
   }
 

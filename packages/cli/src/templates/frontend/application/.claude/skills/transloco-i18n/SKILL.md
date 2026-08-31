@@ -242,3 +242,24 @@ which covers:
 | Sidebar/layout not rendering | `*transloco` on element with `<ng-content>` | Use `translate()` in class instead |
 | Translations not updating on lang change | Using `langChanges$` | Use `selectTranslation('scope')` instead |
 | Grid columns not updating on lang change | Static column labels resolved at init | Use `label: () => translator?.translate(...) ?? fallback` |
+
+## Keys the BACKEND sends (`translation` in an error body)
+
+A backend error can carry `translation: '<scope>.<path>'`; the Apollo error link resolves it with
+Transloco and falls back to the body's `message`. With NEITHER field present the toast renders
+`undefined` — a real incident, not a hypothetical.
+
+Two rules follow:
+
+- A domain error that can reach the global toast carries **both** `message` (English, developer
+  facing) and `translation`. Copying the shape of a neighbouring error is not enough: the `/token`
+  flow errors ship bare on purpose, because sign-in suppresses them with `context.skipGlobalErrors`
+  and renders them inline.
+- Put the key in a scope that is **already loaded** when the refusal can happen. `navigation` is
+  loaded eagerly by a blocking app initializer, so it is safe from any screen; a lazily-loaded
+  scope would render the raw key instead — no better than `undefined`.
+
+Adding the key on one side only is invisible to both sides' own tests: the backend spec asserts its
+own literal, the frontend spec asserts its own catalog. `scripts/contracts/README.md` explains that
+failure class and holds the suite that cross-checks the two (`pnpm test:contracts`); if you add or
+rename a backend-sent key, extend that contract with it.

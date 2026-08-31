@@ -38,6 +38,14 @@ export class TokenStore {
   readonly accessToken = computed(() => this._credentials()?.accessToken ?? '');
   readonly refreshToken = computed(() => this._credentials()?.refreshToken ?? '');
   readonly isImpersonating = computed(() => getActorAccountId(this.accessToken()) !== null);
+  /**
+   * `true` iff the origin slot holds a session to roll back to. Read it BEFORE deciding to unwind
+   * an impersonation: `isImpersonating()` says "the ACTIVE token is impersonated", which stays
+   * `true` after a no-op `endImpersonation()`, so a caller that unwinds blindly with an empty
+   * stash dead-ends on the same expired token. It is UX state, never an authorization signal —
+   * `isImpersonating` must keep deriving from the token, not from this.
+   */
+  readonly hasStashedSession = computed(() => this._originCredentials() !== null);
 
   setCredentials(credentials: OAuthTokens): void {
     localStorage.setItem(CREDENTIALS_KEY, btoa(JSON.stringify(credentials)));

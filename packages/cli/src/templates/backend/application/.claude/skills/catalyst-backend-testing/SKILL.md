@@ -391,3 +391,9 @@ pulling the ids you need, rather than hand-writing strings.
   structure skill is the source of truth; this skill assumes it. Inside an acceptance spec, prefer
   the `@`-aliases (`@api/`, `@app/`, `@aurora/`, `@bridges/`, `@config/`) over relative `../src/`
   imports so a spec's location never dictates its import depth.
+- **`scripts/contracts/README.md`** (not a skill — a monorepo-level suite) — when the thing you need
+  to assert is that a BACKEND artefact agrees with a FRONTEND one, a Jest spec here cannot do it
+  honestly: it would compare the backend value against a literal the spec itself declares, staying
+  green while the two sides disagree. That is a cross-side contract test; read the four admission
+  conditions in that README before writing one, and note the decisive filter — if this suite could
+  make the assertion meaningfully, it belongs here, not there.

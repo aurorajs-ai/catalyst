@@ -4,6 +4,7 @@ export * from './impersonation-self.error';
 export * from './impersonation-target-no-client.error';
 export * from './impersonation-target-not-found.error';
 export * from './impersonation-target-privileged.error';
+export * from './impersonation-unavailable.error';
 export * from './invalid-client.error';
 export * from './invalid-grant.error';
 export * from './invalid-request.error';

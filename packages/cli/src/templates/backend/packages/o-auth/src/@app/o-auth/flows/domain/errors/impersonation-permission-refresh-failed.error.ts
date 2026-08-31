@@ -14,14 +14,21 @@ import { HttpStatus, ServiceUnavailableException } from '@nestjs/common';
  * because the condition is transient and infrastructural (a downstream query/write failed), not
  * a client input problem.
  *
- * `statusCode` is included in the body so the NestJS Apollo driver's
- * `createTransformHttpErrorFn` sets `extensions.originalError`.
+ * `statusCode` and `error` are included in the body so the NestJS Apollo driver's
+ * `createTransformHttpErrorFn` sets `extensions.originalError`. `message` and `translation` are
+ * ALSO required, unlike this class's `/token`-only siblings (`invalid-client.error.ts` etc.):
+ * this mutation is fired from the ordinary IAM account list UI action, not the sign-in flow, so
+ * it reaches the GLOBAL error toast (`aurora-graphql-error.handler.ts`) instead of being
+ * suppressed via `context.skipGlobalErrors` — see design.md D5, "frontend toast requires
+ * message+translation".
  */
 export class ImpersonationPermissionRefreshFailedError extends ServiceUnavailableException {
   constructor() {
     super({
       statusCode: HttpStatus.SERVICE_UNAVAILABLE,
       error: 'impersonation_permission_refresh_failed',
+      message: "Could not refresh the target account's permissions; impersonation was refused.",
+      translation: 'navigation.Impersonation.Errors.PermissionRefreshFailed',
     });
   }
 }

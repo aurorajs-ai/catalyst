@@ -2,9 +2,15 @@ import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential';
 // Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
 // authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
+import { TokenIssuanceDisabledError } from '@aurora/modules/authentication/domain/errors';
 import { ACCOUNT_LOADER, JWT_SIGNER } from '@aurora/modules/authentication/domain/ports';
+import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { ImpersonationTargetNotFoundError } from '../../../domain/errors';
+import {
+  ImpersonationTargetNoClientError,
+  ImpersonationTargetNotFoundError,
+  ImpersonationUnavailableError,
+} from '../../../domain/errors';
 import type { OAuthCreateImpersonateTokenInput } from '../../../domain/flows.types';
 import { OAuthCreateImpersonateTokenService } from './o-auth-create-impersonate-token.service';
 
@@ -156,5 +162,61 @@ describe('OAuthCreateImpersonateTokenService', () => {
     );
     expect(createAccessToken.main).not.toHaveBeenCalled();
     expect(createCredential.main).not.toHaveBeenCalled();
+  });
+
+  // S3 fix (judgment day, round 1): the handler already checks isActive/clientId, but this
+  // defensive re-load only checked `!target` — a target deactivated, or whose clientId went
+  // null, between the handler's veto and THIS load would still get signed a token (isActive
+  // race) or hit a NOT NULL insert failure surfaced as a raw 500 (clientId race) instead of the
+  // documented typed refusal. Both races must re-check exactly what the handler checks.
+  it('S3 — throws ImpersonationTargetNotFoundError if the target became inactive between the handler check and this load (race condition)', async () => {
+    accountLoader.loadById.mockResolvedValue(buildTargetAccount({ isActive: false }));
+
+    await expect(service.main(buildInput())).rejects.toBeInstanceOf(
+      ImpersonationTargetNotFoundError,
+    );
+    expect(createAccessToken.main).not.toHaveBeenCalled();
+    expect(createCredential.main).not.toHaveBeenCalled();
+  });
+
+  it("S3 — throws ImpersonationTargetNoClientError if the target's clientId became null between the handler check and this load (race condition)", async () => {
+    accountLoader.loadById.mockResolvedValue(buildTargetAccount({ clientId: null }));
+
+    await expect(service.main(buildInput())).rejects.toBeInstanceOf(
+      ImpersonationTargetNoClientError,
+    );
+    expect(createAccessToken.main).not.toHaveBeenCalled();
+    expect(createCredential.main).not.toHaveBeenCalled();
+  });
+
+  // C3 fix (judgment day, round 1): outside local-provider mode `JwtSignerAdapter.signAccess`
+  // refuses because token issuance is disabled for the active mode. That refusal — and ONLY that
+  // one — is the "mode limitation" the ImpersonationUnavailableError message describes, so the
+  // signer marks it with a typed `TokenIssuanceDisabledError` the service can recognize.
+  it('C3 — throws ImpersonationUnavailableError when token issuance is disabled for the active mode', async () => {
+    jwtSigner.signAccess.mockRejectedValue(new TokenIssuanceDisabledError('aurora-hub'));
+
+    await expect(service.main(buildInput())).rejects.toBeInstanceOf(ImpersonationUnavailableError);
+    expect(createAccessToken.main).not.toHaveBeenCalled();
+    expect(createCredential.main).not.toHaveBeenCalled();
+  });
+
+  // C12 fix (judgment day, round 2): the blanket `catch { throw new ImpersonationUnavailableError() }`
+  // reported a genuine signing failure (unreadable/invalid private key, a jose defect) as the mode
+  // limitation and logged it nowhere — a misleading 503 with the original cause discarded.
+  it('C12 — re-throws a genuine signing failure instead of disguising it as the mode limitation, and logs it', async () => {
+    const cause = new Error('error:0909006C:PEM routines:get_name:no start line');
+    jwtSigner.signAccess.mockRejectedValue(cause);
+    const logError = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+
+    // Non-tautological: with the blanket catch this rejects with ImpersonationUnavailableError
+    // ("Impersonation is not available with the current authentication mode"), which is a lie —
+    // the mode is fine, the key material is broken — and nothing is written to the log.
+    await expect(service.main(buildInput())).rejects.toBe(cause);
+    expect(logError).toHaveBeenCalledTimes(1);
+    expect(createAccessToken.main).not.toHaveBeenCalled();
+    expect(createCredential.main).not.toHaveBeenCalled();
+
+    logError.mockRestore();
   });
 });
