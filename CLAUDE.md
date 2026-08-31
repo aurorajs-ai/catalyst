@@ -106,6 +106,49 @@ For **Medium** and **Complex** tasks — on ANY execution path (superpowers, Ope
 - On completion: finish with a PR to `main` (follow `superpowers:finishing-a-development-branch`); the verification/security gates below run BEFORE that PR as usual.
 - **Minor** tasks (localized change, 1–2 files) do NOT trigger this proposal — never offer a worktree for them.
 
+### Architectural Artifact Gate (FOURTH gate — no artifact is created on AI initiative)
+
+**You NEVER create an architectural artifact on your own.** Not when it looks small, not when it is
+obviously a good idea, not when a reviewer, a judge, a skill or a sub-agent recommended it — a
+recommendation from any of those is NOT human consent. The rule binds regardless of task weight: a
+Minor task that needs a new artifact stops here.
+
+**What counts as one.** The test is whether the thing changes the SHAPE of the project instead of
+filling a shape that already exists:
+
+- a new top-level directory with its own runner, npm script, or CI step;
+- a new CATEGORY of anything — test kind, rule catalog, provider, gate, workflow, skill;
+- a new bounded context, module, port, or adapter pattern;
+- a new convention that future work is expected to follow;
+- any change to the generation contract or to `packages/cli/` template shape.
+
+**What does NOT count** (build these normally, following the existing shape): a file inside an
+existing module that follows that module's established pattern (a handler, a service, a domain file,
+a `.spec.ts` beside its subject); a migration produced by the tooling; an i18n key; an edit to a
+generated file; a new test in an existing suite.
+
+Unsure which side it falls on? Treat it as architectural and ask. The cost of asking is one message;
+the cost of a wrong artifact is every future reader inheriting it.
+
+**When you detect the need, do these five in order and then STOP:**
+
+1. Explain the reason for creating it, in detail — the concrete failure or gap it closes, with
+   evidence, not a hypothetical.
+2. Evaluate whether it CONFLICTS with an existing artifact, or whether something already covers the
+   need. Go mechanism by mechanism and say why each one does or does not fit. This is the
+   anti-proliferation filter: most "new artifact" needs are an existing artifact used properly.
+3. Evaluate its impact on the rest of the Aurora Catalyst architecture — what else must change, what
+   it constrains from now on, what it costs to maintain or to remove later.
+4. Document its use for future AI executions: what belongs in it, what does NOT, and where the next
+   reader finds that (a `README.md` beside it, plus a pointer from the skill someone reads before
+   touching that area).
+5. Create it ONLY with explicit human consent, given after the human has understood its scope and
+   necessity. Present 1–4, ask, and WAIT — per **Core rules**, a question means stop, never assume
+   the answer. Silence, a prior "adelante" about other work, or a green review are not consent.
+
+If consent is not given, record the need as a deferred follow-up (with its reason and entry point)
+instead of building it.
+
 ### Quality Gates by Task Weight
 
 Gates live in the ORCHESTRATOR, not in hooks — judging a change needs judgment; a script cannot tell a typo from a new function. They apply to any non-trivial **hand-written** code, inside opsx (`opsx:apply`) AND on the direct path — gated by the change, not by whether a formal opsx flow ran.

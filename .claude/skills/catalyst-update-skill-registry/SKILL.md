@@ -85,9 +85,12 @@ Discover the scopes first, then read every `SKILL.md` inside them — never a ha
 #                        only prunes the top-level one and lets dependency-shipped
 #                        skills leak in — dotenv ships two).
 #   src/templates        the CLI's codegen scaffolds mirror the real .claude/.
+#   dist                 the BUILT copies of those scaffolds mirror them again. Without this
+#                        prune the scan reports 76 files against 39 registry entries and the
+#                        Step 5 verification sends you investigating a mismatch that is not one.
 #   */.claude/skills/*   restricts to Claude scopes; `frontend/.agents/skills/`
 #                        belongs to another tool and is not in this registry.
-for f in $(find . -name node_modules -prune -o -path './packages/cli/src/templates' -prune \
+for f in $(find . -name node_modules -prune -o -path './packages/cli/src/templates' -prune -o -path './packages/cli/dist' -prune \
             -o -path '*/.claude/skills/*/SKILL.md' -print | sort); do
   echo "=== $f ==="
   awk '/^---$/{c++; next} c==1{print}' "$f"
@@ -194,7 +197,7 @@ After writing the REGISTRY:
 
 1. Count the `SKILL.md` files the Step 1 scan found, per scope:
    ```bash
-   find . -name node_modules -prune -o -path './packages/cli/src/templates' -prune \
+   find . -name node_modules -prune -o -path './packages/cli/src/templates' -prune -o -path './packages/cli/dist' -prune \
      -o -path '*/.claude/skills/*/SKILL.md' -print | sed -E 's|/\.claude/skills/.*||' | sort | uniq -c
    ```
 2. Count entries in the generated REGISTRY
@@ -220,11 +223,11 @@ After writing the REGISTRY:
 
 ```bash
 # List every skill across every scope, grouped by scope
-find . -name node_modules -prune -o -path './packages/cli/src/templates' -prune \
+find . -name node_modules -prune -o -path './packages/cli/src/templates' -prune -o -path './packages/cli/dist' -prune \
   -o -path '*/.claude/skills/*/SKILL.md' -print | sed -E 's|/\.claude/skills/.*||' | sort | uniq -c
 
 # Extract frontmatter from every SKILL.md (same scan as Step 1)
-for f in $(find . -name node_modules -prune -o -path './packages/cli/src/templates' -prune \
+for f in $(find . -name node_modules -prune -o -path './packages/cli/src/templates' -prune -o -path './packages/cli/dist' -prune \
             -o -path '*/.claude/skills/*/SKILL.md' -print | sort); do
   echo "=== $f ==="
   awk '/^---$/{c++; next} c==1{print}' "$f"
