@@ -1,7 +1,11 @@
 import type { Provider } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ExtractJwt, type StrategyOptionsWithRequest } from 'passport-jwt';
-import { AUTHENTICATION_STRATEGY, type IAuthenticationStrategy } from '../../domain/ports';
+import {
+  AUTHENTICATION_STRATEGY,
+  type AuthenticatedAccount,
+  type IAuthenticationStrategy,
+} from '../../domain/ports';
 import { resolveAuthenticationMode } from '../../domain/resolve-authentication-mode';
 import { AuroraHubConsumerAdapter } from '../strategies/aurora-hub/aurora-hub-consumer.adapter';
 import { LocalProviderAdapter } from '../strategies/local-provider/local-provider.adapter';
@@ -44,7 +48,7 @@ const noneStrategy: IAuthenticationStrategy = {
       secretOrKey: NONE_STRATEGY_DUMMY_SECRET,
     };
   },
-  validate(): Promise<object> {
+  validate(): Promise<AuthenticatedAccount> {
     // This method is NEVER called in none mode: the guard short-circuits before passport.
     // If somehow reached, fail loudly so the bug is visible immediately.
     throw new Error('noneStrategy.validate() must never be invoked');

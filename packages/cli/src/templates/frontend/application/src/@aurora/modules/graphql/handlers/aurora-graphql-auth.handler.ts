@@ -1,5 +1,7 @@
 import { inject, Injector } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoService } from '@jsverse/transloco';
+import { toast } from '@spartan-ng/brain/sonner';
 import { environment } from 'environments/environment';
 import { finalize, firstValueFrom } from 'rxjs';
 import { AuthenticationService } from '../../authentication/shared/authentication.service';
@@ -36,6 +38,9 @@ export const auroraGraphqlAuthHandler: GraphQLAuthHandler = {
   handleUnauthorized(): void {
     console.warn('[GraphQL] Unauthorized request — no auth handler configured');
   },
+  handleImpersonationExpiry(): void {
+    console.warn('[GraphQL] Impersonation expired — no auth handler configured');
+  },
 };
 
 /**
@@ -60,6 +65,10 @@ export function auroraGraphqlAuthHandlerFactory(): GraphQLAuthHandler {
   // signOut + redirect, not N (which would fire N oAuthRevokeToken mutations + N navigations).
   // Reset on settle so a later session can still sign out.
   let signingOut = false;
+
+  // Coalesce concurrent impersonation rollbacks the same way — N operations failing at once
+  // during an impersonated session must trigger ONE rollback + notice, not N.
+  let rollingBackImpersonation = false;
 
   return {
     async getAuthorizationHeader(operationName: string | null): Promise<string | null> {
@@ -99,6 +108,24 @@ export function auroraGraphqlAuthHandlerFactory(): GraphQLAuthHandler {
         .subscribe({
           next: () => void router.navigate(['/auth/sign-in']),
           error: () => void router.navigate(['/auth/sign-in']),
+        });
+    },
+
+    handleImpersonationExpiry(): void {
+      // The impersonation token has no refresh token (design D4), so a normal refresh/sign-out
+      // must never run here — it would sign the OPERATOR out of their own stacked session, not
+      // just end the impersonation. `stopImpersonation()` restores the operator's session and
+      // navigates; the toast informs them the impersonation ended (frontend-account-impersonation
+      // delta spec, "Expiry of the impersonation credential" requirement).
+      if (rollingBackImpersonation) return;
+      rollingBackImpersonation = true;
+      const transloco = injector.get(TranslocoService);
+      injector
+        .get(AuthenticationService)
+        .stopImpersonation()
+        .pipe(finalize(() => (rollingBackImpersonation = false)))
+        .subscribe(() => {
+          toast.info(transloco.translate('navigation.Impersonation.ExpiredNotice'));
         });
     },
   };

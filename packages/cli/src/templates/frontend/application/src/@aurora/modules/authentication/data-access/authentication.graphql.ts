@@ -15,11 +15,20 @@ export const oAuthRevokeToken = gql`
   }
 `;
 
-// Note: `oAuthCreateImpersonalizeCredentials` was removed here — it had no backend counterpart
-// (no `impersonalize`/`impersonate` mutation exists anywhere in the schema) and no frontend
-// consumer. It was dead, unreachable code that `graphql:types` validation now catches.
-//
-// `iamForgotPasswordUserMutation`/`iamResetPasswordUserMutation` were ALSO removed here — they
+// Deliberately NOT `OAuthTokens`: the impersonation response has no `refreshToken` field at all
+// (access-token-only, non-renewable — see design D4). `OAuthImpersonateTokens` is the distinct
+// GraphQL type declared in `backend/src/@api/o-auth/flows/graphql/flows.graphql`.
+export const oAuthCreateImpersonateToken = gql`
+  mutation oAuthCreateImpersonateToken($payload: OAuthCreateImpersonateTokenInput!) {
+    oAuthCreateImpersonateToken(payload: $payload) {
+      accessToken
+      tokenType
+      expiresIn
+    }
+  }
+`;
+
+// `iamForgotPasswordUserMutation`/`iamResetPasswordUserMutation` were removed here — they
 // duplicated the `IamForgotPasswordUser`/`IamResetPasswordUser` operation names now emitted by the
 // GENERATED `iam/user` module (its `additionalApis` config), which is validated correct against the
 // schema and already has zero consumers here (both were unused stubs — see

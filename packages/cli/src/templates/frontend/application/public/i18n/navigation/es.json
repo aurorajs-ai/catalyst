@@ -1,5 +1,11 @@
 {
   "Feedback": "Comentarios",
+  "Impersonation": {
+    "Tooltip": "Estás suplantando esta cuenta — haz clic para volver a tu propia sesión",
+    "EndedNotice": "Suplantación finalizada. Has vuelto a tu propia sesión.",
+    "ExpiredNotice": "La sesión de suplantación ha caducado. Has vuelto a tu propia sesión.",
+    "SwapRefusedNotice": "No se pudo iniciar la suplantación: ya hay otra sesión suplantada activa. Sigues en tu propia sesión."
+  },
   "Platform": "Plataforma",
   "Projects": "Proyectos",
   "Support": "Soporte",

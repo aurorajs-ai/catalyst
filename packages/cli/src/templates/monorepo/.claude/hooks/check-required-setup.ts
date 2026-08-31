@@ -1,7 +1,8 @@
 #!/usr/bin/env tsx
 /**
  * SessionStart hook — verify the project's REQUIRED harness setup: the plugins are
- * installed AND enabled, and the required output style is active.
+ * installed AND enabled, the required output style is active, and the `openspec`
+ * CLI is on PATH.
  *
  * Skills/commands/agents/hooks travel with the repo in `.claude/`; PLUGINS do not —
  * they are external per-user installs. This hook is the recurring safety net that
@@ -27,6 +28,10 @@
  * `output-styles/asd-ste100.md` inside the `ste100@codely` plugin. The two checks
  * are related but independent: the plugin only PROVIDES the style, it does not
  * activate it.
+ *
+ * Required CLI: `openspec` (`@fission-ai/openspec`, global install) — backs the
+ * /opsx:* commands. Like the plugins, it is per-user and cannot travel with the
+ * repo.
  *
  * NON-BLOCKING by design. It NEVER stops the session:
  *   - Acts only on `source == "startup"` (skips resume/clear/compact to avoid noise).
@@ -64,6 +69,16 @@ export const REQUIRED: RequiredPlugin[] = [
 ];
 
 export const REQUIRED_OUTPUT_STYLE = 'ste100:ASD-STE100';
+
+/**
+ * The `openspec` CLI backs the /opsx:* workflow. Same defect shape as the plugins:
+ * it is a global per-user install, so the repo cannot carry it.
+ */
+export const REQUIRED_CLI = {
+  command: 'openspec',
+  why: 'workflow SDD (/opsx:*)',
+  install: 'pnpm add -g @fission-ai/openspec',
+} as const;
 
 export interface PluginEntry {
   id?: string;
@@ -112,9 +127,13 @@ export function resolveOutputStyle(sources: string[]): string | null {
 }
 
 /** The two messages to emit, or `null` when every requirement is met. */
-export function buildReport(missing: RequiredPlugin[], outputStyle: string | null): Report | null {
+export function buildReport(
+  missing: RequiredPlugin[],
+  outputStyle: string | null,
+  openspecInstalled: boolean,
+): Report | null {
   const styleIsWrong = outputStyle !== REQUIRED_OUTPUT_STYLE;
-  if (missing.length === 0 && !styleIsWrong) return null;
+  if (missing.length === 0 && !styleIsWrong && openspecInstalled) return null;
 
   const humanParts: string[] = [];
   const modelParts: string[] = [];
@@ -154,6 +173,18 @@ export function buildReport(missing: RequiredPlugin[], outputStyle: string | nul
     );
   }
 
+  if (!openspecInstalled) {
+    humanParts.push(
+      `⚠ CLI requerido no instalado: \`${REQUIRED_CLI.command}\` (${REQUIRED_CLI.why}). ` +
+        `Instala con: ${REQUIRED_CLI.install}.`,
+    );
+    modelParts.push(
+      `REQUIRED CLI MISSING: the \`${REQUIRED_CLI.command}\` CLI (${REQUIRED_CLI.why}) is not on PATH. ` +
+        `Tell the user (in their language) that this project's /opsx:* commands need it, ` +
+        `and give the install command: ${REQUIRED_CLI.install}.`,
+    );
+  }
+
   return { systemMessage: humanParts.join(' '), additionalContext: modelParts.join(' ') };
 }
 
@@ -177,7 +208,11 @@ function run(): void {
   }
   if (source !== 'startup') process.exit(0);
 
-  const report = buildReport(findMissingPlugins(readPlugins()), resolveOutputStyle(readSettings()));
+  const report = buildReport(
+    findMissingPlugins(readPlugins()),
+    resolveOutputStyle(readSettings()),
+    isOpenspecInstalled(),
+  );
   if (report === null) process.exit(0);
 
   const payload = {
@@ -209,6 +244,24 @@ function readPlugins(): PluginEntry[] {
   } catch {
     // CLI not on PATH / non-zero / unparseable → degrade to silent (never block).
     process.exit(0);
+  }
+}
+
+/**
+ * Unlike `readPlugins`, a failure here is the FINDING, not a reason to go silent:
+ * the `claude` CLI failing means the CHECK is broken; `openspec` failing means the
+ * requirement is unmet.
+ */
+function isOpenspecInstalled(): boolean {
+  try {
+    execFileSync(REQUIRED_CLI.command, ['--version'], {
+      stdio: ['ignore', 'ignore', 'ignore'],
+      timeout: 10_000,
+    });
+
+    return true;
+  } catch {
+    return false;
   }
 }
 

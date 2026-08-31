@@ -1,0 +1,57 @@
+import type {
+  OAuthCreateImpersonateTokenInput,
+  OAuthCreateImpersonateTokenResponse,
+} from '@app/o-auth/flows';
+import { OAuthCreateImpersonateTokenHandler } from '@app/o-auth/flows';
+import { Auth } from '@aurora/decorators';
+// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
+// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
+import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports';
+import { CurrentAccount } from '@aurorajs.dev/core-back';
+import { Body, Controller, Headers, ParseUUIDPipe, Post, Req } from '@nestjs/common';
+import type { Request } from 'express';
+
+/**
+ * REST endpoint `POST /api/o-auth/impersonate`. Pure transport layer:
+ *   - `@Auth('oAuth.credential.impersonalize')` (class-level) enforces the JWT + permission gate
+ *     BEFORE this method ever runs.
+ *   - `ParseUUIDPipe` on `targetAccountId` (F9, security review gate 12.2) rejects a missing or
+ *     malformed value with 400 BEFORE it ever reaches `handler.main()`. Without it, a malformed
+ *     value flowed straight into `accountLoader.loadById`, which queries Postgres with
+ *     `WHERE id = '<value>'` on a `uuid` column — an invalid literal is a raw DB exception, not a
+ *     client-input error. `class-validator` is NOT installed anywhere in this backend (verified:
+ *     no package, no existing `@IsUUID`/DTO-validation precedent to mirror), so this uses the
+ *     stock `@nestjs/common` pipe instead of introducing a new dependency for one field.
+ *   - Resolves the requester from the authenticated principal (`@CurrentAccount()`), NEVER from
+ *     the request body — the caller cannot claim to be someone else.
+ *   - Extracts request metadata (ipAddress, userAgent) for the audit row.
+ *
+ * ALL business logic — the three anti-escalation vetoes, the target checks, issuance, and the
+ * audit write — lives in `OAuthCreateImpersonateTokenHandler` / its service. This controller
+ * holds none of it and calls `handler.main(input)` exactly once.
+ *
+ * See skill `catalyst-handler-composer` → "Composite handlers" section.
+ */
+@Controller('o-auth')
+@Auth('oAuth.credential.impersonalize')
+export class OAuthCreateImpersonateTokenController {
+  constructor(private readonly handler: OAuthCreateImpersonateTokenHandler) {}
+
+  @Post('impersonate')
+  async main(
+    @CurrentAccount() currentAccount: AuthenticatedAccount,
+    @Body('targetAccountId', ParseUUIDPipe) targetAccountId: string,
+    @Headers('user-agent') userAgent: string | undefined,
+    @Req() req: Request,
+  ): Promise<OAuthCreateImpersonateTokenResponse> {
+    const input: OAuthCreateImpersonateTokenInput = {
+      targetAccountId,
+      requesterAccountId: currentAccount.id,
+      requesterImpersonatedBy: currentAccount.impersonatedBy,
+      ipAddress: req.ip ?? null,
+      userAgent: userAgent ?? null,
+    };
+
+    return this.handler.main(input);
+  }
+}

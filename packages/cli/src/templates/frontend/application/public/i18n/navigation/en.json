@@ -1,5 +1,11 @@
 {
   "Feedback": "Feedback",
+  "Impersonation": {
+    "Tooltip": "You are impersonating this account — click to return to your own session",
+    "EndedNotice": "Impersonation ended. You are back in your own session.",
+    "ExpiredNotice": "The impersonation session expired. You are back in your own session.",
+    "SwapRefusedNotice": "Impersonation could not start: another impersonated session is already active. You are still in your own session."
+  },
   "Platform": "Platform",
   "Projects": "Projects",
   "Support": "Support",
