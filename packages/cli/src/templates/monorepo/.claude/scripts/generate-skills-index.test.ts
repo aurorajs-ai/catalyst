@@ -209,6 +209,53 @@ before(() => {
     name: 'nested-fixture',
     triggers: ['nested term'],
   });
+
+  // A worktree checkout under `.claude/worktrees/<branch>/` carries its OWN
+  // `node_modules`, which can contain SKILL.md-shaped files inside dependency
+  // packages — `scanMdFiles` must prune BOTH `worktrees/` and `node_modules/`
+  // so these never repollute the generated skills-triggers-index.json.
+  mkdirSync(
+    join(triggerRoot, '.claude', 'worktrees', 'feature-branch', 'node_modules', 'some-dep'),
+    { recursive: true },
+  );
+  writeFileSync(
+    join(triggerRoot, '.claude', 'worktrees', 'feature-branch', 'node_modules', 'some-dep', 'SKILL.md'),
+    `---
+name: leaked-worktree-fixture
+description: 'fixture skill'
+license: MIT
+metadata:
+  author: aurora
+  version: '1.0'
+  triggers:
+    - leaked worktree term
+---
+
+## Fixture body
+`,
+    'utf-8',
+  );
+
+  // node_modules directly under `.claude/` (no worktree involved) must ALSO
+  // be pruned — the two directory names are pruned independently.
+  mkdirSync(join(triggerRoot, '.claude', 'node_modules', 'some-other-dep'), { recursive: true });
+  writeFileSync(
+    join(triggerRoot, '.claude', 'node_modules', 'some-other-dep', 'SKILL.md'),
+    `---
+name: leaked-node-modules-fixture
+description: 'fixture skill'
+license: MIT
+metadata:
+  author: aurora
+  version: '1.0'
+  triggers:
+    - leaked node_modules term
+---
+
+## Fixture body
+`,
+    'utf-8',
+  );
 });
 
 after(() => {
@@ -235,6 +282,22 @@ describe('collectSkillTriggerEntries', () => {
     assert.ok(entry, `expected an entry for nested-fixture in ${JSON.stringify(entries)}`);
     assert.equal(entry.path, 'frontend/.claude/skills/nested-fixture/SKILL.md');
     assert.deepEqual(entry.triggers, ['nested term']);
+  });
+
+  it('prunes .claude/worktrees/** — a worktree checkout must not repollute the index', () => {
+    const entries = collectSkillTriggerEntries(triggerRoot);
+    assert.ok(
+      !entries.some((e) => e.name === 'leaked-worktree-fixture'),
+      `worktree leaked into ${JSON.stringify(entries)}`,
+    );
+  });
+
+  it('prunes .claude/node_modules/** independently of the worktrees prune', () => {
+    const entries = collectSkillTriggerEntries(triggerRoot);
+    assert.ok(
+      !entries.some((e) => e.name === 'leaked-node-modules-fixture'),
+      `node_modules leaked into ${JSON.stringify(entries)}`,
+    );
   });
 });
 

@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  AuthenticationService,
   ColumnToggle,
   DataTable,
   DEFAULT_PAGE_SIZE,
@@ -148,6 +149,7 @@ export default class AccountListComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
+  private readonly authentication = inject(AuthenticationService);
 
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
@@ -184,6 +186,7 @@ export default class AccountListComponent {
           inputs: {
             onRequestEdit: (account: IamAccount) => this.onEdit(account),
             onRequestDelete: (account: IamAccount) => this.onDelete(account),
+            onRequestImpersonate: (account: IamAccount) => this.onImpersonate(account),
           },
         }),
     },
@@ -242,5 +245,12 @@ export default class AccountListComponent {
     } finally {
       this.accountToDelete.set(null);
     }
+  }
+
+  onImpersonate(account: IamAccount) {
+    // impersonate() never throws to the subscriber (a veto refusal or network error resolves
+    // `false`, already toasted by GRAPHQL_ERROR_HANDLER via the Apollo error link); a successful
+    // call navigates away, so there is nothing further to do here on success either.
+    this.authentication.impersonate(account.id).subscribe();
   }
 }

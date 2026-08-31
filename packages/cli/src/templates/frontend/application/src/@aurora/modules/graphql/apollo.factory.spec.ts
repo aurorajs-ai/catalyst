@@ -105,21 +105,29 @@ function executeLink(
 interface TokenStoreShape {
   accessToken: ReturnType<typeof signal<string>>;
   refreshToken: ReturnType<typeof signal<string>>;
+  isImpersonating: ReturnType<typeof signal<boolean>>;
 }
 
-function makeTokenStore(initial: { access: string; refresh: string }): TokenStoreShape {
+function makeTokenStore(initial: {
+  access: string;
+  refresh: string;
+  impersonating?: boolean;
+}): TokenStoreShape {
   return {
     accessToken: signal(initial.access),
     refreshToken: signal(initial.refresh),
+    isImpersonating: signal(initial.impersonating ?? false),
   };
 }
 
 interface MockAuthHandler extends GraphQLAuthHandler {
   handleUnauthorizedSpy: ReturnType<typeof vi.fn>;
+  handleImpersonationExpirySpy: ReturnType<typeof vi.fn>;
 }
 
 function makeAuthHandler(tokenStore: TokenStoreShape, freshToken: string): MockAuthHandler {
   const handleUnauthorizedSpy = vi.fn();
+  const handleImpersonationExpirySpy = vi.fn();
   return {
     async getAuthorizationHeader(): Promise<string | null> {
       // Returns null so headersLink falls back to tokenStore.accessToken().
@@ -131,6 +139,8 @@ function makeAuthHandler(tokenStore: TokenStoreShape, freshToken: string): MockA
     },
     handleUnauthorized: handleUnauthorizedSpy,
     handleUnauthorizedSpy,
+    handleImpersonationExpiry: handleImpersonationExpirySpy,
+    handleImpersonationExpirySpy,
   };
 }
 
@@ -361,8 +371,7 @@ describe('createAuroraGraphqlLinks — link chain order', () => {
           const isAccessExpiry = error.errors.some((e) => {
             const ext = e.extensions as Record<string, unknown> | undefined;
             const orig = ext?.['originalError'] as
-              | { statusCode: number; message: string }
-              | undefined;
+              { statusCode: number; message: string } | undefined;
             return orig?.statusCode === 401 && orig.message.startsWith('OAuthAccessToken');
           });
 
@@ -693,6 +702,8 @@ describe('createAuroraGraphqlLinks — link chain order', () => {
         tryRefresh: tryRefreshSpy,
         handleUnauthorized: handleUnauthorizedSpy,
         handleUnauthorizedSpy,
+        handleImpersonationExpiry: vi.fn(),
+        handleImpersonationExpirySpy: vi.fn(),
       };
 
       const result = await executeLink(
@@ -738,6 +749,8 @@ describe('createAuroraGraphqlLinks — link chain order', () => {
         },
         handleUnauthorized,
         handleUnauthorizedSpy: handleUnauthorized,
+        handleImpersonationExpiry: vi.fn(),
+        handleImpersonationExpirySpy: vi.fn(),
       };
 
       const link = createAuroraGraphqlLinks({
@@ -753,6 +766,78 @@ describe('createAuroraGraphqlLinks — link chain order', () => {
       await executeLink(link, DUMMY_QUERY);
 
       expect(handleUnauthorized).toHaveBeenCalledOnce();
+    });
+  });
+
+  // ── Impersonation expiry rollback (design D8) ────────────────────────────────
+  //
+  // The impersonation access token has NO refresh token, so the normal
+  // "access-expiry → tryRefresh → retry" path cannot apply to it — attempting it would either
+  // hang (no refresh token) or, worse, fall through to handleUnauthorized() and sign the
+  // OPERATOR out of their own stacked session. The impersonation branch must be checked BEFORE
+  // the refresh path and route to a dedicated rollback instead.
+  describe('impersonation expiry rolls back instead of signing out', () => {
+    it('calls handleImpersonationExpiry — NOT tryRefresh or handleUnauthorized — when access expires during an impersonated session', async () => {
+      const impersonatingTokenStore = makeTokenStore({
+        access: '',
+        refresh: '', // impersonation credential has no refresh token at all
+        impersonating: true,
+      });
+      const tryRefreshSpy = vi.fn().mockResolvedValue(true);
+      const handleUnauthorizedSpy = vi.fn();
+      const handleImpersonationExpirySpy = vi.fn();
+      const impersonationAuthHandler: MockAuthHandler = {
+        async getAuthorizationHeader(): Promise<string | null> {
+          return null;
+        },
+        tryRefresh: tryRefreshSpy,
+        handleUnauthorized: handleUnauthorizedSpy,
+        handleUnauthorizedSpy,
+        handleImpersonationExpiry: handleImpersonationExpirySpy,
+        handleImpersonationExpirySpy,
+      };
+
+      const terminatingLink = makeTerminatingMockLink([]);
+      const link = createAuroraGraphqlLinks({
+        translocoService:
+          translocoService as unknown as import('@jsverse/transloco').TranslocoService,
+        errorHandler,
+        authHandler: impersonationAuthHandler,
+        tokenStore:
+          impersonatingTokenStore as unknown as import('../authentication/shared/token-store.service').TokenStore,
+        httpLink: terminatingLink,
+      });
+
+      await executeLink(link, DUMMY_QUERY);
+
+      // The dedicated rollback path fired exactly once.
+      expect(handleImpersonationExpirySpy).toHaveBeenCalledOnce();
+      // Neither the normal-session refresh path NOR the sign-out path ran — if either had,
+      // this non-tautological check fails.
+      expect(tryRefreshSpy).not.toHaveBeenCalled();
+      expect(handleUnauthorizedSpy).not.toHaveBeenCalled();
+    });
+
+    it('does NOT call handleImpersonationExpiry in a normal (non-impersonated) session — the transparent refresh path still runs', async () => {
+      // Reuses the standard beforeEach tokenStore/authHandler (isImpersonating defaults false).
+      const terminatingLink = makeTerminatingMockLink([]);
+      const link = createAuroraGraphqlLinks({
+        translocoService:
+          translocoService as unknown as import('@jsverse/transloco').TranslocoService,
+        errorHandler,
+        authHandler,
+        tokenStore:
+          tokenStore as unknown as import('../authentication/shared/token-store.service').TokenStore,
+        httpLink: terminatingLink,
+      });
+
+      await executeLink(link, DUMMY_QUERY);
+
+      expect(authHandler.handleImpersonationExpirySpy).not.toHaveBeenCalled();
+      // Normal-session behavior (frontend-transparent-token-refresh) is unchanged: refresh ran
+      // and no sign-out was triggered — asserted already above, repeated here as a guard against
+      // the impersonation branch swallowing the normal path.
+      expect(authHandler.handleUnauthorizedSpy).not.toHaveBeenCalled();
     });
   });
 });

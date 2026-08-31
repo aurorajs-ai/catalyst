@@ -33,7 +33,7 @@ export interface AuroraGraphqlLinksDeps {
   translocoService: TranslocoService;
   errorHandler: GraphQLErrorHandler;
   authHandler: GraphQLAuthHandler;
-  tokenStore: Pick<TokenStore, 'accessToken' | 'refreshToken'>;
+  tokenStore: Pick<TokenStore, 'accessToken' | 'refreshToken' | 'isImpersonating'>;
   /** The terminating link. Production code passes a real UploadHttpLink. */
   httpLink: ApolloLink;
 }
@@ -107,6 +107,17 @@ export const createAuroraGraphqlLinks = ({
       const isRefreshInvalid = hasOriginal(404, 'OAuthRefreshToken');
 
       if (isAccessExpiry) {
+        // Impersonation branch (design D8) — checked BEFORE the normal refresh path. The
+        // impersonation access token has no refresh token, so falling through to the normal
+        // path below would immediately hit `!tokenStore.refreshToken()` and call
+        // `handleUnauthorized()`, signing the OPERATOR out of their own stacked session instead
+        // of just ending the impersonation. `handleImpersonationExpiry()` ends the impersonation,
+        // restores the operator's session, and notifies — never signs out.
+        if (tokenStore.isImpersonating()) {
+          authHandler.handleImpersonationExpiry();
+          return;
+        }
+
         const operationName = operation.operationName ?? null;
         const context = operation.getContext() as Record<string, unknown>;
 

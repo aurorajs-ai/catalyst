@@ -67,8 +67,10 @@ To run this backend as the identity authority:
    OAUTH_PUBLIC_KEY_PATH=./.keys/oauth-public.key
 
    # JWT lifetimes (defaults shown)
-   JWT_ACCESS_TTL_SECONDS=3600       # 1 hour
-   JWT_REFRESH_TTL_SECONDS=2592000   # 30 days
+   JWT_ACCESS_TTL_SECONDS=3600         # 1 hour
+   JWT_REFRESH_TTL_SECONDS=2592000     # 30 days
+   JWT_IMPERSONATION_TTL_SECONDS=900   # 15 min — governs ONLY tokens carrying an `act` claim
+                                       # (impersonate-token flow); independent of the two above.
 
    # Retention windows for the daily 03:00 UTC purge job (defaults shown)
    OAUTH_ACCESS_TOKEN_RETENTION_DAYS=7

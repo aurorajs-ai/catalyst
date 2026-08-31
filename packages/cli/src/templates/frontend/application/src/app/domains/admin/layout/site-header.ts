@@ -1,7 +1,13 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { BreadcrumbService, LangService, ThemePaletteService } from '@aurora';
+import {
+  AuthenticationService,
+  BreadcrumbService,
+  LangService,
+  ThemePaletteService,
+  TokenStore,
+} from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -13,7 +19,9 @@ import {
   lucideMoon,
   lucideSun,
   lucideSwatchBook,
+  lucideVenetianMask,
 } from '@ng-icons/lucide';
+import { toast } from '@spartan-ng/brain/sonner';
 import { HlmBreadcrumbImports } from '@spartan-ng/helm/breadcrumb';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
@@ -48,6 +56,7 @@ type Theme = 'light' | 'dark' | 'system';
       lucideMonitor,
       lucideSun,
       lucideSwatchBook,
+      lucideVenetianMask,
     }),
   ],
   template: `
@@ -93,6 +102,27 @@ type Theme = 'light' | 'dark' | 'system';
       </div>
 
       <div class="flex items-center gap-1">
+        <!-- Impersonation indicator — visible for the whole impersonated session (design D8) -->
+        @if (isImpersonating()) {
+          <ng-container *transloco="let t">
+            <button
+              class="relative text-amber-600"
+              [hlmTooltip]="t('navigation.Impersonation.Tooltip')"
+              position="bottom"
+              hlmBtn
+              variant="ghost"
+              size="icon-sm"
+              (click)="endImpersonation()"
+            >
+              <ng-icon name="lucideVenetianMask" />
+              <span
+                class="border-background absolute -top-0.5 -right-0.5 inline-block size-2 rounded-full border bg-amber-500"
+              ></span>
+              <span class="sr-only">{{ t('navigation.Impersonation.Tooltip') }}</span>
+            </button>
+          </ng-container>
+        }
+
         <!-- Language -->
         <button
           [hlmDropdownMenuTrigger]="langMenu"
@@ -224,6 +254,8 @@ export class SiteHeader {
   private readonly transloco = inject(TranslocoService);
   private readonly langService = inject(LangService);
   private readonly themePaletteService = inject(ThemePaletteService);
+  private readonly tokenStore = inject(TokenStore);
+  private readonly authentication = inject(AuthenticationService);
 
   // signals
   readonly currentLang = signal(this.transloco.getActiveLang());
@@ -239,6 +271,9 @@ export class SiteHeader {
 
   // public variables
   readonly breadcrumbs = this.breadcrumbService.items;
+  // Derived from the ACTIVE access token's actor claim (design D8) — never from the stash, so a
+  // stale/hand-edited stash can never make the indicator lie.
+  readonly isImpersonating = this.tokenStore.isImpersonating;
 
   protected readonly themeIcon = () => {
     switch (this.theme()) {
@@ -280,6 +315,12 @@ export class SiteHeader {
 
   setPalette(id: string): void {
     this.themePaletteService.set(id);
+  }
+
+  endImpersonation(): void {
+    this.authentication.stopImpersonation().subscribe(() => {
+      toast.success(this.transloco.translate('navigation.Impersonation.EndedNotice'));
+    });
   }
 
   private applyTheme(theme: Theme) {

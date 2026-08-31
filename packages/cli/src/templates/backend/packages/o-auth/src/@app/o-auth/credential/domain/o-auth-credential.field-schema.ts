@@ -22,7 +22,7 @@ export const OAuthCredentialFieldSchema: FieldSchema[] = [
     name: 'grantType',
     type: 'enum',
     nullable: false,
-    enumOptions: ['PASSWORD', 'REFRESH_TOKEN', 'AUTHORIZATION_CODE'],
+    enumOptions: ['PASSWORD', 'REFRESH_TOKEN', 'AUTHORIZATION_CODE', 'IMPERSONATION'],
   },
   {
     name: 'accountId',
@@ -32,6 +32,18 @@ export const OAuthCredentialFieldSchema: FieldSchema[] = [
   },
   {
     name: 'account',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => IamAccountFieldSchema,
+  },
+  {
+    name: 'impersonatorAccountId',
+    type: 'id',
+    nullable: true,
+    maxLength: 36,
+  },
+  {
+    name: 'impersonatorAccount',
     type: 'relation',
     cardinality: 'one',
     target: () => IamAccountFieldSchema,

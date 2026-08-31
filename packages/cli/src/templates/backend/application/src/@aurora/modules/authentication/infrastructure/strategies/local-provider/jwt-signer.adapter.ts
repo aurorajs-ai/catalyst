@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { createPublicKey, randomBytes } from 'node:crypto';
@@ -12,7 +12,33 @@ const ISSUER = 'Aurora Catalyst';
 const DEFAULT_PRIVATE_KEY_PATH = './.keys/oauth-private.key';
 const DEFAULT_ACCESS_TTL_SECONDS = 3600;
 const DEFAULT_REFRESH_TTL_SECONDS = 2592000;
+const DEFAULT_IMPERSONATION_TTL_SECONDS = 900;
+// F12 (security review, gate 12.2): a misconfigured impersonation TTL must never mint a token
+// with a nonsensical (NaN/negative) or implausibly long lifetime. Capped at the normal
+// access-token default — impersonation is short-lived BY DESIGN; a valid config value can never
+// legitimately need to exceed a normal session's own lifetime.
+const MAX_IMPERSONATION_TTL_SECONDS = 3600;
 const REFRESH_TOKEN_BYTES = 48; // 48 bytes → 64 chars in base64url (no padding)
+
+/**
+ * F12: validates a configured TTL is a finite, positive number within a sane upper bound before
+ * trusting it. Falls back to `DEFAULT_IMPERSONATION_TTL_SECONDS` (logging why) on any failure —
+ * scoped to `JWT_IMPERSONATION_TTL_SECONDS` only; the pre-existing
+ * JWT_ACCESS_TTL_SECONDS/JWT_REFRESH_TTL_SECONDS parsing is untouched (out of this change's lane).
+ */
+function parseImpersonationTtlSeconds(raw: string | number, logger: Logger): number {
+  const parsed = Number(raw);
+  if (Number.isFinite(parsed) && parsed > 0 && parsed <= MAX_IMPERSONATION_TTL_SECONDS) {
+    return parsed;
+  }
+
+  logger.warn(
+    `[JwtSignerAdapter] JWT_IMPERSONATION_TTL_SECONDS="${String(raw)}" is not a finite value in ` +
+      `(0, ${MAX_IMPERSONATION_TTL_SECONDS}] — falling back to the default of ` +
+      `${DEFAULT_IMPERSONATION_TTL_SECONDS}s`,
+  );
+  return DEFAULT_IMPERSONATION_TTL_SECONDS;
+}
 
 /**
  * Single adapter implementing both IJwtSigner (access/refresh token issuance) and
@@ -24,11 +50,13 @@ const REFRESH_TOKEN_BYTES = 48; // 48 bytes → 64 chars in base64url (no paddin
  */
 @Injectable()
 export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
+  private readonly logger = new Logger(JwtSignerAdapter.name);
   private readonly mode: 'none' | 'aurora-hub' | 'local-provider';
   private readonly jwtService: JwtService | null;
   private readonly accessTtlSeconds: number;
   private readonly refreshTtlSeconds: number;
   private readonly sessionTtlSeconds: number;
+  private readonly impersonationTtlSeconds: number;
 
   constructor(configService: ConfigService) {
     this.mode = resolveAuthenticationMode(configService.get<string>('OAUTH_STRATEGY'));
@@ -42,6 +70,7 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
       this.accessTtlSeconds = DEFAULT_ACCESS_TTL_SECONDS;
       this.refreshTtlSeconds = DEFAULT_REFRESH_TTL_SECONDS;
       this.sessionTtlSeconds = DEFAULT_SESSION_TTL_SECONDS;
+      this.impersonationTtlSeconds = DEFAULT_IMPERSONATION_TTL_SECONDS;
       return;
     }
 
@@ -70,6 +99,13 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
     this.sessionTtlSeconds = Number(
       configService.get<string | number>('OAUTH_SESSION_COOKIE_TTL', DEFAULT_SESSION_TTL_SECONDS),
     );
+    this.impersonationTtlSeconds = parseImpersonationTtlSeconds(
+      configService.get<string | number>(
+        'JWT_IMPERSONATION_TTL_SECONDS',
+        DEFAULT_IMPERSONATION_TTL_SECONDS,
+      ),
+      this.logger,
+    );
 
     this.jwtService = new JwtService({
       privateKey,
@@ -81,16 +117,25 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
     });
   }
 
-  async signAccess(payload: { aci: string }): Promise<SignedToken> {
+  async signAccess(
+    payload: { aci: string; act?: { aci: string } },
+    options?: { ttlSeconds?: number },
+  ): Promise<SignedToken> {
     if (!this.jwtService) {
       throw new Error(`token issuance disabled while OAUTH_STRATEGY=${this.mode}`);
     }
 
-    const token = await this.jwtService.signAsync(
-      { aci: payload.aci },
-      { expiresIn: this.accessTtlSeconds },
-    );
-    const expiresAt = new Date(Date.now() + this.accessTtlSeconds * 1000);
+    // Explicit override wins; absent one, an impersonation token (act present) defaults to its
+    // own, independently-configured TTL instead of the normal access-token lifetime.
+    const ttlSeconds =
+      options?.ttlSeconds ?? (payload.act ? this.impersonationTtlSeconds : this.accessTtlSeconds);
+
+    // `act` forwarded only when present — never emitted as `act: undefined` (would still show up
+    // as an own enumerable key with `undefined` value on some JWT signers).
+    const claims = payload.act ? { aci: payload.aci, act: payload.act } : { aci: payload.aci };
+
+    const token = await this.jwtService.signAsync(claims, { expiresIn: ttlSeconds });
+    const expiresAt = new Date(Date.now() + ttlSeconds * 1000);
     return { token, expiresAt };
   }
 

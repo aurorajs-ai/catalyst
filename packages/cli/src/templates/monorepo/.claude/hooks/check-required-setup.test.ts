@@ -15,6 +15,7 @@ import { describe, it } from 'node:test';
 
 import {
   REQUIRED,
+  REQUIRED_CLI,
   REQUIRED_OUTPUT_STYLE,
   buildReport,
   findMissingPlugins,
@@ -111,13 +112,14 @@ describe('resolveOutputStyle', () => {
 
 describe('buildReport', () => {
   it('stays silent when the plugins are enabled and the style is active', () => {
-    assert.equal(buildReport([], REQUIRED_OUTPUT_STYLE), null);
+    assert.equal(buildReport([], REQUIRED_OUTPUT_STYLE, true), null);
   });
 
   it('reports a missing plugin with its install command', () => {
     const report = buildReport(
       [{ id: 'superpowers@claude-plugins-official', why: 'skills base + TDD' }],
       REQUIRED_OUTPUT_STYLE,
+      true,
     );
     assert.ok(report);
     assert.match(report.systemMessage, /superpowers@claude-plugins-official/);
@@ -129,18 +131,20 @@ describe('buildReport', () => {
     const custom = buildReport(
       [{ id: 'ste100@codely', why: 'output style', marketplace: 'CodelyTV/agent-harness' }],
       REQUIRED_OUTPUT_STYLE,
+      true,
     );
     assert.match(custom!.systemMessage, /marketplace add CodelyTV\/agent-harness/);
 
     const official = buildReport(
       [{ id: 'code-review@claude-plugins-official', why: 'Quality Gate' }],
       REQUIRED_OUTPUT_STYLE,
+      true,
     );
     assert.doesNotMatch(official!.systemMessage, /marketplace add/);
   });
 
   it('reports a different output style, quoting the active one', () => {
-    const report = buildReport([], 'default');
+    const report = buildReport([], 'default', true);
     assert.ok(report);
     assert.match(report.systemMessage, /ste100:ASD-STE100/);
     assert.match(report.systemMessage, /default/);
@@ -148,15 +152,32 @@ describe('buildReport', () => {
   });
 
   it('reports an absent output style', () => {
-    const report = buildReport([], null);
+    const report = buildReport([], null, true);
     assert.ok(report);
     assert.match(report.systemMessage, /ste100:ASD-STE100/);
   });
 
   it('reports both problems in one message', () => {
-    const report = buildReport([{ id: 'ste100@codely', why: 'output style' }], null);
+    const report = buildReport([{ id: 'ste100@codely', why: 'output style' }], null, true);
     assert.ok(report);
     assert.match(report.systemMessage, /ste100@codely/);
     assert.match(report.systemMessage, /ste100:ASD-STE100/);
+  });
+
+  it('reports an absent openspec CLI with its install command', () => {
+    const report = buildReport([], REQUIRED_OUTPUT_STYLE, false);
+    assert.ok(report);
+    assert.match(report.systemMessage, /openspec/);
+    assert.match(report.systemMessage, new RegExp(REQUIRED_CLI.install));
+    assert.match(report.additionalContext, /openspec/);
+    assert.match(report.additionalContext, new RegExp(REQUIRED_CLI.install));
+  });
+
+  it('reports the three problems in one message', () => {
+    const report = buildReport([{ id: 'ste100@codely', why: 'output style' }], null, false);
+    assert.ok(report);
+    assert.match(report.systemMessage, /ste100@codely/);
+    assert.match(report.systemMessage, /ste100:ASD-STE100/);
+    assert.match(report.systemMessage, /openspec/);
   });
 });

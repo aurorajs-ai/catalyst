@@ -125,7 +125,16 @@ function scoreSkill(skill: SkillTrigger, promptLower: string): number {
   return score;
 }
 
-function loadRuleBody(repoRoot: string, filePath: string, ruleId: string): string | null {
+/**
+ * Exported for reuse by `business-rules-injector.ts` (the PreToolUse hook that
+ * injects the rules governing an edited file): it needs the SAME "locate the
+ * `## <ruleId> —` section" logic, to then extract just the `### Enunciado`
+ * paragraph from within it. The returned section is still truncated at
+ * `MAX_BODY_CHARS_PER_RULE` like every other caller — consumers must tolerate
+ * a missing or truncated `### Enunciado` heading. Exporting is the only
+ * change here — behavior is unchanged.
+ */
+export function loadRuleBody(repoRoot: string, filePath: string, ruleId: string): string | null {
   try {
     const abs = resolve(repoRoot, filePath);
     const content = readFileSync(abs, 'utf-8');
