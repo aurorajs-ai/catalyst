@@ -28,6 +28,7 @@ async function copyMonorepo() {
       'openspec/config.yaml',
       'scripts/_catalog-runtime/**',
       'scripts/business-rules/**',
+      'scripts/catalyst/**',
       'scripts/harness-rules/**',
       '.envrc',
       '.gitignore',
@@ -138,9 +139,9 @@ export async function editPackageJson(publishDir = PUBLISH) {
 
   // Scripts pointing at `scripts/` subtrees `copyMonorepo()` does not copy — the release
   // orchestration, the worktree helper, the theme tooling and the packager's own suite, all of them
-  // this repository's machinery rather than a scaffolded app's. The `hr:*` scripts and
-  // `test:catalog` are deliberately NOT here: their subtrees (`scripts/harness-rules/**`,
-  // `scripts/_catalog-runtime/**`) now ship, so a scaffolded app can run them.
+  // this repository's machinery rather than a scaffolded app's. The `hr:*` scripts, `test:catalog`
+  // and `test:catalyst-regen` are deliberately NOT here: their subtrees (`scripts/harness-rules/**`,
+  // `scripts/_catalog-runtime/**`, `scripts/catalyst/**`) now ship, so a scaffolded app can run them.
   //
   // Found by `monorepo-script-paths.test.mjs`, which resolves every emitted script's referenced
   // path against the template tree instead of relying on this list staying in sync by hand — keep

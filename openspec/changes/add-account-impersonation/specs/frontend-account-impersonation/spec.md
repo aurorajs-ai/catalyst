@@ -1,0 +1,193 @@
+## Purpose
+
+Defines how the admin panel starts, displays, and ends an impersonated session — the permission-gated
+entry point, the stacking of the operator's own credentials behind the impersonated ones, the
+always-visible indicator, and the automatic return to the operator's session when the short-lived
+impersonation credential expires.
+
+## ADDED Requirements
+
+### Requirement: The account list offers impersonation only to permitted operators
+
+The admin account list SHALL offer an impersonation action per account, and that action MUST be
+rendered only when the current session holds the `oAuth.credential.impersonalize` permission. The
+action MUST NOT be rendered while the current session is itself impersonated, mirroring the
+backend's refusal of impersonation chains, and MUST NOT be rendered for the operator's own account.
+Visibility MUST react to the session's permissions as they resolve, without requiring a page reload.
+
+#### Scenario: Permitted operator sees the action
+
+- **WHEN** an operator whose session holds `oAuth.credential.impersonalize` opens the account list
+- **THEN** each eligible account row offers an impersonation action
+
+#### Scenario: Unpermitted operator never sees the action
+
+- **WHEN** an operator whose session lacks the permission opens the account list
+- **THEN** no account row offers an impersonation action
+
+#### Scenario: The action is hidden inside an impersonated session
+
+- **WHEN** the current session is impersonated
+- **THEN** no account row offers an impersonation action, even though the impersonated account may hold the permission
+
+#### Scenario: The action is hidden for one's own account
+
+- **WHEN** an operator views the row corresponding to their own account
+- **THEN** that row offers no impersonation action
+
+### Requirement: Starting an impersonation stacks the operator's own credentials
+
+The client SHALL, on a successful impersonation, preserve the operator's current credentials in a
+second persistent slot before installing the impersonation credential as the active session, so the
+original session can be restored without re-authenticating. The stash MUST survive a page reload and
+MUST be refused when a stash already exists, so a second impersonation can never overwrite and lose
+the operator's real session. The token store MUST remain free of any transport dependency, so the
+stacking operations perform no network work of their own.
+
+A refused stash MUST NOT be reported to the operator as a successful switch: the client MUST NOT
+re-materialize session-scoped state or navigate away when the swap is refused, and MUST inform the
+operator that impersonation did not start. The ACTIVE credentials remain the operator's own token in
+this case — silently proceeding as if the switch happened would leave the UI behaving as though the
+target's session were active while every request still carries the operator's own privileges.
+
+#### Scenario: The original session is preserved and the impersonated one becomes active
+
+- **WHEN** an operator starts impersonating a target account
+- **THEN** the operator's previous credentials are persisted in the stash slot
+- **AND** the impersonation credential becomes the active session credential
+
+#### Scenario: The stash survives a reload
+
+- **WHEN** the browser is reloaded during an impersonated session
+- **THEN** the impersonated session is still active
+- **AND** the stashed original credentials are still present
+
+#### Scenario: A second stash is refused
+
+- **WHEN** a stash already exists and another impersonation start is attempted
+- **THEN** the attempt is refused and the existing stash is left untouched
+- **AND** the client does NOT re-materialize session-scoped state and does NOT navigate away
+- **AND** the operator's ACTIVE credentials remain their own, unswitched token
+- **AND** the operator is informed that impersonation did not start
+
+#### Scenario: Stacking performs no network call
+
+- **WHEN** the stacking operations are invoked
+- **THEN** no GraphQL or HTTP request is issued by the token store itself
+
+### Requirement: An indicator is visible for the whole impersonated session
+
+The admin layout SHALL display a persistent, badged indicator whenever the active session is
+impersonated, and activating it MUST end the impersonation. Whether the session is impersonated MUST
+be derived from the active access token's actor claim, not from the presence of the stash, so a stale
+or hand-edited stash can never make the indicator lie. The indicator MUST NOT be displayed for a
+normal session.
+
+#### Scenario: Indicator appears while impersonating
+
+- **WHEN** the active access token identifies an acting party other than its subject
+- **THEN** the admin header displays the impersonation indicator
+
+#### Scenario: Indicator is absent in a normal session
+
+- **WHEN** the active access token carries no actor claim
+- **THEN** the admin header displays no impersonation indicator, regardless of what the stash contains
+
+#### Scenario: Activating the indicator ends the impersonation
+
+- **WHEN** the operator activates the indicator
+- **THEN** the impersonation ends and the operator's own session is restored
+
+### Requirement: Ending an impersonation restores the operator's session
+
+The client SHALL, on ending an impersonation, restore the stashed credentials as the active session
+and clear the stash. The operation MUST be idempotent and MUST NOT fail when no stash is present. On
+restoring, the session-scoped state — the current account, its permissions, and the navigation
+derived from them — MUST be re-materialized before the operator interacts with the application again,
+and the operator MUST be returned to a route their own permissions allow.
+
+#### Scenario: The original session becomes active again
+
+- **WHEN** an impersonated session is ended and a stash exists
+- **THEN** the stashed credentials become the active session credentials
+- **AND** the stash slot is cleared
+
+#### Scenario: Ending without a stash is harmless
+
+- **WHEN** ending is attempted while no stash exists
+- **THEN** the operation completes without error and the active session is left unchanged
+
+#### Scenario: Session-scoped state is rebuilt after each transition
+
+- **WHEN** a session transition occurs, whether starting or ending an impersonation
+- **THEN** the current account and its permissions are reloaded for the new session
+- **AND** the navigation reflects the new session's permissions
+- **AND** the operator lands on a route the new session is permitted to open
+
+### Requirement: Expiry of the impersonation credential returns the operator to their own session
+
+The client MUST NOT sign the operator out when the impersonation credential expires. Because the
+impersonation credential has no refresh token, the transparent-refresh path that normally recovers an
+expired access token cannot apply to it; when an operation fails with access expiry during an
+impersonated session, the client SHALL end the impersonation, restore the operator's own session, and
+inform the operator that the impersonation ended. The behavior for a normal expired session — attempt
+a transparent refresh, and sign out only if it fails — MUST be unchanged.
+
+The same rollback SHALL apply when the expiry is detected by a route guard rather than by a failed
+operation, so navigating during an expired impersonated session returns the operator to their own
+session instead of the sign-in screen. Several operations failing at once with the same expired
+credential MUST produce ONE rollback and ONE notice, not one per failed operation. If no stashed
+session remains to restore — another tab ended the session, or the stash was removed — the client
+MUST NOT keep retrying the rollback: it SHALL take the normal unauthorized path (sign out and return
+to sign-in), because an impersonation that cannot be unwound would otherwise re-notify on every
+subsequent operation and never recover.
+
+#### Scenario: Expiry inside an impersonated session rolls back instead of signing out
+
+- **WHEN** an operation fails with access expiry while the session is impersonated
+- **THEN** the impersonation is ended and the operator's own session is restored
+- **AND** the operator is informed that the impersonation ended
+- **AND** the operator is not signed out
+
+#### Scenario: Normal expiry behavior is preserved
+
+- **WHEN** an operation fails with access expiry while the session is not impersonated
+- **THEN** the client attempts a transparent refresh and retries as before
+- **AND** it signs the operator out only if the refresh fails
+
+#### Scenario: Expiry detected while navigating rolls back instead of bouncing to sign-in
+
+- **WHEN** the operator navigates during an impersonated session whose credential has expired
+- **THEN** the impersonation is ended and the operator's own session is restored
+- **AND** the navigation is allowed to proceed
+- **AND** the operator is not sent to the sign-in screen
+
+#### Scenario: Concurrent expiries roll back once
+
+- **WHEN** several in-flight operations fail with access expiry against the same impersonation credential
+- **THEN** exactly one rollback is performed
+- **AND** exactly one expiry notice is shown
+
+#### Scenario: An impersonation with no session to restore ends as a normal sign-out
+
+- **WHEN** an impersonation credential expires and no stashed operator session remains
+- **THEN** the client signs out and returns to the sign-in screen
+- **AND** it does NOT keep attempting the rollback on every subsequent operation
+
+#### Scenario: The rolled-back session works immediately
+
+- **WHEN** the operator continues working after an automatic rollback
+- **THEN** requests carry the operator's own restored credentials and succeed without re-authentication
+
+### Requirement: Impersonation copy is fully translated
+
+Every string this capability introduces — the list action, the indicator label and tooltip, the
+rollback confirmation, and the expiry notice — MUST be resolved through the translation system in
+every language the panel ships, and MUST NOT appear as a raw key or an untranslated literal in any
+of them.
+
+#### Scenario: Copy resolves in every shipped language
+
+- **WHEN** the panel is displayed in any language it ships
+- **THEN** every impersonation string renders as translated text
+- **AND** no raw translation key is displayed
