@@ -1,10 +1,10 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
-  "totalFiles": 22,
-  "totalRules": 74,
+  "totalFiles": 23,
+  "totalRules": 77,
   "activeRules": 64,
   "derogatedRules": 10,
-  "proposedRules": 0,
+  "proposedRules": 3,
   "byId": {
     "BR-BPP-001": {
       "id": "BR-BPP-001",
@@ -2796,6 +2796,105 @@
       "severity": "blocking",
       "last_updated": "2026-06-08"
     },
+    "BR-OAUTH-CREDENTIAL-001": {
+      "id": "BR-OAUTH-CREDENTIAL-001",
+      "title": "Vetos anti-escalada de la impersonación (objetivo con",
+      "filePath": "cliter/o-auth/business-rules/credential.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/credential"
+      ],
+      "paths": [
+        "backend/src/@app/o-auth/credential/**",
+        "backend/src/@app/o-auth/flows/application/impersonate-token/**",
+        "backend/src/@app/o-auth/flows/domain/impersonation-privilege-denylist.ts",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-create-impersonate-token.controller.ts",
+        "backend/src/@api/o-auth/flows/resolvers/o-auth-create-impersonate-token.resolver.ts"
+      ],
+      "keywords": [
+        "impersonación",
+        "impersonation",
+        "act claim",
+        "actor claim",
+        "suplantación de cuenta",
+        "account impersonation",
+        "grantType IMPERSONATION",
+        "auditoría de credenciales",
+        "credential audit trail",
+        "impersonatorAccountId"
+      ],
+      "state": "proposed",
+      "severity": "blocking",
+      "last_updated": "2026-08-31"
+    },
+    "BR-OAUTH-CREDENTIAL-002": {
+      "id": "BR-OAUTH-CREDENTIAL-002",
+      "title": "El token de impersonación es solo access token, de TTL",
+      "filePath": "cliter/o-auth/business-rules/credential.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/credential"
+      ],
+      "paths": [
+        "backend/src/@app/o-auth/credential/**",
+        "backend/src/@app/o-auth/flows/application/impersonate-token/**",
+        "backend/src/@app/o-auth/flows/domain/impersonation-privilege-denylist.ts",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-create-impersonate-token.controller.ts",
+        "backend/src/@api/o-auth/flows/resolvers/o-auth-create-impersonate-token.resolver.ts"
+      ],
+      "keywords": [
+        "impersonación",
+        "impersonation",
+        "act claim",
+        "actor claim",
+        "suplantación de cuenta",
+        "account impersonation",
+        "grantType IMPERSONATION",
+        "auditoría de credenciales",
+        "credential audit trail",
+        "impersonatorAccountId"
+      ],
+      "state": "proposed",
+      "severity": "blocking",
+      "last_updated": "2026-08-31"
+    },
+    "BR-OAUTH-CREDENTIAL-003": {
+      "id": "BR-OAUTH-CREDENTIAL-003",
+      "title": "Toda impersonación deja fila de auditoría con",
+      "filePath": "cliter/o-auth/business-rules/credential.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/credential"
+      ],
+      "paths": [
+        "backend/src/@app/o-auth/credential/**",
+        "backend/src/@app/o-auth/flows/application/impersonate-token/**",
+        "backend/src/@app/o-auth/flows/domain/impersonation-privilege-denylist.ts",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-create-impersonate-token.controller.ts",
+        "backend/src/@api/o-auth/flows/resolvers/o-auth-create-impersonate-token.resolver.ts"
+      ],
+      "keywords": [
+        "impersonación",
+        "impersonation",
+        "act claim",
+        "actor claim",
+        "suplantación de cuenta",
+        "account impersonation",
+        "grantType IMPERSONATION",
+        "auditoría de credenciales",
+        "credential audit trail",
+        "impersonatorAccountId"
+      ],
+      "state": "proposed",
+      "severity": "blocking",
+      "last_updated": "2026-08-31"
+    },
     "BR-OAUTH-HUBSESSION-001": {
       "id": "BR-OAUTH-HUBSESSION-001",
       "title": "El logout RP-initiated termina la sesión del hub",
@@ -3984,6 +4083,9 @@
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
+      "BR-OAUTH-CREDENTIAL-001",
+      "BR-OAUTH-CREDENTIAL-002",
+      "BR-OAUTH-CREDENTIAL-003",
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002"
     ],
@@ -4198,6 +4300,11 @@
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005"
+    ],
+    "o-auth/credential": [
+      "BR-OAUTH-CREDENTIAL-001",
+      "BR-OAUTH-CREDENTIAL-002",
+      "BR-OAUTH-CREDENTIAL-003"
     ],
     "o-auth/hub-session": [
       "BR-OAUTH-HUBSESSION-001",
@@ -6079,6 +6186,56 @@
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002"
     ],
+    "impersonación": [
+      "BR-OAUTH-CREDENTIAL-001",
+      "BR-OAUTH-CREDENTIAL-002",
+      "BR-OAUTH-CREDENTIAL-003"
+    ],
+    "impersonation": [
+      "BR-OAUTH-CREDENTIAL-001",
+      "BR-OAUTH-CREDENTIAL-002",
+      "BR-OAUTH-CREDENTIAL-003"
+    ],
+    "act claim": [
+      "BR-OAUTH-CREDENTIAL-001",
+      "BR-OAUTH-CREDENTIAL-002",
+      "BR-OAUTH-CREDENTIAL-003"
+    ],
+    "actor claim": [
+      "BR-OAUTH-CREDENTIAL-001",
+      "BR-OAUTH-CREDENTIAL-002",
+      "BR-OAUTH-CREDENTIAL-003"
+    ],
+    "suplantación de cuenta": [
+      "BR-OAUTH-CREDENTIAL-001",
+      "BR-OAUTH-CREDENTIAL-002",
+      "BR-OAUTH-CREDENTIAL-003"
+    ],
+    "account impersonation": [
+      "BR-OAUTH-CREDENTIAL-001",
+      "BR-OAUTH-CREDENTIAL-002",
+      "BR-OAUTH-CREDENTIAL-003"
+    ],
+    "granttype impersonation": [
+      "BR-OAUTH-CREDENTIAL-001",
+      "BR-OAUTH-CREDENTIAL-002",
+      "BR-OAUTH-CREDENTIAL-003"
+    ],
+    "auditoría de credenciales": [
+      "BR-OAUTH-CREDENTIAL-001",
+      "BR-OAUTH-CREDENTIAL-002",
+      "BR-OAUTH-CREDENTIAL-003"
+    ],
+    "credential audit trail": [
+      "BR-OAUTH-CREDENTIAL-001",
+      "BR-OAUTH-CREDENTIAL-002",
+      "BR-OAUTH-CREDENTIAL-003"
+    ],
+    "impersonatoraccountid": [
+      "BR-OAUTH-CREDENTIAL-001",
+      "BR-OAUTH-CREDENTIAL-002",
+      "BR-OAUTH-CREDENTIAL-003"
+    ],
     "logout": [
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002"
@@ -7538,6 +7695,46 @@
         "BR-OAUTH-AUTHCODE-003",
         "BR-OAUTH-AUTHCODE-004",
         "BR-OAUTH-AUTHCODE-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/credential/**",
+      "ruleIds": [
+        "BR-OAUTH-CREDENTIAL-001",
+        "BR-OAUTH-CREDENTIAL-002",
+        "BR-OAUTH-CREDENTIAL-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/flows/application/impersonate-token/**",
+      "ruleIds": [
+        "BR-OAUTH-CREDENTIAL-001",
+        "BR-OAUTH-CREDENTIAL-002",
+        "BR-OAUTH-CREDENTIAL-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/flows/domain/impersonation-privilege-denylist.ts",
+      "ruleIds": [
+        "BR-OAUTH-CREDENTIAL-001",
+        "BR-OAUTH-CREDENTIAL-002",
+        "BR-OAUTH-CREDENTIAL-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/o-auth/flows/controllers/o-auth-create-impersonate-token.controller.ts",
+      "ruleIds": [
+        "BR-OAUTH-CREDENTIAL-001",
+        "BR-OAUTH-CREDENTIAL-002",
+        "BR-OAUTH-CREDENTIAL-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/o-auth/flows/resolvers/o-auth-create-impersonate-token.resolver.ts",
+      "ruleIds": [
+        "BR-OAUTH-CREDENTIAL-001",
+        "BR-OAUTH-CREDENTIAL-002",
+        "BR-OAUTH-CREDENTIAL-003"
       ]
     },
     {
