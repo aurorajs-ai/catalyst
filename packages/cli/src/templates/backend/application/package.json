@@ -123,6 +123,7 @@
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node",
+    "restoreMocks": true,
     "transformIgnorePatterns": [
       "/node_modules/",
       "packages/core-back/dist"

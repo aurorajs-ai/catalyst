@@ -69,6 +69,13 @@ describe('OAuthCreateImpersonateTokenService', () => {
     service = module.get(OAuthCreateImpersonateTokenService);
   });
 
+  // In `afterEach`, not inline in the one test that spies on it: a failing assertion inside that
+  // test would throw before reaching an inline `mockRestore()`, leaking the global
+  // `Logger.prototype.error` no-op into every test that runs afterwards.
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it('loads the target with { refreshPermissions: true }', async () => {
     await service.main(buildInput());
 
@@ -216,7 +223,5 @@ describe('OAuthCreateImpersonateTokenService', () => {
     expect(logError).toHaveBeenCalledTimes(1);
     expect(createAccessToken.main).not.toHaveBeenCalled();
     expect(createCredential.main).not.toHaveBeenCalled();
-
-    logError.mockRestore();
   });
 });

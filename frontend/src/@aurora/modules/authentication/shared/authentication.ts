@@ -42,6 +42,22 @@ export function isTokenExpired(token: string): boolean {
 }
 
 /**
+ * Reads the subject claim (`aci`) off an access token, i.e. the account the token acts AS. Together
+ * with `getActorAccountId` it forms the `(account, actor)` identity tuple `TokenStore` compares to
+ * decide whether a write changed the session identity. Returns `null` for no token, no `aci`, or an
+ * unparsable one.
+ */
+export function getAccountId(token: string): string | null {
+  if (!token) return null;
+  try {
+    const payload = JSON.parse(decodeBase64Url(token.split('.')[1])) as { aci?: unknown };
+    return typeof payload.aci === 'string' ? payload.aci : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Reads the actor claim (`act.aci`, RFC 8693-inspired) off an access token, i.e. the real
  * account id behind an impersonated session. Returns `null` for a normal token (no `act` claim)
  * or an unparsable one. `TokenStore.isImpersonating` derives from this — the token is the

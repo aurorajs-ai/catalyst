@@ -9,10 +9,6 @@ export class AuthenticationDisabledService extends AuthenticationService {
     return of(true);
   }
 
-  signInUsingRefreshToken(): Observable<boolean> {
-    return of(true);
-  }
-
   signOut(): Observable<boolean> {
     return of(true);
   }

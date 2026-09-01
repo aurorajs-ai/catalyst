@@ -8,7 +8,7 @@ This capability defines the contract for the Aurora frontend authentication subs
 
 ### Requirement: TokenStore owns the access/refresh token state
 
-A dedicated `TokenStore` service under `@aurora/modules/authentication/shared/` SHALL hold the credentials, access token, and refresh token as Angular signals, and SHALL be the single source of truth for token persistence to `localStorage`. The service MUST NOT inject Apollo, GraphQL, or any other transport layer — it depends only on Angular's `signal`/`computed` primitives and the browser's `localStorage` API. This zero-transport footprint is what enables it to be injected by the Apollo factory without creating a circular dependency.
+A dedicated `TokenStore` service under `@aurora/modules/authentication/shared/` SHALL hold the credentials, access token, and refresh token as Angular signals, and SHALL be the single source of truth for token persistence to `localStorage`. The service MUST NOT inject Apollo, GraphQL, or any other transport layer — it depends only on Angular's `signal`/`computed` primitives and the browser's `localStorage` API. This zero-transport footprint is what enables it to be injected by the Apollo factory without creating a circular dependency (HR-PORTS-001).
 
 The service SHALL expose:
 
@@ -22,6 +22,9 @@ The service SHALL expose:
 - `endImpersonation(): void` — restores the origin slot into the active credentials and empties the origin slot. It MUST be a no-op when the origin slot is empty.
 - `isImpersonating: Signal<boolean>` — computed; `true` iff the ACTIVE access token carries an actor claim. It MUST derive from the token, not from the presence of the stash, so that a stale or hand-edited stash can never misreport the session.
 - `hasStashedSession: Signal<boolean>` — computed; `true` iff the origin slot holds a session to roll back to. It exists so a caller can tell an unwindable impersonation from a dead-ended one BEFORE attempting it: `endImpersonation()` is a no-op with an empty stash and leaves the active impersonation token in place, so unwinding blindly would keep reporting an impersonated session that can never be restored. It MUST NOT be used as an authorization signal — `isImpersonating` keeps deriving from the token.
+- `identityGeneration: Signal<number>` — a monotonic counter that identifies the SESSION IDENTITY the store currently holds. It SHALL increment exactly when the identity tuple `(account, actor)` derived from the active access token CHANGES, and SHALL NOT increment when a write leaves that tuple intact. A refresh rotation therefore keeps the generation, and sign-in, `beginImpersonation`, `endImpersonation` and `clear` each advance it. The store MUST derive the increment from the tuple itself rather than from which method was called, so no future call site can forget to advance it.
+
+The generation is a `number` and carries no credential material, so it is safe to hand to the transport layer as an operation stamp. It is in-memory session state and MUST NOT be persisted: operations do not survive a reload, so a reload legitimately starts a fresh sequence.
 
 The persisted localStorage key SHALL be `CREDENTIALS_KEY`, matching the value currently exported by `authentication.ts`. The persisted value SHALL be the base64-encoded JSON string of the `Credentials` shape (same encoding as today, to preserve backwards compatibility with already-stored sessions). The stashed original session SHALL be persisted under a second, distinct key with the same encoding, so an impersonated session survives a page reload and can always be unwound. `clear()` MUST empty BOTH slots, so signing out can never strand a stashed session in the browser.
 
@@ -94,17 +97,56 @@ The persisted localStorage key SHALL be `CREDENTIALS_KEY`, matching the value cu
 - **THEN** `tokenStore.hasStashedSession()` returns `true`
 - **AND** after `endImpersonation()` or `clear()` it returns `false`
 
+#### Scenario: A refresh rotation does not advance the identity generation
+
+- **WHEN** `setCredentials` installs a rotated credential whose access token carries the same account and the same actor claim as the one it replaces
+- **THEN** `tokenStore.identityGeneration()` returns the same value as before the write
+- **AND** an operation stamped with that value is still recognized as belonging to the current identity
+
+#### Scenario: Every identity transition advances the generation
+
+- **WHEN** a sign-in, a `beginImpersonation`, an `endImpersonation` or a `clear` changes the identity tuple
+- **THEN** `tokenStore.identityGeneration()` returns a value strictly greater than the previous one
+
+#### Scenario: Two successive impersonations of the same target are distinguishable
+
+- **WHEN** the operator impersonates a target, ends that impersonation, and impersonates the SAME target again
+- **THEN** the generation recorded during the first impersonation differs from the generation of the second
+- **AND** an operation stamped with the first is therefore not treated as belonging to the second
+
 ### Requirement: AuthenticationService is purely behavioral
 
-The `AuthenticationService` abstract class under `@aurora/modules/authentication/shared/` SHALL expose ONLY auth-related actions: `signIn`, `signInUsingRefreshToken`, `signOut`, `signUp`, `forgotPassword`, `resetPassword`, `check`, `impersonate`, `stopImpersonation`. The class MUST NOT expose token state accessors (`accessToken`, `refreshToken`, `authenticated`, `getCredentials`) — those live in `TokenStore`. Concrete adapters (e.g. `AuthenticationAuroraAdapterService`) SHALL inject both `Apollo` and `TokenStore`, delegating every state mutation to `TokenStore.setCredentials` / `TokenStore.clear`.
+The `AuthenticationService` abstract class under `@aurora/modules/authentication/shared/` SHALL expose ONLY auth-related actions: `signIn`, `signOut`, `signUp`, `forgotPassword`, `resetPassword`, `check`, `impersonate`, `stopImpersonation`. The class MUST NOT expose token state accessors (`accessToken`, `refreshToken`, `authenticated`, `getCredentials`) — those live in `TokenStore`. Concrete adapters (e.g. `AuthenticationAuroraAdapterService`) SHALL inject both `Apollo` and `TokenStore`, delegating every state mutation to `TokenStore.setCredentials` / `TokenStore.clear`.
+
+`signInUsingRefreshToken()` SHALL NOT be a member of this class. The refresh grant is owned exclusively by the session recovery coordinator, so that no caller can issue a grant outside the coordinator's single flight. A method left on this surface would be read as available by the next caller, and a second concurrent grant against a single-use refresh token ends the operator's session silently. Removing it is a compile-time break by design: TypeScript reports every caller.
 
 `signOut()` SHALL revoke the refresh token the session actually owns. Because an impersonation credential has no refresh token of its own, signing out while impersonating SHALL first unwind the credential stack and then run the single, normal sign-out path against the operator's restored credentials — so the operator's real refresh token is revoked server-side rather than silently left valid, and BOTH slots still end empty. When no stashed session remains there is nothing to revoke and the sign-out SHALL clear locally, as for any session without a refresh token.
 
-`check()` SHALL read the tokens from the injected `TokenStore` and return an observable of `boolean`. For a NON-impersonated session it SHALL call `signInUsingRefreshToken()` when the access token is expired but a refresh token is present, and `tokenStore.clear()` when either token is absent. For an impersonated session — recognized through `TokenStore.isImpersonating()` — the missing refresh token MUST NOT be treated as the absence of a session: the impersonation credential is access-token-only and non-renewable by design, so `check()` SHALL report the session as authenticated while that access token is unexpired, and MUST NOT clear the credentials (clearing empties BOTH slots and would destroy the operator's stashed session, making the rollback impossible). When the impersonation access token IS expired, `check()` SHALL unwind to the operator's stashed session and report it as authenticated, and SHALL clear only when there is no stashed session left to restore.
+`check()` SHALL delegate every recovery decision to the session recovery coordinator and return an observable of `boolean`. It MUST NOT decide, or perform, a refresh, an unwind or a session clear on its own, and MUST NOT call the refresh grant directly. It reads the tokens from the injected `TokenStore` only to describe the situation it hands over. The observable behavior the coordinator SHALL produce on this path is unchanged from what this capability already requires: for a NON-impersonated session, a refresh when the access token is expired but a refresh token is present, and a cleared session when either token is absent; for an impersonated session — recognized through `TokenStore.isImpersonating()` — the missing refresh token MUST NOT be treated as the absence of a session, because the impersonation credential is access-token-only and non-renewable by design (BR-OAUTH-CREDENTIAL-002), so the session SHALL be reported as authenticated while that access token is unexpired and the credentials MUST NOT be cleared (clearing empties BOTH slots and would destroy the operator's stashed session, making the rollback impossible). When the impersonation access token IS expired, the coordinator SHALL unwind to the operator's stashed session and report it as authenticated, and SHALL clear only when there is no stashed session left to restore.
+
+The guard path MUST NOT redirect. `check()` runs while a navigation is being resolved, so forcing a route would cancel the navigation the guard is about to allow; when the outcome is a terminal sign-out, `check()` SHALL report `false` and leave the redirect to the router.
 
 `stopImpersonation()` SHALL report whether the rollback actually happened: `true` when the stashed session was restored, and `false` when no stash remained and therefore NOTHING changed — the active credential is still the impersonation token and the session is still impersonated. Callers MUST check it before announcing a return to the operator's own session; a hardcoded success turns every unwind attempt into a claim the client cannot honour.
 
-Every unwind SHALL re-materialize the session-scoped state (the current account and its permissions) for the restored session, including the unwind `check()` performs when it detects the expiry itself — otherwise the credential is the operator's while the shell still renders the target's identity and a navigation filtered by the target's permissions. On that guard-detected path the client MUST NOT redirect: `check()` runs while a navigation is being resolved, so forcing a route would cancel the navigation the guard is about to allow.
+Every unwind SHALL re-materialize the session-scoped state (the current account and its permissions) for the restored session, including the unwind the coordinator performs when `check()` detects the expiry itself — otherwise the credential is the operator's while the shell still renders the target's identity and a navigation filtered by the target's permissions. Re-materialization SHALL be an explicit reload, because a same-tick clear-then-set of the session signals produces no observable edge for a consumer to react to.
+
+#### Scenario: The refresh grant is not reachable from AuthenticationService
+
+- **WHEN** TypeScript compiles a caller that attempts `authenticationService.signInUsingRefreshToken()`
+- **THEN** the compiler reports a type error, because the method is not a member of the class
+- **AND** the caller is forced through `check()` or the coordinator, which share one in-flight grant
+
+#### Scenario: check delegates the decision instead of taking it
+
+- **WHEN** `authenticationService.check()` runs with an expired access token and a refresh token present
+- **THEN** the recovery is performed by the coordinator's shared flight
+- **AND** no refresh grant is issued by the adapter itself
+
+#### Scenario: A terminal outcome on the guard path does not navigate
+
+- **WHEN** `authenticationService.check()` resolves to a terminal sign-out
+- **THEN** the returned observable emits `false`
+- **AND** no navigation is performed from inside the guard
 
 #### Scenario: stopImpersonation reports a rollback that did not happen
 
@@ -141,7 +183,7 @@ Every unwind SHALL re-materialize the session-scoped state (the current account 
 #### Scenario: check delegates state reads to TokenStore
 
 - **WHEN** `authenticationService.check()` runs
-- **THEN** it reads `tokenStore.accessToken()` and `tokenStore.refreshToken()` to determine the path
+- **THEN** it reads `tokenStore.accessToken()` and `tokenStore.refreshToken()` to describe the situation it hands to the coordinator
 - **AND** it does NOT read `localStorage` directly
 
 #### Scenario: check keeps an impersonated session alive without a refresh token

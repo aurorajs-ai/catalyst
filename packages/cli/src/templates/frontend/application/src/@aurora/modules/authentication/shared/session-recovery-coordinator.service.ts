@@ -1,0 +1,310 @@
+import { inject, Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+import { TranslocoService } from '@jsverse/transloco';
+import { toast } from '@spartan-ng/brain/sonner';
+import { Apollo } from 'apollo-angular';
+import { firstValueFrom, from, Observable } from 'rxjs';
+import { oAuthCreateToken, oAuthRevokeToken } from '../data-access/authentication.graphql';
+import { isTokenExpired } from './authentication';
+import { ClientGrantType, type OAuthTokens } from './authentication.types';
+import { CurrentAccountService } from './current-account.service';
+import { TokenStore } from './token-store.service';
+
+/** What the coordinator tells a caller about an operation it reported a failure for. */
+export type RecoveryOutcome = 'retry' | 'terminate';
+
+/**
+ * The single owner of "a credential is no longer usable" (design.md Decision 1/2,
+ * redesign-session-expiry-recovery). It owns exactly three things:
+ *
+ * (a) THE SINGLE FLIGHT — one pending operation per recovery KIND (refresh grant, impersonation
+ *     unwind, terminal sign-out), shared by every caller. The latch is the PENDING PROMISE a later
+ *     caller awaits, never a boolean reset on completion.
+ * (b) THE DECISION — is the credential impersonated; is it expired; is a stash present; is a
+ *     refresh token present; does the operation's identity generation still match.
+ * (c) THE USER-FACING OUTCOME — exactly one notice per recovery event, on the coordinator's single
+ *     exit (inside the flight body), never on a branch — so adding a branch cannot remove it.
+ *
+ * MAY inject `TokenStore` and `Apollo` eagerly (design.md constraint 2): it lives on the
+ * `authentication` side of the `graphql → authentication` edge, so this does not create the
+ * `Apollo ↔ AuthenticationService ↔ Apollo` cycle the `graphql` side must avoid. The `graphql` side
+ * (the Apollo `ErrorLink`) MUST resolve this service LAZILY through a captured `Injector` instead.
+ */
+@Injectable()
+export class SessionRecoveryCoordinatorService {
+  private readonly tokenStore = inject(TokenStore);
+  private readonly apollo = inject(Apollo);
+  private readonly router = inject(Router);
+  private readonly transloco = inject(TranslocoService);
+  private readonly currentAccount = inject(CurrentAccountService);
+
+  private refreshFlight: Promise<boolean> | null = null;
+  private unwindFlight: Promise<boolean> | null = null;
+  private signOutFlight: Promise<void> | null = null;
+  /**
+   * The identity generation the last "operation not completed" notice was issued for. This outcome
+   * has no shared flight of its own (unlike the other three), so the dedup has to live here instead:
+   * `identityGeneration` is monotonic, so ONE number is enough to remember "already notified for the
+   * CURRENT identity" — no unbounded set needed. Operations stamped with several DIFFERENT stale
+   * generations that all surface after the SAME identity change read the SAME current generation,
+   * which is why the key is the CURRENT value, not the generation each operation was stamped with.
+   */
+  private staleNoticeGeneration: number | null = null;
+
+  /**
+   * Delegation point for the route guard's `check()`. Reads `TokenStore` live and decides:
+   * retry as-is, refresh, unwind, or terminate. NEVER navigates — `check()` runs inside
+   * `canActivate`, so the router (not this method) resolves the redirect on a `false`.
+   */
+  recoverForGuard(): Observable<boolean> {
+    return from(this.recoverForGuardAsync());
+  }
+
+  private async recoverForGuardAsync(): Promise<boolean> {
+    const access = this.tokenStore.accessToken();
+
+    if (!access) {
+      // Never authenticated (or already cleared) — not a recovery event, no notice.
+      this.tokenStore.clear();
+      return false;
+    }
+
+    if (this.tokenStore.isImpersonating()) {
+      if (!isTokenExpired(access)) return true;
+
+      const restored = await this.runUnwindFlight();
+      if (!restored) {
+        await this.runSignOutFlight('navigation.Impersonation.NoStashedSessionNotice');
+        return false;
+      }
+      // The restored operator session may ALSO be expired (the common case). Re-entrant by
+      // design and provably bounded: `endImpersonation` consumes the single stash slot, so the
+      // recursive pass either evaluates a normal session or finds no stash and stops. It joins
+      // the SAME shared refresh flight below rather than starting a second one.
+      return this.recoverForGuardAsync();
+    }
+
+    const refresh = this.tokenStore.refreshToken();
+    if (!refresh) {
+      this.tokenStore.clear();
+      return false;
+    }
+
+    if (!isTokenExpired(access)) return true;
+
+    const refreshed = await this.runRefreshFlight();
+    if (refreshed) return true;
+
+    await this.runSignOutFlight('navigation.Session.ExpiredNotice');
+    return false;
+  }
+
+  /**
+   * Delegation point for the Apollo `ErrorLink` on an access-expiry 401. `stampedGeneration` is
+   * the identity generation `headersLink` stamped on the operation when it was SENT. ALWAYS
+   * navigates to `/auth/sign-in` on a terminal sign-out (constraint 4's ErrorLink-side behavior);
+   * an impersonation unwind never navigates (the operator stays in the app under their own
+   * session).
+   */
+  recoverForOperation(stampedGeneration: number): Observable<RecoveryOutcome> {
+    return from(this.recoverForOperationAsync(stampedGeneration));
+  }
+
+  private async recoverForOperationAsync(stampedGeneration: number): Promise<RecoveryOutcome> {
+    if (stampedGeneration !== this.tokenStore.identityGeneration()) {
+      // The identity this operation was issued under is already gone. Never retry, never unwind
+      // the CURRENT (different) identity — that is the mirror-case and the late-failure case
+      // (frontend-account-impersonation spec: "not re-sent under a new impersonation" /
+      // "a late failure does not unwind a different impersonation").
+      this.notifyOperationNotCompleted();
+      return 'terminate';
+    }
+
+    if (this.tokenStore.isImpersonating()) {
+      // Generation matches, so a live read of isImpersonating() is authoritative (Decision 3).
+      // This SPECIFIC operation is never retried — it was authored inside the target's session;
+      // replaying it under the operator's identity would carry no actor claim and no audit trail.
+      const restored = await this.runUnwindFlight();
+      if (!restored) {
+        await this.runSignOutFlight('navigation.Impersonation.NoStashedSessionNotice');
+        void this.router.navigate(['/auth/sign-in']);
+      }
+      return 'terminate';
+    }
+
+    const refreshed = await this.runRefreshFlight();
+
+    // Re-check the generation IMMEDIATELY BEFORE authorizing the re-send: the refresh was a
+    // network round trip, and an impersonation can have become active while it was in flight
+    // (the re-send window this task closes). This also protects the case where the grant
+    // succeeded but was dropped as stale by runRefreshFlight() — either way, this operation
+    // must not be retried under an identity it was never issued for.
+    if (stampedGeneration !== this.tokenStore.identityGeneration()) {
+      this.notifyOperationNotCompleted();
+      return 'terminate';
+    }
+
+    if (refreshed) return 'retry';
+
+    await this.runSignOutFlight('navigation.Session.ExpiredNotice');
+    void this.router.navigate(['/auth/sign-in']);
+    return 'terminate';
+  }
+
+  /**
+   * Direct terminal sign-out — for operations the `ErrorLink` never attempts recovery for at all
+   * (a Basic-credentials operation, or one already retried once / a stale refresh token).
+   *
+   * `stampedGeneration` is OPTIONAL and, when given, is compared against the CURRENT identity
+   * generation before touching anything: a user/Bearer operation carries its own identity, and a
+   * late failure from an identity that no longer exists must not sign out whatever DIFFERENT,
+   * currently valid session is active now (the mirror-case at this call's own boundary). A
+   * Basic-credentials operation (`oAuthCreateToken` / `oAuthRevokeToken`) carries no user
+   * identity — its call site passes nothing, so it keeps terminating unconditionally.
+   */
+  terminate(stampedGeneration?: number): Observable<RecoveryOutcome> {
+    if (
+      stampedGeneration !== undefined &&
+      stampedGeneration !== this.tokenStore.identityGeneration()
+    ) {
+      this.notifyOperationNotCompleted();
+      return from(Promise.resolve<RecoveryOutcome>('terminate'));
+    }
+
+    return from(
+      this.runSignOutFlight('navigation.Session.ExpiredNotice').then(() => {
+        void this.router.navigate(['/auth/sign-in']);
+        return 'terminate' as const;
+      }),
+    );
+  }
+
+  private notifyOperationNotCompleted(): void {
+    const current = this.tokenStore.identityGeneration();
+    if (this.staleNoticeGeneration === current) return;
+    this.staleNoticeGeneration = current;
+    toast.info(this.transloco.translate('navigation.Session.OperationNotCompletedNotice'));
+  }
+
+  /** Single-flight refresh grant — the ONLY place in the client that can issue one (Decision 1). */
+  private runRefreshFlight(): Promise<boolean> {
+    this.refreshFlight ??= this.issueRefreshGrant().finally(() => {
+      this.refreshFlight = null;
+    });
+    return this.refreshFlight;
+  }
+
+  private issueRefreshGrant(): Promise<boolean> {
+    const refreshToken = this.tokenStore.refreshToken();
+    if (!refreshToken) return Promise.resolve(false);
+
+    const launchGeneration = this.tokenStore.identityGeneration();
+
+    return firstValueFrom(
+      this.apollo.mutate<{ oAuthCreateToken: OAuthTokens }>({
+        mutation: oAuthCreateToken,
+        variables: { payload: { refreshToken, grantType: ClientGrantType.REFRESH_TOKEN } },
+        // Suppress the global toast for invalid_grant on refresh failures — this call runs
+        // transparently mid-session; the terminal sign-out notice covers the operator instead.
+        context: { skipGlobalErrors: ['invalid_grant'] },
+      }),
+    ).then(
+      (response) => {
+        const next = response.data?.oAuthCreateToken;
+        if (!next) return false;
+        // The identity may have changed WHILE this round trip was in flight (a new impersonation
+        // started). Installing a rotated credential for an identity that is no longer current
+        // would silently overwrite it — never apply a stale grant. The grant already COMPLETED
+        // server-side, though: the backend revoked the OLD pair and issued `next`, so discarding it
+        // silently would leave a valid, unrevoked refresh token nobody will ever present again —
+        // revoke it best-effort instead of just dropping it on the floor.
+        if (this.tokenStore.identityGeneration() !== launchGeneration) {
+          if (next.refreshToken) this.revokeRefreshToken(next.refreshToken);
+          return false;
+        }
+        this.tokenStore.setCredentials(next);
+        return true;
+      },
+      () => false, // refresh token rejected by backend (invalid_grant) or network failure
+    );
+  }
+
+  /** Single-flight impersonation unwind. Restores the stash if present; notifies exactly once. */
+  private runUnwindFlight(): Promise<boolean> {
+    this.unwindFlight ??= Promise.resolve()
+      .then(() => {
+        if (!this.tokenStore.hasStashedSession()) return false;
+        this.tokenStore.endImpersonation();
+        // Re-materialize session-scoped state via an EXPLICIT reload: a same-tick clear-then-set
+        // produces no observable edge for CurrentAccountService's consumers to react to.
+        this.currentAccount.load();
+        toast.info(this.transloco.translate('navigation.Impersonation.ExpiredNotice'));
+        return true;
+      })
+      .finally(() => {
+        this.unwindFlight = null;
+      });
+    return this.unwindFlight;
+  }
+
+  /** Single-flight terminal sign-out. Revokes server-side, clears credentials and shows ONE notice;
+   * never navigates itself — navigation is each caller's own decision (constraint 4). */
+  private runSignOutFlight(noticeKey: string): Promise<void> {
+    // The body is DEFERRED onto a microtask so the latch is installed before any of it runs.
+    // Calling an async method directly would execute its body synchronously up to the first
+    // `await` — and with no refresh token to revoke there is no await at all, so the notice would
+    // fire while the assignment was still being evaluated and every later caller would run its own.
+    this.signOutFlight ??= Promise.resolve()
+      .then(() => this.revokeThenClear(noticeKey))
+      .finally(() => {
+        this.signOutFlight = null;
+      });
+    return this.signOutFlight;
+  }
+
+  /**
+   * Local end of the session, followed by a best-effort server-side revocation (RFC 7009) that is
+   * FIRED, never awaited.
+   *
+   * Unwinds an impersonation stack FIRST, mirroring the adapter's `signOut()` (its comment explains
+   * the hazard): during an impersonated session the ACTIVE credential is the impersonation JWT,
+   * which has NO refresh token by design, so reading `refreshToken()` off it would silently skip
+   * the revocation — and the operator's own token is reachable only through the stash `clear()` is
+   * about to delete.
+   *
+   * `clear()` and the notice run UNCONDITIONALLY, before any network work: making the local end of
+   * the session independent of the network is what keeps this method safe to await from the single
+   * sign-out flight even if the revocation itself never settles (`oAuthRevokeToken` is
+   * client-Basic-authenticated, so it succeeds with no user session — clearing first is safe). The
+   * coordinator issues the revocation ITSELF rather than through `AuthenticationService`: the
+   * adapter delegates `check()` to this service, so a call back into the adapter would close a DI
+   * cycle inside `authentication`.
+   */
+  private revokeThenClear(noticeKey: string): void {
+    if (this.tokenStore.isImpersonating() && this.tokenStore.hasStashedSession()) {
+      this.tokenStore.endImpersonation();
+    }
+
+    const refreshToken = this.tokenStore.refreshToken();
+
+    this.tokenStore.clear();
+    toast.info(this.transloco.translate(noticeKey));
+
+    if (refreshToken) {
+      this.revokeRefreshToken(refreshToken);
+    }
+  }
+
+  /** Fires a best-effort RFC 7009 revocation WITHOUT awaiting it, swallowing its failure so it can
+   * never surface as an unhandled rejection. Shared by the terminal sign-out (finding 4) and a
+   * refresh grant dropped as stale (finding 3) — both need the local flow to proceed independently
+   * of this network call. */
+  private revokeRefreshToken(refreshToken: string): void {
+    firstValueFrom(
+      this.apollo.mutate<{ oAuthRevokeToken: boolean }>({
+        mutation: oAuthRevokeToken,
+        variables: { payload: { token: refreshToken } },
+      }),
+    ).catch(() => undefined);
+  }
+}

@@ -18,6 +18,10 @@
   },
   "Platform": "Platform",
   "Projects": "Projects",
+  "Session": {
+    "ExpiredNotice": "Your session has expired. Please sign in again.",
+    "OperationNotCompletedNotice": "This action could not be completed. Please try again."
+  },
   "Support": "Support",
   "Tags": "Tags"
 }

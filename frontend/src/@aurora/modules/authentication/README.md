@@ -22,8 +22,12 @@ Inject `TokenStore` when you need to READ auth state:
 ### `AuthenticationService` — behavior only
 
 `shared/authentication.service.ts` (abstract) plus concrete adapters under
-`shared/adapters/`. Exposes auth ACTIONS: `signIn`, `signInUsingRefreshToken`,
-`signOut`, `signUp`, `forgotPassword`, `resetPassword`, `check`.
+`shared/adapters/`. Exposes the USER-STARTED auth actions: `signIn`, `signOut`,
+`signUp`, `forgotPassword`, `resetPassword`, `check`, `impersonate`,
+`stopImpersonation`.
+
+It does NOT expose a refresh grant. Renewing a credential belongs to
+`SessionRecoveryCoordinatorService` (below), which owns the only one.
 
 Concrete adapters (`AuthenticationAuroraAdapterService`,
 `AuthenticationDisabledService`) inject both `Apollo` (for OAuth mutations)
@@ -35,6 +39,59 @@ Inject `AuthenticationService` when you need to CALL an auth action:
 - Sign-in form's submit handler calling `signIn(...)`.
 - Sign-out button calling `signOut()`.
 - Route guards calling `check()` to validate / refresh on navigation.
+
+### `SessionRecoveryCoordinatorService` — recovery only
+
+`shared/session-recovery-coordinator.service.ts`. The single owner of "a
+credential is no longer usable". It owns three things, and owning all three
+in one place is the point:
+
+- **The single flight** — one pending operation per recovery kind (refresh
+  grant, impersonation unwind, terminal sign-out), shared by every caller.
+  The latch is the pending promise a later caller awaits, never a boolean
+  reset on completion, which is already back to its initial value before the
+  next failure callback runs.
+- **The decision** — is the credential impersonated, is it expired, is a
+  stash present, is a refresh token present, does the operation's identity
+  generation still match.
+- **The user-facing outcome** — exactly one notice per recovery event, on the
+  coordinator's single exit. A notice that lived on the branches would go
+  missing the next time someone added a branch.
+
+It is the ONLY code that can issue a refresh grant. That is structural, not a
+convention: no other surface exposes one, so no caller can start a second
+grant against a single-use refresh token.
+
+Callers do not choose a recovery: they report a situation.
+
+- The route guard's `check()` delegates to `recoverForGuard()`, which never
+  navigates — `check()` runs inside `canActivate`, so forcing a route would
+  cancel the navigation the guard is resolving.
+- The Apollo `ErrorLink` reports a failed operation to
+  `recoverForOperation(generation)`, passing the identity generation stamped
+  on that operation when it was SENT. From there a terminal sign-out DOES
+  navigate to `/auth/sign-in`.
+
+### Identity generation — which session a request belongs to
+
+`TokenStore.identityGeneration` is a counter that advances exactly when the
+identity tuple `(account, actor)` derived from the active access token
+changes. A refresh rotation keeps the tuple, so it does not advance and a
+retry after a transparent refresh stays legal; a sign-in, an impersonation
+start, an impersonation end and a clear each advance it.
+
+The Apollo headers link stamps the current generation on every operation. The
+coordinator compares that stamp against the live value both when a failure is
+handled AND immediately before the operation is re-sent. The second check is
+not redundant: a refresh is a network round trip, and an impersonation can
+become active while it is in flight. Without it, re-sending re-runs the
+headers link and attaches a different identity's credential to the original
+request.
+
+The graphql side resolves the coordinator LAZILY through a captured
+`Injector`, for the same reason the Apollo factory injects `TokenStore`
+rather than `AuthenticationService`: a construction-time edge into the
+adapter's graph closes the cycle described below.
 
 ## Why the split
 
