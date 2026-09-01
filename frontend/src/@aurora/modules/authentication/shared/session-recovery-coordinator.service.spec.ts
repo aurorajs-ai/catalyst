@@ -561,9 +561,23 @@ describe('SessionRecoveryCoordinatorService — finding 2: terminate() must not 
   /**
    * Sequence: the operator is impersonating; operation X is sent stamped generation N; the
    * operator stops the impersonation (a synchronous swap — their OWN valid session becomes active
-   * under generation N+1); X's late response arrives on a branch (`alreadyRetried` /
-   * `isRefreshInvalid`) that calls `terminate(N)`. A stale N must NOT be allowed to sign out the
-   * now-current, unrelated, perfectly valid session.
+   * under generation N+1); X's late response arrives on the `alreadyRetried` branch, which calls
+   * `terminate(N)`. A stale N must NOT be allowed to sign out the now-current, unrelated,
+   * perfectly valid session.
+   *
+   * `alreadyRetried` is now the ONLY caller that passes a generation. The `isRefreshInvalid`
+   * branch that used to be the second one was removed: it classified a 404 `OAuthRefreshToken`
+   * as an unrecoverable auth failure, but the only producers of that shape are the o-auth
+   * refresh-token ADMIN CRUD handlers, so it fired solely as a false positive. The Basic-operation
+   * call site still passes NO generation, deliberately, so the optional parameter still earns its
+   * keep — see the regression test that pins that asymmetry.
+   *
+   * Caveat worth knowing before anyone "simplifies" the optional parameter away: a security review
+   * observed that `alreadyRetried` may be effectively UNREACHABLE in production, because Apollo v4's
+   * `forward()` re-emission does not re-enter the error link, so a retried operation's second
+   * failure never arrives there. If that holds, this test is the only thing exercising the
+   * generation guard at all. That makes it MORE load-bearing, not less — do not delete it on the
+   * grounds that its production caller looks dead.
    */
   it('leaves the store untouched, sends no revocation, and does not navigate when the stamped generation is stale', async () => {
     const OPERATOR_ACCESS = jwt({ aci: 'actor-1' }, 3600);

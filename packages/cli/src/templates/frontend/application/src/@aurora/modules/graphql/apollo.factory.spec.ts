@@ -430,17 +430,26 @@ describe('normal (non-retry) error paths are unchanged', () => {
     expect(deps.errorHandler.handleGraphQLErrorsSpy).toHaveBeenCalledOnce();
   });
 
-  it('terminates and signs out for OAuthRefreshToken 404 errors', async () => {
+  // Was: 'terminates and signs out for OAuthRefreshToken 404 errors'. Reversed deliberately — the
+  // shape only ever comes from the o-auth/refresh-token admin CRUD handlers (find / find-by-id /
+  // delete-by-id) reporting a missing row, never from an authentication path. The genuine
+  // refresh-grant failure is a 400 `invalid_grant`, already handled by
+  // SessionRecoveryCoordinatorService. This mirrors the sibling `OAuthAccessToken` admin CRUD 404,
+  // which already falls through to the generic toast path below.
+  it('does NOT sign out for an OAuthRefreshToken 404 — falls through to the generic toast path like its OAuthAccessToken sibling', async () => {
     const store = new TokenStore();
     store.setCredentials({ accessToken: jwt({ aci: 'actor-1' }, 3600), refreshToken: 'refresh' });
-    const refreshInvalidTerminating = new ApolloLink(() => {
+    const notFoundTerminating = new ApolloLink(() => {
       return new Observable((observer) => {
         observer.next({
           errors: [
             {
               message: 'Not found',
               extensions: {
-                originalError: { statusCode: 404, message: 'OAuthRefreshToken not found' },
+                originalError: {
+                  statusCode: 404,
+                  message: 'OAuthRefreshToken with id: abc, not found',
+                },
               },
             },
           ],
@@ -449,20 +458,26 @@ describe('normal (non-retry) error paths are unchanged', () => {
       });
     });
 
-    const { injector, navigate } = wireCoordinatorInjector({ store });
+    const { injector, navigate, mutate } = wireCoordinatorInjector({ store });
+    const errorHandler = makeErrorHandler();
     const link = createAuroraGraphqlLinks({
       translocoService: { translate: (key: string) => key } as unknown as TranslocoService,
-      errorHandler: makeErrorHandler(),
+      errorHandler,
       authHandler: noopAuthHandler(),
       tokenStore: store,
       injector,
-      httpLink: refreshInvalidTerminating,
+      httpLink: notFoundTerminating,
     });
 
-    await executeLink(link, DUMMY_QUERY);
+    const result = await executeLink(link, DUMMY_QUERY);
 
-    expect(navigate).toHaveBeenCalledWith(['/auth/sign-in']);
-    expect(store.authenticated()).toBe(false);
+    expect(navigate).not.toHaveBeenCalledWith(['/auth/sign-in']);
+    expect(mutate).not.toHaveBeenCalled();
+    expect(store.authenticated()).toBe(true);
+    // "surfaced to the caller through the generic path": handleGraphQLErrors fires the toast AND
+    // the original result (still carrying the error) is emitted downstream, not swallowed.
+    expect(errorHandler.handleGraphQLErrorsSpy).toHaveBeenCalledOnce();
+    expect(result).not.toBeNull();
   });
 
   it('suppresses toast when error code is in skipGlobalErrors', async () => {
@@ -1025,61 +1040,16 @@ describe('refused impersonation → translated toast (navigation scope)', () => 
 });
 
 describe('finding 2: terminate() must not destroy a session a stale operation was never issued under', () => {
-  it('leaves the operator session untouched when the identity changed before a late 404 (isRefreshInvalid) arrives', async () => {
-    const OPERATOR_ACCESS = jwt({ aci: 'actor-1' }, 3600);
-    const store = new TokenStore();
-    store.setCredentials({ accessToken: OPERATOR_ACCESS, refreshToken: 'operator-refresh' });
-    store.beginImpersonation({
-      accessToken: jwt({ aci: 'target-1', act: { aci: 'actor-1' } }, 3600),
-    });
-
-    let observerRef:
-      | { next: (v: import('@apollo/client/core').ApolloLink.Result) => void; complete: () => void }
-      | undefined;
-    const gatedHttpLink = new ApolloLink(
-      () =>
-        new Observable<import('@apollo/client/core').ApolloLink.Result>((observer) => {
-          observerRef = observer;
-        }),
-    );
-
-    const { injector, navigate, mutate } = wireCoordinatorInjector({ store });
-    const link = createAuroraGraphqlLinks({
-      translocoService: { translate: (key: string) => key } as unknown as TranslocoService,
-      errorHandler: makeErrorHandler(),
-      authHandler: noopAuthHandler(),
-      tokenStore: store,
-      injector,
-      httpLink: gatedHttpLink,
-    });
-
-    const resultPromise = executeLink(link, DUMMY_QUERY);
-    await flush(); // headersLink stamps the CURRENT (impersonation) generation onto the operation
-
-    // The operator stops impersonating WHILE this operation is in flight — a synchronous swap back
-    // to their own, valid session.
-    store.endImpersonation();
-
-    observerRef?.next({
-      errors: [
-        {
-          message: 'Not found',
-          extensions: {
-            originalError: { statusCode: 404, message: 'OAuthRefreshToken not found' },
-          },
-        },
-      ],
-    } as import('@apollo/client/core').ApolloLink.Result);
-    observerRef?.complete();
-    const result = await resultPromise;
-
-    expect(result).toBeNull(); // the operation still terminates — it just must not sign anyone out
-    expect(mutate).not.toHaveBeenCalled();
-    expect(navigate).not.toHaveBeenCalledWith(['/auth/sign-in']);
-    expect(store.accessToken()).toBe(OPERATOR_ACCESS); // the operator's valid session survives
-    expect(toastInfo).toHaveBeenCalledTimes(1); // OperationNotCompletedNotice, not ExpiredNotice
-  });
-
+  // Removed: 'leaves the operator session untouched when the identity changed before a late 404
+  // (isRefreshInvalid) arrives'. Its subject, the `isRefreshInvalid` branch, no longer exists — a
+  // 404 `OAuthRefreshToken` now falls through to the generic toast path, which never calls
+  // `coordinator.terminate()` and therefore never touches `TokenStore` at all. The hazard this test
+  // guarded against (a late failure from a stale identity generation destroying a DIFFERENT,
+  // currently valid session) cannot occur any more for this shape, by construction — there is
+  // nothing left to re-point the scenario at. The equivalent generation-aware protection for the
+  // access-expiry path (the branch that DOES still call `terminate()`) remains covered by "task
+  // 3.2" and "task 4.1" below, and by the sibling test right after this comment for the
+  // unconditional Basic-call-site case.
   it('still terminates the Basic call site (oAuthCreateToken/oAuthRevokeToken) UNCONDITIONALLY, with no generation check, after an identity change', async () => {
     const OPERATOR_ACCESS = jwt({ aci: 'actor-1' }, 3600);
     const store = new TokenStore();
