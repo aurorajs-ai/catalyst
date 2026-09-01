@@ -136,8 +136,14 @@ export const createAuroraGraphqlLinks = ({
 
       // Access token expired (Bearer no longer accepted) — recoverable via refresh.
       const isAccessExpiry = hasOriginal(401, 'OAuthAccessToken not allowed');
-      // Refresh token missing/invalid server-side — not recoverable, sign out.
-      const isRefreshInvalid = hasOriginal(404, 'OAuthRefreshToken');
+
+      // No `isRefreshInvalid` classification here (deliberately removed): the genuine refresh-grant
+      // failure is `InvalidGrantError`, an HTTP 400 `{statusCode: 400, error: 'invalid_grant'}`,
+      // already handled by SessionRecoveryCoordinatorService. A 404 `OAuthRefreshToken ...` is NEVER
+      // produced by an authentication path — the only three producers are the o-auth/refresh-token
+      // admin CRUD handlers (find / find-by-id / delete-by-id) reporting a missing row. That is an
+      // admin not-found, not an unrecoverable auth failure, so it falls through to the generic toast
+      // path below, exactly like its sibling `OAuthAccessToken` admin CRUD 404 already does.
 
       if (isAccessExpiry) {
         const operationName = operation.operationName ?? null;
@@ -181,16 +187,6 @@ export const createAuroraGraphqlLinks = ({
         return coordinator
           .recoverForOperation(generation)
           .pipe(switchMap((outcome) => (outcome === 'retry' ? forward(operation) : EMPTY)));
-      }
-
-      if (isRefreshInvalid) {
-        // Also a user/Bearer operation — same identity-generation nuance as the alreadyRetried
-        // branch above.
-        const context = operation.getContext() as Record<string, unknown>;
-        const coordinator = injector.get(SessionRecoveryCoordinatorService);
-        return from(coordinator.terminate(context[IDENTITY_GENERATION_CONTEXT_KEY] as number)).pipe(
-          switchMap(() => EMPTY),
-        );
       }
 
       // Per-operation opt-in: callers may set context.skipGlobalErrors to suppress specific
