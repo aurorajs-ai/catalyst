@@ -1,9 +1,9 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { CurrentAccountService } from '@aurora';
+import { CurrentAccountService } from '@aurora/modules/authentication';
 import { type IamAccount } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
 import { catchError, of } from 'rxjs';
-import { meAccountQuery } from './account.graphql';
+import { meAccountQuery } from '../data-access/account.graphql';
 
 /**
  * IAM adapter for the `CurrentAccountService` port: loads the authenticated account via the IAM

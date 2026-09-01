@@ -9,5 +9,4 @@ export * from './account.resolvers';
 
 /* #region customizations */
 export * from './account.derive';
-export * from './current-account.adapter';
 /* #endregion customizations */

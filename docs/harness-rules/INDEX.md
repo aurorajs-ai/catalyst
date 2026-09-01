@@ -2,10 +2,10 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm hr:generate`.
 
-- Generado: `2026-07-31T09:36:46.935Z`
-- Reglas totales: **11**
+- Generado: `2026-09-01T21:24:40.666Z`
+- Reglas totales: **12**
   - Activas: 11
-  - Derogadas: 0
+  - Derogadas: 1
   - Propuestas: 0
 - Archivos: 10
 
@@ -14,8 +14,9 @@
 | ID | Título | BCs | Agregados | Estado | Severidad | Last updated | Archivo |
 | -- | ------ | --- | --------- | ------ | --------- | ------------ | ------- |
 | `HR-ACL-001` | Sin ACLs fake via as unknown as double cast |  |  | `active` | `blocking` | 2026-05-28 | [link](../../cliter/harness-rules/types-acl.md) |
-| `HR-BARRELS-001` | Importar activos por barrel (módulo o sub-barrel público), no por deep-path |  |  | `active` | `informational` | 2026-06-12 | [link](../../cliter/harness-rules/barrels.md) |
-| `HR-BARRELS-002` | @bridges: el barrel de módulo expone contratos; los adapters van en su sub-barrel |  |  | `active` | `blocking` | 2026-06-12 | [link](../../cliter/harness-rules/barrels.md) |
+| `HR-BARRELS-001` | Importar activos por barrel (módulo o sub-barrel público), no por deep-path |  |  | `derogated` | `informational` | 2026-09-01 | [link](../../cliter/harness-rules/barrels.md) |
+| `HR-BARRELS-002` | @bridges: el barrel de módulo expone contratos; los adapters van en su sub-barrel |  |  | `active` | `blocking` | 2026-09-01 | [link](../../cliter/harness-rules/barrels.md) |
+| `HR-BARRELS-003` | Importar activos por barrel (módulo o sub-barrel público), no por deep-path |  |  | `active` | `informational` | 2026-09-01 | [link](../../cliter/harness-rules/barrels.md) |
 | `HR-BRIDGES-001` | Cross-BC ports y adapters viven en @bridges/ |  |  | `active` | `blocking` | 2026-07-31 | [link](../../cliter/harness-rules/bridges.md) |
 | `HR-CODEGEN-001` | Generated files son editables; .origin reconcilia |  |  | `active` | `blocking` | 2026-05-28 | [link](../../cliter/harness-rules/generated-code.md) |
 | `HR-FLOWS-001` | Los flujos hand-written siguen barrel-and-spread + un único composite handler |  |  | `active` | `blocking` | 2026-05-29 | [link](../../cliter/harness-rules/protocol-flows.md) |

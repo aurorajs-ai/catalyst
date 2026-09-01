@@ -1,5 +1,12 @@
 /**
- * lint-barrels.ts — Linter determinista para HR-BARRELS-001 y HR-BARRELS-002.
+ * lint-barrels.ts — Linter determinista para HR-BARRELS-002 y HR-BARRELS-003 (deep-path imports).
+ *
+ * HR-BARRELS-003 sustituye a la derogada HR-BARRELS-001 (change reduce-frontend-eager-payload,
+ * task 5.5): mismos chequeos de deep-path, ahora atribuidos al id activo. El discriminante de
+ * unidad gobernada (`unitOf`) se extendió para tratar cada superficie declarada del @aurora
+ * frontend (grupo o módulo, tabla D1 del design de esa change) como unidad — la tabla de alias de
+ * `frontend/tsconfig.json` no puede impedir que un specifier RELATIVO escape a un fichero de
+ * implementación, así que el linter lo sigue cazando.
  *
  * Estructura (D9 del design):
  *   - Funciones puras exportadas: `unitOf`, `resolveSpecifier`, `extractSpecifiers`,
@@ -11,6 +18,43 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+
+// ---------------------------------------------------------------------------
+// Superficies declaradas del @aurora frontend (D1 de reduce-frontend-eager-payload)
+// ---------------------------------------------------------------------------
+
+/**
+ * Superficies de GRUPO declaradas como alias exacto en `frontend/tsconfig.json`
+ * (`@aurora/<grupo>`). Deliberadamente estática — igual que la tabla del tsconfig, añadir una
+ * superficie aquí es un acto explícito y revisable, no una introspección automática.
+ * `types` queda fuera: es un fichero (`types.ts`), no una carpeta con `index.ts`.
+ */
+const FRONTEND_AURORA_GROUP_SURFACES = new Set([
+  'components',
+  'composables',
+  'directives',
+  'lib',
+  'pipes',
+  'query-dsl',
+  'validators',
+]);
+
+/**
+ * Superficies de MÓDULO declaradas como alias exacto `@aurora/modules/<módulo>`.
+ * `@aurora/modules` (el grupo completo) NO está en la tabla D1 a propósito — arrastraría los
+ * nueve módulos vía el barrel de grupo, justo el drag que la change elimina.
+ */
+const FRONTEND_AURORA_MODULE_SURFACES = new Set([
+  'authentication',
+  'dashboard',
+  'graphql',
+  'health',
+  'lang',
+  'report-viewer',
+  'session',
+  'theme',
+  'widget',
+]);
 
 // ---------------------------------------------------------------------------
 // Tipos públicos
@@ -96,6 +140,27 @@ export function unitOf(absolutePath: string, repoRoot: string): string | undefin
     return undefined;
   }
 
+  // Frontend @aurora — superficies declaradas (D1 de reduce-frontend-eager-payload, HR-BARRELS-003)
+  const frontendAuroraPrefix = path.join(repoRoot, 'frontend', 'src', '@aurora') + path.sep;
+  if (absolutePath.startsWith(frontendAuroraPrefix)) {
+    const relative = absolutePath.slice(frontendAuroraPrefix.length);
+    const segments = relative.split(path.sep);
+
+    if (
+      segments[0] === 'modules' &&
+      segments.length >= 2 &&
+      FRONTEND_AURORA_MODULE_SURFACES.has(segments[1])
+    ) {
+      return `@aurora/modules/${segments[1]}`;
+    }
+    if (segments.length >= 1 && FRONTEND_AURORA_GROUP_SURFACES.has(segments[0])) {
+      return `@aurora/${segments[0]}`;
+    }
+    // Barrel raíz (index.ts), types.ts, story.types.ts, u otra carpeta NO declarada en la tabla
+    // D1 (p.ej. services/) → sin unidad, fail-open.
+    return undefined;
+  }
+
   // Frontend apps/<bc>/<module>
   const frontendPrefix = frontendBc + path.sep;
   if (absolutePath.startsWith(frontendPrefix)) {
@@ -140,7 +205,16 @@ export function resolveSpecifier(
     return resolveWithExtensions(base, exists);
   }
 
-  // Intenta casar alias del tsconfig
+  // Alias EXACTO (sin comodín '/*') — la forma que usa la tabla D1 del frontend @aurora:
+  // "@aurora/components": ["./src/@aurora/components/index.ts"], nunca "@aurora/components/*".
+  if (Object.prototype.hasOwnProperty.call(tsconfigPaths, specifier)) {
+    for (const target of tsconfigPaths[specifier]) {
+      const resolved = resolveWithExtensions(target, exists);
+      if (resolved !== undefined) return resolved;
+    }
+  }
+
+  // Intenta casar alias con comodín '/*' del tsconfig
   for (const [pattern, targets] of Object.entries(tsconfigPaths)) {
     if (!pattern.endsWith('/*')) continue;
     const prefix = pattern.slice(0, -2); // quita "/*"
@@ -274,7 +348,8 @@ export function extractSpecifiers(source: string): ExtractedSpecifier[] {
 // ---------------------------------------------------------------------------
 
 /**
- * Clasifica un import individual como 'ok' o 'violation' según HR-BARRELS-001 (D2-D4).
+ * Clasifica un import individual como 'ok' o 'violation' según HR-BARRELS-003 (D2-D4; regla
+ * activa desde la derogación de HR-BARRELS-001 en reduce-frontend-eager-payload).
  *
  * Algoritmo (D2 del design):
  *   T = resolveSpecifier(specifier)
@@ -359,6 +434,27 @@ export function suggestBarrel(
     if (segments.length >= 1 && segments[0] !== '') {
       return `@aurora/modules/${segments[0]}`;
     }
+  }
+
+  // Frontend @aurora — mismas superficies declaradas que unitOf() (task 5.8, HR-BARRELS-003):
+  // sin esta rama, un target aquí SÍ tiene unidad (unitOf) pero el mensaje no nombra el alias.
+  const frontendAuroraPrefix = path.join(repoRoot, 'frontend', 'src', '@aurora') + path.sep;
+  if (resolvedTargetPath.startsWith(frontendAuroraPrefix)) {
+    const relative = resolvedTargetPath.slice(frontendAuroraPrefix.length);
+    const segments = relative.split(path.sep);
+
+    if (
+      segments[0] === 'modules' &&
+      segments.length >= 2 &&
+      FRONTEND_AURORA_MODULE_SURFACES.has(segments[1])
+    ) {
+      return `@aurora/modules/${segments[1]}`;
+    }
+    if (segments.length >= 1 && FRONTEND_AURORA_GROUP_SURFACES.has(segments[0])) {
+      return `@aurora/${segments[0]}`;
+    }
+    // Superficie NO declarada en la tabla D1 (p.ej. services/) → fail-open, igual que unitOf().
+    return undefined;
   }
 
   const frontendPrefix = frontendBc + path.sep;
@@ -538,13 +634,17 @@ function isCompositionRoot(absPath: string, repoRoot: string): boolean {
 // Utilidades internas del orquestador
 // ---------------------------------------------------------------------------
 
-/** Lee el índice del catálogo y devuelve la severidad y estado de HR-BARRELS-001 y 002. */
+/**
+ * Lee el índice del catálogo y devuelve la severidad y estado de HR-BARRELS-003 (deep-path
+ * imports; sustituye a la derogada HR-BARRELS-001, task 5.5 de reduce-frontend-eager-payload) y
+ * HR-BARRELS-002 (sin cambios).
+ */
 interface RuleMeta {
   severity: 'blocking' | 'informational';
   state: string;
 }
 
-function loadRuleMeta(repoRoot: string): { rule001: RuleMeta; rule002: RuleMeta } {
+function loadRuleMeta(repoRoot: string): { rule003: RuleMeta; rule002: RuleMeta } {
   const indexPath = path.join(repoRoot, 'cliter', 'harness-rules-index.json');
   const raw = fs.readFileSync(indexPath, 'utf-8');
   const index = JSON.parse(raw) as { byId: Record<string, { severity: string; state: string }> };
@@ -561,7 +661,7 @@ function loadRuleMeta(repoRoot: string): { rule001: RuleMeta; rule002: RuleMeta 
   }
 
   return {
-    rule001: toMeta('HR-BARRELS-001'),
+    rule003: toMeta('HR-BARRELS-003'),
     rule002: toMeta('HR-BARRELS-002'),
   };
 }
@@ -580,6 +680,28 @@ function loadBackendPaths(repoRoot: string): TsconfigPaths {
   const result: TsconfigPaths = {};
   for (const [pattern, targets] of Object.entries(relativePaths)) {
     result[pattern] = targets.map((t) => path.join(backendDir, t));
+  }
+  return result;
+}
+
+/**
+ * Lee los paths del tsconfig del frontend (task 5.5 de reduce-frontend-eager-payload): incluye
+ * el alias exacto "@aurora" y, tras esa change, la tabla D1 de sub-barrels declarados
+ * (`@aurora/components`, `@aurora/modules/health`, …) que `resolveSpecifier` ya sabe casar.
+ */
+function loadFrontendPaths(repoRoot: string): TsconfigPaths {
+  const tsconfig = path.join(repoRoot, 'frontend', 'tsconfig.json');
+  const raw = fs.readFileSync(tsconfig, 'utf-8');
+  const parsed = JSON.parse(raw) as {
+    compilerOptions?: { paths?: Record<string, string[]> };
+  };
+  const relativePaths = parsed.compilerOptions?.paths ?? {};
+
+  // Convierte los paths relativos del tsconfig a absolutos respecto a frontend/
+  const frontendDir = path.join(repoRoot, 'frontend');
+  const result: TsconfigPaths = {};
+  for (const [pattern, targets] of Object.entries(relativePaths)) {
+    result[pattern] = targets.map((t) => path.join(frontendDir, t));
   }
   return result;
 }
@@ -784,11 +906,13 @@ export function main(): void {
   const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
   const files = args.length > 0 ? args.map((a) => path.resolve(a)) : collectGoverned(repoRoot);
 
-  const { rule001, rule002 } = loadRuleMeta(repoRoot);
-  const tsconfigPaths = loadBackendPaths(repoRoot);
+  // rule003 gobierna los findings de kind '001' (deep-path): el tag interno 'kind: 001' identifica
+  // la FAMILIA de chequeo (heredada de HR-BARRELS-001), no el id de catálogo que la gobierna hoy.
+  const { rule003, rule002 } = loadRuleMeta(repoRoot);
+  const tsconfigPaths = { ...loadBackendPaths(repoRoot), ...loadFrontendPaths(repoRoot) };
 
   // Apagar chequeos de reglas no activas
-  const check001Active = rule001.state === 'active';
+  const check003Active = rule003.state === 'active';
   const check002Active = rule002.state === 'active';
 
   interface FileFindings {
@@ -813,7 +937,7 @@ export function main(): void {
     const generated = isGeneratedFile(content);
     const rawFindings = lintFile(file, content, tsconfigPaths, repoRoot);
 
-    const findings001 = check001Active
+    const findings001 = check003Active
       ? (rawFindings.filter((f) => f.kind === '001') as Finding001[])
       : [];
     const findings002 = check002Active
@@ -836,9 +960,9 @@ export function main(): void {
       ...ff.findings001.map(() => ({ kind: '001' as const, isGenerated: false })),
       ...ff.findings002.map(() => ({ kind: '002' as const, isGenerated: false })),
     ]),
-    rule001.severity,
+    rule003.severity,
     rule002.severity,
-    check001Active,
+    check003Active,
     check002Active,
   );
 
@@ -852,7 +976,7 @@ export function main(): void {
         const relFile = path.relative(repoRoot, ff.file);
         for (const f of ff.findings001) {
           const barrel = f.suggestedBarrel ? ` → barrel sugerido: ${f.suggestedBarrel}` : '';
-          console.log(`  HR-BARRELS-001  ${relFile}:${f.line}  ${f.specifier}${barrel}`);
+          console.log(`  HR-BARRELS-003  ${relFile}:${f.line}  ${f.specifier}${barrel}`);
         }
         for (const f of ff.findings002) {
           const lineStr = f.line > 0 ? `:${f.line}` : '';
@@ -867,7 +991,7 @@ export function main(): void {
         const relFile = path.relative(repoRoot, ff.file);
         for (const f of ff.findings001) {
           const barrel = f.suggestedBarrel ? ` → barrel sugerido: ${f.suggestedBarrel}` : '';
-          console.log(`  [generado] HR-BARRELS-001  ${relFile}:${f.line}  ${f.specifier}${barrel}`);
+          console.log(`  [generado] HR-BARRELS-003  ${relFile}:${f.line}  ${f.specifier}${barrel}`);
         }
         for (const f of ff.findings002) {
           const lineStr = f.line > 0 ? `:${f.line}` : '';
