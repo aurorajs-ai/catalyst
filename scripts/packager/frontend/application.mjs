@@ -422,7 +422,7 @@ function cleanAuroraProvider() {
   ]);
 
   // Remove the IAM-coupled import
-  codeWriter.removeImport(sourceFile, './domains/admin/apps/iam/account');
+  codeWriter.removeImport(sourceFile, './domains/admin/apps/iam/account/adapters');
 
   // Find the provideAurora arrow function's return array literal.
   // aurora.provider.ts: export const provideAurora = (): Array<...> => [...];
@@ -437,12 +437,12 @@ function cleanAuroraProvider() {
   // Add the anonymous adapter to the @aurora import. ts-morph's addNamedImport / addNamedImports
   // append inline to the existing declaration, collapsing the multi-line format. replaceWithText
   // lets us emit the full import in the file's 2-space multi-line style instead.
-  const auroraImport = sourceFile.getImportDeclarationOrThrow('@aurora');
+  const auroraImport = sourceFile.getImportDeclarationOrThrow('@aurora/modules/authentication');
   const existingNames = auroraImport.getNamedImports().map((s) => s.getName());
   if (!existingNames.includes('AnonymousCurrentAccountAdapter')) {
     const allNames = [...existingNames, 'AnonymousCurrentAccountAdapter'];
     auroraImport.replaceWithText(
-      `import {\n  ${allNames.join(',\n  ')},\n} from '@aurora';`,
+      `import {\n  ${allNames.join(',\n  ')},\n} from '@aurora/modules/authentication';`,
     );
   }
 

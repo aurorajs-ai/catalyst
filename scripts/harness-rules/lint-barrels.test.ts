@@ -16,6 +16,7 @@ import {
   lintFile,
   isGeneratedFile,
   computeExitCode,
+  suggestBarrel,
 } from './lint-barrels.js';
 
 // ---------------------------------------------------------------------------
@@ -102,6 +103,67 @@ describe('unitOf()', () => {
     const file = `${BACKEND}/@config/mailer/mailer.module.ts`;
     assert.equal(unitOf(file, REPO), undefined);
   });
+
+  // HR-BARRELS-003 (task 5.5): cada superficie declarada del @aurora frontend
+  // (grupo o módulo, tabla D1 de reduce-frontend-eager-payload) cuenta como unidad gobernada.
+  it('frontend @aurora/components/** (superficie de grupo) → "@aurora/components"', () => {
+    const file = `${REPO}/frontend/src/@aurora/components/data-table/cells/boolean-cell.component.ts`;
+    assert.equal(unitOf(file, REPO), '@aurora/components');
+  });
+
+  it('frontend @aurora/modules/health/** (superficie de módulo) → "@aurora/modules/health"', () => {
+    const file = `${REPO}/frontend/src/@aurora/modules/health/health.service.ts`;
+    assert.equal(unitOf(file, REPO), '@aurora/modules/health');
+  });
+
+  it('frontend @aurora/index.ts (barrel raíz) → undefined (no es una superficie declarada)', () => {
+    const file = `${REPO}/frontend/src/@aurora/index.ts`;
+    assert.equal(unitOf(file, REPO), undefined);
+  });
+
+  it('frontend @aurora/services/** (superficie NO declarada en la tabla D1) → undefined', () => {
+    const file = `${REPO}/frontend/src/@aurora/services/bootstrap-gate.ts`;
+    assert.equal(unitOf(file, REPO), undefined);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 1.1b — suggestBarrel()
+// ---------------------------------------------------------------------------
+
+describe('suggestBarrel()', () => {
+  // Comportamiento existente (backend y frontend BC) — NO debe cambiar tras la extensión 5.8.
+  it('backend @app/<bc>/<module>/** → "@app/<bc>/<module>"', () => {
+    const file = `${BACKEND}/@app/o-auth/flows/application/create-token.handler.ts`;
+    assert.equal(suggestBarrel(file, REPO), '@app/o-auth/flows');
+  });
+
+  it('backend @aurora/modules/<module>/** → "@aurora/modules/<module>"', () => {
+    const file = `${BACKEND}/@aurora/modules/authentication/domain/ports/authentication.port.ts`;
+    assert.equal(suggestBarrel(file, REPO), '@aurora/modules/authentication');
+  });
+
+  it('frontend apps/<bc>/<module>/** → "<bc>/<module>"', () => {
+    const file = `${FRONTEND}/o-auth/client/ui/client-list.component.ts`;
+    assert.equal(suggestBarrel(file, REPO), 'o-auth/client');
+  });
+
+  // HR-BARRELS-003 (task 5.8): frontend @aurora surfaces must suggest their declared alias too,
+  // mirroring unitOf() (task 5.5) so the message names the barrel a developer should import from.
+  it('frontend @aurora/components/** (superficie de grupo) → "@aurora/components"', () => {
+    const file = `${REPO}/frontend/src/@aurora/components/data-table/cells/boolean-cell.component.ts`;
+    assert.equal(suggestBarrel(file, REPO), '@aurora/components');
+  });
+
+  it('frontend @aurora/modules/health/** (superficie de módulo) → "@aurora/modules/health"', () => {
+    const file = `${REPO}/frontend/src/@aurora/modules/health/health.service.ts`;
+    assert.equal(suggestBarrel(file, REPO), '@aurora/modules/health');
+  });
+
+  it('frontend @aurora/services/** (superficie NO declarada en la tabla D1) → undefined (fail-open)', () => {
+    const file = `${REPO}/frontend/src/@aurora/services/bootstrap-gate.ts`;
+    assert.equal(suggestBarrel(file, REPO), undefined);
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -164,6 +226,47 @@ describe('resolveSpecifier()', () => {
       existsIn(`${BACKEND}/@aurora/modules/authentication/domain/ports/index.ts`),
     );
     assert.equal(resolved, `${BACKEND}/@aurora/modules/authentication/domain/ports/index.ts`);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 5.5 — resolveSpecifier() con alias EXACTOS del frontend @aurora (D1, sin '/*')
+// ---------------------------------------------------------------------------
+
+describe('resolveSpecifier() — alias exacto frontend @aurora (HR-BARRELS-003)', () => {
+  // frontend/tsconfig.json declara estos alias como entradas EXACTAS (sin comodín '/*'),
+  // a diferencia de los alias de backend: "@aurora/components": ["./src/@aurora/components/index.ts"].
+  const frontendAuroraPaths: Record<string, string[]> = {
+    '@aurora': [`${REPO}/frontend/src/@aurora/index.ts`],
+    '@aurora/components': [`${REPO}/frontend/src/@aurora/components/index.ts`],
+  };
+
+  it('resuelve alias exacto @aurora/components (sin comodín) a su index.ts', () => {
+    const importer = `${FRONTEND}/iam/widgets/iam.widgets.ts`;
+    const resolved = resolveSpecifier(
+      '@aurora/components',
+      importer,
+      frontendAuroraPaths,
+      existsIn(`${REPO}/frontend/src/@aurora/components/index.ts`),
+    );
+    assert.equal(resolved, `${REPO}/frontend/src/@aurora/components/index.ts`);
+  });
+
+  it('resuelve alias exacto @aurora (barrel raíz) a su index.ts', () => {
+    const importer = `${FRONTEND}/iam/widgets/iam.widgets.ts`;
+    const resolved = resolveSpecifier(
+      '@aurora',
+      importer,
+      frontendAuroraPaths,
+      existsIn(`${REPO}/frontend/src/@aurora/index.ts`),
+    );
+    assert.equal(resolved, `${REPO}/frontend/src/@aurora/index.ts`);
+  });
+
+  it('alias exacto que no existe en disco → undefined', () => {
+    const importer = `${FRONTEND}/iam/widgets/iam.widgets.ts`;
+    const resolved = resolveSpecifier('@aurora/components', importer, frontendAuroraPaths, () => false);
+    assert.equal(resolved, undefined);
   });
 });
 
@@ -438,6 +541,73 @@ describe('classifyImport() — HR-BARRELS-001', () => {
       REPO,
     );
     assert.equal(result, 'violation');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 5.5 — classifyImport() — HR-BARRELS-003 (frontend @aurora sub-barrel aliases)
+// ---------------------------------------------------------------------------
+
+describe('classifyImport() — HR-BARRELS-003 (frontend @aurora)', () => {
+  // frontend/tsconfig.json declara estos alias como entradas EXACTAS (D1 del design de
+  // reduce-frontend-eager-payload), nunca un comodín '@aurora/*'.
+  const frontendAuroraPaths: Record<string, string[]> = {
+    '@aurora': [`${REPO}/frontend/src/@aurora/index.ts`],
+    '@aurora/components': [`${REPO}/frontend/src/@aurora/components/index.ts`],
+    '@aurora/modules/health': [`${REPO}/frontend/src/@aurora/modules/health/index.ts`],
+  };
+
+  // Caso rojo (task 5.5): la tabla de alias no puede impedir que un specifier RELATIVO
+  // escape a un fichero de implementación del @aurora frontend — el linter debe seguir
+  // cazándolo, ahora atribuido a HR-BARRELS-003 en vez de a la derogada HR-BARRELS-001.
+  it('relativo que escapa a un fichero de implementación de @aurora → violation', () => {
+    const importer = `${FRONTEND}/iam/widgets/iam.widgets.ts`;
+    const result = classifyImport(
+      importer,
+      '../../../../../../@aurora/components/data-table/cells/boolean-cell.component',
+      {},
+      existsIn(
+        `${REPO}/frontend/src/@aurora/components/data-table/cells/boolean-cell.component.ts`,
+      ),
+      REPO,
+    );
+    assert.equal(result, 'violation');
+  });
+
+  it('@aurora (barrel raíz, alias exacto) → OK', () => {
+    const importer = `${FRONTEND}/iam/widgets/iam.widgets.ts`;
+    const result = classifyImport(
+      importer,
+      '@aurora',
+      frontendAuroraPaths,
+      existsIn(`${REPO}/frontend/src/@aurora/index.ts`),
+      REPO,
+    );
+    assert.equal(result, 'ok');
+  });
+
+  it('@aurora/components (superficie de grupo declarada) → OK', () => {
+    const importer = `${FRONTEND}/iam/widgets/iam.widgets.ts`;
+    const result = classifyImport(
+      importer,
+      '@aurora/components',
+      frontendAuroraPaths,
+      existsIn(`${REPO}/frontend/src/@aurora/components/index.ts`),
+      REPO,
+    );
+    assert.equal(result, 'ok');
+  });
+
+  it('@aurora/modules/health (superficie de módulo declarada) → OK', () => {
+    const importer = `${FRONTEND}/iam/widgets/iam.widgets.ts`;
+    const result = classifyImport(
+      importer,
+      '@aurora/modules/health',
+      frontendAuroraPaths,
+      existsIn(`${REPO}/frontend/src/@aurora/modules/health/index.ts`),
+      REPO,
+    );
+    assert.equal(result, 'ok');
   });
 });
 

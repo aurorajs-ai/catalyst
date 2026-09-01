@@ -20,8 +20,13 @@
  * with data-access permission, so an account can never see a widget whose
  * underlying query would return 403.
  */
-import type { ChartSeries } from '@aurora';
-import { defineChartWidget, defineStatWidget, provideWidget, WIDGET_CATEGORY } from '@aurora';
+import type { ChartSeries } from '@aurora/modules/widget';
+import {
+  defineChartWidget,
+  defineStatWidget,
+  provideWidget,
+  WIDGET_CATEGORY,
+} from '@aurora/modules/widget';
 import gql from 'graphql-tag';
 
 // ── Stat data source ──────────────────────────────────────────────────────────

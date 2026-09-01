@@ -12,13 +12,13 @@ import {
   AuthenticationService,
   authorizationCodeGuard,
   CurrentAccountService,
-  LangService,
-  provideApollo,
   provideAuthenticatedInitializer,
   provideAuthentication,
-  provideValidationMessages,
   AnonymousCurrentAccountAdapter,
-} from '@aurora';
+} from '@aurora/modules/authentication';
+import { provideApollo } from '@aurora/modules/graphql';
+import { LangService } from '@aurora/modules/lang';
+import { provideValidationMessages } from '@aurora/pipes';
 import { environment } from 'environments/environment';
 import { AUTH_STRATEGY, type AuthStrategy } from '../environments/environment.type';
 import { auroraWidgetProviders } from './aurora-widget.providers';

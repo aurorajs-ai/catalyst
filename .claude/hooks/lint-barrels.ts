@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 /**
- * PostToolUse hook — lint de imports según HR-BARRELS-001 y HR-BARRELS-002 sobre
+ * PostToolUse hook — lint de imports según HR-BARRELS-003 y HR-BARRELS-002 sobre
  * el fichero que Claude acaba de escribir o editar.
  *
  * Por qué un hook y no solo el pre-commit: el pre-commit corre sobre staged
@@ -27,7 +27,7 @@
  *
  * Respuesta JSON al harness:
  *   - Violación blocking (HR-BARRELS-002 hoy) → { decision: "block", reason: "..." }
- *   - Solo informational (HR-BARRELS-001 hoy) → { hookSpecificOutput: { ... } }
+ *   - Solo informational (HR-BARRELS-003 hoy) → { hookSpecificOutput: { ... } }
  *   - Fichero generado, sin hallazgos, o cualquier error interno → exit 0 sin output
  *
  * Fail-open: el hook NUNCA revienta el flujo del agente por un fallo propio.
@@ -104,9 +104,9 @@ interface RuleMeta {
 }
 
 interface RuleIndex {
-  rule001: RuleMeta;
+  rule003: RuleMeta;
   rule002: RuleMeta;
-  rule001Active: boolean;
+  rule003Active: boolean;
   rule002Active: boolean;
 }
 
@@ -126,13 +126,16 @@ function loadRuleMeta(repoRoot: string): RuleIndex {
     };
   }
 
-  const rule001 = toMeta('HR-BARRELS-001');
+  // HR-BARRELS-001 was derogated and replaced by HR-BARRELS-003 (task 5.1/5.5):
+  // the deep-path check is now governed by the new id, matching the shared
+  // script's own `loadRuleMeta` (scripts/harness-rules/lint-barrels.ts).
+  const rule003 = toMeta('HR-BARRELS-003');
   const rule002 = toMeta('HR-BARRELS-002');
 
   return {
-    rule001,
+    rule003,
     rule002,
-    rule001Active: rule001.state === 'active',
+    rule003Active: rule003.state === 'active',
     rule002Active: rule002.state === 'active',
   };
 }
@@ -204,13 +207,15 @@ async function main(): Promise<void> {
       filePath,
       process.env.CLAUDE_PROJECT_DIR ?? process.cwd(),
     );
-    const { rule001, rule002, rule001Active, rule002Active } = loadRuleMeta(repoRoot);
+    const { rule003, rule002, rule003Active, rule002Active } = loadRuleMeta(repoRoot);
     const tsconfigPaths = loadBackendPaths(repoRoot);
 
     const rawFindings = lintFile(filePath, content, tsconfigPaths, repoRoot);
 
-    // Filtrar por reglas activas
-    const findings001 = rule001Active
+    // Filtrar por reglas activas. El tag interno 'kind: 001' identifica la
+    // FAMILIA de chequeo (deep-path) heredada de HR-BARRELS-001, no el id de
+    // catálogo que la gobierna hoy — ese es HR-BARRELS-003 (task 5.1/5.5).
+    const findings001 = rule003Active
       ? rawFindings.filter((f) => f.kind === '001')
       : [];
     const findings002 = rule002Active
@@ -224,18 +229,18 @@ async function main(): Promise<void> {
     // Calcular severidad predominante (D6 del design)
     const exitCode = computeExitCode(
       allFindings.map((f) => ({ kind: f.kind, isGenerated: false })),
-      rule001.severity,
+      rule003.severity,
       rule002.severity,
-      rule001Active,
+      rule003Active,
       rule002Active,
     );
 
     if (exitCode === 1) {
       // Violación blocking → decision: block. Los hallazgos que bloquean son los de
-      // CUALQUIER regla cuya severidad sea blocking (D6: si la 001 sube a blocking en
+      // CUALQUIER regla cuya severidad sea blocking (D6: si la 003 sube a blocking en
       // el catálogo, entra aquí sola, con su título y detalle correctos).
       const blockingFindings = allFindings.filter(
-        (f) => (f.kind === '001' ? rule001.severity : rule002.severity) === 'blocking',
+        (f) => (f.kind === '001' ? rule003.severity : rule002.severity) === 'blocking',
       );
       const ruleIds = [...new Set(blockingFindings.map((f) => `HR-BARRELS-${f.kind}`))].join(', ');
       const lines = blockingFindings.map((f) => {
@@ -270,7 +275,7 @@ async function main(): Promise<void> {
       });
 
       const additionalContext = [
-        `HR-BARRELS-001 (informational): deep-path imports detectados.`,
+        `HR-BARRELS-003 (informational): deep-path imports detectados.`,
         ...infLines,
         'Importa por barrel en lugar de por fichero de implementación.',
       ].join('\n');

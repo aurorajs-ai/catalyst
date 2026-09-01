@@ -1,4 +1,4 @@
-import type { ValueOf } from '@aurora';
+import type { ValueOf } from '@aurora/types';
 
 export const ClientGrantType = {
   AUTHORIZATION_CODE: 'AUTHORIZATION_CODE',

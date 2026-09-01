@@ -1,7 +1,7 @@
 ---
 scope: project
 bounded_contexts: []
-last_updated: 2026-06-12
+last_updated: 2026-09-01
 keywords:
   - barrel
   - barrel import
@@ -47,7 +47,10 @@ paths:
 > - **Módulo de framework (`@aurora`)**: no es un BC. Backend: `@aurora/modules/<module>` (con
 >   barrel) + áreas como `@aurora/decorators`; los ficheros sueltos de primer nivel sin barrel
 >   (`@aurora/shared.module`, `@aurora/core.module`) se importan directamente. Frontend: `@aurora`
->   es un alias a un ÚNICO barrel (`src/@aurora/index.ts`), siempre `from '@aurora'`.
+>   expone un barrel raíz (`src/@aurora/index.ts`, siempre `from '@aurora'`) MÁS un conjunto de
+>   **sub-barrel aliases declarados explícitamente** en `frontend/tsconfig.json`
+>   (`@aurora/components`, `@aurora/modules/health`, …, HR-BARRELS-003); un specifier que nombra
+>   un fichero de implementación NO está en esa tabla y simplemente no resuelve.
 
 ---
 
@@ -55,9 +58,9 @@ paths:
 
 | Campo     | Valor                                                                                                                                                                                                                          |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Estado    | `active`                                                                                                                                                                                                                       |
+| Estado    | `derogated`                                                                                                                                                                                                                    |
 | Severidad | `informational`                                                                                                                                                                                                              |
-| Origen    | Decisión de equipo (sesión 2026-06-03): consolidar los imports entre módulos sobre el barrel público. Aplicado a `@app/o-auth/shared`, `@bridges/o-auth/client` y `@bridges/iam/<module>`; ampliado a `@aurora` (back+front) y a los BC de frontend en la misma sesión. |
+| Origen    | Decisión de equipo (sesión 2026-06-03): consolidar los imports entre módulos sobre el barrel público. Aplicado a `@app/o-auth/shared`, `@bridges/o-auth/client` y `@bridges/iam/<module>`; ampliado a `@aurora` (back+front) y a los BC de frontend en la misma sesión. Sustituida por **HR-BARRELS-003** (change `reduce-frontend-eager-payload`). |
 
 ### Enunciado
 
@@ -120,12 +123,107 @@ falsos positivos en sub-barrels):
 - `backend/src/@app/o-auth/shared/index.ts` — expone `TokenRetentionService`.
 - `backend/src/@bridges/iam/permission/index.ts` — barrel de consumo de un módulo de `@bridges` (la composición de superficies de `@bridges` la gobierna HR-BARRELS-002).
 - `backend/src/@api/o-auth/o-auth.module.ts`, `backend/src/@api/iam/iam.module.ts` — importan los adapters por sub-barrel público.
-- `scripts/harness-rules/lint-barrels.ts` — lint determinista de los anchor patterns de HR-BARRELS-001 y HR-BARRELS-002; superficies: `pnpm hr:lint-barrels` (full/staged), pre-commit staged (`.husky/pre-commit`), PostToolUse por-fichero (`.claude/hooks/lint-barrels.ts`).
+- `scripts/harness-rules/lint-barrels.ts` — lint determinista de los anchor patterns de HR-BARRELS-003 y HR-BARRELS-002; superficies: `pnpm hr:lint-barrels` (full/staged), pre-commit staged (`.husky/pre-commit`), PostToolUse por-fichero (`.claude/hooks/lint-barrels.ts`).
 
 ### Reglas relacionadas
 
 - **HR-BARRELS-002** — composición de superficies en `@bridges`: qué exporta el barrel de módulo y qué el sub-barrel `adapters/`. HR-BARRELS-001 gobierna la FORMA del import; la 002, el CONTENIDO de cada barrel.
 - **HR-BRIDGES-001** — gobierna QUÉ se importa cross-BC (vía port en `@bridges/`); HR-BARRELS-001 gobierna la FORMA (barrel) del import legítimo, sin relevar fronteras.
+- **HR-MODGRAPH-001** — la razón por la que un sub-barrel acotado (`domain/ports`) es a veces obligatorio: importar por el barrel raíz arrastraría el `AuthenticationModule` (hoja) y arriesgaría un ciclo.
+- **HR-MODULES-001** — barrel-and-spread para el registro en módulos; misma filosofía del barrel como superficie pública.
+- **HR-FLOWS-001** — barrel-and-spread de flows hand-written; consistente con esta convención.
+- **HR-BARRELS-003** — regla sustituta, activa desde 2026-09-01.
+
+### Derogación
+
+**2026-09-01**: el frontend `@aurora` deja de ser un barrel único (`siempre from '@aurora'`) para
+exponer, ADEMÁS del barrel raíz, un conjunto de sub-barrel aliases declarados en
+`frontend/tsconfig.json` (change `reduce-frontend-eager-payload`), lo que hace falso el glosario y
+el Caso #9 de esta regla; sustituida por **HR-BARRELS-003**, que conserva el resto del enunciado sin
+cambios.
+
+---
+
+## HR-BARRELS-003 — Importar activos por barrel (módulo o sub-barrel público), no por deep-path
+
+| Campo     | Valor                                                                                                                                                                                                                          |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                                                                                                                                                                       |
+| Severidad | `informational`                                                                                                                                                                                                              |
+| Origen    | Sustituye a **HR-BARRELS-001** (`derogated` 2026-09-01): change `reduce-frontend-eager-payload`. El frontend `@aurora` deja de ser un barrel único y pasa a exponer, además del barrel raíz, un conjunto de sub-barrel aliases declarados explícitamente en `frontend/tsconfig.json` (`@aurora/components`, `@aurora/modules/health`, …). El resto del enunciado y de la matriz de casos de HR-BARRELS-001 se conserva sin cambios. |
+
+### Enunciado
+
+Un activo de un módulo se importa a través de un **barrel** (`index.ts`): el del módulo
+(`<alias>/<bc>/<module>`) o un **sub-barrel público** del módulo (una subcarpeta con su propio
+`index.ts` que expone una superficie acotada, p.ej. `.../domain/ports`, `.../ports`,
+`.../infrastructure/guards`). NUNCA por **deep-path a un fichero de implementación**
+(`.../services/x.service`, `.../strategies/x.strategy`, `.../data-access/x.config`). El barrel es
+la superficie pública; los ficheros internos son detalle de implementación y no deben aparecer en
+el import specifier de OTRO módulo. Si el activo no está expuesto, se AÑADE al `index.ts`
+correspondiente (del módulo o de un sub-barrel) y se importa por barrel.
+
+Importar de un sub-barrel acotado en vez del barrel raíz no solo es válido: a veces es
+OBLIGATORIO. Ej.: los contratos de `@aurora/modules/authentication/domain/ports` (Symbols +
+interfaces, cero side-effects) se importan por ese sub-barrel para NO arrastrar el
+`AuthenticationModule` vía el barrel raíz, respetando HR-MODGRAPH-001 (authentication es hoja).
+
+**Alcance.** Backend: `@api`, `@app`, `@bridges` (`[bc]/[module]`) y `@aurora`
+(`@aurora/modules/<module>`, `@aurora/decorators`, …; ficheros sueltos de primer nivel sin barrel
+se importan directamente). Frontend: `@aurora` expone un **barrel raíz** (`from '@aurora'`) MÁS un
+conjunto de **sub-barrel aliases declarados explícitamente** en `frontend/tsconfig.json`
+(`@aurora/components`, `@aurora/modules/health`, …) — importar de un alias declarado es válido; un
+specifier que nombra un fichero de implementación sigue prohibido y, al no estar en esa tabla,
+simplemente NO RESUELVE. Y los BC bajo `app/domains/admin/apps/<bc>/<module>` y `<bc>/shared`
+(cada uno con su `index.ts`).
+
+La regla gobierna la **FORMA** del import, no su **legitimidad**: qué módulo puede importar de cuál
+lo siguen gobernando HR-BRIDGES-001 (cross-BC SOLO vía un port en `@bridges/`) y HR-MODULES-001.
+Usar la forma barrel NUNCA autoriza un import cross-BC que esas reglas prohíben.
+
+### Casos exhaustivos
+
+| #   | Situación                                                                                                            | ¿Permitido? | Acción correcta                                                                            |
+| --- | -------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------ |
+| 1   | Importar de otro módulo por su barrel: `from '@app/o-auth/shared'`                                                    | SÍ          | Forma canónica: importar del `index.ts` del módulo.                                        |
+| 2   | Importar de un sub-barrel público (carpeta con `index.ts`): `from '@aurora/modules/authentication/domain/ports'`     | SÍ          | Válido — y a veces obligatorio para no arrastrar el módulo (HR-MODGRAPH-001).              |
+| 3   | Deep-path a un fichero de implementación: `from '@app/o-auth/shared/services/token-retention.service'`               | **NO**      | Exportar el activo en el `index.ts` (del módulo o de un sub-barrel) e importar por barrel. |
+| 4   | El activo no está expuesto por ningún barrel                                                                          | SÍ          | Añadir `export * from './…'` al `index.ts` correspondiente; luego importar por barrel.     |
+| 5   | Usar la forma barrel para cruzar a OTRO BC (`@app/<other-bc>/…`) y saltarse la frontera                              | **NO**      | No autoriza cross-BC: va por un port en `@bridges/` (HR-BRIDGES-001).                      |
+| 6   | Imports relativos DENTRO del mismo módulo (`./…`) o los re-exports del propio `index.ts`                             | SÍ          | Lo interno del módulo usa rutas relativas; la regla aplica a imports ENTRE módulos.        |
+| 7   | Fichero suelto de primer nivel de `@aurora` (backend) sin barrel (`@aurora/shared.module`, `@aurora/core.module`)    | SÍ          | No es un módulo con barrel: el import directo del fichero es correcto.                     |
+| 8   | Frontend — deep-path a un fichero de otro módulo BC: `from '…/apps/iam/user/data-access/user.list-config'` | **NO**      | Importar del barrel del módulo: `…/apps/iam/user` (o `iam/shared`).            |
+| 9   | Frontend — importar de un sub-barrel `@aurora` declarado en `frontend/tsconfig.json`: `from '@aurora'`, `from '@aurora/components'`, `from '@aurora/modules/health'` | SÍ          | Barrel raíz o alias declarado — ambos son superficie pública; un specifier que nombra un fichero de implementación no está en la tabla y no resuelve. |
+
+### Anchor patterns
+
+Un futuro guard (lint) debe vigilar — el discriminante es **fichero-de-implementación vs
+carpeta-con-`index.ts`**, NO la profundidad de segmentos (una heurística por profundidad daría
+falsos positivos en sub-barrels):
+
+- **Backend**: un import bajo `@(api|app|bridges)/<bc>/<module>/…` o `@aurora/modules/<module>/…`
+  cuyo destino es un FICHERO `.ts` de implementación (no una carpeta con `index.ts`). Importar de
+  un sub-barrel (carpeta con `index.ts`: `ports`, `domain/ports`, `infrastructure/guards`) NO es
+  violación.
+- **Frontend**: un import a `app/domains/admin/apps/<bc>/<module>/<subdir>/<file>` que
+  apunta a un fichero interno en vez de al barrel `<bc>/<module>` o `<bc>/shared`. `@aurora` acepta
+  el barrel raíz (`from '@aurora'`) y cualquier sub-barrel alias declarado en
+  `frontend/tsconfig.json`; un specifier RELATIVO que escapa a un fichero interno de `@aurora`
+  bypaseando esa tabla es violación igual que un deep-path por alias.
+- **Excepciones legítimas**: imports relativos `./…` internos al propio módulo; los
+  `export * from './…'` del propio `index.ts`; los ficheros sueltos de primer nivel de `@aurora`
+  backend; y cualquier sub-barrel público (carpeta con su propio `index.ts`).
+
+### Implementa
+
+- `frontend/tsconfig.json` — tabla de sub-barrel aliases declarados del `@aurora` frontend (D1 de `reduce-frontend-eager-payload`).
+- `scripts/harness-rules/lint-barrels.ts` — lint determinista de los anchor patterns de HR-BARRELS-003 y HR-BARRELS-002; superficies: `pnpm hr:lint-barrels` (full/staged), pre-commit staged (`.husky/pre-commit`), PostToolUse por-fichero (`.claude/hooks/lint-barrels.ts`).
+
+### Reglas relacionadas
+
+- **HR-BARRELS-001** — regla derogada que esta sustituye; misma FORMA de import, solo cambia la Alcance frontend.
+- **HR-BARRELS-002** — composición de superficies en `@bridges`: qué exporta el barrel de módulo y qué el sub-barrel `adapters/`. HR-BARRELS-003 gobierna la FORMA del import; la 002, el CONTENIDO de cada barrel.
+- **HR-BRIDGES-001** — gobierna QUÉ se importa cross-BC (vía port en `@bridges/`); HR-BARRELS-003 gobierna la FORMA (barrel) del import legítimo, sin relevar fronteras.
 - **HR-MODGRAPH-001** — la razón por la que un sub-barrel acotado (`domain/ports`) es a veces obligatorio: importar por el barrel raíz arrastraría el `AuthenticationModule` (hoja) y arriesgaría un ciclo.
 - **HR-MODULES-001** — barrel-and-spread para el registro en módulos; misma filosofía del barrel como superficie pública.
 - **HR-FLOWS-001** — barrel-and-spread de flows hand-written; consistente con esta convención.

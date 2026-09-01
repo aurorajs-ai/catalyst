@@ -7,7 +7,7 @@ import {
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { HealthService } from '@aurora';
+import { HealthService } from '@aurora/modules/health';
 import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 import { environment } from 'environments/environment';

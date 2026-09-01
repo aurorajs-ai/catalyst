@@ -23,14 +23,14 @@
  * This ensures that widget visibility always coincides with data-access permission,
  * so an account can never see a widget whose underlying query would return 403.
  */
-import type { ChartSeries, TableColumnDef } from '@aurora';
+import type { ChartSeries, TableColumnDef } from '@aurora/modules/widget';
 import {
   defineChartWidget,
   defineStatWidget,
   defineTableWidget,
   provideWidget,
   WIDGET_CATEGORY,
-} from '@aurora';
+} from '@aurora/modules/widget';
 import gql from 'graphql-tag';
 
 // ── Stat data source ──────────────────────────────────────────────────────────

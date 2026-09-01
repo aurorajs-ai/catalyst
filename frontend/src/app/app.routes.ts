@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authorizationCodeCallbackGuard, noLocalAuthGuard } from '@aurora';
+import { authorizationCodeCallbackGuard, noLocalAuthGuard } from '@aurora/modules/authentication';
 
 export const routes: Routes = [
   // This route is used as the callback URL for the authorization code flow.

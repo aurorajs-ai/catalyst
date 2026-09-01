@@ -128,7 +128,10 @@ describe('the hook process, run against a file outside CLAUDE_PROJECT_DIR', () =
       join(checkout, 'cliter', 'harness-rules-index.json'),
       JSON.stringify({
         byId: {
-          'HR-BARRELS-001': { severity: 'informational', state: 'active' },
+          // HR-BARRELS-003 governs the deep-path check today (HR-BARRELS-001
+          // was derogated in its favor — task 5.1/5.7); this fixture mirrors
+          // the real catalog shape rather than the retired id.
+          'HR-BARRELS-003': { severity: 'informational', state: 'active' },
           'HR-BARRELS-002': { severity: 'blocking', state: 'active' },
         },
       }),
@@ -146,7 +149,7 @@ describe('the hook process, run against a file outside CLAUDE_PROJECT_DIR', () =
 
     offender = join(checkout, 'backend', 'src', '@app', 'other', 'consumer.ts');
     mkdirSync(dirname(offender), { recursive: true });
-    // Deep-path import instead of the module barrel — an HR-BARRELS-001 finding.
+    // Deep-path import instead of the module barrel — an HR-BARRELS-003 finding.
     writeFileSync(offender, "import { thing } from '@app/bc/mod/thing';\n");
   });
 
@@ -158,7 +161,72 @@ describe('the hook process, run against a file outside CLAUDE_PROJECT_DIR', () =
     });
 
     assert.equal(run.status, 0, `hook exited ${run.status}: ${run.stderr}`);
-    assert.match(run.stdout, /HR-BARRELS-001/);
+    assert.match(run.stdout, /HR-BARRELS-003/);
+    assert.match(run.stdout, /@app\/bc\/mod\/thing/);
+  });
+});
+
+/**
+ * Regression for task 5.7: the hook keeps its OWN `loadRuleMeta`, reading
+ * `HR-BARRELS-001` independently of the shared script. Task 5.1 derogated
+ * that id and replaced it with `HR-BARRELS-003` for the same deep-path
+ * check — the shared script was re-pointed in 5.5, but the hook was not.
+ *
+ * This fixture mirrors the REAL current catalog shape (HR-BARRELS-001
+ * derogated, HR-BARRELS-003 active/informational), not the older fixture
+ * above (which fakes 001 as still active and therefore stays green
+ * regardless of this bug). Under the current catalog, an unfixed hook reads
+ * `rule001.state === 'active'` as false, `findings001` becomes `[]`, and the
+ * hook goes silent — this is the false negative the task describes.
+ */
+describe('the hook process, under the current catalog (HR-BARRELS-001 derogated, HR-BARRELS-003 active)', () => {
+  let checkout: string;
+  let elsewhere: string;
+  let offender: string;
+
+  before(() => {
+    checkout = join(tmpRoot, 'e2e-checkout-003');
+    elsewhere = join(tmpRoot, 'e2e-elsewhere-003');
+    mkdirSync(elsewhere, { recursive: true });
+
+    mkdirSync(join(checkout, 'cliter'), { recursive: true });
+    writeFileSync(
+      join(checkout, 'cliter', 'harness-rules-index.json'),
+      JSON.stringify({
+        byId: {
+          'HR-BARRELS-001': { severity: 'informational', state: 'derogated' },
+          'HR-BARRELS-002': { severity: 'blocking', state: 'active' },
+          'HR-BARRELS-003': { severity: 'informational', state: 'active' },
+        },
+      }),
+    );
+    mkdirSync(join(checkout, 'backend'), { recursive: true });
+    writeFileSync(
+      join(checkout, 'backend', 'tsconfig.json'),
+      JSON.stringify({ compilerOptions: { paths: { '@app/*': ['src/@app/*'] } } }),
+    );
+
+    const target = join(checkout, 'backend', 'src', '@app', 'bc', 'mod');
+    mkdirSync(target, { recursive: true });
+    writeFileSync(join(target, 'index.ts'), "export * from './thing';\n");
+    writeFileSync(join(target, 'thing.ts'), 'export const thing = 1;\n');
+
+    offender = join(checkout, 'backend', 'src', '@app', 'other', 'consumer.ts');
+    mkdirSync(dirname(offender), { recursive: true });
+    // Deep-path import instead of the module barrel — a deep-path finding,
+    // governed today by HR-BARRELS-003, not the derogated HR-BARRELS-001.
+    writeFileSync(offender, "import { thing } from '@app/bc/mod/thing';\n");
+  });
+
+  it('still reports the deep-path violation, attributed to HR-BARRELS-003', () => {
+    const run = spawnSync(process.execPath, ['--import', 'tsx', HOOK], {
+      input: JSON.stringify({ tool_input: { file_path: offender } }),
+      env: { ...process.env, CLAUDE_PROJECT_DIR: elsewhere },
+      encoding: 'utf-8',
+    });
+
+    assert.equal(run.status, 0, `hook exited ${run.status}: ${run.stderr}`);
+    assert.match(run.stdout, /HR-BARRELS-003/);
     assert.match(run.stdout, /@app\/bc\/mod\/thing/);
   });
 });
