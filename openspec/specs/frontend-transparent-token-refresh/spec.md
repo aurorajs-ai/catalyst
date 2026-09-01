@@ -56,12 +56,21 @@ The flight MUST NOT be a boolean reset on completion. A flag cleared in a comple
 
 ### Requirement: Each operation is retried at most once
 
-The client MUST retry a given operation at most once after a refresh; if an already-retried operation fails again with the access-expiry 401, it MUST go to `handleUnauthorized()` rather than refreshing again, preventing an infinite loop.
+The client MUST retry a given operation at most once after a refresh, so a credential that keeps failing cannot drive an unbounded refresh loop.
 
-#### Scenario: Retried operation still unauthorized
-- **WHEN** an operation that was already retried after a refresh returns the access-expiry 401 again
+Two mechanisms hold this, and the distinction matters because only one of them is ours. The PRIMARY enforcer is the Apollo error link itself: it opens a single subscription downstream and, when its handler returns an Observable, pipes that retry straight to the outer observer with no error inspection wrapped around it. A retried operation's second failure therefore cannot re-enter the error handler at all — measured, not inferred. The SECONDARY enforcer is the client's own already-retried marker, which terminates the operation instead of refreshing again. That marker is dormant while every operation emits once, and becomes load-bearing the moment the transport can emit more than one errored payload for a single operation — `@defer`, `@stream`, multipart or subscriptions, none of which this application uses today.
+
+The marker MUST NOT be removed on the grounds that it never fires. Its dormancy is a property of the current transport, not of the requirement.
+
+#### Scenario: A retried operation's second failure never re-enters the recovery path
+- **WHEN** an operation is retried after a successful refresh and the retried request fails with the access-expiry 401 again
 - **THEN** no further refresh is attempted
-- **AND** the client routes to `handleUnauthorized()`
+- **AND** the error handler does not run a second time for that operation
+- **AND** the failure surfaces to the caller
+
+#### Scenario: A multi-emission transport still terminates the operation
+- **WHEN** the transport emits a second errored payload for an operation already marked as retried
+- **THEN** the operation is terminated rather than refreshed again
 
 ### Requirement: Only user operations trigger a refresh
 

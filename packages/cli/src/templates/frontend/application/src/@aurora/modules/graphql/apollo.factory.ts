@@ -166,6 +166,26 @@ export const createAuroraGraphqlLinks = ({
           return from(coordinator.terminate()).pipe(switchMap(() => EMPTY));
         }
 
+        // CHAIN-CONDITIONAL, NOT DEAD CODE — do not delete this branch as unreachable. Three
+        // MEASURED facts, recorded here so nobody has to re-measure them:
+        //
+        //  1. On the RETRY path it never fires: the error link runs exactly ONCE per operation,
+        //     even though the transport is hit twice.
+        //  2. The reason is `ErrorLink`'s own implementation, not `forward()` semantics in
+        //     general. It opens a SINGLE subscription downstream and invokes this callback only
+        //     from that subscription's handlers; an Observable the callback returns is piped
+        //     straight to the outer observer (`retriedResult.subscribe(observer)`) with no error
+        //     inspection wrapped around it — so a retry's own failure structurally cannot
+        //     re-enter here.
+        //  3. It DOES fire when the transport emits MORE THAN ONE errored payload for a single
+        //     operation (`@defer` / `@stream` / multipart, subscriptions): the callback then runs
+        //     once per emission and the later run sees the flag already set. Aurora emits one
+        //     payload per operation today, so the branch is dormant — adding any of those makes
+        //     it load-bearing overnight.
+        //
+        // Its regression test is `apollo.factory.spec.ts` › "terminates instead of refreshing
+        // again when a second errored payload arrives for the same operation".
+        //
         // An already-retried op DOES carry a user identity — pass the generation it was stamped
         // with so a late failure from an identity that no longer exists cannot terminate whatever
         // DIFFERENT, currently valid session is active now.
@@ -176,7 +196,9 @@ export const createAuroraGraphqlLinks = ({
           ).pipe(switchMap(() => EMPTY));
         }
 
-        // Mark before retrying so a second 401 on the retried op falls through to termination.
+        // Mark before retrying so a LATER errored payload for this SAME operation falls through
+        // to termination (see the guard above) instead of starting a second refresh grant. The
+        // retried request's own 401 never arrives here — fact 2 above.
         operation.setContext({ __refreshRetried: true });
 
         const generation = context[IDENTITY_GENERATION_CONTEXT_KEY] as number;

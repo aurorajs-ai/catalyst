@@ -640,6 +640,68 @@ describe('retry-once guard (D5)', () => {
     });
   });
 
+  /**
+   * The ONLY test that exercises the `alreadyRetried` branch, and therefore the only thing
+   * standing between it and a future "unreachable code" cleanup. Read the guard's comment in
+   * `apollo.factory.ts` before touching this test.
+   *
+   * It deliberately does NOT go through the retry path: measurement showed the error link runs
+   * exactly once there, so the guard is unreachable that way. It reaches the guard the way
+   * production would if the transport ever emitted more than one errored payload for a single
+   * operation (`@defer` / `@stream` / multipart, subscriptions) — `ErrorLink` invokes its callback
+   * once PER emission, and the second run sees `__refreshRetried` already set by the first.
+   *
+   * Delete the `alreadyRetried` condition and this test goes red: the second payload would start a
+   * SECOND refresh grant (`recoverForOperation` twice) instead of terminating.
+   */
+  it('terminates instead of refreshing again when a second errored payload arrives for the same operation', async () => {
+    const twiceUnauthorizedLink = new ApolloLink(
+      () =>
+        new Observable((observer) => {
+          observer.next(ACCESS_EXPIRY_RESULT);
+          observer.next(ACCESS_EXPIRY_RESULT);
+          observer.complete();
+        }),
+    );
+
+    const EXPIRED = jwt({ aci: 'actor-1' }, -60);
+    const ROTATED = jwt({ aci: 'actor-1', jti: 'rotated' }, 3600);
+    const store = new TokenStore();
+    store.setCredentials({ accessToken: EXPIRED, refreshToken: 'refresh' });
+    const stampedGeneration = store.identityGeneration();
+
+    const mutate = vi
+      .fn()
+      .mockReturnValue(
+        of({ data: { oAuthCreateToken: { accessToken: ROTATED, refreshToken: 'r2' } } }),
+      );
+    const { injector } = wireCoordinatorInjector({ store, mutate });
+    const coordinator = injector.get(SessionRecoveryCoordinatorService);
+    const recoverForOperation = vi.spyOn(coordinator, 'recoverForOperation');
+    const terminate = vi.spyOn(coordinator, 'terminate');
+
+    await executeLink(
+      createAuroraGraphqlLinks({
+        translocoService: { translate: (key: string) => key } as unknown as TranslocoService,
+        errorHandler: makeErrorHandler(),
+        authHandler: noopAuthHandler(),
+        tokenStore: store,
+        injector,
+        httpLink: twiceUnauthorizedLink,
+      }),
+      DUMMY_QUERY,
+    );
+    await flush();
+
+    // First payload took the recovery path; the second one hit the guard and terminated instead
+    // of asking for a second recovery.
+    expect(recoverForOperation).toHaveBeenCalledTimes(1);
+    expect(terminate).toHaveBeenCalledTimes(1);
+    // Terminated with the identity the operation was SENT under, never unconditionally — so a
+    // late failure from a dead identity cannot sign out a different, still-valid session.
+    expect(terminate).toHaveBeenCalledWith(stampedGeneration);
+  });
+
   it('signs out and redirects to sign-in when the refresh grant fails', async () => {
     const EXPIRED = jwt({ aci: 'actor-1' }, -60);
     const store = new TokenStore();
