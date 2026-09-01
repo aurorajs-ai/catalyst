@@ -5,7 +5,7 @@ import { SetContextLink } from '@apollo/client/link/context';
 import { ErrorLink } from '@apollo/client/link/error';
 import { TranslocoService } from '@jsverse/transloco';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore — apollo-upload-client@19 ships ESM modules without bundled types
+// @ts-ignore — apollo-upload-client@20 ships ESM modules without bundled types
 import UploadHttpLink from 'apollo-upload-client/UploadHttpLink.mjs';
 import { environment } from 'environments/environment';
 import { EMPTY, from, switchMap } from 'rxjs';
