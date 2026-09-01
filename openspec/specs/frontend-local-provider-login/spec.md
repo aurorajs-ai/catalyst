@@ -18,7 +18,7 @@ The Aurora frontend SHALL submit username/password credentials by invoking `Auth
 
 - **WHEN** the user submits the form with an incorrect password
 - **THEN** the backend returns `errors[0].extensions.code = "invalid_grant"`
-- **AND** the existing `auroraAuthHandler.handleUnauthorized()` / `GRAPHQL_ERROR_HANDLER` path consumes the error
+- **AND** the `GRAPHQL_ERROR_HANDLER` path consumes the error
 - **AND** the form remains on screen (no navigation)
 - **AND** `TokenStore` is unchanged
 - **NOTE**: localized toast rendering requires backend errors to carry `translation` keys; that is a documented follow-up (tasks.md §13.2) and NOT in scope for this change.
@@ -42,7 +42,7 @@ The login form SHALL track an in-flight signal that is set to `true` immediately
 
 ### Requirement: 401 GraphQL responses redirect the user to sign-in
 
-The Apollo client SHALL, on an access-expiry `UNAUTHENTICATED` error, FIRST attempt a transparent token refresh and retry the operation (see capability `frontend-transparent-token-refresh`); it MUST route the user to `/auth/sign-in` via `handleUnauthorized()` ONLY when the refresh is unavailable or fails (no refresh token, or the refresh grant returns `invalid_grant`). Redirect is the fallback, not the default behavior.
+The Apollo client SHALL, on an access-expiry `UNAUTHENTICATED` error, FIRST attempt a transparent token refresh and retry the operation (see capability `frontend-transparent-token-refresh`); it MUST route the user to `/auth/sign-in` through the session recovery coordinator's terminal path ONLY when the refresh is unavailable or fails (no refresh token, or the refresh grant returns `invalid_grant`). Redirect is the fallback, not the default behavior.
 
 #### Scenario: Expired access token is refreshed transparently
 
@@ -53,7 +53,7 @@ The Apollo client SHALL, on an access-expiry `UNAUTHENTICATED` error, FIRST atte
 #### Scenario: Refresh failure bounces the user to sign-in
 
 - **WHEN** the transparent refresh is unavailable or fails (no refresh token, or `invalid_grant`)
-- **THEN** the Apollo `ErrorLink` invokes `handleUnauthorized()`
+- **THEN** the Apollo `ErrorLink` hands the failure to the session recovery coordinator, whose terminal path clears the credentials and navigates
 - **AND** the user is redirected to `/auth/sign-in`
 
 ### Requirement: Protected routes are gated by `authenticationPasswordGuard`
