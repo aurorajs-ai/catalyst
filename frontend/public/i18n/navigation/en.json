@@ -111,6 +111,10 @@
   "SapSyncStates": "SAP Sync States",
   "Scopes": "Scopes",
   "SentimentSnapshots": "Sentiment Snapshots",
+  "Session": {
+    "ExpiredNotice": "Your session has expired. Please sign in again.",
+    "OperationNotCompletedNotice": "This action could not be completed. Please try again."
+  },
   "Settings": "Settings",
   "Shipments": "Shipments",
   "SourceRegistries": "Source Registry",

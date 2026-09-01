@@ -5,6 +5,7 @@ import { generateKeyPairSync, randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { TokenIssuanceDisabledError } from '../../../domain/errors';
 import { JwtSignerAdapter } from './jwt-signer.adapter';
 
 describe('JwtSignerAdapter', () => {
@@ -341,49 +342,100 @@ describe('JwtSignerAdapter', () => {
 // ── aurora-hub mode ────────────────────────────────────────────────────────────
 
 describe('JwtSignerAdapter — aurora-hub mode', () => {
-  it('constructs without reading any key file (no readFileSync error)', async () => {
+  let adapter: JwtSignerAdapter;
+
+  beforeEach(async () => {
+    const configService = {
+      get: jest.fn((key: string, fallback?: unknown) => {
+        if (key === 'OAUTH_STRATEGY') return 'aurora-hub';
+        // Point the key path at a guaranteed-missing file so the test stays discriminating
+        // even in a dev env where ./.keys/ exists: reverting the dormant guard would make the
+        // constructor readFileSync this path → ENOENT, turning the test red.
+        if (key === 'OAUTH_PRIVATE_KEY_PATH') return '/nonexistent/aurora-hub-test.key';
+        return fallback;
+      }),
+    };
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [JwtSignerAdapter, { provide: ConfigService, useValue: configService }],
+    }).compile();
+
+    adapter = module.get(JwtSignerAdapter);
+  });
+
+  it('constructs without reading any key file (no readFileSync error)', () => {
     // aurora-hub mode: the local RSA key pair is irrelevant. OAUTH_PRIVATE_KEY_PATH
     // is not required because the hub owns the key material. Construction MUST succeed
     // without any key file present on disk.
-    const configService = {
-      get: jest.fn((key: string, fallback?: unknown) => {
-        if (key === 'OAUTH_STRATEGY') return 'aurora-hub';
-        // Point the key path at a guaranteed-missing file so the test stays discriminating
-        // even in a dev env where ./.keys/ exists: reverting the dormant guard would make the
-        // constructor readFileSync this path → ENOENT, turning the test red.
-        if (key === 'OAUTH_PRIVATE_KEY_PATH') return '/nonexistent/aurora-hub-test.key';
-        return fallback;
-      }),
-    };
-
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [JwtSignerAdapter, { provide: ConfigService, useValue: configService }],
-    }).compile();
-
-    const adapter = module.get(JwtSignerAdapter);
     expect(adapter).toBeDefined();
   });
 
-  it('signAccess throws naming OAUTH_STRATEGY=aurora-hub in the error message', async () => {
-    const configService = {
-      get: jest.fn((key: string, fallback?: unknown) => {
-        if (key === 'OAUTH_STRATEGY') return 'aurora-hub';
-        // Point the key path at a guaranteed-missing file so the test stays discriminating
-        // even in a dev env where ./.keys/ exists: reverting the dormant guard would make the
-        // constructor readFileSync this path → ENOENT, turning the test red.
-        if (key === 'OAUTH_PRIVATE_KEY_PATH') return '/nonexistent/aurora-hub-test.key';
-        return fallback;
-      }),
-    };
-
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [JwtSignerAdapter, { provide: ConfigService, useValue: configService }],
-    }).compile();
-
-    const adapter = module.get(JwtSignerAdapter);
-
+  // Class assertion, not a message regex (backend-authentication spec, "Every signing entry point
+  // refuses with the typed error"): a revert to an untyped `new Error(...)` with the byte-identical
+  // message must fail this test, which a message-only assertion cannot do.
+  it('signAccess refuses with TokenIssuanceDisabledError naming OAUTH_STRATEGY=aurora-hub', async () => {
+    await expect(adapter.signAccess({ aci: 'test-id' })).rejects.toBeInstanceOf(
+      TokenIssuanceDisabledError,
+    );
     await expect(adapter.signAccess({ aci: 'test-id' })).rejects.toThrow(
       /token issuance disabled.*OAUTH_STRATEGY=aurora-hub/i,
     );
+  });
+
+  it('signRefresh refuses with TokenIssuanceDisabledError naming OAUTH_STRATEGY=aurora-hub', async () => {
+    await expect(adapter.signRefresh()).rejects.toBeInstanceOf(TokenIssuanceDisabledError);
+    await expect(adapter.signRefresh()).rejects.toThrow(
+      /token issuance disabled.*OAUTH_STRATEGY=aurora-hub/i,
+    );
+  });
+
+  it('signHubSession refuses with TokenIssuanceDisabledError naming OAUTH_STRATEGY=aurora-hub', () => {
+    expect(() => adapter.signHubSession('test-id')).toThrow(TokenIssuanceDisabledError);
+    expect(() => adapter.signHubSession('test-id')).toThrow(
+      /token issuance disabled.*OAUTH_STRATEGY=aurora-hub/i,
+    );
+  });
+
+  // Spec scenario "A genuine signing failure is distinguishable from the refusal": stubs the real
+  // jwtService's signAsync (local-provider mode, so jwtService is not null) to fail for a reason that
+  // has nothing to do with OAUTH_STRATEGY, and asserts the rejection is NOT the disabled-issuance type.
+  it('a genuine signing failure is NOT an instance of the disabled-issuance error', async () => {
+    const keypair = generateKeyPairSync('rsa', {
+      modulusLength: 2048,
+      privateKeyEncoding: { format: 'pem', type: 'pkcs1' },
+      publicKeyEncoding: { format: 'pem', type: 'pkcs1' },
+    });
+    const localTempDir = mkdtempSync(join(tmpdir(), 'jwt-signer-spec-genuine-failure-'));
+    const localPrivateKeyPath = join(localTempDir, 'oauth-private.key');
+    writeFileSync(localPrivateKeyPath, keypair.privateKey);
+
+    try {
+      const config = {
+        get: jest.fn((key: string, fallback?: unknown) => {
+          if (key === 'OAUTH_STRATEGY') return 'local-provider';
+          if (key === 'OAUTH_PRIVATE_KEY_PATH') return localPrivateKeyPath;
+          if (key === 'JWT_ACCESS_TTL_SECONDS') return 3600;
+          if (key === 'JWT_REFRESH_TTL_SECONDS') return 2592000;
+          return fallback;
+        }),
+      };
+      const module: TestingModule = await Test.createTestingModule({
+        providers: [JwtSignerAdapter, { provide: ConfigService, useValue: config }],
+      }).compile();
+      const localAdapter = module.get(JwtSignerAdapter);
+
+      const signingFailure = new Error('boom: unrelated signing failure');
+      // Reaching into the private jwtService is the only way to force a genuine signing failure —
+      // it is real key material otherwise, so there is no config-level way to make signAsync reject.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (localAdapter as any).jwtService.signAsync = jest.fn().mockRejectedValue(signingFailure);
+
+      await expect(localAdapter.signAccess({ aci: 'test-id' })).rejects.toBe(signingFailure);
+      await expect(localAdapter.signAccess({ aci: 'test-id' })).rejects.not.toBeInstanceOf(
+        TokenIssuanceDisabledError,
+      );
+    } finally {
+      rmSync(localTempDir, { recursive: true, force: true });
+    }
   });
 });

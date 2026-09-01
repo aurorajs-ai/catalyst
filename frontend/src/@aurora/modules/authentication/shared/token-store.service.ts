@@ -1,12 +1,27 @@
 import { computed, Injectable, signal } from '@angular/core';
 import {
   CREDENTIALS_KEY,
+  getAccountId,
   getActorAccountId,
   ORIGIN_CREDENTIALS_KEY,
   readCredentials,
   readStoredCredentials,
 } from './authentication';
 import type { OAuthTokens } from './authentication.types';
+
+/** The `(account, actor)` pair identifying WHO the active access token represents. */
+interface IdentityTuple {
+  readonly account: string | null;
+  readonly actor: string | null;
+}
+
+function identityTupleOf(accessToken: string): IdentityTuple {
+  return { account: getAccountId(accessToken), actor: getActorAccountId(accessToken) };
+}
+
+function sameIdentity(a: IdentityTuple, b: IdentityTuple): boolean {
+  return a.account === b.account && a.actor === b.actor;
+}
 
 /**
  * Holds the credentials/accessToken/refreshToken signals and owns the
@@ -33,6 +48,16 @@ export class TokenStore {
   private readonly _originCredentials = signal<OAuthTokens | null>(
     readStoredCredentials(ORIGIN_CREDENTIALS_KEY),
   );
+  private readonly _identityGeneration = signal(0);
+  /**
+   * The `(account, actor)` tuple as of the LAST synced write — never persisted (constraint: the
+   * generation is in-memory session state, so a reload legitimately starts a fresh sequence). Seeded
+   * from whatever `_credentials` hydrated from localStorage at construction, so the FIRST write after
+   * a reload is compared against the identity that was actually already active, not against empty.
+   */
+  private _lastIdentityTuple: IdentityTuple = identityTupleOf(
+    this._credentials()?.accessToken ?? '',
+  );
 
   readonly authenticated = computed(() => this._credentials() !== null);
   readonly accessToken = computed(() => this._credentials()?.accessToken ?? '');
@@ -46,10 +71,19 @@ export class TokenStore {
    * `isImpersonating` must keep deriving from the token, not from this.
    */
   readonly hasStashedSession = computed(() => this._originCredentials() !== null);
+  /**
+   * Monotonic counter over the `(account, actor)` identity tuple derived from the ACTIVE access
+   * token — NOT over which method was called. Increments exactly when a write leaves the store with
+   * a DIFFERENT tuple than the one before it; a refresh rotation that keeps the same account and
+   * actor claim leaves it untouched, so a retry after a transparent refresh stays legal. In-memory
+   * only — never persisted, so a reload legitimately starts a fresh sequence.
+   */
+  readonly identityGeneration = this._identityGeneration.asReadonly();
 
   setCredentials(credentials: OAuthTokens): void {
     localStorage.setItem(CREDENTIALS_KEY, btoa(JSON.stringify(credentials)));
     this._credentials.set(credentials);
+    this.syncIdentityGeneration(credentials.accessToken);
   }
 
   getCredentials(): OAuthTokens | null {
@@ -61,6 +95,22 @@ export class TokenStore {
     localStorage.removeItem(ORIGIN_CREDENTIALS_KEY);
     this._credentials.set(null);
     this._originCredentials.set(null);
+    this.syncIdentityGeneration('');
+  }
+
+  /**
+   * Recomputes the `(account, actor)` tuple for `accessToken` and advances `identityGeneration`
+   * only if it differs from the tuple recorded at the previous write. Called from every
+   * state-mutating write (`setCredentials` and `clear`; `beginImpersonation`/`endImpersonation` go
+   * through `setCredentials`), so no call site can forget to advance it — the tuple decides, not
+   * the caller.
+   */
+  private syncIdentityGeneration(accessToken: string): void {
+    const tuple = identityTupleOf(accessToken);
+    if (!sameIdentity(tuple, this._lastIdentityTuple)) {
+      this._identityGeneration.update((generation) => generation + 1);
+    }
+    this._lastIdentityTuple = tuple;
   }
 
   /**

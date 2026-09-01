@@ -222,4 +222,72 @@ describe('TokenStore — credential stacking', () => {
       expect(reloaded.accessToken()).toBe(original.accessToken);
     });
   });
+
+  /**
+   * `identityGeneration` (design.md Decision 3): a monotonic counter over the `(account, actor)`
+   * tuple derived from the ACTIVE access token — NOT over which method was called. Task 1.1: a
+   * refresh rotation that keeps the tuple unchanged must NOT advance it, while sign-in,
+   * `beginImpersonation`, `endImpersonation` and `clear` each DO, because each of those changes the
+   * tuple. Reproduces the worked table in design.md Decision 3 verbatim.
+   */
+  describe('identityGeneration', () => {
+    it('advances on sign-in, beginImpersonation, endImpersonation and clear, but NOT on a refresh rotation that keeps the same account and actor', () => {
+      const store = new TokenStore();
+
+      // sign-in: (op, -) -> generation 1
+      store.setCredentials(credentials(normalToken('actor-1'), 'original-refresh'));
+      const afterSignIn = store.identityGeneration();
+      expect(afterSignIn).toBe(1);
+
+      // begin impersonation: (op, target) -> generation 2. Fixture rule: NO refreshToken field —
+      // production never issues one for the impersonation credential.
+      store.beginImpersonation(impersonationCredentials(impersonationToken('target-1', 'actor-1')));
+      const afterBegin = store.identityGeneration();
+      expect(afterBegin).toBeGreaterThan(afterSignIn);
+
+      // refresh rotation: a NEW impersonation access token, SAME account (target-1) and SAME actor
+      // (actor-1) as the one it replaces -> generation UNCHANGED. This is a direct setCredentials
+      // call, exactly how a transparent refresh installs the rotated credential.
+      store.setCredentials(impersonationCredentials(impersonationToken('target-1', 'actor-1')));
+      expect(store.identityGeneration()).toBe(afterBegin);
+
+      // end impersonation: (op, -) -> generation advances again
+      store.endImpersonation();
+      const afterEnd = store.identityGeneration();
+      expect(afterEnd).toBeGreaterThan(afterBegin);
+
+      // clear: identity tuple collapses to empty -> generation advances again
+      store.clear();
+      expect(store.identityGeneration()).toBeGreaterThan(afterEnd);
+    });
+
+    /**
+     * Task 1.2: two successive impersonations of the SAME target must carry DIFFERENT generations,
+     * so a stamp recorded during the first is not mistaken as belonging to the second, even though
+     * the (account, actor) tuple is IDENTICAL in both impersonation windows — the sequence
+     * sign-in / begin / end / begin must yield 1 / 2 / 3 / 4, per design.md Decision 3.
+     */
+    it('gives two successive impersonations of the SAME target different generations', () => {
+      const store = new TokenStore();
+
+      store.setCredentials(credentials(normalToken('actor-1'), 'original-refresh'));
+      expect(store.identityGeneration()).toBe(1);
+
+      store.beginImpersonation(impersonationCredentials(impersonationToken('target-1', 'actor-1')));
+      const firstImpersonationGeneration = store.identityGeneration();
+      expect(firstImpersonationGeneration).toBe(2);
+
+      store.endImpersonation();
+      expect(store.identityGeneration()).toBe(3);
+
+      store.beginImpersonation(impersonationCredentials(impersonationToken('target-1', 'actor-1')));
+      const secondImpersonationGeneration = store.identityGeneration();
+      expect(secondImpersonationGeneration).toBe(4);
+
+      // Load-bearing: same target, same actor, IDENTICAL (account, actor) tuple in both windows —
+      // yet the generations must differ, so a stamp from the first is not accepted as belonging to
+      // the second.
+      expect(secondImpersonationGeneration).not.toBe(firstImpersonationGeneration);
+    });
+  });
 });

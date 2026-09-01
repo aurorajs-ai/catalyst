@@ -5,16 +5,21 @@ import type { Observable } from 'rxjs';
  * refreshToken, authenticated, credentials I/O) lives in `TokenStore`.
  * Concrete adapters inject both `TokenStore` and any required transport
  * (e.g. Apollo) and delegate state mutations to the store.
+ *
+ * `signInUsingRefreshToken()` is deliberately NOT a member of this class: the refresh grant is
+ * owned exclusively by `SessionRecoveryCoordinatorService`'s single flight, so no caller can issue
+ * a second concurrent grant against the single-use refresh token (design.md Decision 1).
  */
 export abstract class AuthenticationService {
   abstract signIn(credentials: { email: string; password: string }): Observable<boolean>;
-  abstract signInUsingRefreshToken(): Observable<boolean>;
   abstract signOut(): Observable<boolean>;
   abstract signUp(user: { name: string; email: string; password: string }): Observable<boolean>;
 
   abstract forgotPassword(email: string, origin?: string): Observable<boolean>;
   abstract resetPassword(password: string, token: string): Observable<boolean>;
 
+  /** Delegates every recovery decision to `SessionRecoveryCoordinatorService`. MUST NOT navigate —
+   * it runs inside `canActivate`; a terminal outcome resolves `false` and the router redirects. */
   abstract check(): Observable<boolean>;
 
   /**

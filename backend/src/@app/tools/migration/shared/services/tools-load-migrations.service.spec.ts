@@ -3,15 +3,19 @@ import { Test } from '@nestjs/testing';
 import { ToolsLoadMigrationsService } from './tools-load-migrations.service';
 import fs = require('fs');
 
-// Targeted per-method spies set up AFTER module load (NOT jest.mock('node:fs') —
-// that hoists above every import and auto-mocks the whole module, which also
-// clobbers fs for transitive imports: the Drizzle repository barrel pulls in
-// bcrypt's native loader, which needs a REAL fs.readdirSync to find its .node
-// binding at import time). spyOn on the CJS `fs` module object (not the frozen
+// Targeted per-method spies (NOT jest.mock('node:fs') — that hoists above every import and
+// auto-mocks the whole module, which also clobbers fs for transitive imports: the Drizzle
+// repository barrel pulls in bcrypt's native loader, which needs a REAL fs.readdirSync to find
+// its .node binding at import time). spyOn on the CJS `fs` module object (not the frozen
 // `node:fs` ESM namespace) keeps every untouched export real and redefinable.
-const mockReaddir = jest.spyOn(fs, 'readdirSync');
-const mockReadFile = jest.spyOn(fs, 'readFileSync');
-const mockExists = jest.spyOn(fs, 'existsSync');
+//
+// Re-created in `beforeEach`, NOT at module scope: `restoreMocks` in the jest config restores
+// every mock's ORIGINAL implementation before each test, which detaches a module-scope spy from
+// `fs.readdirSync` after the first test — every later test then hits the REAL filesystem instead
+// of the mock, and the assertions silently start reading this repo's actual migration files.
+let mockReaddir: jest.SpiedFunction<typeof fs.readdirSync>;
+let mockReadFile: jest.SpiedFunction<typeof fs.readFileSync>;
+let mockExists: jest.SpiedFunction<typeof fs.existsSync>;
 
 describe('ToolsLoadMigrationsService', () => {
   let service: ToolsLoadMigrationsService;
@@ -21,7 +25,13 @@ describe('ToolsLoadMigrationsService', () => {
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    mockReaddir = jest.spyOn(fs, 'readdirSync');
+    mockReadFile = jest.spyOn(fs, 'readFileSync');
+    mockExists = jest.spyOn(fs, 'existsSync');
+    // `restoreMocks` only restores spies created with jest.spyOn(); it does NOT clear a plain
+    // jest.fn() like mockRepository.insert (which is created once, above, not per test), so its
+    // call history must still be cleared explicitly.
+    mockRepository.insert.mockClear();
 
     const moduleRef = await Test.createTestingModule({
       providers: [

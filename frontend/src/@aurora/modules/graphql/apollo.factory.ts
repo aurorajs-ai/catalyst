@@ -1,4 +1,4 @@
-import { inject } from '@angular/core';
+import { inject, Injector } from '@angular/core';
 import { ApolloClient, ApolloLink, InMemoryCache } from '@apollo/client/core';
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { SetContextLink } from '@apollo/client/link/context';
@@ -10,6 +10,7 @@ import UploadHttpLink from 'apollo-upload-client/UploadHttpLink.mjs';
 import { environment } from 'environments/environment';
 import { EMPTY, from, switchMap } from 'rxjs';
 import { isTokenExpired } from '../authentication/shared/authentication';
+import { SessionRecoveryCoordinatorService } from '../authentication/shared/session-recovery-coordinator.service';
 import { TokenStore } from '../authentication/shared/token-store.service';
 import { extractGraphqlErrorTranslations } from './graphql';
 import type {
@@ -25,19 +26,19 @@ import { GRAPHQL_AUTH_HANDLER, GRAPHQL_ERROR_HANDLER } from './handlers/graphql.
 // ---------------------------------------------------------------------------
 
 /**
- * Operation-context key stamped by `headersLink` with the identity the request was actually SENT
- * under: `true` when the session was impersonated at send time, `false` otherwise.
+ * Operation-context key stamped by `headersLink` with the `TokenStore.identityGeneration()` the
+ * request was actually SENT under (design.md Decision 3 — replaces the old boolean
+ * `IMPERSONATED_REQUEST_CONTEXT_KEY`).
  *
- * It exists because the impersonation decision MUST travel with the operation instead of being
- * re-read from `TokenStore` inside the error-link callback. `stopImpersonation()` swaps the active
- * credential SYNCHRONOUSLY (no network call — design D4), so with two or more operations in flight
- * the first rollback makes `isImpersonating()` answer `false` for every remaining callback: they
- * would take the normal refresh path and be re-sent with the OPERATOR's Bearer, executing a
- * request the user authored inside the TARGET's session under the operator's identity, with no
- * `act` claim and no impersonation audit trail. A per-operation fact cannot be invalidated by
- * another operation's rollback.
+ * A boolean marker could only say THAT an operation was impersonated, not WHICH session: it could
+ * not distinguish one impersonation from a later one, so a late failure from an ended
+ * impersonation could unwind a different, still-valid one. The generation is a monotonic counter
+ * over the `(account, actor)` identity tuple, so the coordinator can compare "the identity this
+ * operation was issued under" against "the identity active now" — both when the failure is
+ * handled AND immediately before `forward(operation)`, closing the re-send window a network round
+ * trip (the refresh grant) opens.
  */
-export const IMPERSONATED_REQUEST_CONTEXT_KEY = '__impersonatedRequest';
+export const IDENTITY_GENERATION_CONTEXT_KEY = '__identityGeneration';
 
 /**
  * Dependencies accepted by createAuroraGraphqlLinks.
@@ -48,7 +49,17 @@ export interface AuroraGraphqlLinksDeps {
   translocoService: TranslocoService;
   errorHandler: GraphQLErrorHandler;
   authHandler: GraphQLAuthHandler;
-  tokenStore: Pick<TokenStore, 'accessToken' | 'refreshToken' | 'isImpersonating'>;
+  tokenStore: Pick<
+    TokenStore,
+    'accessToken' | 'refreshToken' | 'isImpersonating' | 'identityGeneration'
+  >;
+  /**
+   * Captured DI `Injector`, used to resolve `SessionRecoveryCoordinatorService` LAZILY — only
+   * inside the error-link callback, when a recovery is actually needed — so the Apollo client
+   * never acquires a construction-time dependency on it (design.md constraint 2, mirrors how
+   * `auroraGraphqlAuthHandlerFactory` used to resolve `AuthenticationService`).
+   */
+  injector: Injector;
   /** The terminating link. Production code passes a real UploadHttpLink. */
   httpLink: ApolloLink;
 }
@@ -65,10 +76,10 @@ export interface AuroraGraphqlLinksDeps {
  * the Bearer token.  If headersLink were placed BEFORE errorLink, the retry
  * `forward(operation)` call inside errorLink would skip headersLink and send
  * the request without the fresh token, causing an immediate second 401 and
- * routing to `handleUnauthorized()` (sign-out).
+ * routing to a terminal sign-out.
  *
  * By placing errorLink first, `forward(operation)` on retry re-runs headersLink,
- * which reads the now-fresh token written by `authHandler.tryRefresh()`, and the
+ * which reads the now-fresh token written by the coordinator's refresh grant, and the
  * retried request succeeds.
  */
 export const createAuroraGraphqlLinks = ({
@@ -76,6 +87,7 @@ export const createAuroraGraphqlLinks = ({
   errorHandler,
   authHandler,
   tokenStore,
+  injector,
   httpLink,
 }: AuroraGraphqlLinksDeps): ApolloLink => {
   const headersLink = new SetContextLink(async (prevContext, operation) => {
@@ -93,9 +105,9 @@ export const createAuroraGraphqlLinks = ({
     const handlerHeader = await authHandler.getAuthorizationHeader(operation.operationName ?? null);
     if (handlerHeader) {
       headers['Authorization'] = handlerHeader;
-      // Client-authenticated (HTTP Basic) operation: no user identity is involved, so it can never
-      // be an impersonated request even while an impersonated session is active.
-      return { headers, [IMPERSONATED_REQUEST_CONTEXT_KEY]: false };
+      // Client-authenticated (HTTP Basic) operation: no user identity is involved. Stamped for
+      // consistency, though the error link never consults it for a Basic operation.
+      return { headers, [IDENTITY_GENERATION_CONTEXT_KEY]: tokenStore.identityGeneration() };
     }
 
     const token = tokenStore.accessToken();
@@ -104,9 +116,9 @@ export const createAuroraGraphqlLinks = ({
     }
 
     // Stamped on EVERY user/Bearer operation — including one whose token was already locally
-    // expired (no header attached) — so the error link can always tell which identity the request
-    // was issued under. See IMPERSONATED_REQUEST_CONTEXT_KEY.
-    return { headers, [IMPERSONATED_REQUEST_CONTEXT_KEY]: tokenStore.isImpersonating() };
+    // expired (no header attached) — so the coordinator can always tell which identity the
+    // request was issued under, even after the store has since moved on.
+    return { headers, [IDENTITY_GENERATION_CONTEXT_KEY]: tokenStore.identityGeneration() };
   });
 
   const errorLink = new ErrorLink(({ error, operation, forward }) => {
@@ -131,63 +143,54 @@ export const createAuroraGraphqlLinks = ({
         const operationName = operation.operationName ?? null;
         const context = operation.getContext() as Record<string, unknown>;
 
-        // Impersonation branch (design D8) — checked BEFORE the normal refresh path. The
-        // impersonation access token has no refresh token, so falling through to the normal
-        // path below would immediately hit `!tokenStore.refreshToken()` and call
-        // `handleUnauthorized()`, signing the OPERATOR out of their own stacked session instead
-        // of just ending the impersonation. `handleImpersonationExpiry()` ends the impersonation,
-        // restores the operator's session, and notifies — never signs out.
-        //
-        // The branch is decided by the stamp headersLink left on THIS operation, never by a live
-        // read of `tokenStore.isImpersonating()`: with N operations in flight the first rollback
-        // is synchronous, so a live read answers `false` for operations #2..N and would re-forward
-        // them under the operator's identity (see IMPERSONATED_REQUEST_CONTEXT_KEY). Returning
-        // without an Observable terminates the operation, surfacing the 401 to its caller — an
-        // operation issued inside the target's session is never retried under another identity.
-        if (context[IMPERSONATED_REQUEST_CONTEXT_KEY] === true) {
-          authHandler.handleImpersonationExpiry();
-          return;
-        }
-
-        // Mirror of the same hazard: this operation was issued as the account's OWN session, but
-        // an impersonation has become active since. `forward(operation)` re-runs headersLink and
-        // would attach the TARGET's Bearer, replaying the operator's own request under the
-        // impersonated identity. Terminate instead — and do NOT unwind the (valid, brand-new)
-        // impersonation, whose credential is not the one that expired.
-        if (tokenStore.isImpersonating()) {
-          return;
-        }
-
-        // Scope guard (D6): only user/Bearer ops with a refresh token may refresh; exclude the
-        // client-Basic ops so the refresh grant itself cannot re-enter this path. Retry-once
-        // guard (D5): an already-retried op that 401s again must fall through, not loop.
+        // Scope guard (D6): only user/Bearer ops with a refresh token may attempt recovery;
+        // exclude the client-Basic ops so the refresh grant itself cannot re-enter this path.
+        // Retry-once guard (D5): an already-retried op that 401s again must terminate directly,
+        // never loop back into a fresh refresh attempt.
         const isBasicOperation =
           operationName !== null && BASIC_AUTH_OPERATIONS.includes(operationName);
         const alreadyRetried = context['__refreshRetried'] === true;
 
-        if (isBasicOperation || alreadyRetried || !tokenStore.refreshToken()) {
-          authHandler.handleUnauthorized();
-          return;
+        // A Basic-credentials operation (oAuthCreateToken / oAuthRevokeToken) carries NO user
+        // identity — headersLink stamps it only "for consistency", so it terminates
+        // UNCONDITIONALLY. Adding a generation check here could SKIP a sign-out that is genuinely
+        // needed.
+        if (isBasicOperation) {
+          const coordinator = injector.get(SessionRecoveryCoordinatorService);
+          return from(coordinator.terminate()).pipe(switchMap(() => EMPTY));
         }
 
-        // Mark before retrying so a second 401 on the retried op falls through to sign-out.
+        // An already-retried op DOES carry a user identity — pass the generation it was stamped
+        // with so a late failure from an identity that no longer exists cannot terminate whatever
+        // DIFFERENT, currently valid session is active now.
+        if (alreadyRetried) {
+          const coordinator = injector.get(SessionRecoveryCoordinatorService);
+          return from(
+            coordinator.terminate(context[IDENTITY_GENERATION_CONTEXT_KEY] as number),
+          ).pipe(switchMap(() => EMPTY));
+        }
+
+        // Mark before retrying so a second 401 on the retried op falls through to termination.
         operation.setContext({ __refreshRetried: true });
 
-        // D3: refresh, then retry via forward() on success — the retried pass re-runs
-        // SetContextLink (headersLink), which now reads the fresh access token from
-        // tokenStore written by tryRefresh(). Sign out on failure.
-        return from(authHandler.tryRefresh()).pipe(
-          switchMap((refreshed) => {
-            if (refreshed) return forward(operation);
-            authHandler.handleUnauthorized();
-            return EMPTY;
-          }),
-        );
+        const generation = context[IDENTITY_GENERATION_CONTEXT_KEY] as number;
+        // Resolved LAZILY — only reached when a recovery is actually needed — so the Apollo
+        // client never acquires a construction-time dependency on the coordinator.
+        const coordinator = injector.get(SessionRecoveryCoordinatorService);
+
+        return coordinator
+          .recoverForOperation(generation)
+          .pipe(switchMap((outcome) => (outcome === 'retry' ? forward(operation) : EMPTY)));
       }
 
       if (isRefreshInvalid) {
-        authHandler.handleUnauthorized();
-        return;
+        // Also a user/Bearer operation — same identity-generation nuance as the alreadyRetried
+        // branch above.
+        const context = operation.getContext() as Record<string, unknown>;
+        const coordinator = injector.get(SessionRecoveryCoordinatorService);
+        return from(coordinator.terminate(context[IDENTITY_GENERATION_CONTEXT_KEY] as number)).pipe(
+          switchMap(() => EMPTY),
+        );
       }
 
       // Per-operation opt-in: callers may set context.skipGlobalErrors to suppress specific
@@ -234,6 +237,10 @@ export const apolloFactory = (): ApolloClient.Options => {
   const errorHandler = inject(GRAPHQL_ERROR_HANDLER);
   const authHandler = inject(GRAPHQL_AUTH_HANDLER);
   const tokenStore = inject(TokenStore);
+  // Captured, never dereferenced here — only inside the error-link callback (design.md
+  // constraint 2). Injecting `Injector` itself creates no construction-time dependency on
+  // `SessionRecoveryCoordinatorService`.
+  const injector = inject(Injector);
 
   const http = new UploadHttpLink({ uri: environment.api.graphql }) as ApolloLink;
 
@@ -242,6 +249,7 @@ export const apolloFactory = (): ApolloClient.Options => {
     errorHandler,
     authHandler,
     tokenStore,
+    injector,
     httpLink: http,
   });
 

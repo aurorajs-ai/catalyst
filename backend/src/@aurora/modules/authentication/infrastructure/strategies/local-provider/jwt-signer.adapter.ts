@@ -144,7 +144,8 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
 
   async signRefresh(): Promise<SignedToken> {
     if (!this.jwtService) {
-      throw new Error(`token issuance disabled while OAUTH_STRATEGY=${this.mode}`);
+      // Typed (C12) so a caller can tell the MODE LIMITATION from a genuine signing failure.
+      throw new TokenIssuanceDisabledError(this.mode);
     }
 
     // Refresh tokens are OPAQUE per RFC 6749 — not JWTs. Validation is DB-lookup only,
@@ -157,7 +158,8 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
 
   signHubSession(accountId: string): string {
     if (!this.jwtService) {
-      throw new Error(`hub session signing disabled while OAUTH_STRATEGY=${this.mode}`);
+      // Typed (C12) so a caller can tell the MODE LIMITATION from a genuine signing failure.
+      throw new TokenIssuanceDisabledError(this.mode);
     }
     return this.jwtService.sign(
       { sub: accountId, type: 'hub_session' },

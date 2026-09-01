@@ -13,4 +13,5 @@ export * from './shared/authenticated-initializer';
 export * from './shared/authentication.provider';
 export * from './shared/authentication.service';
 export * from './shared/current-account.service';
+export * from './shared/session-recovery-coordinator.service';
 export * from './shared/token-store.service';

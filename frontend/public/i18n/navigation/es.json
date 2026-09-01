@@ -111,6 +111,10 @@
   "SapSyncStates": "Sincronización",
   "Scopes": "Scopes",
   "SentimentSnapshots": "Snapshots de sentimiento",
+  "Session": {
+    "ExpiredNotice": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
+    "OperationNotCompletedNotice": "Esta acción no se ha podido completar. Vuelve a intentarlo."
+  },
   "Settings": "Ajustes",
   "Shipments": "Shipments",
   "SourceRegistries": "Registro de fuentes",

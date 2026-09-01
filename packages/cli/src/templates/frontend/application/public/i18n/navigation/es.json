@@ -18,6 +18,10 @@
   },
   "Platform": "Plataforma",
   "Projects": "Proyectos",
+  "Session": {
+    "ExpiredNotice": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
+    "OperationNotCompletedNotice": "Esta acción no se ha podido completar. Vuelve a intentarlo."
+  },
   "Support": "Soporte",
   "Tags": "Etiquetas"
 }

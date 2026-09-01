@@ -17,6 +17,7 @@ import { Apollo } from 'apollo-angular';
 import { firstValueFrom, of, throwError } from 'rxjs';
 import { CREDENTIALS_KEY, ORIGIN_CREDENTIALS_KEY } from '../authentication';
 import { CurrentAccountService } from '../current-account.service';
+import { SessionRecoveryCoordinatorService } from '../session-recovery-coordinator.service';
 import { TokenStore } from '../token-store.service';
 import { AuthenticationAuroraAdapterService } from './authentication-aurora-adapter.service';
 
@@ -60,6 +61,7 @@ function makeInjector(deps: {
       },
       { provide: CurrentAccountService, useValue: { load: deps.load } },
       { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+      SessionRecoveryCoordinatorService,
     ],
   });
 }
@@ -265,6 +267,7 @@ function makeServiceWithStore(
       { provide: TokenStore, useValue: store },
       { provide: CurrentAccountService, useValue: { load } },
       { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+      SessionRecoveryCoordinatorService,
     ],
   });
 
@@ -332,6 +335,54 @@ describe('AuthenticationAuroraAdapterService — check() during an impersonated 
     // unrecoverable and must still be cleared.
     expect(authenticated).toBe(false);
     expect(store.authenticated()).toBe(false);
+  });
+
+  /**
+   * Task 5.1: check() DELEGATES rather than decides. With an expired access token and a refresh
+   * token present, the recovery runs through the coordinator's shared flight — the adapter itself
+   * issues no grant. Non-tautological: `signInUsingRefreshToken()` no longer exists on the class at
+   * all (removed in task 2.6), so the ONLY way this can succeed is via the coordinator's own
+   * `apollo.mutate()` call — asserting it fires exactly once, through the SAME `Apollo` instance
+   * the adapter itself was given, proves the recovery is not decided locally.
+   */
+  it('delegates an expired-access/refresh-present recovery to the coordinator, issuing exactly one grant', async () => {
+    const store = new TokenStore();
+    store.setCredentials({
+      accessToken: normalToken('actor-1', -60),
+      refreshToken: 'operator-refresh',
+    });
+    const ROTATED = `${btoa(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))}.${btoa(
+      JSON.stringify({ aci: 'actor-1', jti: 'rotated', exp: Math.floor(Date.now() / 1000) + 3600 }),
+    )}.fake-signature`;
+    const mutate = vi.fn().mockReturnValue(
+      of({
+        data: { oAuthCreateToken: { accessToken: ROTATED, refreshToken: 'operator-refresh-2' } },
+      }),
+    );
+    const { service } = makeServiceWithStore(store, mutate);
+
+    const authenticated = await firstValueFrom(service.check());
+
+    expect(authenticated).toBe(true);
+    expect(mutate).toHaveBeenCalledTimes(1);
+    expect(store.accessToken()).toBe(ROTATED);
+  });
+
+  /**
+   * Task 5.2: a terminal outcome on the GUARD path emits `false` and performs NO navigation,
+   * because `check()` runs inside `canActivate` and navigating would cancel the navigation the
+   * guard is resolving — the ROUTER (not `check()`) must be the one that redirects.
+   */
+  it('performs no navigation when the guard path resolves to a terminal sign-out', async () => {
+    const store = new TokenStore();
+    // No refresh token at all: an immediate, unrecoverable terminal outcome.
+    store.setCredentials({ accessToken: normalToken('actor-1', -60) });
+    const { service, navigate } = makeServiceWithStore(store);
+
+    const authenticated = await firstValueFrom(service.check());
+
+    expect(authenticated).toBe(false);
+    expect(navigate).not.toHaveBeenCalled();
   });
 });
 
