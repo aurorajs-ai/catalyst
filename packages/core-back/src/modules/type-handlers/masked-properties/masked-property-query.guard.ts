@@ -1,5 +1,17 @@
 import type { QueryStatement } from '../../../domain/persistence/query-dsl';
 import { DEFAULT_MAX_DEPTH } from '../../../domain/persistence/query-dsl';
+/**
+ * Every depth cap in this file reuses {@link DEFAULT_MAX_DEPTH} — the SAME constant
+ * `QueryDslValidator` falls back to. That is a coupling BY CONVENTION, not by construction: this
+ * guard runs at the repository hook seam, BEFORE `DrizzleCriteria.implements()` calls
+ * `QueryDslValidator.validate()`, and it has no access to whatever `maxDepth` a given call site
+ * might eventually pass to that validator. Today `DrizzleCriteria.implements()` always calls
+ * `QueryDslValidator.validate(queryStatement ?? {})` with no `options` argument, so the two stay
+ * equal in practice — but if a call site ever threaded a custom `maxDepth` through, this guard
+ * would silently keep enforcing the DEFAULT one instead of the configured one, either rejecting a
+ * statement the validator would accept or under-guarding one nested deeper than this cap. There is
+ * no shared config object today; a future one should replace this comment, not just note it.
+ */
 import {
   FieldSchema,
   FieldSchemaScalar,

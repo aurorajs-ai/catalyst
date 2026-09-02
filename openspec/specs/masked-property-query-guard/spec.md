@@ -343,10 +343,14 @@ without formatting. Three residuals are recorded rather than claimed away:
   has no equivalent step for this registry: a module generated in a scaffolded project therefore
   joins the ORM schema and does NOT join the guard's registry.
 - The static checks that keep the registration complete are NOT enforced in a scaffolded project:
-  they live in a contracts suite that no scaffold template includes. A newly generated aggregate is
-  therefore absent from the registration and unguarded there, with nothing failing to say so.
-  Closing both means the code generator emitting the registration per module and a checks equivalent
-  travelling with the scaffold; each is out of this capability's scope.
+  the general completeness check lives in a contracts suite that no scaffold template includes. A
+  newly generated aggregate is therefore absent from the registration and unguarded there. The
+  registration file's own mirrored unit spec DOES travel with the scaffold, but it hard-codes this
+  source project's aggregate count and identities, so it fails on any scaffolded project regardless
+  of whether the new aggregate got registered — noise a developer cannot act on to close this gap,
+  not a signal. Closing both means the code generator emitting the registration per module and a
+  checks equivalent travelling with the scaffold that reads the registry instead of pinning
+  literals; each is out of this capability's scope.
 
 #### Scenario: An unformatted read path is not covered
 

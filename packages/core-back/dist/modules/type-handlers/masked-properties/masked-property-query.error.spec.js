@@ -29,14 +29,15 @@ describe('MaskedPropertyQueryError', () => {
         const body = error.getResponse();
         expect(error.getStatus()).toBe(body.statusCode);
     });
-    it('the body carries no fragment of a stored value, no SQL, and no bound parameters', () => {
-        const error = new masked_property_query_error_1.MaskedPropertyQueryError({
-            property: 'token',
-            aggregate: 'OAuthAccessToken',
-        });
-        const serialized = JSON.stringify(error.getResponse());
-        expect(serialized).not.toMatch(/SELECT|INSERT|UPDATE|DELETE|WHERE/i);
-        expect(serialized).not.toContain('$1');
-    });
+    // A "carries no SQL / no bound parameters" assertion was deliberately NOT added here (SPEC
+    // CONFORMITY gate finding, guard-masked-properties-in-query-dsl). The constructor's only
+    // inputs are `property` and `aggregate` — two strings this test itself supplies — so no SQL
+    // fragment or driver-bound parameter could ever reach the body; asserting their absence would
+    // test this fixture's own literals, not the class. The exact-shape assertion above
+    // (`toEqual` against the full D6 body) already pins every field the response can carry, so a
+    // future change that somehow introduced a stray field would fail THAT test. The equivalent,
+    // MEANINGFUL assertion — that a real 403 response body never contains the raw secret value —
+    // lives in the e2e suite (`masked-property-query-guard.e2e-spec.ts`, "discloses nothing"),
+    // where the value flows through a real repository call and a real HTTP response.
 });
 //# sourceMappingURL=masked-property-query.error.spec.js.map

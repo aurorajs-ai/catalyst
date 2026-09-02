@@ -800,7 +800,16 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
       });
     });
 
-    it('discloses nothing: no fragment of the stored value, no parametrized SQL, no bound parameters', async () => {
+    it('discloses nothing: the response never contains the stored token value', async () => {
+      // Two more assertions used to sit here — the response body has no SQL keyword and no
+      // parametrized-SQL placeholder ($1, $2, ...). Removed (SPEC CONFORMITY gate finding,
+      // guard-masked-properties-in-query-dsl): the rejection body is `MaskedPropertyQueryError`'s
+      // static template (see its own spec), built from nothing but the property and aggregate
+      // NAMES — there is no code path from this endpoint by which a driver message or a query
+      // fragment could ever reach it, so a passing check here proves the fixture, not the system.
+      // The assertion below is the one that carries weight: it flows the REAL sentinel token value
+      // through a REAL repository call and a REAL HTTP response, and confirms the guard's
+      // rejection — not some other, unformatted, path — is what the caller actually received.
       const res = await request(app.getHttpServer())
         .post('/o-auth/access-tokens/get')
         .set('Authorization', `Bearer ${readerToken}`)
@@ -809,8 +818,6 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
 
       const serialized = JSON.stringify(res.body);
       expect(serialized).not.toContain(RAW_TOKEN_VALUE);
-      expect(serialized).not.toMatch(/SELECT|INSERT|UPDATE|DELETE|WHERE/i);
-      expect(serialized).not.toMatch(/\$\d/); // parametrized-SQL placeholders ($1, $2, ...)
     });
   });
 

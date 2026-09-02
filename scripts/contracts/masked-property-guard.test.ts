@@ -491,3 +491,89 @@ describe('masked-property query guard — registry VALUES resolve (not just key 
     );
   });
 });
+
+/**
+ * `masked-property-query-guard` spec, requirement "The DSL validator and the criteria translation
+ * stay schema-agnostic", scenario "The generic translation layer carries no schema reference".
+ * True by construction today (the masking concern is resolved one layer OUT, at the repository,
+ * per design), but unasserted until now — nothing stopped a future change from reaching for
+ * `FieldSchema` inside either file for convenience. A grep over BOTH files, not a Jest spec
+ * co-located with either: a spec inside `packages/core-back` proves nothing about a NEW import a
+ * later edit could add without that spec noticing, whereas this fails loudly the moment either
+ * file's source text so much as mentions the words this requirement forbids.
+ */
+const QUERY_DSL_VALIDATOR_FILE = path.join(
+  REPO_ROOT,
+  'packages/core-back/src/domain/persistence/query-dsl/query-dsl-validator.ts',
+);
+const DRIZZLE_CRITERIA_FILE = path.join(
+  REPO_ROOT,
+  'packages/core-back/src/infrastructure/persistence/drizzle/drizzle.criteria.ts',
+);
+const SCHEMA_REFERENCE_RE = /FieldSchema|isMaskedPropertyType|MASKED_PROPERTY_TYPES/;
+
+describe('masked-property query guard — the DSL validator and criteria translation stay schema-agnostic', () => {
+  for (const file of [QUERY_DSL_VALIDATOR_FILE, DRIZZLE_CRITERIA_FILE]) {
+    const relative = path.relative(REPO_ROOT, file);
+
+    it(`${relative} references neither FieldSchema, a property type, nor a masked-property set`, () => {
+      const content = fs.readFileSync(file, 'utf8');
+      const match = content.match(SCHEMA_REFERENCE_RE);
+
+      assert.equal(
+        match,
+        null,
+        `${relative} references "${match?.[0]}" — the DSL validator and the criteria translation ` +
+          'MUST stay a wire-shape and injection-surface boundary only; the masking concern belongs ' +
+          'one layer out, at the repository, where the aggregate identity is already known.',
+      );
+    });
+  }
+});
+
+/**
+ * `masked-property-query-guard` spec, requirement "The guarantee is scoped to query references,
+ * not to returned values", scenario "No aggregate enables an unformatted read path today". Stated
+ * in the spec as true of the four aggregates that DECLARE a masked property; measured here as true
+ * of `backend/src` WHOLESALE (stronger than the spec claims, and simpler to assert that way — a
+ * per-aggregate check would first have to resolve which repository backs which aggregate, which
+ * this file does not otherwise need to compute). `getRaw` is a real CLI-generated operation name
+ * (`packages/cli/src/templates/**\/*get-raw*`); this only asserts that no APPLICATION module in
+ * THIS repository has ever opted into it, so a repository read that bypasses `@Format` — and
+ * therefore the masking pipeline entirely — is not reachable from any handler today.
+ */
+describe('masked-property query guard — no aggregate enables an unformatted (getRaw) read path', () => {
+  it('backend/src declares no getRaw operation anywhere', () => {
+    const offenders = listFilesRecursive(BACKEND_SRC, (name) => /get-raw/i.test(name));
+
+    assert.deepEqual(
+      offenders.map((file) => path.relative(REPO_ROOT, file)),
+      [],
+      'A getRaw file was found under backend/src. getRaw carries no @Format decorator at all — ' +
+        'enabling it on an aggregate declaring a masked property would leak the raw stored value ' +
+        'wholesale, and the masked-property-query-guard does not close that path (it rejects ' +
+        'query REFERENCES, not unformatted reads).',
+    );
+  });
+});
+
+/**
+ * `masked-property-query-guard` spec, requirement "Every aggregate is registered, and the registry
+ * is enforced statically", scenario "Registration survives regeneration". True by construction:
+ * `aurora-field-schemas.ts` carries no `@aurora-catalyst-generated` header, so no `catalyst
+ * generate` run can ever overwrite it — unlike every `*.field-schema.ts` it imports FROM, which
+ * DO carry that header and are regenerated routinely. Pinned here so a future edit that
+ * accidentally reintroduces the header (e.g. copy-pasting from a generated sibling) fails loudly
+ * instead of silently exposing the registry to the next regen.
+ */
+describe('masked-property query guard — the registry file survives regeneration by construction', () => {
+  it('aurora-field-schemas.ts carries no @aurora-catalyst-generated header', () => {
+    const content = fs.readFileSync(REGISTRY_FILE, 'utf8');
+
+    assert.ok(
+      !content.includes('@aurora-catalyst-generated'),
+      `${path.relative(REPO_ROOT, REGISTRY_FILE)} carries the generated-file header — a future ` +
+        '`catalyst generate` run could overwrite it and silently drop the registry.',
+    );
+  });
+});
