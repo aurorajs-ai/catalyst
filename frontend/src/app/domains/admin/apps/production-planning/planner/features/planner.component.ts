@@ -231,7 +231,7 @@ function initials(name: string | null, surname: string | null, fallback: string)
                 }
                 @if (selectedCenterIds().size > 0) {
                   <button
-                    class="text-primary w-full pt-1 text-left text-xs font-medium"
+                    class="text-primary w-full px-2 pt-1 text-left text-xs font-medium"
                     (click)="selectedCenterIds.set(emptySet)"
                   >
                     {{ t('production-planning.planner.ClearFilter') }}
