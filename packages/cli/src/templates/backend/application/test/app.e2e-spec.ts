@@ -1,3 +1,21 @@
+// Mock the ESM-importing adapter BEFORE any import: `AuroraHubConsumerAdapter` pulls the
+// jwks-rsa/jose chain, which ts-jest cannot parse, so importing the full `AppModule` without this
+// fails to COMPILE — the starter spec has never run. Same mock the 18 sibling acceptance suites
+// carry (smallest example: `test/acceptance/health/health.e2e-spec.ts`).
+jest.mock(
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  () => ({
+    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
+      getPassportOptions(): Record<string, unknown> {
+        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
+      }
+      validate(): Promise<Record<string, never>> {
+        return Promise.resolve({});
+      }
+    },
+  }),
+);
+
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
