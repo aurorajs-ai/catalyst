@@ -136,6 +136,7 @@
     "ProductionOrderHeaderProvisioned": "Production order provisioned",
     "ProductionResults": "Production results",
     "Provision": "Provision",
+    "ProvisionConfirmation": "Do you want to provision the campaign \"{{name}}\"?",
     "RowId": "RowId",
     "StartDate": "Start Date",
     "Status": "Status",

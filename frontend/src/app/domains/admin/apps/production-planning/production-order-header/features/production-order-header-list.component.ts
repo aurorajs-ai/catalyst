@@ -157,6 +157,40 @@ import { ProductionOrderHeaderListActionsCell } from './production-order-header-
           </hlm-alert-dialog-footer>
         </hlm-alert-dialog-content>
       </hlm-alert-dialog>
+
+      <!-- #region customizations — provision confirmation dialog (BR-PROD-HEADER-008) -->
+      <hlm-alert-dialog #provisionDialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>
+              {{ t('production-planning.production-order-header.Provision') }}
+              {{ t('production-planning.production-order-header.ProductionOrderHeader') }}
+            </h2>
+            <p hlmAlertDialogDescription>
+              {{
+                t('production-planning.production-order-header.ProvisionConfirmation', {
+                  name: productionOrderHeaderToProvision()?.code,
+                })
+              }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="onConfirmProvision(); ctx.close()"
+            >
+              {{ t('production-planning.production-order-header.Provision') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
+      <!-- #endregion customizations -->
     </div>
   `,
 })
@@ -184,6 +218,10 @@ export default class ProductionOrderHeaderListComponent {
   readonly productionOrderHeaderToDelete = signal<ProductionPlanningProductionOrderHeader | null>(
     null,
   );
+  // #region customizations — provision confirmation state (BR-PROD-HEADER-008)
+  readonly productionOrderHeaderToProvision =
+    signal<ProductionPlanningProductionOrderHeader | null>(null);
+  // #endregion customizations
 
   // columns
   private readonly baseColumns = getProductionOrderHeaderStandaloneColumns({
@@ -281,9 +319,16 @@ export default class ProductionOrderHeaderListComponent {
   // #region customizations — provision action (BR-PROD-HEADER-008); no dedicated composable
   // exists for this one-off mutation, so it goes through the escape-hatch fetcher directly
   private readonly provisioning = signal(false);
+  private readonly provisionDialog = viewChild('provisionDialog', { read: HlmAlertDialog });
 
-  async onProvision(productionOrderHeader: ProductionPlanningProductionOrderHeader) {
-    if (this.provisioning()) return;
+  onProvision(productionOrderHeader: ProductionPlanningProductionOrderHeader) {
+    this.productionOrderHeaderToProvision.set(productionOrderHeader);
+    this.provisionDialog()?.open();
+  }
+
+  async onConfirmProvision() {
+    const productionOrderHeader = this.productionOrderHeaderToProvision();
+    if (!productionOrderHeader || this.provisioning()) return;
 
     this.provisioning.set(true);
     try {
@@ -298,6 +343,7 @@ export default class ProductionOrderHeaderListComponent {
       // error displayed by GRAPHQL_ERROR_HANDLER
     } finally {
       this.provisioning.set(false);
+      this.productionOrderHeaderToProvision.set(null);
     }
   }
   // #endregion customizations
