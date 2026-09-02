@@ -125,13 +125,13 @@ Recordatorio: las reglas anteriores son **memoria + detector**, no enforcement. 
 
 Detectadas 4 harness rules activas relacionadas con el prompt; mostrando las 3 más relevantes. Estas NO son memoria opcional: son CONSTRAINTS arquitectónicos que gobiernan lo que vas a tocar. El catálogo vive en `cliter/harness-rules/<topic>.md` (índice: `cliter/harness-rules-index.json`).
 
-## HR-BARRELS-001 — Importar activos por barrel (módulo o sub-barrel público), no por deep-path
+## HR-BARRELS-003 — Importar activos por barrel (módulo o sub-barrel público), no por deep-path
 
 | Campo     | Valor                                                                                                                                                                                                                          |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Estado    | `active`                                                                                                                                                                                                                       |
 | Severidad | `informational`                                                                                                                                                                                                              |
-| Origen    | Decisión de equipo (sesión 2026-06-03): consolidar los imports entre módulos sobre el barrel público. Aplicado a `@app/o-auth/shared`, `@bridges/o-auth/client` y `@bridges/iam/<module>`; ampliado a `@aurora` (back+front) y a los BC de frontend en la misma sesión. |
+| Origen    | Sustituye a **HR-BARRELS-001** (`derogated` 2026-09-01): change `reduce-frontend-eager-payload`. El frontend `@aurora` deja de ser un barrel único y pasa a exponer, además del barrel raíz, un conjunto de sub-barrel aliases declarados explícitamente en `frontend/tsconfig.json` (`@aurora/components`, `@aurora/modules/health`, …). El resto del enunciado y de la matriz de casos de HR-BARRELS-001 se conserva sin cambios. |
 
 ### Enunciado
 
@@ -151,8 +151,12 @@ interfaces, cero side-effects) se importan por ese sub-barrel para NO arrastrar 
 
 **Alcance.** Backend: `@api`, `@app`, `@bridges` (`[bc]/[module]`) y `@aurora`
 (`@aurora/modules/<module>`, `@aurora/decorators`, …; ficheros sueltos de primer nivel sin barrel
-se importan directamente). Frontend: `@aurora` (barrel único, siempre `from '@aurora'`) y los BC
-bajo `app/domains/admin/apps/<bc>/<module>` y `<bc>/shared` (cada uno con su `index.ts`).
+se importan directamente). Frontend: `@aurora` expone un **barrel raíz** (`from '@aurora'`) MÁS un
+conjunto de **sub-barrel aliases declarados explícitamente** en `frontend/tsconfig.json`
+(`@aurora/components`, `@aurora/modules/health`, …) — importar de un alias declarado es válido; un
+specifier que nombra un fichero de implementación sigue prohibido y, al no estar en esa tabla,
+simplemente NO RESUELVE. Y los BC bajo `app/domains/admin/apps/<bc>/<module>` y `<bc>/shared`
+(cada uno con su `index.ts`).
 
 La regla gobierna la **FORMA** del import, no su **legitimidad**: qué módulo puede importar de cuál
 lo siguen gobernando HR-BRIDGES-001 (cross-BC SOLO vía un port en `@bridges/`) y HR-MODULES-001.
@@ -161,9 +165,7 @@ Usar la forma barrel NUNCA autoriza un import cross-BC que esas reglas prohíben
 ### Casos exhaustivos
 
 | #   | Situación                                                                                                            | ¿Permitido? | Acción correcta                                                                            |
-| --- | -------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------ |
-| 1   | Importar de otro módulo por su barrel: `from '@app/o-auth/shared'`                                                    | SÍ          | Forma canónica: importar del `index.ts` del módulo.                                        |
-| 2   | Importar de un sub-barrel público (carpeta con `index.ts`): `from '@aurora/modules/authentication/domain/ports'`     | SÍ          | Válido — y a veces obligatorio para no arrastrar el módulo (HR-MODGRAPH
+| --- | -------------------------------------------------------------------------------------------------------------------- | ----------- | -----------------------------------------------------------------
 
 ... (truncated)
 
