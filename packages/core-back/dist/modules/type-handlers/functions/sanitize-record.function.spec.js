@@ -40,6 +40,46 @@ describe('sanitizeRecord', () => {
             expect(input).toEqual({ name: '  x  ' });
         });
     });
+    describe('empty string on nullable fields — normalized to null before validation', () => {
+        it('turns "" into null on a nullable varchar (a cleared form input must clear the column, not store "")', () => {
+            const schema = [
+                { name: 'code', type: 'varchar', nullable: true, maxLength: 64 },
+            ];
+            const result = (0, sanitize_record_function_1.sanitizeRecord)({ code: '' }, schema);
+            expect(result.code).toBeNull();
+        });
+        it('turns "" into null on a nullable non-string type without a type error (the rule runs BEFORE validate)', () => {
+            const schema = [
+                { name: 'quantity', type: 'int', nullable: true },
+                { name: 'isActive', type: 'boolean', nullable: true },
+            ];
+            const result = (0, sanitize_record_function_1.sanitizeRecord)({ quantity: '', isActive: '' }, schema);
+            expect(result.quantity).toBeNull();
+            expect(result.isActive).toBeNull();
+        });
+        it('applies the rule inside a nested relation payload', () => {
+            const userSchema = [{ name: 'nickname', type: 'varchar', nullable: true }];
+            const schema = [
+                { name: 'user', type: 'relation', cardinality: 'one', target: () => userSchema },
+            ];
+            const result = (0, sanitize_record_function_1.sanitizeRecord)({ user: { nickname: '' } }, schema);
+            expect(result.user.nickname).toBeNull();
+        });
+        it('leaves "" untouched on a field that is NOT nullable (rejecting it is the job of rules.minLength, not of this rule)', () => {
+            const schema = [
+                { name: 'name', type: 'varchar' },
+                { name: 'label', type: 'varchar', nullable: false },
+            ];
+            const result = (0, sanitize_record_function_1.sanitizeRecord)({ name: '', label: '' }, schema);
+            expect(result.name).toBe('');
+            expect(result.label).toBe('');
+        });
+        it('does not touch whitespace-only strings: trim is the handler\'s job and "  " is not ""', () => {
+            const schema = [{ name: 'code', type: 'varchar', nullable: true }];
+            const result = (0, sanitize_record_function_1.sanitizeRecord)({ code: '  ' }, schema);
+            expect(result.code).toBe('');
+        });
+    });
     describe('one-to-one relations', () => {
         const userSchema = [
             { name: 'name', type: 'varchar' },

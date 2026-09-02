@@ -63,6 +63,13 @@ function sanitizeRecord(payload, schema, timezone, pathPrefix = '', errorSink = 
         // TypeHandler | undefined> from TS's point of view).
         if (!handler)
             continue;
+        // A cleared form input arrives as "" — on a nullable column that means
+        // "no value", never the literal empty string (a unique index treats "" as a
+        // real value and collides on the second row). Runs BEFORE validate so
+        // non-string types do not reject "" with a type error first. A field that is
+        // NOT nullable keeps its "" — rejecting it belongs to rules.minLength.
+        if (field.nullable && result[field.name] === '')
+            result[field.name] = null;
         const options = {
             fieldName: fieldPath,
             maxLength: field.maxLength,
