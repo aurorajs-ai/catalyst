@@ -10,7 +10,7 @@ aggregates:
   - o-auth/application-client
   - iam/bounded-context
   - iam/permission
-last_updated: 2026-07-31
+last_updated: 2026-09-03
 keywords:
   - app satélite
   - satellite app
@@ -342,6 +342,16 @@ Capa 1 (saneado del eager-load):
 - **BR-HUB-APP-006** — el secret solo se genera porque esta regla asegura que hay una única ruta de provisión (y deprovisión). Reemplaza a BR-HUB-APP-002.
 - **BR-OAUTH-APPLICATION-001** — complementaria y la que da el carácter irreversible a esta regla: el `secret` se persiste bcrypt-hasheado, así que lo que no se entregue en el bundle de creación no se puede recuperar después.
 - **BR-HUB-APP-016** — el mismo `hubSanitizeEagerLoads()` de la capa 1 se aplica en `hubGetApps`, el endpoint que esa regla filtra por permiso.
+- **BR-OAUTH-ACCESSTOKEN-002** — el `masked-property-query-guard` (2026-09-03) añade una TERCERA
+  capa runtime, independiente de las capas 1 y 2 ya descritas arriba: rechaza con 403 cualquier
+  referencia a `OAuthApplication.secret` desde `where`, `order` o `aggregation`, en cualquier
+  operación del repositorio, no solo en los cuatro handlers de `hub/app`. No sustituye a
+  `hubSanitizeEagerLoads()` (capa 1): esa capa elimina el CONSTRUCTO completo (`relations`/
+  `include`) antes de que la fila se cargue; el guard rechaza una REFERENCIA a la propiedad
+  enmascarada, sin importar si la relación llegó cargada por otra vía. `OAuthApplication` se
+  mantiene (`mantiene`, no derogada): ningún caso de esta tabla cambia de resultado, porque la
+  afirmación "solo se compara, nunca se devuelve legible" pasa de ser cierta-por-las-capas-1-y-2 a
+  ser además exigible por el guard.
 
 ---
 
