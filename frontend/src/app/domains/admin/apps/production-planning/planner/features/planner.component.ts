@@ -125,6 +125,7 @@ function initials(name: string | null, surname: string | null, fallback: string)
             [cdkDropListSortingDisabled]="true"
             [id]="poolContainerId"
             cdkDropList
+            cdkDropListHasAnchor
             (cdkDropListDropped)="drop($event, poolContainerId)"
           >
             @for (account of filteredPoolUsers(); track account.id) {
@@ -443,12 +444,10 @@ export default class PlannerComponent {
         return;
       case 'assign':
         this.assignment.assign(outcome.accountId, outcome.productionOrderPositionId).subscribe();
-        transferArrayItem(
-          event.previousContainer.data,
-          event.container.data,
-          event.previousIndex,
-          event.currentIndex,
-        );
+        // The pool is the full roster, not a source list: an operator can work on many
+        // positions, so only the target position gains the account. `transferArrayItem`
+        // would splice it out of the array `poolUsers()` holds and hide it for good.
+        event.container.data.splice(event.currentIndex, 0, event.item.data);
         break;
       case 'unassign':
         this.assignment.unassign(outcome.accountId, outcome.productionOrderPositionId).subscribe();
