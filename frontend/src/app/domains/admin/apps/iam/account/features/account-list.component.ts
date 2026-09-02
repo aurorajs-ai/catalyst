@@ -29,7 +29,7 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePlus, lucideUserCog2 } from '@ng-icons/lucide';
+import { lucideBuilding2, lucidePlus, lucideTag, lucideTarget, lucideUserCog2 } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -54,7 +54,12 @@ import { AccountListActionsCell } from './account-list-actions-cell.component';
     HlmAlertDialogImports,
     HlmButtonImports,
   ],
-  providers: [provideIcons({ lucidePlus, lucideUserCog2 }), provideTranslocoScope('iam')],
+  providers: [
+    // lucideBuilding2 / lucideTag / lucideTarget back the HlmBadgeIconCell columns in account.columns.ts;
+    // flexRenderComponent resolves icons from THIS injector, not from the sidebar icon set.
+    provideIcons({ lucideBuilding2, lucidePlus, lucideTag, lucideTarget, lucideUserCog2 }),
+    provideTranslocoScope('iam'),
+  ],
   host: { class: 'block' },
   template: `
     <div
