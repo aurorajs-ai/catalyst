@@ -1,3 +1,4 @@
+import { OAuthCredentialGrantTypeEnum } from '@api/graphql';
 import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential';
 // Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
@@ -122,7 +123,7 @@ export class OAuthCreateImpersonateTokenService {
     // as impersonatorAccountId, and NO refresh token reference.
     await this.createCredential.main({
       id: randomUUID(),
-      grantType: 'IMPERSONATION',
+      grantType: OAuthCredentialGrantTypeEnum.IMPERSONATION,
       accountId: target.id,
       impersonatorAccountId: input.requesterAccountId,
       accessTokenId,

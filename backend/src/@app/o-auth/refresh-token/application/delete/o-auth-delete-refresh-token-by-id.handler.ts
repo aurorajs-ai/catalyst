@@ -3,10 +3,8 @@
  * @source cliter/o-auth/refresh-token.aurora.yaml
  */
 import { OAuthRefreshToken } from '@api/graphql';
-import {
-  OAuthDeleteRefreshTokenByIdService,
-  OAuthFindRefreshTokenByIdService,
-} from '@app/o-auth/refresh-token';
+import { OAuthDeleteRefreshTokenByIdService } from '@app/o-auth/refresh-token/application/delete/o-auth-delete-refresh-token-by-id.service';
+import { OAuthFindRefreshTokenByIdService } from '@app/o-auth/refresh-token/application/find/o-auth-find-refresh-token-by-id.service';
 import { OAuthRefreshTokenFieldSchema } from '@app/o-auth/refresh-token/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

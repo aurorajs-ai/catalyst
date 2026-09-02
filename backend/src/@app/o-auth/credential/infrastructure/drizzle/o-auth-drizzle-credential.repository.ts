@@ -2,11 +2,12 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/credential.aurora.yaml
  */
-// Manually maintained — credential exposes NO create/update inputs at the API surface
-// (rows are written internally by the token flows), so `@api/graphql` has no
-// OAuthCreate/UpdateCredential*Input types. Mirror the Sequelize repo: type only the
-// Aggregate generic and let the input generics fall back to their defaults.
-import { OAuthCredential } from '@api/graphql';
+// Manually maintained — credential exposes NO update input at the API surface (rows are
+// write-once audit log; there is no update flow), so the UpdateByIdInput/UpdateInput generics
+// fall back to their Aggregate default. CreateInput IS typed (OAuthCreateCredentialInput,
+// mask-oauth-token-columns) since the credential write payload is now typed too — see
+// OAuthCreateCredentialService.
+import { type OAuthCreateCredentialInput, OAuthCredential } from '@api/graphql';
 import { oAuthCredentialTable } from '@app/o-auth/credential';
 import {
   AuditingRunner,
@@ -20,7 +21,8 @@ import { Inject, Injectable } from '@nestjs/common';
 @Injectable()
 export class OAuthDrizzleCredentialRepository extends DrizzleCatalystRepository<
   typeof oAuthCredentialTable.$inferSelect,
-  OAuthCredential
+  OAuthCredential,
+  OAuthCreateCredentialInput
 > {
   constructor(
     @Inject(DRIZZLE_CONNECTION)

@@ -37,18 +37,6 @@ export const getAccessTokenStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorKey: 'token',
-      id: 'token',
-      size: 300,
-      minSize: 160,
-      label: () => translator?.translate('o-auth.access-token.Token') ?? 'Token',
-      sortable: true,
-      searchable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
       accessorKey: 'name',
       id: 'name',
       size: 300,
@@ -81,15 +69,16 @@ export const getAccessTokenStandaloneColumns = (properties?: {
       cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
     {
-      accessorFn: (row) => row.refreshToken?.token ?? '',
-      id: 'refreshToken.token',
+      accessorFn: (row) => row.refreshToken?.id ?? '',
+      id: 'refreshToken.id',
       size: 220,
       minSize: 140,
       relation: { association: 'refreshToken' },
       label: () => translator?.translate('o-auth.access-token.RefreshToken') ?? 'RefreshToken',
       sortable: true,
-      searchable: true,
-      filterable: true,
+      // NOT searchable/filterable: the search box and the filter UI default to `iLike`
+      // (`contains`), and this column's accessor is `refreshToken.id`, a `uuid` column —
+      // Postgres has no `uuid ~~* text` operator, so either would abort the paginate query.
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },

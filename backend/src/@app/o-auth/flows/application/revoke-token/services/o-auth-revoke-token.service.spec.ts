@@ -90,6 +90,17 @@ describe('OAuthRevokeTokenService', () => {
       });
       expect(result).toEqual({ revoked: true });
     });
+
+    it('looks up the refresh token via the Aurora Query DSL (where.token.eq), not just any argument', async () => {
+      const input = buildInput({ token: 'the-exact-presented-refresh-token' });
+
+      await service.main(input);
+
+      const [findArgs] = refreshTokenRepo.find.mock.calls[0];
+      expect(findArgs.queryStatement.where).toEqual({
+        token: { eq: 'the-exact-presented-refresh-token' },
+      });
+    });
   });
 
   describe('cached account invalidation (security: revoked permissions stop being effective)', () => {

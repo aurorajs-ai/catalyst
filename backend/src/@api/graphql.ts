@@ -1479,6 +1479,17 @@ export interface OAuthUpdateClientsInput {
     isActive?: Nullable<GraphQLBoolean>;
 }
 
+export interface OAuthCreateCredentialInput {
+    id: string;
+    grantType: OAuthCredentialGrantTypeEnum;
+    accountId: string;
+    impersonatorAccountId?: Nullable<string>;
+    accessTokenId?: Nullable<string>;
+    refreshTokenId?: Nullable<string>;
+    ipAddress?: Nullable<GraphQLString>;
+    userAgent?: Nullable<GraphQLString>;
+}
+
 export interface OAuthCreateTokenInput {
     grantType: OAuthCredentialGrantTypeEnum;
     username?: Nullable<string>;
@@ -3342,7 +3353,7 @@ export interface OAuthAccessToken {
     clientId: string;
     client?: Nullable<OAuthClient>;
     accountId?: Nullable<string>;
-    token: GraphQLString;
+    token?: Nullable<GraphQLString>;
     name?: Nullable<GraphQLString>;
     isRevoked: GraphQLBoolean;
     expiresAt?: Nullable<GraphQLISODateTime>;
@@ -3446,7 +3457,7 @@ export interface OAuthRefreshToken {
     rowId: GraphQLInt;
     accessTokenId: string;
     accessToken?: Nullable<OAuthAccessToken>;
-    token: GraphQLString;
+    token?: Nullable<GraphQLString>;
     isRevoked: GraphQLBoolean;
     expiresAt?: Nullable<GraphQLISODateTime>;
     createdAt?: Nullable<GraphQLISODateTime>;

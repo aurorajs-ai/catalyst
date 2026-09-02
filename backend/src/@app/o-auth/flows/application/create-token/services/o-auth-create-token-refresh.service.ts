@@ -1,4 +1,4 @@
-import { OAuthAccessToken, OAuthRefreshToken } from '@api/graphql';
+import { OAuthAccessToken, OAuthCredentialGrantTypeEnum, OAuthRefreshToken } from '@api/graphql';
 import {
   OAuthCreateAccessTokenService,
   OAuthDrizzleAccessTokenRepository,
@@ -123,7 +123,7 @@ export class OAuthCreateTokenRefreshService {
 
     await this.createCredential.main({
       id: randomUUID(),
-      grantType: 'REFRESH_TOKEN',
+      grantType: OAuthCredentialGrantTypeEnum.REFRESH_TOKEN,
       accountId: account.id,
       accessTokenId: newAccessTokenId,
       refreshTokenId: newRefreshTokenId,
