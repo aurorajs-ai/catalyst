@@ -3,7 +3,7 @@
  * @source cliter/o-auth/access-token.aurora.yaml
  */
 import { OAuthAccessToken } from '@api/graphql';
-import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token';
+import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token/infrastructure/drizzle/o-auth-drizzle-access-token.repository';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
@@ -16,10 +16,12 @@ export class OAuthGetAccessTokensService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<OAuthAccessToken[]> {
-    return await this.repository.get({
+    const rows = await this.repository.get({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return rows;
   }
 }

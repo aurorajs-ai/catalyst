@@ -30,8 +30,9 @@ export const OAuthRefreshTokenFieldSchema: FieldSchema[] = [
   },
   {
     name: 'token',
-    type: 'text',
+    type: 'secret',
     nullable: false,
+    maxLength: 2048,
     rules: { minLength: 1 },
   },
   {

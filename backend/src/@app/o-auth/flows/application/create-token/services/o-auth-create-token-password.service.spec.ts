@@ -5,6 +5,7 @@ jest.mock('bcrypt', () => ({
   compare: jest.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
 }));
 
+import { OAuthCredentialGrantTypeEnum } from '@api/graphql';
 import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token';
 import { OAuthFindApplicationService } from '@app/o-auth/application';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential';
@@ -121,7 +122,7 @@ describe('OAuthCreateTokenPasswordService', () => {
       );
       expect(createCredential.main).toHaveBeenCalledWith(
         expect.objectContaining({
-          grantType: 'PASSWORD',
+          grantType: OAuthCredentialGrantTypeEnum.PASSWORD,
           accountId: ACCOUNT_ID,
           ipAddress: '127.0.0.1',
           userAgent: 'curl/8',

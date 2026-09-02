@@ -31,7 +31,7 @@ export class OAuthCreateAccessTokenDto {
   @ApiProperty({
     type: String,
     description:
-      'The access token string. JWT or opaque token value. SECURITY: Transmitted in Authorization headers for API authentication. Should be short-lived to minimize security risk.',
+      'The access token string. JWT or opaque token value. SECURITY: Transmitted in Authorization headers for API authentication. Should be short-lived to minimize security risk. Masked on read (type: secret): absent from every declared read field; a caller who already holds the `get` permission can still extract it via query-DSL aliasing or an iLike prefix oracle (design.md Risks, oauth-token-confidentiality R1). Readable unmasked only server-side through the repository.',
   })
   token: string;
 

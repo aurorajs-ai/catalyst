@@ -168,7 +168,7 @@ import { RefreshTokenListActionsCell } from './refresh-token-list-actions-cell.c
               {{ t('Delete') }} {{ t('o-auth.refresh-token.RefreshToken') }}
             </h2>
             <p hlmAlertDialogDescription>
-              {{ t('DeleteConfirmation', { name: refreshTokenToDelete()?.token }) }}
+              {{ t('DeleteConfirmation', { name: refreshTokenToDelete()?.id }) }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>
@@ -255,8 +255,7 @@ export default class RefreshTokenListComponent {
 
   constructor() {
     const seed = this.route.snapshot.data['pagination'] as
-      | DataTableData<OAuthRefreshToken>
-      | undefined;
+      DataTableData<OAuthRefreshToken> | undefined;
     if (seed) this.paginated.seed(seed);
   }
 
