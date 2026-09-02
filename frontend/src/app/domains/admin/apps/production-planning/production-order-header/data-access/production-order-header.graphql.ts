@@ -17,10 +17,14 @@ import {
   type ProductionPlanningPaginateProductionOrderHeadersQuery,
   type ProductionPlanningPaginateProductionOrderHeadersQueryVariables,
   type ProductionPlanningProductionOrderHeaderFieldsFragment,
+  type ProductionPlanningProvisionProductionOrderHeaderMutation,
+  type ProductionPlanningProvisionProductionOrderHeaderMutationVariables,
   type ProductionPlanningUpdateProductionOrderHeaderByIdMutation,
   type ProductionPlanningUpdateProductionOrderHeaderByIdMutationVariables,
 } from '@src/src/app/aurora.types';
+import { type Apollo } from 'apollo-angular';
 import gql from 'graphql-tag';
+import { firstValueFrom } from 'rxjs';
 
 export const productionPlanningProductionOrderHeaderFields: TypedDocumentNode<
   ProductionPlanningProductionOrderHeaderFieldsFragment,
@@ -165,8 +169,34 @@ export const deleteByIdMutation: TypedDocumentNode<
   ${productionPlanningProductionOrderHeaderFields}
 `;
 
-// static-graphql-documents (R2 additionalApi follow-up): `provision` (generated as
-// `provisionProductionOrderHeaderMutation`) had NO caller anywhere (verified) and used a
-// fictitious `ProductionPlanningUpdateProductionOrderHeaderByIdInput!` payload + phantom
-// `constraint` arg against a real schema of `(id: ID!): Boolean!` — removed. No replacement
-// exists yet (flagged as pending additionalApi work, see final report).
+// #region customizations — hand-written additionalApi mutation (the generated one had a wrong signature); do not drop on regen
+export const provisionProductionOrderHeaderMutation: TypedDocumentNode<
+  ProductionPlanningProvisionProductionOrderHeaderMutation,
+  ProductionPlanningProvisionProductionOrderHeaderMutationVariables
+> = gql`
+  mutation ProductionPlanningProvisionProductionOrderHeader($id: ID!) {
+    productionPlanningProvisionProductionOrderHeader(id: $id)
+  }
+`;
+
+/**
+ * Takes `apollo` explicitly instead of `inject(Apollo)` — this is called from component click
+ * handlers (list actions cell, detail toolbar), not from a resolver or a composable already
+ * wrapped in `runInInjectionContext`, so it must not depend on an active injection context.
+ * Returns `Promise<void>` — no caller reads the mutation's raw boolean, only whether it settled.
+ */
+export async function mutateProvisionProductionOrderHeaderById(
+  apollo: Apollo,
+  id: string,
+): Promise<void> {
+  await firstValueFrom(
+    apollo.mutate<
+      ProductionPlanningProvisionProductionOrderHeaderMutation,
+      ProductionPlanningProvisionProductionOrderHeaderMutationVariables
+    >({
+      mutation: provisionProductionOrderHeaderMutation,
+      variables: { id },
+    }),
+  );
+}
+// #endregion customizations

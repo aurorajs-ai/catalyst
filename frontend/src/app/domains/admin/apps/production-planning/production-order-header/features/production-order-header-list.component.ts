@@ -38,7 +38,9 @@ import {
   type ProductionPlanningProductionOrderHeader,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { Apollo } from 'apollo-angular';
 import { lastValueFrom } from 'rxjs';
+import { mutateProvisionProductionOrderHeaderById } from '../data-access/production-order-header.graphql';
 import { PRODUCTION_ORDER_HEADER_LIST_CONFIG } from '../data-access/production-order-header.list-config';
 import { getProductionOrderHeaderStandaloneColumns } from '../production-order-header.columns';
 import { ProductionOrderHeaderListActionsCell } from './production-order-header-list-actions-cell.component';
@@ -163,6 +165,7 @@ export default class ProductionOrderHeaderListComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
+  private readonly apollo = inject(Apollo);
 
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
@@ -206,6 +209,8 @@ export default class ProductionOrderHeaderListComponent {
               this.onEdit(productionOrderHeader),
             onRequestDelete: (productionOrderHeader: ProductionPlanningProductionOrderHeader) =>
               this.onDelete(productionOrderHeader),
+            onRequestProvision: (productionOrderHeader: ProductionPlanningProductionOrderHeader) =>
+              this.onProvision(productionOrderHeader),
           },
         }),
     },
@@ -272,4 +277,28 @@ export default class ProductionOrderHeaderListComponent {
       this.productionOrderHeaderToDelete.set(null);
     }
   }
+
+  // #region customizations — provision action (BR-PROD-HEADER-008); no dedicated composable
+  // exists for this one-off mutation, so it goes through the escape-hatch fetcher directly
+  private readonly provisioning = signal(false);
+
+  async onProvision(productionOrderHeader: ProductionPlanningProductionOrderHeader) {
+    if (this.provisioning()) return;
+
+    this.provisioning.set(true);
+    try {
+      await mutateProvisionProductionOrderHeaderById(this.apollo, productionOrderHeader.id);
+      toast.success(
+        this.transloco.translate(
+          'production-planning.production-order-header.ProductionOrderHeaderProvisioned',
+        ),
+      );
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      this.provisioning.set(false);
+    }
+  }
+  // #endregion customizations
 }
