@@ -23,18 +23,24 @@ role or declared-field query shape that re-exposes the value.
 Read paths that bypass the formatting pipeline MUST NOT exist for these two aggregates: the `getRaw`
 operation SHALL remain excluded from both modules.
 
-**Residual exposure — not closed by this requirement.** `@Format` masks by the OUTPUT KEY NAME of a
-record, while the Aurora Query DSL lets a caller choose that key independently of the declared
-property (an aggregation alias, a `paginate` row, a REST `as` key). A caller who already holds
-`oAuth.accessToken.get`, `oAuth.refreshToken.get` or `iam.user.get` can still retrieve the raw
-`token` (or, on `IamUser`, the raw `password`) by routing the same stored column through one of five
-vectors the `@Format` pipeline does not key on: a GraphQL `aggregation` `as` alias onto a declared
-field, the untyped GraphQL `paginate` (`rows: [JSON]!`) shape with any alias, a REST `.../get`
-request with an arbitrary `as` key, a `where` `iLike` prefix filter used as an oracle, or an accepted
-`order` on the masked field. This is a framework-level gap in the pairing of the Query DSL and
-`@Format` — not a defect specific to these two aggregates — recorded in `design.md` under Risks
-("Masking is keyed by output name, not by column") and closed by a separate framework change, not by
-this one.
+**The five Query-DSL vectors are now closed.** `@Format` masks by the OUTPUT KEY NAME of a record,
+and the Aurora Query DSL lets a caller choose that key independently of the declared property. That
+pairing gap — a GraphQL `aggregation` `as` alias onto a declared field, the untyped GraphQL
+`paginate` (`rows: [JSON]!`) shape with any alias, a REST `.../get` request with an arbitrary `as`
+key, a `where` `iLike` prefix filter used as an oracle, and an accepted `order` on the masked field —
+SHALL be refused at the repository read seam by the `masked-property-query-guard` capability, which
+rejects any reference to a `secret` or `password` property from a statement's `where`, `order` or
+`aggregation` on every read operation. A caller holding `oAuth.accessToken.get`,
+`oAuth.refreshToken.get` or `iam.user.get` therefore receives a translated 403 instead of the raw
+value. This closes the residual exposure previously recorded here and in
+`BR-OAUTH-ACCESSTOKEN-001` (case rows 7-11).
+
+**What remains outside this requirement**, per the `masked-property-query-guard` capability's own
+scoping requirement: the guard rejects query REFERENCES, it does not mask returned values. A read
+operation that returns unformatted rows would still expose the stored `token`; none is enabled on
+either aggregate, which is why the `getRaw` exclusion above stays load-bearing. Guard coverage also
+depends on the aggregate being present in the declared registry — a fail-open boundary closed by a
+static check in continuous integration, not at runtime.
 
 #### Scenario: Listing another account's access tokens returns no token value
 
@@ -53,6 +59,19 @@ this one.
 
 - **WHEN** the API surface of `o-auth/access-token` and `o-auth/refresh-token` is inspected
 - **THEN** neither module exposes a `getRaw` operation
+
+#### Scenario: An aggregation alias no longer routes the token past masking
+
+- **GIVEN** a caller holding only `oAuth.accessToken.get`
+- **WHEN** the caller aggregates `token` under any `as` alias, on `get` or on `paginate`, over GraphQL or REST
+- **THEN** the request is rejected with a translated 403
+- **AND** no response field carries the stored `token` value
+
+#### Scenario: The prefix oracle and the order clause are refused
+
+- **WHEN** the same caller filters with `where: { token: { iLike: '<prefix>%' } }` or sorts with `order: [{ field: 'token' }]`
+- **THEN** each request is rejected with a translated 403
+- **AND** the response does not differ between a correct and an incorrect prefix
 
 ### Requirement: The token output field is nullable so masking degrades to an absent value
 

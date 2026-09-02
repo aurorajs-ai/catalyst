@@ -122,3 +122,68 @@ Flujo interno (verificación TOTP / remember-me, cuando se implemente):
   `functions/format-record.functions.spec.ts` (enmascarado plano y por recursión de relación).
 - `packages/cli/test/codegen/frontend/secret-property-omission.test.ts` — omisión en
   fragment/columnas (secret y password) y asimetría de forms.
+
+### Reglas relacionadas
+
+- **BR-IAM-USER-002** — extiende esta regla: añade que los mismos campos sensibles dejan de ser
+  referenciables desde `where`/`order`/`aggregation`, sin alterar ningún caso de esta tabla (que no
+  decía nada sobre la superficie de consulta).
+
+---
+
+## BR-IAM-USER-002 — Los campos sensibles de `IamUser` no son referenciables desde `where`, `order` ni `aggregation`, y su lectura cruda server-side exige una exención explícita
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                             |
+| Origen    | `openspec/changes/archive/2026-09-03-guard-masked-properties-in-query-dsl/proposal.md`                |
+
+### Enunciado
+
+Extiende a **BR-IAM-USER-001** (no la contradice: su tabla de casos era muda sobre `where`/`order`/
+`aggregation`, así que ningún caso existente cambia de resultado). Los campos sensibles de `IamUser`
+(`password`, `twoFactorAuthenticationSecret`, `rememberToken`) dejan de ser **referenciables** desde
+`where`, `order` o `aggregation` en cualquier operación de lectura o escritura del repositorio —
+incluida la resolución por relación (p. ej. `user.password` desde un agregado relacionado). El
+mismo `masked-property-query-guard` de `@aurorajs.dev/core-back` que protege
+`OAuthAccessToken`/`OAuthRefreshToken` (ver **BR-OAUTH-ACCESSTOKEN-002**, donde vive el detalle
+completo del mecanismo, el registro y los residuales) rechaza la referencia con un 403 traducido
+salvo exención nominada. **A diferencia del `token` OAuth, ningún flujo interno de `iam/user`
+declara hoy una exención**: `IamFindUserByUsernamePasswordService` (login) y las demás lecturas
+localizan la fila por columnas no enmascaradas (`username`, `id`) y solo después leen el valor
+crudo del registro ya resuelto — ese patrón no referencia la propiedad enmascarada como predicado,
+así que no necesita exención y queda sin modificar.
+
+### Casos exhaustivos
+
+| #   | Operación / camino                                                                  | Resultado                                                                                    |
+| --- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 1   | `iamGetUsers(query: { aggregation: { fields: [{ fn: 'max', field: 'password', as: 'name' }], groupBy: ['id'] } })` con solo `iam.user.get` | Rechazado 403; ningún campo de la respuesta lleva el hash crudo                                |
+| 2   | `iamPaginateAccounts` agregando `user.password` a través de la relación `account.user` | Rechazado 403 — el guard resuelve por el schema de `IamAccount`, registrado aunque no declare campo enmascarado propio |
+| 3   | `where: { user: { password: { iLike: '$2b$%' } } }` (predicado anidado por relación)  | Rechazado 403 — cierra el oráculo de prefijo también por la vía relacional                     |
+| 4   | `iamUpdateUserById` / `iamUpdateUsers` con `constraint.where` referenciando `password`/`rememberToken` sin exención | Rechazada 403 ANTES de tocar la fila; la fila queda byte-idéntica                              |
+| 5   | `iamDeleteUserById` con `constraint` referenciando un campo enmascarado               | Rechazada 403; la fila sigue existiendo después del intento                                    |
+| 6   | `IamFindUserByUsernamePasswordService` — localiza por `username`, luego lee `password` crudo del registro ya resuelto | Sin exención, sin cambio: la propiedad no se referencia como predicado (BR-IAM-USER-001, caso 5) |
+| 7   | `find`/`findById`/`get`/`paginate` seleccionando el campo declarado (sin referenciarlo como predicado) | Sigue enmascarado a `undefined` vía `@Format` — sin cambio respecto a BR-IAM-USER-001          |
+| 8   | Lectura interna server-side que necesite filtrar por `password`/`twoFactorAuthenticationSecret`/`rememberToken` sin exención declarada | Rechazada 403 — "ser código server-side" no es autorización por sí sola                        |
+
+### Implementa
+
+- `packages/core-back/src/modules/type-handlers/masked-properties/` — registro, guard, exención y error compartidos con `OAuthAccessToken`/`OAuthRefreshToken`; ver **BR-OAUTH-ACCESSTOKEN-002** → Implementa para las citas exactas de línea.
+- `backend/src/@config/drizzle/aurora-field-schemas.ts` — `IamUser` e `IamAccount` (el padre no declarante) registrados en el mapa de 60 agregados.
+- `backend/src/@app/iam/user/domain/iam-user.field-schema.ts:74-84` — los dos campos `type: 'secret'` que el guard reconoce vía `MASKED_PROPERTY_TYPES`; `password` (tipo `password`) resuelve por el mismo predicado.
+- `backend/src/@app/iam/user/application/find/iam-find-user-by-username-password.service.ts:33` — lectura verificada SIN exención: localiza por `username`, no filtra por `password`.
+
+### Tests
+
+- `backend/test/acceptance/o-auth/masked-property-query-guard.e2e-spec.ts` — variante `IamUser` (línea 447: `iamGetUsers` con alias sobre `password`), bypass por relación vía `IamAccount` (líneas 561-618: `iamPaginateAccounts` agregando y filtrando `user.password`), rutas de escritura (`iamUpdateUserById` línea 626, `iamDeleteUserById` línea 655, `iamUpdateUsers` línea 686).
+- `packages/core-back/src/modules/type-handlers/masked-properties/masked-property-query.guard.spec.ts` — cobertura genérica de relación/dot-path que este agregado ejercita.
+
+### Reglas relacionadas
+
+- **BR-IAM-USER-001** — regla que esta extiende; su tabla de casos no cambia.
+- **BR-OAUTH-ACCESSTOKEN-002** — mismo mecanismo (`masked-property-query-guard`), aplicado a
+  `OAuthAccessToken.token`/`OAuthRefreshToken.token`; el detalle completo del guard, el registro y
+  los residuales vive en esa regla para no duplicarlo aquí.
+
