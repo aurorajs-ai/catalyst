@@ -1,3 +1,4 @@
+import { OAuthCredentialGrantTypeEnum } from '@api/graphql';
 import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential';
 // Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
@@ -121,7 +122,7 @@ describe('OAuthCreateImpersonateTokenService', () => {
     expect(createCredential.main).toHaveBeenCalledTimes(1);
     expect(createCredential.main).toHaveBeenCalledWith(
       expect.objectContaining({
-        grantType: 'IMPERSONATION',
+        grantType: OAuthCredentialGrantTypeEnum.IMPERSONATION,
         accountId: TARGET_ID,
         impersonatorAccountId: REQUESTER_ID,
         refreshTokenId: null,

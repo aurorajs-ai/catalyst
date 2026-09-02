@@ -19,6 +19,7 @@ import { BridgesModule } from '@bridges/bridges.module';
 import {
   auroraDrizzleRelations,
   auroraDrizzleSchema,
+  auroraFieldSchemas,
   DrizzleMigrationsModule,
 } from '@config/drizzle';
 import { Module } from '@nestjs/common';
@@ -35,6 +36,11 @@ import { AppService } from './app.service';
     CoreModule.forRoot({
       relations: auroraDrizzleRelations,
       schema: auroraDrizzleSchema,
+      // guard-masked-properties-in-query-dsl — activates the masked-property query guard. EVERY
+      // aggregate is registered, not only the four that declare a secret/password property: the
+      // guard follows relation edges through the PARENT's schema, so an unregistered parent leaves
+      // every masked child behind it queryable (see aurora-field-schemas.ts).
+      maskedPropertySchemas: auroraFieldSchemas,
     }),
     DrizzleMigrationsModule,
     AuthenticationModule,

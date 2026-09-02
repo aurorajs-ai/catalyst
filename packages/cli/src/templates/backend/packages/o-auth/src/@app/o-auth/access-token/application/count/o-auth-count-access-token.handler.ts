@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/access-token.aurora.yaml
  */
-import { OAuthCountAccessTokenService } from '@app/o-auth/access-token';
+import { OAuthCountAccessTokenService } from '@app/o-auth/access-token/application/count/o-auth-count-access-token.service';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

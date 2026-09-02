@@ -30,11 +30,7 @@ export const oAuthRefreshTokenFields: TypedDocumentNode<OAuthRefreshTokenFieldsF
         name
         isRevoked
         expiresAt
-        # SECURITY: token (el propio access token) omitido a propósito (credencial
-        # sensible) — NO re-añadir al aceptar el .origin; el template lo re-propone
-        # en cada regen.
       }
-      token
       isRevoked
       expiresAt
       createdAt

@@ -1,5 +1,6 @@
 import { DynamicModule, OnApplicationShutdown } from '@nestjs/common';
 import { Pool } from 'pg';
+import { FieldSchema } from '../../../modules/type-handlers/shared/type-handler.types';
 /**
  * Injection token that resolves to the Drizzle instance built by
  * {@link DrizzleConfigModule}. Repositories and providers inject this token to
@@ -12,6 +13,15 @@ export interface DrizzleConfigModuleOptions {
     schema: Record<string, unknown>;
     /** RQB v2 relations built with `defineRelations(schema, ...)`. */
     relations?: unknown;
+    /**
+     * Aggregate name → `FieldSchema[]`, for EVERY aggregate the application exposes
+     * (guard-masked-properties-in-query-dsl, design D2). Populates the masked-property query
+     * guard's registry: an aggregate absent from this map is not walked at all, and because the
+     * guard follows relation edges through the PARENT's schema, an unregistered parent leaves every
+     * masked child reachable from it queryable. Additive: an unset or empty map leaves every
+     * aggregate unguarded, so a consumer that registers nothing sees no behavior change.
+     */
+    maskedPropertySchemas?: Record<string, FieldSchema[]>;
 }
 /**
  * Own NestJS integration for Drizzle (no community wrapper): a `useFactory`

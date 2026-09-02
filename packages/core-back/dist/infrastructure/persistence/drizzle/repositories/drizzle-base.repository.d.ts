@@ -1,5 +1,6 @@
 import { AuditingRunner, QueryStatement, WhereClause } from '../../../../domain/persistence';
 import { CQMetadata, LiteralObject } from '../../../../domain/types';
+import { MaskedPropertyQueryExemption } from '../../../../modules/type-handlers/masked-properties/masked-property-exemption';
 import { DrizzleCoreFallbackTranslation, DrizzleCriteria, DrizzleQueryTranslation, DrizzleRelationJoin, DrizzleRelationsContext, DrizzleTableLike } from '../drizzle.criteria';
 /**
  * Minimal execution surface of a Drizzle database handle (or a transaction
@@ -54,6 +55,19 @@ export declare abstract class DrizzleRepositoryBase {
      * travels inside `repositoryOptions` does.
      */
     protected getConnection(repositoryOptions?: LiteralObject): DrizzleDatabaseLike;
+    /**
+     * Rejects a `queryStatement` that references a `secret`/`password` property of
+     * `this.aggregateName` from `where`, `order`, or `aggregation` — unless `exemption` names the
+     * exact property. Called from every `composeStatement*Hook` / `countStatementPaginateHook`
+     * default below (design D1); a subclass that overrides a hook WITHOUT delegating to the
+     * framework default bypasses the guard for that operation — a recorded residual, not a defect
+     * of this method.
+     *
+     * Fail-open for an aggregate absent from the registry (no `FieldSchema` to check against) — see
+     * `masked-property-registry.ts` and the `masked-property-query-guard` spec's own scoping
+     * requirement.
+     */
+    protected assertQueryAvoidsMaskedProperties(queryStatement?: QueryStatement, exemption?: MaskedPropertyQueryExemption): void;
     protected translateStatement(queryStatement?: QueryStatement, cQMetadata?: CQMetadata): DrizzleQueryTranslation;
     protected compileWhereSql(translation: DrizzleQueryTranslation): unknown;
     /**
@@ -185,7 +199,7 @@ export declare abstract class DrizzleRepositoryBase {
     protected resolvePrimaryKeyFields(): string[];
     protected executeFindFirst(queryStatement?: QueryStatement, cQMetadata?: CQMetadata): Promise<LiteralObject | null>;
     protected executeCount(queryStatement?: QueryStatement, cQMetadata?: CQMetadata): Promise<number>;
-    protected executeAggregate(fn: 'count' | 'sum' | 'max' | 'min' | 'avg', column: string, queryStatement?: QueryStatement, cQMetadata?: CQMetadata): Promise<number>;
+    protected executeAggregate(fn: 'count' | 'sum' | 'max' | 'min' | 'avg', column: string, queryStatement?: QueryStatement, cQMetadata?: CQMetadata, exemption?: MaskedPropertyQueryExemption): Promise<number>;
     /**
      * node-postgres returns SQL aggregates (sum/avg, and max/min on numeric
      * columns) as STRINGS over the wire, never a JS number — coerce explicitly.

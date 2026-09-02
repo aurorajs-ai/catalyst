@@ -4,12 +4,17 @@ import { DrizzleQueryError } from 'drizzle-orm/errors';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import { omit } from 'lodash';
 import {
-  AuditingRunner,
   AggregationBlock,
+  AuditingRunner,
   QueryStatement,
   WhereClause,
 } from '../../../../domain/persistence';
 import { CQMetadata, LiteralObject } from '../../../../domain/types';
+// Deep import to the leaf file, NEVER through the `modules/type-handlers` barrel (design D3): a
+// barrel import here risks closing an import cycle whose only symptom is a boot-time DI crash
+// (`paramtype undefined`) that a green `nest build` does not catch.
+import { MaskedPropertyQueryExemption } from '../../../../modules/type-handlers/masked-properties/masked-property-exemption';
+import { assertNoMaskedPropertyReferences } from '../../../../modules/type-handlers/masked-properties/masked-property-query.guard';
 import {
   DrizzleCoreFallbackTranslation,
   DrizzleCriteria,
@@ -84,6 +89,43 @@ export abstract class DrizzleRepositoryBase {
    */
   protected getConnection(repositoryOptions?: LiteralObject): DrizzleDatabaseLike {
     return (repositoryOptions?.transaction as DrizzleDatabaseLike | undefined) ?? this.db;
+  }
+
+  // ────────────────────────────────────────────────────────────────
+  // masked-property query guard (guard-masked-properties-in-query-dsl, D1)
+  // ────────────────────────────────────────────────────────────────
+
+  /**
+   * Rejects a `queryStatement` that references a `secret`/`password` property of
+   * `this.aggregateName` from `where`, `order`, or `aggregation` — unless `exemption` names the
+   * exact property. Called from every `composeStatement*Hook` / `countStatementPaginateHook`
+   * default below (design D1); a subclass that overrides a hook WITHOUT delegating to the
+   * framework default bypasses the guard for that operation — a recorded residual, not a defect
+   * of this method.
+   *
+   * Fail-open for an aggregate absent from the registry (no `FieldSchema` to check against) — see
+   * `masked-property-registry.ts` and the `masked-property-query-guard` spec's own scoping
+   * requirement.
+   */
+  protected assertQueryAvoidsMaskedProperties(
+    queryStatement?: QueryStatement,
+    exemption?: MaskedPropertyQueryExemption,
+  ): void {
+    // FAIL CLOSED on a misconfigured repository. `aggregateName!: string` carries no runtime
+    // default, so a subclass that never assigns it would hand `undefined` to the registry: the
+    // lookup misses, the walk is skipped, and the aggregate is unguarded IN SILENCE. The static
+    // contract test cannot catch that either — it derives its universe of aggregates from the
+    // `this.aggregateName = '…'` assignments themselves, so a repository with no assignment is
+    // simply absent from the audit. A loud boot-time-ish failure on the first query is the only
+    // honest outcome: it is a wiring defect, never a caller's fault.
+    if (typeof this.aggregateName !== 'string' || this.aggregateName.length === 0) {
+      throw new Error(
+        `${this.constructor.name} does not assign "this.aggregateName" in its constructor, so the ` +
+          'masked-property query guard cannot resolve a schema for it and would leave it unguarded.',
+      );
+    }
+
+    assertNoMaskedPropertyReferences(this.aggregateName, queryStatement, exemption);
   }
 
   // ────────────────────────────────────────────────────────────────
@@ -495,6 +537,7 @@ export abstract class DrizzleRepositoryBase {
     column: string,
     queryStatement?: QueryStatement,
     cQMetadata?: CQMetadata,
+    exemption?: MaskedPropertyQueryExemption,
   ): Promise<number> {
     // `order`/`limit`/`offset` are meaningless on this synthesized single-row
     // aggregate statement — a carried `limit`/`offset` mis-windows the single
@@ -504,6 +547,13 @@ export abstract class DrizzleRepositoryBase {
       ...omit(queryStatement, ['order', 'limit', 'offset']),
       aggregation: { fields: [{ fn, field: column, as: 'value' }] },
     };
+
+    // The `column` argument travels OUTSIDE the statement, so the compose hook that already ran
+    // never saw it — it inspected a statement whose `aggregation` this line then overwrites. The
+    // guard therefore runs a second time here, on the statement that ACTUALLY executes, and before
+    // any SQL is built. Measured cost of not doing it: `max('token')` resolved with the raw stored
+    // value reaching `coerceAggregateNumber`, hidden only by `Number(...)` yielding NaN.
+    this.assertQueryAvoidsMaskedProperties(statement, exemption);
     const translation = this.translateStatement(
       statement,
       cQMetadata,

@@ -20,9 +20,11 @@
 #
 # `test:contracts` widens the filter beyond `scripts/**` on purpose. A contract suite must run when
 # the files it GUARDS change, not only when the suite itself changes — otherwise the one PR that
-# breaks the contract is the one PR that never runs it. Today it cross-checks the impersonation
-# refusal i18n keys, so the filter also carries the backend error classes that throw them and the
-# `navigation` catalogs that must resolve them.
+# breaks the contract is the one PR that never runs it. It cross-checks the impersonation refusal
+# i18n keys (hence the backend error classes that throw them and the `navigation` catalogs that
+# must resolve them) and the masked-property query guard's registry coverage plus its exemption
+# allowlist — the latter guards facts that can appear in ANY file under `backend/src`, so that is
+# the filter it gets.
 #
 # Steps are kept separate rather than chained with `&&` so a failure names the suite that broke in
 # the Actions UI, instead of a single opaque red step.
@@ -40,6 +42,14 @@ on:
       # Guarded by test:contracts — see the note above.
       - 'backend/src/@app/o-auth/flows/domain/errors/**'
       - 'frontend/public/i18n/navigation/**'
+      # masked-property-guard.test.ts (guard-masked-properties-in-query-dsl): the registry ↔
+      # repository/field-schema coverage check and the exemption call-site allowlist. The filter is
+      # the WHOLE of backend/src on purpose, not a handful of paths: an exemption can be added in
+      # ANY file, and a new aggregate arrives as a whole generated module — a narrower filter means
+      # the one PR that breaks the contract is the one PR that never runs it. The suite is a fast
+      # `node --test` with no database and no build, so the cost of the wider trigger is seconds.
+      - 'backend/src/**/*.ts'
+      - 'packages/core-back/src/modules/type-handlers/masked-properties/**'
 
 env:
   NODE_VERSION: 24

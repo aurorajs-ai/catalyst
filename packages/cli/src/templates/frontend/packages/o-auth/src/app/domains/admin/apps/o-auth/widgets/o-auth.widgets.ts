@@ -109,7 +109,6 @@ const accessTokenRecentQuery = gql`
     objects: oAuthGetAccessTokens(query: $query, constraint: $constraint) {
       id
       rowId
-      token
       isRevoked
       expiresAt
       createdAt
@@ -119,7 +118,6 @@ const accessTokenRecentQuery = gql`
 
 interface AccessTokenRow {
   id: string;
-  token: string;
   isRevoked: boolean;
   expiresAt: string;
   createdAt: string;

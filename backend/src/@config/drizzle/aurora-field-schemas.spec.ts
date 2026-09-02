@@ -1,0 +1,91 @@
+/**
+ * guard-masked-properties-in-query-dsl, task 7.1 — mirrors the count-invariant pattern of
+ * `aurora-drizzle-schema.spec.ts`. Two invariants:
+ *
+ *  1. COVERAGE — the map registers EVERY aggregate, not only the ones declaring a masked property.
+ *     That is the whole point of the map: the guard follows a relation edge through the PARENT's
+ *     schema, so an unregistered parent leaves every masked child behind it queryable.
+ *  2. INVENTORY — the four aggregates that DO declare a masked property still resolve to a schema
+ *     declaring the expected property names, decided by the framework's own `isMaskedPropertyType`
+ *     rather than by a second hand-written copy of the type list or of the predicate.
+ *
+ * `scripts/contracts/masked-property-guard.test.ts` (task 9) owns the general completeness check
+ * against the repositories on disk; this spec pins the CONCRETE inventory for this repository.
+ */
+import { IamUserFieldSchema } from '@app/iam/user';
+import { OAuthAccessTokenFieldSchema } from '@app/o-auth/access-token';
+import { OAuthApplicationFieldSchema } from '@app/o-auth/application';
+import { OAuthRefreshTokenFieldSchema } from '@app/o-auth/refresh-token';
+import { FieldSchema, isMaskedPropertyType } from '@aurorajs.dev/core-back';
+
+import { auroraFieldSchemas } from './aurora-field-schemas';
+
+/** Scalar (non-relation) entries whose declared type is masked, by declaration order. */
+function maskedNames(schema: FieldSchema[]): string[] {
+  return schema
+    .filter((field) => field.type !== 'relation')
+    .filter((field) => isMaskedPropertyType(field.type))
+    .map((field) => field.name);
+}
+
+describe('auroraFieldSchemas', () => {
+  it('registers every aggregate the application exposes, not only the ones declaring a masked property', () => {
+    // 60 field-schema files, one per aggregate. `CommonCountryI18n` is the only repository with no
+    // field schema of its own (the CLI folds i18n columns into the parent's schema), so it cannot
+    // be registered — the contract test pins it as the single reviewed exception.
+    expect(Object.keys(auroraFieldSchemas)).toHaveLength(60);
+  });
+
+  it('registers aggregates that declare NO masked property but are parents on a path to one', () => {
+    // Each of these was an exploited bypass while only the declaring four were registered:
+    // a read on the parent reached the masked child through a relation the guard never walked.
+    for (const parent of [
+      'OAuthCredential',
+      'IamAccount',
+      'OAuthClient',
+      'HubApp',
+      'OAuthApplicationClient',
+    ]) {
+      expect(auroraFieldSchemas[parent]).toBeDefined();
+      expect(maskedNames(auroraFieldSchemas[parent])).toEqual([]);
+    }
+  });
+
+  it('registers IamUser with password, twoFactorAuthenticationSecret and rememberToken masked', () => {
+    expect(auroraFieldSchemas.IamUser).toBe(IamUserFieldSchema);
+    expect(maskedNames(auroraFieldSchemas.IamUser)).toEqual([
+      'password',
+      'twoFactorAuthenticationSecret',
+      'rememberToken',
+    ]);
+  });
+
+  it('registers OAuthApplication with secret masked', () => {
+    expect(auroraFieldSchemas.OAuthApplication).toBe(OAuthApplicationFieldSchema);
+    expect(maskedNames(auroraFieldSchemas.OAuthApplication)).toEqual(['secret']);
+  });
+
+  it('registers OAuthAccessToken with token masked', () => {
+    expect(auroraFieldSchemas.OAuthAccessToken).toBe(OAuthAccessTokenFieldSchema);
+    expect(maskedNames(auroraFieldSchemas.OAuthAccessToken)).toEqual(['token']);
+  });
+
+  it('registers OAuthRefreshToken with token masked', () => {
+    expect(auroraFieldSchemas.OAuthRefreshToken).toBe(OAuthRefreshTokenFieldSchema);
+    expect(maskedNames(auroraFieldSchemas.OAuthRefreshToken)).toEqual(['token']);
+  });
+
+  it('exactly four aggregates declare a masked property of their own', () => {
+    const declaring = Object.entries(auroraFieldSchemas)
+      .filter(([, schema]) => maskedNames(schema).length > 0)
+      .map(([name]) => name)
+      .sort();
+
+    expect(declaring).toEqual([
+      'IamUser',
+      'OAuthAccessToken',
+      'OAuthApplication',
+      'OAuthRefreshToken',
+    ]);
+  });
+});

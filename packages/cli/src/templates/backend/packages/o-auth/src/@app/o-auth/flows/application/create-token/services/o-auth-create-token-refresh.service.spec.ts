@@ -5,6 +5,7 @@ jest.mock('bcrypt', () => ({
   compare: jest.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
 }));
 
+import { OAuthCredentialGrantTypeEnum } from '@api/graphql';
 import {
   OAuthCreateAccessTokenService,
   OAuthDrizzleAccessTokenRepository,
@@ -162,7 +163,10 @@ describe('OAuthCreateTokenRefreshService', () => {
         isRevoked: true,
       });
       expect(createCredential.main).toHaveBeenCalledWith(
-        expect.objectContaining({ grantType: 'REFRESH_TOKEN', accountId: ACCOUNT_ID }),
+        expect.objectContaining({
+          grantType: OAuthCredentialGrantTypeEnum.REFRESH_TOKEN,
+          accountId: ACCOUNT_ID,
+        }),
       );
     });
 
@@ -175,6 +179,17 @@ describe('OAuthCreateTokenRefreshService', () => {
         token: { eq: 'opaque-refresh-token-value' },
       });
       expect(accessTokenRepo.findById).toHaveBeenCalledWith(ACCESS_TOKEN_ID);
+    });
+
+    it('passes a masked-property-query-guard exemption naming "token" with a written reason', async () => {
+      await handler.main(buildInput());
+
+      const [findArgs] = refreshTokenRepo.find.mock.calls[0];
+      expect(findArgs.exemption).toBeDefined();
+      expect(findArgs.exemption.aggregate).toBe('OAuthRefreshToken');
+      expect(findArgs.exemption.properties).toEqual(['token']);
+      expect(typeof findArgs.exemption.reason).toBe('string');
+      expect(findArgs.exemption.reason.length).toBeGreaterThan(0);
     });
 
     it('truncates userAgent longer than 255 chars', async () => {

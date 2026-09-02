@@ -24,6 +24,7 @@ import { after, before, describe, it } from 'node:test';
 import {
   classifyPath,
   isMisplacedE2eSpec,
+  isUnitSpecPath,
   isHelperFunctionPath,
   isFrontendFrameworkPath,
   isVendoredUiPath,
@@ -424,5 +425,46 @@ describe('classifyPath — backend', () => {
       classifyPath('backend/src/@app/nonexistent-bc/thing/foo.handler.ts', root).kind,
       'unknown',
     );
+  });
+});
+
+describe('isUnitSpecPath', () => {
+  it('exempts a unit spec beside its subject under backend/src/', () => {
+    assert.equal(
+      isUnitSpecPath(
+        'backend/src/@app/o-auth/credential/application/create/o-auth-create-credential.service.spec.ts',
+      ),
+      true,
+    );
+  });
+
+  it('exempts a unit spec inside a frontend module', () => {
+    assert.equal(
+      isUnitSpecPath('frontend/src/app/domains/admin/apps/iam/user/user-list.component.spec.ts'),
+      true,
+    );
+  });
+
+  it('works on absolute paths (substring match)', () => {
+    assert.equal(
+      isUnitSpecPath('/Users/x/repo/backend/src/@aurora/modules/lang/lang.service.spec.ts'),
+      true,
+    );
+  });
+
+  it('does NOT exempt an e2e spec — that stays under the placement gate', () => {
+    assert.equal(isUnitSpecPath('backend/test/user.e2e-spec.ts'), false);
+    assert.equal(isUnitSpecPath('backend/src/@app/iam/user/user.e2e-spec.ts'), false);
+  });
+
+  it('does NOT exempt the implementation file the spec covers', () => {
+    assert.equal(
+      isUnitSpecPath('backend/src/@app/o-auth/credential/application/create/o-auth-create-credential.service.ts'),
+      false,
+    );
+  });
+
+  it('does NOT exempt a spec outside a src/ tree (e.g. a tooling test)', () => {
+    assert.equal(isUnitSpecPath('scripts/packager/build.spec.ts'), false);
   });
 });

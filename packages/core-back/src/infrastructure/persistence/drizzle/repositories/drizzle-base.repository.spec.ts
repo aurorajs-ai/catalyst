@@ -463,3 +463,38 @@ describe('DrizzleRepositoryBase', () => {
     });
   });
 });
+
+// ────────────────────────────────────────────────────────────────────
+// masked-property query guard — a repository that never assigns `aggregateName`
+// (guard-masked-properties-in-query-dsl). `aggregateName!: string` has no runtime default, so an
+// omitted assignment yields `undefined`, the registry lookup misses, and the guard fails OPEN in
+// silence. The static contract test cannot see it either: it derives its universe of aggregates
+// from the assignments themselves, so a repository with no assignment is simply absent from the
+// audit. Latent today (61 of 61 assign it) — this pins it FAIL-CLOSED.
+// ────────────────────────────────────────────────────────────────────
+describe('assertQueryAvoidsMaskedProperties — a repository with no aggregateName fails CLOSED', () => {
+  class NamelessRepository extends DrizzleRepositoryBase {
+    runGuard(queryStatement: QueryStatement): void {
+      this.assertQueryAvoidsMaskedProperties(queryStatement);
+    }
+  }
+
+  it('throws instead of silently skipping the walk when aggregateName was never assigned', () => {
+    const repo = new NamelessRepository();
+
+    expect(() => repo.runGuard({ where: { anything: { eq: 'x' } } })).toThrow(/aggregateName/i);
+  });
+
+  it('throws even for an empty statement — the misconfiguration is the fault, not the query', () => {
+    const repo = new NamelessRepository();
+
+    expect(() => repo.runGuard({})).toThrow(/aggregateName/i);
+  });
+
+  it('does not throw once aggregateName is assigned', () => {
+    const repo = new NamelessRepository();
+    repo.aggregateName = 'SomeUnregisteredAggregate';
+
+    expect(() => repo.runGuard({ where: { anything: { eq: 'x' } } })).not.toThrow();
+  });
+});

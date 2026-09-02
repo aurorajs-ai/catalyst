@@ -37,18 +37,6 @@ export const getRefreshTokenStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorKey: 'token',
-      id: 'token',
-      size: 300,
-      minSize: 160,
-      label: () => translator?.translate('o-auth.refresh-token.Token') ?? 'Token',
-      sortable: true,
-      searchable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
       accessorKey: 'isRevoked',
       id: 'isRevoked',
       size: 100,

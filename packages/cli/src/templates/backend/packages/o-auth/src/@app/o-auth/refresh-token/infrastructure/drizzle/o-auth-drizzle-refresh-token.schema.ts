@@ -7,10 +7,10 @@ import {
   boolean,
   index,
   pgTable,
-  text,
   timestamp,
   uniqueIndex,
   uuid,
+  varchar,
 } from 'drizzle-orm/pg-core';
 
 export const oAuthRefreshTokenTable = pgTable(
@@ -19,7 +19,7 @@ export const oAuthRefreshTokenTable = pgTable(
     id: uuid('id').primaryKey(),
     rowId: bigint('row_id', { mode: 'number' }).notNull(),
     accessTokenId: uuid('access_token_id').notNull(),
-    token: text('token').notNull(),
+    token: varchar('token', { length: 2048 }).notNull(),
     isRevoked: boolean('is_revoked').notNull().default(false),
     expiresAt: timestamp('expires_at', { mode: 'string', withTimezone: true }),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),

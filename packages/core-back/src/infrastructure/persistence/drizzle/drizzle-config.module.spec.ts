@@ -3,6 +3,11 @@ import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { pgTable, text, uuid } from 'drizzle-orm/pg-core';
 import { Pool } from 'pg';
+import {
+  getRegisteredAggregateNames,
+  registerMaskedPropertySchemas,
+} from '../../../modules/type-handlers/masked-properties/masked-property-registry';
+import { FieldSchema } from '../../../modules/type-handlers/shared/type-handler.types';
 import { DRIZZLE_CONNECTION, DrizzleConfigModule } from './drizzle-config.module';
 
 const testTable = pgTable('test_table', {
@@ -100,5 +105,51 @@ describe('DrizzleConfigModule', () => {
     await moduleRef.close();
 
     expect(endSpy).toHaveBeenCalledTimes(1);
+  });
+
+  describe('maskedPropertySchemas option (guard-masked-properties-in-query-dsl, task 7.3)', () => {
+    afterEach(() => {
+      registerMaskedPropertySchemas({});
+    });
+
+    it('forRoot({ maskedPropertySchemas }) populates the masked-property registry', async () => {
+      const testSchema: FieldSchema[] = [
+        { name: 'id', type: 'id', nullable: false },
+        { name: 'secretField', type: 'secret', nullable: true },
+      ];
+
+      const moduleRef = await Test.createTestingModule({
+        imports: [
+          DrizzleConfigModule.forRoot({
+            schema: { testTable },
+            maskedPropertySchemas: { TestAggregate: testSchema },
+          }),
+        ],
+      })
+        .overrideProvider(ConfigService)
+        .useValue({ get: (key: string) => CONFIG_VALUES[key] })
+        .compile();
+
+      expect(getRegisteredAggregateNames()).toEqual(['TestAggregate']);
+
+      const db = moduleRef.get<{ $client: Pool }>(DRIZZLE_CONNECTION);
+      await db.$client.end();
+    });
+
+    it('forRoot with no maskedPropertySchemas leaves the registry empty (additive, no consumer breakage)', async () => {
+      registerMaskedPropertySchemas({ Stale: [] });
+
+      const moduleRef = await Test.createTestingModule({
+        imports: [DrizzleConfigModule.forRoot({ schema: { testTable } })],
+      })
+        .overrideProvider(ConfigService)
+        .useValue({ get: (key: string) => CONFIG_VALUES[key] })
+        .compile();
+
+      expect(getRegisteredAggregateNames()).toEqual([]);
+
+      const db = moduleRef.get<{ $client: Pool }>(DRIZZLE_CONNECTION);
+      await db.$client.end();
+    });
   });
 });
