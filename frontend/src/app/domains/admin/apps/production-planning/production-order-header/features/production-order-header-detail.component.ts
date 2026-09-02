@@ -4,10 +4,10 @@
  */
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { StatusBadge, useAggregateShell, useBreadcrumbs } from '@aurora';
+import { CurrentAccountService, StatusBadge, useAggregateShell, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideReceipt } from '@ng-icons/lucide';
+import { lucideArchive, lucideReceipt } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
@@ -17,9 +17,12 @@ import {
   type ProductionPlanningProductionCenter,
   type ProductionPlanningProductionOrderHeader,
 } from '@src/src/app/aurora.types';
+import { Apollo } from 'apollo-angular';
 import { ProductionOrderPositionListComponent } from '../../production-order-position/features';
 import { PRODUCTION_ORDER_STATUS_COLORS } from '../../shared';
+import { canProvisionProductionOrderHeader } from '../data-access/production-order-header.derive';
 import { PRODUCTION_ORDER_HEADER_DETAIL_CONFIG } from '../data-access/production-order-header.detail-config';
+import { mutateProvisionProductionOrderHeaderById } from '../data-access/production-order-header.graphql';
 import { PRODUCTION_ORDER_HEADER_LIST_CONFIG } from '../data-access/production-order-header.list-config';
 import { ProductionOrderHeaderFormComponent } from './production-order-header-form.component';
 
@@ -34,7 +37,10 @@ import { ProductionOrderHeaderFormComponent } from './production-order-header-fo
     ProductionOrderHeaderFormComponent,
     ProductionOrderPositionListComponent,
   ],
-  providers: [provideIcons({ lucideReceipt }), provideTranslocoScope('production-planning')],
+  providers: [
+    provideIcons({ lucideArchive, lucideReceipt }),
+    provideTranslocoScope('production-planning'),
+  ],
   template: `
     <ng-container *transloco="let t; scope: 'production-planning'">
       <div class="space-y-3 px-6 pt-2 pb-6">
@@ -67,6 +73,23 @@ import { ProductionOrderHeaderFormComponent } from './production-order-header-fo
           }
           <!-- #endregion customizations -->
           <div class="ml-auto flex shrink-0 items-center gap-2">
+            <!-- #region customizations — provision action, PENDING campaigns + update permission (BR-PROD-HEADER-008) -->
+            @if (canProvision()) {
+              <button
+                [disabled]="shell.loading() || provisioning() || form.signalForm().dirty()"
+                hlmBtn
+                variant="outline"
+                size="sm"
+                (click)="onProvision()"
+              >
+                <ng-icon
+                  name="lucideArchive"
+                  class="mr-2"
+                />
+                {{ t('production-planning.production-order-header.Provision') }}
+              </button>
+            }
+            <!-- #endregion customizations -->
             <button
               hlmBtn
               variant="outline"
@@ -131,9 +154,9 @@ import { ProductionOrderHeaderFormComponent } from './production-order-header-fo
               <!-- #region customizations — resource-assignment selectors need the campaign's production center (design.md D5) -->
               <au-production-order-position-list
                 [parentFilter]="{ field: 'productionOrderHeaderId', value: parentId() ?? '' }"
+                [productionCenterId]="campaign()?.productionCenterId ?? null"
                 mode="embed"
                 surface="card"
-                [productionCenterId]="campaign()?.productionCenterId ?? null"
               />
               <!-- #endregion customizations -->
             </div>
@@ -148,6 +171,8 @@ export default class ProductionOrderHeaderDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
+  private readonly apollo = inject(Apollo);
+  private readonly currentAccount = inject(CurrentAccountService);
 
   // signals
   readonly mode = signal<'new' | 'edit'>(this.route.snapshot.data['mode']);
@@ -163,6 +188,14 @@ export default class ProductionOrderHeaderDetailComponent {
   protected readonly campaign = computed(() =>
     this.mode() === 'edit' ? this.shell.initial() : null,
   );
+  protected readonly canProvision = computed(() =>
+    canProvisionProductionOrderHeader(
+      this.mode(),
+      this.campaign()?.status,
+      this.currentAccount.hasPermission('productionPlanning.productionOrderHeader.update'),
+    ),
+  );
+  protected readonly provisioning = signal(false);
   // #endregion customizations
 
   readonly productionCenterOptions = signal<ProductionPlanningProductionCenter[]>([]);
@@ -209,4 +242,27 @@ export default class ProductionOrderHeaderDetailComponent {
   onCancel(): void {
     this.router.navigate(['/production-planning/production-order-header']);
   }
+
+  // #region customizations — provision action (BR-PROD-HEADER-008); re-fetches instead of
+  // navigating away since the operator stays on the campaign to see its new status
+  async onProvision(): Promise<void> {
+    const id = this.parentId();
+    if (!id || this.provisioning()) return;
+
+    this.provisioning.set(true);
+    try {
+      await mutateProvisionProductionOrderHeaderById(this.apollo, id);
+      toast.success(
+        this.transloco.translate(
+          'production-planning.production-order-header.ProductionOrderHeaderProvisioned',
+        ),
+      );
+      await this.shell.fetchForEdit(id);
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      this.provisioning.set(false);
+    }
+  }
+  // #endregion customizations
 }
