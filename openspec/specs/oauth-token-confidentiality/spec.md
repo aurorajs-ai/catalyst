@@ -106,10 +106,15 @@ recurring divergence. Closing it belongs to the generator, not here.
 
 The system MUST keep resolving an OAuth token row by an exact match on its `token` value from server-side code, because the refresh grant and the revocation endpoint identify the presented credential that way.
 
-Masking SHALL apply to the read formatting pipeline only, never to the query surface: a masked
-property remains usable as a predicate in a `where` clause, and a repository read that does not pass
-through the formatting pipeline SHALL still observe the raw stored value. The value handed back to
-the client at issuance SHALL come from the token signer, never from a database read.
+A repository read that does not pass through the `@Format` pipeline SHALL still observe the raw
+stored value — reading the value server-side stays unconditional. **Querying BY the property does
+not**: since `masked-property-query-guard`, a `where`, `order`, or `aggregation` clause naming
+`token` is rejected unless the call declares an explicit exemption naming that property, per the
+`secret-property-type` requirement "server-side reads bypass masking; masking recurses through
+relations". The refresh grant and the revocation endpoint each declare that exemption for the exact
+lookup described below; no other server-side code needs one because none of it filters, sorts, or
+aggregates by `token`. The value handed back to the client at issuance SHALL come from the token
+signer, never from a database read.
 
 #### Scenario: Refresh grant still rotates the token pair
 

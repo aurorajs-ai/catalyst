@@ -77,6 +77,18 @@ describe('assertNoMaskedPropertyReferences — where', () => {
         const statement = { where: { id: { eq: '1' }, name: { iLike: 'a%' } } };
         expect(() => (0, masked_property_query_guard_1.assertNoMaskedPropertyReferences)('OAuthAccessToken', statement)).not.toThrow();
     });
+    it("rejects a relations node's OWN where clause on a masked column (spec: 'A relations node's own clauses are covered')", () => {
+        // Distinct from the "relation key inside `where`" case above (`where: { user: { password: ... } }`,
+        // an EXISTS filter on the PARENT expressed through `where`) and from the "relations node's own
+        // ORDER" case below: this is the relations BLOCK's own children-filter — `relations: { user: {
+        // where: {...} } }` — the exact shape masked-property-query-guard's spec names verbatim
+        // (`relations: { user: { where: { rememberToken: { isNull: false } } } }`). Routed through
+        // `assertRelationsBlockSafe`, not `assertWhereClauseSafe`'s relation-key branch.
+        const statement = {
+            relations: { user: { where: { rememberToken: { isNull: false } } } },
+        };
+        expect(() => (0, masked_property_query_guard_1.assertNoMaskedPropertyReferences)('OAuthAccessToken', statement)).toThrow(masked_property_query_error_1.MaskedPropertyQueryError);
+    });
 });
 describe('assertNoMaskedPropertyReferences — order', () => {
     it('rejects a masked OrderClause.field', () => {
@@ -268,6 +280,34 @@ describe('assertNoMaskedPropertyReferences — dot-path recursion is bounded lik
         const path = `${Array.from({ length: query_dsl_1.DEFAULT_MAX_DEPTH }, () => 'parent').join('.')}.secretField`;
         const statement = { order: [{ field: path, dir: 'asc' }] };
         expect(() => (0, masked_property_query_guard_1.assertNoMaskedPropertyReferences)('SelfReferential', statement)).toThrow(masked_property_query_error_1.MaskedPropertyQueryError);
+    });
+    it('never materializes the whole path via String.prototype.split — the walk is indexOf-based, not split-then-index', () => {
+        // The 20000-segment "does not blow the stack" tests above pass EQUALLY for the real
+        // `indexOf`-walking implementation and for a hypothetical `dotPath.split('.')`-then-index
+        // variant: neither overflows the stack, because both still cap the number of SEGMENTS they
+        // act on at DEFAULT_MAX_DEPTH + 1. They do NOT distinguish the two implementations, even
+        // though only one of them honours the spec sentence this file's own JSDoc quotes: "the work
+        // it performs SHALL stay bounded by the recursion maximum, NOT by the length of the path." A
+        // `.split('.')` on a 20000-segment string is O(path length) — it allocates and walks an array
+        // of 20000 strings before the loop below ever runs its first iteration — so it is bounded BY
+        // the length of the path, exactly what the spec forbids, even though it happens to survive
+        // this test's stack-overflow check.
+        //
+        // `assertDotPathSafe`'s own JSDoc names the mechanism directly ("this walks with `indexOf`
+        // instead of splitting first"), so this test pins that mechanism white-box: no path segment
+        // walk in this module may call `String.prototype.split`. That is a stronger, honest
+        // replacement for a black-box assertion that cannot tell the two implementations apart.
+        const splitSpy = jest.spyOn(String.prototype, 'split');
+        try {
+            const statement = {
+                order: [{ field: deepParentPath(20000), dir: 'asc' }],
+            };
+            (0, masked_property_query_guard_1.assertNoMaskedPropertyReferences)('SelfReferential', statement);
+            expect(splitSpy).not.toHaveBeenCalled();
+        }
+        finally {
+            splitSpy.mockRestore();
+        }
     });
 });
 //# sourceMappingURL=masked-property-query.guard.spec.js.map

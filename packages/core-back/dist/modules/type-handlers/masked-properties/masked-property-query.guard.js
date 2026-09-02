@@ -2,6 +2,18 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.assertNoMaskedPropertyReferences = assertNoMaskedPropertyReferences;
 const query_dsl_1 = require("../../../domain/persistence/query-dsl");
+/**
+ * Every depth cap in this file reuses {@link DEFAULT_MAX_DEPTH} — the SAME constant
+ * `QueryDslValidator` falls back to. That is a coupling BY CONVENTION, not by construction: this
+ * guard runs at the repository hook seam, BEFORE `DrizzleCriteria.implements()` calls
+ * `QueryDslValidator.validate()`, and it has no access to whatever `maxDepth` a given call site
+ * might eventually pass to that validator. Today `DrizzleCriteria.implements()` always calls
+ * `QueryDslValidator.validate(queryStatement ?? {})` with no `options` argument, so the two stay
+ * equal in practice — but if a call site ever threaded a custom `maxDepth` through, this guard
+ * would silently keep enforcing the DEFAULT one instead of the configured one, either rejecting a
+ * statement the validator would accept or under-guarding one nested deeper than this cap. There is
+ * no shared config object today; a future one should replace this comment, not just note it.
+ */
 const type_handler_types_1 = require("../shared/type-handler.types");
 const masked_property_exemption_1 = require("./masked-property-exemption");
 const masked_property_query_error_1 = require("./masked-property-query.error");
