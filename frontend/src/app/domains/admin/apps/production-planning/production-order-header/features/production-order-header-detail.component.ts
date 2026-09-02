@@ -2,13 +2,14 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-header.aurora.yaml
  */
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CurrentAccountService, StatusBadge, useAggregateShell, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArchive, lucideReceipt } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
+import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
@@ -30,6 +31,7 @@ import { ProductionOrderHeaderFormComponent } from './production-order-header-fo
   imports: [
     TranslocoDirective,
     NgIcon,
+    HlmAlertDialogImports,
     HlmButtonImports,
     HlmCardImports,
     HlmSpinnerImports,
@@ -162,6 +164,40 @@ import { ProductionOrderHeaderFormComponent } from './production-order-header-fo
             </div>
           </section>
         }
+
+        <!-- #region customizations — provision confirmation dialog (BR-PROD-HEADER-008) -->
+        <hlm-alert-dialog>
+          <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+            <hlm-alert-dialog-header>
+              <h2 hlmAlertDialogTitle>
+                {{ t('production-planning.production-order-header.Provision') }}
+                {{ t('production-planning.production-order-header.ProductionOrderHeader') }}
+              </h2>
+              <p hlmAlertDialogDescription>
+                {{
+                  t('production-planning.production-order-header.ProvisionConfirmation', {
+                    name: campaign()?.code,
+                  })
+                }}
+              </p>
+            </hlm-alert-dialog-header>
+            <hlm-alert-dialog-footer>
+              <button
+                hlmAlertDialogCancel
+                (click)="ctx.close()"
+              >
+                {{ t('Cancel') }}
+              </button>
+              <button
+                hlmAlertDialogAction
+                (click)="onConfirmProvision(); ctx.close()"
+              >
+                {{ t('production-planning.production-order-header.Provision') }}
+              </button>
+            </hlm-alert-dialog-footer>
+          </hlm-alert-dialog-content>
+        </hlm-alert-dialog>
+        <!-- #endregion customizations -->
       </div>
     </ng-container>
   `,
@@ -245,7 +281,13 @@ export default class ProductionOrderHeaderDetailComponent {
 
   // #region customizations — provision action (BR-PROD-HEADER-008); re-fetches instead of
   // navigating away since the operator stays on the campaign to see its new status
-  async onProvision(): Promise<void> {
+  private readonly provisionDialog = viewChild(HlmAlertDialog);
+
+  onProvision(): void {
+    this.provisionDialog()?.open();
+  }
+
+  async onConfirmProvision(): Promise<void> {
     const id = this.parentId();
     if (!id || this.provisioning()) return;
 

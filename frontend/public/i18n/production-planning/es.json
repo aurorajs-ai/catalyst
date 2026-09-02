@@ -136,6 +136,7 @@
     "ProductionOrderHeaderProvisioned": "Campaña aprovisionada",
     "ProductionResults": "Resultados de producción",
     "Provision": "Aprovisionar",
+    "ProvisionConfirmation": "¿Desea aprovisionar la campaña \"{{name}}\"?",
     "RowId": "ID de fila",
     "StartDate": "Fecha de inicio",
     "Status": "Estado",
