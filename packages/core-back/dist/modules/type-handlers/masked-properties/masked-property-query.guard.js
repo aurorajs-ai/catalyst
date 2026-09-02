@@ -1,0 +1,201 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.assertNoMaskedPropertyReferences = assertNoMaskedPropertyReferences;
+const query_dsl_1 = require("../../../domain/persistence/query-dsl");
+const type_handler_types_1 = require("../shared/type-handler.types");
+const masked_property_exemption_1 = require("./masked-property-exemption");
+const masked_property_query_error_1 = require("./masked-property-query.error");
+const masked_property_registry_1 = require("./masked-property-registry");
+/**
+ * Every walker below takes `unknown` rather than the DSL's own block types, and narrows with these
+ * two helpers. That is deliberate: this guard runs on the repository hook seam, which sees the
+ * statement BEFORE `QueryDslValidator.validate`, and the REST body arrives untyped with no
+ * `ValidationPipe` — so the DSL types describe what a WELL-FORMED statement looks like, not what
+ * actually arrives. A malformed block must fall THROUGH this guard untouched so the caller still
+ * receives the validator's own path-annotated `QueryDslError`, never an anonymous `TypeError`
+ * raised inside one of these loops.
+ */
+function isWalkableObject(value) {
+    return typeof value === 'object' && value !== null;
+}
+function readStringProperty(value, key) {
+    if (!isWalkableObject(value))
+        return undefined;
+    const property = value[key];
+    return typeof property === 'string' ? property : undefined;
+}
+/**
+ * The single entry point of the masked-property query guard (design D1). Called from every
+ * `composeStatement*Hook` / `countStatementPaginateHook` default AND from every write path that
+ * accepts a `queryStatement`/`constraint`, through
+ * `DrizzleRepositoryBase.assertQueryAvoidsMaskedProperties`. Walks the FULLY MERGED statement's
+ * `where`, `order`, `aggregation`, and `relations` blocks and throws {@link MaskedPropertyQueryError}
+ * the first time it finds a reference to a `secret`/`password` property the exemption does not
+ * cover.
+ *
+ * An `aggregateName` with no registered `FieldSchema` is not walked at all. The application
+ * registers EVERY aggregate (a masked property is reachable by relation from a parent that
+ * declares none), so that branch is reached only by an aggregate the application never declared —
+ * and the D5 contract test fails CI when one appears.
+ */
+function assertNoMaskedPropertyReferences(aggregateName, queryStatement, exemption) {
+    const schema = (0, masked_property_registry_1.getRegisteredSchema)(aggregateName);
+    if (!schema || !queryStatement)
+        return;
+    assertWhereClauseSafe(queryStatement.where, schema, aggregateName, exemption, 0);
+    if (Array.isArray(queryStatement.order)) {
+        for (const clause of queryStatement.order) {
+            const field = readStringProperty(clause, 'field');
+            if (field === undefined)
+                continue;
+            assertDotPathSafe(field, schema, aggregateName, exemption);
+        }
+    }
+    assertAggregationSafe(queryStatement.aggregation, schema, aggregateName, exemption);
+    assertRelationsBlockSafe(queryStatement.relations, schema, aggregateName, exemption, 0);
+}
+function assertPropertyNotMasked(field, aggregateName, exemption) {
+    if (!(0, masked_property_registry_1.isMaskedPropertyType)(field.type))
+        return;
+    if ((0, masked_property_exemption_1.exemptionCovers)(exemption, aggregateName, field.name))
+        return;
+    throw new masked_property_query_error_1.MaskedPropertyQueryError({ property: field.name, aggregate: aggregateName });
+}
+/**
+ * Resolves a top-level `order.field` / `aggregation.fields[].field` / `aggregation.groupBy[]`
+ * entry, which MAY be a dot-path into a to-one relation (`'user.password'`) — see the DSL's own
+ * "order — dot-path rules". A bare relation name with no further segment is not a leaf column and
+ * is skipped; anything the schema does not recognize is left to the DSL/criteria layer, not this
+ * guard's concern.
+ *
+ * ITERATIVE and depth-capped, measured on a real self-referential relation (`IamTenant.parent`
+ * targets `IamTenantFieldSchema`; the mutual `IamUser.account` / `IamAccount.user` pair is the same
+ * shape). A recursive version that re-split the remainder each frame turned
+ * `order: [{ field: 'parent.parent.…….name' }]` inside one 100 kB body into thousands of stack
+ * frames plus quadratic string work: a `RangeError` surfaced as a generic 500, and cheap CPU
+ * amplification for a caller holding nothing but that module's `get` permission.
+ *
+ * The work is bounded by {@link DEFAULT_MAX_DEPTH}, NOT by the length of the path — which is why
+ * this walks with `indexOf` instead of splitting first. A `split('.')` over the whole string would
+ * still be O(path length) even with the loop capped, and the spec sentence this implements
+ * ("SHALL stay bounded by the recursion maximum, not by the length of the path") would be a claim
+ * the code did not honour. At most `DEFAULT_MAX_DEPTH + 1` segments are ever read.
+ *
+ * The cap is not a fail-open: the criteria layer resolves a dot-path with exactly ONE hop
+ * (`relationNameFromField` takes everything before the FIRST dot as the relation name and
+ * `resolveColumn` treats the remainder as a bare column on the joined table), so a path deeper than
+ * one relation cannot be translated to SQL at all. Everything past the first hop is defence in
+ * depth over a shape the translator cannot execute.
+ */
+function assertDotPathSafe(dotPath, schema, aggregateName, exemption) {
+    let currentSchema = schema;
+    let cursor = 0;
+    // DEFAULT_MAX_DEPTH relation hops, plus the leaf column they lead to.
+    for (let segmentIndex = 0; segmentIndex <= query_dsl_1.DEFAULT_MAX_DEPTH; segmentIndex += 1) {
+        const nextDot = dotPath.indexOf('.', cursor);
+        const segment = nextDot === -1 ? dotPath.slice(cursor) : dotPath.slice(cursor, nextDot);
+        const field = currentSchema.find((entry) => entry.name === segment);
+        if (!field)
+            return;
+        if (!(0, type_handler_types_1.isFieldSchemaRelation)(field)) {
+            assertPropertyNotMasked(field, aggregateName, exemption);
+            return;
+        }
+        if (nextDot === -1)
+            return; // a bare relation name is not a leaf column
+        currentSchema = field.target();
+        cursor = nextDot + 1;
+    }
+}
+/**
+ * Walks a `WhereClause` tree: `and`/`or` fan out over nested clauses, `not` recurses into its
+ * single nested clause, a relation key recurses into the relation's target schema (an EXISTS
+ * filter on the parent, per the DSL's orthogonality rule), and any other key is checked as a
+ * direct predicate against `schema`. Depth-capped at {@link DEFAULT_MAX_DEPTH} — the SAME bound the
+ * DSL validator applies — so a maliciously deep statement cannot exhaust this guard even though it
+ * runs BEFORE that validator (the hook seam sees the statement first).
+ */
+function assertWhereClauseSafe(where, schema, aggregateName, exemption, depth) {
+    if (depth > query_dsl_1.DEFAULT_MAX_DEPTH)
+        return;
+    if (!isWalkableObject(where))
+        return;
+    for (const [key, value] of Object.entries(where)) {
+        if (key === 'and' || key === 'or') {
+            if (!Array.isArray(value))
+                continue;
+            for (const nested of value) {
+                assertWhereClauseSafe(nested, schema, aggregateName, exemption, depth + 1);
+            }
+            continue;
+        }
+        if (key === 'not') {
+            assertWhereClauseSafe(value, schema, aggregateName, exemption, depth + 1);
+            continue;
+        }
+        const field = schema.find((entry) => entry.name === key);
+        if (!field)
+            continue;
+        if ((0, type_handler_types_1.isFieldSchemaRelation)(field)) {
+            assertWhereClauseSafe(value, field.target(), aggregateName, exemption, depth + 1);
+            continue;
+        }
+        assertPropertyNotMasked(field, aggregateName, exemption);
+    }
+}
+function assertAggregationSafe(aggregation, schema, aggregateName, exemption) {
+    if (!isWalkableObject(aggregation))
+        return;
+    if (Array.isArray(aggregation.fields)) {
+        for (const aggregateField of aggregation.fields) {
+            // `field` selects the stored column — checked. `as` only NAMES the output key and discloses
+            // nothing on its own (spec: "An alias named after a masked property is allowed"), so it is
+            // deliberately never inspected here.
+            const field = readStringProperty(aggregateField, 'field');
+            if (field === undefined)
+                continue;
+            assertDotPathSafe(field, schema, aggregateName, exemption);
+        }
+    }
+    if (Array.isArray(aggregation.groupBy)) {
+        for (const groupByField of aggregation.groupBy) {
+            if (typeof groupByField !== 'string')
+                continue;
+            assertDotPathSafe(groupByField, schema, aggregateName, exemption);
+        }
+    }
+}
+/**
+ * Walks the `relations` block: for each relation name resolvable on `schema`, checks that
+ * relation node's OWN `where` (children-filter, recursing into the target schema) and OWN `order`
+ * (never a dot-path inside a relation node, per the DSL), then recurses into any nested
+ * `relations`. `node === true` (load with no shaping) carries nothing to check.
+ */
+function assertRelationsBlockSafe(relationsBlock, schema, aggregateName, exemption, depth) {
+    if (depth > query_dsl_1.DEFAULT_MAX_DEPTH)
+        return;
+    if (!isWalkableObject(relationsBlock))
+        return;
+    for (const [relationName, node] of Object.entries(relationsBlock)) {
+        const field = schema.find((entry) => entry.name === relationName);
+        if (!field || !(0, type_handler_types_1.isFieldSchemaRelation)(field))
+            continue;
+        if (!isWalkableObject(node))
+            continue;
+        const targetSchema = field.target();
+        assertWhereClauseSafe(node.where, targetSchema, aggregateName, exemption, depth + 1);
+        if (Array.isArray(node.order)) {
+            for (const clause of node.order) {
+                const clauseField = readStringProperty(clause, 'field');
+                if (clauseField === undefined)
+                    continue;
+                const orderField = targetSchema.find((entry) => entry.name === clauseField);
+                if (orderField && !(0, type_handler_types_1.isFieldSchemaRelation)(orderField)) {
+                    assertPropertyNotMasked(orderField, aggregateName, exemption);
+                }
+            }
+        }
+        assertRelationsBlockSafe(node.relations, targetSchema, aggregateName, exemption, depth + 1);
+    }
+}
+//# sourceMappingURL=masked-property-query.guard.js.map

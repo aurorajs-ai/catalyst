@@ -1,8 +1,8 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
-  "totalFiles": 23,
-  "totalRules": 77,
-  "activeRules": 67,
+  "totalFiles": 24,
+  "totalRules": 78,
+  "activeRules": 68,
   "derogatedRules": 10,
   "proposedRules": 0,
   "byId": {
@@ -2577,6 +2577,45 @@
       "severity": "informational",
       "last_updated": "2026-06-17"
     },
+    "BR-OAUTH-ACCESSTOKEN-001": {
+      "id": "BR-OAUTH-ACCESSTOKEN-001",
+      "title": "El `token` de `OAuthAccessToken`/`OAuthRefreshToken` se enmascara en toda lectura declarada; cinco vectores del Query DSL quedan fuera, documentados como deuda de framework",
+      "filePath": "cliter/o-auth/business-rules/access-token.md",
+      "bounded_contexts": [
+        "o-auth"
+      ],
+      "aggregates": [
+        "o-auth/access-token",
+        "o-auth/refresh-token"
+      ],
+      "paths": [
+        "cliter/o-auth/access-token.aurora.yaml",
+        "cliter/o-auth/refresh-token.aurora.yaml",
+        "backend/src/@app/o-auth/access-token/**",
+        "backend/src/@app/o-auth/refresh-token/**",
+        "backend/src/@api/o-auth/access-token/**",
+        "backend/src/@api/o-auth/refresh-token/**"
+      ],
+      "keywords": [
+        "masking",
+        "enmascarado",
+        "secret property type",
+        "tipo secret",
+        "token OAuth",
+        "OAuth token",
+        "lectura enmascarada",
+        "masked read",
+        "query-DSL aliasing",
+        "aggregation alias",
+        "iLike prefix oracle",
+        "oráculo de prefijo",
+        "residual exposure",
+        "exposición residual"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-02"
+    },
     "BR-OAUTH-APPLICATION-001": {
       "id": "BR-OAUTH-APPLICATION-001",
       "title": "El secret de OAuthApplication se persiste bcrypt-hasheado, se enmascara en lectura y solo se compara, nunca se devuelve legible",
@@ -4077,6 +4116,7 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
       "BR-IAM-ACCOUNT-001",
+      "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-APPLICATION-001",
       "BR-OAUTH-AUTHCODE-001",
       "BR-OAUTH-AUTHCODE-002",
@@ -4293,6 +4333,12 @@
       "BR-NORTHWIND-SHIPMENT-001",
       "BR-NORTHWIND-SHIPMENT-002",
       "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "o-auth/access-token": [
+      "BR-OAUTH-ACCESSTOKEN-001"
+    ],
+    "o-auth/refresh-token": [
+      "BR-OAUTH-ACCESSTOKEN-001"
     ],
     "o-auth/authorization-code": [
       "BR-OAUTH-AUTHCODE-001",
@@ -5954,13 +6000,16 @@
     ],
     "enmascarado": [
       "BR-IAM-USER-001",
+      "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-APPLICATION-001"
     ],
     "masked read": [
-      "BR-IAM-USER-001"
+      "BR-IAM-USER-001",
+      "BR-OAUTH-ACCESSTOKEN-001"
     ],
     "tipo secret": [
-      "BR-IAM-USER-001"
+      "BR-IAM-USER-001",
+      "BR-OAUTH-ACCESSTOKEN-001"
     ],
     "secret type": [
       "BR-IAM-USER-001"
@@ -6062,6 +6111,39 @@
       "BR-NORTHWIND-SHIPMENT-001",
       "BR-NORTHWIND-SHIPMENT-002",
       "BR-NORTHWIND-SHIPMENT-003"
+    ],
+    "masking": [
+      "BR-OAUTH-ACCESSTOKEN-001"
+    ],
+    "secret property type": [
+      "BR-OAUTH-ACCESSTOKEN-001"
+    ],
+    "token oauth": [
+      "BR-OAUTH-ACCESSTOKEN-001"
+    ],
+    "oauth token": [
+      "BR-OAUTH-ACCESSTOKEN-001"
+    ],
+    "lectura enmascarada": [
+      "BR-OAUTH-ACCESSTOKEN-001"
+    ],
+    "query-dsl aliasing": [
+      "BR-OAUTH-ACCESSTOKEN-001"
+    ],
+    "aggregation alias": [
+      "BR-OAUTH-ACCESSTOKEN-001"
+    ],
+    "ilike prefix oracle": [
+      "BR-OAUTH-ACCESSTOKEN-001"
+    ],
+    "oráculo de prefijo": [
+      "BR-OAUTH-ACCESSTOKEN-001"
+    ],
+    "residual exposure": [
+      "BR-OAUTH-ACCESSTOKEN-001"
+    ],
+    "exposición residual": [
+      "BR-OAUTH-ACCESSTOKEN-001"
     ],
     "secret hasheado": [
       "BR-OAUTH-APPLICATION-001"
@@ -7595,6 +7677,42 @@
         "BR-NORTHWIND-SHIPMENT-001",
         "BR-NORTHWIND-SHIPMENT-002",
         "BR-NORTHWIND-SHIPMENT-003"
+      ]
+    },
+    {
+      "pattern": "cliter/o-auth/access-token.aurora.yaml",
+      "ruleIds": [
+        "BR-OAUTH-ACCESSTOKEN-001"
+      ]
+    },
+    {
+      "pattern": "cliter/o-auth/refresh-token.aurora.yaml",
+      "ruleIds": [
+        "BR-OAUTH-ACCESSTOKEN-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/access-token/**",
+      "ruleIds": [
+        "BR-OAUTH-ACCESSTOKEN-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/o-auth/refresh-token/**",
+      "ruleIds": [
+        "BR-OAUTH-ACCESSTOKEN-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/o-auth/access-token/**",
+      "ruleIds": [
+        "BR-OAUTH-ACCESSTOKEN-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/o-auth/refresh-token/**",
+      "ruleIds": [
+        "BR-OAUTH-ACCESSTOKEN-001"
       ]
     },
     {

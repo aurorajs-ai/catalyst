@@ -3,7 +3,7 @@
  * @source cliter/o-auth/refresh-token.aurora.yaml
  */
 import { OAuthRefreshToken } from '@api/graphql';
-import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token';
+import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token/infrastructure/drizzle/o-auth-drizzle-refresh-token.repository';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
@@ -16,9 +16,11 @@ export class OAuthFindRefreshTokenByIdService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<OAuthRefreshToken> {
-    return await this.repository.findById(id, {
+    const refreshToken = await this.repository.findById(id, {
       constraint,
       handlerMeta,
     });
+
+    return refreshToken;
   }
 }

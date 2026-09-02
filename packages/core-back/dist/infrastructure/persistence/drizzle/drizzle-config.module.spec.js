@@ -17,6 +17,7 @@ const config_1 = require("@nestjs/config");
 const testing_1 = require("@nestjs/testing");
 const pg_core_1 = require("drizzle-orm/pg-core");
 const pg_1 = require("pg");
+const masked_property_registry_1 = require("../../../modules/type-handlers/masked-properties/masked-property-registry");
 const drizzle_config_module_1 = require("./drizzle-config.module");
 const testTable = (0, pg_core_1.pgTable)('test_table', {
     id: (0, pg_core_1.uuid)('id').primaryKey(),
@@ -102,6 +103,43 @@ describe('DrizzleConfigModule', () => {
         const endSpy = jest.spyOn(db.$client, 'end');
         await moduleRef.close();
         expect(endSpy).toHaveBeenCalledTimes(1);
+    });
+    describe('maskedPropertySchemas option (guard-masked-properties-in-query-dsl, task 7.3)', () => {
+        afterEach(() => {
+            (0, masked_property_registry_1.registerMaskedPropertySchemas)({});
+        });
+        it('forRoot({ maskedPropertySchemas }) populates the masked-property registry', async () => {
+            const testSchema = [
+                { name: 'id', type: 'id', nullable: false },
+                { name: 'secretField', type: 'secret', nullable: true },
+            ];
+            const moduleRef = await testing_1.Test.createTestingModule({
+                imports: [
+                    drizzle_config_module_1.DrizzleConfigModule.forRoot({
+                        schema: { testTable },
+                        maskedPropertySchemas: { TestAggregate: testSchema },
+                    }),
+                ],
+            })
+                .overrideProvider(config_1.ConfigService)
+                .useValue({ get: (key) => CONFIG_VALUES[key] })
+                .compile();
+            expect((0, masked_property_registry_1.getRegisteredAggregateNames)()).toEqual(['TestAggregate']);
+            const db = moduleRef.get(drizzle_config_module_1.DRIZZLE_CONNECTION);
+            await db.$client.end();
+        });
+        it('forRoot with no maskedPropertySchemas leaves the registry empty (additive, no consumer breakage)', async () => {
+            (0, masked_property_registry_1.registerMaskedPropertySchemas)({ Stale: [] });
+            const moduleRef = await testing_1.Test.createTestingModule({
+                imports: [drizzle_config_module_1.DrizzleConfigModule.forRoot({ schema: { testTable } })],
+            })
+                .overrideProvider(config_1.ConfigService)
+                .useValue({ get: (key) => CONFIG_VALUES[key] })
+                .compile();
+            expect((0, masked_property_registry_1.getRegisteredAggregateNames)()).toEqual([]);
+            const db = moduleRef.get(drizzle_config_module_1.DRIZZLE_CONNECTION);
+            await db.$client.end();
+        });
     });
 });
 //# sourceMappingURL=drizzle-config.module.spec.js.map

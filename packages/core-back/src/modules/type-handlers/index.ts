@@ -14,6 +14,32 @@ export { Sanitize } from './decorators/sanitize.decorator';
 export { formatRecord } from './functions/format-record.functions';
 export { sanitizeRecord } from './functions/sanitize-record.function';
 
+// masked-property query guard (guard-masked-properties-in-query-dsl)
+export {
+  MaskedPropertyQueryExemption,
+  UnsafeAllowMaskedPropertyQueryOptions,
+  exemptionCovers,
+  unsafeAllowMaskedPropertyQuery,
+} from './masked-properties/masked-property-exemption';
+export {
+  MaskedPropertyQueryError,
+  MaskedPropertyQueryErrorParams,
+} from './masked-properties/masked-property-query.error';
+export { assertNoMaskedPropertyReferences } from './masked-properties/masked-property-query.guard';
+// `getRegisteredAggregateNames` is deliberately NOT re-exported: its only consumers are this
+// package's own specs (asserting `DrizzleConfigModule.forRoot()` populated the registry), and a
+// published surface with no production consumer is a maintenance promise nobody asked for.
+export {
+  MASKED_PROPERTY_TYPES,
+  MaskedPropertyType,
+  getRegisteredSchema,
+  // Exported alongside the LIST: without it, every out-of-package consumer that needs to ask
+  // "is this type masked?" hand-rolls the same predicate with its own cast, so the list is
+  // single-sourced while the test that reads it is written three times over.
+  isMaskedPropertyType,
+  registerMaskedPropertySchemas,
+} from './masked-properties/masked-property-registry';
+
 // type → handler map
 export { typeHandlers } from './shared/type-handler.mapper';
 

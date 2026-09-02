@@ -18,6 +18,7 @@ const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
 const node_postgres_1 = require("drizzle-orm/node-postgres");
 const pg_1 = require("pg");
+const masked_property_registry_1 = require("../../../modules/type-handlers/masked-properties/masked-property-registry");
 /**
  * Injection token that resolves to the Drizzle instance built by
  * {@link DrizzleConfigModule}. Repositories and providers inject this token to
@@ -46,6 +47,11 @@ let DrizzleConfigModule = DrizzleConfigModule_1 = class DrizzleConfigModule {
         }
     }
     static forRoot(options) {
+        // Synchronous, at module-registration time — not inside the async connection factory below:
+        // this is pure in-memory registration with no dependency on the pool ever connecting.
+        // `registerMaskedPropertySchemas` REPLACES the whole registry (never merges), matching the
+        // single composition-root call this method IS.
+        (0, masked_property_registry_1.registerMaskedPropertySchemas)(options.maskedPropertySchemas ?? {});
         return {
             module: DrizzleConfigModule_1,
             // @Global — mirrors SequelizeConfigModule's real-world behavior: `SequelizeModule.forRootAsync()`

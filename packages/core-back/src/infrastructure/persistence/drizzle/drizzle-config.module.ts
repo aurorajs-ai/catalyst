@@ -2,6 +2,8 @@ import { DynamicModule, Inject, Module, OnApplicationShutdown, Optional } from '
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
+import { registerMaskedPropertySchemas } from '../../../modules/type-handlers/masked-properties/masked-property-registry';
+import { FieldSchema } from '../../../modules/type-handlers/shared/type-handler.types';
 
 /**
  * Injection token that resolves to the Drizzle instance built by
@@ -16,6 +18,15 @@ export interface DrizzleConfigModuleOptions {
   schema: Record<string, unknown>;
   /** RQB v2 relations built with `defineRelations(schema, ...)`. */
   relations?: unknown;
+  /**
+   * Aggregate name → `FieldSchema[]`, for EVERY aggregate the application exposes
+   * (guard-masked-properties-in-query-dsl, design D2). Populates the masked-property query
+   * guard's registry: an aggregate absent from this map is not walked at all, and because the
+   * guard follows relation edges through the PARENT's schema, an unregistered parent leaves every
+   * masked child reachable from it queryable. Additive: an unset or empty map leaves every
+   * aggregate unguarded, so a consumer that registers nothing sees no behavior change.
+   */
+  maskedPropertySchemas?: Record<string, FieldSchema[]>;
 }
 
 /**
@@ -47,6 +58,12 @@ export class DrizzleConfigModule implements OnApplicationShutdown {
   }
 
   static forRoot(options: DrizzleConfigModuleOptions): DynamicModule {
+    // Synchronous, at module-registration time — not inside the async connection factory below:
+    // this is pure in-memory registration with no dependency on the pool ever connecting.
+    // `registerMaskedPropertySchemas` REPLACES the whole registry (never merges), matching the
+    // single composition-root call this method IS.
+    registerMaskedPropertySchemas(options.maskedPropertySchemas ?? {});
+
     return {
       module: DrizzleConfigModule,
       // @Global — mirrors SequelizeConfigModule's real-world behavior: `SequelizeModule.forRootAsync()`

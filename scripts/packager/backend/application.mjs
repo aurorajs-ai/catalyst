@@ -78,9 +78,16 @@ async function editPackageJson() {
   const pkg = await fse.readJson('backend/package.json');
 
   // Floor, not the workspace link: a scaffolded project resolves the published
-  // package. 2.2.0 is the first release whose FieldSchema accepts `readonly`,
-  // which every generated *.field-schema.ts now emits.
-  pkg.dependencies['@aurorajs.dev/core-back'] = '^2.2.0';
+  // package, so this must name the first MINOR that carries every core-back symbol
+  // the copied sources reference. Raised per feature, at its source.
+  //
+  // 2.3.0 — the masked-property query guard (guard-masked-properties-in-query-dsl). The mirrored
+  // `app.module.ts` passes `maskedPropertySchemas` to `CoreModule.forRoot()` and the mirrored
+  // o-auth revoke/refresh services call `unsafeAllowMaskedPropertyQuery`; neither exists in 2.2.2,
+  // so a scaffold on the previous floor installed a core-back that could not type-check.
+  // (2.2.0 was the previous floor: the first release whose FieldSchema accepts `readonly`, which
+  // every generated *.field-schema.ts emits. Still satisfied — a caret floor only moves forward.)
+  pkg.dependencies['@aurorajs.dev/core-back'] = '^2.3.0';
 
   // remove auth-related dependencies
   delete pkg.dependencies['@bull-board/api'];

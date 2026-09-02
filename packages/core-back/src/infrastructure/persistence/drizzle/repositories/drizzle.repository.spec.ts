@@ -9,6 +9,10 @@ import { DrizzleQueryError } from 'drizzle-orm/errors';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { pgTable, text, uuid } from 'drizzle-orm/pg-core';
 import { QueryStatement } from '../../../../domain/persistence/query-dsl';
+import { unsafeAllowMaskedPropertyQuery } from '../../../../modules/type-handlers/masked-properties/masked-property-exemption';
+import { MaskedPropertyQueryError } from '../../../../modules/type-handlers/masked-properties/masked-property-query.error';
+import { registerMaskedPropertySchemas } from '../../../../modules/type-handlers/masked-properties/masked-property-registry';
+import { FieldSchema } from '../../../../modules/type-handlers/shared/type-handler.types';
 import { DrizzleCriteria } from '../drizzle.criteria';
 import { DrizzleRepository } from './drizzle.repository';
 
@@ -757,9 +761,9 @@ describe('DrizzleRepository — write paths', () => {
       const { repo, db } = createRepo({ row: { id: UUID_A, name: 'Old' } });
       const aggregate = makeAggregate({ id: UUID_A, name: 'New' });
 
-      await expect(
-        repo.updateById(aggregate, { findArguments: {} }),
-      ).rejects.toBeInstanceOf(InternalServerErrorException);
+      await expect(repo.updateById(aggregate, { findArguments: {} })).rejects.toBeInstanceOf(
+        InternalServerErrorException,
+      );
       expect(db.update).not.toHaveBeenCalled();
     });
   });
@@ -791,9 +795,9 @@ describe('DrizzleRepository — write paths', () => {
       const { repo, db } = createRepo();
       const aggregate = makeAggregate({ id: UUID_A });
 
-      await expect(repo.update(aggregate, { queryStatement: { where: {} } })).rejects.toBeInstanceOf(
-        BadRequestException,
-      );
+      await expect(
+        repo.update(aggregate, { queryStatement: { where: {} } }),
+      ).rejects.toBeInstanceOf(BadRequestException);
       expect(db.update).not.toHaveBeenCalled();
     });
 
@@ -957,7 +961,9 @@ describe('DrizzleRepository — write paths', () => {
       const { repo, builderCalls } = createRepo({ builderResult: [{ id: UUID_A }] });
       const aggregate = makeAggregate({ id: UUID_A, createdAt: '2020-01-01T00:00:00.000Z' });
 
-      await repo.upsert(aggregate, { upsertOptions: { conflictUpdateFields: ['id', 'createdAt'] } });
+      await repo.upsert(aggregate, {
+        upsertOptions: { conflictUpdateFields: ['id', 'createdAt'] },
+      });
 
       expect(builderCalls.onConflictDoUpdate).toBeUndefined();
       expect(builderCalls.onConflictDoNothing).toHaveLength(1);
@@ -999,9 +1005,7 @@ describe('DrizzleRepository — write paths', () => {
       // drizzle-base.repository.ts) must fire the InternalServerErrorException
       // branch specifically — not just "some" rejection — and db.delete must
       // never be reached.
-      await expect(repo.deleteById(undefined)).rejects.toBeInstanceOf(
-        InternalServerErrorException,
-      );
+      await expect(repo.deleteById(undefined)).rejects.toBeInstanceOf(InternalServerErrorException);
       expect(db.delete).not.toHaveBeenCalled();
     });
 
@@ -1014,9 +1018,9 @@ describe('DrizzleRepository — write paths', () => {
     it('deleteById(undefined, { findArguments: {} }) hits assertWhereSqlPresent, not NotFoundException', async () => {
       const { repo, db } = createRepo({ row: { id: UUID_A, name: 'Ana' } });
 
-      await expect(
-        repo.deleteById(undefined, { findArguments: {} }),
-      ).rejects.toBeInstanceOf(InternalServerErrorException);
+      await expect(repo.deleteById(undefined, { findArguments: {} })).rejects.toBeInstanceOf(
+        InternalServerErrorException,
+      );
       expect(db.delete).not.toHaveBeenCalled();
     });
   });
@@ -1192,5 +1196,286 @@ describe('DrizzleRepository — conflictTarget normalization against the REAL Dr
       repo.insert(aggregates, { insertOptions: { conflictTarget: ['doesNotExist'] } }),
     ).rejects.toThrow(/conflictTarget field "doesNotExist"/);
     expect(queryImpl).not.toHaveBeenCalled();
+  });
+});
+
+// ────────────────────────────────────────────────────────────────────
+// Masked-property query guard wired through every hook (guard-masked-properties-in-query-dsl,
+// task 5.2 — the DrizzleRepository/CQMetadata twin of drizzle-catalyst.repository.spec.ts's task
+// 5.1 suite). Same one-assertion-per-hook shape; for `paginate` the constraint-only vs
+// queryStatement-only split is NOT enough to isolate the two hooks, so each of those two tests
+// stubs the sibling hook to a pass-through (also covers task 5.3's merge-boundary requirement).
+// ────────────────────────────────────────────────────────────────────
+describe('masked-property query guard — wired through every hook (guard-masked-properties-in-query-dsl)', () => {
+  const maskedSchema: FieldSchema[] = [
+    { name: 'id', type: 'id', nullable: false },
+    { name: 'secretField', type: 'secret', nullable: true },
+  ];
+
+  beforeEach(() => {
+    registerMaskedPropertySchemas({ User: maskedSchema });
+  });
+
+  afterAll(() => {
+    registerMaskedPropertySchemas({});
+  });
+
+  it('find() rejects via composeStatementFindHook', async () => {
+    const { repo } = createRepo();
+
+    await expect(
+      repo.find({ queryStatement: { where: { secretField: { eq: 'x' } } } }),
+    ).rejects.toBeInstanceOf(MaskedPropertyQueryError);
+  });
+
+  it('findById() rejects via composeStatementFindByIdHook', async () => {
+    const { repo } = createRepo();
+
+    await expect(
+      repo.findById(UUID_A, { constraint: { where: { secretField: { eq: 'x' } } } }),
+    ).rejects.toBeInstanceOf(MaskedPropertyQueryError);
+  });
+
+  it('get() rejects via composeStatementGetHook', async () => {
+    const { repo } = createRepo();
+
+    await expect(
+      repo.get({ queryStatement: { where: { secretField: { eq: 'x' } } } }),
+    ).rejects.toBeInstanceOf(MaskedPropertyQueryError);
+  });
+
+  it('count() rejects via composeStatementCountHook', async () => {
+    const { repo } = createRepo();
+
+    await expect(
+      repo.count({ queryStatement: { where: { secretField: { eq: 'x' } } } }),
+    ).rejects.toBeInstanceOf(MaskedPropertyQueryError);
+  });
+
+  it('max() rejects via composeStatementMaxHook', async () => {
+    const { repo } = createRepo();
+
+    await expect(
+      repo.max('id', { queryStatement: { where: { secretField: { eq: 'x' } } } }),
+    ).rejects.toBeInstanceOf(MaskedPropertyQueryError);
+  });
+
+  it('min() rejects via composeStatementMinHook', async () => {
+    const { repo } = createRepo();
+
+    await expect(
+      repo.min('id', { queryStatement: { where: { secretField: { eq: 'x' } } } }),
+    ).rejects.toBeInstanceOf(MaskedPropertyQueryError);
+  });
+
+  it('sum() rejects via composeStatementSumHook', async () => {
+    const { repo } = createRepo();
+
+    await expect(
+      repo.sum('id', { queryStatement: { where: { secretField: { eq: 'x' } } } }),
+    ).rejects.toBeInstanceOf(MaskedPropertyQueryError);
+  });
+
+  it('paginate() rejects via countStatementPaginateHook, in ISOLATION from the compose hook', async () => {
+    const { repo, db } = createRepo();
+    // See the twin suite in drizzle-catalyst.repository.spec.ts for why the sibling hook must be
+    // stubbed: without it the assertion passes even with the count hook reverted to a no-op,
+    // because the merged statement then fails one layer down for an unrelated reason.
+    const composeSpy = jest
+      .spyOn(repo, 'composeStatementPaginateHook')
+      .mockImplementation((queryStatement, cQMetadata) => ({ queryStatement, cQMetadata }));
+
+    await expect(
+      repo.paginate({ constraint: { where: { secretField: { eq: 'x' } } } }),
+    ).rejects.toBeInstanceOf(MaskedPropertyQueryError);
+
+    expect(composeSpy).not.toHaveBeenCalled();
+    expect(db.$count).not.toHaveBeenCalled();
+  });
+
+  it('paginate() rejects via composeStatementPaginateHook, in ISOLATION from the count hook', async () => {
+    const { repo, db } = createRepo();
+    jest
+      .spyOn(repo, 'countStatementPaginateHook')
+      .mockImplementation((queryStatement, cQMetadata) => ({ queryStatement, cQMetadata }));
+
+    await expect(
+      repo.paginate({ queryStatement: { where: { secretField: { eq: 'x' } } } }),
+    ).rejects.toBeInstanceOf(MaskedPropertyQueryError);
+
+    expect(db.query.users.findMany).not.toHaveBeenCalled();
+  });
+
+  // The `column` argument of max/min/sum is NOT part of the statement the compose hook inspects:
+  // `executeAggregate` synthesizes `aggregation: { fields: [{ fn, field: column }] }` AFTER the
+  // hook already ran. Measured before this guard existed: `max('secretField')` resolved without
+  // throwing and the RAW stored value reached `coerceAggregateNumber`, which only hid it because
+  // `Number('<value>')` is NaN — a coincidence of coercion, not an access control.
+  it('max() rejects a masked COLUMN argument even when the statement itself is clean', async () => {
+    const { repo } = createRepo({ builderResult: [{ value: 'raw-secret-value' }] });
+
+    await expect(repo.max('secretField')).rejects.toBeInstanceOf(MaskedPropertyQueryError);
+  });
+
+  it('min() rejects a masked COLUMN argument even when the statement itself is clean', async () => {
+    const { repo } = createRepo({ builderResult: [{ value: 'raw-secret-value' }] });
+
+    await expect(repo.min('secretField')).rejects.toBeInstanceOf(MaskedPropertyQueryError);
+  });
+
+  it('sum() rejects a masked COLUMN argument even when the statement itself is clean', async () => {
+    const { repo } = createRepo({ builderResult: [{ value: 'raw-secret-value' }] });
+
+    await expect(repo.sum('secretField')).rejects.toBeInstanceOf(MaskedPropertyQueryError);
+  });
+
+  it('max() on an UNMASKED column still executes', async () => {
+    const { repo } = createRepo({ builderResult: [{ value: '7' }] });
+
+    await expect(repo.max('id')).resolves.toBe(7);
+  });
+
+  it('max() on a masked column is allowed under an exemption naming it', async () => {
+    const { repo } = createRepo({ builderResult: [{ value: '7' }] });
+    const exemption = unsafeAllowMaskedPropertyQuery({
+      aggregate: 'User',
+      properties: ['secretField'],
+      reason: 'aggregate-column exemption under test',
+    });
+
+    await expect(repo.max('secretField', { exemption })).resolves.toBe(7);
+  });
+
+  // ── write paths — the DrizzleRepository/CQMetadata twin of the suite above ────────────────
+  it('updateById() rejects a masked reference in constraint BEFORE any SQL runs', async () => {
+    const { repo, db } = createRepo();
+
+    await expect(
+      repo.updateById(makeAggregate({ id: UUID_A, name: 'New' }), {
+        constraint: { where: { secretField: { iLike: 'sent%' } } },
+      }),
+    ).rejects.toBeInstanceOf(MaskedPropertyQueryError);
+
+    expect(db.query.users.findFirst).not.toHaveBeenCalled();
+    expect(db.update).not.toHaveBeenCalled();
+  });
+
+  it('update() rejects a masked reference BEFORE any SQL runs — the row is never mutated', async () => {
+    const { repo, db } = createRepo();
+
+    await expect(
+      repo.update(makeAggregate({ id: UUID_A, name: 'New' }), {
+        queryStatement: { where: { secretField: { iLike: 'sent%' } } },
+      }),
+    ).rejects.toBeInstanceOf(MaskedPropertyQueryError);
+
+    expect(db.update).not.toHaveBeenCalled();
+    expect(db.query.users.findMany).not.toHaveBeenCalled();
+  });
+
+  it('update() rejects a masked reference arriving ONLY in constraint', async () => {
+    const { repo, db } = createRepo();
+
+    await expect(
+      repo.update(makeAggregate({ id: UUID_A, name: 'New' }), {
+        queryStatement: { where: { id: { eq: UUID_A } } },
+        constraint: { where: { secretField: { iLike: 'sent%' } } },
+      }),
+    ).rejects.toBeInstanceOf(MaskedPropertyQueryError);
+
+    expect(db.update).not.toHaveBeenCalled();
+  });
+
+  it('delete() rejects a masked reference BEFORE any SQL runs', async () => {
+    const { repo, db } = createRepo();
+
+    await expect(
+      repo.delete({ queryStatement: { where: { secretField: { iLike: 'sent%' } } } }),
+    ).rejects.toBeInstanceOf(MaskedPropertyQueryError);
+
+    expect(db.delete).not.toHaveBeenCalled();
+  });
+
+  it('deleteById() rejects a masked reference in constraint BEFORE any SQL runs — nothing is deleted', async () => {
+    const { repo, db } = createRepo();
+
+    await expect(
+      repo.deleteById(UUID_A, { constraint: { where: { secretField: { iLike: 'sent%' } } } }),
+    ).rejects.toBeInstanceOf(MaskedPropertyQueryError);
+
+    expect(db.query.users.findFirst).not.toHaveBeenCalled();
+    expect(db.delete).not.toHaveBeenCalled();
+  });
+
+  it('updateAndIncrement() rejects a masked reference BEFORE any SQL runs — the row is never mutated', async () => {
+    const { repo, db } = createRepo();
+
+    await expect(
+      repo.updateAndIncrement(makeAggregate({ id: UUID_A, name: 'New' }), {
+        queryStatement: { where: { secretField: { iLike: 'sent%' } } },
+      }),
+    ).rejects.toBeInstanceOf(MaskedPropertyQueryError);
+
+    expect(db.update).not.toHaveBeenCalled();
+    expect(db.query.users.findMany).not.toHaveBeenCalled();
+  });
+
+  it('updateAndIncrement() rejects a masked reference arriving ONLY in constraint', async () => {
+    const { repo, db } = createRepo();
+
+    await expect(
+      repo.updateAndIncrement(makeAggregate({ id: UUID_A, name: 'New' }), {
+        queryStatement: { where: { id: { eq: UUID_A } } },
+        constraint: { where: { secretField: { iLike: 'sent%' } } },
+      }),
+    ).rejects.toBeInstanceOf(MaskedPropertyQueryError);
+
+    expect(db.update).not.toHaveBeenCalled();
+  });
+
+  it('an unmasked deleteById still executes normally (no false positive)', async () => {
+    const { repo, db } = createRepo({ row: { id: UUID_A }, builderResult: [{ id: UUID_A }] });
+
+    await repo.deleteById(UUID_A);
+
+    expect(db.delete).toHaveBeenCalledTimes(1);
+  });
+
+  it('an unmasked update still executes normally (no false positive on the write path)', async () => {
+    const { repo, db } = createRepo({ builderResult: [{ id: UUID_A, name: 'New' }] });
+
+    await repo.update(makeAggregate({ id: UUID_A, name: 'New' }), {
+      queryStatement: { where: { id: { eq: UUID_A } } },
+    });
+
+    expect(db.update).toHaveBeenCalledTimes(1);
+  });
+
+  it('an unmasked query still executes normally (no false positive)', async () => {
+    const { repo } = createRepo({ rows: [{ id: UUID_A }], countResult: 1 });
+
+    await expect(
+      repo.get({
+        queryStatement: { where: { id: { eq: UUID_A } } },
+        cQMetadata: { excludeMapModelToAggregate: true },
+      }),
+    ).resolves.toEqual([{ id: UUID_A }]);
+  });
+
+  it('an exemption naming the property lets the read through', async () => {
+    const { repo } = createRepo({ row: { id: UUID_A, secretField: 'raw' } });
+    const exemption = unsafeAllowMaskedPropertyQuery({
+      aggregate: 'User',
+      properties: ['secretField'],
+      reason: 'test exemption',
+    });
+
+    await expect(
+      repo.find({
+        queryStatement: { where: { secretField: { eq: 'x' } } },
+        cQMetadata: { excludeMapModelToAggregate: true },
+        exemption,
+      }),
+    ).resolves.toEqual({ id: UUID_A, secretField: 'raw' });
   });
 });

@@ -3,11 +3,11 @@
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
 - Generado: `1970-01-01T00:00:00.000Z`
-- Reglas totales: **77**
-  - Activas: 67
+- Reglas totales: **78**
+  - Activas: 68
   - Derogadas: 10
   - Propuestas: 0
-- Archivos: 23
+- Archivos: 24
 
 ## Catálogo
 
@@ -49,6 +49,7 @@
 | `BR-NORTHWIND-SHIPMENT-001` | La sincronización agrupa los registros de SAP por centro+material y suma las cantidades | northwind | shipment | `active` | `informational` | 2026-06-17 | [link](../../cliter/northwind/business-rules/shipment.md) |
 | `BR-NORTHWIND-SHIPMENT-002` | Los registros con centro (WERKS) vacío se descartan y no se envían a Northwind | northwind | shipment | `active` | `informational` | 2026-06-17 | [link](../../cliter/northwind/business-rules/shipment.md) |
 | `BR-NORTHWIND-SHIPMENT-003` | Un envío fallido se reintenta hasta 3 veces con 15 minutos de espera | northwind | shipment | `active` | `informational` | 2026-06-17 | [link](../../cliter/northwind/business-rules/shipment.md) |
+| `BR-OAUTH-ACCESSTOKEN-001` | El `token` de `OAuthAccessToken`/`OAuthRefreshToken` se enmascara en toda lectura declarada; cinco vectores del Query DSL quedan fuera, documentados como deuda de framework | o-auth | access-token, refresh-token | `active` | `blocking` | 2026-09-02 | [link](../../cliter/o-auth/business-rules/access-token.md) |
 | `BR-OAUTH-APPLICATION-001` | El secret de OAuthApplication se persiste bcrypt-hasheado, se enmascara en lectura y solo se compara, nunca se devuelve legible | o-auth, hub | application, app | `active` | `blocking` | 2026-06-11 | [link](../../cliter/o-auth/business-rules/application.md) |
 | `BR-OAUTH-AUTHCODE-001` | Código de autorización de un solo uso (consumo atómico) | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-AUTHCODE-002` | Expiración del código en ventana corta | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |

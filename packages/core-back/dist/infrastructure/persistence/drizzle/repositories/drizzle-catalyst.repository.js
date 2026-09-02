@@ -17,11 +17,11 @@ const drizzle_base_repository_1 = require("./drizzle-base.repository");
  * catalyst behavior.
  */
 class DrizzleCatalystRepository extends drizzle_base_repository_1.DrizzleRepositoryBase {
-    async paginate({ queryStatement = {}, constraint = {}, handlerMeta = undefined, } = {}) {
+    async paginate({ queryStatement = {}, constraint = {}, handlerMeta = undefined, exemption = undefined, } = {}) {
         // total: records in the constraint scope only (parity with findAndCountAll's outer count)
-        const hookCountResponse = this.countStatementPaginateHook({ ...constraint }, handlerMeta);
+        const hookCountResponse = this.countStatementPaginateHook({ ...constraint }, handlerMeta, exemption);
         const total = await this.executeCount(hookCountResponse.queryStatement, handlerMeta);
-        const hookComposeResponse = this.composeStatementPaginateHook(this.criteria.mergeQueryConstraintStatement(queryStatement, constraint), handlerMeta);
+        const hookComposeResponse = this.composeStatementPaginateHook(this.criteria.mergeQueryConstraintStatement(queryStatement, constraint), handlerMeta, exemption);
         // count: records matching the merged query (before limit/offset)
         const count = await this.executeCount(hookComposeResponse.queryStatement, handlerMeta);
         const rows = await this.executeFindMany(hookComposeResponse.queryStatement, handlerMeta);
@@ -32,82 +32,122 @@ class DrizzleCatalystRepository extends drizzle_base_repository_1.DrizzleReposit
         };
     }
     // hook when pagination count is done
-    countStatementPaginateHook(queryStatement, handlerMeta) {
+    countStatementPaginateHook(queryStatement, handlerMeta, exemption) {
+        this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
         return { queryStatement, handlerMeta };
     }
     // hook when compose pagination statement
-    composeStatementPaginateHook(queryStatement, handlerMeta) {
+    composeStatementPaginateHook(queryStatement, handlerMeta, exemption) {
+        this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
         return { queryStatement, handlerMeta };
     }
-    async find({ queryStatement = {}, constraint = {}, handlerMeta = undefined, } = {}) {
-        const hookResponse = this.composeStatementFindHook(this.criteria.mergeQueryConstraintStatement(queryStatement, constraint), handlerMeta);
+    async find({ queryStatement = {}, constraint = {}, handlerMeta = undefined, exemption = undefined, } = {}) {
+        const hookResponse = this.composeStatementFindHook(this.criteria.mergeQueryConstraintStatement(queryStatement, constraint), handlerMeta, exemption);
         const model = await this.executeFindFirst(hookResponse.queryStatement, handlerMeta);
         if (!model)
             return null;
         return model;
     }
     // hook when compose find statement
-    composeStatementFindHook(queryStatement, handlerMeta) {
+    composeStatementFindHook(queryStatement, handlerMeta, exemption) {
+        this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
         return { queryStatement, handlerMeta };
     }
-    async findById(id, { constraint = {}, handlerMeta = undefined, findArguments = undefined, } = {}) {
+    async findById(id, { constraint = {}, handlerMeta = undefined, findArguments = undefined, exemption = undefined, } = {}) {
         const hookResponse = this.composeStatementFindByIdHook(this.criteria.mergeQueryConstraintStatement({
             // if id is a composite key, pass find arguments, example: { key1: value1, key2: value2, ... }
             where: this.toEqWhere(id ? { id } : (findArguments ?? {})),
-        }, constraint), handlerMeta);
+        }, constraint), handlerMeta, exemption);
         const model = await this.executeFindFirst(hookResponse.queryStatement, handlerMeta);
         if (!model)
             return null;
         return model;
     }
     // hook when compose find by id statement
-    composeStatementFindByIdHook(queryStatement, handlerMeta) {
+    composeStatementFindByIdHook(queryStatement, handlerMeta, exemption) {
+        this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
         return { queryStatement, handlerMeta };
     }
     // get multiple records
-    async get({ queryStatement = {}, constraint = {}, handlerMeta = undefined, } = {}) {
-        const hookResponse = this.composeStatementGetHook(this.criteria.mergeQueryConstraintStatement(queryStatement, constraint), handlerMeta);
+    async get({ queryStatement = {}, constraint = {}, handlerMeta = undefined, exemption = undefined, } = {}) {
+        const hookResponse = this.composeStatementGetHook(this.criteria.mergeQueryConstraintStatement(queryStatement, constraint), handlerMeta, exemption);
         const models = await this.executeFindMany(hookResponse.queryStatement, handlerMeta);
         return models;
     }
     // hook when compose get statement
-    composeStatementGetHook(queryStatement, handlerMeta) {
+    composeStatementGetHook(queryStatement, handlerMeta, exemption) {
+        this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
         return { queryStatement, handlerMeta };
     }
     // count records
-    async count({ queryStatement = {}, constraint = {}, handlerMeta = undefined, } = {}) {
-        const hookResponse = this.composeStatementCountHook(this.criteria.mergeQueryConstraintStatement(queryStatement, constraint), handlerMeta);
+    async count({ queryStatement = {}, constraint = {}, handlerMeta = undefined, exemption = undefined, } = {}) {
+        const hookResponse = this.composeStatementCountHook(this.criteria.mergeQueryConstraintStatement(queryStatement, constraint), handlerMeta, exemption);
         return this.executeCount(hookResponse.queryStatement, handlerMeta);
     }
     // hook to add count
-    composeStatementCountHook(queryStatement, handlerMeta) {
+    composeStatementCountHook(queryStatement, handlerMeta, exemption) {
+        this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
         return { queryStatement, handlerMeta };
     }
     // max records
-    async max(column, { queryStatement = {}, constraint = {}, handlerMeta = undefined, } = {}) {
-        const hookResponse = this.composeStatementMaxHook(this.criteria.mergeQueryConstraintStatement(queryStatement, constraint), handlerMeta);
-        return this.executeAggregate('max', column, hookResponse.queryStatement, handlerMeta);
+    async max(column, { queryStatement = {}, constraint = {}, handlerMeta = undefined, exemption = undefined, } = {}) {
+        const hookResponse = this.composeStatementMaxHook(this.criteria.mergeQueryConstraintStatement(queryStatement, constraint), handlerMeta, exemption);
+        return this.executeAggregate('max', column, hookResponse.queryStatement, handlerMeta, exemption);
     }
     // hook to add max
-    composeStatementMaxHook(queryStatement, handlerMeta) {
+    composeStatementMaxHook(queryStatement, handlerMeta, exemption) {
+        this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
         return { queryStatement, handlerMeta };
     }
     // min records
-    async min(column, { queryStatement = {}, constraint = {}, handlerMeta = undefined, } = {}) {
-        const hookResponse = this.composeStatementMinHook(this.criteria.mergeQueryConstraintStatement(queryStatement, constraint), handlerMeta);
-        return this.executeAggregate('min', column, hookResponse.queryStatement, handlerMeta);
+    async min(column, { queryStatement = {}, constraint = {}, handlerMeta = undefined, exemption = undefined, } = {}) {
+        const hookResponse = this.composeStatementMinHook(this.criteria.mergeQueryConstraintStatement(queryStatement, constraint), handlerMeta, exemption);
+        return this.executeAggregate('min', column, hookResponse.queryStatement, handlerMeta, exemption);
     }
     // hook to add min
-    composeStatementMinHook(queryStatement, handlerMeta) {
+    composeStatementMinHook(queryStatement, handlerMeta, exemption) {
+        this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
         return { queryStatement, handlerMeta };
     }
     // sum records
-    async sum(column, { queryStatement = {}, constraint = {}, handlerMeta = undefined, } = {}) {
-        const hookResponse = this.composeStatementSumHook(this.criteria.mergeQueryConstraintStatement(queryStatement, constraint), handlerMeta);
-        return this.executeAggregate('sum', column, hookResponse.queryStatement, handlerMeta);
+    async sum(column, { queryStatement = {}, constraint = {}, handlerMeta = undefined, exemption = undefined, } = {}) {
+        const hookResponse = this.composeStatementSumHook(this.criteria.mergeQueryConstraintStatement(queryStatement, constraint), handlerMeta, exemption);
+        return this.executeAggregate('sum', column, hookResponse.queryStatement, handlerMeta, exemption);
     }
     // hook to add sum
-    composeStatementSumHook(queryStatement, handlerMeta) {
+    composeStatementSumHook(queryStatement, handlerMeta, exemption) {
+        this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
+        return { queryStatement, handlerMeta };
+    }
+    /**
+     * Write-path guard seam — the twin of the `composeStatement*Hook` family above, with the same
+     * one-line default: assert, then return the statement unchanged. It exists because EVERY write
+     * operation that accepts a wire-reachable `queryStatement`/`constraint` reproduced the prefix
+     * oracle on a WRITE permission alone: `updateById` and `deleteById` as a clean 200-vs-404
+     * binary, and `update` / `updateAndIncrement` / `delete` worse still, COMMITTING the row before
+     * the guarded read that followed reported 403 — an extraction oracle plus an irreversible
+     * mutation on a request that reports failure. All five run BEFORE any SQL is issued, so a
+     * rejected request mutates and deletes nothing. The guarantee of this guard is therefore NOT
+     * read-only.
+     */
+    composeStatementUpdateByIdHook(queryStatement, handlerMeta, exemption) {
+        this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
+        return { queryStatement, handlerMeta };
+    }
+    composeStatementUpdateHook(queryStatement, handlerMeta, exemption) {
+        this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
+        return { queryStatement, handlerMeta };
+    }
+    composeStatementDeleteHook(queryStatement, handlerMeta, exemption) {
+        this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
+        return { queryStatement, handlerMeta };
+    }
+    composeStatementDeleteByIdHook(queryStatement, handlerMeta, exemption) {
+        this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
+        return { queryStatement, handlerMeta };
+    }
+    composeStatementUpdateAndIncrementHook(queryStatement, handlerMeta, exemption) {
+        this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
         return { queryStatement, handlerMeta };
     }
     // ******************
@@ -154,8 +194,9 @@ class DrizzleCatalystRepository extends drizzle_base_repository_1.DrizzleReposit
     }
     async updateById(aggregate, { updateByIdOptions = undefined, constraint = {}, handlerMeta = undefined, dataFactory = (aggregate) => aggregate, 
     // arguments to find object to update, with i18n we use langId and id relationship with parent entity
-    findArguments = { id: aggregate.id }, } = {}) {
-        const findStatement = this.criteria.mergeQueryConstraintStatement({ where: this.toEqWhere(findArguments) }, constraint);
+    findArguments = { id: aggregate.id }, exemption = undefined, } = {}) {
+        const hookResponse = this.composeStatementUpdateByIdHook(this.criteria.mergeQueryConstraintStatement({ where: this.toEqWhere(findArguments) }, constraint), handlerMeta, exemption);
+        const findStatement = hookResponse.queryStatement;
         // check that model exist and capture the previous state for auditing
         const modelInDB = await this.executeFindFirst(findStatement, handlerMeta);
         if (!modelInDB)
@@ -175,7 +216,7 @@ class DrizzleCatalystRepository extends drizzle_base_repository_1.DrizzleReposit
     async updatedByIdAggregateHook(_aggregate, _model, _updateByIdOptions) {
         /**/
     }
-    async update(aggregate, { updateOptions = undefined, queryStatement = {}, constraint = {}, handlerMeta = undefined, dataFactory = (aggregate) => aggregate, } = {}) {
+    async update(aggregate, { updateOptions = undefined, queryStatement = {}, constraint = {}, handlerMeta = undefined, dataFactory = (aggregate) => aggregate, exemption = undefined, } = {}) {
         // check allRows variable to allow update all rows — `isEmpty` rejects
         // BOTH a missing where AND an explicit `where: {}` (truthy in JS, but
         // compiles to no SQL condition — `.where(undefined)` would otherwise
@@ -188,7 +229,8 @@ class DrizzleCatalystRepository extends drizzle_base_repository_1.DrizzleReposit
         // set auditingRunner to implement DI in auditing meta
         if (updateOptions?.auditing)
             updateOptions.auditing.auditingRunner = this.auditingRunner;
-        const mergedStatement = this.criteria.mergeQueryConstraintStatement(queryStatement, constraint);
+        const hookResponse = this.composeStatementUpdateHook(this.criteria.mergeQueryConstraintStatement(queryStatement, constraint), handlerMeta, exemption);
+        const mergedStatement = hookResponse.queryStatement;
         // capture previous rows for auditing (Drizzle has no _previousDataValues)
         const previousModels = updateOptions?.auditing
             ? await this.executeFindMany(mergedStatement, handlerMeta)
@@ -202,7 +244,7 @@ class DrizzleCatalystRepository extends drizzle_base_repository_1.DrizzleReposit
     async updatedAggregateHook(_aggregate, _models, _updateOptions) {
         /**/
     }
-    async updateAndIncrement(aggregate, { updateAndIncrementOptions = undefined, queryStatement = {}, constraint = {}, handlerMeta = undefined, dataFactory = (aggregate) => aggregate, } = {}) {
+    async updateAndIncrement(aggregate, { updateAndIncrementOptions = undefined, queryStatement = {}, constraint = {}, handlerMeta = undefined, dataFactory = (aggregate) => aggregate, exemption = undefined, } = {}) {
         // check allRows variable to allow update all rows — see `update()` above
         // for why `isEmpty` (not just `!where`) is required
         if ((!queryStatement || (0, lodash_1.isEmpty)(queryStatement.where)) && !updateAndIncrementOptions?.allRows)
@@ -213,7 +255,8 @@ class DrizzleCatalystRepository extends drizzle_base_repository_1.DrizzleReposit
         // set auditingRunner to implement DI in auditing meta
         if (updateAndIncrementOptions?.auditing)
             updateAndIncrementOptions.auditing.auditingRunner = this.auditingRunner;
-        const mergedStatement = this.criteria.mergeQueryConstraintStatement(queryStatement, constraint);
+        const hookResponse = this.composeStatementUpdateAndIncrementHook(this.criteria.mergeQueryConstraintStatement(queryStatement, constraint), handlerMeta, exemption);
+        const mergedStatement = hookResponse.queryStatement;
         const previousModels = updateAndIncrementOptions?.auditing
             ? await this.executeFindMany(mergedStatement, handlerMeta)
             : [];
@@ -240,11 +283,12 @@ class DrizzleCatalystRepository extends drizzle_base_repository_1.DrizzleReposit
     async upsertedAggregateHook(_aggregates, _upsertOptions) {
         /**/
     }
-    async deleteById(id, { deleteOptions = undefined, constraint = {}, handlerMeta = undefined, findArguments = undefined, } = {}) {
-        const findStatement = this.criteria.mergeQueryConstraintStatement({
+    async deleteById(id, { deleteOptions = undefined, constraint = {}, handlerMeta = undefined, findArguments = undefined, exemption = undefined, } = {}) {
+        const hookResponse = this.composeStatementDeleteByIdHook(this.criteria.mergeQueryConstraintStatement({
             // if id is a composite key, pass find arguments, example: { key1: value1, key2: value2, ... }
             where: this.toEqWhere(id ? { id } : (findArguments ?? {})),
-        }, constraint);
+        }, constraint), handlerMeta, exemption);
+        const findStatement = hookResponse.queryStatement;
         // check that aggregate exist and capture the previous state for auditing
         const model = await this.executeFindFirst(findStatement, handlerMeta);
         if (!model)
@@ -256,7 +300,7 @@ class DrizzleCatalystRepository extends drizzle_base_repository_1.DrizzleReposit
         await this.executeDelete(this.compileWhereSql(translation), deleteOptions);
         this.registerAudit(types_1.AuditingSideEffectEvent.DELETED, deleteOptions, model);
     }
-    async delete({ deleteOptions = undefined, queryStatement = {}, constraint = {}, handlerMeta = undefined, } = {}) {
+    async delete({ deleteOptions = undefined, queryStatement = {}, constraint = {}, handlerMeta = undefined, exemption = undefined, } = {}) {
         // check allRows variable to allow delete all rows — see `update()` above
         // for why `isEmpty` (not just `!where`) is required
         if ((!queryStatement || (0, lodash_1.isEmpty)(queryStatement.where)) && !deleteOptions?.allRows)
@@ -264,7 +308,8 @@ class DrizzleCatalystRepository extends drizzle_base_repository_1.DrizzleReposit
         // set auditingRunner to implement DI in auditing meta
         if (deleteOptions?.auditing)
             deleteOptions.auditing.auditingRunner = this.auditingRunner;
-        const mergedStatement = this.criteria.mergeQueryConstraintStatement(queryStatement, constraint);
+        const hookResponse = this.composeStatementDeleteHook(this.criteria.mergeQueryConstraintStatement(queryStatement, constraint), handlerMeta, exemption);
+        const mergedStatement = hookResponse.queryStatement;
         const translation = this.translateStatement(mergedStatement, handlerMeta);
         const models = await this.executeDelete(this.compileWhereSql(translation), deleteOptions, Boolean(deleteOptions?.allRows));
         for (const model of models) {

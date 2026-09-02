@@ -3,7 +3,7 @@
  * @source cliter/o-auth/refresh-token.aurora.yaml
  */
 import { OAuthRefreshToken } from '@api/graphql';
-import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token';
+import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token/infrastructure/drizzle/o-auth-drizzle-refresh-token.repository';
 import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
@@ -16,10 +16,12 @@ export class OAuthPaginateRefreshTokensService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<Pagination<OAuthRefreshToken>> {
-    return await this.repository.paginate({
+    const pagination = await this.repository.paginate({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return pagination;
   }
 }

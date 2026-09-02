@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.VarcharTypeHandler = exports.TimestampTypeHandler = exports.TextTypeHandler = exports.SmallintTypeHandler = exports.SecretTypeHandler = exports.PasswordTypeHandler = exports.JsonbTypeHandler = exports.JsonTypeHandler = exports.IntTypeHandler = exports.IdTypeHandler = exports.FloatTypeHandler = exports.EnumTypeHandler = exports.DecimalTypeHandler = exports.DateTimeTypeHandler = exports.DateTypeHandler = exports.CharTypeHandler = exports.BooleanTypeHandler = exports.BlobTypeHandler = exports.BigintTypeHandler = exports.ArrayTypeHandler = exports.typeHandlers = exports.sanitizeRecord = exports.formatRecord = exports.Sanitize = exports.Format = exports.ApplySchema = void 0;
+exports.VarcharTypeHandler = exports.TimestampTypeHandler = exports.TextTypeHandler = exports.SmallintTypeHandler = exports.SecretTypeHandler = exports.PasswordTypeHandler = exports.JsonbTypeHandler = exports.JsonTypeHandler = exports.IntTypeHandler = exports.IdTypeHandler = exports.FloatTypeHandler = exports.EnumTypeHandler = exports.DecimalTypeHandler = exports.DateTimeTypeHandler = exports.DateTypeHandler = exports.CharTypeHandler = exports.BooleanTypeHandler = exports.BlobTypeHandler = exports.BigintTypeHandler = exports.ArrayTypeHandler = exports.typeHandlers = exports.registerMaskedPropertySchemas = exports.isMaskedPropertyType = exports.getRegisteredSchema = exports.MASKED_PROPERTY_TYPES = exports.assertNoMaskedPropertyReferences = exports.MaskedPropertyQueryError = exports.unsafeAllowMaskedPropertyQuery = exports.exemptionCovers = exports.sanitizeRecord = exports.formatRecord = exports.Sanitize = exports.Format = exports.ApplySchema = void 0;
 // decorators and functions
 var apply_schema_decorator_1 = require("./decorators/apply-schema.decorator");
 Object.defineProperty(exports, "ApplySchema", { enumerable: true, get: function () { return apply_schema_decorator_1.ApplySchema; } });
@@ -12,6 +12,25 @@ var format_record_functions_1 = require("./functions/format-record.functions");
 Object.defineProperty(exports, "formatRecord", { enumerable: true, get: function () { return format_record_functions_1.formatRecord; } });
 var sanitize_record_function_1 = require("./functions/sanitize-record.function");
 Object.defineProperty(exports, "sanitizeRecord", { enumerable: true, get: function () { return sanitize_record_function_1.sanitizeRecord; } });
+// masked-property query guard (guard-masked-properties-in-query-dsl)
+var masked_property_exemption_1 = require("./masked-properties/masked-property-exemption");
+Object.defineProperty(exports, "exemptionCovers", { enumerable: true, get: function () { return masked_property_exemption_1.exemptionCovers; } });
+Object.defineProperty(exports, "unsafeAllowMaskedPropertyQuery", { enumerable: true, get: function () { return masked_property_exemption_1.unsafeAllowMaskedPropertyQuery; } });
+var masked_property_query_error_1 = require("./masked-properties/masked-property-query.error");
+Object.defineProperty(exports, "MaskedPropertyQueryError", { enumerable: true, get: function () { return masked_property_query_error_1.MaskedPropertyQueryError; } });
+var masked_property_query_guard_1 = require("./masked-properties/masked-property-query.guard");
+Object.defineProperty(exports, "assertNoMaskedPropertyReferences", { enumerable: true, get: function () { return masked_property_query_guard_1.assertNoMaskedPropertyReferences; } });
+// `getRegisteredAggregateNames` is deliberately NOT re-exported: its only consumers are this
+// package's own specs (asserting `DrizzleConfigModule.forRoot()` populated the registry), and a
+// published surface with no production consumer is a maintenance promise nobody asked for.
+var masked_property_registry_1 = require("./masked-properties/masked-property-registry");
+Object.defineProperty(exports, "MASKED_PROPERTY_TYPES", { enumerable: true, get: function () { return masked_property_registry_1.MASKED_PROPERTY_TYPES; } });
+Object.defineProperty(exports, "getRegisteredSchema", { enumerable: true, get: function () { return masked_property_registry_1.getRegisteredSchema; } });
+// Exported alongside the LIST: without it, every out-of-package consumer that needs to ask
+// "is this type masked?" hand-rolls the same predicate with its own cast, so the list is
+// single-sourced while the test that reads it is written three times over.
+Object.defineProperty(exports, "isMaskedPropertyType", { enumerable: true, get: function () { return masked_property_registry_1.isMaskedPropertyType; } });
+Object.defineProperty(exports, "registerMaskedPropertySchemas", { enumerable: true, get: function () { return masked_property_registry_1.registerMaskedPropertySchemas; } });
 // type → handler map
 var type_handler_mapper_1 = require("./shared/type-handler.mapper");
 Object.defineProperty(exports, "typeHandlers", { enumerable: true, get: function () { return type_handler_mapper_1.typeHandlers; } });

@@ -2,7 +2,7 @@ import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token';
 import { OAuthFindApplicationService } from '@app/o-auth/application';
 import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token';
 import { oAuthAuthenticateApplication } from '@app/o-auth/shared';
-import type { QueryStatement } from '@aurorajs.dev/core-back';
+import { unsafeAllowMaskedPropertyQuery, type QueryStatement } from '@aurorajs.dev/core-back';
 // Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
 // authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
 import {
@@ -37,6 +37,15 @@ export class OAuthRevokeTokenService {
     // tokens are a successful no-op — never reveal whether the token existed.
     const refreshRow = await this.refreshTokenRepo.find({
       queryStatement: { where: { token: { eq: payload.token } } } satisfies QueryStatement,
+      // masked-property-query-guard: `token` is `type: 'secret'` on OAuthRefreshToken. RFC 7009
+      // §2.1 requires resolving the row by the EXACT presented token — there is no other column
+      // to look it up by — so this lookup is exempted, named and reasoned, per design D4.
+      exemption: unsafeAllowMaskedPropertyQuery({
+        aggregate: 'OAuthRefreshToken',
+        properties: ['token'],
+        reason:
+          'RFC 7009 §2.1 token revocation: the refresh-token row must be resolved by the exact presented token value; no other column identifies it.',
+      }),
     });
     if (refreshRow && !refreshRow.isRevoked) {
       // The accountId — needed to evict the cached JWT account snapshot — lives on the paired

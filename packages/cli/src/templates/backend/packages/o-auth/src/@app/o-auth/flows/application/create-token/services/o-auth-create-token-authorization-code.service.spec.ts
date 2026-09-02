@@ -5,7 +5,7 @@ jest.mock('bcrypt', () => ({
   compare: jest.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
 }));
 
-import { OAuthClientGrantTypeEnum } from '@api/graphql';
+import { OAuthClientGrantTypeEnum, OAuthCredentialGrantTypeEnum } from '@api/graphql';
 import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token';
 import { OAuthFindApplicationService } from '@app/o-auth/application';
 import { OAuthDrizzleAuthorizationCodeRepository } from '@app/o-auth/authorization-code';
@@ -146,7 +146,7 @@ describe('OAuthCreateTokenAuthorizationCodeService', () => {
       expect(createRefreshToken.main).toHaveBeenCalledTimes(1);
       expect(createCredential.main).toHaveBeenCalledWith(
         expect.objectContaining({
-          grantType: 'AUTHORIZATION_CODE',
+          grantType: OAuthCredentialGrantTypeEnum.AUTHORIZATION_CODE,
           accountId: ACCOUNT_ID,
         }),
       );

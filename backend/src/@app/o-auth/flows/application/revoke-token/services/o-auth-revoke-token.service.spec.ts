@@ -101,6 +101,17 @@ describe('OAuthRevokeTokenService', () => {
         token: { eq: 'the-exact-presented-refresh-token' },
       });
     });
+
+    it('passes a masked-property-query-guard exemption naming "token" with a written reason', async () => {
+      await service.main(buildInput());
+
+      const [findArgs] = refreshTokenRepo.find.mock.calls[0];
+      expect(findArgs.exemption).toBeDefined();
+      expect(findArgs.exemption.aggregate).toBe('OAuthRefreshToken');
+      expect(findArgs.exemption.properties).toEqual(['token']);
+      expect(typeof findArgs.exemption.reason).toBe('string');
+      expect(findArgs.exemption.reason.length).toBeGreaterThan(0);
+    });
   });
 
   describe('cached account invalidation (security: revoked permissions stop being effective)', () => {

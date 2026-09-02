@@ -1,4 +1,4 @@
-import { OAuthClientGrantTypeEnum } from '@api/graphql';
+import { OAuthClientGrantTypeEnum, OAuthCredentialGrantTypeEnum } from '@api/graphql';
 import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token';
 import { OAuthFindApplicationService } from '@app/o-auth/application';
 import { OAuthDrizzleAuthorizationCodeRepository } from '@app/o-auth/authorization-code';
@@ -153,7 +153,7 @@ export class OAuthCreateTokenAuthorizationCodeService {
 
     await this.createCredential.main({
       id: randomUUID(),
-      grantType: 'AUTHORIZATION_CODE',
+      grantType: OAuthCredentialGrantTypeEnum.AUTHORIZATION_CODE,
       accountId: account.id,
       accessTokenId,
       refreshTokenId,

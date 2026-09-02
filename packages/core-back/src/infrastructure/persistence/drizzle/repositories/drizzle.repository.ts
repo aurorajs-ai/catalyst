@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { isEmpty } from 'lodash';
-import { QueryStatement, IRepository } from '../../../../domain/persistence';
+import { IRepository, QueryStatement } from '../../../../domain/persistence';
 import { AggregateBase, IMapper, Obj, Pagination } from '../../../../domain/shared';
 import {
   AuditingSideEffectEvent,
@@ -9,6 +9,8 @@ import {
   LiteralObject,
 } from '../../../../domain/types';
 import { UuidValueObject } from '../../../../domain/value-objects';
+// Deep import — see the note on the same import in drizzle-base.repository.ts (design D3).
+import { MaskedPropertyQueryExemption } from '../../../../modules/type-handlers/masked-properties/masked-property-exemption';
 import { DrizzleAuditingAgent } from '../drizzle-auditing-agent';
 import { setDrizzleIncrementFunction } from '../functions/set-drizzle-increment.function';
 import { DrizzleRepositoryBase } from './drizzle-base.repository';
@@ -31,18 +33,25 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
     queryStatement = {},
     constraint = {},
     cQMetadata = undefined,
+    exemption = undefined,
   }: {
     queryStatement?: QueryStatement;
     constraint?: QueryStatement;
     cQMetadata?: CQMetadata;
+    exemption?: MaskedPropertyQueryExemption;
   } = {}): Promise<Pagination<Aggregate>> {
     // total: records in the constraint scope only (parity with findAndCountAll's outer count)
-    const hookCountResponse = this.countStatementPaginateHook({ ...constraint }, cQMetadata);
+    const hookCountResponse = this.countStatementPaginateHook(
+      { ...constraint },
+      cQMetadata,
+      exemption,
+    );
     const total = await this.executeCount(hookCountResponse.queryStatement, cQMetadata);
 
     const hookComposeResponse = this.composeStatementPaginateHook(
       this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
       cQMetadata,
+      exemption,
     );
 
     // count: records matching the merged query (before limit/offset — $count carries only the where)
@@ -62,7 +71,9 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
   countStatementPaginateHook(
     queryStatement?: QueryStatement,
     cQMetadata?: CQMetadata,
+    exemption?: MaskedPropertyQueryExemption,
   ): HookResponse {
+    this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
     return { queryStatement, cQMetadata };
   }
 
@@ -70,7 +81,9 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
   composeStatementPaginateHook(
     queryStatement?: QueryStatement,
     cQMetadata?: CQMetadata,
+    exemption?: MaskedPropertyQueryExemption,
   ): HookResponse {
+    this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
     return { queryStatement, cQMetadata };
   }
 
@@ -78,14 +91,17 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
     queryStatement = {},
     constraint = {},
     cQMetadata = undefined,
+    exemption = undefined,
   }: {
     queryStatement?: QueryStatement;
     constraint?: QueryStatement;
     cQMetadata?: CQMetadata;
+    exemption?: MaskedPropertyQueryExemption;
   } = {}): Promise<Aggregate | null> {
     const hookResponse = this.composeStatementFindHook(
       this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
       cQMetadata,
+      exemption,
     );
 
     const model = await this.executeFindFirst(hookResponse.queryStatement, cQMetadata);
@@ -101,7 +117,9 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
   composeStatementFindHook(
     queryStatement?: QueryStatement,
     cQMetadata?: CQMetadata,
+    exemption?: MaskedPropertyQueryExemption,
   ): HookResponse {
+    this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
     return { queryStatement, cQMetadata };
   }
 
@@ -111,10 +129,12 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
       constraint = {},
       cQMetadata = undefined,
       findArguments = undefined,
+      exemption = undefined,
     }: {
       constraint?: QueryStatement;
       cQMetadata?: CQMetadata;
       findArguments?: LiteralObject;
+      exemption?: MaskedPropertyQueryExemption;
     } = {},
   ): Promise<Aggregate | null> {
     const idValue = typeof id === 'string' ? id : id?.value;
@@ -128,6 +148,7 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
         constraint,
       ),
       cQMetadata,
+      exemption,
     );
 
     const model = await this.executeFindFirst(hookResponse.queryStatement, cQMetadata);
@@ -143,7 +164,9 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
   composeStatementFindByIdHook(
     queryStatement: QueryStatement,
     cQMetadata?: CQMetadata,
+    exemption?: MaskedPropertyQueryExemption,
   ): HookResponse {
+    this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
     return { queryStatement, cQMetadata };
   }
 
@@ -152,14 +175,17 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
     queryStatement = {},
     constraint = {},
     cQMetadata = undefined,
+    exemption = undefined,
   }: {
     queryStatement?: QueryStatement;
     constraint?: QueryStatement;
     cQMetadata?: CQMetadata;
+    exemption?: MaskedPropertyQueryExemption;
   } = {}): Promise<Aggregate[]> {
     const hookResponse = this.composeStatementGetHook(
       this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
       cQMetadata,
+      exemption,
     );
 
     const models = await this.executeFindMany(hookResponse.queryStatement, cQMetadata);
@@ -173,7 +199,9 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
   composeStatementGetHook(
     queryStatement?: QueryStatement,
     cQMetadata?: CQMetadata,
+    exemption?: MaskedPropertyQueryExemption,
   ): HookResponse {
+    this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
     return { queryStatement, cQMetadata };
   }
 
@@ -182,14 +210,17 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
     queryStatement = {},
     constraint = {},
     cQMetadata = undefined,
+    exemption = undefined,
   }: {
     queryStatement?: QueryStatement;
     constraint?: QueryStatement;
     cQMetadata?: CQMetadata;
+    exemption?: MaskedPropertyQueryExemption;
   } = {}): Promise<number> {
     const hookResponse = this.composeStatementCountHook(
       this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
       cQMetadata,
+      exemption,
     );
 
     return this.executeCount(hookResponse.queryStatement, cQMetadata);
@@ -199,7 +230,9 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
   composeStatementCountHook(
     queryStatement?: QueryStatement,
     cQMetadata?: CQMetadata,
+    exemption?: MaskedPropertyQueryExemption,
   ): HookResponse {
+    this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
     return { queryStatement, cQMetadata };
   }
 
@@ -210,25 +243,30 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
       queryStatement = {},
       constraint = {},
       cQMetadata = undefined,
+      exemption = undefined,
     }: {
       queryStatement?: QueryStatement;
       constraint?: QueryStatement;
       cQMetadata?: CQMetadata;
+      exemption?: MaskedPropertyQueryExemption;
     } = {},
   ): Promise<number> {
     const hookResponse = this.composeStatementMaxHook(
       this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
       cQMetadata,
+      exemption,
     );
 
-    return this.executeAggregate('max', column, hookResponse.queryStatement, cQMetadata);
+    return this.executeAggregate('max', column, hookResponse.queryStatement, cQMetadata, exemption);
   }
 
   // hook to add max
   composeStatementMaxHook(
     queryStatement?: QueryStatement,
     cQMetadata?: CQMetadata,
+    exemption?: MaskedPropertyQueryExemption,
   ): HookResponse {
+    this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
     return { queryStatement, cQMetadata };
   }
 
@@ -239,25 +277,30 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
       queryStatement = {},
       constraint = {},
       cQMetadata = undefined,
+      exemption = undefined,
     }: {
       queryStatement?: QueryStatement;
       constraint?: QueryStatement;
       cQMetadata?: CQMetadata;
+      exemption?: MaskedPropertyQueryExemption;
     } = {},
   ): Promise<number> {
     const hookResponse = this.composeStatementMinHook(
       this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
       cQMetadata,
+      exemption,
     );
 
-    return this.executeAggregate('min', column, hookResponse.queryStatement, cQMetadata);
+    return this.executeAggregate('min', column, hookResponse.queryStatement, cQMetadata, exemption);
   }
 
   // hook to add min
   composeStatementMinHook(
     queryStatement?: QueryStatement,
     cQMetadata?: CQMetadata,
+    exemption?: MaskedPropertyQueryExemption,
   ): HookResponse {
+    this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
     return { queryStatement, cQMetadata };
   }
 
@@ -268,25 +311,86 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
       queryStatement = {},
       constraint = {},
       cQMetadata = undefined,
+      exemption = undefined,
     }: {
       queryStatement?: QueryStatement;
       constraint?: QueryStatement;
       cQMetadata?: CQMetadata;
+      exemption?: MaskedPropertyQueryExemption;
     } = {},
   ): Promise<number> {
     const hookResponse = this.composeStatementSumHook(
       this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
       cQMetadata,
+      exemption,
     );
 
-    return this.executeAggregate('sum', column, hookResponse.queryStatement, cQMetadata);
+    return this.executeAggregate('sum', column, hookResponse.queryStatement, cQMetadata, exemption);
   }
 
   // hook to add sum
   composeStatementSumHook(
     queryStatement?: QueryStatement,
     cQMetadata?: CQMetadata,
+    exemption?: MaskedPropertyQueryExemption,
   ): HookResponse {
+    this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
+    return { queryStatement, cQMetadata };
+  }
+
+  /**
+   * Write-path guard seam — the twin of the `composeStatement*Hook` family above, with the same
+   * one-line default: assert, then return the statement unchanged. It exists because EVERY write
+   * operation that accepts a wire-reachable `queryStatement`/`constraint` reproduced the prefix
+   * oracle on a WRITE permission alone: `updateById` and `deleteById` as a clean 200-vs-404
+   * binary, and `update` / `updateAndIncrement` / `delete` worse still, COMMITTING the row before
+   * the guarded read that followed reported 403 — an extraction oracle plus an irreversible
+   * mutation on a request that reports failure. All five run BEFORE any SQL is issued, so a
+   * rejected request mutates and deletes nothing. The guarantee of this guard is therefore NOT
+   * read-only.
+   */
+  composeStatementUpdateByIdHook(
+    queryStatement: QueryStatement,
+    cQMetadata?: CQMetadata,
+    exemption?: MaskedPropertyQueryExemption,
+  ): HookResponse {
+    this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
+    return { queryStatement, cQMetadata };
+  }
+
+  composeStatementUpdateHook(
+    queryStatement?: QueryStatement,
+    cQMetadata?: CQMetadata,
+    exemption?: MaskedPropertyQueryExemption,
+  ): HookResponse {
+    this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
+    return { queryStatement, cQMetadata };
+  }
+
+  composeStatementDeleteHook(
+    queryStatement?: QueryStatement,
+    cQMetadata?: CQMetadata,
+    exemption?: MaskedPropertyQueryExemption,
+  ): HookResponse {
+    this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
+    return { queryStatement, cQMetadata };
+  }
+
+  composeStatementDeleteByIdHook(
+    queryStatement: QueryStatement,
+    cQMetadata?: CQMetadata,
+    exemption?: MaskedPropertyQueryExemption,
+  ): HookResponse {
+    this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
+    return { queryStatement, cQMetadata };
+  }
+
+  composeStatementUpdateAndIncrementHook(
+    queryStatement?: QueryStatement,
+    cQMetadata?: CQMetadata,
+    exemption?: MaskedPropertyQueryExemption,
+  ): HookResponse {
+    this.assertQueryAvoidsMaskedProperties(queryStatement, exemption);
     return { queryStatement, cQMetadata };
   }
 
@@ -377,18 +481,25 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
       dataFactory = (aggregate: Aggregate) => aggregate.toRepository(),
       // arguments to find object to update, with i18n we use langId and id relationship with parent entity
       findArguments = { id: aggregate.id!['value'] },
+      exemption = undefined,
     }: {
       updateByIdOptions?: LiteralObject;
       constraint?: QueryStatement;
       cQMetadata?: CQMetadata;
       dataFactory?: (aggregate: Aggregate) => LiteralObject;
       findArguments?: LiteralObject;
+      exemption?: MaskedPropertyQueryExemption;
     } = {},
   ): Promise<void> {
-    const findStatement = this.criteria.mergeQueryConstraintStatement(
-      { where: this.toEqWhere(findArguments) },
-      constraint,
+    const hookResponse = this.composeStatementUpdateByIdHook(
+      this.criteria.mergeQueryConstraintStatement(
+        { where: this.toEqWhere(findArguments) },
+        constraint,
+      ),
+      cQMetadata,
+      exemption,
     );
+    const findStatement = hookResponse.queryStatement;
 
     // check that model exist and capture the previous state for auditing
     const modelInDB = await this.executeFindFirst(findStatement, cQMetadata);
@@ -431,12 +542,14 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
       constraint = {},
       cQMetadata = undefined,
       dataFactory = (aggregate: Aggregate) => aggregate.toRepository(),
+      exemption = undefined,
     }: {
       updateOptions?: LiteralObject;
       queryStatement?: QueryStatement;
       constraint?: QueryStatement;
       cQMetadata?: CQMetadata;
       dataFactory?: (aggregate: Aggregate) => LiteralObject;
+      exemption?: MaskedPropertyQueryExemption;
     } = {},
   ): Promise<void> {
     // check allRows variable to allow update all rows — `isEmpty` rejects
@@ -454,7 +567,12 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
     // set auditingRunner to implement DI in auditing meta
     if (updateOptions?.auditing) updateOptions.auditing.auditingRunner = this.auditingRunner;
 
-    const mergedStatement = this.criteria.mergeQueryConstraintStatement(queryStatement, constraint);
+    const hookResponse = this.composeStatementUpdateHook(
+      this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
+      cQMetadata,
+      exemption,
+    );
+    const mergedStatement = hookResponse.queryStatement;
 
     // capture previous rows for auditing (Drizzle has no _previousDataValues)
     const previousModels = updateOptions?.auditing
@@ -491,12 +609,14 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
       constraint = {},
       cQMetadata = undefined,
       dataFactory = (aggregate: Aggregate) => aggregate.toRepository(),
+      exemption = undefined,
     }: {
       updateAndIncrementOptions?: LiteralObject;
       queryStatement?: QueryStatement;
       constraint?: QueryStatement;
       cQMetadata?: CQMetadata;
       dataFactory?: (aggregate: Aggregate) => LiteralObject;
+      exemption?: MaskedPropertyQueryExemption;
     } = {},
   ): Promise<void> {
     // check allRows variable to allow update all rows — see `update()` above
@@ -513,7 +633,12 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
     if (updateAndIncrementOptions?.auditing)
       updateAndIncrementOptions.auditing.auditingRunner = this.auditingRunner;
 
-    const mergedStatement = this.criteria.mergeQueryConstraintStatement(queryStatement, constraint);
+    const hookResponse = this.composeStatementUpdateAndIncrementHook(
+      this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
+      cQMetadata,
+      exemption,
+    );
+    const mergedStatement = hookResponse.queryStatement;
 
     const previousModels = updateAndIncrementOptions?.auditing
       ? await this.executeFindMany(mergedStatement, cQMetadata)
@@ -576,22 +701,29 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
       constraint = {},
       cQMetadata = undefined,
       findArguments = undefined,
+      exemption = undefined,
     }: {
       deleteOptions?: LiteralObject;
       constraint?: QueryStatement;
       cQMetadata?: CQMetadata;
       findArguments?: LiteralObject;
+      exemption?: MaskedPropertyQueryExemption;
     } = {},
   ): Promise<void> {
     const idValue = typeof id === 'string' ? id : id?.value;
 
-    const findStatement = this.criteria.mergeQueryConstraintStatement(
-      {
-        // if id is a composite key, pass find arguments, example: { key1: value1, key2: value2, ... }
-        where: this.toEqWhere(idValue ? { id: idValue } : (findArguments ?? {})),
-      },
-      constraint,
+    const hookResponse = this.composeStatementDeleteByIdHook(
+      this.criteria.mergeQueryConstraintStatement(
+        {
+          // if id is a composite key, pass find arguments, example: { key1: value1, key2: value2, ... }
+          where: this.toEqWhere(idValue ? { id: idValue } : (findArguments ?? {})),
+        },
+        constraint,
+      ),
+      cQMetadata,
+      exemption,
     );
+    const findStatement = hookResponse.queryStatement;
 
     // check that aggregate exist and capture the previous state for auditing
     const model = await this.executeFindFirst(findStatement, cQMetadata);
@@ -612,11 +744,13 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
     queryStatement = {},
     constraint = {},
     cQMetadata = undefined,
+    exemption = undefined,
   }: {
     deleteOptions?: LiteralObject;
     queryStatement?: QueryStatement;
     constraint?: QueryStatement;
     cQMetadata?: CQMetadata;
+    exemption?: MaskedPropertyQueryExemption;
   } = {}): Promise<void> {
     // check allRows variable to allow delete all rows — see `update()` above
     // for why `isEmpty` (not just `!where`) is required
@@ -628,7 +762,12 @@ export abstract class DrizzleRepository<ModelClass extends object, Aggregate ext
     // set auditingRunner to implement DI in auditing meta
     if (deleteOptions?.auditing) deleteOptions.auditing.auditingRunner = this.auditingRunner;
 
-    const mergedStatement = this.criteria.mergeQueryConstraintStatement(queryStatement, constraint);
+    const hookResponse = this.composeStatementDeleteHook(
+      this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
+      cQMetadata,
+      exemption,
+    );
+    const mergedStatement = hookResponse.queryStatement;
 
     const translation = this.translateStatement(mergedStatement, cQMetadata);
     const models = await this.executeDelete(

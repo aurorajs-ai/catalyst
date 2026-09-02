@@ -12,6 +12,8 @@
  *     `*.e2e-spec.ts` breaks the `test/acceptance/<bc>/` convention; a correctly placed
  *     spec (or the `app.e2e-spec.ts` scaffold at root) proceeds silently.
  *   • an ADVISORY (non-blocking) note on a new helper under @app/**\/shared/functions/.
+ *   • EXEMPT: a unit `*.spec.ts` beside its subject (either stack) — not an
+ *     architectural artifact, so it proceeds silently. `*.e2e-spec.ts` is NOT exempt.
  *
  * FRONTEND:
  *   • a file inside a bounded-context module under
@@ -135,6 +137,12 @@ const TEST_E2E_PATTERN = /backend\/test\/.*\.e2e-spec\.ts$/;
 const TEST_E2E_WELL_PLACED =
   /backend\/test\/(app\.e2e-spec\.ts$|acceptance\/[^/]+\/.+\.e2e-spec\.ts$)/;
 
+// A unit spec beside its subject (`*.spec.ts` under either `src/` tree, NOT an
+// `*.e2e-spec.ts`) is not an architectural artifact — the root CLAUDE.md gate says
+// so explicitly — and the structural nudge has nothing to tell it. TDD writes the
+// spec FIRST, so nudging it would fire on every Medium/Complex change for nothing.
+const UNIT_SPEC_PATTERN = /(backend|frontend)\/src\/.*(?<!\.e2e-spec)\.spec\.ts$/;
+
 // A NEW *.function.ts (not a spec) under @app/**/shared/functions/ triggers an
 // ADVISORY nudge: the scope decision tree (module vs BC vs core-back)
 // and the mandatory two-barrel requirement.
@@ -203,6 +211,15 @@ export function isFrontendFrameworkPath(filePath: string): boolean {
 }
 
 /**
+ * True for a unit spec (`*.spec.ts`, not `*.e2e-spec.ts`) under `backend/src/` or
+ * `frontend/src/`. Such a file is exempt from the structural nudge. Exported as a
+ * pure predicate for unit testing.
+ */
+export function isUnitSpecPath(filePath: string): boolean {
+  return UNIT_SPEC_PATTERN.test(filePath);
+}
+
+/**
  * True when a `*.e2e-spec.ts` under backend/test/ violates the
  * `test/acceptance/<bc>/` convention — i.e. it is neither the `app.e2e-spec.ts`
  * scaffold at root nor placed under a BC folder. Exported as a pure predicate so
@@ -262,6 +279,10 @@ function main(): void {
   if (input.tool_name !== 'Write') process.exit(0);
   const rawFilePath = input.tool_input?.file_path;
   if (!rawFilePath) process.exit(0);
+  // A unit spec beside its subject never needs the structural nudge (see
+  // UNIT_SPEC_PATTERN). The misplaced-e2e gate below is unaffected: it only
+  // matches `*.e2e-spec.ts`.
+  if (isUnitSpecPath(rawFilePath)) process.exit(0);
 
   // Three independent gates feed this hook:
   //   • an architectural file under backend/src/@(api|app|aurora|bridges)/ (always nudged once)

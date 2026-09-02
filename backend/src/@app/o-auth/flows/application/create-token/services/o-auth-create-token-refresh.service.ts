@@ -10,16 +10,16 @@ import {
   OAuthDrizzleRefreshTokenRepository,
 } from '@app/o-auth/refresh-token';
 import { oAuthAuthenticateApplication } from '@app/o-auth/shared';
-import type { QueryStatement } from '@aurorajs.dev/core-back';
+import { unsafeAllowMaskedPropertyQuery, type QueryStatement } from '@aurorajs.dev/core-back';
 // Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
 // authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse — the
 // ports sub-barrel is pure tokens/interfaces (same precedent as the barrel-cycle
 // deep-import fix; see memory 'Jest + @Auth ESM limitation').
 import {
   ACCOUNT_LOADER,
+  JWT_SIGNER,
   type IAccountLoader,
   type IJwtSigner,
-  JWT_SIGNER,
 } from '@aurora/modules/authentication/domain/ports';
 import { Inject, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
@@ -143,6 +143,15 @@ export class OAuthCreateTokenRefreshService {
   private async findRefreshToken(token: string): Promise<OAuthRefreshToken | null> {
     return await this.refreshTokenRepo.find({
       queryStatement: { where: { token: { eq: token } } } satisfies QueryStatement,
+      // masked-property-query-guard: `token` is `type: 'secret'` on OAuthRefreshToken. RFC 6749
+      // §6 requires resolving the row by the EXACT presented token — there is no other column to
+      // look it up by — so this lookup is exempted, named and reasoned, per design D4.
+      exemption: unsafeAllowMaskedPropertyQuery({
+        aggregate: 'OAuthRefreshToken',
+        properties: ['token'],
+        reason:
+          'RFC 6749 §6 refresh grant: the refresh-token row must be resolved by the exact presented token value; no other column identifies it.',
+      }),
     });
   }
 }

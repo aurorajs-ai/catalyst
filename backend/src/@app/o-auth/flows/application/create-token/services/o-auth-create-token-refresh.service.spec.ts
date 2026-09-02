@@ -181,6 +181,17 @@ describe('OAuthCreateTokenRefreshService', () => {
       expect(accessTokenRepo.findById).toHaveBeenCalledWith(ACCESS_TOKEN_ID);
     });
 
+    it('passes a masked-property-query-guard exemption naming "token" with a written reason', async () => {
+      await handler.main(buildInput());
+
+      const [findArgs] = refreshTokenRepo.find.mock.calls[0];
+      expect(findArgs.exemption).toBeDefined();
+      expect(findArgs.exemption.aggregate).toBe('OAuthRefreshToken');
+      expect(findArgs.exemption.properties).toEqual(['token']);
+      expect(typeof findArgs.exemption.reason).toBe('string');
+      expect(findArgs.exemption.reason.length).toBeGreaterThan(0);
+    });
+
     it('truncates userAgent longer than 255 chars', async () => {
       const longUA = 'a'.repeat(300);
       await handler.main(buildInput({ userAgent: longUA }));

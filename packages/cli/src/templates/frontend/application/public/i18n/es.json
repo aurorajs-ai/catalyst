@@ -21,7 +21,8 @@
   "DeleteTranslation": "Borrar traducción",
   "Edit": "Editar",
   "Errors": {
-    "UniqueConstraint": "Ya existe un registro con {{field}}: '{{value}}'."
+    "UniqueConstraint": "Ya existe un registro con {{field}}: '{{value}}'.",
+    "MaskedPropertyNotQueryable": "El campo \"{{property}}\" de {{aggregate}} no puede usarse para filtrar, ordenar ni agregar."
   },
   "DownloadCSV": "Descargar CSV",
   "DownloadExcel": "Descargar Excel",

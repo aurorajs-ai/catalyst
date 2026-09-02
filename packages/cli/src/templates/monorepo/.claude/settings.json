@@ -7,12 +7,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-required-setup.ts\"",
+            "command": "npx --loglevel=error tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-required-setup.ts\"",
             "timeout": 15
           },
           {
             "type": "command",
-            "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/scripts/generate-skills-index.ts\"",
+            "command": "npx --loglevel=error tsx \"$CLAUDE_PROJECT_DIR/.claude/scripts/generate-skills-index.ts\"",
             "timeout": 30
           },
           {
@@ -54,7 +54,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/instructions-loaded-log.ts\"",
+            "command": "npx --loglevel=error tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/instructions-loaded-log.ts\"",
             "timeout": 10
           }
         ]
@@ -66,7 +66,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/inject-prompt-context.ts\"",
+            "command": "npx --loglevel=error tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/inject-prompt-context.ts\"",
             "timeout": 15
           }
         ]
@@ -78,7 +78,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/architecture-checkpoint.ts\"",
+            "command": "npx --loglevel=error tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/architecture-checkpoint.ts\"",
             "timeout": 15
           }
         ]
@@ -88,12 +88,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/harness-rules-content-guard.ts\"",
+            "command": "npx --loglevel=error tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/harness-rules-content-guard.ts\"",
             "timeout": 15
           },
           {
             "type": "command",
-            "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/business-rules-injector.ts\"",
+            "command": "npx --loglevel=error tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/business-rules-injector.ts\"",
             "timeout": 15
           }
         ]
@@ -105,13 +105,13 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/format-with-prettier.ts\"",
+            "command": "npx --loglevel=error tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/format-with-prettier.ts\"",
             "timeout": 30,
             "statusMessage": "Formateando con Prettier…"
           },
           {
             "type": "command",
-            "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/lint-barrels.ts\"",
+            "command": "npx --loglevel=error tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/lint-barrels.ts\"",
             "timeout": 30,
             "statusMessage": "Lint de barrels (HR-BARRELS)…"
           }
@@ -122,7 +122,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/catalyst-regen-review.ts\"",
+            "command": "npx --loglevel=error tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/catalyst-regen-review.ts\"",
             "timeout": 30,
             "statusMessage": "Revisión post-regen (catalyst)…"
           }
