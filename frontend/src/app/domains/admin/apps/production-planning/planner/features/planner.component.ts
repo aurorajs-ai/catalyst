@@ -189,7 +189,7 @@ function initials(name: string | null, surname: string | null, fallback: string)
               />
             </div>
 
-            <hlm-popover>
+            <hlm-popover align="end">
               <button
                 class="relative"
                 hlmPopoverTrigger
@@ -216,7 +216,7 @@ function initials(name: string | null, surname: string | null, fallback: string)
               </button>
               <hlm-popover-content
                 *hlmPopoverPortal
-                class="w-64 space-y-1 p-2"
+                class="w-64 gap-1 p-2"
               >
                 @for (center of productionCenters(); track center.id) {
                   <label
@@ -224,7 +224,7 @@ function initials(name: string | null, surname: string | null, fallback: string)
                   >
                     <hlm-checkbox
                       [checked]="isCenterSelected(center.id)"
-                      (changed)="toggleCenter(center.id)"
+                      (checkedChange)="toggleCenter(center.id)"
                     />
                     {{ center.name }}
                   </label>
