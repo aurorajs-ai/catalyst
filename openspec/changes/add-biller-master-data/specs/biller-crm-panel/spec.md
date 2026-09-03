@@ -18,7 +18,7 @@ The panel SHALL present the seven biller modules grouped under a single navigati
 #### Scenario: A module without permission is not offered
 
 - **WHEN** an operator lacking a module's access permission opens the panel
-- **THEN** that module's navigation entry is not rendered and its route is not reachable
+- **THEN** that module's navigation entry is not rendered, and if the operator still requests that module's data the API rejects it with 401 or 403 so the screen renders empty
 
 #### Scenario: Every visible label resolves a translation
 
