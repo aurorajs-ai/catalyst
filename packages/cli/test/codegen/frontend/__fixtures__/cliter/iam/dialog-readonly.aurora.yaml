@@ -1,0 +1,25 @@
+boundedContextName: iam
+moduleName: dialog-readonly
+moduleNames: dialog-readonlies
+aggregateName: IamDialogReadonly
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+  detailMode: dialog
+excludedOperations:
+  - create
+  - createBatch
+  - updateById
+  - update
+  - updateAndIncrement
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120

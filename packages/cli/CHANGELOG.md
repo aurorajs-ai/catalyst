@@ -260,3 +260,96 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Consumers that do not regenerate after the CLI upgrade continue working
   with the legacy (non-recursive) pipeline — they lose the fix but nothing
   breaks.
+
+### Fixed
+
+- **[BREAKING] `additionalApi` name collision now fails generation instead of
+  silently overwriting an operation.** Every `additionalApi.path` is run
+  through the same class-name formula the standard ten operations use
+  (`PascalCase(bc) + PascalCase(action) + PascalCase(segments)`). If the
+  derived name collides with a standard operation's own generated class OR
+  with another `additionalApi` declared on the same aggregate, `catalyst
+  generate` now aborts before writing any file, naming the offending
+  aggregate, the colliding `additionalApi.path`, and the standard/`
+  additionalApi` name it collides with. **Remedy:** rename the offending
+  `additionalApi.path` so its derived class name is unique within the
+  aggregate. A repo-wide sweep of every `*.aurora.yaml` in this monorepo
+  found zero latent collisions (see `openspec/changes/harden-generator-
+  emission-contract/tasks.md`, task 1.1) — this is breaking only for an
+  external consumer YAML that happens to declare a colliding name.
+
+- **[BREAKING] `getRaw` on an aggregate with a masked (`secret`/`password`)
+  property now fails generation instead of emitting an unformatted read
+  path.** `getRaw` bypasses `@Format`, which is the only mechanism that
+  masks a `secret`/`password` property on read — leaving `getRaw` enabled
+  on such an aggregate silently exposes the raw value with no masking and no
+  warning. `catalyst generate` now aborts before writing any file, naming
+  the aggregate, the masked property, and the remedy. **Remedy:** add
+  `getRaw` to the aggregate's `excludedOperations`, or drop the masked
+  (`secret`/`password`) type declaration if the property was never meant to
+  be masked. Non-breaking in this repository: all four aggregates that
+  declare a masked property (`iam/user`, `o-auth/application`,
+  `o-auth/access-token`, `o-auth/refresh-token`) already exclude `getRaw`.
+
+- A masked (`secret`/`password`) property's GraphQL SDL output field is now
+  emitted nullable, with an explanatory doc-comment ("Always masked to
+  `undefined` by `@Format` on read — declared nullable here to tolerate
+  that."). Previously a non-nullable masked property (e.g. `iam/user`'s
+  `password`) produced a `!` field the runtime could never actually satisfy
+  once `@Format` masks it to `undefined`, a latent `GraphQLError:
+  Cannot return null for non-nullable field` waiting for the first read.
+  Non-breaking; visible in the diff on the next regen of any aggregate with
+  a masked property. A consumer who hand-patched the field nullable already
+  will find the `.origin` proposal converges with their patch.
+
+- A relation column (FK owner, HasOne navigation, or many-to-many) whose
+  resolved `displayField` is NOT text-shaped (`varchar`/`text`/`char`, or
+  the masked-on-read text clones — everything else: `id`/uuid, numeric,
+  boolean, date/time, …) is now emitted WITHOUT `searchable`/`filterable`.
+  The search box and filter UI both build a bare `iLike` predicate, which
+  Postgres rejects against a non-text column (`42883`, `operator does not
+  exist: uuid ~~* unknown`) — measured on `access-token.columns.ts`'s
+  `refreshToken.id` column after `refresh-token`'s `displayField` moved off
+  a masked property. The column itself is unchanged otherwise: still
+  emitted, labelled, `sortable` where it already was, `exportable`. Non-
+  breaking; visible in the diff on the next regen of any relation column
+  labelled by a non-text target. A consumer who hand-patched this already
+  (as `access-token.columns.ts` was) will find the `.origin` proposal
+  converges with their patch byte-for-byte.
+
+- An emitted file that imports a `@api/graphql` type whose sole declaring
+  artifact (the aggregate's own GraphQL SDL) this run excluded via
+  `excludedFiles` is now REPORTED as a declared-surface obligation — module,
+  excluded artifact, importing file, imported type — instead of failing
+  silently at compile/runtime with no diagnostic pointing at the cause. The
+  import and the file are still emitted (the generator cannot know whether a
+  hand-maintained replacement declares the type, so it does not abort and
+  does not skip the import). Per-occurrence detail under `--verbose`; the
+  count is always printed in the closing summary. Non-breaking.
+
+- **`saveLockFiles` now MERGES a run's rendered entries into the lock it
+  loaded instead of replacing the whole `files` array.** Any path the run
+  did NOT render — a file excluded via `excludedOperations`, or a bounded-
+  context file only ever patched in place by `CodeWriter` (e.g.
+  `<bc>.seed.ts`) — silently disappeared from the lock under the old
+  replace semantics; the NEXT regen then read the missing entry as
+  "unmodified" and overwrote the file with no `.origin` and no warning.
+  Measured on 2026-09-02: five entries vanished on every
+  `o-auth/access-token`/`o-auth/refresh-token` regen. An entry for a path
+  not rendered this run is now preserved verbatim UNLESS its file no longer
+  exists on disk, in which case it is dropped. Non-breaking; existing lock
+  files gain no new entries on their own — only future drops are prevented.
+
+- **The `features/index.ts` barrel no longer `export *`s a `<mod>-form.component.ts`
+  the generator did not write.** `front.handler.ts` already stopped WRITING the form
+  component when `front.detailMode: dialog` has both `create` and `updateById`
+  excluded (no affordance left to open the dialog it would be embedded in — see the
+  entry above this one, section 5 follow-up #7), but the barrel template kept
+  deciding independently, from the module's own `excludedFiles` only, so it never
+  learned about that dynamic condition. A module hitting this shape got a barrel
+  exporting a nonexistent file and failed to compile. Both decisions now go through
+  ONE shared predicate (`isFormComponentEmitted`), so they cannot diverge again.
+  Non-breaking; a consumer regenerating an existing module in this shape will see
+  the barrel's `export *` line disappear — if a hand-written `*-form.component.ts`
+  is still sitting on disk from before this fix and nothing else references it, it
+  is now dead code and should be deleted.

@@ -96,7 +96,7 @@ function makeCtx(schema: ModuleDefinitionSchema): GenerationContext {
 }
 
 function makeResult(): GenerationResult {
-  return { lockFiles: [], originFiles: [], patchedFiles: [] };
+  return { declaredSurfaceObligations: [], lockFiles: [], originFiles: [], patchedFiles: [] };
 }
 
 describe('addPivotReferences — pivot permission seeding (D3)', () => {

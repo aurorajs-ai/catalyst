@@ -46,12 +46,67 @@ export function loadLockFiles(
   }
 }
 
+/**
+ * Merges a run's rendered lock entries into the lock it loaded (design.md D13,
+ * Defect G). Replacing the whole `files` array (the previous behaviour) drops
+ * any path the run did not render — an `excludedOperations` path
+ * (`file-manager.ts` `continue`s before `writeFile`, the only place that
+ * pushes to `result.lockFiles`) or a bounded-context file only ever patched
+ * in place by `CodeWriter.addSeedPermissions()` (which never pushes at all).
+ * The NEXT regen then reads the missing entry as "unmodified" and overwrites
+ * the file with no `.origin` and no warning — the protection is silently
+ * uninstalled by the very run that was supposed to maintain it.
+ *
+ * Per-path resolution:
+ * - **Rendered this run** → replaced by the new integrity (unchanged behaviour).
+ * - **Not rendered, but still on disk** → preserved verbatim. Both measured
+ *   causes above land here.
+ * - **Not rendered, and the file no longer exists on disk** → dropped. This is
+ *   the one case where forgetting is correct (a rename or deletion) — without
+ *   it the lock would grow forever.
+ *
+ * Rejected alternative (design.md D13): have every `CodeWriter` patcher push
+ * its own lock entry. It fixes only the "patched in place" sub-case, and it
+ * would make the lock claim TEMPLATE ownership of a file the templates do not
+ * render — a false claim that would then produce misleading `.origin`
+ * proposals. Merging at this single persistence seam has no such cost.
+ */
+export function mergeLockFiles(
+  previousLockFiles: LockFile[],
+  renderedLockFiles: LockFile[],
+  cwd: string = process.cwd(),
+): LockFile[] {
+  const renderedByPath = new Map(renderedLockFiles.map((entry) => [entry.path, entry]));
+  const seenPaths = new Set<string>();
+  const merged: LockFile[] = [];
+
+  for (const previous of previousLockFiles) {
+    seenPaths.add(previous.path);
+    const rendered = renderedByPath.get(previous.path);
+    if (rendered) {
+      merged.push(rendered);
+      continue;
+    }
+
+    if (fs.existsSync(path.join(cwd, previous.path))) {
+      merged.push(previous);
+    }
+  }
+
+  for (const rendered of renderedLockFiles) {
+    if (!seenPaths.has(rendered.path)) merged.push(rendered);
+  }
+
+  return merged;
+}
+
 /** Save lock files to `cliter/{boundedContext}/.locks/{scope}/{moduleName}.lock.json`. */
 // eslint-disable-next-line max-params
 export function saveLockFiles(
   boundedContextName: string,
   moduleName: string,
-  lockFiles: LockFile[],
+  previousLockFiles: LockFile[],
+  renderedLockFiles: LockFile[],
   scope: Scope,
   cwd: string = process.cwd(),
 ): void {
@@ -62,12 +117,13 @@ export function saveLockFiles(
   }
 
   const lockPath = path.join(dir, `${moduleName}.lock.json`);
+  const mergedLockFiles = mergeLockFiles(previousLockFiles, renderedLockFiles, cwd);
 
   fs.writeFileSync(
     lockPath,
     JSON.stringify(
       {
-        files: lockFiles,
+        files: mergedLockFiles,
         version: LOCK_JSON_VERSION,
       },
       null,

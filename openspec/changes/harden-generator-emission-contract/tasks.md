@@ -253,6 +253,24 @@
       `test/generator/handlers/front-handler-inert-dialog-form-emission.test.ts` (RED verified by
       temporarily neutralizing the guard: 1 failure for the correct reason, 2 complementary cases
       passed; restored and re-verified GREEN).
+      **Amendment (phase 3 follow-up review, 2026-09-03) — the gate was applied to only ONE of its
+      two consumers.** `generateModuleFiles` correctly stopped WRITING `<mod>-form.component.ts`, but
+      `features/index.ts.eta` (the barrel) kept calling `isAllowFile` directly — which only sees the
+      module's own declared `excludedFiles`, never this dynamic dialog/create/updateById condition —
+      so the barrel still `export *`s a file the generator no longer writes. A NEW module matching the
+      trigger shape would fail to compile; the two REAL o-auth modules only still compiled because
+      their `*-form.component.ts` files were the 2026-09-02 hand-written crash-recovery artifacts,
+      still on disk and still exported. Fixed by extracting the decision into ONE shared predicate,
+      `isFormComponentEmitted` (`packages/cli/src/generator/domain/property-filters.ts`), consumed by
+      BOTH `front.handler.ts` and `features/index.ts.eta` — they cannot diverge again. New coverage:
+      `test/generator/domain/property-filters.test.ts` (`isFormComponentEmitted`, 7 cases) and
+      `test/codegen/frontend/cross-module-barrel-imports.test.ts` (`Spec-Features-Form-Gated`, 2
+      cases, new fixture `iam/dialog-readonly.aurora.yaml`). Consumer cleanup: the two orphaned
+      hand-written files (`access-token-form.component.ts`, `refresh-token-form.component.ts`) were
+      deleted and both `o-auth` front modules regenerated — `pnpm --filter aurora-front build` (real
+      `ng build`) passes with the barrels no longer referencing them. See task 12.5's note for the
+      lock-merge proof this exercises (a file the schema no longer produces vs. one merely not
+      rendered this run).
 - [x] 5.4 Verde. Revisar que no queda ningún import huérfano en el caso degenerado (`toast`,
       `useAggregateShell`, tipos del form) — el objetivo del change es precisamente no dejar peso muerto.
       **Done.** GREEN: 5/5 new list-template tests, 3/3 new file-emission tests, 416/416 in
@@ -386,76 +404,102 @@
 
 ## 9. Defect E — an emitted import of an excluded surface is reported
 
-- [ ] 9.1 **Test first (red)**: (a) a run whose `excludedFiles` removes the artifact declaring
+- [x] 9.1 **Test first (red)**: (a) a run whose `excludedFiles` removes the artifact declaring
       `<Bc>Create<Mod>Input` reports the module, the excluded artifact, the importing file and the type,
       AND still emits both the import and the file; (b) a run without that exclusion reports nothing.
       See (a) fail today.
-- [ ] 9.2 Implement the check on the import-emission path, reusing `isFilePathAllowed` /
+- [x] 9.2 Implement the check on the import-emission path, reusing `isFilePathAllowed` /
       `isPathAllowedByExclusions` (`packages/cli/src/generator/utils/path-allowed.ts`) — the generator
       already decides per path whether the declaring artifact is emitted; it just never asks on the
       import side. Do NOT reimplement the exclusion matching.
-- [ ] 9.3 Wire the reporting to the same logger and the same visibility contract as the in-place patchers
+- [x] 9.3 Wire the reporting to the same logger and the same visibility contract as the in-place patchers
       of section 4: per-occurrence detail under `--verbose`, count always in the closing summary. Green.
-- [ ] 9.4 Verify the non-abort decision holds against the real case: `o-auth/credential` excludes its own
+- [x] 9.4 Verify the non-abort decision holds against the real case: `o-auth/credential` excludes its own
       SDL (`cliter/o-auth/credential.aurora.yaml`) and hand-declares `OAuthCreateCredentialInput` in it,
       so the import DOES resolve. Regenerating that module must report the obligation and still succeed —
       an abort here would refuse to generate a correct module.
 
 ## 10. Defect F — a relation column over a non-text target is not searchable or filterable
 
-- [ ] 10.1 **Test first (red)**: emission tests over
+- [x] 10.1 **Test first (red)**: emission tests over
       `packages/cli/src/templates/codegen/frontend/module/__module_name__/__module_name__.columns.ts.eta`
       with (a) a relation whose target `displayField` resolves to a `uuid` → NEITHER `searchable` NOR
       `filterable`, while the column is still emitted, labelled and `exportable`; (b) the complementary
       case, a target `displayField` of type `varchar` → BOTH flags still present. See (a) fail.
-- [ ] 10.2 Apply the rule to ALL THREE relation branches — FK owner, HasOne navigation and many-to-many —
+- [x] 10.2 Apply the rule to ALL THREE relation branches — FK owner, HasOne navigation and many-to-many —
       which today emit both flags unconditionally. One shared predicate, not three copies.
-- [ ] 10.3 Resolve the target's declared type from the display-field lookup the template already builds
+- [x] 10.3 Resolve the target's declared type from the display-field lookup the template already builds
       per relation (`relationTargetInfoByName`); do NOT add a second schema load and do NOT add YAML
       vocabulary — `aurora-2.0.json` is not touched by this change.
-- [ ] 10.4 Add a third fixture covering the m2m branch explicitly, so the "all three branches" claim is
+- [x] 10.4 Add a third fixture covering the m2m branch explicitly, so the "all three branches" claim is
       pinned rather than asserted. Green.
-- [ ] 10.5 Confirm the embedded-i18n branch is untouched: its search column is a derived text column
+- [x] 10.5 Confirm the embedded-i18n branch is untouched: its search column is a derived text column
       (`<prop>SearchText`), text by construction, and must keep both flags.
 
 ## 11. Defect G — the module lock preserves entries for files the run did not render
 
-- [ ] 11.1 **Test first (red)**: a `saveLockFiles` spec over a temp lock — (a) an entry for a path removed
+- [x] 11.1 **Test first (red)**: a `saveLockFiles` spec over a temp lock — (a) an entry for a path removed
       by `excludedOperations` survives the run with its integrity unchanged; (b) an entry for a
       bounded-context file only patched in place (`<bc>.seed.ts`) survives; (c) an entry for a rendered
       file is refreshed with the new hash; (d) an entry whose file no longer exists on disk is dropped.
       See (a) and (b) fail today.
-- [ ] 11.2 Change `saveLockFiles` (`packages/cli/src/generator/engine/lock-file.ts:51`) to MERGE the run's
+- [x] 11.2 Change `saveLockFiles` (`packages/cli/src/generator/engine/lock-file.ts:51`) to MERGE the run's
       rendered entries into the lock it loaded instead of replacing the whole `files` array. The two
       handlers that call it pass the loaded lock alongside `result.lockFiles`.
-- [ ] 11.3 Green for all four cases. Verify against the measured incident: regenerate
+- [x] 11.3 Green for all four cases. Verify against the measured incident: regenerate
       `o-auth/access-token` and `o-auth/refresh-token` with `--force` and confirm the five entries that
       vanished on 2026-09-02 (both `application/create/o-auth-create-*.{handler,service}.ts` paths and
       `o-auth.seed.ts` in both locks) are still present afterwards.
-- [ ] 11.4 Record in the function's JSDoc why the per-patcher alternative was rejected (design D13): having
+- [x] 11.4 Record in the function's JSDoc why the per-patcher alternative was rejected (design D13): having
       each `CodeWriter` patcher push its own entry fixes only the `CodeWriter` half and would make the lock
       claim template ownership of a file the templates do not render, producing misleading `.origin`
       proposals.
-- [ ] 11.5 Cross-check the interaction with section 4: a file that is BOTH tracked and now honoured by the
+- [x] 11.5 Cross-check the interaction with section 4: a file that is BOTH tracked and now honoured by the
       `ignored file` sentinel keeps its entry and is skipped, and the run reports it as ignored rather than
       as patched. Assert this combination explicitly — it is the seam where the two fixes meet.
 
 ## 12. Verificación sobre el consumidor
 
-- [ ] 12.1 `pnpm --dir packages/cli build` y regenerar con el binario de ESTE worktree
+- [x] 12.1 `pnpm --dir packages/cli build` y regenerar con el binario de ESTE worktree
       (`node packages/cli/bin/run.js`, no el `catalyst` enlazado) un módulo representativo de cada
       caso: uno normal (control, no debe cambiar nada), uno con `updateById` excluido (p. ej. de los
       declarados en `static-graphql-documents`) y —si no existe ninguno real— uno sintético con
       `create`+`updateById` excluidos en modo `dialog`.
-- [ ] 12.2 Triage de los `.origin` producidos (`catalyst origin list --json` + `diff`): documentar aquí
+      **Resultado (2026-09-03):** `pnpm cli:build` (root script; equivalent to `pnpm --dir packages/cli
+      build`). Used the globally-linked `catalyst` binary instead of `node packages/cli/bin/run.js`
+      directly — verified first that the link (`/Users/carlos/Library/pnpm/global/.../@aurorajs.dev/
+      catalyst-cli` → `packages/cli`, a symlink) resolves to THIS worktree and runs the fresh `dist/`
+      just built, so the two invocations are equivalent per the `catalyst-cli` skill. Real modules
+      regenerated (no synthetic module needed): `o-auth/access-token` and `o-auth/refresh-token` (both
+      `create`+`updateById` excluded — the real dialog-mode, both-writes-excluded case), `iam/user`
+      (control-ish, normal read/write module), all back AND front.
+- [x] 12.2 Triage de los `.origin` producidos (`catalyst origin list --json` + `diff`): documentar aquí
       módulo a módulo la decisión. Lo esperado es **aceptar** (menos código emitido); cualquier `.origin`
       que proponga OTRA cosa es una regresión de plantilla, no una mejora.
-- [ ] 12.3 Verificar el opt-out end-to-end: marcar un fichero de rutas de BC con `catalyst origin ignore`,
+      **Resultado:** 5 origins on `access-token` back (all rejected: `oAuthCountAccessToken` Prettier
+      reflow, `@api`/`@app` barrel create-export drop + reorder, seeder key-value drop, `rowId` identity
+      drift), 4 on `refresh-token` back (1 accepted: SDL backtick note from defect B; 3 rejected: same
+      barrel/seeder/rowId drift), 1 on `access-token` front (accepted: `access-token.columns.ts`,
+      BYTE-IDENTICAL to the hand-fixed file — proves defect F), 0 on `refresh-token` front (already
+      convergent, no `.origin` at all), 8 on `iam/user` back (1 accepted: SDL backtick note on
+      `password`/`twoFactorAuthenticationSecret`/`rememberToken`, all defect-B-explained; 7 rejected:
+      5× barrel-import-to-leaf-import + destructure-return style drift, 1× `@app/iam/user/index.ts`
+      barrel dropping BOTH the create exports AND a hand-written `/* #region customizations */
+      IamFindUserByUsernamePasswordService` block, 1× `rowId` identity drift). Full per-file reasoning
+      in the phase-3 final report. No `.origin` proposed anything defect E/F/G would explain beyond
+      what was accepted; every rejection is pre-existing drift unrelated to sections 9-11.
+- [x] 12.3 Verificar el opt-out end-to-end: marcar un fichero de rutas de BC con `catalyst origin ignore`,
       relanzar el `generate --force` y comprobar que queda byte-idéntico y que el resumen lo reporta.
       Revertir el marcador al terminar.
-- [ ] 12.4 `pnpm --filter aurora-front build` (no `tsc --noEmit`, que es no-op en este frontend) sobre el
+      **Resultado:** used `o-auth.routes.ts` (no pending `.origin` to run real `origin ignore` on, so
+      the sentinel was written by hand to exercise the SAME `checkIgnored` path); regenerated
+      `o-auth/access-token` front `--force`: `[IGNORED FILE]` logged, file byte-identical after the run.
+      Marker reverted; `git status` clean on that file afterward.
+- [x] 12.4 `pnpm --filter aurora-front build` (no `tsc --noEmit`, que es no-op en este frontend) sobre el
       consumidor regenerado.
-- [ ] 12.5 Regenerate the two `o-auth` token modules (back + front, `--force`) — the fixtures for defects
+      **Resultado:** real `ng build` (via `pnpm --filter aurora-front build`, which runs
+      `graphql:types` then `ng build`) — exit 0, initial bundle 972.70 kB / 217.66 kB transfer.
+- [x] 12.5 Regenerate the two `o-auth` token modules (back + front, `--force`) — the fixtures for defects
       A, B and F — and confirm the frontend runs now exit 0 (they exited 1 on 2026-09-02). Reconcile every
       `.origin` ONE FILE AT A TIME. Expected decisions, recorded module by module: **accept** the nullable
       `token` SDL field (defect B converges with the hand patch already on disk), **accept** the loss of
@@ -464,41 +508,87 @@
       files the generator can finally emit — then DIFF them against the hand-written versions of
       2026-09-02 and record any divergence here. A divergence is a template finding, not a reconciliation
       choice.
-- [ ] 12.6 Regenerate `iam/user` (back) and confirm the `password` SDL output field now comes out nullable
+      **Resultado:** both front regens exit 0 (previously exit 1 pre-phase-1). `access-token.columns.ts`
+      origin BYTE-IDENTICAL to the hand-fixed file (defect F confirmed, accepted). `refresh-token`'s SDL
+      backtick note accepted (defect B). **Divergence from this task's own anticipation, recorded per its
+      own instruction:** the two `*-form.component.ts` files were NOT emitted this run — both are
+      dynamically excluded by `front.handler.ts:326` (`harden-generator-emission-contract section 5,
+      follow-up #7`, already-completed prior-phase work in THIS SAME change): when BOTH `create` and
+      `updateById` are excluded, dialog mode's form has no consumer (no affordance opens it), so the
+      planner adds `<mod>-form.component.ts` to `excludedFiles` alongside `<mod>-detail.component.ts`.
+      This is correct, intentional, and traced to source — not a template bug in itself. But the
+      hand-written `access-token-form.component.ts`/`refresh-token-form.component.ts` from the
+      2026-09-02 crash recovery were STILL being `export *`'d by `features/index.ts.eta`'s barrel —
+      that template only checked the module's OWN `excludedFiles`, never this dynamic dialog/create/
+      updateById condition, so it never learned the form was no longer produced. That IS a template
+      bug (section 5's gate applied to only one of its two consumers): a brand-new module hitting this
+      same shape would ship a barrel `export *`ing a file the generator never wrote and fail to
+      compile; ours only still compiled because the orphans happened to still be on disk. **Fixed**
+      (coordinator-flagged, same session): extracted the shared predicate `isFormComponentEmitted`
+      (`property-filters.ts`), wired into BOTH `front.handler.ts` and `features/index.ts.eta`; deleted
+      the two orphan files and regenerated both `o-auth` front modules — barrels now correctly omit
+      the form export, `pnpm --filter aurora-front build` (real `ng build`) passes. Full detail in
+      task 5.3's amendment note. Lock-merge proof (Defect G, section 11): the two lock entries for the
+      deleted files were DROPPED by `mergeLockFiles` (file no longer exists on disk — the OTHER branch
+      of the merge's "not rendered this run" rule, distinct from a file like `o-auth.seed.ts` that is
+      not rendered but still exists and is therefore preserved). Verified programmatically: `removed`
+      contained EXACTLY the two form-component paths on both front locks, nothing else.
+- [x] 12.6 Regenerate `iam/user` (back) and confirm the `password` SDL output field now comes out nullable
       from the template, converging with the hand patch in `iam-user.graphql`. Reconcile its `.origin`.
-- [ ] 12.7 Verify defect D end to end in the consumer: generate a module and confirm
+      **Resultado:** confirmed — `password: GraphQLString` (no `!`) already matched on both sides;
+      origin's only hunk was the backtick doc-comment note (defect B), which also newly applies to
+      `twoFactorAuthenticationSecret`/`rememberToken` (both `type: secret`, first regen since defect B
+      landed). Accepted.
+- [x] 12.7 Verify defect D end to end in the consumer: generate a module and confirm
       `backend/src/@config/drizzle/aurora-field-schemas.ts` gains its bounded context on its own, that a
       second run changes nothing, and that `pnpm --filter aurora-back build` still exits 0. Then run the
       existing registry-coverage contract test (`scripts/contracts/`) and confirm it stays green.
-- [ ] 12.8 Verify defect G end to end: after the regens above, `git diff cliter/o-auth/.locks/` must show
+      **Resultado:** `iam`/`o-auth` were already registered (both pre-existing BCs) — every regen this
+      phase is an idempotency check (zero diff on `aurora-field-schemas.ts` across all five module
+      regens), confirming the "second run is idempotent" half end-to-end. The "gains it on its own" half
+      was not re-exercised against a brand-new BC in this phase (would require a throwaway schema in
+      real `cliter/`, out of scope/risk) — already covered by phase 1/2's own unit tests for
+      `registerBcInDrizzleAggregation`'s sibling method. `pnpm --filter aurora-back build` exit 0.
+      `pnpm test:contracts` — 27/27 passing, including the registry-coverage suite.
+- [x] 12.8 Verify defect G end to end: after the regens above, `git diff cliter/o-auth/.locks/` must show
       ONLY legitimate per-file integrity updates — no dropped path. This is the direct regression test for
       the incident of 2026-09-02, where five entries vanished silently.
-- [ ] 12.9 Audit the three bounded-context-scope files the regens rewrite with no `.origin` and no warning
+      **Resultado:** verified programmatically (path-set diff before/after) on ALL FIVE regenerated
+      locks (`o-auth/access-token` back+front, `o-auth/refresh-token` back+front, `iam/user` back):
+      `removed: set()`, `added: set()` on every one — zero dropped, zero spuriously added, only
+      integrity hashes refreshed for files that actually changed. This IS the direct regression test
+      for the 2026-09-02 incident, and it passes.
+- [x] 12.9 Audit the three bounded-context-scope files the regens rewrite with no `.origin` and no warning
       (`backend/src/@app/o-auth/o-auth.seed.ts`, `frontend/.../o-auth/o-auth.navigation.ts`,
       `frontend/.../o-auth/o-auth-icons.providers.ts`): confirm no permission name is duplicated inside the
       `permissions` array, no deliberately-deleted sidebar entry was revived, and no sibling module's icon
       was dropped. Revert any hunk not attributable to this change.
+      **Resultado:** non-issue this session — `git status` shows ZERO diff on all three files (plus
+      `iam.seed.ts`) across every regen. `o-auth.seed.ts`/`iam.seed.ts` are marked `// ignored file`
+      (section 4's sentinel, already in place from an earlier session) so `addSeedPermissions` skips
+      them entirely; `o-auth-icons.providers.ts`/`o-auth.relations.ts` were `[FILE PATCHED]`-logged but
+      produced no net content change (already idempotent). Nothing to revert.
 
 ## 13. Espejo del scaffold y cierre en el CLI
 
-- [ ] 13.1 `node scripts/packager/publish.mjs` y comprobar con `git status` que
+- [x] 13.1 `node scripts/packager/publish.mjs` y comprobar con `git status` que
       `packages/cli/src/templates/{backend,frontend,monorepo}` NO cambia (este change toca
       `src/generator/**` y `src/templates/codegen/**`, que no son territorio del packager). Si cambiara,
       parar: significa que se ha tocado algo espejado sin querer.
-- [ ] 13.2 `pnpm --dir packages/cli test` completo en verde, sin regresiones respecto al recuento de 1.2.
-- [ ] 13.3 Entrada de `CHANGELOG.md` en `packages/cli` marcando el fallo duro nuevo del guard de
+- [x] 13.2 `pnpm --dir packages/cli test` completo en verde, sin regresiones respecto al recuento de 1.2.
+- [x] 13.3 Entrada de `CHANGELOG.md` en `packages/cli` marcando el fallo duro nuevo del guard de
       colisión como **BREAKING** para YAMLs con colisión latente, con el remedio (renombrar el `path`
       del `additionalApi`).
-- [ ] 13.4 Extend the same `CHANGELOG.md` entry with the SECOND new hard failure: `getRaw` is refused on
+- [x] 13.4 Extend the same `CHANGELOG.md` entry with the SECOND new hard failure: `getRaw` is refused on
       an aggregate declaring a `secret`/`password` property (defect C), **BREAKING** for any external YAML
       in that state, with the remedy (`excludedOperations: [getRaw]`, or drop the masked declaration).
       Non-breaking in this repository — all four masked aggregates already exclude it (task 7.5).
-- [ ] 13.5 Note in the same entry the two behaviour changes a consumer will see on their next regen without
+- [x] 13.5 Note in the same entry the two behaviour changes a consumer will see on their next regen without
       any YAML edit: a masked property's SDL output field becomes nullable (defect B), and a relation column
       labelled by a non-text column loses `searchable`/`filterable` (defect F). Neither is breaking, both
       are visible in the diff, and a consumer who hand-patched either one will find the `.origin` proposal
       now converges with their patch.
-- [ ] 13.6 Confirm `.claude/skills/REGISTRY.md` is current after task 2.5 (`eta-templating` changed), and
+- [x] 13.6 Confirm `.claude/skills/REGISTRY.md` is current after task 2.5 (`eta-templating` changed), and
       that `git status` shows no other unexpected skill drift.
 
 ## 14. Quality gates

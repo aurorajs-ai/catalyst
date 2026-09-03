@@ -113,7 +113,7 @@
       "path": "backend/src/@api/o-auth/refresh-token/dto/index.ts"
     },
     {
-      "integrity": "sha1:812edb1d4fe5e1c81589ca4066dfbc32feebc9d8",
+      "integrity": "sha1:18f6033da0942242a85009a5af061fe3bcd077c3",
       "path": "backend/src/@api/o-auth/refresh-token/graphql/o-auth-refresh-token.graphql"
     },
     {

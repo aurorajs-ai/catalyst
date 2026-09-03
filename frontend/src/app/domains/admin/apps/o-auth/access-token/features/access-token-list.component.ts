@@ -20,8 +20,8 @@ import {
   TableFilters,
   TablePagination,
   TableSearch,
-  useAggregateShell,
   useBreadcrumbs,
+  useGraphqlList,
   usePaginatedDataTable,
   type DataTableColumnDef,
   type DataTableData,
@@ -32,15 +32,11 @@ import { lucideHash } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmDialogImports } from '@spartan-ng/helm/dialog';
-import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type OAuthAccessToken } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getAccessTokenStandaloneColumns } from '../access-token.columns';
-import { ACCESS_TOKEN_DETAIL_CONFIG } from '../data-access/access-token.detail-config';
 import { ACCESS_TOKEN_LIST_CONFIG } from '../data-access/access-token.list-config';
-import { AccessTokenFormComponent } from './access-token-form.component';
 import { AccessTokenListActionsCell } from './access-token-list-actions-cell.component';
 
 @Component({
@@ -55,9 +51,6 @@ import { AccessTokenListActionsCell } from './access-token-list-actions-cell.com
     TableSearch,
     HlmAlertDialogImports,
     HlmButtonImports,
-    HlmDialogImports,
-    HlmSpinnerImports,
-    AccessTokenFormComponent,
   ],
   providers: [provideIcons({ lucideHash }), provideTranslocoScope('o-auth')],
   host: { class: 'block' },
@@ -110,55 +103,6 @@ import { AccessTokenListActionsCell } from './access-token-list-actions-cell.com
       <!-- Pagination -->
       <au-table-pagination [table]="paginated.table" />
 
-      <!-- Create / edit dialog -->
-      <hlm-dialog
-        [state]="dialogOpen() ? 'open' : 'closed'"
-        (closed)="dialogOpen.set(false)"
-      >
-        <hlm-dialog-content
-          *hlmDialogPortal="let ctx"
-          class="max-h-[90vh] w-[min(92vw,42rem)] overflow-y-auto sm:max-w-none"
-        >
-          <hlm-dialog-header>
-            <h3 hlmDialogTitle>
-              {{ dialogMode() === 'new' ? t('Create') : t('Edit') }}
-              {{ t('o-auth.access-token.AccessToken') }}
-            </h3>
-            <p hlmDialogDescription>{{ t('o-auth.access-token.AccessTokenDetailsDescription') }}</p>
-          </hlm-dialog-header>
-          <au-access-token-form
-            #form
-            [initial]="dialogInitial()"
-            [mode]="dialogMode()"
-            (save)="onDialogSave($event)"
-            (cancel)="ctx.close()"
-          />
-          <hlm-dialog-footer>
-            <button
-              type="button"
-              hlmBtn
-              variant="outline"
-              (click)="ctx.close()"
-            >
-              {{ t('Cancel') }}
-            </button>
-            <button
-              type="submit"
-              [disabled]="
-                form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
-              "
-              form="access-token-form"
-              hlmBtn
-            >
-              @if (shell.loading()) {
-                <hlm-spinner class="text-sm" />
-              }
-              {{ dialogMode() === 'new' ? t('Create') : t('Save') }}
-            </button>
-          </hlm-dialog-footer>
-        </hlm-dialog-content>
-      </hlm-dialog>
-
       <!-- Delete confirmation dialog -->
       <hlm-alert-dialog>
         <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
@@ -202,9 +146,6 @@ export default class AccessTokenListComponent {
 
   // state
   readonly accessTokenToDelete = signal<OAuthAccessToken | null>(null);
-  readonly dialogOpen = signal(false);
-  readonly dialogMode = signal<'new' | 'edit'>('new');
-  readonly dialogInitial = signal<OAuthAccessToken | null>(null);
 
   // columns
   private readonly baseColumns = getAccessTokenStandaloneColumns({ translator: this.transloco });
@@ -242,12 +183,9 @@ export default class AccessTokenListComponent {
 
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.AccessTokens' }]);
-  readonly shell = useAggregateShell<OAuthAccessToken>({
-    listConfig: ACCESS_TOKEN_LIST_CONFIG,
-    detailConfig: ACCESS_TOKEN_DETAIL_CONFIG,
-  });
+  private readonly list = useGraphqlList<OAuthAccessToken>(ACCESS_TOKEN_LIST_CONFIG);
   protected readonly paginated = usePaginatedDataTable<OAuthAccessToken>({
-    paginate: (input) => this.shell.list.paginate(input),
+    paginate: (input) => this.list.paginate(input),
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
@@ -262,20 +200,6 @@ export default class AccessTokenListComponent {
 
   // ─── methods ────────────────────────────────────────────────
 
-  async onDialogSave(value: OAuthAccessToken) {
-    try {
-      await this.shell.save(value, this.dialogMode());
-      const verb = this.dialogMode() === 'new' ? 'Created.M' : 'Saved.M';
-      toast.success(
-        `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
-      );
-      this.dialogOpen.set(false);
-      await this.paginated.refetch();
-    } catch {
-      // error displayed by GRAPHQL_ERROR_HANDLER
-    }
-  }
-
   onDelete(accessToken: OAuthAccessToken) {
     this.accessTokenToDelete.set(accessToken);
     this.deleteDialog()?.open();
@@ -286,7 +210,7 @@ export default class AccessTokenListComponent {
     if (!accessToken) return;
 
     try {
-      await lastValueFrom(this.shell.list.deleteById!(accessToken.id));
+      await lastValueFrom(this.list.deleteById!(accessToken.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

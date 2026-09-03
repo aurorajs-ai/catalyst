@@ -168,6 +168,7 @@ describe('cross-schema-resolver', () => {
       expect(info).to.deep.equal({
         i18nName: 'labelI18n',
         isEmbeddedI18n: true,
+        isTextDisplayField: true,
         name: 'label',
         searchTextName: 'labelI18nSearchText',
       });
@@ -178,6 +179,7 @@ describe('cross-schema-resolver', () => {
 
       expect(info).to.deep.equal({
         isEmbeddedI18n: false,
+        isTextDisplayField: true,
         name: 'label',
       });
     });
@@ -189,7 +191,22 @@ describe('cross-schema-resolver', () => {
 
       expect(info).to.deep.equal({
         isEmbeddedI18n: false,
+        isTextDisplayField: true,
         name: 'name',
+      });
+    });
+
+    // Defect F (harden-generator-emission-contract, design.md D12): a target
+    // whose displayField resolves to a non-text type (here `id`, a Postgres
+    // `uuid` column) must NOT be reported as searchable/filterable-eligible.
+    it('target whose displayField resolves to a non-text type (id/uuid) reports isTextDisplayField: false', () => {
+      const info = withFixturesCwd(() => getTargetDisplayFieldInfo('iam/section-id-display'));
+
+      expect(info).to.deep.equal({
+        isEmbeddedI18n: false,
+        isTextDisplayField: false,
+        name: 'id',
+        nonTextSqlTypeNoun: 'uuid',
       });
     });
   });

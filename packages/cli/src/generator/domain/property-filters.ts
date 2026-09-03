@@ -10,8 +10,8 @@ import { v4 as uuidv4, v5 as uuidv5 } from 'uuid';
 import type { AdditionalApi, Property } from './model.js';
 
 import { isPathAllowedByExclusions } from '../utils/path-allowed.js';
-import { toCamelCase } from '../utils/string-utils.js';
-import { DELETED_AT_FIELD, TIMESTAMP_FIELDS } from './config.js';
+import { toCamelCase, toKebabCase } from '../utils/string-utils.js';
+import { DELETED_AT_FIELD, DETAIL_MODE, TIMESTAMP_FIELDS } from './config.js';
 import {
   isDrizzleColumn,
   isDrizzleManyRelation,
@@ -729,6 +729,48 @@ export function isAllowFile(
   return !excludedFiles.some(
     (excluded) => excluded === fileName || excluded.endsWith(`/${fileName}`),
   );
+}
+
+/**
+ * Whether `<mod>-form.component.ts` is emitted for this module — the ONE
+ * shared predicate BOTH the file emitter (`front.handler.ts`, which folds
+ * this into `options.excludedFiles` before the template walk) and the
+ * features barrel (`features/index.ts.eta`) must consume, so the two can
+ * never disagree again.
+ *
+ * Measured divergence (harden-generator-emission-contract, section 5
+ * follow-up #7 amendment): the follow-up added the dialog/create/updateById
+ * condition below to the file emitter ONLY. The barrel kept calling
+ * `isAllowFile` directly, which only sees the module's own declared
+ * `excludedFiles` — so a dialog-mode module with both `create` and
+ * `updateById` excluded got a barrel that `export * from` a file the
+ * generator never wrote, breaking the frontend build.
+ *
+ * `<mod>-form.component.ts` is NOT emitted when:
+ *  - it appears in the module's own `excludedFiles` (author opted out); OR
+ *  - `front.detailMode: dialog` AND both `create` and `updateById` are
+ *    excluded — no affordance is left to open the dialog the form would
+ *    have been embedded in (mirrors the list template's `dialogEmitted`
+ *    derivation).
+ */
+export function isFormComponentEmitted(schema: {
+  excludedFiles?: string[];
+  excludedOperations?: string[];
+  front?: { detailMode?: string };
+  moduleName: string;
+}): boolean {
+  const modKebab = toKebabCase(schema.moduleName);
+  if (!isAllowFile(`${modKebab}-form.component.ts`, schema.excludedFiles)) {
+    return false;
+  }
+
+  if (schema.front?.detailMode === DETAIL_MODE.DIALOG) {
+    const createExcluded = isOperationExcluded(schema, 'create');
+    const updateByIdExcluded = isOperationExcluded(schema, 'updateById');
+    if (createExcluded && updateByIdExcluded) return false;
+  }
+
+  return true;
 }
 
 /**

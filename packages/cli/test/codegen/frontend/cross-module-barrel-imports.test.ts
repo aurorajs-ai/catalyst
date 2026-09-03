@@ -289,6 +289,33 @@ describe('frontend codegen — cross-module barrel imports', () => {
             expect(out).to.not.include('TagDetailComponent');
         });
 
+        it('[Spec-Features-Form-Gated] features barrel omits the form export when dialog mode has create AND updateById both excluded (harden-generator-emission-contract, section 5 follow-up #7 amendment)', () => {
+            // Scenario: WHEN a dialog-mode module excludes BOTH create and updateById
+            // (no affordance left to open the dialog the form would be embedded in)
+            // THEN front.handler.ts's generateModuleFiles does not emit <mod>-form.component.ts
+            // AND the features barrel must NOT star-export it either — otherwise the barrel
+            // references a file the generator never writes and the frontend fails to compile.
+            const out = withFixturesCwd(() => {
+                const schema = loadSchema('iam', 'dialog-readonly');
+                return render(TEMPLATE_FEATURES_INDEX, buildTemplateData(schema));
+            });
+
+            expect(out).to.not.include('DialogReadonlyFormComponent');
+            expect(out).to.not.include("from './dialog-readonly-form.component'");
+        });
+
+        it('[Spec-Features-Form-Gated] features barrel STILL exports the form when only ONE of create/updateById is excluded (complementary case)', () => {
+            // Scenario: WHEN a dialog-mode module (iam/tag) excludes NEITHER create nor
+            // updateById THEN the form is still reachable via onNew()/onEdit() and the
+            // barrel must still star-export it (regression guard for the fix above).
+            const out = withFixturesCwd(() => {
+                const schema = loadSchema('iam', 'tag');
+                return render(TEMPLATE_FEATURES_INDEX, buildTemplateData(schema));
+            });
+
+            expect(out).to.include("export * from './tag-form.component';");
+        });
+
         it('[Spec-Features-AllExcluded] features barrel emits export {}; when ALL feature components are in excludedFiles', () => {
             // Scenario: WHEN all five feature component files are in excludedFiles (e.g. iam/user pattern)
             // THEN features/index.ts emits `export {};` so the file is a valid ES module

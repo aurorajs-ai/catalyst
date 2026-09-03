@@ -61,7 +61,7 @@ function makeSandbox(): {
 }
 
 function createResult(): GenerationResult {
-  return { lockFiles: [], originFiles: [], patchedFiles: [] };
+  return { declaredSurfaceObligations: [], lockFiles: [], originFiles: [], patchedFiles: [] };
 }
 
 function writeOrigin(originPath: string, file: string, body: string): string {
@@ -175,5 +175,58 @@ describe('file-writer — uniform sha1 behavior', () => {
     const written = fs.readFileSync(writePath, 'utf8');
     expect(written).to.include('updated template');
     expect(result.originFiles).to.deep.equal([]);
+  });
+
+  // Defect E (harden-generator-emission-contract, design.md D11): an excluded SDL
+  // must not silence the import it can no longer prove resolves — it must be
+  // reported, and the file must still be emitted unchanged.
+  describe('declared-surface obligations (Defect E)', () => {
+    const CREDENTIAL_SERVICE = `
+import { Injectable } from '@nestjs/common';
+import { OAuthCreateCredentialInput } from '@api/graphql';
+
+@Injectable()
+export class OAuthCreateCredentialService {}
+`;
+
+    it('(a) reports the obligation and still emits the file with its import intact', async () => {
+      const file = 'o-auth-create-credential.service.ts';
+
+      const { result, writePath } = await runWrite(file, CREDENTIAL_SERVICE, {
+        boundedContextName: 'o-auth',
+        excludedFiles: ['src/@api/o-auth/credential/graphql/o-auth-credential.graphql'],
+        lockFiles: [],
+        moduleName: 'credential',
+        moduleNames: 'credentials',
+        verbose: true,
+      });
+
+      expect(result.declaredSurfaceObligations).to.deep.equal([
+        {
+          boundedContextName: 'o-auth',
+          excludedArtifact: 'src/@api/o-auth/credential/graphql/o-auth-credential.graphql',
+          importedType: 'OAuthCreateCredentialInput',
+          importingFile: file,
+          moduleName: 'credential',
+        },
+      ]);
+
+      const written = fs.readFileSync(writePath, 'utf8');
+      expect(written).to.include("import { OAuthCreateCredentialInput } from '@api/graphql';");
+    });
+
+    it('(b) reports nothing when the SDL is not excluded', async () => {
+      const file = 'o-auth-create-credential.service.ts';
+
+      const { result } = await runWrite(file, CREDENTIAL_SERVICE, {
+        boundedContextName: 'o-auth',
+        excludedFiles: [],
+        lockFiles: [],
+        moduleName: 'credential',
+        moduleNames: 'credentials',
+      });
+
+      expect(result.declaredSurfaceObligations).to.deep.equal([]);
+    });
   });
 });

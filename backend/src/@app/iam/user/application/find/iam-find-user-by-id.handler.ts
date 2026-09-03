@@ -3,7 +3,7 @@
  * @source cliter/iam/user.aurora.yaml
  */
 import { IamUser } from '@api/graphql';
-import { IamFindUserByIdService } from '@app/iam/user';
+import { IamFindUserByIdService } from '@app/iam/user/application/find/iam-find-user-by-id.service';
 import { IamUserFieldSchema } from '@app/iam/user/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

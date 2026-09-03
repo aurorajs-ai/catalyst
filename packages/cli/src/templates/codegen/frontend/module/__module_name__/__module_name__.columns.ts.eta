@@ -170,8 +170,14 @@ _%>
       relation: { association: '<%= targetCamel %>' },
       label: () => translator?.translate('<%= bcKebab %>.<%= modKebab %>.<%= targetPascal %>') ?? '<%= targetPascal %>',
       sortable: true,
+<% if (targetInfo.isTextDisplayField) { -%>
       searchable: true,
       filterable: true,
+<% } else { -%>
+      // NOT searchable/filterable: the search box and the filter UI default to `iLike`
+      // (`contains`), and this column's accessor is `<%= fkIdValue %>`, a `<%= targetInfo.nonTextSqlTypeNoun %>` column —
+      // Postgres has no `<%= targetInfo.nonTextSqlTypeNoun %> ~~* text` operator, so either would abort the paginate query.
+<% } -%>
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -202,8 +208,14 @@ _%>
       relation: { association: '<%= hasOneTargetCamel %>' },
       label: () => translator?.translate('<%= bcKebab %>.<%= modKebab %>.<%= hasOneTargetPascal %>') ?? '<%= hasOneTargetPascal %>',
       sortable: true,
+<% if (hasOneTargetInfo.isTextDisplayField) { -%>
       searchable: true,
       filterable: true,
+<% } else { -%>
+      // NOT searchable/filterable: the search box and the filter UI default to `iLike`
+      // (`contains`), and this column's accessor is `<%= hasOneIdValue %>`, a `<%= hasOneTargetInfo.nonTextSqlTypeNoun %>` column —
+      // Postgres has no `<%= hasOneTargetInfo.nonTextSqlTypeNoun %> ~~* text` operator, so either would abort the paginate query.
+<% } -%>
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -239,8 +251,14 @@ _%>
       relation: { association: '<%= m2mCamel %>' },
       label: () => <%= m2mLabel %>,
       header: () => <%= m2mLabel %>,
+<% if (m2mTargetInfo.isTextDisplayField) { -%>
       searchable: true,
       filterable: true,
+<% } else { -%>
+      // NOT searchable/filterable: the search box and the filter UI default to `iLike`
+      // (`contains`), and this column's accessor is `<%= m2mIdValue %>`, a `<%= m2mTargetInfo.nonTextSqlTypeNoun %>` column —
+      // Postgres has no `<%= m2mTargetInfo.nonTextSqlTypeNoun %> ~~* text` operator, so either would abort the paginate query.
+<% } -%>
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },

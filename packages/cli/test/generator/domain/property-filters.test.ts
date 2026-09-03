@@ -20,6 +20,7 @@ import {
   hasFormTabsProperties,
   hasI18nProperties,
   isAllowFile,
+  isFormComponentEmitted,
   singleLine,
   uuid,
 } from '../../../src/generator/domain/property-filters.js';
@@ -587,6 +588,77 @@ describe('property-filters', () => {
         'src/app/domains/admin/bounded-contexts/iam/user/features/user-list.component.ts',
       ];
       expect(isAllowFile('list.component.ts', excludedWithList)).to.be.true;
+    });
+  });
+
+  // harden-generator-emission-contract, section 5 follow-up #7 amendment:
+  // the ONE shared predicate both `front.handler.ts` (file emitter) and
+  // `features/index.ts.eta` (barrel) must consume, so the two can no longer
+  // disagree about whether `<mod>-form.component.ts` is emitted.
+  describe('isFormComponentEmitted', () => {
+    it('returns true for a plain view-mode module with no exclusions', () => {
+      expect(
+        isFormComponentEmitted({ moduleName: 'user' }),
+      ).to.be.true;
+    });
+
+    it('returns true for a dialog-mode module with no excludedOperations', () => {
+      expect(
+        isFormComponentEmitted({
+          front: { detailMode: 'dialog' },
+          moduleName: 'tag',
+        }),
+      ).to.be.true;
+    });
+
+    it('returns true when ONLY create is excluded in dialog mode (updateById still opens the dialog)', () => {
+      expect(
+        isFormComponentEmitted({
+          excludedOperations: ['create'],
+          front: { detailMode: 'dialog' },
+          moduleName: 'tag',
+        }),
+      ).to.be.true;
+    });
+
+    it('returns true when ONLY updateById is excluded in dialog mode (create still opens the dialog)', () => {
+      expect(
+        isFormComponentEmitted({
+          excludedOperations: ['updateById'],
+          front: { detailMode: 'dialog' },
+          moduleName: 'tag',
+        }),
+      ).to.be.true;
+    });
+
+    it('returns false when BOTH create AND updateById are excluded in dialog mode — no affordance left to open the form', () => {
+      expect(
+        isFormComponentEmitted({
+          excludedOperations: ['create', 'updateById'],
+          front: { detailMode: 'dialog' },
+          moduleName: 'access-token',
+        }),
+      ).to.be.false;
+    });
+
+    it('returns true when BOTH create AND updateById are excluded but detailMode is NOT dialog (view mode always keeps its own form route)', () => {
+      expect(
+        isFormComponentEmitted({
+          excludedOperations: ['create', 'updateById'],
+          moduleName: 'access-token',
+        }),
+      ).to.be.true;
+    });
+
+    it('returns false when the module declares the form file in its own excludedFiles, regardless of mode', () => {
+      expect(
+        isFormComponentEmitted({
+          excludedFiles: [
+            'src/app/domains/admin/bounded-contexts/iam/user/features/user-form.component.ts',
+          ],
+          moduleName: 'user',
+        }),
+      ).to.be.false;
     });
   });
 });

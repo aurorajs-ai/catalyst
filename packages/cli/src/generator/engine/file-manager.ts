@@ -7,6 +7,7 @@ import chalk from 'chalk';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import type { DeclaredSurfaceObligation } from '../domain/declared-surface.js';
 import type {
   AdditionalApi,
   LockFile,
@@ -65,6 +66,14 @@ export interface GenerateOptions {
 
 /** Accumulated state of a generation run, mutated across recursive calls. */
 export interface GenerationResult {
+  /**
+   * Declared-surface obligations reported this run (harden-generator-emission-contract,
+   * section 9 / D11): an emitted file imports a `@api/graphql` type whose sole declaring
+   * artifact — this module's own SDL — this run excluded via `excludedFiles`. The generator
+   * cannot know what a hand-maintained replacement declares, so it does not abort; it keeps
+   * emitting the import and the file, and reports the obligation instead.
+   */
+  declaredSurfaceObligations: DeclaredSurfaceObligation[];
   /** Lockfile entries captured during the run. Persisted by the caller. */
   lockFiles: LockFile[];
   /** Paths of `.origin.*` files written because the skeleton was user-modified. */
@@ -81,7 +90,12 @@ export interface GenerationResult {
 }
 
 function createGenerationResult(): GenerationResult {
-  return { lockFiles: [], originFiles: [], patchedFiles: [] };
+  return {
+    declaredSurfaceObligations: [],
+    lockFiles: [],
+    originFiles: [],
+    patchedFiles: [],
+  };
 }
 
 /**

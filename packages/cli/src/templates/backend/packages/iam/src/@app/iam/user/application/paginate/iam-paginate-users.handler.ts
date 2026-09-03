@@ -3,7 +3,7 @@
  * @source cliter/iam/user.aurora.yaml
  */
 import { Pagination } from '@api/graphql';
-import { IamPaginateUsersService } from '@app/iam/user';
+import { IamPaginateUsersService } from '@app/iam/user/application/paginate/iam-paginate-users.service';
 import { IamUserFieldSchema } from '@app/iam/user/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
