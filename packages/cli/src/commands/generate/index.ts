@@ -116,6 +116,7 @@ export default class Generate extends Command {
 
     let originFiles: string[] = [];
     let patchedFileCount = 0;
+    let ignoredFileCount = 0;
     let declaredSurfaceObligationCount = 0;
 
     if (args.scope === 'back') {
@@ -125,6 +126,7 @@ export default class Generate extends Command {
 
       originFiles = result.originFiles;
       patchedFileCount = result.patchedFiles.length;
+      ignoredFileCount = result.ignoredFiles.length;
       declaredSurfaceObligationCount = result.declaredSurfaceObligations.length;
       this.log(
         `Back-end module "${boundedContextName}/${moduleName}" generated.`,
@@ -147,6 +149,7 @@ export default class Generate extends Command {
 
       originFiles = result.originFiles;
       patchedFileCount = result.patchedFiles.length;
+      ignoredFileCount = result.ignoredFiles.length;
       declaredSurfaceObligationCount = result.declaredSurfaceObligations.length;
       this.log(
         `Front-end module "${boundedContextName}/${moduleName}" generated.`,
@@ -160,6 +163,14 @@ export default class Generate extends Command {
     if (patchedFileCount > 0) {
       const noun = patchedFileCount === 1 ? 'file' : 'files';
       this.log(`${patchedFileCount} shared ${noun} patched in place.`);
+    }
+
+    // Judgment Day round 1, finding 1d: an opt-out taking effect is as
+    // significant as a patch — report it next to the patched-file count
+    // instead of leaving it to a log line under --verbose nobody reads.
+    if (ignoredFileCount > 0) {
+      const noun = ignoredFileCount === 1 ? 'file' : 'files';
+      this.log(`${ignoredFileCount} ignored ${noun} skipped (opted out via "ignored file").`);
     }
 
     // Defect E (section 9 / D11): always visible, mirroring the line above —

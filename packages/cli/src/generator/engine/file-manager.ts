@@ -74,6 +74,15 @@ export interface GenerationResult {
    * emitting the import and the file, and reports the obligation instead.
    */
   declaredSurfaceObligations: DeclaredSurfaceObligation[];
+  /**
+   * Paths of files opted out via the `// ignored file` sentinel this run —
+   * from `file-writer.ts`'s own template-render path AND from every
+   * `CodeWriter` patcher (`getIgnoredFilePaths()`, harden-generator-
+   * emission-contract, Judgment Day round 1 finding 1d). Reported next to
+   * `patchedFiles` in the closing summary: an opt-out taking effect is a
+   * significant, visible event, not a log line nobody reads.
+   */
+  ignoredFiles: string[];
   /** Lockfile entries captured during the run. Persisted by the caller. */
   lockFiles: LockFile[];
   /** Paths of `.origin.*` files written because the skeleton was user-modified. */
@@ -92,6 +101,7 @@ export interface GenerationResult {
 function createGenerationResult(): GenerationResult {
   return {
     declaredSurfaceObligations: [],
+    ignoredFiles: [],
     lockFiles: [],
     originFiles: [],
     patchedFiles: [],

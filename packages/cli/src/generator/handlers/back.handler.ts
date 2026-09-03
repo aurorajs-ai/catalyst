@@ -90,6 +90,37 @@ export function validateMaskedPropertyGetRawExclusion(
   );
 }
 
+/**
+ * Defect J (harden-generator-emission-contract, Judgment Day round 1 — new
+ * defect, same family as Defect C): `isI18n: true` combined with a masked
+ * (`secret`/`password`) property type silently disables masking entirely.
+ * `property-mappers.ts::makeScalarEntry` re-types an `isI18n` field's
+ * FieldSchema entry to `'jsonb'` under the (default) embedded i18n strategy —
+ * the field persists as a per-locale map, and the DECLARED `secret`/`password`
+ * type never reaches the FieldSchema at all. `@Format`'s masked-property check
+ * matches on that declared type, so it no longer recognizes the field and
+ * emits it, unmasked, in every locale. `i18nStrategy: 'table'` is unaffected:
+ * there the field stays a plain scalar column, validated against its declared
+ * type, exactly like a non-i18n masked property.
+ *
+ * Fail-fast, schema-first, same shape as `validateMaskedPropertyGetRawExclusion`
+ * above: a pure function over the schema, called FIRST in `generateBackModule`.
+ */
+export function validateMaskedPropertyNotEmbeddedI18n(
+  schema: import('../domain/model.js').ModuleDefinitionSchema,
+): void {
+  if ((schema.i18nStrategy ?? 'embedded') === 'table') return;
+
+  const offender = (schema.aggregateProperties ?? []).find(
+    (property) => property.isI18n && isMaskedReadProperty(property),
+  );
+  if (!offender) return;
+
+  throw new Error(
+    `[masked-property-i18n ERROR] ${schema.boundedContextName}/${schema.moduleName} declares '${offender.name}' as BOTH isI18n: true and type '${offender.type}'. Under the embedded i18n strategy the field-schema entry is re-typed to 'jsonb' for the per-locale map — the masked type declaration is silently discarded, so @Format's masked-property check no longer matches this field and it is emitted completely UNMASKED, in every locale. Remedy: drop isI18n from the property (a masked secret/password is not a user-facing translatable string), or set the module's i18nStrategy to 'table', where masking is preserved. Then regenerate.`,
+  );
+}
+
 export async function generateBackModule(
   ctx: GenerationContext,
   options: { hasTestingFiles?: boolean } = {},
@@ -101,8 +132,31 @@ export async function generateBackModule(
   // literal.
   validateMaskedPropertyGetRawExclusion(schema);
 
+  // 0a. Defect J (Judgment Day round 1, new defect, same family as C):
+  // isI18n + masked type silently disables masking under the embedded i18n
+  // strategy. Same hoisting rationale as 0 above.
+  validateMaskedPropertyNotEmbeddedI18n(schema);
+
+  // 0b. Judgment Day round 1 (SECURITY MEDIUM): the guards above only
+  // checked `ctx.schema`. `generateAppPivotFiles`/`generateApiPivotFiles`
+  // emit a FULL module from `buildPivotSchema(pivot)` — its own
+  // `aggregateProperties` and `excludedOperations` — and a pivot column can
+  // declare `type: secret` (Defect C) or `isI18n: true` on one (Defect J)
+  // just as legally as a parent aggregate's. Run BOTH guards over every
+  // many-to-many pivot too, before any emission (same hoisting rationale).
+  for (const property of getManyToManyRelationshipProperties(
+    schema.aggregateProperties ?? [],
+  )) {
+    if (property.relationship?.pivot) {
+      const pivotSchema = buildPivotSchema(property.relationship.pivot);
+      validateMaskedPropertyGetRawExclusion(pivotSchema);
+      validateMaskedPropertyNotEmbeddedI18n(pivotSchema);
+    }
+  }
+
   const result: GenerationResult = {
     declaredSurfaceObligations: [],
+    ignoredFiles: [],
     lockFiles: [],
     originFiles: [],
     patchedFiles: [],
@@ -656,17 +710,18 @@ async function addReferences(
     boundedContextName: schema.boundedContextName.toLowerCase(),
     hasI18n: hasI18nProperties(schema.aggregateProperties),
     i18nStrategy: schema.i18nStrategy ?? 'embedded',
+    logger,
     moduleName: schema.moduleName.toLowerCase(),
     moduleNames: schema.moduleNames.toLowerCase(),
     srcDirectory: srcDir,
     verbose: ctx.flags.verbose,
   });
 
-  codeWriter.generateBackAppBoundedContextReferences(
+  await codeWriter.generateBackAppBoundedContextReferences(
     schema.aggregateProperties,
     schema.excludedFiles,
   );
-  codeWriter.declareBackApplicationItemsInModule();
+  await codeWriter.declareBackApplicationItemsInModule();
   // successor of the SequelizeModule.forFeature model registration (D3):
   // upsert this module's pgTable into the per-BC relations assembly. The
   // relations file now lives at `@app/<bc>/` (F5 group 12.1) and imports the
@@ -674,14 +729,15 @@ async function addReferences(
   // checks the `src/@app/**` exclusion (not `src/@api/**` — that gated the
   // file's OLD location, back when it lived under `@api/<bc>/`).
   if (!schema.excludedFiles?.includes('src/@app/**')) {
-    codeWriter.declareBackSchemaInBcRelations(schema);
+    await codeWriter.declareBackSchemaInBcRelations(schema);
   }
 
-  codeWriter.declareBackBoundedContextModuleInApplicationModule();
-  codeWriter.addSeedPermissions();
+  await codeWriter.declareBackBoundedContextModuleInApplicationModule();
+  await codeWriter.addSeedPermissions();
 
   await codeWriter.formatSavedFiles();
   result.patchedFiles.push(...codeWriter.getPatchedFilePaths());
+  result.ignoredFiles.push(...codeWriter.getIgnoredFilePaths());
 }
 
 export async function addPivotReferences(
@@ -710,34 +766,50 @@ export async function addPivotReferences(
       appDirectory: join(APP_CONTAINER),
       boundedContextName: pivot.boundedContextName.toLowerCase(),
       hasI18n: hasI18nProperties(pivot.aggregateProperties),
+      logger,
       moduleName: pivot.moduleName.toLowerCase(),
       moduleNames: pivot.moduleNames.toLowerCase(),
       srcDirectory: srcDir,
       verbose: ctx.flags.verbose,
     });
 
-    codeWriter.generateBackAppBoundedContextReferences(
+    // eslint-disable-next-line no-await-in-loop
+    await codeWriter.generateBackAppBoundedContextReferences(
       pivot.aggregateProperties,
       schema.excludedFiles,
     );
-    codeWriter.declareBackApplicationItemsInModule();
+    // eslint-disable-next-line no-await-in-loop
+    await codeWriter.declareBackApplicationItemsInModule();
     // the pivot is its own module (own pgTable) — it needs its own entry in
     // the SAME per-BC relations file (now at `@app/<bc>/`, F5 group 12.1) the
     // parent module's m2m entry references via `.through(r.<pivotKey>...)`.
     if (!schema.excludedFiles?.includes('src/@app/**')) {
-      codeWriter.declareBackSchemaInBcRelations(buildPivotSchema(pivot));
+      // eslint-disable-next-line no-await-in-loop
+      await codeWriter.declareBackSchemaInBcRelations(buildPivotSchema(pivot));
     }
 
-    codeWriter.declareBackBoundedContextModuleInApplicationModule();
+    // eslint-disable-next-line no-await-in-loop
+    await codeWriter.declareBackBoundedContextModuleInApplicationModule();
     // complete-m2m-dialog-mode-emission (D3): seed the pivot's own CRUD
     // permissions, mirroring what `addReferences` already does for the
     // owning module (line above, `addReferences`). Without this, the pivot
     // module is generated with no seeded permissions and any endpoint
     // guarded by a pivot permission is unreachable.
-    codeWriter.addSeedPermissions();
+    // eslint-disable-next-line no-await-in-loop
+    await codeWriter.addSeedPermissions();
 
     // eslint-disable-next-line no-await-in-loop
     await codeWriter.formatSavedFiles();
     result.patchedFiles.push(...codeWriter.getPatchedFilePaths());
+    result.ignoredFiles.push(...codeWriter.getIgnoredFilePaths());
   }
+
+  // Judgment Day round 1 (confirmed warning): a fresh `CodeWriter` per pivot
+  // means two pivots that both patch the SAME shared file (e.g. both land in
+  // `<bc>.relations.ts` or the BC seed) each report it independently — the
+  // closing summary's count would then lie ("2 files patched" for one
+  // actual file). Dedup at the result, the single place both loop
+  // iterations and the caller's own `result.patchedFiles` converge.
+  result.patchedFiles = [...new Set(result.patchedFiles)];
+  result.ignoredFiles = [...new Set(result.ignoredFiles)];
 }

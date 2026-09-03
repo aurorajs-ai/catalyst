@@ -61,7 +61,7 @@ function makeSandbox(): {
 }
 
 function createResult(): GenerationResult {
-  return { declaredSurfaceObligations: [], lockFiles: [], originFiles: [], patchedFiles: [] };
+  return { declaredSurfaceObligations: [], ignoredFiles: [], lockFiles: [], originFiles: [], patchedFiles: [] };
 }
 
 function writeOrigin(originPath: string, file: string, body: string): string {
@@ -154,13 +154,17 @@ describe('file-writer — uniform sha1 behavior', () => {
     const newContents = '<div>template update</div>\n';
     fs.writeFileSync(path.join(sandbox.targetBasePath, file), existing, 'utf8');
 
-    const { logger, writePath } = await runWrite(file, newContents, {});
+    const { logger, result, writePath } = await runWrite(file, newContents, {});
     const written = fs.readFileSync(writePath, 'utf8');
 
     // The ignored-file branch must fire: file is left unchanged and the
     // [IGNORED FILE] tag appears in the log.
     expect(logger.messages.join('\n')).to.match(/\[IGNORED FILE\]/);
     expect(written).to.equal(existing);
+    // Judgment Day round 1, finding 1d: the run must be able to report the
+    // ignored-file COUNT in its closing summary, next to the patched-file
+    // count — so the path must be recorded on the result, not just logged.
+    expect(result.ignoredFiles).to.deep.equal([writePath]);
   });
 
   it('E: no lock entry — treated as unmodified, overwrite in place', async () => {

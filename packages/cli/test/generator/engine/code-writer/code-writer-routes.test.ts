@@ -114,10 +114,10 @@ describe('CodeWriter.generateFrontRoutes', () => {
     sandbox.cleanup();
   });
 
-  it('view mode (default): emits 3 routes (list + /new + /edit/:id) with DetailResolver and NewResolver imports', () => {
+  it('view mode (default): emits 3 routes (list + /new + /edit/:id) with DetailResolver and NewResolver imports', async () => {
     writeRoutesFile(sandbox.srcDir, 'iam');
 
-    makeCodeWriter(sandbox.srcDir).generateFrontRoutes();
+    await makeCodeWriter(sandbox.srcDir).generateFrontRoutes();
 
     const out = readRoutes(sandbox.srcDir, 'iam');
     expect(out).to.contain("path: 'user'");
@@ -129,10 +129,10 @@ describe('CodeWriter.generateFrontRoutes', () => {
     expect(out).to.contain('user-detail.component');
   });
 
-  it('view mode (explicit): emits 3 routes identical to default', () => {
+  it('view mode (explicit): emits 3 routes identical to default', async () => {
     writeRoutesFile(sandbox.srcDir, 'iam');
 
-    makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
+    await makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
 
     const out = readRoutes(sandbox.srcDir, 'iam');
     expect(out).to.contain("path: 'user'");
@@ -140,10 +140,10 @@ describe('CodeWriter.generateFrontRoutes', () => {
     expect(out).to.contain("path: 'user/edit/:id'");
   });
 
-  it('dialog mode: emits ONLY the list route — no /new, no /edit/:id, no detail component import', () => {
+  it('dialog mode: emits ONLY the list route — no /new, no /edit/:id, no detail component import', async () => {
     writeRoutesFile(sandbox.srcDir, 'iam');
 
-    makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+    await makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
 
     const out = readRoutes(sandbox.srcDir, 'iam');
     expect(out).to.contain("path: 'user'");
@@ -155,14 +155,14 @@ describe('CodeWriter.generateFrontRoutes', () => {
     expect(out).to.contain('userListResolver');
   });
 
-  it('dialog mode: is idempotent — second call does not add another list route', () => {
+  it('dialog mode: is idempotent — second call does not add another list route', async () => {
     writeRoutesFile(sandbox.srcDir, 'iam');
     const writer = makeCodeWriter(sandbox.srcDir, 'dialog');
 
-    writer.generateFrontRoutes();
+    await writer.generateFrontRoutes();
     const after1 = readRoutes(sandbox.srcDir, 'iam');
 
-    writer.generateFrontRoutes();
+    await writer.generateFrontRoutes();
     const after2 = readRoutes(sandbox.srcDir, 'iam');
 
     expect((after2.match(/'user'/g) ?? []).length).to.equal(
@@ -170,16 +170,16 @@ describe('CodeWriter.generateFrontRoutes', () => {
     );
   });
 
-  it('is a no-op when the routes file does not exist', () => {
+  it('is a no-op when the routes file does not exist', async () => {
     // No routes file written — should return without throwing.
-    makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+    await makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
   });
 
   // ── i18n translations UI (Incremento 1) ──────────────────────────────────
-  it('hasI18n=true, view mode: emits 5 routes — new/:id/:langId AND edit/:id/:langId ALONGSIDE (not replacing) edit/:id', () => {
+  it('hasI18n=true, view mode: emits 5 routes — new/:id/:langId AND edit/:id/:langId ALONGSIDE (not replacing) edit/:id', async () => {
     writeRoutesFile(sandbox.srcDir, 'iam');
 
-    makeCodeWriter(sandbox.srcDir, 'view', true).generateFrontRoutes();
+    await makeCodeWriter(sandbox.srcDir, 'view', true).generateFrontRoutes();
 
     const out = readRoutes(sandbox.srcDir, 'iam');
     expect(out).to.contain("path: 'user'");
@@ -199,10 +199,10 @@ describe('CodeWriter.generateFrontRoutes', () => {
     expect(out).to.contain('userDetailResolver');
   });
 
-  it('hasI18n=false, view mode: does NOT emit new/:id/:langId — plain /new and /edit/:id only', () => {
+  it('hasI18n=false, view mode: does NOT emit new/:id/:langId — plain /new and /edit/:id only', async () => {
     writeRoutesFile(sandbox.srcDir, 'iam');
 
-    makeCodeWriter(sandbox.srcDir, 'view', false).generateFrontRoutes();
+    await makeCodeWriter(sandbox.srcDir, 'view', false).generateFrontRoutes();
 
     const out = readRoutes(sandbox.srcDir, 'iam');
     expect(out).to.contain("path: 'user/new'");
@@ -211,10 +211,10 @@ describe('CodeWriter.generateFrontRoutes', () => {
     expect(out).not.to.contain("path: 'user/edit/:id/:langId'");
   });
 
-  it('hasI18n=true, dialog mode: still emits ONLY the list route — no per-language routes leak into dialog mode', () => {
+  it('hasI18n=true, dialog mode: still emits ONLY the list route — no per-language routes leak into dialog mode', async () => {
     writeRoutesFile(sandbox.srcDir, 'iam');
 
-    makeCodeWriter(sandbox.srcDir, 'dialog', true).generateFrontRoutes();
+    await makeCodeWriter(sandbox.srcDir, 'dialog', true).generateFrontRoutes();
 
     const out = readRoutes(sandbox.srcDir, 'iam');
     expect(out).to.contain("path: 'user'");
@@ -228,10 +228,10 @@ describe('CodeWriter.generateFrontRoutes', () => {
   // (excludedOperations); a `/new` or `/edit/:id` route pointing at a
   // NewResolver/DetailResolver whose mutation doesn't exist is a dead click.
   describe('excludedOperations gating', () => {
-    it('create excluded, view mode: omits /new (and the i18n /new/:id/:langId variant), keeps /edit/:id', () => {
+    it('create excluded, view mode: omits /new (and the i18n /new/:id/:langId variant), keeps /edit/:id', async () => {
       writeRoutesFile(sandbox.srcDir, 'iam');
 
-      makeCodeWriter(sandbox.srcDir, 'view', true, ['create']).generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'view', true, ['create']).generateFrontRoutes();
 
       const out = readRoutes(sandbox.srcDir, 'iam');
       expect(out).to.contain("path: 'user'");
@@ -243,10 +243,10 @@ describe('CodeWriter.generateFrontRoutes', () => {
       expect(out).to.contain('userDetailResolver');
     });
 
-    it('updateById excluded, view mode: omits /edit/:id (and the i18n /edit/:id/:langId variant), keeps /new', () => {
+    it('updateById excluded, view mode: omits /edit/:id (and the i18n /edit/:id/:langId variant), keeps /new', async () => {
       writeRoutesFile(sandbox.srcDir, 'iam');
 
-      makeCodeWriter(sandbox.srcDir, 'view', true, ['updateById']).generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'view', true, ['updateById']).generateFrontRoutes();
 
       const out = readRoutes(sandbox.srcDir, 'iam');
       expect(out).to.contain("path: 'user/new'");
@@ -257,10 +257,10 @@ describe('CodeWriter.generateFrontRoutes', () => {
       expect(out).to.contain('userNewResolver');
     });
 
-    it('both create and updateById excluded, view mode: no detail routes at all, only the list route survives', () => {
+    it('both create and updateById excluded, view mode: no detail routes at all, only the list route survives', async () => {
       writeRoutesFile(sandbox.srcDir, 'iam');
 
-      makeCodeWriter(sandbox.srcDir, 'view', false, ['create', 'updateById']).generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'view', false, ['create', 'updateById']).generateFrontRoutes();
 
       const out = readRoutes(sandbox.srcDir, 'iam');
       expect(out).to.contain("path: 'user'");
@@ -271,20 +271,20 @@ describe('CodeWriter.generateFrontRoutes', () => {
       expect(out).to.contain('userListResolver');
     });
 
-    it('neither excluded: unaffected (baseline, no regression)', () => {
+    it('neither excluded: unaffected (baseline, no regression)', async () => {
       writeRoutesFile(sandbox.srcDir, 'iam');
 
-      makeCodeWriter(sandbox.srcDir, 'view', false, []).generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'view', false, []).generateFrontRoutes();
 
       const out = readRoutes(sandbox.srcDir, 'iam');
       expect(out).to.contain("path: 'user/new'");
       expect(out).to.contain("path: 'user/edit/:id'");
     });
 
-    it('dialog mode: excludedOperations is a no-op (dialog mode already emits zero detail routes)', () => {
+    it('dialog mode: excludedOperations is a no-op (dialog mode already emits zero detail routes)', async () => {
       writeRoutesFile(sandbox.srcDir, 'iam');
 
-      makeCodeWriter(sandbox.srcDir, 'dialog', false, ['create', 'updateById']).generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'dialog', false, ['create', 'updateById']).generateFrontRoutes();
 
       const out = readRoutes(sandbox.srcDir, 'iam');
       expect(out).to.contain("path: 'user'");
@@ -292,11 +292,11 @@ describe('CodeWriter.generateFrontRoutes', () => {
       expect(out).not.to.contain("path: 'user/edit/:id'");
     });
 
-    it('reconciliation: create later excluded on a previously-generated view-mode module removes the stale /new route', () => {
+    it('reconciliation: create later excluded on a previously-generated view-mode module removes the stale /new route', async () => {
       writeRoutesFile(sandbox.srcDir, 'iam');
 
-      makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
-      makeCodeWriter(sandbox.srcDir, 'view', false, ['create']).generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'view', false, ['create']).generateFrontRoutes();
 
       const out = readRoutes(sandbox.srcDir, 'iam');
       expect(out).not.to.contain("path: 'user/new'");
@@ -308,14 +308,14 @@ describe('CodeWriter.generateFrontRoutes', () => {
   // A module's `front.detailMode` can change AFTER the first generation. The
   // routes file must be reconciled on every run, not just on first creation.
   describe('detailMode reconciliation across regenerations', () => {
-    it('dialog → view toggle: adds the missing detail routes and resolver imports', () => {
+    it('dialog → view toggle: adds the missing detail routes and resolver imports', async () => {
       writeRoutesFile(sandbox.srcDir, 'iam');
 
       // First generation: dialog mode — list route only.
-      makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
 
       // detailMode key removed from YAML / changed to view — regen runs again.
-      makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
 
       const out = readRoutes(sandbox.srcDir, 'iam');
       expect(out).to.contain("path: 'user'");
@@ -328,14 +328,14 @@ describe('CodeWriter.generateFrontRoutes', () => {
       expect((out.match(/path: 'user'/g) ?? []).length).to.equal(1);
     });
 
-    it('view → dialog toggle: removes the detail routes and the now-unused resolver imports, leaves the list route untouched', () => {
+    it('view → dialog toggle: removes the detail routes and the now-unused resolver imports, leaves the list route untouched', async () => {
       writeRoutesFile(sandbox.srcDir, 'iam');
 
       // First generation: view mode — list + /new + /edit/:id.
-      makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
 
       // detailMode switched to dialog — regen runs again.
-      makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
 
       const out = readRoutes(sandbox.srcDir, 'iam');
       expect(out).to.contain("path: 'user'");
@@ -346,11 +346,11 @@ describe('CodeWriter.generateFrontRoutes', () => {
       expect(out).to.contain('userListResolver');
     });
 
-    it('view+i18n → dialog toggle: removes ALL detail routes, including the i18n variants', () => {
+    it('view+i18n → dialog toggle: removes ALL detail routes, including the i18n variants', async () => {
       writeRoutesFile(sandbox.srcDir, 'iam');
 
-      makeCodeWriter(sandbox.srcDir, 'view', true).generateFrontRoutes();
-      makeCodeWriter(sandbox.srcDir, 'dialog', true).generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'view', true).generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'dialog', true).generateFrontRoutes();
 
       const out = readRoutes(sandbox.srcDir, 'iam');
       expect(out).to.contain("path: 'user'");
@@ -363,11 +363,11 @@ describe('CodeWriter.generateFrontRoutes', () => {
       expect(out).to.contain('userListResolver');
     });
 
-    it('dialog → view+i18n toggle: adds the base detail routes AND the i18n variants', () => {
+    it('dialog → view+i18n toggle: adds the base detail routes AND the i18n variants', async () => {
       writeRoutesFile(sandbox.srcDir, 'iam');
 
-      makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
-      makeCodeWriter(sandbox.srcDir, 'view', true).generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'view', true).generateFrontRoutes();
 
       const out = readRoutes(sandbox.srcDir, 'iam');
       expect(out).to.contain("path: 'user/new'");
@@ -376,33 +376,33 @@ describe('CodeWriter.generateFrontRoutes', () => {
       expect(out).to.contain("path: 'user/edit/:id/:langId'");
     });
 
-    it('view mode: second run on an already-reconciled file is a no-op (byte-identical)', () => {
+    it('view mode: second run on an already-reconciled file is a no-op (byte-identical)', async () => {
       writeRoutesFile(sandbox.srcDir, 'iam');
       const writer = makeCodeWriter(sandbox.srcDir, 'view');
 
-      writer.generateFrontRoutes();
+      await writer.generateFrontRoutes();
       const after1 = readRoutes(sandbox.srcDir, 'iam');
 
-      writer.generateFrontRoutes();
+      await writer.generateFrontRoutes();
       const after2 = readRoutes(sandbox.srcDir, 'iam');
 
       expect(after2).to.equal(after1);
     });
 
-    it('dialog mode: second run on an already-reconciled file is a no-op (byte-identical)', () => {
+    it('dialog mode: second run on an already-reconciled file is a no-op (byte-identical)', async () => {
       writeRoutesFile(sandbox.srcDir, 'iam');
       const writer = makeCodeWriter(sandbox.srcDir, 'dialog');
 
-      writer.generateFrontRoutes();
+      await writer.generateFrontRoutes();
       const after1 = readRoutes(sandbox.srcDir, 'iam');
 
-      writer.generateFrontRoutes();
+      await writer.generateFrontRoutes();
       const after2 = readRoutes(sandbox.srcDir, 'iam');
 
       expect(after2).to.equal(after1);
     });
 
-    it('reconciles only this module’s block: on dialog toggle, leaves another module’s route and a hand-written guard on the list route untouched', () => {
+    it('reconciles only this module’s block: on dialog toggle, leaves another module’s route and a hand-written guard on the list route untouched', async () => {
       const dir = path.join(
         sandbox.srcDir,
         'app',
@@ -453,7 +453,7 @@ export const iamRoutes: Routes = [
         'utf8',
       );
 
-      makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
 
       const out = readRoutes(sandbox.srcDir, 'iam');
       // Other module's route and import untouched.
@@ -473,7 +473,7 @@ export const iamRoutes: Routes = [
 
   // ── Adversarial code-review hardening (10 confirmed root causes) ────────
   describe('reconciliation hardening (adversarial review findings)', () => {
-    it('[Finding 1] recognizes double-quoted path literals and does not duplicate the module block on reconciliation', () => {
+    it('[Finding 1] recognizes double-quoted path literals and does not duplicate the module block on reconciliation', async () => {
       writeRawRoutesFile(
         sandbox.srcDir,
         'iam',
@@ -502,7 +502,7 @@ export const iamRoutes: Routes = [
 `,
       );
 
-      makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
 
       const out = readRoutes(sandbox.srcDir, 'iam');
       // No single-quoted duplicate was appended alongside the double-quoted originals.
@@ -512,7 +512,7 @@ export const iamRoutes: Routes = [
       expect((out.match(/path: /g) ?? []).length).to.equal(3);
     });
 
-    it('[Finding 2] does not crash on a spread element in the routes array, and still reconciles the module block', () => {
+    it('[Finding 2] does not crash on a spread element in the routes array, and still reconciles the module block', async () => {
       writeRawRoutesFile(
         sandbox.srcDir,
         'iam',
@@ -525,9 +525,7 @@ export const iamRoutes: Routes = [
 `,
       );
 
-      expect(() =>
-        makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes(),
-      ).not.to.throw();
+      await makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
 
       const out = readRoutes(sandbox.srcDir, 'iam');
       expect(out).to.contain('...sharedRoutes');
@@ -536,7 +534,7 @@ export const iamRoutes: Routes = [
       expect(out).to.contain("path: 'user/edit/:id'");
     });
 
-    it('[Finding 3] leaves a hand-written custom route sharing a codegen path untouched (ownership check), while removing the codegen-owned detail route', () => {
+    it('[Finding 3] leaves a hand-written custom route sharing a codegen path untouched (ownership check), while removing the codegen-owned detail route', async () => {
       writeRawRoutesFile(
         sandbox.srcDir,
         'iam',
@@ -563,7 +561,7 @@ export const iamRoutes: Routes = [
 `,
       );
 
-      makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
 
       const out = readRoutes(sandbox.srcDir, 'iam');
       // Hand-written custom wizard route at the SAME path survives.
@@ -573,7 +571,7 @@ export const iamRoutes: Routes = [
       expect(out).not.to.contain("path: 'user/edit/:id'");
     });
 
-    it('[Finding 4] keeps an aliased resolver import that is still used under its alias', () => {
+    it('[Finding 4] keeps an aliased resolver import that is still used under its alias', async () => {
       writeRawRoutesFile(
         sandbox.srcDir,
         'iam',
@@ -595,18 +593,18 @@ export const iamRoutes: Routes = [
 `,
       );
 
-      makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
 
       const out = readRoutes(sandbox.srcDir, 'iam');
       expect(out).to.contain('userNewResolver as wizardInit');
       expect(out).to.contain('resolve: { init: wizardInit }');
     });
 
-    it('[Finding 5] removes stale i18n detail routes when a module drops hasI18n while staying in view mode', () => {
+    it('[Finding 5] removes stale i18n detail routes when a module drops hasI18n while staying in view mode', async () => {
       writeRoutesFile(sandbox.srcDir, 'iam');
 
-      makeCodeWriter(sandbox.srcDir, 'view', true).generateFrontRoutes();
-      makeCodeWriter(sandbox.srcDir, 'view', false).generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'view', true).generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'view', false).generateFrontRoutes();
 
       const out = readRoutes(sandbox.srcDir, 'iam');
       expect(out).to.contain("path: 'user/new'");
@@ -615,7 +613,7 @@ export const iamRoutes: Routes = [
       expect(out).not.to.contain("path: 'user/edit/:id/:langId'");
     });
 
-    it('[Finding 6] inserts backfilled detail routes BEFORE a trailing wildcard catch-all route', () => {
+    it('[Finding 6] inserts backfilled detail routes BEFORE a trailing wildcard catch-all route', async () => {
       writeRawRoutesFile(
         sandbox.srcDir,
         'iam',
@@ -637,7 +635,7 @@ export const iamRoutes: Routes = [
 `,
       );
 
-      makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
 
       const out = readRoutes(sandbox.srcDir, 'iam');
       const wildcardIndex = out.indexOf("path: '**'");
@@ -650,7 +648,7 @@ export const iamRoutes: Routes = [
       expect(editIndex).to.be.lessThan(wildcardIndex);
     });
 
-    it('[Finding 7] removes ALL duplicate stale detail routes for the same path, not just the first', () => {
+    it('[Finding 7] removes ALL duplicate stale detail routes for the same path, not just the first', async () => {
       writeRawRoutesFile(
         sandbox.srcDir,
         'iam',
@@ -679,13 +677,13 @@ export const iamRoutes: Routes = [
 `,
       );
 
-      makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
 
       const out = readRoutes(sandbox.srcDir, 'iam');
       expect((out.match(/path: 'user\/edit\/:id'/g) ?? []).length).to.equal(0);
     });
 
-    it('[Finding 8] does not re-add a resolver import the user deliberately removed after replacing the route’s resolve', () => {
+    it('[Finding 8] does not re-add a resolver import the user deliberately removed after replacing the route’s resolve', async () => {
       writeRawRoutesFile(
         sandbox.srcDir,
         'iam',
@@ -702,14 +700,14 @@ export const iamRoutes: Routes = [
 `,
       );
 
-      makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
 
       const out = readRoutes(sandbox.srcDir, 'iam');
       expect(out).not.to.contain('userListResolver');
       expect(out).to.contain('customListLoader');
     });
 
-    it('[Finding 9] makes ZERO disk writes when reconciliation is a true no-op (no unconditional save)', () => {
+    it('[Finding 9] makes ZERO disk writes when reconciliation is a true no-op (no unconditional save)', async () => {
       writeRawRoutesFile(
         sandbox.srcDir,
         'iam',
@@ -736,7 +734,7 @@ export const iamRoutes: Routes = [
       };
 
       try {
-        makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+        await makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
       } finally {
         fs.writeFileSync = originalWriteFileSync;
       }
@@ -744,7 +742,7 @@ export const iamRoutes: Routes = [
       expect(writeCount).to.equal(0);
     });
 
-    it('[Finding 10] a property KEY that collides with a resolver name does not block the import from being removed', () => {
+    it('[Finding 10] a property KEY that collides with a resolver name does not block the import from being removed', async () => {
       writeRawRoutesFile(
         sandbox.srcDir,
         'iam',
@@ -768,7 +766,7 @@ export const iamRoutes: Routes = [
 `,
       );
 
-      makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
 
       const out = readRoutes(sandbox.srcDir, 'iam');
       // The hand-written key collision on the list route survives verbatim.

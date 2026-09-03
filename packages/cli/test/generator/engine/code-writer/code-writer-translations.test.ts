@@ -93,10 +93,10 @@ describe('CodeWriter.generateFrontTranslations', () => {
       sandbox.cleanup();
     });
 
-    it('seeds the English default for a new module', () => {
+    it('seeds the English default for a new module', async () => {
       writeI18n(sandbox.i18nDir, 'en', {});
 
-      makeCodeWriter(sandbox.srcDir, 'role', 'roles').generateFrontTranslations(
+      await makeCodeWriter(sandbox.srcDir, 'role', 'roles').generateFrontTranslations(
         stubProperties,
         'en',
       );
@@ -107,10 +107,10 @@ describe('CodeWriter.generateFrontTranslations', () => {
       );
     });
 
-    it('seeds the Spanish default for a new module', () => {
+    it('seeds the Spanish default for a new module', async () => {
       writeI18n(sandbox.i18nDir, 'es', {});
 
-      makeCodeWriter(sandbox.srcDir, 'role', 'roles').generateFrontTranslations(
+      await makeCodeWriter(sandbox.srcDir, 'role', 'roles').generateFrontTranslations(
         stubProperties,
         'es',
       );
@@ -121,10 +121,10 @@ describe('CodeWriter.generateFrontTranslations', () => {
       );
     });
 
-    it('replaces dash with space in kebab-case plurals', () => {
+    it('replaces dash with space in kebab-case plurals', async () => {
       writeI18n(sandbox.i18nDir, 'en', {});
 
-      makeCodeWriter(
+      await makeCodeWriter(
         sandbox.srcDir,
         'bounded-context',
         'bounded-contexts',
@@ -135,12 +135,12 @@ describe('CodeWriter.generateFrontTranslations', () => {
       expect(sub.NoBoundedContextsFound).to.equal('No bounded contexts found.');
     });
 
-    it('does not overwrite an existing key', () => {
+    it('does not overwrite an existing key', async () => {
       writeI18n(sandbox.i18nDir, 'en', {
         role: { NoRolesFound: 'Custom message.' },
       });
 
-      makeCodeWriter(sandbox.srcDir, 'role', 'roles').generateFrontTranslations(
+      await makeCodeWriter(sandbox.srcDir, 'role', 'roles').generateFrontTranslations(
         stubProperties,
         'en',
       );
@@ -151,10 +151,10 @@ describe('CodeWriter.generateFrontTranslations', () => {
       );
     });
 
-    it('falls back to English form for an unknown langCode', () => {
+    it('falls back to English form for an unknown langCode', async () => {
       writeI18n(sandbox.i18nDir, 'fr', {});
 
-      makeCodeWriter(sandbox.srcDir, 'tag', 'tags').generateFrontTranslations(
+      await makeCodeWriter(sandbox.srcDir, 'tag', 'tags').generateFrontTranslations(
         stubProperties,
         'fr',
       );
@@ -165,7 +165,7 @@ describe('CodeWriter.generateFrontTranslations', () => {
       );
     });
 
-    it('preserves other previously-seeded keys when adding NoXxxFound', () => {
+    it('preserves other previously-seeded keys when adding NoXxxFound', async () => {
       writeI18n(sandbox.i18nDir, 'en', {
         tag: {
           Name: 'Name',
@@ -177,7 +177,7 @@ describe('CodeWriter.generateFrontTranslations', () => {
         },
       });
 
-      makeCodeWriter(sandbox.srcDir, 'tag', 'tags').generateFrontTranslations(
+      await makeCodeWriter(sandbox.srcDir, 'tag', 'tags').generateFrontTranslations(
         stubProperties,
         'en',
       );
@@ -217,10 +217,10 @@ describe('CodeWriter.generateFrontTranslations', () => {
       sandbox.cleanup();
     });
 
-    it('seeds a flat "<Pascal>.<OPTION>" key with a Title Case default for every scalar enum option', () => {
+    it('seeds a flat "<Pascal>.<OPTION>" key with a Title Case default for every scalar enum option', async () => {
       writeI18n(sandbox.i18nDir, 'en', {});
 
-      makeCodeWriter(sandbox.srcDir, 'device', 'devices').generateFrontTranslations(
+      await makeCodeWriter(sandbox.srcDir, 'device', 'devices').generateFrontTranslations(
         enumProperties,
         'en',
       );
@@ -231,10 +231,10 @@ describe('CodeWriter.generateFrontTranslations', () => {
       expect(sub['Type.EVENT_MESH']).to.equal('Event Mesh');
     });
 
-    it('seeds a flat "<Pascal>.<OPTION>" key for every option of an array-of-enum property', () => {
+    it('seeds a flat "<Pascal>.<OPTION>" key for every option of an array-of-enum property', async () => {
       writeI18n(sandbox.i18nDir, 'en', {});
 
-      makeCodeWriter(sandbox.srcDir, 'device', 'devices').generateFrontTranslations(
+      await makeCodeWriter(sandbox.srcDir, 'device', 'devices').generateFrontTranslations(
         enumProperties,
         'en',
       );
@@ -245,12 +245,12 @@ describe('CodeWriter.generateFrontTranslations', () => {
       expect(sub['Channels.PUSH_NOTIFICATION']).to.equal('Push Notification');
     });
 
-    it('does NOT overwrite an already-localized enum option key', () => {
+    it('does NOT overwrite an already-localized enum option key', async () => {
       writeI18n(sandbox.i18nDir, 'en', {
         device: { 'Type.MOBILE': 'Móvil (custom)' },
       });
 
-      makeCodeWriter(sandbox.srcDir, 'device', 'devices').generateFrontTranslations(
+      await makeCodeWriter(sandbox.srcDir, 'device', 'devices').generateFrontTranslations(
         enumProperties,
         'en',
       );
@@ -262,7 +262,7 @@ describe('CodeWriter.generateFrontTranslations', () => {
       expect(sub['Type.EVENT_MESH']).to.equal('Event Mesh');
     });
 
-    it('does NOT overwrite an enum option key pre-seeded with an empty string', () => {
+    it('does NOT overwrite an enum option key pre-seeded with an empty string', async () => {
       // Pins the `=== undefined` guard specifically: a naive falsy check
       // (`if (!existing)`) would treat '' as "missing" and clobber it with
       // the humanized default. Only a strict undefined check preserves it.
@@ -270,7 +270,7 @@ describe('CodeWriter.generateFrontTranslations', () => {
         device: { 'Type.MOBILE': '' },
       });
 
-      makeCodeWriter(sandbox.srcDir, 'device', 'devices').generateFrontTranslations(
+      await makeCodeWriter(sandbox.srcDir, 'device', 'devices').generateFrontTranslations(
         enumProperties,
         'en',
       );
@@ -314,10 +314,10 @@ describe('CodeWriter.generateFrontTranslations', () => {
       sandbox.cleanup();
     });
 
-    it('seeds the English default under the top-level "error" object', () => {
+    it('seeds the English default under the top-level "error" object', async () => {
       writeI18n(sandbox.i18nDir, 'en', {});
 
-      makeCodeWriter(sandbox.srcDir, 'user', 'users').generateFrontTranslations(
+      await makeCodeWriter(sandbox.srcDir, 'user', 'users').generateFrontTranslations(
         requiredM2mProperties,
         'en',
       );
@@ -329,10 +329,10 @@ describe('CodeWriter.generateFrontTranslations', () => {
       );
     });
 
-    it('seeds the Spanish default under the top-level "error" object', () => {
+    it('seeds the Spanish default under the top-level "error" object', async () => {
       writeI18n(sandbox.i18nDir, 'es', {});
 
-      makeCodeWriter(sandbox.srcDir, 'user', 'users').generateFrontTranslations(
+      await makeCodeWriter(sandbox.srcDir, 'user', 'users').generateFrontTranslations(
         requiredM2mProperties,
         'es',
       );
@@ -344,12 +344,12 @@ describe('CodeWriter.generateFrontTranslations', () => {
       );
     });
 
-    it('does not overwrite a previously-edited error message (idempotent)', () => {
+    it('does not overwrite a previously-edited error message (idempotent)', async () => {
       writeI18n(sandbox.i18nDir, 'en', {
         error: { userRolesRequired: 'Custom required-roles message.' },
       });
 
-      makeCodeWriter(sandbox.srcDir, 'user', 'users').generateFrontTranslations(
+      await makeCodeWriter(sandbox.srcDir, 'user', 'users').generateFrontTranslations(
         requiredM2mProperties,
         'en',
       );
@@ -361,7 +361,7 @@ describe('CodeWriter.generateFrontTranslations', () => {
       );
     });
 
-    it('does NOT seed an error key for an optional (nullable: true) many-to-many', () => {
+    it('does NOT seed an error key for an optional (nullable: true) many-to-many', async () => {
       writeI18n(sandbox.i18nDir, 'en', {});
 
       const optionalM2mProperties: Property[] = [
@@ -371,7 +371,7 @@ describe('CodeWriter.generateFrontTranslations', () => {
         },
       ];
 
-      makeCodeWriter(sandbox.srcDir, 'user', 'users').generateFrontTranslations(
+      await makeCodeWriter(sandbox.srcDir, 'user', 'users').generateFrontTranslations(
         optionalM2mProperties,
         'en',
       );
@@ -380,12 +380,12 @@ describe('CodeWriter.generateFrontTranslations', () => {
       expect(json.error).to.be.undefined;
     });
 
-    it('preserves other previously-seeded error keys when adding a new one', () => {
+    it('preserves other previously-seeded error keys when adding a new one', async () => {
       writeI18n(sandbox.i18nDir, 'en', {
         error: { SomeOtherKeyRequired: 'Some other message.' },
       });
 
-      makeCodeWriter(sandbox.srcDir, 'user', 'users').generateFrontTranslations(
+      await makeCodeWriter(sandbox.srcDir, 'user', 'users').generateFrontTranslations(
         requiredM2mProperties,
         'en',
       );

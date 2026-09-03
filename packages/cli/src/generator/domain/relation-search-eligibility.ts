@@ -12,13 +12,19 @@
 
 const TEXT_SHAPED_PROPERTY_TYPES = new Set([
   'char',
+  // Judgment Day round 1 (confirmed warning): `DRIZZLE_COLUMNS.enum`
+  // (config.ts) emits a Postgres `varchar` column for `type: enum` — `iLike`
+  // works against it exactly like any other varchar. Excluding it here would
+  // remove WORKING search/filter and make the "NOT searchable/filterable"
+  // comment lie about why.
+  'enum',
   'password',
   'secret',
   'text',
   'varchar',
 ]);
 
-/** `varchar`/`text`/`char` and the masked-on-read text clones (`secret`/`password`). */
+/** `varchar`/`text`/`char`/`enum` and the masked-on-read text clones (`secret`/`password`). */
 export function isTextShapedPropertyType(type?: string): boolean {
   return Boolean(type) && TEXT_SHAPED_PROPERTY_TYPES.has(type as string);
 }
@@ -31,7 +37,6 @@ const NON_TEXT_SQL_TYPE_NOUNS: Partial<Record<string, string>> = {
   date: 'date',
   dateTime: 'timestamp',
   decimal: 'numeric',
-  enum: 'enum',
   float: 'real',
   id: 'uuid',
   int: 'integer',

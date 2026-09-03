@@ -29,15 +29,15 @@ export default async function install(
   const bc = 'queue-manager';
   const cw = ctx.codeWriterFor(bc);
 
-  safeRun(`declareFrontBoundedContext(${bc})`, () =>
+  await safeRun(`declareFrontBoundedContext(${bc})`, () =>
     cw.declareFrontBoundedContext(),
   );
 
-  safeRun(`registerFrontNavigation(${bc})`, () =>
+  await safeRun(`registerFrontNavigation(${bc})`, () =>
     cw.registerFrontNavigation(),
   );
 
-  safeRun(`registerBcAggregatorInNavMain(${bc})`, () =>
+  await safeRun(`registerBcAggregatorInNavMain(${bc})`, () =>
     cw.registerBcAggregatorInNavMain(ctx.srcDirectory, bc),
   );
 

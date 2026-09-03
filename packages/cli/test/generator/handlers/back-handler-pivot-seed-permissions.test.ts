@@ -30,7 +30,9 @@ type PatchedMethod =
   | 'declareBackBoundedContextModuleInApplicationModule'
   | 'declareBackSchemaInBcRelations'
   | 'formatSavedFiles'
-  | 'generateBackAppBoundedContextReferences';
+  | 'generateBackAppBoundedContextReferences'
+  | 'getIgnoredFilePaths'
+  | 'getPatchedFilePaths';
 
 const PATCHED_METHODS: PatchedMethod[] = [
   'generateBackAppBoundedContextReferences',
@@ -39,6 +41,8 @@ const PATCHED_METHODS: PatchedMethod[] = [
   'declareBackBoundedContextModuleInApplicationModule',
   'formatSavedFiles',
   'addSeedPermissions',
+  'getPatchedFilePaths',
+  'getIgnoredFilePaths',
 ];
 
 function makeSchema(
@@ -84,6 +88,40 @@ function makeSchema(
   };
 }
 
+/**
+ * A second m2m relationship whose pivot CodeWriter reports the SAME two file
+ * paths as the first pivot's — the shape that triggers the double-count bug
+ * (both land in the BC-shared `<bc>.relations.ts` and, hypothetically, a
+ * shared ignored file).
+ */
+function makeSchemaWithTwoPivots(): ModuleDefinitionSchema {
+  const schema = makeSchema();
+  schema.aggregateProperties.push({
+    name: 'permissions',
+    nullable: true,
+    relationship: {
+      aggregateName: 'IamPermission',
+      avoidConstraint: false,
+      field: '',
+      modulePath: 'iam/permission',
+      pivot: {
+        aggregateName: 'IamPermissionAccount',
+        aggregateProperties: [],
+        boundedContextName: 'iam',
+        hasAuditing: false,
+        hasOAuth: false,
+        hasTenant: false,
+        moduleName: 'permission-account',
+        moduleNames: 'permission-accounts',
+      },
+      singularName: 'permission',
+      type: 'many-to-many',
+    },
+    type: 'relationship',
+  });
+  return schema;
+}
+
 function makeCtx(schema: ModuleDefinitionSchema): GenerationContext {
   return {
     baseDir: '',
@@ -96,80 +134,140 @@ function makeCtx(schema: ModuleDefinitionSchema): GenerationContext {
 }
 
 function makeResult(): GenerationResult {
-  return { declaredSurfaceObligations: [], lockFiles: [], originFiles: [], patchedFiles: [] };
+  return { declaredSurfaceObligations: [], ignoredFiles: [], lockFiles: [], originFiles: [], patchedFiles: [] };
 }
 
-describe('addPivotReferences — pivot permission seeding (D3)', () => {
-  const originalMethods: Partial<Record<PatchedMethod, unknown>> = {};
-  let seedCalls: Array<{ boundedContextName: string; moduleName: string }>;
+describe('addPivotReferences (D3 seed permissions + Judgment Day round 1 result dedup)', () => {
+  describe('addPivotReferences — pivot permission seeding (D3)', () => {
+    const originalMethods: Partial<Record<PatchedMethod, unknown>> = {};
+    let seedCalls: Array<{ boundedContextName: string; moduleName: string }>;
 
-  beforeEach(() => {
-    seedCalls = [];
+    beforeEach(() => {
+      seedCalls = [];
 
-    for (const name of PATCHED_METHODS) {
-      originalMethods[name] = (
-        CodeWriter.prototype as unknown as Record<string, unknown>
-      )[name];
-    }
+      for (const name of PATCHED_METHODS) {
+        originalMethods[name] = (
+          CodeWriter.prototype as unknown as Record<string, unknown>
+        )[name];
+      }
 
-    const writable = CodeWriter.prototype as unknown as Record<string, unknown>;
-    writable.generateBackAppBoundedContextReferences = () => {};
-    writable.declareBackApplicationItemsInModule = () => {};
-    writable.declareBackSchemaInBcRelations = () => {};
-    writable.declareBackBoundedContextModuleInApplicationModule = () => {};
-    writable.formatSavedFiles = async () => {};
-    writable.addSeedPermissions = function (this: CodeWriter) {
-      seedCalls.push({
-        boundedContextName: this.boundedContextName,
-        moduleName: this.moduleName,
+      const writable = CodeWriter.prototype as unknown as Record<string, unknown>;
+      writable.generateBackAppBoundedContextReferences = () => {};
+      writable.declareBackApplicationItemsInModule = () => {};
+      writable.declareBackSchemaInBcRelations = () => {};
+      writable.declareBackBoundedContextModuleInApplicationModule = () => {};
+      writable.formatSavedFiles = async () => {};
+      writable.addSeedPermissions = function (this: CodeWriter) {
+        seedCalls.push({
+          boundedContextName: this.boundedContextName,
+          moduleName: this.moduleName,
+        });
+      };
+
+      // Every pivot CodeWriter instance in the loop reports the SAME shared
+      // file — the shape a double-count bug needs to manifest.
+      writable.getPatchedFilePaths = () => ['/repo/src/@app/iam/iam.relations.ts'];
+      writable.getIgnoredFilePaths = () => ['/repo/src/@app/iam/iam.seed.ts'];
+    });
+
+    afterEach(() => {
+      for (const name of PATCHED_METHODS) {
+        (CodeWriter.prototype as unknown as Record<string, unknown>)[name] =
+          originalMethods[name];
+      }
+    });
+
+    it('calls addSeedPermissions on the pivot CodeWriter', async () => {
+      await addPivotReferences(makeCtx(makeSchema()), makeResult());
+
+      expect(seedCalls).to.have.lengthOf(1);
+    });
+
+    it('seeds under the PIVOT own bounded context / module identifiers (not the owning module)', async () => {
+      await addPivotReferences(makeCtx(makeSchema()), makeResult());
+
+      expect(seedCalls[0]).to.deep.equal({
+        boundedContextName: 'iam',
+        moduleName: 'role-account',
       });
-    };
-  });
+    });
 
-  afterEach(() => {
-    for (const name of PATCHED_METHODS) {
-      (CodeWriter.prototype as unknown as Record<string, unknown>)[name] =
-        originalMethods[name];
-    }
-  });
+    it('seeds under the pivot own bounded context even when it differs from the owning module BC', async () => {
+      const schema = makeSchema();
+      schema.aggregateProperties[1].relationship!.pivot!.boundedContextName =
+        'other-bc';
 
-  it('calls addSeedPermissions on the pivot CodeWriter', async () => {
-    await addPivotReferences(makeCtx(makeSchema()), makeResult());
+      await addPivotReferences(makeCtx(schema), makeResult());
 
-    expect(seedCalls).to.have.lengthOf(1);
-  });
+      expect(seedCalls[0]).to.deep.equal({
+        boundedContextName: 'other-bc',
+        moduleName: 'role-account',
+      });
+    });
 
-  it('seeds under the PIVOT own bounded context / module identifiers (not the owning module)', async () => {
-    await addPivotReferences(makeCtx(makeSchema()), makeResult());
+    it('does not call addSeedPermissions when the aggregate has no many-to-many relationship', async () => {
+      const schema = makeSchema({
+        aggregateProperties: [
+          { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+        ],
+      });
 
-    expect(seedCalls[0]).to.deep.equal({
-      boundedContextName: 'iam',
-      moduleName: 'role-account',
+      await addPivotReferences(makeCtx(schema), makeResult());
+
+      expect(seedCalls).to.have.lengthOf(0);
     });
   });
 
-  it('seeds under the pivot own bounded context even when it differs from the owning module BC', async () => {
-    const schema = makeSchema();
-    schema.aggregateProperties[1].relationship!.pivot!.boundedContextName =
-      'other-bc';
+  describe('addPivotReferences — result dedup (Judgment Day round 1, confirmed warning)', () => {
+    const originalMethods: Partial<Record<PatchedMethod, unknown>> = {};
 
-    await addPivotReferences(makeCtx(schema), makeResult());
+    beforeEach(() => {
+      for (const name of PATCHED_METHODS) {
+        originalMethods[name] = (
+          CodeWriter.prototype as unknown as Record<string, unknown>
+        )[name];
+      }
 
-    expect(seedCalls[0]).to.deep.equal({
-      boundedContextName: 'other-bc',
-      moduleName: 'role-account',
+      const writable = CodeWriter.prototype as unknown as Record<string, unknown>;
+      writable.generateBackAppBoundedContextReferences = () => {};
+      writable.declareBackApplicationItemsInModule = () => {};
+      writable.declareBackSchemaInBcRelations = () => {};
+      writable.declareBackBoundedContextModuleInApplicationModule = () => {};
+      writable.formatSavedFiles = async () => {};
+      writable.addSeedPermissions = () => {};
+      // Two pivots, ONE fresh CodeWriter each, both reporting the SAME shared
+      // file (e.g. both patch the BC's `<bc>.relations.ts` and both find the
+      // BC seed already ignored) — the exact shape that inflates the closing
+      // summary's file count without a dedup step.
+      writable.getPatchedFilePaths = () => ['/repo/src/@app/iam/iam.relations.ts'];
+      writable.getIgnoredFilePaths = () => ['/repo/src/@app/iam/iam.seed.ts'];
     });
-  });
 
-  it('does not call addSeedPermissions when the aggregate has no many-to-many relationship', async () => {
-    const schema = makeSchema({
-      aggregateProperties: [
-        { name: 'id', nullable: false, primaryKey: true, type: 'id' },
-      ],
+    afterEach(() => {
+      for (const name of PATCHED_METHODS) {
+        (CodeWriter.prototype as unknown as Record<string, unknown>)[name] =
+          originalMethods[name];
+      }
     });
 
-    await addPivotReferences(makeCtx(schema), makeResult());
+    it('reports the shared patched file ONCE, not once per pivot', async () => {
+      const result = makeResult();
 
-    expect(seedCalls).to.have.lengthOf(0);
+      await addPivotReferences(makeCtx(makeSchemaWithTwoPivots()), result);
+
+      expect(result.patchedFiles).to.deep.equal([
+        '/repo/src/@app/iam/iam.relations.ts',
+      ]);
+    });
+
+    it('reports the shared ignored file ONCE, not once per pivot', async () => {
+      const result = makeResult();
+
+      await addPivotReferences(makeCtx(makeSchemaWithTwoPivots()), result);
+
+      expect(result.ignoredFiles).to.deep.equal([
+        '/repo/src/@app/iam/iam.seed.ts',
+      ]);
+    });
   });
 });

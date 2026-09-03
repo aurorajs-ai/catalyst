@@ -127,6 +127,7 @@ function handleExistingFile(
 
   // Ignored files skip the entire pipeline (no merge, no .origin).
   if (isFileContentIgnored(currentFile)) {
+    params.result.ignoredFiles.push(params.writePath);
     logger.log(
       '%s %s',
       chalk.cyanBright.bold('[IGNORED FILE]'),

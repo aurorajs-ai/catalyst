@@ -49,3 +49,28 @@ For every other aggregate the `getRaw` handler template SHALL emit `@Format(<Agg
 - **GIVEN** an aggregate declaring no `secret` and no `password` property, and not excluding `getRaw`
 - **WHEN** the backend module codegen runs
 - **THEN** the emitted `getRaw` handler declares `@Format(<Aggregate>FieldSchema)`
+
+### Requirement: A masked property declaring `isI18n: true` under the embedded strategy fails generation
+
+Generation SHALL abort — before any file is written, naming the `<bc>/<module>`, the offending property and the remedy — when an aggregate declares a `secret` or `password` property with `isI18n: true` and the module's `i18nStrategy` is `'embedded'` (the default when unset). The embedded i18n strategy re-types the field-schema entry to `jsonb` for the per-locale map, discarding the declared masked type before it ever reaches the `FieldSchema` the masking check reads — the property is then registered and emitted completely unmasked, in every locale. This is the same guarantee as the `getRaw` requirement above, closed for a different combinator: what a module declares masked, it must type and register as masked, regardless of which other declared capability (`getRaw`, `isI18n`) would otherwise erase that type.
+
+`i18nStrategy: 'table'` is unaffected: there the field stays a plain scalar column, validated against its declared type, exactly like a non-i18n masked property, so no refusal applies. The same check SHALL run over every many-to-many pivot's own properties, since a pivot emits a full module with its own `aggregateProperties`. Measured, the refusal breaks nothing in this repository: a sweep of all 77 `cliter/**/*.aurora.yaml` module documents (own properties and every pivot's properties) found zero properties declaring both `isI18n: true` and a masked type. It IS breaking for an external schema in that state and SHALL be flagged as such in the CLI changelog.
+
+#### Scenario: A masked property under the embedded i18n strategy fails generation
+
+- **GIVEN** an aggregate declaring a property of type `secret` with `isI18n: true`, and no `i18nStrategy` set (or set to `'embedded'`)
+- **WHEN** the backend module codegen runs
+- **THEN** generation aborts before writing any file
+- **AND** the error names the `<bc>/<module>`, the offending property, and the remedy (drop `isI18n`, or set `i18nStrategy: 'table'`)
+
+#### Scenario: The same combination under the table i18n strategy generates normally
+
+- **GIVEN** an aggregate declaring a property of type `secret` with `isI18n: true` and `i18nStrategy: 'table'`
+- **WHEN** the backend module codegen runs
+- **THEN** generation completes normally
+
+#### Scenario: A many-to-many pivot with the same combination also fails generation
+
+- **GIVEN** an aggregate declaring a many-to-many relationship whose pivot's own `aggregateProperties` includes a property of type `password` with `isI18n: true`
+- **WHEN** the backend module codegen runs
+- **THEN** generation aborts before writing any file, naming the pivot's own `<bc>/<module>` and the offending property

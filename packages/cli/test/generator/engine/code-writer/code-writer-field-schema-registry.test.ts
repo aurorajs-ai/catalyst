@@ -129,25 +129,25 @@ describe('CodeWriter.registerModuleInFieldSchemaRegistry', () => {
     sandbox.cleanup();
   });
 
-  it('(a) generating a module whose bounded context is absent adds the barrel import AND the registry entry', () => {
+  it('(a) generating a module whose bounded context is absent adds the barrel import AND the registry entry', async () => {
     writeRegistryFile(sandbox.srcDir, EMPTY_REGISTRY);
     const writer = makeCodeWriter(sandbox.srcDir);
 
-    writer.registerModuleInFieldSchemaRegistry(makeSchema('iam', 'user', 'users', 'IamUser'));
+    await writer.registerModuleInFieldSchemaRegistry(makeSchema('iam', 'user', 'users', 'IamUser'));
 
     const written = readRegistryFile(sandbox.srcDir);
     expect(written).to.match(/import \{ IamUserFieldSchema \} from '@app\/iam\/user';/);
     expect(written).to.contain('IamUser: IamUserFieldSchema');
   });
 
-  it('(b) a second run is idempotent — no duplicate import, no duplicate entry', () => {
+  it('(b) a second run is idempotent — no duplicate import, no duplicate entry', async () => {
     writeRegistryFile(sandbox.srcDir, EMPTY_REGISTRY);
     const writer = makeCodeWriter(sandbox.srcDir);
 
-    writer.registerModuleInFieldSchemaRegistry(makeSchema('iam', 'user', 'users', 'IamUser'));
+    await writer.registerModuleInFieldSchemaRegistry(makeSchema('iam', 'user', 'users', 'IamUser'));
     const once = readRegistryFile(sandbox.srcDir);
 
-    writer.registerModuleInFieldSchemaRegistry(makeSchema('iam', 'user', 'users', 'IamUser'));
+    await writer.registerModuleInFieldSchemaRegistry(makeSchema('iam', 'user', 'users', 'IamUser'));
     const twice = readRegistryFile(sandbox.srcDir);
 
     expect(twice).to.equal(once);
@@ -155,11 +155,11 @@ describe('CodeWriter.registerModuleInFieldSchemaRegistry', () => {
     expect((once.match(/import \{ IamUserFieldSchema \}/g) ?? []).length).to.equal(1);
   });
 
-  it('(c) entries for unrelated bounded contexts are left untouched, neither pruned nor reordered', () => {
+  it('(c) entries for unrelated bounded contexts are left untouched, neither pruned nor reordered', async () => {
     writeRegistryFile(sandbox.srcDir, REGISTRY_WITH_UNRELATED_ENTRIES);
     const writer = makeCodeWriter(sandbox.srcDir);
 
-    writer.registerModuleInFieldSchemaRegistry(makeSchema('production-planning', 'room', 'rooms', 'ProductionPlanningRoom'));
+    await writer.registerModuleInFieldSchemaRegistry(makeSchema('production-planning', 'room', 'rooms', 'ProductionPlanningRoom'));
 
     const written = readRegistryFile(sandbox.srcDir);
     expect(written).to.contain('CommonCountry: CommonCountryFieldSchema');
@@ -174,12 +174,10 @@ describe('CodeWriter.registerModuleInFieldSchemaRegistry', () => {
     expect(tagPos).to.be.lessThan(newPos);
   });
 
-  it('is a no-op (no throw) when the registry file does not exist', () => {
+  it('is a no-op (no throw) when the registry file does not exist', async () => {
     const writer = makeCodeWriter(sandbox.srcDir);
 
-    expect(() =>
-      writer.registerModuleInFieldSchemaRegistry(makeSchema('iam', 'user', 'users', 'IamUser')),
-    ).to.not.throw();
+    await writer.registerModuleInFieldSchemaRegistry(makeSchema('iam', 'user', 'users', 'IamUser'));
     expect(fs.existsSync(registryFilePath(sandbox.srcDir))).to.equal(false);
   });
 
@@ -188,7 +186,7 @@ describe('CodeWriter.registerModuleInFieldSchemaRegistry', () => {
   // the REAL call site inside declareBackSchemaInBcRelations, so deleting the
   // call there would fail this test even though the isolated tests above
   // still pass.
-  it('wiring: declareBackSchemaInBcRelations registers the module in BOTH aggregation files', () => {
+  it('wiring: declareBackSchemaInBcRelations registers the module in BOTH aggregation files', async () => {
     writeRegistryFile(sandbox.srcDir, EMPTY_REGISTRY);
     const drizzlePath = path.join(sandbox.srcDir, '@config', 'drizzle', 'aurora-drizzle-schema.ts');
     fs.writeFileSync(
@@ -198,7 +196,7 @@ describe('CodeWriter.registerModuleInFieldSchemaRegistry', () => {
     );
     const writer = makeCodeWriter(sandbox.srcDir);
 
-    writer.declareBackSchemaInBcRelations(makeSchema('iam', 'user', 'users', 'IamUser'));
+    await writer.declareBackSchemaInBcRelations(makeSchema('iam', 'user', 'users', 'IamUser'));
 
     const registryWritten = readRegistryFile(sandbox.srcDir);
     expect(registryWritten).to.contain('IamUser: IamUserFieldSchema');

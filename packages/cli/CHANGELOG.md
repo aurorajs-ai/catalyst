@@ -280,16 +280,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **[BREAKING] `getRaw` on an aggregate with a masked (`secret`/`password`)
   property now fails generation instead of emitting an unformatted read
-  path.** `getRaw` bypasses `@Format`, which is the only mechanism that
-  masks a `secret`/`password` property on read — leaving `getRaw` enabled
-  on such an aggregate silently exposes the raw value with no masking and no
-  warning. `catalyst generate` now aborts before writing any file, naming
-  the aggregate, the masked property, and the remedy. **Remedy:** add
-  `getRaw` to the aggregate's `excludedOperations`, or drop the masked
-  (`secret`/`password`) type declaration if the property was never meant to
-  be masked. Non-breaking in this repository: all four aggregates that
-  declare a masked property (`iam/user`, `o-auth/application`,
-  `o-auth/access-token`, `o-auth/refresh-token`) already exclude `getRaw`.
+  path.** `@Format` masks a field only when the OUTPUT row key literally
+  equals the `FieldSchema` entry's name (`if (!(field.name in result))
+  continue;`) — an **aliased** projection in the caller's raw SQL (`SELECT
+  token AS t`) walks straight past the decorator with no masking and no
+  warning; a non-aliased one is still masked normally. Because `getRaw`
+  takes caller-supplied SQL the generator does not parse, it cannot decide
+  which shape a given call will use, so it cannot make `@Format` the
+  guarantee here (unlike the Query DSL, where `masked-property-query-guard`
+  closes the same alias-oracle class by rejecting the reference outright).
+  The refusal IS the guarantee: `catalyst generate` now aborts before
+  writing any file, naming the aggregate, the masked property, and the
+  remedy. **Remedy:** add `getRaw` to the aggregate's `excludedOperations`,
+  or drop the masked (`secret`/`password`) type declaration if the property
+  was never meant to be masked. Non-breaking in this repository: all four
+  aggregates that declare a masked property (`iam/user`,
+  `o-auth/application`, `o-auth/access-token`, `o-auth/refresh-token`)
+  already exclude `getRaw`.
+
+  The refusal also runs over every many-to-many **pivot** module the
+  aggregate declares (`relationship.pivot`) — a pivot emits its own full
+  module, including its own `getRaw`, and the original guard's single call
+  site (the owning aggregate's schema) never inspected it.
+
+  **Residual, not fixed here:** `getRaw` accepts arbitrary SQL scoped to the
+  connection, not to one aggregate's table — a `getRaw` left enabled on
+  ANY other module can still join or subquery into a masked table's
+  underlying columns. Excluding `getRaw` per masked aggregate closes the
+  generated-surface path for that aggregate; it is not a database-wide
+  guarantee that no `getRaw` anywhere can read a masked column.
 
 - A masked (`secret`/`password`) property's GraphQL SDL output field is now
   emitted nullable, with an explanatory doc-comment ("Always masked to
@@ -303,9 +322,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   will find the `.origin` proposal converges with their patch.
 
 - A relation column (FK owner, HasOne navigation, or many-to-many) whose
-  resolved `displayField` is NOT text-shaped (`varchar`/`text`/`char`, or
-  the masked-on-read text clones — everything else: `id`/uuid, numeric,
-  boolean, date/time, …) is now emitted WITHOUT `searchable`/`filterable`.
+  resolved `displayField` is NOT text-shaped (`varchar`/`text`/`char`/`enum`
+  — `enum` is emitted as a Postgres `varchar` column, `iLike` works against
+  it like any other varchar — or the masked-on-read text clones —
+  everything else: `id`/uuid, numeric, boolean, date/time, …) is now
+  emitted WITHOUT `searchable`/`filterable`.
   The search box and filter UI both build a bare `iLike` predicate, which
   Postgres rejects against a non-text column (`42883`, `operator does not
   exist: uuid ~~* unknown`) — measured on `access-token.columns.ts`'s
@@ -340,11 +361,65 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   exists on disk, in which case it is dropped. Non-breaking; existing lock
   files gain no new entries on their own — only future drops are prevented.
 
+- **Every in-place `CodeWriter` patcher honors the `// ignored file` sentinel
+  and logs its own effective mutations.** Previously only `file-writer.ts`'s
+  full-file writes respected the sentinel (the declarative per-file opt-out
+  from `catalyst generate` touching it again); the 17 ts-morph-based
+  `CodeWriter` patcher methods — routes, navigation, translations, icon
+  aggregators, the per-BC Drizzle/field-schema registries, BC seed files —
+  ignored it outright and silently overwrote hand-edited files, no
+  `.origin`, no warning. Two shapes now, decided by whether the target file
+  can function without the entry:
+  - **FULL-REWRITE patchers** (routes, navigation, icons, translations,
+    aggregator registration) keep the sentinel's original meaning: skip
+    silently.
+  - **REQUIRED-APPEND patchers** — the per-BC `<bc>.relations.ts` Drizzle
+    upsert, the `auroraDrizzleSchema`/`auroraFieldSchemas` registry entries,
+    and BC seed permission blocks — now FAIL the run instead of skipping,
+    with an actionable error naming the file, what it needed to append, and
+    the remedy (remove the sentinel — the generator manages the entry
+    idempotently and additively — or add the block by hand and re-run).
+    Silently skipping an append a module needs to function was never an
+    acceptable outcome.
+
+  Every effective patch is logged `[FILE PATCHED] <path>`, every skipped
+  ignored file `[IGNORED FILE] <path>`, both through the run's injected
+  logger (never a raw `console.log`), and `catalyst generate`'s closing
+  summary reports both counts — patched files, and (when nonzero) "N
+  ignored file(s) skipped."
+
+  Also fixed in the same pass: the "effective mutation" comparison itself
+  compared a ts-morph re-print (or an unsorted JSON candidate) against the
+  RAW on-disk text, which differs from Prettier-formatted disk content by
+  construction — every patcher run reported a mutation and logged a write
+  even when nothing semantically changed. The write candidate is now run
+  through the same Prettier path before comparing, and navigation JSON is
+  compared by content rather than by re-sorting keys the file never had
+  sorted, so a second, idempotent run reports zero patches.
+
+  Non-breaking for FULL-REWRITE targets (same skip behavior, now logged
+  through the shared sink). **BREAKING** for the three REQUIRED-APPEND
+  targets: a project carrying the sentinel on `<bc>.seed.ts`,
+  `<bc>.relations.ts`, or the Drizzle/field-schema registry file now aborts
+  generation for any module that needs to append to it, instead of silently
+  succeeding with the entry missing.
+
+- **No dead `Router` injection, no inert dialog.** In `view` mode,
+  `<mod>-list.component.ts` previously always imported and injected
+  Angular's `Router`, even when no emitted route actually consumed it — the
+  import/injection is now conditional on at least one emitted route using
+  it. In `detailMode: dialog` with both `create` and `updateById` excluded
+  (no operation left that opens the dialog), the generator no longer emits
+  the dialog, its open/closed state, `onDialogSave()`, or the embedded
+  form — the list component consumes `useGraphqlList` exactly like a module
+  with no detail view at all. Non-breaking; visible only on regen of a
+  module already in one of these shapes.
+
 - **The `features/index.ts` barrel no longer `export *`s a `<mod>-form.component.ts`
   the generator did not write.** `front.handler.ts` already stopped WRITING the form
   component when `front.detailMode: dialog` has both `create` and `updateById`
-  excluded (no affordance left to open the dialog it would be embedded in — see the
-  entry above this one, section 5 follow-up #7), but the barrel template kept
+  excluded — no affordance left to open the dialog it would be embedded in (see
+  "No dead `Router` injection, no inert dialog" above) — but the barrel template kept
   deciding independently, from the module's own `excludedFiles` only, so it never
   learned about that dynamic condition. A module hitting this shape got a barrel
   exporting a nonexistent file and failed to compile. Both decisions now go through

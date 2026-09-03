@@ -549,10 +549,16 @@ describe('masked-property query guard — no aggregate enables an unformatted (g
     assert.deepEqual(
       offenders.map((file) => path.relative(REPO_ROOT, file)),
       [],
-      'A getRaw file was found under backend/src. getRaw carries no @Format decorator at all — ' +
-        'enabling it on an aggregate declaring a masked property would leak the raw stored value ' +
-        'wholesale, and the masked-property-query-guard does not close that path (it rejects ' +
-        'query REFERENCES, not unformatted reads).',
+      'A getRaw file was found under backend/src. No aggregate in this repository opts into ' +
+        'getRaw today; `catalyst generate` itself now refuses to emit getRaw for any aggregate ' +
+        'declaring a masked (secret/password) property (design D9, harden-generator-emission-' +
+        'contract) — the getRaw handler carries @Format for every OTHER aggregate, but @Format ' +
+        'cannot be the guarantee on a masked one, since caller SQL can alias the masked column ' +
+        'away from its declared name and walk straight past the decorator. Finding a file here ' +
+        'means either codegen was bypassed for a masked aggregate, or this assertion needs an ' +
+        'update because a non-masked aggregate has legitimately adopted getRaw — the ' +
+        'masked-property-query-guard does not cover this path either way (it rejects query ' +
+        'REFERENCES, not unformatted reads).',
     );
   });
 });

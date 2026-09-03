@@ -209,5 +209,87 @@ describe('operation-name collision fail-fast (opCreate === opInsert)', () => {
 
       expect(() => validateOperationNameCollision(schema)).to.not.throw();
     });
+
+    // Judgment Day round 1 (confirmed warning): the guard used to compare
+    // against ALL TEN standard names unconditionally, but six of them
+    // (create/createBatch/updateById/update/deleteById/delete) are only
+    // emitted by graphql.ts.eta when NOT in excludedOperations — see the
+    // template's own allowCreate/allowInsert/... gates. An additionalApi
+    // deriving a name that collides with an EXCLUDED standard operation must
+    // NOT be flagged: that operation simply does not exist in the emitted
+    // SDL, so there is nothing to collide with.
+    it('(fix) does NOT throw when the additionalApi collides with a standard name that IS excluded', () => {
+      // 'iam/create/user' -> bc='iam', action='create', segments=['user']
+      // -> derived name 'IamCreateUser' == opCreate for bc='iam', mod='user'.
+      // But 'create' is excluded, so opCreate is never emitted.
+      const schema = makeSchema({
+        additionalApis: [additionalApi('iam/user/create')],
+        boundedContextName: 'iam',
+        excludedOperations: ['create'],
+        moduleName: 'user',
+        moduleNames: 'users',
+      });
+
+      expect(() => validateOperationNameCollision(schema)).to.not.throw();
+    });
+
+    it('(fix, complementary) STILL throws when the colliding standard operation is NOT excluded', () => {
+      const schema = makeSchema({
+        additionalApis: [additionalApi('iam/user/create')],
+        boundedContextName: 'iam',
+        excludedOperations: [],
+        moduleName: 'user',
+        moduleNames: 'users',
+      });
+
+      expect(() => validateOperationNameCollision(schema)).to.throw(/IamCreateUser/);
+    });
+
+    it('(fix, complementary) still throws on a collision with an ALWAYS-emitted standard op (opGet, not excludable)', () => {
+      // 'iam/get/users' -> 'IamGetUsers' == opGet for bc='iam', mods='users'.
+      const schema = makeSchema({
+        additionalApis: [additionalApi('iam/users/get')],
+        boundedContextName: 'iam',
+        excludedOperations: ['create', 'createBatch', 'update', 'updateById', 'delete', 'deleteById'],
+        moduleName: 'user',
+        moduleNames: 'users',
+      });
+
+      expect(() => validateOperationNameCollision(schema)).to.throw(/IamGetUsers/);
+    });
+
+    // Judgment Day round 1 (confirmed warning): the guard used to call
+    // `getClassNameAdditionalApi` for EVERY additionalApi, including ones
+    // with NO `resolverType` (query/mutation) — the frontend template
+    // (`getAdditionalApiQueries`/`getAdditionalApiMutations`) never touches
+    // those, so validating them checks a surface the template never emits.
+    // A REST-only additionalApi's path is free to have its own shape
+    // (including fewer than 3 segments), which used to abort with a raw,
+    // module-less "Invalid additional api path" error.
+    it('(fix) does NOT throw for an additionalApi with no resolverType, even with a malformed (<3 segment) path', () => {
+      const schema = makeSchema({
+        additionalApis: [
+          { httpMethod: 'get', path: 'short/path' } as AdditionalApi,
+        ],
+        boundedContextName: 'iam',
+        moduleName: 'user',
+        moduleNames: 'users',
+      });
+
+      expect(() => validateOperationNameCollision(schema)).to.not.throw();
+    });
+
+    it('(fix) a malformed path on an additionalApi the template DOES emit (resolverType set) throws naming the module and the remedy', () => {
+      const schema = makeSchema({
+        additionalApis: [additionalApi('short/path')],
+        boundedContextName: 'iam',
+        moduleName: 'user',
+        moduleNames: 'users',
+      });
+
+      expect(() => validateOperationNameCollision(schema)).to.throw(/iam\/user/);
+      expect(() => validateOperationNameCollision(schema)).to.throw(/short\/path/);
+      expect(() => validateOperationNameCollision(schema)).to.throw(/at least 3 segments/);
+    });
   });
 });

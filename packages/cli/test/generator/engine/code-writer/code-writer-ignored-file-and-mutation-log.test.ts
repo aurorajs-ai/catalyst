@@ -96,7 +96,7 @@ describe('CodeWriter — ignored-file sentinel and mutation log (section 4)', ()
     sandbox.cleanup();
   });
 
-  it('(a) a file marked "// ignored file" is left BYTE-IDENTICAL and reported as ignored', () => {
+  it('(a) a file marked "// ignored file" is left BYTE-IDENTICAL and reported as ignored', async () => {
     const file = writeRoutesFile(
       sandbox.srcDir,
       'iam',
@@ -105,53 +105,49 @@ describe('CodeWriter — ignored-file sentinel and mutation log (section 4)', ()
     const before = fs.readFileSync(file, 'utf8');
 
     const writer = makeCodeWriter(sandbox.srcDir);
-    writer.generateFrontRoutes();
+    await writer.generateFrontRoutes();
 
     expect(fs.readFileSync(file, 'utf8')).to.equal(before);
     expect(writer.getIgnoredFilePaths()).to.include(file);
     expect(writer.getPatchedFilePaths()).to.not.include(file);
   });
 
-  it('(b) a file without the marker and without this module\'s route is patched AND logged', () => {
+  it('(b) a file without the marker and without this module\'s route is patched AND logged', async () => {
     const file = writeRoutesFile(sandbox.srcDir, 'iam', PLAIN_ROUTES);
 
     const writer = makeCodeWriter(sandbox.srcDir, true);
-    writer.generateFrontRoutes();
+    await writer.generateFrontRoutes();
 
     expect(fs.readFileSync(file, 'utf8')).to.contain("path: 'user'");
     expect(writer.getPatchedFilePaths()).to.include(file);
     expect(writer.getIgnoredFilePaths()).to.not.include(file);
   });
 
-  it('(c) a file already reconciled makes ZERO writes and logs ZERO mutations on the second run', () => {
+  it('(c) a file already reconciled makes ZERO mutations on the second run', async () => {
     writeRoutesFile(sandbox.srcDir, 'iam', PLAIN_ROUTES);
     const first = makeCodeWriter(sandbox.srcDir);
-    first.generateFrontRoutes();
+    await first.generateFrontRoutes();
     expect(first.getPatchedFilePaths()).to.have.length(1);
 
     const file = routesFilePath(sandbox.srcDir, 'iam');
-    const originalWriteFileSync = fs.writeFileSync;
-    let writeCount = 0;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (fs as any).writeFileSync = (...args: unknown[]) => {
-      writeCount += 1;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      return (originalWriteFileSync as any)(...args);
-    };
 
+    // Judgment Day round 1 (confirmed warning): this used to also assert a
+    // monkey-patched `fs.writeFileSync` call count of zero, but ts-morph's
+    // `sourceFile.saveSync()` does not necessarily go through the global
+    // `fs` module's `writeFileSync` (its own `RealFileSystemHost` may write
+    // via a different path) — that assertion tested a mechanism this suite
+    // does not control, not the actual no-op contract. `getPatchedFilePaths()`
+    // IS the real, in-contract assertion: it reflects the outcome of the
+    // `saveAndTrack` comparison this test exists to pin, regardless of which
+    // I/O primitive performs the (skipped) write underneath.
     const second = makeCodeWriter(sandbox.srcDir);
-    try {
-      second.generateFrontRoutes();
-    } finally {
-      fs.writeFileSync = originalWriteFileSync;
-    }
+    await second.generateFrontRoutes();
 
-    expect(writeCount).to.equal(0);
     expect(second.getPatchedFilePaths()).to.have.length(0);
     expect(fs.readFileSync(file, 'utf8')).to.contain("path: 'user'");
   });
 
-  it('the mutation log names the patcher and the file path (under --verbose)', () => {
+  it('the mutation log names the patcher and the file path (under --verbose)', async () => {
     const file = writeRoutesFile(sandbox.srcDir, 'iam', PLAIN_ROUTES);
 
     const logs: string[] = [];
@@ -162,7 +158,7 @@ describe('CodeWriter — ignored-file sentinel and mutation log (section 4)', ()
     };
 
     try {
-      makeCodeWriter(sandbox.srcDir, true).generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, true).generateFrontRoutes();
     } finally {
       console.log = originalLog;
     }

@@ -119,7 +119,7 @@ function makeCtx(schema: ModuleDefinitionSchema): GenerationContext {
 }
 
 function makeResult(): GenerationResult {
-  return { declaredSurfaceObligations: [], lockFiles: [], originFiles: [], patchedFiles: [] };
+  return { declaredSurfaceObligations: [], ignoredFiles: [], lockFiles: [], originFiles: [], patchedFiles: [] };
 }
 
 /** One of the kept pivot data-access files (list-config.ts), relative to cwd. */

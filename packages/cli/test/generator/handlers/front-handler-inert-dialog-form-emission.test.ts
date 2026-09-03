@@ -31,7 +31,7 @@ function buildCtx(schema: ModuleDefinitionSchema): GenerationContext {
 }
 
 function makeResult(): GenerationResult {
-  return { declaredSurfaceObligations: [], lockFiles: [], originFiles: [], patchedFiles: [] };
+  return { declaredSurfaceObligations: [], ignoredFiles: [], lockFiles: [], originFiles: [], patchedFiles: [] };
 }
 
 function makeSchema(overrides: Partial<ModuleDefinitionSchema>): ModuleDefinitionSchema {
@@ -100,5 +100,56 @@ describe('inert dialog (follow-up #7) — *-form.component.ts file-tree emission
     await generateModuleFiles(buildCtx(schema), makeResult());
 
     expect(fs.existsSync(formFilePath())).to.equal(true);
+  });
+
+  // Judgment Day round 1 (confirmed warning): a form file left over from
+  // before the schema excluded both create/updateById (or a hand-written
+  // crash-recovery artifact, as happened for real on
+  // access-token-form.component.ts/refresh-token-form.component.ts) must be
+  // REPORTED, not silently orphaned — reusing `emitOrphanPivotFilesWarning`'s
+  // exact reporting shape.
+  it('warns [ORPHAN FORM COMPONENT] when a stale form file is still on disk after the gate excludes it', async () => {
+    const schema = makeSchema({ excludedOperations: ['create', 'updateById'] });
+
+    fs.mkdirSync(path.dirname(formFilePath()), { recursive: true });
+    fs.writeFileSync(formFilePath(), '// stale hand-written form\n', 'utf8');
+
+    const warnings: string[] = [];
+    const originalWarn = console.warn;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (console as any).warn = (...args: unknown[]) => {
+      warnings.push(args.map(String).join(' '));
+    };
+
+    try {
+      await generateModuleFiles(buildCtx(schema), makeResult());
+    } finally {
+      console.warn = originalWarn;
+    }
+
+    const warning = warnings.find((line) => line.includes('ORPHAN FORM COMPONENT'));
+    expect(warning, 'expected an [ORPHAN FORM COMPONENT] warning').to.exist;
+    expect(warning).to.contain('label-form.component.ts');
+    // The generator never deletes — the file must survive untouched.
+    expect(fs.existsSync(formFilePath())).to.equal(true);
+  });
+
+  it('(complementary) does NOT warn when no stale form file exists', async () => {
+    const schema = makeSchema({ excludedOperations: ['create', 'updateById'] });
+
+    const warnings: string[] = [];
+    const originalWarn = console.warn;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (console as any).warn = (...args: unknown[]) => {
+      warnings.push(args.map(String).join(' '));
+    };
+
+    try {
+      await generateModuleFiles(buildCtx(schema), makeResult());
+    } finally {
+      console.warn = originalWarn;
+    }
+
+    expect(warnings.some((line) => line.includes('ORPHAN FORM COMPONENT'))).to.equal(false);
   });
 });

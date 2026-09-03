@@ -74,4 +74,56 @@ describe('findDeclaredSurfaceObligations', () => {
 
     expect(obligations).to.deep.equal([]);
   });
+
+  describe('(Judgment Day round 1, confirmed warning) belongsToModule mis-attribution — composite pivot names', () => {
+    // Real measured shape: `o-auth/application.aurora.yaml` declares an m2m
+    // to `o-auth/client` whose pivot aggregate is `OAuthApplicationClient`,
+    // owned by the PIVOT module `o-auth/application-client` — neither
+    // `application` nor `client` alone. A loose `.includes(modPascal)`
+    // check matched 'client' (and, unreported until now, also 'application')
+    // purely because that substring appears later in the composite name.
+    const contents = `import { OAuthApplicationClient } from '@api/graphql';\n`;
+
+    it('does NOT attribute the pivot type to the "client" half of its own composite name', () => {
+      const obligations = findDeclaredSurfaceObligations({
+        boundedContextName: 'o-auth',
+        contents,
+        excludedFiles: ['src/@api/o-auth/client/graphql/o-auth-client.graphql'],
+        importingFile: 'backend/src/@app/o-auth/client/some.service.ts',
+        moduleName: 'client',
+        moduleNames: 'clients',
+      });
+
+      expect(obligations).to.deep.equal([]);
+    });
+
+    it('does NOT attribute the pivot type to the "application" half of its own composite name', () => {
+      const obligations = findDeclaredSurfaceObligations({
+        boundedContextName: 'o-auth',
+        contents,
+        excludedFiles: ['src/@api/o-auth/application/graphql/o-auth-application.graphql'],
+        importingFile: 'backend/src/@app/o-auth/application/some.service.ts',
+        moduleName: 'application',
+        moduleNames: 'applications',
+      });
+
+      expect(obligations).to.deep.equal([]);
+    });
+
+    it('(complementary) DOES attribute the pivot type to its own PIVOT module', () => {
+      const obligations = findDeclaredSurfaceObligations({
+        boundedContextName: 'o-auth',
+        contents,
+        excludedFiles: [
+          'src/@api/o-auth/application-client/graphql/o-auth-application-client.graphql',
+        ],
+        importingFile: 'backend/src/@app/o-auth/application-client/some.service.ts',
+        moduleName: 'application-client',
+        moduleNames: 'applications-clients',
+      });
+
+      expect(obligations).to.have.length(1);
+      expect(obligations[0].importedType).to.equal('OAuthApplicationClient');
+    });
+  });
 });

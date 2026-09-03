@@ -157,18 +157,18 @@ function countUrlOccurrences(navFileText: string): number {
 
 // ── invocation helper ─────────────────────────────────────────────────────────
 
-function runGenerate(codeWriter: CodeWriter): void {
-  codeWriter.generateFrontNavigation(SRC_DIR, BC, MOD, MOD_NAMES);
+async function runGenerate(codeWriter: CodeWriter): Promise<void> {
+  await codeWriter.generateFrontNavigation(SRC_DIR, BC, MOD, MOD_NAMES);
 }
 
 // ── tests ─────────────────────────────────────────────────────────────────────
 
 describe('CodeWriter.generateFrontNavigation()', () => {
   describe('(1) New child has permission: <bc>.<mod>.access', () => {
-    it('appended child contains permission property', () => {
+    it('appended child contains permission property', async () => {
       const { cleanup, codeWriter, navFilePath } = setupTempDir(makeNavFixture('', ''));
       try {
-        runGenerate(codeWriter);
+        await runGenerate(codeWriter);
         const text = readNavFile(navFilePath);
         expect(text).to.include("permission: 'iam.account.access'");
       } finally {
@@ -178,10 +178,10 @@ describe('CodeWriter.generateFrontNavigation()', () => {
   });
 
   describe('(2) Group object gains permission: <bc>.access when absent', () => {
-    it('adds permission property to the group object', () => {
+    it('adds permission property to the group object', async () => {
       const { cleanup, codeWriter, navFilePath } = setupTempDir(makeNavFixture('', ''));
       try {
-        runGenerate(codeWriter);
+        await runGenerate(codeWriter);
         const text = readNavFile(navFilePath);
         expect(text).to.include("permission: 'iam.access'");
       } finally {
@@ -191,13 +191,13 @@ describe('CodeWriter.generateFrontNavigation()', () => {
   });
 
   describe('(3) No-overwrite: pre-existing child permission is preserved', () => {
-    it('does NOT overwrite a child that already has a different permission', () => {
+    it('does NOT overwrite a child that already has a different permission', async () => {
       // Pre-existing child has 'iam.account.get' (a hand-tuned key, distinct from the
       // generated '<bc>.<mod>.access' default)
       const existingChild = makeChildItem({ permission: 'iam.account.get' });
       const { cleanup, codeWriter, navFilePath } = setupTempDir(makeNavFixture('', existingChild));
       try {
-        runGenerate(codeWriter);
+        await runGenerate(codeWriter);
         const text = readNavFile(navFilePath);
         // The hand-tuned key must still be present
         expect(text).to.include("permission: 'iam.account.get'");
@@ -210,10 +210,10 @@ describe('CodeWriter.generateFrontNavigation()', () => {
   });
 
   describe('(4) Idempotency: second run is a byte-for-byte no-op', () => {
-    it('re-running when permissions already present does not change the file', () => {
+    it('re-running when permissions already present does not change the file', async () => {
       const { cleanup, codeWriter, navFilePath } = setupTempDir(makeNavFixture('', ''));
       try {
-        runGenerate(codeWriter);
+        await runGenerate(codeWriter);
         const afterFirst = readNavFile(navFilePath);
 
         // Create a fresh CodeWriter in the same cwd and run again
@@ -227,7 +227,7 @@ describe('CodeWriter.generateFrontNavigation()', () => {
           moduleNames: MOD_NAMES,
           srcDirectory: SRC_DIR,
         });
-        codeWriter2.generateFrontNavigation(SRC_DIR, BC, MOD, MOD_NAMES);
+        await codeWriter2.generateFrontNavigation(SRC_DIR, BC, MOD, MOD_NAMES);
         const afterSecond = readNavFile(navFilePath);
 
         expect(afterSecond).to.equal(afterFirst);
@@ -238,12 +238,12 @@ describe('CodeWriter.generateFrontNavigation()', () => {
   });
 
   describe('(5) Backfill: existing child without permission gets permission added', () => {
-    it('adds permission to a child that is missing it', () => {
+    it('adds permission to a child that is missing it', async () => {
       // Pre-existing child WITHOUT permission
       const existingChild = makeChildItem();
       const { cleanup, codeWriter, navFilePath } = setupTempDir(makeNavFixture('', existingChild));
       try {
-        runGenerate(codeWriter);
+        await runGenerate(codeWriter);
         const text = readNavFile(navFilePath);
         // The generated permission should have been backfilled
         expect(text).to.include("permission: 'iam.account.access'");
@@ -257,13 +257,13 @@ describe('CodeWriter.generateFrontNavigation()', () => {
   });
 
   describe('(6) No-overwrite: pre-existing GROUP permission is preserved', () => {
-    it('does NOT overwrite a group that already has a different permission', () => {
+    it('does NOT overwrite a group that already has a different permission', async () => {
       // Group already carries a hand-tuned permission key (mirrors hub's launchpad case).
       const { cleanup, codeWriter, navFilePath } = setupTempDir(
         makeNavFixture("permission: 'iam.handTuned',\n    ", ''),
       );
       try {
-        runGenerate(codeWriter);
+        await runGenerate(codeWriter);
         const text = readNavFile(navFilePath);
         // The hand-tuned group key must survive.
         expect(text).to.include("permission: 'iam.handTuned'");
@@ -276,7 +276,7 @@ describe('CodeWriter.generateFrontNavigation()', () => {
   });
 
   describe('(7) Recursive lookup: url nested inside a second-level group is found', () => {
-    it('does NOT append a duplicate when the url only exists nested under a Master group', () => {
+    it('does NOT append a duplicate when the url only exists nested under a Master group', async () => {
       // The target child ('/iam/account') lives inside a nested 'Master' group, NOT as a
       // direct child of the BC root — the exact shape that exposed the bug in
       // production-planning.navigation.ts (IssueTypes nested under a Master group).
@@ -285,7 +285,7 @@ describe('CodeWriter.generateFrontNavigation()', () => {
         makeNavFixture('', makeNestedGroup(nestedChild)),
       );
       try {
-        runGenerate(codeWriter);
+        await runGenerate(codeWriter);
         const text = readNavFile(navFilePath);
         // Exactly one occurrence of the url: the nested one. A flat, non-recursive search
         // would miss it and append a second, top-level duplicate.
@@ -300,13 +300,13 @@ describe('CodeWriter.generateFrontNavigation()', () => {
   });
 
   describe('(8) Idempotency with nesting: second run on a nested tree is a byte-for-byte no-op', () => {
-    it('re-running against an already-backfilled nested tree does not change the file', () => {
+    it('re-running against an already-backfilled nested tree does not change the file', async () => {
       const nestedChild = makeChildItem();
       const { cleanup, codeWriter, navFilePath } = setupTempDir(
         makeNavFixture('', makeNestedGroup(nestedChild)),
       );
       try {
-        runGenerate(codeWriter);
+        await runGenerate(codeWriter);
         const afterFirst = readNavFile(navFilePath);
         // Guard the PRE-CONDITION of idempotency, not just its symptom: run #1 must have
         // left exactly one entry. Without this, a flat search makes run #1 append a
@@ -324,7 +324,7 @@ describe('CodeWriter.generateFrontNavigation()', () => {
           moduleNames: MOD_NAMES,
           srcDirectory: SRC_DIR,
         });
-        codeWriter2.generateFrontNavigation(SRC_DIR, BC, MOD, MOD_NAMES);
+        await codeWriter2.generateFrontNavigation(SRC_DIR, BC, MOD, MOD_NAMES);
         const afterSecond = readNavFile(navFilePath);
 
         expect(countUrlOccurrences(afterSecond)).to.equal(1);
@@ -336,7 +336,7 @@ describe('CodeWriter.generateFrontNavigation()', () => {
   });
 
   describe('(9) Spread elements in a nested items array are skipped, not crashed on', () => {
-    it('does not throw when a nested items array holds a spread element', () => {
+    it('does not throw when a nested items array holds a spread element', async () => {
       // A hand-curated nav may compose shared entries via spread. Spread elements are
       // SpreadElement nodes, NOT object literals — calling `.getProperty()` on them
       // throws. The recursive descent now reaches nested arrays, so it must tolerate them.
@@ -347,7 +347,7 @@ describe('CodeWriter.generateFrontNavigation()', () => {
       );
       const { cleanup, codeWriter, navFilePath } = setupTempDir(navContent);
       try {
-        expect(() => runGenerate(codeWriter)).to.not.throw();
+        await runGenerate(codeWriter);
         const text = readNavFile(navFilePath);
         // The spread survives untouched and the real child was found (no duplicate appended).
         expect(text).to.include('...commonMasterItems');

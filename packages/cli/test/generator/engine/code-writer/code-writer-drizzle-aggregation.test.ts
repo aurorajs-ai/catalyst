@@ -157,11 +157,11 @@ describe('CodeWriter.registerBcInDrizzleAggregation', () => {
     sandbox.cleanup();
   });
 
-  it('first-registration writes the import plus both spreads into an empty scaffold', () => {
+  it('first-registration writes the import plus both spreads into an empty scaffold', async () => {
     writeAggregationFile(sandbox.srcDir, EMPTY_SCAFFOLD);
     const writer = makeCodeWriter(sandbox.srcDir);
 
-    writer.registerBcInDrizzleAggregation('common');
+    await writer.registerBcInDrizzleAggregation('common');
 
     const written = readAggregationFile(sandbox.srcDir);
     expect(written).to.match(
@@ -171,14 +171,14 @@ describe('CodeWriter.registerBcInDrizzleAggregation', () => {
     expect(written).to.contain('...commonRelations');
   });
 
-  it('is a no-op on second registration of the same bounded context', () => {
+  it('is a no-op on second registration of the same bounded context', async () => {
     writeAggregationFile(sandbox.srcDir, EMPTY_SCAFFOLD);
     const writer = makeCodeWriter(sandbox.srcDir);
 
-    writer.registerBcInDrizzleAggregation('common');
+    await writer.registerBcInDrizzleAggregation('common');
     const once = readAggregationFile(sandbox.srcDir);
 
-    writer.registerBcInDrizzleAggregation('common');
+    await writer.registerBcInDrizzleAggregation('common');
     const twice = readAggregationFile(sandbox.srcDir);
 
     expect(twice).to.equal(once);
@@ -189,12 +189,12 @@ describe('CodeWriter.registerBcInDrizzleAggregation', () => {
     ).to.equal(1);
   });
 
-  it('registers multiple bounded contexts in order without dropping the first', () => {
+  it('registers multiple bounded contexts in order without dropping the first', async () => {
     writeAggregationFile(sandbox.srcDir, EMPTY_SCAFFOLD);
     const writer = makeCodeWriter(sandbox.srcDir);
 
-    writer.registerBcInDrizzleAggregation('common');
-    writer.registerBcInDrizzleAggregation('tools');
+    await writer.registerBcInDrizzleAggregation('common');
+    await writer.registerBcInDrizzleAggregation('tools');
 
     const written = readAggregationFile(sandbox.srcDir);
     expect(written).to.contain('...commonSchema');
@@ -213,11 +213,11 @@ describe('CodeWriter.registerBcInDrizzleAggregation', () => {
     expect(commonPos).to.be.lessThan(toolsPos);
   });
 
-  it('inserts the relations spread before the named override properties and preserves them', () => {
+  it('inserts the relations spread before the named override properties and preserves them', async () => {
     writeAggregationFile(sandbox.srcDir, AGGREGATION_WITH_OVERRIDES);
     const writer = makeCodeWriter(sandbox.srcDir);
 
-    writer.registerBcInDrizzleAggregation('common');
+    await writer.registerBcInDrizzleAggregation('common');
 
     const written = readAggregationFile(sandbox.srcDir);
     const relationsDeclPos = written.indexOf('export const auroraDrizzleRelations');
@@ -235,7 +235,7 @@ describe('CodeWriter.registerBcInDrizzleAggregation', () => {
     expect(written).to.contain('...iamRelations');
   });
 
-  it('skips with a warning and leaves the file unchanged on a non-canonical shape', () => {
+  it('skips with a warning and leaves the file unchanged on a non-canonical shape', async () => {
     const reshaped = `const externalSchema = buildSchema();
 
 export const auroraDrizzleSchema = externalSchema;
@@ -245,16 +245,16 @@ export const auroraDrizzleRelations = {};
     const filePath = writeAggregationFile(sandbox.srcDir, reshaped);
     const before = fs.readFileSync(filePath, 'utf8');
 
-    makeCodeWriter(sandbox.srcDir).registerBcInDrizzleAggregation('common');
+    await makeCodeWriter(sandbox.srcDir).registerBcInDrizzleAggregation('common');
 
     const after = fs.readFileSync(filePath, 'utf8');
     expect(after).to.equal(before);
   });
 
-  it('is a no-op (no throw) when the aggregation file does not exist', () => {
+  it('is a no-op (no throw) when the aggregation file does not exist', async () => {
     const writer = makeCodeWriter(sandbox.srcDir);
 
-    expect(() => writer.registerBcInDrizzleAggregation('common')).to.not.throw();
+    await writer.registerBcInDrizzleAggregation('common');
     expect(fs.existsSync(aggregationFilePath(sandbox.srcDir))).to.equal(false);
   });
 
@@ -269,11 +269,11 @@ export const auroraDrizzleRelations = {};
   // that call makes the end-to-end test fail (the aggregation stays the empty
   // scaffold); restoring it makes it pass again.
 
-  it('wiring: drives declareBackSchemaInBcRelations end-to-end and lands the import + both spreads in the aggregation', () => {
+  it('wiring: drives declareBackSchemaInBcRelations end-to-end and lands the import + both spreads in the aggregation', async () => {
     writeAggregationFile(sandbox.srcDir, EMPTY_SCAFFOLD);
     const writer = makeCodeWriter(sandbox.srcDir); // BC = 'iam'
 
-    writer.declareBackSchemaInBcRelations(makeSchema('iam', 'user', 'users'));
+    await writer.declareBackSchemaInBcRelations(makeSchema('iam', 'user', 'users'));
 
     const written = readAggregationFile(sandbox.srcDir);
     expect(written).to.match(
@@ -283,7 +283,7 @@ export const auroraDrizzleRelations = {};
     expect(written).to.contain('...iamRelations');
   });
 
-  it("wiring: registers under the CodeWriter's constructor boundedContextName, not the schema's (pivot BC-attribution)", () => {
+  it("wiring: registers under the CodeWriter's constructor boundedContextName, not the schema's (pivot BC-attribution)", async () => {
     // Mirrors back.handler.ts's pivot path: the CodeWriter is constructed with
     // the PIVOT's own boundedContextName, so registration MUST key off
     // `this.boundedContextName` (constructor), never the schema argument. Here
@@ -292,7 +292,7 @@ export const auroraDrizzleRelations = {};
     writeAggregationFile(sandbox.srcDir, EMPTY_SCAFFOLD);
     const writer = makeCodeWriterForBc(sandbox.srcDir, 'common', 'thing', 'things');
 
-    writer.declareBackSchemaInBcRelations(makeSchema('iam', 'user', 'users'));
+    await writer.declareBackSchemaInBcRelations(makeSchema('iam', 'user', 'users'));
 
     const written = readAggregationFile(sandbox.srcDir);
     expect(written).to.contain('...commonSchema');
@@ -305,13 +305,13 @@ export const auroraDrizzleRelations = {};
     expect(written).to.not.contain('...iamRelations');
   });
 
-  it('wiring: absorbs the repeated per-module/per-pivot firing — driving twice converges to one spread pair', () => {
+  it('wiring: absorbs the repeated per-module/per-pivot firing — driving twice converges to one spread pair', async () => {
     writeAggregationFile(sandbox.srcDir, EMPTY_SCAFFOLD);
     const writer = makeCodeWriter(sandbox.srcDir); // BC = 'iam'
 
     // Two modules of the same BC (addReferences fires once per module).
-    writer.declareBackSchemaInBcRelations(makeSchema('iam', 'user', 'users'));
-    writer.declareBackSchemaInBcRelations(makeSchema('iam', 'role', 'roles'));
+    await writer.declareBackSchemaInBcRelations(makeSchema('iam', 'user', 'users'));
+    await writer.declareBackSchemaInBcRelations(makeSchema('iam', 'role', 'roles'));
 
     const written = readAggregationFile(sandbox.srcDir);
     expect((written.match(/\.\.\.iamSchema/g) ?? []).length).to.equal(1);

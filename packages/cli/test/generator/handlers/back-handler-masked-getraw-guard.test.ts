@@ -23,6 +23,7 @@ import type {
   ModuleDefinitionSchema,
 } from '../../../src/generator/domain/model.js';
 
+import { buildPivotSchema } from '../../../src/generator/domain/model.js';
 import {
   generateBackModule,
   validateMaskedPropertyGetRawExclusion,
@@ -59,6 +60,53 @@ function makeCtx(schema: ModuleDefinitionSchema): GenerationContext {
     schema,
     scope: 'back',
   };
+}
+
+function makeSchemaWithMaskedPivot(
+  pivotExcludedOperations: string[],
+): ModuleDefinitionSchema {
+  return makeSchema({
+    aggregateProperties: [
+      { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+      { maxLength: 120, name: 'name', nullable: false, type: 'varchar' },
+      {
+        name: 'clients',
+        nullable: true,
+        relationship: {
+          aggregateName: 'IamClient',
+          avoidConstraint: false,
+          field: '',
+          modulePath: 'iam/client',
+          pivot: {
+            aggregateName: 'IamMaskedSampleClient',
+            aggregateProperties: [
+              {
+                name: 'id',
+                nullable: false,
+                primaryKey: true,
+                type: 'id',
+              },
+              {
+                maxLength: 255,
+                name: 'grantToken',
+                nullable: false,
+                type: 'secret',
+              },
+            ],
+            boundedContextName: 'iam',
+            excludedOperations: pivotExcludedOperations,
+            moduleName: 'masked-sample-client',
+            moduleNames: 'masked-sample-clients',
+          },
+          singularName: 'client',
+          type: 'many-to-many',
+        },
+        type: 'relationship',
+      },
+    ],
+    // The PARENT excludes getRaw correctly — only the PIVOT is offending.
+    excludedOperations: ['getRaw'],
+  });
 }
 
 describe('masked-property getRaw guard (section 7, Defect C)', () => {
@@ -137,6 +185,59 @@ describe('masked-property getRaw guard (section 7, Defect C)', () => {
         .exist;
       expect(thrown!.message).to.match(/iam\/masked-sample/);
       expect(fs.existsSync(path.join('src', '@app'))).to.equal(false);
+    });
+  });
+
+  // Judgment Day round 1 (SECURITY MEDIUM): `validateMaskedPropertyGetRawExclusion`
+  // had exactly one call site, on `ctx.schema`. `generateAppPivotFiles`/
+  // `generateApiPivotFiles` emit a FULL module from `buildPivotSchema(pivot)` —
+  // its OWN `aggregateProperties`/`excludedOperations` — and a pivot column can
+  // declare `type: secret` just as legally as a parent aggregate's. A pivot
+  // with a masked column and `getRaw` not excluded on the PIVOT must abort
+  // generation before any file is written, exactly like the parent case above.
+  describe('generateBackModule — the guard ALSO runs over every many-to-many pivot', () => {
+    let tempDir: string;
+    let originalCwd: string;
+
+    beforeEach(() => {
+      originalCwd = process.cwd();
+      tempDir = fs.mkdtempSync(path.join(tmpdir(), 'aurora-back-module-masked-getraw-pivot-'));
+      process.chdir(tempDir);
+    });
+
+    afterEach(() => {
+      process.chdir(originalCwd);
+      fs.rmSync(tempDir, { force: true, recursive: true });
+    });
+
+    it('throws AND writes no @app files when the PIVOT declares a masked column and does NOT exclude getRaw', async () => {
+      const schema = makeSchemaWithMaskedPivot([]);
+
+      let thrown: Error | undefined;
+      try {
+        await generateBackModule(makeCtx(schema));
+      } catch (error) {
+        thrown = error as Error;
+      }
+
+      expect(
+        thrown,
+        'generateBackModule must throw for a pivot with a masked property and getRaw not excluded',
+      ).to.exist;
+      expect(thrown!.message).to.match(/iam\/masked-sample-client/);
+      expect(thrown!.message).to.match(/grantToken/);
+      expect(fs.existsSync(path.join('src', '@app'))).to.equal(false);
+    });
+
+    it('(complementary) does NOT throw when the pivot excludes getRaw', () => {
+      const schema = makeSchemaWithMaskedPivot(['getRaw']);
+      const pivotProperty = schema.aggregateProperties!.find(
+        (p) => p.relationship?.pivot,
+      )!;
+
+      expect(() =>
+        validateMaskedPropertyGetRawExclusion(buildPivotSchema(pivotProperty.relationship!.pivot!)),
+      ).to.not.throw();
     });
   });
 });

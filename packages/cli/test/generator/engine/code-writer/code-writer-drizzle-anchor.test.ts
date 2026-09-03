@@ -204,21 +204,21 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
   });
 
   describe('declareBackApplicationItemsInModule — no SequelizeModule.forFeature anchor', () => {
-    it('does NOT throw on a Drizzle-shaped module without SequelizeModule.forFeature', () => {
+    it('does NOT throw on a Drizzle-shaped module without SequelizeModule.forFeature', async () => {
       const modulePath = writeApiModule(sandbox.srcDir);
       const writer = makeCodeWriter(sandbox.srcDir);
 
-      expect(() => writer.declareBackApplicationItemsInModule()).to.not.throw();
+      await writer.declareBackApplicationItemsInModule();
 
       const written = fs.readFileSync(modulePath, 'utf8');
       expect(written).to.not.contain('SequelizeModule');
     });
 
-    it('registers handlers/services/repositories/resolvers as providers and controllers', () => {
+    it('registers handlers/services/repositories/resolvers as providers and controllers', async () => {
       const modulePath = writeApiModule(sandbox.srcDir);
       const writer = makeCodeWriter(sandbox.srcDir);
 
-      writer.declareBackApplicationItemsInModule();
+      await writer.declareBackApplicationItemsInModule();
 
       const written = fs.readFileSync(modulePath, 'utf8');
       expect(written).to.contain('...IamHandlers');
@@ -228,11 +228,11 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
       expect(written).to.contain('...IamUserApiControllers');
     });
 
-    it('does NOT import or register a <Bc>Models aggregator (no model registration in Drizzle)', () => {
+    it('does NOT import or register a <Bc>Models aggregator (no model registration in Drizzle)', async () => {
       const modulePath = writeApiModule(sandbox.srcDir);
       const writer = makeCodeWriter(sandbox.srcDir);
 
-      writer.declareBackApplicationItemsInModule();
+      await writer.declareBackApplicationItemsInModule();
 
       const written = fs.readFileSync(modulePath, 'utf8');
       expect(written).to.not.contain('IamModels');
@@ -240,12 +240,10 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
   });
 
   describe('declareBackSchemaInBcRelations — stably-named exported schema anchor', () => {
-    it('CREATES the per-BC relations file with the exported anchor when missing (first module — no throw)', () => {
+    it('CREATES the per-BC relations file with the exported anchor when missing (first module — no throw)', async () => {
       const writer = makeCodeWriter(sandbox.srcDir);
 
-      expect(() =>
-        writer.declareBackSchemaInBcRelations(makeSchema('user', 'users')),
-      ).to.not.throw();
+      await writer.declareBackSchemaInBcRelations(makeSchema('user', 'users'));
 
       const relationsPath = path.join(
         sandbox.srcDir,
@@ -270,11 +268,11 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
       expect(written).to.not.contain('AURORA:');
     });
 
-    it('is idempotent — registering the same module twice yields identical content', () => {
+    it('is idempotent — registering the same module twice yields identical content', async () => {
       const writer = makeCodeWriter(sandbox.srcDir);
       const schema = makeSchema('user', 'users');
 
-      writer.declareBackSchemaInBcRelations(schema);
+      await writer.declareBackSchemaInBcRelations(schema);
       const relationsPath = path.join(
         sandbox.srcDir,
         '@app',
@@ -283,18 +281,18 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
       );
       const once = fs.readFileSync(relationsPath, 'utf8');
 
-      writer.declareBackSchemaInBcRelations(schema);
+      await writer.declareBackSchemaInBcRelations(schema);
       const twice = fs.readFileSync(relationsPath, 'utf8');
 
       expect(twice).to.equal(once);
     });
 
-    it('does NOT duplicate the import when re-registering the same module (AST upsert, not append)', () => {
+    it('does NOT duplicate the import when re-registering the same module (AST upsert, not append)', async () => {
       const writer = makeCodeWriter(sandbox.srcDir);
       const schema = makeSchema('user', 'users');
 
-      writer.declareBackSchemaInBcRelations(schema);
-      writer.declareBackSchemaInBcRelations(schema);
+      await writer.declareBackSchemaInBcRelations(schema);
+      await writer.declareBackSchemaInBcRelations(schema);
 
       const relationsPath = path.join(
         sandbox.srcDir,
@@ -312,10 +310,10 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
       );
     });
 
-    it('registering a SECOND module upserts only its entry, preserving the first', () => {
+    it('registering a SECOND module upserts only its entry, preserving the first', async () => {
       const writer = makeCodeWriter(sandbox.srcDir);
-      writer.declareBackSchemaInBcRelations(makeSchema('user', 'users'));
-      writer.declareBackSchemaInBcRelations(makeSchema('role', 'roles'));
+      await writer.declareBackSchemaInBcRelations(makeSchema('user', 'users'));
+      await writer.declareBackSchemaInBcRelations(makeSchema('role', 'roles'));
 
       const relationsPath = path.join(
         sandbox.srcDir,
@@ -330,7 +328,7 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
       expect(written).to.not.contain('AURORA:');
     });
 
-    it('throws a descriptive error when the file exists but the `iamSchema` object literal is missing (corrupted file)', () => {
+    it('throws a descriptive error when the file exists but the `iamSchema` object literal is missing (corrupted file)', async () => {
       const dir = path.join(sandbox.srcDir, '@app', 'iam');
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(
@@ -341,12 +339,18 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
 
       const writer = makeCodeWriter(sandbox.srcDir);
 
-      expect(() =>
-        writer.declareBackSchemaInBcRelations(makeSchema('user', 'users')),
-      ).to.throw(/iamSchema/);
+      let caught: unknown;
+      try {
+        await writer.declareBackSchemaInBcRelations(makeSchema('user', 'users'));
+      } catch (error) {
+        caught = error;
+      }
+
+      expect(caught).to.be.instanceOf(Error);
+      expect((caught as Error).message).to.match(/iamSchema/);
     });
 
-    it('ALSO upserts the value table entry when hasCustomFields is true (add-custom-fields, group 1)', () => {
+    it('ALSO upserts the value table entry when hasCustomFields is true (add-custom-fields, group 1)', async () => {
       const writer = makeCodeWriter(
         sandbox.srcDir,
         'custom-fields-sample',
@@ -357,7 +361,7 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
         hasCustomFields: true,
       };
 
-      writer.declareBackSchemaInBcRelations(schema);
+      await writer.declareBackSchemaInBcRelations(schema);
 
       const relationsPath = path.join(
         sandbox.srcDir,
@@ -387,9 +391,9 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
       );
     });
 
-    it('does NOT upsert a second entry when hasCustomFields is absent (non-breaking)', () => {
+    it('does NOT upsert a second entry when hasCustomFields is absent (non-breaking)', async () => {
       const writer = makeCodeWriter(sandbox.srcDir, 'user', 'users');
-      writer.declareBackSchemaInBcRelations(makeSchema('user', 'users'));
+      await writer.declareBackSchemaInBcRelations(makeSchema('user', 'users'));
 
       const relationsPath = path.join(
         sandbox.srcDir,
@@ -402,7 +406,7 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
       expect(written).to.not.contain('CustomFieldValue');
     });
 
-    it('throws a descriptive error when `iamSchema` exists but `defineRelations(...)` cannot be located (corrupted file)', () => {
+    it('throws a descriptive error when `iamSchema` exists but `defineRelations(...)` cannot be located (corrupted file)', async () => {
       const dir = path.join(sandbox.srcDir, '@app', 'iam');
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(
@@ -413,18 +417,24 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
 
       const writer = makeCodeWriter(sandbox.srcDir);
 
-      expect(() =>
-        writer.declareBackSchemaInBcRelations(makeSchema('user', 'users')),
-      ).to.throw(/defineRelations/);
+      let caught: unknown;
+      try {
+        await writer.declareBackSchemaInBcRelations(makeSchema('user', 'users'));
+      } catch (error) {
+        caught = error;
+      }
+
+      expect(caught).to.be.instanceOf(Error);
+      expect((caught as Error).message).to.match(/defineRelations/);
     });
   });
 
   describe('generateBackAppBoundedContextReferences — Drizzle repository naming', () => {
-    it('aggregates <Bc>Drizzle<Mod>Repository into <Bc>Repositories (import + array item)', () => {
+    it('aggregates <Bc>Drizzle<Mod>Repository into <Bc>Repositories (import + array item)', async () => {
       const barrelPath = writeAppBarrel(sandbox.srcDir);
       const writer = makeCodeWriter(sandbox.srcDir);
 
-      writer.generateBackAppBoundedContextReferences(USER_PROPERTIES);
+      await writer.generateBackAppBoundedContextReferences(USER_PROPERTIES);
 
       const written = fs.readFileSync(barrelPath, 'utf8');
       expect(written).to.contain('IamDrizzleUserRepository');
@@ -435,11 +445,11 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
       expect(written).to.contain('...IamUserServices');
     });
 
-    it('does NOT emit the Sequelize repository name, a Model entry, or the I18n variant', () => {
+    it('does NOT emit the Sequelize repository name, a Model entry, or the I18n variant', async () => {
       const barrelPath = writeAppBarrel(sandbox.srcDir);
       const writer = makeCodeWriter(sandbox.srcDir);
 
-      writer.generateBackAppBoundedContextReferences(USER_PROPERTIES);
+      await writer.generateBackAppBoundedContextReferences(USER_PROPERTIES);
 
       const written = fs.readFileSync(barrelPath, 'utf8');
       expect(written).to.not.contain('IamSequelizeUserRepository');
@@ -447,14 +457,14 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
       expect(written).to.not.contain('I18n');
     });
 
-    it('is idempotent — running twice yields identical content', () => {
+    it('is idempotent — running twice yields identical content', async () => {
       const barrelPath = writeAppBarrel(sandbox.srcDir);
       const writer = makeCodeWriter(sandbox.srcDir);
 
-      writer.generateBackAppBoundedContextReferences(USER_PROPERTIES);
+      await writer.generateBackAppBoundedContextReferences(USER_PROPERTIES);
       const once = fs.readFileSync(barrelPath, 'utf8');
 
-      writer.generateBackAppBoundedContextReferences(USER_PROPERTIES);
+      await writer.generateBackAppBoundedContextReferences(USER_PROPERTIES);
       const twice = fs.readFileSync(barrelPath, 'utf8');
 
       expect(twice).to.equal(once);
@@ -467,11 +477,11 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
   // in `<Bc>Repositories` (which the module spreads into `providers`), or the
   // real boot fails with "can't resolve dependencies of <Bc>Create<Mod>Service".
   describe('generateBackAppBoundedContextReferences — i18n table companion repository', () => {
-    it('registers the companion <Bc>Drizzle<Mod>I18nRepository for an i18n-table module', () => {
+    it('registers the companion <Bc>Drizzle<Mod>I18nRepository for an i18n-table module', async () => {
       const barrelPath = writeAppBarrel(sandbox.srcDir);
       const writer = makeI18nCodeWriter(sandbox.srcDir, 'table');
 
-      writer.generateBackAppBoundedContextReferences(I18N_TABLE_PROPERTIES);
+      await writer.generateBackAppBoundedContextReferences(I18N_TABLE_PROPERTIES);
 
       const written = fs.readFileSync(barrelPath, 'utf8');
       // both the base and the companion repo registered in the array
@@ -485,35 +495,35 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
       expect(written).to.contain('IamDrizzleCountryI18nRepository');
     });
 
-    it('does NOT register a companion repo for an embedded i18n module', () => {
+    it('does NOT register a companion repo for an embedded i18n module', async () => {
       const barrelPath = writeAppBarrel(sandbox.srcDir);
       const writer = makeI18nCodeWriter(sandbox.srcDir, 'embedded');
 
-      writer.generateBackAppBoundedContextReferences(I18N_TABLE_PROPERTIES);
+      await writer.generateBackAppBoundedContextReferences(I18N_TABLE_PROPERTIES);
 
       const written = fs.readFileSync(barrelPath, 'utf8');
       expect(written).to.contain('IamDrizzleCountryRepository');
       expect(written).to.not.contain('I18nRepository');
     });
 
-    it('does NOT register a companion repo for a non-i18n module', () => {
+    it('does NOT register a companion repo for a non-i18n module', async () => {
       const barrelPath = writeAppBarrel(sandbox.srcDir);
       const writer = makeCodeWriter(sandbox.srcDir);
 
-      writer.generateBackAppBoundedContextReferences(USER_PROPERTIES);
+      await writer.generateBackAppBoundedContextReferences(USER_PROPERTIES);
 
       const written = fs.readFileSync(barrelPath, 'utf8');
       expect(written).to.not.contain('I18nRepository');
     });
 
-    it('is idempotent for an i18n-table module — running twice yields identical content', () => {
+    it('is idempotent for an i18n-table module — running twice yields identical content', async () => {
       const barrelPath = writeAppBarrel(sandbox.srcDir);
       const writer = makeI18nCodeWriter(sandbox.srcDir, 'table');
 
-      writer.generateBackAppBoundedContextReferences(I18N_TABLE_PROPERTIES);
+      await writer.generateBackAppBoundedContextReferences(I18N_TABLE_PROPERTIES);
       const once = fs.readFileSync(barrelPath, 'utf8');
 
-      writer.generateBackAppBoundedContextReferences(I18N_TABLE_PROPERTIES);
+      await writer.generateBackAppBoundedContextReferences(I18N_TABLE_PROPERTIES);
       const twice = fs.readFileSync(barrelPath, 'utf8');
 
       expect(twice).to.equal(once);

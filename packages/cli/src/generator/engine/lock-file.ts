@@ -71,6 +71,28 @@ export function loadLockFiles(
  * render — a false claim that would then produce misleading `.origin`
  * proposals. Merging at this single persistence seam has no such cost.
  */
+/**
+ * True when `relativePath`, joined onto `cwd` and resolved, still lands
+ * INSIDE `cwd`. `path.resolve` (unlike `path.join`) treats a leading `/` as
+ * an override back to filesystem root, so this also catches an absolute
+ * path — not only a `../` traversal.
+ */
+function isContainedInCwd(cwd: string, relativePath: string): boolean {
+  const resolvedCwd = path.resolve(cwd);
+  const resolvedTarget = path.resolve(cwd, relativePath);
+  return resolvedTarget === resolvedCwd || resolvedTarget.startsWith(resolvedCwd + path.sep);
+}
+
+/**
+ * Judgment Day round 1 (Security LOW, hardening): both loops below used to
+ * trust `entry.path` unconditionally — a lock.json entry carrying a `../`
+ * traversal or an absolute path could resolve outside `cwd`. If that path
+ * happened to exist on disk, the entry survived into the merged lock as if
+ * it were a normal generated file, and the rendered-side loop had no
+ * existence check at all (any path was pushed unconditionally). Both loops
+ * now reject a path that does not resolve inside `cwd`, before the
+ * existing existence/dedup logic runs.
+ */
 export function mergeLockFiles(
   previousLockFiles: LockFile[],
   renderedLockFiles: LockFile[],
@@ -82,6 +104,8 @@ export function mergeLockFiles(
 
   for (const previous of previousLockFiles) {
     seenPaths.add(previous.path);
+    if (!isContainedInCwd(cwd, previous.path)) continue;
+
     const rendered = renderedByPath.get(previous.path);
     if (rendered) {
       merged.push(rendered);
@@ -94,7 +118,9 @@ export function mergeLockFiles(
   }
 
   for (const rendered of renderedLockFiles) {
-    if (!seenPaths.has(rendered.path)) merged.push(rendered);
+    if (seenPaths.has(rendered.path)) continue;
+    if (!isContainedInCwd(cwd, rendered.path)) continue;
+    merged.push(rendered);
   }
 
   return merged;
