@@ -23,12 +23,14 @@ import {
   FRONT_PACKAGES,
 } from '../domain/config.js';
 import { buildPivotSchema } from '../domain/model.js';
+import { getStandardOperationNames } from '../domain/operation-names.js';
 import {
   getManyToManyRelationshipProperties,
   getPivotFrontendExcludedFiles,
   getPivotFrontendKeptFiles,
   hasFormTabsProperties,
   hasI18nProperties,
+  isOperationExcluded,
 } from '../domain/property-filters.js';
 import { loadSchema } from '../domain/schema-loader.js';
 import { WidgetType } from '../domain/widget-type.js';
@@ -42,6 +44,7 @@ import {
   getBaseTemplatesDir,
   getTemplatesDir,
 } from '../engine/template-engine.js';
+import { getClassNameAdditionalApi } from '../utils/additional-api.js';
 import { toKebabCase, toPascalCase } from '../utils/string-utils.js';
 import {
   buildOptions,
@@ -54,7 +57,7 @@ export async function generateFrontModule(
   ctx: GenerationContext,
 ): Promise<GenerationResult> {
   const { schema } = ctx;
-  const result: GenerationResult = { lockFiles: [], originFiles: [] };
+  const result: GenerationResult = { lockFiles: [], originFiles: [], patchedFiles: [] };
 
   // 0. GSME + dialog fail-fast (complete-m2m-dialog-mode-emission D1.2): hoisted
   // ahead of every emission step so "aborts BEFORE any file is written" is
@@ -75,7 +78,7 @@ export async function generateFrontModule(
   await generateModulePivotFiles(ctx, result);
 
   // 4. Wire ts-morph references
-  await addReferences(ctx);
+  await addReferences(ctx, result);
 
   // 5. Write lock file
   saveLockFiles(
@@ -307,6 +310,22 @@ export async function generateModuleFiles(
       `${modKebab}-detail.component.ts`,
     ];
 
+    // harden-generator-emission-contract (section 5, follow-up #7): with
+    // `create` AND `updateById` both excluded there is no affordance left to
+    // open the dialog (onNew()/onEdit() are both gated away in the list
+    // template), so the embedded form the dialog would have hosted has no
+    // consumer left either. Mirrors `validateOperationNameCollision`'s
+    // derivation — same two operations, same `isOperationExcluded` check the
+    // list template itself uses to decide `dialogEmitted`.
+    const createExcluded = isOperationExcluded(schema, 'create');
+    const updateByIdExcluded = isOperationExcluded(schema, 'updateById');
+    if (createExcluded && updateByIdExcluded) {
+      options.excludedFiles = [
+        ...(options.excludedFiles ?? []),
+        `${modKebab}-form.component.ts`,
+      ];
+    }
+
     // SPEC-12: tabs are unsupported in dialog mode (space too limited).
     // The form template detects `detailMode === 'dialog'` and renders without `<hlm-tabs>`.
     if (hasFormTabsProperties(schema.aggregateProperties)) {
@@ -476,7 +495,10 @@ function safeCodeWriterRun(label: string, fn: () => void): void {
   }
 }
 
-async function addReferences(ctx: GenerationContext): Promise<void> {
+async function addReferences(
+  ctx: GenerationContext,
+  result: GenerationResult,
+): Promise<void> {
   const { schema } = ctx;
   const srcDir = join(ctx.baseDir, 'src');
 
@@ -491,6 +513,7 @@ async function addReferences(ctx: GenerationContext): Promise<void> {
     moduleName: schema.moduleName.toLowerCase(),
     moduleNames: schema.moduleNames.toLowerCase(),
     srcDirectory: srcDir,
+    verbose: ctx.flags.verbose,
   });
 
   safeCodeWriterRun('generateFrontRoutes', () => codeWriter.generateFrontRoutes());
@@ -529,6 +552,7 @@ async function addReferences(ctx: GenerationContext): Promise<void> {
   );
 
   await codeWriter.formatSavedFiles();
+  result.patchedFiles.push(...codeWriter.getPatchedFilePaths());
 }
 
 /**
@@ -640,15 +664,60 @@ export function validateGridMultiNotInDialog(
  * offending `<bc>/<module>` and the remedy (declare a `moduleNames` whose
  * PascalCase differs from `moduleName`). Mirrors the `validateGridMultiNotInDialog`
  * fail-fast precedent above.
+ *
+ * harden-generator-emission-contract (section 3, follow-up #8): the check above
+ * only ever caught the degenerate `moduleName`/`moduleNames` collapse. An
+ * `additionalApi` derives its operation name independently
+ * (`getClassNameAdditionalApi` — the SAME function the templates use to emit it,
+ * not reimplemented here) and can ALSO collide, either with one of the module's
+ * ten standard operations (`getStandardOperationNames`, shared with
+ * `__module_name__.graphql.ts.eta` so the two can never derive different names
+ * for the same schema) or with another `additionalApi` of the same YAML — both
+ * corrupt `typescript-operations`' global name registry exactly like the
+ * degenerate case above.
+ *
+ * Scope: this guard only ever sees ONE schema per `generate` run, so it does
+ * NOT — and cannot — catch a collision across two DIFFERENT modules, nor
+ * against a hand-written document outside the generator's reach. That class is
+ * caught downstream, at build time, by the consumer's `graphql-codegen`
+ * `documents` glob validation (`frontend-graphql-documents` capability,
+ * "The consumer codegen config validates every document at build"). This
+ * guard's job is only to make the generator's OWN output self-consistent
+ * before it ever reaches that validation.
  */
 export function validateOperationNameCollision(
   schema: import('../domain/model.js').ModuleDefinitionSchema,
 ): void {
   const modPascal = toPascalCase(schema.moduleName);
   const modsPascal = toPascalCase(schema.moduleNames);
-  if (modPascal !== modsPascal) return;
+  if (modPascal === modsPascal) {
+    throw new Error(
+      `[operation-name-collision ERROR] ${schema.boundedContextName}/${schema.moduleName}: moduleName ('${schema.moduleName}') and moduleNames ('${schema.moduleNames}') produce the SAME PascalCase ('${modPascal}'), so the create-one mutation (${toPascalCase(schema.boundedContextName)}Create${modPascal}) and the create-many mutation (${toPascalCase(schema.boundedContextName)}Create${modsPascal}) share one GraphQL operation name — typescript-operations corrupts the generated types for both. Declare a moduleNames that differs in PascalCase from moduleName (e.g. a proper plural) in the aggregate's *.aurora.yaml and regenerate.`,
+    );
+  }
 
-  throw new Error(
-    `[operation-name-collision ERROR] ${schema.boundedContextName}/${schema.moduleName}: moduleName ('${schema.moduleName}') and moduleNames ('${schema.moduleNames}') produce the SAME PascalCase ('${modPascal}'), so the create-one mutation (${toPascalCase(schema.boundedContextName)}Create${modPascal}) and the create-many mutation (${toPascalCase(schema.boundedContextName)}Create${modsPascal}) share one GraphQL operation name — typescript-operations corrupts the generated types for both. Declare a moduleNames that differs in PascalCase from moduleName (e.g. a proper plural) in the aggregate's *.aurora.yaml and regenerate.`,
+  const standardOperationNames = new Set(
+    Object.values(getStandardOperationNames(schema)),
   );
+  const seenAdditionalApiPathByName = new Map<string, string>();
+
+  for (const additionalApi of schema.additionalApis ?? []) {
+    const derivedName = getClassNameAdditionalApi(additionalApi);
+
+    if (standardOperationNames.has(derivedName)) {
+      throw new Error(
+        `[operation-name-collision ERROR] ${schema.boundedContextName}/${schema.moduleName}: additionalApi '${additionalApi.path}' derives the operation name '${derivedName}', which collides with one of the module's ten standard operations. Rename the additionalApi's 'path' (bounded context / action / segments) so its derived PascalCase name differs, and regenerate.`,
+      );
+    }
+
+    const collidingPath = seenAdditionalApiPathByName.get(derivedName);
+
+    if (collidingPath !== undefined) {
+      throw new Error(
+        `[operation-name-collision ERROR] ${schema.boundedContextName}/${schema.moduleName}: additionalApi '${collidingPath}' and additionalApi '${additionalApi.path}' both derive the SAME operation name '${derivedName}'. Rename one of the two 'path' declarations so their derived PascalCase names differ, and regenerate.`,
+      );
+    }
+
+    seenAdditionalApiPathByName.set(derivedName, additionalApi.path);
+  }
 }

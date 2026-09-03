@@ -22,6 +22,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import type {
+  AdditionalApi,
   GenerationContext,
   ModuleDefinitionSchema,
 } from '../../../src/generator/domain/model.js';
@@ -50,6 +51,19 @@ function makeSchema(
     moduleNames: 'software',
     ...overrides,
   };
+}
+
+/**
+ * path 'iam/user/create' -> bc='iam' (shift), action='create' (pop),
+ * segments=['user'] -> getClassNameAdditionalApi = 'Iam' + 'Create' + 'User' =
+ * 'IamCreateUser', which is EXACTLY the standard opCreate name for
+ * boundedContextName='iam', moduleName='user'.
+ */
+function additionalApi(
+  path: string,
+  overrides: Partial<AdditionalApi> = {},
+): AdditionalApi {
+  return { httpMethod: 'post', path, resolverType: 'mutation', ...overrides };
 }
 
 function makeCtx(schema: ModuleDefinitionSchema): GenerationContext {
@@ -144,6 +158,56 @@ describe('operation-name collision fail-fast (opCreate === opInsert)', () => {
       expect(thrown!.message).to.match(/tools\/software/);
 
       expect(fs.existsSync(translationsDir())).to.equal(false);
+    });
+  });
+
+  describe('additionalApi collision guard (follow-up #8)', () => {
+    it('throws when an additionalApi collides with a standard operation name', () => {
+      const schema = makeSchema({
+        additionalApis: [additionalApi('iam/user/create')],
+        boundedContextName: 'iam',
+        moduleName: 'user',
+        moduleNames: 'users',
+      });
+
+      expect(() => validateOperationNameCollision(schema)).to.throw();
+    });
+
+    it('the standard-operation collision error names <bc>/<module> and the colliding name', () => {
+      const schema = makeSchema({
+        additionalApis: [additionalApi('iam/user/create')],
+        boundedContextName: 'iam',
+        moduleName: 'user',
+        moduleNames: 'users',
+      });
+
+      expect(() => validateOperationNameCollision(schema)).to.throw(/iam\/user/);
+      expect(() => validateOperationNameCollision(schema)).to.throw(/IamCreateUser/);
+    });
+
+    it('throws when two additionalApis of the same schema derive the same name', () => {
+      const schema = makeSchema({
+        additionalApis: [
+          additionalApi('iam/user/sync'),
+          additionalApi('iam/user/sync', { httpMethod: 'get', resolverType: 'query' }),
+        ],
+        boundedContextName: 'iam',
+        moduleName: 'user',
+        moduleNames: 'users',
+      });
+
+      expect(() => validateOperationNameCollision(schema)).to.throw(/IamSyncUser/);
+    });
+
+    it('does NOT throw for a non-colliding additionalApi (IamForgotPasswordUser)', () => {
+      const schema = makeSchema({
+        additionalApis: [additionalApi('iam/user/forgot-password', { httpMethod: 'get', resolverType: 'query' })],
+        boundedContextName: 'iam',
+        moduleName: 'user',
+        moduleNames: 'users',
+      });
+
+      expect(() => validateOperationNameCollision(schema)).to.not.throw();
     });
   });
 });

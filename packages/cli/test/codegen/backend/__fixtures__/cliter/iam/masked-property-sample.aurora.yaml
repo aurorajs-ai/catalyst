@@ -1,0 +1,23 @@
+version: 0.0.1
+boundedContextName: iam
+moduleName: masked-property-sample
+moduleNames: masked-property-samples
+aggregateName: IamMaskedPropertySample
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+excludedOperations:
+  - getRaw
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    maxLength: 120
+    nullable: false
+  - name: token
+    type: secret
+    maxLength: 255
+    nullable: false

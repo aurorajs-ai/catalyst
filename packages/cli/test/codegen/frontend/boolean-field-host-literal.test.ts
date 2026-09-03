@@ -106,7 +106,7 @@ function buildFileEmissionCtx(schema: ModuleDefinitionSchema): GenerationContext
 }
 
 function makeFileEmissionResult(): GenerationResult {
-  return { lockFiles: [], originFiles: [] };
+  return { lockFiles: [], originFiles: [], patchedFiles: [] };
 }
 
 describe('frontend codegen — boolean-field partial does not terminate the host template literal (Defect A)', () => {

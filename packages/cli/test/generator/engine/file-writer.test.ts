@@ -61,7 +61,7 @@ function makeSandbox(): {
 }
 
 function createResult(): GenerationResult {
-  return { lockFiles: [], originFiles: [] };
+  return { lockFiles: [], originFiles: [], patchedFiles: [] };
 }
 
 function writeOrigin(originPath: string, file: string, body: string): string {

@@ -8,6 +8,7 @@ import type {
   StringLiteral,
 } from 'ts-morph';
 
+import chalk from 'chalk';
 import * as fs from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -57,6 +58,7 @@ import {
   toKebabCase,
   toPascalCase,
 } from '../../utils/string-utils.js';
+import { isFileContentIgnored } from '../ignored-file.js';
 import { formatCode } from '../prettier-engine.js';
 import { ArrayDriver } from './drivers/array.driver.js';
 import { ImportDriver } from './drivers/import.driver.js';
@@ -83,8 +85,37 @@ export interface CodeWriterOptions {
   moduleName: string;
   moduleNames: string;
   srcDirectory: string;
+  /** Per-file `[FILE PATCHED]` logging (harden-generator-emission-contract, section 4 / D3). The mutation COUNT is always visible in the run summary regardless of this flag; only the per-file detail is gated. */
+  verbose?: boolean;
 }
 
+/**
+ * `CodeWriter` — the second write engine. It patches SHARED files (accumulated
+ * by several modules — bounded-context routes, navigation, icon providers,
+ * NestJS modules, `relations.ts`, translations, permission seeds) in place via
+ * ts-morph or direct JSON rewrite, as opposed to `file-writer.ts`, which
+ * renders one `.eta` template per file.
+ *
+ * harden-generator-emission-contract (section 4, follow-up #5): every patcher
+ * now honours the SAME `ignored file` sentinel `file-writer.ts` already
+ * checked (via `checkIgnored`, called at the point each patcher OPENS its
+ * target file — before any ts-morph manipulation, so no branch can escape
+ * it), and every EFFECTIVE mutation (content actually changed) is recorded in
+ * `patchedFilePaths` and optionally logged under `--verbose`. A run that
+ * changes nothing makes zero writes and logs zero mutations.
+ *
+ * Two-entry remedy matrix (design D2) — READ THIS before adding a third:
+ *
+ * | Symptom                                          | Remedy                                                            |
+ * | ------------------------------------------------- | ------------------------------------------------------------------ |
+ * | "this operation/route must not exist"              | `excludedOperations` in the aggregate's YAML (schema-first; already honoured by `generateFrontRoutes`). |
+ * | "this shared file is fully hand-maintained now"    | `catalyst origin ignore <path>` — the sentinel this class now checks. |
+ *
+ * There is NO third remedy. Do not add heuristics that guess a deliberately
+ * deleted line was intentional (design D2) — that failure mode is silent,
+ * which is strictly worse than the current visible `.origin`/patch-log
+ * behaviour.
+ */
 export class CodeWriter {
   public readonly aggregateName: string;
   public readonly apiDirectory: string;
@@ -97,8 +128,11 @@ export class CodeWriter {
   public readonly moduleName: string;
   public readonly moduleNames: string;
   public readonly srcDirectory: string;
+  private readonly ignoredFilePaths: Set<string> = new Set();
+  private readonly patchedFilePaths: Set<string> = new Set();
   private project: Project;
   private savedFiles: Set<string> = new Set();
+  private readonly verbose: boolean;
 
   constructor(opts: CodeWriterOptions) {
     this.aggregateName = opts.aggregateName;
@@ -112,6 +146,7 @@ export class CodeWriter {
     this.moduleName = opts.moduleName;
     this.moduleNames = opts.moduleNames;
     this.srcDirectory = opts.srcDirectory;
+    this.verbose = opts.verbose ?? false;
 
     this.project = new Project({
       manipulationSettings: {
@@ -144,8 +179,10 @@ export class CodeWriter {
     );
 
     if (!fs.existsSync(seedFilePath)) return;
+    if (this.checkIgnored(seedFilePath)) return;
 
     const sourceFile = this.project.addSourceFileAtPath(seedFilePath);
+    const originalText = sourceFile.getFullText();
     const regionTag = `${bcCamel}.${modCamel}`;
 
     // Idempotence by module natural key: ANY permission of this module counts,
@@ -205,7 +242,7 @@ export class CodeWriter {
     const arrayEnd = permissionsArray.getEnd() - 1;
     sourceFile.insertText(arrayEnd, block + '\n');
 
-    this.saveAndTrack(sourceFile);
+    this.saveAndTrack(sourceFile, originalText, 'addSeedPermissions');
   }
 
   declareBackApplicationItemsInModule(): void {
@@ -214,15 +251,17 @@ export class CodeWriter {
     const modKebab = toKebabCase(this.moduleName);
     const modPascal = toPascalCase(this.moduleName);
 
-    const sourceFile = this.project.addSourceFileAtPath(
-      join(
-        process.cwd(),
-        this.srcDirectory,
-        this.apiDirectory,
-        bcKebab,
-        `${bcKebab}.module.ts`,
-      ),
+    const modulePath = join(
+      process.cwd(),
+      this.srcDirectory,
+      this.apiDirectory,
+      bcKebab,
+      `${bcKebab}.module.ts`,
     );
+    if (this.checkIgnored(modulePath)) return;
+
+    const sourceFile = this.project.addSourceFileAtPath(modulePath);
+    const originalText = sourceFile.getFullText();
 
     const decoratorArgs = this.getModuleDecoratorArguments(
       sourceFile,
@@ -281,16 +320,22 @@ export class CodeWriter {
       controllersArray,
     );
 
-    this.saveAndTrack(sourceFile);
+    this.saveAndTrack(
+      sourceFile,
+      originalText,
+      'declareBackApplicationItemsInModule',
+    );
   }
 
   declareBackBoundedContextModuleInApplicationModule(): void {
     const bcKebab = toKebabCase(this.boundedContextName);
     const bcPascal = toPascalCase(this.boundedContextName);
 
-    const sourceFile = this.project.addSourceFileAtPath(
-      join(process.cwd(), this.srcDirectory, 'app.module.ts'),
-    );
+    const appModulePath = join(process.cwd(), this.srcDirectory, 'app.module.ts');
+    if (this.checkIgnored(appModulePath)) return;
+
+    const sourceFile = this.project.addSourceFileAtPath(appModulePath);
+    const originalText = sourceFile.getFullText();
 
     const decoratorArgs = this.getModuleDecoratorArguments(
       sourceFile,
@@ -313,7 +358,11 @@ export class CodeWriter {
 
     ArrayDriver.addArrayItems(sourceFile, [`${bcPascal}Module`], importsArray);
 
-    this.saveAndTrack(sourceFile);
+    this.saveAndTrack(
+      sourceFile,
+      originalText,
+      'declareBackBoundedContextModuleInApplicationModule',
+    );
   }
 
   /**
@@ -356,6 +405,8 @@ export class CodeWriter {
       `${bcKebab}.relations.ts`,
     );
 
+    if (this.checkIgnored(relationsPath)) return;
+
     if (!fs.existsSync(relationsPath)) {
       fs.mkdirSync(join(relationsPath, '..'), { recursive: true });
       fs.writeFileSync(
@@ -366,6 +417,7 @@ export class CodeWriter {
     }
 
     const sourceFile = this.project.addSourceFileAtPath(relationsPath);
+    const originalText = sourceFile.getFullText();
     const entry = buildBcRelationsModuleEntry(schema);
     upsertBcRelationsFile(sourceFile, bcCamel, entry);
 
@@ -389,7 +441,7 @@ export class CodeWriter {
       upsertBcRelationsFile(sourceFile, bcCamel, i18nTableEntry);
     }
 
-    this.saveAndTrack(sourceFile);
+    this.saveAndTrack(sourceFile, originalText, 'declareBackSchemaInBcRelations');
 
     // auto-register-bc-drizzle-schema (design.md D1): this method already
     // fires once per module (back.handler.ts addReferences) and once per
@@ -400,6 +452,12 @@ export class CodeWriter {
     // registration is idempotent by BC name (D2), so the repeated per-module/
     // per-pivot firing converges to a single spread pair per BC.
     this.registerBcInDrizzleAggregation(this.boundedContextName);
+
+    // harden-generator-emission-contract (Defect D): piggybacks on the SAME
+    // call site as the Drizzle registration above, per-module (not per-BC —
+    // `schema`, not `this.boundedContextName`), so a pivot's own aggregate
+    // registers under its own name too.
+    this.registerModuleInFieldSchemaRegistry(schema);
   }
 
   declareFrontBoundedContext(): void {
@@ -413,8 +471,10 @@ export class CodeWriter {
     );
 
     if (!fs.existsSync(routesPath)) return;
+    if (this.checkIgnored(routesPath)) return;
 
     const sourceFile = this.project.addSourceFileAtPath(routesPath);
+    const originalText = sourceFile.getFullText();
 
     // Find the children array inside the default-exported route object.
     // Structure: export default [{ path: '', children: [ ... ] }]
@@ -465,7 +525,7 @@ export class CodeWriter {
       { useNewLines: true },
     );
 
-    this.saveAndTrack(sourceFile);
+    this.saveAndTrack(sourceFile, originalText, 'declareFrontBoundedContext');
   }
 
   declareFrontComponents(): void {
@@ -474,15 +534,17 @@ export class CodeWriter {
     const modKebab = toKebabCase(this.moduleName);
     const modPascal = toPascalCase(this.moduleName);
 
-    const sourceFile = this.project.addSourceFileAtPath(
-      join(
-        process.cwd(),
-        this.srcDirectory,
-        DASHBOARD_CONTAINER,
-        bcKebab,
-        `${bcKebab}.module.ts`,
-      ),
+    const bcModulePath = join(
+      process.cwd(),
+      this.srcDirectory,
+      DASHBOARD_CONTAINER,
+      bcKebab,
+      `${bcKebab}.module.ts`,
     );
+    if (this.checkIgnored(bcModulePath)) return;
+
+    const sourceFile = this.project.addSourceFileAtPath(bcModulePath);
+    const originalText = sourceFile.getFullText();
 
     const decoratorArgs = this.getModuleDecoratorArguments(
       sourceFile,
@@ -514,7 +576,7 @@ export class CodeWriter {
       declarationsArray,
     );
 
-    this.saveAndTrack(sourceFile);
+    this.saveAndTrack(sourceFile, originalText, 'declareFrontComponents');
   }
 
   async formatSavedFiles(): Promise<void> {
@@ -539,15 +601,17 @@ export class CodeWriter {
     const modKebab = toKebabCase(this.moduleName);
     const modPascal = toPascalCase(this.moduleName);
 
-    const sourceFile = this.project.addSourceFileAtPath(
-      join(
-        process.cwd(),
-        this.srcDirectory,
-        this.appDirectory,
-        bcKebab,
-        'index.ts',
-      ),
+    const bcIndexPath = join(
+      process.cwd(),
+      this.srcDirectory,
+      this.appDirectory,
+      bcKebab,
+      'index.ts',
     );
+    if (this.checkIgnored(bcIndexPath)) return;
+
+    const sourceFile = this.project.addSourceFileAtPath(bcIndexPath);
+    const originalText = sourceFile.getFullText();
 
     // No Model entry (Drizzle has no model classes — the pgTable symbol is
     // exported by the module barrel and consumed by the per-BC relations
@@ -596,7 +660,11 @@ export class CodeWriter {
       );
     }
 
-    this.saveAndTrack(sourceFile);
+    this.saveAndTrack(
+      sourceFile,
+      originalText,
+      'generateBackAppBoundedContextReferences',
+    );
   }
 
   generateBackTestingForeignReferences(properties: Property[]): void {
@@ -627,11 +695,16 @@ export class CodeWriter {
           e2eTestFile,
         );
 
-        if (fs.existsSync(e2eTestPath)) {
+        if (fs.existsSync(e2eTestPath) && !this.checkIgnored(e2eTestPath)) {
           const sourceFile = this.project.addSourceFileAtPath(e2eTestPath);
+          const originalText = sourceFile.getFullText();
           // NOTE: Foreign module imports/registrations are disabled upstream
           // (can be micro-services). Keeping the save in case future logic is added.
-          this.saveAndTrack(sourceFile);
+          this.saveAndTrack(
+            sourceFile,
+            originalText,
+            'generateBackTestingForeignReferences',
+          );
         }
       }
     }
@@ -706,14 +779,27 @@ export class CodeWriter {
       bcKebab,
       `${bcKebab}-icons.providers.ts`,
     );
+    // Checked on the WRITE target (the aggregator), not `navFilePath` above,
+    // which this method only ever reads. Checked with plain `fs` (not via
+    // ts-morph) because `createSourceFile({ overwrite: true })` below builds
+    // its in-memory content from scratch — it never reads the aggregator's
+    // current disk content, so it cannot see the sentinel itself.
+    if (this.checkIgnored(aggregatorPath)) return;
 
+    const originalText = fs.existsSync(aggregatorPath)
+      ? fs.readFileSync(aggregatorPath, 'utf8')
+      : '';
     const content = buildIconsAggregatorContent(bcKebab, bcCamel, sortedIcons);
     const aggregatorSourceFile = this.project.createSourceFile(
       aggregatorPath,
       content,
       { overwrite: true },
     );
-    this.saveAndTrack(aggregatorSourceFile);
+    this.saveAndTrack(
+      aggregatorSourceFile,
+      originalText,
+      'generateFrontIconsProviders',
+    );
   }
 
   /**
@@ -752,8 +838,10 @@ export class CodeWriter {
     );
 
     if (!fs.existsSync(navFilePath)) return;
+    if (this.checkIgnored(navFilePath)) return;
 
     const sourceFile = this.project.addSourceFileAtPath(navFilePath);
+    const originalText = sourceFile.getFullText();
 
     // Locate `export const {bcCamel}Navigation: NavItem[] = [{ ..., items: [] }]`
     const navigation = sourceFile.getVariableDeclaration(
@@ -835,7 +923,7 @@ export class CodeWriter {
     }
 
     if (mutated) {
-      this.saveAndTrack(sourceFile);
+      this.saveAndTrack(sourceFile, originalText, 'generateFrontNavigation');
     }
   }
 
@@ -854,10 +942,13 @@ export class CodeWriter {
       'navigation',
       `${langCode}.json`,
     );
+    if (this.checkIgnored(translationPath)) return;
 
-    const translationObject = JSON.parse(
-      fs.readFileSync(translationPath, 'utf8'),
-    ) as Record<string, string>;
+    const originalContent = fs.readFileSync(translationPath, 'utf8');
+    const translationObject = JSON.parse(originalContent) as Record<
+      string,
+      string
+    >;
 
     const modsPascal = toPascalCase(this.moduleNames);
     if (translationObject[modsPascal] === undefined) {
@@ -865,7 +956,12 @@ export class CodeWriter {
     }
 
     const sorted = sortObjectByKeys(translationObject);
-    fs.writeFileSync(translationPath, JSON.stringify(sorted, null, 2));
+    this.writeJsonIfChanged(
+      translationPath,
+      originalContent,
+      JSON.stringify(sorted, null, 2),
+      'generateFrontNavigationTranslation',
+    );
   }
 
   generateFrontRoutes(): void {
@@ -882,6 +978,7 @@ export class CodeWriter {
     );
 
     if (!fs.existsSync(routesFilePath)) return;
+    if (this.checkIgnored(routesFilePath)) return;
 
     const sourceFile = this.project.addSourceFileAtPath(routesFilePath);
     // Captured BEFORE any manipulation — compared at the end so a run that
@@ -1081,9 +1178,7 @@ export class CodeWriter {
       }
     }
 
-    if (sourceFile.getFullText() !== originalText) {
-      this.saveAndTrack(sourceFile);
-    }
+    this.saveAndTrack(sourceFile, originalText, 'generateFrontRoutes');
   }
 
   /**
@@ -1107,10 +1202,13 @@ export class CodeWriter {
       bcKebab,
       `${langCode}.json`,
     );
+    if (this.checkIgnored(translationPath)) return;
 
-    const translationObject = JSON.parse(
-      fs.readFileSync(translationPath, 'utf8'),
-    ) as Record<string, unknown>;
+    const originalContent = fs.readFileSync(translationPath, 'utf8');
+    const translationObject = JSON.parse(originalContent) as Record<
+      string,
+      unknown
+    >;
 
     if (
       !translationObject[modKebab] ||
@@ -1207,7 +1305,22 @@ export class CodeWriter {
     const sorted = sortObjectByKeys(
       translationObject as Record<string, string>,
     );
-    fs.writeFileSync(translationPath, JSON.stringify(sorted, null, 2));
+    this.writeJsonIfChanged(
+      translationPath,
+      originalContent,
+      JSON.stringify(sorted, null, 2),
+      'generateFrontTranslations',
+    );
+  }
+
+  /** Every file path that opted out via the `ignored file` sentinel this run. */
+  getIgnoredFilePaths(): string[] {
+    return [...this.ignoredFilePaths];
+  }
+
+  /** Every file path that received an EFFECTIVE in-place mutation this run. */
+  getPatchedFilePaths(): string[] {
+    return [...this.patchedFilePaths];
   }
 
   /**
@@ -1231,8 +1344,10 @@ export class CodeWriter {
     );
 
     if (!fs.existsSync(navMainPath)) return;
+    if (this.checkIgnored(navMainPath)) return;
 
     const sourceFile = this.project.addSourceFileAtPath(navMainPath);
+    const originalText = sourceFile.getFullText();
 
     const componentClass = sourceFile
       .getClasses()
@@ -1294,7 +1409,7 @@ export class CodeWriter {
       });
     }
 
-    this.saveAndTrack(sourceFile);
+    this.saveAndTrack(sourceFile, originalText, 'registerBcAggregatorInNavMain');
   }
 
   /**
@@ -1329,8 +1444,10 @@ export class CodeWriter {
     );
 
     if (!fs.existsSync(aggregationPath)) return;
+    if (this.checkIgnored(aggregationPath)) return;
 
     const sourceFile = this.project.addSourceFileAtPath(aggregationPath);
+    const originalText = sourceFile.getFullText();
 
     const schemaObj = this.getDrizzleAggregationObjectLiteral(
       sourceFile,
@@ -1364,7 +1481,7 @@ export class CodeWriter {
       [`${bcCamel}Schema`, `${bcCamel}Relations`],
     );
 
-    this.saveAndTrack(sourceFile);
+    this.saveAndTrack(sourceFile, originalText, 'registerBcInDrizzleAggregation');
   }
 
   // ─── Formatting ─────────────────────────────────────────────────
@@ -1381,8 +1498,10 @@ export class CodeWriter {
     );
 
     if (!fs.existsSync(navDataPath)) return;
+    if (this.checkIgnored(navDataPath)) return;
 
     const sourceFile = this.project.addSourceFileAtPath(navDataPath);
+    const originalText = sourceFile.getFullText();
 
     const existingImport = sourceFile.getImportDeclaration((d) =>
       d.getModuleSpecifierValue().includes(`apps/${bcKebab}`),
@@ -1416,7 +1535,96 @@ export class CodeWriter {
       );
     }
 
-    this.saveAndTrack(sourceFile);
+    this.saveAndTrack(sourceFile, originalText, 'registerFrontNavigation');
+  }
+
+  /**
+   * Auto-registers the generated module's aggregate into the masked-property
+   * field-schema registry `src/@config/drizzle/aurora-field-schemas.ts`
+   * (harden-generator-emission-contract, Defect D) — the sibling mechanism of
+   * `registerBcInDrizzleAggregation` for `masked-property-query-guard`'s own
+   * registry. Same location, same import discipline (module barrel, per
+   * HR-BARRELS-002/003), same placement rationale — but a DIFFERENT shape:
+   * this registry is keyed PER AGGREGATE (`registerBcInDrizzleAggregation`'s
+   * sibling is keyed per bounded context), one NAMED property per module
+   * (`<AggregateName>: <Bc><Mod>FieldSchema`), never a spread.
+   *
+   * Adds the import `import { <Bc><Mod>FieldSchema } from '@app/<bc>/<mod>';`
+   * (only if absent) and appends the property (only if absent) — idempotent
+   * by aggregate name. A missing registry file is a silent no-op (no throw),
+   * like `registerBcInDrizzleAggregation`. Called from the same place the
+   * Drizzle sibling is called: `declareBackSchemaInBcRelations`, so a pivot's
+   * own aggregate registers too (pivots ARE in the existing 60-entry
+   * registry, e.g. `IamRoleAccount`).
+   *
+   * ADDITIVE ONLY (design D10): does not prune, reorder or repair entries it
+   * did not write, and does NOT fix the scaffold's inherited registry
+   * (declined item I — a `scripts/packager/` concern). Widening this method
+   * to "fix" either would silently break a hand-curated registry.
+   */
+  registerModuleInFieldSchemaRegistry(schema: ModuleDefinitionSchema): void {
+    const bcKebab = toKebabCase(schema.boundedContextName);
+    const modKebab = toKebabCase(schema.moduleName);
+    const { aggregateName } = schema;
+    const symbolName = `${aggregateName}FieldSchema`;
+
+    const registryPath = join(
+      process.cwd(),
+      this.srcDirectory,
+      '@config',
+      'drizzle',
+      'aurora-field-schemas.ts',
+    );
+
+    if (!fs.existsSync(registryPath)) return;
+    if (this.checkIgnored(registryPath)) return;
+
+    const sourceFile = this.project.addSourceFileAtPath(registryPath);
+    const originalText = sourceFile.getFullText();
+
+    const registryObj = this.getDrizzleAggregationObjectLiteral(
+      sourceFile,
+      'auroraFieldSchemas',
+      registryPath,
+      'FIELD SCHEMA REGISTRY',
+    );
+    if (!registryObj) return;
+
+    if (registryObj.getProperty(aggregateName)) return;
+
+    ImportDriver.createImportItems(sourceFile, `@app/${bcKebab}/${modKebab}`, [
+      symbolName,
+    ]);
+
+    registryObj.addPropertyAssignment({
+      initializer: symbolName,
+      name: aggregateName,
+    });
+
+    this.saveAndTrack(
+      sourceFile,
+      originalText,
+      'registerModuleInFieldSchemaRegistry',
+    );
+  }
+
+  /**
+   * The `ignored file` sentinel gate (design D1). MUST be called at the point
+   * each patcher OPENS its target file — before `addSourceFileAtPath` /
+   * `createSourceFile` / `fs.readFileSync` — so an ignored file is skipped
+   * before any ts-morph manipulation. Returns `false` (never ignored) for a
+   * file that does not exist yet: there is nothing to have opted out.
+   */
+  private checkIgnored(filePath: string): boolean {
+    if (!fs.existsSync(filePath)) return false;
+    if (!isFileContentIgnored(fs.readFileSync(filePath, 'utf8'))) return false;
+
+    this.ignoredFilePaths.add(filePath);
+    // Unconditional (not gated by --verbose), mirroring file-writer.ts's own
+    // `[IGNORED FILE]` log — an opt-out taking effect is significant enough
+    // to always report, the same way file-writer already does.
+    console.log('%s %s', chalk.cyanBright.bold('[IGNORED FILE]'), filePath);
+    return true;
   }
 
   /**
@@ -1431,6 +1639,7 @@ export class CodeWriter {
     sourceFile: SourceFile,
     variableName: string,
     filePath: string,
+    warningLabel = 'DRIZZLE AGGREGATION',
   ): ObjectLiteralExpression | undefined {
     const declaration = sourceFile.getVariableDeclaration(variableName);
     const objectLiteral = declaration?.getInitializerIfKind(
@@ -1439,7 +1648,7 @@ export class CodeWriter {
 
     if (!objectLiteral) {
       console.warn(
-        `[DRIZZLE AGGREGATION SKIPPED] '${variableName}' is not an anchorable inline object literal in ${filePath}`,
+        `[${warningLabel} SKIPPED] '${variableName}' is not an anchorable inline object literal in ${filePath}`,
       );
     }
 
@@ -1456,9 +1665,41 @@ export class CodeWriter {
     return decorator!.getArguments()[0] as ObjectLiteralExpression;
   }
 
-  private saveAndTrack(sourceFile: SourceFile): void {
+  /**
+   * Records an EFFECTIVE in-place mutation (design D3): the count feeds the
+   * run's closing summary (always visible); the per-file detail is gated by
+   * `--verbose`, matching `file-writer.ts`'s `[FILE OVERWRITE]` convention.
+   */
+  private recordPatch(filePath: string, patcherName: string): void {
+    this.patchedFilePaths.add(filePath);
+    if (this.verbose) {
+      console.log(
+        '%s %s %s',
+        chalk.magenta.bold('[FILE PATCHED]'),
+        patcherName,
+        filePath,
+      );
+    }
+  }
+
+  /**
+   * Generalizes the before/after comparison `generateFrontRoutes` pioneered
+   * (design D3): `originalText` MUST be captured right after the file is
+   * opened, before any manipulation. A run that changes nothing makes ZERO
+   * disk writes and records ZERO mutation — instead of unconditionally
+   * re-saving, which would also feed `formatSavedFiles()`'s Prettier pass
+   * with files nobody touched.
+   */
+  private saveAndTrack(
+    sourceFile: SourceFile,
+    originalText: string,
+    patcherName: string,
+  ): void {
+    if (sourceFile.getFullText() === originalText) return;
+
     sourceFile.saveSync();
     this.savedFiles.add(sourceFile.getFilePath());
+    this.recordPatch(sourceFile.getFilePath(), patcherName);
   }
 
   /**
@@ -1503,6 +1744,24 @@ export class CodeWriter {
     }
 
     translationObject.error = sortObjectByKeys(errorTranslations);
+  }
+
+  /**
+   * The JSON-write sibling of `saveAndTrack`, for the two patchers
+   * (`generateFrontNavigationTranslation`, `generateFrontTranslations`) that
+   * rewrite a JSON file directly via `fs`, never through ts-morph. Same
+   * no-op-if-unchanged and mutation-recording contract.
+   */
+  private writeJsonIfChanged(
+    filePath: string,
+    originalContent: string,
+    newContent: string,
+    patcherName: string,
+  ): void {
+    if (newContent === originalContent) return;
+
+    fs.writeFileSync(filePath, newContent);
+    this.recordPatch(filePath, patcherName);
   }
 }
 

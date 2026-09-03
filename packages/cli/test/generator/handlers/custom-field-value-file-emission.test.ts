@@ -45,7 +45,7 @@ function buildCtx(schema: ModuleDefinitionSchema): GenerationContext {
 }
 
 function makeResult(): GenerationResult {
-  return { lockFiles: [], originFiles: [] };
+  return { lockFiles: [], originFiles: [], patchedFiles: [] };
 }
 
 function makeSchema(overrides: Partial<ModuleDefinitionSchema>): ModuleDefinitionSchema {
