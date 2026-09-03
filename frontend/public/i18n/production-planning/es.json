@@ -2,7 +2,7 @@
   "dashboard": {
     "Title": "Panel de producción",
     "Subtitle": "Sigue tus lotes y registra los eventos de producción en tiempo real.",
-    "Live": "En directo",
+    "Live": "Conectado",
     "Offline": "Sin conexión",
     "Batches": "Lotes",
     "Batch": "Lote",
