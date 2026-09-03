@@ -214,9 +214,14 @@ function reportDeclaredSurfaceObligations(params: DeclaredSurfaceReportParams): 
   for (const obligation of obligations) {
     result.declaredSurfaceObligations.push(obligation);
     if (options.verbose) {
+      // SPEC CONFORMITY finding F5: the requirement says the report names the
+      // `<bc>/<module>`. It was only implicit in the artifact path; the object
+      // carried it all along, so print it.
       logger.log(
-        '%s %s imports %s from the excluded %s',
+        '%s %s/%s: %s imports %s from the excluded %s',
         chalk.yellow.bold('[DECLARED SURFACE OBLIGATION]'),
+        obligation.boundedContextName,
+        obligation.moduleName,
         obligation.importingFile,
         obligation.importedType,
         obligation.excludedArtifact,

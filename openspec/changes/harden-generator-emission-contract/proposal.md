@@ -275,11 +275,14 @@ silently lost, and are available as a starting point for a future change:
   not an over-claim: Defect F's fixture and predicate were built around the relation-column
   incident specifically; extending the same predicate to own columns is a larger, separately-
   scoped change (every `.columns.ts.eta` own-column branch, not just the three relation branches).
-- **The REST DTO surface never gates a masked (`secret`/`password`) property.** `@Format` masks a
-  field on the GraphQL read path; the REST controllers' response DTOs are a separate emission with
-  no equivalent check, so a masked property could be exposed unmasked through the REST surface even
-  where the GraphQL surface correctly masks it. Not measured against a live aggregate in this
-  review round — recorded as a gap to verify and close in a dedicated change.
+- **The REST DTO surface never gates a masked (`secret`/`password`) property — a documentation gap,
+  not a leak.** Measured during the SPEC CONFORMITY gate, correcting an earlier over-statement in
+  this same list: the REST controllers delegate to the SAME handlers as GraphQL, and every generated
+  read handler carries `@Format(<Aggregate>FieldSchema)`, so the value is masked on both transports.
+  What is wrong is narrower: the emitted response DTO still DECLARES the property, so the published
+  Swagger contract documents a field that a read never returns. The same shape as the SDL
+  non-nullability defect this change fixes, on the transport it did not cover. Closing it means
+  gating the property in the DTO template — a dedicated change.
 - **The `getRaw` SDL declaration and its resolver's actual return shape can diverge.** `getRaw`
   returns caller-supplied SQL results shaped by the caller's own query, not necessarily the
   aggregate's declared GraphQL type — the SDL signature is a best-effort declaration, not a
@@ -320,7 +323,7 @@ the `.eta` fix the archived note points at.
 Archived as task 12.6(2). Verified:
 `packages/cli/src/templates/backend/application/src/@config/drizzle/aurora-field-schemas.ts` carries
 60 `@app/**` imports and its sibling `aurora-drizzle-schema.ts` carries 12, while the scaffold ships
-no `src/@app/` directory at all — neither file compiles as shipped.
+only an EMPTY `src/@app/` (a `.gitkeep`) — neither file compiles as shipped.
 
 **Defect D does NOT resolve it, and this amendment says so rather than rounding up.** D makes the
 registry self-maintaining from the next `catalyst generate` onwards; it does not prune what the
