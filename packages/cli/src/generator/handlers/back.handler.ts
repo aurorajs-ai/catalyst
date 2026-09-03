@@ -101,7 +101,12 @@ export async function generateBackModule(
   // literal.
   validateMaskedPropertyGetRawExclusion(schema);
 
-  const result: GenerationResult = { lockFiles: [], originFiles: [], patchedFiles: [] };
+  const result: GenerationResult = {
+    declaredSurfaceObligations: [],
+    lockFiles: [],
+    originFiles: [],
+    patchedFiles: [],
+  };
 
   // 1. Generate @app module files
   await generateAppFiles(ctx, result);
@@ -139,6 +144,7 @@ export async function generateBackModule(
   saveLockFiles(
     toKebabCase(schema.boundedContextName),
     schema.moduleName,
+    ctx.lockFiles,
     result.lockFiles,
     ctx.scope,
   );

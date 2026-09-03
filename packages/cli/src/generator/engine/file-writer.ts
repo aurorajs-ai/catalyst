@@ -11,10 +11,12 @@ import chalk from 'chalk';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import type { DeclaredSurfaceObligation } from '../domain/declared-surface.js';
 import type { LockFile } from '../domain/model.js';
 import type { FileLogger, GenerateOptions, GenerationResult } from './file-manager.js';
 
 import { ALLOWED_RENDER_EXTENSIONS } from '../domain/config.js';
+import { findDeclaredSurfaceObligations } from '../domain/declared-surface.js';
 import { replaceFilename } from './filename-resolver.js';
 import { isFileContentIgnored } from './ignored-file.js';
 import {
@@ -72,6 +74,7 @@ export async function writeFile(
   if (existFile && !options.force) {
     logger.log('%s %s exist', chalk.yellow.bold('[INFO]'), nameReplaced);
   } else if (existFile) {
+    reportDeclaredSurfaceObligations({ contents, importingFile: relativeFilePath, logger, options, result: ctx.result });
     handleExistingFile(logger, {
       contents,
       lockFiles: options.lockFiles ?? [],
@@ -84,6 +87,7 @@ export async function writeFile(
     });
   } else {
     // New file — template body is canonical
+    reportDeclaredSurfaceObligations({ contents, importingFile: relativeFilePath, logger, options, result: ctx.result });
     const dir = path.dirname(writePath);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(writePath, contents, 'utf8');
@@ -163,4 +167,45 @@ function handleExistingFile(
     chalk.redBright.bold('[ORIGIN FILE CREATED]'),
     originFileName,
   );
+}
+
+interface DeclaredSurfaceReportParams {
+  contents: string;
+  importingFile: string;
+  logger: FileLogger;
+  options: GenerateOptions;
+  result: GenerationResult;
+}
+
+/**
+ * Defect E (harden-generator-emission-contract, section 9 / D11): records and
+ * logs any declared-surface obligation this file's rendered content carries.
+ * The count feeds the run's closing summary (always visible, mirroring
+ * `[FILE PATCHED]`'s convention); per-occurrence detail is gated by
+ * `--verbose`.
+ */
+function reportDeclaredSurfaceObligations(params: DeclaredSurfaceReportParams): void {
+  const { contents, importingFile, logger, options, result } = params;
+
+  const obligations: DeclaredSurfaceObligation[] = findDeclaredSurfaceObligations({
+    boundedContextName: options.boundedContextName ?? '',
+    contents,
+    excludedFiles: options.excludedFiles ?? [],
+    importingFile,
+    moduleName: options.moduleName ?? '',
+    moduleNames: options.moduleNames ?? '',
+  });
+
+  for (const obligation of obligations) {
+    result.declaredSurfaceObligations.push(obligation);
+    if (options.verbose) {
+      logger.log(
+        '%s %s imports %s from the excluded %s',
+        chalk.yellow.bold('[DECLARED SURFACE OBLIGATION]'),
+        obligation.importingFile,
+        obligation.importedType,
+        obligation.excludedArtifact,
+      );
+    }
+  }
 }

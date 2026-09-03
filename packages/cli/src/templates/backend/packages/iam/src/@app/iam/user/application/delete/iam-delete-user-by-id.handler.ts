@@ -3,7 +3,8 @@
  * @source cliter/iam/user.aurora.yaml
  */
 import { IamUser } from '@api/graphql';
-import { IamDeleteUserByIdService, IamFindUserByIdService } from '@app/iam/user';
+import { IamDeleteUserByIdService } from '@app/iam/user/application/delete/iam-delete-user-by-id.service';
+import { IamFindUserByIdService } from '@app/iam/user/application/find/iam-find-user-by-id.service';
 import { IamUserFieldSchema } from '@app/iam/user/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

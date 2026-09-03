@@ -29,19 +29,15 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/data-access/index.ts"
     },
     {
-      "integrity": "sha1:b8f97fce588bc4164d31cd4c7aa878e4179bcf17",
-      "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/features/refresh-token-form.component.ts"
-    },
-    {
       "integrity": "sha1:f7d4a3f30bad27f33aa435eeeb3b22853ba9fd16",
       "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/features/refresh-token-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:8c70cc08113431835ff9db6c9356136666ea2785",
+      "integrity": "sha1:e1d3853a41c0cd992ee0f0b43ead3a13b9f45485",
       "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/features/refresh-token-list.component.ts"
     },
     {
-      "integrity": "sha1:3a7e8ced7fda728c40952915a6673e3209c08d76",
+      "integrity": "sha1:a43fd795bf6c2166947205e91d0c861b95668396",
       "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/features/index.ts"
     },
     {

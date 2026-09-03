@@ -11,6 +11,7 @@ import {
   getDisplayFieldTemplate,
 } from './display-field.js';
 import { buildI18nEmbeddedColumns, isEmbeddedI18n } from './i18n-embedded.js';
+import { isTextShapedPropertyType, toNonTextSqlTypeNoun } from './relation-search-eligibility.js';
 import { loadSchema } from './schema-loader.js';
 
 /**
@@ -101,8 +102,23 @@ export interface TargetDisplayFieldInfo {
   i18nName?: string;
   /** `true` iff `name` is an `isI18n` property AND the target is NOT table-strategy. */
   isEmbeddedI18n: boolean;
+  /**
+   * Defect F (harden-generator-emission-contract, design.md D12): `true` when
+   * the resolved display-field is text-shaped (`varchar`/`text`/`char`, the
+   * masked-on-read text clones, or embedded-i18n — always a derived text
+   * column). A relation column over a `false` target must NOT be emitted
+   * `searchable`/`filterable`: the search box and filter UI build `iLike`,
+   * which Postgres rejects against a non-text column (`42883`).
+   */
+  isTextDisplayField: boolean;
   /** First identifier of the target's `front.displayField` (same rules as `getTargetDisplayField`). */
   name: string;
+  /**
+   * Human-readable SQL type noun for the "NOT searchable/filterable" comment
+   * the columns template emits — present only when `isTextDisplayField` is
+   * `false`.
+   */
+  nonTextSqlTypeNoun?: string;
   /** `'<base>I18nSearchText'` — present only when `isEmbeddedI18n`. */
   searchTextName?: string;
 }
@@ -146,11 +162,22 @@ export function getTargetDisplayFieldInfo(
   const embedded = isEmbeddedI18n(Boolean(property?.isI18n), targetSchema.i18nStrategy);
 
   if (!embedded) {
-    return { isEmbeddedI18n: false, name };
+    // An embedded-i18n target is always text (its search column is the
+    // derived `<prop>SearchText`, text by construction) — only a non-embedded
+    // target's raw declared type decides here (Defect F, design.md D12).
+    const isTextDisplayField = isTextShapedPropertyType(property?.type);
+    if (isTextDisplayField) return { isEmbeddedI18n: false, isTextDisplayField, name };
+
+    return {
+      isEmbeddedI18n: false,
+      isTextDisplayField,
+      name,
+      nonTextSqlTypeNoun: toNonTextSqlTypeNoun(property?.type),
+    };
   }
 
   const { i18nName, searchTextName } = buildI18nEmbeddedColumns(name);
-  return { i18nName, isEmbeddedI18n: true, name, searchTextName };
+  return { i18nName, isEmbeddedI18n: true, isTextDisplayField: true, name, searchTextName };
 }
 
 /**

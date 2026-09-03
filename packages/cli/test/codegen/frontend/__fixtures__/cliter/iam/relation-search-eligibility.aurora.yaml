@@ -1,0 +1,130 @@
+boundedContextName: iam
+moduleName: relation-search-eligibility
+moduleNames: relation-search-eligibilities
+aggregateName: IamRelationSearchEligibility
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: id
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: sectionId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamSectionIdDisplay
+      avoidConstraint: false
+      field: section
+      modulePath: iam/section-id-display
+    widget:
+      type: search-select
+  - name: sectionTableId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamSectionTable
+      avoidConstraint: false
+      field: sectionTable
+      modulePath: iam/section-table
+    widget:
+      type: search-select
+  - name: sectionDetail
+    type: relationship
+    relationship:
+      type: one-to-one
+      aggregateName: IamSectionIdDisplay
+      avoidConstraint: false
+      field: ''
+      modulePath: iam/section-id-display
+  - name: sectionTableDetail
+    type: relationship
+    relationship:
+      type: one-to-one
+      aggregateName: IamSectionTable
+      avoidConstraint: false
+      field: ''
+      modulePath: iam/section-table
+  - name: sections
+    type: relationship
+    nullable: true
+    widget:
+      type: multiple-select
+    relationship:
+      type: many-to-many
+      singularName: section
+      aggregateName: IamSectionIdDisplay
+      modulePath: iam/section-id-display
+      avoidConstraint: false
+      pivot:
+        boundedContextName: iam
+        moduleName: section-id-display-relation-search-eligibility
+        moduleNames: section-id-displays-relation-search-eligibility
+        aggregateName: IamSectionIdDisplayRelationSearchEligibility
+        hasOAuth: false
+        hasAuditing: false
+        aggregateProperties:
+          - name: sectionIdDisplayId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamSectionIdDisplay
+              modulePath: iam/section-id-display
+              field: sectionIdDisplay
+              avoidConstraint: true
+          - name: relationSearchEligibilityId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamRelationSearchEligibility
+              modulePath: iam/relation-search-eligibility
+              field: relationSearchEligibility
+              avoidConstraint: true
+  - name: sectionTables
+    type: relationship
+    nullable: true
+    widget:
+      type: multiple-select
+    relationship:
+      type: many-to-many
+      singularName: sectionTable
+      aggregateName: IamSectionTable
+      modulePath: iam/section-table
+      avoidConstraint: false
+      pivot:
+        boundedContextName: iam
+        moduleName: section-table-relation-search-eligibility
+        moduleNames: section-tables-relation-search-eligibility
+        aggregateName: IamSectionTableRelationSearchEligibility
+        hasOAuth: false
+        hasAuditing: false
+        aggregateProperties:
+          - name: sectionTableId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamSectionTable
+              modulePath: iam/section-table
+              field: sectionTable
+              avoidConstraint: true
+          - name: relationSearchEligibilityId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamRelationSearchEligibility
+              modulePath: iam/relation-search-eligibility
+              field: relationSearchEligibility
+              avoidConstraint: true

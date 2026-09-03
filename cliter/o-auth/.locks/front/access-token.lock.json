@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/o-auth.types.ts"
     },
     {
-      "integrity": "sha1:529544fe59c06639ad327e3a702be44310885f8e",
+      "integrity": "sha1:b3bf4bef0c274dbda680387511bfd06b468e1b94",
       "path": "frontend/src/app/domains/admin/apps/o-auth/access-token/access-token.columns.ts"
     },
     {
@@ -29,19 +29,15 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/access-token/data-access/index.ts"
     },
     {
-      "integrity": "sha1:c92cf71f3587b93db67934392c77c57ebc7d74be",
-      "path": "frontend/src/app/domains/admin/apps/o-auth/access-token/features/access-token-form.component.ts"
-    },
-    {
       "integrity": "sha1:aec0952e6bedf18401d28016cd0609a935bc2fd1",
       "path": "frontend/src/app/domains/admin/apps/o-auth/access-token/features/access-token-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:6a31642ab42990e19c648ec4839f576d412c8568",
+      "integrity": "sha1:85db0c44afb96a7a69c228338c4cc10e6e1dfc47",
       "path": "frontend/src/app/domains/admin/apps/o-auth/access-token/features/access-token-list.component.ts"
     },
     {
-      "integrity": "sha1:ee96949fcc02315777c5e8937933577cd1774c9d",
+      "integrity": "sha1:e6ce1d5e0adfa829e8856788b0f4bc24d2fedff6",
       "path": "frontend/src/app/domains/admin/apps/o-auth/access-token/features/index.ts"
     },
     {

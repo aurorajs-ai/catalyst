@@ -30,7 +30,7 @@ import {
   getPivotFrontendKeptFiles,
   hasFormTabsProperties,
   hasI18nProperties,
-  isOperationExcluded,
+  isFormComponentEmitted,
 } from '../domain/property-filters.js';
 import { loadSchema } from '../domain/schema-loader.js';
 import { WidgetType } from '../domain/widget-type.js';
@@ -57,7 +57,12 @@ export async function generateFrontModule(
   ctx: GenerationContext,
 ): Promise<GenerationResult> {
   const { schema } = ctx;
-  const result: GenerationResult = { lockFiles: [], originFiles: [], patchedFiles: [] };
+  const result: GenerationResult = {
+    declaredSurfaceObligations: [],
+    lockFiles: [],
+    originFiles: [],
+    patchedFiles: [],
+  };
 
   // 0. GSME + dialog fail-fast (complete-m2m-dialog-mode-emission D1.2): hoisted
   // ahead of every emission step so "aborts BEFORE any file is written" is
@@ -84,6 +89,7 @@ export async function generateFrontModule(
   saveLockFiles(
     toKebabCase(schema.boundedContextName),
     schema.moduleName,
+    ctx.lockFiles,
     result.lockFiles,
     ctx.scope,
   );
@@ -310,16 +316,17 @@ export async function generateModuleFiles(
       `${modKebab}-detail.component.ts`,
     ];
 
-    // harden-generator-emission-contract (section 5, follow-up #7): with
+    // harden-generator-emission-contract (section 5, follow-up #7; amended
+    // in the harden-generator-emission-contract follow-up review): with
     // `create` AND `updateById` both excluded there is no affordance left to
     // open the dialog (onNew()/onEdit() are both gated away in the list
     // template), so the embedded form the dialog would have hosted has no
-    // consumer left either. Mirrors `validateOperationNameCollision`'s
-    // derivation — same two operations, same `isOperationExcluded` check the
-    // list template itself uses to decide `dialogEmitted`.
-    const createExcluded = isOperationExcluded(schema, 'create');
-    const updateByIdExcluded = isOperationExcluded(schema, 'updateById');
-    if (createExcluded && updateByIdExcluded) {
+    // consumer left either. `isFormComponentEmitted` is the SAME predicate
+    // `features/index.ts.eta`'s barrel consumes — the two used to diverge
+    // (the barrel only checked `excludedFiles`, missing this dialog/create/
+    // updateById condition), producing a barrel that `export *`s a file the
+    // generator never wrote.
+    if (!isFormComponentEmitted(schema)) {
       options.excludedFiles = [
         ...(options.excludedFiles ?? []),
         `${modKebab}-form.component.ts`,

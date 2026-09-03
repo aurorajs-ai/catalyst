@@ -1,0 +1,14 @@
+boundedContextName: iam
+moduleName: section-id-display
+moduleNames: section-id-displays
+aggregateName: IamSectionIdDisplay
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: id
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
