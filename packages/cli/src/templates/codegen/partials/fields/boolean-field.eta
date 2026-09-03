@@ -5,9 +5,9 @@
   // NOT include /partials/form/field-label.
 -%>
 <hlm-field class="<%= it.colSpan %> pt-9">
-  <!-- No `for` on the label: hlm-switch registers the BrnLabelable that BrnLabel
+  <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
        reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
-       it via closest(label). A static `for` would WIN over that binding and could
+       it via closest(label). A static 'for' would WIN over that binding and could
        then disagree with the id the switch really renders. -->
   <!-- has-data-checked:bg-transparent cancels the tint that HlmFieldLabel paints
        when a checkable control inside it is on. Spartan means that as a card
