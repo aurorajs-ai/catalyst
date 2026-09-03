@@ -14,11 +14,9 @@ import path from 'node:path';
 import type { LockFile } from '../domain/model.js';
 import type { FileLogger, GenerateOptions, GenerationResult } from './file-manager.js';
 
-import {
-  ALLOWED_RENDER_EXTENSIONS,
-  FILE_TAGS,
-} from '../domain/config.js';
+import { ALLOWED_RENDER_EXTENSIONS } from '../domain/config.js';
 import { replaceFilename } from './filename-resolver.js';
+import { isFileContentIgnored } from './ignored-file.js';
 import {
   findLockFile,
   sha1,
@@ -123,22 +121,8 @@ function handleExistingFile(
 ): void {
   const currentFile = fs.readFileSync(params.writePath, 'utf8');
 
-  // FILE_TAGS sentinels are static full-file hashes.
   // Ignored files skip the entire pipeline (no merge, no .origin).
-  const currentFileHash = sha1(currentFile);
-  const firstLine = currentFile.split(/\r?\n/)[0] ?? '';
-  const firstLineHash = sha1(firstLine);
-
-  const ignoredHashes = [
-    FILE_TAGS.ignoredFile,
-    FILE_TAGS.ignoredGraphQLFile,
-    FILE_TAGS.ignoredHtmlFile,
-  ];
-
-  if (
-    (ignoredHashes as string[]).includes(currentFileHash) ||
-    (ignoredHashes as string[]).includes(firstLineHash)
-  ) {
+  if (isFileContentIgnored(currentFile)) {
     logger.log(
       '%s %s',
       chalk.cyanBright.bold('[IGNORED FILE]'),

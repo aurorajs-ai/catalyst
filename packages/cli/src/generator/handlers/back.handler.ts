@@ -26,7 +26,9 @@ import {
   getManyToManyRelationshipProperties,
   getValueObjectsProperties,
   hasI18nProperties,
+  isOperationExcluded,
 } from '../domain/property-filters.js';
+import { isMaskedReadProperty } from '../domain/property-predicates.js';
 import { getReadonlyPayloadTypesExcludedFiles } from '../domain/readonly-payload-types.js';
 import { saveSchema } from '../domain/schema-loader.js';
 import { CodeWriter } from '../engine/code-writer/code-writer.js';
@@ -50,12 +52,56 @@ import {
   logger,
 } from './handler-utils.js';
 
+/**
+ * harden-generator-emission-contract (section 7, Defect C): `getRaw` executes
+ * caller-supplied SQL, and record formatting (`formatRecord`) masks a field
+ * ONLY when the OUTPUT row key literally equals the declared `FieldSchema`
+ * property name (`if (!(field.name in result)) continue;`). A raw query can
+ * alias the column away from that name — `SELECT token AS t` — and walk
+ * straight past `@Format` untouched. This is the same alias-oracle class
+ * `masked-property-query-guard` closed for the Query DSL by REJECTING the
+ * reference outright; it cannot be closed the same way here because the
+ * generator does not parse the caller's raw SQL and never will. `@Format` on
+ * the `getRaw` handler template (see the sibling `.eta`) is therefore
+ * consistency, not protection — DO NOT delete this guard as "redundant with
+ * the decorator": the decorator is cosmetic here, this refusal is the actual
+ * guarantee (design D9).
+ *
+ * Fail-fast, schema-first, mirrors `validateOperationNameCollision` (section
+ * 3) and `validateGridMultiNotInDialog` (front.handler.ts): a pure function
+ * over the schema, called FIRST in `generateBackModule`, so no file — not
+ * even the first `@app` one — is written for an offending aggregate.
+ *
+ * Cost, measured rather than assumed: zero breakage in this repository — all
+ * four aggregates declaring a masked property already list `getRaw` under
+ * `excludedOperations`. It IS breaking for an external schema in that state.
+ */
+export function validateMaskedPropertyGetRawExclusion(
+  schema: import('../domain/model.js').ModuleDefinitionSchema,
+): void {
+  const maskedProperty = (schema.aggregateProperties ?? []).find((property) =>
+    isMaskedReadProperty(property),
+  );
+  if (!maskedProperty) return;
+  if (isOperationExcluded(schema, 'getRaw')) return;
+
+  throw new Error(
+    `[masked-property-get-raw ERROR] ${schema.boundedContextName}/${schema.moduleName} declares a masked-on-read property ('${maskedProperty.name}', type '${maskedProperty.type}') and does not exclude 'getRaw'. getRaw executes caller-supplied SQL, and record formatting only masks a field when the output key equals the declared property name — an alias like 'SELECT ${maskedProperty.name} AS x' bypasses the mask entirely. Add 'getRaw' to the aggregate's excludedOperations in *.aurora.yaml, or drop the masked declaration, and regenerate.`,
+  );
+}
+
 export async function generateBackModule(
   ctx: GenerationContext,
   options: { hasTestingFiles?: boolean } = {},
 ): Promise<GenerationResult> {
   const { schema } = ctx;
-  const result: GenerationResult = { lockFiles: [], originFiles: [] };
+
+  // 0. Masked-property + getRaw fail-fast (section 7, Defect C): hoisted
+  // ahead of every emission step so "aborts BEFORE any file is written" is
+  // literal.
+  validateMaskedPropertyGetRawExclusion(schema);
+
+  const result: GenerationResult = { lockFiles: [], originFiles: [], patchedFiles: [] };
 
   // 1. Generate @app module files
   await generateAppFiles(ctx, result);
@@ -73,10 +119,10 @@ export async function generateBackModule(
   await generateAdditionalApiFiles(ctx, result);
 
   // 6. Wire ts-morph references
-  await addReferences(ctx);
+  await addReferences(ctx, result);
 
   // 7. Wire pivot references
-  await addPivotReferences(ctx);
+  await addPivotReferences(ctx, result);
 
   // 8. Optionally generate testing files
   if (options.hasTestingFiles) {
@@ -590,7 +636,10 @@ async function generatePostmanFiles(
   );
 }
 
-async function addReferences(ctx: GenerationContext): Promise<void> {
+async function addReferences(
+  ctx: GenerationContext,
+  result: GenerationResult,
+): Promise<void> {
   const { schema } = ctx;
   const srcDir = join(ctx.baseDir, 'src');
 
@@ -604,6 +653,7 @@ async function addReferences(ctx: GenerationContext): Promise<void> {
     moduleName: schema.moduleName.toLowerCase(),
     moduleNames: schema.moduleNames.toLowerCase(),
     srcDirectory: srcDir,
+    verbose: ctx.flags.verbose,
   });
 
   codeWriter.generateBackAppBoundedContextReferences(
@@ -625,10 +675,12 @@ async function addReferences(ctx: GenerationContext): Promise<void> {
   codeWriter.addSeedPermissions();
 
   await codeWriter.formatSavedFiles();
+  result.patchedFiles.push(...codeWriter.getPatchedFilePaths());
 }
 
 export async function addPivotReferences(
   ctx: GenerationContext,
+  result: GenerationResult,
 ): Promise<void> {
   const { schema } = ctx;
   if (!Array.isArray(schema.aggregateProperties)) return;
@@ -655,6 +707,7 @@ export async function addPivotReferences(
       moduleName: pivot.moduleName.toLowerCase(),
       moduleNames: pivot.moduleNames.toLowerCase(),
       srcDirectory: srcDir,
+      verbose: ctx.flags.verbose,
     });
 
     codeWriter.generateBackAppBoundedContextReferences(
@@ -679,5 +732,6 @@ export async function addPivotReferences(
 
     // eslint-disable-next-line no-await-in-loop
     await codeWriter.formatSavedFiles();
+    result.patchedFiles.push(...codeWriter.getPatchedFilePaths());
   }
 }

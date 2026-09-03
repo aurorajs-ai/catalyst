@@ -15,19 +15,14 @@ import gql from 'graphql-tag';
   const modsPascal = it.fmt.toPascalCase(it.schema.moduleNames);
 
   /* Operation names -- SAME `<Bc><Op><Module(s)>` PascalCase the `gql` bodies
-     below already spell out literally. Centralized here once so the
-     TypedDocumentNode annotations can never drift from the literal operation
-     name emitted a few lines below (single source of truth). */
-  const opPaginate = `${bcPascal}Paginate${modsPascal}`;
-  const opGet = `${bcPascal}Get${modsPascal}`;
-  const opFindById = `${bcPascal}Find${modPascal}ById`;
-  const opFind = `${bcPascal}Find${modPascal}`;
-  const opCreate = `${bcPascal}Create${modPascal}`;
-  const opInsert = `${bcPascal}Create${modsPascal}`;
-  const opUpdateById = `${bcPascal}Update${modPascal}ById`;
-  const opUpdate = `${bcPascal}Update${modsPascal}`;
-  const opDeleteById = `${bcPascal}Delete${modPascal}ById`;
-  const opDelete = `${bcPascal}Delete${modsPascal}`;
+     below already spell out literally. `getStandardOperationNames` is the single
+     source of truth shared with `validateOperationNameCollision` (front.handler.ts)
+     so the guard and this emission can never derive different names for the same
+     schema (harden-generator-emission-contract, section 3). */
+  const {
+    opPaginate, opGet, opFindById, opFind,
+    opCreate, opInsert, opUpdateById, opUpdate, opDeleteById, opDelete,
+  } = it.filters.getStandardOperationNames(it.schema);
 
   const additionalApiQueries = it.filters.getAdditionalApiQueries(it.schema.additionalApis);
   const additionalApiMutations = it.filters.getAdditionalApiMutations(it.schema.additionalApis);

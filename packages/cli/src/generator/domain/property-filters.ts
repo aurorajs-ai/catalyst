@@ -46,6 +46,11 @@ export {
 export { getFormHtmlId } from './form-id.js';
 
 export {
+  getStandardOperationNames,
+  type StandardOperationNames,
+} from './operation-names.js';
+
+export {
   getPivotFrontendExcludedFiles,
   getPivotFrontendKeptFiles,
   isPivotAggregate,

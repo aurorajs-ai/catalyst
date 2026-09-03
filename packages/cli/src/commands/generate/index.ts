@@ -115,6 +115,7 @@ export default class Generate extends Command {
     };
 
     let originFiles: string[] = [];
+    let patchedFileCount = 0;
 
     if (args.scope === 'back') {
       const result = await generateBackModule(ctx, {
@@ -122,6 +123,7 @@ export default class Generate extends Command {
       });
 
       originFiles = result.originFiles;
+      patchedFileCount = result.patchedFiles.length;
       this.log(
         `Back-end module "${boundedContextName}/${moduleName}" generated.`,
       );
@@ -142,9 +144,19 @@ export default class Generate extends Command {
       const result = await generateFrontModule(ctx);
 
       originFiles = result.originFiles;
+      patchedFileCount = result.patchedFiles.length;
       this.log(
         `Front-end module "${boundedContextName}/${moduleName}" generated.`,
       );
+    }
+
+    // Always visible (not gated by --verbose): the count is the signal that
+    // was missing in the incident of 2026-09-02, where a `--force` sweep
+    // resurrected deliberately-deleted routes and nobody noticed until the
+    // `git diff` was read (harden-generator-emission-contract, section 4).
+    if (patchedFileCount > 0) {
+      const noun = patchedFileCount === 1 ? 'file' : 'files';
+      this.log(`${patchedFileCount} shared ${noun} patched in place.`);
     }
 
     // Nothing produced → no review, no hint, regardless of mode or TTY.

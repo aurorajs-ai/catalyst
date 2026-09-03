@@ -121,120 +121,268 @@
 
 ## 3. Guard de colisión de nombre de operación (follow-up #8)
 
-- [ ] 3.1 **Test primero (rojo)**: en la spec de `validateOperationNameCollision`, añadir casos que
+- [x] 3.1 **Test primero (rojo)**: en la spec de `validateOperationNameCollision`, añadir casos que
       HOY pasan y deben fallar — (a) `additionalApi` cuyo nombre derivado iguala una de las diez
       operaciones estándar del módulo, (b) dos `additionalApi` del mismo schema que derivan el mismo
       nombre — y un caso complementario que debe seguir generando (nombre no colisionante). Ver los
       dos primeros fallar por la razón correcta.
-- [ ] 3.2 Extraer al conjunto de nombres estándar la MISMA derivación que usa
+      **Done:** 4 new cases added to `packages/cli/test/generator/handlers/front-handler-operation-name-collision.test.ts`
+      under `describe('additionalApi collision guard (follow-up #8)')`. RED confirmed: the two
+      collision cases and the "names <bc>/<module>" case failed with `AssertionError: expected
+      [Function] to throw an error` (the guard did not look at `additionalApis` at all); the
+      complementary non-colliding case (`IamForgotPasswordUser`) passed immediately — no vacuity.
+- [x] 3.2 Extraer al conjunto de nombres estándar la MISMA derivación que usa
       `__module_name__.graphql.ts.eta` (`opPaginate`…`opDelete`) para que no puedan divergir; reutilizar
       `getClassNameAdditionalApi` para el lado `additionalApi` (no reimplementar la derivación).
-- [ ] 3.3 Ampliar `validateOperationNameCollision` (`packages/cli/src/generator/handlers/front.handler.ts`)
+      **Done.** New `packages/cli/src/generator/domain/operation-names.ts` exports
+      `getStandardOperationNames(schema)`, re-exported via `property-filters.ts` so templates reach
+      it as `it.filters.getStandardOperationNames`. The `.eta` template's inline `opPaginate`…`opDelete`
+      consts are now a destructure of `it.filters.getStandardOperationNames(it.schema)` instead of a
+      second hand-written copy of the formula — guard and template now literally call the same
+      function, so they cannot diverge. `getClassNameAdditionalApi` imported from
+      `../utils/additional-api.js` in `front.handler.ts`, not reimplemented.
+- [x] 3.3 Ampliar `validateOperationNameCollision` (`packages/cli/src/generator/handlers/front.handler.ts`)
       con ambas comprobaciones, abortando ANTES de escribir ningún fichero y nombrando `<bc>/<module>`,
       el nombre colisionante y el remedio. Verde.
-- [ ] 3.4 Verificar que el guard NO intenta colisiones cross-módulo (una ejecución ve un solo schema)
+      **Done** (`front.handler.ts:646-694`). GREEN: 11/11 passing on the collision spec; the 60
+      pre-existing frontend-codegen emission tests that exercise `__module_name__.graphql.ts.eta`
+      (fragment emission, DSL emission, one-to-one, list/detail-config exclusions, secret-property
+      omission) still pass unchanged after the template refactor of 3.2.
+- [x] 3.4 Verificar que el guard NO intenta colisiones cross-módulo (una ejecución ve un solo schema)
       y dejarlo dicho en el JSDoc de la función, apuntando a la validación de `graphql-codegen` como
       la red que sí cubre ese caso.
+      **Done** — JSDoc above `validateOperationNameCollision` now has a "Scope" paragraph stating the
+      guard only ever sees one schema per run and pointing at the `frontend-graphql-documents`
+      capability's build-time `graphql-codegen` `documents` glob validation as the net for
+      cross-module/hand-written-document collisions.
 
 ## 4. `CodeWriter`: sentinel `ignored file` + log de mutaciones (follow-up #5)
 
-- [ ] 4.1 **Test primero (rojo)**: spec de `CodeWriter` con tres fixtures sobre fichero temporal —
+- [x] 4.1 **Test primero (rojo)**: spec de `CodeWriter` con tres fixtures sobre fichero temporal —
       (a) fichero de rutas con el marcador `// ignored file` en primera línea → tras `generateFrontRoutes`
       debe quedar BYTE-IDÉNTICO y reportarse como ignorado; (b) fichero sin marcador y sin la ruta del
       módulo → debe parchearse Y loguearse; (c) fichero ya reconciliado → cero escrituras y cero log de
       mutación. Ver (a) y (c) fallar hoy.
-- [ ] 4.2 Extraer el cálculo del sentinel de `file-writer.ts` (`FILE_TAGS` + hash de fichero completo
+      **Done:** `packages/cli/test/generator/engine/code-writer/code-writer-ignored-file-and-mutation-log.test.ts`,
+      using `generateFrontRoutes` as the representative patcher (the sentinel + log seam is shared by
+      all 16). RED confirmed: TS2353/TS2339 compile errors — `verbose` did not exist on
+      `CodeWriterOptions`, `getIgnoredFilePaths`/`getPatchedFilePaths` did not exist on `CodeWriter`.
+- [x] 4.2 Extraer el cálculo del sentinel de `file-writer.ts` (`FILE_TAGS` + hash de fichero completo
       y de primera línea) a un helper compartido; `file-writer.ts` pasa a consumirlo — una sola
       implementación, no dos copias.
-- [ ] 4.3 Aplicar el guard en el punto de apertura de fichero de los quince parcheadores en sitio de
+      **Done:** new `packages/cli/src/generator/engine/ignored-file.ts` exports
+      `isFileContentIgnored(content)`; `file-writer.ts`'s `handleExistingFile` now calls it instead of
+      the inline sha1/FILE_TAGS check. `test/generator/engine/file-writer.test.ts` (4/4) and
+      `test/origin/domain/actions.test.ts` (9/9) still pass unchanged.
+- [x] 4.3 Aplicar el guard en el punto de apertura de fichero de los quince parcheadores en sitio de
       `packages/cli/src/generator/engine/code-writer/code-writer.ts`, de modo que un fichero ignorado
       se salte ANTES de cualquier manipulación ts-morph. Verde para el fixture (a).
-- [ ] 4.4 Generalizar en `saveAndTrack` la comparación antes/después que `generateFrontRoutes` ya hace
+      **Done, and widened to 16** (the requirement's list plus `registerBcAggregatorInNavMain`, which
+      also patches a shared file in place and was missing from the enumerated 15). New private
+      `checkIgnored(filePath)` gate, called immediately after resolving each patcher's target path and
+      BEFORE `addSourceFileAtPath`/`createSourceFile`/`fs.readFileSync` — verified method by method
+      (`code-writer.ts`): `addSeedPermissions`, `declareBackApplicationItemsInModule`,
+      `declareBackBoundedContextModuleInApplicationModule`, `declareBackSchemaInBcRelations`,
+      `declareFrontBoundedContext`, `declareFrontComponents`, `generateBackAppBoundedContextReferences`,
+      `generateBackTestingForeignReferences`, `generateFrontIconsProviders` (checked on the WRITE target,
+      the aggregator path — `navFilePath` is read-only there), `generateFrontNavigation`,
+      `generateFrontNavigationTranslation`, `generateFrontRoutes`, `generateFrontTranslations`,
+      `registerBcAggregatorInNavMain`, `registerBcInDrizzleAggregation`, `registerFrontNavigation`.
+- [x] 4.4 Generalizar en `saveAndTrack` la comparación antes/después que `generateFrontRoutes` ya hace
       con `originalText`: no escribir si el contenido no cambia, y loguear `[FILE PATCHED]` (bajo
       `--verbose`) cuando sí cambia. Verde para (b) y (c).
-- [ ] 4.5 Añadir al resumen de cierre de `generate` el recuento de ficheros parcheados en sitio
+      **Done.** `saveAndTrack(sourceFile, originalText, patcherName)` now takes the pre-mutation text and
+      the calling patcher's name; every ts-morph call site captures `originalText` right after opening
+      the file and passes it through — the old ad hoc `if (mutated)`/`if (getFullText() !== originalText)`
+      guards at individual call sites were removed (the comparison now lives in one place). A new sibling
+      `writeJsonIfChanged(filePath, originalContent, newContent, patcherName)` gives the two JSON-write
+      patchers (`generateFrontNavigationTranslation`, `generateFrontTranslations`) the same no-op/log
+      contract. GREEN: 4/4 new tests, 88/88 in `test/generator/engine/code-writer/*`.
+- [x] 4.5 Añadir al resumen de cierre de `generate` el recuento de ficheros parcheados en sitio
       (siempre visible, no solo en `--verbose`) — es la señal que faltó en el incidente del `--force`
       masivo.
-- [ ] 4.6 Documentar en el JSDoc del `CodeWriter` la matriz de dos entradas de D2 (operación que no
+      **Done.** `GenerationResult` gained `patchedFiles: string[]` (`file-manager.ts`); both handlers'
+      `addReferences`/`addPivotReferences` (`front.handler.ts`, `back.handler.ts`) now accept `result`
+      and push `codeWriter.getPatchedFilePaths()` into it after `formatSavedFiles()`; `commands/generate/
+      index.ts` logs `"N shared file(s) patched in place."` unconditionally (not gated by `--verbose`)
+      whenever the count is non-zero. `verbose` is threaded from `ctx.flags.verbose` into every
+      `new CodeWriter(...)` call in both handlers' module-generation path.
+- [x] 4.6 Documentar en el JSDoc del `CodeWriter` la matriz de dos entradas de D2 (operación que no
       debe existir → `excludedOperations`; fichero compartido adoptado → `origin ignore`) para que la
       próxima lectura no vuelva a proponer la heurística de borrado deliberado.
+      **Done** — class-level JSDoc on `CodeWriter` (`code-writer.ts`) states the two-entry remedy matrix
+      verbatim and says explicitly there is no third remedy.
+      **Full suite after section 4:** `pnpm cli:build` exit 0; `pnpm cli:test` → exit 0, **2437 passing**
+      (2429 baseline + 4 section 3 + 4 section 4), lint 0 errors / 63 warnings (same baseline).
 
 ## 5. Plantilla del listado: `Router` muerto y diálogo inerte (follow-ups #6 y #7)
 
-- [ ] 5.1 **Test primero (rojo)**: tests de emisión sobre
+- [x] 5.1 **Test primero (rojo)**: tests de emisión sobre
       `__module_name__-list.component.ts.eta` con dos fixtures de schema — (a) `detailMode: view` +
       `updateById` excluido → NO debe importar ni inyectar `Router`; (b) `detailMode: dialog` +
       `create` y `updateById` ambos excluidos → NO debe emitir el bloque `<hlm-dialog>`, ni
       `dialogOpen`/`dialogMode`/`dialogInitial`, ni `onDialogSave()`, y debe consumir `useGraphqlList`.
       Añadir los casos COMPLEMENTARIOS (view con `updateById` permitido → sí inyecta `Router`; dialog
       con `create` permitido → sí emite el diálogo) para que los tests no puedan pasar por vacuidad.
-- [ ] 5.2 Gatear el import y la inyección de `Router` por el uso real (`!isDialog && !updateByIdExcluded`),
+      **Done:** `packages/cli/test/codegen/frontend/list-dead-router-and-inert-dialog.test.ts`, reusing
+      the `account-delete-excluded` (view) / `account-dialog-delete-excluded` (dialog) fixtures from
+      `edit-operation-gate.test.ts` with `excludedOperations` overridden in-memory — no new fixture
+      files needed. RED confirmed: 2 failures for the correct reason (`Router` still matched;
+      `hlm-dialog` still present); the 3 complementary cases passed immediately (no vacuity).
+- [x] 5.2 Gatear el import y la inyección de `Router` por el uso real (`!isDialog && !updateByIdExcluded`),
       no por `!isDialog`.
-- [ ] 5.3 Introducir el gate del diálogo (`isDialog && (!createExcluded || !updateByIdExcluded)`) y
+      **Done** (`__module_name__-list.component.ts.eta`): the `@angular/router` import array and the
+      `private readonly router = inject(Router)` injection are both now gated on
+      `!isDialog && !updateByIdExcluded` (`RouterLink`'s own `!createExcluded` gate is untouched,
+      independent).
+- [x] 5.3 Introducir el gate del diálogo (`isDialog && (!createExcluded || !updateByIdExcluded)`) y
       propagarlo en lockstep a las tres decisiones acopladas: bloque de plantilla + señales de estado,
       elección de composable (`useAggregateShell` vs `useGraphqlList`, incluidas las interpolaciones
       `this.shell.list.*`) y emisión del `*-form.component.ts`.
-- [ ] 5.4 Verde. Revisar que no queda ningún import huérfano en el caso degenerado (`toast`,
+      **Done.** New `dialogEmitted = isDialog && (!createExcluded || !updateByIdExcluded)` const;
+      propagated to EVERY coupled decision, not only the three named ones (audited every remaining
+      `isDialog` occurrence in the template): `dialogNeedsRelational` (relational state/columns/
+      `useAsyncSearchList` that only ever fed the embedded form), the `signal` import gate, the
+      `useAggregateShell`/`useGraphqlList` choice (import + property declaration + `paginate`
+      interpolation + `deleteById` interpolation), the `toast` import gate, the dialog-specific import
+      block (`HlmDialogImports`/`HlmSpinnerImports`/detail-config/form-component imports), the
+      `<hlm-dialog>` template block, the `dialogOpen`/`dialogMode`/`dialogInitial` signals, and the
+      `onNew()`/`onEdit()`/`onDialogSave()` methods block. File-tree emission: `front.handler.ts`'s
+      `generateModuleFiles` now also excludes `<mod>-form.component.ts` when `detailMode: dialog` AND
+      both `create`/`updateById` are excluded — pinned by
+      `test/generator/handlers/front-handler-inert-dialog-form-emission.test.ts` (RED verified by
+      temporarily neutralizing the guard: 1 failure for the correct reason, 2 complementary cases
+      passed; restored and re-verified GREEN).
+- [x] 5.4 Verde. Revisar que no queda ningún import huérfano en el caso degenerado (`toast`,
       `useAggregateShell`, tipos del form) — el objetivo del change es precisamente no dejar peso muerto.
+      **Done.** GREEN: 5/5 new list-template tests, 3/3 new file-emission tests, 416/416 in
+      `test/codegen/frontend/*` (no regressions), full suite **2445 passing** (2437 + 8 new), lint 0
+      errors / 63 warnings. Orphan-import audit: `toast` gated on
+      `!deleteByIdExcluded || dialogEmitted` (was `|| isDialog`); `useAggregateShell` import only
+      pushed when `dialogEmitted`; `<MOD>_DETAIL_CONFIG` and `<Mod>FormComponent` imports only pushed
+      when `dialogEmitted` — none of the three appear in the degenerate-case render.
 
 ## 6. Defect B — the SDL output field of a masked property is nullable
 
-- [ ] 6.1 **Test first (red)**: emit the SDL for a fixture aggregate declaring a `secret` property with
+- [x] 6.1 **Test first (red)**: emit the SDL for a fixture aggregate declaring a `secret` property with
       `nullable: false` and assert the OUTPUT type's field carries NO non-null marker. Add the two
       complementary cases so the test cannot pass by vacuity: the same property in `Create*Input` still
       carries `!`, and a non-masked non-nullable `varchar` still carries `!`. See the first fail.
-- [ ] 6.2 Gate the non-null marker in
+      **Done.** New fixture `packages/cli/test/codegen/backend/__fixtures__/cliter/iam/masked-property-sample.aurora.yaml`
+      (`token: secret, nullable: false`; `name: varchar, nullable: false` control; `excludedOperations:
+      [getRaw]` — also the fixture for section 7) and
+      `packages/cli/test/codegen/backend/masked-property-nullable-output.test.ts`. RED confirmed:
+      `AssertionError: expected '...' to match /\btoken:\s*GraphQLString\s*\n/` — the template still
+      emitted `token: GraphQLString!`; the two complementary cases passed immediately (no vacuity).
+- [x] 6.2 Gate the non-null marker in
       `packages/cli/src/templates/codegen/backend/@api/__module_name__/graphql/__bounded_context_name__-__module_name__.graphql.eta`
       on the masked-on-read predicate (`secret` / `password`) — the SAME predicate that already excludes
       the property from the frontend fragment and columns, not a new flag. Follow the shape of the
       `isI18n` + `table` branch already in the file, which forces the output field nullable for a second
       cause and states the reason inline. Green.
-- [ ] 6.3 Emit the docstring note on the forced-nullable field, matching the `IamUser.password` precedent
+      **Done** (generic-scalar branch of the OUTPUT type, `it.predicates.isMaskedReadProperty(prop)` —
+      the SAME predicate `it.predicates.isMaskedReadProperty` already used by the frontend fragment/
+      columns templates, reused via the shared `it.predicates` namespace, not reimplemented). The
+      non-null marker is now `(!prop.nullable && !isMasked) ? '!' : ''`.
+- [x] 6.3 Emit the docstring note on the forced-nullable field, matching the `IamUser.password` precedent
       (`backend/src/@api/iam/user/graphql/iam-user.graphql`), so a reader of the SDL learns why without
       reading the generator.
-- [ ] 6.4 Confirm by reading the emitted fixture output that the INPUT types are untouched: masking is a
+      **Done** — same sentence the hand-patched precedent carries ("Always masked to `undefined` by
+      `@Format` on read — declared nullable here to tolerate that."), now generator-emitted and appended
+      to the property's own `description` when present (or emitted alone when absent).
+- [x] 6.4 Confirm by reading the emitted fixture output that the INPUT types are untouched: masking is a
       read contract, and a `token` is still required on write.
+      **Done** — verified in the render: `input IamCreateMaskedPropertySampleInput { ... token:
+      GraphQLString! ... }`, unchanged. GREEN: 4/4 new tests; full `test/codegen/backend/*` suite
+      **687 passing**, 0 regressions.
 
 ## 7. Defect C — `getRaw` refused on a masked aggregate, `@Format` emitted everywhere else
 
-- [ ] 7.1 **Test first (red)**: (a) generation for a fixture aggregate declaring a `secret` property and
+- [x] 7.1 **Test first (red)**: (a) generation for a fixture aggregate declaring a `secret` property and
       NOT excluding `getRaw` must abort before writing any file, with an error naming `<bc>/<module>`, the
       offending property and the remedy; (b) the same aggregate WITH `getRaw` in `excludedOperations` must
       generate normally; (c) a non-masked aggregate must emit the `getRaw` handler carrying
       `@Format(<Aggregate>FieldSchema)`. See (a) and (c) fail today.
-- [ ] 7.2 Add `@Format(<Aggregate>FieldSchema)` to
+      **Done:** `packages/cli/test/generator/handlers/back-handler-masked-getraw-guard.test.ts` (guard
+      unit tests + `generateBackModule` integration test proving no `@app` file is written) and
+      `packages/cli/test/codegen/backend/get-raw-handler-format-decorator.test.ts` (render-level, fixture
+      `iam/tag`). RED confirmed: guard test failed to compile (`validateMaskedPropertyGetRawExclusion` not
+      exported); decorator test failed with `AssertionError: expected '...' to include '@Format(IamTagFieldSchema)'`.
+- [x] 7.2 Add `@Format(<Aggregate>FieldSchema)` to
       `packages/cli/src/templates/codegen/backend/@app/__module_name__/application/get/__bounded_context_name__-get-raw-__module_names__.handler.ts.eta`,
       importing `Format` the same way the sibling `…-get-__module_names__.handler.ts.eta` does. Green for (c).
-- [ ] 7.3 Add the refusal guard beside the existing pre-emission guards in the back handler, so it aborts
+      **Done** — import array gained `Format` (grouped with `HandlerMeta`/`QueryStatement` from
+      `@aurorajs.dev/core-back`) and a new `<Aggregate>FieldSchema` import from the module's `domain`
+      barrel; decorator added to `main()`.
+- [x] 7.3 Add the refusal guard beside the existing pre-emission guards in the back handler, so it aborts
       BEFORE any file is written (same precedent as `validateGridMultiNotInDialog`). Green for (a) and (b).
-- [ ] 7.4 Record in the guard's JSDoc WHY the decorator is not the guarantee: `getRaw` runs caller-supplied
+      **Done.** New `validateMaskedPropertyGetRawExclusion(schema)` in `back.handler.ts`, called as step 0
+      of `generateBackModule` (before step 1, `generateAppFiles`) — mirrors section 3's
+      `validateOperationNameCollision` hoisting rationale exactly (back.handler.ts had no pre-emission
+      guard before this one; front.handler.ts's `validateGridMultiNotInDialog` is the cross-file
+      precedent for the pattern).
+- [x] 7.4 Record in the guard's JSDoc WHY the decorator is not the guarantee: `getRaw` runs caller-supplied
       SQL and record formatting masks only when the output key equals the declared property name, so
       `SELECT token AS t` bypasses `@Format`. Without that note the next reader will delete the guard as
       redundant.
-- [ ] 7.5 Sweep `cliter/**/*.aurora.yaml` for any aggregate that declares a `secret`/`password` property
+      **Done** — JSDoc above `validateMaskedPropertyGetRawExclusion` states the alias-oracle mechanism
+      verbatim and explicitly says "DO NOT delete this guard as redundant with the decorator".
+- [x] 7.5 Sweep `cliter/**/*.aurora.yaml` for any aggregate that declares a `secret`/`password` property
       and does NOT exclude `getRaw`, and record the result here. Expected: none — all four masked
       aggregates already exclude it (`cliter/iam/user.aurora.yaml:122`,
       `cliter/o-auth/application.aurora.yaml:122`, `cliter/o-auth/access-token.aurora.yaml:100`,
       `cliter/o-auth/refresh-token.aurora.yaml:80`). If the sweep finds one, fix the YAML in this change
       BEFORE the guard lands, exactly as task 1.1 requires for the collision guard.
+      **Done (2026-09-03).** Scanned all 77 `cliter/**/*.aurora.yaml` (Python + PyYAML, ad hoc script,
+      not committed). **0 offenders** — every aggregate declaring a `secret`/`password` property already
+      lists `getRaw` under `excludedOperations`. The guard is non-breaking in this repository. GREEN:
+      8 new tests (6 guard + 2 decorator), full suite **2457 passing**, lint 0 errors / 63 warnings.
 
 ## 8. Defect D — the generator maintains the masked-property field-schema registry
 
-- [ ] 8.1 **Test first (red)**: a `CodeWriter` spec over a temp `aurora-field-schemas.ts` — (a) generating
+- [x] 8.1 **Test first (red)**: a `CodeWriter` spec over a temp `aurora-field-schemas.ts` — (a) generating
       a module whose bounded context is absent adds the barrel import AND the registry entry; (b) a second
       run is idempotent (no duplicate import, no duplicate entry); (c) entries for unrelated bounded
       contexts are left untouched, neither pruned nor reordered. See (a) fail today.
-- [ ] 8.2 Add the upsert method to `packages/cli/src/generator/engine/code-writer/code-writer.ts` beside
+      **Done:** `packages/cli/test/generator/engine/code-writer/code-writer-field-schema-registry.test.ts`
+      (5 tests: (a)/(b)/(c) + no-op-when-missing + a wiring test driving `declareBackSchemaInBcRelations`
+      end-to-end against BOTH aggregation files). RED confirmed: TS2339, `registerModuleInFieldSchemaRegistry`
+      did not exist on `CodeWriter`.
+- [x] 8.2 Add the upsert method to `packages/cli/src/generator/engine/code-writer/code-writer.ts` beside
       `registerBcInDrizzleAggregation`, reusing its resolution of the top-level exported aggregation
       object rather than reimplementing it. Import the bounded context through its module barrel
       (`@app/<bc>/<module>`), honouring `HR-BARRELS-002`/`HR-BARRELS-003` exactly as the Drizzle sibling
       does. Call it from the same place the Drizzle one is called.
-- [ ] 8.3 Green for (a), (b), (c). Verify the emitted file still compiles in the consumer
+      **Done.** New `registerModuleInFieldSchemaRegistry(schema)`, called from
+      `declareBackSchemaInBcRelations` right after `registerBcInDrizzleAggregation`. Reuses
+      `getDrizzleAggregationObjectLiteral` (generalized with a `warningLabel` parameter, default
+      unchanged, so the two existing Drizzle call sites keep their exact `[DRIZZLE AGGREGATION
+      SKIPPED]` message) instead of reimplementing the AST-anchor resolution. Also wired into section
+      4's sentinel/mutation-log contract (`checkIgnored` + `saveAndTrack`), since it is itself a new
+      in-place patcher. Note the SHAPE DIFFERENCE from the Drizzle sibling, deliberate per design D10:
+      per-AGGREGATE named property (`<AggregateName>: <Bc><Mod>FieldSchema`) from the module barrel
+      (`@app/<bc>/<mod>`), not per-bounded-context spread from the BC relations barrel.
+- [x] 8.3 Green for (a), (b), (c). Verify the emitted file still compiles in the consumer
       (`pnpm --filter aurora-back build`) after the registry gains an entry.
-- [ ] 8.4 Record in the method's JSDoc the boundary decided in design D10: the upsert is ADDITIVE only.
+      **Done, verified against the REAL consumer, not just the isolated unit tests.**
+      `pnpm cli:build` → exit 0. Real regen: `node packages/cli/bin/run.js generate back module
+      --name=o-auth/access-token --force --no-review` → `git diff
+      backend/src/@config/drizzle/aurora-field-schemas.ts` is **empty** (no-op on the existing
+      60-entry registry, `OAuthAccessToken` was already registered) — proves (no-op on existing)
+      against the real file, not a fixture. `pnpm --filter aurora-back build` → exit 0 (`nest build`).
+      `pnpm test:contracts` → **27/27 passing**, including `masked-property-guard.test.ts`'s registry-
+      coverage assertions, unaffected. GREEN: 5/5 new CodeWriter tests.
+- [x] 8.4 Record in the method's JSDoc the boundary decided in design D10: the upsert is ADDITIVE only.
       It does not prune, reorder or repair what it did not write, and it does NOT fix the scaffold's
       inherited registry (declined item I, which belongs to `scripts/packager/`). Without this note the
       next reader will widen the method and quietly break a hand-curated registry.
+      **Done** — JSDoc states "ADDITIVE ONLY" verbatim, names declined item I, and warns against
+      widening the method to "fix" either boundary.
+      **Full suite after section 8:** `pnpm cli:build` exit 0; `pnpm cli:test` → exit 0, **2462 passing**
+      (2457 + 5 new), lint 0 errors / **64 warnings** (baseline 63 — see final report: one new
+      `max-lines` warning on `code-writer.ts`, now 1504 non-comment/blank lines against a 1500 soft
+      cap, from the section 4 + section 8 additions to an already-large class; not silently
+      restructured to dodge the warning — flagged for the orchestrator instead).
 
 ## 9. Defect E — an emitted import of an excluded surface is reported
 

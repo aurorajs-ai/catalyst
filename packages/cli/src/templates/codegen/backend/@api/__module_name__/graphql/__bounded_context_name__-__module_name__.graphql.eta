@@ -86,10 +86,26 @@ type <%= it.schema.aggregateName %> {
 <% } -%>
   <%= it.fmt.toCamelCase(prop.name) %>: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%= it.fmt.toPascalCase(prop.name) %>Enum<%= !prop.nullable ? '!' : '' %>
 <% } else { -%>
-<% if (prop.description) { -%>
-  """<%= it.filters.singleLine(prop.description) %>"""
+<%_
+  /* harden-generator-emission-contract (Defect B): a masked-on-read scalar
+     (`secret`/`password`) is forced nullable in the OUTPUT type regardless of
+     the YAML `nullable` — `@Format` masks the value to `undefined` on every
+     declared read, and a non-null output field would null the WHOLE record
+     with a non-null violation instead of returning the other fields. Same
+     forced-nullable precedent the `isI18n` + `table` branch above already
+     applies for a different cause. INPUT types (Create/Update, below) are
+     untouched: masking is a read contract, the value is still required on
+     write. */
+  const isMasked = it.predicates.isMaskedReadProperty(prop);
+  const maskedNote = 'Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that.';
+  const docstring = isMasked
+    ? (prop.description ? it.filters.singleLine(prop.description) + ' ' : '') + maskedNote
+    : (prop.description ? it.filters.singleLine(prop.description) : '');
+_%>
+<% if (docstring) { -%>
+  """<%= docstring %>"""
 <% } -%>
-  <%= it.fmt.toCamelCase(prop.name) %>: <%= it.mappers.getGraphqlTypeProperty(prop, it.config) %><%= !prop.nullable ? '!' : '' %>
+  <%= it.fmt.toCamelCase(prop.name) %>: <%= it.mappers.getGraphqlTypeProperty(prop, it.config) %><%= (!prop.nullable && !isMasked) ? '!' : '' %>
 <% } -%>
 <% } -%>
 <% } -%>

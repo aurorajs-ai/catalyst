@@ -69,10 +69,19 @@ export interface GenerationResult {
   lockFiles: LockFile[];
   /** Paths of `.origin.*` files written because the skeleton was user-modified. */
   originFiles: string[];
+  /**
+   * Paths of shared files effectively mutated in place by a `CodeWriter`
+   * patcher this run (harden-generator-emission-contract, section 4 / D3).
+   * Populated by the handlers after each `CodeWriter` finishes, from
+   * `CodeWriter.getPatchedFilePaths()`. Always reported in the closing
+   * summary — the visibility gap the `--force` incident of 2026-09-02
+   * exposed (a resurrected route went unnoticed until the diff was read).
+   */
+  patchedFiles: string[];
 }
 
 function createGenerationResult(): GenerationResult {
-  return { lockFiles: [], originFiles: [] };
+  return { lockFiles: [], originFiles: [], patchedFiles: [] };
 }
 
 /**

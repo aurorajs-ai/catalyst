@@ -38,6 +38,17 @@
   // (deleteByIdExcluded, below) — the three gates are orthogonal.
   const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById');
 
+  // harden-generator-emission-contract (section 5, follow-ups #6/#7):
+  // `isDialog` alone used to gate BOTH the dead-Router import/injection and
+  // the dialog block/state/composable choice. Neither is actually true:
+  //  - Router's sole caller is the view-mode onEdit() navigate — `updateById`
+  //    excluded removes that caller, so the import/injection must go too.
+  //  - The dialog is only reachable via onNew()/onEdit(), which `create` and
+  //    `updateById` gate independently. With BOTH excluded there is no
+  //    affordance left to open it, so the module degrades to a plain listing
+  //    (useGraphqlList) exactly like a view-mode module with no detail route.
+  const dialogEmitted = isDialog && (!createExcluded || !updateByIdExcluded);
+
   // Relational widget metadata — only consumed when isDialog (the form
   // is embedded; the list shell forwards options/columns from route data).
   // NOTE: GRID_SELECT_MULTIPLE_ELEMENTS is intentionally excluded — the pivot
@@ -77,7 +88,7 @@
     };
   });
   const hasRelational = relMeta.length > 0;
-  const dialogNeedsRelational = isDialog && hasRelational;
+  const dialogNeedsRelational = dialogEmitted && hasRelational;
   const dialogNeedsAsyncSearch = dialogNeedsRelational && relMeta.some(m => m.isAsync);
 
   // SPEC-17: aggregate has at least one many-to-one FK → list-component imports
@@ -100,11 +111,11 @@
   const hasM2mInclude = m2mRelationEntries.length > 0;
 
   // @angular/core imports — conditional to avoid dead imports under strict mode:
-  //   `signal`   — needed by <mod>ToDelete (!deleteByIdExcluded) OR dialog state signals (isDialog)
+  //   `signal`   — needed by <mod>ToDelete (!deleteByIdExcluded) OR dialog state signals (dialogEmitted)
   //   `viewChild` — needed ONLY by deleteDialog (!deleteByIdExcluded)
   //   `computed` / `input` / `OnInit` — only when supportsEmbed
   const angularCoreItems = ['Component', 'inject'];
-  if (!deleteByIdExcluded || isDialog) {
+  if (!deleteByIdExcluded || dialogEmitted) {
     angularCoreItems.push('signal');
   }
   if (!deleteByIdExcluded) {
@@ -135,7 +146,7 @@
     'useBreadcrumbs',
     'usePaginatedDataTable',
   ];
-  auroraItems.push(isDialog ? 'useAggregateShell' : 'useGraphqlList');
+  auroraItems.push(dialogEmitted ? 'useAggregateShell' : 'useGraphqlList');
   if (dialogNeedsAsyncSearch) auroraItems.push('useAsyncSearchList');
   if (hasManyToOneFk) auroraItems.push('getRelationsNode');
   auroraItems.push('type DataTableColumnDef', 'type DataTableData');
@@ -143,8 +154,15 @@
   const importsArray = [
     { items: angularCoreItems, path: '@angular/core' },
     {
+      // Router's sole view-mode caller is onEdit()'s `router.navigate(...)`,
+      // gated on `!updateByIdExcluded` below — no dead injection when it's
+      // excluded (harden-generator-emission-contract, section 5 / follow-up #6).
       items: ['ActivatedRoute'].concat(
-        isDialog ? [] : ['Router'].concat(createExcluded ? [] : ['RouterLink']),
+        isDialog
+          ? []
+          : (updateByIdExcluded ? [] : ['Router']).concat(
+              createExcluded ? [] : ['RouterLink'],
+            ),
       ),
       path: '@angular/router',
     },
@@ -156,7 +174,7 @@
     ...(!createExcluded ? [{ items: ['lucidePlus'], path: '@ng-icons/lucide' }] : []),
     // toast: needed for onDialogSave (dialog mode) and onConfirmDelete (delete).
     // Remove it only when both are absent (delete excluded AND not dialog mode).
-    ...(!deleteByIdExcluded || isDialog ? [{ items: ['toast'], path: '@spartan-ng/brain/sonner' }] : []),
+    ...(!deleteByIdExcluded || dialogEmitted ? [{ items: ['toast'], path: '@spartan-ng/brain/sonner' }] : []),
     // HlmAlertDialog is only used by the delete confirmation dialog.
     ...(!deleteByIdExcluded ? [{ items: ['HlmAlertDialog', 'HlmAlertDialogImports'], path: '@spartan-ng/helm/alert-dialog' }] : []),
     { items: ['HlmButtonImports'], path: '@spartan-ng/helm/button' },
@@ -176,7 +194,7 @@
     importsArray.push({ items: [modPascal + 'ListTranslationsCell'], path: './' + modKebab + '-list-translations-cell.component' });
   }
 
-  if (isDialog) {
+  if (dialogEmitted) {
     importsArray.push({ items: ['HlmDialogImports'], path: '@spartan-ng/helm/dialog' });
     importsArray.push({ items: ['HlmSpinnerImports'], path: '@spartan-ng/helm/spinner' });
     importsArray.push({ items: [modUpperSnake + '_DETAIL_CONFIG'], path: '../data-access/' + modKebab + '.detail-config' });
@@ -264,14 +282,14 @@
     ...(!deleteByIdExcluded ? ['HlmAlertDialogImports'] : []),
     'HlmButtonImports',
   ];
-  if (isDialog) {
+  if (dialogEmitted) {
     componentImports.push('HlmDialogImports');
     componentImports.push('HlmSpinnerImports');
     componentImports.push(modPascal + 'FormComponent');
     if (supportsEmbed) {
       componentImports.push(modPascal + 'FormEmbedComponent');
     }
-  } else if (!createExcluded) {
+  } else if (!isDialog && !createExcluded) {
     componentImports.unshift('RouterLink');
   }
 
@@ -388,7 +406,7 @@ _%>
       <!-- Pagination -->
       <au-table-pagination [table]="paginated.table" />
 
-<% if (isDialog) { -%>
+<% if (dialogEmitted) { -%>
       <!-- Create / edit dialog -->
       <hlm-dialog
         [state]="dialogOpen() ? 'open' : 'closed'"
@@ -438,7 +456,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% } -%>
   // injections
   private readonly route = inject(ActivatedRoute);
-<% if (!isDialog) { -%>
+<% if (!isDialog && !updateByIdExcluded) { -%>
   private readonly router = inject(Router);
 <% } -%>
   private readonly transloco = inject(TranslocoService);
@@ -481,7 +499,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% if (!deleteByIdExcluded) { -%>
   readonly <%= modCamel %>ToDelete = signal<<%= aggregate %> | null>(null);
 <% } -%>
-<% if (isDialog) { -%>
+<% if (dialogEmitted) { -%>
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<<%= aggregate %> | null>(null);
@@ -564,7 +582,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.<%= modNamesPascal %>' }]);
-<% if (isDialog) { -%>
+<% if (dialogEmitted) { -%>
   readonly shell = useAggregateShell<<%= aggregate %>>({
     listConfig: <%= modUpperSnake %>_LIST_CONFIG,
     detailConfig: <%= modUpperSnake %>_DETAIL_CONFIG,
@@ -573,7 +591,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   private readonly list = useGraphqlList<<%= aggregate %>>(<%= modUpperSnake %>_LIST_CONFIG);
 <% } -%>
   protected readonly paginated = usePaginatedDataTable<<%= aggregate %>>({
-    paginate: (input) => <% if (isDialog) { %>this.shell.list.paginate(input)<% } else { %>this.list.paginate(input)<% } %>,
+    paginate: (input) => <% if (dialogEmitted) { %>this.shell.list.paginate(input)<% } else { %>this.list.paginate(input)<% } %>,
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
@@ -621,7 +639,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   }
 <% } -%>
 
-<% if (isDialog) { -%>
+<% if (dialogEmitted) { -%>
 <% if (!createExcluded) { -%>
   onNew() {
     this.dialogMode.set('new');
@@ -675,7 +693,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
     if (!<%= modCamel %>) return;
 
     try {
-      await lastValueFrom(<% if (isDialog) { %>this.shell.list<% } else { %>this.list<% } %>.deleteById!(<%= modCamel %>.id));
+      await lastValueFrom(<% if (dialogEmitted) { %>this.shell.list<% } else { %>this.list<% } %>.deleteById!(<%= modCamel %>.id));
       toast.success(
         `${this.transloco.translate('Deleted.<%= it.genderKey %>')} ${this.transloco.translate('Successfully')}`,
       );

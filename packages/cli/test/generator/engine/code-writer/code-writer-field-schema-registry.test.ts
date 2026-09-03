@@ -1,0 +1,208 @@
+/**
+ * CodeWriter.registerModuleInFieldSchemaRegistry — harden-generator-emission-contract
+ * (section 8, Defect D): the generator maintains the masked-property field-schema
+ * registry `src/@config/drizzle/aurora-field-schemas.ts` the same way
+ * `registerBcInDrizzleAggregation` already maintains `aurora-drizzle-schema.ts`
+ * (design D10) — sibling mechanism, same location, same import discipline,
+ * DIFFERENT shape: this registry is keyed PER AGGREGATE (a named property,
+ * `<AggregateName>: <Bc><Mod>FieldSchema`), not per bounded context (a spread).
+ *
+ * Mirrors the sandbox/fixture style of `code-writer-drizzle-aggregation.test.ts`.
+ */
+
+import { expect } from 'chai';
+import fs from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+import type { ModuleDefinitionSchema } from '../../../../src/generator/domain/model.js';
+
+import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.js';
+
+interface Sandbox {
+  cleanup: () => void;
+  root: string;
+  srcDir: string;
+}
+
+function makeSandbox(): Sandbox {
+  const root = fs.mkdtempSync(path.join(tmpdir(), 'code-writer-field-schema-registry-'));
+  const srcDir = path.join(root, 'src');
+  fs.mkdirSync(srcDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(root, 'tsconfig.json'),
+    JSON.stringify({
+      compilerOptions: {
+        module: 'ESNext',
+        moduleResolution: 'NodeNext',
+        target: 'ES2022',
+      },
+    }),
+    'utf8',
+  );
+
+  const originalCwd = process.cwd();
+  process.chdir(root);
+
+  return {
+    cleanup() {
+      process.chdir(originalCwd);
+      fs.rmSync(root, { force: true, recursive: true });
+    },
+    root,
+    srcDir,
+  };
+}
+
+function makeCodeWriter(srcDir: string): CodeWriter {
+  return new CodeWriter({
+    aggregateName: 'IamUser',
+    apiDirectory: '@api',
+    appDirectory: '@app',
+    boundedContextName: 'iam',
+    hasI18n: false,
+    moduleName: 'user',
+    moduleNames: 'users',
+    srcDirectory: path.relative(process.cwd(), srcDir),
+  });
+}
+
+function makeSchema(
+  boundedContextName: string,
+  moduleName: string,
+  moduleNames: string,
+  aggregateName: string,
+): ModuleDefinitionSchema {
+  return {
+    aggregateName,
+    aggregateProperties: [
+      { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+      { maxLength: 255, name: 'name', nullable: false, type: 'varchar' },
+    ],
+    boundedContextName,
+    hasAuditing: false,
+    hasOAuth: false,
+    hasTenant: false,
+    moduleName,
+    moduleNames,
+  };
+}
+
+function registryFilePath(srcDir: string): string {
+  return path.join(srcDir, '@config', 'drizzle', 'aurora-field-schemas.ts');
+}
+
+function writeRegistryFile(srcDir: string, content: string): string {
+  const filePath = registryFilePath(srcDir);
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.writeFileSync(filePath, content, 'utf8');
+  return filePath;
+}
+
+function readRegistryFile(srcDir: string): string {
+  return fs.readFileSync(registryFilePath(srcDir), 'utf8');
+}
+
+const EMPTY_REGISTRY = `import { FieldSchema } from '@aurorajs.dev/core-back';
+
+export const auroraFieldSchemas: Record<string, FieldSchema[]> = {};
+`;
+
+const REGISTRY_WITH_UNRELATED_ENTRIES = `import { CommonCountryFieldSchema } from '@app/common/country';
+import { IamTagFieldSchema } from '@app/iam/tag';
+import { FieldSchema } from '@aurorajs.dev/core-back';
+
+export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
+  CommonCountry: CommonCountryFieldSchema,
+  IamTag: IamTagFieldSchema,
+};
+`;
+
+describe('CodeWriter.registerModuleInFieldSchemaRegistry', () => {
+  let sandbox: Sandbox;
+
+  beforeEach(() => {
+    sandbox = makeSandbox();
+  });
+
+  afterEach(() => {
+    sandbox.cleanup();
+  });
+
+  it('(a) generating a module whose bounded context is absent adds the barrel import AND the registry entry', () => {
+    writeRegistryFile(sandbox.srcDir, EMPTY_REGISTRY);
+    const writer = makeCodeWriter(sandbox.srcDir);
+
+    writer.registerModuleInFieldSchemaRegistry(makeSchema('iam', 'user', 'users', 'IamUser'));
+
+    const written = readRegistryFile(sandbox.srcDir);
+    expect(written).to.match(/import \{ IamUserFieldSchema \} from '@app\/iam\/user';/);
+    expect(written).to.contain('IamUser: IamUserFieldSchema');
+  });
+
+  it('(b) a second run is idempotent — no duplicate import, no duplicate entry', () => {
+    writeRegistryFile(sandbox.srcDir, EMPTY_REGISTRY);
+    const writer = makeCodeWriter(sandbox.srcDir);
+
+    writer.registerModuleInFieldSchemaRegistry(makeSchema('iam', 'user', 'users', 'IamUser'));
+    const once = readRegistryFile(sandbox.srcDir);
+
+    writer.registerModuleInFieldSchemaRegistry(makeSchema('iam', 'user', 'users', 'IamUser'));
+    const twice = readRegistryFile(sandbox.srcDir);
+
+    expect(twice).to.equal(once);
+    expect((once.match(/IamUser: IamUserFieldSchema/g) ?? []).length).to.equal(1);
+    expect((once.match(/import \{ IamUserFieldSchema \}/g) ?? []).length).to.equal(1);
+  });
+
+  it('(c) entries for unrelated bounded contexts are left untouched, neither pruned nor reordered', () => {
+    writeRegistryFile(sandbox.srcDir, REGISTRY_WITH_UNRELATED_ENTRIES);
+    const writer = makeCodeWriter(sandbox.srcDir);
+
+    writer.registerModuleInFieldSchemaRegistry(makeSchema('production-planning', 'room', 'rooms', 'ProductionPlanningRoom'));
+
+    const written = readRegistryFile(sandbox.srcDir);
+    expect(written).to.contain('CommonCountry: CommonCountryFieldSchema');
+    expect(written).to.contain('IamTag: IamTagFieldSchema');
+    expect(written).to.contain("import { CommonCountryFieldSchema } from '@app/common/country';");
+    expect(written).to.contain("import { IamTagFieldSchema } from '@app/iam/tag';");
+    // New entry appended, existing order preserved (CommonCountry before IamTag).
+    const commonPos = written.indexOf('CommonCountry:');
+    const tagPos = written.indexOf('IamTag:');
+    const newPos = written.indexOf('ProductionPlanningRoom:');
+    expect(commonPos).to.be.lessThan(tagPos);
+    expect(tagPos).to.be.lessThan(newPos);
+  });
+
+  it('is a no-op (no throw) when the registry file does not exist', () => {
+    const writer = makeCodeWriter(sandbox.srcDir);
+
+    expect(() =>
+      writer.registerModuleInFieldSchemaRegistry(makeSchema('iam', 'user', 'users', 'IamUser')),
+    ).to.not.throw();
+    expect(fs.existsSync(registryFilePath(sandbox.srcDir))).to.equal(false);
+  });
+
+  // ── WIRING guard ──────────────────────────────────────────────────────
+  // Mirrors code-writer-drizzle-aggregation.test.ts's wiring guard: exercise
+  // the REAL call site inside declareBackSchemaInBcRelations, so deleting the
+  // call there would fail this test even though the isolated tests above
+  // still pass.
+  it('wiring: declareBackSchemaInBcRelations registers the module in BOTH aggregation files', () => {
+    writeRegistryFile(sandbox.srcDir, EMPTY_REGISTRY);
+    const drizzlePath = path.join(sandbox.srcDir, '@config', 'drizzle', 'aurora-drizzle-schema.ts');
+    fs.writeFileSync(
+      drizzlePath,
+      'export const auroraDrizzleSchema = {};\n\nexport const auroraDrizzleRelations = {};\n',
+      'utf8',
+    );
+    const writer = makeCodeWriter(sandbox.srcDir);
+
+    writer.declareBackSchemaInBcRelations(makeSchema('iam', 'user', 'users', 'IamUser'));
+
+    const registryWritten = readRegistryFile(sandbox.srcDir);
+    expect(registryWritten).to.contain('IamUser: IamUserFieldSchema');
+    const drizzleWritten = fs.readFileSync(drizzlePath, 'utf8');
+    expect(drizzleWritten).to.contain('...iamSchema');
+  });
+});
