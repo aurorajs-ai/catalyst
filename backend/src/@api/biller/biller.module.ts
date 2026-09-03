@@ -3,6 +3,7 @@
  * @source cliter/biller
  */
 import { BillerHandlers, BillerRepositories, BillerServices } from '@app/biller';
+import { BillerTariffSeeder } from '@app/biller/shared';
 import { SharedModule } from '@aurora/shared.module';
 import { Module } from '@nestjs/common';
 import { BillerSeeder } from './biller.seeder';
@@ -27,6 +28,7 @@ import { BillerTransitApiControllers, BillerTransitApiResolvers } from './transi
   ],
   providers: [
     BillerSeeder,
+    BillerTariffSeeder, // manually maintained, re-apply after regen (design D11)
     ...BillerHandlers,
     ...BillerServices,
     ...BillerRepositories,
