@@ -256,8 +256,7 @@ export default class AccessTokenListComponent {
 
   constructor() {
     const seed = this.route.snapshot.data['pagination'] as
-      | DataTableData<OAuthAccessToken>
-      | undefined;
+      DataTableData<OAuthAccessToken> | undefined;
     if (seed) this.paginated.seed(seed);
   }
 

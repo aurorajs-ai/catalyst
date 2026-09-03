@@ -15,48 +15,109 @@
 
 ## 1. Preparación
 
-- [ ] 1.1 Barrer `cliter/**/*.aurora.yaml` derivando el nombre de operación de cada `additionalApi`
+- [x] 1.1 Barrer `cliter/**/*.aurora.yaml` derivando el nombre de operación de cada `additionalApi`
       con la misma fórmula que `getClassNameAdditionalApi` (`PascalCase(bc) + PascalCase(action) +
       PascalCase(segmentos)`) y contrastarlo con las diez operaciones estándar de su módulo y con los
       demás `additionalApi` del mismo YAML. Anotar aquí el resultado: si aparece alguna colisión
       latente, renombrar el `additionalApi` ofensor en el mismo change ANTES de introducir el guard
       (si no, la task 3.3 dejará el repo sin poder generar).
-- [ ] 1.2 Confirmar en `packages/cli` que la suite arranca en verde antes de tocar nada:
+      **Resultado (2026-09-03):** barridos 23 módulos / 69 `additionalApis` en `cliter/**`. **0
+      colisiones** contra las diez operaciones estándar (`opPaginate`, `opGet`, `opFindById`,
+      `opFind`, `opCreate`, `opInsert`, `opUpdateById`, `opUpdate`, `opDeleteById`, `opDelete`) ni
+      entre `additionalApis` del mismo YAML. Nada que renombrar; el guard de la task 3.3 no
+      encontrará ningún YAML roto en este repo.
+- [x] 1.2 Confirmar en `packages/cli` que la suite arranca en verde antes de tocar nada:
       `pnpm --dir packages/cli install` (una vez por worktree) y `pnpm --dir packages/cli test`.
       Anotar el número de tests de partida para poder detectar regresiones al final.
-- [ ] 1.3 **Baseline de la enmienda (2026-09-03)**: dejar anotado aquí el estado de partida de los siete
+      **Resultado (2026-09-03):** `pnpm --dir packages/cli install` → up to date. `pnpm cli:test` →
+      exit 0, **2426 passing**, lint 0 errors / 63 warnings (pre-existing, unrelated).
+- [x] 1.3 **Baseline de la enmienda (2026-09-03)**: dejar anotado aquí el estado de partida de los siete
       defectos absorbidos, para que cualquier regresión sea atribuible. (a) Reproducir el fallo A:
       `catalyst generate front module --name=o-auth/access-token --force` debe salir con codigo 1 y un
       `SyntaxError` al emitir el `*-form.component.ts`. (b) Confirmar que los cuatro agregados con
       propiedad enmascarada excluyen `getRaw`. (c) Anotar el numero de entradas de
       `cliter/o-auth/.locks/back/{access-token,refresh-token}.lock.json` ANTES de nada, para contrastar en
       la task 12.8.
+      **Resultado (2026-09-03):** (a) reproducido — exit 1,
+      `SyntaxError: ',' expected. (49:20)` apuntando exactamente al backtick de `` `for` `` en
+      `boolean-field.eta`; 2 `.origin` habían sido creados antes del crash (`access-token.columns.ts`,
+      `data-access/access-token.graphql.ts`), ambos rechazados tras verificar que son drift
+      pre-existente ajeno a Defect A (uno es la propuesta de Defect F reabriendo `searchable`/
+      `filterable` en `refreshToken.id`; el otro es byte-idéntico). (b) confirmado — los cuatro YAML
+      (`iam/user.aurora.yaml:122`, `o-auth/application.aurora.yaml:118-126`,
+      `o-auth/access-token.aurora.yaml:96-101`, `o-auth/refresh-token.aurora.yaml:75-80`) excluyen
+      `getRaw`. (c) anotado — `access-token.lock.json`: **40** entradas; `refresh-token.lock.json`:
+      **35** entradas (locks `back`).
 
 ## 2. Defect A — unblock the frontend regen (`boolean-field.eta`) — DO THIS FIRST
 
-- [ ] 2.1 **Test first (red)**: add an emission test that renders the form component for a schema
+- [x] 2.1 **Test first (red)**: add an emission test that renders the form component for a schema
       declaring a `boolean` property and asserts the emitted source **PARSES** as TypeScript (not that
       it lacks a backtick — that assertion would pass a template emitting `${` instead, and the failure
       class is the terminated host literal). Add the complementary case (a schema with no boolean
       property still parses) so the test cannot pass by vacuity. See it fail today with the real
       `SyntaxError`.
-- [ ] 2.2 Rewrite the HTML comment at `packages/cli/src/templates/codegen/partials/fields/boolean-field.eta:8,10`
+      **Done:** `packages/cli/test/codegen/frontend/boolean-field-host-literal.test.ts`, using
+      `ts.transpileModule(..., { reportDiagnostics: true })` (syntax-only parse, no ambient types
+      needed) against the `o-auth/refresh-token` fixture (`isRevoked: boolean`) plus the
+      complementary `iam/readonly-widget` fixture (no boolean property). RED confirmed:
+      `',' expected.` / `':' expected.` (4 diagnostics) on the positive case; complementary case
+      passed immediately (no vacuity).
+- [x] 2.2 Rewrite the HTML comment at `packages/cli/src/templates/codegen/partials/fields/boolean-field.eta:8,10`
       so it carries no backtick — quote the attribute as `'for'`, preserving the comment's information
       and changing only its quoting convention. Green.
-- [ ] 2.3 Add a third assertion to the same suite: the run emits **every** file it had queued after the
+      **Done.** Both occurrences (lines 8 and 10) requoted from `` `for` `` to `'for'`. GREEN:
+      2/2 passing.
+- [x] 2.3 Add a third assertion to the same suite: the run emits **every** file it had queued after the
       form component (the crash silently skipped them, which is why the two `o-auth` form components had
       to be hand-written on 2026-09-02).
-- [ ] 2.4 Add the OUTPUT-side rule to `packages/cli/.claude/skills/eta-templating/SKILL.md`, beside the
+      **Done**, with a documented scope note: `packages/cli`'s own workspace has no `prettier`
+      dependency (verified — `createRequire` from this package's `package.json` cannot resolve
+      `prettier`), and the real historical crash happens inside `formatCode()`
+      (`file-writer.ts`/`prettier-engine.ts`) when the CONSUMER project's real Prettier parses the
+      malformed output — that mechanism is not reproducible as a self-contained unit test here. The
+      assertion added instead runs the real `generateModuleFiles` end to end for a boolean-property
+      schema and checks (a) the complete file surface is written (12 expected paths, 0 missing) AND
+      (b) every emitted `.ts` file individually parses. RED confirmed by reverting 2.2 momentarily:
+      the file list stayed complete (Prettier no-ops without a `package.json`, so nothing aborts
+      here even with the bug) but `label-form.component.ts`'s content failed the parse check — the
+      test caught the defect through content, not completeness, exactly as documented in its own
+      SCOPE NOTE. GREEN after restoring 2.2.
+- [x] 2.4 Add the OUTPUT-side rule to `packages/cli/.claude/skills/eta-templating/SKILL.md`, beside the
       existing Rule 4b (quotes inside `//` comments in an Eta JS block). Rule 4b governs the template's
       own source; the new rule governs what a partial **outputs** into a host `template: \`…\`` literal —
       no bare backtick, no `${`, no unescaped backslash, in code or in comments.
-- [ ] 2.5 Because a `SKILL.md` changed, regenerate `.claude/skills/REGISTRY.md` via the
+      **Done** — new "Rule 4c" added.
+- [x] 2.5 Because a `SKILL.md` changed, regenerate `.claude/skills/REGISTRY.md` via the
       `catalyst-update-skill-registry` skill. A stale registry lies to the next agent; this is not
       optional.
-- [ ] 2.6 Sanity check the unblock end to end: `pnpm cli:build`, then regenerate ONE frontend module
+      **Done.** Invoked the skill's verification: scan (39 `SKILL.md` across scopes) vs. registry
+      entry count (39) — match, no drift. `eta-templating`'s frontmatter `description`/trigger were
+      NOT changed (only the SKILL.md body gained Rule 4c), so the REGISTRY.md table row — which is
+      derived from the frontmatter — needed no textual edit.
+- [x] 2.6 Sanity check the unblock end to end: `pnpm cli:build`, then regenerate ONE frontend module
       with a `boolean` property using this worktree's binary and confirm exit 0. Do NOT reconcile the
       `.origin` files yet — that happens in section 12, after the other template fixes land, so each
       module is reconciled once.
+      **Done, and reconciled now on the orchestrator's explicit acceptance-criteria instruction for
+      this phase (deviates from "not yet" above by direct order, not by task drift).**
+      `pnpm cli:build` → exit 0, `dist/templates/.../boolean-field.eta` confirmed backtick-free.
+      `catalyst generate front module --name=o-auth/access-token --force` → **exit 0** (was 1),
+      3 `.origin` files: `access-token.columns.ts` (rejected — Defect F drift, unrelated, documented
+      hand customization), `data-access/access-token.graphql.ts` (rejected — byte-identical, no-op),
+      `features/access-token-form.component.ts` (**accepted** — the ONLY hunk is the two explanatory
+      comments Defect A's fix restores; everything else in the hand-written 2026-09-02 fallback
+      already matched). Repeated for `o-auth/refresh-token` — same outcome (exit 0, 4 origins:
+      3 byte-identical rejects, 1 accept of the restored comment on the form component). Front lock
+      diffs for both modules show ONLY integrity-hash updates on the regenerated paths, 0 dropped /
+      0 added entries (compared file-by-file against `git show HEAD:...`). Two unrelated BC-scope
+      drift hunks in the global `frontend/public/i18n/navigation/{en,es}.json` (a re-sort that moves
+      the pre-existing `"Inactive"` key after `"Impersonation"`, plus a lost trailing newline) recurred
+      on BOTH regens and were reverted both times — not attributable to Defect A (git history shows
+      `"Inactive"` predates the `Impersonation` feature; unrelated to a boolean-field fix). `catalyst
+      origin list` → empty after each regen. Full suite re-run after restructuring the test for lint
+      compliance: exit 0, 2429 passing (2426 baseline + 3 new), 0 lint errors, 63 warnings (same
+      baseline).
 
 ## 3. Guard de colisión de nombre de operación (follow-up #8)
 

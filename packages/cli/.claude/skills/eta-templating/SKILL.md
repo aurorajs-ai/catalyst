@@ -155,6 +155,43 @@ Rule of thumb: inside eta JS blocks, write comments as `/* */`, or keep `//`
 comments free of `'`, `"`, and backticks. `//` comments in the OUTPUT portion
 of the template (emitted into generated code) are plain text to Eta — safe.
 
+### Rule 4c: NO backtick, `${`, or unescaped `\` in OUTPUT that lands inside a host template literal
+
+Rule 4b is about the template's own SOURCE (Eta's parser). This rule is its
+OUTPUT-side twin: a partial's rendered OUTPUT can still break the file it is
+rendered INTO, when that file wraps the partial's output inside a JS/TS
+`` template: `...` `` literal (an Angular `@Component({ template: \`...\` })`,
+for instance). A literal backtick, an unescaped `${`, or a trailing `\` in the
+OUTPUT — even inside an HTML comment — closes or corrupts that literal early.
+The emitted `.ts` file is then a `SyntaxError`, the generation aborts mid-run,
+and **everything queued after the crash point is silently never written** —
+there is no partial-failure recovery in the write pipeline.
+
+Measured: `partials/fields/boolean-field.eta` rendered an HTML comment quoting
+an HTML attribute as `` `for` `` (backticks, for emphasis) directly inside the
+host component's `template: \`...\`` literal. Every module with a `boolean`
+property aborted generation with `SyntaxError: ',' expected.` at that exact
+line, and every file queued after it in the run was never regenerated
+(`harden-generator-emission-contract`, Defect A).
+
+```eta
+<%/* WRONG — backticks inside an HTML comment that lands in a template: `...` literal */%>
+<!-- No `for` on the label: ... -->
+
+<%/* CORRECT — same information, no backtick */%>
+<!-- No 'for' on the label: ... -->
+```
+
+Rule of thumb: before writing ANY comment or string into a partial's OUTPUT,
+ask what host literal it renders into. A partial under
+`frontend/module/**/features/` almost always renders into a component's
+`template: \`...\`` — quote with `'` there, never `` ` ``, and never emit a
+bare `${` or a trailing unescaped `\`. Prefer asserting the render **parses**
+(e.g. `ts.transpileModule` with `reportDiagnostics: true`) over asserting the
+absence of one specific character — a template that swaps the backtick for
+`${` still breaks the same way, and a parse check catches the whole class
+where a character check catches only the one incident already fixed.
+
 ### Rule 5: Inline Output — No Trim Tags
 
 When the tag is embedded inline within output text, use plain `<%= %>`.

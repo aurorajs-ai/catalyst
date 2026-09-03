@@ -47,6 +47,14 @@ import { type OAuthAccessToken } from '@src/src/app/aurora.types';
           }
         </hlm-field>
         <hlm-field class="col-span-12 pt-9 md:col-span-3">
+          <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
+               reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
+               it via closest(label). A static 'for' would WIN over that binding and could
+               then disagree with the id the switch really renders. -->
+          <!-- has-data-checked:bg-transparent cancels the tint that HlmFieldLabel paints
+               when a checkable control inside it is on. Spartan means that as a card
+               affordance; a switch row does not want it. Neutralized here instead of in
+               the vendored directive, so a Spartan update cannot silently bring it back. -->
           <label
             class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
             hlmFieldLabel
