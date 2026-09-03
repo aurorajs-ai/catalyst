@@ -23,6 +23,15 @@ export declare function isMaskedPropertyType(type: string): type is MaskedProper
  */
 export declare function registerMaskedPropertySchemas(schemas: Record<string, FieldSchema[]>): void;
 /**
+ * The aggregate name `schema` (a `FieldSchemaRelation.target()` result) is registered under, or
+ * `undefined` when the target schema is not itself a registered aggregate — the residual the
+ * spec's own "guarantee is scoped" section names (a repository with no field schema of its own,
+ * e.g. the i18n satellite of a country aggregate). A caller resolving the OWNING aggregate of a
+ * masked property reached by relation MUST treat that `undefined` as "unknown, not root": falling
+ * back to whatever aggregate name it already had is the honest degrade, never a guess.
+ */
+export declare function getAggregateNameForSchema(schema: FieldSchema[]): string | undefined;
+/**
  * Every aggregate name currently registered. Not part of the published package surface (it is not
  * re-exported from `type-handlers/index.ts`): its only consumers are this package's own specs,
  * which assert that `DrizzleConfigModule.forRoot()` populated the registry.

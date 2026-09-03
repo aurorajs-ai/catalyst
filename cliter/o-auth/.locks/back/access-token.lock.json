@@ -109,19 +109,19 @@
       "path": "backend/src/@api/o-auth/access-token/controllers/o-auth-paginate-access-tokens.controller.ts"
     },
     {
-      "integrity": "sha1:4ccfa3dad031586187cebf855b4f3b340c8ec392",
+      "integrity": "sha1:0dbf74bb1b38b1fbd1a7d50132510318d347dde1",
       "path": "backend/src/@api/o-auth/access-token/dto/o-auth-access-token.dto.ts"
     },
     {
-      "integrity": "sha1:79284c811a82ba398674af05e6a79f98feaefa5f",
+      "integrity": "sha1:b6aa9cd9e5ffdbee3a743e265262ee26657db56b",
       "path": "backend/src/@api/o-auth/access-token/dto/o-auth-create-access-token.dto.ts"
     },
     {
-      "integrity": "sha1:0ecf8d077c9c05ddaba3978818ae77a4c0bcbab0",
+      "integrity": "sha1:cda62ea41be73005d9b1e9c13e93a5912564c05f",
       "path": "backend/src/@api/o-auth/access-token/dto/o-auth-update-access-token-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:78ad3cca3b166e72ae0750a60d71218b50f3bf1e",
+      "integrity": "sha1:daeccbbe2edd99d41e842b1178ffb48fafa87c89",
       "path": "backend/src/@api/o-auth/access-token/dto/o-auth-update-access-tokens.dto.ts"
     },
     {
@@ -129,7 +129,7 @@
       "path": "backend/src/@api/o-auth/access-token/dto/index.ts"
     },
     {
-      "integrity": "sha1:317c7b639a1f8760ad3a8ee0da1414587b7535fc",
+      "integrity": "sha1:e3be6b5b1a497386bd063c1e0c4b450aadbc5c00",
       "path": "backend/src/@api/o-auth/access-token/graphql/o-auth-access-token.graphql"
     },
     {

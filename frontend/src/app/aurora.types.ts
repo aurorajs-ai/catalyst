@@ -4179,7 +4179,7 @@ export type OAuthAccessToken = {
   refreshToken?: Maybe<OAuthRefreshToken>;
   /** Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** The access token string. JWT or opaque token value. SECURITY: Transmitted in Authorization headers for API authentication. Should be short-lived to minimize security risk. Masked on read (type: secret): absent from every declared read field. Also unreferenceable from a query: the masked-property-query-guard rejects any `where`, `order`, or `aggregation` clause naming this property unless the caller declares an explicit named exemption (oauth-token-confidentiality R3). Readable unmasked only server-side through the repository. Always masked to undefined by @Format on read — declared nullable here to tolerate that. */
+  /** The access token string. JWT or opaque token value. SECURITY: Transmitted in Authorization headers for API authentication. Should be short-lived to minimize security risk. Masked on read (type: secret): absent from every declared read field. Also unreferenceable from a query: the masked-property-query-guard rejects any `where`, `relations`, `order` or `aggregation` clause naming this property. The only opt-out is an explicit, reviewed server-side exemption at a named call site (oauth-token-confidentiality R3). Readable unmasked only server-side through the repository. Always masked to undefined by @Format on read — declared nullable here to tolerate that. */
   token?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the access token was last updated. Automatically updated on modification. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -4476,7 +4476,7 @@ export type OAuthRefreshToken = {
   isRevoked: Scalars['GraphQLBoolean']['output'];
   /** Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** The refresh token string. JWT or opaque token value. SECURITY: Must be stored securely and treated as a sensitive credential. Used to request new access tokens. Masked on read (type: secret): absent from every declared read field. Also unreferenceable from a query: the masked-property-query-guard rejects any `where`, `order`, or `aggregation` clause naming this property unless the caller declares an explicit named exemption (oauth-token-confidentiality R3). Readable unmasked only server-side through the repository. Always masked to undefined by @Format on read — declared nullable here to tolerate that. */
+  /** The refresh token string. JWT or opaque token value. SECURITY: Must be stored securely and treated as a sensitive credential. Used to request new access tokens. Masked on read (type: secret): absent from every declared read field. Also unreferenceable from a query: the masked-property-query-guard rejects any `where`, `relations`, `order` or `aggregation` clause naming this property. The only opt-out is an explicit, reviewed server-side exemption at a named call site (oauth-token-confidentiality R3). Readable unmasked only server-side through the repository. Always masked to undefined by @Format on read — declared nullable here to tolerate that. */
   token?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the refresh token was last updated. Automatically updated on modification. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;

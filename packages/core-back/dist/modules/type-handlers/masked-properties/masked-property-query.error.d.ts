@@ -2,7 +2,13 @@ import { ForbiddenException } from '@nestjs/common';
 export interface MaskedPropertyQueryErrorParams {
     /** The masked property name the caller referenced. */
     property: string;
-    /** The aggregate name the query targeted (`this.aggregateName` on the repository). */
+    /**
+     * The aggregate that OWNS the masked property — `this.aggregateName` on the repository the
+     * query targeted directly, or, when the reference was reached by relation, the aggregate the
+     * relation's target schema is registered under. Never the query's ROOT aggregate when the two
+     * differ: a rejection on `credential.accessToken.token` names `OAuthAccessToken`, not
+     * `OAuthCredential`, because `token` lives on the former.
+     */
     aggregate: string;
 }
 /**

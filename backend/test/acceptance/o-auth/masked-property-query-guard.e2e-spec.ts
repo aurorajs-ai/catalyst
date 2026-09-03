@@ -500,7 +500,9 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
           },
         });
 
-      expectMaskedPropertyRejection(res.body, 'OAuthCredential');
+      // Reports the OWNING aggregate of `token` (masked-property-guard-hardening), not the
+      // `OAuthCredential` root the query was issued against — `token` lives on `OAuthAccessToken`.
+      expectMaskedPropertyRejection(res.body, 'OAuthAccessToken');
       expect(JSON.stringify(res.body)).not.toContain(RAW_TOKEN_VALUE);
     });
 
@@ -528,7 +530,8 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
           },
         });
 
-      expectMaskedPropertyRejection(res.body, 'OAuthCredential');
+      // Owning aggregate, same reasoning as the alias variant above.
+      expectMaskedPropertyRejection(res.body, 'OAuthAccessToken');
       expect(JSON.stringify(res.body)).not.toContain(RAW_TOKEN_VALUE);
     });
 
@@ -554,7 +557,8 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
           },
         });
 
-      expectMaskedPropertyRejection(res.body, 'OAuthCredential');
+      // Owning aggregate, same reasoning as the two variants above.
+      expectMaskedPropertyRejection(res.body, 'OAuthAccessToken');
       expect(JSON.stringify(res.body)).not.toContain(RAW_TOKEN_VALUE);
     });
 
@@ -580,7 +584,9 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
           },
         });
 
-      expectMaskedPropertyRejection(res.body, 'IamAccount');
+      // Reports the OWNING aggregate of `password` (masked-property-guard-hardening) — `IamUser`,
+      // not the `IamAccount` root the query was issued against.
+      expectMaskedPropertyRejection(res.body, 'IamUser');
       expect(JSON.stringify(res.body)).not.toContain(RAW_PASSWORD_VALUE);
     });
 
@@ -588,7 +594,8 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
       // This is the scenario the change's OWN spec already claimed ("A relation-keyed where
       // predicate is rejected"): `IamAccount` is exactly "an aggregate related to iam/user", and
       // before this fix a matching vs non-matching prefix returned count 1 vs 0 — a working
-      // character-by-character oracle over a stored hash.
+      // character-by-character oracle over a stored hash. The rejection itself now names the
+      // OWNING aggregate (`IamUser`), not the `IamAccount` root — see masked-property-guard-hardening.
       const QUERY = `query ($query: QueryStatementInput) {
         iamPaginateAccounts(query: $query) { total count }
       }`;
@@ -605,8 +612,8 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
       const hit = await send(`${RAW_PASSWORD_VALUE.slice(0, 20)}%`);
       const miss = await send('definitely-not-the-prefix-%');
 
-      expectMaskedPropertyRejection(hit.body, 'IamAccount');
-      expectMaskedPropertyRejection(miss.body, 'IamAccount');
+      expectMaskedPropertyRejection(hit.body, 'IamUser');
+      expectMaskedPropertyRejection(miss.body, 'IamUser');
       expect(JSON.stringify(hit.body)).toBe(JSON.stringify(miss.body));
     });
   });
