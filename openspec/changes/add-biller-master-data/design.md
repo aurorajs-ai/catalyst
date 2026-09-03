@@ -492,3 +492,19 @@ resolved by the changes that first read them.
   all deferred to `tools` key-value (D13).
 - Whether `id_estado_cliente` / `id_estado_PAN` carry values beyond `0` and `1` in a future
   extract. Today the two-value enum covers the delivered data (A4).
+
+## Deferred follow-ups
+
+- **Promotion window semantics.** `[startsAt, endsAt]` (inclusive, null end = open) is declared
+  on the model here, but ENFORCED by the billing-engine change, which is where it is evaluated —
+  no code in this change reads or evaluates the window.
+- **Route-level permission guards on generated routes.** The platform convention is
+  nav-gating plus API denial (see `biller-crm-panel` spec); a generator-level `canActivate`
+  would be a Framework-mode change to `packages/cli`, out of scope here.
+- **Unreachable `upsert` permission in the generated seed.** The seed emits
+  `biller.<module>.upsert` for all seven modules although every YAML excludes the `upsert`
+  operation — harmless today (43 permission names, all unique) but 7 of them guard an operation
+  that does not exist. Generator follow-up, Framework mode.
+- **No acceptance tests for the generated biller endpoints yet**
+  (`backend/test/acceptance/biller/`); the only executing test is the tariff seeder spec.
+  Candidate for the billing-engine change, which will need the same fixtures anyway.

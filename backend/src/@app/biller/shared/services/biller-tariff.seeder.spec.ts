@@ -1,3 +1,4 @@
+import { BillerTariffFeeModeEnum } from '@api/graphql';
 import { BillerCreateTariffHandler, BillerGetTariffsHandler } from '@app/biller/tariff';
 import { Test } from '@nestjs/testing';
 
@@ -32,6 +33,14 @@ describe('BillerTariffSeeder', () => {
     for (const tariff of BILLER_DEFAULT_TARIFFS) {
       expect(createTariffHandler.main).toHaveBeenCalledWith(tariff);
     }
+
+    // The two fee modes are the only ones the domain supports; the seed must demonstrate
+    // both, not just repeat one of them under two different names.
+    const seededFeeModes = createTariffHandler.main.mock.calls.map(([payload]) => payload.feeMode);
+    expect(seededFeeModes.filter((mode) => mode === BillerTariffFeeModeEnum.ANNUAL)).toHaveLength(1);
+    expect(seededFeeModes.filter((mode) => mode === BillerTariffFeeModeEnum.PAY_PER_USE)).toHaveLength(
+      1,
+    );
   });
 
   it('writes nothing when the table already holds rows — the database is the source of truth', async () => {
