@@ -1,0 +1,148 @@
+# @aurora-catalyst-generated
+# @source cliter/biller/promotion.aurora.yaml
+enum BillerPromotionScopeEnum {
+  DEVICE
+  SERVICE
+}
+
+enum BillerPromotionRuleTypeEnum {
+  PERCENTAGE
+  FIXED_AMOUNT
+  FREE
+  FORCE_PAY_PER_USE
+}
+
+type BillerPromotion {
+  """
+  Unique identifier for the promotion row. UUID v4 format, generated automatically oncreation.
+  """
+  id: ID!
+  """
+  Sequential numeric identifier for the promotion row, used for human-readable references andordering.
+  """
+  rowId: GraphQLInt!
+  """
+  Commercial promotion code (e.g. "O387", "O4"). Deliberately indexed but NOT unique(design.md D2): the same code is bound to several devices, each with its own row and its ownvalidity window.
+  """
+  code: GraphQLString!
+  """
+  The device this promotion applies to. Every promotion belongs to exactly one device; thereis no shared promotion entity to link, because a promotion row already carries its owndevice-scoped validity window (design.md D2).
+  """
+  deviceId: ID!
+  device: BillerDevice
+  """
+  Commercial description of the promotion, resolved by the import change from the source'spromotion catalogue. Empty when the source has no matching description for the code.
+  """
+  description: GraphQLString
+  """
+  DEVICE: the promotion discounts the device's subscription fee. SERVICE: the promotiondiscounts one-off services consumed with this device (resolved by the billing engine against`service.deviceCode`, design.md D3 — a text comparison, not a join).
+  """
+  scope: BillerPromotionScopeEnum!
+  """
+  PERCENTAGE: discount `ruleValue` percent. FIXED_AMOUNT: discount `ruleValue` as a fixedamount. FREE: the fee is waived, `ruleValue` unused. FORCE_PAY_PER_USE: the device is billedas pay-per-use regardless of its `feeMode`, `ruleValue` unused. Named `ruleType`/`ruleValue`rather than bare `rule`/`value` (design.md D9) because `rule` alone collides conceptuallywith Postgres' legacy RULE object.
+  """
+  ruleType: BillerPromotionRuleTypeEnum!
+  """
+  Percentage or fixed amount the `ruleType` applies, in the same column (design.md D5): apercentage like `30` or a fixed amount like `5.00`. Null for `FREE` and`FORCE_PAY_PER_USE`, which need no value.
+  """
+  ruleValue: GraphQLFloat
+  """
+  Start of the promotion's validity window, inclusive.
+  """
+  startsAt: GraphQLISODateTime!
+  """
+  End of the promotion's validity window, inclusive. Null means the window has no end — notthat the promotion never applies. The source's sentinel `2099-12-31` is mapped to null by theimport change.
+  """
+  endsAt: GraphQLISODateTime
+  """
+  Whether the promotion is currently eligible to apply. Clearing it deactivates the promotionwithout deleting it — it stays in the list, flagged inactive.
+  """
+  isActive: GraphQLBoolean!
+  """
+  Timestamp when the promotion record was created. Set automatically by the system.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update to the promotion record. Set automatically by the system.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft delete timestamp. NULL means the record is active; when set, it is excluded fromnormal queries but preserved for audit and recovery.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input BillerCreatePromotionInput {
+  id: ID!
+  code: GraphQLString!
+  deviceId: ID!
+  description: GraphQLString
+  scope: BillerPromotionScopeEnum!
+  ruleType: BillerPromotionRuleTypeEnum!
+  ruleValue: GraphQLFloat
+  startsAt: GraphQLISODateTime!
+  endsAt: GraphQLISODateTime
+  isActive: GraphQLBoolean!
+}
+
+input BillerUpdatePromotionByIdInput {
+  id: ID!
+  code: GraphQLString
+  deviceId: ID
+  description: GraphQLString
+  scope: BillerPromotionScopeEnum
+  ruleType: BillerPromotionRuleTypeEnum
+  ruleValue: GraphQLFloat
+  startsAt: GraphQLISODateTime
+  endsAt: GraphQLISODateTime
+  isActive: GraphQLBoolean
+}
+
+input BillerUpdatePromotionsInput {
+  id: ID
+  code: GraphQLString
+  deviceId: ID
+  description: GraphQLString
+  scope: BillerPromotionScopeEnum
+  ruleType: BillerPromotionRuleTypeEnum
+  ruleValue: GraphQLFloat
+  startsAt: GraphQLISODateTime
+  endsAt: GraphQLISODateTime
+  isActive: GraphQLBoolean
+}
+type Query {
+  billerFindPromotion(query: QueryStatementInput, constraint: QueryStatementInput): BillerPromotion
+
+  billerFindPromotionById(id: ID, constraint: QueryStatementInput): BillerPromotion
+
+  billerGetPromotions(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerPromotion]!
+
+  billerPaginatePromotions(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+}
+
+type Mutation {
+  billerCreatePromotion(payload: BillerCreatePromotionInput!): BillerPromotion
+
+  billerCreatePromotions(payload: [BillerCreatePromotionInput]!): Boolean!
+
+  billerUpdatePromotionById(
+    payload: BillerUpdatePromotionByIdInput!
+    constraint: QueryStatementInput
+  ): BillerPromotion
+
+  billerUpdatePromotions(
+    payload: BillerUpdatePromotionsInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerPromotion]!
+
+  billerDeletePromotionById(id: ID!, constraint: QueryStatementInput): BillerPromotion
+
+  billerDeletePromotions(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerPromotion]!
+}

@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/biller/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/biller/es.json"
+    },
+    {
+      "integrity": "sha1:4ee47ed81b2281736a5578dceff1d9cc544b1dca",
+      "path": "frontend/src/app/domains/admin/apps/biller/biller.navigation.ts"
+    },
+    {
+      "integrity": "sha1:a2ccda076ab8d4ec060529517659c8d41298b257",
+      "path": "frontend/src/app/domains/admin/apps/biller/biller.routes.ts"
+    },
+    {
+      "integrity": "sha1:800862cd8af55c43682b9c7006b864d9590a3ab5",
+      "path": "frontend/src/app/domains/admin/apps/biller/biller.types.ts"
+    },
+    {
+      "integrity": "sha1:712660cc95eab423fe9816deffa13ea3d4e8c262",
+      "path": "frontend/src/app/domains/admin/apps/biller/device/device.columns.ts"
+    },
+    {
+      "integrity": "sha1:79a0700c4f20db99b258475892dc7da1a67bf639",
+      "path": "frontend/src/app/domains/admin/apps/biller/device/data-access/device.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:cedd0a341279a44705e35e6b69e81c035b2dba3f",
+      "path": "frontend/src/app/domains/admin/apps/biller/device/data-access/device.graphql.ts"
+    },
+    {
+      "integrity": "sha1:b45e56066b87d877793886a90a126fbb5455e37d",
+      "path": "frontend/src/app/domains/admin/apps/biller/device/data-access/device.list-config.ts"
+    },
+    {
+      "integrity": "sha1:da66ab2f29e459d7247c9978ea8255597fe6d971",
+      "path": "frontend/src/app/domains/admin/apps/biller/device/data-access/device.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:d4650f47996bdacedadc249cc311ba67f8bb8f41",
+      "path": "frontend/src/app/domains/admin/apps/biller/device/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:45cd7d4b8f358c2d9a2f8effe8dc23bec0cb7f54",
+      "path": "frontend/src/app/domains/admin/apps/biller/device/features/device-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:d4b1deb5d30e7439ae3405213e1a41730054a6f8",
+      "path": "frontend/src/app/domains/admin/apps/biller/device/features/device-form.component.ts"
+    },
+    {
+      "integrity": "sha1:bc6d4fff00533945f68b8438ea7bcbf47063ac13",
+      "path": "frontend/src/app/domains/admin/apps/biller/device/features/device-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:a987bce6ab5a6c8fcdce859d00308257b9389c53",
+      "path": "frontend/src/app/domains/admin/apps/biller/device/features/device-list.component.ts"
+    },
+    {
+      "integrity": "sha1:baf32f6497714c5693376afde0cf1109b6683e37",
+      "path": "frontend/src/app/domains/admin/apps/biller/device/features/index.ts"
+    },
+    {
+      "integrity": "sha1:543f6ccaac8cde66e83b56a8b0c98aa530f814c7",
+      "path": "frontend/src/app/domains/admin/apps/biller/device/index.ts"
+    },
+    {
+      "integrity": "sha1:eca897d4b344d4fd47c51b8a3854446e927d8186",
+      "path": "frontend/src/app/domains/admin/apps/biller/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

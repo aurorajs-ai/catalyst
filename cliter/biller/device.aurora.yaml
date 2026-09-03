@@ -1,0 +1,186 @@
+version: 0.0.1
+boundedContextName: biller
+moduleName: device
+moduleNames: devices
+aggregateName: BillerDevice
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideNfc
+  solidIcon: lucideNfc
+  displayField: "{code} - {serialNumber}"
+description: |
+  Device (toll tag / OBE) master of the biller bounded context. Each device belongs to exactly one
+  customer, may be assigned a tariff from the tariff master, and declares the fee mode
+  (`ANNUAL`/`PAY_PER_USE`) that is the single first-level discriminator of how its subscription fee
+  is charged. `deliveredAt` is the annual-fee anniversary the billing engine reads (design.md,
+  "The annual fee anniversary is the device delivery date") — it is never derived from the
+  customer's registration or the row's creation timestamp, and survives edits to every other field.
+  Deregistering a device (`status`/`deregisteredAt`) never deletes, hides or detaches the transits
+  already recorded against it.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the device. UUID v4 format, generated automatically on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Sequential numeric identifier for the device, used for human-readable references and
+      ordering.
+  - name: customerId
+    type: id
+    nullable: false
+    index: index
+    relationship:
+      type: many-to-one
+      aggregateName: BillerCustomer
+      modulePath: biller/customer
+      key: id
+      field: customer
+      avoidConstraint: true
+    description: |
+      The customer this device is registered to. A device always belongs to exactly one customer.
+    widget:
+      type: search-select
+  - name: code
+    type: varchar
+    maxLength: 64
+    nullable: false
+    index: unique
+    description: |
+      CRM identifier for the device (e.g. "A1".."A18" in the delivered dataset), resolved by the
+      import change against transit and promotion rows that reference it by this code.
+  - name: tariffId
+    type: id
+    nullable: true
+    index: index
+    relationship:
+      type: many-to-one
+      aggregateName: BillerTariff
+      modulePath: biller/tariff
+      key: id
+      field: tariff
+      avoidConstraint: true
+    description: |
+      The tariff this device bills against, chosen from the tariff master rather than typed as an
+      amount on the device. Nullable: a device may carry no tariff, e.g. before assignment from
+      the CRM face.
+    widget:
+      type: search-select
+  - name: feeMode
+    type: enum
+    enumOptions:
+      - ANNUAL
+      - PAY_PER_USE
+    nullable: false
+    defaultValue: ANNUAL
+    description: |
+      ANNUAL: charged its full yearly fee on the `deliveredAt` anniversary, no proration.
+      PAY_PER_USE: charged per the `payPerUseFrom`/`payPerUseTo` window instead. Editable after
+      registration; the value is the single first-level discriminator of how the subscription fee
+      is charged.
+  - name: serialNumber
+    type: varchar
+    maxLength: 64
+    nullable: true
+    description: |
+      Serial number printed on the physical device (PAN) and on the invoice, distinct from the
+      internal `code`.
+  - name: licensePlate
+    type: varchar
+    maxLength: 16
+    nullable: true
+    description: |
+      Vehicle licence plate the device is mounted on. Optional: some devices are not yet
+      associated with a specific vehicle.
+  - name: status
+    type: enum
+    enumOptions:
+      - ACTIVE
+      - INACTIVE
+    nullable: false
+    defaultValue: ACTIVE
+    index: index
+    description: |
+      Subscription lifecycle, independent of the transits already recorded against the device.
+      ACTIVE: currently billable. INACTIVE: deregistered, see `deregisteredAt`; its transits remain
+      readable and linked.
+  - name: deliveredAt
+    type: dateTime
+    nullable: false
+    description: |
+      Date the device was delivered to the customer. This is the annual-fee anniversary — the
+      month and day an `ANNUAL` device is charged its full yearly fee — and stays fixed across
+      every later edit to licence plate, tariff or status.
+  - name: deregisteredAt
+    type: dateTime
+    nullable: true
+    description: |
+      Date the device was deregistered. Null while active; setting it does not delete or detach
+      the device's transits.
+  - name: payPerUseFrom
+    type: date
+    nullable: true
+    description: |
+      Start of the period during which the `PAY_PER_USE` modality applies, kept explicit and
+      auditable regardless of the current `feeMode`.
+  - name: payPerUseTo
+    type: date
+    nullable: true
+    description: |
+      End of the pay-per-use period. Null means the window is still open — not that pay-per-use
+      never applied.
+  - name: promotions
+    type: relationship
+    nullable: true
+    description: |
+      Promotions bound to this device. Navigation only (design.md D10); a device may accumulate
+      several promotions with overlapping validity windows, and choosing which one applies is the
+      billing engine's decision, not a model constraint.
+    relationship:
+      type: one-to-many
+      singularName: promotion
+      aggregateName: BillerPromotion
+      modulePath: biller/promotion
+      avoidConstraint: true
+  - name: transits
+    type: relationship
+    nullable: true
+    description: Transits recorded against this device. Navigation only (design.md D10).
+    relationship:
+      type: one-to-many
+      singularName: transit
+      aggregateName: BillerTransit
+      modulePath: biller/transit
+      avoidConstraint: true
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the device record was created. Set automatically by the system.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last update to the device record. Set automatically by the system.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Soft delete timestamp. NULL means the record is active; when set, it is excluded from
+      normal queries but preserved for audit and recovery.
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert

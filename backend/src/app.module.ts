@@ -1,4 +1,5 @@
 import { AuthorizationCodeModule } from '@api/authorization-code/authorization-code.module';
+import { BillerModule } from '@api/biller/biller.module';
 import { BusinessPartnerPortalModule } from '@api/business-partner-portal/business-partner-portal.module';
 import { CommonModule } from '@api/common/common.module';
 import { DashboardModule } from '@api/dashboard/dashboard.module';
@@ -62,6 +63,7 @@ import { AppService } from './app.service';
     StorageAccountModule,
     ProductionPlanningModule,
     CommonModule,
+    BillerModule,
   ],
   controllers: [AppController],
   providers: [AppService],

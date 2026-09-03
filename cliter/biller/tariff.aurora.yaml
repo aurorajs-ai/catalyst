@@ -1,0 +1,106 @@
+version: 0.0.1
+boundedContextName: biller
+moduleName: tariff
+moduleNames: tariffs
+aggregateName: BillerTariff
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  gender: feminine
+  outlineIcon: lucideBadgeEuro
+  solidIcon: lucideBadgeEuro
+  detailMode: dialog
+  displayField: name
+description: |
+  Tariff master of the biller bounded context: the base fee amount per `feeMode`
+  (`ANNUAL`/`PAY_PER_USE`), versioned by a validity window so the amount can change year over year
+  without rewriting history. Seeded with default values at boot only when the table is empty
+  (design.md D11, business rule BR-BILLER on `biller/tariff`) — from the first row onward the
+  database is the only source of truth, and no boot ever overwrites, re-creates or re-reads a
+  default over an existing tariff. Edited live from the panel during the demonstration.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the tariff. UUID v4 format. The seeder assigns fixed UUIDs to its
+      defaults so a re-created database reproduces the same ids.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Sequential numeric identifier for the tariff, used for human-readable references and
+      ordering.
+  - name: name
+    type: varchar
+    maxLength: 128
+    nullable: false
+    description: |
+      Human-readable name of the tariff (e.g. "Cuota anual"), the value shown throughout the panel.
+  - name: feeAmount
+    type: decimal
+    decimals:
+      - 12
+      - 2
+    nullable: false
+    description: |
+      Base fee amount, editable from the panel at any time. Later billing periods read this value,
+      never a copy taken at device-assignment time.
+  - name: feeMode
+    type: enum
+    enumOptions:
+      - ANNUAL
+      - PAY_PER_USE
+    nullable: false
+    description: |
+      Which of a device's two fee modes this tariff prices. Matched against `device.feeMode` by
+      the billing engine, not enforced as a foreign-key constraint here.
+  - name: validFrom
+    type: date
+    nullable: false
+    description: |
+      Date from which this tariff's amount applies.
+  - name: validTo
+    type: date
+    nullable: true
+    description: |
+      Date until which this tariff's amount applies. Null means the tariff is valid indefinitely
+      from `validFrom` — an open-ended tariff has no end of validity.
+  - name: devices
+    type: relationship
+    nullable: true
+    description: Devices currently assigned to this tariff. Navigation only (design.md D10).
+    relationship:
+      type: one-to-many
+      singularName: device
+      aggregateName: BillerDevice
+      modulePath: biller/device
+      avoidConstraint: true
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the tariff record was created. Set automatically by the system.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last update to the tariff record. Set automatically by the system.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Soft delete timestamp. NULL means the record is active; when set, it is excluded from
+      normal queries but preserved for audit and recovery.
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert

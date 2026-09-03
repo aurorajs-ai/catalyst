@@ -1,3 +1,4 @@
+import { billerNavigation } from './apps/biller';
 import { businessPartnerPortalNavigation } from './apps/business-partner-portal';
 import { commonNavigation } from './apps/common';
 import { hubNavigation } from './apps/hub';
@@ -35,6 +36,7 @@ export const navigationData = () => ({
     ...oAuthNavigation,
     ...toolsNavigation,
     ...commonNavigation,
+    ...billerNavigation,
   ] satisfies NavItem[],
   navSecondary: [
     {

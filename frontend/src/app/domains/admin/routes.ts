@@ -75,6 +75,10 @@ export default [
         path: 'common',
         loadChildren: () => import('./apps/common/common.routes').then((m) => m.commonRoutes),
       },
+      {
+        path: 'biller',
+        loadChildren: () => import('./apps/biller/biller.routes').then((m) => m.billerRoutes),
+      },
     ],
   },
 ] satisfies Routes;
