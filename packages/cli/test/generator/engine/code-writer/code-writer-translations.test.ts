@@ -82,6 +82,77 @@ function readI18n(i18nDir: string, langCode: string): Record<string, unknown> {
 const stubProperties: Property[] = [];
 
 describe('CodeWriter.generateFrontTranslations', () => {
+  /**
+   * SPEC CONFORMITY gate, finding F6b. Round 1 removed the alphabetical
+   * re-sort from this patcher (it rewrote files whose keys were not sorted, on
+   * every run, which is what made the new "N files patched" summary line
+   * permanently non-zero). Nothing pinned the removal: a mutation run put the
+   * sort back and the whole suite stayed green, because every other fixture
+   * here happens to be alphabetical already, so a re-sort is a no-op on it.
+   *
+   * These cases use a fixture that is DELIBERATELY out of order, so a re-sort
+   * is observable.
+   */
+  describe('key order is preserved (no re-sort)', () => {
+    let sandbox: Sandbox;
+
+    beforeEach(() => {
+      sandbox = makeSandbox();
+    });
+
+    afterEach(() => {
+      sandbox.cleanup();
+    });
+
+    /** `Zebra` before `Alpha`, and the module sub-object last: sorting moves all three. */
+    const unsortedBody = {
+      Zebra: 'zebra',
+      Alpha: 'alpha',
+      role: { Zebra: 'zebra', Alpha: 'alpha' },
+    };
+
+    it('seeding a new key leaves every pre-existing key in its original position', async () => {
+      writeI18n(sandbox.i18nDir, 'en', unsortedBody);
+
+      await makeCodeWriter(sandbox.srcDir, 'role', 'roles').generateFrontTranslations(
+        stubProperties,
+        'en',
+      );
+
+      const json = readI18n(sandbox.i18nDir, 'en');
+      // Top level: untouched keys keep their original, non-alphabetical order.
+      expect(Object.keys(json).slice(0, 2)).to.deep.equal(['Zebra', 'Alpha']);
+      // The patcher seeds several keys; what matters is that the pre-existing
+      // ones stay put and the new ones are APPENDED, never sorted in.
+      const roleKeys = Object.keys(json.role as Record<string, unknown>);
+      expect(roleKeys.slice(0, 2)).to.deep.equal(['Zebra', 'Alpha']);
+      expect(roleKeys).to.include('NoRolesFound');
+      expect(roleKeys.indexOf('NoRolesFound')).to.be.greaterThan(1);
+    });
+
+    it('a second, idempotent run leaves the file byte-identical', async () => {
+      writeI18n(sandbox.i18nDir, 'en', unsortedBody);
+
+      // First run seeds whatever this module needs. Whatever that set is, the
+      // second run has nothing left to add — and must therefore not rewrite
+      // the file just because its keys are not in alphabetical order.
+      await makeCodeWriter(sandbox.srcDir, 'role', 'roles').generateFrontTranslations(
+        stubProperties,
+        'en',
+      );
+      const afterFirstRun = fs.readFileSync(path.join(sandbox.i18nDir, 'en.json'), 'utf8');
+
+      await makeCodeWriter(sandbox.srcDir, 'role', 'roles').generateFrontTranslations(
+        stubProperties,
+        'en',
+      );
+
+      expect(fs.readFileSync(path.join(sandbox.i18nDir, 'en.json'), 'utf8')).to.equal(
+        afterFirstRun,
+      );
+    });
+  });
+
   describe('No<Plural>Found seeding', () => {
     let sandbox: Sandbox;
 

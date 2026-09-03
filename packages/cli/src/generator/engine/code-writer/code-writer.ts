@@ -1731,9 +1731,15 @@ export class CodeWriter {
         // so no `.origin` can ever be produced for them (which also makes
         // `catalyst origin ignore` a silent no-op there: it needs an existing
         // `.origin`). The other four are not rendered by any template at
-        // all. What actually protects hand edits is narrower and stronger:
-        // nothing ever rewrites these files wholesale.
-        'Nothing else in the generator writes these files: no template renders over them, so they never produce a .origin and the module lock never covers them — the additive patch of the generator\'s own managed entry is the ONLY write, and hand edits anywhere else in the file are untouched by construction. ' +
+        // all. Corrected again in the SPEC CONFORMITY gate: the LOCK half of
+        // that replacement was also false. `file-writer.ts` pushes the lock
+        // entry outside the if/else chain, so a run without `--force` records
+        // one for these paths — 27 of this repo's 53 back locks carry the seed
+        // entry. A lock entry here buys detection, not protection: with no
+        // template rendering over the file there is nothing for the integrity
+        // check to gate. What actually protects hand edits is narrower and
+        // stronger: nothing ever rewrites these files wholesale.
+        'Nothing else in the generator writes these files: no template renders over them, so they never produce a .origin — the additive patch of the generator\'s own managed entry is the ONLY write, and hand edits anywhere else in the file are untouched by construction. ' +
         'Remedy: delete the "// ignored file" marker line, or add the entry by hand yourself and re-run.',
     );
   }

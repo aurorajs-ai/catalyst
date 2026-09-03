@@ -310,6 +310,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   generated-surface path for that aggregate; it is not a database-wide
   guarantee that no `getRaw` anywhere can read a masked column.
 
+- **[BREAKING] A masked (`secret`/`password`) property combined with
+  `isI18n: true` now fails generation instead of silently shipping an
+  unmasked field.** Under the embedded i18n strategy `makeScalarEntry`
+  re-types the property's `FieldSchema` entry to `jsonb`, so it no longer
+  matches `MASKED_PROPERTY_TYPES` and `@Format` stops masking it — the
+  declaration says the value is secret and every read returns it in clear,
+  with no warning anywhere. Nothing rejected the combination before. The
+  combination is also semantically empty: a per-locale secret has no meaning
+  the type system can honour. `catalyst generate` now aborts before writing
+  any file, naming the bounded context, the module, the property and its
+  masked type. **Remedy:** drop `isI18n` from the property, or drop the
+  masked type if the value was never meant to be masked. Non-breaking in
+  this repository: a sweep of all 77 `cliter/**/*.aurora.yaml` files (90
+  module documents, own and pivot properties) found zero offenders. Like the
+  `getRaw` refusal, it runs over every many-to-many pivot module the
+  aggregate declares.
+
 - A masked (`secret`/`password`) property's GraphQL SDL output field is now
   emitted nullable, with an explanatory doc-comment ("Always masked to
   `undefined` by `@Format` on read — declared nullable here to tolerate
