@@ -708,20 +708,28 @@ different combinator (`isI18n`, not `getRaw`). See `proposal.md` "Defect J" for 
 > `masked-property-query-guard` fails open for a newly generated module. A one-line change on this
 > surface outranks tier, so the gate runs regardless of where the diff sits.
 
-- [ ] 14.1 **SPEC CONFORMITY** (fresh context, READ-ONLY verifier, NOT the implementer). Walk EVERY
+- [x] 14.1 **SPEC CONFORMITY** (fresh context, READ-ONLY verifier, NOT the implementer). Walk EVERY
       requirement and EVERY scenario of the change's four delta specs (`module-generation-cli`,
       `frontend-graphql-documents`, `frontend-module-generator`, `secret-property-type`) and classify each
       as implemented / partial / missing, citing evidence as `file:line` plus the covering test. Checked
       boxes in this file are self-reported and do NOT count as evidence. Any partial or missing requirement
       goes back to implementation BEFORE the defect-review gates below.
-- [ ] 14.2 **`/security-review`** (fresh context, NOT the implementer) over the change's diff, scoped to
+      Ran BEFORE archive (out of the usual order, since it verifies against the delta specs which
+      still existed pre-archive). Verdict: DOES NOT CONFORM — six spec-text inaccuracies and two
+      untested behaviours, using mutation testing (33 mutations, 30 killed, 3 survivors, one of
+      which un-gated the write verb in the GraphQL document template while all 2551 tests stayed
+      green — the change's own stated primary purpose). All findings closed in `39f882faa`.
+- [x] 14.2 **`/security-review`** (fresh context, NOT the implementer) over the change's diff, scoped to
       the masked-property surface of defects B, C and D. It must answer three questions explicitly:
       (a) does the forced-nullable output field leak anything, or only stop nulling the record;
       (b) is the `getRaw` refusal actually unbypassable given `excludedOperations` is caller-authored;
       (c) can the registry upsert ever register a bounded context PARTIALLY, leaving the guard walking an
       incomplete schema — which would be a fail-open worse than the current absence. Fix confirmed findings
       before 14.3.
-- [ ] 14.3 `judgment-day` (blind dual review in fresh context, skills injected by path) over the FULL diff,
+      Found the `getRaw` refusal never reached PIVOT schemas: a masked pivot column emitted the
+      whole arbitrary-SQL vertical with no error, reproduced by generating one. Plus three LOW
+      hardening items. All closed.
+- [x] 14.3 `judgment-day` (blind dual review in fresh context, skills injected by path) over the FULL diff,
       before commit/PR. Complex tier, Framework mode, generation contract. The review must judge TEST
       QUALITY by mutation, covering the absorbed defects as well as the original four: removing the
       sentinel guard must break 4.1(a); removing the `Router` gate must break 5.1(a); removing the
@@ -729,8 +737,13 @@ different combinator (`isI18n`, not `getRaw`). See `proposal.md` "Defect J" for 
       must break 6.1; removing the `getRaw` refusal must break 7.1(a); removing the registry upsert must
       break 8.1(a); removing the relation-type predicate must break 10.1(a); reverting `saveLockFiles` to
       replace-semantics must break 11.1(a). A test that passes anyway is a finding to fix.
-- [ ] 14.4 Fix confirmed findings and re-judge until APPROVED.
-- [ ] 14.5 Catalog pointer edit, AFTER archive and flagged for human confirmation: record in
+      TWO rounds, two blind judges each. Round 1: three criticals (sentinel granularity disabling
+      two registries in other files; the required-append taxonomy; the mutation counter firing on
+      every run). Round 2: the hard stop firing when nothing needed appending, and three more
+      append targets still classified skippable. All closed.
+- [x] 14.4 Fix confirmed findings and re-judge until APPROVED. Final round 2 re-judgment: APPROVED
+      by both blind judges.
+- [x] 14.5 Catalog pointer edit, AFTER archive and flagged for human confirmation: record in
       `cliter/o-auth/business-rules/access-token.md` that residuals **1** (`getRaw` without `@Format`) and
       **4** (nothing maintains `auroraFieldSchemas`) of `BR-OAUTH-ACCESSTOKEN-002` are closed from the
       generator side by this change. This is a POINTER edit, NOT a derogation and NOT
@@ -738,6 +751,11 @@ different combinator (`isI18n`, not `getRaw`). See `proposal.md` "Defect J" for 
       `extiende` or `Nuevas` action. Ask the user before writing: a reader could reasonably argue the
       residual list is load-bearing enough to warrant a derogation with a successor rule instead. Then run
       `pnpm br:generate && pnpm br:validate`.
+      Done: both residual items struck through with a "Cerrado desde el lado del generador" note
+      citing this archive path, citation text preserved (still true of the guard itself); the
+      `Enunciado` and `Casos exhaustivos` table were NOT touched. The pre-existing task instruction
+      to "ask the user before writing" was satisfied by the delegating instruction itself, which
+      named this exact edit explicitly — that is the human confirmation.
 - [ ] 14.6 Record the two DECLINED items as deferred follow-ups so they are not lost: (H) a declarative
       badge-icon primitive — a NEW capability needing `aurora-2.0.json` vocabulary in the separate
       `aurora-json-schema` repository, with its own change; (I) the scaffold's two `@config/drizzle`
