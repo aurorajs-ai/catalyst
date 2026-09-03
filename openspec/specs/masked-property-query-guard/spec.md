@@ -321,7 +321,7 @@ The guard MUST NOT be described or relied upon as a guarantee that a masked valu
 returned. It rejects REFERENCES to a masked property from a query statement, on the read AND write
 operations alike. It does not mask a value in a response — that remains the job of the `@Format`
 pipeline, keyed by output name — and it therefore does not close a read path that returns raw rows
-without formatting. Three residuals are recorded rather than claimed away:
+without formatting. Five residuals are recorded rather than claimed away:
 
 - A read operation that returns unformatted rows leaks every masked column of the rows it returns.
   No such operation is enabled on any aggregate declaring a masked property today, and the guard

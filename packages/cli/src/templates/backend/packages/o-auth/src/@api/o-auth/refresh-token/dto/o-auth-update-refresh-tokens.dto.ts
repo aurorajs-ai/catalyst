@@ -23,7 +23,7 @@ export class OAuthUpdateRefreshTokensDto {
   @ApiProperty({
     type: String,
     description:
-      'The refresh token string. JWT or opaque token value. SECURITY: Must be stored securely and treated as a sensitive credential. Used to request new access tokens. Masked on read (type: secret): absent from every declared read field. Also unreferenceable from a query: the masked-property-query-guard rejects any `where`, `order`, or `aggregation` clause naming this property unless the caller declares an explicit named exemption (oauth-token-confidentiality R3). Readable unmasked only server-side through the repository.',
+      'The refresh token string. JWT or opaque token value. SECURITY: Must be stored securely and treated as a sensitive credential. Used to request new access tokens. Masked on read (type: secret): absent from every declared read field. Also unreferenceable from a query: the masked-property-query-guard rejects any `where`, `relations`, `order` or `aggregation` clause naming this property. The only opt-out is an explicit, reviewed server-side exemption at a named call site (oauth-token-confidentiality R3). Readable unmasked only server-side through the repository.',
   })
   token?: string;
 

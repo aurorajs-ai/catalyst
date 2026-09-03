@@ -500,7 +500,9 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
           },
         });
 
-      expectMaskedPropertyRejection(res.body, 'OAuthCredential');
+      // Reports the OWNING aggregate of `token` (masked-property-guard-hardening), not the
+      // `OAuthCredential` root the query was issued against — `token` lives on `OAuthAccessToken`.
+      expectMaskedPropertyRejection(res.body, 'OAuthAccessToken');
       expect(JSON.stringify(res.body)).not.toContain(RAW_TOKEN_VALUE);
     });
 
@@ -528,7 +530,8 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
           },
         });
 
-      expectMaskedPropertyRejection(res.body, 'OAuthCredential');
+      // Owning aggregate, same reasoning as the alias variant above.
+      expectMaskedPropertyRejection(res.body, 'OAuthAccessToken');
       expect(JSON.stringify(res.body)).not.toContain(RAW_TOKEN_VALUE);
     });
 
@@ -554,7 +557,8 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
           },
         });
 
-      expectMaskedPropertyRejection(res.body, 'OAuthCredential');
+      // Owning aggregate, same reasoning as the two variants above.
+      expectMaskedPropertyRejection(res.body, 'OAuthAccessToken');
       expect(JSON.stringify(res.body)).not.toContain(RAW_TOKEN_VALUE);
     });
 
@@ -580,7 +584,9 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
           },
         });
 
-      expectMaskedPropertyRejection(res.body, 'IamAccount');
+      // Reports the OWNING aggregate of `password` (masked-property-guard-hardening) — `IamUser`,
+      // not the `IamAccount` root the query was issued against.
+      expectMaskedPropertyRejection(res.body, 'IamUser');
       expect(JSON.stringify(res.body)).not.toContain(RAW_PASSWORD_VALUE);
     });
 
@@ -588,7 +594,8 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
       // This is the scenario the change's OWN spec already claimed ("A relation-keyed where
       // predicate is rejected"): `IamAccount` is exactly "an aggregate related to iam/user", and
       // before this fix a matching vs non-matching prefix returned count 1 vs 0 — a working
-      // character-by-character oracle over a stored hash.
+      // character-by-character oracle over a stored hash. The rejection itself now names the
+      // OWNING aggregate (`IamUser`), not the `IamAccount` root — see masked-property-guard-hardening.
       const QUERY = `query ($query: QueryStatementInput) {
         iamPaginateAccounts(query: $query) { total count }
       }`;
@@ -605,8 +612,8 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
       const hit = await send(`${RAW_PASSWORD_VALUE.slice(0, 20)}%`);
       const miss = await send('definitely-not-the-prefix-%');
 
-      expectMaskedPropertyRejection(hit.body, 'IamAccount');
-      expectMaskedPropertyRejection(miss.body, 'IamAccount');
+      expectMaskedPropertyRejection(hit.body, 'IamUser');
+      expectMaskedPropertyRejection(miss.body, 'IamUser');
       expect(JSON.stringify(hit.body)).toBe(JSON.stringify(miss.body));
     });
   });
@@ -800,7 +807,16 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
       });
     });
 
-    it('discloses nothing: no fragment of the stored value, no parametrized SQL, no bound parameters', async () => {
+    it('discloses nothing: the response never contains the stored token value', async () => {
+      // Two more assertions used to sit here — the response body has no SQL keyword and no
+      // parametrized-SQL placeholder ($1, $2, ...). Removed (SPEC CONFORMITY gate finding,
+      // guard-masked-properties-in-query-dsl): the rejection body is `MaskedPropertyQueryError`'s
+      // static template (see its own spec), built from nothing but the property and aggregate
+      // NAMES — there is no code path from this endpoint by which a driver message or a query
+      // fragment could ever reach it, so a passing check here proves the fixture, not the system.
+      // The assertion below is the one that carries weight: it flows the REAL sentinel token value
+      // through a REAL repository call and a REAL HTTP response, and confirms the guard's
+      // rejection — not some other, unformatted, path — is what the caller actually received.
       const res = await request(app.getHttpServer())
         .post('/o-auth/access-tokens/get')
         .set('Authorization', `Bearer ${readerToken}`)
@@ -809,8 +825,6 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
 
       const serialized = JSON.stringify(res.body);
       expect(serialized).not.toContain(RAW_TOKEN_VALUE);
-      expect(serialized).not.toMatch(/SELECT|INSERT|UPDATE|DELETE|WHERE/i);
-      expect(serialized).not.toMatch(/\$\d/); // parametrized-SQL placeholders ($1, $2, ...)
     });
   });
 

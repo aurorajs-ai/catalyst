@@ -43,10 +43,28 @@ const OAuthAccessTokenSchema: FieldSchema[] = [
   },
 ];
 
+/**
+ * Shares the property NAME `token` with `OAuthAccessTokenSchema` but is a DIFFERENT aggregate that
+ * OWNS its own `token` column — the exact shape `masked-property-exemption.ts`'s doc claims is
+ * scoped out: an exemption naming `OAuthRefreshToken.token` must not also unlock
+ * `accessToken.token` reached by relation from this root.
+ */
+const OAuthRefreshTokenSchema: FieldSchema[] = [
+  { name: 'id', type: 'id', nullable: false },
+  { name: 'token', type: 'secret', nullable: false, maxLength: 2048 },
+  {
+    name: 'accessToken',
+    type: 'relation',
+    cardinality: 'one',
+    target: (): FieldSchema[] => OAuthAccessTokenSchema,
+  },
+];
+
 beforeEach(() => {
   registerMaskedPropertySchemas({
     IamUser: IamUserSchema,
     OAuthAccessToken: OAuthAccessTokenSchema,
+    OAuthRefreshToken: OAuthRefreshTokenSchema,
     SelfReferential: SelfReferentialSchema,
   });
 });
@@ -212,10 +230,13 @@ describe('assertNoMaskedPropertyReferences — exemption and bounds', () => {
     ).toThrow(MaskedPropertyQueryError);
   });
 
-  it('an exemption naming the property covers it on a relation target too', () => {
+  it('an exemption naming the property covers it on a relation target too — scoped to the OWNING aggregate', () => {
+    // Corrected by masked-property-guard-hardening: `password` is OWNED by `IamUser`, not by the
+    // root `OAuthAccessToken` the walk started from — an exemption must be scoped to the aggregate
+    // that actually declares the property, even when it is reached by relation.
     const statement: QueryStatement = { where: { user: { password: { eq: 'x' } } } };
     const exemption = unsafeAllowMaskedPropertyQuery({
-      aggregate: 'OAuthAccessToken',
+      aggregate: 'IamUser',
       properties: ['password'],
       reason: 'test',
     });
@@ -223,6 +244,23 @@ describe('assertNoMaskedPropertyReferences — exemption and bounds', () => {
     expect(() =>
       assertNoMaskedPropertyReferences('OAuthAccessToken', statement, exemption),
     ).not.toThrow();
+  });
+
+  it('an exemption scoped to the ROOT aggregate does NOT cover a relation-reached property OWNED by a different aggregate', () => {
+    // The inverse of the test above, and the exact vulnerability masked-property-guard-hardening
+    // closes: before the fix, `exemptionCovers` was checked against the ROOT aggregate name
+    // (`OAuthAccessToken`) for every hop, so an exemption scoped to the root leaked onto ANY
+    // relation target's same-named property.
+    const statement: QueryStatement = { where: { user: { password: { eq: 'x' } } } };
+    const exemption = unsafeAllowMaskedPropertyQuery({
+      aggregate: 'OAuthAccessToken',
+      properties: ['password'],
+      reason: 'wrongly scoped to the root instead of the owning aggregate',
+    });
+
+    expect(() =>
+      assertNoMaskedPropertyReferences('OAuthAccessToken', statement, exemption),
+    ).toThrow(MaskedPropertyQueryError);
   });
 
   it('an exemption scoped to a DIFFERENT aggregate does not unlock the same property name here', () => {
@@ -236,6 +274,49 @@ describe('assertNoMaskedPropertyReferences — exemption and bounds', () => {
     expect(() =>
       assertNoMaskedPropertyReferences('OAuthAccessToken', statement, exemption),
     ).toThrow(MaskedPropertyQueryError);
+  });
+
+  it('an exemption scoped to the ROOT aggregate does NOT cover a masked property OWNED by a relation target reached from that root', () => {
+    // FIX (masked-property-guard-hardening): the exemption is scoped to the aggregate that OWNS
+    // the masked property, never to whichever aggregate the walk started from. `token` is a
+    // property name shared by BOTH `OAuthRefreshToken` and `OAuthAccessToken` — an exemption
+    // scoped to the root must not leak across the relation edge onto the child's OWN `token`.
+    const statement: QueryStatement = { where: { accessToken: { token: { eq: 'x' } } } };
+    const exemption = unsafeAllowMaskedPropertyQuery({
+      aggregate: 'OAuthRefreshToken',
+      properties: ['token'],
+      reason: 'scoped to the refresh token itself, not the access token reached by relation',
+    });
+
+    expect(() =>
+      assertNoMaskedPropertyReferences('OAuthRefreshToken', statement, exemption),
+    ).toThrow(MaskedPropertyQueryError);
+  });
+
+  it('an exemption scoped to the OWNING aggregate DOES cover that same relation-reached property', () => {
+    const statement: QueryStatement = { where: { accessToken: { token: { eq: 'x' } } } };
+    const exemption = unsafeAllowMaskedPropertyQuery({
+      aggregate: 'OAuthAccessToken',
+      properties: ['token'],
+      reason: 'scoped to the aggregate that actually owns the token column',
+    });
+
+    expect(() =>
+      assertNoMaskedPropertyReferences('OAuthRefreshToken', statement, exemption),
+    ).not.toThrow();
+  });
+
+  it('a relation-reached rejection reports the OWNING aggregate in params.aggregate, not the root', () => {
+    const statement: QueryStatement = { where: { accessToken: { token: { eq: 'x' } } } };
+
+    expect.assertions(1);
+    try {
+      assertNoMaskedPropertyReferences('OAuthRefreshToken', statement);
+    } catch (error) {
+      expect((error as MaskedPropertyQueryError).getResponse()).toMatchObject({
+        params: { property: 'token', aggregate: 'OAuthAccessToken' },
+      });
+    }
   });
 
   it('a forged exemption (object literal cast to the branded type) does not unlock anything', () => {
@@ -284,6 +365,34 @@ describe('assertNoMaskedPropertyReferences — exemption and bounds', () => {
     expect(() => assertNoMaskedPropertyReferences('OAuthAccessToken', { where })).not.toThrow(
       RangeError,
     );
+  });
+});
+
+describe('assertNoMaskedPropertyReferences — an unresolvable field name is left to the criteria layer, not the DSL validator', () => {
+  // Distinct from the "malformed statement" describe block below: these two shapes are NOT
+  // type-malformed — `QueryDslValidator` is schema-agnostic (per the capability's own requirement)
+  // and accepts a `where` key or a `groupBy` string of any shape. They name a field/relation chain
+  // that does not exist on THIS schema, so `schema.find` finds no match, there is nothing to
+  // reject, and the statement proceeds untouched to `DrizzleCriteria` — which is where its eventual
+  // (unannotated) failure comes from. See the header comment on `isWalkableObject` for the full
+  // reasoning this pins.
+  it('a dot-path used as a literal where key matches no field and is left untouched', () => {
+    const statement = {
+      where: { 'accessToken.token': { iLike: 'x%' } },
+    } as unknown as QueryStatement;
+
+    expect(() => assertNoMaskedPropertyReferences('OAuthAccessToken', statement)).not.toThrow();
+  });
+
+  it('a groupBy entry naming a nonexistent relation chain matches no field and is left untouched', () => {
+    const statement: QueryStatement = {
+      aggregation: {
+        fields: [{ fn: 'count', field: 'id' }],
+        groupBy: ['accessToken.accessToken.token'],
+      },
+    };
+
+    expect(() => assertNoMaskedPropertyReferences('OAuthAccessToken', statement)).not.toThrow();
   });
 });
 

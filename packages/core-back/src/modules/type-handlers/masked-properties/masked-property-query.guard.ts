@@ -19,16 +19,54 @@ import {
 } from '../shared/type-handler.types';
 import { exemptionCovers, MaskedPropertyQueryExemption } from './masked-property-exemption';
 import { MaskedPropertyQueryError } from './masked-property-query.error';
-import { getRegisteredSchema, isMaskedPropertyType } from './masked-property-registry';
+import {
+  getAggregateNameForSchema,
+  getRegisteredSchema,
+  isMaskedPropertyType,
+} from './masked-property-registry';
+
+/**
+ * Resolves the aggregate name a relation's target schema is registered under, falling back to
+ * `currentAggregateName` when the target has no registry entry of its own (the residual the spec's
+ * "guarantee is scoped" section names — a repository with no field schema of its own). Every walker
+ * below calls this the moment it crosses a `field.target()` hop, so the aggregate name checked
+ * against the exemption — and reported in a thrown error — is always the one that OWNS the schema
+ * currently being walked, never the aggregate the walk started from.
+ */
+function resolveOwningAggregateName(
+  targetSchema: FieldSchema[],
+  currentAggregateName: string,
+): string {
+  return getAggregateNameForSchema(targetSchema) ?? currentAggregateName;
+}
 
 /**
  * Every walker below takes `unknown` rather than the DSL's own block types, and narrows with these
  * two helpers. That is deliberate: this guard runs on the repository hook seam, which sees the
  * statement BEFORE `QueryDslValidator.validate`, and the REST body arrives untyped with no
  * `ValidationPipe` — so the DSL types describe what a WELL-FORMED statement looks like, not what
- * actually arrives. A malformed block must fall THROUGH this guard untouched so the caller still
- * receives the validator's own path-annotated `QueryDslError`, never an anonymous `TypeError`
- * raised inside one of these loops.
+ * actually arrives. A block whose TYPE diverges from what the DSL declares (`order` not an array,
+ * `relations` node `null`, an `aggregation` with no `fields` array, …) falls THROUGH this guard
+ * untouched, so the caller gets the validator's own path-annotated `QueryDslError` for it, never an
+ * anonymous `TypeError` raised inside one of these loops.
+ *
+ * That guarantee is narrower than "every unrecognized shape reaches the validator's error," and
+ * this file does NOT close the gap — closing it would mean re-implementing the criteria layer's
+ * field/relation resolution here, which is exactly the schema-aware general input validation this
+ * guard is not meant to become (it enforces ONE thing: no reference to a masked property). A key
+ * that is a STRING in the right place but names no real field or relation — a dot-path used as a
+ * literal `where` key (`{ "accessToken.token": { iLike: … } }`) or a `groupBy` entry naming a
+ * relation chain that does not exist (`"accessToken.accessToken.token"`) — is exactly this shape:
+ * `QueryDslValidator` is schema-agnostic (see the capability's own requirement), so it cannot tell
+ * that key apart from a real one and accepts the statement; this guard's own `schema.find` /
+ * dot-path walk then also finds no match and skips it (nothing to reject — no known field means no
+ * known MASKED field either); the statement proceeds to `DrizzleCriteria`, which fails resolving the
+ * unknown column/relation with its own generic error — not a `QueryDslError`, not this guard's
+ * `MaskedPropertyQueryError`, and not annotated with the offending path. That response is a plain
+ * 500 today, same as any other unresolvable-field statement a caller could send with no masked
+ * property involved at all; it carries no oracle (a matching and non-matching such key produce the
+ * identical failure) and is a pre-existing gap in the criteria layer's own error handling, not one
+ * this guard introduces or is positioned to close.
  */
 function isWalkableObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -119,6 +157,7 @@ function assertDotPathSafe(
   exemption: MaskedPropertyQueryExemption | undefined,
 ): void {
   let currentSchema = schema;
+  let currentAggregateName = aggregateName;
   let cursor = 0;
 
   // DEFAULT_MAX_DEPTH relation hops, plus the leaf column they lead to.
@@ -130,12 +169,13 @@ function assertDotPathSafe(
     if (!field) return;
 
     if (!isFieldSchemaRelation(field)) {
-      assertPropertyNotMasked(field, aggregateName, exemption);
+      assertPropertyNotMasked(field, currentAggregateName, exemption);
       return;
     }
     if (nextDot === -1) return; // a bare relation name is not a leaf column
 
     currentSchema = field.target();
+    currentAggregateName = resolveOwningAggregateName(currentSchema, currentAggregateName);
     cursor = nextDot + 1;
   }
 }
@@ -175,7 +215,9 @@ function assertWhereClauseSafe(
     if (!field) continue;
 
     if (isFieldSchemaRelation(field)) {
-      assertWhereClauseSafe(value, field.target(), aggregateName, exemption, depth + 1);
+      const targetSchema = field.target();
+      const targetAggregateName = resolveOwningAggregateName(targetSchema, aggregateName);
+      assertWhereClauseSafe(value, targetSchema, targetAggregateName, exemption, depth + 1);
       continue;
     }
 
@@ -231,8 +273,9 @@ function assertRelationsBlockSafe(
     if (!isWalkableObject(node)) continue;
 
     const targetSchema = field.target();
+    const targetAggregateName = resolveOwningAggregateName(targetSchema, aggregateName);
 
-    assertWhereClauseSafe(node.where, targetSchema, aggregateName, exemption, depth + 1);
+    assertWhereClauseSafe(node.where, targetSchema, targetAggregateName, exemption, depth + 1);
     if (Array.isArray(node.order)) {
       for (const clause of node.order) {
         const clauseField = readStringProperty(clause, 'field');
@@ -240,10 +283,10 @@ function assertRelationsBlockSafe(
 
         const orderField = targetSchema.find((entry) => entry.name === clauseField);
         if (orderField && !isFieldSchemaRelation(orderField)) {
-          assertPropertyNotMasked(orderField, aggregateName, exemption);
+          assertPropertyNotMasked(orderField, targetAggregateName, exemption);
         }
       }
     }
-    assertRelationsBlockSafe(node.relations, targetSchema, aggregateName, exemption, depth + 1);
+    assertRelationsBlockSafe(node.relations, targetSchema, targetAggregateName, exemption, depth + 1);
   }
 }
