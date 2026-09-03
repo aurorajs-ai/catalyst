@@ -11,7 +11,7 @@ import { promisify } from 'node:util';
 import { IndentationText, Project, QuoteKind } from 'ts-morph';
 import { NewLineKind } from 'typescript';
 
-import type { GenerationContext } from '../domain/model.js';
+import type { GenerationContext, ModuleDefinitionSchema } from '../domain/model.js';
 import type { FrontPackageInstaller } from '../packages/front-package-installer.js';
 
 import {
@@ -25,11 +25,14 @@ import {
 import { buildPivotSchema } from '../domain/model.js';
 import { getStandardOperationNames } from '../domain/operation-names.js';
 import {
+  getAdditionalApiMutations,
+  getAdditionalApiQueries,
   getManyToManyRelationshipProperties,
   getPivotFrontendExcludedFiles,
   getPivotFrontendKeptFiles,
   hasFormTabsProperties,
   hasI18nProperties,
+  isAllowFile,
   isFormComponentEmitted,
   isOperationExcluded,
 } from '../domain/property-filters.js';
@@ -384,17 +387,24 @@ export async function generateModuleFiles(
   // were found by hand. Reuses `emitOrphanPivotFilesWarning`'s exact
   // reporting shape — no parallel mechanism.
   if (!isFormComponentEmitted(schema)) {
-    emitOrphanFormComponentWarning(bcKebab, modKebab, outputBase);
+    emitOrphanFormComponentWarning(schema, bcKebab, modKebab, outputBase);
   }
 }
 
 /**
  * Sibling of `emitOrphanPivotFilesWarning`, same reporting shape: when
- * `<mod>-form.component.ts` is no longer emitted (dialog mode, both `create`
- * and `updateById` excluded) but still exists on disk, warn instead of
- * leaving it to be found by hand.
+ * `<mod>-form.component.ts` is no longer emitted but still exists on disk,
+ * warn instead of leaving it to be found by hand.
+ *
+ * Judgment Day round 2 (finding 9): `isFormComponentEmitted` returns false for
+ * TWO independent reasons and the message named only one of them. The author
+ * who simply listed the file in `excludedFiles` was told their `detailMode`
+ * and operation exclusions were to blame — a wrong diagnosis sends the reader
+ * to the wrong part of the YAML. The cause is re-derived here from the same
+ * predicate's own two branches.
  */
 function emitOrphanFormComponentWarning(
+  schema: ModuleDefinitionSchema,
   bcKebab: string,
   modKebab: string,
   outputBase: string,
@@ -403,11 +413,15 @@ function emitOrphanFormComponentWarning(
   const formPath = join(outputBase, modKebab, 'features', formFile);
   if (!fs.existsSync(formPath)) return;
 
+  const excludedByFile = !isAllowFile(formFile, schema.excludedFiles);
+  const reason = excludedByFile
+    ? `the aggregate's \`excludedFiles\` matches \`${formFile}\``
+    : '`front.detailMode: dialog` with both `create` and `updateById` excluded leaves no ' +
+      'affordance to open the dialog this form would be embedded in';
+
   console.warn(
     `[ORPHAN FORM COMPONENT] ${bcKebab}/${modKebab}/features/${formFile} — no longer generated: ` +
-      `\`front.detailMode: dialog\` with both \`create\` and \`updateById\` excluded leaves no ` +
-      `affordance to open the dialog this form would be embedded in. Safe to delete if nothing ` +
-      `else imports it.`,
+      `${reason}. Safe to delete if nothing else imports it.`,
   );
 }
 
@@ -600,9 +614,16 @@ async function addReferences(
     codeWriter.generateFrontNavigationTranslation('es'),
   );
 
-  await codeWriter.formatSavedFiles();
   result.patchedFiles.push(...codeWriter.getPatchedFilePaths());
   result.ignoredFiles.push(...codeWriter.getIgnoredFilePaths());
+
+  // Judgment Day round 2 (finding 9): the back path already dedups here
+  // (`addPivotReferences`). The front path builds exactly ONE `CodeWriter`
+  // today, so the lists cannot collide yet — but the closing summary reads
+  // BOTH paths through the same fields, and the day a second front writer
+  // appears the count would silently start lying. Same two lines, same seam.
+  result.patchedFiles = [...new Set(result.patchedFiles)];
+  result.ignoredFiles = [...new Set(result.ignoredFiles)];
 }
 
 /**
@@ -777,14 +798,20 @@ export function validateOperationNameCollision(
   const seenAdditionalApiPathByName = new Map<string, string>();
 
   // Judgment Day round 1 (confirmed warning): only additionalApis with a
-  // `resolverType` of `query`/`mutation` reach the frontend at all
-  // (`getAdditionalApiQueries`/`getAdditionalApiMutations`, the SAME filters
-  // `graphql.ts.eta` uses) — validating the rest checks a surface the
-  // template never emits, and a REST-only additionalApi's path is free to
-  // have its own shape (including fewer than 3 segments).
-  const emittedAdditionalApis = (schema.additionalApis ?? []).filter(
-    (api) => api.resolverType === 'query' || api.resolverType === 'mutation',
-  );
+  // `resolverType` of `query`/`mutation` reach the frontend at all —
+  // validating the rest checks a surface the template never emits, and a
+  // REST-only additionalApi's path is free to have its own shape (including
+  // fewer than 3 segments).
+  //
+  // Round 2 (finding 9): this used to reimplement the predicate inline while
+  // claiming to use "the SAME filters `graphql.ts.eta` uses". It now CALLS
+  // them, which is what task 3.2 did for the standard names — a second copy
+  // of a rule is a second thing to keep in sync, and this one had already
+  // drifted into a comment that was not true.
+  const emittedAdditionalApis = [
+    ...getAdditionalApiQueries(schema.additionalApis ?? []),
+    ...getAdditionalApiMutations(schema.additionalApis ?? []),
+  ];
 
   for (const additionalApi of emittedAdditionalApis) {
     let derivedName: string;

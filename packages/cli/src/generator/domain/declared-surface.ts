@@ -64,9 +64,8 @@ function extractGraphqlImportNames(contents: string): string[] {
  * A `@api/graphql` type belongs to this module's own SDL when it matches one
  * of the exact shapes the SDL template emits for it (see the file header for
  * the six declaration lines): the aggregate type `<Bc><Mod>`, its
- * `<Bc><Mod>CustomFieldValue` satellite, its `<Bc><Mod><Prop>Enum` siblings
- * (property name unknown here, so anchored at BOTH ends — starts with
- * `<Bc><Mod>`, ends with `Enum`), and the three verb-infix input shapes
+ * `<Bc><Mod>CustomFieldValue` satellite, one `<Bc><Mod><PascalProp>Enum` per
+ * enum property the aggregate declares, and the three verb-infix input shapes
  * (`<Bc>Create<Mod>Input`, `<Bc>Update<Mod>ByIdInput`,
  * `<Bc>Update<Mods>Input`).
  *
@@ -75,25 +74,39 @@ function extractGraphqlImportNames(contents: string): string[] {
  * "appears anywhere" check — `OAuthApplicationClient` (the o-auth
  * `application-client` PIVOT's own aggregate type) then matched module
  * 'client' (and, unreported until measured, also 'application') purely
- * because that substring occurs later in the composite name. Anchoring each
- * shape to the exact position the template puts the module segment in
- * closes both false positives while keeping every real shape matching.
+ * because that substring occurs later in the composite name.
+ *
+ * Round 2 (finding 9): the enum branch was the one shape still matching
+ * loosely (`startsWith(bcMod) && endsWith('Enum')`), so the SAME composite
+ * false positive survived there — `OAuthApplicationClientGrantTypeEnum`
+ * matched module 'application'. The caller now supplies the aggregate's own
+ * enum property names (`getEnumProperties`, the SAME filter the SDL template
+ * iterates), so this branch is as exact as the other five.
  */
-function belongsToModule(
-  importedType: string,
-  boundedContextName: string,
-  moduleName: string,
-  moduleNames: string,
-): boolean {
-  const bcPascal = toPascalCase(boundedContextName);
-  const modPascal = toPascalCase(moduleName);
-  const modsPascal = toPascalCase(moduleNames);
+function belongsToModule(params: {
+  boundedContextName: string;
+  enumPropertyNames: string[];
+  importedType: string;
+  moduleName: string;
+  moduleNames: string;
+}): boolean {
+  const bcPascal = toPascalCase(params.boundedContextName);
+  const modPascal = toPascalCase(params.moduleName);
+  const modsPascal = toPascalCase(params.moduleNames);
   const bcMod = `${bcPascal}${modPascal}`;
+
+  const ownEnumTypes = new Set(
+    params.enumPropertyNames.map(
+      (propertyName) => `${bcMod}${toPascalCase(propertyName)}Enum`,
+    ),
+  );
+
+  const { importedType } = params;
 
   return (
     importedType === bcMod ||
     importedType === `${bcMod}CustomFieldValue` ||
-    (importedType.startsWith(bcMod) && importedType.endsWith('Enum')) ||
+    ownEnumTypes.has(importedType) ||
     importedType === `${bcPascal}Create${modPascal}Input` ||
     importedType === `${bcPascal}Update${modPascal}ByIdInput` ||
     importedType === `${bcPascal}Update${modsPascal}Input`
@@ -110,6 +123,14 @@ function belongsToModule(
 export function findDeclaredSurfaceObligations(params: {
   boundedContextName: string;
   contents: string;
+  /**
+   * Names of the aggregate's OWN enum properties, as `getEnumProperties`
+   * returns them — the exact list the SDL template iterates to emit one
+   * `<Bc><Mod><PascalProp>Enum` declaration each. Required, not optional: a
+   * caller that forgot it would silently fall back to a looser rule, which is
+   * the bug round 2 closed.
+   */
+  enumPropertyNames: string[];
   excludedFiles: string[];
   importingFile: string;
   moduleName: string;
@@ -118,6 +139,7 @@ export function findDeclaredSurfaceObligations(params: {
   const {
     boundedContextName,
     contents,
+    enumPropertyNames,
     excludedFiles,
     importingFile,
     moduleName,
@@ -141,7 +163,13 @@ export function findDeclaredSurfaceObligations(params: {
 
   return extractGraphqlImportNames(contents)
     .filter((importedType) =>
-      belongsToModule(importedType, boundedContextName, moduleName, moduleNames),
+      belongsToModule({
+        boundedContextName,
+        enumPropertyNames,
+        importedType,
+        moduleName,
+        moduleNames,
+      }),
     )
     .map((importedType) => ({
       boundedContextName,

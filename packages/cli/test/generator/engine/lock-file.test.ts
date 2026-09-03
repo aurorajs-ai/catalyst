@@ -245,18 +245,21 @@ describe('lock-file merge (Defect G)', () => {
     });
   });
 
-  // Task 11.5 (amended, Judgment Day round 1 finding 1): the seam where
+  // Task 11.5 (amended, Judgment Day rounds 1 and 2): the seam where
   // Defect G (lock merge) meets section 4's `ignored file` sentinel — AND
-  // the new REQUIRED-APPEND hard-stop rule. `<bc>.seed.ts` is one of the
-  // four required-append targets: the module cannot function without its
-  // permission block, so `addSeedPermissions` no longer silently skips an
-  // ignored seed — it THROWS, naming the file and the remedy, and generation
-  // aborts before the lock is even saved. The "not rendered but still on
-  // disk → preserved" merge guarantee this task originally demonstrated on
-  // `addSeedPermissions` now applies only to the thirteen FULL-REWRITE
-  // patchers (routes, navigation, icons, translations, …) — already pinned
-  // end-to-end in `code-writer-ignored-file-and-mutation-log.test.ts`'s case
-  // (a) — so this test now pins the throw contract instead.
+  // the REQUIRED-APPEND hard-stop rule. `<bc>.seed.ts` is one of the seven
+  // required-append targets: the module cannot function without its
+  // permission block, so `addSeedPermissions` does not silently skip an
+  // ignored seed WHOSE BLOCK IS MISSING — it THROWS, naming the file and the
+  // remedy. (Round 2, finding 1: an ignored seed whose block is already
+  // present is a silent no-op; that half of the contract is pinned, for all
+  // seven targets, in `code-writer-required-append-ordering.test.ts`.) The
+  // "not rendered but still on disk → preserved" merge guarantee this task
+  // originally demonstrated on `addSeedPermissions` now applies only to the
+  // FULL-REWRITE patchers (routes, navigation, icons, translations, …) —
+  // already pinned end-to-end in
+  // `code-writer-ignored-file-and-mutation-log.test.ts`'s case (a) — so this
+  // test pins the throw contract instead.
   describe('required-append hard stop x ignored-file sentinel (task 11.5, amended)', () => {
     let sandbox: ReturnType<typeof makeSandbox>;
     let originalCwd: string;
@@ -316,7 +319,13 @@ describe('lock-file merge (Defect G)', () => {
       const { message } = caught as Error;
       expect(message).to.contain(seedPath);
       expect(message).to.contain('REQUIRED-APPEND');
-      expect(message).to.match(/remove the "\/\/ ignored file" marker/);
+      expect(message).to.match(/delete the "\/\/ ignored file" marker line/);
+      // Round 2, finding 7: the message must NOT promise a safety net this
+      // file does not have. `<bc>.seed.ts` is in `AVOID_OVERWRITING_FILES`,
+      // so `handleExistingFile` is never reached for it and it can never
+      // produce an `.origin` — an operator told otherwise would remove the
+      // marker expecting a proposal to review, and get none.
+      expect(message).to.not.contain('protected by .origin');
 
       // The run never reached the point of recording anything — neither
       // ignored (that reporting is for the skip-and-continue full-rewrite

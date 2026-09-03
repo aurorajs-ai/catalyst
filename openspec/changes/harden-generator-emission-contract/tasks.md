@@ -659,10 +659,12 @@ different combinator (`isI18n`, not `getRaw`). See `proposal.md` "Defect J" for 
       `permissions` array, no deliberately-deleted sidebar entry was revived, and no sibling module's icon
       was dropped. Revert any hunk not attributable to this change.
       **Resultado:** non-issue this session — `git status` shows ZERO diff on all three files (plus
-      `iam.seed.ts`) across every regen. `o-auth.seed.ts`/`iam.seed.ts` are marked `// ignored file`
-      (section 4's sentinel, already in place from an earlier session) so `addSeedPermissions` skips
-      them entirely; `o-auth-icons.providers.ts`/`o-auth.relations.ts` were `[FILE PATCHED]`-logged but
-      produced no net content change (already idempotent). Nothing to revert.
+      `iam.seed.ts`) across every regen. At the time of the audit `o-auth.seed.ts`/`iam.seed.ts` still
+      carried `// ignored file` and `addSeedPermissions` skipped them entirely; that marker — and that
+      skip — are gone (task 13.1 and Judgment Day round 1, finding 1c: the three real seeds lost the
+      marker, and the sentinel is a hard stop on a REQUIRED-APPEND target now, never a silent skip).
+      `o-auth-icons.providers.ts`/`o-auth.relations.ts` were `[FILE PATCHED]`-logged but produced no
+      net content change (already idempotent). Nothing to revert.
 
 ## 13. Espejo del scaffold y cierre en el CLI
 

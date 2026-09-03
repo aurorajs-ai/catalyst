@@ -5,11 +5,11 @@
  * "this file is mine now, never touch it again".
  *
  * Extracted from `file-writer.ts`'s `handleExistingFile` so BOTH write engines —
- * the template renderer (`file-writer.ts`) and the fifteen in-place ts-morph/JSON
- * patchers of `CodeWriter` — share ONE computation of the sentinel hash. Before
- * this extraction the check lived only in `file-writer.ts`, so `CodeWriter`'s
- * patchers bypassed the opt-out entirely (harden-generator-emission-contract,
- * section 4 / design D1).
+ * the template renderer (`file-writer.ts`) and the seventeen in-place patchers
+ * of `CodeWriter` (fifteen ts-morph, two direct JSON rewrites) — share ONE
+ * computation of the sentinel hash. Before this extraction the check lived
+ * only in `file-writer.ts`, so `CodeWriter`'s patchers bypassed the opt-out
+ * entirely (harden-generator-emission-contract, section 4 / design D1).
  */
 import { FILE_TAGS } from '../domain/config.js';
 import { sha1 } from './lock-file.js';

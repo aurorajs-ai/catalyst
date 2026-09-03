@@ -364,29 +364,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Every in-place `CodeWriter` patcher honors the `// ignored file` sentinel
   and logs its own effective mutations.** Previously only `file-writer.ts`'s
   full-file writes respected the sentinel (the declarative per-file opt-out
-  from `catalyst generate` touching it again); the 17 ts-morph-based
-  `CodeWriter` patcher methods — routes, navigation, translations, icon
-  aggregators, the per-BC Drizzle/field-schema registries, BC seed files —
-  ignored it outright and silently overwrote hand-edited files, no
-  `.origin`, no warning. Two shapes now, decided by whether the target file
-  can function without the entry:
-  - **FULL-REWRITE patchers** (routes, navigation, icons, translations,
-    aggregator registration) keep the sentinel's original meaning: skip
-    silently.
-  - **REQUIRED-APPEND patchers** — the per-BC `<bc>.relations.ts` Drizzle
-    upsert, the `auroraDrizzleSchema`/`auroraFieldSchemas` registry entries,
-    and BC seed permission blocks — now FAIL the run instead of skipping,
-    with an actionable error naming the file, what it needed to append, and
-    the remedy (remove the sentinel — the generator manages the entry
-    idempotently and additively — or add the block by hand and re-run).
-    Silently skipping an append a module needs to function was never an
-    acceptable outcome.
+  from `catalyst generate` touching it again); the 17 `CodeWriter` patcher
+  methods — fifteen ts-morph, two direct JSON rewrites — covering routes,
+  navigation, translations, icon aggregators, the per-BC Drizzle/field-schema
+  registries and BC seed files ignored it outright and silently overwrote
+  hand-edited files, no `.origin`, no warning. Two shapes now, decided by
+  whether the target file can function without the entry:
+  - **FULL-REWRITE patchers** keep the sentinel's original meaning: skip
+    silently. Only the icons aggregator
+    (`<bc>-icons.providers.ts`) is literally a full rewrite; the rest —
+    bounded-context routes, `navigation-data.ts`, `nav-main.ts`, the
+    translation JSONs — are additive upserts or set reconciliation over a
+    file the generator shares with hand-written entries. What unites them is
+    not the write shape but the consequence: a module still WORKS without
+    the entry (a missing route is a dead link, a missing translation key
+    renders the key), so "this file is mine now" is a coherent opt-out.
+  - **REQUIRED-APPEND patchers** — SEVEN targets, the ones whose entry a
+    module cannot function without: BC seed permission blocks
+    (`<bc>.seed.ts`), the per-BC `<bc>.relations.ts` Drizzle upsert, the
+    `auroraDrizzleSchema` and `auroraFieldSchemas` registry entries, the
+    module's resolver/controller registration in `@api/<bc>/<bc>.module.ts`,
+    the `<Bc>Module` import in `app.module.ts`, and the
+    handler/service/repository registration in `@app/<bc>/index.ts` — FAIL
+    the run instead of skipping, with an actionable error naming the file,
+    what it needed to append, and the remedy. Silently skipping an append a
+    module needs to function was never an acceptable outcome: without the
+    seed block every `@Auth`-guarded endpoint is unreachable; without the
+    `@api` module registration the app boots fine and every endpoint is
+    simply absent; without the `@app` barrel entry NestJS DI fails at boot.
 
-  Every effective patch is logged `[FILE PATCHED] <path>`, every skipped
-  ignored file `[IGNORED FILE] <path>`, both through the run's injected
-  logger (never a raw `console.log`), and `catalyst generate`'s closing
-  summary reports both counts — patched files, and (when nonzero) "N
+    The hard stop fires only when the append is genuinely DUE. A module
+    whose entry is already present and byte-correct regenerates against an
+    adopted file silently — the sentinel is not a blanket veto on the file,
+    and `catalyst origin ignore` on a REQUIRED-APPEND target does not opt it
+    out, it aborts generation for every module of that bounded context that
+    still needs an entry.
+
+  Every effective patch is logged `[FILE PATCHED] <path>` (per-file detail
+  gated by `--verbose`; the COUNT is always in the closing summary), every
+  skipped ignored file `[IGNORED FILE] <path>`, both through the run's
+  injected logger (never a raw `console.log`), and `catalyst generate`'s
+  closing summary reports both counts — patched files, and (when nonzero) "N
   ignored file(s) skipped."
+
+  A run that ABORTS on the hard stop now still persists the module lock and
+  prints `[PARTIAL EMISSION]`, naming how many files the earlier steps had
+  already written. Without it the lock kept the previous hashes while the
+  files on disk were new, and the next `--force` regen proposed a bogus
+  `.origin` for every one of them.
 
   Also fixed in the same pass: the "effective mutation" comparison itself
   compared a ts-morph re-print (or an unsorted JSON candidate) against the
@@ -398,11 +423,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sorted, so a second, idempotent run reports zero patches.
 
   Non-breaking for FULL-REWRITE targets (same skip behavior, now logged
-  through the shared sink). **BREAKING** for the three REQUIRED-APPEND
-  targets: a project carrying the sentinel on `<bc>.seed.ts`,
-  `<bc>.relations.ts`, or the Drizzle/field-schema registry file now aborts
-  generation for any module that needs to append to it, instead of silently
+  through the shared sink). **BREAKING** for the seven REQUIRED-APPEND
+  targets: a project carrying the sentinel on any of them now aborts
+  generation for a module that needs to append to it, instead of silently
   succeeding with the entry missing.
+
+- **`catalyst add <package> --force` overwrites an existing bounded-context
+  seed, and always did.** Unrelated to the sentinel work above, but easy to
+  mis-read out of it: `add`'s copy step is a plain `copyDirRecursive`, which
+  consults neither `AVOID_OVERWRITING_FILES`, nor the module lock, nor the
+  `// ignored file` sentinel. Without `--force` it skips every file that
+  already exists (and reports the count); WITH `--force` it copies the
+  scaffold's `<bc>.seed.ts` straight over the consumer's, permissions and
+  all. It never honoured the sentinel, so removing the markers from the
+  three shipped seeds did not open this route — but do not read "nothing can
+  overwrite the seed" out of the entry above. `catalyst generate` cannot;
+  `catalyst add --force` can.
 
 - **No dead `Router` injection, no inert dialog.** In `view` mode,
   `<mod>-list.component.ts` previously always imported and injected
