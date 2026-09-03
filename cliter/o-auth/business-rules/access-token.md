@@ -158,21 +158,33 @@ alias de `aggregation`, fila de `paginate` sin tipar, key `as` de REST, oráculo
 
 **Lo que esta regla NO cubre — dicho explícitamente, no redondeado:**
 
-1. El guard rechaza REFERENCIAS de consulta; no enmascara valores devueltos. Una operación `getRaw`
-   (sin `@Format`) seguiría exponiendo el `token` crudo íntegro. Ninguno de los dos módulos la
-   expone hoy, y la plantilla `.eta` de `getRaw` en `packages/cli` no lleva `@Format` — arreglarlo
-   es un cambio de contrato de generación, fuera de alcance de esta regla.
+1. ~~El guard rechaza REFERENCIAS de consulta; no enmascara valores devueltos. Una operación
+   `getRaw` (sin `@Format`) seguiría exponiendo el `token` crudo íntegro. Ninguno de los dos
+   módulos la expone hoy, y la plantilla `.eta` de `getRaw` en `packages/cli` no lleva `@Format` —
+   arreglarlo es un cambio de contrato de generación, fuera de alcance de esta regla.~~ **Cerrado
+   desde el lado del generador** por
+   `openspec/changes/archive/2026-09-03-harden-generator-emission-contract/`: la generación aborta
+   si un agregado declara una propiedad enmascarada y no excluye `getRaw`, y todo `getRaw` restante
+   emite `@Format`. Este párrafo se conserva porque sigue siendo cierto sobre el guard EN SÍ (no
+   enmascara valores devueltos, solo rechaza referencias) — lo que cambia es que la generación ya
+   no permite crear el `getRaw` que lo explotaría.
 2. Un `composeStatement*Hook` sobrescrito sin delegar al default del framework evade el guard para
    esa operación. Ninguna sobreescritura existe hoy en `backend/src`.
 3. Un agregado ausente del registro (`aurora-field-schemas.ts`) no se recorre — fail-open. El
    único cierre es el check estático de `scripts/contracts/masked-property-guard.test.ts`, no el
    runtime.
-4. En un proyecto creado con `catalyst init`, el registro se hereda, pero nada lo mantiene cuando
+4. ~~En un proyecto creado con `catalyst init`, el registro se hereda, pero nada lo mantiene cuando
    se generan módulos nuevos (`code-writer.ts` actualiza `auroraDrizzleSchema` en cada
    `catalyst generate` pero no tiene equivalente para `auroraFieldSchemas`), y
    `scripts/contracts/` no viaja al scaffold. Un módulo nuevo en un proyecto escafoldado entra al
    esquema Drizzle y NO entra al registro del guard, sin que nada falle para decirlo. Cerrarlo
-   pertenece al generador (`packages/cli`), fuera de alcance de esta regla.
+   pertenece al generador (`packages/cli`), fuera de alcance de esta regla.~~ **Cerrado desde el
+   lado del generador** por
+   `openspec/changes/archive/2026-09-03-harden-generator-emission-contract/`: cada
+   `catalyst generate back module` ahora registra el agregado generado en `aurora-field-schemas.ts`
+   (upsert idempotente, aditivo). La reconciliación del registro que un proyecto YA escafoldado
+   heredó del packager sigue sin cerrarse — pertenece al packager, no al generador — y
+   `scripts/contracts/` sigue sin viajar al scaffold.
 
 ### Casos exhaustivos
 
