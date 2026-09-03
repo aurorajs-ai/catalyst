@@ -106,11 +106,11 @@ function buildFileEmissionCtx(schema: ModuleDefinitionSchema): GenerationContext
 }
 
 function makeFileEmissionResult(): GenerationResult {
-  return { declaredSurfaceObligations: [], lockFiles: [], originFiles: [], patchedFiles: [] };
+  return { declaredSurfaceObligations: [], ignoredFiles: [], lockFiles: [], originFiles: [], patchedFiles: [] };
 }
 
 describe('frontend codegen — boolean-field partial does not terminate the host template literal (Defect A)', () => {
-  it('renders a parseable *-form.component.ts for a schema with a boolean property', () => {
+  it('renders a parseable *-form.component.ts for a schema with a boolean property, with the boolean widget actually present', () => {
     withFixturesCwd(() => {
       const schema = loadSchema('o-auth', 'refresh-token');
       const out = render(TEMPLATE_FORM, buildTemplateData(schema));
@@ -120,10 +120,18 @@ describe('frontend codegen — boolean-field partial does not terminate the host
         errors,
         `expected no syntax errors, got:\n${errors.map((e) => ts.flattenDiagnosticMessageText(e.messageText, '\n')).join('\n')}`,
       ).to.have.lengthOf(0);
+
+      // Judgment Day round 1 (confirmed warning): "parses cleanly" alone
+      // would also pass if the generator silently DROPPED the boolean field
+      // instead of rendering it correctly — a different bug that a
+      // syntax-only check cannot see. Assert the partial's own markup
+      // (`boolean-field.eta`'s `<hlm-switch>`) actually made it into the
+      // output, so this test fails on either failure mode.
+      expect(out).to.include('<hlm-switch');
     });
   });
 
-  it('(complementary) a schema with no boolean property still renders a parseable form', () => {
+  it('(complementary) a schema with no boolean property still renders a parseable form, with NO boolean widget markup', () => {
     withFixturesCwd(() => {
       const schema = loadSchema('iam', 'readonly-widget');
       const out = render(TEMPLATE_FORM, buildTemplateData(schema));
@@ -133,6 +141,15 @@ describe('frontend codegen — boolean-field partial does not terminate the host
         errors,
         `expected no syntax errors, got:\n${errors.map((e) => ts.flattenDiagnosticMessageText(e.messageText, '\n')).join('\n')}`,
       ).to.have.lengthOf(0);
+
+      // Judgment Day round 1 (confirmed warning): this case is a
+      // "complementary" negative control against the test above — it must
+      // prove `boolean-field.eta` genuinely never fired, not merely that
+      // ANOTHER, unrelated schema happens to also parse. Without this
+      // assertion the test would still pass if the fixture accidentally
+      // gained a boolean property (or a widget bug rendered a switch that
+      // still happened to parse), silently losing its complementary value.
+      expect(out).to.not.include('<hlm-switch');
     });
   });
 

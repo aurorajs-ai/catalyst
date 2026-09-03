@@ -45,7 +45,7 @@ function buildCtx(schema: ModuleDefinitionSchema): GenerationContext {
 }
 
 function makeResult(): GenerationResult {
-  return { declaredSurfaceObligations: [], lockFiles: [], originFiles: [], patchedFiles: [] };
+  return { declaredSurfaceObligations: [], ignoredFiles: [], lockFiles: [], originFiles: [], patchedFiles: [] };
 }
 
 function makeSchema(overrides: Partial<ModuleDefinitionSchema>): ModuleDefinitionSchema {

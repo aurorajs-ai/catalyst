@@ -137,9 +137,12 @@ export async function formatFrontWorkspaceFiles(
  * by every frontend package installer so a single failing step never aborts the
  * whole install.
  */
-export function safeRun(label: string, fn: () => void): void {
+export async function safeRun(
+  label: string,
+  fn: () => Promise<void> | void,
+): Promise<void> {
   try {
-    fn();
+    await fn();
   } catch (error) {
     console.warn(
       `[aurora-catalyst:front-installer] ${label} skipped: ${(error as Error).message}`,

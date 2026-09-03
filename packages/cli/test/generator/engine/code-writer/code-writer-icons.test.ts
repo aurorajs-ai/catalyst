@@ -100,7 +100,7 @@ describe("CodeWriter icons", () => {
       sandbox.cleanup();
     });
 
-    it('emits sorted, deduplicated icon set from root + nested NavItems', () => {
+    it('emits sorted, deduplicated icon set from root + nested NavItems', async () => {
       writeNavigation(
         sandbox.srcDir,
         'iam',
@@ -120,7 +120,7 @@ describe("CodeWriter icons", () => {
         ]`,
       );
 
-      makeCodeWriter(sandbox.srcDir).generateFrontIconsProviders('src', 'iam');
+      await makeCodeWriter(sandbox.srcDir).generateFrontIconsProviders('src', 'iam');
 
       const out = readAggregator(sandbox.srcDir, 'iam');
       expect(out).to.contain(
@@ -131,7 +131,7 @@ describe("CodeWriter icons", () => {
       expect((out.match(/lucideUsers/g) ?? []).length).to.equal(2); // one in import, one in object literal
     });
 
-    it('emits empty aggregator when navigation declares no icons', () => {
+    it('emits empty aggregator when navigation declares no icons', async () => {
       writeNavigation(
         sandbox.srcDir,
         'iam',
@@ -148,15 +148,15 @@ describe("CodeWriter icons", () => {
         ]`,
       );
 
-      makeCodeWriter(sandbox.srcDir).generateFrontIconsProviders('src', 'iam');
+      await makeCodeWriter(sandbox.srcDir).generateFrontIconsProviders('src', 'iam');
 
       const out = readAggregator(sandbox.srcDir, 'iam');
       expect(out).to.not.contain("from '@ng-icons/lucide'");
       expect(out).to.contain('export const iamIcons = {};');
     });
 
-    it('is a no-op when the navigation file does not exist', () => {
-      makeCodeWriter(sandbox.srcDir).generateFrontIconsProviders('src', 'iam');
+    it('is a no-op when the navigation file does not exist', async () => {
+      await makeCodeWriter(sandbox.srcDir).generateFrontIconsProviders('src', 'iam');
 
       expect(
         fs.existsSync(
@@ -209,10 +209,10 @@ describe("CodeWriter icons", () => {
   export class NavMain {}
   `;
 
-    it('adds the import and spread on first registration', () => {
+    it('adds the import and spread on first registration', async () => {
       const file = writeNavMain(baseNavMain);
 
-      makeCodeWriter(sandbox.srcDir).registerBcAggregatorInNavMain('src', 'iam');
+      await makeCodeWriter(sandbox.srcDir).registerBcAggregatorInNavMain('src', 'iam');
 
       const out = fs.readFileSync(file, 'utf8');
       expect(out).to.contain(
@@ -222,17 +222,17 @@ describe("CodeWriter icons", () => {
       expect(out).to.contain('lucideSquareTerminal'); // framework icon preserved
     });
 
-    it('is a no-op on second registration for the same BC', () => {
+    it('is a no-op on second registration for the same BC', async () => {
       writeNavMain(baseNavMain);
       const writer = makeCodeWriter(sandbox.srcDir);
 
-      writer.registerBcAggregatorInNavMain('src', 'iam');
+      await writer.registerBcAggregatorInNavMain('src', 'iam');
       const after1 = fs.readFileSync(
         path.join(sandbox.srcDir, 'app/domains/admin/layout/sidebar/nav-main.ts'),
         'utf8',
       );
 
-      writer.registerBcAggregatorInNavMain('src', 'iam');
+      await writer.registerBcAggregatorInNavMain('src', 'iam');
       const after2 = fs.readFileSync(
         path.join(sandbox.srcDir, 'app/domains/admin/layout/sidebar/nav-main.ts'),
         'utf8',
@@ -241,12 +241,12 @@ describe("CodeWriter icons", () => {
       expect(after2).to.equal(after1);
     });
 
-    it('appends spreads for multiple BCs in registration order', () => {
+    it('appends spreads for multiple BCs in registration order', async () => {
       writeNavMain(baseNavMain);
       const writer = makeCodeWriter(sandbox.srcDir);
 
-      writer.registerBcAggregatorInNavMain('src', 'iam');
-      writer.registerBcAggregatorInNavMain('src', 'commerce');
+      await writer.registerBcAggregatorInNavMain('src', 'iam');
+      await writer.registerBcAggregatorInNavMain('src', 'commerce');
 
       const out = fs.readFileSync(
         path.join(sandbox.srcDir, 'app/domains/admin/layout/sidebar/nav-main.ts'),
@@ -258,7 +258,7 @@ describe("CodeWriter icons", () => {
       expect(commercePos).to.be.greaterThan(iamPos);
     });
 
-    it('skips with warning when provideIcons argument is non-canonical', () => {
+    it('skips with warning when provideIcons argument is non-canonical', async () => {
       const customNavMain = `
   import { Component } from '@angular/core';
   import { provideIcons } from '@ng-icons/core';
@@ -275,14 +275,14 @@ describe("CodeWriter icons", () => {
       const file = writeNavMain(customNavMain);
       const before = fs.readFileSync(file, 'utf8');
 
-      makeCodeWriter(sandbox.srcDir).registerBcAggregatorInNavMain('src', 'iam');
+      await makeCodeWriter(sandbox.srcDir).registerBcAggregatorInNavMain('src', 'iam');
 
       const after = fs.readFileSync(file, 'utf8');
       expect(after).to.equal(before);
     });
 
-    it('is a no-op when nav-main.ts does not exist', () => {
-      makeCodeWriter(sandbox.srcDir).registerBcAggregatorInNavMain('src', 'iam');
+    it('is a no-op when nav-main.ts does not exist', async () => {
+      await makeCodeWriter(sandbox.srcDir).registerBcAggregatorInNavMain('src', 'iam');
       // No file to assert; the call returning without throwing is the assertion.
     });
   });

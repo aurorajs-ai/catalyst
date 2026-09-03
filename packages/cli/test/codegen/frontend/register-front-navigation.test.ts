@@ -126,10 +126,10 @@ function extractNavMainBody(text: string): string {
 
 describe('CodeWriter.registerFrontNavigation()', () => {
   describe('(a) EMPTY navMain array', () => {
-    it('inserts exactly one spread with NO leading comma (no sparse-array elision)', () => {
+    it('inserts exactly one spread with NO leading comma (no sparse-array elision)', async () => {
       const { cleanup, codeWriter, navDataPath } = setupTempDir('');
       try {
-        codeWriter.registerFrontNavigation();
+        await codeWriter.registerFrontNavigation();
         const text = readNavData(navDataPath);
 
         // Must contain the spread
@@ -152,10 +152,10 @@ describe('CodeWriter.registerFrontNavigation()', () => {
       }
     });
 
-    it('imports the bc navigation module', () => {
+    it('imports the bc navigation module', async () => {
       const { cleanup, codeWriter, navDataPath } = setupTempDir('');
       try {
-        codeWriter.registerFrontNavigation();
+        await codeWriter.registerFrontNavigation();
         const text = readNavData(navDataPath);
         expect(text).to.include("from './apps/iam'");
         expect(text).to.include('iamNavigation');
@@ -166,11 +166,11 @@ describe('CodeWriter.registerFrontNavigation()', () => {
   });
 
   describe('(b) single element WITHOUT trailing comma', () => {
-    it('inserts a comma before the spread', () => {
+    it('inserts a comma before the spread', async () => {
       const fixture = `\n  { label: 'Users', route: '/users' }\n`;
       const { cleanup, codeWriter, navDataPath } = setupTempDir(fixture);
       try {
-        codeWriter.registerFrontNavigation();
+        await codeWriter.registerFrontNavigation();
         const text = readNavData(navDataPath);
 
         expect(text).to.include('...iamNavigation');
@@ -186,11 +186,11 @@ describe('CodeWriter.registerFrontNavigation()', () => {
   });
 
   describe('(c) single element WITH trailing comma', () => {
-    it('does NOT insert a double comma before the spread', () => {
+    it('does NOT insert a double comma before the spread', async () => {
       const fixture = `\n  { label: 'Users', route: '/users' },\n`;
       const { cleanup, codeWriter, navDataPath } = setupTempDir(fixture);
       try {
-        codeWriter.registerFrontNavigation();
+        await codeWriter.registerFrontNavigation();
         const text = readNavData(navDataPath);
 
         expect(text).to.include('...iamNavigation');
@@ -208,11 +208,11 @@ describe('CodeWriter.registerFrontNavigation()', () => {
   });
 
   describe('(d) multiple elements', () => {
-    it('inserts the spread after all existing elements', () => {
+    it('inserts the spread after all existing elements', async () => {
       const fixture = `\n  { label: 'Users', route: '/users' },\n  { label: 'Roles', route: '/roles' },\n`;
       const { cleanup, codeWriter, navDataPath } = setupTempDir(fixture);
       try {
-        codeWriter.registerFrontNavigation();
+        await codeWriter.registerFrontNavigation();
         const text = readNavData(navDataPath);
 
         expect(text).to.include('...iamNavigation');
@@ -225,10 +225,10 @@ describe('CodeWriter.registerFrontNavigation()', () => {
   });
 
   describe('(e) idempotency', () => {
-    it('running twice does NOT add a duplicate spread', () => {
+    it('running twice does NOT add a duplicate spread', async () => {
       const { cleanup, codeWriter, navDataPath } = setupTempDir('');
       try {
-        codeWriter.registerFrontNavigation();
+        await codeWriter.registerFrontNavigation();
 
         // Count occurrences of the spread in the output
         const text = readNavData(navDataPath);
@@ -239,11 +239,11 @@ describe('CodeWriter.registerFrontNavigation()', () => {
       }
     });
 
-    it('re-running in the same cwd is a no-op (import guard fires first)', () => {
+    it('re-running in the same cwd is a no-op (import guard fires first)', async () => {
       const fixture = `\n  { label: 'Users', route: '/users' },\n`;
       const { cleanup, codeWriter, navDataPath } = setupTempDir(fixture);
       try {
-        codeWriter.registerFrontNavigation();
+        await codeWriter.registerFrontNavigation();
         const afterFirst = readNavData(navDataPath);
 
         // Create a second CodeWriter in the same cwd and call again
@@ -257,7 +257,7 @@ describe('CodeWriter.registerFrontNavigation()', () => {
           moduleNames: '',
           srcDirectory: SRC_DIR,
         });
-        codeWriter2.registerFrontNavigation();
+        await codeWriter2.registerFrontNavigation();
         const afterSecond = readNavData(navDataPath);
 
         expect(afterSecond).to.equal(afterFirst);

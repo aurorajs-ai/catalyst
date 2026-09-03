@@ -69,6 +69,13 @@ Los cuatro, verificados hoy contra el código (no contra el memo):
 > artifact-language contract. The four original defects above and their decisions are left in
 > Spanish, byte-for-byte: they were settled, and re-translating settled prose risks distorting a
 > decision nobody asked to revisit.
+>
+> **Later addendum (Judgment Day round 1, same change, still 2026-09-03):** an EIGHTH defect,
+> found while implementing the seven below — not by the two archived changes this amendment
+> sources from — is recorded as **Defect J** (H and I are already taken by the declined items
+> below), after Defect G. The counts below ("seven"/"six")
+> describe this amendment's own decision as made; they are left as the historical record rather
+> than rewritten to eight, and Defect J carries its own grouping justification in place.
 
 Two changes archived on 2026-09-02 and 2026-09-03 recorded nine further generator defects and
 routed every one of them to this change. Seven are absorbed here; two are declined, with a home,
@@ -224,6 +231,62 @@ in kind: `saveLockFiles` must MERGE, preserving the entry of a tracked path this
 did not render, instead of replacing the array. Kept as its own defect with its own requirement,
 cross-referenced from defect 1, rather than folded into it.
 
+#### Defect J — `isI18n: true` on a masked (`secret`/`password`) property silently drops the mask
+
+Found during Judgment Day round 1 review of this change's own C/D fixes — same family, not a new
+root: `property-mappers.ts::makeScalarEntry` (`packages/cli/src/generator/domain/property-mappers.ts:663-669`)
+re-types an `isI18n` field's `FieldSchema` entry to `'jsonb'` under the (default) embedded i18n
+strategy, discarding the DECLARED `secret`/`password` type before it ever reaches the FieldSchema.
+`@Format`'s masked-property check matches on that declared type, so a property marked BOTH
+`isI18n: true` and `type: secret`/`password` is registered and emitted completely unmasked, in
+every locale — exactly the "declares masked, must type and register as masked" half of this
+change's own root statement above, just triggered by a different combinator (`isI18n`, not
+`getRaw`) than Defect C. `i18nStrategy: 'table'` is unaffected: the field stays a plain scalar
+column there, validated against its declared type, same as a non-i18n masked property.
+
+**Grouping justification (one line):** same root as Defect C (a masked property's declared type
+must survive to the FieldSchema the masking check reads) — Defect C closed the `getRaw` combinator,
+this closes the `isI18n` combinator; two call sites of the same underlying guarantee, not two
+different guarantees.
+
+**Fix, mirroring Defect C exactly:** `validateMaskedPropertyNotEmbeddedI18n`
+(`back.handler.ts`) — a pure, fail-fast schema check run FIRST in `generateBackModule` (both on
+`ctx.schema` and on every many-to-many pivot's `buildPivotSchema`, beside Defect C's own guard),
+aborting before any file is written when a masked property also declares `isI18n: true` under a
+non-`table` i18n strategy. Remedy named in the error: drop `isI18n` from the property, or set the
+module's `i18nStrategy` to `'table'`.
+
+**Cost, measured rather than assumed: zero breakage in this repository.** Swept all 77
+`cliter/**/*.aurora.yaml` module documents (own properties and every many-to-many pivot's
+properties) for the combination — **0 offenders**. Breaking only for an external consumer YAML
+that happens to declare it.
+
+### Residuals from Judgment Day round 1 (recorded, not fixed here)
+
+Identified during the round 1 review of this change's own C/D/F fixes. Out of scope for this
+change (each widens the surface beyond what C/D/F set out to close); recorded here so they are not
+silently lost, and are available as a starting point for a future change:
+
+- **Own (non-relation) scalar columns keep `filterable: true` regardless of SQL type.** Defect F
+  (above) closes the `iLike`-against-non-text risk for RELATION columns only (a column whose
+  `displayField` resolves through a FK/HasOne/m2m target). A module's OWN scalar column — e.g. a
+  `uuid`/numeric/date property declared directly on the aggregate — still emits `filterable: true`
+  unconditionally, carrying the identical `42883` risk Defect F was measured against. Scope note,
+  not an over-claim: Defect F's fixture and predicate were built around the relation-column
+  incident specifically; extending the same predicate to own columns is a larger, separately-
+  scoped change (every `.columns.ts.eta` own-column branch, not just the three relation branches).
+- **The REST DTO surface never gates a masked (`secret`/`password`) property.** `@Format` masks a
+  field on the GraphQL read path; the REST controllers' response DTOs are a separate emission with
+  no equivalent check, so a masked property could be exposed unmasked through the REST surface even
+  where the GraphQL surface correctly masks it. Not measured against a live aggregate in this
+  review round — recorded as a gap to verify and close in a dedicated change.
+- **The `getRaw` SDL declaration and its resolver's actual return shape can diverge.** `getRaw`
+  returns caller-supplied SQL results shaped by the caller's own query, not necessarily the
+  aggregate's declared GraphQL type — the SDL signature is a best-effort declaration, not a
+  guarantee the resolver's runtime shape actually satisfies it. Orthogonal to the masking guarantee
+  Defect C closes (which is about REFUSING `getRaw` on a masked aggregate, not about the shape of
+  what it returns when allowed) — recorded separately so it is not conflated with Defect C's scope.
+
 ### Not absorbed — declined with a home, not forced in
 
 #### H — "list-cell icons are not declared by the list template" — MIS-DIAGNOSED, not a generator defect
@@ -256,7 +319,7 @@ the `.eta` fix the archived note points at.
 
 Archived as task 12.6(2). Verified:
 `packages/cli/src/templates/backend/application/src/@config/drizzle/aurora-field-schemas.ts` carries
-63 `@app/**` imports and its sibling `aurora-drizzle-schema.ts` carries 13, while the scaffold ships
+60 `@app/**` imports and its sibling `aurora-drizzle-schema.ts` carries 12, while the scaffold ships
 no `src/@app/` directory at all — neither file compiles as shipped.
 
 **Defect D does NOT resolve it, and this amendment says so rather than rounding up.** D makes the
@@ -318,7 +381,12 @@ question of whether `scripts/contracts/` should travel to the scaffold at all (a
 - **The module lock preserves entries for files the run did not render** (G): `saveLockFiles` merges
   instead of replacing, so a path excluded by `excludedOperations` or patched only by the
   `CodeWriter` keeps its integrity entry and the next regen still produces an `.origin` for it.
-- **Still no schema change** (`aurora-json-schema`): none of the seven absorbed defects needs new
+- **A masked property can no longer silently lose its mask via `isI18n`** (J, found during this
+  change's own Judgment Day round 1): generation aborts before any file is written when a property
+  declares BOTH a masked type (`secret`/`password`) and `isI18n: true` under a non-`table` i18n
+  strategy — the embedded strategy re-types the field-schema entry to `jsonb`, discarding the
+  masked type `@Format`'s check reads. Same guarantee as Defect C, different combinator.
+- **Still no schema change** (`aurora-json-schema`): none of the eight absorbed defects needs new
   vocabulary in `aurora-2.0.json`. The one item that would (H, a declarative badge-icon primitive)
   is explicitly declined above.
 

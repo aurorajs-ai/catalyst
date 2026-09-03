@@ -21,6 +21,14 @@ describe('relation-search-eligibility', () => {
       expect(isTextShapedPropertyType('password')).to.equal(true);
     });
 
+    // Judgment Day round 1 (confirmed warning): `enum` is emitted as a
+    // Postgres `varchar` column (`DRIZZLE_COLUMNS.enum`, config.ts) — `iLike`
+    // works against it. Excluding it removed WORKING search/filter and made
+    // the "NOT searchable/filterable" comment lie about why.
+    it('is true for enum (emitted as a Postgres varchar column)', () => {
+      expect(isTextShapedPropertyType('enum')).to.equal(true);
+    });
+
     it('is false for id (uuid) and the numeric/date/boolean family', () => {
       expect(isTextShapedPropertyType('id')).to.equal(false);
       expect(isTextShapedPropertyType('int')).to.equal(false);

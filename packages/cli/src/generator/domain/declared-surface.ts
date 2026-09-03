@@ -61,12 +61,23 @@ function extractGraphqlImportNames(contents: string): string[] {
 }
 
 /**
- * A `@api/graphql` type belongs to this module's own SDL when it carries the
- * bounded context's PascalCase prefix AND the module's PascalCase name
- * (singular or plural) — the exact naming convention the SDL template itself
- * follows (`<Bc>Create<Mod>Input`, `<Bc>Update<Mods>Input`, the aggregate
- * type `<Bc><Mod>` itself). This keeps the check from misfiring on another
- * module's type imported for a relation column.
+ * A `@api/graphql` type belongs to this module's own SDL when it matches one
+ * of the exact shapes the SDL template emits for it (see the file header for
+ * the six declaration lines): the aggregate type `<Bc><Mod>`, its
+ * `<Bc><Mod>CustomFieldValue` satellite, its `<Bc><Mod><Prop>Enum` siblings
+ * (property name unknown here, so anchored at BOTH ends — starts with
+ * `<Bc><Mod>`, ends with `Enum`), and the three verb-infix input shapes
+ * (`<Bc>Create<Mod>Input`, `<Bc>Update<Mod>ByIdInput`,
+ * `<Bc>Update<Mods>Input`).
+ *
+ * Judgment Day round 1 (confirmed warning): an earlier version matched with
+ * `.startsWith(bcPascal) && .includes(modPascal)`, which is a loose
+ * "appears anywhere" check — `OAuthApplicationClient` (the o-auth
+ * `application-client` PIVOT's own aggregate type) then matched module
+ * 'client' (and, unreported until measured, also 'application') purely
+ * because that substring occurs later in the composite name. Anchoring each
+ * shape to the exact position the template puts the module segment in
+ * closes both false positives while keeping every real shape matching.
  */
 function belongsToModule(
   importedType: string,
@@ -77,10 +88,15 @@ function belongsToModule(
   const bcPascal = toPascalCase(boundedContextName);
   const modPascal = toPascalCase(moduleName);
   const modsPascal = toPascalCase(moduleNames);
+  const bcMod = `${bcPascal}${modPascal}`;
 
   return (
-    importedType.startsWith(bcPascal) &&
-    (importedType.includes(modPascal) || importedType.includes(modsPascal))
+    importedType === bcMod ||
+    importedType === `${bcMod}CustomFieldValue` ||
+    (importedType.startsWith(bcMod) && importedType.endsWith('Enum')) ||
+    importedType === `${bcPascal}Create${modPascal}Input` ||
+    importedType === `${bcPascal}Update${modPascal}ByIdInput` ||
+    importedType === `${bcPascal}Update${modsPascal}Input`
   );
 }
 

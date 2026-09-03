@@ -92,8 +92,16 @@ describe('frontend codegen — relation column search/filter eligibility (Defect
       expect(column).to.include('sortable: true');
       expect(column).to.include("label: () => translator?.translate('iam.relation-search-eligibility.SectionIdDisplay')");
       expect(column).to.match(
-        /\/\/ NOT searchable\/filterable:.*\n.*section\.id.*uuid.*\n.*Postgres has no `uuid ~~\* text` operator/,
+        /\/\/ NOT searchable\/filterable:.*\n.*section\.id.*uuid.*\n.*Postgres has no 'uuid ~~\* text' operator/,
       );
+      // Judgment Day round 1 (confirmed warning, eta-templating Rule 4c):
+      // the "NOT searchable/filterable" COMMENT must never emit a literal
+      // backtick (the column's `cell: (info) => \`${...}\`` template literal
+      // is unrelated code, not this comment, and is expected to have one).
+      const commentLines = column
+        .split('\n')
+        .filter((line) => line.trim().startsWith('//'));
+      expect(commentLines.join('\n')).to.not.include('`');
     });
 
     it('(b complementary) text target (varchar) — BOTH flags still present', () => {

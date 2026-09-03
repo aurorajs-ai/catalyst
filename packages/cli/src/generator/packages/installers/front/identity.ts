@@ -36,21 +36,24 @@ export default async function install(
   for (const bc of ['iam', 'o-auth']) {
     const cw = ctx.codeWriterFor(bc);
 
-    safeRun(`declareFrontBoundedContext(${bc})`, () =>
+    // eslint-disable-next-line no-await-in-loop
+    await safeRun(`declareFrontBoundedContext(${bc})`, () =>
       cw.declareFrontBoundedContext(),
     );
 
-    safeRun(`registerFrontNavigation(${bc})`, () =>
+    // eslint-disable-next-line no-await-in-loop
+    await safeRun(`registerFrontNavigation(${bc})`, () =>
       cw.registerFrontNavigation(),
     );
 
-    safeRun(`registerBcAggregatorInNavMain(${bc})`, () =>
+    // eslint-disable-next-line no-await-in-loop
+    await safeRun(`registerBcAggregatorInNavMain(${bc})`, () =>
       cw.registerBcAggregatorInNavMain(ctx.srcDirectory, bc),
     );
   }
 
   // 2. Swap the CurrentAccountService provider to use the IAM adapter (iam-specific, idempotent)
-  safeRun('swapCurrentAccountAdapter', () => swapCurrentAccountAdapter(ctx));
+  await safeRun('swapCurrentAccountAdapter', () => swapCurrentAccountAdapter(ctx));
 
   // 3. Consumer-Prettier format pass on the four touched shared files (non-fatal)
   await formatFrontWorkspaceFiles(ctx, [

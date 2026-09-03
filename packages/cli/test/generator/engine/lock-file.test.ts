@@ -137,6 +137,74 @@ describe('lock-file merge (Defect G)', () => {
       ]);
       expect(merged).to.have.length(3);
     });
+
+    // Judgment Day round 1 (Security LOW, hardening): `mergeLockFiles` joined
+    // `previous.path`/`rendered.path` straight into `path.join(cwd, ...)`
+    // with no containment check. A lock.json entry (hand-edited, or from a
+    // future untrusted import/merge feature) carrying a `../` traversal or
+    // an absolute path would resolve OUTSIDE the project; if that path
+    // happens to exist, the entry survived into the merged lock untouched —
+    // a lock the rest of the pipeline (isFileUnmodified, `.origin` decisions)
+    // treats as authoritative for a path the generator does not own.
+    it('(security) a previous entry whose path traverses OUTSIDE cwd to a REAL file is dropped, not merged', () => {
+      // A second, unrelated sandbox — a real file that genuinely exists, so
+      // the assertion exercises the actual `existsSync(path.join(cwd, ...))`
+      // gate rather than happening to pass because a guessed path doesn't
+      // exist in this environment (tmpdir depth varies by OS/CI).
+      const outsideSandbox = makeSandbox();
+      touch(outsideSandbox.cwd, 'secret.txt');
+      const escapingRelativePath = path
+        .relative(sandbox.cwd, path.join(outsideSandbox.cwd, 'secret.txt'))
+        .split(path.sep)
+        .join('/');
+
+      try {
+        const previous: LockFile[] = [
+          { integrity: 'sha1:escape', path: escapingRelativePath },
+        ];
+        const rendered: LockFile[] = [];
+
+        const merged = mergeLockFiles(previous, rendered, sandbox.cwd);
+
+        expect(merged).to.deep.equal([]);
+      } finally {
+        outsideSandbox.cleanup();
+      }
+    });
+
+    it('(security) a previous entry with an absolute path is dropped, not merged (categorical rule, not an existsSync accident)', () => {
+      const previous: LockFile[] = [
+        { integrity: 'sha1:escape', path: '/etc/passwd' },
+      ];
+      const rendered: LockFile[] = [];
+
+      const merged = mergeLockFiles(previous, rendered, sandbox.cwd);
+
+      expect(merged).to.deep.equal([]);
+    });
+
+    it('(security) a RENDERED entry whose path escapes cwd is also dropped, not merged', () => {
+      const previous: LockFile[] = [];
+      const rendered: LockFile[] = [
+        { integrity: 'sha1:escape', path: '../outside-project.ts' },
+      ];
+
+      const merged = mergeLockFiles(previous, rendered, sandbox.cwd);
+
+      expect(merged).to.deep.equal([]);
+    });
+
+    it('(security complementary) a normal relative path nested under cwd is unaffected by the containment check', () => {
+      touch(sandbox.cwd, 'backend/src/@app/iam/iam.seed.ts');
+      const previous: LockFile[] = [
+        { integrity: 'sha1:fine', path: 'backend/src/@app/iam/iam.seed.ts' },
+      ];
+      const rendered: LockFile[] = [];
+
+      const merged = mergeLockFiles(previous, rendered, sandbox.cwd);
+
+      expect(merged).to.deep.equal(previous);
+    });
   });
 
   describe('saveLockFiles + loadLockFiles round-trip', () => {
@@ -177,12 +245,19 @@ describe('lock-file merge (Defect G)', () => {
     });
   });
 
-  // Task 11.5: the seam where Defect G (lock merge) meets section 4 (the
-  // `ignored file` sentinel every CodeWriter patcher now honours). An ignored
-  // `<bc>.seed.ts` is skipped by `addSeedPermissions` — reported as ignored,
-  // never as patched — and its PRE-EXISTING lock entry must survive the merge
-  // unchanged, exactly like any other "not rendered this run" path.
-  describe('lock merge x ignored-file sentinel (task 11.5)', () => {
+  // Task 11.5 (amended, Judgment Day round 1 finding 1): the seam where
+  // Defect G (lock merge) meets section 4's `ignored file` sentinel — AND
+  // the new REQUIRED-APPEND hard-stop rule. `<bc>.seed.ts` is one of the
+  // four required-append targets: the module cannot function without its
+  // permission block, so `addSeedPermissions` no longer silently skips an
+  // ignored seed — it THROWS, naming the file and the remedy, and generation
+  // aborts before the lock is even saved. The "not rendered but still on
+  // disk → preserved" merge guarantee this task originally demonstrated on
+  // `addSeedPermissions` now applies only to the thirteen FULL-REWRITE
+  // patchers (routes, navigation, icons, translations, …) — already pinned
+  // end-to-end in `code-writer-ignored-file-and-mutation-log.test.ts`'s case
+  // (a) — so this test now pins the throw contract instead.
+  describe('required-append hard stop x ignored-file sentinel (task 11.5, amended)', () => {
     let sandbox: ReturnType<typeof makeSandbox>;
     let originalCwd: string;
 
@@ -205,7 +280,7 @@ describe('lock-file merge (Defect G)', () => {
       sandbox.cleanup();
     });
 
-    it('a seed.ts marked "// ignored file" is skipped (reported as ignored, not patched) AND its lock entry survives the merge', () => {
+    it('a seed.ts marked "// ignored file" makes addSeedPermissions THROW, naming the file and the remedy — never a silent skip', async () => {
       const seedPath = 'backend/src/@app/o-auth/o-auth.seed.ts';
       touch(sandbox.cwd, seedPath);
       fs.writeFileSync(
@@ -229,21 +304,55 @@ describe('lock-file merge (Defect G)', () => {
         srcDirectory: 'backend/src',
         verbose: false,
       });
-      writer.addSeedPermissions();
 
-      // process.chdir() resolves symlinks (e.g. macOS /var -> /private/var),
-      // so re-derive the expected absolute path from the CURRENT cwd rather
-      // than the pre-chdir sandbox.cwd string.
-      const expectedAbsoluteSeedPath = path.join(process.cwd(), seedPath);
-      expect(writer.getIgnoredFilePaths()).to.include(expectedAbsoluteSeedPath);
-      expect(writer.getPatchedFilePaths()).to.not.include(expectedAbsoluteSeedPath);
+      let caught: unknown;
+      try {
+        await writer.addSeedPermissions();
+      } catch (error) {
+        caught = error;
+      }
 
-      // Not rendered this run (addSeedPermissions never pushes to lockFiles),
-      // but still on disk (ignored, not deleted) — the merge must preserve it.
-      const previous: LockFile[] = [{ integrity: 'sha1:seed-hash', path: seedPath }];
-      const merged = mergeLockFiles(previous, [], sandbox.cwd);
+      expect(caught).to.be.instanceOf(Error);
+      const { message } = caught as Error;
+      expect(message).to.contain(seedPath);
+      expect(message).to.contain('REQUIRED-APPEND');
+      expect(message).to.match(/remove the "\/\/ ignored file" marker/);
 
-      expect(merged).to.deep.equal(previous);
+      // The run never reached the point of recording anything — neither
+      // ignored (that reporting is for the skip-and-continue full-rewrite
+      // patchers) nor patched.
+      expect(writer.getIgnoredFilePaths()).to.deep.equal([]);
+      expect(writer.getPatchedFilePaths()).to.deep.equal([]);
+    });
+
+    it('(complementary) a NOT-ignored seed.ts still gets its permission block appended normally', async () => {
+      const seedPath = 'backend/src/@app/o-auth/o-auth.seed.ts';
+      touch(sandbox.cwd, seedPath);
+      fs.writeFileSync(
+        path.join(sandbox.cwd, seedPath),
+        [
+          "export const boundedContexts = [{ id: '00000000-0000-0000-0000-000000000000' }];",
+          'export const permissions = [];',
+        ].join('\n'),
+        'utf8',
+      );
+
+      const writer = new CodeWriter({
+        aggregateName: 'OAuthAccessToken',
+        apiDirectory: '@api',
+        appDirectory: '@app',
+        boundedContextName: 'o-auth',
+        hasI18n: false,
+        moduleName: 'access-token',
+        moduleNames: 'access-tokens',
+        srcDirectory: 'backend/src',
+        verbose: false,
+      });
+
+      await writer.addSeedPermissions();
+
+      const written = fs.readFileSync(path.join(sandbox.cwd, seedPath), 'utf8');
+      expect(written).to.contain("'oAuth.accessToken.access'");
     });
   });
 });

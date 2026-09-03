@@ -31,6 +31,7 @@ import {
   hasFormTabsProperties,
   hasI18nProperties,
   isFormComponentEmitted,
+  isOperationExcluded,
 } from '../domain/property-filters.js';
 import { loadSchema } from '../domain/schema-loader.js';
 import { WidgetType } from '../domain/widget-type.js';
@@ -59,6 +60,7 @@ export async function generateFrontModule(
   const { schema } = ctx;
   const result: GenerationResult = {
     declaredSurfaceObligations: [],
+    ignoredFiles: [],
     lockFiles: [],
     originFiles: [],
     patchedFiles: [],
@@ -251,6 +253,7 @@ async function runFrontPackageInstaller(
       appDirectory: APP_CONTAINER,
       boundedContextName,
       hasI18n: false,
+      logger,
       moduleName: '',
       moduleNames: '',
       srcDirectory,
@@ -370,6 +373,41 @@ export async function generateModuleFiles(
     '',
     options,
     result,
+  );
+
+  // Judgment Day round 1 (confirmed warning): when `isFormComponentEmitted`
+  // turns false (dialog mode, both `create` and `updateById` excluded) and a
+  // `<mod>-form.component.ts` is STILL sitting on disk — from before the
+  // schema changed shape, or from a hand-written crash-recovery artifact —
+  // nobody was told. The two real orphans this week
+  // (`access-token-form.component.ts`, `refresh-token-form.component.ts`)
+  // were found by hand. Reuses `emitOrphanPivotFilesWarning`'s exact
+  // reporting shape — no parallel mechanism.
+  if (!isFormComponentEmitted(schema)) {
+    emitOrphanFormComponentWarning(bcKebab, modKebab, outputBase);
+  }
+}
+
+/**
+ * Sibling of `emitOrphanPivotFilesWarning`, same reporting shape: when
+ * `<mod>-form.component.ts` is no longer emitted (dialog mode, both `create`
+ * and `updateById` excluded) but still exists on disk, warn instead of
+ * leaving it to be found by hand.
+ */
+function emitOrphanFormComponentWarning(
+  bcKebab: string,
+  modKebab: string,
+  outputBase: string,
+): void {
+  const formFile = `${modKebab}-form.component.ts`;
+  const formPath = join(outputBase, modKebab, 'features', formFile);
+  if (!fs.existsSync(formPath)) return;
+
+  console.warn(
+    `[ORPHAN FORM COMPONENT] ${bcKebab}/${modKebab}/features/${formFile} — no longer generated: ` +
+      `\`front.detailMode: dialog\` with both \`create\` and \`updateById\` excluded leaves no ` +
+      `affordance to open the dialog this form would be embedded in. Safe to delete if nothing ` +
+      `else imports it.`,
   );
 }
 
@@ -494,9 +532,12 @@ function emitOrphanPivotFilesWarning(
   }
 }
 
-function safeCodeWriterRun(label: string, fn: () => void): void {
+async function safeCodeWriterRun(
+  label: string,
+  fn: () => Promise<void>,
+): Promise<void> {
   try {
-    fn();
+    await fn();
   } catch (error) {
     logger.log(`[code-writer] ${label} skipped: ${(error as Error).message}`);
   }
@@ -517,17 +558,18 @@ async function addReferences(
     detailMode: schema.front?.detailMode,
     excludedOperations: schema.excludedOperations,
     hasI18n: hasI18nProperties(schema.aggregateProperties),
+    logger,
     moduleName: schema.moduleName.toLowerCase(),
     moduleNames: schema.moduleNames.toLowerCase(),
     srcDirectory: srcDir,
     verbose: ctx.flags.verbose,
   });
 
-  safeCodeWriterRun('generateFrontRoutes', () => codeWriter.generateFrontRoutes());
-  safeCodeWriterRun('declareFrontBoundedContext', () =>
+  await safeCodeWriterRun('generateFrontRoutes', () => codeWriter.generateFrontRoutes());
+  await safeCodeWriterRun('declareFrontBoundedContext', () =>
     codeWriter.declareFrontBoundedContext(),
   );
-  safeCodeWriterRun('generateFrontNavigation', () =>
+  await safeCodeWriterRun('generateFrontNavigation', () =>
     codeWriter.generateFrontNavigation(
       srcDir,
       schema.boundedContextName,
@@ -536,30 +578,31 @@ async function addReferences(
       schema.front?.outlineIcon,
     ),
   );
-  safeCodeWriterRun('generateFrontIconsProviders', () =>
+  await safeCodeWriterRun('generateFrontIconsProviders', () =>
     codeWriter.generateFrontIconsProviders(srcDir, schema.boundedContextName),
   );
-  safeCodeWriterRun('registerBcAggregatorInNavMain', () =>
+  await safeCodeWriterRun('registerBcAggregatorInNavMain', () =>
     codeWriter.registerBcAggregatorInNavMain(srcDir, schema.boundedContextName),
   );
-  safeCodeWriterRun('registerFrontNavigation', () =>
+  await safeCodeWriterRun('registerFrontNavigation', () =>
     codeWriter.registerFrontNavigation(),
   );
-  safeCodeWriterRun('generateFrontTranslations(en)', () =>
+  await safeCodeWriterRun('generateFrontTranslations(en)', () =>
     codeWriter.generateFrontTranslations(schema.aggregateProperties, 'en'),
   );
-  safeCodeWriterRun('generateFrontTranslations(es)', () =>
+  await safeCodeWriterRun('generateFrontTranslations(es)', () =>
     codeWriter.generateFrontTranslations(schema.aggregateProperties, 'es'),
   );
-  safeCodeWriterRun('generateFrontNavigationTranslation(en)', () =>
+  await safeCodeWriterRun('generateFrontNavigationTranslation(en)', () =>
     codeWriter.generateFrontNavigationTranslation('en'),
   );
-  safeCodeWriterRun('generateFrontNavigationTranslation(es)', () =>
+  await safeCodeWriterRun('generateFrontNavigationTranslation(es)', () =>
     codeWriter.generateFrontNavigationTranslation('es'),
   );
 
   await codeWriter.formatSavedFiles();
   result.patchedFiles.push(...codeWriter.getPatchedFilePaths());
+  result.ignoredFiles.push(...codeWriter.getIgnoredFilePaths());
 }
 
 /**
@@ -703,13 +746,55 @@ export function validateOperationNameCollision(
     );
   }
 
+  // Judgment Day round 1 (confirmed warning): six of the ten standard names
+  // are emitted CONDITIONALLY — `graphql.ts.eta`'s own allowCreate/allowInsert/
+  // allowUpdateById/allowUpdate/allowDeleteById/allowDelete gates mirror
+  // `excludedOperations` exactly (opPaginate/opGet/opFindById/opFind are
+  // never excludable). An additionalApi deriving a name that only collides
+  // with an EXCLUDED standard operation collides with nothing: that
+  // operation is never emitted, so filter it out of the comparison set
+  // instead of falsely flagging it.
+  const standardOperations = getStandardOperationNames(schema);
+  const EXCLUDABLE_STANDARD_OPERATIONS: Record<string, string> = {
+    opCreate: 'create',
+    opDelete: 'delete',
+    opDeleteById: 'deleteById',
+    opInsert: 'createBatch',
+    opUpdate: 'update',
+    opUpdateById: 'updateById',
+  };
   const standardOperationNames = new Set(
-    Object.values(getStandardOperationNames(schema)),
+    Object.entries(standardOperations)
+      .filter(([key]) => {
+        const excludedOperationName = EXCLUDABLE_STANDARD_OPERATIONS[key];
+        return (
+          excludedOperationName === undefined ||
+          !isOperationExcluded(schema, excludedOperationName)
+        );
+      })
+      .map(([, name]) => name),
   );
   const seenAdditionalApiPathByName = new Map<string, string>();
 
-  for (const additionalApi of schema.additionalApis ?? []) {
-    const derivedName = getClassNameAdditionalApi(additionalApi);
+  // Judgment Day round 1 (confirmed warning): only additionalApis with a
+  // `resolverType` of `query`/`mutation` reach the frontend at all
+  // (`getAdditionalApiQueries`/`getAdditionalApiMutations`, the SAME filters
+  // `graphql.ts.eta` uses) — validating the rest checks a surface the
+  // template never emits, and a REST-only additionalApi's path is free to
+  // have its own shape (including fewer than 3 segments).
+  const emittedAdditionalApis = (schema.additionalApis ?? []).filter(
+    (api) => api.resolverType === 'query' || api.resolverType === 'mutation',
+  );
+
+  for (const additionalApi of emittedAdditionalApis) {
+    let derivedName: string;
+    try {
+      derivedName = getClassNameAdditionalApi(additionalApi);
+    } catch (error) {
+      throw new Error(
+        `[operation-name-collision ERROR] ${schema.boundedContextName}/${schema.moduleName}: additionalApi '${additionalApi.path}' (resolverType '${additionalApi.resolverType}') has an invalid path — ${(error as Error).message}. An additionalApi the frontend emits needs a path of at least 3 segments (boundedContext/.../action) to derive its GraphQL operation name. Fix the 'path' in the aggregate's *.aurora.yaml and regenerate.`,
+      );
+    }
 
     if (standardOperationNames.has(derivedName)) {
       throw new Error(

@@ -126,10 +126,10 @@ describe('CodeWriter.addSeedPermissions — idempotence by module natural key', 
     fs.rmSync(tempDir, { force: true, recursive: true });
   });
 
-  it('does NOT append a second block when the module already has permissions WITHOUT .access (the incident shape)', () => {
+  it('does NOT append a second block when the module already has permissions WITHOUT .access (the incident shape)', async () => {
     fs.writeFileSync(seedPath, SEED_WITH_PARTIAL_BLOCK);
 
-    makeWriter().addSeedPermissions();
+    await makeWriter().addSeedPermissions();
 
     const after = fs.readFileSync(seedPath, 'utf8');
     for (const action of ['create', 'get', 'update', 'delete']) {
@@ -143,22 +143,22 @@ describe('CodeWriter.addSeedPermissions — idempotence by module natural key', 
     expect(after, 'the hand-kept block must stay byte-identical').to.equal(SEED_WITH_PARTIAL_BLOCK);
   });
 
-  it('appends the full block once on a seed without the module, and a second run is a no-op', () => {
+  it('appends the full block once on a seed without the module, and a second run is a no-op', async () => {
     fs.writeFileSync(seedPath, SEED_WITHOUT_MODULE_BLOCK);
 
-    makeWriter().addSeedPermissions();
+    await makeWriter().addSeedPermissions();
     const firstRun = fs.readFileSync(seedPath, 'utf8');
     expect(
       countOccurrences(firstRun, "name: 'productionPlanning.accountProductionOrderPosition."),
       'first run must seed the six actions',
     ).to.equal(6);
 
-    makeWriter().addSeedPermissions();
+    await makeWriter().addSeedPermissions();
     const secondRun = fs.readFileSync(seedPath, 'utf8');
     expect(secondRun, 'second run must change nothing').to.equal(firstRun);
   });
 
-  it('does not confuse a camelCase sibling module with a prefix of its name', () => {
+  it('does not confuse a camelCase sibling module with a prefix of its name', async () => {
     // `productionOrder` is a strict prefix of `productionOrderHeader` — seeding
     // the shorter module must not be skipped because the longer one exists.
     const seedWithSibling = SEED_WITHOUT_MODULE_BLOCK.replace(
@@ -174,7 +174,7 @@ describe('CodeWriter.addSeedPermissions — idempotence by module natural key', 
     );
     fs.writeFileSync(seedPath, seedWithSibling);
 
-    makeWriter().addSeedPermissions();
+    await makeWriter().addSeedPermissions();
 
     const after = fs.readFileSync(seedPath, 'utf8');
     expect(

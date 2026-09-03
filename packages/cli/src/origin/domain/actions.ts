@@ -24,7 +24,19 @@ const IGNORED_MARKERS: Record<string, string> = {
 };
 const DEFAULT_IGNORED_MARKER = '// ignored file';
 
-function getIgnoredMarker(filePath: string): string {
+/**
+ * Exported for `test/origin/domain/ignored-marker-hash-round-trip.test.ts`
+ * (Judgment Day round 1, Security LOW): this literal is the ONLY source of
+ * truth for what `catalyst origin ignore` writes; `generator/domain/config.ts`'s
+ * `FILE_TAGS` independently hardcodes the SHA-1 of each variant, consumed by
+ * `isFileContentIgnored`. The two are two hand-kept copies of the same fact —
+ * changing the marker text here without updating the matching hash there
+ * would make `catalyst origin ignore` write a marker the generator no longer
+ * recognizes, silently failing the whole opt-out (fails OPEN: the file goes
+ * back to being overwritten with no error). The round-trip test re-derives
+ * the hash from THIS function so it fails loudly the moment the two drift.
+ */
+export function getIgnoredMarker(filePath: string): string {
   const ext = path.extname(filePath).toLowerCase();
   return IGNORED_MARKERS[ext] ?? DEFAULT_IGNORED_MARKER;
 }

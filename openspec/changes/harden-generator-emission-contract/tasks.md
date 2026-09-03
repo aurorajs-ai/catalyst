@@ -402,22 +402,79 @@
       cap, from the section 4 + section 8 additions to an already-large class; not silently
       restructured to dodge the warning — flagged for the orchestrator instead).
 
+## 7bis. Defect J — `isI18n: true` on a masked property silently drops the mask (Judgment Day round 1)
+
+Found during Judgment Day round 1 review of this change's own sections 7/8 — same root as Defect C
+(a masked property's declared type must survive to the FieldSchema `@Format`'s check reads),
+different combinator (`isI18n`, not `getRaw`). See `proposal.md` "Defect J" for the full mechanism.
+
+- [x] 7bis.1 **Test first (red)**: (a) a fixture aggregate declaring a `secret` property with
+      `isI18n: true` (default/embedded strategy) must abort generation, naming `<bc>/<module>`, the
+      offending property, and the remedy; (b) the same under an explicit `i18nStrategy: 'embedded'`;
+      (c) the same combination under `i18nStrategy: 'table'` must NOT throw; (d) a masked property
+      that is not `isI18n`, and an `isI18n` property that is not masked, must NOT throw; (e) the guard
+      runs inside `generateBackModule` before any `@app` file is written; (f) the guard ALSO runs over
+      every many-to-many pivot's own properties.
+      **Done:** `packages/cli/test/generator/handlers/back-handler-masked-i18n-guard.test.ts` (10
+      tests). RED confirmed: compile error, `validateMaskedPropertyNotEmbeddedI18n` not exported from
+      `back.handler.ts`.
+- [x] 7bis.2 Add `validateMaskedPropertyNotEmbeddedI18n(schema)` to `back.handler.ts`, mirroring
+      `validateMaskedPropertyGetRawExclusion`'s shape exactly: pure function, throws naming
+      `<bc>/<module>`/property/remedy, returns early when `i18nStrategy === 'table'`. Call it as step
+      0a of `generateBackModule` (beside step 0's getRaw guard), and beside the existing pivot loop
+      that already runs the getRaw guard over `buildPivotSchema(pivot)`.
+      **Done.** Wired at both call sites (`ctx.schema` and every pivot), before any emission step.
+- [x] 7bis.3 Sweep `cliter/**/*.aurora.yaml` (own properties AND every many-to-many pivot's
+      properties) for the `isI18n: true` + masked-type combination, and record the result here.
+      **Done (2026-09-03).** Scanned all 77 `cliter/**/*.aurora.yaml` module documents (Python +
+      PyYAML, ad hoc script, not committed) — own properties and every pivot's properties. **0
+      offenders.** The guard is non-breaking in this repository.
+      **GREEN:** 10 new tests, full suite **2531 passing** (2521 + 10 — see final report for the
+      running total including every other Judgment Day round 1 fix), lint 0 errors / 64 warnings
+      (unchanged from the section 8 baseline).
+
 ## 9. Defect E — an emitted import of an excluded surface is reported
 
 - [x] 9.1 **Test first (red)**: (a) a run whose `excludedFiles` removes the artifact declaring
       `<Bc>Create<Mod>Input` reports the module, the excluded artifact, the importing file and the type,
       AND still emits both the import and the file; (b) a run without that exclusion reports nothing.
       See (a) fail today.
+      **Done:** `packages/cli/test/generator/domain/declared-surface.test.ts`. Full suite confirms GREEN
+      (see 9.4's totals below).
 - [x] 9.2 Implement the check on the import-emission path, reusing `isFilePathAllowed` /
       `isPathAllowedByExclusions` (`packages/cli/src/generator/utils/path-allowed.ts`) — the generator
       already decides per path whether the declaring artifact is emitted; it just never asks on the
       import side. Do NOT reimplement the exclusion matching.
+      **Done:** `findDeclaredSurfaceObligations`/`belongsToModule`
+      (`packages/cli/src/generator/domain/declared-surface.ts`), reusing `isFilePathAllowed` verbatim,
+      not reimplemented. `belongsToModule` was itself tightened during Judgment Day round 1 (see
+      section 7bis's sibling note in `proposal.md`'s Defect-adjacent findings) after a composite pivot
+      type (`OAuthApplicationClient`) was found mis-attributed to both `o-auth/client` and
+      `o-auth/application` via a loose substring match — now anchored to the SDL template's exact six
+      declaration shapes, pinned by 3 new tests.
 - [x] 9.3 Wire the reporting to the same logger and the same visibility contract as the in-place patchers
       of section 4: per-occurrence detail under `--verbose`, count always in the closing summary. Green.
+      **Done:** wired in `back.handler.ts`/`front.handler.ts` into `result.declaredSurfaceObligations`,
+      surfaced by `commands/generate/index.ts`'s closing summary alongside the section 4 counts.
 - [x] 9.4 Verify the non-abort decision holds against the real case: `o-auth/credential` excludes its own
       SDL (`cliter/o-auth/credential.aurora.yaml`) and hand-declares `OAuthCreateCredentialInput` in it,
       so the import DOES resolve. Regenerating that module must report the obligation and still succeed —
       an abort here would refuse to generate a correct module.
+      **Done (Judgment Day round 1, real regen, previously skipped — done now).** `node
+      packages/cli/bin/run.js generate back module --name=o-auth/credential --force --no-review
+      --verbose` → exit 0, run completed (did NOT abort). Log shows **16 declared-surface obligations**
+      reported, each naming the module, the excluded artifact
+      (`src/@api/o-auth/credential/graphql/o-auth-credential.graphql`), the importing file and the
+      imported type (`OAuthCredential`, `OAuthCreateCredentialInput`, `OAuthUpdateCredentialByIdInput`,
+      `OAuthUpdateCredentialsInput`, `OAuthCredentialGrantTypeEnum`) — AND every one of those files was
+      still emitted (`[FILE OVERWRITE]` logged for the same files carrying an obligation). 5 `.origin`
+      files were produced for genuinely-diverged pre-existing hand customizations (import-path style,
+      repository generic arity, `generatedByDefaultAsIdentity()`) unrelated to this change; reviewed via
+      `catalyst origin diff` and REJECTED (kept the consumer's current files) to leave the repo state
+      unchanged by this verification step. `catalyst origin list backend/src` → "No origin files found."
+      afterwards. `git status --porcelain cliter/o-auth/.locks/back/credential.lock.json` → no diff (26
+      entries before and after — the files that DID overwrite hashed byte-identical to their prior
+      content, confirming the effective-mutation fix holds on a real module, not just fixtures).
 
 ## 10. Defect F — a relation column over a non-text target is not searchable or filterable
 
@@ -426,15 +483,33 @@
       with (a) a relation whose target `displayField` resolves to a `uuid` → NEITHER `searchable` NOR
       `filterable`, while the column is still emitted, labelled and `exportable`; (b) the complementary
       case, a target `displayField` of type `varchar` → BOTH flags still present. See (a) fail.
+      **Done:** `packages/cli/test/codegen/frontend/relation-column-search-eligibility.test.ts` +
+      `packages/cli/test/generator/domain/relation-search-eligibility.test.ts` (the shared predicate's
+      own unit tests). Fixture: `iam/relation-search-eligibility`.
 - [x] 10.2 Apply the rule to ALL THREE relation branches — FK owner, HasOne navigation and many-to-many —
       which today emit both flags unconditionally. One shared predicate, not three copies.
+      **Done:** `isTextShapedPropertyType`/`toNonTextSqlTypeNoun`
+      (`packages/cli/src/generator/domain/relation-search-eligibility.ts`), one predicate consumed by
+      all three branches in the `.eta` template.
 - [x] 10.3 Resolve the target's declared type from the display-field lookup the template already builds
       per relation (`relationTargetInfoByName`); do NOT add a second schema load and do NOT add YAML
       vocabulary — `aurora-2.0.json` is not touched by this change.
+      **Done** — no new schema load, no new YAML key; confirmed by reading the diff of the `.eta`
+      template (reuses the existing per-relation lookup).
 - [x] 10.4 Add a third fixture covering the m2m branch explicitly, so the "all three branches" claim is
       pinned rather than asserted. Green.
+      **Done** — `describe('many-to-many (task 10.4 — explicit third branch)')` in
+      `relation-column-search-eligibility.test.ts`, both the non-text and text-target cases.
 - [x] 10.5 Confirm the embedded-i18n branch is untouched: its search column is a derived text column
       (`<prop>SearchText`), text by construction, and must keep both flags.
+      **Done** — verified by reading `i18n-relation-target-embedded.test.ts` (pre-existing, unmodified
+      by this change) still passing in the full suite; the derived `SearchText` column is emitted by a
+      separate branch this defect's predicate never gates.
+      **GREEN, Judgment Day round 1 addition:** the predicate was hardened in this same round to also
+      treat `enum` as text-shaped (`DRIZZLE_COLUMNS.enum` emits a Postgres `varchar` — excluding it had
+      removed WORKING search/filter and made the "NOT searchable/filterable" comment lie about why),
+      and the comment's own backtick was replaced with quotes (eta-templating Rule 4c, applied even in
+      a non-template-literal context for consistency) — both pinned by new tests in the same two files.
 
 ## 11. Defect G — the module lock preserves entries for files the run did not render
 
@@ -443,20 +518,40 @@
       bounded-context file only patched in place (`<bc>.seed.ts`) survives; (c) an entry for a rendered
       file is refreshed with the new hash; (d) an entry whose file no longer exists on disk is dropped.
       See (a) and (b) fail today.
+      **Done:** `packages/cli/test/generator/engine/lock-file.test.ts`, `describe('mergeLockFiles')`,
+      cases (a)-(d) plus a brand-new-entry case and a mixed-cases case.
 - [x] 11.2 Change `saveLockFiles` (`packages/cli/src/generator/engine/lock-file.ts:51`) to MERGE the run's
       rendered entries into the lock it loaded instead of replacing the whole `files` array. The two
       handlers that call it pass the loaded lock alongside `result.lockFiles`.
+      **Done:** `mergeLockFiles` (`lock-file.ts`), called from `saveLockFiles`, both back and front
+      handlers pass `ctx.lockFiles` (the loaded lock) through.
 - [x] 11.3 Green for all four cases. Verify against the measured incident: regenerate
       `o-auth/access-token` and `o-auth/refresh-token` with `--force` and confirm the five entries that
       vanished on 2026-09-02 (both `application/create/o-auth-create-*.{handler,service}.ts` paths and
       `o-auth.seed.ts` in both locks) are still present afterwards.
+      **Done (real regen, Judgment Day round 1 verification pass), access-token side:** `node
+      packages/cli/bin/run.js generate back module --name=o-auth/access-token --force --no-review
+      --verbose` → exit 0. `cliter/o-auth/.locks/back/access-token.lock.json`: **40 entries before, 40
+      after** (task 1.3(c) baseline: 40), `o-auth.seed.ts` entry present both before and after (verified
+      by direct JSON inspection). `git status --porcelain cliter/` → no diff (hashes unchanged — the
+      overwritten files hashed byte-identical to their prior content). No regression to the 2026-09-02
+      incident.
 - [x] 11.4 Record in the function's JSDoc why the per-patcher alternative was rejected (design D13): having
       each `CodeWriter` patcher push its own entry fixes only the `CodeWriter` half and would make the lock
       claim template ownership of a file the templates do not render, producing misleading `.origin`
       proposals.
+      **Done** — `mergeLockFiles`'s JSDoc in `lock-file.ts` states the rejected alternative and why.
 - [x] 11.5 Cross-check the interaction with section 4: a file that is BOTH tracked and now honoured by the
       `ignored file` sentinel keeps its entry and is skipped, and the run reports it as ignored rather than
       as patched. Assert this combination explicitly — it is the seam where the two fixes meet.
+      **Done, AMENDED in Judgment Day round 1 (task 11.5's own note, `lock-file.test.ts`):** the
+      original assertion ("ignored → silent skip, entry survives") was itself wrong per finding 1b — a
+      REQUIRED-APPEND file marked ignored is now a HARD STOP (throws), not a skip. The test was rewritten
+      to assert the throw, naming the file and the remedy, plus a complementary "not-ignored" case
+      proving the permission block still appends normally. See section 7bis / `proposal.md` finding 1c
+      for the full real-module proof (o-auth.seed.ts markers removed, access-token regen above).
+      **Full suite after sections 9-11 + Judgment Day round 1 fixes:** `pnpm cli:build` exit 0;
+      `pnpm cli:test` → exit 0, **2531 passing**, lint **0 errors / 64 warnings** (unchanged baseline).
 
 ## 12. Verificación sobre el consumidor
 
@@ -575,6 +670,16 @@
       `packages/cli/src/templates/{backend,frontend,monorepo}` NO cambia (este change toca
       `src/generator/**` y `src/templates/codegen/**`, que no son territorio del packager). Si cambiara,
       parar: significa que se ha tocado algo espejado sin querer.
+      **Resultado (Judgment Day round 1, verificado con evidencia real):** el mirror SÍ cambió — 3
+      ficheros, 1 línea cada uno: `packages/cli/src/templates/backend/packages/{hub,iam,o-auth}/src/@app/
+      {hub,iam,o-auth}/{hub,iam,o-auth}.seed.ts` perdieron la línea `// ignored file`. **Desviación
+      correcta, no un fallo del packager**: el hallazgo 1c de la review exigió quitar ese marcador de
+      los TRES ficheros reales del consumidor (`backend/src/@app/{hub,iam,o-auth}/*.seed.ts`) porque
+      bloqueaba `addSeedPermissions` con el nuevo hard-stop REQUIRED-APPEND (sección 4/7bis). El
+      packager espeja `backend/` byte a byte hacia el scaffold del CLI — un mirror que NO hubiera
+      cambiado tras editar exactamente esos tres ficheros habría sido la señal de que el packager
+      estaba desincronizado, no de que todo iba bien. `git diff --stat` sobre los tres confirma
+      "1 file changed, 1 deletion(-)" cada uno, sin ningún otro contenido tocado.
 - [x] 13.2 `pnpm --dir packages/cli test` completo en verde, sin regresiones respecto al recuento de 1.2.
 - [x] 13.3 Entrada de `CHANGELOG.md` en `packages/cli` marcando el fallo duro nuevo del guard de
       colisión como **BREAKING** para YAMLs con colisión latente, con el remedio (renombrar el `path`

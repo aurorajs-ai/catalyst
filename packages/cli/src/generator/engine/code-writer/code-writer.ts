@@ -25,6 +25,7 @@ import type {
   ModuleDefinitionSchema,
   Property,
 } from '../../domain/model.js';
+import type { FileLogger } from '../file-manager.js';
 
 import {
   ADMIN_CONTAINER,
@@ -82,6 +83,8 @@ export interface CodeWriterOptions {
   hasI18n: boolean;
   /** Data-i18n strategy; `table` emits a companion repository that also needs BC-level registration. */
   i18nStrategy?: 'embedded' | 'table';
+  /** Injected logging sink (design D3) — mirrors `file-writer.ts`'s `FileLogger` so `[IGNORED FILE]`/`[FILE PATCHED]` go through the same seam instead of raw `console.log`. Defaults to `console`. */
+  logger?: FileLogger;
   moduleName: string;
   moduleNames: string;
   srcDirectory: string;
@@ -129,6 +132,7 @@ export class CodeWriter {
   public readonly moduleNames: string;
   public readonly srcDirectory: string;
   private readonly ignoredFilePaths: Set<string> = new Set();
+  private readonly logger: FileLogger;
   private readonly patchedFilePaths: Set<string> = new Set();
   private project: Project;
   private savedFiles: Set<string> = new Set();
@@ -143,6 +147,7 @@ export class CodeWriter {
     this.excludedOperations = opts.excludedOperations ?? [];
     this.hasI18n = opts.hasI18n;
     this.i18nStrategy = opts.i18nStrategy;
+    this.logger = opts.logger ?? console;
     this.moduleName = opts.moduleName;
     this.moduleNames = opts.moduleNames;
     this.srcDirectory = opts.srcDirectory;
@@ -165,7 +170,7 @@ export class CodeWriter {
     });
   }
 
-  addSeedPermissions(): void {
+  async addSeedPermissions(): Promise<void> {
     const bcKebab = toKebabCase(this.boundedContextName);
     const bcCamel = toCamelCase(this.boundedContextName);
     const modCamel = toCamelCase(this.moduleName);
@@ -179,7 +184,10 @@ export class CodeWriter {
     );
 
     if (!fs.existsSync(seedFilePath)) return;
-    if (this.checkIgnored(seedFilePath)) return;
+    this.assertNotIgnoredForRequiredAppend(
+      seedFilePath,
+      `the "${this.boundedContextName}.${this.moduleName}.*" permission block`,
+    );
 
     const sourceFile = this.project.addSourceFileAtPath(seedFilePath);
     const originalText = sourceFile.getFullText();
@@ -242,10 +250,10 @@ export class CodeWriter {
     const arrayEnd = permissionsArray.getEnd() - 1;
     sourceFile.insertText(arrayEnd, block + '\n');
 
-    this.saveAndTrack(sourceFile, originalText, 'addSeedPermissions');
+    await this.saveAndTrack(sourceFile, originalText, 'addSeedPermissions');
   }
 
-  declareBackApplicationItemsInModule(): void {
+  async declareBackApplicationItemsInModule(): Promise<void> {
     const bcKebab = toKebabCase(this.boundedContextName);
     const bcPascal = toPascalCase(this.boundedContextName);
     const modKebab = toKebabCase(this.moduleName);
@@ -320,14 +328,14 @@ export class CodeWriter {
       controllersArray,
     );
 
-    this.saveAndTrack(
+    await this.saveAndTrack(
       sourceFile,
       originalText,
       'declareBackApplicationItemsInModule',
     );
   }
 
-  declareBackBoundedContextModuleInApplicationModule(): void {
+  async declareBackBoundedContextModuleInApplicationModule(): Promise<void> {
     const bcKebab = toKebabCase(this.boundedContextName);
     const bcPascal = toPascalCase(this.boundedContextName);
 
@@ -358,7 +366,7 @@ export class CodeWriter {
 
     ArrayDriver.addArrayItems(sourceFile, [`${bcPascal}Module`], importsArray);
 
-    this.saveAndTrack(
+    await this.saveAndTrack(
       sourceFile,
       originalText,
       'declareBackBoundedContextModuleInApplicationModule',
@@ -393,7 +401,9 @@ export class CodeWriter {
    * callback body, is treated as corrupted and reported, never silently
    * rewritten.
    */
-  declareBackSchemaInBcRelations(schema: ModuleDefinitionSchema): void {
+  async declareBackSchemaInBcRelations(
+    schema: ModuleDefinitionSchema,
+  ): Promise<void> {
     const bcKebab = toKebabCase(this.boundedContextName);
     const bcCamel = toCamelCase(this.boundedContextName);
 
@@ -405,7 +415,17 @@ export class CodeWriter {
       `${bcKebab}.relations.ts`,
     );
 
-    if (this.checkIgnored(relationsPath)) return;
+    // Judgment Day round 1, finding 1a: this check used to `return` on
+    // ignored, which ALSO skipped `registerBcInDrizzleAggregation` and
+    // `registerModuleInFieldSchemaRegistry` below — two calls that target
+    // DIFFERENT files with their OWN independent ignore state. Now this
+    // gates ONLY the write to `relations.ts` (by throwing, never by a silent
+    // `return`); the two registrations always run afterward and each
+    // asserts against its OWN target file.
+    this.assertNotIgnoredForRequiredAppend(
+      relationsPath,
+      `the Drizzle relations entry for "${schema.boundedContextName}/${schema.moduleName}"`,
+    );
 
     if (!fs.existsSync(relationsPath)) {
       fs.mkdirSync(join(relationsPath, '..'), { recursive: true });
@@ -441,7 +461,7 @@ export class CodeWriter {
       upsertBcRelationsFile(sourceFile, bcCamel, i18nTableEntry);
     }
 
-    this.saveAndTrack(sourceFile, originalText, 'declareBackSchemaInBcRelations');
+    await this.saveAndTrack(sourceFile, originalText, 'declareBackSchemaInBcRelations');
 
     // auto-register-bc-drizzle-schema (design.md D1): this method already
     // fires once per module (back.handler.ts addReferences) and once per
@@ -451,16 +471,16 @@ export class CodeWriter {
     // gives correct BC attribution for both cases for free. The aggregation
     // registration is idempotent by BC name (D2), so the repeated per-module/
     // per-pivot firing converges to a single spread pair per BC.
-    this.registerBcInDrizzleAggregation(this.boundedContextName);
+    await this.registerBcInDrizzleAggregation(this.boundedContextName);
 
     // harden-generator-emission-contract (Defect D): piggybacks on the SAME
     // call site as the Drizzle registration above, per-module (not per-BC —
     // `schema`, not `this.boundedContextName`), so a pivot's own aggregate
     // registers under its own name too.
-    this.registerModuleInFieldSchemaRegistry(schema);
+    await this.registerModuleInFieldSchemaRegistry(schema);
   }
 
-  declareFrontBoundedContext(): void {
+  async declareFrontBoundedContext(): Promise<void> {
     const bcKebab = toKebabCase(this.boundedContextName);
 
     const routesPath = join(
@@ -525,10 +545,10 @@ export class CodeWriter {
       { useNewLines: true },
     );
 
-    this.saveAndTrack(sourceFile, originalText, 'declareFrontBoundedContext');
+    await this.saveAndTrack(sourceFile, originalText, 'declareFrontBoundedContext');
   }
 
-  declareFrontComponents(): void {
+  async declareFrontComponents(): Promise<void> {
     const bcKebab = toKebabCase(this.boundedContextName);
     const bcPascal = toPascalCase(this.boundedContextName);
     const modKebab = toKebabCase(this.moduleName);
@@ -576,7 +596,7 @@ export class CodeWriter {
       declarationsArray,
     );
 
-    this.saveAndTrack(sourceFile, originalText, 'declareFrontComponents');
+    await this.saveAndTrack(sourceFile, originalText, 'declareFrontComponents');
   }
 
   async formatSavedFiles(): Promise<void> {
@@ -590,10 +610,10 @@ export class CodeWriter {
     }
   }
 
-  generateBackAppBoundedContextReferences(
+  async generateBackAppBoundedContextReferences(
     _properties: Property[],
     excluded: string[] = [],
-  ): void {
+  ): Promise<void> {
     if (excluded.includes('src/@app/**')) return;
 
     const bcKebab = toKebabCase(this.boundedContextName);
@@ -660,14 +680,16 @@ export class CodeWriter {
       );
     }
 
-    this.saveAndTrack(
+    await this.saveAndTrack(
       sourceFile,
       originalText,
       'generateBackAppBoundedContextReferences',
     );
   }
 
-  generateBackTestingForeignReferences(properties: Property[]): void {
+  async generateBackTestingForeignReferences(
+    properties: Property[],
+  ): Promise<void> {
     const bcKebab = toKebabCase(this.boundedContextName);
     const foreignRelationships = getForeignRelationshipProperties(
       properties,
@@ -700,7 +722,8 @@ export class CodeWriter {
           const originalText = sourceFile.getFullText();
           // NOTE: Foreign module imports/registrations are disabled upstream
           // (can be micro-services). Keeping the save in case future logic is added.
-          this.saveAndTrack(
+          // eslint-disable-next-line no-await-in-loop
+          await this.saveAndTrack(
             sourceFile,
             originalText,
             'generateBackTestingForeignReferences',
@@ -718,10 +741,10 @@ export class CodeWriter {
    * fully overwritten on each regen — no preservation regions, no incremental prune.
    * No-op when `{bc}.navigation.ts` is missing or has no `{bcCamel}Navigation` declaration.
    */
-  generateFrontIconsProviders(
+  async generateFrontIconsProviders(
     srcDirectory: string,
     boundedContextName: string,
-  ): void {
+  ): Promise<void> {
     const bcKebab = toKebabCase(boundedContextName);
     const bcCamel = toCamelCase(boundedContextName);
 
@@ -795,7 +818,7 @@ export class CodeWriter {
       content,
       { overwrite: true },
     );
-    this.saveAndTrack(
+    await this.saveAndTrack(
       aggregatorSourceFile,
       originalText,
       'generateFrontIconsProviders',
@@ -813,13 +836,13 @@ export class CodeWriter {
    *  - Child item   → `permission: '<bc>.<mod>.access'` (the module's view/visibility permission)
    */
   // eslint-disable-next-line max-params
-  generateFrontNavigation(
+  async generateFrontNavigation(
     srcDirectory: string,
     boundedContextName: string,
     moduleName: string,
     moduleNames: string,
     outlineIcon?: string,
-  ): void {
+  ): Promise<void> {
     const bcKebab = toKebabCase(boundedContextName);
     const bcCamel = toCamelCase(boundedContextName);
     const modKebab = toKebabCase(moduleName);
@@ -923,7 +946,7 @@ export class CodeWriter {
     }
 
     if (mutated) {
-      this.saveAndTrack(sourceFile, originalText, 'generateFrontNavigation');
+      await this.saveAndTrack(sourceFile, originalText, 'generateFrontNavigation');
     }
   }
 
@@ -931,9 +954,18 @@ export class CodeWriter {
    * Ensure `{DASHBOARD_TRANSLATIONS}/navigation/{langCode}.json` contains a key for this module.
    * Key is `toPascalCase(moduleNames)` — must match the `translation: 'navigation.{key}'`
    * used by `generateFrontNavigation`. Missing keys get the PascalCase default placeholder.
-   * Writes JSON directly (not TS AST), so it does not flow through Prettier.
+   * Writes JSON directly (not TS AST); `writeJsonIfChanged` runs the candidate through the
+   * same Prettier path as disk before comparing.
+   *
+   * Judgment Day round 1, finding 2: this used to unconditionally re-sort every key via
+   * `sortObjectByKeys` before every write. A file whose keys were NOT already alphabetical
+   * (the common case — keys are appended as modules are added, not maintained sorted by
+   * hand) therefore differed from disk on EVERY run even when the module's own key was
+   * already present, logging a spurious mutation forever. Now the object is mutated
+   * in place (add-if-missing preserves existing insertion order) and NOT re-sorted — a
+   * genuinely new key is appended at the end, exactly where a hand edit would put it.
    */
-  generateFrontNavigationTranslation(langCode: string): void {
+  async generateFrontNavigationTranslation(langCode: string): Promise<void> {
     const translationPath = join(
       process.cwd(),
       this.srcDirectory,
@@ -955,16 +987,15 @@ export class CodeWriter {
       translationObject[modsPascal] = modsPascal;
     }
 
-    const sorted = sortObjectByKeys(translationObject);
-    this.writeJsonIfChanged(
+    await this.writeJsonIfChanged(
       translationPath,
       originalContent,
-      JSON.stringify(sorted, null, 2),
+      JSON.stringify(translationObject, null, 2),
       'generateFrontNavigationTranslation',
     );
   }
 
-  generateFrontRoutes(): void {
+  async generateFrontRoutes(): Promise<void> {
     const bcKebab = toKebabCase(this.boundedContextName);
     const modKebab = toKebabCase(this.moduleName);
     const modCamel = toCamelCase(this.moduleName);
@@ -1178,7 +1209,7 @@ export class CodeWriter {
       }
     }
 
-    this.saveAndTrack(sourceFile, originalText, 'generateFrontRoutes');
+    await this.saveAndTrack(sourceFile, originalText, 'generateFrontRoutes');
   }
 
   /**
@@ -1191,7 +1222,10 @@ export class CodeWriter {
    * is written for every language and translated manually afterwards.
    * Writes JSON directly (not TS AST), so it does not flow through Prettier.
    */
-  generateFrontTranslations(properties: Property[], langCode: string): void {
+  async generateFrontTranslations(
+    properties: Property[],
+    langCode: string,
+  ): Promise<void> {
     const bcKebab = toKebabCase(this.boundedContextName);
     const modKebab = toKebabCase(this.moduleName);
     const translationPath = join(
@@ -1236,9 +1270,8 @@ export class CodeWriter {
     // Per-option i18n keys for enum properties (scalar OR array-of-enum): the
     // enum form widget (partials/fields/enum-field.eta) and the ENUM table
     // cell (EnumCell) both resolve `t('<bc>.<mod>.<Pascal>.<OPTION>')` at
-    // runtime. Flat key with a literal dot — NOT a nested object, since
-    // `sortObjectByKeys` only sorts one level. Add-if-missing: a translator
-    // may have already localized the option.
+    // runtime. Flat key with a literal dot — NOT a nested object.
+    // Add-if-missing: a translator may have already localized the option.
     /*
      * Uppercase invariant: `getPropertyEnumOptions` normalizes every option
      * with `.trim().toUpperCase()`, so keys are always seeded as
@@ -1298,17 +1331,20 @@ export class CodeWriter {
       moduleTranslations[noResultsKey] = defaultFn(pluralLower);
     }
 
-    translationObject[modKebab] = sortObjectByKeys(moduleTranslations);
+    // Judgment Day round 1, finding 2: no longer re-sorted — see
+    // `generateFrontNavigationTranslation`'s note. `moduleTranslations` is
+    // already the same object read off `translationObject[modKebab]` (or a
+    // freshly-created `{}` on the very first module of this file); the
+    // assignment below is a no-op in the common case and only matters when
+    // the key didn't exist yet.
+    translationObject[modKebab] = moduleTranslations;
 
     this.seedRequiredManyToManyErrors(translationObject, properties, langCode, singularLower);
 
-    const sorted = sortObjectByKeys(
-      translationObject as Record<string, string>,
-    );
-    this.writeJsonIfChanged(
+    await this.writeJsonIfChanged(
       translationPath,
       originalContent,
-      JSON.stringify(sorted, null, 2),
+      JSON.stringify(translationObject, null, 2),
       'generateFrontTranslations',
     );
   }
@@ -1330,10 +1366,10 @@ export class CodeWriter {
    * existing entries. Skips with a warning when `provideIcons` is invoked with anything other
    * than an inline `ObjectLiteralExpression` (developer-customized shape).
    */
-  registerBcAggregatorInNavMain(
+  async registerBcAggregatorInNavMain(
     srcDirectory: string,
     boundedContextName: string,
-  ): void {
+  ): Promise<void> {
     const bcKebab = toKebabCase(boundedContextName);
     const bcCamel = toCamelCase(boundedContextName);
 
@@ -1382,7 +1418,7 @@ export class CodeWriter {
 
     const argv = provideIconsCall.getArguments();
     if (argv.length !== 1 || !Node.isObjectLiteralExpression(argv[0])) {
-      console.warn(
+      this.logger.log(
         `[NAV-MAIN BOOTSTRAP SKIPPED] provideIcons argument is not an inline object literal in ${navMainPath}`,
       );
       return;
@@ -1409,7 +1445,7 @@ export class CodeWriter {
       });
     }
 
-    this.saveAndTrack(sourceFile, originalText, 'registerBcAggregatorInNavMain');
+    await this.saveAndTrack(sourceFile, originalText, 'registerBcAggregatorInNavMain');
   }
 
   /**
@@ -1431,7 +1467,9 @@ export class CodeWriter {
    * missing aggregation file is a silent no-op (no throw), like
    * `registerBcAggregatorInNavMain`.
    */
-  registerBcInDrizzleAggregation(boundedContextName: string): void {
+  async registerBcInDrizzleAggregation(
+    boundedContextName: string,
+  ): Promise<void> {
     const bcKebab = toKebabCase(boundedContextName);
     const bcCamel = toCamelCase(boundedContextName);
 
@@ -1444,7 +1482,10 @@ export class CodeWriter {
     );
 
     if (!fs.existsSync(aggregationPath)) return;
-    if (this.checkIgnored(aggregationPath)) return;
+    this.assertNotIgnoredForRequiredAppend(
+      aggregationPath,
+      `the "${toCamelCase(boundedContextName)}Schema"/"${toCamelCase(boundedContextName)}Relations" spread`,
+    );
 
     const sourceFile = this.project.addSourceFileAtPath(aggregationPath);
     const originalText = sourceFile.getFullText();
@@ -1481,12 +1522,12 @@ export class CodeWriter {
       [`${bcCamel}Schema`, `${bcCamel}Relations`],
     );
 
-    this.saveAndTrack(sourceFile, originalText, 'registerBcInDrizzleAggregation');
+    await this.saveAndTrack(sourceFile, originalText, 'registerBcInDrizzleAggregation');
   }
 
   // ─── Formatting ─────────────────────────────────────────────────
 
-  registerFrontNavigation(): void {
+  async registerFrontNavigation(): Promise<void> {
     const bcKebab = toKebabCase(this.boundedContextName);
     const bcCamel = toCamelCase(this.boundedContextName);
 
@@ -1535,7 +1576,7 @@ export class CodeWriter {
       );
     }
 
-    this.saveAndTrack(sourceFile, originalText, 'registerFrontNavigation');
+    await this.saveAndTrack(sourceFile, originalText, 'registerFrontNavigation');
   }
 
   /**
@@ -1562,7 +1603,9 @@ export class CodeWriter {
    * (declined item I — a `scripts/packager/` concern). Widening this method
    * to "fix" either would silently break a hand-curated registry.
    */
-  registerModuleInFieldSchemaRegistry(schema: ModuleDefinitionSchema): void {
+  async registerModuleInFieldSchemaRegistry(
+    schema: ModuleDefinitionSchema,
+  ): Promise<void> {
     const bcKebab = toKebabCase(schema.boundedContextName);
     const modKebab = toKebabCase(schema.moduleName);
     const { aggregateName } = schema;
@@ -1577,7 +1620,10 @@ export class CodeWriter {
     );
 
     if (!fs.existsSync(registryPath)) return;
-    if (this.checkIgnored(registryPath)) return;
+    this.assertNotIgnoredForRequiredAppend(
+      registryPath,
+      `the "${aggregateName}: ${symbolName}" registry entry`,
+    );
 
     const sourceFile = this.project.addSourceFileAtPath(registryPath);
     const originalText = sourceFile.getFullText();
@@ -1601,10 +1647,53 @@ export class CodeWriter {
       name: aggregateName,
     });
 
-    this.saveAndTrack(
+    await this.saveAndTrack(
       sourceFile,
       originalText,
       'registerModuleInFieldSchemaRegistry',
+    );
+  }
+
+  /**
+   * REQUIRED-APPEND gate (Judgment Day round 1, finding 1 — the sentinel was
+   * being applied at the wrong granularity for these four files). For a file
+   * this generator MUST append to for the module to FUNCTION — the
+   * bounded-context seed (`addSeedPermissions`), the bounded-context Drizzle
+   * relations aggregation (`declareBackSchemaInBcRelations`'s own write to
+   * `<bc>.relations.ts`), the global Drizzle schema aggregation
+   * (`registerBcInDrizzleAggregation`), and the masked-property field-schema
+   * registry (`registerModuleInFieldSchemaRegistry`) — the `ignored file`
+   * sentinel is a HARD STOP, never a silent skip. Measured: `iam.seed.ts`,
+   * `o-auth.seed.ts` and `hub.seed.ts` all carried the marker; once
+   * `addSeedPermissions` started honouring it (section 4), every module
+   * generated in those three bounded contexts silently received ZERO seeded
+   * permissions — every `@Auth`-guarded endpoint of that module became
+   * unreachable, with nothing but one skipped log line to notice by.
+   *
+   * The sentinel keeps its honest whole-file meaning ONLY for FULL-REWRITE
+   * patchers (routes, navigation, icons, translations, …), where "this file
+   * is fully hand-maintained now" is a coherent, safe opt-out — this method
+   * is deliberately NOT used there. `checkIgnored` below is unchanged for
+   * those thirteen call sites.
+   *
+   * Never returns `true`/`false` like `checkIgnored` — either the file is
+   * clear (silently returns) or the run ABORTS with an actionable error
+   * naming the file, what it needed to append, and the remedy. A file that
+   * does not exist yet is not "ignored" (nothing has opted out of a file
+   * that was never created) and is left to the caller's own creation logic.
+   */
+  private assertNotIgnoredForRequiredAppend(
+    filePath: string,
+    whatItNeedsToAppend: string,
+  ): void {
+    if (!fs.existsSync(filePath)) return;
+    if (!isFileContentIgnored(fs.readFileSync(filePath, 'utf8'))) return;
+
+    throw new Error(
+      `${filePath} is marked "// ignored file" but ${this.boundedContextName}/${this.moduleName} needs to append ${whatItNeedsToAppend} to it. ` +
+        'This file is a REQUIRED-APPEND target: the module cannot function without this entry, so the generator refuses to silently skip it. ' +
+        'Remedy: remove the "// ignored file" marker (the generator manages this file idempotently and additively — hand edits outside its managed entries stay protected by .origin and the module lock), ' +
+        'or add the block by hand yourself and re-run.',
     );
   }
 
@@ -1623,7 +1712,7 @@ export class CodeWriter {
     // Unconditional (not gated by --verbose), mirroring file-writer.ts's own
     // `[IGNORED FILE]` log — an opt-out taking effect is significant enough
     // to always report, the same way file-writer already does.
-    console.log('%s %s', chalk.cyanBright.bold('[IGNORED FILE]'), filePath);
+    this.logger.log('%s %s', chalk.cyanBright.bold('[IGNORED FILE]'), filePath);
     return true;
   }
 
@@ -1647,7 +1736,7 @@ export class CodeWriter {
     );
 
     if (!objectLiteral) {
-      console.warn(
+      this.logger.log(
         `[${warningLabel} SKIPPED] '${variableName}' is not an anchorable inline object literal in ${filePath}`,
       );
     }
@@ -1673,7 +1762,7 @@ export class CodeWriter {
   private recordPatch(filePath: string, patcherName: string): void {
     this.patchedFilePaths.add(filePath);
     if (this.verbose) {
-      console.log(
+      this.logger.log(
         '%s %s %s',
         chalk.magenta.bold('[FILE PATCHED]'),
         patcherName,
@@ -1690,16 +1779,29 @@ export class CodeWriter {
    * re-saving, which would also feed `formatSavedFiles()`'s Prettier pass
    * with files nobody touched.
    */
-  private saveAndTrack(
+  private async saveAndTrack(
     sourceFile: SourceFile,
     originalText: string,
     patcherName: string,
-  ): void {
-    if (sourceFile.getFullText() === originalText) return;
+  ): Promise<void> {
+    // Judgment Day round 1, finding 2: comparing ts-morph's raw re-print
+    // against Prettier-formatted disk content made this a false positive on
+    // EVERY run (ts-morph's own printer never matches Prettier's style byte
+    // for byte — import wrapping, trailing commas, quote choice). Formatting
+    // the CANDIDATE through the same Prettier path before comparing is the
+    // only way "did this actually change" agrees with what is on disk.
+    const filePath = sourceFile.getFilePath();
+    const formattedCandidate = await formatCode(
+      sourceFile.getFullText(),
+      filePath,
+    );
 
+    if (formattedCandidate === originalText) return;
+
+    sourceFile.replaceWithText(formattedCandidate);
     sourceFile.saveSync();
-    this.savedFiles.add(sourceFile.getFilePath());
-    this.recordPatch(sourceFile.getFilePath(), patcherName);
+    this.savedFiles.add(filePath);
+    this.recordPatch(filePath, patcherName);
   }
 
   /**
@@ -1743,7 +1845,9 @@ export class CodeWriter {
       errorTranslations[errorKey] = defaultFn(entitySingular, property.relationship?.singularName ?? '');
     }
 
-    translationObject.error = sortObjectByKeys(errorTranslations);
+    // Judgment Day round 1, finding 2: no longer re-sorted — same reasoning
+    // as `generateFrontNavigationTranslation`'s note.
+    translationObject.error = errorTranslations;
   }
 
   /**
@@ -1752,15 +1856,22 @@ export class CodeWriter {
    * rewrite a JSON file directly via `fs`, never through ts-morph. Same
    * no-op-if-unchanged and mutation-recording contract.
    */
-  private writeJsonIfChanged(
+  private async writeJsonIfChanged(
     filePath: string,
     originalContent: string,
     newContent: string,
     patcherName: string,
-  ): void {
-    if (newContent === originalContent) return;
+  ): Promise<void> {
+    // Same fix as `saveAndTrack`: `JSON.stringify(obj, null, 2)` never
+    // carries a trailing newline and does not match whatever style Prettier
+    // (or a hand editor) left on disk — format the CANDIDATE the same way
+    // before comparing, so an unchanged semantic object round-trips to
+    // byte-identical content instead of a spurious mutation every run.
+    const formattedCandidate = await formatCode(newContent, filePath);
 
-    fs.writeFileSync(filePath, newContent);
+    if (formattedCandidate === originalContent) return;
+
+    fs.writeFileSync(filePath, formattedCandidate);
     this.recordPatch(filePath, patcherName);
   }
 }
@@ -1823,15 +1934,6 @@ function buildIconsAggregatorContent(
   const importLine = `import { ${icons.join(', ')} } from '@ng-icons/lucide';`;
   const objectBody = icons.map((icon) => `  ${icon},`).join('\n');
   return `${header}\n${importLine}\n\nexport const ${bcCamel}Icons = {\n${objectBody}\n};\n`;
-}
-
-function sortObjectByKeys<T>(obj: Record<string, T>): Record<string, T> {
-  const sorted: Record<string, T> = {};
-  for (const key of Object.keys(obj).sort()) {
-    sorted[key] = obj[key];
-  }
-
-  return sorted;
 }
 
 /**

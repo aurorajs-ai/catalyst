@@ -305,15 +305,18 @@ describe('frontend codegen — cross-module barrel imports', () => {
         });
 
         it('[Spec-Features-Form-Gated] features barrel STILL exports the form when only ONE of create/updateById is excluded (complementary case)', () => {
-            // Scenario: WHEN a dialog-mode module (iam/tag) excludes NEITHER create nor
-            // updateById THEN the form is still reachable via onNew()/onEdit() and the
-            // barrel must still star-export it (regression guard for the fix above).
+            // Scenario: WHEN a dialog-mode module (iam/dialog-one-excluded) excludes
+            // ONLY create (updateById still present) THEN the form is still reachable
+            // via onEdit() and the barrel must still star-export it — the OR-gate in
+            // isFormComponentEmitted only fires when BOTH are excluded (regression
+            // guard for the fix above, at the actual boundary rather than the
+            // zero-excluded case iam/tag already covers elsewhere in this suite).
             const out = withFixturesCwd(() => {
-                const schema = loadSchema('iam', 'tag');
+                const schema = loadSchema('iam', 'dialog-one-excluded');
                 return render(TEMPLATE_FEATURES_INDEX, buildTemplateData(schema));
             });
 
-            expect(out).to.include("export * from './tag-form.component';");
+            expect(out).to.include("export * from './dialog-one-excluded-form.component';");
         });
 
         it('[Spec-Features-AllExcluded] features barrel emits export {}; when ALL feature components are in excludedFiles', () => {
