@@ -27,22 +27,22 @@
 
 ## 4. Tariff seeder (test-first)
 
-- [ ] 4.1 Write the failing spec `backend/src/@app/biller/shared/services/biller-tariff.seeder.spec.ts` covering the three cases of D11 — empty table seeds one row per default, non-empty table performs zero writes, a throwing handler is logged and does not take the boot down — and verify it FAILS for the right reason (the seeder does not exist yet) with `pnpm --filter aurora-back test tariff.seeder.spec` (scope on the file name: a `biller` pattern matches this worktree's path and would run the whole suite)
-- [ ] 4.2 Implement the defaults constant and `BillerTariffSeeder` at `backend/src/@app/biller/shared/services/biller-tariff.seeder.ts` per D11 — fixed UUIDs, `OnApplicationBootstrap`, emptiness decided by the generated `get` handler, writes through the generated `create` handler, errors logged and swallowed — and verify the spec of 4.1 now passes
-- [ ] 4.3 Export the seeder through both barrels (`@app/biller/shared/services/index.ts` and `@app/biller/shared/index.ts`) and register it as a provider in the generated `backend/src/@api/biller/biller.module.ts` with a `// manually maintained, re-apply after regen` comment — verify the import is by barrel, not deep path (`HR-BARRELS-003`), and that `pnpm --filter aurora-back build` succeeds
-- [ ] 4.4 Verify the seed-once behaviour end to end on the development database — boot with an empty tariff table (defaults created), change a fee amount from the panel, restart — and verify the operator's amount survives and no row was duplicated
+- [x] 4.1 Write the failing spec `backend/src/@app/biller/shared/services/biller-tariff.seeder.spec.ts` covering the three cases of D11 — empty table seeds one row per default, non-empty table performs zero writes, a throwing handler is logged and does not take the boot down — and verify it FAILS for the right reason (the seeder does not exist yet) with `pnpm --filter aurora-back test tariff.seeder.spec` (scope on the file name: a `biller` pattern matches this worktree's path and would run the whole suite)
+- [x] 4.2 Implement the defaults constant and `BillerTariffSeeder` at `backend/src/@app/biller/shared/services/biller-tariff.seeder.ts` per D11 — fixed UUIDs, `OnApplicationBootstrap`, emptiness decided by the generated `get` handler, writes through the generated `create` handler, errors logged and swallowed — and verify the spec of 4.1 now passes
+- [x] 4.3 Export the seeder through both barrels (`@app/biller/shared/services/index.ts` and `@app/biller/shared/index.ts`) and register it as a provider in the generated `backend/src/@api/biller/biller.module.ts` with a `// manually maintained, re-apply after regen` comment — verify the import is by barrel, not deep path (`HR-BARRELS-003`), and that `pnpm --filter aurora-back build` succeeds
+- [x] 4.4 Verify the seed-once behaviour end to end on the development database — boot with an empty tariff table (defaults created), change a fee amount from the panel, restart — and verify the operator's amount survives and no row was duplicated
 
 ## 5. Frontend verification
 
-- [ ] 5.1 Build the frontend with `pnpm --filter aurora-front build` and verify it succeeds (do not use `tsc --noEmit`, which compiles zero files here and reports a false green, and do not pipe the command through `tail`, which masks the exit code)
+- [x] 5.1 Build the frontend with `pnpm --filter aurora-front build` and verify it succeeds (do not use `tsc --noEmit`, which compiles zero files here and reports a false green, and do not pipe the command through `tail`, which masks the exit code)
 - [ ] 5.2 Open the panel and verify the sidebar shows a single `Facturador` section with the seven module entries, each icon rendering, and that navigating to each list and detail screen works
 - [ ] 5.3 Verify the Spanish labels of the `biller-crm-panel` requirements are on screen — no raw `biller.*` translation key visible in any list or detail screen, including the `No<EntityPlural>Found` empty-list messages
 
 ## 6. Backend integration smoke
 
-- [ ] 6.1 Boot the backend and verify `BillerModule` resolves with no dependency-injection error (a barrel cycle surfaces as an `undefined` paramtype at boot while `nest build` stays green, so the boot itself is the probe)
-- [ ] 6.2 Verify the GraphQL schema exposes the seven biller types with their operations, and that a paginated query of `customer` answers successfully for an operator holding the permission
-- [ ] 6.3 Verify the seed is idempotent — boot twice and confirm the `biller` bounded-context row and its permissions exist exactly once each
+- [x] 6.1 Boot the backend and verify `BillerModule` resolves with no dependency-injection error (a barrel cycle surfaces as an `undefined` paramtype at boot while `nest build` stays green, so the boot itself is the probe)
+- [x] 6.2 Verify the GraphQL schema exposes the seven biller types with their operations, and that a paginated query of `customer` answers successfully for an operator holding the permission
+- [x] 6.3 Verify the seed is idempotent — boot twice and confirm the `biller` bounded-context row and its permissions exist exactly once each
 
 ## 7. Manual configuration
 
@@ -60,5 +60,5 @@
 
 ## 9. Catalog follow-up
 
-- [ ] 9.1 Create the five destination files `cliter/biller/business-rules/{device,promotion,transit,tariff,customer}.md` with minimal frontmatter only (`bounded_contexts`, `aggregates`, `last_updated`, bilingual `keywords`, `paths` citing only paths that resolve on disk) — verify `pnpm br:generate && pnpm br:validate` passes on the empty-bodied files, because `/business-rules:promote` refuses to write a scaffold into a file that does not exist
+- [x] 9.1 Create the five destination files `cliter/biller/business-rules/{device,promotion,transit,tariff,customer}.md` with minimal frontmatter only (`bounded_contexts`, `aggregates`, `last_updated`, bilingual `keywords`, `paths` citing only paths that resolve on disk) — verify `pnpm br:generate && pnpm br:validate` passes on the empty-bodied files, because `/business-rules:promote` refuses to write a scaffold into a file that does not exist
 - [ ] 9.2 After `/opsx:archive`, run `/business-rules:promote` to crystallize the five rules declared under `proposal.md` → "Business rules affected" → Nuevas (prefix `BR-BILLER`, following the `BR-BPP` precedent of one prefix shared across a bounded context's aggregate files), then fill each `[VERIFICAR]` body by hand and set `Estado` to `active` — verify `pnpm br:generate && pnpm br:validate` passes and the five rules appear in `cliter/business-rules-index.json`. Optional afterwards: add `@rule BR-BILLER-…` JSDoc citations at the code sites those rules govern (a citation added before its identifier exists is reported as an orphan by the audit)
