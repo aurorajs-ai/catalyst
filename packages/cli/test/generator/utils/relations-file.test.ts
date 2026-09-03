@@ -31,7 +31,7 @@ const SKELETON = emptyBcRelationsSkeleton('iam');
 // Mirrors CodeWriter's own ts-morph Project manipulationSettings
 // (code-writer.ts constructor) — single quotes, 2-space indent, no forced
 // trailing commas. The final on-disk shape is normalized by the consumer's
-// own Prettier pass (`formatSavedFiles`), so exact whitespace here is
+// own Prettier pass (`saveAndTrack`), so exact whitespace here is
 // representative, not load-bearing.
 function makeSourceFile(content: string) {
   const project = new Project({

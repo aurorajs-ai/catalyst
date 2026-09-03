@@ -12,11 +12,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import type { DeclaredSurfaceObligation } from '../domain/declared-surface.js';
-import type { LockFile } from '../domain/model.js';
+import type { LockFile, Property } from '../domain/model.js';
 import type { FileLogger, GenerateOptions, GenerationResult } from './file-manager.js';
 
 import { ALLOWED_RENDER_EXTENSIONS } from '../domain/config.js';
 import { findDeclaredSurfaceObligations } from '../domain/declared-surface.js';
+import { getEnumProperties } from '../domain/property-filters.js';
 import { replaceFilename } from './filename-resolver.js';
 import { isFileContentIgnored } from './ignored-file.js';
 import {
@@ -188,9 +189,22 @@ interface DeclaredSurfaceReportParams {
 function reportDeclaredSurfaceObligations(params: DeclaredSurfaceReportParams): void {
   const { contents, importingFile, logger, options, result } = params;
 
+  // The aggregate's own enum properties resolved through the SAME filter the
+  // SDL template iterates (`getEnumProperties`) — never a reimplementation
+  // (Judgment Day round 2, finding 9). `templateData.schema` is the schema of
+  // whatever is being emitted right now, so a pivot's own enum properties
+  // resolve for the pivot.
+  const renderedSchema = options.templateData?.schema as
+    | undefined
+    | { aggregateProperties?: Property[] };
+  const enumPropertyNames = getEnumProperties(
+    renderedSchema?.aggregateProperties ?? [],
+  ).map((property) => property.name);
+
   const obligations: DeclaredSurfaceObligation[] = findDeclaredSurfaceObligations({
     boundedContextName: options.boundedContextName ?? '',
     contents,
+    enumPropertyNames,
     excludedFiles: options.excludedFiles ?? [],
     importingFile,
     moduleName: options.moduleName ?? '',

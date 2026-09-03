@@ -29,7 +29,6 @@ type PatchedMethod =
   | 'declareBackApplicationItemsInModule'
   | 'declareBackBoundedContextModuleInApplicationModule'
   | 'declareBackSchemaInBcRelations'
-  | 'formatSavedFiles'
   | 'generateBackAppBoundedContextReferences'
   | 'getIgnoredFilePaths'
   | 'getPatchedFilePaths';
@@ -39,7 +38,6 @@ const PATCHED_METHODS: PatchedMethod[] = [
   'declareBackApplicationItemsInModule',
   'declareBackSchemaInBcRelations',
   'declareBackBoundedContextModuleInApplicationModule',
-  'formatSavedFiles',
   'addSeedPermissions',
   'getPatchedFilePaths',
   'getIgnoredFilePaths',
@@ -156,7 +154,6 @@ describe('addPivotReferences (D3 seed permissions + Judgment Day round 1 result 
       writable.declareBackApplicationItemsInModule = () => {};
       writable.declareBackSchemaInBcRelations = () => {};
       writable.declareBackBoundedContextModuleInApplicationModule = () => {};
-      writable.formatSavedFiles = async () => {};
       writable.addSeedPermissions = function (this: CodeWriter) {
         seedCalls.push({
           boundedContextName: this.boundedContextName,
@@ -233,7 +230,6 @@ describe('addPivotReferences (D3 seed permissions + Judgment Day round 1 result 
       writable.declareBackApplicationItemsInModule = () => {};
       writable.declareBackSchemaInBcRelations = () => {};
       writable.declareBackBoundedContextModuleInApplicationModule = () => {};
-      writable.formatSavedFiles = async () => {};
       writable.addSeedPermissions = () => {};
       // Two pivots, ONE fresh CodeWriter each, both reporting the SAME shared
       // file (e.g. both patch the BC's `<bc>.relations.ts` and both find the

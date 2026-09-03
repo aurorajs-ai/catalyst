@@ -24,6 +24,7 @@ describe('findDeclaredSurfaceObligations', () => {
     const obligations = findDeclaredSurfaceObligations({
       boundedContextName: 'o-auth',
       contents: RENDERED_SERVICE,
+      enumPropertyNames: [],
       excludedFiles: ['src/@api/o-auth/credential/graphql/o-auth-credential.graphql'],
       importingFile: 'backend/src/@app/o-auth/credential/application/create/o-auth-create-credential.service.ts',
       moduleName: 'credential',
@@ -51,6 +52,7 @@ describe('findDeclaredSurfaceObligations', () => {
     const obligations = findDeclaredSurfaceObligations({
       boundedContextName: 'o-auth',
       contents: RENDERED_SERVICE,
+      enumPropertyNames: [],
       excludedFiles: [],
       importingFile: 'backend/src/@app/o-auth/credential/application/create/o-auth-create-credential.service.ts',
       moduleName: 'credential',
@@ -66,6 +68,7 @@ describe('findDeclaredSurfaceObligations', () => {
     const obligations = findDeclaredSurfaceObligations({
       boundedContextName: 'o-auth',
       contents,
+      enumPropertyNames: [],
       excludedFiles: ['src/@api/o-auth/credential/graphql/o-auth-credential.graphql'],
       importingFile: 'backend/src/@app/o-auth/credential/application/create/o-auth-create-credential.service.ts',
       moduleName: 'credential',
@@ -88,6 +91,7 @@ describe('findDeclaredSurfaceObligations', () => {
       const obligations = findDeclaredSurfaceObligations({
         boundedContextName: 'o-auth',
         contents,
+        enumPropertyNames: [],
         excludedFiles: ['src/@api/o-auth/client/graphql/o-auth-client.graphql'],
         importingFile: 'backend/src/@app/o-auth/client/some.service.ts',
         moduleName: 'client',
@@ -101,6 +105,7 @@ describe('findDeclaredSurfaceObligations', () => {
       const obligations = findDeclaredSurfaceObligations({
         boundedContextName: 'o-auth',
         contents,
+        enumPropertyNames: [],
         excludedFiles: ['src/@api/o-auth/application/graphql/o-auth-application.graphql'],
         importingFile: 'backend/src/@app/o-auth/application/some.service.ts',
         moduleName: 'application',
@@ -114,6 +119,7 @@ describe('findDeclaredSurfaceObligations', () => {
       const obligations = findDeclaredSurfaceObligations({
         boundedContextName: 'o-auth',
         contents,
+        enumPropertyNames: [],
         excludedFiles: [
           'src/@api/o-auth/application-client/graphql/o-auth-application-client.graphql',
         ],
@@ -124,6 +130,64 @@ describe('findDeclaredSurfaceObligations', () => {
 
       expect(obligations).to.have.length(1);
       expect(obligations[0].importedType).to.equal('OAuthApplicationClient');
+    });
+  });
+
+  // Judgment Day round 2, finding 9: the enum shape was the ONE branch left
+  // matching loosely (`startsWith(bcMod) && endsWith('Enum')`), so the same
+  // composite-name false positive the five exact shapes had already closed
+  // survived there. The SDL template emits exactly
+  // `<Bc><Mod><PascalProp>Enum` for each of the module's OWN enum
+  // properties — so that is what the check compares against.
+  describe('enum shape — anchored to the module\'s OWN enum properties', () => {
+    const contents = `import { OAuthApplicationClientGrantTypeEnum } from '@api/graphql';\n`;
+
+    it('does NOT attribute the pivot\'s enum to the "application" half of its composite name', () => {
+      const obligations = findDeclaredSurfaceObligations({
+        boundedContextName: 'o-auth',
+        contents,
+        // `o-auth/application` has enum properties of its own, none of them `grantType`.
+        enumPropertyNames: ['status'],
+        excludedFiles: ['src/@api/o-auth/application/graphql/o-auth-application.graphql'],
+        importingFile: 'backend/src/@app/o-auth/application/some.service.ts',
+        moduleName: 'application',
+        moduleNames: 'applications',
+      });
+
+      expect(obligations).to.deep.equal([]);
+    });
+
+    it('(complementary) DOES attribute it to the pivot module that declares the property', () => {
+      const obligations = findDeclaredSurfaceObligations({
+        boundedContextName: 'o-auth',
+        contents,
+        enumPropertyNames: ['grantType'],
+        excludedFiles: [
+          'src/@api/o-auth/application-client/graphql/o-auth-application-client.graphql',
+        ],
+        importingFile: 'backend/src/@app/o-auth/application-client/some.service.ts',
+        moduleName: 'application-client',
+        moduleNames: 'applications-clients',
+      });
+
+      expect(obligations).to.have.length(1);
+      expect(obligations[0].importedType).to.equal(
+        'OAuthApplicationClientGrantTypeEnum',
+      );
+    });
+
+    it('a module with NO enum properties claims no enum type at all', () => {
+      const obligations = findDeclaredSurfaceObligations({
+        boundedContextName: 'o-auth',
+        contents: `import { OAuthClientGrantTypeEnum } from '@api/graphql';\n`,
+        enumPropertyNames: [],
+        excludedFiles: ['src/@api/o-auth/client/graphql/o-auth-client.graphql'],
+        importingFile: 'backend/src/@app/o-auth/client/some.service.ts',
+        moduleName: 'client',
+        moduleNames: 'clients',
+      });
+
+      expect(obligations).to.deep.equal([]);
     });
   });
 });

@@ -2,6 +2,7 @@
  * Back-end handler. Orchestrates server-side code generation: template emission (@app, @api,
  * postman, tests), ts-morph reference wiring, lockfile management, and YAML config persistence.
  */
+import chalk from 'chalk';
 import { execFile } from 'node:child_process';
 import * as fs from 'node:fs';
 import { join } from 'node:path';
@@ -162,39 +163,67 @@ export async function generateBackModule(
     patchedFiles: [],
   };
 
-  // 1. Generate @app module files
-  await generateAppFiles(ctx, result);
+  // Steps 1-10 can abort mid-run: the REQUIRED-APPEND sentinel gate fires at
+  // step 6/7, after steps 1-5 have already written every `@app`/`@api` file
+  // (see `reportAbortedEmission` below for why the lock must still be
+  // persisted when they do).
+  let aborted = false;
+  let abortError: unknown;
 
-  // 2. Generate @app pivot files
-  await generateAppPivotFiles(ctx, result);
+  try {
+    // 1. Generate @app module files
+    await generateAppFiles(ctx, result);
 
-  // 3. Generate @api files
-  await generateApiFiles(ctx, result);
+    // 2. Generate @app pivot files
+    await generateAppPivotFiles(ctx, result);
 
-  // 4. Generate @api pivot files
-  await generateApiPivotFiles(ctx, result);
+    // 3. Generate @api files
+    await generateApiFiles(ctx, result);
 
-  // 5. Generate additional API files
-  await generateAdditionalApiFiles(ctx, result);
+    // 4. Generate @api pivot files
+    await generateApiPivotFiles(ctx, result);
 
-  // 6. Wire ts-morph references
-  await addReferences(ctx, result);
+    // 5. Generate additional API files
+    await generateAdditionalApiFiles(ctx, result);
 
-  // 7. Wire pivot references
-  await addPivotReferences(ctx, result);
+    // 6. Wire ts-morph references
+    await addReferences(ctx, result);
 
-  // 8. Optionally generate testing files
-  if (options.hasTestingFiles) {
-    await generateTestingFiles(ctx, result);
+    // 7. Wire pivot references
+    await addPivotReferences(ctx, result);
+
+    // 8. Optionally generate testing files
+    if (options.hasTestingFiles) {
+      await generateTestingFiles(ctx, result);
+    }
+
+    // 9. Generate postman files
+    await generatePostmanFiles(ctx, result);
+
+    // 10. Save YAML config
+    saveSchema(schema);
+  } catch (error) {
+    aborted = true;
+    abortError = error;
   }
 
-  // 9. Generate postman files
-  await generatePostmanFiles(ctx, result);
-
-  // 10. Save YAML config
-  saveSchema(schema);
-
-  // 11. Write lock file
+  // 11. Write lock file — reached on BOTH paths (Judgment Day round 2,
+  // finding 3). Skipping it on an abort left the lock carrying the PREVIOUS
+  // hashes while the files from steps 1-5 were already new on disk, so the
+  // next `--force` regen read every one of them as user-modified and emitted
+  // a flood of bogus `.origin` proposals whose "current" side was the aborted
+  // run's own output.
+  //
+  // A step-0 pre-check ("will any REQUIRED-APPEND be needed?") was measured
+  // and rejected instead: the answer is not obtainable without the ts-morph
+  // pass. `<bc>.relations.ts` needs `buildBcRelationsModuleEntry` plus the
+  // three `upsertBcRelationsFile` anchors plus the formatter comparison; the
+  // `@api`/`@app` module registrations only surface their probe as a text
+  // delta from inside `ImportDriver`/`ArrayDriver`; and `upsertSpread`
+  // reports "mutated" only once it has run against the AST. A pre-check
+  // would therefore have to either duplicate all seven probes as text
+  // heuristics — the exact duplication that made a collision guard drift
+  // from `graphql.ts.eta` — or run the whole pass twice.
   saveLockFiles(
     toKebabCase(schema.boundedContextName),
     schema.moduleName,
@@ -203,7 +232,33 @@ export async function generateBackModule(
     ctx.scope,
   );
 
+  if (aborted) {
+    reportAbortedEmission(schema, result);
+    throw abortError;
+  }
+
   return result;
+}
+
+/**
+ * Names what a half-applied run already wrote before it aborted (Judgment Day
+ * round 2, finding 3). The closing summary in `generate/index.ts` never runs
+ * on an abort, so without this the operator is told only what FAILED — never
+ * that steps 1-5 already landed files on disk.
+ */
+function reportAbortedEmission(
+  schema: import('../domain/model.js').ModuleDefinitionSchema,
+  result: GenerationResult,
+): void {
+  logger.log(
+    '%s %s/%s aborted mid-run. Already written: %d file(s) rendered, %d shared file(s) patched in place, %d .origin file(s). The module lock has been updated to match what is on disk, so the next regeneration will not report those files as user-modified.',
+    chalk.yellow.bold('[PARTIAL EMISSION]'),
+    schema.boundedContextName,
+    schema.moduleName,
+    result.lockFiles.length,
+    result.patchedFiles.length,
+    result.originFiles.length,
+  );
 }
 
 export async function newBackApp(
@@ -735,7 +790,6 @@ async function addReferences(
   await codeWriter.declareBackBoundedContextModuleInApplicationModule();
   await codeWriter.addSeedPermissions();
 
-  await codeWriter.formatSavedFiles();
   result.patchedFiles.push(...codeWriter.getPatchedFilePaths());
   result.ignoredFiles.push(...codeWriter.getIgnoredFilePaths());
 }
@@ -798,8 +852,6 @@ export async function addPivotReferences(
     // eslint-disable-next-line no-await-in-loop
     await codeWriter.addSeedPermissions();
 
-    // eslint-disable-next-line no-await-in-loop
-    await codeWriter.formatSavedFiles();
     result.patchedFiles.push(...codeWriter.getPatchedFilePaths());
     result.ignoredFiles.push(...codeWriter.getIgnoredFilePaths());
   }

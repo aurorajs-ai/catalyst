@@ -47,6 +47,18 @@ export function loadLockFiles(
 }
 
 /**
+ * True when `relativePath`, joined onto `cwd` and resolved, still lands
+ * INSIDE `cwd`. `path.resolve` (unlike `path.join`) treats a leading `/` as
+ * an override back to filesystem root, so this also catches an absolute
+ * path — not only a `../` traversal.
+ */
+function isContainedInCwd(cwd: string, relativePath: string): boolean {
+  const resolvedCwd = path.resolve(cwd);
+  const resolvedTarget = path.resolve(cwd, relativePath);
+  return resolvedTarget === resolvedCwd || resolvedTarget.startsWith(resolvedCwd + path.sep);
+}
+
+/**
  * Merges a run's rendered lock entries into the lock it loaded (design.md D13,
  * Defect G). Replacing the whole `files` array (the previous behaviour) drops
  * any path the run did not render — an `excludedOperations` path
@@ -70,20 +82,7 @@ export function loadLockFiles(
  * would make the lock claim TEMPLATE ownership of a file the templates do not
  * render — a false claim that would then produce misleading `.origin`
  * proposals. Merging at this single persistence seam has no such cost.
- */
-/**
- * True when `relativePath`, joined onto `cwd` and resolved, still lands
- * INSIDE `cwd`. `path.resolve` (unlike `path.join`) treats a leading `/` as
- * an override back to filesystem root, so this also catches an absolute
- * path — not only a `../` traversal.
- */
-function isContainedInCwd(cwd: string, relativePath: string): boolean {
-  const resolvedCwd = path.resolve(cwd);
-  const resolvedTarget = path.resolve(cwd, relativePath);
-  return resolvedTarget === resolvedCwd || resolvedTarget.startsWith(resolvedCwd + path.sep);
-}
-
-/**
+ *
  * Judgment Day round 1 (Security LOW, hardening): both loops below used to
  * trust `entry.path` unconditionally — a lock.json entry carrying a `../`
  * traversal or an absolute path could resolve outside `cwd`. If that path

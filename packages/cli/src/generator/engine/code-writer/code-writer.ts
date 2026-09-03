@@ -66,6 +66,18 @@ import { ImportDriver } from './drivers/import.driver.js';
 import { ObjectDriver } from './drivers/object.driver.js';
 import { getInitializer } from './helpers.js';
 
+/**
+ * Formatting seam (Judgment Day round 2, finding 5). `saveAndTrack` and
+ * `writeJsonIfChanged` run their write candidate through this before comparing
+ * it with what is on disk — the comparison is only honest if both sides went
+ * through the same formatter. Injectable for the same reason `logger` is
+ * (design D3): the real implementation resolves the CONSUMER project's
+ * Prettier from the target file's workspace, which a tmp-dir test sandbox
+ * cannot provide, so with the hard-wired call every test silently exercised an
+ * identity function and the comparison contract had zero coverage.
+ */
+export type CodeFormatter = (code: string, filepath: string) => Promise<string>;
+
 export interface CodeWriterOptions {
   aggregateName: string;
   apiDirectory: string;
@@ -80,6 +92,8 @@ export interface CodeWriterOptions {
    * is a dead click, not a harmless no-op.
    */
   excludedOperations?: string[];
+  /** Defaults to the consumer project's Prettier (`prettier-engine.ts::formatCode`). */
+  formatCode?: CodeFormatter;
   hasI18n: boolean;
   /** Data-i18n strategy; `table` emits a companion repository that also needs BC-level registration. */
   i18nStrategy?: 'embedded' | 'table';
@@ -100,19 +114,26 @@ export interface CodeWriterOptions {
  * renders one `.eta` template per file.
  *
  * harden-generator-emission-contract (section 4, follow-up #5): every patcher
- * now honours the SAME `ignored file` sentinel `file-writer.ts` already
- * checked (via `checkIgnored`, called at the point each patcher OPENS its
- * target file — before any ts-morph manipulation, so no branch can escape
- * it), and every EFFECTIVE mutation (content actually changed) is recorded in
+ * honours the SAME `ignored file` sentinel `file-writer.ts` already checked,
+ * and every EFFECTIVE mutation (content actually changed) is recorded in
  * `patchedFilePaths` and optionally logged under `--verbose`. A run that
  * changes nothing makes zero writes and logs zero mutations.
+ *
+ * The sentinel means TWO different things, decided by the target file — see
+ * `assertNotIgnoredForRequiredAppend` for the seven REQUIRED-APPEND targets
+ * and `checkIgnored` for the FULL-REWRITE ones:
+ *
+ * | Shape           | Patchers                                                   | `ignored file` means |
+ * | --------------- | ---------------------------------------------------------- | -------------------- |
+ * | FULL-REWRITE    | routes, navigation, icons aggregator, translations, nav-main | skip the file, silently — an honest whole-file opt-out |
+ * | REQUIRED-APPEND | BC seed, BC relations, the two `@config/drizzle` registries, `@api/<bc>/<bc>.module.ts`, `app.module.ts`, `@app/<bc>/index.ts` | HARD STOP, but only when an append is genuinely due |
  *
  * Two-entry remedy matrix (design D2) — READ THIS before adding a third:
  *
  * | Symptom                                          | Remedy                                                            |
  * | ------------------------------------------------- | ------------------------------------------------------------------ |
  * | "this operation/route must not exist"              | `excludedOperations` in the aggregate's YAML (schema-first; already honoured by `generateFrontRoutes`). |
- * | "this shared file is fully hand-maintained now"    | `catalyst origin ignore <path>` — the sentinel this class now checks. |
+ * | "this shared file is fully hand-maintained now"    | `catalyst origin ignore <path>` — the sentinel this class checks. **Only valid on a FULL-REWRITE target.** On a REQUIRED-APPEND target the marker does not opt the file out: it aborts `catalyst generate` for every module of that bounded context that still needs an entry. There the honest remedies are narrower — take over the whole registration by hand and keep it current yourself, or leave the file to the generator (its patch is additive and idempotent; it never rewrites the file wholesale, so hand edits elsewhere in it survive untouched). |
  *
  * There is NO third remedy. Do not add heuristics that guess a deliberately
  * deleted line was intentional (design D2) — that failure mode is silent,
@@ -131,11 +152,11 @@ export class CodeWriter {
   public readonly moduleName: string;
   public readonly moduleNames: string;
   public readonly srcDirectory: string;
+  private readonly formatCode: CodeFormatter;
   private readonly ignoredFilePaths: Set<string> = new Set();
   private readonly logger: FileLogger;
   private readonly patchedFilePaths: Set<string> = new Set();
   private project: Project;
-  private savedFiles: Set<string> = new Set();
   private readonly verbose: boolean;
 
   constructor(opts: CodeWriterOptions) {
@@ -145,6 +166,7 @@ export class CodeWriter {
     this.boundedContextName = opts.boundedContextName;
     this.detailMode = opts.detailMode;
     this.excludedOperations = opts.excludedOperations ?? [];
+    this.formatCode = opts.formatCode ?? formatCode;
     this.hasI18n = opts.hasI18n;
     this.i18nStrategy = opts.i18nStrategy;
     this.logger = opts.logger ?? console;
@@ -184,10 +206,6 @@ export class CodeWriter {
     );
 
     if (!fs.existsSync(seedFilePath)) return;
-    this.assertNotIgnoredForRequiredAppend(
-      seedFilePath,
-      `the "${this.boundedContextName}.${this.moduleName}.*" permission block`,
-    );
 
     const sourceFile = this.project.addSourceFileAtPath(seedFilePath);
     const originalText = sourceFile.getFullText();
@@ -250,7 +268,12 @@ export class CodeWriter {
     const arrayEnd = permissionsArray.getEnd() - 1;
     sourceFile.insertText(arrayEnd, block + '\n');
 
-    await this.saveAndTrack(sourceFile, originalText, 'addSeedPermissions');
+    await this.saveAndTrack(
+      sourceFile,
+      originalText,
+      'addSeedPermissions',
+      `the "${this.boundedContextName}.${this.moduleName}.*" permission block`,
+    );
   }
 
   async declareBackApplicationItemsInModule(): Promise<void> {
@@ -266,7 +289,6 @@ export class CodeWriter {
       bcKebab,
       `${bcKebab}.module.ts`,
     );
-    if (this.checkIgnored(modulePath)) return;
 
     const sourceFile = this.project.addSourceFileAtPath(modulePath);
     const originalText = sourceFile.getFullText();
@@ -332,6 +354,7 @@ export class CodeWriter {
       sourceFile,
       originalText,
       'declareBackApplicationItemsInModule',
+      `the "${bcPascal}${modPascal}ApiResolvers"/"${bcPascal}${modPascal}ApiControllers" resolver and controller registration`,
     );
   }
 
@@ -340,7 +363,6 @@ export class CodeWriter {
     const bcPascal = toPascalCase(this.boundedContextName);
 
     const appModulePath = join(process.cwd(), this.srcDirectory, 'app.module.ts');
-    if (this.checkIgnored(appModulePath)) return;
 
     const sourceFile = this.project.addSourceFileAtPath(appModulePath);
     const originalText = sourceFile.getFullText();
@@ -370,6 +392,7 @@ export class CodeWriter {
       sourceFile,
       originalText,
       'declareBackBoundedContextModuleInApplicationModule',
+      `the "${bcPascal}Module" import into AppModule`,
     );
   }
 
@@ -415,18 +438,6 @@ export class CodeWriter {
       `${bcKebab}.relations.ts`,
     );
 
-    // Judgment Day round 1, finding 1a: this check used to `return` on
-    // ignored, which ALSO skipped `registerBcInDrizzleAggregation` and
-    // `registerModuleInFieldSchemaRegistry` below — two calls that target
-    // DIFFERENT files with their OWN independent ignore state. Now this
-    // gates ONLY the write to `relations.ts` (by throwing, never by a silent
-    // `return`); the two registrations always run afterward and each
-    // asserts against its OWN target file.
-    this.assertNotIgnoredForRequiredAppend(
-      relationsPath,
-      `the Drizzle relations entry for "${schema.boundedContextName}/${schema.moduleName}"`,
-    );
-
     if (!fs.existsSync(relationsPath)) {
       fs.mkdirSync(join(relationsPath, '..'), { recursive: true });
       fs.writeFileSync(
@@ -461,7 +472,20 @@ export class CodeWriter {
       upsertBcRelationsFile(sourceFile, bcCamel, i18nTableEntry);
     }
 
-    await this.saveAndTrack(sourceFile, originalText, 'declareBackSchemaInBcRelations');
+    // Judgment Day round 1, finding 1a: the sentinel gate used to sit here as
+    // an early `return`, which ALSO skipped the two registrations below — two
+    // calls that target DIFFERENT files with their OWN independent ignore
+    // state. Round 2, finding 1 moved it once more, into `saveAndTrack`: it
+    // now gates ONLY the write to `relations.ts`, and only when that write is
+    // genuinely needed, so an already-registered module regenerates against
+    // an adopted relations file without aborting. Each registration below
+    // asserts against its OWN target file, on the same terms.
+    await this.saveAndTrack(
+      sourceFile,
+      originalText,
+      'declareBackSchemaInBcRelations',
+      `the Drizzle relations entry for "${schema.boundedContextName}/${schema.moduleName}"`,
+    );
 
     // auto-register-bc-drizzle-schema (design.md D1): this method already
     // fires once per module (back.handler.ts addReferences) and once per
@@ -599,17 +623,6 @@ export class CodeWriter {
     await this.saveAndTrack(sourceFile, originalText, 'declareFrontComponents');
   }
 
-  async formatSavedFiles(): Promise<void> {
-    for (const filePath of this.savedFiles) {
-      const code = fs.readFileSync(filePath, 'utf8');
-      // eslint-disable-next-line no-await-in-loop
-      const formatted = await formatCode(code, filePath);
-      if (formatted !== code) {
-        fs.writeFileSync(filePath, formatted, 'utf8');
-      }
-    }
-  }
-
   async generateBackAppBoundedContextReferences(
     _properties: Property[],
     excluded: string[] = [],
@@ -628,7 +641,6 @@ export class CodeWriter {
       bcKebab,
       'index.ts',
     );
-    if (this.checkIgnored(bcIndexPath)) return;
 
     const sourceFile = this.project.addSourceFileAtPath(bcIndexPath);
     const originalText = sourceFile.getFullText();
@@ -684,6 +696,7 @@ export class CodeWriter {
       sourceFile,
       originalText,
       'generateBackAppBoundedContextReferences',
+      `the "${bcPascal}${modPascal}Handlers"/"${bcPascal}${modPascal}Services"/"${bcPascal}Drizzle${modPascal}Repository" handler, service and repository registration`,
     );
   }
 
@@ -1014,8 +1027,8 @@ export class CodeWriter {
     const sourceFile = this.project.addSourceFileAtPath(routesFilePath);
     // Captured BEFORE any manipulation — compared at the end so a run that
     // changes nothing (already-reconciled file) makes ZERO disk writes,
-    // instead of unconditionally re-saving (which would feed a hand-maintained
-    // file into `formatSavedFiles()`'s Prettier pass on every regen).
+    // instead of unconditionally re-writing a hand-maintained file on every
+    // regen.
     const originalText = sourceFile.getFullText();
 
     const bcCamel = toCamelCase(this.boundedContextName);
@@ -1220,7 +1233,10 @@ export class CodeWriter {
    * in kebab-case; inner object is `Record<string, string>` (PascalCase keys).
    * Missing entries get a PascalCase default placeholder; the English helper-text template
    * is written for every language and translated manually afterwards.
-   * Writes JSON directly (not TS AST), so it does not flow through Prettier.
+   * Writes JSON directly (not TS AST); `writeJsonIfChanged` runs the candidate
+   * through the same formatter as the on-disk content before comparing, so it
+   * DOES flow through Prettier (its sibling
+   * `generateFrontNavigationTranslation` says the same).
    */
   async generateFrontTranslations(
     properties: Property[],
@@ -1482,10 +1498,6 @@ export class CodeWriter {
     );
 
     if (!fs.existsSync(aggregationPath)) return;
-    this.assertNotIgnoredForRequiredAppend(
-      aggregationPath,
-      `the "${toCamelCase(boundedContextName)}Schema"/"${toCamelCase(boundedContextName)}Relations" spread`,
-    );
 
     const sourceFile = this.project.addSourceFileAtPath(aggregationPath);
     const originalText = sourceFile.getFullText();
@@ -1522,7 +1534,12 @@ export class CodeWriter {
       [`${bcCamel}Schema`, `${bcCamel}Relations`],
     );
 
-    await this.saveAndTrack(sourceFile, originalText, 'registerBcInDrizzleAggregation');
+    await this.saveAndTrack(
+      sourceFile,
+      originalText,
+      'registerBcInDrizzleAggregation',
+      `the "${bcCamel}Schema"/"${bcCamel}Relations" spread`,
+    );
   }
 
   // ─── Formatting ─────────────────────────────────────────────────
@@ -1620,10 +1637,6 @@ export class CodeWriter {
     );
 
     if (!fs.existsSync(registryPath)) return;
-    this.assertNotIgnoredForRequiredAppend(
-      registryPath,
-      `the "${aggregateName}: ${symbolName}" registry entry`,
-    );
 
     const sourceFile = this.project.addSourceFileAtPath(registryPath);
     const originalText = sourceFile.getFullText();
@@ -1651,30 +1664,46 @@ export class CodeWriter {
       sourceFile,
       originalText,
       'registerModuleInFieldSchemaRegistry',
+      `the "${aggregateName}: ${symbolName}" registry entry`,
     );
   }
 
   /**
-   * REQUIRED-APPEND gate (Judgment Day round 1, finding 1 — the sentinel was
-   * being applied at the wrong granularity for these four files). For a file
-   * this generator MUST append to for the module to FUNCTION — the
-   * bounded-context seed (`addSeedPermissions`), the bounded-context Drizzle
-   * relations aggregation (`declareBackSchemaInBcRelations`'s own write to
-   * `<bc>.relations.ts`), the global Drizzle schema aggregation
-   * (`registerBcInDrizzleAggregation`), and the masked-property field-schema
-   * registry (`registerModuleInFieldSchemaRegistry`) — the `ignored file`
-   * sentinel is a HARD STOP, never a silent skip. Measured: `iam.seed.ts`,
-   * `o-auth.seed.ts` and `hub.seed.ts` all carried the marker; once
-   * `addSeedPermissions` started honouring it (section 4), every module
-   * generated in those three bounded contexts silently received ZERO seeded
-   * permissions — every `@Auth`-guarded endpoint of that module became
-   * unreachable, with nothing but one skipped log line to notice by.
+   * REQUIRED-APPEND gate. For a file this generator MUST append to for the
+   * module to FUNCTION, the `ignored file` sentinel is a HARD STOP, never a
+   * silent skip. Seven targets, each named by the patcher that owns it:
+   *
+   * | Target                                    | Patcher                                            | Missing entry means |
+   * | ----------------------------------------- | -------------------------------------------------- | ------------------- |
+   * | `@app/<bc>/<bc>.seed.ts`                  | `addSeedPermissions`                               | every `@Auth`-guarded endpoint of the module is unreachable |
+   * | `@app/<bc>/<bc>.relations.ts`             | `declareBackSchemaInBcRelations`                   | the module's table is outside the BC relations graph |
+   * | `@config/drizzle/aurora-drizzle-schema.ts`| `registerBcInDrizzleAggregation`                   | the BC never joins the ORM schema |
+   * | `@config/drizzle/aurora-field-schemas.ts` | `registerModuleInFieldSchemaRegistry`              | `masked-property-query-guard` fails OPEN for the aggregate |
+   * | `@api/<bc>/<bc>.module.ts`                | `declareBackApplicationItemsInModule`              | the module's resolvers/controllers are never registered — boots fine, every endpoint absent |
+   * | `app.module.ts`                           | `declareBackBoundedContextModuleInApplicationModule` | `<Bc>Module` is never imported by AppModule |
+   * | `@app/<bc>/index.ts`                      | `generateBackAppBoundedContextReferences`          | handlers/services/repository never enter the BC arrays — NestJS DI fails at boot |
+   *
+   * Measured for the first row: `iam.seed.ts`, `o-auth.seed.ts` and
+   * `hub.seed.ts` all carried the marker; once `addSeedPermissions` started
+   * honouring it (section 4), every module generated in those three bounded
+   * contexts silently received ZERO seeded permissions, with nothing but one
+   * skipped log line to notice by. The three `@api`/`app.module`/`@app` rows
+   * were promoted in Judgment Day round 2 (finding 2): three of the seven are
+   * already in `AVOID_OVERWRITING_FILES`, i.e. the generator's own taxonomy
+   * already says the additive patch is their ONLY write path.
    *
    * The sentinel keeps its honest whole-file meaning ONLY for FULL-REWRITE
    * patchers (routes, navigation, icons, translations, …), where "this file
    * is fully hand-maintained now" is a coherent, safe opt-out — this method
-   * is deliberately NOT used there. `checkIgnored` below is unchanged for
-   * those thirteen call sites.
+   * is deliberately NOT used there; `checkIgnored` below is unchanged for
+   * those call sites.
+   *
+   * WHERE this runs matters as much as what it checks: it is called from
+   * `saveAndTrack`, AFTER the formatted candidate is known to differ from
+   * disk (Judgment Day round 2, finding 1). "The file is an append target" is
+   * not the trigger — "the generator actually has something to append" is. A
+   * module whose entry is already present and byte-correct regenerates
+   * against an adopted file silently, exactly as before the gate existed.
    *
    * Never returns `true`/`false` like `checkIgnored` — either the file is
    * clear (silently returns) or the run ABORTS with an actionable error
@@ -1692,8 +1721,20 @@ export class CodeWriter {
     throw new Error(
       `${filePath} is marked "// ignored file" but ${this.boundedContextName}/${this.moduleName} needs to append ${whatItNeedsToAppend} to it. ` +
         'This file is a REQUIRED-APPEND target: the module cannot function without this entry, so the generator refuses to silently skip it. ' +
-        'Remedy: remove the "// ignored file" marker (the generator manages this file idempotently and additively — hand edits outside its managed entries stay protected by .origin and the module lock), ' +
-        'or add the block by hand yourself and re-run.',
+        // Judgment Day round 2, finding 7: the previous wording promised
+        // ".origin and the module lock" as the safety net for hand edits.
+        // That is FALSE for every one of the seven targets. Three of them
+        // (the BC seed, `@api/<bc>/<bc>.module.ts`, `@app/<bc>/index.ts`)
+        // are in `AVOID_OVERWRITING_FILES`, so `file-manager.ts` `continue`s
+        // before `writeFile` under `--force` and `writeFile` only logs
+        // "[INFO] exist" without it — `handleExistingFile` is never reached,
+        // so no `.origin` can ever be produced for them (which also makes
+        // `catalyst origin ignore` a silent no-op there: it needs an existing
+        // `.origin`). The other four are not rendered by any template at
+        // all. What actually protects hand edits is narrower and stronger:
+        // nothing ever rewrites these files wholesale.
+        'Nothing else in the generator writes these files: no template renders over them, so they never produce a .origin and the module lock never covers them — the additive patch of the generator\'s own managed entry is the ONLY write, and hand edits anywhere else in the file are untouched by construction. ' +
+        'Remedy: delete the "// ignored file" marker line, or add the entry by hand yourself and re-run.',
     );
   }
 
@@ -1775,14 +1816,21 @@ export class CodeWriter {
    * Generalizes the before/after comparison `generateFrontRoutes` pioneered
    * (design D3): `originalText` MUST be captured right after the file is
    * opened, before any manipulation. A run that changes nothing makes ZERO
-   * disk writes and records ZERO mutation — instead of unconditionally
-   * re-saving, which would also feed `formatSavedFiles()`'s Prettier pass
-   * with files nobody touched.
+   * disk writes and records ZERO mutation.
+   *
+   * This is ALSO the single seam where the REQUIRED-APPEND sentinel gate runs
+   * (Judgment Day round 2, finding 1): `requiredAppend` is asserted only once
+   * the formatted candidate is known to DIFFER from disk, i.e. only once the
+   * generator genuinely has something to append. Asserting earlier (at the
+   * point the file is opened) aborted the run for a module whose entry was
+   * already present and byte-correct, with a message that claimed an append
+   * was needed when none was.
    */
   private async saveAndTrack(
     sourceFile: SourceFile,
     originalText: string,
     patcherName: string,
+    requiredAppend?: string,
   ): Promise<void> {
     // Judgment Day round 1, finding 2: comparing ts-morph's raw re-print
     // against Prettier-formatted disk content made this a false positive on
@@ -1791,16 +1839,19 @@ export class CodeWriter {
     // the CANDIDATE through the same Prettier path before comparing is the
     // only way "did this actually change" agrees with what is on disk.
     const filePath = sourceFile.getFilePath();
-    const formattedCandidate = await formatCode(
+    const formattedCandidate = await this.formatCode(
       sourceFile.getFullText(),
       filePath,
     );
 
     if (formattedCandidate === originalText) return;
 
+    if (requiredAppend) {
+      this.assertNotIgnoredForRequiredAppend(filePath, requiredAppend);
+    }
+
     sourceFile.replaceWithText(formattedCandidate);
     sourceFile.saveSync();
-    this.savedFiles.add(filePath);
     this.recordPatch(filePath, patcherName);
   }
 
@@ -1867,7 +1918,7 @@ export class CodeWriter {
     // (or a hand editor) left on disk — format the CANDIDATE the same way
     // before comparing, so an unchanged semantic object round-trips to
     // byte-identical content instead of a spurious mutation every run.
-    const formattedCandidate = await formatCode(newContent, filePath);
+    const formattedCandidate = await this.formatCode(newContent, filePath);
 
     if (formattedCandidate === originalContent) return;
 
