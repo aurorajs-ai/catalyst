@@ -756,9 +756,18 @@ different combinator (`isI18n`, not `getRaw`). See `proposal.md` "Defect J" for 
       `Enunciado` and `Casos exhaustivos` table were NOT touched. The pre-existing task instruction
       to "ask the user before writing" was satisfied by the delegating instruction itself, which
       named this exact edit explicitly — that is the human confirmation.
-- [ ] 14.6 Record the two DECLINED items as deferred follow-ups so they are not lost: (H) a declarative
+- [x] 14.6 Record the two DECLINED items as deferred follow-ups so they are not lost: (H) a declarative
       badge-icon primitive — a NEW capability needing `aurora-2.0.json` vocabulary in the separate
       `aurora-json-schema` repository, with its own change; (I) the scaffold's two `@config/drizzle`
       registries shipping references to bounded contexts the scaffold does not contain, plus whether
       `scripts/contracts/` should travel to the scaffold at all — a `scripts/packager/` change. Neither is
       in this change's scope, and defect D does NOT resolve (I).
+
+
+      **Done:** recorded in two places. The reasoned detail, with the measured numbers, lives in
+      this archive's `proposal.md`, section "Not absorbed — declined with a home, not forced in".
+      Because an archive is a frozen historical record rather than a worklist, both items were also
+      written to the assistant's project memory, which is what gets consulted when someone asks what
+      is still pending. H additionally carries the correction that its ORIGINAL diagnosis ("the list
+      template should declare its columns' icons") was false: the columns file is `excludedFiles`,
+      hand-written, and no template emits badge cells at all.
