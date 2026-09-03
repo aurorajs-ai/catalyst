@@ -176,7 +176,30 @@
       "Bash(npm run format:*)",
       "Bash(npm test:*)",
       "Bash(npx prettier:*)",
-      "Bash(npx tsc:*)"
+      "Bash(npx tsc:*)",
+      "Bash(openspec status:*)",
+      "Bash(openspec validate:*)",
+      "Bash(openspec list:*)",
+      "Bash(openspec instructions:*)",
+      "Bash(catalyst origin list:*)",
+      "Bash(catalyst origin diff:*)",
+      "Bash(shasum:*)",
+      "Bash(eslint:*)",
+      "Bash(pnpm exec eslint:*)",
+      "Bash(npx eslint:*)",
+      "Bash(pnpm exec prettier --check:*)",
+      "Bash(pnpm br:validate:*)",
+      "Bash(pnpm hr:lint-barrels:*)",
+      "Bash(pnpm peers check:*)",
+      "Bash(pnpm test:hooks:*)",
+      "Bash(pnpm test:contracts:*)",
+      "Bash(pnpm test:packager:*)",
+      "Bash(pnpm test:catalyst-regen:*)",
+      "Bash(pnpm cli:test:*)",
+      "Bash(pnpm --filter aurora-back test:*)",
+      "mcp__plugin_engram_engram__mem_search",
+      "mcp__claude-in-chrome__read_console_messages",
+      "mcp__claude-in-chrome__tabs_context_mcp"
     ]
   }
 }
